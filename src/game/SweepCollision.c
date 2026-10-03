@@ -1208,7 +1208,7 @@ s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
 
     if (shape == NULL) {
         ShapeTable *table = g_scene->shapeTable;
-        u16 idx = *(u16 *) (b1 + 0x14);
+        u16 idx = b->shapeIndex;
         shape = table->entries[idx].shape;
     }
 

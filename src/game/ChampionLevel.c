@@ -2057,7 +2057,7 @@ void SetLevelSubState(s32 newState) {
 s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) arg0;
 
-    if (ctx[2] == 0) {
+    if (arg0->phaseFrames == 0) {
         u8 *ld = (u8 *) g_levelData;
 
         ld[ld[0xD] + 0x10] = ld[0xE];
@@ -2066,17 +2066,17 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
         ctx[0x778] = 4;
         SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 4, 0);
         *(f32 *) (ctx + 0x70C) = 0.0f;
-        ctx[2] = ctx[2] + 1;
-    } else if (ctx[2] == 1) {
+        arg0->phaseFrames = arg0->phaseFrames + 1;
+    } else if (arg0->phaseFrames == 1) {
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
         if (*(f32 *) (ctx + 0x70C) >= 0.5f) {
             PlayUISound(0x174);
-            ctx[2] = ctx[2] + 1;
+            arg0->phaseFrames = arg0->phaseFrames + 1;
         }
     }
 
     if (IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
-        *(u32 *) (ctx + 4) |= 0x10000000;
+        arg0->flags |= 0x10000000;
         return 0;
     }
     return -1;
@@ -2085,7 +2085,7 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 91.73% (fuzzy)
+ * @note Match: 93.57% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 10 - Champion mode's real "round/course
  * results transition" state: a themed background-color fade-in followed
@@ -2167,11 +2167,11 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
  * pairs its loads and stores differently. `ctx`'s per-player/per-course
  * sub-structs are still raw offsets.
  */
-s32 UpdateChampionResultsTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *actor = g_scene->activeView;
     u32 mask = 0;
-    u8 *ctx = (u8 *) ctx_;
-    s32 count = ctx[0xC];
+    u8 *ctx = (u8 *) level;
+    s32 count = level->playerCount;
     u8 *player = ctx;
 
     for (; count > 0; count--) {
@@ -2189,7 +2189,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) 
         player += 0xA0;
     }
 
-    switch (ctx[2]) {
+    switch (level->phaseFrames) {
     case 0: {
         u8 kind = *(u8 *) ((u8 *) g_levelData + 0x85F0);
         s32 idx;
@@ -2239,7 +2239,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) 
         }
 
         ctx[0x778] = 0xA;
-        ctx[2] = 1;
+        level->phaseFrames = 1;
         break;
     }
 
@@ -2250,23 +2250,23 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) 
             void **table = *(void ***) (ctx + 0x85F8);
 
             if (table != NULL) {
-                u8 group = ctx[0x2CE];
-                u8 sub = ctx[0x2CF];
+                u8 group = level->startZone;
+                u8 sub = level->aimZone;
                 u8 idx = lbl_80164824[group * 3 + sub];
                 void *entry = table[idx];
                 void *mgr44 = g_scene->eventRecords;
 
                 *(s32 **) (ctx + 0x85FC) =
                     ResolveRelOffsetEntry(mgr44, (s32) entry);
-                ctx[2] = 2;
+                level->phaseFrames = 2;
             } else {
-                ctx[2] = 3;
+                level->phaseFrames = 3;
             }
             *(f32 *) (ctx + 0x70C) = 0.0f;
         }
 
         if (mask & 0xF00) {
-            ctx[2] = 4;
+            level->phaseFrames = 4;
         }
         break;
     }
@@ -2306,11 +2306,11 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) 
         truncated = (s32) scaledTimer;
         if (truncated > channel.lastFrame) {
             *(f32 *) (ctx + 0x70C) = 0.0f;
-            ctx[2] = 3;
+            level->phaseFrames = 3;
         }
 
         if (mask & 0xF00) {
-            ctx[2] = 4;
+            level->phaseFrames = 4;
         }
         break;
     }
@@ -2318,7 +2318,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) 
     case 3:
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
         if (*(f32 *) (ctx + 0x70C) >= 10.0f || (mask & 0xF00)) {
-            ctx[2] = 4;
+            level->phaseFrames = 4;
         }
         break;
 
@@ -2361,19 +2361,19 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) 
  * instead of folding the `+0x24` field offset into an indexed `lwzx` load,
  * matching retail's instruction shape exactly.
  */
-s32 fn_80008A8C(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
+s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
     void *scene = g_scene;
     u8 *playerBase;
 
-    switch (ctx[2]) {
+    switch (level->phaseFrames) {
     case 0:
-        *(s32 *) (ctx + 4) |= 0x10000000 | 0x800;
+        level->flags |= 0x10000000 | 0x800;
         CopySceneSlotView(scene, 1, 0);
         ActivateSceneView(scene, 1);
 
         if (*(void **) &g_actorTable[6] != NULL) {
-            PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+            PlayerState *rec = &((LevelData *) ctx)->playerStates[level->activePlayer];
             void *childA = rec->parts[0];
             void *childB = rec->catapult;
 
@@ -2387,8 +2387,8 @@ s32 fn_80008A8C(LevelData *ctx_, PadSlot *pad, f32 dt) {
             }
         }
 
-        ctx[2] = 2;
-        if (ctx[0xF] >= ctx[0xC]) {
+        level->phaseFrames = 2;
+        if (ctx[0xF] >= level->playerCount) {
             ctx[0x778] = 1;
         } else {
             ctx[0x778] = 2;
@@ -2408,7 +2408,7 @@ s32 fn_80008A8C(LevelData *ctx_, PadSlot *pad, f32 dt) {
 
     case 1:
         playerBase = ctx;
-        playerBase = playerBase + (ctx[0xE] * 0xA0);
+        playerBase = playerBase + (level->activePlayer * 0xA0);
         {
             u8 *player = playerBase;
             void *sub = *(void **) (player + 0x24);
@@ -2416,7 +2416,7 @@ s32 fn_80008A8C(LevelData *ctx_, PadSlot *pad, f32 dt) {
 
             if (*(u8 *) ((u8 *) sub2 + 0x7A) == 8) {
                 f32 tmp;
-                ctx[2] = (u8) (ctx[2] + 1);
+                level->phaseFrames = (u8) (level->phaseFrames + 1);
                 tmp = 0.0f;
                 ctx[0x778] = 1;
                 *(f32 *) (ctx + 0x77C) = tmp;
@@ -2480,10 +2480,10 @@ s32 fn_80008A8C(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * retail has `li`+`and`), and each `mode` branch requests its own
  * transition rather than sharing it after the `if`/`else`, as retail does.
  */
-s32 UpdateChampionDialogPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
+s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
 
-    if (ctx[2] == 0) {
+    if (level->phaseFrames == 0) {
         s32 language = GetLanguage();
 
         *(PadTriggerPopupRecord **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
@@ -2504,7 +2504,7 @@ s32 UpdateChampionDialogPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         (*(PadTriggerPopupRecord **) (ctx + 0x708))->flags |= 5;
-        ctx[2] = (u8) (ctx[2] + 1);
+        level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     {
@@ -3066,13 +3066,13 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
  * (retail's 8-way Duff's device vs. our plain loop); not chased further
  * given it's a genuine compiler-unrolling artifact, not a logic gap.
  */
-s32 AdvanceChampionTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
+s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
     s32 mask = 0;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[level->activePlayer];
 
     if (pad == NULL) {
-        s32 count = ctx[0xC];
+        s32 count = level->playerCount;
         u8 *player = ctx;
 
         for (; count > 0; count--) {
@@ -3086,7 +3086,7 @@ s32 AdvanceChampionTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
         mask = pad->trg;
     }
 
-    if (mask != 0 || (*(s32 *) (ctx + 4) & 0x800) || (u8) (ctx[2] = (u8) (ctx[2] + 1)) > 0x5A) {
+    if (mask != 0 || (level->flags & 0x800) || (u8) (level->phaseFrames = (u8) (level->phaseFrames + 1)) > 0x5A) {
         s32 kind = rec->thrownCount;
 
         if (kind != 0) {
@@ -3106,13 +3106,13 @@ s32 AdvanceChampionTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
             void *obj = *(void **) (ctx + 0x298);
             *(s32 *) ((u8 *) obj + 0x10) |= 0x20000000 | 0x40;
         }
-        *(s32 *) (ctx + 0x29C) = -1;
+        level->pendingEvent = -1;
 
         if ((u8) (rec->active = rec->active + 1) >= 8 && rec->finished == 0) {
             return 0xB;
         }
 
-        *(s32 *) (ctx + 4) |= 0x10000000;
+        level->flags |= 0x10000000;
         return 0;
     }
 
@@ -3211,15 +3211,15 @@ s32 AdvanceChampionTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * this project's own established convention for this dispatch-table
  * cluster.
  */
-s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
+s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
     void *actor = g_scene->activeView;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[level->activePlayer];
     void *anim = rec->frog;
     void *child1 = rec->parts[0];
     void *childB = rec->catapult;
 
-    if ((u8) M2C_FIELD(ctx, u8 *, 2) == 0) {
+    if ((u8) level->phaseFrames == 0) {
         s32 kind;
         u16 soundEvent;
 
@@ -3235,21 +3235,21 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
         SetupVec3AddPairedSingle(actor, anim, 0.0f, 1.0f, 0.0f);
         M2C_FIELD(actor, u8 *, 0x2F0) = 4U;
 
-        if (M2C_FIELD(ctx, s32 *, 4) & 1) {
+        if (level->flags & 1) {
             SetCharacterReaction(rec, 5);
             kind = 6;
             StartWalkerSweep((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
             soundEvent = 0x12E;
-        } else if (M2C_FIELD(ctx, f32 *, 0x468) < 0.25f) {
+        } else if (level->shotPower < 0.25f) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
-            M2C_FIELD(ctx, s32 *, 4) |= 0x80;
+            level->flags |= 0x80;
             SetCharacterReaction(rec, 4);
             kind = 4;
             StartRandomLob((Actor *) anim, (MotionSweep *) (ctx + 0x300));
             soundEvent = 0x12F;
         } else {
             f32 threshold = 0.98f;
-            if ((s32) M2C_FIELD(ctx, s32 *, 0x29C) == 8) {
+            if ((s32) level->pendingEvent == 8) {
                 threshold = 0.95f;
             }
 
@@ -3258,11 +3258,11 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
              * own raw output mis-renders this combined-bits idiom as
              * `==`. */
             if ((M2C_FIELD(ctx, f32 *, 0x300) >= M2C_FIELD(ctx, f32 *, 0x304)) &&
-                (M2C_FIELD(ctx, f32 *, 0x468) >= threshold)) {
+                (level->shotPower >= threshold)) {
                 /* THE REAL "POWERED-UP" POWER THRESHOLD: power >= 0.98
                  * (or >= 0.95 for the ctx->29C == 8 costume variant). */
-                M2C_FIELD(ctx, f32 *, 0x468) = (f32) 1.0f;
-                M2C_FIELD(ctx, s32 *, 4) |= 0x100;
+                level->shotPower = (f32) 1.0f;
+                level->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
                 soundEvent = 0x130;
@@ -3279,19 +3279,19 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
             SetActorExtraDataFields0x114And0x7E(child1, row[kind], row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 100.0f);
-        M2C_FIELD(ctx, s32 *, 4) &= 0xFFFFFFE3;
+        level->flags &= 0xFFFFFFE3;
         M2C_FIELD(ctx, s8 *, 0x779) = 0;
-        M2C_FIELD(ctx, u8 *, 2) = (u8) (M2C_FIELD(ctx, u8 *, 2) + 1);
+        level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     {
         Vec delta;
 
-        SubVec(&delta, &M2C_FIELD(ctx, Vec *, 0x2DC), &((Actor *) anim)->pos);
-        *(f32 *) (ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x80) = ComputeDistance3D(&delta.x);
+        SubVec(&delta, &level->aimTarget, &((Actor *) anim)->pos);
+        *(f32 *) (ctx + (level->activePlayer * 0xA0) + 0x80) = ComputeDistance3D(&delta.x);
     }
 
-    if (M2C_FIELD(ctx, s32 *, 4) & 0x20) {
+    if (level->flags & 0x20) {
         if ((u8) M2C_FIELD(ctx, u8 *, 0x778) != 3) {
             M2C_FIELD(ctx, u8 *, 0x778) = 3U;
             M2C_FIELD(ctx, f32 *, 0x8608) = (f32) 0.0f;
@@ -3308,22 +3308,22 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (M2C_FIELD(ctx, s32 *, 4) & 0x200) {
+    if (level->flags & 0x200) {
         u8 animState = M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A);
         if (!((s32) animState < 4 || ((s32) animState >= 5 && (s32) animState < 7))) {
-            M2C_FIELD(ctx, s32 *, 4) &= 0xFFFFFDFF;
+            level->flags &= 0xFFFFFDFF;
         }
     }
 
     {
-        s32 flags = M2C_FIELD(ctx, s32 *, 4);
+        s32 flags = (s32) level->flags;
         if ((flags & 0x80000000) && ((s32) M2C_FIELD(anim, s8 *, 0x47D) == 0)) {
-            M2C_FIELD(ctx, s32 *, 4) = (s32) (flags & 0x7FFFFFFF);
+            level->flags = (s32) (flags & 0x7FFFFFFF);
         }
     }
 
     {
-        s32 flags = M2C_FIELD(ctx, s32 *, 4);
+        s32 flags = (s32) level->flags;
         if (!(flags & 0x400)) {
             if ((flags & 0x02000000) && ((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 0x1E)) {
                 f32 prev = M2C_FIELD(actor, f32 *, 0x33C);
@@ -3334,7 +3334,7 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
                 if (fabsf(diff) > 0.05f) {
                     M2C_FIELD(actor, f32 *, 0x33C) = (f32) ((0.125f * diff) + prev);
                 } else {
-                    M2C_FIELD(ctx, s32 *, 4) &= 0xFDFFFFFF;
+                    level->flags &= 0xFDFFFFFF;
                 }
             }
 
@@ -3348,7 +3348,7 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
                         M2C_FIELD(ctx, u8 *, 0x800) = 0;
                         M2C_FIELD(ctx, void **, 0x294) = anim;
                         SetTargetIdAndFlag(childB, 1);
-                        if (M2C_FIELD(ctx, s32 *, 4) & 1) {
+                        if (level->flags & 1) {
                             FireActorMovementEvent(anim, 3);
                             PlaySfxAtPositionB(0x144U, (u8 *) childB + 0x38, 100.0f);
                             if ((s8) rec->padSlotIndex >= 0) {
@@ -3358,7 +3358,7 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
                             FireActorMovementEvent(anim, 2);
                             PlaySfxAtPositionB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 100.0f);
                             if ((s8) rec->padSlotIndex >= 0) {
-                                s32 flags2 = M2C_FIELD(ctx, s32 *, 4);
+                                s32 flags2 = (s32) level->flags;
                                 if (flags2 & 0x80) {
                                     InitRumbleChannelPattern(g_padRumbleChannels, (s8) rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                                 } else if (flags2 & 0x100) {
@@ -3376,7 +3376,7 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
                     if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 1) {
                         StartSceneViewFollow(actor, anim, 1);
                     } else {
-                        s32 flags3 = M2C_FIELD(ctx, s32 *, 4);
+                        s32 flags3 = (s32) level->flags;
                         if (flags3 & 0x20) {
                             if ((u8) M2C_FIELD(ctx, u8 *, 0x778) != 3) {
                                 M2C_FIELD(ctx, u8 *, 0x778) = 3U;
@@ -3402,7 +3402,7 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
                             }
                         } else {
                             if (!(flags3 & 0x200)) {
-                                M2C_FIELD(ctx, s32 *, 4) = (s32) (flags3 | 0x200);
+                                level->flags = (s32) (flags3 | 0x200);
                                 M2C_FIELD(ctx, f32 *, 0x8610) = (f32) 0.0f;
                             } else {
                                 f32 t = M2C_FIELD(ctx, f32 *, 0x8610);
@@ -3473,23 +3473,23 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
                 case 20:
                 case 21:
                 case 25: {
-                    s32 flags4 = M2C_FIELD(ctx, s32 *, 4);
+                    s32 flags4 = (s32) level->flags;
                     if (!(flags4 & 4)) {
-                        M2C_FIELD(ctx, s32 *, 4) = (s32) (flags4 | 4);
+                        level->flags = (s32) (flags4 | 4);
                         StartSceneViewFollow(actor, anim, 1);
                     }
                     return -1;
                 }
 
                 case 13: {
-                    s32 flags5 = M2C_FIELD(ctx, s32 *, 4);
+                    s32 flags5 = (s32) level->flags;
                     if (!(flags5 & 0x10)) {
                         Vec pos;
                         s32 rank;
                         pos.x = M2C_FIELD(anim, f32 *, 0x38);
                         pos.y = M2C_FIELD(anim, f32 *, 0x3C);
                         pos.z = M2C_FIELD(anim, f32 *, 0x40);
-                        M2C_FIELD(ctx, s32 *, 4) = (s32) (flags5 | 0x10);
+                        level->flags = (s32) (flags5 | 0x10);
                         rank = fn_8001149C(anim, 0x14);
                         if (rank > 0) {
                             RewindActorSnapshot(anim, rank);
@@ -3503,9 +3503,9 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
                 case 15:
                 case 16:
                 case 17: {
-                    s32 flags6 = M2C_FIELD(ctx, s32 *, 4);
+                    s32 flags6 = (s32) level->flags;
                     if (!(flags6 & 8)) {
-                        M2C_FIELD(ctx, s32 *, 4) = (s32) ((flags6 & 0xFFFFFFFB) | 8);
+                        level->flags = (s32) ((flags6 & 0xFFFFFFFB) | 8);
                         StartSceneViewRebound(actor, anim);
                         /* NOT present in game/DispatchAttractModeAimReaction.c's own
                          * analogous case - a real, confirmed extra flag
@@ -3528,9 +3528,9 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
                         StartSceneViewFollow(actor, anim, 1);
                     }
                     {
-                        s32 flags7 = M2C_FIELD(ctx, s32 *, 4);
+                        s32 flags7 = (s32) level->flags;
                         if (!(flags7 & 0x02000000)) {
-                            M2C_FIELD(ctx, s32 *, 4) = (s32) (flags7 | 0x02000000);
+                            level->flags = (s32) (flags7 | 0x02000000);
                             M2C_FIELD(ctx, f32 *, 0x8614) = (f32) M2C_FIELD(actor, f32 *, 0x33C);
                         }
                     }
@@ -3611,26 +3611,26 @@ s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * (`&ctx[ctx[0xE]*0xA0]`) - all compile byte-identical to the current
  * form. A pure instruction-selection tie-break, not chased further.
  */
-s32 UpdateChampionPowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
+s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
 
-    if (ctx[2] == 0) {
+    if (level->phaseFrames == 0) {
         OrbitSceneViewCamera(ActivateSceneView((void *) g_scene, 0), (Vec *) (ctx + 0x324), 0);
-        *(s32 *) (ctx + 4) = (*(s32 *) (ctx + 4) & 0xBFFFFFFF) | 0x80000000;
+        level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
 
         if (*(void **) (ctx + 0x378) != NULL) {
             FreeIndexedElementArray(*(void **) (ctx + 0x378));
             *(void **) (ctx + 0x378) = NULL;
         }
 
-        *(f32 *) (ctx + 0x470) = *(f32 *) (ctx + (ctx[0xE] * 0xA0) + 0x58);
+        *(f32 *) (ctx + 0x470) = *(f32 *) (ctx + (level->activePlayer * 0xA0) + 0x58);
 
         InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
-        ctx[2] = (u8) (ctx[2] + 1);
+        level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     if (pad == NULL) {
-        if (*(f32 *) (ctx + 0x468) >= *(f32 *) (ctx + 0x710)) {
+        if (level->shotPower >= *(f32 *) (ctx + 0x710)) {
             fn_80010130((s8 *) (ctx + 0x460));
             return 3;
         }
@@ -3646,7 +3646,7 @@ s32 UpdateChampionPowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
          * mulli/add/lbz immediate-offset addressing), same class of
          * plateau this function's own +0x58 access is already flagged
          * for above. */
-        if (ctx[(ctx[0xE] * 0xA0) + 0x98] == 2) {
+        if (ctx[(level->activePlayer * 0xA0) + 0x98] == 2) {
             if (mask & 0x40) {
                 mask |= 0x100;
             }
@@ -3758,13 +3758,13 @@ s32 UpdateChampionPowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * cluster - not independently confirmed. NonMatching first pass - not
  * chased to byte parity given this function's size.
  */
-s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
     SceneView *marker;
-    u8 *ctx = (u8 *) ctx_;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+    u8 *ctx = (u8 *) level;
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[level->activePlayer];
 
-    if ((u8) M2C_FIELD(ctx, u8 *, 2) == 0) {
+    if ((u8) level->phaseFrames == 0) {
         void *channel = rec->frog;
         PlayerState *rec2;
         Actor *childA;
@@ -3772,11 +3772,11 @@ s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
 
         SetCharacterReaction(rec, 1);
 
-        rec2 = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+        rec2 = &((LevelData *) ctx)->playerStates[level->activePlayer];
         childA = rec2->frog;
         childB = rec2->catapult;
 
-        if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
+        if (!(level->flags & 1)) {
             PlaceAimTurnChildActors(rec2, childA, childB);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
             SetTargetIdAndFlag(childB, 0);
@@ -3796,13 +3796,13 @@ s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
             }
         }
 
-        M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0xC0000000);
-        M2C_FIELD(ctx, f32 *, 0x468) = (f32) 0.0f;
+        level->flags |= 0xC0000000;
+        level->shotPower = (f32) 0.0f;
         SetSlotModeFlag(ctx + 0x460, 1);
 
         {
             void *aimSlot = ActivateSceneView(scene, 0);
-            void *fieldPtr = M2C_FIELD(ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), void **, 0x24);
+            void *fieldPtr = M2C_FIELD(ctx + (level->activePlayer * 0xA0), void **, 0x24);
             SetupVec3AddPairedSingle(aimSlot, fieldPtr, 0.0f, 1.0f, 0.0f);
             OrbitSceneViewCamera(aimSlot, (Vec *) (ctx + 0x324), FALSE);
         }
@@ -3820,13 +3820,13 @@ s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
 
         M2C_FIELD(ctx, f32 *, 0x388) = (f32) 0.0f;
         M2C_FIELD(ctx, f32 *, 0x70C) = (f32) 0.0f;
-        M2C_FIELD(ctx, u8 *, 2) = (u8) (M2C_FIELD(ctx, u8 *, 2) + 1);
+        level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     if (pad == NULL) {
         s32 flags;
         M2C_FIELD(ctx, f32 *, 0x70C) = (f32) (M2C_FIELD(ctx, f32 *, 0x70C) + dt);
-        flags = M2C_FIELD(ctx, s32 *, 4);
+        flags = (s32) level->flags;
         if (!(flags & 0x1000) && (M2C_FIELD(ctx, f32 *, 0x70C) > 3.0f)) {
             return 2;
         }
@@ -3834,7 +3834,7 @@ s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
             if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
                 CollectSweepHits((MotionSweep *) (ctx + 0x300));
             }
-            M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0xFFFFDFFF);
+            level->flags &= 0xFFFFDFFF;
         }
         return -1;
     }
@@ -3848,7 +3848,7 @@ s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
 
     {
         u32 mask = pad->trg;
-        u8 playerOff = M2C_FIELD(ctx, u8 *, 0xE) * 0xA0;
+        u8 playerOff = level->activePlayer * 0xA0;
 
         if (((PlayerRecord *) (ctx + playerOff))->controlScheme == 2) {
             if (mask & 0x40) {
@@ -3875,7 +3875,7 @@ s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
                 marker = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                 PlayUISound(0x185);
-                M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
+                level->flags &= 0x7FFFFFFF;
             } else {
                 goto reset_marker;
             }
@@ -3889,7 +3889,7 @@ s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
                 OrbitSceneViewCamera(newMarker, (Vec *) (ctx + 0x324), FALSE);
                 memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
                 SetSlotModeFlag(ctx + 0x460, 1);
-                M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0x80000000);
+                level->flags |= 0x80000000;
                 goto tilt_check;
             }
             }
@@ -3908,7 +3908,7 @@ s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
 tilt_check : {
     f32 tiltX, tiltY;
 
-    if (((LevelData *) ctx)->playerStates[M2C_FIELD(ctx, u8 *, 0xE)].controlScheme == 1) {
+    if (((LevelData *) ctx)->playerStates[level->activePlayer].controlScheme == 1) {
         tiltX = pad->prevStickX;
         tiltY = pad->prevStickY;
     } else {
@@ -3975,29 +3975,29 @@ tilt_check : {
 
     {
         Vec delta;
-        Actor *field = M2C_FIELD(ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), Actor **, 0x24);
+        Actor *field = M2C_FIELD(ctx + (level->activePlayer * 0xA0), Actor **, 0x24);
 
         SubVec(&delta, &M2C_FIELD(ctx, Vec *, 0x354), &field->pos);
         M2C_FIELD(ctx, f32 *, 0x484) = ComputeDistance3D(&delta.x);
     }
 
     if (M2C_FIELD(ctx, f32 *, 0x300) > M2C_FIELD(ctx, f32 *, 0x304)) {
-        M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 2);
+        level->flags |= 2;
     } else {
-        M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0xFFFFFFFD);
+        level->flags &= 0xFFFFFFFD;
     }
 
     {
-        s32 flags = M2C_FIELD(ctx, s32 *, 4);
+        s32 flags = (s32) level->flags;
         if (flags & 1) {
             if (M2C_FIELD(ctx, f32 *, 0x484) > 4.0f) {
-                PlayerState *rec3 = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+                PlayerState *rec3 = &((LevelData *) ctx)->playerStates[level->activePlayer];
                 Actor *childA2;
                 void *childB2;
-                M2C_FIELD(ctx, s32 *, 4) = (s32) (flags & 0xFFFFFFFE);
+                level->flags = (s32) (flags & 0xFFFFFFFE);
                 childA2 = rec3->frog;
                 childB2 = rec3->catapult;
-                if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
+                if (!(level->flags & 1)) {
                     PlaceAimTurnChildActors(rec3, childA2, childB2);
                     M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) & 0xDFFFFFBF);
                     SetTargetIdAndFlag(childB2, 0);
@@ -4018,13 +4018,13 @@ tilt_check : {
                 }
             }
         } else if (M2C_FIELD(ctx, f32 *, 0x484) < 2.0f) {
-            PlayerState *rec4 = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+            PlayerState *rec4 = &((LevelData *) ctx)->playerStates[level->activePlayer];
             Actor *childA3;
             void *childB3;
-            M2C_FIELD(ctx, s32 *, 4) = (s32) (flags | 1);
+            level->flags = (s32) (flags | 1);
             childA3 = rec4->frog;
             childB3 = rec4->catapult;
-            if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
+            if (!(level->flags & 1)) {
                 PlaceAimTurnChildActors(rec4, childA3, childB3);
                 M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) & 0xDFFFFFBF);
                 SetTargetIdAndFlag(childB3, 0);
@@ -4324,7 +4324,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     M2C_FIELD(arg0, u8 *, 0x803) = (u8) (M2C_FIELD(arg0, u8 *, 0x803) + 1);
                 }
             }
-            slotRec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+            slotRec = &((LevelData *) ctx)->playerStates[arg0->activePlayer];
             ctx[0x77B] = 0;
             {
                 s8 anim = slotRec->field80;

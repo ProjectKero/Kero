@@ -58,6 +58,32 @@ def accesses(name, body):
             yield m, t, off
 
 
+def alias_accesses(alias, body):
+    """Accesses through `u8 *alias`, a byte view of a typed pointer."""
+    n = re.escape(alias)
+    pats = [
+        (r'\*\(([\w ]+? ?\*+)\) ?\(%s ?\+ ?%s\)' % (n, NUM), lambda m: (norm(m.group(1))[:-1].strip(), int(m.group(2), 0))),
+        (r'M2C_FIELD\(%s, ([\w ]+? ?\*+), %s\)' % (n, NUM), lambda m: (norm(m.group(1))[:-1].strip(), int(m.group(2), 0))),
+        (r'(?<![\w>.])%s\[%s\]' % (n, NUM), lambda m: ('u8', int(m.group(1), 0))),
+        (r'\*\(%s ?\+ ?%s\)' % (n, NUM), lambda m: ('u8', int(m.group(1), 0))),
+    ]
+    for pat, get in pats:
+        for m in re.finditer(pat, body):
+            t, off = get(m)
+            yield m, t, off
+
+
+def global_pointers():
+    out = {}
+    for p in glob.glob('include/**/*.h', recursive=True):
+        if os.path.isfile(p):
+            for t, n in re.findall(r'^extern (\w+) \*(\w+);', open(p, encoding='latin-1').read(), re.M):
+                out.setdefault(n, t)
+    return out
+
+
+GLOBALS = global_pointers()
+
 INTS = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'int': 4}
 
 
@@ -104,9 +130,18 @@ def main():
             counts = {}
             for typ, name in decls:
                 counts[name] = counts.get(name, 0) + 1
+            typed = [(typ, name) for typ, name in decls if counts[name] == 1]
+            # `u8 *a = (u8 *) b;` with b a typed local, parameter or global:
+            # accesses through `a` are accesses of b's fields
+            for a, b in re.findall(r'\bu8 \*(\w+) = \(u8 \*\) (\w+);', body):
+                if counts.get(a) != 1 or re.search(r'(?<![\w*])%s = ' % re.escape(a), body.replace('u8 *%s = ' % a, '')):
+                    continue
+                btype = next((t for t, n in typed if n == b), None)
+                if btype:
+                    typed.append((btype, (a, b)))
             seen = set()
-            for typ, name in decls:
-                if typ not in headers or name in seen or counts[name] > 1:
+            for typ, name in typed:
+                if typ not in headers or name in seen:
                     continue
                 seen.add(name)
                 if typ not in cache:
@@ -116,7 +151,11 @@ def main():
                         cache[typ] = {}
                 by_off = cache[typ]
                 body_start = s.index(body, start)
-                for m, t, off in accesses(name, body):
+                if isinstance(name, tuple):
+                    found, name = alias_accesses(name[0], body), name[1]
+                else:
+                    found = accesses(name, body)
+                for m, t, off in found:
                     write = re.match(r'\s*([-+*/|&^]?=(?!=)|\+\+|--)', body[m.end():]) is not None
                     new, kind, f = replacement(name, by_off, off, t, write)
                     if not f:

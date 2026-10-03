@@ -211,11 +211,11 @@ extern const f32 lbl_8029EA0C; /* stick-byte normalize divisor */
  * the scaled timer multiplies as `timer * const` in ours, `const * timer`
  * there.
  */
-s32 UpdateAttractModeTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *actor = g_scene->activeView;
     u32 mask = 0;
-    u8 *ctx = (u8 *) ctx_;
-    LevelData *lv = (LevelData *) ctx_;
+    u8 *ctx = (u8 *) level;
+    LevelData *lv = (LevelData *) level;
     s32 count = lv->playerCount;
     u8 *player = ctx;
 
@@ -245,7 +245,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
             void **table = *(void ***) (ctx + 0x85F8);
 
             if (table != NULL) {
-                void *entry = table[lbl_8016E7A4[ctx[0x2CE]][ctx[0x2CF]]];
+                void *entry = table[lbl_8016E7A4[level->startZone][level->aimZone]];
 
                 *(s32 **) (ctx + 0x85FC) = (s32 *) ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
                 lv->phaseFrames = 2;
@@ -326,9 +326,9 @@ s32 UpdateAttractModeTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
 s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
     u8 *slot = (u8 *) ctx;
 
-    if (slot[2] == 0) {
-        slot[2] = 1;
-        slot[0xE] = 0;
+    if (ctx->phaseFrames == 0) {
+        ctx->phaseFrames = 1;
+        ctx->activePlayer = 0;
         return 0xA;
     }
     return -1;
@@ -356,9 +356,9 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
  * its state 8. States 2 and 3 only run the clock at `ctx+0x77C`. Always
  * returns -1.
  */
-s32 UpdateAttractModeCameraPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
-    LevelData *lv = (LevelData *) ctx_;
+s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
+    LevelData *lv = (LevelData *) level;
     void *scene = g_scene;
     u8 state = lv->phaseFrames;
 
@@ -486,11 +486,11 @@ s32 UpdateAttractModeCameraPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * Retail re-reads `ctx->704`/`ctx->708` at every use; caching them in
  * locals costs an extra callee-saved register.
  */
-s32 UpdateAttractModeDialogPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
+s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
     s32 language = GetLanguage();
 
-    if (ctx[2] == 0) {
+    if (level->phaseFrames == 0) {
         *(WidgetRecord **) (ctx + 0x704) = AllocWidgetRecord(0, 0, 0x1E, 4);
         SetWidgetRecordPivot(*(WidgetRecord **) (ctx + 0x704), lbl_8029E9F8, 0.1f);
         SetWidgetRecordPosition(*(WidgetRecord **) (ctx + 0x704), 0x140, 0x140);
@@ -508,7 +508,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         (*(PadTriggerPopupRecord **) (ctx + 0x708))->flags |= 5;
-        ctx[2] = (u8) (ctx[2] + 1);
+        level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     {
@@ -835,15 +835,15 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
  * Always returns 0; the success path returns from inside its else branch,
  * the bail-out path falls through to the final return.
  */
-s32 UpdateAttractModeRetryPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
+s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
 
     if (StartNewGameSetup() == 0) {
         g_pendingStageIndex = 0;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_FRONT_END;
     } else {
-        *(s32 *) (ctx + 4) |= 0x10000000;
+        level->flags |= 0x10000000;
         return 0;
     }
 
@@ -873,9 +873,9 @@ s32 UpdateAttractModeRetryPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * Only the pool symbol names differ from retail (the pool entries are
  * `lbl_8029E9D8..EA6C` there, `@N` in ours).
  */
-s32 DispatchAttractModeAimReaction(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
-    LevelData *lv = (LevelData *) ctx_;
+s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
+    LevelData *lv = (LevelData *) level;
     PlayerState *rec = &lv->playerStates[lv->activePlayer];
     Actor *anim = rec->frog;
     Actor *child1 = rec->parts[0];
@@ -903,7 +903,7 @@ s32 DispatchAttractModeAimReaction(LevelData *ctx_, PadSlot *pad, f32 dt) {
             kind = 6;
             StartWalkerSweep(anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
             soundEvent = 0x12E;
-        } else if (*(f32 *) (ctx + 0x468) < 0.25f) {
+        } else if (level->shotPower < 0.25f) {
             lv->flags |= 0x80;
             SetCharacterReaction(rec, 4);
             kind = 4;
@@ -912,11 +912,11 @@ s32 DispatchAttractModeAimReaction(LevelData *ctx_, PadSlot *pad, f32 dt) {
         } else {
             f32 threshold = 0.98f;
 
-            if (*(s32 *) (ctx + 0x29C) == 8) {
+            if (level->pendingEvent == 8) {
                 threshold = 0.95f;
             }
-            if (*(f32 *) (ctx + 0x300) >= *(f32 *) (ctx + 0x304) && *(f32 *) (ctx + 0x468) >= threshold) {
-                *(f32 *) (ctx + 0x468) = 1.0f;
+            if (*(f32 *) (ctx + 0x300) >= *(f32 *) (ctx + 0x304) && level->shotPower >= threshold) {
+                level->shotPower = 1.0f;
                 lv->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
@@ -1173,23 +1173,23 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
  * NonMatching: retail tests the step byte as `u8` with two sign extensions
  * and leaves the raw byte in the record pointer when the step is 4 or more.
  */
-s32 UpdateAttractModePowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
-    PlayerRecord *players = (PlayerRecord *) ctx_;
+s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
+    PlayerRecord *players = (PlayerRecord *) level;
 
-    if (ctx[2] == 0) {
+    if (level->phaseFrames == 0) {
         OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), (Vec *) (ctx + 0x324), 0);
-        *(s32 *) (ctx + 4) = (*(s32 *) (ctx + 4) & 0xBFFFFFFF) | 0x80000000;
+        level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
 
         if (*(void **) (ctx + 0x378) != NULL) {
             FreeIndexedElementArray(*(void **) (ctx + 0x378));
             *(void **) (ctx + 0x378) = NULL;
         }
 
-        *(f32 *) (ctx + 0x470) = players[ctx[0xE]].preset.params[1];
+        *(f32 *) (ctx + 0x470) = players[level->activePlayer].preset.params[1];
         InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
         *(f32 *) (ctx + 0x710) = (0.05f * MTRandomFloat()) + 0.93f;
-        ctx[2] = (u8) (ctx[2] + 1);
+        level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     if (pad == NULL) {
@@ -1203,8 +1203,8 @@ s32 UpdateAttractModePowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
         }
 
         target = *(f32 *) (entry + 0x28);
-        if (*(f32 *) (ctx + 0x468) > (target - 0.02f)) {
-            *(f32 *) (ctx + 0x468) = target;
+        if (level->shotPower > (target - 0.02f)) {
+            level->shotPower = target;
             fn_80010130((s8 *) (ctx + 0x460));
             return 3;
         }
@@ -1215,7 +1215,7 @@ s32 UpdateAttractModePowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
         if (pad->trg & 0x100) {
             fn_80010130((s8 *) (ctx + 0x460));
             if (pad->held & 0x40) {
-                *(f32 *) (ctx + 0x468) = 1.0f;
+                level->shotPower = 1.0f;
             }
             return 3;
         }
@@ -1250,14 +1250,14 @@ s32 UpdateAttractModePowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
  *
  * NonMatching: register numbering only.
  */
-s32 SetupAimTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
+s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
-    LevelData *lv = (LevelData *) ctx_;
+    LevelData *lv = (LevelData *) level;
     SceneView *view;
-    u8 *ctx = (u8 *) ctx_;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+    u8 *ctx = (u8 *) level;
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[level->activePlayer];
 
-    if (ctx[2] == 0) {
+    if (level->phaseFrames == 0) {
         SceneView *aimView;
 
         SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
@@ -1269,7 +1269,7 @@ s32 SetupAimTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
         }
         RefreshAimReticle(ctx);
         lv->flags |= 0xC0000000;
-        *(f32 *) (ctx + 0x468) = kRoundDataField0x3CZero;
+        level->shotPower = kRoundDataField0x3CZero;
         SetSlotModeFlag(ctx + 0x460, 1);
         aimView = ActivateSceneView(scene, 0);
         SetupVec3AddPairedSingle(aimView, lv->playerStates[lv->activePlayer].frog, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
@@ -1284,7 +1284,7 @@ s32 SetupAimTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
         CopySceneSlotView(scene, 1, 0);
         *(f32 *) (ctx + 0x388) = kRoundDataField0x3CZero;
         *(f32 *) (ctx + 0x70C) = kRoundDataField0x3CZero;
-        ctx[2] = ctx[2] + 1;
+        level->phaseFrames = level->phaseFrames + 1;
     }
 
     if (pad == NULL) {
@@ -1334,7 +1334,7 @@ s32 SetupAimTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
                 return 2;
             }
         } else if (mask & 0x400) {
-            if (ctx[(ctx[0xE] * 0xA0) + 0x8B] > 5) {
+            if (ctx[(level->activePlayer * 0xA0) + 0x8B] > 5) {
                 PlayUISound(0x17C);
             } else {
                 StartThrowResultScreen(ctx + 0x808);
@@ -1413,10 +1413,10 @@ extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
  * NonMatching: register numbering, plus one redundant `extsb` retail does
  * when it tests the step byte twice.
  */
-s32 SetupBallisticPowerTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
+s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
-    u8 *ctx = (u8 *) ctx_;
-    LevelData *lv = (LevelData *) ctx_;
+    u8 *ctx = (u8 *) level;
+    LevelData *lv = (LevelData *) level;
     u8 *cfg;
 
     if (lv->phaseFrames == 0) {
@@ -1546,7 +1546,7 @@ s32 SetupBallisticPowerTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
             fn_800BDA6C(view);
             SetupVec3AddPairedSingle(view, child1, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
             OrbitSceneViewCamera(view, &child1->rot[2], 1);
-            *(Vec *) (ctx + 0x318) = anim->pos;
+            level->aimFrom = anim->pos;
 
             if (cfg != NULL) {
                 f32 height;
@@ -1558,8 +1558,8 @@ s32 SetupBallisticPowerTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
                 *(f32 *) (ctx + 0x358) = height;
                 *(f32 *) (ctx + 0x30C) = *(f32 *) (cfg + 0x20);
                 *(f32 *) (ctx + 0x38C) = *(f32 *) (cfg + 0x24);
-                *(f32 *) (ctx + 0x324) = *(f32 *) (cfg + 0xC);
-                *(f32 *) (ctx + 0x32C) = *(f32 *) (cfg + 0x10);
+                level->aimDir.x = *(f32 *) (cfg + 0xC);
+                level->aimDir.z = *(f32 *) (cfg + 0x10);
                 anim->rot[0].x = *(f32 *) (cfg + 0x10);
                 anim->rot[0].z = -*(f32 *) (cfg + 0xC);
                 anim->rot[2].x = *(f32 *) (cfg + 0xC);
@@ -1605,7 +1605,7 @@ s32 SetupBallisticPowerTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
                         f32 dz;
                         f32 gate;
 
-                        dz = *(f32 *) (ctx + 0x2E0) - *(f32 *) (ctx + 0x31C);
+                        dz = level->aimTarget.y - level->aimFrom.y;
                         SinCosPoly(&sinV, &cosV, -*(f32 *) (ctx + 0x30C));
                         gate = lbl_8029E9E4 * (cosV * (dist * sinV) - cosV * (dz * cosV));
                         if (gate > kRoundDataField0x3CZero) {
@@ -1642,10 +1642,10 @@ s32 SetupBallisticPowerTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
             {
                 f32 targetY;
 
-                *(f32 *) (ctx + 0x36C) = *(f32 *) (ctx + 0x2DC);
-                targetY = *(f32 *) (ctx + 0x2E0);
-                *(f32 *) (ctx + 0x370) = targetY - lbl_8029E9F4;
-                *(f32 *) (ctx + 0x374) = *(f32 *) (ctx + 0x2E4);
+                level->aimPoint.x = level->aimTarget.x;
+                targetY = level->aimTarget.y;
+                level->aimPoint.y = targetY - lbl_8029E9F4;
+                level->aimPoint.z = level->aimTarget.z;
                 *(s32 *) (ctx + 0x294) = 0;
                 ctx[0x85F2] = 0;
                 StepSceneViewFrames(view, 0x3C, ctx + 0x10000, targetY);

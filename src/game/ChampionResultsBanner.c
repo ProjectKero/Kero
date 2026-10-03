@@ -392,14 +392,14 @@ void DrawScrollingNameBannerPair(void *ctx) {
  * load, frees both blocks, asks for a frame-time reset and returns 0xA.
  * Otherwise it returns -1 (stay).
  */
-s32 TeardownChampionTexBindingCache(LevelData *ctx_, PadSlot *pad, f32 dt) {
+s32 TeardownChampionTexBindingCache(LevelData *level, PadSlot *pad, f32 dt) {
     void *entry;
     u8 *src;
-    u8 *ctx = (u8 *) ctx_;
+    u8 *ctx = (u8 *) level;
 
-    switch (ctx[2]) {
+    switch (level->phaseFrames) {
     case 0:
-        ctx[0xE] = 0;
+        level->activePlayer = 0;
         src = *(u8 **) (ctx + 0x5F0);
         *(void **) (ctx + 0x5EC) = Z_Malloc(0x68);
         entry = *(void **) (ctx + 0x5EC);
@@ -415,7 +415,7 @@ s32 TeardownChampionTexBindingCache(LevelData *ctx_, PadSlot *pad, f32 dt) {
             s32 offset = *(s32 *) (src + 4);
             FlushTextureCacheEntry(entry, src + offset, *(s32 *) (src + 8) - offset, 0);
         }
-        ctx[2] = 1;
+        level->phaseFrames = 1;
         break;
 
     case 1:
@@ -492,15 +492,15 @@ s32 TeardownChampionTexBindingCache(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * own size/local-variable count, not chased further given the function's
  * scale.
  */
-s32 UpdateChampionResultsBannerSequencer(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
+s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) level;
     u8 *scratch = *(u8 **) (ctx + 0x5EC);
 
-    switch (ctx[2]) {
+    switch (level->phaseFrames) {
     case 0: {
         u8 *rec = *(u8 **) (ctx + 0x5F0);
 
-        ctx[0xE] = 0;
+        level->activePlayer = 0;
         GetCoursePlanetIndex();
 
         *(void **) (ctx + 0x5EC) = Z_Malloc(0x68);
@@ -525,7 +525,7 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *ctx_, PadSlot *pad, f32 dt) 
             FlushTextureCacheEntry(newRec + 0x24, rec + d, e - d, 0x430);
         }
 
-        ctx[2] = 1;
+        level->phaseFrames = 1;
         SetAmbientSoundChannel(0, 0x10);
         break;
     }
@@ -535,7 +535,7 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *ctx_, PadSlot *pad, f32 dt) 
             f32 v = (*(f32 *) (scratch + 0x40) + dt) * 30.0f;
             *(f32 *) (scratch + 0x40) = v;
             if (v >= 5.0f) {
-                ctx[2] = 2;
+                level->phaseFrames = 2;
             }
         } else {
             *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
@@ -546,19 +546,19 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *ctx_, PadSlot *pad, f32 dt) 
         f32 v = (*(f32 *) (scratch + 0x50) + dt) * 30.0f;
         *(f32 *) (scratch + 0x50) = v;
         if (v >= 33.0f) {
-            ctx[2] = 3;
+            level->phaseFrames = 3;
         }
         break;
     }
 
     case 3:
         SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), (u16) (GetCoursePlanetIndex() + 0x15), 0);
-        ctx[2] = (u8) (ctx[2] + 1);
+        level->phaseFrames = (u8) (level->phaseFrames + 1);
         break;
 
     case 4:
         if (IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
-            ctx[2] = (u8) (ctx[2] + 1);
+            level->phaseFrames = (u8) (level->phaseFrames + 1);
         }
         break;
 
@@ -566,7 +566,7 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *ctx_, PadSlot *pad, f32 dt) 
         f32 v = (*(f32 *) (scratch + 0x60) + dt) * 30.0f;
         *(f32 *) (scratch + 0x60) = v;
         if (v >= 33.0f) {
-            ctx[2] = 6;
+            level->phaseFrames = 6;
             *(f32 *) (ctx + 0x70C) = 0.0f;
         }
         break;
@@ -575,7 +575,7 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *ctx_, PadSlot *pad, f32 dt) 
     case 6:
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
         if (*(f32 *) (ctx + 0x70C) >= 1.5f) {
-            ctx[2] = 7;
+            level->phaseFrames = 7;
         }
         break;
 

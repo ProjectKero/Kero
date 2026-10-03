@@ -5,6 +5,6 @@
 #include "game/GameSystem.h"
 #include "game/GameState.h"
 
-s32 TeardownChampionTexBindingCache(LevelData *ctx_, PadSlot *pad, f32 dt);
+s32 TeardownChampionTexBindingCache(LevelData *level, PadSlot *pad, f32 dt);
 
 #endif

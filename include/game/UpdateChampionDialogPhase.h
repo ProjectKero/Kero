@@ -5,6 +5,6 @@
 #include "game/GameSystem.h"
 #include "game/GameState.h"
 
-s32 UpdateChampionDialogPhase(LevelData *ctx_, PadSlot *pad, f32 dt);
+s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt);
 
 #endif

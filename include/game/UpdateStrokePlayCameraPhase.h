@@ -5,6 +5,6 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 
-s32 UpdateStrokePlayCameraPhase(LevelData *ctx_, PadSlot *pad, f32 dt);
+s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt);
 
 #endif

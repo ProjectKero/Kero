@@ -1871,7 +1871,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         return;
     }
 
-    *(Vec *) (obj + 0xec) = *(Vec *) (self + 0x38);
+    *(Vec *) (obj + 0xec) = arg0->pos;
     *(u32 *) (obj + 0) &= ~0x2000;
 
     switch (*(u8 *) (obj + 0x7a)) {
@@ -1923,7 +1923,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
 
         pos = *(Vec *) node;
-        *(Vec *) (self + 0x38) = pos;
+        arg0->pos = pos;
 
         {
             Vec vecA;
@@ -1963,9 +1963,9 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
                 NormalizeVec3Into(self + 0x5c, obj + 0xf8);
                 CrossVec(&g_unitAxes[1], (Vec *) (obj + 0xf8), (Vec *) (self + 0x44));
-                *(f32 *) (self + 0x50) = *(f32 *) (&g_unitAxes[1]);
-                *(f32 *) (self + 0x54) = g_unitAxes[1].y;
-                *(f32 *) (self + 0x58) = g_unitAxes[1].z;
+                arg0->basisRow1.x = *(f32 *) (&g_unitAxes[1]);
+                arg0->basisRow1.y = g_unitAxes[1].y;
+                arg0->basisRow1.z = g_unitAxes[1].z;
             }
         }
         break;
@@ -2005,12 +2005,12 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         u16 cursor = *(u16 *) (track + 0x7E);
 
         if (cursor >= *(u32 *) (obj + 0x2c)) {
-            *(Vec *) (self + 0x38) = *(Vec *) (obj + 0x20);
+            arg0->pos = *(Vec *) (obj + 0x20);
             *(u8 *) (obj + 0x7a) = 8;
             break;
         }
 
-        *(Vec *) (self + 0x38) = *(Vec *) (*(u8 **) (*(u8 **) (track + 0x78) + 0x14) + cursor * 0xC);
+        arg0->pos = *(Vec *) (*(u8 **) (*(u8 **) (track + 0x78) + 0x14) + cursor * 0xC);
         *(u16 *) (track + 0x7E) = cursor + 2;
 
         {
@@ -2067,7 +2067,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
         ScaleAddVec(&moved, (Vec *) (self + 0x50), wB, (Vec *) (self + 0x38));
         ScaleAddVec(&moved, (Vec *) (self + 0x5c), wA, &moved);
-        *(Vec *) (self + 0x38) = moved;
+        arg0->pos = moved;
 
         if (*(u32 *) (obj + 0) & 0x80000000U) {
             FireActorMovementEvent(arg0, *(u8 *) (obj + 0x7b));
@@ -2195,7 +2195,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             switch (diff) {
             case 0x14: {
                 u8 state = *(u8 *) (obj + 0x7a);
-                if (state != 8 && state != 7 && *(f32 *) (self + 0x3c) < lbl_8029CB24) {
+                if (state != 8 && state != 7 && arg0->pos.y < lbl_8029CB24) {
                     IncrementStickyErrorCounter();
                 }
                 break;
@@ -2204,7 +2204,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             case 0x16:
             case 0x17: {
                 u8 state = *(u8 *) (obj + 0x7a);
-                if (state != 8 && state != 7 && *(f32 *) (self + 0x3c) < lbl_8029CB28) {
+                if (state != 8 && state != 7 && arg0->pos.y < lbl_8029CB28) {
                     IncrementStickyErrorCounter();
                 }
                 break;
@@ -2214,12 +2214,12 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             case 0x1A:
             case 0x1B:
             case 0x1C:
-                if (*(f32 *) (self + 0x3c) < lbl_8029CB2C) {
+                if (arg0->pos.y < lbl_8029CB2C) {
                     nudge = 1;
                 }
                 break;
             default:
-                if (*(f32 *) (self + 0x3c) < *(f32 *) ((u8 *) g_scene->field0x1C + 0x24) - lbl_8029CB30) {
+                if (arg0->pos.y < *(f32 *) ((u8 *) g_scene->field0x1C + 0x24) - lbl_8029CB30) {
                     nudge = 1;
                 }
                 break;
@@ -2240,7 +2240,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     if (*(void **) (obj + 0x120) != NULL) {
         u8 state = *(u8 *) (obj + 0x7a);
         if (state != 0x19 && state != 0x18) {
-            ReleasePoolNode(*(void **) (self + 0xC), *(void **) (obj + 0x120));
+            ReleasePoolNode(arg0->poolBackLink, *(void **) (obj + 0x120));
             *(void **) (obj + 0x120) = NULL;
         }
     }

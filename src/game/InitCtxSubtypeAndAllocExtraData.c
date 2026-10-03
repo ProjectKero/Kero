@@ -45,8 +45,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     u8 *base = (u8 *) ctx;
     u32 size;
 
-    base[0x16] = 0xC;
-    base[0x17] = (u8) code;
+    ctx->treeState = 0xC;
+    ctx->subtype = (u8) code;
 
     switch ((u32) code) {
     case ACTOR_CODE_FF:
