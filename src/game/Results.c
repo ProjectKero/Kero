@@ -124,6 +124,7 @@
 #include "game/CharacterSelectState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/DrawChampionSceneFrame.h"
+#include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "doom/z_zone.h"
 #include "game/ConditionalHeapFree2.h"
@@ -1455,7 +1456,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800710A4
  * @note Size: 0x24C
- * @note Match: 93.38% (fuzzy)
+ * @note Match: 95.83% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
  * screen's own Z_Malloc'd 0x14D8-byte context blob (see
@@ -1556,8 +1557,7 @@ void UpdateResultsState(s32 elapsedFrames) {
                 AccumulateOptionalFloat((f32 *) scaleRecords[j], (1.0f / 30.0f));
             }
         }
-
-        UpdateTypewriterText(ctx->messageText, (1.0f / 30.0f));
+        TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
 
         trg = ctx->pads[0]->trg;
         UpdateActiveWidgetRecords(trg, (1.0f / 30.0f));
@@ -1569,6 +1569,7 @@ void UpdateResultsState(s32 elapsedFrames) {
         if (g_fadeState.phase != 0) {
             UpdateFadeState(&g_fadeState, (1.0f / 30.0f));
         }
+        UpdateTypewriterText(ctx->messageText, (1.0f / 30.0f));
     }
 
     ResetRenderState();
