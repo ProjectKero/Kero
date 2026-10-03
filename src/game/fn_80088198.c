@@ -13,20 +13,55 @@
 #include "game/AlignedMtx44.h"
 #include "game/AllocParticleTask.h"
 #include "game/AllocTask.h"
+#include "game/ParticleEffectPresets.h"
+#include "game/ParticleTask.h"
 
 /* Same 0x18 record shape as FloatUvRect: 4 f32 screen-space corners +
  * 8 trailing bytes that DrawFloatUvRectQuad reads as s16 UV halfwords
  * (the defining TU, game/sweep_data/sweep_data_8016A5F8.c, still keeps
  * them opaque bytes - its initializer values are implausible as f32s,
  * consistent with s16 UVs). */
-extern FloatUvRect lbl_8016D930[5];
 
-struct ParticleTaskKind {
-    void (*callback)(void);  /* called with no explicit args via ctr */
-    s32 (*tick)(void *, f32);
+/* One particle effect preset: its tick, the configure hook run on the new
+ * task, and the task's userData. */
+typedef struct ParticleTaskKind {
+    void (*configure)(void *task);
+    s32 (*tick)(void *task, f32 dt);
     s32 userData;
+} ParticleTaskKind;
+
+/* FloatUvRect[5]: real ARRAY SHAPE recovered via
+ * a fresh full-.text accessor search at the CALLER, fn_80088198 (two sites,
+ * 0x80088198+0x11C and +0x134): `mulli r4,r0,0x18` (24-byte stride,
+ * confirmed - not guessed) computes `base + index*0x18` before calling the
+ * landed DrawFloatUvRectQuad(record, depth); 0x78/0x18 = 5 records
+ * exactly. The first 16 bytes of each record read as 4 consistent f32
+ * screen-space corners (records 1-4 share IDENTICAL values, only record 0
+ * differs); the trailing 8 bytes are the 4 s16 texture-UV corners
+ * DrawFloatUvRectQuad feeds GXTexCoord2s16 (they read as implausible
+ * denormal floats as f32 - consistent with s16 halfwords, values 0x1800-0x4000.
+ * Same 0x18 shape as the caller's own extern (game/fn_80088198.c). */
+FloatUvRect lbl_8016D930[5] = {
+    { -0.5f, 1.0f, 0.5f, 0.0f, { 0x2200, 0x0000, 0x3200, 0x4000 } },
+    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3200, 0x0000, 0x3800, 0x1800 } },
+    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3800, 0x0000, 0x3E00, 0x1800 } },
+    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3200, 0x1800, 0x3800, 0x3000 } },
+    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3800, 0x1800, 0x3E00, 0x3000 } },
 };
-extern struct ParticleTaskKind lbl_8016D9A8[];
+
+/* The particle effect presets, by AllocParticleTask kind. */
+ParticleTaskKind lbl_8016D9A8[10] = {
+    { ConfigureRandomHeadingEffectB, TickRandomHeadingPresetB, 0 },
+    { ConfigureRandomHeadingEffect, TickRandomHeadingPreset, 0 },
+    { ConfigureInwardHalfScatterEffect, TickInwardHalfScatterPreset, 0 },
+    { ConfigureOutwardScatterEffect, TickOutwardScatterPreset, 0 },
+    { ConfigureInwardScatterEffect, TickInwardScatterPreset, 0 },
+    { ConfigurePlayerChaseEffect, TickPlayerChasePreset, 0 },
+    { ConfigureScatterEffect128Copy, TickScatterPresetCopy, 0 },
+    { ConfigureScatterEffect128, TickScatterPreset, 0 },
+    { ConfigureScatterEffect32Copy, TickScatterPresetCopy, 0 },
+    { ConfigureScatterEffect32, TickScatterPreset, 0 },
+};
 
 /**
  * @note Address: 0x80088198
@@ -87,28 +122,20 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
 /**
  * @note Address: 0x80088300
  * @note Size: 0x88
- * @note Match: 93.82% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * NonMatching: pure register-allocation tiebreak on the fnptr fetch's
- * result register (3/35-instruction residual), accepted as honest.
- *
- * `a` is dead (retail's own body overwrites r3 before ever reading
- * it). Looks up `lbl_8016D9A8[kind]`, calls `AllocTask(c, d,
- * entry->tick, entry->userData, 0x70)`, stores `e` into the returned
- * task's own +0x0 field, then invokes `entry->callback()` (a plain
- * 0-arg function pointer, only if non-NULL) before returning the
- * AllocTask result. Was previously unclaimed; no real caller (direct
- * `bl` or function-pointer table, nor a literal address reference)
- * found via static analysis - may be reached via a still-unidentified
- * indirect call, or genuinely dead code kept in the retail binary.
+ * Allocates a task of particle preset `kind` (lbl_8016D9A8) with `count`
+ * particles starting at `initPos`, attaches it to `bounds`, and runs the
+ * preset's configure hook on it. No caller has been found (a table or
+ * indirect call not yet identified, or dead code).
  */
 void *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
     void *task = AllocTask(count, initPos, lbl_8016D9A8[kind].tick, lbl_8016D9A8[kind].userData, 0x70);
 
     *(Actor **) task = bounds;
 
-    if (lbl_8016D9A8[kind].callback != NULL) {
-        lbl_8016D9A8[kind].callback();
+    if (lbl_8016D9A8[kind].configure != NULL) {
+        lbl_8016D9A8[kind].configure(task);
     }
 
     return task;

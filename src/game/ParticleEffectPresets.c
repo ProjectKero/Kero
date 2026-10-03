@@ -128,7 +128,7 @@ void ConfigureRandomHeadingEffectB(void *arg0) {
  *
  * The tick of the effect task whose particles InitRandomHeadingPresetB sets up.
  */
-s32 TickRandomHeadingPresetB(ParticleTask *task, f32 dt) {
+s32 TickRandomHeadingPresetB(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitRandomHeadingPresetB);
 }
 
@@ -193,7 +193,7 @@ void ConfigureRandomHeadingEffect(void *arg0) {
  *
  * The tick of the effect task whose particles InitRandomHeadingPreset sets up.
  */
-s32 TickRandomHeadingPreset(ParticleTask *task, f32 dt) {
+s32 TickRandomHeadingPreset(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitRandomHeadingPreset);
 }
 
@@ -269,7 +269,7 @@ void ConfigureInwardHalfScatterEffect(void *a) {
  *
  * The tick of the effect task whose particles InitInwardHalfScatterPreset sets up.
  */
-s32 TickInwardHalfScatterPreset(ParticleTask *task, f32 dt) {
+s32 TickInwardHalfScatterPreset(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitInwardHalfScatterPreset);
 }
 
@@ -347,7 +347,7 @@ void ConfigureOutwardScatterEffect(void *a) {
  *
  * The tick of the effect task whose particles InitOutwardScatterPreset sets up.
  */
-s32 TickOutwardScatterPreset(ParticleTask *task, f32 dt) {
+s32 TickOutwardScatterPreset(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitOutwardScatterPreset);
 }
 
@@ -431,7 +431,7 @@ void ConfigureInwardScatterEffect(void *a) {
  * The tick of the effect task whose particles InitInwardScatterPreset sets up.
  */
 #pragma opt_common_subs off
-s32 TickInwardScatterPreset(ParticleTask *task, f32 dt) {
+s32 TickInwardScatterPreset(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitInwardScatterPreset);
 }
 #pragma opt_common_subs reset
@@ -535,8 +535,8 @@ void ConfigurePlayerChaseEffect(void *a) {
  * The tick of the effect task whose particles InitPlayerChasePreset sets up. It puts
  * the emitter's node on the level's player first.
  */
-s32 TickPlayerChasePreset(ParticleTask *task, f32 dt) {
-    task->bounds->pos = (g_levelData->player)->pos;
+s32 TickPlayerChasePreset(void *task, f32 dt) {
+    ((ParticleTask *) task)->bounds->pos = (g_levelData->player)->pos;
     return TickPresetEmitter(task, dt, InitPlayerChasePreset);
 }
 
@@ -634,7 +634,7 @@ void ConfigureScatterEffect32Copy(void *a) {
  *
  * The tick of the effect task whose particles InitScatterPresetCopy sets up.
  */
-s32 TickScatterPresetCopy(ParticleTask *task, f32 dt) {
+s32 TickScatterPresetCopy(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitScatterPresetCopy);
 }
 
@@ -734,6 +734,6 @@ void ConfigureScatterEffect32(void *a) {
  *
  * The tick of the effect task whose particles InitScatterPreset sets up.
  */
-s32 TickScatterPreset(ParticleTask *task, f32 dt) {
+s32 TickScatterPreset(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitScatterPreset);
 }

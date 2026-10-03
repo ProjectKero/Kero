@@ -1576,7 +1576,7 @@ game/VsSetupWizard.c:
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 
 game/sweep_data/sweep_data_8016D680.c:
-	.data       start:0x8016D680 end:0x8016DA20
+	.data       start:0x8016D680 end:0x8016D930
 
 game/JpTitleState.c:
 	.text       start:0x80081D94 end:0x80082ECC
@@ -1673,6 +1673,7 @@ game/ResetLinkedActorList.c:
 
 game/fn_80088198.c:
 	.text       start:0x80088198 end:0x80088388
+	.data       start:0x8016D930 end:0x8016DA20
 	.sdata2     start:0x8029E628 end:0x8029E630
 
 game/ParticleEffectPresets.c:

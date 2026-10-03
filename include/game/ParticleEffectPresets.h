@@ -10,14 +10,14 @@
  * particle the tick starts. The records the presets fill are TaskParticles
  * seen as f32[28]. */
 
-s32 TickScatterPreset(ParticleTask *task, f32 dt);
-s32 TickScatterPresetCopy(ParticleTask *task, f32 dt);
-s32 TickPlayerChasePreset(ParticleTask *task, f32 dt);
-s32 TickInwardScatterPreset(ParticleTask *task, f32 dt);
-s32 TickOutwardScatterPreset(ParticleTask *task, f32 dt);
-s32 TickInwardHalfScatterPreset(ParticleTask *task, f32 dt);
-s32 TickRandomHeadingPreset(ParticleTask *task, f32 dt);
-s32 TickRandomHeadingPresetB(ParticleTask *task, f32 dt);
+s32 TickScatterPreset(void *task, f32 dt);
+s32 TickScatterPresetCopy(void *task, f32 dt);
+s32 TickPlayerChasePreset(void *task, f32 dt);
+s32 TickInwardScatterPreset(void *task, f32 dt);
+s32 TickOutwardScatterPreset(void *task, f32 dt);
+s32 TickInwardHalfScatterPreset(void *task, f32 dt);
+s32 TickRandomHeadingPreset(void *task, f32 dt);
+s32 TickRandomHeadingPresetB(void *task, f32 dt);
 void InitScatterPreset(void **owner, f32 *record);
 void InitScatterPresetCopy(void **owner, f32 *record);
 void InitPlayerChasePreset(void **owner, f32 *record);
