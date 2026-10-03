@@ -885,7 +885,7 @@ config.libs = [
             Object(Matching, "game/DrawQuadAtCorners.c"),
             Object(Matching, "game/DrawFloatUvRectQuad.c"),
             Object(Matching, "game/DrawQuad.c"),
-            Object(Matching, "game/sweep/sweep_800B7C14.c"),
+            Object(Matching, "game/GetActorWorldBounds.c"),
             Object(Matching, "game/ReturnThirdArg.c"),
             Object(Matching, "game/ReturnThirdArg2.c"),
             Object(Matching, "game/ReturnThirdArg3.c"),

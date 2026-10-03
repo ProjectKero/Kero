@@ -284,7 +284,7 @@ typedef struct Scene {
      * directly into the struct rather than through a pointed-to array).
      * Only index [0] is independently confirmed read back (as "pool" in
      * game/UpdateGroundProbeMovementState.c, whose own +0x8 field is a real float constant
-     * per game/sweep/sweep_800B7C14.c's "g_scene->+0x2C->+0x8"
+     * per GetActorWorldBounds's "g_scene->+0x2C->+0x8"
      * comment - i.e. 2 pointer-hops: this field's slot [0], then that
      * pointee's own +0x8). Real element count N unconfirmed - modeled
      * here as a single confirmed slot plus an explicit unconfirmed-length

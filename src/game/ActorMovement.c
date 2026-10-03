@@ -129,7 +129,7 @@
  * inferred strictly from THIS function's own real disasm at each call
  * site (registers actually populated immediately before each `bl`), not
  * independently confirmed against their own bodies. */
-#include "game/sweep_800B7C14.h"
+#include "game/GetActorWorldBounds.h"
 #include "game/AccumulateSweepAgainstFaceRecordList.h"
 #include "game/GroundPlane.h"
 #include "game/LaunchLedgeMarker.h"
@@ -2077,7 +2077,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  *
  * Resets a second accumulator to 0 and, if the pool-node list is
  * non-empty, sweeps the collision tree around `posAccum`
- * (fn_800B7C14/QueryCollisionTreeRange/AccumulateSweepAgainstFaceRecordList),
+ * (GetActorWorldBounds/QueryCollisionTreeRange/AccumulateSweepAgainstFaceRecordList),
  * each hit accumulating `hitPos - posAccum` into that accumulator and
  * advancing `posAccum` to the hit position. Looks up the final ground
  * node via FindNearestNodeAndCacheResult: if found, adopts `posAccum` as `self`'s new
@@ -2167,20 +2167,11 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             Actor *face = NULL;
 
             if (pool != NULL && *(u32 *) (pool + 8) != 0) {
-                f32 dvec[3];
-                f32 rangeOut[3];
-                /* fn_800B7C14's return (radius) is intentionally unused: its
-                 * value is real (drives dvec/the query box via side effect),
-                 * but ground-truth disasm at this call site confirms
-                 * QueryCollisionTreeRange's real prototype takes only 4 args
-                 * (see its own header/definition) - the compiled leftover in
-                 * f1 just happens to still be there going into the next
-                 * `bl` since nothing else touches a float register in
-                 * between, not a genuine 5th parameter. Verified via
-                 * rawdiff after removing the phantom arg: no regression. */
-                fn_800B7C14((f32 *) arg0, dvec, lbl_8029CAE4);
+                Vec box[2];
 
-                face = QueryCollisionTreeRange(*(void **) (pool + 8), dvec, rangeOut, 0);
+                GetActorWorldBounds(arg0, box, lbl_8029CAE4);
+
+                face = QueryCollisionTreeRange(*(void **) (pool + 8), &box[0].x, &box[1].x, 0);
 
                 while (face != NULL) {
                     Vec hitPos;

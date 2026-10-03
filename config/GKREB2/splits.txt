@@ -1183,7 +1183,7 @@ game/SweepCollision.c:
 game/sweep_data/sweep_data_8024FE70.c:
 	.data       start:0x8024FE70 end:0x8024FFF0
 
-game/sweep/sweep_800B7C14.c:
+game/GetActorWorldBounds.c:
 	.text       start:0x800B7C14 end:0x800B7C90
 
 game/ReturnThirdArg.c:
