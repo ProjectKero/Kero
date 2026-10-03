@@ -268,6 +268,12 @@ typedef struct {
 #include "game/OpForwardValueToDestField0x10_3.h"
 #include "game/MathConstants.h"
 
+/* The actor in a script's 1-based actor slot. */
+static inline Actor *ActorInSlot(s32 slot) {
+    return g_actorTable[slot - 1];
+}
+
+
 /**
  * @note Address: 0x8002C040
  * @note Size: 0x24
@@ -2060,7 +2066,7 @@ void OpForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D880
  * @note Size: 0x5C
- * @note Match: 87.96% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 340 of the 508-entry g_actorEventOpcodeTable dispatch table.
  * Looks up g_actorTable[stack[-2]-1] and g_actorTable[stack[-3]-1] (same
@@ -2069,21 +2075,11 @@ void OpForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
  * (no int->float conversion - a raw bit reinterpret, same idiom as
  * game/ActorEventHandlerCluster_8002DC24.c) to InitActorCode2D, storing its return
  * into record->result.
- *
- * NOT byte-matched (14 words differ, all register-allocation/scheduling:
- * retail evaluates the stack[-3] table lookup into a scratch register
- * before the stack[-2] one, feeding table's own base register (r6) from
- * a single `lis`; this compile's -O4 register allocator makes the
- * opposite choice regardless of source statement order - tried explicit
- * temp variables in retail's own evaluation order, no change). Real
- * logic/values are correct; not chased further, same class as other
- * -O4 register-scheduling residuals in this project.
  */
 void OpInitActorCode2D(ActorEventRecord *record, void *stack) {
-
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) InitActorCode2D(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-1]);
+    record->result = (s32) InitActorCode2D(ActorInSlot(argStack[-2]), ActorInSlot(argStack[-3]), *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -2240,23 +2236,17 @@ void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DAEC
  * @note Size: 0x70
- * @note Match: 79.71% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Looks up 4 consecutive table entries g_actorTable[stack[-N]-1] for
  * N=4..1 and forwards all 4 to InitSwitch, storing its return into
  * record->result.
- *
- * NOT byte-matched (19 words, all register-allocation/scheduling):
- * retail computes the first call argument into a scratch register and
- * `mr`s it into r3 at the end; this compile's -O4 allocator puts it
- * directly into r3 up front instead - same residual class as
- * game/ActorEventHandlerCluster_8002D488.c.
  */
 void OpInitSwitch(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
+    Actor *a = ActorInSlot(argStack[-4]);
 
-    record->result = (s32) InitSwitch(g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1],
-                                  g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
+    record->result = (s32) InitSwitch(a, ActorInSlot(argStack[-3]), ActorInSlot(argStack[-2]), ActorInSlot(argStack[-1]));
 }
 
 /**
@@ -3247,41 +3237,34 @@ void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E9E8
  * @note Size: 0x74
- * @note Match: 77.07% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards g_actorTable[stack[-4]-1] (or 0 if stack[-4]<0),
  * g_actorTable[stack[-3]-1], g_actorTable[stack[-2]-1], and stack[-1]
  * as a float to LinkActorPair. No result stored.
- *
- * NOT byte-matched (22 words): retail's branch polarity for the
- * stack[-4]<0 test and register scheduling for the later table lookups
- * both differ from this compile (tried both a ternary and an explicit
- * if/else - identical codegen either way, so this is -O4's own branch-
- * layout heuristic, not a source-level phrasing issue). Logic/values
- * are correct.
  */
 void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    Actor *a = (argStack[-4] >= 0) ? g_actorTable[argStack[-4] - 1] : 0;
+    Actor *a = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
+    Actor *b = ActorInSlot(argStack[-3]);
 
-    LinkActorPair(a, g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], *(f32 *) &argStack[-1]);
+    LinkActorPair(a, b, ActorInSlot(argStack[-2]), *(f32 *) &argStack[-1]);
 }
 
 /**
  * @note Address: 0x8002EA5C
  * @note Size: 0x74
- * @note Match: 77.07% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, same target
- * LinkActorPair - a different g_actorEventOpcodeTable slot with the
- * exact same handler logic. Same NOT-byte-matched register/branch-
- * scheduling residual as that file.
+ * The same handler as OpForwardThreeLookupsOneFloatClampNegative1, in a
+ * different g_actorEventOpcodeTable slot.
  */
 void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    Actor *a = (argStack[-4] >= 0) ? g_actorTable[argStack[-4] - 1] : 0;
+    Actor *a = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
+    Actor *b = ActorInSlot(argStack[-3]);
 
-    LinkActorPair(a, g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], *(f32 *) &argStack[-1]);
+    LinkActorPair(a, b, ActorInSlot(argStack[-2]), *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -3417,18 +3400,16 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EC60
  * @note Size: 0x5C
- * @note Match: 68.91% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1]+0x38
  * to InitActorCode29, storing its return into record->result.
- *
- * NOT byte-matched (19 words, all register-allocation/scheduling) -
- * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpInitSwitch.c.
  */
 void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
+    Actor *source = ActorInSlot(argStack[-2]);
 
-    record->result = (s32) InitActorCode29(g_actorTable[argStack[-2] - 1], &g_actorTable[argStack[-1] - 1]->pos);
+    record->result = (s32) InitActorCode29(source, &ActorInSlot(argStack[-1])->pos);
 }
 
 /**
@@ -3508,18 +3489,17 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002ED9C
  * @note Size: 0x58
- * @note Match: 72.64% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1] to
  * InitActorCode0D, storing its return into record->result.
- *
- * NOT byte-matched (17 words, all register-allocation/scheduling) -
- * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpInitSwitch.c.
  */
 void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) InitActorCode0D(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
+    Actor *source = ActorInSlot(argStack[-2]);
+
+    record->result = (s32) InitActorCode0D(source, ActorInSlot(argStack[-1]));
 }
 
 /**
@@ -3622,29 +3602,18 @@ void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EFD0
  * @note Size: 0x80
- * @note Match: 70.28% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Appends to g_motionTrailBuffer's `entryKinds`/`entryTimes`/
- * `entryCount` triple (see include/game/MotionTrailBuffer.h):
- * g_actorTable[stack[-2]-1]'s own +0x14 field is written into
- * `entryKinds`, and 0.033333335f * (f32) stack[-1] into the parallel
- * `entryTimes`, both indexed by `entryCount`, which is then
- * incremented. Retail re-reads the counter fresh at each use rather
- * than caching its value (matches this file's own structure).
- *
- * NOT byte-matched (21 words, down from 27 once the counter was
- * re-read instead of cached): remaining diffs are -O4 instruction
- * scheduling around the two global-base computations, same residual
- * class as game/ActorEventHandlerCluster_8002D488.c.
+ * Appends an entry to g_motionTrailBuffer: the slot-stack[-2] actor's
+ * param2 as its kind and stack[-1] frames (at 1/30 s) as its time.
  */
 void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u16 *counterPtr = &g_motionTrailBuffer.entryCount;
     Actor *ptr = g_actorTable[argStack[-2] - 1];
 
-    g_motionTrailBuffer.entryKinds[*counterPtr] = ptr->param2;
-    g_motionTrailBuffer.entryTimes[*counterPtr] = (1.0f / 30.0f) * (f32) argStack[-1];
-    *counterPtr = *counterPtr + 1;
+    g_motionTrailBuffer.entryKinds[g_motionTrailBuffer.entryCount] = ptr->param2;
+    g_motionTrailBuffer.entryTimes[g_motionTrailBuffer.entryCount] = (1.0f / 30.0f) * (f32) argStack[-1];
+    g_motionTrailBuffer.entryCount++;
 }
 
 /**
