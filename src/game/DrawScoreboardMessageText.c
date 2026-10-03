@@ -19,7 +19,6 @@
 #include "game/MathConstants.h"
 
 
-extern s32 lbl_8016A328[]; /* per-language string table, real shape unconfirmed */
 extern void *lbl_8016A384[]; /* per-language pointer table, real shape unconfirmed */
 /* Real .data blob (font-atlas glyph/quad layout table) - shape not
  * independently confirmed, kept as raw offset casts from its own base
@@ -125,7 +124,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(0x7C, 0xB, 0x93, 4, 0x128, 0xB, 0x10B, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A328[GetLanguage()], 0x12, 196.0f, 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, lbl_8016A328[GetLanguage()], 0x12, 196.0f, 11.0f, 1.0f);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
