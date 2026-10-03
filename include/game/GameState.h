@@ -1224,7 +1224,7 @@ typedef struct LevelData {
     struct IndexedElementArray *aimTrail; /* 0x480: the aim trail's points */
     f32 aimDistance;            /* 0x484: from the aim to the target, which locks below a threshold */
     u8 pad488[0x5EC - 0x488];
-    void *bannerTexCache;       /* 0x5EC: the results banner's 0x68-byte texture binding cache */
+    struct ChampionBanner *bannerTexCache; /* 0x5EC: the results banner's textures and timers */
     void *bannerTexData;        /* 0x5F0: the data it is built from */
     u8 pad5F4[0x704 - 0x5F4];
     struct WidgetRecord *messageWidget; /* 0x704 */

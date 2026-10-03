@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CharacterNameTable.h"
 #include "game/GameState.h"
+#include "game/ChampionResultsBanner.h"
 #include "game/DrawScrollingNameBannerPair.h"
 #include "game/Message.h"
 #include "game/DrawQuad.h"
@@ -150,9 +151,9 @@ s32 GetEndingStateByte(void) {
  * this in the binary, suggesting an ending-screen context.
  */
 void DrawBoundTextureQuad(void *ctx) {
-    void *sub = *(void **) ((u8 *) ctx + 0x5EC);
+    ChampionBanner *banner = ((LevelData *) ctx)->bannerTexCache;
 
-    BindTextTexture(*(s32 *) ((u8 *) sub + 8));
+    BindTextTexture(banner->textures[0].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -233,7 +234,7 @@ void DrawBoundTextureQuad(void *ctx) {
  */
 void DrawScrollingNameBannerPair(void *ctx) {
     u8 *c = (u8 *) ctx;
-    u8 *widget = *(u8 **) (c + 0x5EC);
+    ChampionBanner *widget = ((LevelData *) c)->bannerTexCache;
     f32 progress;
     f32 ratio;
     u8 rank2;
@@ -244,14 +245,14 @@ void DrawScrollingNameBannerPair(void *ctx) {
         return;
     }
 
-    BindTextTexture(*(s32 *) (widget + 8));
+    BindTextTexture(widget->textures[0].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
     DrawQuad(&lbl_80173040, 1);
 
-    BindTextTexture(*(s32 *) (widget + 0x14));
+    BindTextTexture(widget->textures[1].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -265,7 +266,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
     params = &g_levelTransitionParams;
     rank2 = params->players[1].id;
 
-    progress = 30.0f * *(f32 *) (widget + 0x40);
+    progress = 30.0f * widget->slideTime;
     if (progress < 5.0f) {
         ratio = 1.0f - (progress / 5.0f);
         DrawFloatUvRectQuadOffsetX(&lbl_80173050[params->players[0].id], 1.0f, -225.0f * ratio);
@@ -275,7 +276,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
         DrawFloatUvRectQuad(&lbl_80173050[rank2], 1.0f);
     }
 
-    progress = 30.0f * *(f32 *) (widget + 0x50);
+    progress = 30.0f * widget->bounceTime;
     if (progress > 20.0f) {
         /* A local copy, scaled about its center by the bounce. */
         FloatUvRect box = lbl_80173200[0];
@@ -304,13 +305,13 @@ void DrawScrollingNameBannerPair(void *ctx) {
             }
         }
         if (!skip) {
-            BindTextTexture(*(s32 *) (widget + 0x20));
+            BindTextTexture(widget->textures[2].boundIndex);
             FlushChannelState();
             DrawFloatUvRectQuad(&box, 1.0f);
         }
     }
 
-    progress = 30.0f * *(f32 *) (widget + 0x60);
+    progress = 30.0f * widget->field60;
     if (progress > 20.0f) {
         /* pair[0]/pair[1] is a SEPARATE local 2-float struct (real value,
          * real constant) passed BY POINTER as DrawTextScaledAbout's own 1st arg -
@@ -363,7 +364,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
          * live in the separate u32 lbl_80166268 table (not read here). */
         u8 byteVal = lbl_80166248[lang1 * 5 + idx];
         s32 lang2 = GetLanguage();
-        fn_800A1BE0(*(ScaleRecord **) (c + 0x85F4), widget + 0x24,
+        fn_800A1BE0(*(ScaleRecord **) (c + 0x85F4), &widget->textures[3],
                     lbl_801661D0[lang2 * 5 + idx], byteVal, 1.0f);
     }
 }
@@ -374,7 +375,6 @@ void DrawScrollingNameBannerPair(void *ctx) {
  * only reflects the callee's own body, which never reads r5; every real
  * caller still passes it). */
 #include "game/FlushMessageTextureCacheEntry.h"
-#include "game/ChampionResultsBanner.h"
 
 /* real 1-arg signature confirmed via this call site - not yet independently decompiled */
 
@@ -440,27 +440,17 @@ s32 TeardownChampionTexBindingCache(LevelData *level, PadSlot *pad, f32 dt) {
  *
  * `g_championStateHandlers`'s own state 8 - Champion mode's real "results
  * banner" sequencer (called `(ctx, dt)`), dispatched via its own internal
- * 8-entry jump table (`jumptable_80173390`, already a landed data object
- * in game/sweep_data/sweep_data_8016F3C0.c) on `ctx->2`. `ctx->5EC`
- * (cached once at function entry into a local, matching retail's own
- * real register allocation - every sub-state below that touches it reads
- * the SAME cached value, not a fresh reload) is a small 0x68-byte scratch
- * record built in state 0.
+ * 8-entry jump table (`jumptable_80173390`) on phaseFrames. The level's
+ * bannerTexCache (a ChampionBanner, built in state 0) is read once at
+ * entry, as retail does.
  *
- * - State 0: resets `ctx->E`, allocates+zeroes the 0x68-byte scratch
- *   record (freeing `ctx->5F0` and bailing with 0xA on OOM), then copies
- *   4 variable-length regions out of `ctx->5F0`'s own record (byte spans
- *   `[+4,+8)`/`[+8,+0xC)`/`[+0xC,+0x10)`/`[+0x10,+0x14)`) into 4 fixed
- *   offsets of the new scratch record (`+0`/`+0x18`/`+0xC`/`+0x24`, in
- *   that exact non-linear order - confirmed via disasm, not a
- *   transcription slip) via `FlushTextureCacheEntry`, starts
- *   ambient sound channel 0x10, and advances to state 1.
- * - State 1/2/5: each is a 2-phase "wait out a timer, then track a decay
- *   toward zero until it drops below a threshold" gate on 3 different
- *   scratch-record float fields (`+0x40`/`+0x50`/`+0x60`) - real spring-
- *   decay math (`value = (value + dt) * 30.0f`, compared against
- *   a per-field threshold), advancing to state 2/3/6 respectively once
- *   its own field settles.
+ * - State 0: resets activePlayer, allocates and zeroes the banner
+ *   (freeing bannerTexData and bailing with 0xA on OOM), then loads its
+ *   four textures from four spans of bannerTexData, in the order 0, 2, 1,
+ *   3, starts ambient sound channel 0x10 and advances to state 1.
+ * - State 1/2/5: each runs one of the banner's timers (slideTime,
+ *   bounceTime, field60) as `value = (value + dt) * 30.0f` until it passes
+ *   its threshold, advancing to state 2/3/6.
  * - State 3: calls `GetCoursePlanetIndex()` (0-arg, return value truncated into
  *   `SetScaleRecordType`'s own `u16` 2nd arg after adding 0x15) then
  *   `SetScaleRecordType` on the level's own "resolved course handle"
@@ -494,7 +484,7 @@ s32 TeardownChampionTexBindingCache(LevelData *level, PadSlot *pad, f32 dt) {
  */
 s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) level;
-    u8 *scratch = level->bannerTexCache;
+    ChampionBanner *banner = level->bannerTexCache;
 
     switch (level->phaseFrames) {
     case 0: {
@@ -512,17 +502,17 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
 
         memset(level->bannerTexCache, 0, 0x68);
         {
-            u8 *newRec = level->bannerTexCache;
+            ChampionBanner *newRec = level->bannerTexCache;
             s32 a = *(s32 *) (rec + 4);
             s32 b = *(s32 *) (rec + 8);
             s32 c = *(s32 *) (rec + 0xC);
             s32 d = *(s32 *) (rec + 0x10);
             s32 e = *(s32 *) (rec + 0x14);
 
-            FlushTextureCacheEntry(newRec, rec + a, b - a, 0);
-            FlushTextureCacheEntry(newRec + 0x18, rec + b, c - b, 0x430);
-            FlushTextureCacheEntry(newRec + 0xC, rec + c, d - c, 0x430);
-            FlushTextureCacheEntry(newRec + 0x24, rec + d, e - d, 0x430);
+            FlushTextureCacheEntry(&newRec->textures[0], rec + a, b - a, 0);
+            FlushTextureCacheEntry(&newRec->textures[2], rec + b, c - b, 0x430);
+            FlushTextureCacheEntry(&newRec->textures[1], rec + c, d - c, 0x430);
+            FlushTextureCacheEntry(&newRec->textures[3], rec + d, e - d, 0x430);
         }
 
         level->phaseFrames = 1;
@@ -532,8 +522,8 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
 
     case 1:
         if (level->phaseTime >= 0.5f) {
-            f32 v = (*(f32 *) (scratch + 0x40) + dt) * 30.0f;
-            *(f32 *) (scratch + 0x40) = v;
+            f32 v = (banner->slideTime + dt) * 30.0f;
+            banner->slideTime = v;
             if (v >= 5.0f) {
                 level->phaseFrames = 2;
             }
@@ -543,8 +533,8 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
         break;
 
     case 2: {
-        f32 v = (*(f32 *) (scratch + 0x50) + dt) * 30.0f;
-        *(f32 *) (scratch + 0x50) = v;
+        f32 v = (banner->bounceTime + dt) * 30.0f;
+        banner->bounceTime = v;
         if (v >= 33.0f) {
             level->phaseFrames = 3;
         }
@@ -563,8 +553,8 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
         break;
 
     case 5: {
-        f32 v = (*(f32 *) (scratch + 0x60) + dt) * 30.0f;
-        *(f32 *) (scratch + 0x60) = v;
+        f32 v = (banner->field60 + dt) * 30.0f;
+        banner->field60 = v;
         if (v >= 33.0f) {
             level->phaseFrames = 6;
             level->phaseTime = 0.0f;
