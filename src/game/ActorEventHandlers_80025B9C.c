@@ -963,7 +963,8 @@ void ForwardArraySlotField0x9C(ActorEventRecord *owner, void *stack) {
  * rather than a plain word read. Real struct/field names unconfirmed.
  */
 void OpReadSoundEngineField(ActorEventRecord *record, void *stack) {
-    u8 *snd = (u8 *) g_currentSaveSlot;
+    SaveSlotData *slot = g_currentSaveSlot;
+    u8 *snd = (u8 *) slot;
 
     record->result = 0;
     if (snd == NULL) {
@@ -972,19 +973,19 @@ void OpReadSoundEngineField(ActorEventRecord *record, void *stack) {
 
     switch (((s32 *) stack)[-1]) {
     case 0:
-        record->result = snd[0x3A];
+        record->result = slot->progress;
         break;
     case 1:
         record->result = snd[0x3B] + (snd[0x3C] << 8) + (snd[0x3D] << 16);
         break;
     case 2:
-        record->result = snd[0x40];
+        record->result = slot->worldMask;
         break;
     case 3:
-        record->result = snd[0x41];
+        record->result = slot->courseHole;
         break;
     case 4:
-        record->result = *(s32 *) (snd + 0x70);
+        record->result = slot->money;
         break;
     }
 }
@@ -5583,12 +5584,13 @@ void OpRequestEndingTransition(ActorEventRecord *record, void *stack) {
  */
 void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *state = (u8 *) g_currentSaveSlot;
+    SaveSlotData *slot = g_currentSaveSlot;
+    u8 *state = (u8 *) slot;
     s32 key;
     s32 raw = stack[-1];
     key = raw + 1;
 
-    if (state[6] == key) {
+    if (slot->unk6 == key) {
         dest->result = 3;
         return;
     }

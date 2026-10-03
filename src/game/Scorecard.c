@@ -735,7 +735,7 @@ void InitScorecardState(void) {
     }
 
     /* CORRECTED 2026-09-06: ground-truth disasm shows this whole block is
-     * fully unrolled straight-line code with `snd[0x41]` (the current
+     * fully unrolled straight-line code with `slot->courseHole` (the current
      * hole index) re-read fresh before EVERY store, never cached into a
      * local - the previous pass's `holeIndex`/`result` locals and the
      * 2 `for(i<4)` loops were a logically-equivalent but structurally
@@ -746,13 +746,14 @@ void InitScorecardState(void) {
      * test, matching retail's real single-comparison shape. Also,
      * retail never materializes p0Hist/p1Hist as separate base
      * pointers - every access is a fresh `g_levelTransitionParams[fixed
-     * offset]` (reset block) or `g_levelTransitionParams[snd[0x41] +
+     * offset]` (reset block) or `g_levelTransitionParams[slot->courseHole +
      * fixed offset]` (comparison-result block, index computed fresh
      * each time, not cached either) directly off the ONE shared array. */
     if (ctx->viewMode != 0) {
-        u8 *snd = (u8 *) g_currentSaveSlot;
+        SaveSlotData *slot = g_currentSaveSlot;
+        u8 *snd = (u8 *) slot;
 
-        if (snd[0x41] == 0) {
+        if (slot->courseHole == 0) {
             g_levelTransitionParams.players[0].holeResults[0] = 0; g_levelTransitionParams.players[1].holeResults[0] = 0;
             g_levelTransitionParams.players[0].holeResults[1] = 0; g_levelTransitionParams.players[1].holeResults[1] = 0;
             g_levelTransitionParams.players[0].holeResults[2] = 0; g_levelTransitionParams.players[1].holeResults[2] = 0;
@@ -760,14 +761,14 @@ void InitScorecardState(void) {
         }
 
         if (*(u32 *) &g_levelTransitionParams.players[0].score == *(u32 *) &g_levelTransitionParams.players[1].score) {
-            g_levelTransitionParams.players[0].holeResults[snd[0x41]] = 0;
-            g_levelTransitionParams.players[1].holeResults[snd[0x41]] = 0;
+            g_levelTransitionParams.players[0].holeResults[slot->courseHole] = 0;
+            g_levelTransitionParams.players[1].holeResults[slot->courseHole] = 0;
         } else if (*(u32 *) &g_levelTransitionParams.players[0].score > *(u32 *) &g_levelTransitionParams.players[1].score) {
-            g_levelTransitionParams.players[0].holeResults[snd[0x41]] = 1;
-            g_levelTransitionParams.players[1].holeResults[snd[0x41]] = -1;
+            g_levelTransitionParams.players[0].holeResults[slot->courseHole] = 1;
+            g_levelTransitionParams.players[1].holeResults[slot->courseHole] = -1;
         } else {
-            g_levelTransitionParams.players[0].holeResults[snd[0x41]] = -1;
-            g_levelTransitionParams.players[1].holeResults[snd[0x41]] = 1;
+            g_levelTransitionParams.players[0].holeResults[slot->courseHole] = -1;
+            g_levelTransitionParams.players[1].holeResults[slot->courseHole] = 1;
         }
 
         ctx->holeIcons[0][0] = (u8) (g_levelTransitionParams.players[0].holeResults[0] + 1); ctx->holeIcons[1][0] = (u8) (g_levelTransitionParams.players[1].holeResults[0] + 1);

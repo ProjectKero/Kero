@@ -83,6 +83,7 @@ def global_pointers():
 
 
 GLOBALS = global_pointers()
+LOCAL_NAMES = {'LevelData': 'level', 'SaveSlotData': 'slot'}
 
 INTS = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'int': 4}
 
@@ -138,7 +139,15 @@ def main():
                     continue
                 btype = next((t for t, n in typed if n == b), None)
                 if btype:
-                    typed.append((btype, (a, b)))
+                    typed.append((btype, (a, b, None)))
+                elif b in GLOBALS:
+                    # name the global's value in a typed local first:
+                    # reading the global itself again after a call would
+                    # change the code
+                    t = GLOBALS[b]
+                    local = LOCAL_NAMES.get(t, t[0].lower() + t[1:])
+                    if not re.search(r'\b%s\b' % local, params + body):
+                        typed.append((t, (a, local, b)))
             seen = set()
             for typ, name in typed:
                 if typ not in headers or name in seen:
@@ -151,10 +160,13 @@ def main():
                         cache[typ] = {}
                 by_off = cache[typ]
                 body_start = s.index(body, start)
+                glob_src = None
                 if isinstance(name, tuple):
-                    found, name = alias_accesses(name[0], body), name[1]
+                    alias, name, glob_src = name
+                    found = alias_accesses(alias, body)
                 else:
                     found = accesses(name, body)
+                rewritten = 0
                 for m, t, off in found:
                     write = re.match(r'\s*([-+*/|&^]?=(?!=)|\+\+|--)', body[m.end():]) is not None
                     new, kind, f = replacement(name, by_off, off, t, write)
@@ -165,6 +177,11 @@ def main():
                     print('%s:%d %s %s->%s (%s) via %s' % (p, line, kind, name, f[0], f[1], t))
                     if apply and new:
                         edits.append((body_start + m.start(), body_start + m.end(), new))
+                        rewritten += 1
+                if glob_src and rewritten:
+                    d = re.search(r'^([ \t]*)u8 \*%s = \(u8 \*\) %s;' % (re.escape(alias), re.escape(glob_src)), body, re.M)
+                    edits.append((body_start + d.start(), body_start + d.end(),
+                                  '%s%s *%s = %s;\n%su8 *%s = (u8 *) %s;' % (d.group(1), typ, name, glob_src, d.group(1), alias, name)))
         if edits:
             for a, b, r in sorted(edits, reverse=True):
                 s = s[:a] + r + s[b:]

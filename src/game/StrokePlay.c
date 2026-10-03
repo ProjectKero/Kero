@@ -331,7 +331,8 @@ u8 lbl_8016E4F0[32] = {
  * loop's trip count.
  */
 void ExitLevelStateStrokePlay(void) {
-    u8 *ctx = (u8 *) g_levelData;
+    LevelData *level = g_levelData;
+    u8 *ctx = (u8 *) level;
     LevelTransitionParams *params;
     s32 count;
     s32 j;
@@ -340,7 +341,7 @@ void ExitLevelStateStrokePlay(void) {
     ReleasePlayerParticleItems((u8 *) g_levelData, (s32) g_scene);
 
     params = &g_levelTransitionParams;
-    for (j = 0; j < (s32) ctx[0xC]; j++) {
+    for (j = 0; j < (s32) level->playerCount; j++) {
         PlayerState *player = &((LevelData *) ctx)->playerStates[j];
 
         params->players[j].score = player->score;
@@ -356,11 +357,11 @@ void ExitLevelStateStrokePlay(void) {
         s32 *timeOut = params->time;
         s8 *rankOut = params->rank;
 
-        for (count = 0; count < (s32) ctx[0xC]; count++) {
+        for (count = 0; count < (s32) level->playerCount; count++) {
             PlayerState *player0 = &((LevelData *) ctx)->playerStates[0];
             s32 k;
 
-            for (k = 0; k < (s32) ctx[0xC]; k++) {
+            for (k = 0; k < (s32) level->playerCount; k++) {
                 if (player0->finished == 0) {
                     *rankOut = player0->character;
                     *timeOut = player0->score;
@@ -1515,7 +1516,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) level;
     LevelData *lv = (LevelData *) level;
     Scene *scene = g_scene;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[level->activePlayer]; /* live for the whole function (kept in r30 by retail) */
+    PlayerState *rec = &level->playerStates[level->activePlayer]; /* live for the whole function (kept in r30 by retail) */
     u8 resolve = 0;
 
     switch (g_strokePlayThrowKind) {
@@ -2170,7 +2171,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (pad == NULL || ctx[1] != 1 || (pad->trg & 0x100)) {
+    if (pad == NULL || level->prevSubState != 1 || (pad->trg & 0x100)) {
         return 1;
     }
 
@@ -2313,7 +2314,8 @@ done:
  * end, not a missing/wrong call.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
-    u8 *ctx = (u8 *) g_levelData;
+    LevelData *level = g_levelData;
+    u8 *ctx = (u8 *) level;
     LevelPhaseHandler *table = g_strokePlayPhaseHandlers;
     s32 i;
 
@@ -2335,7 +2337,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         Nop_8000B67C(*(PadSlot **) (ctx + 0x2C4));
         Nop_8000B67C(*(PadSlot **) (ctx + 0x2C8));
 
-        activeSlot = ((LevelData *) ctx)->playerStates[ctx[0xE]].padSlotIndex;
+        activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
         activePad = (activeSlot == -1) ? NULL : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
 
         if (ctx[0x8618] == 0) {
@@ -2343,7 +2345,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 s32 newState;
 
                 if (activeSlot == -1) {
-                    newState = table[ctx[0]]((LevelData *) ctx, NULL, 0.033333335f);
+                    newState = table[level->subState]((LevelData *) ctx, NULL, 0.033333335f);
                 } else if (GetActiveWidgetRecordMask() != 0) {
                     /* Temporarily zero the active pad's own held/trg fields
                      * for the duration of this ONE call only (saved before,
@@ -2355,24 +2357,24 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
                     activePad->trg = 0;
                     activePad->held = 0;
-                    newState = table[ctx[0]]((LevelData *) ctx, activePad, 0.033333335f);
+                    newState = table[level->subState]((LevelData *) ctx, activePad, 0.033333335f);
 
                     activePad->held = savedHeld;
                     activePad->trg = savedTrg;
                 } else {
-                    newState = table[ctx[0]]((LevelData *) ctx, activePad, 0.033333335f);
+                    newState = table[level->subState]((LevelData *) ctx, activePad, 0.033333335f);
                 }
 
-                if (newState >= 0 && newState != ctx[0]) {
-                    ctx[1] = ctx[0];
-                    ctx[0] = (u8) newState;
-                    *(s8 *) (ctx + 2) = 0;
+                if (newState >= 0 && newState != level->subState) {
+                    level->prevSubState = level->subState;
+                    level->subState = (u8) newState;
+                    level->phaseFrames = 0;
                     *(f32 *) (ctx + 0x70C) = 0.0f;
                 }
 
                 UpdateSlotModeIntegrator(ctx + 0x460, 0.033333335f);
 
-                if (*(u32 *) (ctx + 4) & 0x40000000) {
+                if (level->flags & 0x40000000) {
                     f32 t = *(f32 *) (ctx + 0x384) - 0.02f;
                     *(f32 *) (ctx + 0x384) = t;
                     if (t < 0.0f) {
@@ -2437,8 +2439,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
-    if (ctx[0] >= 1 && ctx[0] < 5) {
-        PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+    if (level->subState >= 1 && level->subState < 5) {
+        PlayerState *player = &level->playerStates[level->activePlayer];
         g_scene->focusNode = player->frog;
     } else {
         g_scene->focusNode = NULL;
@@ -2450,7 +2452,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     DrawPlayerParticleItems(ctx, g_scene);
     DrawLevelSlotHighlights(ctx, (s32) g_scene);
 
-    if (*(u32 *) (ctx + 4) & 0x40000000) {
+    if (level->flags & 0x40000000) {
         void *trail = *(void **) (ctx + 0x480);
         f32 t;
 
@@ -2461,7 +2463,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             *(s32 *) ((u8 *) trail + 8) = 0;
         }
 
-        if (*(u32 *) (ctx + 4) & 3) {
+        if (level->flags & 3) {
             t = *(f32 *) (ctx + 0x450);
             if (t < 1.0f) {
                 t = t + 0.033333335f;
@@ -2471,7 +2473,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 *(f32 *) (ctx + 0x450) = t;
             }
 
-            if (*(u32 *) (ctx + 4) & 2) {
+            if (level->flags & 2) {
                 *(f32 *) (ctx + 0x440) = 1.0f;
                 *(f32 *) (ctx + 0x444) = 0.0f;
                 *(f32 *) (ctx + 0x448) = 0.0f;
@@ -2513,7 +2515,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
             DrawChampionTrailMarkerDecal(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, 1.0f);
         }
-        DrawChampionAimRibbon(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
+        DrawChampionAimRibbon(ctx + 0x300, (level->flags >> 1) & 1);
     }
 
     DrawCameraTargetBillboard(ctx, g_scene);
@@ -2525,7 +2527,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
 
-    if (ctx[0] == 7) {
+    if (level->subState == 7) {
         DrawAttractModeThrowMarkerBoard(ctx + 0x808);
         SetTextRenderState();
     }

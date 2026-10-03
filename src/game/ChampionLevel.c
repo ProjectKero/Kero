@@ -657,9 +657,10 @@ void *SwapActivePlayerActor(s32 kind, void *newChannel) {
      * stays live in cr0 across the whole function body, letting the
      * register holding `kind` be freed for reuse by the multiply. */
     s32 isKindB = (kind == 0xB);
-    u8 *ctx = (u8 *) g_levelData;
+    LevelData *level = g_levelData;
+    u8 *ctx = (u8 *) level;
     PlayerKindPreset *preset = &lbl_80168990[kind];
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+    PlayerState *rec = &level->playerStates[level->activePlayer];
     void *oldChannel = rec->frog;
     u8 *nc = (u8 *) newChannel;
     u8 *oc = (u8 *) oldChannel;
@@ -714,7 +715,7 @@ void *SwapActivePlayerActor(s32 kind, void *newChannel) {
         u8 *oldTarget = *(u8 **) (oc + 0x74);
 
         *(f32 *) (newTarget + 0x18) = rec->preset.params[0];
-        if ((ctx[0x85F0] >= 0x18) && (ctx[0x85F0] < 0x1D)) {
+        if ((level->courseIndex >= 0x18) && (level->courseIndex < 0x1D)) {
             *(f32 *) (newTarget + 0x18) *= 0.5f;
         }
 
@@ -1032,11 +1033,12 @@ s32 CancelPendingLevelEventId(s32 id) {
  * comment.
  */
 s32 AdvanceThrowResultOutcome(s32 kind) {
-    u8 *ctx = (u8 *) g_levelData;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+    LevelData *level = g_levelData;
+    u8 *ctx = (u8 *) level;
+    PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if ((kind != 1) && (kind != 2) && (kind != 3)) {
-        s32 pending = *(s32 *) (ctx + 0x29C);
+        s32 pending = level->pendingEvent;
         if (pending >= 0) {
             switch (pending) {
             case 5:
@@ -1054,13 +1056,13 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
                  * into an extra callee-saved register (confirmed via
                  * ground-truth disasm: retail reloads via a fresh `lwz`
                  * here instead). */
-                if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
+                if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
                     *(f32 *) (ctx + 0x300) *= 1.3f;
                 }
                 *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
                 break;
             }
-            *(s32 *) (ctx + 0x29C) = -1;
+            level->pendingEvent = -1;
             /* Retail re-reads `*(ctx+0x298)` fresh at every single use
              * below (confirmed via ground-truth disasm: 3 separate lwz
              * of the same address, not one cached register) rather than
@@ -1101,7 +1103,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
             }
             *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
             *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
-            if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
+            if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= 1.3f;
             }
             *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
@@ -1126,7 +1128,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
             }
             *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
             *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
-            if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
+            if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= 1.3f;
             }
             *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
@@ -1142,7 +1144,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
             rec->preset.unk27 = 3;
             *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
             *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
-            if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
+            if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= 1.3f;
             }
             *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
@@ -1197,7 +1199,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
              * between. */
             UnlinkPoolNode(*(void **) (ctx + 0x298));
             LinkPoolNode(rec->frog, *(void **) (ctx + 0x298));
-            *(s32 *) (ctx + 0x29C) = kind;
+            level->pendingEvent = kind;
             {
                 Actor *slot = g_actorTable[kind + 0x12A];
                 *(u16 *) ((u8 *) (*(void **) (ctx + 0x298)) + 0x14) = slot->param2;
@@ -2000,18 +2002,19 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
  * OpSetLevelSubState4/OpSetLevelSubState6.
  */
 void SetLevelSubState(s32 newState) {
-    u8 *ctx = (u8 *) g_levelData;
+    LevelData *level = g_levelData;
+    u8 *ctx = (u8 *) level;
 
     if (newState < 0) {
         return;
     }
-    if (newState == ctx[0]) {
+    if (newState == level->subState) {
         return;
     }
 
-    ctx[1] = ctx[0];
-    ctx[0] = (u8) newState;
-    ctx[2] = 0;
+    level->prevSubState = level->subState;
+    level->subState = (u8) newState;
+    level->phaseFrames = 0;
     *(f32 *) (ctx + 0x70C) = 0.0f;
 }
 
@@ -2058,11 +2061,12 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) arg0;
 
     if (arg0->phaseFrames == 0) {
-        u8 *ld = (u8 *) g_levelData;
+        LevelData *level = g_levelData;
+        u8 *ld = (u8 *) level;
 
-        ld[ld[0xD] + 0x10] = ld[0xE];
-        (ld + ld[0xE] * sizeof(PlayerRecord))[0x16] = 1;
-        ld[0xD] = ld[0xD] + 1;
+        ld[level->finishedCount + 0x10] = level->activePlayer;
+        (ld + level->activePlayer * sizeof(PlayerRecord))[0x16] = 1;
+        level->finishedCount = level->finishedCount + 1;
         ctx[0x778] = 4;
         SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 4, 0);
         *(f32 *) (ctx + 0x70C) = 0.0f;
@@ -2373,7 +2377,7 @@ s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
         ActivateSceneView(scene, 1);
 
         if (*(void **) &g_actorTable[6] != NULL) {
-            PlayerState *rec = &((LevelData *) ctx)->playerStates[level->activePlayer];
+            PlayerState *rec = &level->playerStates[level->activePlayer];
             void *childA = rec->parts[0];
             void *childB = rec->catapult;
 
@@ -3069,7 +3073,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
 s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) level;
     s32 mask = 0;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[level->activePlayer];
+    PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if (pad == NULL) {
         s32 count = level->playerCount;
@@ -3214,7 +3218,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) level;
     void *actor = g_scene->activeView;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[level->activePlayer];
+    PlayerState *rec = &level->playerStates[level->activePlayer];
     void *anim = rec->frog;
     void *child1 = rec->parts[0];
     void *childB = rec->catapult;
@@ -3670,7 +3674,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 95.19% (fuzzy)
+ * @note Match: 95.48% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -3762,7 +3766,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
     SceneView *marker;
     u8 *ctx = (u8 *) level;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[level->activePlayer];
+    PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if ((u8) level->phaseFrames == 0) {
         void *channel = rec->frog;
@@ -3772,7 +3776,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         SetCharacterReaction(rec, 1);
 
-        rec2 = &((LevelData *) ctx)->playerStates[level->activePlayer];
+        rec2 = &level->playerStates[level->activePlayer];
         childA = rec2->frog;
         childB = rec2->catapult;
 
@@ -3908,7 +3912,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 tilt_check : {
     f32 tiltX, tiltY;
 
-    if (((LevelData *) ctx)->playerStates[level->activePlayer].controlScheme == 1) {
+    if (level->playerStates[level->activePlayer].controlScheme == 1) {
         tiltX = pad->prevStickX;
         tiltY = pad->prevStickY;
     } else {
@@ -3991,7 +3995,7 @@ tilt_check : {
         s32 flags = (s32) level->flags;
         if (flags & 1) {
             if (M2C_FIELD(ctx, f32 *, 0x484) > 4.0f) {
-                PlayerState *rec3 = &((LevelData *) ctx)->playerStates[level->activePlayer];
+                PlayerState *rec3 = &level->playerStates[level->activePlayer];
                 Actor *childA2;
                 void *childB2;
                 level->flags = (s32) (flags & 0xFFFFFFFE);
@@ -4018,7 +4022,7 @@ tilt_check : {
                 }
             }
         } else if (M2C_FIELD(ctx, f32 *, 0x484) < 2.0f) {
-            PlayerState *rec4 = &((LevelData *) ctx)->playerStates[level->activePlayer];
+            PlayerState *rec4 = &level->playerStates[level->activePlayer];
             Actor *childA3;
             void *childB3;
             level->flags = (s32) (flags | 1);
@@ -4580,7 +4584,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
         }
     }
 
-    if ((arg1 == NULL) || ((u8) M2C_FIELD(arg0, u8 *, 1) != 1) || ((s32) arg1->trg & 0x100)) {
+    if ((arg1 == NULL) || ((u8) arg0->prevSubState != 1) || ((s32) arg1->trg & 0x100)) {
         return 1;
     }
     return 1;
@@ -4731,7 +4735,8 @@ void UpdateLevelState(s32 elapsedFrames) {
      * global as s32[], the same array ActorEventHandlerCluster_*.c/
      * game/ShopMenuGrid.c already established - kept function-local rather
      * than mismatching SetupLevelStateTurn's own void* view above. */
-    u8 *ctx = (u8 *) g_levelData;
+    LevelData *level = g_levelData;
+    u8 *ctx = (u8 *) level;
     LevelPhaseHandler *table = g_championStateHandlers;
     s32 i;
 
@@ -4754,7 +4759,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
         *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
 
-        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].padSlotIndex;
+        activeSlot = ((PlayerRecord *) ctx)[level->activePlayer].padSlotIndex;
 
         if (ctx[0x8618] == 0) {
             BOOL skipDispatch;
@@ -4767,7 +4772,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 skipDispatch = FALSE;
                 g_resetButtonPressed = TRUE;
             } else {
-                if (ctx[0] == 9 || ctx[0] == 0xA || ctx[0] == 5 || ctx[0] == 7 || ctx[0] == 8) {
+                if (level->subState == 9 || level->subState == 0xA || level->subState == 5 || level->subState == 7 || level->subState == 8) {
                     skipDispatch = TRUE;
                 } else {
                     skipDispatch = FALSE;
@@ -4777,21 +4782,21 @@ void UpdateLevelState(s32 elapsedFrames) {
             if (!skipDispatch) {
                 PadSlot *activePad = (activeSlot == -1) ? NULL
                     : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
-                s32 newState = table[ctx[0]]((LevelData *) ctx, activePad, (1.0f / 30.0f));
+                s32 newState = table[level->subState]((LevelData *) ctx, activePad, (1.0f / 30.0f));
 
-                if (newState >= 0 && newState != ctx[0]) {
-                    ctx[1] = ctx[0];
-                    ctx[0] = (u8) newState;
-                    *(s8 *) (ctx + 2) = 0;
+                if (newState >= 0 && newState != level->subState) {
+                    level->prevSubState = level->subState;
+                    level->subState = (u8) newState;
+                    level->phaseFrames = 0;
                     *(f32 *) (ctx + 0x70C) = 0.0f;
                 }
 
-                if (ctx[0] != 8 && ctx[0] != 9) {
+                if (level->subState != 8 && level->subState != 9) {
                     s32 j;
 
                     UpdateSlotModeIntegrator(ctx + 0x460, (1.0f / 30.0f));
 
-                    if (*(u32 *) (ctx + 4) & 0x40000000) {
+                    if (level->flags & 0x40000000) {
                         f32 t = *(f32 *) (ctx + 0x384) - 0.02f;
                         *(f32 *) (ctx + 0x384) = t;
                         if (t < 0.0f) {
@@ -4817,7 +4822,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     }
 
                     flags = 0;
-                    for (j = 0; j < (s32) ctx[0xC]; j++) {
+                    for (j = 0; j < (s32) level->playerCount; j++) {
                         PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
                         s8 slot = player->padSlotIndex;
                         if (slot >= 0) {
@@ -4845,7 +4850,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             void *activeRecord;
 
             flags = 0;
-            for (j = 0; j < (s32) ctx[0xC]; j++) {
+            for (j = 0; j < (s32) level->playerCount; j++) {
                 PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
                 s8 slot = player->padSlotIndex;
                 if (slot >= 0) {
@@ -4886,8 +4891,8 @@ void UpdateLevelState(s32 elapsedFrames) {
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
-    if (ctx[0] >= 1 && ctx[0] < 5) {
-        PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
+    if (level->subState >= 1 && level->subState < 5) {
+        PlayerRecord *player = (PlayerRecord *) (ctx + (s32) level->activePlayer * 0xA0);
         g_scene->focusNode = player->field0x24;
     } else {
         g_scene->focusNode = NULL;
@@ -4898,10 +4903,10 @@ void UpdateLevelState(s32 elapsedFrames) {
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();
 
-        if (ctx[0] == 8) {
+        if (level->subState == 8) {
             SetTextRenderState();
             DrawScrollingNameBannerPair(ctx);
-        } else if (ctx[0] == 9) {
+        } else if (level->subState == 9) {
             SetTextRenderState();
             DrawBoundTextureQuad(ctx);
         } else {
@@ -4912,15 +4917,15 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawPlayerParticleItems(ctx, g_scene);
 
             player = (PlayerRecord *) ctx;
-            for (j = 0; j < (s32) ctx[0xC]; j++) {
-                if ((s32) ctx[0xE] != j && player->field0x15 != 0 && player->field0x16 == 0
+            for (j = 0; j < (s32) level->playerCount; j++) {
+                if ((s32) level->activePlayer != j && player->field0x15 != 0 && player->field0x16 == 0
                         && (*(s32 *) ((u8 *) player->field0x24 + 0x10) & 0x40)) {
                     fn_80088198(ctx, player->field0x24, j);
                 }
                 player++;
             }
 
-            if (*(u32 *) (ctx + 4) & 0x40000000) {
+            if (level->flags & 0x40000000) {
                 void *trail = *(void **) (ctx + 0x480);
                 f32 t;
 
@@ -4931,7 +4936,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     *(s32 *) ((u8 *) trail + 8) = 0;
                 }
 
-                if (*(u32 *) (ctx + 4) & 3) {
+                if (level->flags & 3) {
                     t = *(f32 *) (ctx + 0x450);
                     if (t < 1.0f) {
                         t = t + (1.0f / 30.0f);
@@ -4941,7 +4946,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         *(f32 *) (ctx + 0x450) = t;
                     }
 
-                    if (*(u32 *) (ctx + 4) & 2) {
+                    if (level->flags & 2) {
                         *(f32 *) (ctx + 0x440) = 1.0f;
                         *(f32 *) (ctx + 0x444) = 0.0f;
                         *(f32 *) (ctx + 0x448) = 0.0f;
@@ -4983,7 +4988,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                     DrawChampionTrailMarkerDecal(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, 1.0f);
                 }
-                DrawChampionAimRibbon(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
+                DrawChampionAimRibbon(ctx + 0x300, (level->flags >> 1) & 1);
             }
 
             DrawCameraTargetBillboard(ctx, g_scene);
@@ -4993,14 +4998,14 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawLevelTickQuad();
             fn_8006DEA4();
 
-            if (ctx[0] == 7) {
+            if (level->subState == 7) {
                 DrawAttractModeThrowMarkerBoard(ctx + 0x808);
             }
 
             SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
             DrawActiveWidgetRecords();
 
-            if (ctx[0] == 5) {
+            if (level->subState == 5) {
                 DrawActivePadTriggerPopupRecords();
             }
         }
@@ -5017,7 +5022,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) ctx[0x861A]);
             }
 
-            if (ctx[0] != 9 && ctx[0] != 8) {
+            if (level->subState != 9 && level->subState != 8) {
                 DrawActivePadTriggerPopupRecords();
             }
         }
@@ -5106,7 +5111,8 @@ void UpdateLevelState(s32 elapsedFrames) {
  * `fn_` extern placeholders.
  */
 void ExitLevelState(void) {
-    u8 *ctx = (u8 *) g_levelData;
+    LevelData *level = g_levelData;
+    u8 *ctx = (u8 *) level;
     s32 count;
     s32 j;
 
@@ -5122,7 +5128,7 @@ void ExitLevelState(void) {
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x9C) = 0;
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98) = 0;
 
-    for (j = 0; j < (s32) ctx[0xC]; j++) {
+    for (j = 0; j < (s32) level->playerCount; j++) {
         PlayerState *player = &((LevelData *) ctx)->playerStates[j];
         LevelTransitionPlayerRecord *out = &g_levelTransitionParams.players[j];
 
@@ -5143,7 +5149,7 @@ void ExitLevelState(void) {
         u8 *rankOut = (u8 *) &g_levelTransitionParams;
         s32 *timeOut = (s32 *) &g_levelTransitionParams;
 
-        for (j = 0; j < (s32) ctx[0xC]; j++) {
+        for (j = 0; j < (s32) level->playerCount; j++) {
             PlayerState *player = &((LevelData *) ctx)->playerStates[j];
 
             rankOut[0xA8] = player->character;
@@ -5157,7 +5163,7 @@ void ExitLevelState(void) {
 
         rankOut = (u8 *) &g_levelTransitionParams;
         timeOut = (s32 *) &g_levelTransitionParams;
-        for (count = 0; count < (s32) ctx[0xD]; count++) {
+        for (count = 0; count < (s32) level->finishedCount; count++) {
             PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0x10 + count]];
 
             rankOut[0xA8] = player->character;
@@ -5168,13 +5174,13 @@ void ExitLevelState(void) {
 
         rankOut = (u8 *) &g_levelTransitionParams + count;
         timeOut = (s32 *) ((u8 *) &g_levelTransitionParams + count * 4);
-        for (; count < (s32) ctx[0xC]; count++) {
+        for (; count < (s32) level->playerCount; count++) {
             /* Retail checks player 0 on every pass instead of advancing
              * through the players. */
             PlayerState *player0 = &((LevelData *) ctx)->playerStates[0];
             s32 k;
 
-            for (k = 0; k < (s32) ctx[0xC]; k++) {
+            for (k = 0; k < (s32) level->playerCount; k++) {
                 if (player0->finished == 0) {
                     rankOut[0xA8] = player0->character;
                     *(s32 *) ((u8 *) timeOut + 0x98) = player0->score;
