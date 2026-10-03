@@ -11,8 +11,12 @@ extract_objects: true
 write_asm: true
 
 # Data that retail keeps but nothing references by name; mwld would dead-strip it.
-# The g_unusedCurveSetNN entries are animation curve sets (a CurveKey header
-# and a channel list of key arrays) that no code or data in the DOL reaches.
+# The g_textBannerCurvesNN entries are the keyframe curves (CurveChannel sets
+# and their CurveKey arrays) of the animated text pop-ups SetScaleRecordType
+# sets up and DrawScaleRecordBanner draws, one five-channel set per letter quad.
+# SetScaleRecordType reaches them only as g_textBannerCurveBase + offset (one
+# base register plus addis/displacements), so no relocation names them; they
+# belong in ScaleRecord.c's own unit, which would make this unnecessary.
 force_active:
   - __GXCurrentBP
   - lbl_80164FB8
@@ -21,77 +25,77 @@ force_active:
   - lbl_80165500
   - lbl_80165680
   - lbl_801657A0
-  - g_unusedCurveSet00
-  - g_unusedCurveSet01
-  - g_unusedCurveSet02
-  - g_unusedCurveSet03
-  - g_unusedCurveSet04
-  - g_unusedCurveSet05
-  - g_unusedCurveSet06
-  - g_unusedCurveSet07
-  - g_unusedCurveSet08
-  - g_unusedCurveSet09
-  - g_unusedCurveSet10
-  - g_unusedCurveSet11
-  - g_unusedCurveSet12
-  - g_unusedCurveSet13
-  - g_unusedCurveSet14
-  - g_unusedCurveSet15
-  - g_unusedCurveSet16
-  - g_unusedCurveSet17
-  - g_unusedCurveSet18
-  - g_unusedCurveSet19
-  - g_unusedCurveSet20
-  - g_unusedCurveSet21
-  - g_unusedCurveSet22
-  - g_unusedCurveSet23
-  - g_unusedCurveSet24
-  - g_unusedCurveSet25
-  - g_unusedCurveSet26
-  - g_unusedCurveSet27
-  - g_unusedCurveSet28
-  - g_unusedCurveSet29
-  - g_unusedCurveSet30
-  - g_unusedCurveSet31
-  - g_unusedCurveSet32
-  - g_unusedCurveSet33
-  - g_unusedCurveSet34
-  - g_unusedCurveSet35
-  - g_unusedCurveSet36
-  - g_unusedCurveSet37
-  - g_unusedCurveSet38
-  - g_unusedCurveSet39
-  - g_unusedCurveSet40
-  - g_unusedCurveSet41
-  - g_unusedCurveSet42
-  - g_unusedCurveSet43
-  - g_unusedCurveSet44
-  - g_unusedCurveSet45
-  - g_unusedCurveSet46
-  - g_unusedCurveSet47
-  - g_unusedCurveSet48
-  - g_unusedCurveSet49
-  - g_unusedCurveSet50
-  - g_unusedCurveSet51
-  - g_unusedCurveSet52
-  - g_unusedCurveSet53
-  - g_unusedCurveSet54
-  - g_unusedCurveSet55
-  - g_unusedCurveSet56
-  - g_unusedCurveSet57
-  - g_unusedCurveSet58
-  - g_unusedCurveSet59
-  - g_unusedCurveSet60
-  - g_unusedCurveSet61
-  - g_unusedCurveSet62
-  - g_unusedCurveSet63
-  - g_unusedCurveSet64
-  - g_unusedCurveSet65
-  - g_unusedCurveSet66
-  - g_unusedCurveSet67
-  - g_unusedCurveSet68
-  - g_unusedCurveSet69
-  - g_unusedCurveSet70
-  - g_unusedCurveSet71
-  - g_unusedCurveSet72
+  - g_textBannerCurves00
+  - g_textBannerCurves01
+  - g_textBannerCurves02
+  - g_textBannerCurves03
+  - g_textBannerCurves04
+  - g_textBannerCurves05
+  - g_textBannerCurves06
+  - g_textBannerCurves07
+  - g_textBannerCurves08
+  - g_textBannerCurves09
+  - g_textBannerCurves10
+  - g_textBannerCurves11
+  - g_textBannerCurves12
+  - g_textBannerCurves13
+  - g_textBannerCurves14
+  - g_textBannerCurves15
+  - g_textBannerCurves16
+  - g_textBannerCurves17
+  - g_textBannerCurves18
+  - g_textBannerCurves19
+  - g_textBannerCurves20
+  - g_textBannerCurves21
+  - g_textBannerCurves22
+  - g_textBannerCurves23
+  - g_textBannerCurves24
+  - g_textBannerCurves25
+  - g_textBannerCurves26
+  - g_textBannerCurves27
+  - g_textBannerCurves28
+  - g_textBannerCurves29
+  - g_textBannerCurves30
+  - g_textBannerCurves31
+  - g_textBannerCurves32
+  - g_textBannerCurves33
+  - g_textBannerCurves34
+  - g_textBannerCurves35
+  - g_textBannerCurves36
+  - g_textBannerCurves37
+  - g_textBannerCurves38
+  - g_textBannerCurves39
+  - g_textBannerCurves40
+  - g_textBannerCurves41
+  - g_textBannerCurves42
+  - g_textBannerCurves43
+  - g_textBannerCurves44
+  - g_textBannerCurves45
+  - g_textBannerCurves46
+  - g_textBannerCurves47
+  - g_textBannerCurves48
+  - g_textBannerCurves49
+  - g_textBannerCurves50
+  - g_textBannerCurves51
+  - g_textBannerCurves52
+  - g_textBannerCurves53
+  - g_textBannerCurves54
+  - g_textBannerCurves55
+  - g_textBannerCurves56
+  - g_textBannerCurves57
+  - g_textBannerCurves58
+  - g_textBannerCurves59
+  - g_textBannerCurves60
+  - g_textBannerCurves61
+  - g_textBannerCurves62
+  - g_textBannerCurves63
+  - g_textBannerCurves64
+  - g_textBannerCurves65
+  - g_textBannerCurves66
+  - g_textBannerCurves67
+  - g_textBannerCurves68
+  - g_textBannerCurves69
+  - g_textBannerCurves70
+  - g_textBannerCurves71
+  - g_textBannerCurves72
   - g_boneMatricesPad

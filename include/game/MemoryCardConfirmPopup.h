@@ -6,7 +6,6 @@
 #include "game/GameSettings.h"
 #include "game/TextLinePair.h"
 
-extern const f32 lbl_8029EAF0; /* 1.0f */
 
 PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s16 x, s16 y, s32 selected);
 s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 arg);
@@ -27,7 +26,7 @@ static inline PadTriggerPopupRecord *OpenMemoryCardConfirmPopup(s16 x, s16 y, s3
         SetPadTriggerPopupSlidePos(popup, x, y, 1);
         popup->flags = popup->flags & ~0x4005;
         InitPadTriggerPopupRecord(popup, MemoryCardConfirmPopupCallback, 0x10, 0);
-        popup->openness = lbl_8029EAF0;
+        popup->openness = 1.0f;
     }
     return popup;
 }

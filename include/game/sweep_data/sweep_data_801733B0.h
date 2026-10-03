@@ -25,9 +25,9 @@ typedef struct {
 
 extern LzAsset lbl_8017BC5C;
 
-extern CurveKey lbl_8017E218[7];
-extern CurveKey g_unusedCurveSet04Keys00[8];
-extern CurveKey g_unusedCurveSet04Keys01[5];
-extern CurveKey g_unusedCurveSet04Keys02[5];
+extern CurveKey g_textBannerCurveBase[7];
+extern CurveKey g_textBannerCurves04Keys00[8];
+extern CurveKey g_textBannerCurves04Keys01[5];
+extern CurveKey g_textBannerCurves04Keys02[5];
 
 #endif /* _GAME_SWEEP_DATA_SWEEP_DATA_801733B0 */

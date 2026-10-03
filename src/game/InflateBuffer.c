@@ -2,12 +2,6 @@
 #include "game/InflateBuffer.h"
 #include "zlib/zlib.h"
 
-/* Real retail data: the literal 6-byte C string "1.1.3" - zlib 1.1.3's own
- * ZLIB_VERSION string, passed to inflateInit_ exactly the way zlib's real
- * `inflateInit(strm)` macro passes ZLIB_VERSION to inflateInit_(). */
-__declspec(section ".sdata2")
-const char kStr113[6] = "1.1.3"; /* ZLIB_VERSION, confirmed via tools/elfutil.py dolval */
-
 /**
  * @note Address: 0x8013EF9C
  * @note Size: 0xD0
@@ -21,8 +15,9 @@ const char kStr113[6] = "1.1.3"; /* ZLIB_VERSION, confirmed via tools/elfutil.py
  *
  * Builds a local `z_stream` on the stack, wires up `next_in`/`avail_in`
  * and `next_out`/`avail_out`, zeroes `zalloc`/`zfree` to request
- * zlib's default allocator, then: (1) inflateInit_(&strm, "1.1.3",
- * sizeof(z_stream)); (2) inflate(&strm, Z_FINISH); (3) if that reports
+ * zlib's default allocator, then: (1) inflateInit(&strm), which passes
+ * ZLIB_VERSION ("1.1.3") and sizeof(z_stream) to inflateInit_;
+ * (2) inflate(&strm, Z_FINISH); (3) if that reports
  * Z_STREAM_END, copies zlib's own `total_out` back through `sizeInOut`
  * before tearing the stream down via inflateEnd and returning its
  * result; (4) otherwise the stream is still torn down, then the
@@ -57,7 +52,7 @@ s32 InflateBuffer(void *dst, s32 *sizeInOut, const void *src, s32 srcLen) {
     strm.zalloc = 0;
     strm.zfree = 0;
 
-    result = inflateInit_(&strm, kStr113, sizeof(z_stream));
+    result = inflateInit(&strm);
     if (result != Z_OK) {
         return result;
     }

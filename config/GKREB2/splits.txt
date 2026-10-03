@@ -18,7 +18,7 @@ game/GameStates.c:
 	.data       start:0x80164600 end:0x8016472C
 
 game/sweep_data/sweep_data_80143640.c:
-	.rodata     start:0x80143640 end:0x8014C908
+	.rodata     start:0x80143640 end:0x8014C840
 
 game/FormatLangSuffixedFilename.c:
 	.text       start:0x800056C0 end:0x80005724
@@ -935,6 +935,7 @@ game/DrawTiledScrollBackground.c:
 
 game/SaveSlotSelect.c:
 	.text       start:0x80099F2C end:0x8009DB04
+	.rodata     start:0x8014C840 end:0x8014C898
 	.data       start:0x8016EFF0 end:0x8016F3C0
 	.sdata2     start:0x8029EAF0 end:0x8029EB28
 
@@ -944,11 +945,13 @@ game/ForwardActorResultFromGameStateSaveScreen.c:
 
 game/SaveScreen.c:
 	.text       start:0x8009DBB0 end:0x8009F950
+	.rodata     start:0x8014C898 end:0x8014C8E8
 	.data       start:0x8016F3C0 end:0x80172D20
 	.sdata2     start:0x8029EB38 end:0x8029EB68
 
 game/Ending.c:
 	.text       start:0x8009F950 end:0x800A0280
+	.rodata     start:0x8014C8E8 end:0x8014C908
 	.data       start:0x80172D20 end:0x80173040
 	.sdata2     start:0x8029EB68 end:0x8029EC08
 

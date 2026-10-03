@@ -286,8 +286,8 @@ s32 GetScaleRecordType(ScaleRecord *record) {
  * a fixed per-(type, language[, arg2]) list of channel sets (5 CurveChannels
  * each) with AppendCurveSampleRef; DrawScaleRecordBanner evaluates them.
  *
- * The 687 channel-set addresses are all formed as `(u8 *) lbl_8017E218 +
- * offset`: retail materializes lbl_8017E218 once and reaches every other
+ * The 687 channel-set addresses are all formed as `(u8 *) g_textBannerCurveBase +
+ * offset`: retail materializes g_textBannerCurveBase once and reaches every other
  * set with `addis` plus a displacement off that register. MWCC only does
  * that for data in the same translation unit, so the curve tables this
  * function references were defined in its own original source file; until
@@ -305,7 +305,7 @@ s32 GetScaleRecordType(ScaleRecord *record) {
  * default duplicated into both fields, not independently-varying data.
  *
  * NonMatching, but close: 96.6% fuzzy-matched (objdiff) after replacing
- * m2c's raw per-call `lbl_8017E218 + literal` expressions with 14 explicit
+ * m2c's raw per-call `g_textBannerCurveBase + literal` expressions with 14 explicit
  * `row0`..`row13` locals (one per real `addis`/register in the ground-truth
  * disasm - row9/row10 are computed later than the rest, right around the
  * lbl_8014C9A0 copy below, matching retail's own real reuse of r26/r27
@@ -339,7 +339,7 @@ void SetScaleRecordType(ScaleRecord *arg0, s32 arg1, s32 arg2) {
      * address once, then 13 more `addis` off that SAME register reach
      * row1..row13 (each exactly 0x10000 further than the last) - genuine
      * MWCC shared-base-register reuse, not real indexing inside
-     * lbl_8017E218's own declared 0x134-byte object. Declared here as 14
+     * g_textBannerCurveBase's own declared 0x134-byte object. Declared here as 14
      * separate locals (matching retail's real r17-r30 register usage,
      * skipping r14/r15/r16/r31 which hold arg2/arg0/arg1/language) so
      * every AppendCurveSampleRef() call site below can reference the SAME base
@@ -365,18 +365,18 @@ void SetScaleRecordType(ScaleRecord *arg0, s32 arg1, s32 arg2) {
      * 12-word lbl_8014C9A0 copy below, then row9/row10 last - reusing the
      * same 2 registers that briefly held lbl_8014C9A0's own address and
      * the first loaded word, right after their last use. */
-    row0 = (u8 *) lbl_8017E218;
-    row1 = (u8 *) lbl_8017E218 + 0x10000;
-    row2 = (u8 *) lbl_8017E218 + 0x20000;
-    row3 = (u8 *) lbl_8017E218 + 0x30000;
-    row4 = (u8 *) lbl_8017E218 + 0x40000;
-    row5 = (u8 *) lbl_8017E218 + 0x50000;
-    row6 = (u8 *) lbl_8017E218 + 0x60000;
-    row7 = (u8 *) lbl_8017E218 + 0x70000;
-    row8 = (u8 *) lbl_8017E218 + 0x80000;
-    row11 = (u8 *) lbl_8017E218 + 0xB0000;
-    row12 = (u8 *) lbl_8017E218 + 0xC0000;
-    row13 = (u8 *) lbl_8017E218 + 0xD0000;
+    row0 = (u8 *) g_textBannerCurveBase;
+    row1 = (u8 *) g_textBannerCurveBase + 0x10000;
+    row2 = (u8 *) g_textBannerCurveBase + 0x20000;
+    row3 = (u8 *) g_textBannerCurveBase + 0x30000;
+    row4 = (u8 *) g_textBannerCurveBase + 0x40000;
+    row5 = (u8 *) g_textBannerCurveBase + 0x50000;
+    row6 = (u8 *) g_textBannerCurveBase + 0x60000;
+    row7 = (u8 *) g_textBannerCurveBase + 0x70000;
+    row8 = (u8 *) g_textBannerCurveBase + 0x80000;
+    row11 = (u8 *) g_textBannerCurveBase + 0xB0000;
+    row12 = (u8 *) g_textBannerCurveBase + 0xC0000;
+    row13 = (u8 *) g_textBannerCurveBase + 0xD0000;
     local[0] = lbl_8014C9A0[0];
     local[1] = lbl_8014C9A0[1];
     local[2] = lbl_8014C9A0[2];
@@ -389,8 +389,8 @@ void SetScaleRecordType(ScaleRecord *arg0, s32 arg1, s32 arg2) {
     local[9] = lbl_8014C9A0[9];
     local[10] = lbl_8014C9A0[10];
     local[11] = lbl_8014C9A0[11];
-    row9 = (u8 *) lbl_8017E218 + 0x90000;
-    row10 = (u8 *) lbl_8017E218 + 0xA0000;
+    row9 = (u8 *) g_textBannerCurveBase + 0x90000;
+    row10 = (u8 *) g_textBannerCurveBase + 0xA0000;
     language = GetLanguage();
     switch (arg1) {                                 /* switch 1 */
     case 1:                                         /* switch 1 */

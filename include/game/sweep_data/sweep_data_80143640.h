@@ -2188,17 +2188,14 @@ extern char lbl_8014C800[];
 
 extern char lbl_8014C830[];
 
-extern char kStr3d02d[];
 
 extern char lbl_8014C889[];
 
-extern char kStrRibbitKing2[];
 
 extern char lbl_8014C897[];
 
 extern char lbl_8014C8E3[];
 
-extern char lbl_8014C8E8[];
 
 extern char lbl_8014C8F8[];
 

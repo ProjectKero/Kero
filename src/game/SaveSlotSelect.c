@@ -88,7 +88,6 @@
 
 
 extern FontAtlasContext *g_activeFontAtlas;
-extern const char kStr6d[4]; /* "%6d", defined at the end of the file */
 
 
 /* The phase handlers, indexed by SaveSlotSelectState.phase
@@ -734,12 +733,12 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
 
             labelY = 75.0f + frame->y0;
             DrawText(lbl_8016A058[language][0], 0x7DFFFF, scale, pivot[0], labelY);
-            sprintf(buf, kStr3d02d, minutes / 60, minutes % 60);
+            sprintf(buf, "%3d:%02d", minutes / 60, minutes % 60);
             DrawText(buf, 0x7DFFFF, scale, pivot[0], 25.0f + labelY);
 
             labelY = 1.3e+02f + frame->y0;
             DrawText(lbl_8016A058[language][1], 0x7DFFFF, scale, pivot[0], labelY);
-            sprintf(buf, kStr6d, slot->money);
+            sprintf(buf, "%6d", slot->money);
             DrawText(buf, 0x7DFFFF, scale, pivot[0], 25.0f + labelY);
         } else {
             DrawText(lbl_8016A088[language], 0x7DFFFF, scale, pivot[0], 75.0f + frame->y0);
@@ -933,7 +932,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
     switch ((s32) state->subStep) {
     case 0:
         for (i = 0; i < (s32) state->recordCount; i++) {
-            if (strcmp(state->records[i].stat.fileName, kStrRibbitKing2) == 0) {
+            if (strcmp(state->records[i].stat.fileName, "RibbitKing") == 0) {
                 break;
             }
         }
@@ -986,7 +985,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
         break;
     case 2:
         for (i = 0; i < (s32) state->recordCount; i++) {
-            if (strcmp(state->records[i].stat.fileName, kStrRibbitKing2) == 0) {
+            if (strcmp(state->records[i].stat.fileName, "RibbitKing") == 0) {
                 break;
             }
         }
@@ -1455,13 +1454,13 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
 
     if (state->subStep == 0) {
         for (i = 0; i < (s32) state->recordCount; i++) {
-            if (strcmp(state->records[i].stat.fileName, kStrRibbitKing2) == 0) {
+            if (strcmp(state->records[i].stat.fileName, "RibbitKing") == 0) {
                 break;
             }
         }
         if (i >= (s32) state->recordCount) {
             memset(&state->cardStat, 0, sizeof(CARDStat));
-            strcpy(state->cardStat.fileName, kStrRibbitKing2);
+            strcpy(state->cardStat.fileName, "RibbitKing");
             state->cardStat.length = state->fileLength;
             SubmitCardReadByNameJob(0, &state->cardStat, &state->cardFile);
         } else {
@@ -1632,11 +1631,8 @@ s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad
     s32 nextState;
 
     if (state->subStep == 0) {
-        AlignedColor4f colorStart;
-        AlignedColor4f colorEnd;
-
-        colorStart.c = kSaveSlotSelectFadeOutColorStart;
-        colorEnd.c = kSaveSlotSelectFadeOutColorEnd;
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 1.0f}};
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
@@ -2100,11 +2096,8 @@ void InitSaveSlotSelectState(void) {
     }
 
     {
-        AlignedColor4f colorStart;
-        AlignedColor4f colorEnd;
-
-        colorStart.c = lbl_8014C840;
-        colorEnd.c = lbl_8014C850;
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
@@ -2158,6 +2151,3 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
     ctx->dvdAssetList = list;
 }
 
-/* Defined after their users, which load them as retail does: */
-const f32 lbl_8029EAF0 = 1.0f; /* declared in MemoryCardConfirmPopup.h */
-const char kStr6d[4] = "%6d";

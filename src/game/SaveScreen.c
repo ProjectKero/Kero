@@ -85,29 +85,9 @@
  * given use-specific names. */
 
 
-
-
-
-
-
-
-extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSaveRecordMagicChecksum.c's own top comment for the
-                                         * full identification of this save-record validation magic string. */
-
-
-extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSaveRecordMagicChecksum.c's own top comment. */
-
-
 extern void *lbl_801696EC[6]; /* real .data object, size 0x18 = 6 pointers - a per-language table indexed by
                                 * GetLanguage()'s return value, same convention as the already-confirmed
                                 * lbl_80169B4C[6] (game/UpdateSaveScreenState.c's own extern comment). */
-
-
-
-
-extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - the game's own title, used here as a save-record
-                                         * validation magic string (see this file's own top comment). */
-
 
 
 /* 15-entry function-pointer dispatch table indexed by `state->phase`
@@ -1342,7 +1322,7 @@ s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * `state->subStep` here is a genuine 4-value sub-phase index (0-3), not just a
  * one-time-init boolean flag:
  *  - phase 0: scans the first `state->recordCount` `state->records` for one
- *    whose file name equals `kRibbitKingSaveMagic`
+ *    whose file name equals "RibbitKing"
  *    ("RibbitKing\0", see game/ValidateSaveRecordMagicChecksum.c's own top comment) - if none
  *    found, returns 1 immediately; on a match, opens/starts something via
  *    `ShowSaveScreenMessage(state, 3)`/`OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1)` (the SAME
@@ -1383,7 +1363,7 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     case 0: {
         index = 0;
         while (index < state->recordCount) {
-            if (strcmp(state->records[index].stat.fileName, kRibbitKingSaveMagic) == 0) {
+            if (strcmp(state->records[index].stat.fileName, "RibbitKing") == 0) {
                 break;
             }
             index += 1;
@@ -1424,7 +1404,7 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     case 2: {
         index = 0;
         while (index < state->recordCount) {
-            if (strcmp(state->records[index].stat.fileName, kRibbitKingSaveMagic) == 0) {
+            if (strcmp(state->records[index].stat.fileName, "RibbitKing") == 0) {
                 break;
             }
             index += 1;
@@ -1568,7 +1548,7 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  */
 void PrepareSaveCardFile(SaveSlotSelectState *state) {
     memset(&state->cardStat, 0, sizeof(CARDStat));
-    strcpy(state->cardStat.fileName, kRibbitKingSaveMagic);
+    strcpy(state->cardStat.fileName, "RibbitKing");
     state->cardStat.length = state->fileLength;
     CARDSetCommentAddress(&state->cardStat, 0);
     CARDSetIconAddress(&state->cardStat, SAVE_CARD_FILE_ICON_ADDR);
@@ -1736,7 +1716,7 @@ s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * One-time init (guarded by the byte flag at `state->subStep`): scans up to
  * `state->recordCount` entries of `state->records` looking for one whose
- * file name equals `kRibbitKingSaveMagic` ("RibbitKing\0") via
+ * file name equals "RibbitKing" via
  * strcmp; if none match (loop runs out), returns 8 immediately without
  * setting the init flag (so the NEXT tick retries the same scan - the flag
  * is only latched once a match is found). On a match, calls
@@ -1770,7 +1750,7 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
     if (state->subStep == 0) {
         index = 0;
         while (index < state->recordCount) {
-            if (strcmp(state->records[index].stat.fileName, kRibbitKingSaveMagic) == 0) {
+            if (strcmp(state->records[index].stat.fileName, "RibbitKing") == 0) {
                 break;
             }
             index += 1;
@@ -2065,8 +2045,7 @@ block_11:
  * @note Address: 0x8009EF48
  * @note Size: 0x1A4
  *
- * Save screen phases 3 and 4: fades to black (kSaveScreenFadeColorStart
- * to kSaveScreenFadeColorEnd), unmounting the memory card if it is
+ * Save screen phases 3 and 4: fades to black (alpha 0 to 1), unmounting the memory card if it is
  * mounted (otherwise just stopping the card worker) and waiting for that
  * job. Once the fade is done and the card worker is idle it leaves the
  * save screen: to state 0 if the scripts' dialogue answer was yes, else
@@ -2076,11 +2055,8 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
     ActorEventRecordManager *events = g_scene->eventRecords;
 
     if (state->subStep == 0) {
-        AlignedColor4f colorStart;
-        AlignedColor4f colorEnd;
-
-        colorStart.c = kSaveScreenFadeColorStart;
-        colorEnd.c = kSaveScreenFadeColorEnd;
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 1.0f}};
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
@@ -2495,8 +2471,7 @@ void ExitSaveScreenState(void) {
  *
  * Starts the fade-IN (opposite direction of `WaitAndFadeSaveScreenTransition.c`'s own
  * fade-OUT): `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1,
- * kSaveScreenFadeInColorStart{0,0,0,1.0f}, kSaveScreenFadeInColorEnd
- * {0,0,0,0}, ...)`, sets `g_screenFadeOverlay.flags |= 1`, flushes it via
+ * {0,0,0,1.0f}, {0,0,0,0}, ...)`, sets `g_screenFadeOverlay.flags |= 1`, flushes it via
  * `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1)`, clears `g_fadeState[0]`,
  * and calls `SetAmbientSoundChannel(0, 6)` (the save screen's own
  * ambient loop channel - same helper game/ExitSaveScreenState.c's
@@ -2578,11 +2553,8 @@ void InitSaveScreenState(void) {
     }
 
     {
-        AlignedColor4f colorStart;
-        AlignedColor4f colorEnd;
-
-        colorStart.c = kSaveScreenFadeInColorStart;
-        colorEnd.c = kSaveScreenFadeInColorEnd;
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
