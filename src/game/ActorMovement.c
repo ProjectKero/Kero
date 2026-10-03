@@ -7372,7 +7372,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 70.26% (fuzzy)
+ * @note Match: 69.37% (fuzzy)
  *
  * Called from game/UpdateCorridorGroundNormalMovementState.c as
  * `TryCorridorJump(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
@@ -7443,7 +7443,7 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         }
     }
 
-    if (g_levelData->flags & 0x00100000) {
+    if (g_levelData->flags & 0x800) {
         return 0;
     }
 
@@ -7540,7 +7540,7 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
                 SweepContact *contact = &track->contacts[i];
                 void *ptr = contact->node;
 
-                if (*(u32 *) ((u8 *) ptr + 0x10) & 0x800) {
+                if (!(*(u32 *) ((u8 *) ptr + 0x10) & 0x800)) {
                     s32 idx = contact->key;
                     f32 *elemPos = (f32 *) ((u8 *) arrBase + (idx - 1) * 0xc);
 
