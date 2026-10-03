@@ -2791,27 +2791,10 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
     return 1;
 }
 
-/* delta.xz = b - a (paired-single, x/y then z/pad - same ComputeVec4Delta
- * idiom used throughout this cluster, see game/fn_80025F50.c). */
-static void ComputeVtxDeltaXZ(register f32 *dst, register void *a, register void *b) {
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l    f3, 0(b), 1, 0
-        psq_l    f0, 0(a), 1, 0
-        psq_l    f2, 8(b), 1, 0
-        ps_sub   f3, f3, f0
-        psq_l    f1, 8(a), 1, 0
-        ps_sub   f2, f2, f1
-        psq_st   f3, 0(dst), 0, 0
-        psq_st   f2, 8(dst), 1, 0
-    }
-#endif // clang-format on
-}
-
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 81.49% (fuzzy)
+ * @note Match: 82.96% (fuzzy)
  *
  * Sphere-vs-oriented-bounding-box collision test (query point = the
  * local-space origin after transforming `b`'s 8 corners into `a`'s own
@@ -2863,60 +2846,60 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
     ShapeRecord *shape = table->entries[idx].shape;
     f32 radiusSq = shape->radius * shape->radius;
     AlignedMtx44 mtx;
-    f32 pts[8][3] __attribute__((aligned(8)));
+    Vec pts[8] __attribute__((aligned(8)));
     s32 i;
 
     BuildNodeWorldToLocalMtx(mtx.m, a1);
     TransformPoints(mtx.m, pts, b, 8);
 
     for (i = 0; i < 12; i++) {
-        register u8 *vtxA = (u8 *) pts[lbl_8024FE00[i].v0];
-        register u8 *vtxB = (u8 *) pts[lbl_8024FE00[i].v1];
-        f32 hi = a1->extentMin.y;
-        f32 lo = a1->extentMax.y;
+        register Vec *vtxA = &pts[lbl_8024FE00[i].v0];
+        register Vec *vtxB = &pts[lbl_8024FE00[i].v1];
+        f32 bottom = a1->extentMin.y;
+        f32 top = a1->extentMax.y;
         s32 hit;
 
-        if (*(f32 *) (vtxA + 4) < hi && *(f32 *) (vtxB + 4) < hi) {
+        if (vtxA->y < bottom && vtxB->y < bottom) {
             hit = 0;
-        } else if (*(f32 *) (vtxA + 4) > lo && *(f32 *) (vtxB + 4) > lo) {
+        } else if (vtxA->y > top && vtxB->y > top) {
             hit = 0;
         } else {
-            f32 delta[3] __attribute__((aligned(8)));
+            Vec delta __attribute__((aligned(8)));
             f32 lenSq;
             f32 distSq;
 
-            ComputeVtxDeltaXZ(delta, vtxA, vtxB);
-            lenSq = delta[0] * delta[0];
-            lenSq = delta[2] * delta[2] + lenSq;
+            SubVecXZ(&delta, vtxB, vtxA);
+            lenSq = delta.x * delta.x;
+            lenSq = delta.z * delta.z + lenSq;
 
             if (lenSq < kSegmentIntersectEpsilon) {
-                f32 ax = *(f32 *) (vtxA + 0);
-                f32 az = *(f32 *) (vtxA + 8);
+                f32 ax = vtxA->x;
+                f32 az = vtxA->z;
                 distSq = ax * ax;
                 distSq = az * az + distSq;
             } else {
-                f32 ax = *(f32 *) (vtxA + 0);
-                f32 az = *(f32 *) (vtxA + 8);
+                f32 ax = vtxA->x;
+                f32 az = vtxA->z;
                 f32 tNum;
 
-                tNum = delta[0] * ax;
-                tNum = delta[2] * az + tNum;
+                tNum = delta.x * ax;
+                tNum = delta.z * az + tNum;
                 tNum = -tNum;
 
                 if (tNum <= kSegmentIntersectZero) {
                     distSq = ax * ax;
                     distSq = az * az + distSq;
                 } else if (tNum >= lenSq) {
-                    f32 bx = *(f32 *) (vtxB + 0);
-                    f32 bz = *(f32 *) (vtxB + 8);
+                    f32 bx = vtxB->x;
+                    f32 bz = vtxB->z;
                     distSq = bx * bx;
                     distSq = bz * bz + distSq;
                 } else {
                     f32 cross;
 
-                    cross = delta[0] * az;
-                    cross = -delta[2] * ax + cross;
-                    distSq = cross * ComputeXZInverseDistance(delta);
+                    cross = delta.x * az;
+                    cross = -delta.z * ax + cross;
+                    distSq = cross * ComputeXZInverseDistance(&delta.x);
                     distSq = distSq * distSq;
                 }
             }
@@ -2930,20 +2913,20 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
     }
 
     for (i = 0; i < 6; i++) {
-        register u8 *pv0 = (u8 *) pts[lbl_8024FE18[i].v0];
-        register u8 *pv1 = (u8 *) pts[lbl_8024FE18[i].v1];
-        u8 *pv2 = (u8 *) pts[lbl_8024FE18[i].v2];
-        u8 *pv3 = (u8 *) pts[lbl_8024FE18[i].v3];
-        f32 normal[3] __attribute__((aligned(8)));
+        register Vec *pv0 = &pts[lbl_8024FE18[i].v0];
+        register Vec *pv1 = &pts[lbl_8024FE18[i].v1];
+        Vec *pv2 = &pts[lbl_8024FE18[i].v2];
+        Vec *pv3 = &pts[lbl_8024FE18[i].v3];
+        Vec normal __attribute__((aligned(8)));
         f32 d;
         f32 normalY;
         f32 boxHeight;
         f32 guard;
 
-        ComputeTriangleNormal((Vec *) normal, (Vec *) pv0, (Vec *) pv1, (Vec *) pv2);
+        ComputeTriangleNormal(&normal, pv0, pv1, pv2);
 
-        d = -DotVec((Vec *) pv0, (Vec *) normal);
-        normalY = normal[1];
+        d = -DotVec(pv0, &normal);
+        normalY = normal.y;
 
         boxHeight = a1->extentMax.y - a1->extentMin.y;
         guard = normalY * boxHeight;
@@ -2957,10 +2940,10 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
 
             if (t > kSegmentIntersectZero) {
             if (t < kSegmentIntersectOne) {
-                f32 e0z = *(f32 *) (pv0 + 8);
-                f32 e0x = *(f32 *) (pv0 + 0);
-                f32 e1x = *(f32 *) (pv1 + 0);
-                f32 e1z = *(f32 *) (pv1 + 8);
+                f32 e0z = pv0->z;
+                f32 e0x = pv0->x;
+                f32 e1x = pv1->x;
+                f32 e1z = pv1->z;
                 f32 dx, dz, cross;
 
                 dx = e1x - e0x;
@@ -2969,8 +2952,8 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
                 cross = e0x * dz + cross;
 
                 if (cross < kSegmentIntersectZero) {
-                    f32 e2x = *(f32 *) (pv2 + 0);
-                    f32 e2z = *(f32 *) (pv2 + 8);
+                    f32 e2x = pv2->x;
+                    f32 e2z = pv2->z;
 
                     dx = e2x - e1x;
                     dz = e2z - e1z;
@@ -2978,8 +2961,8 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
                     cross = e1x * dz + cross;
 
                     if (cross < kSegmentIntersectZero) {
-                        f32 e3x = *(f32 *) (pv3 + 0);
-                        f32 e3z = *(f32 *) (pv3 + 8);
+                        f32 e3x = pv3->x;
+                        f32 e3z = pv3->z;
 
                         dx = e3x - e2x;
                         dz = e3z - e2z;
