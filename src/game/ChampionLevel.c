@@ -1925,7 +1925,6 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
  */
 void SetLevelSubState(s32 newState) {
     LevelData *level = g_levelData;
-    u8 *ctx = (u8 *) level;
 
     if (newState < 0) {
         return;
@@ -1975,7 +1974,6 @@ void SetLevelSubState(s32 newState) {
  * `UpdateLevelState`'s own dispatch rules).
  */
 s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) arg0;
 
     if (arg0->phaseFrames == 0) {
         LevelData *level = g_levelData;
@@ -2384,7 +2382,6 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * transition rather than sharing it after the `if`/`else`, as retail does.
  */
 s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
 
     if (level->phaseFrames == 0) {
         s32 language = GetLanguage();
@@ -2720,7 +2717,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
 
     tilt = ComputeDistance3D(&stick.x);
     if (tilt > 0.0f) {
-        MotionSweep *shot = (MotionSweep *) (ctx + 0x300);
+        MotionSweep *shot = &ctx_->sweep;
         f32 rate;
         f32 power;
         f32 maxPower;
@@ -2770,7 +2767,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             f32 pitch;
 
             pitchDelta = delta;
-            pitch = delta + ((MotionSweep *) (ctx + 0x300))->angle;
+            pitch = delta + ctx_->sweep.angle;
             if (pitch < -1.4835298f || pitch > -0.17453294f) {
                 pitchDelta = 0.0f;
             }
@@ -2779,23 +2776,23 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             }
         }
         if (buttons & 8) {
-            if (!(*(u32 *) (ctx + 8) & 1)) {
-                *(u32 *) (ctx + 8) |= 1;
+            if (!(ctx_->aimKeysHeld & 1)) {
+                ctx_->aimKeysHeld |= 1;
                 PlayUISound(0x12B);
             }
         } else {
-            *(u32 *) (ctx + 8) &= ~1;
+            ctx_->aimKeysHeld &= ~1;
         }
         if (buttons & 4) {
-            if (!(*(u32 *) (ctx + 8) & 2)) {
-                *(u32 *) (ctx + 8) |= 2;
+            if (!(ctx_->aimKeysHeld & 2)) {
+                ctx_->aimKeysHeld |= 2;
                 PlayUISound(0x12B);
             }
         } else {
-            *(u32 *) (ctx + 8) &= ~2;
+            ctx_->aimKeysHeld &= ~2;
         }
     } else {
-        *(u32 *) (ctx + 8) &= ~3;
+        ctx_->aimKeysHeld &= ~3;
     }
 
     if (buttons & 3) {
@@ -2834,23 +2831,23 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             }
         }
         if (buttons & 1) {
-            if (!(*(u32 *) (ctx + 8) & 4)) {
-                *(u32 *) (ctx + 8) |= 4;
+            if (!(ctx_->aimKeysHeld & 4)) {
+                ctx_->aimKeysHeld |= 4;
                 PlayUISound(0x12C);
             }
         } else {
-            *(u32 *) (ctx + 8) &= ~4;
+            ctx_->aimKeysHeld &= ~4;
         }
         if (buttons & 2) {
-            if (!(*(u32 *) (ctx + 8) & 8)) {
-                *(u32 *) (ctx + 8) |= 8;
+            if (!(ctx_->aimKeysHeld & 8)) {
+                ctx_->aimKeysHeld |= 8;
                 PlayUISound(0x12C);
             }
         } else {
-            *(u32 *) (ctx + 8) &= ~8;
+            ctx_->aimKeysHeld &= ~8;
         }
     } else {
-        *(u32 *) (ctx + 8) &= ~0xC;
+        ctx_->aimKeysHeld &= ~0xC;
     }
 
     if (changed) {
@@ -2866,7 +2863,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
         }
         if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
             ctx_->sweep = trial;
-            CollectSweepHits((MotionSweep *) (ctx + 0x300));
+            CollectSweepHits(&ctx_->sweep);
             if (fabsf(turnDelta) > kFloatEpsilon) {
                 PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
                 Actor *actor = rec->frog;
@@ -2913,7 +2910,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
                 }
             }
             if (view->status == 3) {
-                StartArcChaseCamera(view, (MotionSweep *) (ctx + 0x300), 1);
+                StartArcChaseCamera(view, &ctx_->sweep, 1);
                 fn_800BD6A8(view, ctx + 0x300);
             }
         }
@@ -2968,7 +2965,6 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
  * given it's a genuine compiler-unrolling artifact, not a logic gap.
  */
 s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
     s32 mask = 0;
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
@@ -3503,10 +3499,9 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * form. A pure instruction-selection tie-break, not chased further.
  */
 s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
 
     if (level->phaseFrames == 0) {
-        OrbitSceneViewCamera(ActivateSceneView((void *) g_scene, 0), (Vec *) (ctx + 0x324), 0);
+        OrbitSceneViewCamera(ActivateSceneView((void *) g_scene, 0), &level->aimDir, 0);
         level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
 
         if (level->sweep.path != NULL) {
@@ -3713,8 +3708,8 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             return 2;
         }
         if ((flags & 0x1000) && (flags & 0x2000)) {
-            if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
-                CollectSweepHits((MotionSweep *) (ctx + 0x300));
+            if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
+                CollectSweepHits(&level->sweep);
             }
             level->flags &= 0xFFFFDFFF;
         }
@@ -3750,7 +3745,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             if (marker != &((Scene *) scene)->views[1]) {
                 if (marker == &((Scene *) scene)->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
-                    StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) (ctx + 0x300), 0);
+                    StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                 }
                 marker = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, level->field8600);
@@ -3766,7 +3761,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             reset_marker : {
                 void *newMarker = ActivateSceneView(scene, 0);
                 marker = newMarker;
-                OrbitSceneViewCamera(newMarker, (Vec *) (ctx + 0x324), FALSE);
+                OrbitSceneViewCamera(newMarker, &level->aimDir, FALSE);
                 memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
                 SlideShotHud(&level->shot, 1);
                 level->flags |= 0x80000000;
@@ -3799,7 +3794,7 @@ tilt_check : {
     if ((marker == &((Scene *) scene)->views[0]) && ((tiltX != 0.0f) || (tiltY != 0.0f))) {
         memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
         marker = ActivateSceneView(scene, 2);
-        StartArcChaseCamera(marker, (MotionSweep *) (ctx + 0x300), 0);
+        StartArcChaseCamera(marker, &level->sweep, 0);
         fn_800BD6A8(marker, ctx + 0x300);
         SlideShotHud(&level->shot, 0);
     }
@@ -4839,7 +4834,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         in4[1] = 1.0f;
                         in4[2] = 1.0f;
                         in4[3] = 1.0f;
-                        LerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
+                        LerpScreenFadeOverlay(out4, in4, level->fadeColor, t);
 
                         QuantizeColor4f((u8 *) &packed, out4);
                     } else {

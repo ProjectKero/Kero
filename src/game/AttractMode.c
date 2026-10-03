@@ -318,7 +318,6 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * a different struct/table rather than a true "sibling" function.
  */
 s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
-    u8 *slot = (u8 *) ctx;
 
     if (ctx->phaseFrames == 0) {
         ctx->phaseFrames = 1;
@@ -351,7 +350,6 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
  * returns -1.
  */
 s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
     LevelData *lv = (LevelData *) level;
     void *scene = g_scene;
     u8 state = lv->phaseFrames;
@@ -481,7 +479,6 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * locals costs an extra callee-saved register.
  */
 s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
     s32 language = GetLanguage();
 
     if (level->phaseFrames == 0) {
@@ -746,7 +743,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
 
         if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
             ctx_->sweep = trial;
-            CollectSweepHits((MotionSweep *) (ctx + 0x300));
+            CollectSweepHits(&ctx_->sweep);
 
             if (fabsf(stickDelta) > kFloatEpsilon) {
                 PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
@@ -795,7 +792,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
                 }
             }
             if (view->status == 3) {
-                StartArcChaseCamera(view, (MotionSweep *) (ctx + 0x300), 1);
+                StartArcChaseCamera(view, &ctx_->sweep, 1);
                 fn_800BD6A8(view, ctx + 0x300);
             }
         }
@@ -830,7 +827,6 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
  * the bail-out path falls through to the final return.
  */
 s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
 
     if (StartNewGameSetup() == 0) {
         g_pendingStageIndex = 0;
@@ -868,7 +864,6 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * `lbl_8029E9D8..EA6C` there, `@N` in ours).
  */
 s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
     LevelData *lv = (LevelData *) level;
     PlayerState *rec = &lv->playerStates[lv->activePlayer];
     Actor *anim = rec->frog;
@@ -901,7 +896,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             lv->flags |= 0x80;
             SetCharacterReaction(rec, 4);
             kind = 4;
-            StartRandomLob(anim, (MotionSweep *) (ctx + 0x300));
+            StartRandomLob(anim, &level->sweep);
             soundEvent = 0x12F;
         } else {
             f32 threshold = 0.98f;
@@ -934,7 +929,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         lv->phaseFrames = lv->phaseFrames + 1;
     }
 
-    SubVec(&distDelta, (Vec *) (ctx + 0x2DC), &anim->pos);
+    SubVec(&distDelta, &level->aimTarget, &anim->pos);
     lv->playerStates[lv->activePlayer].targetDistance = ComputeDistance3D(&distDelta.x);
 
     if (lv->flags & 0x20) {
@@ -1168,10 +1163,9 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
  * and leaves the raw byte in the record pointer when the step is 4 or more.
  */
 s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
 
     if (level->phaseFrames == 0) {
-        OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), (Vec *) (ctx + 0x324), 0);
+        OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), &level->aimDir, 0);
         level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
 
         if (level->sweep.path != NULL) {
@@ -1266,13 +1260,13 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         SlideShotHud(&level->shot, 1);
         aimView = ActivateSceneView(scene, 0);
         SetupVec3AddPairedSingle(aimView, lv->playerStates[lv->activePlayer].frog, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
-        OrbitSceneViewCamera(aimView, (Vec *) (ctx + 0x324), 0);
+        OrbitSceneViewCamera(aimView, &level->aimDir, 0);
         CopySceneSlotView(scene, 2, 0);
         if (level->sweep.path == NULL) {
             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
-        if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
-            CollectSweepHits((MotionSweep *) (ctx + 0x300));
+        if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
+            CollectSweepHits(&level->sweep);
         }
         CopySceneSlotView(scene, 1, 0);
         level->aimCharge = kRoundDataField0x3CZero;
@@ -1286,8 +1280,8 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             return 2;
         }
         if ((lv->flags & 0x1000) && (lv->flags & 0x2000)) {
-            if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
-                CollectSweepHits((MotionSweep *) (ctx + 0x300));
+            if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
+                CollectSweepHits(&level->sweep);
             }
             lv->flags &= ~0x2000;
         }
@@ -1306,20 +1300,20 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             if (view != &scene->views[1]) {
                 if (view == &scene->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
-                    StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) (ctx + 0x300), 0);
+                    StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                 }
                 view = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, level->field8600);
                 lv->flags &= 0x7FFFFFFF;
             } else {
                 view = ActivateSceneView(scene, 2);
-                StartArcChaseCamera(view, (MotionSweep *) (ctx + 0x300), 1);
+                StartArcChaseCamera(view, &level->sweep, 1);
                 fn_800BD6A8(view, ctx + 0x300);
             }
         } else if (mask & 0x100) {
             if (view != &scene->views[0]) {
                 view = ActivateSceneView(scene, 0);
-                OrbitSceneViewCamera(view, (Vec *) (ctx + 0x324), 0);
+                OrbitSceneViewCamera(view, &level->aimDir, 0);
                 memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
                 SlideShotHud(&level->shot, 1);
                 lv->flags |= 0x80000000;
@@ -1339,7 +1333,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     if (view == &scene->views[0] && (pad->prevSubstickX != 0 || pad->prevSubstickY != 0)) {
         memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
         view = ActivateSceneView(scene, 2);
-        StartArcChaseCamera(view, (MotionSweep *) (ctx + 0x300), 0);
+        StartArcChaseCamera(view, &level->sweep, 0);
         fn_800BD6A8(view, ctx + 0x300);
         SlideShotHud(&level->shot, 0);
     }
@@ -1373,7 +1367,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     {
         Vec delta;
 
-        SubVec(&delta, (Vec *) (ctx + 0x354), &lv->playerStates[lv->activePlayer].frog->pos);
+        SubVec(&delta, &level->sweep.landing, &lv->playerStates[lv->activePlayer].frog->pos);
         level->aimDistance = ComputeDistance3D(&delta.x);
     }
     UpdateAimTargetLock(ctx, 4.0f, lbl_8029E9E4);
