@@ -226,7 +226,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 
     switch (ctx->phase) {
     case 6:
-        if (!(ctx->phaseEntered > 2 && ctx->unk13D4Hi >= 0)) {
+        if (!(ctx->phaseEntered > 2 && ctx->bestTimePlayer >= 0)) {
             break;
         }
     case 7:
@@ -603,10 +603,10 @@ s32 AwardRandomBonus(void) {
 /**
  * @note Address: 0x8006FA00
  * @note Size: 0x168
- * @note Match: 96.36% (fuzzy)
+ * @note Match: 96.37% (fuzzy)
  *
  * Finds the player with the best (largest) time among the level's players,
- * stores it in the results screen (`winner`) and returns it, or returns -1
+ * stores it in the results screen (`bestTimePlayer`) and returns it, or returns -1
  * when two players share the best time. Then orders the players by time,
  * best first, and hands their 1-based places to the event scripts through
  * the four step/choice slots at eventRecords+0x14..+0x20.
@@ -645,7 +645,7 @@ s32 FindBestTimePlayer(void) {
     if (tied != 0) {
         return -1;
     }
-    g_resultsScreenContext->winner = best;
+    g_resultsScreenContext->bestTimePlayer = best;
     order[1] = 1;
     order[0] = 0;
     order[2] = 2;
@@ -954,7 +954,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
             }
         }
     }
-    if (ctx->phaseEntered > 2 && ctx->unk13D4Hi >= 0) {
+    if (ctx->phaseEntered > 2 && ctx->bestTimePlayer >= 0) {
         ctx->flags |= 8;
     }
     return -1;
@@ -1895,7 +1895,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 91.60% (fuzzy)
+ * @note Match: 91.82% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
@@ -2080,7 +2080,7 @@ void InitResultsState(void) {
     SetFadeStateEasing(&g_fadeState, 1);
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_fadeState.flags |= 1;
-    g_resultsScreenContext->unk13D4 = -1;
+    g_resultsScreenContext->bestTimePlayer = -1;
     LoadResultsDemoArchive(g_resultsScreenContext);
 
     g_frameTimeNeedsReset = 1;

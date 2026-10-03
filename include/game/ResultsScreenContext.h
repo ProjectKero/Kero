@@ -43,13 +43,8 @@ typedef struct ResultsScreenContext {
     ScaleRecord *scaleRecords[4];    /* 0x13BC */
     TypewriterText *messageText;     /* 0x13CC */
     Actor *sfxEmitter;               /* 0x13D0: the looping tally sound */
-    union {
-        s32 unk13D4;                 /* 0x13D4: set to -1 by init */
-        struct {
-            s16 unk13D4Hi;           /* 0x13D4 */
-            s16 winner;              /* 0x13D6: the player with the best time, set by FindBestTimePlayer */
-        };
-    };
+    s16 bestTimePlayer;              /* 0x13D4: FindBestTimePlayer's pick; -1 from init, shown when set */
+    s16 winner;                      /* 0x13D6: the popup phase's pick (-2 for none), GetResultsValue's answer */
     u32 moneyCounter;                /* 0x13D8: spendable amount */
     s32 moneyStart;                  /* 0x13DC: what the tally counts up from */
     s32 moneyClamped;                /* 0x13E0: moneyCounter minus the spent amount, at most 999999 */
