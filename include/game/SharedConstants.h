@@ -30,14 +30,11 @@ extern const f32 lbl_8029D85C;
 /* stroke play power meter: the random target scale 0.05f * rand + 0.93f, the 0.02f stop margin and the
  * per-throw-kind level the meter auto-stops at when no pad is steering (UpdateStrokePlayPowerPhase) */
 /* Champion mode's own constants (ChampionLevelState and its phases, ApplyChampionAimInput) */
-extern const f32 lbl_8029ED58;
 /* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,
  * TestSphereVsOrientedBoxNode) */
 extern const f32 kSegmentIntersectEpsilon;
 extern const f32 kSegmentIntersectZero;
 extern const f32 kSegmentIntersectOne;
-extern const f32 lbl_8029ED5C;
-extern const f32 kCollisionQueryPad; /* how far past an actor's box the collision tree is queried */
 extern const f32 lbl_8029EF20; /* 10.0f */
 extern const f32 lbl_8029FD90;
 extern const f32 lbl_8029CAE0;
@@ -210,10 +207,6 @@ extern const f32 lbl_8029E5BC;
 extern const f32 lbl_8029E5C0;
 extern const f32 lbl_8029E5C4;
 extern const f32 lbl_8029ED48;
-extern const f32 kCapBandSlack; /* 0.0001f: how far inside a capsule's top cap the Y band reaches */
-extern const f32 kSweepTwo; /* 2.0f: the collision code's own copy */
-extern const f32 kBottomCapNormalY; /* -1.0f: the bottom cap plane's normal, facing down */
-extern const f32 lbl_8029ED80;
 extern const f32 lbl_8029DFD0;
 extern const f32 lbl_8029DFF8;
 extern const f32 lbl_8029DFFC;

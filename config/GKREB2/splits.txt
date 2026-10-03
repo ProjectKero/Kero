@@ -1872,78 +1872,12 @@ game/RecomputePoolBounds.c:
 game/MergeAabbTreeRecursive.c:
 	.text       start:0x800B21B4 end:0x800B27CC
 
-game/ClipSegmentAgainstAabbPlanes.c:
-	.text       start:0x800B27CC end:0x800B2928
-
-game/TestSweepVsSkinnedMeshEntry.c:
-	.text       start:0x800B2928 end:0x800B2AEC
-
-game/TestSweepVsFaceWithComputedNormal.c:
-	.text       start:0x800B2AEC end:0x800B2DB8
-
-game/TestSweepVsStaticMeshEntry.c:
-	.text       start:0x800B2DB8 end:0x800B2F74
-
-game/AccumulateSweepAgainstFaceRecordList.c:
-	.text       start:0x800B2F74 end:0x800B30A0
-
-game/TestSweepVsFacePlaneAndPolygon.c:
-	.text       start:0x800B30A0 end:0x800B32D0
-
-game/PushSweepEndOutOfNode.c:
-	.text       start:0x800B32D0 end:0x800B3768
-
-game/PushPointOutOfCapsule.c:
-	.text       start:0x800B3768 end:0x800B3C44
-
-game/TestSweepVsFaceMesh.c:
-	.text       start:0x800B3C44 end:0x800B3D4C
-
-game/TestSweepVsFacePlaneAndPolygonAlt.c:
-	.text       start:0x800B3D4C end:0x800B3F90
-
-game/TestVerticalProbeVsActor.c:
-	.text       start:0x800B3F90 end:0x800B44E8
-
-game/ResolveCircleOverlapXZ.c:
-	.text       start:0x800B44E8 end:0x800B4620
-
-game/TestSweepVsFacePlaneAndPolygonWithThreshold.c:
-	.text       start:0x800B4620 end:0x800B4A04
-
-game/ResolveSweepVsCapsuleNode.c:
-	.text       start:0x800B4A04 end:0x800B4D38
-
-game/ResolveSweepVsQuadFootprint.c:
-	.text       start:0x800B4D38 end:0x800B504C
-
-game/FindNearestSteppableNodeY.c:
-	.text       start:0x800B504C end:0x800B5268
-
-game/ResolveActorSweepCollision.c:
-	.text       start:0x800B5268 end:0x800B5674
-
-game/CollectAabbNodesAlongClippedSegment.c:
-	.text       start:0x800B5674 end:0x800B5A94
+game/SweepCollision.c:
+	.text       start:0x800B27CC end:0x800B7C14
 	.data       start:0x8024FE30 end:0x8024FE70
 
 game/sweep_data/sweep_data_8024FE70.c:
 	.data       start:0x8024FE70 end:0x8024FFF0
-
-game/SegmentHitsPlane.c:
-	.text       start:0x800B5A94 end:0x800B5B54
-
-game/CollectSweepQueryNodes.c:
-	.text       start:0x800B5B54 end:0x800B66E0
-
-game/TestNodeCollisionCluster.c:
-	.text       start:0x800B66E0 end:0x800B76C8
-
-game/TestPointInsideConvexFaceRegion.c:
-	.text       start:0x800B76C8 end:0x800B7810
-
-game/QueryCollisionTreeRange.c:
-	.text       start:0x800B7810 end:0x800B7C14
 
 game/sweep/sweep_800B7C14.c:
 	.text       start:0x800B7C14 end:0x800B7C90
