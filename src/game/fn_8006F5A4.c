@@ -36,19 +36,22 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
  * @note Size: 0xAC
  * @note Match: 100.00% (fuzzy)
  *
- * For mode 3 only: sets bit 0x800 of the record's +0x20 flags and draws
- * the results screen's quad 5 with the first cached text texture.
+ * A results screen widget's tick (WidgetRecord::tickFn): in mode 3 (draw)
+ * sets the record's 0x800 flag and draws the results screen's quad 5 with
+ * the first cached text texture.
  *
  * Phase 2 has an explicit empty case: retail's compare tree
  * (`beq case; bge end; b end`) has the leftover `bge` of a lower case
  * label whose body was empty. Which phase it was is inferred, not seen.
  */
-s32 fn_8006F5A4(void *arg0, s32 arg1) {
-    switch (arg1) {
+s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
+    WidgetRecord *record = self;
+
+    switch (mode) {
     case 2:
         break;
     case 3:
-        M2C_FIELD(arg0, u16 *, 0x20) = (u16) (M2C_FIELD(arg0, u16 *, 0x20) | 0x800);
+        record->flags |= 0x800;
         BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(0x18, 1);
         ClearVtxDesc(0);

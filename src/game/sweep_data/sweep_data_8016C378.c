@@ -215,7 +215,7 @@ u8 g_characterModelParts[0x3C] = {
 TexturedRect g_resultsAwardRect = { 37, 74, 133, 106, 0, 12288, 12288, 16384 };
 
 /* TexturedRect[0x10]: REAL, independently confirmed via already-decompiled
- * project source - game/fn_8006F5A4.c declares
+ * project source - game/TickResultsQuadWidget.c declares
  * `extern u8 g_resultsRects[0x130];` and passes `g_resultsRects + 0x50` (entry
  * 5) directly to DrawQuad; disasm at 0x8006EFF4-0x8006F008 additionally
  * confirms entries 3 and 4 (offsets 0x30/0x40) feed DrawQuadOffsetY.

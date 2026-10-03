@@ -22,13 +22,13 @@
 #include "game/DrawBillboardNode.h"
 #include "game/DrawModelNodes.h"
 #include "game/CollectOctreeLeavesInFrustum.h"
-#include "game/ClearStreamBuffer.h"
+#include "game/ClearDepthSortedDrawList.h"
 #include "game/RenderPipelineState.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SceneViewHelpers.h"
 #include "game/SetWindingFlipped.h"
 #include "game/DrawTimedShapeNode.h"
-#include "game/fn_8012DD0C.h"
+#include "game/DrawDepthSortedDrawList.h"
 #include "game/SkyDome.h"
 #include "game/BuildReflectionMtx.h"
 #include "game/SceneCamera.h"
@@ -67,7 +67,7 @@
 #include "game/AllocCounted128ByteArray.h"
 #include "game/AllocCounted48ByteArray.h"
 #include "game/AllocCountedWordArray.h"
-#include "game/AllocStreamBuffer.h"
+#include "game/AllocDepthSortedDrawList.h"
 #include "game/AllocTaskManager.h"
 #include "game/SetTexBindingCacheBase.h"
 #include "game/SetTexObjCache.h"
@@ -487,8 +487,8 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     ConcatMtx44(view->viewMtx, &reflect, view->viewMtx);
     SetChannelMtx(1, view->viewMtx);
     SetWindingFlipped(1);
-    scene->activeView->drawStream = scene->streamBuffer;
-    ClearStreamBuffer(scene->streamBuffer);
+    scene->activeView->drawStream = scene->drawStream;
+    ClearDepthSortedDrawList(scene->drawStream);
     ClearActorMarkerQueue(scene->markerQueue);
     scene->deferredNodes = NULL;
     SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
@@ -519,7 +519,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
     }
     FlushActorMarkerQueue(scene->markerQueue);
-    fn_8012DD0C(scene->activeView, scene->streamBuffer);
+    DrawDepthSortedDrawList(scene->activeView, scene->drawStream);
     node = scene->spawnQueueBHead;
     if (node != NULL) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
@@ -594,8 +594,8 @@ void DrawChampionSceneFrame(Scene *scene) {
         }
     }
     SubmitSceneLights(scene->lights, scene->activeView);
-    scene->activeView->drawStream = scene->streamBuffer;
-    ClearStreamBuffer(scene->streamBuffer);
+    scene->activeView->drawStream = scene->drawStream;
+    ClearDepthSortedDrawList(scene->drawStream);
     ClearActorMarkerQueue(scene->markerQueue);
     scene->deferredNodes = NULL;
     SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
@@ -626,7 +626,7 @@ void DrawChampionSceneFrame(Scene *scene) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
     }
     FlushActorMarkerQueue(scene->markerQueue);
-    fn_8012DD0C(scene->activeView, scene->streamBuffer);
+    DrawDepthSortedDrawList(scene->activeView, scene->drawStream);
     node = scene->spawnQueueBHead;
     if (node != NULL) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
@@ -980,7 +980,7 @@ void ResetScene(void *scene) {
  *   +0x50   AllocTexBindingCache(0x200)       ClearTexBindingCache
  *   +0x54   AllocTexObjCache(0x200)           ClearTexObjCache
  *   +0x58   AllocSceneLightTable(0x40)        RemoveAllSceneLights
- *   +0x5C   AllocStreamBuffer()               (none found)
+ *   +0x5C   AllocDepthSortedDrawList()               (none found)
  *   +0x60   AllocCounted48ByteArray(0x80)     ResetRenderSlotLookupTable
  *   +0x64   AllocActorMarkerQueue(0x40)       ResetActorMarkerQueue
  *
@@ -1000,7 +1000,7 @@ Scene *InitScene(void) {
         am->texBindingCache = AllocTexBindingCache(0x200);
         am->lights = AllocSceneLightTable(0x40);
         am->texObjCache = AllocTexObjCache(0x200);
-        am->streamBuffer = AllocStreamBuffer();
+        am->drawStream = AllocDepthSortedDrawList();
         am->eventRecords = AllocActorEventRecords(4);
         am->renderSlotLookupTable = (void *) AllocCounted48ByteArray(0x80);
         am->markerQueue = AllocActorMarkerQueue(0x40);

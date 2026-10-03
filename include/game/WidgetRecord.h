@@ -96,4 +96,8 @@ typedef struct BoxMeshTileUV {
 /* The 9-slice cells, left/middle/right x top/middle/bottom. */
 extern BoxMeshTileUV g_widgetBoxMeshTiles[9];
 
+/* Installs `tickFn` with its flags2 and buffer2 (`buffer` bytes allocated when flags has 0x2). */
+void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mode, u32 dtBits), u32 flags,
+                         s32 buffer);
+
 #endif

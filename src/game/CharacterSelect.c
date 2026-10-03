@@ -5,7 +5,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/CharacterSelectState.h"
-#include "game/ClearStreamBuffer.h"
+#include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawRenderTree.h"
 #include "game/DrawCharacterSelectScene.h"
 #include "game/HermiteBasis.h"
@@ -21,7 +21,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_8012DD0C.h"
+#include "game/DrawDepthSortedDrawList.h"
 
 #define CHARACTER_SELECT_PLANET_SLOT 5
 #define CHARACTER_SELECT_PLANET_COUNT 5
@@ -137,8 +137,8 @@ void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt)
     SetSceneLightEnabled(scene->lights, 0, FALSE);
     SetSceneLightEnabled(scene->lights, 3, TRUE);
     SubmitSceneLights(scene->lights, view);
-    scene->activeView->drawStream = scene->streamBuffer;
-    ClearStreamBuffer(scene->streamBuffer);
+    scene->activeView->drawStream = scene->drawStream;
+    ClearDepthSortedDrawList(scene->drawStream);
     SetRenderOption(RENDER_OPTION_0x8B, 0);
 
     if ((slot = g_actorTable[10]) != NULL) {
@@ -160,7 +160,7 @@ void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt)
         SetRenderOption(RENDER_OPTION_FOG_COLOR, 0);
         SetRenderOption(RENDER_OPTION_FOG_TYPE, 2);
         DrawRenderTree(scene, slot);
-        fn_8012DD0C(view, scene->streamBuffer);
+        DrawDepthSortedDrawList(view, scene->drawStream);
         slot->flags |= 0x40;
     }
 

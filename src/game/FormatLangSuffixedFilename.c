@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
+#include <stdio.h>
 #include "game/GetLanguage.h"
-
-int sprintf(char *s, const char *format, ...);
 
 /* Real global table, confirmed at .data:0x80164714 - see
  * game/GameStates.c (independently re-derived via

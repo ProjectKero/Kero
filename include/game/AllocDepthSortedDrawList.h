@@ -2,7 +2,8 @@
 #define _GAME_ALLOCSTREAMBUFFER
 
 #include <dolphin/types.h>
+#include "game/DepthSortedDrawList.h"
 
-void *AllocStreamBuffer(void);
+DepthSortedDrawList *AllocDepthSortedDrawList(void);
 
 #endif

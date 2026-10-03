@@ -25,9 +25,9 @@
 #include "game/MTRandomFloat.h"
 #include "game/HermiteBasis.h"
 #include "game/SetChannelMtx.h"
-#include "game/ClearStreamBuffer.h"
+#include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawRenderTree.h"
-#include "game/fn_8012DD0C.h"
+#include "game/DrawDepthSortedDrawList.h"
 #include "game/CollisionTree.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/NormalizeVec3Into.h"
@@ -1868,8 +1868,8 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     SetSceneLightEnabled(scene->lights, 0, FALSE);
     SetSceneLightEnabled(scene->lights, 3, TRUE);
     SubmitSceneLights(scene->lights, view);
-    scene->activeView->drawStream = scene->streamBuffer;
-    ClearStreamBuffer(scene->streamBuffer);
+    scene->activeView->drawStream = scene->drawStream;
+    ClearDepthSortedDrawList(scene->drawStream);
     SetRenderOption(RENDER_OPTION_0x8B, 0);
 
     if ((slot = g_actorTable[10]) != NULL) {
@@ -1895,7 +1895,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
         SetRenderOption(RENDER_OPTION_FOG_COLOR, 0);
         SetRenderOption(RENDER_OPTION_FOG_TYPE, 2);
         DrawRenderTree(scene, slot);
-        fn_8012DD0C(view, scene->streamBuffer);
+        DrawDepthSortedDrawList(view, scene->drawStream);
         slot->flags |= 0x40;
     }
 

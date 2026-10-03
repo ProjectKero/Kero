@@ -70,11 +70,11 @@
 #include "game/SceneCamera.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/Message.h"
+#include "game/ClearDepthSortedDrawList.h"
+#include "game/DrawDepthSortedDrawList.h"
 
-void ClearStreamBuffer(void *buffer); /* game/ClearStreamBuffer.c */
 
 
-void fn_8012DD0C(void *arg0, u32 *arg1); /* game/fn_8012DD0C.c */
 
 /* Real values confirmed via direct retail .sdata2 byte reads (see this
  * file's own landing notes) - left as anonymous pooled constants, same
@@ -695,7 +695,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
         SetVec3(&view->camera.eye.x, 0.0f, 0.5f, -1.4f);
         UpdateSceneViewPlanes(view);
-        ClearStreamBuffer(g_scene->streamBuffer);
+        ClearDepthSortedDrawList(g_scene->drawStream);
         Mtx44Identity(identA);
 
         for (i = 0; i < 0x32; i++) {
@@ -755,7 +755,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
             }
         }
 
-        fn_8012DD0C(g_scene->activeView, (u32 *) g_scene->streamBuffer);
+        DrawDepthSortedDrawList(g_scene->activeView, g_scene->drawStream);
     }
 
     SetTextRenderState();

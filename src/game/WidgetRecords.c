@@ -662,18 +662,18 @@ void NewWidgetTextLine(WidgetRecord *record) {
  *     manager singleton's own +0xC field (the manager itself lives at
  *     -0x7b68(r13), a fixed global slot);
  *     newObj->flags(+0x20) |= 0x400;
- *     fn_800BAF1C(newObj, K, K)     // K = one shared f32 sdata2 constant
+ *     SetWidgetRecordPivot(newObj, K, K)     // K = one shared f32 sdata2 constant
  *                                   // for BOTH farg0/farg1 - looks like a
  *                                   // default uniform scale of 1.0
- *     fn_800BAF78(newObj, fn_8006F5A4, 0x10, 0)
+ *     SetWidgetRecordTick(newObj, TickResultsQuadWidget, 0x10, 0)
  *     newObj->0x38 = 0x80FF; newObj->4/6 = 192/80 (both literal, already
  *     16-aligned pixel dimensions); newObj->0x1C/0x1D = 0/0xA (literal,
  *     matches fn_800BAF28's own [0]/[1] shape but inlined here instead of
  *     called through it).
  *
- * fn_800BAF78's arg1 here is fn_8006F5A4 itself - a REAL, still-
+ * SetWidgetRecordTick's arg1 here is TickResultsQuadWidget itself - a REAL, still-
  * undecompiled function (0x8006F5A4/0xAC bytes) - stored verbatim into
- * newObj+0x74 and later invoked as a draw callback. Disasm of fn_8006F5A4
+ * newObj+0x74 and later invoked as a draw callback. Disasm of TickResultsQuadWidget
  * traces a complete, real draw sequence that pins down what this object
  * actually is: it loads the persistent manager's own +0x88 field as a
  * texture id and calls `BindTextTexture(texId)` (game/
@@ -706,10 +706,9 @@ void NewWidgetTextLine(WidgetRecord *record) {
  * struct, just very likely a sibling/cousin type using the same layout
  * convention.
  */
-void fn_800BAF1C(f32 *arg0, f32 farg0, f32 farg1) {
-    arg0[2] = farg0;
-
-    arg0[3] = farg1;
+void SetWidgetRecordPivot(WidgetRecord *record, f32 pivotX, f32 pivotY) {
+    record->pivotX = pivotX;
+    record->pivotY = pivotY;
 }
 
 void fn_800BAF28(s16 *arg0, s16 arg1, s16 arg2) {
@@ -728,13 +727,14 @@ void fn_800BAF34(void *arg0, s16 arg1, s16 arg2) {
     M2C_FIELD(arg0, s16 *, 6) = (s16) ((((M2C_FIELD(arg0, u8 *, 0x11) * M2C_FIELD(arg0, s16 *, 0x1A)) + 0xF) & 0xFFFFFFF0) + 0x20);
 }
 
-void fn_800BAF78(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    *(s32 *) ((u8 *) arg0 + 0x74) = arg1;
-    *(s32 *) ((u8 *) arg0 + 0x6C) = arg2;
-    if (arg2 & 2) {
-        *(s32 *) ((u8 *) arg0 + 0x70) = (s32) Z_Malloc(arg3);
+void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mode, u32 dtBits), u32 flags,
+                         s32 buffer) {
+    record->tickFn = tickFn;
+    record->flags2 = flags;
+    if (flags & 2) {
+        record->buffer2 = Z_Malloc(buffer);  /* `buffer` is the size to allocate */
     } else {
-        *(s32 *) ((u8 *) arg0 + 0x70) = arg3;
+        record->buffer2 = (void *) buffer;
     }
 }
 

@@ -2,7 +2,8 @@
 #define _GAME_CLEARSTREAMBUFFER
 
 #include <dolphin/types.h>
+#include "game/DepthSortedDrawList.h"
 
-void ClearStreamBuffer(void *buffer);
+void ClearDepthSortedDrawList(DepthSortedDrawList *list);
 
 #endif
