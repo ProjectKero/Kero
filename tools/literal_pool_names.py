@@ -31,9 +31,10 @@ sys.path.insert(0, os.path.dirname(__file__))
 from elfutil import list_symbols, read_elf_sections, get_str  # noqa: E402
 
 SYMBOLS = 'config/GKREB2/symbols.txt'
-# Names that only stand in for a compiler-generated object: address labels
-# and dtk's switch-table labels.
-ANON = r'lbl_[0-9A-F]{8}|jumptable_\w+'
+# Names that only stand in for a compiler-generated object: address labels,
+# dtk's switch-table labels, and the kStr content names strings get while
+# they are still referenced by name rather than written as literals.
+ANON = r'lbl_[0-9A-F]{8}|jumptable_\w+|kStr\w+'
 
 
 def unit_ranges(section):

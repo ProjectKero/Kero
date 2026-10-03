@@ -521,21 +521,13 @@ extern char kStrDemo21Cat[];
 
 extern char kStrDemo22Cat[];
 
-extern char lbl_80144580[];
 
-extern char lbl_801445C4[];
 
-extern char lbl_80144608[];
 
-extern char lbl_80144650[];
 
-extern char lbl_80144694[];
 
-extern char kStrRibbetopiaAPlanetCoveredWithAForestOfPal[];
 
-extern char kStrPlanetLavatronARockyPlanetWithLotsOfHotL[];
 
-extern char kStrPlanetTechtronAPlanetRunByMachinesItSFul[];
 
 extern char lbl_8014364B[];
 
@@ -961,1215 +953,610 @@ extern char lbl_80144557[];
 
 extern char lbl_80144563[];
 
-extern char lbl_80144733[];
 
-extern char lbl_80144799[];
 
-extern char lbl_801447ED[];
 
-extern char kStrPlanetFrosticleASnowyIcyPlanetItSVerySli[];
 
-extern char lbl_80144849[];
 
-extern char kStrHypnotronAGalaxyOfStarsYouMayEncounterSo[];
 
-extern char kStrRibbetopiaPlanetaCubiertoDePalmerasYHabi[];
 
-extern char lbl_801448DF[];
 
-extern char kStrPlanetaLavatronPlanetaRocosoLlenoDeLavaC[];
 
-extern char lbl_80144941[];
 
-extern char lbl_80144944[];
 
-extern char lbl_80144990[];
 
-extern char lbl_801449EC[];
 
-extern char lbl_80144A38[];
 
-extern char lbl_80144A94[];
 
-extern char lbl_80144AF0[];
 
-extern char lbl_80144B4C[];
 
-extern char lbl_80144B94[];
 
-extern char kStrRibbetopiaEinPlanetDerVonEinemPalmenwald[];
 
-extern char lbl_80144C48[];
 
-extern char lbl_80144CAC[];
 
-extern char kStrPlanetFrostikelEinSchneeUndEisPlanetEsIs[];
 
-extern char lbl_80144D61[];
 
-extern char kStrHypnotronEineGalaxieVollerSterneHierKann[];
 
-extern char lbl_80144DC1[];
 
-extern char kStrRibbetopiaUnPianetaRicopertoDaForesteDiP[];
 
-extern char lbl_80144E14[];
 
-extern char kStrPlanetaTechtronUnPianetaGovernatoDaMacch[];
 
-extern char lbl_80144ECF[];
 
-extern char lbl_80144ED0[];
 
-extern char kStrIpnotronUnaGalassiaDiStelleQuiPotraiTrov[];
 
-extern char lbl_80144F80[];
 
-extern char lbl_80144F8C[];
 
-extern char lbl_80144F9C[];
 
-extern char lbl_80144FA8[];
 
-extern char lbl_80144FB4[];
 
-extern char lbl_80144FC0[];
 
-extern char lbl_80144FCC[];
 
-extern char lbl_80144FD8[];
 
-extern char lbl_80144FE8[];
 
-extern char lbl_80144FFC[];
 
-extern char lbl_80145010[];
 
-extern char lbl_80145020[];
 
-extern char lbl_80145030[];
 
-extern char lbl_8014503C[];
 
-extern char lbl_8014504C[];
 
-extern char lbl_80145058[];
 
-extern char lbl_80145068[];
 
-extern char lbl_8014507C[];
 
-extern char lbl_80145088[];
 
-extern char kStrPanPan2[];
 
-extern char lbl_8014509E[];
 
-extern char kStrPrincessTippi[];
 
-extern char lbl_801450AF[];
 
-extern char kStrPrincessTippi2[];
 
-extern char lbl_801450C1[];
 
-extern char kStrPepePappyPapoo[];
 
-extern char lbl_801450D5[];
 
-extern char kStrSirWaddlelot[];
 
-extern char lbl_801450E6[];
 
-extern char kStrSirWaddlelot2[];
 
-extern char kStrSparkyWhoosh[];
 
-extern char lbl_80145106[];
 
-extern char kStrSparkyWhoosh2[];
 
-extern char kStrGumbahGoo[];
 
-extern char lbl_80145123[];
 
-extern char kStrKingHippityHop[];
 
-extern char lbl_80145135[];
 
-extern char kStrCaptainOinka[];
 
-extern char lbl_80145146[];
 
-extern char kStrPrincesaTippi[];
 
-extern char lbl_80145157[];
 
-extern char kStrPrincesaTippi2[];
 
-extern char lbl_80145169[];
 
-extern char kStrReyHippityHop[];
 
-extern char lbl_8014517C[];
 
-extern char kStrPrincesseTippi[];
 
-extern char kStrPrincesseTippi2[];
 
-extern char lbl_801451AE[];
 
-extern char lbl_801451B0[];
 
-extern char kStrSirDandelot[];
 
-extern char lbl_801451CD[];
 
-extern char kStrSirDandelot2[];
 
-extern char lbl_801451DF[];
 
-extern char kStrHippityHop1er[];
 
-extern char kStrCapitaineOinka[];
 
-extern char kStrPrinzessinTippi[];
 
-extern char lbl_80145211[];
 
-extern char kStrPrinzessinTippi2[];
 
-extern char lbl_80145227[];
 
-extern char kStrSirWatschelot[];
 
-extern char lbl_80145237[];
 
-extern char kStrSirWatschelot2[];
 
-extern char lbl_80145249[];
 
-extern char lbl_8014524C[];
 
-extern char lbl_80145260[];
 
-extern char kStrPrincipTippi[];
 
-extern char lbl_8014527F[];
 
-extern char kStrPrincipTippi2[];
 
-extern char lbl_80145291[];
 
-extern char kStrRePonPon[];
 
-extern char lbl_8014529F[];
 
-extern char kStrCapitanOinka[];
 
-extern char lbl_801452AE[];
 
-extern char lbl_801452B0[];
 
-extern char lbl_80145304[];
 
-extern char lbl_80145368[];
 
-extern char lbl_801453D0[];
 
-extern char lbl_8014540C[];
 
-extern char lbl_80145444[];
 
-extern char lbl_801454E4[];
 
-extern char lbl_80145514[];
 
-extern char lbl_80145554[];
 
-extern char lbl_801455A0[];
 
-extern char lbl_801455C0[];
 
-extern char lbl_80145600[];
 
-extern char lbl_80145620[];
 
-extern char lbl_80145654[];
 
-extern char lbl_801456C0[];
 
-extern char lbl_80145718[];
 
-extern char kStrThereIsNoMemoryCardInSlotACannotSaveGame[];
 
-extern char lbl_801457AA[];
 
-extern char kStrTheMemoryCardInSlotAContainsCorruptedDat[];
 
-extern char kStrTheRibbitKingSaveFileOnTheMemoryCardInSl[];
 
-extern char lbl_80145897[];
 
-extern char kStrTheMemoryCardInSlotAIsDamagedAndCannotBe[];
 
-extern char kStrTheDeviceInMemoryCardSlotAIsNotSupported[];
 
-extern char kStrNotEnoughFreeSpaceOnTheMemoryCardInSlotA[];
 
-extern char lbl_80145A8B[];
 
-extern char kStrFormattingMemoryCardInSlotA[];
 
-extern char lbl_80145AAE[];
 
-extern char kStrOnceYouStartTheGameYouWonTBeAbleToSave[];
 
-extern char kStrDoYouWantToSaveYourRibbitKingGameDataOnT[];
 
-extern char lbl_80145B31[];
 
-extern char kStrSaveFailedPressTheAButtonToContinue[];
 
-extern char lbl_80145B61[];
 
-extern char kStrEraseRibbitKingSaveData[];
 
-extern char lbl_80145B81[];
 
-extern char kStrEraseFailed[];
 
-extern char lbl_80145B92[];
 
-extern char kStrFormatFailedPleaseInsertADifferentMemory[];
 
-extern char lbl_80145BD6[];
 
-extern char kStrTheMemoryCardInSlotAContainsOtherRibbitK[];
 
-extern char lbl_80145C36[];
 
-extern char kStrSavingRibbitKingGameDataDoNotTouchTheMem[];
 
-extern char lbl_80145C89[];
 
-extern char kStrDoYouWishToSaveTheRibbitKingGameFileOnto[];
 
-extern char lbl_80145CDA[];
 
-extern char kStrErasingRibbitKingGameDataDoNotTouchTheMe[];
 
-extern char lbl_80145D2D[];
 
-extern char kStrNoHayNingunaMemoryCardTarjetaDeMemoriaEn[];
 
-extern char lbl_80145D9A[];
 
-extern char lbl_80145D9C[];
 
-extern char lbl_80145E14[];
 
-extern char lbl_80145E90[];
 
-extern char lbl_80145EE8[];
 
-extern char kStrNoHayEspacioSuficienteEnLaMemoryCardTarj[];
 
-extern char kStrFormateandoMemoryCardTarjetaDeMemoriaEnR[];
 
-extern char lbl_8014609A[];
 
-extern char lbl_8014609C[];
 
-extern char lbl_801460D0[];
 
-extern char kStrErrorAlGuardar[];
 
-extern char lbl_80146146[];
 
-extern char lbl_80146148[];
 
-extern char kStrErrorAlBorrar[];
 
-extern char lbl_80146181[];
 
-extern char kStrErrorAlFormatearLaMemoryCardTarjetaDeMem[];
 
-extern char lbl_801461BC[];
 
-extern char lbl_80146238[];
 
-extern char lbl_801462A8[];
 
-extern char lbl_80146300[];
 
-extern char lbl_80146384[];
 
-extern char lbl_801463F4[];
 
-extern char lbl_80146450[];
 
-extern char lbl_801464B4[];
 
-extern char lbl_801465C0[];
 
-extern char lbl_80146608[];
 
-extern char lbl_80146648[];
 
-extern char kStrEchecDeLaSauvegarde[];
 
-extern char lbl_801466C8[];
 
-extern char kStrEchecDeLEffacement[];
 
-extern char lbl_80146713[];
 
-extern char lbl_80146714[];
 
-extern char lbl_8014675C[];
 
-extern char lbl_801467B0[];
 
-extern char lbl_80146824[];
 
-extern char kStrEsBefindetSichKeineMemoryCardSpeicherkar[];
 
-extern char lbl_801468F1[];
 
-extern char kStrDieMemoryCardSpeicherkarteInSteckplatzAI[];
 
-extern char lbl_8014695C[];
 
-extern char lbl_801469F0[];
 
-extern char kStrDasObjektInSteckplatzAWirdNichtAlsMemory[];
 
-extern char lbl_80146AD7[];
 
-extern char lbl_80146AD8[];
 
-extern char kStrDieMemoryCardSpeicherkarteInSteckplatzAW[];
 
-extern char lbl_80146C29[];
 
-extern char kStrNachDemSpielstartKannNichtMehrAbgespeich[];
 
-extern char lbl_80146C66[];
 
-extern char kStrSollenDieRibbitKingSpieldatenAufDerMemor[];
 
-extern char lbl_80146CD2[];
 
-extern char kStrSpeichernGescheitert[];
 
-extern char lbl_80146CEA[];
 
-extern char lbl_80146CEC[];
 
-extern char lbl_80146D0C[];
 
-extern char kStrDieMemoryCardSpeicherkarteInSteckplatzAK[];
 
-extern char lbl_80146D74[];
 
-extern char lbl_80146DEC[];
 
-extern char kStrSollDerRibbitKingSpielstandAufDerMemoryC[];
 
-extern char lbl_80146EE8[];
 
-extern char kStrLaMemoryCardSchedaMemoriaNelloSlotAConti[];
 
-extern char lbl_80146F9F[];
 
-extern char kStrIDatiDiGiocoDiRibbitKingCheVuoiCaricareD[];
 
-extern char lbl_8014702E[];
 
-extern char lbl_80147030[];
 
-extern char lbl_80147084[];
 
-extern char kStrSpazioInsufficenteSullaMemoryCardSchedaM[];
 
-extern char lbl_801471AF[];
 
-extern char kStrFormattazioneDellaMemoryCardSchedaMemori[];
 
-extern char lbl_801471EF[];
 
-extern char kStrSeInizieraiAGiocareNonPotraiSalvare[];
 
-extern char kStrVuoiSalvareITuoiDatiDiRibbitKingSullaMem[];
 
-extern char lbl_80147275[];
 
-extern char kStrSalvataggioFallito[];
 
-extern char lbl_8014728D[];
 
-extern char kStrVuoiEliminareIDatiSalvatiDiRibbitKing[];
 
-extern char lbl_801472BE[];
 
-extern char kStrEliminazioneFallita[];
 
-extern char lbl_801472D6[];
 
-extern char kStrImpossibileFormattareLaMemoryCardSchedaM[];
 
-extern char lbl_8014731D[];
 
-extern char kStrLaMemoryCardSchedaMemoriaNelloSlotAConti2[];
 
-extern char lbl_8014739E[];
 
-extern char kStrSalvataggioDatiDiRibbitKingNonToccareLaM[];
 
-extern char lbl_80147402[];
 
-extern char kStrVuoiSalvareIDatiDiRibbitKingSullaMemoryC[];
 
-extern char lbl_80147458[];
 
-extern char lbl_80147464[];
 
-extern char lbl_80147470[];
 
-extern char lbl_8014747C[];
 
-extern char lbl_80147498[];
 
-extern char lbl_801474A4[];
 
-extern char lbl_801474B4[];
 
-extern char lbl_801474C8[];
 
-extern char lbl_801474E8[];
 
-extern char lbl_801474FC[];
 
-extern char lbl_8014750C[];
 
-extern char lbl_80147524[];
 
-extern char lbl_80147538[];
 
-extern char kStrSelectWindNoWind[];
 
-extern char kStrOpenPicwickSMenu[];
 
-extern char kStrContactTheKingSaveGame[];
 
-extern char lbl_80147599[];
 
-extern char kStrViewGallery[];
 
-extern char lbl_801475A9[];
 
-extern char kStrQuitGame[];
 
-extern char lbl_801475B6[];
 
-extern char kStrSaveAndQuit[];
 
-extern char lbl_801475C6[];
 
-extern char kStrQuitWithoutSaving[];
 
-extern char kStrComenzar[];
 
-extern char lbl_801475E5[];
 
-extern char lbl_801475E8[];
 
-extern char lbl_80147604[];
 
-extern char kStrVerAlReyGuardar[];
 
-extern char lbl_80147631[];
 
-extern char lbl_80147634[];
 
-extern char kStrAbandonar[];
 
-extern char lbl_8014764A[];
 
-extern char kStrGuardarYSalir[];
 
-extern char kStrSalirSinGuardar[];
 
-extern char lbl_8014766E[];
 
-extern char lbl_80147670[];
 
-extern char lbl_8014767C[];
 
-extern char lbl_80147694[];
 
-extern char kStrOuvrirLeMenuDePicwick[];
 
-extern char lbl_801476BA[];
 
-extern char kStrContacterLeRoiSvg[];
 
-extern char lbl_801476D3[];
 
-extern char kStrQuitterLeJeu[];
 
-extern char lbl_801476E3[];
 
-extern char kStrSvgEtQuitter[];
 
-extern char lbl_801476F3[];
 
-extern char kStrQuitterSansSvg[];
 
-extern char lbl_80147705[];
 
-extern char lbl_80147708[];
 
-extern char lbl_80147724[];
 
-extern char lbl_8014773C[];
 
-extern char kStrGalerieAnsehen[];
 
-extern char kStrSpielBeenden[];
 
-extern char lbl_8014777E[];
 
-extern char kStrSpeichernBeenden[];
 
-extern char lbl_80147793[];
 
-extern char kStrOhneBeenden[];
 
-extern char lbl_801477A2[];
 
-extern char kStrIndietro[];
 
-extern char lbl_801477AD[];
 
-extern char lbl_801477B0[];
 
-extern char kStrApriIlMenuDiPicwick[];
 
-extern char kStrContattaIlReSalva[];
 
-extern char lbl_801477FB[];
 
-extern char kStrGalleria[];
 
-extern char lbl_80147805[];
 
-extern char kStrSalvaEdEsci[];
 
-extern char lbl_80147816[];
 
-extern char kStrEsciSenzaSalvare[];
 
-extern char lbl_8014782B[];
 
-extern char lbl_8014782C[];
 
-extern char lbl_80147838[];
 
-extern char lbl_80147844[];
 
-extern char lbl_80147850[];
 
-extern char lbl_8014785C[];
 
-extern char lbl_80147870[];
 
-extern char lbl_80147884[];
 
-extern char lbl_80147898[];
 
-extern char lbl_801478AC[];
 
-extern char lbl_801478C0[];
 
-extern char lbl_801478D4[];
 
-extern char lbl_801478EC[];
 
-extern char lbl_80147908[];
 
-extern char lbl_8014791C[];
 
-extern char lbl_80147930[];
 
-extern char lbl_80147944[];
 
-extern char lbl_80147958[];
 
-extern char lbl_8014796C[];
 
-extern char lbl_80147984[];
 
-extern char lbl_80147998[];
 
-extern char lbl_801479B0[];
 
-extern char lbl_801479BC[];
 
-extern char lbl_801479D0[];
 
-extern char lbl_801479E4[];
 
-extern char lbl_801479FC[];
 
-extern char lbl_80147A1C[];
 
-extern char lbl_80147A30[];
 
-extern char lbl_80147A50[];
 
-extern char lbl_80147A70[];
 
-extern char lbl_80147A7C[];
 
-extern char lbl_80147A8C[];
 
-extern char lbl_80147AA4[];
 
-extern char lbl_80147ABC[];
 
-extern char lbl_80147AD8[];
 
-extern char lbl_80147AF0[];
 
-extern char lbl_80147B04[];
 
-extern char lbl_80147B14[];
 
-extern char lbl_80147B2C[];
 
-extern char lbl_80147BC7[];
 
-extern char kStrAdjustBGMVolume[];
 
-extern char lbl_80147BDA[];
 
-extern char lbl_80147BDC[];
 
-extern char kStrAdjustSoundEffectsVolume[];
 
-extern char kStrRumbleOnOff[];
 
-extern char lbl_80147C1A[];
 
-extern char lbl_80147C38[];
 
-extern char lbl_80147C50[];
 
-extern char kStrRegularVolumenEfectosDeSonido[];
 
-extern char lbl_80147C86[];
 
-extern char lbl_80147CB0[];
 
-extern char lbl_80147CC4[];
 
-extern char lbl_80147CD8[];
 
-extern char lbl_80147D0A[];
 
-extern char lbl_80147D20[];
 
-extern char lbl_80147D3C[];
 
-extern char lbl_80147D54[];
 
-extern char lbl_80147D7E[];
 
-extern char lbl_80147D95[];
 
-extern char kStrRegolaIlVolumeDellaMusica[];
 
-extern char lbl_80147DB6[];
 
-extern char lbl_80147DB8[];
 
-extern char kStrRegolaIlVolumeDegliEffetti[];
 
-extern char lbl_80147DEB[];
 
-extern char kStrAttivaDisattivaLaFunzRumble[];
 
-extern char lbl_80147E0E[];
 
-extern char lbl_80147E10[];
 
-extern char kStrNewBottleCap[];
 
-extern char lbl_80147E37[];
 
-extern char lbl_80147E38[];
 
-extern char kStrNouvelleCapsule[];
 
-extern char lbl_80147E5B[];
 
-extern char kStrNeueFlaschenkrone[];
 
-extern char kStrNuovoOggetto[];
 
-extern char lbl_80147E7E[];
 
-extern char kStrGotANewClip[];
 
-extern char kStrUnNuevoVideoClip[];
 
-extern char lbl_80147EA5[];
 
-extern char kStrNouvBottleCap[];
 
-extern char lbl_80147EB7[];
 
-extern char kStrNeuBottleCap[];
 
-extern char lbl_80147EC6[];
 
-extern char kStrNewBottleCap2[];
 
-extern char lbl_80147ED6[];
 
-extern char lbl_80147ED8[];
 
-extern char kStrCONTINUE[];
 
-extern char kStrQUIT[];
 
-extern char kStrContinuar[];
 
-extern char kStrAbandonar2[];
 
-extern char kStrContinuer[];
 
-extern char kStrQuitter[];
 
-extern char lbl_80147F43[];
 
-extern char kStrWeiter[];
 
-extern char lbl_80147F53[];
 
-extern char kStrBeenden[];
 
-extern char lbl_80147F63[];
 
-extern char kStrContinua[];
 
-extern char kStrEsci[];
 
-extern char lbl_80147F82[];
 
-extern char kStrYes[];
 
-extern char kStrNo[];
 
-extern char lbl_80147FA4[];
 
-extern char kStrNo2[];
 
-extern char lbl_80147FC7[];
 
-extern char kStrOui[];
 
-extern char kStrNon[];
 
-extern char kStrJa[];
 
-extern char kStrNein[];
 
-extern char lbl_80148009[];
 
-extern char lbl_8014800C[];
 
-extern char lbl_80148020[];
 
-extern char kStrPlayTime[];
 
-extern char lbl_8014803A[];
 
-extern char kStrTiempo[];
 
-extern char lbl_80148045[];
 
-extern char kStrTempsDeJeu[];
 
-extern char lbl_80148055[];
 
-extern char kStrSpielzeit[];
 
-extern char lbl_80148062[];
 
-extern char kStrTempoGioco[];
 
-extern char lbl_80148070[];
 
-extern char kStrTheAnalogControllerInControllerPortIs[];
 
-extern char lbl_801480AB[];
 
-extern char kStrNotDetectedPleaseInsertAnAnalogControlle[];
 
-extern char lbl_801480DD[];
 
-extern char kStrAndPressTheSTARTButtonToContinue[];
 
-extern char kStrElMandoDelPuertoDeMandoHaSidoExtraido[];
 
-extern char lbl_8014813A[];
 
-extern char lbl_8014813C[];
 
-extern char kStrParaContinuar[];
 
-extern char lbl_80148180[];
 
-extern char lbl_801481B8[];
 
-extern char kStrDerControllerInControllerSteckplatzWurde[];
 
-extern char lbl_8014822F[];
 
-extern char lbl_80148230[];
 
-extern char kStrUmFortzufahren[];
 
-extern char lbl_8014827D[];
 
-extern char kStrIlControllerNellIngressoControllerEStato[];
 
-extern char kStrRicollegaIlControllerEPremiIlTastoSTARTP[];
 
-extern char lbl_801482FB[];
 
-extern char lbl_80148635[];
 
-extern char lbl_80148651[];
 
-extern char lbl_801486B7[];
 
-extern char lbl_801486C6[];
 
-extern char lbl_80148715[];
 
-extern char lbl_80148786[];
 
-extern char lbl_80148799[];
 
-extern char lbl_801487C2[];
 
-extern char lbl_801487F7[];
 
-extern char lbl_80148803[];
 
-extern char lbl_8014880E[];
 
-extern char lbl_80148821[];
 
-extern char lbl_8014882F[];
 
-extern char lbl_8014883B[];
 
-extern char lbl_80148869[];
 
-extern char lbl_8014889D[];
 
-extern char lbl_801488E6[];
 
-extern char lbl_80148977[];
 
-extern char lbl_80148A53[];
 
-extern char lbl_80148ACD[];
 
-extern char lbl_80148AE3[];
 
-extern char lbl_80148AFF[];
 
-extern char lbl_80148B0E[];
 
-extern char lbl_80148B8B[];
 
-extern char lbl_80148BD6[];
 
-extern char lbl_80148BF7[];
 
-extern char lbl_80148C63[];
 
-extern char lbl_80148D3E[];
 
-extern char lbl_80148D73[];
 
-extern char lbl_80148E29[];
 
-extern char lbl_80148E6A[];
 
-extern char lbl_8014914B[];
 
-extern char lbl_8014915A[];
 
-extern char lbl_8014919D[];
 
-extern char lbl_80149251[];
 
-extern char lbl_801492DD[];
 
-extern char lbl_8014939F[];
 
-extern char lbl_801493BF[];
 
-extern char lbl_801493F9[];
 
-extern char lbl_8014940A[];
 
-extern char lbl_8014943B[];
 
-extern char lbl_80149447[];
 
-extern char lbl_801494D5[];
 
-extern char lbl_80149530[];
 
-extern char kStrTextDisplayedInEnglish[];
 
-extern char lbl_80149557[];
 
-extern char lbl_80149558[];
 
-extern char lbl_80149574[];
 
-extern char kStrTextWirdInDeutschAngezeigt[];
 
-extern char lbl_801495AF[];
 
-extern char kStrTestoVisualizzatoInItaliano[];
 
-extern char lbl_801495D0[];
 
-extern char lbl_801495DC[];
 
-extern char lbl_801495E8[];
 
-extern char kStrInformation[];
 
-extern char lbl_80149600[];
 
-extern char kStrInformazioni[];
 
-extern char lbl_80149619[];
 
-extern char lbl_8014961C[];
 
-extern char lbl_8014963C[];
 
-extern char lbl_80149674[];
 
-extern char lbl_801496A8[];
 
-extern char lbl_801496C8[];
 
-extern char lbl_801496F8[];
 
-extern char lbl_8014972C[];
 
-extern char kStrTheDiscCoverIsOpen[];
 
-extern char kStrIfYouWantToContinueTheGame[];
 
-extern char lbl_8014979E[];
 
-extern char kStrPleaseCloseTheDiscCover[];
 
-extern char lbl_801497BD[];
 
-extern char kStrPleaseInsertTheRibbitKing[];
 
-extern char lbl_801497DE[];
 
-extern char kStrGameDisc[];
 
-extern char lbl_801497EB[];
 
-extern char kStrThisIsNotTheRibbitKingGame[];
 
-extern char lbl_8014980D[];
 
-extern char kStrDiscPleaseInsertTheRibbitKing[];
 
-extern char kStrTheGameDiscCouldNotBeRead[];
 
-extern char lbl_80149855[];
 
-extern char kStrPleaseReadTheNintendoGameCube[];
 
-extern char lbl_8014987A[];
 
-extern char kStrInstructionBookletForMore[];
 
-extern char lbl_8014989A[];
 
-extern char kStrInformation2[];
 
-extern char lbl_801498A9[];
 
-extern char kStrAnErrorHasOccurred[];
 
-extern char lbl_801498C3[];
 
-extern char kStrTurnThePowerOffAndReferToThe[];
 
-extern char lbl_801498E9[];
 
-extern char kStrNintendoGameCubeInstruction[];
 
-extern char lbl_8014990A[];
 
-extern char kStrBookletForFurtherInstructions[];
 
-extern char lbl_8014992E[];
 
-extern char lbl_80149930[];
 
-extern char kStrSiQuieresSeguirJugando[];
 
-extern char lbl_80149963[];
 
-extern char kStrDebesCerrarLaTapa[];
 
-extern char lbl_8014997A[];
 
-extern char kStrColocaElDiscoDeRibbitKing[];
 
-extern char kStrNoSePuedeLeerElDisco[];
 
-extern char lbl_801499B7[];
 
-extern char kStrConsultaElManualDeInstruccionesDe[];
 
-extern char lbl_801499DF[];
 
-extern char lbl_801499E0[];
 
-extern char lbl_80149A04[];
 
-extern char kStrSeHaProducidoUnError[];
 
-extern char lbl_80149A2E[];
 
-extern char kStrApagaLaConsolaYConsultaElManualDe[];
 
-extern char lbl_80149A59[];
 
-extern char kStrInstruccionesDeNINTENDOGAMECUBEPara[];
 
-extern char lbl_80149A84[];
 
-extern char kStrLeCouvercleEstOuvert[];
 
-extern char lbl_80149AB9[];
 
-extern char lbl_80149ABC[];
 
-extern char kStrVeuillezFermerLeCouvercle[];
 
-extern char lbl_80149AF2[];
 
-extern char lbl_80149AF4[];
 
-extern char lbl_80149B1C[];
 
-extern char lbl_80149B3C[];
 
-extern char kStrDInstructionsNINTENDOGAMECUBE[];
 
-extern char lbl_80149B7D[];
 
-extern char kStrPourDePlusAmplesInformations[];
 
-extern char lbl_80149BA2[];
 
-extern char kStrUneErreurEstSurvenueEteignez[];
 
-extern char lbl_80149BC6[];
 
-extern char lbl_80149BC8[];
 
-extern char lbl_80149BF0[];
 
-extern char lbl_80149C10[];
 
-extern char kStrUmMitDemSpielFortzufahren[];
 
-extern char lbl_80149C53[];
 
-extern char kStrBitteLegenSieDieRibbitKing[];
 
-extern char lbl_80149C75[];
 
-extern char kStrDiscEin[];
 
-extern char lbl_80149C83[];
 
-extern char kStrDieseGameDiscKannNichtGelesen[];
 
-extern char lbl_80149CA7[];
 
-extern char kStrWerdenBitteLesenSieDie[];
 
-extern char kStrBedienungsanleitungUmWeitere[];
 
-extern char kStrInformationenZuErhalten[];
 
-extern char lbl_80149CFF[];
 
-extern char kStrEinFehlerIstAufgetreten[];
 
-extern char kStrBitteSchaltenSieDenNINTENDOGAMECUBEAusUn[];
 
-extern char lbl_80149D93[];
 
-extern char lbl_80149D94[];
 
-extern char kStrSeVuoiProseguireNelGioco[];
 
-extern char lbl_80149DD6[];
 
-extern char kStrChiudiIlCoperchioDelDisco[];
 
-extern char lbl_80149DF7[];
 
-extern char kStrInserisciIlDiscoDiGioco[];
 
-extern char kStrRibbitKing[];
 
-extern char lbl_80149E21[];
 
-extern char kStrImpossibileLeggereIlDiscoDi[];
 
-extern char kStrGiocoConsultaIlManuale[];
 
-extern char lbl_80149E5F[];
 
-extern char kStrDIstruzioniDelNINTENDOGAMECUBE[];
 
-extern char lbl_80149E83[];
 
-extern char kStrPerUlterioriIndicazioni[];
 
-extern char lbl_80149E9F[];
 
-extern char lbl_80149EA0[];
 
-extern char kStrSpegniOFFEControllaIlManuale[];
 
 extern Vec lbl_8014A2B0; /* (1, 1, 1): LayoutCatalogDisplay scales the item rotations by it */
 

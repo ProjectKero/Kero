@@ -185,7 +185,7 @@ config.wibo_tag = "1.0.3"
 
 # This project never writes literal multibyte source characters - the
 # handful of retail strings that decode to Shift-JIS text (see
-# game/BannerLocalizedText.c and game/MessageStrings.c) are written as
+# game/BannerLocalizedText.c and game/LocalizedText.c) are written as
 # plain \xNN hex escapes, which are ordinary ASCII in the source file
 # regardless of what they decode to once compiled; separate Unicode
 # comments carry a human-readable transliteration. There is no actual
@@ -656,6 +656,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/main.c"),
             Object(NonMatching, "game/sweep_data/sweep_data_80143640.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(NonMatching, "game/sweep_data/sweep_data_80149EE0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/sweep_data/sweep_data_8014C9A0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/sweep_data/sweep_data_8014CA00.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/sweep_data/sweep_data_8014CC08.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -666,8 +667,7 @@ config.libs = [
             Object(NonMatching, "game/UpdateModelActor.c"),
             Object(Matching, "game/ActorInitValueHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/sweep_data/sweep_data_80168990.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/LocalizedText.c"),
             Object(Matching, "game/MtxTranspose44.c"),
             Object(NonMatching, "game/Vec3Math.c"),
             Object(Matching, "game/TransposeMtx44InPlace.c"),
@@ -713,7 +713,6 @@ config.libs = [
             Object(Matching, "game/InitTextStringData.c"),
             Object(NonMatching, "game/InitTextRenderState.c"),  # its .sdata2 pool is shared with the subtitle strings in sweep_data
             Object(NonMatching, "game/ActorEventVM.c"),
-            Object(NonMatching, "game/MessageStrings.c"),  # g_sysMessageStringTable: real EN/JP/ES/FR/DE/IT localized strings extracted from build/orig_main.dol; now the real 0x25C size (wrapped in a MessageStringTable struct with a trailing u32 pad - the extra word is genuinely part of this symbol's own span, confirmed via the immediately-following lbl_8016A5F8 symbol in symbols.txt). Remaining diffs are all pooled-string relocation-name gaps (lbl_XXXXXXXX vs anonymous @N), not a size/shape issue. (This file's .data triggers the benign "Alignment expected 8" SPLIT warning - see file-top note.)
             Object(Matching, "game/sweep_data/sweep_data_8016B698.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016C378.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016C5D8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),

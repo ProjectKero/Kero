@@ -1,3 +1,4 @@
+#include "game/LocalizedText.h"
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/DrawEngineFlush.h"
@@ -146,7 +147,7 @@ extern u32 lbl_80166400[8];
 /* A small per-`b` (0/1) sprintf argument table (.sdata). Declared without
  * a size: retail forms its address with lis/addi, as MWCC does only when it
  * can't assume the object is small data. */
-extern s32 g_playerNumberStrings[];
+
 
 
 
