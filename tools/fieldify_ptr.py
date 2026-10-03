@@ -227,6 +227,12 @@ def main():
                     local = LOCAL_NAMES.get(t, t[0].lower() + t[1:])
                     if not re.search(r'\b%s\b' % local, params + body):
                         typed.append((t, (a, local, b)))
+            # typed global pointers used directly, after the byte views so a
+            # view of a global still goes through a typed local (each direct
+            # read reloads the global either way)
+            for g, gt in GLOBALS.items():
+                if g not in counts and re.search(r'\*\([\w ]+ ?\*+\) ?\(\(u8 \*\) ?%s ?\+|M2C_FIELD\(%s,' % (g, g), body):
+                    typed.append((gt, g))
             seen = set()
             for typ, name in typed:
                 if typ not in headers or name in seen:

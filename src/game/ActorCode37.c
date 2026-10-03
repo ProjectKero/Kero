@@ -71,7 +71,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
             itemExtra->carrier = carrier;
             carrierExtra->carried = item;
             carrierExtra->holding = 1;
-            course = *(u8 *) ((u8 *) g_levelData + 0x85F0);
+            course = g_levelData->courseIndex;
             if (course == 0x18 || (u32) (course - 0x19) <= 1 || course == 0x1B) {
                 PlaySfxAtPositionB(0xDF, &carrier->pos, 30.0f);
             } else {
@@ -130,7 +130,7 @@ BOOL HitActorCode37(Actor *target, Actor *mover, Vec *moverPos) {
                 FireActorMovementEvent(mover, 8);
                 carrierExtra->carried = mover;
                 carrierExtra->holding = 1;
-                course = *(u8 *) ((u8 *) g_levelData + 0x85F0);
+                course = g_levelData->courseIndex;
                 if (course == 0x18 || (u32) (course - 0x19) <= 1 || course == 0x1B) {
                     PlaySfxAtPositionB(0xDF, &target->pos, 30.0f);
                 } else {

@@ -1398,25 +1398,25 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         if (!(g_saveDataBuffer.usedSlotMask & (1 << temp_r29))) {
             memset(g_currentSaveSlot, 0, 0x100);
             M2C_FIELD(g_currentSaveSlot, s8 *, 4) = 0;
-            M2C_FIELD(g_currentSaveSlot, s8 *, 6) = 1;
-            M2C_FIELD(g_currentSaveSlot, s16 *, 0) = 0x4B44;
+            g_currentSaveSlot->unk6 = 1;
+            g_currentSaveSlot->kdMagic = 0x4B44;
             M2C_FIELD(g_currentSaveSlot, s16 *, 2) = 0x104;
-            M2C_FIELD(g_currentSaveSlot, s32 *, 0x70) = 0x7D0;
-            M2C_FIELD(g_currentSaveSlot, s16 *, 0x44) = 3;
-            M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) = g_gameSettings.soundModeOffset;
-            M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6) = g_gameSettings.bgmVolume;
-            M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7) = g_gameSettings.seVolume;
-            M2C_FIELD(g_currentSaveSlot, u8 *, 0xC8) = g_gameSettings.controllerType;
-            M2C_FIELD(g_currentSaveSlot, s32 *, 0x78) = 0;
+            g_currentSaveSlot->money = 0x7D0;
+            g_currentSaveSlot->rivalsBeatenMask = 3;
+            g_currentSaveSlot->flags = g_gameSettings.soundModeOffset;
+            g_currentSaveSlot->bgmVolume = g_gameSettings.bgmVolume;
+            g_currentSaveSlot->seVolume = g_gameSettings.seVolume;
+            g_currentSaveSlot->controllerType = g_gameSettings.controllerType;
+            g_currentSaveSlot->playSeconds = 0;
             arg0->unk6E = 1;
         } else {
             arg0->newSaveFile = 0U;
         }
         PlayUISound(0x179);
         if (OSGetSoundMode() != 0U) {
-            M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) = M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) | 1;
+            g_currentSaveSlot->flags = g_currentSaveSlot->flags | 1;
         } else {
-            M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) = M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) & ~1;
+            g_currentSaveSlot->flags = g_currentSaveSlot->flags & ~1;
         }
         g_saveDataBuffer.usedSlotMask = g_saveDataBuffer.usedSlotMask | (1 << temp_r29);
         g_saveDataBuffer.selectedSlot = temp_r29;

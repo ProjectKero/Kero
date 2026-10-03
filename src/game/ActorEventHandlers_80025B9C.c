@@ -304,7 +304,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
 
     if (obj1 == NULL || obj2 == NULL) {
         ActivateSceneView(pool, 0);
-        *(s32 *) ((u8 *) g_levelData + 4) &= ~0x400;
+        g_levelData->flags &= ~0x400;
         return;
     }
 
@@ -321,7 +321,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
 
             CopySceneSlotView(pool, 2, 0);
             newActor = ActivateSceneView(pool, 2);
-            *(s32 *) ((u8 *) g_levelData + 4) |= 0x400;
+            g_levelData->flags |= 0x400;
 
             randAngle = (MTRandomSmall() & 1) ? lbl_8029CFA0 : lbl_8029CFA4;
 
@@ -394,7 +394,7 @@ void SetResultToGameStateIndex(ActorEventRecord *dest, void *stack) {
  */
 void OpSetLevelDataFloatField0x8600(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(f32 *) ((u8 *) g_levelData + 0x8600) = *(f32 *) (end - 4);
+    g_levelData->field8600 = *(f32 *) (end - 4);
 }
 
 /**
@@ -906,9 +906,9 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
 void OpForwardVec3FromLevelData(ActorEventRecord *record, void *stack) {
     Vec vec;
 
-    vec.x = *(f32 *) ((u8 *) g_levelData + 0x2DC);
-    vec.y = *(f32 *) ((u8 *) g_levelData + 0x2E0) - lbl_8029CFB4;
-    vec.z = *(f32 *) ((u8 *) g_levelData + 0x2E4);
+    vec.x = g_levelData->aimTarget.x;
+    vec.y = g_levelData->aimTarget.y - lbl_8029CFB4;
+    vec.z = g_levelData->aimTarget.z;
     PointAimAt(&vec);
 }
 
@@ -2098,7 +2098,7 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
     s32 soundId = -1;
 
     if (level >= 0) {
-        switch (*(u8 *) ((u8 *) g_levelData + 0x77B)) {
+        switch (g_levelData->field77B) {
         case 0:
             soundId = 0x133;
             break;
@@ -2126,19 +2126,19 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
         PlayUISound(soundId);
     }
     {
-        s32 counter = *(u8 *) ((u8 *) g_levelData + 0x77B);
+        s32 counter = g_levelData->field77B;
 
         record->result = (counter + 1) * level;
     }
 
     if (entry->breakMask & (1 << listI[-1])) {
-        *(u8 *) ((u8 *) g_levelData + 0x77B) = 0;
+        g_levelData->field77B = 0;
         return;
     }
     if (entry->comboMask & (1 << listI[-1])) {
-        *(u8 *) ((u8 *) g_levelData + 0x77B) += 1;
-        if (*(u8 *) ((u8 *) g_levelData + 0x77B) > 3) {
-            *(u8 *) ((u8 *) g_levelData + 0x77B) = 3;
+        g_levelData->field77B += 1;
+        if (g_levelData->field77B > 3) {
+            g_levelData->field77B = 3;
         }
     }
 }
@@ -2159,7 +2159,7 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
 void OpSetSlotByteField0x70(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     PlayerRecord *records = (PlayerRecord *) g_levelData;
-    u8 idx = *(u8 *) ((u8 *) g_levelData + 0xE);
+    u8 idx = g_levelData->activePlayer;
     u32 flags = g_levelData->flags;
     u8 *slot = (u8 *) &records[idx] + 0x14;
     s32 mode;
@@ -2205,7 +2205,7 @@ void OpForwardLevelTransitionFields0x94(ActorEventRecord *owner, void *stack) {
  */
 void OpSetLevelDataFlagByte(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(s8 *) ((u8 *) g_levelData + 2) = (s8) *(s32 *) (end - 4);
+    g_levelData->phaseFrames = (s8) *(s32 *) (end - 4);
 }
 
 /**

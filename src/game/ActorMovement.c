@@ -2180,7 +2180,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     }
 
     {
-        u8 *activeSlot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0;
+        u8 *activeSlot = (u8 *) g_levelData + g_levelData->activePlayer * 0xA0;
 
         if (*(void **) (activeSlot + 0x24) == arg0) {
             u8 *courseState = *(u8 **) ((u8 *) g_levelData + 0x298);
@@ -2191,7 +2191,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 RefreshCourseBasis((Actor *) arg0, courseState);
             }
 
-            diff = *(u8 *) ((u8 *) g_levelData + 0x85F0);
+            diff = g_levelData->courseIndex;
             switch (diff) {
             case 0x14: {
                 u8 state = arg1->pose;
@@ -2798,7 +2798,7 @@ void UpdateSurfaceSlideMovementState(void *arg0, void *arg1, f32 dt) {
         }
     }
 
-    if ((s32) *(u8 *) ((u8 *) g_levelData + 0x85F0) != 0x13 || obj[0x7B] != 0x17) {
+    if ((s32) g_levelData->courseIndex != 0x13 || obj[0x7B] != 0x17) {
         ActorProbeTail((Actor *) arg0, obj);
     }
 }
@@ -3050,7 +3050,7 @@ void UpdateCorridorFollowDelayedMovementState(void *arg0, void *arg1, f32 farg0)
             }
             *(u16 *) (track + 0x7e) = (u16) idx;
 
-            modeFlags = *(s32 *) ((u8 *) g_levelData + 4);
+            modeFlags = (s32) g_levelData->flags;
             if (modeFlags & 0x80) {
                 sfx = 0x146;
             } else {
@@ -3301,7 +3301,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             {
-                u8 *slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0;
+                u8 *slot = (u8 *) g_levelData + g_levelData->activePlayer * 0xA0;
                 s8 idx = (s8) *(u8 *) (slot + 0x91);
                 if (idx >= 0) {
                     InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
@@ -3415,7 +3415,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
 
                     {
-                        u8 *slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0;
+                        u8 *slot = (u8 *) g_levelData + g_levelData->activePlayer * 0xA0;
                         s8 idx = (s8) *(u8 *) (slot + 0x91);
                         if (idx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
@@ -3834,7 +3834,7 @@ s32 CommitSwingHitReaction(void *actor, void *obj, f32 farg0) {
         if (g_levelData->flags & 0x08000000) {
             dispatch = -1;
         } else {
-            dispatch = *(s32 *) ((u8 *) g_levelData + 0x29c);
+            dispatch = g_levelData->pendingEvent;
         }
 
         if (dispatch != 0xa) {
@@ -3915,7 +3915,7 @@ s32 CommitSwingHitReaction(void *actor, void *obj, f32 farg0) {
                         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
-                        u8 *slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xe) * 0xa0;
+                        u8 *slot = (u8 *) g_levelData + g_levelData->activePlayer * 0xa0;
                         s8 rumbleIdx = *(s8 *) (slot + 0x91);
                         if (rumbleIdx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
@@ -4345,7 +4345,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             *(u32 *) (obj + 0) |= 0x40000000;
 
             {
-                u8 courseState = *(u8 *) ((u8 *) g_levelData + 0x85F0);
+                u8 courseState = g_levelData->courseIndex;
                 dur = (courseState == 0x11 || courseState == 0x12) ? lbl_8029CB38 : lbl_8029CB84;
             }
 
@@ -4708,7 +4708,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
         }
 
         *(u8 *) (obj + 0x46) = 0;
-        if (*(u8 *) ((u8 *) g_levelData + 0x85F0) == 0x13) {
+        if (g_levelData->courseIndex == 0x13) {
             *(f32 *) (obj + 0xC4) = lbl_8029CADC;
         } else {
             *(f32 *) (obj + 0xC4) = kProbeForwardScale;
@@ -4973,8 +4973,8 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
             *(u8 *) (obj + 0x7e) = counter;
 
             if (counter > 4U) {
-                *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
-                *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
+                g_levelData->flags &= 0xFBFFFFFF;
+                g_levelData->flags |= 0x20;
                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                 FireActorMovementEvent(arg0, 0xE);
             } else {
@@ -4982,7 +4982,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
                 PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
-                *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
+                g_levelData->flags |= 0x04000000;
                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
                 if (GetStickWorldDirection((Vec *) vecOut) != 0) {
@@ -5023,7 +5023,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
-                        u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
+                        u8 *slot = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0);
                         s8 idx = *(s8 *) (slot + 0x91);
                         if (idx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
@@ -5180,7 +5180,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(u32 *) (obj + 0) & 0x80000000U) {
         *(s32 *) (obj + 0) = (*(s32 *) (obj + 0) & ~0x4211) | 0x20;
-        *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
+        g_levelData->flags &= 0xFBFFFFFF;
         fn_8004F678();
         if (*(s32 *) (obj + 0) & 0x1000) {
             FireActorMovementEvent(arg0, 0x14);
@@ -5256,7 +5256,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                 (stepB < lbl_8029CAD4 && bound > pos.y)) {
                 if (!(*(u8 *) ((u8 *) *(void **) (obj + 0x118) + 0x26) & 2)) {
                     s32 zone;
-                    if (*(s32 *) ((u8 *) g_levelData + 4) & 0x08000000) {
+                    if ((s32) g_levelData->flags & 0x08000000) {
                         zone = -1;
                     } else {
                         zone = g_levelData->pendingEvent;
@@ -5292,8 +5292,8 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             *(u8 *) (obj + 0x7e) = counter;
 
                             if (counter > 4U) {
-                                *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
-                                *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
+                                g_levelData->flags &= 0xFBFFFFFF;
+                                g_levelData->flags |= 0x20;
                                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                                 FireActorMovementEvent(arg0, 0xE);
                             } else {
@@ -5301,7 +5301,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
                                 PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
                                 PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
-                                *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
+                                g_levelData->flags |= 0x04000000;
                                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
                                 if (GetStickWorldDirection((Vec *) vecOut) != 0) {
@@ -5341,7 +5341,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                                     }
                                     {
-                                        u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
+                                        u8 *slot = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0);
                                         s8 idx = *(s8 *) (slot + 0x91);
                                         if (idx >= 0) {
                                             InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
@@ -6024,7 +6024,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             *(s32 *) (obj + 0) = flags & ~0x810;
             if (*(u8 *) (obj + 0x7E) <= 4U) {
                 *(u8 *) (obj + 0x7E) = 0;
-                *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
+                g_levelData->flags &= 0xFBFFFFFF;
                 fn_8004F678();
             }
         }
@@ -6227,7 +6227,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 
         if (*(u8 *) (obj + 0x7E) > 4U) {
             FireActorMovementEvent(arg0, 0x20);
-            *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
+            g_levelData->flags &= 0xFBFFFFFF;
             fn_8004F678();
             return;
         }
@@ -6262,7 +6262,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 break;
             }
 
-            if (code == 0 && *(u8 *) ((u8 *) g_levelData + 0x85F0) == 0x11) {
+            if (code == 0 && g_levelData->courseIndex == 0x11) {
                 PlaySfxAtPositionB(0x102, self + 0x38, 100.0f);
             } else if (code >= 0) {
                 s16 table = lbl_80169534[code * 5 + GetCoursePlanetIndex()];
@@ -7323,8 +7323,8 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
             *(u8 *) (obj + 0x7e) = counter;
 
             if (counter > 4U) {
-                *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
-                *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
+                g_levelData->flags &= 0xFBFFFFFF;
+                g_levelData->flags |= 0x20;
                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                 FireActorMovementEvent(arg0, 0xE);
             } else {
@@ -7332,7 +7332,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
                 PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
-                *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
+                g_levelData->flags |= 0x04000000;
                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
                 if (GetStickWorldDirection((Vec *) vecOut) != 0) {
@@ -7367,7 +7367,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                     StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
                 {
-                    u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
+                    u8 *slot = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0);
                     s8 idx = *(s8 *) (slot + 0x91);
                     if (idx >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
@@ -7765,7 +7765,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
     MotionSweep *track = *(MotionSweep **) ((u8 *) obj + 0x110);
 
     {
-        u8 *lvl = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xe)) * 0xa0 + 0x14;
+        u8 *lvl = (u8 *) g_levelData + (g_levelData->activePlayer) * 0xa0 + 0x14;
 
         if (*(u8 *) (lvl + 0x70) != 3) {
             *(u8 *) (lvl + 0x67) = 3;
@@ -7792,7 +7792,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
     }
 
     {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29c);
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
         if (courseState == 0xe) {
             return 0;
         }
@@ -7806,7 +7806,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
     switch (state114 & 0xff00) {
     case 0x700:
     case 0x300: {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29c);
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
         if (courseState != 0x10) {
             return 0;
         }
@@ -7842,7 +7842,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
     if (g_levelData->flags & 1) {
         track->speed = track->speed * lbl_8029CB1C;
     } else {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29c);
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
         if (courseState == 9) {
             track->speed = track->speed * lbl_8029CADC;
         } else {

@@ -1969,16 +1969,16 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
 void ExitFrontEndState(void) {
     ClearPadSlotFlags(1);
     SetAmbientSoundChannel(0, 0);
-    if (*(void **) ((u8 *) g_frontEndState + 0xa4) != NULL) {
-        ReleasePadTriggerPopupRecord(*(void **) ((u8 *) g_frontEndState + 0xa4));
+    if (g_frontEndState->helpOverlayHandle != NULL) {
+        ReleasePadTriggerPopupRecord(g_frontEndState->helpOverlayHandle);
     }
-    if (*(void **) ((u8 *) g_frontEndState + 0x9c) != NULL) {
-        Z_Free(*(void **) ((u8 *) g_frontEndState + 0x9c));
-        *(void **) ((u8 *) g_frontEndState + 0x9c) = NULL;
+    if (g_frontEndState->titleCatBuffer != NULL) {
+        Z_Free(g_frontEndState->titleCatBuffer);
+        g_frontEndState->titleCatBuffer = NULL;
     }
-    if (*(void **) ((u8 *) g_frontEndState + 0xa0) != NULL) {
-        Z_Free(*(void **) ((u8 *) g_frontEndState + 0xa0));
-        *(void **) ((u8 *) g_frontEndState + 0xa0) = NULL;
+    if (g_frontEndState->unkA0Buffer != NULL) {
+        Z_Free(g_frontEndState->unkA0Buffer);
+        g_frontEndState->unkA0Buffer = NULL;
     }
     Z_Free(g_frontEndState);
     g_frontEndState = NULL;

@@ -1180,7 +1180,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         }
 
         /* Active player's own primary throw-outcome array (+0x71..+0x75). */
-        player = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + 0x14;
+        player = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0) + 0x14;
         for (i = 0; i < 5; i++) {
             u8 code = player[i + 0x71];
             if (code != 0) {
@@ -1226,7 +1226,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
          * carried across the intervening SetChannelParams/
          * SetTevOrder/etc. calls). */
         {
-            u8 *player2 = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + 0x14;
+            u8 *player2 = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0) + 0x14;
             for (i = 5; i < 8; i++) {
                 u8 code2 = player2[i + 0x73];
                 if (code2 != 0) {
@@ -1259,7 +1259,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
          * confirmed via ground-truth disasm. */
         SetFontAtlas(0);
         slot = *(u8 *) (c + 0xC);
-        p2 = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
+        p2 = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0);
         a = ((PlayerRecord *) p2)->thrownCount - 1;
         b = *(u8 *) (p2 + slot + 0x85) - 1;
         if (b < 0) {
@@ -1313,7 +1313,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
             0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
-        frogId = *(u8 *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + slot + 0x8C) - 1;
+        frogId = *(u8 *) ((u8 *) g_levelData + (g_levelData->activePlayer * 0xA0) + slot + 0x8C) - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {
             FrogRosterEntry *e = &g_activeFrogRosterTable[frogId];
             DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,

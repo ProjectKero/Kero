@@ -2328,7 +2328,7 @@ loop_62:
             } else {
                 DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x48, 1.0f);
             }
-            temp_r4_18 = M2C_FIELD(g_currentSaveSlot, u8 *, 0x41);
+            temp_r4_18 = g_currentSaveSlot->courseHole;
             DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r4_18 + 0x17) * 0x18), 1.0f);
         }
         if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > 0.0f)) {
@@ -2488,8 +2488,8 @@ loop_62:
             } else {
                 var_r6 = widgetBase + 0xE40 + (GetLanguage() * 8);
             }
-            M2C_FIELD((M2C_FIELD(var_r6, s32 *, 0) + (M2C_FIELD(var_r6, s32 *, 4) * 8)), s16 *, -8) = (s16) ((s32) (M2C_FIELD(g_currentSaveSlot, u8 *, 0x41) * 0xC0000) / 256);
-            M2C_FIELD((M2C_FIELD(var_r6, s32 *, 0) + (M2C_FIELD(var_r6, s32 *, 4) * 8)), s16 *, -4) = (s16) ((s32) (((M2C_FIELD(g_currentSaveSlot, u8 *, 0x41) * 0x30) + 0x30) << 0xE) / 256);
+            M2C_FIELD((M2C_FIELD(var_r6, s32 *, 0) + (M2C_FIELD(var_r6, s32 *, 4) * 8)), s16 *, -8) = (s16) ((s32) (g_currentSaveSlot->courseHole * 0xC0000) / 256);
+            M2C_FIELD((M2C_FIELD(var_r6, s32 *, 0) + (M2C_FIELD(var_r6, s32 *, 4) * 8)), s16 *, -4) = (s16) ((s32) (((g_currentSaveSlot->courseHole * 0x30) + 0x30) << 0xE) / 256);
         }
         temp_r4_26 = M2C_FIELD(ctx, u8 *, 0x85F1);
         if (temp_r4_26 == 1) {

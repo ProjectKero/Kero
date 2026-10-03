@@ -322,7 +322,7 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
                 angle = -1.308997f;
             }
 
-            speed2 = sub->launchPower * *(f32 *) ((u8 *) g_levelData + 0x468);
+            speed2 = sub->launchPower * g_levelData->shotPower;
             speed1 = CalcProjectileSpeed(2.0f * sub->radius, angle, sub->mass);
             if (speed2 < speed1) {
                 speed2 = speed1;

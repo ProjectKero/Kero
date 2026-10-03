@@ -1590,7 +1590,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
     AlignedMtx44 mtx;
 
     Mtx44Identity(mtx.m);
-    mtx.m[2][0] = *(f32 *) ((u8 *) g_levelData + 0x860C);
+    mtx.m[2][0] = g_levelData->field860C;
     SetChannelMtx(6, mtx.m);
 
     g_renderState.unk6EB = g_renderState.unk6EB | 1;
@@ -5359,7 +5359,7 @@ void InitLevelState(void) {
     ctx[0x85F1] = g_levelTransitionParams.exitReason;
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
-    if (ctx[0x85F1] == 1 && *(u8 *) ((u8 *) g_currentSaveSlot + 0x41) == 0) {
+    if (ctx[0x85F1] == 1 && g_currentSaveSlot->courseHole == 0) {
         ctx[0] = 8;
     } else {
         ctx[0] = 9;

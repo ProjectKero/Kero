@@ -698,7 +698,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
                 item = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 1) * 8);
                 if (M2C_FIELD(item, u8 *, 9) == 0) {
                     u16 price = M2C_FIELD(item, u16 *, 0xE);
-                    M2C_FIELD(g_currentSaveSlot, u32 *, 0x70) = M2C_FIELD(g_currentSaveSlot, u32 *, 0x70) - price;
+                    g_currentSaveSlot->money = (u32) g_currentSaveSlot->money - price;
                     M2C_FIELD(arg0, u8 *, 0) = SHOP_GRID_MODE_UNKNOWN_2;
                     M2C_FIELD(arg0, f32 *, 0x30C) = 0.23333335f;
                     M2C_FIELD(arg0, f32 *, 0x310) = 0.0f;
@@ -745,7 +745,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             if (M2C_FIELD(arg0, f32 *, 0x30C) > 0.0f) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
             } else {
-                u32 price = M2C_FIELD(g_currentSaveSlot, u32 *, 0x70);
+                u32 price = (u32) g_currentSaveSlot->money;
                 if (M2C_FIELD(arg0, u32 *, 4) > price) {
                     PlayUISound(0x42);
                     M2C_FIELD(arg0, u32 *, 4) = M2C_FIELD(arg0, u32 *, 4) - 0x64;
@@ -905,15 +905,15 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
                     M2C_FIELD(slot, f32 *, 0x90) = 116.0f;
                 } else {
                     s32 tab = -1;
-                    if (M2C_FIELD(g_currentSaveSlot, u8 *, 0x19) == 0) {
+                    if (g_currentSaveSlot->look[0] == 0) {
                         tab = 0;
-                    } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0x1A) == 0) {
+                    } else if (g_currentSaveSlot->look[1] == 0) {
                         tab = 1;
-                    } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0x1B) == 0) {
+                    } else if (g_currentSaveSlot->look[2] == 0) {
                         tab = 2;
-                    } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0x1C) == 0) {
+                    } else if (g_currentSaveSlot->look[3] == 0) {
                         tab = 3;
-                    } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0x1D) == 0) {
+                    } else if (g_currentSaveSlot->look[4] == 0) {
                         tab = 4;
                     }
                     M2C_FIELD(arg0, s32 *, 0x308) = tab;
@@ -989,7 +989,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
         } else if (M2C_FIELD(arg0, u8 *, 2) != 0) {
             if (GetItemPurchaseCount(g_currentSaveSlot, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
                 M2C_FIELD(item, s8 *, 1) = 2;
-            } else if (M2C_FIELD(g_currentSaveSlot, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
+            } else if ((u32) g_currentSaveSlot->money < M2C_FIELD(item, u16 *, 6)) {
                 M2C_FIELD(item, s8 *, 1) = 1;
             } else {
                 M2C_FIELD(item, s8 *, 1) = 0;
@@ -997,7 +997,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
         } else {
             if (GetItemPurchaseCount(g_currentSaveSlot, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
                 M2C_FIELD(item, s8 *, 1) = 2;
-            } else if (M2C_FIELD(g_currentSaveSlot, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
+            } else if ((u32) g_currentSaveSlot->money < M2C_FIELD(item, u16 *, 6)) {
                 M2C_FIELD(item, s8 *, 1) = 1;
             } else {
                 M2C_FIELD(item, s8 *, 1) = 0;

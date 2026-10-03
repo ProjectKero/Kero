@@ -384,8 +384,8 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                 state->selectedIndex = state->targetIndex;
                 state->transitionBlend = 0.0f;
 
-                if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
-                    (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
+                if ((g_currentSaveSlot->rivalWins[11] != 0 || state->selectedIndex != 2) &&
+                    (g_currentSaveSlot->rivalWins[4] != 0 || state->selectedIndex != 4)) {
                     s32 lang = GetLanguage();
                     SetWidgetRecordText(state->widget, lbl_8016977C[lang][state->selectedIndex]);
                 }
@@ -402,8 +402,8 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                 state->selectedIndex = state->targetIndex;
                 state->transitionBlend = 0.0f;
 
-                if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
-                    (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
+                if ((g_currentSaveSlot->rivalWins[11] != 0 || state->selectedIndex != 2) &&
+                    (g_currentSaveSlot->rivalWins[4] != 0 || state->selectedIndex != 4)) {
                     s32 lang = GetLanguage();
                     SetWidgetRecordText(state->widget, lbl_8016977C[lang][state->selectedIndex]);
                 }
@@ -420,8 +420,8 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
         s8 oldTarget = state->targetIndex;
 
         if (trgOr & PAD_BUTTON_A) {
-            if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) == 0 && oldTarget == 2) ||
-                (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) == 0 && oldTarget == 4)) {
+            if ((g_currentSaveSlot->rivalWins[11] == 0 && oldTarget == 2) ||
+                (g_currentSaveSlot->rivalWins[4] == 0 && oldTarget == 4)) {
                 PlayUISound(0x17C);
                 return -1;
             }

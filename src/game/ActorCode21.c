@@ -234,7 +234,7 @@ s32 TickGadgetWaitForPlayer(Scene *scene, Actor *actor, GadgetStateExtraData *ex
     s32 taken = 0;
 
     if (player != NULL) {
-        if (*(s32 *) ((u8 *) g_levelData + 4) & 0x820) {
+        if ((s32) g_levelData->flags & 0x820) {
             return 0;
         }
         if (((u8 *) player->extraData)[0x7A] == 6 && !(*(u32 *) player->extraData & 0x80)) {

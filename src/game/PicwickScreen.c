@@ -2561,13 +2561,13 @@ void DrawPicwickSelectionWindow(void *state) {
  * own corner), confirmed via a real screenshot of the menu.
  */
 void ExitPicwickState(void) {
-    M2C_FIELD(g_currentSaveSlot, s8 *, 4) = (s8) (M2C_FIELD(g_currentSaveSlot, u8 *, 6) - 1);
+    M2C_FIELD(g_currentSaveSlot, s8 *, 4) = (s8) (g_currentSaveSlot->unk6 - 1);
 
     ClearPadSlotFlags(1U);
 
     ResetScene(g_scene);
 
-    SetIndirectWord(&g_padRumbleChannels->enabled, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
+    SetIndirectWord(&g_padRumbleChannels->enabled, ((u16) g_currentSaveSlot->flags >> 2U) & 1);
 
     Z_Free(g_picwickState);
 

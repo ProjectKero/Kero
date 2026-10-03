@@ -1719,7 +1719,7 @@ void OpInitActorCode35(ActorEventRecord *unused, void *ctx) {
  * g_actorEventOpcodeTable.
  */
 void OpForwardCurrentPlayerIndex(ActorEventRecord *dest, void *stack) {
-    dest->result = *(u8 *) ((u8 *) g_levelData + 0xE);
+    dest->result = g_levelData->activePlayer;
 }
 
 /**

@@ -719,18 +719,18 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
 
         if (sub[0x1f] & 1) {
             s16 stride = *(s16 *) (sub + 0x1c);
-            u8 counter = *(u8 *) ((u8 *) g_levelData + 0x77b);
+            u8 counter = g_levelData->field77B;
 
             counter = (u8) ((counter + 1) * stride - 1);
-            *(u8 *) ((u8 *) g_levelData + 0x77b) = counter;
+            g_levelData->field77B = counter;
 
-            if (*(u8 *) ((u8 *) g_levelData + 0x77b) >= 4) {
-                *(u8 *) ((u8 *) g_levelData + 0x77b) = 3;
+            if (g_levelData->field77B >= 4) {
+                g_levelData->field77B = 3;
             }
 
             leftover = 0;
         } else {
-            u8 counter = *(u8 *) ((u8 *) g_levelData + 0x77b);
+            u8 counter = g_levelData->field77B;
 
             if (counter != 0) {
                 s16 stride = *(s16 *) (sub + 0x1c);
