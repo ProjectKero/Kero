@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 
-s32 fn_8001149C(void *anim, s32 arg1);
+struct Actor;
+s32 PickRewindRank(struct Actor *actor, s32 rank);
 
 #endif

@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 
-void RewindActorSnapshot(void *anim, s32 rank);
+struct Actor;
+void RewindActorSnapshot(struct Actor *anim, s32 rank);
 
 #endif

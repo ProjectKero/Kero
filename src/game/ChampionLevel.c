@@ -3470,7 +3470,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         pos.y = frog->pos.y;
                         pos.z = frog->pos.z;
                         level->flags = (s32) (flags5 | 0x10);
-                        rank = fn_8001149C(frog, 0x14);
+                        rank = PickRewindRank(frog, 0x14);
                         if (rank > 0) {
                             RewindActorSnapshot(frog, rank);
                             StartSceneViewReactionShot(view, frog, &pos, -1);

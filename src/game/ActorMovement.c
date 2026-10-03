@@ -536,57 +536,46 @@ void fn_80011418(void *a, void *b) {
  * @note Size: 0x58
  * @note Match: 100% (fuzzy)
  *
- * Clamps a scroll/index position (arg1) against a bounded window derived from
- * arg0+0x74's own +0x110 nested struct: a 13-bit count field (+0x7E, bits
- * 3..15) minus 1 is the max valid index (returns -1 if arg1 is out of range,
- * or if the +0x80/+0x7E gap is under 0x78); otherwise clamps arg1 so it never
- * sits within 0xF of the max. Real struct/field names unconfirmed.
+ * The snapshot rank to rewind `actor` by, given a wanted `rank`: -1 when it
+ * is out of range (one snapshot is kept per eight points along the sweep
+ * path) or when fewer than 0x78 path points are left; otherwise `rank`, but
+ * at least 0xF snapshots short of the oldest.
  */
-s32 fn_8001149C(void *arg0, s32 arg1) {
-    s32 temp_r3;
-    s32 var_r4;
-    u16 temp_r5;
-    void *temp_r6;
+s32 PickRewindRank(Actor *actor, s32 rank) {
+    s32 max;
+    s32 want;
+    u16 cursor;
+    MotionSweep *sweep;
 
-    var_r4 = arg1;
-    temp_r6 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x74), void **, 0x110);
-    temp_r5 = M2C_FIELD(temp_r6, u16 *, 0x7E);
-    temp_r3 = ((temp_r5 >> 3U) & 0x1FFF) - 1;
-    if ((temp_r3 < 0) || (temp_r3 <= var_r4)) {
+    want = rank;
+    sweep = ((RenderSlotExtraData *) actor->extraData)->sweep;
+    cursor = sweep->pathCursor;
+    max = ((cursor >> 3U) & 0x1FFF) - 1;
+    if ((max < 0) || (max <= want)) {
         return -1;
     }
-    if ((s32) (M2C_FIELD(temp_r6, u16 *, 0x80) - temp_r5) < 0x78) {
+    if ((s32) (sweep->pathCount - cursor) < 0x78) {
         return -1;
     }
-    if ((s32) (temp_r3 - var_r4) < 0xF) {
-        var_r4 = temp_r3 - 0xF;
+    if ((s32) (max - want) < 0xF) {
+        want = max - 0xF;
     }
-    return var_r4;
+    return want;
 }
 
 /**
  * @note Address: 0x800114F4
  * @note Size: 0xA4
  *
- * Clamps `rank` to at most `anim`'s own extraData->0x110 sub-object's
- * own +0x7E u16 field divided by 8, minus 1 (floored at 0), then calls
- * SaveActorSnapshot(g_levelData+0x7C0, anim, extraData), RewindSnapshotRing(clamped
- * rank + 1), and AllocSnapshotRingSlot() to pop a ring-buffer slot - if a slot
- * was available, forwards it to RestoreActorSnapshot(slot, anim, extraData) and
- * ORs flag bit 0x80 into extraData's own +0x0 flags word.
- *
- * Confirmed callers: game/AttractMode.c and
- * game/UpdateChampionSwingPhase.c (both `RewindActorSnapshot(anim, rank)`).
- *
- * @note Match: 100% (TRUE) - widening the +0x7E field's local from u16
- * to u32 at load time (keeping the `>>3` fully in the unsigned domain)
- * was needed to get retail's own `srwi` instead of a sign-extending
- * `srawi` for that shift.
+ * Puts `anim` back `rank` snapshots (at most one per eight sweep path
+ * points it has covered): saves its current pose as the level's
+ * fallbackSnapshot, rewinds the snapshot ring, and restores the pose it
+ * gives back, marking the extra data with flag 0x80. The path cursor is
+ * read into a u32 so the shift stays unsigned (srwi, as retail).
  */
-void RewindActorSnapshot(void *anim, s32 rank) {
-    u8 *extraData = *(u8 **) ((u8 *) anim + 0x74);
-    u8 *sub = *(u8 **) (extraData + 0x110);
-    u32 raw = *(u16 *) (sub + 0x7E);
+void RewindActorSnapshot(Actor *anim, s32 rank) {
+    RenderSlotExtraData *extraData = anim->extraData;
+    u32 raw = extraData->sweep->pathCursor;
     s32 maxRank = (s32) (raw >> 3) - 1;
     ActorSnapshot *slot;
 
@@ -597,13 +586,13 @@ void RewindActorSnapshot(void *anim, s32 rank) {
         rank = maxRank;
     }
 
-    SaveActorSnapshot(&g_levelData->fallbackSnapshot, (Actor *) anim, (RenderSlotExtraData *) extraData);
+    SaveActorSnapshot(&g_levelData->fallbackSnapshot, anim, extraData);
     RewindSnapshotRing(rank + 1);
 
     slot = AllocSnapshotRingSlot();
     if (slot != NULL) {
-        RestoreActorSnapshot(slot, (Actor *) anim, (RenderSlotExtraData *) extraData);
-        *(u32 *) extraData |= 0x80;
+        RestoreActorSnapshot(slot, anim, extraData);
+        extraData->flags |= 0x80;
     }
 }
 

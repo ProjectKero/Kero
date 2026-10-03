@@ -1343,7 +1343,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
                 pos = anim->pos;
                 lv->flags |= 0x10;
-                rank = fn_8001149C(anim, 0x14);
+                rank = PickRewindRank(anim, 0x14);
                 if (rank > 0) {
                     RewindActorSnapshot(anim, rank);
                     StartSceneViewReactionShot(actor, anim, &pos, -1);
