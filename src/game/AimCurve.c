@@ -93,28 +93,18 @@ extern MotionTrailBuffer g_motionTrailBuffer;
  * @note Size: 0x888
  * @note Match: 89.65% (fuzzy)
  *
- * The aiming curve's per-frame update (Champion mode's rainbow spline that ends in a target decal where the frog will land), a sub-state dispatcher (`temp_r30 =
- * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte
- * driving a spline/homing-marker sequence toward the active player).
- * Each phase advances a timer field (`temp_r30->0x24`) against
- * thresholds in `lbl_80168888[]`, transitioning to the next phase and
- * (phases 0/6) computing a 3-component delta vector between 2 actor
- * position fields via a hand-transcribed Gekko paired-single subtract
- * (m2c cannot decode `ps_sub`) feeding `BuildBasisFromDirection`/`NormalizeVec3`/
- * `ComputeDistance3D`/`ComputeXZDistance`. `StartActorEvent` is called
- * whenever the target actor's own +0x44 record has its 0x800000 flag
- * set, forwarding the same phase-transition code as a "kind" parameter.
+ * The aiming curve's per-frame update (Champion mode's rainbow spline that
+ * ends in a target decal where the frog will land): advances the phase
+ * timer and steps the `phase` machine. Phase 0 waits for the level's
+ * player and, unless the level or the frog's pose says otherwise, aims the
+ * curve from the frog to the landing spot (toLanding, flightTime); the
+ * later phases ease the curve's trail along it (frames.hold of the trail
+ * carrier's motion state), restart the rainbow and target decals, and
+ * turn the frog's launch heading (its MotionSweep anchor) onto the curve.
+ * Each phase change runs the curve actor's event script, if it has one,
+ * with the phase as the kind.
  *
- * NonMatching, 544 real diffs. Real struct shapes for `temp_r30`/the
- * actor record kept as raw M2C_FIELD offset casts, not independently
- * confirmed; not chased to byte parity given this function's size.
- * `Fmodf(MTRandomFloat(), 0.2f)` - the 1st argument is
- * `MTRandomFloat()`'s return value, not dropped; Fmodf's real signature
- * is 2-arg (game/FloatSplitUtil.c). Case 0's `doTransition` block and
- * case 7's loop both index `g_motionTrailBuffer`'s (include/game/
- * MotionTrailBuffer.h) parallel arrays by a shared `i` rather than
- * separate byte-stride cursors, matching each array's own real
- * (different) element stride.
+ * NonMatching: register allocation, and the paired-single subtracts.
  */
 void TickAimCurve(Scene *arg0, Actor *arg1) {
     AimCurveExtraData *mark = arg1->extraData;
@@ -142,8 +132,8 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         return;
     }
     case 8: {
-        void *levelData = g_levelData;
-        if (M2C_FIELD(levelData, void **, 0x294) != NULL) {
+        LevelData *levelData = g_levelData;
+        if (levelData->player != NULL) {
             u16 flags;
             fn_8002F588(mark->trailA);
             flags = mark->flags & 0xFE01;
@@ -156,25 +146,25 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
     default:
         return;
     case 0: {
-        void *levelData = g_levelData;
-        void *actor;
+        LevelData *levelData = g_levelData;
+        Actor *actor;
         s32 doTransition;
 
         mark->timer = (f32) 0.0f;
-        actor = M2C_FIELD(levelData, void **, 0x294);
+        actor = levelData->player;
         if (actor == NULL) {
             mark->phase = 7U;
             return;
         }
 
-        if (M2C_FIELD(levelData, s32 *, 4) & 0x820) {
+        if (levelData->flags & 0x820) {
             doTransition = 0;
         } else {
-            void *anim = M2C_FIELD(actor, void **, 0x74);
-            if (M2C_FIELD(anim, s32 *, 0) & 0x80) {
+            RenderSlotExtraData *anim = actor->extraData;
+            if (anim->flags & 0x80) {
                 doTransition = 0;
-            } else if ((u8) M2C_FIELD(anim, u8 *, 0x7A) == 6) {
-                if (M2C_FIELD(anim, f32 *, 0x10) < 0.03f) {
+            } else if (anim->pose == 6) {
+                if (anim->unk10 < 0.03f) {
                     doTransition = 0;
                 } else {
                     f32 pt[3];
@@ -186,8 +176,8 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
                     pt[2] = 3.2f;
                     BuildNodeLocalToWorldMtx(mtx, mark->curve);
                     TransformPoint(pt, pt, mtx);
-                    dx = pt[0] - M2C_FIELD(actor, f32 *, 0x38);
-                    dz = pt[2] - M2C_FIELD(actor, f32 *, 0x40);
+                    dx = pt[0] - actor->pos.x;
+                    dz = pt[2] - actor->pos.z;
                     if (((dz * dz) + (dx * dx)) < 2.25f) {
                         mark->target = actor;
                         doTransition = 1;
@@ -201,11 +191,13 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         }
 
         if (doTransition) {
-            void *src2 = mark->landing;
+            Actor *src2 = mark->landing;
             void *dst = &mark->toLanding;
             f32 outMtx[3];
-            void *dst2;
-            void *actorLink, *actorLink2, *slot44;
+            Actor *dst2;
+            void *actorLink;
+            MotionNodeState *actorLink2;
+            Actor *slot44;
 
             mark->phase = 1U;
             fn_8002F588(mark->trailA);
@@ -248,16 +240,16 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             BuildBasisFromDirection(dst, outMtx);
             CopyMtx34ToVecRows((u8 *) src2 + 0x44, outMtx);
             slot44 = src2;
-            M2C_FIELD(slot44, s32 *, 0x10) = (s32) (M2C_FIELD(slot44, s32 *, 0x10) | 0x08000000);
+            slot44->flags |= ACTOR_FLAG_ROTATED;
             mark->flightTime = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
             FireActorMovementEvent(actor, 8);
             actorLink = mark->rainbow->extraData;
             M2C_FIELD(actorLink, u16 *, 0x56) = (u16) (M2C_FIELD(actorLink, u16 *, 0x56) & 0xFFFE);
             actorLink2 = mark->targetDecal->extraData;
-            M2C_FIELD(actorLink2, u16 *, 0x2E) = (u16) (M2C_FIELD(actorLink2, u16 *, 0x2E) & 0xFFFE);
+            actorLink2->u.keys.flags &= ~1;
             dst2 = mark->curve;
-            if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
+            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 1);
             }
             PlaySfxAtPositionB(0x10B, (u8 *) arg1 + 0x38, 100.0f);
             return;
@@ -265,8 +257,8 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         return;
     }
     case 1: {
-        void *anim = mark->trailB->extraData;
-        M2C_FIELD(anim, f32 *, 0x18) = (f32) 1e-05f;
+        MotionNodeState *anim = mark->trailB->extraData;
+        anim->u.frames.hold = 1e-05f;
         if (mark->timer > lbl_80168888[1]) {
             mark->phase = 2U;
             return;
@@ -275,34 +267,34 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
     }
     case 2: {
         f32 t = mark->timer;
-        void *anim = mark->trailB->extraData;
+        MotionNodeState *anim = mark->trailB->extraData;
         f32 result;
-        void *dst2;
+        Actor *dst2;
 
         if (t > lbl_80168888[2]) {
             mark->flags = (u16) (mark->flags | 1);
             mark->phase = 3U;
             dst2 = mark->curve;
-            if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 2);
+            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 2);
             }
             return;
         }
         result = EvaluateEasingCurve(1, (t - lbl_80168888[1]) / (lbl_80168888[2] - lbl_80168888[1]), 1.0f);
-        M2C_FIELD(anim, f32 *, 0x18) = (f32) (result * mark->flightTime);
+        anim->u.frames.hold = (result * mark->flightTime);
         return;
     }
     case 3: {
         f32 t = mark->timer;
-        void *anim = mark->trailB->extraData;
-        void *dst2;
+        MotionNodeState *anim = mark->trailB->extraData;
+        Actor *dst2;
 
         if (t > lbl_80168888[3]) {
-            M2C_FIELD(anim, f32 *, 0x18) = (f32) 0.0f;
+            anim->u.frames.hold = 0.0f;
             fn_8002F588(mark->trailB);
             dst2 = mark->curve;
-            if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 3);
+            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 3);
             }
             mark->phase = 4U;
             return;
@@ -312,27 +304,27 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
 
             ScaleAddVec(&mark->target->pos, &mark->toLanding, ease,
                         &mark->landing->pos);
-            M2C_FIELD(anim, f32 *, 0x18) = (f32) (ease * mark->flightTime);
+            anim->u.frames.hold = (ease * mark->flightTime);
         }
         return;
     }
     case 4: {
         f32 t = mark->timer;
         u16 flags40;
-        void *dst2;
+        Actor *dst2;
 
         if (t > lbl_80168888[4]) {
-            void *slot1C = mark->target;
-            void *slot48 = mark->landing;
+            Actor *slot1C = mark->target;
+            Actor *slot48 = mark->landing;
 
-            M2C_FIELD(slot1C, f32 *, 0x38) = (f32) M2C_FIELD(slot48, f32 *, 0x38);
-            M2C_FIELD(slot1C, f32 *, 0x3C) = (f32) M2C_FIELD(slot48, f32 *, 0x3C);
-            M2C_FIELD(slot1C, f32 *, 0x40) = (f32) M2C_FIELD(slot48, f32 *, 0x40);
+            slot1C->pos.x = slot48->pos.x;
+            slot1C->pos.y = slot48->pos.y;
+            slot1C->pos.z = slot48->pos.z;
             mark->phase = 5U;
             PlaySfxAtPositionB(0x10D, &mark->curve->pos, 100.0f);
             dst2 = mark->curve;
-            if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 9);
+            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 9);
             }
             return;
         }
@@ -341,8 +333,8 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         if (!(flags40 & 0x100) && (t >= 1.0f)) {
             mark->flags = (u16) (flags40 | 0x100);
             dst2 = mark->curve;
-            if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 6);
+            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 6);
             return;
             }
             return;
@@ -350,8 +342,8 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         if (!(flags40 & 0x80) && (t >= 2.0f)) {
             mark->flags = (u16) (mark->flags | 0x80);
             dst2 = mark->curve;
-            if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 7);
+            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 7);
             return;
             }
             return;
@@ -359,8 +351,8 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         if (!(flags40 & 0x40) && (t >= 3.0f)) {
             mark->flags = (u16) (mark->flags | 0x40);
             dst2 = mark->curve;
-            if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 8);
+            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 8);
             return;
             }
         }
@@ -376,11 +368,11 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
     }
     case 6: {
         if ((mark->flags & 1) && (mark->timer > 4.4f)) {
-            void *slot1C = mark->target;
-            void *anim = M2C_FIELD(slot1C, void **, 0x74);
-            void *markerRec = M2C_FIELD(anim, void **, 0x110);
-            void *slot48 = mark->landing;
-            void *dst2;
+            Actor *slot1C = mark->target;
+            RenderSlotExtraData *anim = slot1C->extraData;
+            MotionSweep *markerRec = anim->sweep;
+            Actor *slot48 = mark->landing;
+            Actor *dst2;
             Vec dirBuf;
             Vec xzBuf;
             f32 dirNorm;
@@ -395,9 +387,9 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             SubVec(&dirBuf, &mark->aimPoint, (Vec *) ((u8 *) slot48 + 0x38));
             NormalizeVec3(&dirBuf.x);
             dirNorm = dirBuf.x;
-            M2C_FIELD(markerRec, f32 *, 0x24) = dirNorm;
-            M2C_FIELD(markerRec, f32 *, 0x28) = (f32) 0.0f;
-            M2C_FIELD(markerRec, f32 *, 0x2C) = dirBuf.z;
+            markerRec->anchor.x = dirNorm;
+            markerRec->anchor.y = 0.0f;
+            markerRec->anchor.z = dirBuf.z;
             BuildBasisFromDirection((u8 *) markerRec + 0x24, &xzBuf.x);
             CopyMtx34ToVecRows((u8 *) slot1C + 0x44, &xzBuf.x);
 
@@ -411,25 +403,25 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
                  * game/SetupLevelStateTurn.c) means f1 carries a genuinely
                  * dead/unconfirmed leftover value here; 0.0f is a
                  * placeholder, a known non-byte-exact residual. */
-                f32 speed = CalcProjectileSpeed(0.0f, -(PI_F / 4.0f), M2C_FIELD(anim, f32 *, 0x18));
+                f32 speed = CalcProjectileSpeed(0.0f, -(PI_F / 4.0f), anim->scale);
                 f32 rand = (f32) RandomSign();
                 ResetWalkerForLaunch((Actor *) slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -(PI_F / 4.0f));
             }
             mark->target = NULL;
             dst2 = mark->curve;
-            if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 4);
+            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 4);
             }
             mark->flags = (u16) (mark->flags & 0xFFFE);
         }
 
         if (mark->timer > lbl_80168888[6]) {
-            void *dst2;
+            Actor *dst2;
             SetActorModelFlags(mark->rainbow, 1);
             SetTextureKeyframeFlags(mark->targetDecal, 1);
             dst2 = mark->curve;
-            if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 5);
+            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 5);
             }
             mark->phase = 7U;
         }
