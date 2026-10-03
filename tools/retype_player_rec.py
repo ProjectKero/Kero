@@ -45,6 +45,11 @@ for k in range(5):
 for k in range(3):
     FIELDS[0x78 + k] = ('field78[%d]' % k, 'u8')
 
+# byte arrays indexed by a variable, and what `rec + off` takes the address of
+ARRAYS = [(0x71, 5, 'throwOutcomeCode'), (0x78, 3, 'field78')]
+ADDRESSES = {0x04: 'parts', 0x18: 'frogs', 0x24: 'stats', 0x40: 'preset',
+             0x71: 'throwOutcomeCode', 0x78: 'field78'}
+
 INTS = {'u8', 's8', 'u16', 's16', 'u32', 's32', 'char', 'int'}
 SIZE = {'u8': 1, 's8': 1, 'char': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'int': 4,
         'f32': 4, PTR: 4}
@@ -95,6 +100,20 @@ def level_expr(base, body):
     if base == 'g_levelData' or re.search(r'\bLevelData \*%s\b' % base, body):
         return base
     return '((LevelData *) %s)' % base
+
+
+def record_expr(base, index, body):
+    """&...->playerStates[...] for `base + index * 0xA0 + 0x14`."""
+    m = re.match(r'(\w+)->activePlayer$', index)
+    if m and level_expr(m.group(1), body) == m.group(1):
+        return '&%s->playerStates[%s->activePlayer]' % (m.group(1), m.group(1))
+    lv = level_expr(base, body)
+    if active_index(index, base) is not None:
+        if lv != base and re.search(r'\bu8 \*%s\b' % re.escape(base), body):
+            index = '%s[0xE]' % base
+        else:
+            index = '%s->activePlayer' % lv
+    return '&%s->playerStates[%s]' % (lv, index)
 
 
 def field_access(name, ctype, off, write):
@@ -151,6 +170,29 @@ def rewrite_uses(name, text):
     text_now = text
     for pattern, get in acc:
         text_now = sub(pattern, get)
+
+    # rec[0x72 + i] / rec[i + 0x71]: an element of a byte array field
+    def element(m):
+        off, var = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
+        off = int(off, 0)
+        for start, count, path in ARRAYS:
+            if start <= off < start + count:
+                k = off - start
+                return '%s->%s[%s]' % (name, path, var if k == 0 else '%s + %d' % (var, k))
+        failed.append(m.group(0))
+        return m.group(0)
+    text_now = re.sub(r'\b%s\[(?:(0x[0-9A-Fa-f]+) \+ (\w+)|(\w+) \+ (0x[0-9A-Fa-f]+))\]' % n,
+                      element, text_now)
+
+    # rec + 0x40: a field's address
+    def address(m):
+        off = int(m.group(1), 0)
+        path = ADDRESSES.get(off) or (FIELDS[off][0] if off in FIELDS else None)
+        if path is None:
+            failed.append(m.group(0))
+            return m.group(0)
+        return '&%s->%s' % (name, path)
+    text_now = re.sub(r'(?:\(u8 \*\) )?\b%s \+ (0x[0-9A-Fa-f]+)\b' % n, address, text_now)
     if failed:
         return None, failed
     # whatever is left must be the bare pointer: a field access, a call
@@ -188,14 +230,6 @@ def process_function(body):
         parsed = parse_rec(m.group(3))
         if not parsed:
             continue
-        base, index = parsed
-        lv = level_expr(base, body)
-        act = active_index(index, base)
-        if act is not None:
-            index = '%s->activePlayer' % lv if lv == base else '%s[0xE]' % base
-            if not re.search(r'\bu8 \*%s\b' % re.escape(base), body):
-                index = '%s->activePlayer' % lv
-        new_init = '&%s->playerStates[%s]' % (lv, index)
         # every assignment of this name in the function must be a record
         assigns = re.findall(r'\b%s = ([^;]+);' % re.escape(name), body)
         if any(parse_rec(a) is None for a in assigns):
@@ -210,14 +244,7 @@ def process_function(body):
 
         def fix_assign(a):
             p = parse_rec(a.group(1))
-            if not p:
-                return a.group(0)
-            b, i = p
-            l = level_expr(b, new_body)
-            if active_index(i, b) is not None:
-                i = '%s->activePlayer' % l if l == b or not re.search(
-                    r'\bu8 \*%s\b' % re.escape(b), new_body) else '%s[0xE]' % b
-            return '%s = &%s->playerStates[%s];' % (name, l, i)
+            return '%s = %s;' % (name, record_expr(p[0], p[1], new_body)) if p else a.group(0)
         new_body = re.sub(r'\b%s = ([^;]+);' % re.escape(name), fix_assign, new_body)
         body = new_body
         report.append('%s: retyped' % name)

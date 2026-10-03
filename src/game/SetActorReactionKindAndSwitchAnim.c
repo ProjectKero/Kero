@@ -24,13 +24,9 @@
  * beyond `extraData` itself unconfirmed - `kind`'s own semantic meaning
  * (looks like a per-reaction animation-state selector, given the paired
  * extraData+0x7A "state byte" cache) is a plausible reading, not
- * independently confirmed. `actor` is kept as a raw `s32` (matching
- * every real call site project-wide, which all pass a raw pointer value
- * narrowed to `s32`/cast from an `M2C_FIELD`) rather than retyped to
- * `Actor *`, to avoid an unrelated 34-call-site type change.
+ * independently confirmed.
  */
-void SetActorReactionKindAndSwitchAnim(s32 actorRaw, u32 kind) {
-    Actor *actor = (Actor *) actorRaw;
+void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind) {
     s32 channelIndex = -1;
     void *extraData = actor->extraData;
 

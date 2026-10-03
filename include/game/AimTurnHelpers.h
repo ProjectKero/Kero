@@ -8,6 +8,7 @@
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/RenderSlotAnim.h"
 #include "game/SettleYOnGround.h"
+#include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/SetTargetIdAndFlag.h"
 
 /* The pieces of the aim phase that stroke play's SetupStrokePlayAimTurnState
@@ -19,9 +20,9 @@
  * (`flags` bit 0). Retail inlines this at four sites, each re-reading the
  * active player's record. */
 static inline void RefreshAimReticle(u8 *ctx) {
-    u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
-    Actor *frog = *(Actor **) (rec + 0x10);
-    Actor *marker = *(Actor **) (rec + 0x14);
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+    Actor *frog = rec->frog;
+    Actor *marker = rec->catapult;
 
     if (!(((LevelData *) ctx)->flags & 1)) {
         PlaceAimTurnChildActors(rec, frog, marker);
@@ -58,16 +59,28 @@ static inline void UpdateAimTargetLock(u8 *ctx, f32 unlockDistance, f32 lockDist
     }
 }
 
-/* Lays the active player's frog's second and third parts on the first. */
-static inline void SettleAimParts(u8 *rec) {
-    Actor *first = *(Actor **) (rec + 4);
+/* Settles the player's character model on the ground and moves its
+ * gimmick models onto it. */
+static inline void SettleAimParts(PlayerState *rec) {
+    Actor *first = rec->parts[0];
 
     SettleYOnGround(first, &first->pos);
-    if (*(Actor **) (rec + 8) != NULL) {
-        (*(Actor **) (rec + 8))->pos = first->pos;
+    if (rec->parts[1] != NULL) {
+        rec->parts[1]->pos = first->pos;
     }
-    if (*(Actor **) (rec + 0xC) != NULL) {
-        (*(Actor **) (rec + 0xC))->pos = first->pos;
+    if (rec->parts[2] != NULL) {
+        rec->parts[2]->pos = first->pos;
+    }
+}
+
+/* Sets how the player's character model and its gimmick models react. */
+static inline void SetCharacterReaction(PlayerState *rec, u32 kind) {
+    SetActorReactionKindAndSwitchAnim(rec->parts[0], kind);
+    if (rec->parts[1] != NULL) {
+        SetActorReactionKindAndSwitchAnim(rec->parts[1], kind);
+    }
+    if (rec->parts[2] != NULL) {
+        SetActorReactionKindAndSwitchAnim(rec->parts[2], kind);
     }
 }
 

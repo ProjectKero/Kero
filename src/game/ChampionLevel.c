@@ -667,8 +667,8 @@ void *SwapActivePlayerActor(s32 kind, void *newChannel) {
     s32 isKindB = (kind == 0xB);
     u8 *ctx = (u8 *) g_levelData;
     PlayerKindPreset *preset = &lbl_80168990[kind];
-    u8 *rec = ctx + (*(u8 *) (ctx + 0xE) * 0xA0) + 0x14;
-    void *oldChannel = *(void **) (rec + 0x10);
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+    void *oldChannel = rec->frog;
     u8 *nc = (u8 *) newChannel;
     u8 *oc = (u8 *) oldChannel;
 
@@ -688,13 +688,13 @@ void *SwapActivePlayerActor(s32 kind, void *newChannel) {
         d[3] = s[3];
     }
 
-    *(void **) (rec + 0x10) = newChannel;
+    rec->frog = newChannel;
 
     /* Same block-copy pattern, but a uniform 8-byte (2-word) stride x5
      * here - retail's disasm shows a consistent load-load/store-store
      * pair for every one of the 5 groups, no interleaved singles. */
     {
-        WordPair *d = (WordPair *) (rec + 0x40);
+        WordPair *d = (WordPair *) (&rec->preset);
         WordPair *s = (WordPair *) preset;
         d[0] = s[0];
         d[1] = s[1];
@@ -709,9 +709,9 @@ void *SwapActivePlayerActor(s32 kind, void *newChannel) {
      * one arm and li+stb in the other, not lbz/li converging on one
      * shared stb. */
     if (isKindB) {
-        *(u8 *) (rec + 0x67) = *(u8 *) (rec + 0);
+        rec->preset.unk27 = rec->field00;
     } else {
-        *(u8 *) (rec + 0x67) = 3;
+        rec->preset.unk27 = 3;
     }
 
     *(u32 *) (nc + 0x10) &= 0xDFFFFFBF;
@@ -721,7 +721,7 @@ void *SwapActivePlayerActor(s32 kind, void *newChannel) {
         u8 *newTarget = *(u8 **) (nc + 0x74);
         u8 *oldTarget = *(u8 **) (oc + 0x74);
 
-        *(f32 *) (newTarget + 0x18) = *(f32 *) (rec + 0x40);
+        *(f32 *) (newTarget + 0x18) = rec->preset.params[0];
         if ((ctx[0x85F0] >= 0x18) && (ctx[0x85F0] < 0x1D)) {
             *(f32 *) (newTarget + 0x18) *= 0.5f;
         }
@@ -3084,7 +3084,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
 s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
     u8 *ctx = (u8 *) ctx_;
     s32 mask = 0;
-    u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
 
     if (pad == NULL) {
         s32 count = ctx[0xC];
@@ -3102,19 +3102,19 @@ s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
     }
 
     if (mask != 0 || (*(s32 *) (ctx + 4) & 0x800) || (u8) (ctx[2] = (u8) (ctx[2] + 1)) > 0x5A) {
-        s32 kind = rec[0x77];
+        s32 kind = rec->thrownCount;
 
         if (kind != 0) {
             if (kind == 6) {
-                rec[0x76] = 0;
+                rec->field76 = 0;
             } else {
                 s32 i;
                 for (i = kind - 1; i < 4; i++) {
-                    rec[0x71 + i] = rec[0x72 + i];
+                    rec->throwOutcomeCode[i] = rec->throwOutcomeCode[i + 1];
                 }
-                rec[0x75] = 0;
+                rec->throwOutcomeCode[4] = 0;
             }
-            rec[0x77] = 0;
+            rec->thrownCount = 0;
         }
 
         {
@@ -3123,7 +3123,7 @@ s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
         }
         *(s32 *) (ctx + 0x29C) = -1;
 
-        if ((u8) (rec[1] = rec[1] + 1) >= 8 && rec[2] == 0) {
+        if ((u8) (rec->active = rec->active + 1) >= 8 && rec->finished == 0) {
             return 0xB;
         }
 
@@ -3253,12 +3253,12 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         M2C_FIELD(actor, u8 *, 0x2F0) = 4U;
 
         if (M2C_FIELD(ctx, s32 *, 4) & 1) {
-            SetActorReactionKindAndSwitchAnim((s32) rec->parts[0], 5);
-            if ((u32) rec->parts[1] != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) rec->parts[1], 5);
+            SetActorReactionKindAndSwitchAnim(rec->parts[0], 5);
+            if (rec->parts[1] != NULL) {
+                SetActorReactionKindAndSwitchAnim(rec->parts[1], 5);
             }
-            if ((u32) rec->parts[2] != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) rec->parts[2], 5);
+            if (rec->parts[2] != NULL) {
+                SetActorReactionKindAndSwitchAnim(rec->parts[2], 5);
             }
             kind = 6;
             StartWalkerSweep((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
@@ -3266,12 +3266,12 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         } else if (M2C_FIELD(ctx, f32 *, 0x468) < 0.25f) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
             M2C_FIELD(ctx, s32 *, 4) |= 0x80;
-            SetActorReactionKindAndSwitchAnim((s32) rec->parts[0], 4);
-            if ((u32) rec->parts[1] != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) rec->parts[1], 4);
+            SetActorReactionKindAndSwitchAnim(rec->parts[0], 4);
+            if (rec->parts[1] != NULL) {
+                SetActorReactionKindAndSwitchAnim(rec->parts[1], 4);
             }
-            if ((u32) rec->parts[2] != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) rec->parts[2], 4);
+            if (rec->parts[2] != NULL) {
+                SetActorReactionKindAndSwitchAnim(rec->parts[2], 4);
             }
             kind = 4;
             StartRandomLob((Actor *) anim, (MotionSweep *) (ctx + 0x300));
@@ -3292,22 +3292,22 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                  * (or >= 0.95 for the ctx->29C == 8 costume variant). */
                 M2C_FIELD(ctx, f32 *, 0x468) = (f32) 1.0f;
                 M2C_FIELD(ctx, s32 *, 4) |= 0x100;
-                SetActorReactionKindAndSwitchAnim((s32) rec->parts[0], 3);
-                if ((u32) rec->parts[1] != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) rec->parts[1], 3);
+                SetActorReactionKindAndSwitchAnim(rec->parts[0], 3);
+                if (rec->parts[1] != NULL) {
+                    SetActorReactionKindAndSwitchAnim(rec->parts[1], 3);
                 }
-                if ((u32) rec->parts[2] != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) rec->parts[2], 3);
+                if (rec->parts[2] != NULL) {
+                    SetActorReactionKindAndSwitchAnim(rec->parts[2], 3);
                 }
                 kind = 0;
                 soundEvent = 0x130;
             } else {
-                SetActorReactionKindAndSwitchAnim((s32) rec->parts[0], 2);
-                if ((u32) rec->parts[1] != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) rec->parts[1], 2);
+                SetActorReactionKindAndSwitchAnim(rec->parts[0], 2);
+                if (rec->parts[1] != NULL) {
+                    SetActorReactionKindAndSwitchAnim(rec->parts[1], 2);
                 }
-                if ((u32) rec->parts[2] != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) rec->parts[2], 2);
+                if (rec->parts[2] != NULL) {
+                    SetActorReactionKindAndSwitchAnim(rec->parts[2], 2);
                 }
                 kind = 2;
                 soundEvent = 0x12E;
@@ -3811,12 +3811,12 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         Actor *childA;
         void *childB;
 
-        SetActorReactionKindAndSwitchAnim((s32) rec->parts[0], 1);
-        if ((u32) rec->parts[1] != 0U) {
-            SetActorReactionKindAndSwitchAnim((s32) rec->parts[1], 1);
+        SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
+        if (rec->parts[1] != NULL) {
+            SetActorReactionKindAndSwitchAnim(rec->parts[1], 1);
         }
-        if ((u32) rec->parts[2] != 0U) {
-            SetActorReactionKindAndSwitchAnim((s32) rec->parts[2], 1);
+        if (rec->parts[2] != NULL) {
+            SetActorReactionKindAndSwitchAnim(rec->parts[2], 1);
         }
 
         rec2 = &((LevelData *) ctx)->playerStates[ctx[0xE]];
@@ -4140,7 +4140,7 @@ void Nop_8000B67C(PadSlot *pad) {
  * candidate is simply `child`'s own position unchanged.
  *
  * From that candidate, offsets AGAIN along `child`'s rotation ROW 0 by
- * -0.6 to get a "near" point (and, only for `rec[3]` kind 7/8, nudges it
+ * -0.6 to get a "near" point (and, only for character 7/8, nudges it
  * further along row 2 by +0.2), then calls
  * `SettleYOnGround(primary, &near)` (a ground-height/steppable-node snap
  * utility - see game/FindNearestSteppableNodeY.c's own top comment,
@@ -4151,25 +4151,24 @@ void Nop_8000B67C(PadSlot *pad) {
  * -0.6, also snapped via `SettleYOnGround`; whichever of `near`/`far` ends up
  * with a Y closer to `child`'s own Y wins - if `far` wins, an extra
  * "adjusted position" flag (bit 0x01000000) is OR'd into the +0x74
- * extra-data flags word of `rec[4]`, `rec[8]` (if set), and `rec[0xc]`
+ * extra-data flags word of `parts[0]`, `parts[1]` (if set), and `parts[2]`
  * (if set); if `near` wins (either on the first try or after losing the
  * comparison to `near` again), that flag is left untouched - a real,
  * confirmed asymmetry in retail's own control flow, not a guess.
  *
- * Finally, re-fetches `rec[4]` and snaps its own (now-final) position
+ * Finally, re-fetches `parts[0]` and snaps its own (now-final) position
  * in place via one more `SettleYOnGround(primary, &primary->pos)` call
  * (the same generic "snap my own position" idiom used standalone
  * elsewhere in this project, e.g. game/SetupAimTurnState.c's own
  * `SettleYOnGround(slotBuf, (u8*)slotBuf + 0x38)`), then propagates
  * `primary`'s complete position+rotation (12 words, +0x38..+0x68) to
- * `rec[8]` and `rec[0xc]` if they're set.
+ * `parts[1]` and `parts[2]` if they're set.
  *
  * Retail quirk: in the far candidate's kind 7/8 adjustment, the +0.2 nudge
  * along row 2 is applied to the near position, not the far one.
  */
-void PlaceAimTurnChildActors(void *ctx, Actor *child, Actor *childB) {
-    u8 *rec = (u8 *) ctx;
-    Actor *primary = *(Actor **) (rec + 4);
+void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
+    Actor *primary = player->parts[0];
     Vec cand;
     Vec nearPos;
     Vec farPos;
@@ -4194,27 +4193,27 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, Actor *childB) {
      * again. */
     *(u32 *) ((u8 *) primary->extraData) &= ~0x01000000;
     {
-        Actor *rec8 = *(Actor **) (rec + 8);
-        Actor *rec0xc;
+        Actor *part1 = player->parts[1];
+        Actor *part2;
 
-        if (rec8 != NULL) {
-            *(u32 *) ((u8 *) rec8->extraData) &= ~0x01000000;
+        if (part1 != NULL) {
+            *(u32 *) ((u8 *) part1->extraData) &= ~0x01000000;
         }
-        rec0xc = *(Actor **) (rec + 0xC);
-        if (rec0xc != NULL) {
-            *(u32 *) ((u8 *) rec0xc->extraData) &= ~0x01000000;
+        part2 = player->parts[2];
+        if (part2 != NULL) {
+            *(u32 *) ((u8 *) part2->extraData) &= ~0x01000000;
         }
     }
 
     ScaleAddVec(&nearPos, &child->rot[0], -0.6f, &cand);
-    if (rec[3] == 7 || rec[3] == 8) {
+    if (player->character == 7 || player->character == 8) {
         ScaleAddVec(&nearPos, &child->rot[2], 0.2f, &nearPos);
     }
     SettleYOnGround(primary, &nearPos);
 
     if (fabsf(nearPos.y - child->pos.y) > 0.25) {
         ScaleAddVec(&farPos, &child->rot[0], 0.6f, &cand);
-        if (rec[3] == 7 || rec[3] == 8) {
+        if (player->character == 7 || player->character == 8) {
             /* Retail applies this offset to the near position, not the far
              * one (a copy-paste slip in the original). */
             ScaleAddVec(&nearPos, &child->rot[2], 0.2f, &nearPos);
@@ -4222,19 +4221,19 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, Actor *childB) {
         SettleYOnGround(primary, &farPos);
 
         if (fabsf(nearPos.y - child->pos.y) > fabsf(farPos.y - child->pos.y)) {
-            Actor *rec8;
-            Actor *rec0xc;
+            Actor *part1;
+            Actor *part2;
 
             primary->pos = farPos;
 
             *(u32 *) ((u8 *) primary->extraData) |= 0x01000000;
-            rec8 = *(Actor **) (rec + 8);
-            if (rec8 != NULL) {
-                *(u32 *) ((u8 *) rec8->extraData) |= 0x01000000;
+            part1 = player->parts[1];
+            if (part1 != NULL) {
+                *(u32 *) ((u8 *) part1->extraData) |= 0x01000000;
             }
-            rec0xc = *(Actor **) (rec + 0xC);
-            if (rec0xc != NULL) {
-                *(u32 *) ((u8 *) rec0xc->extraData) |= 0x01000000;
+            part2 = player->parts[2];
+            if (part2 != NULL) {
+                *(u32 *) ((u8 *) part2->extraData) |= 0x01000000;
             }
         } else {
             primary->pos = nearPos;
@@ -4243,21 +4242,21 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, Actor *childB) {
         primary->pos = nearPos;
     }
 
-    primary = *(Actor **) (rec + 4);
+    primary = player->parts[0];
     SettleYOnGround(primary, &primary->pos);
 
-    if (*(Actor **) (rec + 8) != NULL) {
-        (*(Actor **) (rec + 8))->pos = primary->pos;
-        (*(Actor **) (rec + 8))->rot[0] = primary->rot[0];
-        (*(Actor **) (rec + 8))->rot[1] = primary->rot[1];
-        (*(Actor **) (rec + 8))->rot[2] = primary->rot[2];
+    if (player->parts[1] != NULL) {
+        player->parts[1]->pos = primary->pos;
+        player->parts[1]->rot[0] = primary->rot[0];
+        player->parts[1]->rot[1] = primary->rot[1];
+        player->parts[1]->rot[2] = primary->rot[2];
     }
 
-    if (*(Actor **) (rec + 0xC) != NULL) {
-        (*(Actor **) (rec + 0xC))->pos = primary->pos;
-        (*(Actor **) (rec + 0xC))->rot[0] = primary->rot[0];
-        (*(Actor **) (rec + 0xC))->rot[1] = primary->rot[1];
-        (*(Actor **) (rec + 0xC))->rot[2] = primary->rot[2];
+    if (player->parts[2] != NULL) {
+        player->parts[2]->pos = primary->pos;
+        player->parts[2]->rot[0] = primary->rot[0];
+        player->parts[2]->rot[1] = primary->rot[1];
+        player->parts[2]->rot[2] = primary->rot[2];
     }
 }
 
@@ -4437,18 +4436,18 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
              * views the global as a raw void* base with a byte offset
              * read, not the s32[] array UpdateLevelState/ExitLevelState
              * use - kept function-local rather than mismatching them. */
-            void *rec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
+            PlayerState *rec = &((LevelData *) arg0)->playerStates[((LevelData *) arg0)->activePlayer];
             Actor *anim;
 
-            M2C_FIELD(rec, u8 *, 0) = (u8) M2C_FIELD(rec, u8 *, 1);
-            anim = M2C_FIELD(rec, Actor **, 0x10);
+            rec->field00 = rec->active;
+            anim = rec->frog;
             if ((u16) M2C_FIELD(anim->extraData, u16 *, 0x78) == 0xB) {
-                M2C_FIELD(rec, u8 *, 0x67) = (u8) M2C_FIELD(rec, u8 *, 0);
-                M2C_FIELD(rec, u8 *, 0x70) = (u8) M2C_FIELD(rec, u8 *, 0x67);
+                rec->preset.unk27 = rec->field00;
+                rec->field70 = rec->preset.unk27;
             } else {
-                M2C_FIELD(rec, u8 *, 0x70) = 3U;
+                rec->field70 = 3U;
             }
-            M2C_FIELD(anim->extraData, void **, 0x118) = (u8 *) rec + 0x40;
+            M2C_FIELD(anim->extraData, void **, 0x118) = &rec->preset;
 
             var_r5_2 = M2C_FIELD(arg0, u8 *, 0x803);
             if (M2C_FIELD(g_actorTable, void **, 0x18) != NULL) {
@@ -4477,12 +4476,12 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             {
                 s32 flags = M2C_FIELD(arg0, s32 *, 4);
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (flags & 0xBFFFFFFC);
-                SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 1);
-                if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                    SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 8), 1);
+                SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
+                if (rec->parts[1] != NULL) {
+                    SetActorReactionKindAndSwitchAnim(rec->parts[1], 1);
                 }
-                if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                    SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 0xC), 1);
+                if (rec->parts[2] != NULL) {
+                    SetActorReactionKindAndSwitchAnim(rec->parts[2], 1);
                 }
             }
 

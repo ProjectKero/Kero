@@ -2,7 +2,8 @@
 #define _GAME_SETACTORREACTIONKINDANDSWITCHANIM
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void SetActorReactionKindAndSwitchAnim(s32 actor, u32 kind);
+void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind);
 
 #endif

@@ -4136,7 +4136,7 @@ void UpdateTexturedSurfaceRollMovementState(void *arg0, void *arg1, f32 farg0) {
     u32 flags = *(u32 *) (obj + 0);
 
     if (flags & 0x800) {
-        u8 *slot;
+        PlayerState *slot;
         s32 courseMode;
 
         *(u32 *) (obj + 0) = flags & ~0x800;
@@ -4149,30 +4149,30 @@ void UpdateTexturedSurfaceRollMovementState(void *arg0, void *arg1, f32 farg0) {
             }
         }
 
-        slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0 + 0x14;
+        slot = &g_levelData->playerStates[g_levelData->activePlayer];
         if (g_levelData->flags & 0x08000000) {
             courseMode = -1;
         } else {
             courseMode = g_levelData->pendingEvent;
         }
         if (courseMode == 0xC) {
-            *(u8 *) (slot + 0x70) = 7;
+            slot->field70 = 7;
         }
 
         if (*(u16 *) (obj + 0x78) == 0xC) {
             u8 *owner;
 
-            *(u8 *) (slot + 0x67) = 3;
-            *(u8 *) (slot + 0x70) = 3;
+            slot->preset.unk27 = 3;
+            slot->field70 = 3;
             owner = *(u8 **) (obj + 0x118);
             if (owner != NULL) {
                 ApplyMovementTextureFrame(obj, owner);
             }
-        } else if (*(u8 *) (slot + 0x70) != *(u8 *) (slot + 0x67)) {
+        } else if (slot->field70 != slot->preset.unk27) {
             u8 *owner;
 
-            *(u8 *) (slot + 0x67) = *(u8 *) (slot + 0x70);
-            PlaySfxAtPositionB(0x131 + ((u32) *(u8 *) (slot + 0x70) > 3U), self + 0x38, lbl_8029CB0C);
+            slot->preset.unk27 = slot->field70;
+            PlaySfxAtPositionB(0x131 + ((u32) slot->field70 > 3U), self + 0x38, lbl_8029CB0C);
             owner = *(u8 **) (obj + 0x118);
             if (owner != NULL) {
                 ApplyMovementTextureFrame(obj, owner);

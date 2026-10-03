@@ -88,17 +88,6 @@
 #include "game/fn_800BCBF8.h"
 #include "game/StartSceneViewReactionShot.h"
 
-/* Sets how every part of the active player's frog (rec+4, +8, +0xC) reacts. */
-#define SET_FROG_REACTION(rec, kind)                                                   \
-    do {                                                                               \
-        SetActorReactionKindAndSwitchAnim(*(s32 *) ((rec) + 4), (kind));               \
-        if (*(Actor **) ((rec) + 8) != NULL) {                                         \
-            SetActorReactionKindAndSwitchAnim(*(s32 *) ((rec) + 8), (kind));           \
-        }                                                                              \
-        if (*(Actor **) ((rec) + 0xC) != NULL) {                                       \
-            SetActorReactionKindAndSwitchAnim(*(s32 *) ((rec) + 0xC), (kind));         \
-        }                                                                              \
-    } while (0)
 #include "game/IndexedElementArray.h"
 #include "game/InitAspectRatioStructAndPlaySound.h"
 #include "game/MTRandomFloat.h"
@@ -632,19 +621,19 @@ s32 UpdateStrokePlayCameraPhase(void *ctx_, PadSlot *pad, f32 dt) {
         target = g_actorTable[6];
 
         if (target != NULL) {
-            u8 *rec = ctx + (lv->activePlayer * 0xA0) + 0x14;
-            Actor *owner = *(Actor **) (rec + 0x10);
-            Actor *partner = *(Actor **) (rec + 0x14);
+            PlayerState *rec = &lv->playerStates[lv->activePlayer];
+            Actor *owner = rec->frog;
+            Actor *partner = rec->catapult;
             Vec delta;
 
-            (*(Actor **) (rec + 4))->flags |= 0x20000000 | 0x40;
+            rec->parts[0]->flags |= 0x20000000 | 0x40;
             partner->flags |= 0x20000000 | 0x40;
-            SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 4), 0);
-            if (*(Actor **) (rec + 8) != NULL) {
-                SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 8), 0);
+            SetActorReactionKindAndSwitchAnim(rec->parts[0], 0);
+            if (rec->parts[1] != NULL) {
+                SetActorReactionKindAndSwitchAnim(rec->parts[1], 0);
             }
-            if (*(Actor **) (rec + 0xC) != NULL) {
-                SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 0xC), 0);
+            if (rec->parts[2] != NULL) {
+                SetActorReactionKindAndSwitchAnim(rec->parts[2], 0);
             }
 
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
@@ -1029,8 +1018,8 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
             *(MotionSweep *) (ctx + 0x300) = trial;
             CollectSweepHits((MotionSweep *) (ctx + 0x300));
             if (fabsf(turnDelta) > kFloatEpsilon) {
-                u8 *rec = ctx + ctx[0xE] * 0xA0 + 0x14;
-                Actor *actor = *(Actor **) (rec + 0x10);
+                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+                Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
@@ -1038,7 +1027,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
                 if (!(*(u32 *) (ctx + 4) & 1)) {
-                    PlaceAimTurnChildActors(rec, actor, *(void **) (rec + 0x14));
+                    PlaceAimTurnChildActors(rec, actor, rec->catapult);
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
                 }
@@ -1103,29 +1092,29 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
  */
 s32 AdvanceStrokePlayTurn(void *ctx_, PadSlot *pad) {
     u8 *ctx = (u8 *) ctx_;
-    u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14; /* the +0x14 sub-record, as in AdvanceChampionTurn */
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
 
     if ((pad != NULL && pad->trg != 0) || (*(s32 *) (ctx + 4) & 0x800) || (u8) (ctx[2] = (u8) (ctx[2] + 1)) > 0x5A) {
-        s32 count = rec[0x77];
+        s32 count = rec->thrownCount;
 
         if (count != 0) {
             if (count == 6) {
-                rec[0x76] = 0;
+                rec->field76 = 0;
             } else {
                 s32 i;
                 for (i = count - 1; i < 4; i++) {
-                    rec[0x71 + i] = rec[0x72 + i];
+                    rec->throwOutcomeCode[i] = rec->throwOutcomeCode[i + 1];
                 }
-                rec[0x75] = 0;
+                rec->throwOutcomeCode[4] = 0;
             }
-            rec[0x77] = 0;
+            rec->thrownCount = 0;
         }
 
         *(s32 *) (*(u8 **) (ctx + 0x298) + 0x10) |= 0x20000000 | 0x40;
         *(s32 *) (ctx + 0x29C) = -1;
 
         {
-            if ((u8) (rec[1] = rec[1] + 1) >= 8 && rec[2] == 0) {
+            if ((u8) (rec->active = rec->active + 1) >= 8 && rec->finished == 0) {
                 u8 *level = (u8 *) g_levelData;
 
                 level[0x10 + level[0xD]] = level[0xE];
@@ -1162,11 +1151,11 @@ s32 AdvanceStrokePlayTurn(void *ctx_, PadSlot *pad) {
 s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
-    u8 *rec = ctx + (lv->activePlayer * 0xA0) + 0x14;
-    Actor *anim = *(Actor **) (rec + 0x10);
-    Actor *child1 = *(Actor **) (rec + 4);
+    PlayerState *rec = &lv->playerStates[lv->activePlayer];
+    Actor *anim = rec->frog;
+    Actor *child1 = rec->parts[0];
     SceneView *actor = g_scene->activeView;
-    Actor *childB = *(Actor **) (rec + 0x14);
+    Actor *childB = rec->catapult;
     AlignedMtx44 rotMtx;
     Vec dir;
     Vec delta;
@@ -1186,13 +1175,13 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
         actor->status = 4;
 
         if (lv->flags & 1) {
-            SET_FROG_REACTION(rec, 5);
+            SetCharacterReaction(rec, 5);
             kind = 6;
             StartWalkerSweep(anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
             soundEvent = 0x12E;
         } else if (*(f32 *) (ctx + 0x468) < 0.25f) {
             lv->flags |= 0x80;
-            SET_FROG_REACTION(rec, 4);
+            SetCharacterReaction(rec, 4);
             kind = 4;
             StartRandomLob(anim, (MotionSweep *) (ctx + 0x300));
             soundEvent = 0x12F;
@@ -1205,11 +1194,11 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
             if (*(f32 *) (ctx + 0x300) >= *(f32 *) (ctx + 0x304) && *(f32 *) (ctx + 0x468) >= threshold) {
                 *(f32 *) (ctx + 0x468) = 1.0f;
                 lv->flags |= 0x100;
-                SET_FROG_REACTION(rec, 3);
+                SetCharacterReaction(rec, 3);
                 kind = 0;
                 soundEvent = 0x130;
             } else {
-                SET_FROG_REACTION(rec, 2);
+                SetCharacterReaction(rec, 2);
                 kind = 2;
                 soundEvent = 0x12E;
             }
@@ -1217,9 +1206,9 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
         }
 
         {
-            s16 *row = lbl_801693F4[rec[3]];
+            s16 *row = lbl_801693F4[rec->character];
 
-            SetActorExtraDataFields0x114And0x7E(*(Actor **) (rec + 4), row[kind], row[kind + 1]);
+            SetActorExtraDataFields0x114And0x7E(rec->parts[0], row[kind], row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, &child1->pos, 20.0f);
         lv->flags &= ~0x1C;
@@ -1286,19 +1275,19 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
                 if (lv->flags & 1) {
                     FireActorMovementEvent(anim, 3);
                     PlaySfxAtPositionB(0x144, &childB->pos, 20.0f);
-                    if (*(s8 *) (rec + 0x7D) >= 0) {
-                        InitRumbleChannelPattern(g_padRumbleChannels, *(s8 *) (rec + 0x7D), 7650.0f, 1939.0f, 255.0f, 0.0f);
+                    if (rec->padSlotIndex >= 0) {
+                        InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
                 } else {
                     FireActorMovementEvent(anim, 2);
                     PlaySfxAtPositionB(lbl_801647A4[*(u16 *) ((u8 *) anim->extraData + 0x78)], &childB->pos, 20.0f);
-                    if (*(s8 *) (rec + 0x7D) >= 0) {
+                    if (rec->padSlotIndex >= 0) {
                         if (lv->flags & 0x80) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, *(s8 *) (rec + 0x7D), 7650.0f, 1939.0f, 255.0f, 0.0f);
+                            InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                         } else if (lv->flags & 0x100) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, *(s8 *) (rec + 0x7D), 7650.0f, 768.0f, 255.0f, 0.0f);
+                            InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 768.0f, 255.0f, 0.0f);
                         } else {
-                            InitRumbleChannelPattern(g_padRumbleChannels, *(s8 *) (rec + 0x7D), 7650.0f, 1108.0f, 255.0f, 0.0f);
+                            InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1108.0f, 255.0f, 0.0f);
                         }
                     }
                 }
@@ -1398,11 +1387,11 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
                 StartSceneViewRebound(actor, anim);
                 child1->flags |= 0x20000000 | 0x40;
                 childB->flags |= 0x20000000 | 0x40;
-                if (*(Actor **) (rec + 8) != NULL) {
-                    (*(Actor **) (rec + 8))->flags |= 0x20000000 | 0x40;
+                if (rec->parts[1] != NULL) {
+                    rec->parts[1]->flags |= 0x20000000 | 0x40;
                 }
-                if (*(Actor **) (rec + 0xC) != NULL) {
-                    (*(Actor **) (rec + 0xC))->flags |= 0x20000000 | 0x40;
+                if (rec->parts[2] != NULL) {
+                    rec->parts[2]->flags |= 0x20000000 | 0x40;
                 }
             }
             break;
@@ -1548,7 +1537,7 @@ s32 SetupStrokePlayAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
     Scene *scene = g_scene;
-    u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14; /* live for the whole function (kept in r30 by retail) */
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]]; /* live for the whole function (kept in r30 by retail) */
     u8 resolve = 0;
 
     switch (g_strokePlayThrowKind) {
@@ -1561,12 +1550,12 @@ s32 SetupStrokePlayAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
         Actor *frog;
         Actor *marker;
 
-        SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 4), 1);
-        if (*(Actor **) (rec + 8) != NULL) {
-            SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 8), 1);
+        SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
+        if (rec->parts[1] != NULL) {
+            SetActorReactionKindAndSwitchAnim(rec->parts[1], 1);
         }
-        if (*(Actor **) (rec + 0xC) != NULL) {
-            SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 0xC), 1);
+        if (rec->parts[2] != NULL) {
+            SetActorReactionKindAndSwitchAnim(rec->parts[2], 1);
         }
         RefreshAimReticle(ctx);
 
@@ -1991,16 +1980,16 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
             }
 
             {
-                u8 *rec = ctx + (lv->activePlayer * 0xA0) + 0x14;
+                PlayerState *rec = &lv->playerStates[lv->activePlayer];
                 s8 countdown;
 
                 ctx[0x77B] = 0;
-                countdown = rec[0x80];
+                countdown = rec->field80;
 
                 if (countdown > 0) {
-                    rec[0x80] = 0;
-                    rec[0x76] = countdown;
-                    rec[0x77] = 6;
+                    rec->field80 = 0;
+                    rec->field76 = countdown;
+                    rec->thrownCount = 6;
                     AdvanceThrowResultOutcome(countdown);
                 }
             }
@@ -2042,16 +2031,16 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
         }
 
         {
-            u8 *rec = ctx + (lv->activePlayer * 0xA0) + 0x14;
+            PlayerState *rec = &lv->playerStates[lv->activePlayer];
             Actor *anim;
             Actor *child1;
             SceneView *view;
             s32 slot;
 
-            rec[0] = rec[1];
-            anim = *(Actor **) (rec + 0x10);
-            child1 = *(Actor **) (rec + 4);
-            *(u8 **) ((u8 *) anim->extraData + 0x118) = rec + 0x40;
+            rec->field00 = rec->active;
+            anim = rec->frog;
+            child1 = rec->parts[0];
+            *(PlayerKindPreset **) ((u8 *) anim->extraData + 0x118) = &rec->preset;
 
             slot = ctx[0x803];
             if (g_actorTable[6] != NULL) {
@@ -2072,12 +2061,12 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
                 }
             }
 
-            SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 4), 0);
-            if (*(Actor **) (rec + 8) != NULL) {
-                SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 8), 0);
+            SetActorReactionKindAndSwitchAnim(rec->parts[0], 0);
+            if (rec->parts[1] != NULL) {
+                SetActorReactionKindAndSwitchAnim(rec->parts[1], 0);
             }
-            if (*(Actor **) (rec + 0xC) != NULL) {
-                SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 0xC), 0);
+            if (rec->parts[2] != NULL) {
+                SetActorReactionKindAndSwitchAnim(rec->parts[2], 0);
             }
             FireActorMovementEvent(anim, 0);
             lv->flags &= 0xBFFFFFFC;
@@ -2114,8 +2103,8 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
 
             *(f32 *) (ctx + 0x310) = *(f32 *) ((u8 *) anim->extraData + 0x18);
             *(f32 *) (ctx + 0x30C) = -0.7853982f;
-            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x300) * g_throwSpeedScales[rec[0x67]];
+            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
+            *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x300) * g_throwSpeedScales[rec->preset.unk27];
             if (*(s32 *) (ctx + 0x29C) == 0xC) {
                 *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x300) * 1.3f;
             }
@@ -2140,7 +2129,7 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
             }
 
             *(f32 *) (ctx + 0x388) = 0.0f;
-            *(f32 *) (ctx + 0x314) = *(f32 *) (rec + 0x4C);
+            *(f32 *) (ctx + 0x314) = rec->preset.params[3];
             {
                 f32 dist;
                 Vec delta;

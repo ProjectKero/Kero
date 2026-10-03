@@ -1429,7 +1429,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 66.17% (fuzzy)
+ * @note Match: 66.88% (fuzzy)
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
  * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`UpdateLevelStateAttractMode`
@@ -1857,7 +1857,7 @@ void DrawChampionOverlay(void *ctx) {
     u8 temp_r4_18;
     u8 temp_r4_25;
     u8 temp_r4_26;
-    u8 *temp_r30;
+    PlayerState *temp_r30;
     void *temp_r4_19;
     void *temp_r5_17;
     void *temp_r7_13;
@@ -1889,7 +1889,7 @@ void DrawChampionOverlay(void *ctx) {
 
     widgetBase = (u8 *) lbl_80164988;
     temp_r4 = M2C_FIELD(ctx, u8 *, 0);
-    temp_r30 = (u8 *) ctx + ((M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14);
+    temp_r30 = &((LevelData *) ctx)->playerStates[((LevelData *) ctx)->activePlayer];
     if ((temp_r4 != 0xA) && (temp_r4 != 8)) {
         temp_r3 = M2C_FIELD(ctx, s32 *, 4);
         if (temp_r3 & 0x80000000) {
@@ -2118,7 +2118,7 @@ void DrawChampionOverlay(void *ctx) {
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x90, 1.0f);
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x120, 1.0f);
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x108, 1.0f);
-        var_f1_2 = 0.05f + M2C_FIELD(temp_r30, f32 *, 0x6C);
+        var_f1_2 = 0.05f + temp_r30->targetDistance;
         /* fcmpo + `cror eq,gt,eq` merges gt into eq -> real test is >= */
         if (var_f1_2 >= 1000.0f) {
             var_f1_2 = 999.99f;
@@ -2316,7 +2316,7 @@ loop_62:
         FlushChannelState();
         if ((s16) g_gameStateIndex != 0x11) {
             DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x138, 1.0f);
-            temp_r3_2 = M2C_FIELD(temp_r30, u8 *, 0);
+            temp_r3_2 = temp_r30->field00;
             if ((s32) (temp_r3_2 + 1) < 8) {
                 DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r3_2 + 0x1B) * 0x18), 1.0f);
             } else {

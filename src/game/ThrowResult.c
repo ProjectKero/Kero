@@ -309,7 +309,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  */
 s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
     u8 *sub = (u8 *) ctx + 0x808;
-    u8 *player = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + 0x14;
+    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
     u32 mask = pad->trg;
     s8 stickX = pad->prevStickX;
     s8 stickY = pad->prevStickY;
@@ -640,10 +640,10 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 s32 i;
 
                 PlayUISound(0x131);
-                AdvanceThrowResultOutcome(player[idx + 0x71]);
-                if (player[0x77] > idx) {
-                    player[0x77] -= 1;
-                    *(f32 *) (sub + 0x90C) = (f32) (((player[0x77] - 1) * 0x43) + 9);
+                AdvanceThrowResultOutcome(player->throwOutcomeCode[idx]);
+                if (player->thrownCount > idx) {
+                    player->thrownCount -= 1;
+                    *(f32 *) (sub + 0x90C) = (f32) (((player->thrownCount - 1) * 0x43) + 9);
                     *(f32 *) (sub + 0x910) = 0.4f;
                 }
 
@@ -656,7 +656,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 pos = (idx * 0x43) + 0xB4;
                 e = sub + (idx * 0x50);
                 for (i = idx; i < 4; i++) {
-                    player[i + 0x71] = player[i + 0x72];
+                    player->throwOutcomeCode[i] = player->throwOutcomeCode[i + 1];
                     *(f32 *) (e + 0x55C) = (f32) pos;
                     *(f32 *) (e + 0x558) = (f32) (((i + 1) * 0x43) + 0xB4);
                     *(f32 *) (e + 0x560) = 0.4f;
@@ -664,7 +664,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     e += 0x50;
                 }
 
-                player[0x75] = 0;
+                player->throwOutcomeCode[4] = 0;
                 if (((u8 *) player)[sub[0xC] + 0x71] == 0) {
                     u8 curSlot;
                     s32 kind2;
@@ -713,8 +713,8 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             case 1: {
                 f32 pos;
 
-                AdvanceThrowResultOutcome(player[slot + 0x71]);
-                player[0x77] = sub[0xC] + 1;
+                AdvanceThrowResultOutcome(player->throwOutcomeCode[slot]);
+                player->thrownCount = sub[0xC] + 1;
                 pos = (f32) ((sub[0xC] * 0x43) + 9);
                 *(f32 *) (sub + 0x90C) = pos;
                 *(f32 *) (sub + 0x908) = pos;
@@ -740,7 +740,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             case 2:
                 PlayUISound(0x178);
                 AdvanceThrowResultOutcome(0);
-                player[0x77] = 0;
+                player->thrownCount = 0;
                 *(f32 *) (sub + 0x940) = 0.0f;
                 *(f32 *) (sub + 0x944) = 0.4f;
                 break;
@@ -748,7 +748,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 PlayUISound(0x178);
                 AdvanceThrowResultOutcome(0);
                 AdvanceThrowResultOutcome(((u8 *) player)[sub[0xC] + 0x71]);
-                player[0x77] = sub[0xC] + 1;
+                player->thrownCount = sub[0xC] + 1;
                 *(f32 *) (sub + 0x90C) = (f32) ((sub[0xC] * 0x43) + 9);
                 *(f32 *) (sub + 0x910) = 0.4f;
 
@@ -821,7 +821,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             }
             if (mask & PAD_BUTTON_RIGHT) {
                 u8 curIdx = sub[0xC];
-                if ((curIdx < 4U) && (player[curIdx + 0x72] != 0)) {
+                if ((curIdx < 4U) && (player->throwOutcomeCode[curIdx + 1] != 0)) {
                     s32 kind;
                     u8 curSlot;
                     s32 remaining, thisOne;
@@ -1002,7 +1002,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             }
             if (mask & PAD_BUTTON_RIGHT) {
                 u8 curIdx = sub[0xD];
-                if ((curIdx < 2U) && (player[curIdx + 0x79] != 0)) {
+                if ((curIdx < 2U) && (player->field78[curIdx + 1] != 0)) {
                     u8 *e0 = sub + (sub[0xD] * 0x50);
 
                     PlayUISound(0x184);
