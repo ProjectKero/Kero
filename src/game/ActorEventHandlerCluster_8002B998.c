@@ -5,7 +5,7 @@
 #include "game/ActorCounterByte0x1E_1.h"
 #include "game/SetActorSubStateAnglesAt0x44.h"
 #include "game/SetProjectileVelocity.h"
-#include "game/fn_80041B44.h"
+#include "game/SpawnActorCode08Emitter.h"
 #include "game/InitActorCode08.h"
 #include "game/SpawnActorCode0FWithTextures.h"
 #include "game/SpawnScaledActorCopy.h"
@@ -177,12 +177,12 @@ void OpSetProjectileVelocity(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 1 int argSlot and 1 float argSlot into
- * fn_80041B44, storing its return in dest->result. Reached only through
+ * SpawnActorCode08Emitter, storing its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardSoundParams6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) fn_80041B44((Actor *) stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnActorCode08Emitter((Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

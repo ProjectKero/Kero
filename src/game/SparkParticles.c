@@ -1,19 +1,19 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
-#include "game/fn_8004F678.h"
+#include "game/StopSparkleBurst.h"
 #include "game/SharedConstants.h"
-#include "game/fn_8004F73C.h"
+#include "game/TickSparkleBurst.h"
 #include "game/MTRandomFloat.h"
 #include <dolphin/mtx.h>
 #include "m2c_macros.h"
 #include "game/PsVec.h"
-#include "game/fn_8004F950.h"
+#include "game/PullSparkleGlowParticles.h"
 #include "game/LerpVec3.h"
 
 
 
-#include "game/fn_8004F99C.h"
-#include "game/fn_8004FA08.h"
+#include "game/TickSparkleGlow.h"
+#include "game/StartSparkleFlash.h"
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
 #include "game/CurveKey.h"
@@ -29,7 +29,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/SinCosPoly.h"
 #include "game/ParticleTexCoords.h"
-#include "game/fn_8004FE78.h"
+#include "game/TickSparkleFlash.h"
 #include "game/DrawParticleGlintQuads.h"
 #include "game/GlintTask.h"
 #include "game/Message.h"
@@ -47,7 +47,7 @@
 #include "game/AllocTask.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/SparkleNodePools.h"
-#include "game/fn_8004F704.h"
+#include "game/FadeSparkleBurstTail.h"
 #include "game/SpawnSparkleNode.h"
 
 
@@ -140,12 +140,12 @@ u8 lbl_8016A5F8[0x130] = {
  * @note Match: 100% (fuzzy)
  *
  * If the level's sparkNode (a "maybe absent" pointer, same idiom as
- * game/fn_8004F884.c) is non-NULL, sets bit 0x4 of that pointer's own
+ * game/IsSparkleGlowActive.c) is non-NULL, sets bit 0x4 of that pointer's own
  * +0x74's +0x18 field, unless it is already set. Real struct/field
- * names unconfirmed. Address-contiguous with fn_8004F6A4 below, fused
+ * names unconfirmed. Address-contiguous with StartSparkleBurst below, fused
  * into this file.
  */
-void fn_8004F678(void) {
+void StopSparkleBurst(void) {
     Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
@@ -163,9 +163,9 @@ void fn_8004F678(void) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Address-contiguous with the already-landed fn_8004F678.c/
- * fn_8004F858.c/fn_8004F884.c cluster (same the level's sparkNode
- * "maybe absent" pointer, same +0x74 sub-object fn_8004F678.c already
+ * Address-contiguous with the already-landed StopSparkleBurst.c/
+ * StopSparkleGlow.c/IsSparkleGlowActive.c cluster (same the level's sparkNode
+ * "maybe absent" pointer, same +0x74 sub-object StopSparkleBurst.c already
  * operates on). If that sub-object exists, copies `arg0`'s own 3
  * leading words into its own +0x88/+0x8C/+0x90 fields, stores
  * `farg0`/0.0f/180.0f into its own +0x44/+0x48/+0x50
@@ -183,7 +183,7 @@ static inline volatile u32 PermReadS32(void *arg0) {
     return *(s32 *) arg0;
 }
 
-s32 fn_8004F6A4(void *arg0, s32 arg1, f32 farg0) {
+s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
     Actor *outer;
     u8 *inner;
     s32 w0, w1, w2;
@@ -227,7 +227,7 @@ s32 fn_8004F6A4(void *arg0, s32 arg1, f32 farg0) {
  * returns 1. Real struct/field names are unconfirmed.
  */
 
-s32 fn_8004F704(void *self, void *data) {
+s32 FadeSparkleBurstTail(void *self, void *data) {
     f32 *f = (f32 *) data;
 
     if (f[0] >= 0.8f * f[1]) {
@@ -241,10 +241,10 @@ s32 fn_8004F704(void *self, void *data) {
  * @note Size: 0xA8
  * @note Match: 100.00% (fuzzy)
  *
- * Tick of the sparkle node's fourth glow task: like fn_8004F99C, and while
+ * Tick of the sparkle node's fourth glow task: like TickSparkleGlow, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
-s32 fn_8004F73C(void *a, f32 b) {
+s32 TickSparkleBurst(void *a, f32 b) {
     u8 *aB = (u8 *) a;
     f32 current = *(f32 *) (aB + 0x44);
     f32 threshold = 0.0f;
@@ -275,9 +275,9 @@ s32 fn_8004F73C(void *a, f32 b) {
  * @note Match: 100.00% (fuzzy)
  *
  * Same the level's sparkNode "maybe absent" pointer idiom as the
- * fn_8004F678/fn_8004F6A4/fn_8004F858/fn_8004F884 cluster
- * (game/fn_8004F6A4.c, game/fn_8004F858.c), reading its sub-object from
- * +0x70 (same sub-object fn_8004F858.c operates on). If present, copies
+ * StopSparkleBurst/StartSparkleBurst/StopSparkleGlow/IsSparkleGlowActive cluster
+ * (game/StartSparkleBurst.c, game/StopSparkleGlow.c), reading its sub-object from
+ * +0x70 (same sub-object StopSparkleGlow.c operates on). If present, copies
  * `actor`'s own 3 leading words (its own +0x38/+0x3C/+0x40 fields) into
  * the sub-object's +0x88/+0x8C/+0x90 fields, stores `farg0` and 3 pooled
  * float constants into its own +0x44/+0x48/+0x4C/+0x50/+0x68/+0x70
@@ -287,7 +287,7 @@ s32 fn_8004F73C(void *a, f32 b) {
  * two-loads-two-stores shape). Real struct/field names and function name
  * unconfirmed.
  */
-s32 fn_8004F7E4(void *actor, f32 farg0) {
+s32 StartSparkleGlow(void *actor, f32 farg0) {
     Actor *outer = g_levelData->sparkNode;
     void *inner;
     u16 flags;
@@ -324,13 +324,13 @@ s32 fn_8004F7E4(void *actor, f32 farg0) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Same shape as game/fn_8004F678.c but reads the sub-pointer from
- * +0x70 instead of +0x74 (same +0x70 field game/fn_8004F884.c checks):
+ * Same shape as game/StopSparkleBurst.c but reads the sub-pointer from
+ * +0x70 instead of +0x74 (same +0x70 field game/IsSparkleGlowActive.c checks):
  * if the level's sparkNode is non-NULL, sets bit 0x4 of that pointer's
  * own +0x70's +0x18 field, unless it is already set. Real struct/field
  * names unconfirmed.
  */
-void fn_8004F858(void) {
+void StopSparkleGlow(void) {
     Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
@@ -353,7 +353,7 @@ void fn_8004F858(void) {
  * returns 1; otherwise 0. Real struct/field names unconfirmed, no
  * caller found yet.
  */
-s32 fn_8004F884(void) {
+s32 IsSparkleGlowActive(void) {
     Actor *node;
 
     node = g_levelData->sparkNode;
@@ -372,15 +372,15 @@ static inline s32 ReadS32At(void *base, s32 offset) {
  * @note Size: 0x9C
  * @note Match: 99.69% (fuzzy); NonMatching, 9/39 instructions differing.
  *   Improved from 95.59% (25/39 differing) by applying the same 2 levers
- *   that closed game/fn_8004F7E4.c's analogous residual: wrapping the
+ *   that closed game/StartSparkleGlow.c's analogous residual: wrapping the
  *   first 2 of the 3 `pos` word reads in the same shared `static inline
- *   ReadS32At` helper (leaving the 3rd raw, matching fn_8004F7E4's own
+ *   ReadS32At` helper (leaving the 3rd raw, matching StartSparkleGlow's own
  *   pattern - wrapping all 3 was also tried and made no further
  *   difference) and declaring the 3 leading float locals in REVERSE order
  *   (`f32 c, b, a;` instead of `a, b, c;`) - this alone got `inner` onto
  *   retail's real r6 (previously wrongly reusing `outer`'s r5) and closed
  *   16/25 raw-word diffs. What remains is 2 swapped-register-pair ties,
- *   the same class of residual fn_8004F7E4 already has a confirmed
+ *   the same class of residual StartSparkleGlow already has a confirmed
  *   permuter plateau on: (1) `w0`/`w1` (the 2 leading `pos` words) land
  *   in r5/r0 with the offsets swapped relative to retail (retail: r5=
  *   pos+0x0, r0=pos+0x4; ours: r5=pos+0x4, r0=pos+0x0) despite matching
@@ -389,17 +389,17 @@ static inline s32 ReadS32At(void *base, s32 offset) {
  *   (f0/f1) despite already matching retail's real e-then-f load order.
  *   Ran decomp-permuter (genetic, `-j 18`, ~20 min / plateaued at score
  *   20 within the first minute and never improved across 29 explored
- *   candidates) - consistent with fn_8004F7E4's own confirmed-plateau
+ *   candidates) - consistent with StartSparkleGlow's own confirmed-plateau
  *   story on the identical residual shape; not chased further.
  *
  * Same the level's sparkNode "maybe absent" pointer idiom and same +0x70
- * sub-object as game/fn_8004F7E4.c. If present, copies `pos`'s own 3
+ * sub-object as game/StartSparkleGlow.c. If present, copies `pos`'s own 3
  * leading words into the sub-object's +0x88/+0x8C/+0x90 fields, stores
  * `farg0` and 2 pooled float constants into its own
  * +0x44/+0x48/+0x4C/+0x68/+0x70 fields, and clears bit 0x4 of its own
- * +0x18 flags field - same as fn_8004F7E4 so far. Then branches on
+ * +0x18 flags field - same as StartSparkleGlow so far. Then branches on
  * `actor`: if non-NULL, stores a 3rd pooled float constant into +0x50
- * and `actor` itself into +0xA0 (same tail as fn_8004F7E4, but `actor`
+ * and `actor` itself into +0xA0 (same tail as StartSparkleGlow, but `actor`
  * is optional here); if NULL, instead stores a different pooled float
  * constant into +0x50, stores a 4th pooled float constant (as a raw
  * float, not a pointer) into +0xA0, and subtracts a 5th pooled float
@@ -407,7 +407,7 @@ static inline s32 ReadS32At(void *base, s32 offset) {
  * returns 1 once the sub-object is found, 0 otherwise. Real struct/
  * field names and function name unconfirmed.
  */
-s32 fn_8004F8B4(void *pos, void *actor, f32 farg0) {
+s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
     Actor *outer = g_levelData->sparkNode;
     void *inner;
     u16 flags;
@@ -467,7 +467,7 @@ s32 fn_8004F8B4(void *pos, void *actor, f32 farg0) {
  * real caller (direct `bl` or function-pointer table) found via static
  * analysis - may be reached via a still-unidentified indirect call.
  */
-s32 fn_8004F950(void *unused, void *a, f32 t) {
+s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
     Vec *pos = (Vec *) ((u8 *) a + 0x28);
     Vec scaled;
 
@@ -484,7 +484,7 @@ s32 fn_8004F950(void *unused, void *a, f32 t) {
  *
  * Tick of the sparkle node's third glow task (`a`, `b` the frame time).
  * While its countdown at +0x44 runs (an effect start such as
- * fn_8004F7E4/fn_8004F8B4 set it): counts it down, flags the task (0x4 at
+ * StartSparkleGlow/StartSparkleGlowAt set it): counts it down, flags the task (0x4 at
  * +0x18) once it runs out, keeps the emitter on the followed actor at +0xA0
  * when there is one, and flips the spin sign at +0x78. Returns 1.
  *
@@ -492,7 +492,7 @@ s32 fn_8004F950(void *unused, void *a, f32 t) {
  * AllocTask's identity matrix at +0xA0, so reading it as an actor outside
  * the test (as an earlier version here did) read through 1.0f.
  */
-s32 fn_8004F99C(void *a, f32 b) {
+s32 TickSparkleGlow(void *a, f32 b) {
     u8 *aB = (u8 *) a;
     f32 current = *(f32 *) (aB + 0x44);
     f32 threshold = 0.0f;
@@ -521,13 +521,13 @@ s32 fn_8004F99C(void *a, f32 b) {
  * @note Size: 0x58
  * @note Match: 100.00% (fuzzy)
  *
- * If the level's sparkNode (the "maybe absent" pointer fn_8004F678
+ * If the level's sparkNode (the "maybe absent" pointer StopSparkleBurst
  * documents) is set, copies `actor`'s position to +0x88 of its +0x6C
  * sub-object, sets that object's +0x44 to 0.75f and +0x48 to 0.0f, clears
  * bit 0x4 of its +0x18 flags and returns 1; otherwise returns 0. Called by
  * SwingAndYAxisMovementStates.
  */
-s32 fn_8004FA08(Actor *actor) {
+s32 StartSparkleFlash(Actor *actor) {
     Actor *outer = g_levelData->sparkNode;
 
     if (outer != NULL) {
@@ -681,7 +681,7 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
  * accepted as an honest scheduling tiebreak.
  *
  * If `a`'s own +0x44 float field is `> 0.0f` (the same pooled
- * constant game/fn_8004FA08.c's own sub-object family uses), subtracts
+ * constant game/StartSparkleFlash.c's own sub-object family uses), subtracts
  * `b` from it; if the result is then `<= 0.0f`, sets bit 0x4
  * of `a`'s own +0x18 flags word and clamps +0x44 back to
  * `0.0f`. Always returns 1. Was previously unclaimed; no real
@@ -689,7 +689,7 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
  * analysis - may be reached via a still-unidentified indirect call.
  * Real struct/field names unconfirmed - kept as raw offsets.
  */
-s32 fn_8004FE78(void *a, f32 b) {
+s32 TickSparkleFlash(void *a, f32 b) {
     u8 *aB = (u8 *) a;
     f32 current = *(f32 *) (aB + 0x44);
     f32 threshold = 0.0f;
@@ -939,8 +939,8 @@ s32 StepSparkPoolParticles(void *task, f32 dt) {
  * of 0x20 particles (kind 7) ticked by StepSparkPoolParticles, each particle starting
  * out unused (its age set to -1.0f). The other three are glow pools
  * with 0x80, 0x80 and 0x40 slots (the first is kind 0xC; the last two are
- * drawn by fn_8004F950 and fn_8004F704), ticked by fn_8004FE78, fn_8004F99C
- * and fn_8004F73C; each gets its own set of start values. The node is
+ * drawn by PullSparkleGlowParticles and FadeSparkleBurstTail), ticked by TickSparkleFlash, TickSparkleGlow
+ * and TickSparkleBurst; each gets its own set of start values. The node is
  * flagged (bit 0x40000 set, bits 0x20000040 cleared) and returned.
  *
  * NonMatching: not only numbering - retail counts the light pool's particles
@@ -982,7 +982,7 @@ Actor *SpawnSparkleNode(void) {
         }
         node->particleItems[0] = (ParticleItem *) light;
 
-        glow = AllocTask(0x80, NULL, fn_8004FE78, 0, 0x70);
+        glow = AllocTask(0x80, NULL, TickSparkleFlash, 0, 0x70);
         if (glow != NULL) {
             glow->owner = (Actor *) node;
             glow->unk34 = 0x20;
@@ -1011,7 +1011,7 @@ Actor *SpawnSparkleNode(void) {
         }
         node->particleItems[1] = (ParticleItem *) glow;
 
-        glow = AllocTask(0x80, NULL, fn_8004F99C, (s32) fn_8004F950, 0x70);
+        glow = AllocTask(0x80, NULL, TickSparkleGlow, (s32) PullSparkleGlowParticles, 0x70);
         if (glow != NULL) {
             glow->owner = (Actor *) node;
             glow->unk34 = 0x20;
@@ -1039,7 +1039,7 @@ Actor *SpawnSparkleNode(void) {
         }
         node->particleItems[2] = (ParticleItem *) glow;
 
-        glow = AllocTask(0x40, NULL, fn_8004F73C, (s32) fn_8004F704, 0x70);
+        glow = AllocTask(0x40, NULL, TickSparkleBurst, (s32) FadeSparkleBurstTail, 0x70);
         if (glow != NULL) {
             glow->owner = (Actor *) node;
             glow->unk34 = 8;

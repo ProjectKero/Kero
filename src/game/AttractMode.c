@@ -79,7 +79,7 @@
 #include "game/StartSceneViewReactionShot.h"
 #include "game/StartSceneViewFollow.h"
 #include "game/SetTargetIdAndFlag.h"
-#include "game/fn_8004F678.h"
+#include "game/StopSparkleBurst.h"
 #include "game/InitRumbleChannelPattern.h"
 #include "game/ArcSinPoly.h"
 #include "game/MTRandomFloat.h"
@@ -926,7 +926,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         if (((u8 *) anim->extraData)[0x7A] != 6) {
             level->field8608 = level->field8608 + dt;
             if (level->field8608 > 3.0f || IsScaleRecordFinished(level->scaleRecord) != 0) {
-                fn_8004F678();
+                StopSparkleBurst();
                 return 4;
             }
         }

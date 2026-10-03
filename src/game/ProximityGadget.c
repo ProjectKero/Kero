@@ -34,7 +34,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/fabsf.h"
 #include "game/fn_8004281C.h"
-#include "game/fn_8004A074.h"
+#include "game/TurnBasisToward.h"
 #include "game/MTRandom.h"
 #include "game/ProximityGadgetContext.h"
 #include "game/SetActorStateAndForward.h"
@@ -225,7 +225,7 @@ void TickActorCode29(Scene *scene, Actor *actor) {
  * walks pathB once (flag 4, returning 0 and resetting when it runs out) or
  * pathA in a loop (flag 2), advancing through the segments whose time has
  * passed, placing the owner at the spline point and turning it toward its
- * direction (fn_8004A074). With neither flag it just drifts the owner
+ * direction (TurnBasisToward). With neither flag it just drifts the owner
  * along its velocity (+0x94/+0x98/+0x9C, turned to its direction) while
  * the speed (+0xA4) is above 1e-07f. Returns 1 while still going.
  *
@@ -259,7 +259,7 @@ s32 MoveActorCode29Owner(Scene *scene, Actor *actor, ActorType41ExtraData *extra
         }
         EvaluateLoopingCatmullRomSpline(extra->countB, extra->pathB, &extra->owner->pos, segment + extra->time / extra->timesB[segment]);
         pathBDir = extra->owner->rot[2];
-        fn_8004A074((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, (Vec *) (ownerData + 0xEC), scene->frameDt);
+        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, (Vec *) (ownerData + 0xEC), scene->frameDt);
     } else if (extra->flags & 2) {
         while (extra->timesA[segment] < extra->time) {
             extra->time -= extra->timesA[segment];
@@ -270,7 +270,7 @@ s32 MoveActorCode29Owner(Scene *scene, Actor *actor, ActorType41ExtraData *extra
         }
         EvaluateLoopingCatmullRomSpline(extra->countA, extra->pathA, &extra->owner->pos, segment + extra->time / extra->timesA[segment]);
         pathADir = extra->owner->rot[2];
-        fn_8004A074((DirectionBasis *) extra->owner->rot, &pathADir, &extra->owner->pos, (Vec *) (ownerData + 0xEC), scene->frameDt);
+        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathADir, &extra->owner->pos, (Vec *) (ownerData + 0xEC), scene->frameDt);
     } else if (fabsf(*(f32 *) (ownerData + 0xA4)) > 1e-07f) {
         drift.x = *(f32 *) (ownerData + 0x94);
         drift.y = *(f32 *) (ownerData + 0x9C);

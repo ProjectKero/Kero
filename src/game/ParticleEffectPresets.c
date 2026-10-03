@@ -9,7 +9,7 @@
 #include "game/StepParticleTask.h"
 #include "game/fn_8008F928.h"
 #include "game/fn_8008F95C.h"
-#include "game/fn_80050F5C.h"
+#include "game/AddPerpendicularXZ.h"
 #include "game/fn_80050F90.h"
 #include "game/ParticleEffectPresets.h"
 
@@ -206,7 +206,7 @@ s32 TickRandomHeadingPreset(void *task, f32 dt) {
  * presets: fixed values (+0x4 to +0xC), a random spin (+0x60 to +0x6C), a
  * random scatter moving the position fields +0x1C and +0x24 (and dropping
  * +0x20 by 5) and a velocity +0x28, +0x30 opposite to the scatter direction.
- * The owner's effect then adds the record (fn_80050F5C, then fn_80050F90
+ * The owner's effect then adds the record (AddPerpendicularXZ, then fn_80050F90
  * with scale 0.5).
  */
 void InitInwardHalfScatterPreset(void **owner, f32 *record) {
@@ -235,7 +235,7 @@ void InitInwardHalfScatterPreset(void **owner, f32 *record) {
     record[0xB] = 0.0f;
     record[0xC] = 0.3f * -sine;
     effect = (void **) *owner;
-    fn_80050F5C(*effect, &record[7], &record[0xA]);
+    AddPerpendicularXZ(*effect, &record[7], &record[0xA]);
     fn_80050F90(*effect, record, 0.5f);
 }
 
@@ -282,7 +282,7 @@ s32 TickInwardHalfScatterPreset(void *task, f32 dt) {
  * values (+0x4 to +0xC), a random spin (+0x60 to +0x6C) and a random
  * scatter that moves the position fields +0x1C and +0x24 (and drops +0x20 by
  * 5) and sets the velocity +0x28, +0x30 to the direction scaled by 0.4. The
- * owner's effect then adds the record (fn_80050F5C with the position and
+ * owner's effect then adds the record (AddPerpendicularXZ with the position and
  * velocity, fn_80050F90 with scale 0.5).
  */
 void InitOutwardScatterPreset(void **owner, f32 *record) {
@@ -311,7 +311,7 @@ void InitOutwardScatterPreset(void **owner, f32 *record) {
     record[0xB] = 0.0f;
     record[0xC] = 0.4f * sine;
     effect = (void **) *owner;
-    fn_80050F5C(*effect, &record[7], &record[0xA]);
+    AddPerpendicularXZ(*effect, &record[7], &record[0xA]);
     fn_80050F90(*effect, record, 0.5f);
 }
 
@@ -360,7 +360,7 @@ s32 TickOutwardScatterPreset(void *task, f32 dt) {
  * (+0x4 to +0xC), a random spin (+0x60 to +0x6C) and a random scatter that
  * moves the position fields +0x1C and +0x24 (and drops +0x20 by 5), but
  * sets the velocity +0x28, +0x30 to the opposite direction. The owner's
- * effect then adds the record (fn_80050F5C with the position and velocity,
+ * effect then adds the record (AddPerpendicularXZ with the position and velocity,
  * fn_80050F90 with scale 1). Retail loads 0.2 afresh at each use, hence no
  * common subexpression elimination.
  */
@@ -392,7 +392,7 @@ void InitInwardScatterPreset(void **owner, f32 *record) {
     record[0xB] = 0.0f;
     record[0xC] = 0.3f * -sine;
     effect = (void **) *owner;
-    fn_80050F5C(*effect, &record[7], &record[0xA]);
+    AddPerpendicularXZ(*effect, &record[7], &record[0xA]);
     fn_80050F90(*effect, record, 1.0f);
 }
 #pragma opt_common_subs reset

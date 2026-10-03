@@ -51,9 +51,9 @@
 #include "game/PSMathAsm.h"
 
 
-#include "game/fn_8004F678.h" /* real canonical 0-arg signature - see that header's own doc comment */
+#include "game/StopSparkleBurst.h" /* real canonical 0-arg signature - see that header's own doc comment */
 #include "game/UnitAxes.h"
-#include "game/fn_80012BD4.h"
+#include "game/FindCorridorGround.h"
 #include "game/RefineActorGroundY.h"
 #include "game/AdvanceTrackCursor.h"
 #include "game/RenderSlotAnim.h"
@@ -151,7 +151,7 @@
  * inferred strictly from THIS function's own real disasm at each call
  * site, not independently confirmed against their own bodies. */
 #include "game/RefineActorGroundY.h"
-#include "game/fn_8004F678.h"
+#include "game/StopSparkleBurst.h"
 /* SetVec3.h/SetupVec3AddPairedSingle.h - real headers, used directly (was flagged
  * by a scattered-extern scan: local externs here disagreed with both on
  * type AND arg count - see the SetupVec3AddPairedSingle call site's own comment for the
@@ -180,7 +180,7 @@
 #include "game/CommitSwingHitReaction.h"
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/GroundProbeAsm.h"
-#include "game/fn_8004F6A4.h"
+#include "game/StartSparkleBurst.h"
 #include "game/GetStickWorldDirection.h"
 #include "game/InitRumbleChannelPattern.h"
 #include "game/TestPointVsActor.h"
@@ -188,7 +188,7 @@
 #include "game/GroundHeightAbove.h"
 #include "game/TransformPoint.h"
 #include "game/FloorBoundAt.h"
-#include "game/fn_8004FA08.h"
+#include "game/StartSparkleFlash.h"
 
 
 
@@ -208,12 +208,12 @@
 #include "game/NormalizeVec3Into.h"
 #include "game/LerpVec3.h"
 #include "game/UpdateGroundLedgeProbeMovementState.h"
-#include "game/fn_8004F858.h"
-#include "game/fn_8004F884.h"
+#include "game/StopSparkleGlow.h"
+#include "game/IsSparkleGlowActive.h"
 #include "game/UpdateCorridorFallbackSearchMovementState.h"
 #include "game/UnlockBottleCap.h"
 #include "game/FinishHitReaction.h"
-#include "game/fn_8004D4B8.h"
+#include "game/DrawActorCode03Sprite.h"
 
 #include "game/GetAttachPointPositions.h" /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
 
@@ -236,10 +236,10 @@
 /* returns a small player/mode index used both as a bool and as a table column selector */
 #include "game/FindGroundHeight.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), confirmed - compiles identically either way */
 #include "game/fn_80021620.h"
-#include "game/fn_8004F7E4.h"
-#include "game/fn_8004F8B4.h"
+#include "game/StartSparkleGlow.h"
+#include "game/StartSparkleGlowAt.h"
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
-#include "game/fn_8004F678.h"
+#include "game/StopSparkleBurst.h"
 
 
 
@@ -1268,7 +1268,7 @@ s32 fn_8001267C(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void
  * @note Match: 99.62% (fuzzy)
  *
  * The movement states' shared fallback when the actor loses its footing:
- * clears the level's 0x04000000 bit and calls fn_8004F678; with level flag
+ * clears the level's 0x04000000 bit and calls StopSparkleBurst; with level flag
  * 0x20 already set it just fires event 6.
  *
  * Standing on a ground node whose owner (groundNode->extraData) is a
@@ -1291,7 +1291,7 @@ s32 fn_8001267C(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void
 void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
     g_levelData->flags &= ~0x04000000;
-    fn_8004F678();
+    StopSparkleBurst();
 
     if (g_levelData->flags & 0x400) {
         g_levelData->flags &= ~0x400;
@@ -1428,7 +1428,7 @@ sel2_unrecognized: {
  * tests for 1 first, this compile for 2), plus retail's absolute value is a
  * paired-single ps_abs where fabsf here compiles to an fabs.
  */
-void *fn_80012BD4(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
+void *FindCorridorGround(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
     Actor *tracked = obj->contact;
     MotionSweep *sweep = obj->sweep;
     Actor *found;
@@ -2925,7 +2925,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
  * advance block, normalizes the remaining delta into `arg1->0xF8...`,
  * and on cursor completion either finishes the hole (course-clear UI:
  * StartActorEvent/AddPlayerSlotCounterDelta/PlaySfxAtPositionB/
- * InitRumbleChannelPattern/fn_8004F678) or runs the shared collision-dispatch tail.
+ * InitRumbleChannelPattern/StopSparkleBurst) or runs the shared collision-dispatch tail.
  * Then branches on `arg1->0xB8` (a frame/phase counter): below 0x425,
  * blends toward the cached target unless bit 0x10 is set, then runs
  * the shared tail; at/above it, if bit 2 isn't set, either (bit 8 clear)
@@ -3105,7 +3105,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             }
 
             g_levelData->flags &= ~0x4000000;
-            fn_8004F678();
+            StopSparkleBurst();
 
             EnsureProbeOffset(arg0, arg1);
             {
@@ -3226,7 +3226,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                         }
                     }
                     g_levelData->flags &= ~0x4000000;
-                    fn_8004F678();
+                    StopSparkleBurst();
                 }
             }
         }
@@ -3537,7 +3537,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
  * "sunk" dispatch state), either bumps the "no-progress" shot counter
  * (`obj->0x7e`) toward a give-up bailout (event 0xe, once it exceeds
  * 4) or fires 2 hazard marker callbacks plus a fade-out trail-marker
- * re-aim (`fn_8004F6A4`/`GetStickWorldDirection`, falling back to a fixed-angle
+ * re-aim (`StartSparkleBurst`/`GetStickWorldDirection`, falling back to a fixed-angle
  * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
  * re-deriving a swing-duration bound (FindFirstGroundHit's 2nd, differently-
  * shaped call, same case-1/2/3/default bound select as
@@ -3614,7 +3614,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                 PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
                 PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                fn_8004F6A4(&actor->pos, actor, g_levelData, lbl_8029CB78);
+                StartSparkleBurst(&actor->pos, actor, g_levelData, lbl_8029CB78);
 
                 {
                     Vec aim;
@@ -4738,7 +4738,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                fn_8004F6A4(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
+                StartSparkleBurst(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     arg1->unkF8 = stickDir;
@@ -4934,7 +4934,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
     if (arg1->flags & 0x80000000U) {
         arg1->flags = ((s32) arg1->flags & ~0x4211) | 0x20;
         g_levelData->flags &= 0xFBFFFFFF;
-        fn_8004F678();
+        StopSparkleBurst();
         if ((s32) arg1->flags & 0x1000) {
             FireActorMovementEvent(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
@@ -4960,7 +4960,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         arg1->unk47 = (u8) ((MTRandomSmall() & 3) + 3);
         if (!((s32) arg1->flags & 0x10)) {
             arg1->flags |= 0x10;
-            fn_8004FA08(arg0);
+            StartSparkleFlash(arg0);
             PlaySfxAtPositionB(0x150, &arg0->pos, 100.0f);
         }
     }
@@ -5053,7 +5053,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                                 g_levelData->flags |= 0x04000000;
-                                fn_8004F6A4(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
+                                StartSparkleBurst(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
 
                                 if (GetStickWorldDirection(&stickDir) != 0) {
                                     arg1->unkF8 = stickDir;
@@ -5630,10 +5630,10 @@ state_switch:
             if ((velSq < lbl_8029CB08 && dirSq < lbl_8029CB4C) || (s8) (u8) arg1->markerSfx == 0x7F) {
                 AbandonGroundMovement(arg0, arg1);
             }
-            if (fn_8004F884() != 0) {
+            if (IsSparkleGlowActive() != 0) {
                 u16 sel2 = arg1->markerSfx & 0xFF00;
                 if ((sel2 != 0x200 && sel2 != 0x800) || dirSq < lbl_8029CB40) {
-                    fn_8004F858();
+                    StopSparkleGlow();
                 }
             }
             break;
@@ -5765,7 +5765,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     Vec spos;
-    Vec normal; /* fn_80012BD4's surface normal */
+    Vec normal; /* FindCorridorGround's surface normal */
 
     {
         s32 flags = (s32) arg1->flags;
@@ -5774,7 +5774,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             if (arg1->markerTime <= 4U) {
                 arg1->markerTime = 0;
                 g_levelData->flags &= 0xFBFFFFFF;
-                fn_8004F678();
+                StopSparkleBurst();
             }
         }
     }
@@ -5899,7 +5899,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             spos = arg0->pos;
         }
 
-        fn_80012BD4((Actor *) arg0, arg1, &spos, &normal);
+        FindCorridorGround((Actor *) arg0, arg1, &spos, &normal);
         if (arg0->pos.y < spos.y) {
             arg0->pos.y = spos.y;
         }
@@ -5946,7 +5946,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
         void *hitTrack;
 
         arg1->flags &= 0xFFFFBFFF;
-        hitTrack = fn_80012BD4((Actor *) arg0, arg1, &arg0->pos, &normal);
+        hitTrack = FindCorridorGround((Actor *) arg0, arg1, &arg0->pos, &normal);
 
         if (hitTrack != NULL && (*(s32 *) ((u8 *) hitTrack + 0x10) & 8)) {
             arg1->groundNode = (Actor *) hitTrack;
@@ -5975,7 +5975,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
         if (arg1->markerTime > 4U) {
             FireActorMovementEvent(arg0, 0x20);
             g_levelData->flags &= 0xFBFFFFFF;
-            fn_8004F678();
+            StopSparkleBurst();
             return;
         }
 
@@ -6021,7 +6021,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             if (hitEvent != 0) {
                 FireActorMovementEvent(arg0, 0xA);
                 if (arg1->poseRepeats == 1) {
-                    fn_8004F7E4(arg0, lbl_8029CB90);
+                    StartSparkleGlow(arg0, lbl_8029CB90);
                 }
             } else {
                 u16 flags114 = arg1->markerSfx;
@@ -6057,9 +6057,9 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 
                 if (sel2 == 0x200 || sel2 == 0x800) {
                     if (arg1->pose == 0x19) {
-                        fn_8004F8B4(&arg0->pos, arg0, lbl_8029CB78);
+                        StartSparkleGlowAt(&arg0->pos, arg0, lbl_8029CB78);
                     } else {
-                        fn_8004F8B4(&arg0->pos, arg0, lbl_8029CAE8);
+                        StartSparkleGlowAt(&arg0->pos, arg0, lbl_8029CAE8);
                     }
                 }
             }
@@ -6521,7 +6521,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
  *   UpdateCorridorFallbackSearchMovementState.c already have.
  *
  * At the very end, unconditionally forwards the movement record's own
- * cached `+4` hit node to fn_8004D4B8 if it's still a live "kind 12,
+ * cached `+4` hit node to DrawActorCode03Sprite if it's still a live "kind 12,
  * sub 3" node and the `+0x10` "already forwarded" flag isn't set yet.
  *
  * NonMatching first pass, 74.8% fuzzy: every field offset, branch, and call argument
@@ -6839,7 +6839,7 @@ finish_hit_reaction:
         && cachedHit != NULL
         && *(u8 *) ((u8 *) cachedHit + 0x16) == 0xC
         && *(u8 *) ((u8 *) cachedHit + 0x17) == 3) {
-        fn_8004D4B8(cachedHit);
+        DrawActorCode03Sprite(cachedHit);
     }
 }
 
@@ -7063,7 +7063,7 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                fn_8004F6A4(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
+                StartSparkleBurst(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     arg1->unkF8 = stickDir;
@@ -7965,11 +7965,11 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
  *
  * Two cases forward to sibling helpers: case 8/30 re-reads
  * `extraData->0x4` (a secondary node pointer) and forwards it to
- * `fn_8004D4B8` when it's a live "kind 0xC, sub 3" node; cases 9/10
+ * `DrawActorCode03Sprite` when it's a live "kind 0xC, sub 3" node; cases 9/10
  * call `PlaySfxAtPositionB(0x14A, &actor->pos, lbl_8029CB0C)`.
  * `extraData`'s own struct beyond the offsets read/written here is not
  * independently confirmed - kept as raw offset casts on a `u8 *sub`,
- * same convention as game/fn_8004D4B8.c.
+ * same convention as game/DrawActorCode03Sprite.c.
  *
  * NonMatching: remaining gap is confined to a real r30/r31
  * register-role tie in the tail - not chased further this pass, a
@@ -8011,7 +8011,7 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
         void *node = *(void **) (sub + 4);
         if (node != NULL && *(u8 *) ((u8 *) node + 0x16) == 0xC &&
             *(u8 *) ((u8 *) node + 0x17) == 3) {
-            fn_8004D4B8(node);
+            DrawActorCode03Sprite(node);
         }
         break;
     }

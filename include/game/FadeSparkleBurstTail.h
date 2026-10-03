@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_8004F704(void *self, void *data);
+s32 FadeSparkleBurstTail(void *self, void *data);
 
 #endif

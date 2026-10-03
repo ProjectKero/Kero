@@ -170,7 +170,7 @@ void DrawSpriteNode(Actor *node, void *item) {
     GXEnd();
 }
 
-void fn_8004D4B8(void *ctx) {
+void DrawActorCode03Sprite(void *ctx) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);
     void *node = *(void **) ((u8 *) sub + 0x40);
 

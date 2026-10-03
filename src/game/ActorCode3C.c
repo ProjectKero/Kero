@@ -179,7 +179,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Byte-identical twin of game/fn_80050F5C.c's own function (same
+ * Byte-identical twin of game/AddPerpendicularXZ.c's own function (same
  * instruction sequence, confirmed via disasm) - accumulates a 2D delta
  * from `a`'s own +0x38/+0x40 (an x/z-style position pair) against `b`'s
  * own +0x0/+0x8 fields into `out`'s own +0x0/+0x8 fields: `out->0 +=

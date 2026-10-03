@@ -19,7 +19,7 @@
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/fn_800ABD74.h"
-#include "game/fn_80050F5C.h"
+#include "game/AddPerpendicularXZ.h"
 #include "game/MTRandomFloat.h"
 #include "game/ChainedField.h"
 #include "game/FindChildActorByType.h"
@@ -221,7 +221,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
  * (0x80089300 and 5 siblings), all themselves still fully unclaimed.
  * Real struct/field names unconfirmed - kept as raw offsets.
  */
-void fn_80050F5C(void *a, void *b, void *out) {
+void AddPerpendicularXZ(void *a, void *b, void *out) {
     u8 *aB = (u8 *) a;
     u8 *bB = (u8 *) b;
     u8 *outB = (u8 *) out;

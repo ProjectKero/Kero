@@ -158,7 +158,7 @@
 #include "game/SetTargetIdAndFlag.h"
 
 
-#include "game/fn_8004F678.h" /* real canonical 0-arg signature - see that header's own doc comment */
+#include "game/StopSparkleBurst.h" /* real canonical 0-arg signature - see that header's own doc comment */
 #include "game/ArcSinPoly.h"
 #include "game/InitRumbleChannelPattern.h"
 #include "game/GetReflectionAngle.h"
@@ -3172,7 +3172,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (((u8) ((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
             (((level->field8608 = (f32) (level->field8608 + dt)), (level->field8608 > 3.0f)) ||
              (IsScaleRecordFinished(level->scaleRecord) != 0))) {
-            fn_8004F678();
+            StopSparkleBurst();
             return 4;
         }
     }

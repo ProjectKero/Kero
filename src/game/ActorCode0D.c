@@ -47,7 +47,7 @@
 #include "game/AllocActor.h"
 #include "game/RenderSlotFlags.h"
 #include "game/InitActorCode0D.h"
-#include "game/fn_8004A074.h"
+#include "game/TurnBasisToward.h"
 
 
 
@@ -862,7 +862,7 @@ Actor *InitActorCode0D(Actor *source, Actor *target) {
  * NonMatching: register numbering only (retail keeps the step in f31 and
  * the two cross products in f29/f30 and f27/f28).
  */
-DirectionBasis *fn_8004A074(DirectionBasis *basis, Vec *from, Vec *a, Vec *b, f32 turn) {
+DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b, f32 turn) {
     Vec dir;
     Vec toward;
     Vec delta;
