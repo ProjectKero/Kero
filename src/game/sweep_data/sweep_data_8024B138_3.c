@@ -1752,7 +1752,7 @@ StockedItemEntry g_stockedItemTableGerman[20] = {
    others are normal stockable/usable items) - a one-time story-progression
    unlock, not something bought/restocked like the other 17. This exactly
    matches `game/UpdateVsArenaSetupState.c`'s
-   `state->stockedItemCounts[0x11]` (17 bytes, copied from lbl_802502B0+0x28,
+   `state->stockedItemCounts[0x11]` (17 bytes, copied from g_vsStockedItemCounts,
    see that file's own struct comment) being one short of this table's 18
    real entries - the 17-slot count array covers items #1-17 only; Big 10
    Bang is real, confirmed, real-item content, just never a stockpileable

@@ -59,20 +59,33 @@
 #include "game/Color4f.h"
 
 
-u8 lbl_802502B0[80] = {
-    0x00, 0x01, 0x02, 0x03, 0x03, 0x04, 0x04, 0x05,
-    0x05, 0x06, 0x06, 0x07, 0x07, 0x08, 0x08, 0x09,
-    0x09, 0x0A, 0x0D, 0x0E, 0x01, 0x02, 0x03, 0x05,
-    0x05, 0x07, 0x07, 0x09, 0x09, 0x0B, 0x0B, 0x0D,
-    0x0D, 0x0F, 0x0F, 0x11, 0x11, 0x12, 0x13, 0x00,
-    0x03, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
-    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x01,
-    0x01, 0x00, 0x00, 0x00, 0x00, 0x01, 0x03, 0x05,
-    0x02, 0x04, 0x01, 0x00, 0x03, 0x05, 0x02, 0x04,
-    0x00, 0x01, 0x07, 0x09, 0x02, 0x04, 0x00, 0x00,
+/* The frog a character starts on: seeds a player's frog cursor when they
+ * confirm a character. */
+u8 g_vsDefaultFrog[20] = {
+    0x00, 0x01, 0x02, 0x03, 0x03, 0x04, 0x04, 0x05, 0x05, 0x06,
+    0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x09, 0x0A, 0x0D, 0x0E,
 };
 
-VsArenaSlotPos lbl_80250300[22] = {
+/* The character the next player starts on, by the previous player's. */
+u8 g_vsNextDefaultCharacter[20] = {
+    0x01, 0x02, 0x03, 0x05, 0x05, 0x07, 0x07, 0x09, 0x09, 0x0B,
+    0x0B, 0x0D, 0x0D, 0x0F, 0x0F, 0x11, 0x11, 0x12, 0x13, 0x00,
+};
+
+/* GET READY: how many of each item a player may pick. */
+u8 g_vsStockedItemCounts[17] = {
+    0x03, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x01, 0x01,
+};
+
+/* The "Done" prompt's three rows of six icons (g_vsShopRects[0x1B + id]). */
+u8 g_vsDoneMenuIcons[3][6] = {
+    { 0x00, 0x01, 0x03, 0x05, 0x02, 0x04 },
+    { 0x01, 0x00, 0x03, 0x05, 0x02, 0x04 },
+    { 0x00, 0x01, 0x07, 0x09, 0x02, 0x04 },
+};
+
+VsArenaSlotPos g_vsSlotPos[22] = {
     { 0x005E, 0x00BA }, { 0x00C4, 0x00BA }, { 0x012A, 0x00BA }, { 0x0190, 0x00BA },
     { 0x01F6, 0x00BA }, { 0x005E, 0x00E5 }, { 0x00C4, 0x00E5 }, { 0x012A, 0x00E5 },
     { 0x0190, 0x00E5 }, { 0x01F6, 0x00E5 }, { 0x005E, 0x0110 }, { 0x00C4, 0x0110 },
@@ -81,7 +94,7 @@ VsArenaSlotPos lbl_80250300[22] = {
     { 0x01D2, 0x006A }, { 0x020F, 0x006A },
 };
 
-TexturedRect lbl_80250358[57] = {
+TexturedRect g_vsPortraitRects[53] = {
     { 0, 0, 32, 56, 0, 0, 4096, 7168 },
     { 0, 0, 32, 8, 0, 7168, 4096, 8192 },
     { 0, 0, 32, 32, 0, 8192, 4096, 12288 },
@@ -135,13 +148,26 @@ TexturedRect lbl_80250358[57] = {
     { 0, 0, 64, 64, 10240, 12288, 12288, 16384 },
     { 0, 0, 64, 64, 10240, 8192, 12288, 12288 },
     { 0, 0, 64, 64, 12288, 8192, 14336, 12288 },
-    { 320, 0, 0, 0, 271, 367, 0, 0 },
-    { 223, 319, 415, 0, 175, 271, 367, 463 },
-    { 320, 0, 0, 0, 245, 397, 0, 0 },
-    { 169, 320, 473, 0, 93, 245, 397, 549 },
 };
 
-TexturedRect lbl_802506E8[46] = {
+/* The x of each player's slot in the player slots tab, by how many players
+ * have joined (row n holds n + 1 slots). */
+s16 g_vsJoinSlotX[4][4] = {
+    { 320 },
+    { 271, 367 },
+    { 223, 319, 415 },
+    { 175, 271, 367, 463 },
+};
+
+/* The same for the character and frog select tab. */
+s16 g_vsPickSlotX[4][4] = {
+    { 320 },
+    { 245, 397 },
+    { 169, 320, 473 },
+    { 93, 245, 397, 549 },
+};
+
+TexturedRect g_vsEntryRects[46] = {
     { 159, 69, 479, 125, 4864, 2560, 15104, 4352 },
     { 0, 0, 16, 16, 1024, 14592, 1536, 15104 },
     { 0, 0, 16, 32, 1024, 13568, 1536, 14592 },
@@ -190,7 +216,7 @@ TexturedRect lbl_802506E8[46] = {
     { 0, 0, 24, 40, 11264, 5888, 12032, 7168 },
 };
 
-TexturedRect lbl_802509C8[59] = {
+TexturedRect g_vsShopRects[58] = {
     { 0, 0, 128, 64, 7424, 0, 11520, 2048 },
     { 0, 0, 96, 32, 5376, 11520, 8448, 12544 },
     { 0, 0, 176, 48, 0, 0, 5632, 1536 },
@@ -249,8 +275,10 @@ TexturedRect lbl_802509C8[59] = {
     { 0, 0, 48, 48, 12288, 6144, 13824, 12288 },
     { 0, 0, 48, 48, 13824, 0, 15360, 6144 },
     { 0, 0, 48, 48, 13824, 6144, 15360, 12288 },
-    { 0, 150, 0, 230, 0, 310, 0, 390 },
 };
+
+/* The y of the centre of each player row in the player rows tab. */
+s32 g_vsPlayerRowY[4] = { 150, 230, 310, 390 };
 
 /**
  * @note Address: 0x800C07FC
@@ -271,7 +299,7 @@ TexturedRect lbl_802509C8[59] = {
  * same table[idx+1].a addressing idiom as game/DrawVsArenaItemShop.c's own
  * GetRenderSlotIcon/game/UpdateGashaponState.c - here using slot
  * index 5, not Gashapon's 4), then a 9-row x 6-column scrolling tiled
- * background (54 quads from a single source tile, lbl_802509C8[0],
+ * background (54 quads from a single source tile, g_vsShopRects[0],
  * offset by a running per-tile position derived from `state`'s own
  * bgScrollCounter byte - real semantics confirmed via include/game/
  * UpdateVsArenaSetupState.h: "incremented once per catch-up-frame
@@ -338,7 +366,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
                 b = state->bgScrollCounter;
                 dx = (b & 0x7F) + (col - 1) * 128;
                 dy = row * 0x40 - (b & 0x3F);
-                DrawQuadOffsetXY(&lbl_802509C8[0], 1, dx, dy);
+                DrawQuadOffsetXY(&g_vsShopRects[0], 1, dx, dy);
                 col += 1;
             } while (col < 6);
             row += 1;
@@ -383,7 +411,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 84.62% (fuzzy)
+ * @note Match: 89.69% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a
@@ -429,24 +457,10 @@ void UpdateVsArenaState(s32 catchUpFrames) {
  *      it directly. Fixed by computing the new value into an explicit
  *      local once and reusing it for both the store-back and the
  *      `anyInput |=`.
- * Real remaining gap, NOT yet root-caused: near the very top of the
- * function, retail hoists a bare `lbl_802502B0` base pointer into a single
- * saved register (reused via small immediate displacements at every
- * M2C_FIELD access throughout the whole function), while this compile
- * instead hoists `lbl_802502B0 + 0x28` (folding in the STOCKED-counts
- * memcpy's own offset) into that same register slot - a real MWCC
- * loop-invariant-code-motion tie-break between 2 candidate invariants
- * inside the whole-function catch-up loop, not something fixed by
- * rewording the 2 `memcpy(..., lbl_802502B0 + 0x28, 0x11)` call sites
- * (tried `&lbl_802502B0[0x28]` at one site - MWCC's CSE operates on the
- * resulting address VALUE, not surface syntax, so it made no difference).
- * This one 4-byte hoisted-constant choice cascades into a large fraction
- * of the file's remaining raw-byte diff (every M2C_FIELD displacement
- * downstream differs by a constant 0x28) and is the highest-value next
- * lead - likely needs either a real permuter run scoped to just the
- * function's opening block, or finding what retail's source did
- * differently to keep the 2 memcpy sites from being seen as loop-invariant
- * alongside the bare base.
+ * Once the 0x50-byte lbl_802502B0 blob was split into its real tables
+ * (g_vsDefaultFrog, g_vsNextDefaultCharacter, g_vsStockedItemCounts,
+ * g_vsDoneMenuIcons) and the slot positions were read from g_vsSlotPos,
+ * MWCC hoists the file's data base exactly as retail does.
  *
  * TRIED 2026-09-10, REGRESSED (reverted, byte-identical to before): retail's
  * outer catch-up-frame loop also front-jumps to a bottom-of-loop condition
@@ -456,12 +470,9 @@ void UpdateVsArenaState(s32 catchUpFrames) {
  * if (catchUpIndex < catchUpFrames) { ...; goto loop_316; }` guard-then-loop
  * form. Rewriting it as a real `for (catchUpIndex = 0; catchUpIndex <
  * catchUpFrames; catchUpIndex++) { ... }` DID make MWCC emit the same
- * rotated front-jump shape, but the `lbl_802502B0` vs `lbl_802502B0 + 0x28`
- * hoist choice was unaffected (still folds in +0x28), and overall raw word
- * diffs got WORSE (2145 -> 2298 real differences, `elfutil.py diff --full`,
- * raw_bytes_match-confirmed) from knock-on register-allocation changes
- * elsewhere - reverted. The loop-rotation shape and the base-pointer hoist
- * choice are confirmed INDEPENDENT MWCC decisions, not the same root cause. */
+ * rotated front-jump shape, but overall raw word
+ * diffs got WORSE from knock-on register-allocation changes elsewhere -
+ * reverted. */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     s32 catchUpIndex;
     s32 playerIndex;
@@ -859,7 +870,7 @@ loop_316:
                 } else if (anyInput & 0x100) {
                     state->availableCharacterMask &= ~(1 << state->characterCursor[state->charPickTurn]);
                     state->frogPickTurn = state->charPickTurn;
-                    state->frogCursor[state->frogPickTurn] = lbl_802502B0[state->characterCursor[state->charPickTurn]];
+                    state->frogCursor[state->frogPickTurn] = g_vsDefaultFrog[state->characterCursor[state->charPickTurn]];
                     while (!(state->availableFrogMask & (1 << state->frogCursor[state->frogPickTurn]))) {
                         state->frogCursor[state->frogPickTurn] = (u8) ((state->frogCursor[state->frogPickTurn] + 0xE) % 15);
                     }
@@ -901,7 +912,7 @@ loop_316:
                         state->unk55 = 5;
                     } else {
                         state->charPickTurn = (u8) (state->frogPickTurn + 1);
-                        state->characterCursor[state->charPickTurn] = lbl_802502B0[0x14 + state->characterCursor[state->frogPickTurn]];
+                        state->characterCursor[state->charPickTurn] = g_vsNextDefaultCharacter[state->characterCursor[state->frogPickTurn]];
                         while (!(state->availableCharacterMask & (1 << state->characterCursor[state->charPickTurn]))) {
                             state->characterCursor[state->charPickTurn] = (u8) ((state->characterCursor[state->charPickTurn] + 0x13) % 20);
                         }
@@ -927,7 +938,7 @@ loop_316:
         case 5:
             state->unkB0 -= (1.0f / 60.0f);
             if (state->unkB0 <= 0.01f) {
-                memcpy(state->stockedItemCounts, lbl_802502B0 + 0x28, 0x11);
+                memcpy(state->stockedItemCounts, g_vsStockedItemCounts, sizeof(g_vsStockedItemCounts));
                 state->unk55 = 6;
             }
             break;
@@ -943,7 +954,7 @@ loop_316:
                 if (curInput & 0x1000) {
                     state->unk55 += 1;
                     if (state->unk55 <= 9) {
-                        memcpy(state->stockedItemCounts, lbl_802502B0 + 0x28, 0x11);
+                        memcpy(state->stockedItemCounts, g_vsStockedItemCounts, sizeof(g_vsStockedItemCounts));
                     }
                     PlayUISound(0x179);
                 } else {
@@ -956,15 +967,15 @@ loop_316:
                                 state->stockedItemCounts[state->stockedCursor[playerIndex]] -= 1;
                                 state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = state->stockedCursor[playerIndex];
                                 widgetIdx = 89 + playerIndex * 5 + state->pickedCount[playerIndex];
-                                x0 = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4);
+                                x0 = (f32) g_vsSlotPos[state->stockedCursor[playerIndex]].x;
                                 state->widgets[widgetIdx].target = x0;
                                 state->widgets[widgetIdx].current = x0;
-                                y0 = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4 + 2);
+                                y0 = (f32) g_vsSlotPos[state->stockedCursor[playerIndex]].y;
                                 state->widgets[widgetIdx + 88].target = y0;
                                 state->widgets[widgetIdx + 88].current = y0;
-                                state->widgets[widgetIdx].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + state->pickedCount[playerIndex] * 4);
+                                state->widgets[widgetIdx].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].x;
                                 state->widgets[widgetIdx].rate = 0.3f;
-                                state->widgets[widgetIdx + 88].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + state->pickedCount[playerIndex] * 4);
+                                state->widgets[widgetIdx + 88].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].y;
                                 state->widgets[widgetIdx + 88].rate = 0.3f;
                                 state->pickedCount[playerIndex] += 1;
                                 PlayUISound(0x178);
@@ -984,9 +995,9 @@ loop_316:
                                 if (state->pickedCount[playerIndex] != 0) {
                                     state->pickedCursor[playerIndex] = state->pickedCount[playerIndex] - 1;
                                     state->readySubState[playerIndex] = 1;
-                                    state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + state->pickedCursor[playerIndex] * 4) + 0x1A);
+                                    state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x + 0x1A);
                                     state->widgets[13 + playerIndex].rate = 0.4f;
-                                    state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + state->pickedCursor[playerIndex] * 4) + 0x12);
+                                    state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y + 0x12);
                                     state->widgets[17 + playerIndex].rate = 0.4f;
                                     PlayUISound(0x184);
                                 } else {
@@ -996,9 +1007,9 @@ loop_316:
                                 if (leftHeld) {
                                     if (state->stockedCursor[playerIndex] > 4) {
                                         state->stockedCursor[playerIndex] -= 5;
-                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4) + 0x1A);
+                                        state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4 + 2) + 0x12);
+                                        state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -1008,9 +1019,9 @@ loop_316:
                                 if (curInput & 4) {
                                     if (state->stockedCursor[playerIndex] < 0xC) {
                                         state->stockedCursor[playerIndex] += 5;
-                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4) + 0x1A);
+                                        state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4 + 2) + 0x12);
+                                        state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -1020,9 +1031,9 @@ loop_316:
                                 if (curInput & 1) {
                                     if (state->stockedCursor[playerIndex] > 0) {
                                         state->stockedCursor[playerIndex] -= 1;
-                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4) + 0x1A);
+                                        state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4 + 2) + 0x12);
+                                        state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -1032,9 +1043,9 @@ loop_316:
                                 if (curInput & 2) {
                                     if (state->stockedCursor[playerIndex] < 0x10) {
                                         state->stockedCursor[playerIndex] += 1;
-                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4) + 0x1A);
+                                        state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4 + 2) + 0x12);
+                                        state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -1058,56 +1069,56 @@ loop_316:
 
                                 state->pickedItems[playerIndex][slotIndex] = state->pickedItems[playerIndex][slotIndex + 1];
                                 /* The item starts at the next slot's position and slides back to its own. */
-                                slideX = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x48 + slotIndex * 4);
+                                slideX = (f32) g_vsSlotPos[18 + slotIndex].x;
                                 state->widgets[89 + playerIndex * 5 + slotIndex].target = slideX;
                                 state->widgets[89 + playerIndex * 5 + slotIndex].current = slideX;
-                                slideY = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x4A + slotIndex * 4);
+                                slideY = (f32) g_vsSlotPos[18 + slotIndex].y;
                                 state->widgets[177 + playerIndex * 5 + slotIndex].target = slideY;
                                 state->widgets[177 + playerIndex * 5 + slotIndex].current = slideY;
-                                state->widgets[89 + playerIndex * 5 + slotIndex].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + slotIndex * 4);
+                                state->widgets[89 + playerIndex * 5 + slotIndex].target = (f32) g_vsSlotPos[17 + slotIndex].x;
                                 state->widgets[89 + playerIndex * 5 + slotIndex].rate = 0.3f;
-                                state->widgets[177 + playerIndex * 5 + slotIndex].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + slotIndex * 4);
+                                state->widgets[177 + playerIndex * 5 + slotIndex].target = (f32) g_vsSlotPos[17 + slotIndex].y;
                                 state->widgets[177 + playerIndex * 5 + slotIndex].rate = 0.3f;
                             }
                             state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = removedItem;
                             if (state->stockedItemCounts[removedItem] == 0) {
-                                x0 = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + state->pickedCursor[playerIndex] * 4);
-                                y0 = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + state->pickedCursor[playerIndex] * 4);
+                                x0 = (f32) g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x;
+                                y0 = (f32) g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = x0;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].current = x0;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = y0;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].current = y0;
                             } else {
-                                f32 fadeX = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x48 + state->pickedCount[playerIndex] * 4);
-                                f32 fadeY = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x4A + state->pickedCount[playerIndex] * 4);
+                                f32 fadeX = (f32) g_vsSlotPos[18 + state->pickedCount[playerIndex]].x;
+                                f32 fadeY = (f32) g_vsSlotPos[18 + state->pickedCount[playerIndex]].y;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = fadeX;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].current = fadeX;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = fadeY;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].current = fadeY;
                             }
                             /* Either way the removed item then slides into the first free picked slot. */
-                            state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + state->pickedCount[playerIndex] * 4);
+                            state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].x;
                             state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
-                            state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + state->pickedCount[playerIndex] * 4);
+                            state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].y;
                             state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
                             state->stockedItemCounts[removedItem] += 1;
                             if (state->pickedCount[playerIndex] == 0) {
                                 state->readySubState[playerIndex] = 0;
-                                state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4) + 0x1A);
+                                state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                                 state->widgets[13 + playerIndex].rate = 0.4f;
-                                state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4 + 2) + 0x12);
+                                state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                                 state->widgets[17 + playerIndex].rate = 0.4f;
                             } else if (state->pickedCursor[playerIndex] >= (s32) state->pickedCount[playerIndex]) {
                                 state->pickedCursor[playerIndex] = state->pickedCount[playerIndex] - 1;
-                                state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + state->pickedCursor[playerIndex] * 4) + 0x1A);
+                                state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x + 0x1A);
                                 state->widgets[13 + playerIndex].rate = 0.4f;
                             }
                             PlayUISound(0x178);
                         } else if (curInput & 4) {
                             state->readySubState[playerIndex] = 0;
-                            state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4) + 0x1A);
+                            state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                             state->widgets[13 + playerIndex].rate = 0.4f;
-                            state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4 + 2) + 0x12);
+                            state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x184);
                         } else {
@@ -1123,9 +1134,9 @@ loop_316:
                                 if (upHeld) {
                                     if (state->pickedCursor[playerIndex] > 0) {
                                         state->pickedCursor[playerIndex] -= 1;
-                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + state->pickedCursor[playerIndex] * 4) + 0x1A);
+                                        state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + state->pickedCursor[playerIndex] * 4) + 0x12);
+                                        state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -1135,9 +1146,9 @@ loop_316:
                                 if (curInput & 2) {
                                     if (state->pickedCursor[playerIndex] < (s32) (state->pickedCount[playerIndex] - 1)) {
                                         state->pickedCursor[playerIndex] += 1;
-                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + state->pickedCursor[playerIndex] * 4) + 0x1A);
+                                        state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + state->pickedCursor[playerIndex] * 4) + 0x12);
+                                        state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -1160,9 +1171,9 @@ loop_316:
                             if (state->pickedCount[playerIndex] != 0) {
                                 state->pickedCursor[playerIndex] = 0;
                                 state->readySubState[playerIndex] = 1;
-                                state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + state->pickedCursor[playerIndex] * 4) + 0x1A);
+                                state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x + 0x1A);
                                 state->widgets[13 + playerIndex].rate = 0.4f;
-                                state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + state->pickedCursor[playerIndex] * 4) + 0x12);
+                                state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y + 0x12);
                                 state->widgets[17 + playerIndex].rate = 0.4f;
                                 PlayUISound(0x184);
                             } else {
@@ -1170,9 +1181,9 @@ loop_316:
                             }
                         } else if (curInput & 4) {
                             state->readySubState[playerIndex] = 0;
-                            state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4) + 0x1A);
+                            state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                             state->widgets[13 + playerIndex].rate = 0.4f;
-                            state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + state->stockedCursor[playerIndex] * 4 + 2) + 0x12);
+                            state->widgets[17 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x184);
                         }
@@ -1465,31 +1476,31 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuad(&lbl_802506E8[0], 1, color);
-    DrawColoredQuadAtCorners(&lbl_802506E8[1], 1, color, 0x80, 0x140, 0x200, 0x180);
-    DrawColoredQuadAtCorners(&lbl_802506E8[2], 1, color, 0x80, 0x120, 0x200, 0x140);
-    DrawColoredQuadOffset(&lbl_802506E8[3], 1, color, 0x200, 0x120);
-    DrawColoredQuadAtCorners(&lbl_802506E8[4], 1, color, 0x200, 0x140, 0x220, 0x180);
-    DrawColoredQuadOffset(&lbl_802506E8[5], 1, color, 0x200, 0x180);
-    DrawColoredQuadAtCorners(&lbl_802506E8[6], 1, color, 0x80, 0x180, 0x200, 0x1A0);
-    DrawColoredQuadOffset(&lbl_802506E8[7], 1, color, 0x60, 0x180);
-    DrawColoredQuadAtCorners(&lbl_802506E8[8], 1, color, 0x60, 0x140, 0x80, 0x180);
-    DrawColoredQuadOffset(&lbl_802506E8[9], 1, color, 0x60, 0x120);
+    DrawColoredQuad(&g_vsEntryRects[0], 1, color);
+    DrawColoredQuadAtCorners(&g_vsEntryRects[1], 1, color, 0x80, 0x140, 0x200, 0x180);
+    DrawColoredQuadAtCorners(&g_vsEntryRects[2], 1, color, 0x80, 0x120, 0x200, 0x140);
+    DrawColoredQuadOffset(&g_vsEntryRects[3], 1, color, 0x200, 0x120);
+    DrawColoredQuadAtCorners(&g_vsEntryRects[4], 1, color, 0x200, 0x140, 0x220, 0x180);
+    DrawColoredQuadOffset(&g_vsEntryRects[5], 1, color, 0x200, 0x180);
+    DrawColoredQuadAtCorners(&g_vsEntryRects[6], 1, color, 0x80, 0x180, 0x200, 0x1A0);
+    DrawColoredQuadOffset(&g_vsEntryRects[7], 1, color, 0x60, 0x180);
+    DrawColoredQuadAtCorners(&g_vsEntryRects[8], 1, color, 0x60, 0x140, 0x80, 0x180);
+    DrawColoredQuadOffset(&g_vsEntryRects[9], 1, color, 0x60, 0x120);
     if (state->ruleset != 0) {
-        DrawColoredQuadOffset(&lbl_802506E8[10], 1, color, 0xE8, 0x98);
+        DrawColoredQuadOffset(&g_vsEntryRects[10], 1, color, 0xE8, 0x98);
     } else {
-        DrawColoredQuadOffset(&lbl_802506E8[11], 1, color, 0xD0, 0xDA);
+        DrawColoredQuadOffset(&g_vsEntryRects[11], 1, color, 0xD0, 0xDA);
     }
 
     icon = GetRenderSlotIcon(g_actorTable[5]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadOffset(&lbl_802509C8[1], 1, color, 0x113, 0x1A4);
+    DrawColoredQuadOffset(&g_vsShopRects[1], 1, color, 0x113, 0x1A4);
     if (state->ruleset != 0) {
-        DrawColoredQuadAtCorners(&lbl_802509C8[3], 1, color, 0xBA, 0xD5, 0x1C6, 0x10F);
+        DrawColoredQuadAtCorners(&g_vsShopRects[3], 1, color, 0xBA, 0xD5, 0x1C6, 0x10F);
     } else {
-        DrawColoredQuadAtCorners(&lbl_802509C8[2], 1, color, 0xD7, 0x93, 0x1A9, 0xCD);
+        DrawColoredQuadAtCorners(&g_vsShopRects[2], 1, color, 0xD7, 0x93, 0x1A9, 0xCD);
     }
 
     SetFontAtlas(0);
@@ -1502,7 +1513,7 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
- * @note Match: 79.15% (fuzzy)
+ * @note Match: 92.72% (fuzzy)
  *
  * Draws the player rows of the VS arena setup (tab 1), faded by that
  * tab's glow: the header, then for each of the four rows its label and a
@@ -1511,8 +1522,8 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
  * player was given, the highlighted one while port 1 is taken in the
  * alternate state). While the menu is locked DrawVsArenaPromptBar draws over it.
  *
- * NonMatching: retail adds the rect table's offset to the data base afresh at
- * every use; MWCC folds it into one register here.
+ * NonMatching: register allocation, and the order of the port switch's
+ * branches.
  */
 void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 color = (u8) (s32) (255.0f * state->tabGlow[1].level) | 0xFFFF0000 | 0xFF00;
@@ -1526,16 +1537,16 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadAtCorners(&ENTRY_RECTS[10], 1, color, 0x41, 0x25, 0xD7, 0x4E);
-    DrawColoredQuadOffset(&ENTRY_RECTS[12], 1, color, 0xE7, 0x1D);
+    DrawColoredQuadAtCorners(&g_vsEntryRects[10], 1, color, 0x41, 0x25, 0xD7, 0x4E);
+    DrawColoredQuadOffset(&g_vsEntryRects[12], 1, color, 0xE7, 0x1D);
 
-    rowY = (s32 *) &SHOP_RECTS[0x3A];
+    rowY = g_vsPlayerRowY;
     for (row = 0; row < 4; row++) {
         s32 rowCenter = rowY[row];
         s32 half = (s32) (24.0f * state->widgets[row].current);
 
-        DrawColoredQuadOffset(&ENTRY_RECTS[row + 0xD], 1, color, 0x40, rowCenter - 0x10);
-        DrawColoredQuadAtCorners(&ENTRY_RECTS[row + 0x11], 1, color, 0xB4, rowCenter - half, 0xDC, rowCenter + half);
+        DrawColoredQuadOffset(&g_vsEntryRects[row + 0xD], 1, color, 0x40, rowCenter - 0x10);
+        DrawColoredQuadAtCorners(&g_vsEntryRects[row + 0x11], 1, color, 0xB4, rowCenter - half, 0xDC, rowCenter + half);
     }
 
     for (row = 0, y = 0x93; row < 4; row++, y += 0x50) {
@@ -1545,7 +1556,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
         s32 x = 0x113;
 
         for (col = 0; col <= row; col++, x += 0x60) {
-            s8 port = state->playerPadSlot[col];
+            u8 port = state->playerPadSlot[col];
 
             switch (port) {
             case 1: {
@@ -1554,17 +1565,17 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
                 if (state->unk40 != 0) {
                     cell = 0x1B;
                 }
-                DrawColoredQuadAtCorners(&ENTRY_RECTS[cell], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+                DrawColoredQuadAtCorners(&g_vsEntryRects[cell], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
                 break;
             }
             case 0:
             case 2:
             case 3:
             case 4:
-                DrawColoredQuadAtCorners(&ENTRY_RECTS[port + 0x15], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+                DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x15], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
                 break;
             default:
-                DrawColoredQuadAtCorners(&ENTRY_RECTS[0x1A], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+                DrawColoredQuadAtCorners(&g_vsEntryRects[0x1A], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
                 break;
             }
         }
@@ -1574,7 +1585,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x201, 0x28);
+    DrawColoredQuadOffset(&g_vsShopRects[1], 1, color, 0x201, 0x28);
     if (state->menuInputLocked != 0) {
         DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[1].alpha);
     }
@@ -1583,11 +1594,11 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3668
  * @note Size: 0x3A0
- * @note Match: 76.77% (fuzzy)
+ * @note Match: 87.54% (fuzzy)
  *
  * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
- * glow. The x of each slot comes from a row of the table at lbl_802502B0 +
- * 0x3F8 picked by how many players have joined (four s16 per row). The
+ * glow. The x of each slot comes from g_vsJoinSlotX's row for
+ * how many players have joined. The
  * background and one frame per slot (one more than have joined) go first,
  * then two highlights over the slot of the active cursor whose size follows
  * that slot's widget, and then in each slot the cell of the controller port
@@ -1595,13 +1606,13 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
  * locked DrawVsArenaPromptBar draws over it.
 
  *
- * NonMatching: retail adds the rect table's offset to the data base afresh at
- * every use; MWCC folds it into one register here.
+ * NonMatching: register allocation, and the order of the port switch's
+ * branches.
  */
 void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
     s32 count = joined + 1;
-    s16 *slotX = (s16 *) (lbl_802502B0 + 0x3F8 + joined * 8);
+    s16 *slotX = g_vsJoinSlotX[joined];
     s32 color = (u8) (s32) (255.0f * state->tabGlow[2].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 i;
@@ -1614,21 +1625,21 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuad(&ENTRY_RECTS[0x1C], 1, color);
+    DrawColoredQuad(&g_vsEntryRects[0x1C], 1, color);
     for (i = 0; i < count; i++) {
-        DrawColoredQuadOffset(&ENTRY_RECTS[i + 0x1D], 1, color, slotX[i] - 0x1C, 0xA1);
+        DrawColoredQuadOffset(&g_vsEntryRects[i + 0x1D], 1, color, slotX[i] - 0x1C, 0xA1);
     }
 
     cursor = state->activePlayerCursor;
     grow = state->widgets[cursor + 8].current;
     left = slotX[cursor] - (s32) (10.0f * grow);
     right = slotX[cursor] + (s32) (10.0f * grow);
-    DrawColoredQuadAtCorners(&ENTRY_RECTS[0x21], 1, color, left, (s32) (-52.0f * grow) + 0x106, right, (s32) (-28.0f * grow) + 0x106);
+    DrawColoredQuadAtCorners(&g_vsEntryRects[0x21], 1, color, left, (s32) (-52.0f * grow) + 0x106, right, (s32) (-28.0f * grow) + 0x106);
     grow = state->widgets[cursor + 8].current;
-    DrawColoredQuadAtCorners(&ENTRY_RECTS[0x22], 1, color, left, (s32) (28.0f * grow) + 0x106, right, (s32) (52.0f * grow) + 0x106);
+    DrawColoredQuadAtCorners(&g_vsEntryRects[0x22], 1, color, left, (s32) (28.0f * grow) + 0x106, right, (s32) (52.0f * grow) + 0x106);
 
     for (i = 0; i < count; i++) {
-        s8 port = state->playerPadSlot[i];
+        u8 port = state->playerPadSlot[i];
         s32 x = slotX[i];
         f32 widget = state->widgets[i + 8].current;
         s32 half = (s32) (44.0f * widget);
@@ -1642,17 +1653,17 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
             if (state->unk40 != 0) {
                 cell = 0x1B;
             }
-            DrawColoredQuadAtCorners(&ENTRY_RECTS[cell], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
+            DrawColoredQuadAtCorners(&g_vsEntryRects[cell], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
             break;
         }
         case 0:
         case 2:
         case 3:
         case 4:
-            DrawColoredQuadAtCorners(&ENTRY_RECTS[port + 0x15], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
+            DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x15], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
             break;
         default:
-            DrawColoredQuadAtCorners(&ENTRY_RECTS[0x1A], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
+            DrawColoredQuadAtCorners(&g_vsEntryRects[0x1A], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
             break;
         }
     }
@@ -1661,7 +1672,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x201, 0x28);
+    DrawColoredQuadOffset(&g_vsShopRects[1], 1, color, 0x201, 0x28);
     if (state->menuInputLocked != 0) {
         DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[2].alpha);
     }
@@ -1670,11 +1681,11 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3A08
  * @note Size: 0x474
- * @note Match: 78.28% (fuzzy)
+ * @note Match: 90.06% (fuzzy)
  *
  * Draws the SELECT A CHARACTER AND FROG tab of the VS arena setup (tab 3),
- * faded by that tab's glow. The x of each slot comes from a row of the table
- * at lbl_802502B0 + 0x418 picked by how many players have joined. For each
+ * faded by that tab's glow. The x of each slot comes from g_vsPickSlotX's
+ * row for how many players have joined. For each
  * slot up to the joined count it draws the frame, the name plate and the
  * cell of its controller port; then, up to the player now picking, that
  * player's character portrait (from the sheet the character falls on, nine
@@ -1683,12 +1694,12 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
  * the footer. While the menu is locked DrawVsArenaPromptBar draws over it.
 
  *
- * NonMatching: retail adds the rect table's offset to the data base afresh at
- * every use; MWCC folds it into one register here.
+ * NonMatching: register allocation, and the order of the port switch's
+ * branches.
  */
 void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
-    s16 *slotX = (s16 *) (lbl_802502B0 + 0x418 + joined * 8);
+    s16 *slotX = g_vsPickSlotX[joined];
     s32 color = (u8) (s32) (255.0f * state->tabGlow[3].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 i;
@@ -1697,12 +1708,12 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuad(&ENTRY_RECTS[0x23], 1, color);
+    DrawColoredQuad(&g_vsEntryRects[0x23], 1, color);
     for (i = 0; i < joined + 1; i++) {
-        s8 port = state->playerPadSlot[i];
+        u8 port = state->playerPadSlot[i];
 
-        DrawColoredQuadOffset(&ENTRY_RECTS[0x24], 1, color, slotX[i] - 0x4C, 0x92);
-        DrawColoredQuadOffset(&ENTRY_RECTS[i + 0x1D], 1, color, slotX[i] - 0x3B, 0x61);
+        DrawColoredQuadOffset(&g_vsEntryRects[0x24], 1, color, slotX[i] - 0x4C, 0x92);
+        DrawColoredQuadOffset(&g_vsEntryRects[i + 0x1D], 1, color, slotX[i] - 0x3B, 0x61);
         switch (port) {
         case 1: {
             s32 cell = 0x26;
@@ -1710,17 +1721,17 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
             if (state->unk40 != 0) {
                 cell = 0x2B;
             }
-            DrawColoredQuadAtCorners(&ENTRY_RECTS[cell], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x2F, 0x87);
+            DrawColoredQuadAtCorners(&g_vsEntryRects[cell], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x2F, 0x87);
             break;
         }
         case 0:
         case 2:
         case 3:
         case 4:
-            DrawColoredQuadAtCorners(&ENTRY_RECTS[port + 0x25], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x2F, 0x87);
+            DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x25], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x2F, 0x87);
             break;
         default:
-            DrawColoredQuadAtCorners(&ENTRY_RECTS[0x2A], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x3C, 0x87);
+            DrawColoredQuadAtCorners(&g_vsEntryRects[0x2A], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x3C, 0x87);
             break;
         }
     }
@@ -1732,7 +1743,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&PORTRAIT_RECTS[0x12 + character], 1, color, slotX[i] - 0x50, 0xA2);
+        DrawColoredQuadOffset(&g_vsPortraitRects[0x12 + character], 1, color, slotX[i] - 0x50, 0xA2);
     }
 
     icon = GetRenderSlotIcon(g_actorTable[11]);
@@ -1740,7 +1751,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
     for (i = 0; i <= state->frogPickTurn; i++) {
-        DrawColoredQuadOffset(&PORTRAIT_RECTS[0x26 + state->frogCursor[i]], 1, color, slotX[i] - 0x20, 0x14A);
+        DrawColoredQuadOffset(&g_vsPortraitRects[0x26 + state->frogCursor[i]], 1, color, slotX[i] - 0x20, 0x14A);
     }
 
     icon = GetRenderSlotIcon(g_actorTable[4]);
@@ -1750,21 +1761,21 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     if (state->unk55 == 3) {
         s32 turn = state->charPickTurn;
 
-        DrawColoredQuadOffset(&ENTRY_RECTS[0x2C], 1, color, slotX[turn] - 0x45, 0xDC);
-        DrawColoredQuadOffset(&ENTRY_RECTS[0x2D], 1, color, slotX[turn] + 0x2D, 0xDC);
+        DrawColoredQuadOffset(&g_vsEntryRects[0x2C], 1, color, slotX[turn] - 0x45, 0xDC);
+        DrawColoredQuadOffset(&g_vsEntryRects[0x2D], 1, color, slotX[turn] + 0x2D, 0xDC);
     }
     if (state->unk55 == 4) {
         s32 turn = state->frogPickTurn;
 
-        DrawColoredQuadOffset(&ENTRY_RECTS[0x2C], 1, color, slotX[turn] - 0x45, 0x15E);
-        DrawColoredQuadOffset(&ENTRY_RECTS[0x2D], 1, color, slotX[turn] + 0x2D, 0x15E);
+        DrawColoredQuadOffset(&g_vsEntryRects[0x2C], 1, color, slotX[turn] - 0x45, 0x15E);
+        DrawColoredQuadOffset(&g_vsEntryRects[0x2D], 1, color, slotX[turn] + 0x2D, 0x15E);
     }
 
     icon = GetRenderSlotIcon(g_actorTable[5]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x113, 0x1A6);
+    DrawColoredQuadOffset(&g_vsShopRects[1], 1, color, 0x113, 0x1A6);
     if (state->menuInputLocked != 0) {
         DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[3].alpha);
     }
@@ -1775,7 +1786,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 78.45% (fuzzy)
+ * @note Match: 78.84% (fuzzy)
  *
  * Draws the GET READY item-shop screen for one player of
  * UpdateVsArenaSetupState's own VsArenaSetupState wizard (states 6-9,
@@ -1810,8 +1821,8 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  * 4) While the "Done" prompt is at all visible: a 3-iteration loop drawing the ENTRY/
  *    ASSIGN-PLAYERS-style controller-port highlight row background
  *    quads (`+0x27`/`+0x54`/`+0x108`/`+0x1BC` column x-positions per
- *    row, `lbl_8016CFEC`-independent local table `&lbl_802502B0[0x3C]`
- *    supplying 6 per-row column-slot ids into `lbl_802509C8`).
+ *    row, g_vsDoneMenuIcons
+ *    supplying 6 per-row icon ids into `g_vsShopRects`).
  * 5) Draws the current player's own picked-item review row again
  *    (unconditionally this time, gated only by `pickedCount[playerIndex]`)
  *    and 2 more per-player summary panels (character portrait frame at
@@ -1828,7 +1839,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  * 7) If `state->menuInputLocked` (menu-input-locked flag) is set, forwards to
  *    DrawVsArenaPromptBar (still-unclaimed sibling, real 4-arg call site only).
  *
- * NonMatching, 427/765 instruction mismatches. The repeated "icon
+ * NonMatching. The repeated "icon
  * lookup" (10 call sites, one per EnableBlendingB/BindTextTexture/
  * SetTevPresetA sequence) is extracted into a `static` helper
  * (`GetRenderSlotIcon`, indexing `shapeTable->entries[]` instead of
@@ -1836,22 +1847,8 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  * back in - this specific indexing style is required to reproduce
  * retail's exact addressing mode at every site; raw pointer arithmetic
  * here compiles to a different, wrong addressing mode. Tried and
- * REJECTED: caching `lbl_802502B0`'s base address into a local pointer
- * once at function entry (retail's disasm does cache it, but only for
- * a handful of call sites, not globally) - applying it uniformly
- * regressed mismatches.
- *
- * All quad-rect lookups past `lbl_802502B0`'s own 0x50-byte bound are
- * now expressed as real array indices into the actual neighboring .data
- * objects (`lbl_80250300`/`lbl_80250358`/`lbl_802506E8`/`lbl_802509C8` -
- * dtk's own real relocation-based symbol boundaries, not artificial
- * splits) instead of raw `lbl_802502B0 + N` byte-pointer casts - this
- * closed 31 instruction mismatches and shrank the byte-length gap
- * (2688 vs retail's 2708, was 2724) without any caching. Remaining gap
- * is dominated by the pre-existing color-computation scheduling
- * tie-break documented below, plus a handful of remaining
- * `g_actorTable` base-pointer caching choices that don't fit
- * a single uniform rule.
+ * REJECTED: caching the data base address into a local pointer
+ * once at function entry - regressed mismatches.
  *
  * Real gap NOT yet root-caused: retail computes all 3 colors as one
  * tight block right after the prologue (confirmed via disasm - r19/r30
@@ -1883,26 +1880,26 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadOffset(&lbl_802506E8[playerIndex + 0x1D], 1, panelColor, 0x9D, 0x21);
+    DrawColoredQuadOffset(&g_vsEntryRects[playerIndex + 0x1D], 1, panelColor, 0x9D, 0x21);
 
     renderSlot = g_actorTable[5];
     icon = GetRenderSlotIcon(renderSlot);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadOffset(&lbl_802509C8[1], 1, panelColor, 0x207, 0x26);
-    DrawColoredQuadOffset(&lbl_802509C8[4], 1, panelColor, 0xC7, 0x1F);
-    DrawColoredQuadOffset(&lbl_802509C8[5], 1, panelColor, 0xE7, 0x56);
-    DrawColoredQuad(&lbl_802509C8[6], 1, panelColor);
-    DrawColoredQuadAtCorners(&lbl_802509C8[7], 1, panelColor,
+    DrawColoredQuadOffset(&g_vsShopRects[1], 1, panelColor, 0x207, 0x26);
+    DrawColoredQuadOffset(&g_vsShopRects[4], 1, panelColor, 0xC7, 0x1F);
+    DrawColoredQuadOffset(&g_vsShopRects[5], 1, panelColor, 0xE7, 0x56);
+    DrawColoredQuad(&g_vsShopRects[6], 1, panelColor);
+    DrawColoredQuadAtCorners(&g_vsShopRects[7], 1, panelColor,
                               (s32) (-100.0f * state->widgets[12].current) + 0x81, (s32) (-28.0f * state->widgets[12].current) + 0x90,
                               (s32) (100.0f * state->widgets[12].current) + 0x81, (s32) (28.0f * state->widgets[12].current) + 0x90);
-    DrawColoredQuadAtCorners(&lbl_802509C8[state->characterCursor[playerIndex] + 8], 1, panelColor,
+    DrawColoredQuadAtCorners(&g_vsShopRects[state->characterCursor[playerIndex] + 8], 1, panelColor,
                               (s32) (56.0f * state->widgets[12].current) + 0x81, (s32) (-15.0f * state->widgets[12].current) + 0x90,
                               (s32) (88.0f * state->widgets[12].current) + 0x81, (s32) (17.0f * state->widgets[12].current) + 0x90);
 
     if (state->doneMenuFade.alpha < 0xFF) {
-        DrawColoredQuadOffset(&lbl_802509C8[0xB], 1, leftColor, 0x21D, 0xAD);
+        DrawColoredQuadOffset(&g_vsShopRects[0xB], 1, leftColor, 0x21D, 0xAD);
     }
     if (state->doneMenuFade.alpha < 0xFF) {
         renderSlot = g_actorTable[6];
@@ -1910,7 +1907,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&lbl_802509C8[0x25], 1, leftColor, 0x1D, 0xAD);
+        DrawColoredQuadOffset(&g_vsShopRects[0x25], 1, leftColor, 0x1D, 0xAD);
 
         renderSlot = g_actorTable[5];
         icon = GetRenderSlotIcon(renderSlot);
@@ -1922,8 +1919,8 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             u8 itemId = state->stockedItemCounts[i];
 
             if (itemId != 0) {
-                DrawColoredQuadOffset(&lbl_802509C8[itemId + 0xC], 1, leftColor,
-                                      lbl_80250300[i].x + 0x3C, lbl_80250300[i].y + 0x14);
+                DrawColoredQuadOffset(&g_vsShopRects[itemId + 0xC], 1, leftColor,
+                                      g_vsSlotPos[i].x + 0x3C, g_vsSlotPos[i].y + 0x14);
             }
         }
 
@@ -1937,7 +1934,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             if (state->stockedItemCounts[i] != 0) {
                 s32 idx = i + playerIndex * 0x11;
 
-                DrawColoredQuadOffset(&lbl_802509C8[0x26], 1, leftColor,
+                DrawColoredQuadOffset(&g_vsShopRects[0x26], 1, leftColor,
                                       (s32) state->widgets[idx + 0x15].current, (s32) state->widgets[idx + 0x6D].current);
             }
         }
@@ -1948,14 +1945,14 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             VsArenaWidget *wy = &state->widgets[idx + 0xB1];
 
             if ((wx->current != wx->target) || (wy->current != wy->target)) {
-                DrawColoredQuadOffset(&lbl_802509C8[0x26 + state->pickedItems[playerIndex][i]], 1, leftColor,
+                DrawColoredQuadOffset(&g_vsShopRects[0x26 + state->pickedItems[playerIndex][i]], 1, leftColor,
                                       (s32) wx->current, (s32) wy->current);
             }
         }
     }
 
     if (state->doneMenuFade.alpha != 0) {
-        u8 *columnIds = &lbl_802502B0[0x3C];
+        u8 *columnIds = g_vsDoneMenuIcons[0];
         s32 y = 0xB0;
 
         renderSlot = g_actorTable[5];
@@ -1967,18 +1964,18 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         for (i = 0; i < 3; i++) {
             s32 y2 = y + 0x50;
 
-            DrawColoredQuadOffset(&lbl_802509C8[0x17], 1, rightColor, 0x1C, y);
-            DrawColoredQuadAtCorners(&lbl_802509C8[0x18], 1, rightColor, 0xFC, y, 0x124, y2);
-            DrawColoredQuadOffset(&lbl_802509C8[0x19], 1, rightColor, 0x124, y);
-            DrawColoredQuadAtCorners(&lbl_802509C8[0x18], 1, rightColor, 0x1B4, y, 0x1D4, y2);
-            DrawColoredQuadOffset(&lbl_802509C8[0x1A], 1, rightColor, 0x1D4, y);
-            DrawColoredQuadOffset(&lbl_802509C8[i + 8], 1, rightColor, 0x27, y + 0x17);
-            DrawColoredQuadOffset(&lbl_802509C8[columnIds[0] + 0x1B], 1, rightColor, 0x54, y + 0x11);
-            DrawColoredQuadOffset(&lbl_802509C8[columnIds[1] + 0x1B], 1, rightColor, 0x54, y + 0x27);
-            DrawColoredQuadOffset(&lbl_802509C8[columnIds[2] + 0x1B], 1, rightColor, 0x108, y + 0x11);
-            DrawColoredQuadOffset(&lbl_802509C8[columnIds[3] + 0x1B], 1, rightColor, 0x108, y + 0x27);
-            DrawColoredQuadOffset(&lbl_802509C8[columnIds[4] + 0x1B], 1, rightColor, 0x1BC, y + 0x11);
-            DrawColoredQuadOffset(&lbl_802509C8[columnIds[5] + 0x1B], 1, rightColor, 0x1BC, y + 0x27);
+            DrawColoredQuadOffset(&g_vsShopRects[0x17], 1, rightColor, 0x1C, y);
+            DrawColoredQuadAtCorners(&g_vsShopRects[0x18], 1, rightColor, 0xFC, y, 0x124, y2);
+            DrawColoredQuadOffset(&g_vsShopRects[0x19], 1, rightColor, 0x124, y);
+            DrawColoredQuadAtCorners(&g_vsShopRects[0x18], 1, rightColor, 0x1B4, y, 0x1D4, y2);
+            DrawColoredQuadOffset(&g_vsShopRects[0x1A], 1, rightColor, 0x1D4, y);
+            DrawColoredQuadOffset(&g_vsShopRects[i + 8], 1, rightColor, 0x27, y + 0x17);
+            DrawColoredQuadOffset(&g_vsShopRects[columnIds[0] + 0x1B], 1, rightColor, 0x54, y + 0x11);
+            DrawColoredQuadOffset(&g_vsShopRects[columnIds[1] + 0x1B], 1, rightColor, 0x54, y + 0x27);
+            DrawColoredQuadOffset(&g_vsShopRects[columnIds[2] + 0x1B], 1, rightColor, 0x108, y + 0x11);
+            DrawColoredQuadOffset(&g_vsShopRects[columnIds[3] + 0x1B], 1, rightColor, 0x108, y + 0x27);
+            DrawColoredQuadOffset(&g_vsShopRects[columnIds[4] + 0x1B], 1, rightColor, 0x1BC, y + 0x11);
+            DrawColoredQuadOffset(&g_vsShopRects[columnIds[5] + 0x1B], 1, rightColor, 0x1BC, y + 0x27);
 
             y += 0x50;
             columnIds += 6;
@@ -1994,7 +1991,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     for (i = 0; i < state->pickedCount[playerIndex]; i++) {
         s32 idx = playerIndex * 5 + i;
 
-        DrawColoredQuadOffset(&lbl_802509C8[0x26 + state->pickedItems[playerIndex][i]], 1, panelColor,
+        DrawColoredQuadOffset(&g_vsShopRects[0x26 + state->pickedItems[playerIndex][i]], 1, panelColor,
                               (s32) state->widgets[idx + 0x59].current, (s32) state->widgets[idx + 0xB1].current);
     }
 
@@ -2003,7 +2000,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadOffset(&lbl_802509C8[0x16], 1, panelColor,
+    DrawColoredQuadOffset(&g_vsShopRects[0x16], 1, panelColor,
                           (s32) state->widgets[playerIndex + 13].current, (s32) state->widgets[playerIndex + 17].current);
 
     {
@@ -2014,7 +2011,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
         SetTevPresetA(1);
-        DrawColoredQuadAtCorners(&lbl_80250358[0x12 + state->characterCursor[playerIndex]], 1, panelColor, 0x23, 0x13, 0x93, 0x83);
+        DrawColoredQuadAtCorners(&g_vsPortraitRects[0x12 + state->characterCursor[playerIndex]], 1, panelColor, 0x23, 0x13, 0x93, 0x83);
     }
 
     renderSlot = g_actorTable[0xB];
@@ -2022,7 +2019,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadAtCorners(&lbl_80250358[0x26 + state->frogCursor[playerIndex]], 1, panelColor, 0x8A, 0x57, 0xB6, 0x83);
+    DrawColoredQuadAtCorners(&g_vsPortraitRects[0x26 + state->frogCursor[playerIndex]], 1, panelColor, 0x8A, 0x57, 0xB6, 0x83);
 
     if (state->doneMenuFade.alpha < 0xFF) {
         SetFontAtlas(0);
@@ -2074,28 +2071,28 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadOffset(&lbl_80250358[0], 1, *color, 0x96, 0x96);
-    DrawColoredQuadAtCorners(&lbl_80250358[1], 1, *color, 0x96, 0xCE, 0xB6, 0x106);
-    DrawColoredQuadOffset(&lbl_80250358[2], 1, *color, 0x96, 0x106);
-    DrawColoredQuadAtCorners(&lbl_80250358[3], 1, *color, 0xB6, 0x96, 0x1C2, 0xCE);
-    DrawColoredQuadAtCorners(&lbl_80250358[4], 1, *color, 0xB6, 0xCE, 0x1C2, 0x106);
-    DrawColoredQuadAtCorners(&lbl_80250358[5], 1, *color, 0xB6, 0x106, 0x1C2, 0x126);
-    DrawColoredQuadOffset(&lbl_80250358[6], 1, *color, 0x1C2, 0x96);
-    DrawColoredQuadAtCorners(&lbl_80250358[7], 1, *color, 0x1C2, 0xCE, 0x1E2, 0x106);
-    DrawColoredQuadOffset(&lbl_80250358[8], 1, *color, 0x1C2, 0x106);
-    DrawColoredQuadOffset(&lbl_80250358[9], 1, *color, 0x11E, 0x9C);
-    DrawColoredQuadOffset(&lbl_80250358[10], 1, *color, 0xF7, 0x9A);
-    DrawColoredQuadOffset(&lbl_80250358[10], 1, *color, 0x164, 0x9A);
-    DrawColoredQuadOffset(&lbl_80250358[11], 1, *color, 0xE0, 0xA1);
-    DrawColoredQuadOffset(&lbl_80250358[11], 1, *color, 0x181, 0xA1);
+    DrawColoredQuadOffset(&g_vsPortraitRects[0], 1, *color, 0x96, 0x96);
+    DrawColoredQuadAtCorners(&g_vsPortraitRects[1], 1, *color, 0x96, 0xCE, 0xB6, 0x106);
+    DrawColoredQuadOffset(&g_vsPortraitRects[2], 1, *color, 0x96, 0x106);
+    DrawColoredQuadAtCorners(&g_vsPortraitRects[3], 1, *color, 0xB6, 0x96, 0x1C2, 0xCE);
+    DrawColoredQuadAtCorners(&g_vsPortraitRects[4], 1, *color, 0xB6, 0xCE, 0x1C2, 0x106);
+    DrawColoredQuadAtCorners(&g_vsPortraitRects[5], 1, *color, 0xB6, 0x106, 0x1C2, 0x126);
+    DrawColoredQuadOffset(&g_vsPortraitRects[6], 1, *color, 0x1C2, 0x96);
+    DrawColoredQuadAtCorners(&g_vsPortraitRects[7], 1, *color, 0x1C2, 0xCE, 0x1E2, 0x106);
+    DrawColoredQuadOffset(&g_vsPortraitRects[8], 1, *color, 0x1C2, 0x106);
+    DrawColoredQuadOffset(&g_vsPortraitRects[9], 1, *color, 0x11E, 0x9C);
+    DrawColoredQuadOffset(&g_vsPortraitRects[10], 1, *color, 0xF7, 0x9A);
+    DrawColoredQuadOffset(&g_vsPortraitRects[10], 1, *color, 0x164, 0x9A);
+    DrawColoredQuadOffset(&g_vsPortraitRects[11], 1, *color, 0xE0, 0xA1);
+    DrawColoredQuadOffset(&g_vsPortraitRects[11], 1, *color, 0x181, 0xA1);
     if (itemShop != 0) {
-        DrawColoredQuadOffset(&lbl_80250358[12], 1, *color, 0xB9, 0xC9);
-        DrawColoredQuadOffset(&lbl_80250358[13], 1, *color, 0xB9, 0xE1);
-        DrawColoredQuadOffset(&lbl_80250358[16], 1, *color, 0xB5, 0xF9);
+        DrawColoredQuadOffset(&g_vsPortraitRects[12], 1, *color, 0xB9, 0xC9);
+        DrawColoredQuadOffset(&g_vsPortraitRects[13], 1, *color, 0xB9, 0xE1);
+        DrawColoredQuadOffset(&g_vsPortraitRects[16], 1, *color, 0xB5, 0xF9);
     } else {
-        DrawColoredQuadOffset(&lbl_80250358[12], 1, *color, 0xCB, 0xC9);
-        DrawColoredQuadOffset(&lbl_80250358[13], 1, *color, 0xCB, 0xE1);
-        DrawColoredQuadOffset(&lbl_80250358[14], 1, *color, 0xCB, 0xF9);
+        DrawColoredQuadOffset(&g_vsPortraitRects[12], 1, *color, 0xCB, 0xC9);
+        DrawColoredQuadOffset(&g_vsPortraitRects[13], 1, *color, 0xCB, 0xE1);
+        DrawColoredQuadOffset(&g_vsPortraitRects[14], 1, *color, 0xCB, 0xF9);
     }
     SetFontAtlas(0);
     if (itemShop != 0) {
@@ -2249,11 +2246,11 @@ void ExitVsArenaState(void) {
  *    range (item 8 below) - a genuine logic bug, not a cosmetic offset.
  * 7) Seeds the 4 ENTRY-row controller-slot highlight widgets (indices
  *    13-16 for x, 17-20 for y) to a shared starting position
- *    (`lbl_80250300[0].x+0x1A`, `.y+0x12`).
+ *    (`g_vsSlotPos[0].x+0x1A`, `.y+0x12`).
  * 8) For each of the 4 player slots: seeds that player's own 17 STOCKED-
  *    item grid widgets (`widgets[player*17+item+0x15]`/`+0x6D`) and 5
  *    picked-item review widgets (`widgets[player*5+slot+0x59]`/`+0xB1`)
- *    from `lbl_80250300`'s own stocked/picked position tables -
+ *    from `g_vsSlotPos`'s own stocked/picked position tables -
  *    confirmed the SAME widget-index formulas game/DrawVsArenaItemShop.c reads
  *    at draw time.
  * 9) Common state-transition housekeeping shared with other Init*State
@@ -2418,8 +2415,8 @@ void InitVsArenaState(void) {
     state->widgets[state->joinedPlayerCount + 4].current = 1.2f;
 
     for (i = 0; i < 4; i++) {
-        f32 x = (f32) (lbl_80250300[0].x + 0x1A);
-        f32 y = (f32) (lbl_80250300[0].y + 0x12);
+        f32 x = (f32) (g_vsSlotPos[0].x + 0x1A);
+        f32 y = (f32) (g_vsSlotPos[0].y + 0x12);
 
         state->widgets[13 + i].target = x;
         state->widgets[13 + i].current = x;
@@ -2432,8 +2429,8 @@ void InitVsArenaState(void) {
         s32 pickedBase = player * 5;
 
         for (item = 0; item < 0x11; item++) {
-            f32 x = (f32) lbl_80250300[item].x;
-            f32 y = (f32) lbl_80250300[item].y;
+            f32 x = (f32) g_vsSlotPos[item].x;
+            f32 y = (f32) g_vsSlotPos[item].y;
 
             state->widgets[stockedBase + item + 0x15].current = x;
             state->widgets[stockedBase + item + 0x15].target = x;
@@ -2441,8 +2438,8 @@ void InitVsArenaState(void) {
             state->widgets[stockedBase + item + 0x6D].target = y;
         }
         for (item = 0; item < 5; item++) {
-            f32 x = (f32) lbl_80250300[0x11 + item].x;
-            f32 y = (f32) lbl_80250300[0x11 + item].y;
+            f32 x = (f32) g_vsSlotPos[0x11 + item].x;
+            f32 y = (f32) g_vsSlotPos[0x11 + item].y;
 
             state->widgets[pickedBase + item + 0x59].current = x;
             state->widgets[pickedBase + item + 0x59].target = x;

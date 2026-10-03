@@ -10,6 +10,6 @@ typedef struct VsArenaSlotPos {
     u16 x, y;
 } VsArenaSlotPos;
 
-extern VsArenaSlotPos lbl_80250300[22];
+extern VsArenaSlotPos g_vsSlotPos[22];
 
 #endif

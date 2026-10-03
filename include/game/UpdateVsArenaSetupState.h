@@ -55,7 +55,7 @@ typedef struct VsArenaSetupState {
     u8 unk41;             /* 0x41 */
     u8 unk42;             /* 0x42 */
     u8 stockedItemCounts[0x11]; /* 0x43: current player's remaining pickable count per STOCKED item
-                                  * type during GET READY - memcpy'd fresh FROM lbl_802502B0+0x28 at
+                                  * type during GET READY - memcpy'd fresh FROM g_vsStockedItemCounts at
                                   * the start of every player's turn (state 5->6, and again each time
                                   * states 6-9 advance to the next player), so this is a per-player-
                                   * turn allotment reset every turn, NOT a pool that depletes across
