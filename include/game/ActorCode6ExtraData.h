@@ -17,10 +17,11 @@ typedef struct ActorCode6Slots {
  * are named; offsets in the comments are from the start of the extra data. */
 typedef struct ActorCode6Body {
     u8 state;               /* 0x1C: the state TickActorCode06 switches on; cleared at the start */
-    u8 pad01;
+    u8 field01;             /* 0x1D: TickActorCode06 does nothing while it is set */
     u8 unk02;               /* 0x1E */
     u8 unk03;               /* 0x1F: cleared */
-    u8 pad04[8];
+    f32 launchDirX;         /* 0x20: the heading the player is launched along */
+    f32 launchDirZ;         /* 0x24 */
     f32 unk0C;              /* 0x28 */
     f32 unk10;              /* 0x2C */
     f32 unk14;              /* 0x30 */

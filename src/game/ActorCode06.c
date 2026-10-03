@@ -33,7 +33,6 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "game/fn_80033378.h"
-#include "m2c_macros.h"
 #include "game/DrawPulledShapePrimitive.h"
 #include "game/fn_800343F0.h"
 #include "game/DrawDentedShapePrimitive.h"
@@ -59,6 +58,8 @@
 #include "game/ActorCode6ExtraData.h"
 #include "game/RenderSlotAnim.h"
 #include "game/ActorType8ExtraData.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/MotionSweep.h"
 #include "game/FastSqrt.h"
 #include "game/TickActorCode06TryPull.h"
 #include "game/TickActorCode06TryGrabPlayerState6.h"
@@ -1275,219 +1276,219 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
     s32 var_r0_4;
     s32 var_r3;
     u8 temp_r0;
-    u8 *temp_r28;
-    u8 *temp_r29;
-    u8 *temp_r30;
-    u8 *temp_r31;
-    u8 *temp_r31_2;
-    u8 *temp_r31_3;
-    u8 *temp_r31_4;
-    u8 *temp_r31_5;
-    u8 *temp_r31_6;
-    u8 *temp_r31_7;
-    u8 *temp_r3;
-    u8 *temp_r3_2;
-    u8 *temp_r3_3;
-    u8 *temp_r3_4;
-    u8 *temp_r3_5;
-    u8 *temp_r3_6;
-    u8 *temp_r3_7;
-    u8 *temp_r4;
-    u8 *temp_r4_2;
-    u8 *temp_r4_3;
-    u8 *temp_r4_4;
-    u8 *temp_r4_5;
-    u8 *temp_r4_6;
-    u8 *temp_r5;
-    u8 *temp_r5_2;
-    u8 *temp_r5_3;
-    u8 *temp_r6;
+    Actor *temp_r28;
+    MotionSweep *temp_r29;
+    ActorCode6Body *body;
+    Actor *temp_r31;
+    Actor *temp_r31_2;
+    Actor *temp_r31_3;
+    ActorType8Kind12Data *temp_r31_4;
+    Actor *temp_r31_5;
+    Actor *temp_r31_6;
+    Actor *temp_r31_7;
+    Actor *temp_r3;
+    ActorType8Kind12Data *temp_r3_2;
+    ActorCode6ExtraData *temp_r3_3;
+    ActorType8Kind12Data *temp_r3_4;
+    ActorType8Kind12Data *temp_r3_5;
+    Actor *temp_r3_6;
+    RenderSlotExtraData *temp_r3_7;
+    Actor *temp_r4;
+    Actor *temp_r4_2;
+    Actor *temp_r4_3;
+    Actor *temp_r4_4;
+    Actor *temp_r4_5;
+    Actor *temp_r4_6;
+    ActorCode6ExtraData *extra;
+    ActorType8Kind12Data *temp_r5_2;
+    MotionSweep *temp_r5_3;
+    Actor *temp_r6;
 
-    temp_r5 = actor->extraData;
-    temp_r30 = (u8 *) temp_r5 + 0x1C;
-    if ((u8) M2C_FIELD(temp_r5, u8 *, 0x1D) == 0) {
-        temp_r0 = M2C_FIELD(temp_r5, u8 *, 0x1C);
+    extra = actor->extraData;
+    body = &extra->body;
+    if ((u8) extra->body.field01 == 0) {
+        temp_r0 = body->state;
         switch (temp_r0) {
         case 0:
-            TickActorCode06TryGrab(scene, actor, (ActorCode6Body *) temp_r30);
+            TickActorCode06TryGrab(scene, actor, body);
             break;
         case 1:
-            temp_r31 = (u8 *) g_levelData->player;
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
-            if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
-                M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
-                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, temp_r31 + 0x38, &sp14) != 0) {
-                    M2C_FIELD(temp_r31, f32 *, 0x3C) = sp14;
+            temp_r31 = g_levelData->player;
+            body->unk20 = (f32) (body->unk20 - scene->frameDt);
+            if (body->unk20 < 0.0f) {
+                body->unk20 = 1.0f;
+                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &temp_r31->pos, &sp14) != 0) {
+                    temp_r31->pos.y = sp14;
                 }
-                ResetWalkerForLaunch((Actor *) temp_r31, 0, 2.0f, -1.0f);
-                temp_r31_2 = M2C_FIELD(temp_r30, void **, 0x68);
-                temp_r4 = M2C_FIELD(temp_r30, void **, 0x64);
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x15U;
-                M2C_FIELD(temp_r4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4, s32 *, 0x10) & 0xFFFFFFBF);
-                actor->flags = (s32) (actor->flags | 0x40);
+                ResetWalkerForLaunch(temp_r31, 0, 2.0f, -1.0f);
+                temp_r31_2 = body->child;
+                temp_r4 = body->copy;
+                body->state = 0x15U;
+                temp_r4->flags = (temp_r4->flags & 0xFFFFFFBF);
+                actor->flags = (actor->flags | 0x40);
                 fn_8002F588(temp_r31_2);
-                AppendMotionFrame(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 0.2f, 3);
-                AppendMotionFrame(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x74), 0.1f, 3);
-                AppendMotionFrame(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x72), 0.2f, 3);
-                AppendMotionFrame(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 0.0f, 3);
-                SetActorExtraDataShortField0x28((Actor *) temp_r31_2, 1);
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 2U;
-                M2C_FIELD(temp_r30, u8 *, 2) = 0U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 2);
+                AppendMotionFrame(temp_r31_2, body->frames[0][0], 0.2f, 3);
+                AppendMotionFrame(temp_r31_2, body->frames[0][4], 0.1f, 3);
+                AppendMotionFrame(temp_r31_2, body->frames[0][3], 0.2f, 3);
+                AppendMotionFrame(temp_r31_2, body->frames[0][0], 0.0f, 3);
+                SetActorExtraDataShortField0x28(temp_r31_2, 1);
+                body->state = 2U;
+                body->unk02 = 0U;
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 2);
             } else {
-                temp_f0 = M2C_FIELD(temp_r30, f32 *, 0x44);
+                temp_f0 = body->pull;
                 sp14 = temp_f0;
-                M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) (2.0f * (M2C_FIELD(temp_r30, f32 *, 0x60) * M2C_FIELD(temp_r30, f32 *, 0x20)));
-                M2C_FIELD(temp_r31, f32 *, 0x3C) = (f32) (M2C_FIELD(temp_r31, f32 *, 0x3C) + (M2C_FIELD(temp_r30, f32 *, 0x44) - temp_f0));
+                body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
+                temp_r31->pos.y = (f32) (temp_r31->pos.y + (body->pull - temp_f0));
             }
             break;
         case 2:
-            temp_r3 = (u8 *) g_levelData->player;
+            temp_r3 = g_levelData->player;
             temp_cr0_eq = temp_r3 == NULL;
             if (temp_cr0_eq != 0) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0U;
-                temp_r4_2 = M2C_FIELD(temp_r30, void **, 0x64);
-                temp_r3_2 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x68), void **, 0x74);
-                M2C_FIELD(temp_r3_2, s32 *, 0xC8) = 0;
-                M2C_FIELD(temp_r3_2, s32 *, 0xCC) = 0;
-                actor->flags = (s32) (actor->flags & 0xFFFFFFBF);
-                M2C_FIELD(temp_r4_2, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_2, s32 *, 0x10) | 0x40);
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x12);
+                body->state = 0U;
+                temp_r4_2 = body->copy;
+                temp_r3_2 = body->child->extraData;
+                temp_r3_2->callback = NULL;
+                temp_r3_2->callbackArg = NULL;
+                actor->flags = (actor->flags & 0xFFFFFFBF);
+                temp_r4_2->flags = (temp_r4_2->flags | 0x40);
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x12);
             } else {
-                M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
+                body->unk20 = (f32) (body->unk20 - scene->frameDt);
                 if (temp_cr0_eq != 0) {
                     var_r0 = 0;
                 } else if (actor == NULL) {
                     var_r0 = 0;
                 } else {
-                    temp_f1 = M2C_FIELD(temp_r3, f32 *, 0x40) - actor->pos.z;
-                    temp_f4 = M2C_FIELD(temp_r3, f32 *, 0x38) - actor->pos.x;
+                    temp_f1 = temp_r3->pos.z - actor->pos.z;
+                    temp_f4 = temp_r3->pos.x - actor->pos.x;
                     temp_r3_3 = actor->extraData;
                     temp_f6 = (temp_f4 * temp_f4) + (temp_f1 * temp_f1);
-                    M2C_FIELD(temp_r3_3, f32 *, 0x7C) = 0.2f;
-                    if (M2C_FIELD(temp_r3_3, f32 *, 0x7C) < 0.0f) {
-                        M2C_FIELD(temp_r3_3, f32 *, 0x7C) = 0.0f;
+                    temp_r3_3->body.unk60 = 0.2f;
+                    if (temp_r3_3->body.unk60 < 0.0f) {
+                        temp_r3_3->body.unk60 = 0.0f;
                     }
                     var_r3 = 0;
-                    if (((M2C_FIELD(temp_r3, f32 *, 0x3C) - actor->pos.y) < 0.2f) && (RefineSqrt3(temp_f6) < 2.3f)) {
+                    if (((temp_r3->pos.y - actor->pos.y) < 0.2f) && (RefineSqrt3(temp_f6) < 2.3f)) {
                         var_r3 = 1;
                     }
                     var_r0 = var_r3 != 0;
                 }
                 if (var_r0 == 0) {
-                    M2C_FIELD(temp_r30, f32 *, 0x20) = 0.0f;
-                    M2C_FIELD(temp_r30, f32 *, 0x44) = 0.0f;
-                    M2C_FIELD(temp_r5, u8 *, 0x1C) = 3U;
-                    temp_r6 = M2C_FIELD(temp_r30, void **, 0x64);
-                    temp_r5_2 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x68), void **, 0x74);
-                    M2C_FIELD(temp_r5_2, s32 *, 0xC8) = 0;
-                    M2C_FIELD(temp_r5_2, s32 *, 0xCC) = 0;
-                    actor->flags = (s32) (actor->flags & 0xFFFFFFBF);
-                    M2C_FIELD(temp_r6, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r6, s32 *, 0x10) | 0x40);
+                    body->unk20 = 0.0f;
+                    body->pull = 0.0f;
+                    body->state = 3U;
+                    temp_r6 = body->copy;
+                    temp_r5_2 = body->child->extraData;
+                    temp_r5_2->callback = NULL;
+                    temp_r5_2->callbackArg = NULL;
+                    actor->flags = (actor->flags & 0xFFFFFFBF);
+                    temp_r6->flags = (temp_r6->flags | 0x40);
                     PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
-                    BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 3);
+                    BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 3);
                 } else {
-                    temp_f0_2 = M2C_FIELD(temp_r30, f32 *, 0x44);
-                    M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) -((0.2f * temp_f0_2) - temp_f0_2);
+                    temp_f0_2 = body->pull;
+                    body->pull = (f32) -((0.2f * temp_f0_2) - temp_f0_2);
                 }
             }
             break;
         case 3:
-            TickActorCode06TryGrabPlayerState6(scene, actor, (ActorCode6Body *) temp_r30);
+            TickActorCode06TryGrabPlayerState6(scene, actor, body);
             break;
         case 4:
-            temp_f0_3 = scene->frameDt * M2C_FIELD(temp_r30, f32 *, 0x60);
-            temp_r31_3 = (u8 *) g_levelData->player;
+            temp_f0_3 = scene->frameDt * body->unk60;
+            temp_r31_3 = g_levelData->player;
             sp10 = temp_f0_3;
-            temp_f1_2 = M2C_FIELD(temp_r30, f32 *, 0x44);
-            temp_f2 = M2C_FIELD(temp_r30, f32 *, 0x60);
+            temp_f1_2 = body->pull;
+            temp_f2 = body->unk60;
             if ((temp_f0_3 + temp_f1_2) >= temp_f2) {
                 var_r0_2 = 1;
                 sp10 = temp_f2 - temp_f1_2;
             } else {
                 var_r0_2 = 0;
             }
-            M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x44) + sp10);
-            M2C_FIELD(temp_r31_3, f32 *, 0x3C) = (f32) (M2C_FIELD(temp_r31_3, f32 *, 0x3C) - sp10);
+            body->pull = (f32) (body->pull + sp10);
+            temp_r31_3->pos.y = (f32) (temp_r31_3->pos.y - sp10);
             if (var_r0_2 != 0) {
-                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, temp_r31_3 + 0x38, &sp10) != 0) {
-                    M2C_FIELD(temp_r31_3, f32 *, 0x3C) = sp10;
+                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &temp_r31_3->pos, &sp10) != 0) {
+                    temp_r31_3->pos.y = sp10;
                 }
-                ResetWalkerForLaunch((Actor *) temp_r31_3, 0, M2C_FIELD(temp_r30, f32 *, 0x5C), -1.0f);
-                M2C_FIELD(temp_r30, u8 *, 2) = 0U;
-                M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 5U;
+                ResetWalkerForLaunch(temp_r31_3, 0, body->unk5C, -1.0f);
+                body->unk02 = 0U;
+                body->unk20 = 1.0f;
+                body->state = 5U;
                 PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 5);
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 5);
             }
             break;
         case 5:
-            temp_f1_3 = M2C_FIELD(temp_r30, f32 *, 0x44);
-            M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) -((0.3f * temp_f1_3) - temp_f1_3);
-            if (M2C_FIELD(temp_r30, f32 *, 0x44) < 0.01f) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 6U;
-                temp_r4_3 = M2C_FIELD(temp_r30, void **, 0x64);
-                temp_r3_4 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x68), void **, 0x74);
-                M2C_FIELD(temp_r3_4, s32 *, 0xC8) = 0;
-                M2C_FIELD(temp_r3_4, s32 *, 0xCC) = 0;
-                actor->flags = (s32) (actor->flags & 0xFFFFFFBF);
-                M2C_FIELD(temp_r4_3, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_3, s32 *, 0x10) | 0x40);
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 6);
+            temp_f1_3 = body->pull;
+            body->pull = (f32) -((0.3f * temp_f1_3) - temp_f1_3);
+            if (body->pull < 0.01f) {
+                body->state = 6U;
+                temp_r4_3 = body->copy;
+                temp_r3_4 = body->child->extraData;
+                temp_r3_4->callback = NULL;
+                temp_r3_4->callbackArg = NULL;
+                actor->flags = (actor->flags & 0xFFFFFFBF);
+                temp_r4_3->flags = (temp_r4_3->flags | 0x40);
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 6);
             }
             break;
         case 6:
             if ((void *) g_levelData->player == NULL) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0U;
-                temp_r4_4 = M2C_FIELD(temp_r30, void **, 0x64);
-                temp_r3_5 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x68), void **, 0x74);
-                M2C_FIELD(temp_r3_5, s32 *, 0xC8) = 0;
-                M2C_FIELD(temp_r3_5, s32 *, 0xCC) = 0;
-                actor->flags = (s32) (actor->flags & 0xFFFFFFBF);
-                M2C_FIELD(temp_r4_4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_4, s32 *, 0x10) | 0x40);
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x13);
+                body->state = 0U;
+                temp_r4_4 = body->copy;
+                temp_r3_5 = body->child->extraData;
+                temp_r3_5->callback = NULL;
+                temp_r3_5->callbackArg = NULL;
+                actor->flags = (actor->flags & 0xFFFFFFBF);
+                temp_r4_4->flags = (temp_r4_4->flags | 0x40);
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x13);
             } else {
-                TickActorCode06TryGrab(scene, actor, (ActorCode6Body *) temp_r30);
+                TickActorCode06TryGrab(scene, actor, body);
             }
             break;
         case 7:
-            TickActorCode06TryPull(scene, actor, (ActorCode6Body *) temp_r30);
+            TickActorCode06TryPull(scene, actor, body);
             break;
         case 12:
-            temp_r4_5 = (u8 *) g_levelData->player;
-            M2C_FIELD(temp_r4_5, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_5, s32 *, 0x10) | 0x40);
-            M2C_FIELD(temp_r30, f32 *, 0x40) = 0.0f;
-            M2C_FIELD(temp_r5, u8 *, 0x1C) = 0xFU;
-            temp_r4_6 = M2C_FIELD(temp_r30, void **, 0x64);
-            temp_r28 = M2C_FIELD(temp_r30, void **, 0x68);
-            temp_r31_4 = M2C_FIELD(temp_r28, void **, 0x74);
-            M2C_FIELD(temp_r4_6, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_6, s32 *, 0x10) & 0xFFFFFFBF);
-            actor->flags = (s32) (actor->flags | 0x40);
+            temp_r4_5 = g_levelData->player;
+            temp_r4_5->flags = (s32) (temp_r4_5->flags | 0x40);
+            body->unk40 = 0.0f;
+            body->state = 0xFU;
+            temp_r4_6 = body->copy;
+            temp_r28 = body->child;
+            temp_r31_4 = temp_r28->extraData;
+            temp_r4_6->flags = (temp_r4_6->flags & 0xFFFFFFBF);
+            actor->flags = (actor->flags | 0x40);
             fn_8002F588(temp_r28);
-            AppendMotionFrame(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), (1.0f / 30.0f), 3);
-            AppendMotionFrame(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 0.0f, 3);
-            M2C_FIELD(temp_r31_4, MotionFrameFn *, 0xC8) = fn_80036C98;
-            M2C_FIELD(temp_r31_4, void **, 0xCC) = actor;
-            SetActorExtraDataShortField0x28((Actor *) temp_r28, 1);
+            AppendMotionFrame(temp_r28, body->frames[0][2], (1.0f / 30.0f), 3);
+            AppendMotionFrame(temp_r28, body->frames[0][2], 0.0f, 3);
+            temp_r31_4->callback = fn_80036C98;
+            temp_r31_4->callbackArg = actor;
+            SetActorExtraDataShortField0x28(temp_r28, 1);
             break;
         case 13:
-            temp_r31_5 = (u8 *) g_levelData->player;
+            temp_r31_5 = g_levelData->player;
             if (temp_r31_5 == NULL) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
+                body->state = 7U;
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x14);
             } else {
-                M2C_FIELD(temp_r30, f32 *, 0x40) = (f32) -((0.4f * scene->frameDt) - M2C_FIELD(temp_r30, f32 *, 0x40));
-                M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->pos.y) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * CosPoly(PI_F * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))))))));
-                if (M2C_FIELD(temp_r30, f32 *, 0x40) <= 0.0f) {
-                    M2C_FIELD(temp_r30, f32 *, 0x40) = 0.0f;
+                body->unk40 = (f32) -((0.4f * scene->frameDt) - body->unk40);
+                body->pull = (f32) ((temp_r31_5->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
+                if (body->unk40 <= 0.0f) {
+                    body->unk40 = 0.0f;
                     if (temp_r31_5 == NULL) {
                         var_r0_3 = 0;
                     } else if (actor == NULL) {
                         var_r0_3 = 0;
                     } else {
-                        temp_f1_4 = M2C_FIELD(temp_r31_5, f32 *, 0x40) - actor->pos.z;
-                        temp_f5_2 = M2C_FIELD(temp_r31_5, f32 *, 0x38) - actor->pos.x;
+                        temp_f1_4 = temp_r31_5->pos.z - actor->pos.z;
+                        temp_f5_2 = temp_r31_5->pos.x - actor->pos.x;
                         temp_f30 = (temp_f5_2 * temp_f5_2) + (temp_f1_4 * temp_f1_4);
-                        temp_f2_2 = M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->pos.y;
+                        temp_f2_2 = temp_r31_5->pos.y - actor->pos.y;
                         if (temp_f2_2 > 5.8f) {
                             var_f0 = -0.0f;
                         } else if (temp_f2_2 < 0.0f) {
@@ -1508,54 +1509,54 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                         }
                     }
                     if (var_r0_3 == 0) {
-                        M2C_FIELD(temp_r5, u8 *, 0x1C) = 0xEU;
-                        BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 9);
+                        body->state = 0xEU;
+                        BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 9);
                     }
                 }
             }
             break;
         case 14:
             if ((void *) g_levelData->player == NULL) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
+                body->state = 7U;
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x14);
             } else {
-                TickActorCode06TryPull(scene, actor, (ActorCode6Body *) temp_r30);
+                TickActorCode06TryPull(scene, actor, body);
             }
             break;
         case 8:
-            temp_r31_6 = (u8 *) g_levelData->player;
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
-            if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
-                temp_r5_3 = M2C_FIELD(M2C_FIELD(temp_r31_6, void **, 0x74), void **, 0x110);
-                M2C_FIELD(temp_r30, f32 *, 0x20) = 0.0f;
-                M2C_FIELD(temp_r5_3, f32 *, 0x24) = (f32) -M2C_FIELD(temp_r5_3, f32 *, 0x24);
-                M2C_FIELD(temp_r5_3, f32 *, 0x2C) = (f32) -M2C_FIELD(temp_r5_3, f32 *, 0x2C);
-                ResetWalkerForLaunch((Actor *) temp_r31_6, 0, 2.0f, -0.7f);
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 9U;
-                M2C_FIELD(temp_r30, u8 *, 2) = 0U;
+            temp_r31_6 = g_levelData->player;
+            body->unk20 = (f32) (body->unk20 - scene->frameDt);
+            if (body->unk20 < 0.0f) {
+                temp_r5_3 = ((RenderSlotExtraData *) temp_r31_6->extraData)->sweep;
+                body->unk20 = 0.0f;
+                temp_r5_3->anchor.x = (f32) -temp_r5_3->anchor.x;
+                temp_r5_3->anchor.z = (f32) -temp_r5_3->anchor.z;
+                ResetWalkerForLaunch(temp_r31_6, 0, 2.0f, -0.7f);
+                body->state = 9U;
+                body->unk02 = 0U;
                 PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xB);
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xB);
             }
-            temp_f3_4 = M2C_FIELD(temp_r30, f32 *, 0x44);
-            M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) (2.0f * (M2C_FIELD(temp_r30, f32 *, 0x60) * M2C_FIELD(temp_r30, f32 *, 0x20)));
-            M2C_FIELD(temp_r31_6, f32 *, 0x3C) = (f32) (M2C_FIELD(temp_r31_6, f32 *, 0x3C) + (M2C_FIELD(temp_r30, f32 *, 0x44) - temp_f3_4));
+            temp_f3_4 = body->pull;
+            body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
+            temp_r31_6->pos.y = (f32) (temp_r31_6->pos.y + (body->pull - temp_f3_4));
             break;
         case 9:
-            temp_r3_6 = (u8 *) g_levelData->player;
+            temp_r3_6 = g_levelData->player;
             temp_cr0_eq_2 = temp_r3_6 == NULL;
             if (temp_cr0_eq_2 != 0) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x15);
+                body->state = 7U;
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x15);
             } else {
                 if (temp_cr0_eq_2 != 0) {
                     var_r0_4 = 0;
                 } else if (actor == NULL) {
                     var_r0_4 = 0;
                 } else {
-                    temp_f1_8 = M2C_FIELD(temp_r3_6, f32 *, 0x40) - actor->pos.z;
-                    temp_f4_2 = M2C_FIELD(temp_r3_6, f32 *, 0x38) - actor->pos.x;
+                    temp_f1_8 = temp_r3_6->pos.z - actor->pos.z;
+                    temp_f4_2 = temp_r3_6->pos.x - actor->pos.x;
                     temp_f6_3 = (temp_f4_2 * temp_f4_2) + (temp_f1_8 * temp_f1_8);
-                    temp_f3_5 = M2C_FIELD(temp_r3_6, f32 *, 0x3C) - actor->pos.y;
+                    temp_f3_5 = temp_r3_6->pos.y - actor->pos.y;
                     if (temp_f3_5 > 0.6f) {
                         var_f0_2 = -0.0f;
                     } else if (temp_f3_5 < 0.0f) {
@@ -1570,67 +1571,67 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                     }
                 }
                 if (var_r0_4 == 0) {
-                    M2C_FIELD(temp_r5, u8 *, 0x1C) = 0xAU;
-                    BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xC);
+                    body->state = 0xAU;
+                    BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xC);
                 }
             }
             break;
         case 10:
             if ((void *) g_levelData->player == NULL) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x15);
+                body->state = 7U;
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x15);
             } else {
-                TickActorCode06TryPull(scene, actor, (ActorCode6Body *) temp_r30);
+                TickActorCode06TryPull(scene, actor, body);
             }
             break;
         case 16:
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
-            if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 2.0f) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x11U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xE);
+            body->unk20 = (f32) (body->unk20 - scene->frameDt);
+            if (body->unk20 <= 2.0f) {
+                body->state = 0x11U;
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xE);
             }
             break;
         case 17:
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
-            if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 1.0f) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x12U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xF);
+            body->unk20 = (f32) (body->unk20 - scene->frameDt);
+            if (body->unk20 <= 1.0f) {
+                body->state = 0x12U;
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xF);
             }
             break;
         case 18:
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
-            if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 0.0f) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x13U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x10);
+            body->unk20 = (f32) (body->unk20 - scene->frameDt);
+            if (body->unk20 <= 0.0f) {
+                body->state = 0x13U;
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x10);
             }
             break;
         case 19:
-            temp_r31_7 = (u8 *) g_levelData->player;
-            M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x14U;
-            M2C_FIELD(temp_r31_7, f32 *, 0x3C) = (f32) (6.8f + actor->pos.y);
-            M2C_FIELD(temp_r31_7, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r31_7, s32 *, 0x10) & 0xFFFFFFBF);
-            var_f30 = M2C_FIELD(temp_r30, f32 *, 0x10);
-            var_f31 = M2C_FIELD(temp_r30, f32 *, 0xC);
-            if ((u8) M2C_FIELD(temp_r30, u8 *, 3) != 0) {
-                temp_r3_7 = M2C_FIELD(temp_r31_7, void **, 0x74);
-                temp_r29 = M2C_FIELD(temp_r3_7, void **, 0x110);
-                SinCosPoly(&spC, &sp8, (M2C_FIELD(temp_r30, f32 *, 0x14) / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
-                temp_f3_6 = M2C_FIELD(temp_r30, f32 *, 8);
-                temp_f4_3 = M2C_FIELD(temp_r30, f32 *, 4);
-                M2C_FIELD(temp_r29, f32 *, 0x24) = (f32) ((temp_f4_3 * sp8) - (temp_f3_6 * spC));
-                M2C_FIELD(temp_r29, f32 *, 0x28) = 0.0f;
-                M2C_FIELD(temp_r29, f32 *, 0x2C) = (f32) ((temp_f3_6 * sp8) + (temp_f4_3 * spC));
+            temp_r31_7 = g_levelData->player;
+            body->state = 0x14U;
+            temp_r31_7->pos.y = (f32) (6.8f + actor->pos.y);
+            temp_r31_7->flags = (s32) (temp_r31_7->flags & 0xFFFFFFBF);
+            var_f30 = body->unk10;
+            var_f31 = body->unk0C;
+            if ((u8) body->unk03 != 0) {
+                temp_r3_7 = temp_r31_7->extraData;
+                temp_r29 = temp_r3_7->sweep;
+                SinCosPoly(&spC, &sp8, (body->unk14 / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
+                temp_f3_6 = body->launchDirZ;
+                temp_f4_3 = body->launchDirX;
+                temp_r29->anchor.x = (f32) ((temp_f4_3 * sp8) - (temp_f3_6 * spC));
+                temp_r29->anchor.y = 0.0f;
+                temp_r29->anchor.z = (f32) ((temp_f3_6 * sp8) + (temp_f4_3 * spC));
                 temp_f1_9 = (f32) ((MTRandom() & 0x7FFF) - 0x4000);
-                var_f31 += (M2C_FIELD(temp_r30, f32 *, 0x18) / 16384.0f) * temp_f1_9;
-                var_f30 += (M2C_FIELD(temp_r30, f32 *, 0x1C) / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
+                var_f31 += (body->unk18 / 16384.0f) * temp_f1_9;
+                var_f30 += (body->unk1C / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
             }
-            ResetWalkerForLaunch((Actor *) temp_r31_7, 0, var_f31, var_f30);
-            M2C_FIELD(temp_r30, u8 *, 2) = 0U;
+            ResetWalkerForLaunch(temp_r31_7, 0, var_f31, var_f30);
+            body->unk02 = 0U;
             break;
         case 20:
             if ((void *) g_levelData->player == NULL) {
-                M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x11);
+                body->state = 7U;
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x11);
             }
             break;
         case 11:
@@ -1639,8 +1640,8 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             break;
         }
     }
-    if ((u8) M2C_FIELD(temp_r30, u8 *, 2) != 0) {
-        M2C_FIELD(M2C_FIELD(g_levelData->player, void **, 0x74), s8 *, 0x7A) = 8;
+    if ((u8) body->unk02 != 0) {
+        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
     }
     return 0;
 }
