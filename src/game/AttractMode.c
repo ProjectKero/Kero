@@ -1897,7 +1897,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         {
             PadSlot *activePad = (activeSlot == -1) ? NULL
-                : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
+                : level->pads[activeSlot];
             s32 newState = table[level->subState]((LevelData *) ctx, activePad, (1.0f / 30.0f));
 
             if (newState >= 0 && newState != level->subState) {
@@ -2060,7 +2060,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 in4[1] = kOne;
                 in4[2] = kOne;
                 in4[3] = kOne;
-                LerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
+                LerpScreenFadeOverlay(out4, in4, level->fadeColor, t);
 
                 QuantizeColor4f((u8 *) &packed, out4);
             } else {

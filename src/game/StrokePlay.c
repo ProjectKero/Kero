@@ -2334,7 +2334,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         Nop_8000B67C(level->pads[3]);
 
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
-        activePad = (activeSlot == -1) ? NULL : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
+        activePad = (activeSlot == -1) ? NULL : level->pads[activeSlot];
 
         if (level->field8618 == 0) {
             if (IsLevelMessageHoldingDispatch(ctx, activePad, 0.033333335f) == 0) {
@@ -2404,7 +2404,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateActivePadTriggerPopupRecords(trg0, 0.033333335f);
             }
         } else {
-            DismissLevelMessageOnStart(ctx, *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC));
+            DismissLevelMessageOnStart(ctx, level->pads[activeSlot]);
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
@@ -2502,7 +2502,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 in4[1] = 1.0f;
                 in4[2] = 1.0f;
                 in4[3] = 1.0f;
-                LerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
+                LerpScreenFadeOverlay(out4, in4, level->fadeColor, t);
 
                 QuantizeColor4f((u8 *) &packed, out4);
             } else {

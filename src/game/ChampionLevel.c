@@ -4733,7 +4733,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
             if (activeSlot == -1) {
                 skipDispatch = FALSE;
-            } else if ((((*(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC))->held)
+            } else if ((((level->pads[activeSlot])->held)
                         & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
                        == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
                 skipDispatch = FALSE;
@@ -4748,7 +4748,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
             if (!skipDispatch) {
                 PadSlot *activePad = (activeSlot == -1) ? NULL
-                    : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
+                    : level->pads[activeSlot];
                 s32 newState = table[level->subState]((LevelData *) ctx, activePad, (1.0f / 30.0f));
 
                 if (newState >= 0 && newState != level->subState) {
@@ -4793,11 +4793,11 @@ void UpdateLevelState(s32 elapsedFrames) {
                         PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
                         s8 slot = player->padSlotIndex;
                         if (slot >= 0) {
-                            flags |= *(s32 *) ((u8 *) (*(void **) (ctx + (s32) slot * 4 + 0x2BC)) + 8);
+                            flags |= level->pads[slot]->trg;
                         }
                     }
                     if (flags == 0) {
-                        flags = *(s32 *) ((u8 *) (level->pads[0]) + 8);
+                        flags = level->pads[0]->trg;
                     }
 
                     {
@@ -4814,18 +4814,18 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
         } else {
             s32 j;
-            void *activeRecord;
+            PadSlot *activeRecord;
 
             flags = 0;
             for (j = 0; j < (s32) level->playerCount; j++) {
                 PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
                 s8 slot = player->padSlotIndex;
                 if (slot >= 0) {
-                    flags |= *(s32 *) ((u8 *) (*(void **) (ctx + (s32) slot * 4 + 0x2BC)) + 8);
+                    flags |= level->pads[slot]->trg;
                 }
             }
             if (flags == 0) {
-                flags = *(s32 *) ((u8 *) (level->pads[0]) + 8);
+                flags = level->pads[0]->trg;
             }
 
             {
@@ -4839,10 +4839,10 @@ void UpdateLevelState(s32 elapsedFrames) {
                 UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
             }
 
-            activeRecord = *(void **) (ctx + (s32) activeSlot * 4 + 0x2BC);
+            activeRecord = level->pads[activeSlot];
             GetLanguage();
 
-            if (level->field8619 == 0 && (*(s32 *) ((u8 *) activeRecord + 8) & 0x1000)) {
+            if (level->field8619 == 0 && (activeRecord->trg & 0x1000)) {
                 level->field8618 = 0;
                 Nop_800CD024(0);
                 SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860,
