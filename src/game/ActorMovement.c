@@ -2090,12 +2090,12 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             vecB[2] = sweepStart.z;
 
             if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                u8 kind = *(u8 *) ((u8 *) hit + 0x16);
+                u8 kind = hit->type;
 
                 switch (kind) {
                 case 12: {
                     s32 r = DispatchActorHit(hit, self, self + 0x38);
-                    u8 sub = *(u8 *) ((u8 *) hit + 0x17);
+                    u8 sub = hit->subtype;
                     if (!((sub == 2 || sub == 0x13) && r == 2)) {
                         hitNode = (u8 *) hit;
                     }
@@ -4855,12 +4855,12 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         vecB[2] = sweepStart.z;
 
         if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            u8 kind = *(u8 *) ((u8 *) hit + 0x16);
+            u8 kind = hit->type;
 
             switch (kind) {
             case 12: {
                 s32 r = DispatchActorHit(hit, self, self + 0x38);
-                u8 sub = *(u8 *) ((u8 *) hit + 0x17);
+                u8 sub = hit->subtype;
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
                     hitNode = (u8 *) hit;
                 }
@@ -5111,12 +5111,12 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 vecB[2] = sweepStart2.z;
 
                 if (FindNodeHitBySweep((Actor *) arg0, &hit2, &sweepStart2, &sweepEnd2, arg1->modelScale) != 0) {
-                    u8 kind = *(u8 *) ((u8 *) hit2 + 0x16);
+                    u8 kind = hit2->type;
 
                     switch (kind) {
                     case 12: {
                         s32 r = DispatchActorHit(hit2, self, self + 0x38);
-                        u8 sub = *(u8 *) ((u8 *) hit2 + 0x17);
+                        u8 sub = hit2->subtype;
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = (u8 *) hit2;
                         }
@@ -5287,7 +5287,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
             stepB = arg1->rootDelta.z;
             if ((stepB > lbl_8029CAD4 && bound < pos.y) ||
                 (stepB < lbl_8029CAD4 && bound > pos.y)) {
-                if (!(*(u8 *) ((u8 *) *(void **) (obj + 0x118) + 0x26) & 2)) {
+                if (!(*(u8 *) ((u8 *) arg1->preset + 0x26) & 2)) {
                     s32 zone;
                     if ((s32) g_levelData->flags & 0x08000000) {
                         zone = -1;
@@ -7810,7 +7810,7 @@ s32 fn_80021620(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         if (*(u8 *) (lvl + 0x70) != 3) {
             *(u8 *) (lvl + 0x67) = 3;
 
-            if (*(void **) ((u8 *) obj + 0x118) != NULL) {
+            if (obj->preset != NULL) {
                 void *ctx = obj->link;
                 void *chain = *(void **) ((u8 *) ctx + 4);
                 void *entry = *(void **) ((u8 *) chain + 8);
@@ -7818,7 +7818,7 @@ s32 fn_80021620(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
                 void *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
                 if (slot != NULL && *(u8 *) ((u8 *) slot + 0x1e) != 0) {
-                    void *field = *(void **) ((u8 *) obj + 0x118);
+                    void *field = obj->preset;
                     u16 sum = *(u8 *) ((u8 *) field + 0x27) + obj->unkE0;
                     void *dst = *(void **) ((u8 *) slot + 0x20);
                     *(u16 *) ((u8 *) dst + 8) = sum;

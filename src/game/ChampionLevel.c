@@ -2504,7 +2504,7 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
             ClearPadSlotFlags(1);
 
             if (result == 0) {
-                u8 mode = ctx[0x85F1];
+                u8 mode = level->playMode;
                 if (mode != 1 && mode != 0 && mode != 3) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_FRONT_END;
@@ -5230,7 +5230,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->windDir.x = rotation[2][0];
     level->windDir.y = rotation[2][1];
     level->windDir.z = rotation[2][2];
-    if ((g_levelTransitionParams.flags & 1) || ctx[0x85F1] == 1) {
+    if ((g_levelTransitionParams.flags & 1) || level->playMode == 1) {
         level->windSpeed = 0.0f;
     } else {
         level->windSpeed = 2.5f * MTRandomFloat();
@@ -5262,7 +5262,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }
-    if (ctx[0x85F1] == 4 || ctx[0x85F1] == 5) {
+    if (level->playMode == 4 || level->playMode == 5) {
         level->playerStates[1].score = 0;
         level->playerStates[0].score = 0;
     }
