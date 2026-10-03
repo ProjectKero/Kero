@@ -817,16 +817,7 @@ game/TickActorCode0C.c:
 	.data       start:0x80168840 end:0x80168888
 
 game/sweep_data/sweep_data_80168888.c:
-	.data       start:0x80168888 end:0x8016A340
-
-game/LanguagePreviewStrings.c:
-	.data       start:0x8016A340 end:0x8016A39C
-
-game/MessageStrings.c:
-	.data       start:0x8016A39C end:0x8016A5F8
-
-game/sweep_data/sweep_data_8016A5F8.c:
-	.data       start:0x8016A5F8 end:0x8016A7E8
+	.data       start:0x80168888 end:0x80168968
 
 game/TickPieceBurstWait.c:
 	.text       start:0x8004B898 end:0x8004BEE4
@@ -872,7 +863,20 @@ game/ResetLevelExitGlobalsGroupB.c:
 
 game/TickActorCode0A.c:
 	.text       start:0x8004DB6C end:0x8004E15C
+	.data       start:0x80168968 end:0x80168990
 	.sdata2     start:0x8029D588 end:0x8029D5A8
+
+game/sweep_data/sweep_data_80168990.c:
+	.data       start:0x80168990 end:0x8016A340
+
+game/LanguagePreviewStrings.c:
+	.data       start:0x8016A340 end:0x8016A39C
+
+game/MessageStrings.c:
+	.data       start:0x8016A39C end:0x8016A5F8
+
+game/sweep_data/sweep_data_8016A5F8.c:
+	.data       start:0x8016A5F8 end:0x8016A7E8
 
 game/ActorCounterByte0x1D_4.c:
 	.text       start:0x8004E15C end:0x8004E184
