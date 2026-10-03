@@ -929,12 +929,7 @@ config.libs = [
             Object(Matching, "game/BindActorEventRecord.c"),
             Object(Matching, "game/StartActorEvent.c"),
             Object(Matching, "game/sweep/sweep_8008C654.c"),
-            Object(NonMatching, "game/TickTimedSequence.c"),
-            Object(NonMatching, "game/StartTimedSequence.c"),
-            Object(Matching, "game/InitActorCode40.c"),
-            Object(NonMatching, "game/TickActorCode39.c"),
-            Object(Matching, "game/AppendToFieldArray.c"),
-            Object(Matching, "game/SetSlotVec3Field.c"),
+            Object(NonMatching, "game/ActorCode40.c"),
             Object(Matching, "game/BuildSideBasisFromDirection.c"),
             Object(NonMatching, "game/TickActorCode3B.c"),
             Object(NonMatching, "game/fn_8008E9C0.c"),  # fn_8008E9C0 (0x8008E9C0, size 0x44): clears bit 0x8 of a's own extraData substruct's +0x62 flags field, stores b into its own +0x7c float field, then plays sound 0x160 at a's own +0x38 position via PlaySfxAtPositionB. Was previously unclaimed - TRUE 0 diff confirmed, confirmed 1 real call site (game/ActorEventHandlers_8002C040.c). Also lands fn_8008EA04 (0x8008EA04, size 0x68, address-contiguous right after) - previously unclaimed: blends a's extraData +0x70/+0x78 paired floats with a's own +0x38/+0x40 fields scaled by c, storing into b's own extraData, plus a running-counter word/halfword append into a's own extraData. Hand-transcribed the paired-single blend as a real asm island (closing 26 mismatches down to 8) - 89.54% fuzzy. Flipped this whole file to NonMatching for that one function; fn_8008E9C0 itself individually re-verified TRUE 0 diff, unaffected.

@@ -60,7 +60,6 @@ extern const f32 kMinGapValue;
 extern const f32 kPointEight;
 extern const f32 kPointTwo;
 extern const f32 kRenderSlotDefaultScale;
-extern const f32 kSpawnChildTimerZero;
 extern const f32 kTwoPointFive;
 extern const f32 kWobbleResetZero; /* 0.0f */
 extern const f32 kZeroPointFiveInitDefault;
@@ -210,7 +209,6 @@ extern const f32 lbl_8029E5B8;
 extern const f32 lbl_8029E5BC;
 extern const f32 lbl_8029E5C0;
 extern const f32 lbl_8029E5C4;
-extern const f32 lbl_8029E7A0;
 extern const f32 lbl_8029ED48;
 extern const f32 kCapBandSlack; /* 0.0001f: how far inside a capsule's top cap the Y band reaches */
 extern const f32 kSweepTwo; /* 2.0f: the collision code's own copy */
