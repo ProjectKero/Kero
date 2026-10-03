@@ -33,7 +33,6 @@ u16 g_picwickScreenData[0x62] = {
     0x0002, 0x0000,
 };
 
-
 /* CONFIRMED real TexturedRect[102] array (same real type as this file's own
  * g_picwickBadgeRects, {x0,y0,x1,y1,u0,v0,u1,v1} s16 layout, see include/game/DrawQuad.h):
  * game/DrawPicwickFrogsTab.c/game/DrawPicwickScreenFrame.c both index it with a
@@ -233,7 +232,6 @@ TexturedRect g_picwickBadgeRects[0x12] = {
     { 0, 0, 96, 32, 0, 12288, 12288, 16384 },
 };
 
-
 struct {
     void* p1;
     void* p2;
@@ -255,32 +253,4 @@ struct {
 s16 kGadgetPointTable[2][4] = {
     { 150, 100, 70, 50 },
     { 200, 150, 100, 70 },
-};
-
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-} jumptable_8016B3A8 = {
-    (void*)((u8*)TickActorCode20 + 0x114),
-    (void*)((u8*)TickActorCode20 + 0x300),
-    (void*)((u8*)TickActorCode20 + 0x300),
-    (void*)((u8*)TickActorCode20 + 0x300),
-    (void*)((u8*)TickActorCode20 + 0x3D4),
-    (void*)((u8*)TickActorCode20 + 0x4F8),
-    (void*)((u8*)TickActorCode20 + 0x50C),
-    (void*)((u8*)TickActorCode20 + 0x544),
-    (void*)((u8*)TickActorCode20 + 0x314),
-    (void*)((u8*)TickActorCode20 + 0x6AC)
-};
-
-u8 gap_05_8016B3D0_data[0x10] = {
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };

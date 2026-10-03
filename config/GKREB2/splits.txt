@@ -1038,7 +1038,7 @@ game/BlizzardMonster.c:
 	.sdata2     start:0x8029DA78 end:0x8029DB10
 
 game/sweep_data/sweep_data_8016A868.c:
-	.data       start:0x8016A868 end:0x8016B3E0
+	.data       start:0x8016A868 end:0x8016B3A8
 
 game/Nop_80059F54.c:
 	.text       start:0x80059F54 end:0x80059F58
@@ -1100,6 +1100,7 @@ game/fn_8005FBEC.c:
 
 game/ActorCode20.c:
 	.text       start:0x8005FCD8 end:0x800603A8
+	.data       start:0x8016B3A8 end:0x8016B3E0
 
 game/sweep/sweep_800603A8.c:
 	.text       start:0x800603A8 end:0x80060490
