@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80081D48(void *wizard, u8 playerIndex);
+void ResetVsWizardItemScales(void *wizard, s32 playerIndex);
 
 #endif

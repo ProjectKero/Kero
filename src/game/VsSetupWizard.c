@@ -823,7 +823,7 @@ void DrawVsSetupWizardItemTrackPanel(u8 *w) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 87.46% (fuzzy)
+ * @note Match: 87.51% (fuzzy)
  *
  * Real per-frame update for the entire VS-mode setup flow reached from
  * GAME_STATE_VS_SETUP (state 13) - see include/game/UpdateVsSetupWizard.h
@@ -1613,7 +1613,7 @@ loop_146:
                     M2C_FIELD(w, u8 *, 0x3A) = 0U;
                     M2C_FIELD(w, u8 *, 0x39) = 0U;
                     M2C_FIELD(w, u8 *, 0x3B) = 0U;
-                    fn_80081D48(w, (u8) var_r21);
+                    ResetVsWizardItemScales(w, var_r21);
                     temp_r5_3 = w + (var_r21 * 0x10);
                     temp_r4_4 = w + (var_r21 * 0x330);
                     M2C_FIELD(temp_r4_4, f32 *, 0xB48) = (f32) 1.5f;
@@ -1668,7 +1668,7 @@ loop_146:
                     M2C_FIELD(w, u8 *, 0x3A) = 0U;
                     M2C_FIELD(w, u8 *, 0x39) = 0U;
                     M2C_FIELD(w, u8 *, 0x3B) = 0U;
-                    fn_80081D48(w, (u8) var_r21_2);
+                    ResetVsWizardItemScales(w, var_r21_2);
                     temp_r5_5 = w + (var_r21_2 * 0x10);
                     temp_r4_6 = w + (var_r21_2 * 0x330);
                     M2C_FIELD(temp_r4_6, f32 *, 0xB48) = (f32) 1.5f;
@@ -2673,22 +2673,23 @@ void InitVsSetupState(void) {
 /**
  * @note Address: 0x80081D48
  * @note Size: 0x4C
- * @note Match: 73.89% (fuzzy)
+ * @note Match: 97.37% (fuzzy)
  *
- * For each of `wizard`'s own 17 sub-entries indexed `playerIndex*0x11 + i`
- * (0x30-byte stride, `i` in [0,17)): if `wizard`'s own +0x48+i byte flag
- * is nonzero, writes 1.0f, else 0.0f, into that sub-entry's own
- * +0xb44 and +0xb48 float fields. Was previously unclaimed; confirmed
- * 2 real call sites (game/UpdateVsSetupWizard.c). Real struct/
- * field names unconfirmed - kept as raw offsets.
+ * Sets both scales (+0xB44/+0xB48) of each of the player's 17 item
+ * entries (0x30 bytes apart) to 1 if the item is enabled (+0x48 + i),
+ * else 0. The row offset is unsigned, which keeps retail's per-entry
+ * multiply instead of a strength-reduced pointer.
+ *
+ * NonMatching: only the two float literals' pool symbols.
  */
-void fn_80081D48(void *wizard, u8 playerIndex) {
+void ResetVsWizardItemScales(void *wizard, s32 playerIndex) {
     u8 *w = (u8 *) wizard;
     s32 i;
+    u32 row = playerIndex * 0x11;
 
     for (i = 0; i < 0x11; i++) {
         f32 value = w[0x48 + i] != 0 ? 1.0f : 0.0f;
-        u8 *entry = w + (playerIndex * 0x11 + i) * 0x30;
+        u8 *entry = w + (row + i) * 0x30;
 
         *(f32 *) (entry + 0xb48) = value;
         *(f32 *) (entry + 0xb44) = value;
