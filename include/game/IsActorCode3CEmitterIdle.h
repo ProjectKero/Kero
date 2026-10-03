@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-s32 fn_8008F994(void *arg0);
-s32 fn_8008F9CC(void *arg0);
+s32 IsActorCode3CEmitterIdle(void *arg0);
+s32 PauseActorCode3CEmitter(void *arg0);
 
 #endif

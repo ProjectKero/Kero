@@ -11,7 +11,7 @@
 #include "game/SinCosPoly.h"
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
-#include "game/fn_800ABD74.h"
+#include "game/GetInverseViewRotation.h"
 
 
 /* Not yet decompiled elsewhere (real address 0x800ABD74, size 0x60). Real
@@ -155,7 +155,7 @@ extern const f32 lbl_8029D140;
  * if `state->+0x38` (a real s32 gate, distinct from the entry count) is
  * `<= 0`.
  *
- * Otherwise: calls the still-undecompiled `fn_800ABD74(state, node,
+ * Otherwise: calls the still-undecompiled `GetInverseViewRotation(state, node,
  * &mtx)` to fetch a base Mtx44 into a stack scratch slot (read again much
  * later, unmodified apart from its own translation row - see below), then
  * `GetRenderOption(0x1c, &tmp)` (already known, game/GetRenderOption.h) and
@@ -199,7 +199,7 @@ extern const f32 lbl_8029D140;
  *     `TransformPoint` of the entry's own local position through the
  *     conditionally-built node-local-to-world matrix (`state->+0x18` bit
  *     0x2000 set), or the entry's local position copied through
- *     unchanged - written into the SAME stack Mtx44 `fn_800ABD74` filled
+ *     unchanged - written into the SAME stack Mtx44 `GetInverseViewRotation` filled
  *     earlier, overwriting only its translation row (columns 0-2 of row
  *     3) so the matrix's orientation/scale rows survive untouched.
  *   - `TransformPoints` the 4 local corner offsets through that matrix,
@@ -242,7 +242,7 @@ ASM void DrawParticleTexturedQuads(void *unused, void *node, void *state)
 
     mr       r3, r31
     addi     r5, r1, 0xd0
-    bl       fn_800ABD74
+    bl       GetInverseViewRotation
     lwz      r5, 0x0(r27)
     addi     r4, r1, 0x14
     li       r3, 0x1c

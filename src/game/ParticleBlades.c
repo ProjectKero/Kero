@@ -30,7 +30,7 @@
 #include "game/TransformPoint.h"
 #include "m2c_macros.h"
 #include "game/game.h"
-#include "game/fn_800ABD74.h"
+#include "game/GetInverseViewRotation.h"
 
 
 
@@ -432,7 +432,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
     return tmp;
 }
 
-void fn_800ABD74(void *arg0, void *arg1, void *arg2) {
+void GetInverseViewRotation(void *arg0, void *arg1, void *arg2) {
     f32 val;
 
     Mtx44Identity(arg2);

@@ -52,7 +52,7 @@
  * scaled by a fade (1 * 1, a leftover of a variant that faded them), and the
  * texture coordinates come from the table row the task's `vertexArray` picks.
  * The quads are laid out by the camera's own orientation (the channel 1 matrix
- * with its translation cleared) rather than by fn_800ABD74, in the node's
+ * with its translation cleared) rather than by GetInverseViewRotation, in the node's
  * space when `flags` has bit 0x20. The offsets from each particle to the
  * camera and to the emitter are normalized but never read. Three `or`s that
  * pack the color have their operands the other way round than retail.

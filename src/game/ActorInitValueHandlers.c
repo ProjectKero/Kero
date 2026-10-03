@@ -324,7 +324,7 @@
 #include "game/OpSetActorSubStateAnglesAt0x44.h"
 #include "game/OpSetActorSubStateAnglesAt0x80.h"
 #include "game/OpSetActorSubStateAnglesAt0x58.h"
-#include "game/OpForwardIntTwoFloats1.h"
+#include "game/OpSetLilyPadLaunch.h"
 #include "game/OpSetProjectileVelocity.h"
 #include "game/OpScatterTreeTextureOffsets.h"
 #include "game/OpForwardIntTwoFloats4.h"
@@ -428,7 +428,7 @@
 #include "game/OpSetSfxVolume.h"
 #include "game/OpSetSfxPanning.h"
 #include "game/OpSetSfxSurroundPanning.h"
-#include "game/OpForwardTwoValuesAndArrayPtr.h"
+#include "game/OpSetLilyPadTextures.h"
 #include "game/OpGetLevelDataValue.h"
 #include "game/OpAttachType8ControllerActor.h"
 #include "game/OpForwardUnlockByte0x156.h"
@@ -806,7 +806,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpInitActorCode20, /* 0x206 */
     OpForwardLevelTransitionFields0x94, /* 0x207 */
     OpSetActorSubStateDirAndAngleAt0x48, /* 0x208 */
-    OpForwardIntTwoFloats1, /* 0x209 */
+    OpSetLilyPadLaunch, /* 0x209 */
     OpSetActorSubStateAnglesAt0x58, /* 0x20A */
     OpLinkAlphaFollower, /* 0x20B */
     OpSetSlotByteField0x70, /* 0x20C */
@@ -880,7 +880,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     ForwardVoidCallToResetTimedEventLog, /* 0x250 */
     OpForwardTwoLookupsScaledFloat1, /* 0x251 */
     OpForwardTwoLookupsScaledFloat2, /* 0x252 */
-    OpForwardTwoValuesAndArrayPtr, /* 0x253 */
+    OpSetLilyPadTextures, /* 0x253 */
     OpInitActorCode2D, /* 0x254 */
     OpAppendActorCode40Record, /* 0x255 */
     OpStartTimedSequence, /* 0x256 */

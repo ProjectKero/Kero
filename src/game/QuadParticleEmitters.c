@@ -18,7 +18,7 @@
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_800ABD74.h"
+#include "game/GetInverseViewRotation.h"
 #include "game/UpdateQuadParticleEmitter.h"
 #include "game/SkinBoundsSeed.h"
 #include "game/MathConstants.h"
@@ -198,7 +198,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, void *item) {
     QuadParticle *p;
 
     if (((QuadParticleTask *) item)->liveCount > 0) {
-        fn_800ABD74(item, node, cameraMtx.m);
+        GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetMessageBlendState(item);
         if (((QuadParticleTask *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
@@ -580,7 +580,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
     TaskParticle *p;
 
     if (((ParticleTask *) item)->liveCount > 0) {
-        fn_800ABD74(item, node, cameraMtx.m);
+        GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetMessageBlendState(item);
         if (((ParticleTask *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);

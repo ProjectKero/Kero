@@ -18,7 +18,7 @@
 #include "game/TevStageSetters.h"
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
-#include "game/fn_800ABD74.h"
+#include "game/GetInverseViewRotation.h"
 #include "game/AddPerpendicularXZ.h"
 #include "game/MTRandomFloat.h"
 #include "game/ChainedField.h"
@@ -26,7 +26,7 @@
 
 #include "game/GetSceneTextureId.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/fn_8005128C.h"
+#include "game/SetLilyPadLaunch.h"
 #include "game/GameState.h"
 #include "game/LilyPadState.h"
 #include "game/RenderSlotExtraData.h"
@@ -105,7 +105,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
     TaskParticle *p;
 
     if (((ParticleTask *) item)->liveCount > 0) {
-        fn_800ABD74(item, node, cameraMtx.m);
+        GetInverseViewRotation(item, node, cameraMtx.m);
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
@@ -244,7 +244,7 @@ void AddPerpendicularXZ(void *a, void *b, void *out) {
  * thresholds. Real struct/field names and function name unconfirmed; no
  * caller found yet.
  */
-void fn_80050F90(void *arg0, void *arg1, f32 farg0) {
+void SetSplashParticleFade(void *arg0, void *arg1, f32 farg0) {
     void *sub = *(void **) ((u8 *) arg0 + 0x74);
     f32 jitter = 0.2f * MTRandomFloat();
 
@@ -437,35 +437,26 @@ s32 SetChainedFieldFlag3(void *ctx) {
  * @note Size: 0x98
  * @note Match: 100.00% (fuzzy)
  *
- * A 4-target variant of the already-landed game/InitTargetLockState.c's own
- * single-target `GetSceneTextureId(target->0x14)` pattern: for each of
- * 4 render-slot indices in `renderSlotIndices[]` (1-based indices into
- * `g_actorTable`), computes
- * `GetSceneTextureId(target->0x14)` and stores the result into
- * `ctx->0x74`'s own +0x2C/+0x2E/+0x30/+0x32 s16 fields. Then sets that same
- * sub-object's own +0x24 field to `arg1` (a real pointer, not a scalar - it's
- * also `FindChildActorByType`'s own first argument, i.e. `arg1`'s own +0x8 field is a
- * linked list `FindChildActorByType` searches), and calls `FindChildActorByType(arg1, 0x15)` -
- * if it returns non-NULL, links the result's own `+0x74` sub-object's own
- * +0x10 field to point at the 4-slot array just filled in (a "register
- * observer" pattern). Real struct/field names and function name unconfirmed.
+ * Gives the lily pad `actor` four scene textures, from the g_actorTable
+ * entries (1-based) in `textureSlots`, and records `owner`. If `owner` has
+ * a kind 0x15 child (FindChildActorByType), points that child's extra data
+ * +0x10 at the texture ids.
  */
-void fn_800511C8(void *ctx, void *arg1, s32 *renderSlotIndices) {
-    void *sub = *(void **) ((u8 *) ctx + 0x74);
-    u8 *base = (u8 *) sub + 0x1C;
+void SetLilyPadTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
+    LilyPadState *state = &((LilyPadExtraData *) actor->extraData)->state;
     s32 i = 0;
-    s32 *idx = renderSlotIndices;
-    void *found;
+    s32 *slot = textureSlots;
+    Actor *found;
 
-    for (; i < 4; i++, idx++) {
-        Actor *target = g_actorTable[*idx - 1];
-        *(s16 *) (base + 0x10 + i * 2) = GetSceneTextureId(target->param2);
+    for (; i < 4; i++, slot++) {
+        Actor *target = g_actorTable[*slot - 1];
+        state->textures[i] = GetSceneTextureId(target->param2);
     }
 
-    *(void **) (base + 8) = arg1;
-    found = FindChildActorByType(arg1, 0x15);
+    state->owner = owner;
+    found = FindChildActorByType(owner, 0x15);
     if (found != NULL) {
-        *(void **) ((u8 *) *(void **) ((u8 *) found + 0x74) + 0x10) = base + 0x10;
+        *(s16 **) ((u8 *) found->extraData + 0x10) = state->textures;
     }
 }
 
@@ -511,23 +502,15 @@ void SetActorSubStateAnglesAt0x6C(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDe
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Same 2-field shape as game/SetActorSubStateAnglesAt0x44.c's
- * SetProjectileVelocity (verbatim value, then a second value negated and
- * scaled by the deg-to-rad constant) - the caller's own comment
- * (game/ActorEventHandlerCluster_8002B608.c's OpForwardIntTwoFloats1) already
- * flagged this as "likely a sibling function" before this file existed. Sets
- * actor's extra-data buffer (+0x74)'s own +0x5C field to `horizontalSpeed`
- * and +0x60 to `-verticalSpeed * 0.017453292f` (same pooled constant
- * SetActorSubStateAnglesAt0x6C.c uses, confirmed same.sdata2 address). Real
- * field/parameter meaning beyond the offsets/shape unconfirmed, same caveat
- * as SetProjectileVelocity's own comment.
+ * Sets the lily pad's launch speed and launch angle; the angle is given in
+ * degrees and stored negated, in radians.
  */
-void fn_8005128C(void *actor, f32 horizontalSpeed, f32 verticalSpeed) {
-    f32 scaledVerticalSpeed = 0.017453292f * -verticalSpeed;
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+void SetLilyPadLaunch(Actor *actor, f32 speed, f32 angle) {
+    f32 radians = 0.017453292f * -angle;
+    LilyPadState *state = &((LilyPadExtraData *) actor->extraData)->state;
 
-    *(f32 *) ((u8 *) extraData + 0x5C) = horizontalSpeed;
-    *(f32 *) ((u8 *) extraData + 0x60) = scaledVerticalSpeed;
+    state->launchSpeed = speed;
+    state->launchAngle = radians;
 }
 
 /**
@@ -887,7 +870,7 @@ Actor *InitLilyPad(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
     extra->state.mode = 0;
     FlagAncestorGroups(actor, 4);
     FlagParentGroup(actor);
-    extra->state.unk08 = 0;
+    extra->state.owner = NULL;
     extra->state.follower = NULL;
     extra->state.pad = a;
     extra->state.eventIndex = b;

@@ -7,10 +7,10 @@
 #include "game/SharedConstants.h"
 #include "game/SinCosPoly.h"
 #include "game/StepParticleTask.h"
-#include "game/fn_8008F928.h"
-#include "game/fn_8008F95C.h"
+#include "game/AddPerpendicularXZ3C.h"
+#include "game/SetActorCode3CParticleFade.h"
 #include "game/AddPerpendicularXZ.h"
-#include "game/fn_80050F90.h"
+#include "game/SetSplashParticleFade.h"
 #include "game/ParticleEffectPresets.h"
 
 
@@ -206,7 +206,7 @@ s32 TickRandomHeadingPreset(void *task, f32 dt) {
  * presets: fixed values (+0x4 to +0xC), a random spin (+0x60 to +0x6C), a
  * random scatter moving the position fields +0x1C and +0x24 (and dropping
  * +0x20 by 5) and a velocity +0x28, +0x30 opposite to the scatter direction.
- * The owner's effect then adds the record (AddPerpendicularXZ, then fn_80050F90
+ * The owner's effect then adds the record (AddPerpendicularXZ, then SetSplashParticleFade
  * with scale 0.5).
  */
 void InitInwardHalfScatterPreset(void **owner, f32 *record) {
@@ -236,7 +236,7 @@ void InitInwardHalfScatterPreset(void **owner, f32 *record) {
     record[0xC] = 0.3f * -sine;
     effect = (void **) *owner;
     AddPerpendicularXZ(*effect, &record[7], &record[0xA]);
-    fn_80050F90(*effect, record, 0.5f);
+    SetSplashParticleFade(*effect, record, 0.5f);
 }
 
 /**
@@ -283,7 +283,7 @@ s32 TickInwardHalfScatterPreset(void *task, f32 dt) {
  * scatter that moves the position fields +0x1C and +0x24 (and drops +0x20 by
  * 5) and sets the velocity +0x28, +0x30 to the direction scaled by 0.4. The
  * owner's effect then adds the record (AddPerpendicularXZ with the position and
- * velocity, fn_80050F90 with scale 0.5).
+ * velocity, SetSplashParticleFade with scale 0.5).
  */
 void InitOutwardScatterPreset(void **owner, f32 *record) {
     f32 cosine;
@@ -312,7 +312,7 @@ void InitOutwardScatterPreset(void **owner, f32 *record) {
     record[0xC] = 0.4f * sine;
     effect = (void **) *owner;
     AddPerpendicularXZ(*effect, &record[7], &record[0xA]);
-    fn_80050F90(*effect, record, 0.5f);
+    SetSplashParticleFade(*effect, record, 0.5f);
 }
 
 /**
@@ -361,7 +361,7 @@ s32 TickOutwardScatterPreset(void *task, f32 dt) {
  * moves the position fields +0x1C and +0x24 (and drops +0x20 by 5), but
  * sets the velocity +0x28, +0x30 to the opposite direction. The owner's
  * effect then adds the record (AddPerpendicularXZ with the position and velocity,
- * fn_80050F90 with scale 1). Retail loads 0.2 afresh at each use, hence no
+ * SetSplashParticleFade with scale 1). Retail loads 0.2 afresh at each use, hence no
  * common subexpression elimination.
  */
 #pragma opt_common_subs off
@@ -393,7 +393,7 @@ void InitInwardScatterPreset(void **owner, f32 *record) {
     record[0xC] = 0.3f * -sine;
     effect = (void **) *owner;
     AddPerpendicularXZ(*effect, &record[7], &record[0xA]);
-    fn_80050F90(*effect, record, 1.0f);
+    SetSplashParticleFade(*effect, record, 1.0f);
 }
 #pragma opt_common_subs reset
 
@@ -549,8 +549,8 @@ s32 TickPlayerChasePreset(void *task, f32 dt) {
  * spin (+0x60 to +0x6C) and a random scatter: a direction at a random angle
  * and distance moves the position fields +0x1C and +0x24, and the same
  * direction scaled by 0.8 becomes the velocity +0x28, +0x30. The owner's
- * effect then adds the record (fn_8008F928 with the position and velocity,
- * fn_8008F95C with scale 1). A second copy of InitScatterPreset, which retail
+ * effect then adds the record (AddPerpendicularXZ3C with the position and velocity,
+ * SetActorCode3CParticleFade with scale 1). A second copy of InitScatterPreset, which retail
  * has for another effect's preset table.
  */
 void InitScatterPresetCopy(void **owner, f32 *record) {
@@ -577,8 +577,8 @@ void InitScatterPresetCopy(void **owner, f32 *record) {
     record[0xB] = 0.0f;
     record[0xC] = 0.8f * sine;
     effect = *owner;
-    fn_8008F928(*(void **) effect, &record[7], &record[0xA]);
-    fn_8008F95C(*(void **) effect, record, 1.0f);
+    AddPerpendicularXZ3C(*(void **) effect, &record[7], &record[0xA]);
+    SetActorCode3CParticleFade(*(void **) effect, record, 1.0f);
 }
 
 /**
@@ -647,8 +647,8 @@ s32 TickScatterPresetCopy(void *task, f32 dt) {
  * spin (+0x60 to +0x6C) and a random scatter: a direction at a random angle
  * and distance moves the position fields +0x1C and +0x24, and the same
  * direction scaled by 0.8 becomes the velocity +0x28, +0x30. The owner's
- * effect then adds the record (fn_8008F928 with the position and velocity,
- * fn_8008F95C with scale 1).
+ * effect then adds the record (AddPerpendicularXZ3C with the position and velocity,
+ * SetActorCode3CParticleFade with scale 1).
  */
 void InitScatterPreset(void **owner, f32 *record) {
     f32 cosine;
@@ -674,8 +674,8 @@ void InitScatterPreset(void **owner, f32 *record) {
     record[0xB] = 0.0f;
     record[0xC] = 0.8f * sine;
     effect = *owner;
-    fn_8008F928(*(void **) effect, &record[7], &record[0xA]);
-    fn_8008F95C(*(void **) effect, record, 1.0f);
+    AddPerpendicularXZ3C(*(void **) effect, &record[7], &record[0xA]);
+    SetActorCode3CParticleFade(*(void **) effect, record, 1.0f);
 }
 
 /**

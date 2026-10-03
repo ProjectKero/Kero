@@ -277,7 +277,7 @@
 262 OpInitActorCode20
 263 OpForwardLevelTransitionFields0x94
 264 OpSetActorSubStateDirAndAngleAt0x48
-265 OpForwardIntTwoFloats1
+265 OpSetLilyPadLaunch
 266 OpSetActorSubStateAnglesAt0x58
 267 OpLinkAlphaFollower
 268 OpSetSlotByteField0x70
@@ -351,7 +351,7 @@
 336 ForwardVoidCallToResetTimedEventLog
 337 OpForwardTwoLookupsScaledFloat1
 338 OpForwardTwoLookupsScaledFloat2
-339 OpForwardTwoValuesAndArrayPtr
+339 OpSetLilyPadTextures
 340 OpInitActorCode2D
 341 OpAppendActorCode40Record
 342 OpStartTimedSequence

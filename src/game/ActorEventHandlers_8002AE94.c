@@ -46,8 +46,8 @@
 #include "game/SetActorSubStateAnglesAt0x6C.h"
 #include "game/SpawnActorCode0F.h"
 #include "game/InitActorCode0C.h"
-#include "game/fn_800511C8.h"
-#include "game/fn_8005128C.h"
+#include "game/SetLilyPadTextures.h"
+#include "game/SetLilyPadLaunch.h"
 #include "game/HitLilyPad.h"
 #include "game/InitLilyPad.h"
 #include "game/NumberPopup.h"
@@ -57,7 +57,7 @@
 #include "game/OpDecrementActorCounterByte0x1D_3.h"
 #include "game/OpIncrementActorCounterByte0x1D_3.h"
 #include "game/OpSetActorSubStateAnglesAt0x6C.h"
-#include "game/OpForwardIntTwoFloats1.h"
+#include "game/OpSetLilyPadLaunch.h"
 #include "game/OpCheckAndMarkSlotFlag.h"
 #include "game/OpHitLilyPad.h"
 #include "game/OpForwardPoolFieldToReleaseNodeChain.h"
@@ -67,7 +67,7 @@
 #include "game/OpForwardSpawnParams3.h"
 #include "game/OpForwardSpawnParams5.h"
 #include "game/OpForwardSpawnParams6.h"
-#include "game/OpForwardTwoValuesAndArrayPtr.h"
+#include "game/OpSetLilyPadTextures.h"
 #include "game/OpAttachType8ControllerActor.h"
 #include "game/MathConstants.h"
 
@@ -590,13 +590,12 @@ void OpCheckAndMarkSlotFlag(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards 2 argSlots values plus a pointer to a 3rd argSlots slot (not its
- * value) to a 3-arg target, no result stored. Target not independently
- * landed.
+ * Script op: SetLilyPadTextures(stack[-6], stack[-5], &stack[-4]), the
+ * last argument being the four texture slots stack[-4..-1].
  */
-void OpForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, void *stackRaw) {
+void OpSetLilyPadTextures(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800511C8(stack[-6], stack[-5], &stack[-4]);
+    SetLilyPadTextures((Actor *) stack[-6], (Actor *) stack[-5], &stack[-4]);
 }
 
 /**
@@ -647,14 +646,11 @@ void OpSetActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack) {
  * @note Size: 0x2C
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards 3 argSlots values (1 int/pointer, 2 float) to a 3-arg target, no
- * result stored. Same shape as game/ForwardIntTwoFloats2.c's call to
- * SetProjectileVelocity - likely a sibling function, target not independently
- * landed.
+ * Script op: SetLilyPadLaunch(stack[-3], speed stack[-2], angle stack[-1]).
  */
-void OpForwardIntTwoFloats1(ActorEventRecord *dest, void *stackRaw) {
+void OpSetLilyPadLaunch(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8005128C((void *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetLilyPadLaunch((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

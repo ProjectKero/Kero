@@ -17,11 +17,11 @@
 #include "game/TevStageSetters.h"
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
-#include "game/fn_800ABD74.h"
-#include "game/fn_8008F928.h"
+#include "game/GetInverseViewRotation.h"
+#include "game/AddPerpendicularXZ3C.h"
 
 
-#include "game/fn_8008F95C.h"
+#include "game/SetActorCode3CParticleFade.h"
 #include "m2c_macros.h"
 #include "game/ActorCode3CExtraData.h"
 #include "game/AllocActor.h"
@@ -32,7 +32,7 @@
 #include "game/TickActorCode3C.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/AllocParticleTask.h"
-#include "game/fn_8008F994.h"
+#include "game/IsActorCode3CEmitterIdle.h"
 
 
 
@@ -71,7 +71,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
     if (((ParticleTask *) item)->liveCount > 0) {
         RenderSlotExtraData *ownerExtra;
 
-        fn_800ABD74(item, node, cameraMtx.m);
+        GetInverseViewRotation(item, node, cameraMtx.m);
         ownerExtra = owner->extraData;
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
         if (fogWasOn != 0) {
@@ -188,7 +188,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
  * all themselves still fully unclaimed. Real struct/field names
  * unconfirmed - kept as raw offsets.
  */
-void fn_8008F928(void *a, void *b, void *out) {
+void AddPerpendicularXZ3C(void *a, void *b, void *out) {
     u8 *aB = (u8 *) a;
     u8 *bB = (u8 *) b;
     u8 *outB = (u8 *) out;
@@ -206,15 +206,15 @@ void fn_8008F928(void *a, void *b, void *out) {
  * Fills `dst`'s own +0x40/+0x44/+0x48/+0x4c fields with 4 distinct
  * pooled float constants, and its own +0x50/+0x54/+0x58/+0x5c fields
  * with the SAME pooled float constant repeated 4 times. Callers also pass
- * the object they just gave fn_8008F928 and a scale (1.0f); neither is
+ * the object they just gave AddPerpendicularXZ3C and a scale (1.0f); neither is
  * read. Was previously
  * unclaimed, address-contiguous right after this file's own
- * fn_8008F928; 4 real call sites confirmed (0x80088600 and 3 siblings,
- * each immediately following one of fn_8008F928's own 4 call sites),
+ * AddPerpendicularXZ3C; 4 real call sites confirmed (0x80088600 and 3 siblings,
+ * each immediately following one of AddPerpendicularXZ3C's own 4 call sites),
  * all themselves still fully unclaimed. Real struct/field names
  * unconfirmed - kept as raw offsets.
  */
-void fn_8008F95C(void *owner, void *dst, f32 scale) {
+void SetActorCode3CParticleFade(void *owner, void *dst, f32 scale) {
     u8 *aB = (u8 *) dst;
 
     *(f32 *) (aB + 0x40) = 0.61f;
@@ -236,7 +236,7 @@ void fn_8008F95C(void *owner, void *dst, f32 scale) {
  * pointers (returns 1 if either is NULL), otherwise returns whether
  * (that)+0x38 is zero. Real struct/field names unconfirmed.
  */
-s32 fn_8008F994(void *arg0) {
+s32 IsActorCode3CEmitterIdle(void *arg0) {
     void *temp_r3;
     void *temp_r3_2;
 
@@ -256,11 +256,11 @@ s32 fn_8008F994(void *arg0) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Same arg0+0x8 -> (that)+0x68 nested-pointer chain as fn_8008F994
+ * Same arg0+0x8 -> (that)+0x68 nested-pointer chain as IsActorCode3CEmitterIdle
  * above: sets bit 0x4 of (that)+0x68's own +0x18 u16 field when the
  * chain is non-NULL, then always returns 0.
  */
-s32 fn_8008F9CC(void *arg0) {
+s32 PauseActorCode3CEmitter(void *arg0) {
     void *temp_r3;
     void *temp_r3_2;
 
@@ -284,8 +284,8 @@ s32 fn_8008F9CC(void *arg0) {
  * it is near, else 1. State 1 returns to 0 when the player is gone; when it
  * comes near the gadget spawns a sound-emitter actor at the origin of its
  * space (SpawnPositionedEmitter) with a type-5 actor carrying a task (AllocParticleTask, table
- * entry 6, or 8 when `kind` is not -1) whose callbacks fn_8008F9CC and
- * fn_8008F994 are registered by InitActorSubStateType3, plays a sound and
+ * entry 6, or 8 when `kind` is not -1) whose callbacks PauseActorCode3CEmitter and
+ * IsActorCode3CEmitterIdle are registered by InitActorSubStateType3, plays a sound and
  * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
  * moves away. Returns 0.
  *
@@ -325,7 +325,7 @@ s32 TickActorCode3C(Scene *scene, Actor *actor) {
             }
             carrier->flags &= ~0x20000040;
             carrier->flags |= 0x100000;
-            InitActorSubStateType3(emitter, 1.0f, fn_8008F9CC, fn_8008F994);
+            InitActorSubStateType3(emitter, 1.0f, PauseActorCode3CEmitter, IsActorCode3CEmitterIdle);
             PlaySfxAtPositionB(0x129, &actor->pos, 20.0f);
         }
         break;

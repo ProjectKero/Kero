@@ -10,7 +10,7 @@
  * at each node's own +0x4), searching for a node whose own +0x16 byte equals
  * 8 AND whose own +0x74 sub-object's +0x4 byte equals `kind`; returns the
  * first matching node, or NULL if none match. Already called (as
- * `FindChildActorByType(arg1, 0x15)`) from the already-landed game/fn_800511C8.c. Real
+ * `FindChildActorByType(arg1, 0x15)`) from SetLilyPadTextures (game/LilyPad.c). Real
  * struct/field/function name unconfirmed; no other caller found yet.
  */
 void *FindChildActorByType(void *owner, s32 kind) {

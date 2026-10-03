@@ -41,7 +41,7 @@
 #include "game/SetActorTexturedBlendState.h"
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
-#include "game/fn_800ABD74.h"
+#include "game/GetInverseViewRotation.h"
 #include "game/AddScaledVec4.h"
 #include "game/RibbonPool.h"
 #include "game/UpdateRibbonPool.h"
@@ -451,7 +451,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
     TrailParticle *p;
 
     if (((TrailPool *) item)->liveCount > 0) {
-        fn_800ABD74(item, node, cameraMtx.m);
+        GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetActorTexturedBlendState(item);
         if (((TrailPool *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
@@ -755,7 +755,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     RibbonParticle *p;
 
     if (((RibbonPool *) item)->liveCount > 0) {
-        fn_800ABD74(item, node, cameraMtx.m);
+        GetInverseViewRotation(item, node, cameraMtx.m);
         cameraMtx.m[3][0] = 0.0f;
         cameraMtx.m[3][1] = 0.0f;
         cameraMtx.m[3][2] = 0.0f;
