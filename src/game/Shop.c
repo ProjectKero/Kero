@@ -897,15 +897,15 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                     arg0->counterOffsetY[tab] = 116.0f;
                 } else {
                     s32 tab = -1;
-                    if (g_currentSaveSlot->look[0] == 0) {
+                    if (g_currentSaveSlot->stockedItems[0] == 0) {
                         tab = 0;
-                    } else if (g_currentSaveSlot->look[1] == 0) {
+                    } else if (g_currentSaveSlot->stockedItems[1] == 0) {
                         tab = 1;
-                    } else if (g_currentSaveSlot->look[2] == 0) {
+                    } else if (g_currentSaveSlot->stockedItems[2] == 0) {
                         tab = 2;
-                    } else if (g_currentSaveSlot->look[3] == 0) {
+                    } else if (g_currentSaveSlot->stockedItems[3] == 0) {
                         tab = 3;
-                    } else if (g_currentSaveSlot->look[4] == 0) {
+                    } else if (g_currentSaveSlot->stockedItems[4] == 0) {
                         tab = 4;
                     }
                     arg0->stockSlot = tab;
@@ -941,13 +941,13 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 }
                 arg0->items[0].kind = 1;
                 arg0->items[0].price = 0x3E8;
-                arg0->items[0].count = M2C_FIELD(g_currentSaveSlot, u8 *, 0x1F);
+                arg0->items[0].count = g_currentSaveSlot->itemCounts[1];
                 arg0->items[1].kind = 0;
                 arg0->items[1].price = 0x1F4;
-                arg0->items[1].count = M2C_FIELD(g_currentSaveSlot, u8 *, 0x1E);
+                arg0->items[1].count = g_currentSaveSlot->itemCounts[0];
                 arg0->items[2].kind = 2;
                 arg0->items[2].price = 0x12C;
-                arg0->items[2].count = M2C_FIELD(g_currentSaveSlot, u8 *, 0x20);
+                arg0->items[2].count = g_currentSaveSlot->itemCounts[2];
                 arg0->field003 = 0;
                 if (arg0->stockCount >= 5) {
                     arg0->field003 = arg0->field003 | 1;
@@ -1267,7 +1267,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 98.39% (fuzzy)
+ * @note Match: 98.40% (fuzzy)
  *
  * The Shop screen's (game state 5) second per-frame draw helper - called
  * from UpdateShopState (game/ShopStateUpdate.c) as `DrawShopGlowPanelsAndReadouts(ctx)`
@@ -1496,7 +1496,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
      * "category" label itself is still unconfirmed. */
     xPos = 0x79;
     for (i = 0; i < 3; i++) {
-        u8 raw = ((u8 *) g_currentSaveSlot)[0x1E + i];
+        u8 raw = g_currentSaveSlot->itemCounts[i];
         s32 tens = raw / 10;
         s32 ones = raw % 10;
         if (tens != 0) {
@@ -1512,7 +1512,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
 /**
  * @note Address: 0x8006631C
  * @note Size: 0x1CC
- * @note Match: 86.97% (fuzzy)
+ * @note Match: 86.92% (fuzzy)
  *
  * The Shop screen's (game state 5) third per-frame draw helper - called
  * from UpdateShopState (game/ShopStateUpdate.c) as
@@ -1577,7 +1577,7 @@ void DrawShopGridBadges(ShopState *ctx) {
                       (s32) ctx->cursorY);
 
     for (i = 0; i < 3; i++) {
-        if (((u8 *) g_currentSaveSlot)[0x1E + i] != 0) {
+        if (g_currentSaveSlot->itemCounts[i] != 0) {
             f32 yBaseline = (f32) (0x4C + i * 0x61);
             f32 itemX = ctx->counterOffsetX[i];
             f32 itemY = ctx->counterOffsetY[i];
@@ -1588,7 +1588,7 @@ void DrawShopGridBadges(ShopState *ctx) {
     }
 
     for (i = 0; i < 5; i++) {
-        u8 badge = ((u8 *) g_currentSaveSlot)[0x19 + i];
+        u8 badge = g_currentSaveSlot->stockedItems[i];
         if (badge != 0) {
             f32 yBaseline = (f32) (0x42 + i * 0x3D);
             f32 itemX = ctx->stockOffsetX[i];
@@ -1846,13 +1846,13 @@ void InitShopState(void) {
     ctx->money = saveSlot->money;
     ctx->items[0].kind = 1;
     ctx->items[0].price = 0x3E8;
-    ctx->items[0].count = M2C_FIELD(saveSlot, u8 *, 0x1F);
+    ctx->items[0].count = saveSlot->itemCounts[1];
     ctx->items[1].kind = 0;
     ctx->items[1].price = 0x1F4;
-    ctx->items[1].count = M2C_FIELD(saveSlot, u8 *, 0x1E);
+    ctx->items[1].count = saveSlot->itemCounts[0];
     ctx->items[2].kind = 2;
     ctx->items[2].price = 0x12C;
-    ctx->items[2].count = M2C_FIELD(saveSlot, u8 *, 0x20);
+    ctx->items[2].count = saveSlot->itemCounts[2];
     ctx->field003 = 0;
 
     unlockStreak = ctx->stockCount;

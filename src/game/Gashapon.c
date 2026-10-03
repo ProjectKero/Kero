@@ -1007,10 +1007,10 @@ static inline u8 PickCommonGashaponPrize(SaveSlotData *save) {
             return 5;
         }
         if (roll < 0xCCCD) {
-            if (save->keyProgress[1] == 0 && save->unk6 != 2 && save->companionPresets[0] != 2 && save->companionPresets[1] != 2) {
+            if (save->keyProgress[1] == 0 && save->partyFrogs[0] != 2 && save->partyFrogs[1] != 2 && save->partyFrogs[2] != 2) {
                 return 18;
             }
-        } else if (save->keyProgress[2] == 0 && save->unk6 != 3 && save->companionPresets[0] != 3 && save->companionPresets[1] != 3) {
+        } else if (save->keyProgress[2] == 0 && save->partyFrogs[0] != 3 && save->partyFrogs[1] != 3 && save->partyFrogs[2] != 3) {
             return 19;
         }
     }

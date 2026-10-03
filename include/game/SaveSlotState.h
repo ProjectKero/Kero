@@ -31,18 +31,21 @@ typedef struct SaveSlotData {
                    * slot-select screen's own occupied/empty check (game/
                    * SaveSlotSelectDraw.c's DrawSaveSlotBox). */
     u8 pad02[0x6 - 0x2];
-    u8 unk6; /* +0x6 - when nonzero, one more than the player's
-              * LevelTransitionPlayer.field2 in Champion mode */
-    u8 companionPresets[2]; /* +0x7 - two more frog presets, each one more than
-                             * its lbl_80168990 index (0 = none); SpawnLevelPlayer
-                             * spawns them beside the player's own frog */
+    u8 partyFrogs[3]; /* +0x6 - the frogs taken into a level (the Picwick party), each
+                       * one more than its lbl_80168990 index (0 = none): [0] the
+                       * player's own (LevelTransitionPlayer.field2 in Champion mode),
+                       * [1]/[2] the companions SpawnLevelPlayer spawns beside it */
     u8 keyProgress[0xF]; /* +0x09 - a per-key byte table, set to 1/3 by
                           * OpSetUnlockRecordFlag1/3 and counted past 2 by
                           * OpAdvanceKeyProgress */
     u8 pad18;
-    u8 look[5]; /* +0x19 - the player's customization bytes, copied from its
-                 * LevelTransitionPlayer record (+0x71..+0x75) on leaving a level (CopyPlayerCustomization) */
-    u8 pad1E[0x3A - 0x1E];
+    u8 stockedItems[5]; /* +0x19 - the items taken into a level, item + 1 (0 for an
+                         * empty slot); copied back from the LevelTransitionPlayer
+                         * record (+0x71..+0x75) on leaving it (CopyPlayerCustomization) */
+    u8 itemCounts[20];  /* +0x1E - the items held, by item; GetItemPurchaseCount adds the stocked ones */
+    u8 bottleCaps[7];   /* +0x32 - a bit per Bottle Cap collected (50); the first ones
+                         * also unlock Vs characters and frogs */
+    u8 pad39;
     u8 progress; /* +0x3A - courses list on the world hub once this reaches
                   * their WorldHubCourse.requiredProgress */
     u8 clearedCourses[3]; /* +0x3B - bit per g_worldHubCourses entry */

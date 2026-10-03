@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-s32 GetItemPurchaseCount(void *state, s32 index);
+struct SaveSlotData;
+
+s32 GetItemPurchaseCount(struct SaveSlotData *save, s32 item);
 
 #endif

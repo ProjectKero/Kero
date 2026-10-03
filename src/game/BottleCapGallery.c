@@ -993,7 +993,7 @@ void ExitBottleCapState(void) {
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
- * @note Match: 94.17% (fuzzy)
+ * @note Match: 94.47% (fuzzy)
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
@@ -1036,7 +1036,7 @@ void ExitBottleCapState(void) {
  */
 void InitBottleCapState(void) {
     Scene *scene = g_scene;
-    void *saveSlot = g_currentSaveSlot;
+    SaveSlotData *saveSlot = g_currentSaveSlot;
     BottleCapGallery *state;
     u8 unlockedCount;
     s32 i;
@@ -1062,7 +1062,7 @@ void InitBottleCapState(void) {
         for (i = 0; i < 0x32; i++, slot++) {
             Actor *model;
 
-            if (*(u8 *) ((u8 *) saveSlot + (i >> 3) + 0x32) & (1 << (i & 7))) {
+            if (saveSlot->bottleCaps[i >> 3] & (1 << (i & 7))) {
                 slot->unlocked = 1;
                 unlockedCount += 1;
             }

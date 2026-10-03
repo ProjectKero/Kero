@@ -2202,11 +2202,11 @@ void CopyPlayerCustomization(void *ctx) {
     case 3:
     case 7:
         if (found != NULL) {
-            slot->look[0] = found[0x71];
-            slot->look[1] = found[0x72];
-            slot->look[2] = found[0x73];
-            slot->look[3] = found[0x74];
-            slot->look[4] = found[0x75];
+            slot->stockedItems[0] = found[0x71];
+            slot->stockedItems[1] = found[0x72];
+            slot->stockedItems[2] = found[0x73];
+            slot->stockedItems[3] = found[0x74];
+            slot->stockedItems[4] = found[0x75];
         }
         break;
     }
@@ -2258,14 +2258,14 @@ void InitThrowResultScreen(void *sub) {
     case 1:
     case 3:
         if (freeRecord != NULL) {
-            freeRecord[0x71] = slot->look[0];
-            freeRecord[0x72] = slot->look[1];
-            freeRecord[0x73] = slot->look[2];
-            freeRecord[0x74] = slot->look[3];
-            freeRecord[0x75] = slot->look[4];
-            freeRecord[0x78] = slot->unk6;
-            freeRecord[0x79] = slot->companionPresets[0];
-            freeRecord[0x7A] = slot->companionPresets[1];
+            freeRecord[0x71] = slot->stockedItems[0];
+            freeRecord[0x72] = slot->stockedItems[1];
+            freeRecord[0x73] = slot->stockedItems[2];
+            freeRecord[0x74] = slot->stockedItems[3];
+            freeRecord[0x75] = slot->stockedItems[4];
+            freeRecord[0x78] = slot->partyFrogs[0];
+            freeRecord[0x79] = slot->partyFrogs[1];
+            freeRecord[0x7A] = slot->partyFrogs[2];
         }
         break;
     }

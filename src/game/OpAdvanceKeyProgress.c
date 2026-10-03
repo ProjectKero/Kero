@@ -29,13 +29,13 @@ void OpAdvanceKeyProgress(ActorEventRecord *record, void *stack) {
     s32 i;
     s32 k;
 
-    if (slot->unk6 != 0) {
+    if (slot->partyFrogs[0] != 0) {
         count++;
     }
-    if (slot->companionPresets[0] != 0) {
+    if (slot->partyFrogs[1] != 0) {
         count++;
     }
-    if (slot->companionPresets[1] != 0) {
+    if (slot->partyFrogs[2] != 0) {
         count++;
     }
 

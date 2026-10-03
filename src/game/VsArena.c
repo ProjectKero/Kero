@@ -2163,23 +2163,23 @@ void ExitVsArenaState(void) {
 
             v = (state->pickedCount[i] < 1) ? 0 : state->pickedItems[i][0] + 1;
             dest->throwOutcomeCode[0] = v;
-            slot->look[0] = v;
+            slot->stockedItems[0] = v;
 
             v = (state->pickedCount[i] < 2) ? 0 : state->pickedItems[i][1] + 1;
             dest->throwOutcomeCode[1] = v;
-            slot->look[1] = v;
+            slot->stockedItems[1] = v;
 
             v = (state->pickedCount[i] < 3) ? 0 : state->pickedItems[i][2] + 1;
             dest->throwOutcomeCode[2] = v;
-            slot->look[2] = v;
+            slot->stockedItems[2] = v;
 
             v = (state->pickedCount[i] < 4) ? 0 : state->pickedItems[i][3] + 1;
             dest->throwOutcomeCode[3] = v;
-            slot->look[3] = v;
+            slot->stockedItems[3] = v;
 
             v = (state->pickedCount[i] < 5) ? 0 : state->pickedItems[i][4] + 1;
             dest->throwOutcomeCode[4] = v;
-            slot->look[4] = v;
+            slot->stockedItems[4] = v;
 
             dest->id = state->characterCursor[i];
             dest->field2 = state->frogCursor[i];
@@ -2187,9 +2187,9 @@ void ExitVsArenaState(void) {
             v = state->playerPadSlot[i];
             dest->field8 = (v > 4) ? 0 : v;
 
-            slot->unk6 = dest->field2 + 1;
-            slot->companionPresets[0] = 0;
-            slot->companionPresets[1] = 0;
+            slot->partyFrogs[0] = dest->field2 + 1;
+            slot->partyFrogs[1] = 0;
+            slot->partyFrogs[2] = 0;
 
             dest->fieldA = state->doneMenuCursor[i];
         }
@@ -2336,46 +2336,46 @@ void InitVsArenaState(void) {
     state->unkA0[3] = 30.0f * MTRandomFloat() + 10.0f;
 
     state->availableCharacterMask = 0xF;
-    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x08) {
+    if (saveSlot->bottleCaps[0] & 0x08) {
         state->availableCharacterMask |= 0x10;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x10) {
+    if (saveSlot->bottleCaps[0] & 0x10) {
         state->availableCharacterMask |= 0x20;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x20) {
+    if (saveSlot->bottleCaps[0] & 0x20) {
         state->availableCharacterMask |= 0x40;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x10) {
+    if (saveSlot->bottleCaps[1] & 0x10) {
         state->availableCharacterMask |= 0x80;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x20) {
+    if (saveSlot->bottleCaps[1] & 0x20) {
         state->availableCharacterMask |= 0x100;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x40) {
+    if (saveSlot->bottleCaps[1] & 0x40) {
         state->availableCharacterMask |= 0x200;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x80) {
+    if (saveSlot->bottleCaps[1] & 0x80) {
         state->availableCharacterMask |= 0x400;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x01) {
+    if (saveSlot->bottleCaps[1] & 0x01) {
         state->availableCharacterMask |= 0x800;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x02) {
+    if (saveSlot->bottleCaps[1] & 0x02) {
         state->availableCharacterMask |= 0x1000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x04) {
+    if (saveSlot->bottleCaps[1] & 0x04) {
         state->availableCharacterMask |= 0x2000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x08) {
+    if (saveSlot->bottleCaps[1] & 0x08) {
         state->availableCharacterMask |= 0x4000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x40) {
+    if (saveSlot->bottleCaps[0] & 0x40) {
         state->availableCharacterMask |= 0x8000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x80) {
+    if (saveSlot->bottleCaps[0] & 0x80) {
         state->availableCharacterMask |= 0x10000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
+    if (saveSlot->bottleCaps[2] & 0x01) {
         state->availableCharacterMask |= 0x20000;
     }
     if (saveSlot->unlockMask & 0x20) {
@@ -2383,31 +2383,31 @@ void InitVsArenaState(void) {
     }
 
     state->availableFrogMask = 0xF;
-    saveFlags32 = *(u8 *) ((u8 *) saveSlot + 0x32);
+    saveFlags32 = saveSlot->bottleCaps[0];
     if ((saveFlags32 & 0x10) || (saveFlags32 & 0x20)) {
         state->availableFrogMask |= 0x10;
     }
-    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    saveFlags33 = saveSlot->bottleCaps[1];
     if ((saveFlags33 & 0x10) || (saveFlags33 & 0x20)) {
         state->availableFrogMask |= 0x20;
     }
-    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    saveFlags33 = saveSlot->bottleCaps[1];
     if ((saveFlags33 & 0x40) || (saveFlags33 & 0x80)) {
         state->availableFrogMask |= 0x40;
     }
-    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    saveFlags33 = saveSlot->bottleCaps[1];
     if ((saveFlags33 & 0x01) || (saveFlags33 & 0x02)) {
         state->availableFrogMask |= 0x80;
     }
-    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    saveFlags33 = saveSlot->bottleCaps[1];
     if ((saveFlags33 & 0x04) || (saveFlags33 & 0x08)) {
         state->availableFrogMask |= 0x100;
     }
-    saveFlags32 = *(u8 *) ((u8 *) saveSlot + 0x32);
+    saveFlags32 = saveSlot->bottleCaps[0];
     if ((saveFlags32 & 0x40) || (saveFlags32 & 0x80)) {
         state->availableFrogMask |= 0x200;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
+    if (saveSlot->bottleCaps[2] & 0x01) {
         state->availableFrogMask |= 0x400;
     }
     saveFlags7C = saveSlot->unlockMask;

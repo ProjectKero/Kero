@@ -38,7 +38,7 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
     params->playerCount = 1;
     params->players[0].id = 0;
     params->players[0].field2 = 0;
-    variant = g_currentSaveSlot->unk6;
+    variant = g_currentSaveSlot->partyFrogs[0];
     if (variant != 0) {
         params->players[0].field2 = variant - 1;
     }

@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8002A9B4
  * @note Size: 0x140
- * @note Match: 99.19% (fuzzy)
+ * @note Match: 99.31% (fuzzy)
  *
  * Entry 351 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Decompiled via m2c
@@ -75,24 +75,26 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
          * verbatim (kero_branch_duplication_pattern) - an actual call
          * to that function compiles as a real `bl` (not inlined),
          * too small; duplicated inline instead. */
-        u8 *state = (u8 *) g_currentSaveSlot;
+        SaveSlotData *state = g_currentSaveSlot;
         if (itemId == 0) {
             return;
         }
         if (GetItemPurchaseCount(state, itemId - 1) < 0x63) {
-            state[itemId + 0x1D]++;
+            state->itemCounts[itemId - 1]++;
         }
     } else {
         PlayerRecord *player = &((PlayerRecord *) g_levelData)[argStack[-2]];
-        u8 *state = (u8 *) g_currentSaveSlot;
+        SaveSlotData *state = g_currentSaveSlot;
         s32 i;
         s32 count;
         u8 *sub = (u8 *) player + 0x14; /* real disasm computes this partial offset once
                                           * and reuses it for both field0x17 (sub+3) and
                                           * field0x85 (sub+0x71) below. */
 
+        /* Retail compares the first five item counts here, where the
+         * stocked items (stockedItems) would make sense. */
         for (i = count = 0; i < 5; i++) {
-            if (state[i + 0x1E] == itemId) {
+            if (state->itemCounts[i] == itemId) {
                 count++;
             }
         }
@@ -100,7 +102,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
         for (i = 0; i < 5; i++) {
             if (sub[i + 0x71] == 0) {
                 if (GetItemPurchaseCount(state, itemId - 1) > 0x63 - count) {
-                    state[itemId + 0x1D] = 0x63 - count;
+                    state->itemCounts[itemId - 1] = 0x63 - count;
                 }
                 sub[i + 0x71] = (u8) itemId;
                 return;
@@ -112,7 +114,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
                 return;
             }
             if (GetItemPurchaseCount(state, itemId - 1) < 0x63) {
-                state[itemId + 0x1D]++;
+                state->itemCounts[itemId - 1]++;
             }
         }
     }
@@ -132,12 +134,12 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
  */
 void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *state = (u8 *) g_currentSaveSlot;
+    SaveSlotData *state = g_currentSaveSlot;
     s32 index = argStack[-1];
 
     if (index != 0) {
         if (GetItemPurchaseCount(state, index - 1) < 0x63) {
-            state[index + 0x1D]++;
+            state->itemCounts[index - 1]++;
         }
     }
 }

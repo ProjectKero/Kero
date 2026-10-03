@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GetItemPurchaseCount.h"
+#include "game/SaveSlotState.h"
 
 /**
  * @note Address: 0x8006E3DC
@@ -34,24 +35,23 @@
  * two swapped) - a pure register-allocation tiebreak, not chased
  * further given the size.
  */
-s32 GetItemPurchaseCount(void *state, s32 index) {
-    u8 *s = (u8 *) state;
-    s32 target = index + 1;
-    s32 count = s[index + 0x1E];
+s32 GetItemPurchaseCount(SaveSlotData *save, s32 item) {
+    s32 target = item + 1;
+    s32 count = save->itemCounts[item];
 
-    if (target == s[0x19]) {
+    if (target == save->stockedItems[0]) {
         count++;
     }
-    if (target == s[0x1A]) {
+    if (target == save->stockedItems[1]) {
         count++;
     }
-    if (target == s[0x1B]) {
+    if (target == save->stockedItems[2]) {
         count++;
     }
-    if (target == s[0x1C]) {
+    if (target == save->stockedItems[3]) {
         count++;
     }
-    if (target == s[0x1D]) {
+    if (target == save->stockedItems[4]) {
         count++;
     }
 

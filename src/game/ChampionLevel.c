@@ -1963,8 +1963,8 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
     rec->frogs[2] = NULL;
     if ((ctx[0x85F1] == 0 || ctx[0x85F1] == 1 || ctx[0x85F1] == 3) && entry->id == 0) {
         rec->frogs[0] = rec->frog;
-        SpawnCompanionFrog(&rec->frogs[1], g_currentSaveSlot->companionPresets[0]);
-        SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->companionPresets[1]);
+        SpawnCompanionFrog(&rec->frogs[1], g_currentSaveSlot->partyFrogs[1]);
+        SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->partyFrogs[2]);
     }
 
     if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, lbl_80143670)) != NULL) {

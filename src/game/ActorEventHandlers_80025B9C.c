@@ -5482,15 +5482,15 @@ void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
     s32 raw = stack[-1];
     key = raw + 1;
 
-    if (slot->unk6 == key) {
+    if (slot->partyFrogs[0] == key) {
         dest->result = 3;
         return;
     }
-    if (slot->companionPresets[0] == key) {
+    if (slot->partyFrogs[1] == key) {
         dest->result = 3;
         return;
     }
-    if (slot->companionPresets[1] == key) {
+    if (slot->partyFrogs[2] == key) {
         dest->result = 3;
         return;
     }

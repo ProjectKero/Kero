@@ -2340,7 +2340,7 @@ void ExitVsSetupState(void) {
  */
 void InitVsSetupState(void) {
     VsSetupStateRodata *table = &lbl_8014A740;
-    void *saveSlot = g_currentSaveSlot;
+    SaveSlotData *saveSlot = g_currentSaveSlot;
     Scene *scene = g_scene;
     VsSetupWizard *w;
     AlignedMtx44 unusedMtx;
@@ -2383,75 +2383,75 @@ void InitVsSetupState(void) {
 
     w->phase = 1;
     w->unlockedItems = 0xF;
-    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x08) {
+    if (saveSlot->bottleCaps[0] & 0x08) {
         w->unlockedItems |= 0x10;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x10) {
+    if (saveSlot->bottleCaps[0] & 0x10) {
         w->unlockedItems |= 0x20;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x20) {
+    if (saveSlot->bottleCaps[0] & 0x20) {
         w->unlockedItems |= 0x40;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x10) {
+    if (saveSlot->bottleCaps[1] & 0x10) {
         w->unlockedItems |= 0x80;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x20) {
+    if (saveSlot->bottleCaps[1] & 0x20) {
         w->unlockedItems |= 0x100;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x40) {
+    if (saveSlot->bottleCaps[1] & 0x40) {
         w->unlockedItems |= 0x200;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x80) {
+    if (saveSlot->bottleCaps[1] & 0x80) {
         w->unlockedItems |= 0x400;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x01) {
+    if (saveSlot->bottleCaps[1] & 0x01) {
         w->unlockedItems |= 0x800;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x02) {
+    if (saveSlot->bottleCaps[1] & 0x02) {
         w->unlockedItems |= 0x1000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x04) {
+    if (saveSlot->bottleCaps[1] & 0x04) {
         w->unlockedItems |= 0x2000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x08) {
+    if (saveSlot->bottleCaps[1] & 0x08) {
         w->unlockedItems |= 0x4000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x40) {
+    if (saveSlot->bottleCaps[0] & 0x40) {
         w->unlockedItems |= 0x8000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x80) {
+    if (saveSlot->bottleCaps[0] & 0x80) {
         w->unlockedItems |= 0x10000;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
+    if (saveSlot->bottleCaps[2] & 0x01) {
         w->unlockedItems |= 0x20000;
     }
 
     w->unlockedGroups = 0xF;
-    saveFlags32 = *(u8 *) ((u8 *) saveSlot + 0x32);
+    saveFlags32 = saveSlot->bottleCaps[0];
     if ((saveFlags32 & 0x10) || (saveFlags32 & 0x20)) {
         w->unlockedGroups |= 0x10;
     }
-    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    saveFlags33 = saveSlot->bottleCaps[1];
     if ((saveFlags33 & 0x10) || (saveFlags33 & 0x20)) {
         w->unlockedGroups |= 0x20;
     }
-    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    saveFlags33 = saveSlot->bottleCaps[1];
     if ((saveFlags33 & 0x40) || (saveFlags33 & 0x80)) {
         w->unlockedGroups |= 0x40;
     }
-    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    saveFlags33 = saveSlot->bottleCaps[1];
     if ((saveFlags33 & 0x01) || (saveFlags33 & 0x02)) {
         w->unlockedGroups |= 0x80;
     }
-    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    saveFlags33 = saveSlot->bottleCaps[1];
     if ((saveFlags33 & 0x04) || (saveFlags33 & 0x08)) {
         w->unlockedGroups |= 0x100;
     }
-    saveFlags32 = *(u8 *) ((u8 *) saveSlot + 0x32);
+    saveFlags32 = saveSlot->bottleCaps[0];
     if ((saveFlags32 & 0x40) || (saveFlags32 & 0x80)) {
         w->unlockedGroups |= 0x200;
     }
-    if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
+    if (saveSlot->bottleCaps[2] & 0x01) {
         w->unlockedGroups |= 0x400;
     }
 
