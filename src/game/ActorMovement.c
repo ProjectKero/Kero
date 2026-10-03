@@ -3107,7 +3107,7 @@ void UpdateCorridorFollowDelayedMovementState(void *arg0, void *arg1, f32 farg0)
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 85.70% (fuzzy)
+ * @note Match: 86.01% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -3532,7 +3532,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 node = *(u8 **) (arr + 0x14) + cursor * 0xC;
 
                 if (*(u32 *) (obj + 0) & 4) {
-                    if (*(f32 *) (node + 4) == *(f32 *) (self + 0x3c)) {
+                    if (*(f32 *) (node + 4) <= *(f32 *) (self + 0x3c)) {
                         *(u32 *) (obj + 0) = (*(u32 *) (obj + 0) & ~4) | 1;
                     }
                 }
@@ -3673,7 +3673,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         s32 kind = FindGroundHeight(arg0, arg1, &hitOut);
         switch (kind) {
         case 0:
-            if (*(f32 *) ((u8 *) g_scene->field0x1C + 0x364) == lbl_8029CB74) {
+            if (*(f32 *) ((u8 *) g_scene->field0x1C + 0x364) >= lbl_8029CB74) {
                 *(u32 *) (obj + 0) |= 2;
                 return;
             }
@@ -4207,7 +4207,7 @@ void UpdateTexturedSurfaceRollMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 92.44% (fuzzy)
+ * @note Match: 92.23% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -4579,7 +4579,7 @@ tail:
                     if (TestVerticalProbeVsActor(hitNode, arg0, rangeMin, rangeOut, lbl_8029CAE4) != 0) {
                         f32 span = *(f32 *) (hitNode + 0x30) + *(f32 *) (hitNode + 0x3c);
 
-                        if (rangeMin[1] == span - lbl_8029CAF0 && rangeMin[1] < lbl_8029CAF0 + span) {
+                        if (rangeMin[1] >= span - lbl_8029CAF0 && rangeMin[1] < lbl_8029CAF0 + span) {
                             *(void **) (obj + 8) = hitNode;
                             {
                                 u8 *hit = *(u8 **) (obj + 8);
@@ -5985,7 +5985,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 91.01% (fuzzy)
+ * @note Match: 91.19% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -6049,7 +6049,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 node = nodeArr + cursor * 0xC;
 
                 if (*(s32 *) (obj + 0) & 4) {
-                    if (*(f32 *) (node + 4) == *(f32 *) (self + 0x3C)) {
+                    if (*(f32 *) (node + 4) <= *(f32 *) (self + 0x3C)) {
                         *(s32 *) (obj + 0) = (*(s32 *) (obj + 0) & ~4) | 1;
                     }
                 }
@@ -6323,7 +6323,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 92.43% (fuzzy)
+ * @note Match: 92.61% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -6411,7 +6411,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
             node = nodeArr + cursor * 0xC;
 
             if (*(s32 *) (obj + 0) & 4) {
-                if (*(f32 *) (node + 4) == *(f32 *) (self + 0x3C)) {
+                if (*(f32 *) (node + 4) <= *(f32 *) (self + 0x3C)) {
                     *(s32 *) (obj + 0) = (*(s32 *) (obj + 0) & ~4) | 1;
                 }
             }
@@ -6755,7 +6755,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 92.04% (fuzzy)
+ * @note Match: 92.13% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -7060,7 +7060,7 @@ finish_hit_reaction:
                 node = nodeArr + cursor * 0xC;
 
                 if (*(s32 *) (obj + 0) & 4) {
-                    if (*(f32 *) (node + 4) == *(f32 *) (self + 0x3C)) {
+                    if (*(f32 *) (node + 4) <= *(f32 *) (self + 0x3C)) {
                         *(s32 *) (obj + 0) = (*(s32 *) (obj + 0) & ~4) | 1;
                     }
                 }
