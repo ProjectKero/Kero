@@ -43,6 +43,9 @@
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ResourceSlotTable.h"
 #include "game/ResetResourceRecordManager.h"
+#include "game/Nop_800B9C20.h"
+#include "game/Nop_800B9C24.h"
+#include "game/Nop_800B9C28.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -50,6 +53,19 @@
 #define ASM
 #endif
 
+
+WidgetGlyphDrawFn g_widgetGlyphDrawFns[4] = {
+    DrawWidgetGlyphGrid,
+    Nop_800B9C28,
+    Nop_800B9C24,
+    Nop_800B9C20,
+};
+
+BoxMeshTileUV g_widgetBoxMeshTiles[9] = {
+    { 0x0000, 0x0000 }, { 0x0800, 0x0000 }, { 0x1000, 0x0000 },
+    { 0x0000, 0x1000 }, { 0x0800, 0x1000 }, { 0x1000, 0x1000 },
+    { 0x0000, 0x2000 }, { 0x0800, 0x2000 }, { 0x1000, 0x2000 },
+};
 
 /**
  * @note Address: 0x800B9C2C

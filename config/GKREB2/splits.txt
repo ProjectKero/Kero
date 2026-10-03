@@ -2099,7 +2099,7 @@ game/PoolNodeReleaseHook.c:
 	.data       start:0x8024FD6C end:0x8024FD98
 
 game/sweep_data/sweep_data_8024B138_2.c:
-	.data       start:0x8024FD98 end:0x80250238
+	.data       start:0x8024FD98 end:0x8024FFF0
 
 game/InitActorFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B2058
@@ -2365,7 +2365,11 @@ game/NopCluster_800B9C20.c:
 
 game/WidgetRecords.c:
 	.text       start:0x800B9C2C end:0x800BB8B4
+	.data       start:0x8024FFF0 end:0x802500B0
 	.sdata2     start:0x8029EDA0 end:0x8029EDE0
+
+game/sweep_data/sweep_data_802500B0.c:
+	.data       start:0x802500B0 end:0x80250238
 
 game/Nop_800BB8B4.c:
 	.text       start:0x800BB8B4 end:0x800BB8B8
