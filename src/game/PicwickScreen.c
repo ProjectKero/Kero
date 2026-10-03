@@ -2709,18 +2709,14 @@ void InitPicwickState(void) {
     {
     f32 origin = 1.0f;
     for (i = 0; i < 13; i++) {
-        dstA = &state->frogX[i];
-        dstB = &state->frogY[i];
-        dstC = &state->frogScale[i];
-
         v = (f32) g_picwickLayout.frogs[i].x;
-        dstA[0].target = v;
-        dstA[0].current = v;
+        state->frogX[i].target = v;
+        state->frogX[i].current = v;
         v = (f32) g_picwickLayout.frogs[i].y;
-        dstB[0].target = v;
-        dstB[0].current = v;
-        dstC[0].target = origin;
-        dstC[0].current = origin;
+        state->frogY[i].target = v;
+        state->frogY[i].current = v;
+        state->frogScale[i].target = origin;
+        state->frogScale[i].current = origin;
     }
     }
 
