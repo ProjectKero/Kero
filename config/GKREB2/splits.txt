@@ -559,38 +559,9 @@ game/InitCtxSubtypeAndAllocExtraData.c:
 	.text       start:0x8003E6B8 end:0x8003E8FC
 	.data       start:0x801680D8 end:0x801684D8
 
-game/DrawChampionAimRibbon.c:
-	.text       start:0x8003E8FC end:0x8003ED64
-
-game/CollectSweepHits.c:
-	.text       start:0x8003ED64 end:0x8003F12C
-
-game/CompareSweepContacts.c:
-	.text       start:0x8003F12C end:0x8003F13C
-
-game/CollectNodeSweepContacts.c:
-	.text       start:0x8003F13C end:0x800401F4
-
-game/NarrowSortedRange.c:
-	.text       start:0x800401F4 end:0x800403BC
-
-game/SegmentHitsPolygon.c:
-	.text       start:0x800403BC end:0x80040644
-
-game/CollectSweepPathNodes.c:
-	.text       start:0x80040644 end:0x80040A14
-
-game/NodeTouchesSweepPath.c:
-	.text       start:0x80040A14 end:0x80040FEC
-
-game/SimulateProjectileLanding.c:
-	.text       start:0x80040FEC end:0x80041610
-
-game/FindProjectileGroundHits.c:
-	.text       start:0x80041610 end:0x80041998
-
-game/CalcProjectileRange.c:
-	.text       start:0x80041998 end:0x80041B08
+game/ProjectileSweep.c:
+	.text       start:0x8003E8FC end:0x80041B08
+	.sdata2     start:0x8029D278 end:0x8029D2C8
 
 game/ActorCode08.c:
 	.text       start:0x80041B08 end:0x80042700

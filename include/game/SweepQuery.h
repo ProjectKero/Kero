@@ -29,8 +29,6 @@ typedef struct SweepQuery {
 } SweepQuery;
 
 extern SweepQuery g_sweepQuery;
-extern const f32 kSweepFltMax;    /* FLT_MAX: seeds a minimum */
-extern const f32 kSweepNegFltMax; /* -FLT_MAX: seeds a maximum */
 
 /* Sets `frameCorners` to the eight corners of the box `frameMin`..`frameMax`
  * in the query frame, top face first. */

@@ -808,14 +808,7 @@ config.libs = [
             Object(NonMatching, "game/InitActorCode07.c"),
             Object(NonMatching, "game/DrawParticleLines.c"),
             Object(NonMatching, "game/QuadParticleEmitters.c"),
-            Object(NonMatching, "game/CollectNodeSweepContacts.c"),
-            Object(Matching, "game/NarrowSortedRange.c"),
-            Object(NonMatching, "game/SegmentHitsPolygon.c"),  # SegmentHitsPolygon (0x800403BC, size 0x288): a line segment against a convex planar polygon.
-            Object(NonMatching, "game/CollectSweepPathNodes.c"),  # CollectSweepPathNodes (0x80040644, size 0x3D0): the nodes a motion sweep path touches.
-            Object(NonMatching, "game/NodeTouchesSweepPath.c"),  # NodeTouchesSweepPath (0x80040A14, size 0x5D8): whether a collision node touches the stretch of a swept path beside it.
-            Object(NonMatching, "game/SimulateProjectileLanding.c"),  # SimulateProjectileLanding (0x80040FEC, size 0x624): marches a projectile arc to where it lands.
-            Object(NonMatching, "game/FindProjectileGroundHits.c"),  # FindProjectileGroundHits (0x80041610, size 0x388): marches a projectile arc and reports the steps that reach the ground.
-            Object(Matching, "game/CalcProjectileRange.c"),
+            Object(NonMatching, "game/ProjectileSweep.c"),
             Object(NonMatching, "game/ActorCode08.c"),
             Object(NonMatching, "game/ActorCode09.c"),
             Object(Matching, "game/WorldHubPauseMenu.c"),
@@ -1235,9 +1228,6 @@ config.libs = [
             Object(NonMatching, "game/MeshParticleBurst.c"),  # MeshParticleBurst: fused from TickMeshParticleBurst.c, SpawnMeshParticleBurstActor.c (address-contiguous 0x80039CD8-0x8003B5FC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/fn_8003B5FC.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
-            Object(NonMatching, "game/DrawChampionAimRibbon.c"),  # fn_8003E8FC (0x8003E8FC-0x8003ED64, size 0x468): previously an unclaimed auto-blob gap. Champion mode's shot-AIMING preview ribbon draw helper (user-confirmed: visible only while actively aiming, gone after the shot launches) - one of the 2 final "deferred, has real Gekko paired-single math" callees of game/LevelStateUpdate.c's own UpdateLevelState (see that file's own top comment). Draws a GX_TRIANGLESTRIP ribbon of count*2 vertices walking a point-history array backward, sampling a gradient color per point (still-unnamed fn_80141740), quantizing+fading it to RGBA bytes (same g_colorQuantizeScale255/GQR2 idiom as game/ActorEventHandlerCluster_8002866C.c's OpStoreQuantizedColorByFlag), and computing a per-point perpendicular-to-travel offset via cross(YAxis, delta) - the SAME real Gekko paired-single cross-product shuffle idiom as game/ComputeTriangleNormal.c (ps_merge10/ps_msub/ps_merge11/ps_merge01/ps_neg), hand-transcribed directly from disasm (m2c fails outright on this function's own dynamic stack-realignment prologue, same class as game/fn_80088198.c). See file's own top comment for the full derivation. NonMatching match (objdiff-cli) - every field/global/asm block verified correct via ground-truth disasm; remaining gap is register/stack-slot allocation around the GXPosition3f32/GXColor4u8 FIFO-write tails, not chased further given the size.
-            Object(Matching, "game/CollectSweepHits.c"),
-            Object(Matching, "game/CompareSweepContacts.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocActorWithBytes.c"),
             Object(NonMatching, "game/RenderSlotPose.c"),

@@ -40,10 +40,6 @@ typedef struct MotionSweep {
     SweepContact contacts[10]; /* +0x98 */
 } MotionSweep;
 
-extern const f32 kArcGravity;          /* -9.81f: the pull that bends an arc down, per second per second */
-extern const f32 kArcStepFine;         /* 1/120 s */
-extern const f32 kArcTerminalVelocity; /* -40.0f: the fastest an arc falls */
-extern const f32 kArcStep;             /* 1/30 s: the time between the points of an arc */
 
 /* The node flag a sweep sets on the nodes it touches or has contacts with, and clears before the next. */
 #define SWEEP_NODE_FLAG_CONTACT 0x80000
