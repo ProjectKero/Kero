@@ -491,38 +491,9 @@ game/MeshParticleBurst.c:
 game/fn_8003B5FC.c:
 	.text       start:0x8003B5FC end:0x8003B620
 
-game/StepTrailPool.c:
-	.text       start:0x8003B620 end:0x8003B7EC
-
-game/BuildWavePool.c:
-	.text       start:0x8003B7EC end:0x8003BC88
-
-game/DrawWavePool.c:
-	.text       start:0x8003BC88 end:0x8003C208
-
-game/StepWavePool.c:
-	.text       start:0x8003C208 end:0x8003C4A0
-
-game/TrailPoolParticles.c:
-	.text       start:0x8003C4A0 end:0x8003CAE0
-
-game/StepParticlePool.c:
-	.text       start:0x8003CAE0 end:0x8003CC90
-
-game/BuildRibbonPool.c:
-	.text       start:0x8003CC90 end:0x8003CEA4
-
-game/RibbonPoolParticles.c:
-	.text       start:0x8003CEA4 end:0x8003D7C4
-
-game/BuildNoisePool.c:
-	.text       start:0x8003D7C4 end:0x8003DC4C
-
-game/DrawNoisePool.c:
-	.text       start:0x8003DC4C end:0x8003E1BC
-
-game/StepNoisePool.c:
-	.text       start:0x8003E1BC end:0x8003E3D4
+game/ParticlePools.c:
+	.text       start:0x8003B620 end:0x8003E3D4
+	.sdata2     start:0x8029D210 end:0x8029D278
 
 game/fn_8003E3D4.c:
 	.text       start:0x8003E3D4 end:0x8003E43C

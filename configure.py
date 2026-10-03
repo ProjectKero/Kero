@@ -693,17 +693,7 @@ config.libs = [
             Object(NonMatching, "game/CardFileRecordScan.c"),  # ScanCardFileRecords: register assignment
             Object(Matching, "game/GetConfigFields0x38To0x64.c"),
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
-            Object(NonMatching, "game/StepTrailPool.c"),
-            Object(NonMatching, "game/BuildWavePool.c"),
-            Object(NonMatching, "game/DrawWavePool.c"),
-            Object(NonMatching, "game/StepWavePool.c"),
-            Object(NonMatching, "game/TrailPoolParticles.c"),
-            Object(Matching, "game/StepParticlePool.c"),
-            Object(NonMatching, "game/BuildRibbonPool.c"),
-            Object(NonMatching, "game/RibbonPoolParticles.c"),
-            Object(NonMatching, "game/BuildNoisePool.c"),
-            Object(NonMatching, "game/DrawNoisePool.c"),
-            Object(NonMatching, "game/StepNoisePool.c"),
+            Object(NonMatching, "game/ParticlePools.c"),
             Object(Matching, "game/fn_8003E3D4.c"),
             Object(Matching, "game/DispatchActorHit.c"),
             Object(NonMatching, "game/GetItemPurchaseCount.c"),  # previously fully-unclaimed, first-time decompile. ~16 real call sites - shop/inventory per-item quantity + reservation-slot counter. See file's own top comment.
