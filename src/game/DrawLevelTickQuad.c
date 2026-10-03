@@ -16,7 +16,17 @@
 #include "game/DrawLevelTickQuad.h"
 #include "game/DolphinRuntimeState.h"
 
-extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.c */
+
+/* TexturedRect[3]: disasm at 0x80066D00-0x80066D20 confirms this table is
+ * indexed by `slwi r5, r29, 4` (index*0x10) added to the table base, then
+ * passed to DrawQuadOffsetXY - a dynamically-indexed sibling of this file's
+ * many other TexturedRect atlas tables.
+ */
+TexturedRect lbl_8016BBF0[3] = {
+    { 0, 0, 64, 64, 0, 0, 8192, 8192 },
+    { 0, 0, 64, 64, 8192, 0, 16384, 8192 },
+    { 0, 0, 64, 64, 0, 8192, 8192, 16384 },
+};
 
 /**
  * @note Address: 0x80066AFC
