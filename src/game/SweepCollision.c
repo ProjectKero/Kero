@@ -3413,9 +3413,8 @@ static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hi
  * own local `record` scratch buffer was undersized (0x1c bytes) for what
  * this function actually writes into it (posA/posB at +0xb8..+0xcf).
  */
-s32 TestSegmentVsCapsuleNode(void *record, void *node) {
+s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     Actor *n = (Actor *) node;
-    u8 *rec = (u8 *) record;
     AlignedMtx44 mtx;
     f32 threshold;
     f32 topBand;
@@ -3425,36 +3424,36 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
     Vec hit;
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
-    TransformPoints(mtx.m, rec + 0xb8, rec + 0x28, 2);
+    TransformPoints(mtx.m, rec->transformedPoints, rec->srcPoints, 2);
 
     /* threshold/topBand deliberately read fresh here, AFTER the 2 setup
      * calls above, and posA/posB addressed directly off `rec` at every
      * use rather than through pointer locals, as retail does. */
-    threshold = *(f32 *) (rec + 4);
+    threshold = rec->threshold;
     topBand = n->extentMax.y - kCapBandSlack;
 
-    if (((*(f32 *) (rec + 0xc8) - threshold) > topBand && (*(f32 *) (rec + 0xbc) - threshold) > topBand) ||
-        ((*(f32 *) (rec + 0xc8) + threshold) < n->extentMin.y && (*(f32 *) (rec + 0xbc) + threshold) < n->extentMin.y)) {
+    if (((rec->transformedPoints[1].y - threshold) > topBand && (rec->transformedPoints[0].y - threshold) > topBand) ||
+        ((rec->transformedPoints[1].y + threshold) < n->extentMin.y && (rec->transformedPoints[0].y + threshold) < n->extentMin.y)) {
         return 0;
     }
 
-    SubVec(&delta, (Vec *) (rec + 0xc4), (Vec *) (rec + 0xb8));
+    SubVec(&delta, &rec->transformedPoints[1], &rec->transformedPoints[0]);
     radiusPlusThresh = g_scene->shapeTable->entries[n->shapeIndex].shape->radius + threshold;
 
     radiusSq = radiusPlusThresh * radiusPlusThresh;
 
-    if (CrossesCapPlane(kSegmentIntersectOne, -n->extentMax.y, &delta, (Vec *) (rec + 0xb8), &hit) &&
+    if (CrossesCapPlane(kSegmentIntersectOne, -n->extentMax.y, &delta, &rec->transformedPoints[0], &hit) &&
         (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
         return 1;
     }
 
-    if (CrossesCapPlane(kBottomCapNormalY, n->extentMin.y, &delta, (Vec *) (rec + 0xb8), &hit) &&
+    if (CrossesCapPlane(kBottomCapNormalY, n->extentMin.y, &delta, &rec->transformedPoints[0], &hit) &&
         (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
         return 1;
     }
 
-    if (DotVec((Vec *) (rec + 0xc4), (Vec *) (rec + 0xc4)) < radiusSq) {
-        f32 posBy = *(f32 *) (rec + 0xc8);
+    if (DotVec(&rec->transformedPoints[1], &rec->transformedPoints[1]) < radiusSq) {
+        f32 posBy = rec->transformedPoints[1].y;
 
         if (posBy <= n->extentMax.y && posBy >= n->extentMin.y) {
             return 1;
@@ -3509,9 +3508,8 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
  * Remaining gap: retail keeps fewer saved GPRs (stw r29-r31, no stmw) and
  * spills the last-vertex coordinates through the stack inside the edge loop.
  */
-s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
+s32 TestSegmentVsFaceNode(SweepQueryContext *rec, void *node, ShapeRecord *shape) {
     Actor *n = (Actor *) node;
-    u8 *rec = (u8 *) record;
     AlignedMtx44 mtx;
     Vec *vertices, *faceNormal;
     u16 *face;
@@ -3524,10 +3522,10 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
     }
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
-    TransformPoints(mtx.m, rec + 0xb8, rec + 0x28, 2);
-    SubVec((Vec *) (rec + 0xa0), (Vec *) (rec + 0xc4), (Vec *) (rec + 0xb8));
+    TransformPoints(mtx.m, rec->transformedPoints, rec->srcPoints, 2);
+    SubVec(&rec->delta, &rec->transformedPoints[1], &rec->transformedPoints[0]);
 
-    if (!ClipSegmentAgainstAabbPlanes(node, rec + 0xb8, rec + 0xc4)) {
+    if (!ClipSegmentAgainstAabbPlanes(node, rec->transformedPoints, &rec->transformedPoints[1])) {
         return 0;
     }
 
@@ -3545,16 +3543,16 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
         f32 dotA;
         s32 faceHit = 0;
 
-        SubVec(&delta, (Vec *) (rec + 0xb8), (Vec *) vtx0);
+        SubVec(&delta, &rec->transformedPoints[0], (Vec *) vtx0);
         dotA = DotVec(&delta, (Vec *) normal);
 
         if (!(dotA < kSegmentIntersectZero)) {
             f32 dotB;
 
-            SubVec(&delta, (Vec *) (rec + 0xc4), (Vec *) vtx0);
+            SubVec(&delta, &rec->transformedPoints[1], (Vec *) vtx0);
             dotB = DotVec(&delta, (Vec *) normal);
 
-            if (!(dotB > *(f32 *) (rec + 4))) {
+            if (!(dotB > rec->threshold)) {
                 f32 ax = fabsf(normal[0]);
                 f32 ay = fabsf(normal[1]);
                 f32 az = fabsf(normal[2]);
@@ -3565,7 +3563,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
                 f32 *lastVtx;
                 s32 j;
 
-                ScaleAddVec(&proj, (Vec *) normal, -dotB, (Vec *) (rec + 0xc4));
+                ScaleAddVec(&proj, (Vec *) normal, -dotB, &rec->transformedPoints[1]);
 
                 if (ax > ay) {
                     axis = (ax > az) ? 0 : 2;
@@ -3608,7 +3606,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
         }
 
         if (faceHit) {
-            *(void **) (rec + 8) = node;
+            rec->winnerNode = node;
             hit = 1;
         }
 
@@ -3627,9 +3625,9 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
  * Fills the shared segment record (self, threshold, the segment from
  * self's position at +0x38 to `pos`) that TestSegmentVsFaceNode and
  * TestSegmentVsCapsuleNode read, then:
- * - flag 0x80 (a face node): `TestSegmentVsFaceNode(record, node, NULL)`.
+ * - flag 0x80 (a face node): `TestSegmentVsFaceNode((SweepQueryContext *) record, node, NULL)`.
  * - a face mesh chain (`GetShapeTableFaceMeshes`): tests each
- *   mesh flagged 0x20 with `TestSegmentVsFaceNode(record, node, mesh)`,
+ *   mesh flagged 0x20 with `TestSegmentVsFaceNode((SweepQueryContext *) record, node, mesh)`,
  *   returning 1 on the first hit and 0 when none hits. Unlike
  *   PushSweepEndOutOfNode, a failed walk never falls through to the type tests.
  * - otherwise, by the 2-bit type in `flags`:
@@ -3638,13 +3636,14 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
  *     local position against the extents, padded by `threshold`.
  *   - 2 (sphere): `|node->pos - pos|^2 < (radius * node->scale.x +
  *     threshold)^2`, with `radius` the node's shape's.
- *   - 3 (capsule): `TestSegmentVsCapsuleNode(record, node)`.
+ *   - 3 (capsule): `TestSegmentVsCapsuleNode((SweepQueryContext *) record, node)`.
  */
 s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
     Actor *n = (Actor *) node;
     /* The full 0x160-byte record ResolveActorSweepCollision uses; retail's
      * 0x1C0-byte frame only fits that size, though this function touches
-     * no more than +0xCF of it. */
+     * no more than +0xCF of it. Filled through a byte view: as a
+     * SweepQueryContext the threshold store schedules earlier than retail's. */
     u8 record[0x160] __attribute__((aligned(4)));
     ShapeRecord *mesh;
 
@@ -3661,14 +3660,14 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
     *(f32 *) (record + 0x18) = kSegmentIntersectZero;
 
     if (n->flags & 0x80) {
-        return TestSegmentVsFaceNode(record, node, NULL);
+        return TestSegmentVsFaceNode((SweepQueryContext *) record, node, NULL);
     }
 
     mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, n->shapeIndex);
     if (mesh != NULL) {
         do {
             if ((mesh->flags & 0x20) &&
-                TestSegmentVsFaceNode(record, node, mesh) != 0) {
+                TestSegmentVsFaceNode((SweepQueryContext *) record, node, mesh) != 0) {
                 return 1;
             }
             mesh = mesh->faceMesh.next;
@@ -3696,7 +3695,7 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
             return 1;
         }
         case 3:
-            return TestSegmentVsCapsuleNode(record, node);
+            return TestSegmentVsCapsuleNode((SweepQueryContext *) record, node);
         case 2: {
             ShapeRecord *shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
             f32 distSq = SquareDistVec(&n->pos, (Vec *) (record + 0x34));
@@ -3724,12 +3723,6 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
  * @note Size: 0x348
  * @note Match: 73.83% (fuzzy)
  *
- * NonMatching (unchanged by this file's own fusion): prologue shape
- * itself differs (retail uses a plain fixed `stwu` frame, this compile
- * uses a dynamic stack-realignment prologue - `clrlwi`/`subfic`/`stwux`),
- * cascading through the whole function - already far from a close match,
- * not chased further.
- *
  * Collects every `Actor` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
  * record layout as `Actor` itself - `extentMin`@0x20/`extentMax`@0x2c/
@@ -3746,11 +3739,9 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
  * `actor`'s own node (pointer-identity self-exclusion) and any node with
  * `ACTOR_FLAG_TABLE_ENTRY` set.
  *
- * Populates a shared "record" scratch (same layout as the sibling
- * `TestSegmentVsFaceNode`/`TestSegmentVsCapsuleNode` callees expect: +0
- * self, +4 threshold, +8 winner-node out slot, +0x28/+0x34 the raw
- * world-space point pair `actor->pos`/`*pos`) once up front, then per
- * candidate:
+ * Fills a SweepQueryContext (the whole 0x160-byte record the segment
+ * tests take; an earlier cut reserved only 0xD0 bytes) once up front,
+ * then per candidate:
  *   - `ACTOR_FLAG_FACE` nodes: `TestSegmentVsFaceNode(record,
  *     node, NULL)` (uses `node`'s own shape).
  *   - otherwise, looks up `node`'s face mesh chain via
@@ -3780,9 +3771,8 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
  * `node`/`actor` are now real `Actor *`/offset-cast pointers per
  * this cluster's established conventions (see include/game/Actor.h).
  * The record's +0x10 delta (`*pos - actor->pos`) is cached up front, as the
- * sibling tests expect. NonMatching: the shape-kind switch follows retail's
- * block order (box, capsule, sphere); the remaining gap is register
- * allocation and the order of the box-overlap compares.
+ * sibling tests expect. NonMatching: register allocation, a frame 0x10
+ * bytes larger than retail's, and the order of the box-overlap compares.
  */
 Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     u8 *a = (u8 *) actor;
@@ -3792,7 +3782,7 @@ Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     Actor *node;
     Actor *result = NULL;
     Mtx44 mtx;
-    u8 record[0xd0];
+    SweepQueryContext record;
 
     boxMin[0] = *(f32 *) (a + 0x38) + *(f32 *) (a + 0x20) - pad;
     boxMin[1] = *(f32 *) (a + 0x3c) + *(f32 *) (a + 0x24) - pad;
@@ -3807,15 +3797,15 @@ Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
         return NULL;
     }
 
-    *(void **) (record + 0x00) = actor;
-    *(f32 *) (record + 0x04) = threshold;
-    *(void **) (record + 0x08) = NULL;
-    *(f32 *) (record + 0x0c) = lbl_8029ED5C;
-    SubVec((Vec *) (record + 0x10), pos, (Vec *) (a + 0x38));
-    *(Vec *) (record + 0x28) = *(Vec *) (a + 0x38);
-    *(f32 *) (record + 0x34) = pos->x;
-    *(f32 *) (record + 0x38) = pos->y;
-    *(f32 *) (record + 0x3c) = pos->z;
+    record.self = actor;
+    record.threshold = threshold;
+    record.winnerNode = NULL;
+    record.bestFraction = lbl_8029ED5C;
+    SubVec(&record.delta0, pos, (Vec *) (a + 0x38));
+    record.srcPoints[0] = *(Vec *) (a + 0x38);
+    record.srcPoints[1].x = pos->x;
+    record.srcPoints[1].y = pos->y;
+    record.srcPoints[1].z = pos->z;
 
     while (node != NULL) {
         Actor *next = node->resultNext;
@@ -3827,14 +3817,14 @@ Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
             if (flags & ACTOR_FLAG_TABLE_ENTRY) {
                 /* excluded entirely */
             } else if (flags & ACTOR_FLAG_FACE) {
-                hit = TestSegmentVsFaceNode(record, node, NULL);
+                hit = TestSegmentVsFaceNode(&record, node, NULL);
             } else {
                 ShapeRecord *mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
 
                 if (mesh != NULL) {
                     while (mesh != NULL) {
                         if (mesh->flags & 0x20) {
-                            hit = TestSegmentVsFaceNode(record, node, mesh);
+                            hit = TestSegmentVsFaceNode(&record, node, mesh);
                         }
                         if (hit != 0) {
                             break;
@@ -3846,25 +3836,25 @@ Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
                     case 0:
                     case 1:
                         BuildNodeWorldToLocalMtx(mtx, node);
-                        TransformPoints(mtx, record + 0xb8, record + 0x28, 2);
+                        TransformPoints(mtx, record.transformedPoints, record.srcPoints, 2);
 
                         hit = 1;
-                        if (*(f32 *) (record + 0xc4) + threshold < node->extentMin.x) {
+                        if (record.transformedPoints[1].x + threshold < node->extentMin.x) {
                             hit = 0;
-                        } else if (*(f32 *) (record + 0xc4) - threshold > node->extentMax.x) {
+                        } else if (record.transformedPoints[1].x - threshold > node->extentMax.x) {
                             hit = 0;
-                        } else if (*(f32 *) (record + 0xc8) + threshold < node->extentMin.y) {
+                        } else if (record.transformedPoints[1].y + threshold < node->extentMin.y) {
                             hit = 0;
-                        } else if (*(f32 *) (record + 0xc8) - threshold > node->extentMax.y) {
+                        } else if (record.transformedPoints[1].y - threshold > node->extentMax.y) {
                             hit = 0;
-                        } else if (*(f32 *) (record + 0xcc) + threshold < node->extentMin.z) {
+                        } else if (record.transformedPoints[1].z + threshold < node->extentMin.z) {
                             hit = 0;
-                        } else if (*(f32 *) (record + 0xcc) - threshold > node->extentMax.z) {
+                        } else if (record.transformedPoints[1].z - threshold > node->extentMax.z) {
                             hit = 0;
                         }
                         break;
                     case 3:
-                        hit = TestSegmentVsCapsuleNode(record, node);
+                        hit = TestSegmentVsCapsuleNode(&record, node);
                         break;
                     case 2: {
                         ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
