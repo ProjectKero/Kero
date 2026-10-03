@@ -51,6 +51,13 @@ static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
     return dz * dz + dx * dx;
 }
 
+/* Whether `player` is above the ring's top actor (with a little margin).
+ * A plain static: retail pools its 0.24f here, ahead of HitActorCode24's
+ * constants, although its only user is TickActorCode22. */
+static BOOL IsAboveRingTop(ActorCode22ExtraData *extra, Actor *player) {
+    return 0.24f + extra->top->pos.y < player->pos.y;
+}
+
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
@@ -107,16 +114,16 @@ s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
         if (eligible) {
             center = ring->center;
             point.x = center->pos.x;
-            point.y = lbl_8029DDFC + center->pos.y;
+            point.y = 3.8f + center->pos.y;
             point.z = center->pos.z;
             if (mover->pos.y <= point.y) {
                 hit = 0;
-            } else if (GroundDistanceSquared(&point, &mover->pos) < lbl_8029DE00) {
-                if (GroundDistanceSquared(&ring->hub->pos, &mover->pos) < lbl_8029DE04) {
+            } else if (GroundDistanceSquared(&point, &mover->pos) < 14.244585f) {
+                if (GroundDistanceSquared(&ring->hub->pos, &mover->pos) < 3.61f) {
                     hit = 1;
                 } else {
                     for (i = hit = 0; i < 6; i++) {
-                        if (GroundDistanceSquared(&ring->ring[i]->pos, &mover->pos) < lbl_8029DE08) {
+                        if (GroundDistanceSquared(&ring->ring[i]->pos, &mover->pos) < 1.44f) {
                             hit = 1;
                             break;
                         }
@@ -126,7 +133,7 @@ s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
                 hit = 0;
             }
             if (!hit) {
-                ring->delay = lbl_8029DE0C;
+                ring->delay = 0.0f;
                 *(u32 *) ((u8 *) moverExtra + 4) = 0;
                 ring->top->flags &= ~0x100;
                 return 0;
@@ -136,8 +143,8 @@ s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
             }
             ring->flags |= 1;
             ring->unkDA = 2;
-            mover->pos.y = lbl_8029DE10 + ring->hub->pos.y;
-            mover->rot[2].y = lbl_8029DE0C;
+            mover->pos.y = 0.48f + ring->hub->pos.y;
+            mover->rot[2].y = 0.0f;
             NormalizeVec3(&mover->rot[2]);
             mover->rot[1] = g_unitAxes[1];
             CrossVec(&mover->rot[1], &mover->rot[2], &mover->rot[0]);
@@ -145,7 +152,7 @@ s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
             SetActorStateAndForward(mover, 0, 1);
             ring->held = mover;
             for (i = 0; i < 6 && closeToRing == 0; i++) {
-                if (GroundDistanceSquared(&ring->ring[i]->pos, &mover->pos) < lbl_8029DE08) {
+                if (GroundDistanceSquared(&ring->ring[i]->pos, &mover->pos) < 1.44f) {
                     closeToRing = 1;
                 }
             }
@@ -196,7 +203,7 @@ void TickActorCode22(Scene *scene, Actor *actor) {
     ActorCode22ExtraData *walk = extra;
     s32 i;
 
-    if (player != NULL && lbl_8029DDF8 + extra->top->pos.y < player->pos.y) {
+    if (player != NULL && IsAboveRingTop(extra, player)) {
         if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
             for (i = 0; i < 6; i++) {
                 if (SquareDistVec(&walk->spark[0]->pos, &player->pos) < reachSquared) {
@@ -209,12 +216,12 @@ void TickActorCode22(Scene *scene, Actor *actor) {
     switch (extra->unkDA) {
     case 0:
         extra->angle = g_orbitRingParams[0] * scene->frameDt + extra->angle;
-        if (extra->angle > lbl_8029DE14) {
-            extra->angle = extra->baseAngle = extra->angle - lbl_8029DE14;
+        if (extra->angle > 6.2831855f) {
+            extra->angle = extra->baseAngle = extra->angle - 6.2831855f;
         }
         if (!(extra->top->flags & 0x100)) {
             extra->delay = extra->delay + scene->frameDt;
-            if (extra->delay >= lbl_8029DE18) {
+            if (extra->delay >= 3.0f) {
                 extra->top->flags |= 0x100;
             }
         }
@@ -228,8 +235,8 @@ void TickActorCode22(Scene *scene, Actor *actor) {
         break;
     case 4:
         extra->timer = extra->timer + scene->frameDt;
-        if (extra->timer >= lbl_8029DE1C) {
-            extra->timer = lbl_8029DE0C;
+        if (extra->timer >= 1.0f) {
+            extra->timer = 0.0f;
             extra->unkDA = 5;
         }
         break;
@@ -260,7 +267,7 @@ void TickActorCode22(Scene *scene, Actor *actor) {
         break;
     case 8:
         extra->timer = extra->timer + scene->frameDt;
-        if (extra->timer >= lbl_8029DE1C) {
+        if (extra->timer >= 1.0f) {
             if (extra->center->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 5);
             }
@@ -268,7 +275,7 @@ void TickActorCode22(Scene *scene, Actor *actor) {
         } else {
             Actor *held;
 
-            extra->angle = scene->frameDt * (g_orbitRingParams[0] * EvaluateEasingCurve(3, extra->timer, lbl_8029DE1C)) + extra->angle;
+            extra->angle = scene->frameDt * (g_orbitRingParams[0] * EvaluateEasingCurve(3, extra->timer, 1.0f)) + extra->angle;
             TurnOrbitRing(extra, extra->angle);
             held = extra->held;
             if (held != NULL) {
@@ -299,16 +306,16 @@ void TickActorCode22(Scene *scene, Actor *actor) {
             extra->unkDA = 1;
         } else {
             extra->angle = g_orbitRingParams[0] * scene->frameDt + extra->angle;
-            if (extra->angle > lbl_8029DE14) {
-                extra->angle = extra->baseAngle = extra->angle - lbl_8029DE14;
+            if (extra->angle > 6.2831855f) {
+                extra->angle = extra->baseAngle = extra->angle - 6.2831855f;
             }
             TurnOrbitRing(extra, extra->angle);
         }
         break;
     case 1:
-        extra->timer = lbl_8029DE0C;
+        extra->timer = 0.0f;
         extra->unkDA = 0;
-        extra->unk30 = lbl_8029DE0C;
+        extra->unk30 = 0.0f;
         extra->flags = 0;
         *(s16 *) ((u8 *) extra->shadow->extraData + 0x36) = 0;
         extra->top->flags |= 4;
@@ -343,35 +350,35 @@ s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, ActorCode22ExtraData *extr
     s32 i;
 
     extra->timer = extra->timer + scene->frameDt;
-    if (extra->timer >= lbl_8029DE20) {
-        extra->timer = lbl_8029DE0C;
+    if (extra->timer >= 0.2f) {
+        extra->timer = 0.0f;
         extra->unkDA = 8;
         return 1;
     }
     {
-        f32 left = lbl_8029DE1C - extra->timer / lbl_8029DE20;
+        f32 left = 1.0f - extra->timer / 0.2f;
 
-        ratio = (left < lbl_8029DE0C) ? lbl_8029DE0C : left;
+        ratio = (left < 0.0f) ? 0.0f : left;
     }
     angle = g_orbitRingParams[1] * ratio;
     if (extra->held != NULL) {
-        if (ratio <= lbl_8029DE24) {
+        if (ratio <= 0.3f) {
             Vec *drop = &((RenderSlotExtraData *) held->extraData)->sweep->anchor;
 
             SubVecXZ(drop, &held->pos, &extra->center->pos);
             NormalizeVec3(drop);
-            ResetWalkerForLaunch(held, 0, lbl_8029DE28, lbl_8029DE2C);
+            ResetWalkerForLaunch(held, 0, 4.2000003f, -1.0471976f);
             extra->held = NULL;
         }
     }
     Mtx44Identity(shift.m);
     base = shift;
     shift.m[3][0] = -extra->center->pos.x;
-    shift.m[3][1] = -(lbl_8029DDFC + extra->center->pos.y);
+    shift.m[3][1] = -(3.8f + extra->center->pos.y);
     shift.m[3][2] = -extra->center->pos.z;
     AxisAngleToMtx44(turn.m, &extra->axis, angle);
     base.m[3][0] = extra->center->pos.x;
-    base.m[3][1] = lbl_8029DDFC + extra->center->pos.y;
+    base.m[3][1] = 3.8f + extra->center->pos.y;
     base.m[3][2] = extra->center->pos.z;
     ConcatMtx44(orbit.m, shift.m, turn.m);
     ConcatMtx44(orbit.m, orbit.m, base.m);
@@ -387,7 +394,7 @@ s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, ActorCode22ExtraData *extr
     RotateVectors(orbit.m, &extra->spare->rot[0], &extra->spare->rot[0], 3);
     if (held != NULL) {
         f32 x = extra->center->pos.x;
-        f32 y = lbl_8029DDFC + extra->center->pos.y;
+        f32 y = 3.8f + extra->center->pos.y;
         f32 z = extra->center->pos.z;
 
         shift.m[3][0] = -x;
@@ -429,21 +436,21 @@ s32 StepOrbitRingSpin(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
     s32 i;
 
     extra->timer = extra->timer + scene->frameDt;
-    if (extra->timer >= lbl_8029DE20) {
-        extra->timer = lbl_8029DE0C;
+    if (extra->timer >= 0.2f) {
+        extra->timer = 0.0f;
         extra->unkDA = 4;
         return 1;
     }
-    ratio = extra->timer / lbl_8029DE20;
-    angle = g_orbitRingParams[1] * ((ratio > lbl_8029DE1C) ? lbl_8029DE1C : ratio);
+    ratio = extra->timer / 0.2f;
+    angle = g_orbitRingParams[1] * ((ratio > 1.0f) ? 1.0f : ratio);
     Mtx44Identity(shift.m);
     base = shift;
     shift.m[3][0] = -extra->center->pos.x;
-    shift.m[3][1] = -(lbl_8029DDFC + extra->center->pos.y);
+    shift.m[3][1] = -(3.8f + extra->center->pos.y);
     shift.m[3][2] = -extra->center->pos.z;
     AxisAngleToMtx44(turn.m, &extra->axis, angle);
     base.m[3][0] = extra->center->pos.x;
-    base.m[3][1] = lbl_8029DDFC + extra->center->pos.y;
+    base.m[3][1] = 3.8f + extra->center->pos.y;
     base.m[3][2] = extra->center->pos.z;
     ConcatMtx44(orbit.m, shift.m, turn.m);
     ConcatMtx44(orbit.m, orbit.m, base.m);
@@ -459,7 +466,7 @@ s32 StepOrbitRingSpin(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
     RotateVectors(orbit.m, &extra->spare->rot[0], &extra->spare->rot[0], 3);
     if (held != NULL) {
         f32 x = extra->center->pos.x;
-        f32 y = lbl_8029DDFC + extra->center->pos.y;
+        f32 y = 3.8f + extra->center->pos.y;
         f32 z = extra->center->pos.z;
 
         shift.m[3][0] = -x;
@@ -516,9 +523,9 @@ s32 StepOrbitRingTurn(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
             extra->hubBasis[0] = extra->hub->rot[0];
             extra->hubBasis[1] = extra->hub->rot[1];
             extra->hubBasis[2] = extra->hub->rot[2];
-            extra->timer = lbl_8029DE0C;
+            extra->timer = 0.0f;
             if (extra->flags & 4) {
-                extra->timer = lbl_8029DE0C;
+                extra->timer = 0.0f;
                 extra->unkDA = 6;
             } else {
                 if (extra->center->flags & 0x800000) {
@@ -526,7 +533,7 @@ s32 StepOrbitRingTurn(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
                 }
                 extra->unkDA = 3;
                 *(s16 *) ((u8 *) extra->shadow->extraData + 0x36) = 0;
-                PlaySfxAtPositionB(0x113, &extra->hub->pos, lbl_8029DE30);
+                PlaySfxAtPositionB(0x113, &extra->hub->pos, 20.0f);
             }
             SubVecXZ(&dir, &player->pos, &extra->center->pos);
             NormalizeVec3(&dir);
@@ -541,12 +548,12 @@ s32 StepOrbitRingTurn(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
             extra->heldBasis[2] = player->rot[2];
             return 1;
         }
-        if (g_levelData->player->pos.y < (lbl_8029DDFC + extra->hub->pos.y) - lbl_8029DE34) {
+        if (g_levelData->player->pos.y < (3.8f + extra->hub->pos.y) - 0.1f) {
             extra->unkDA = 1;
             return 1;
         }
     }
-    ease = lbl_8029DE1C - EvaluateEasingCurve(3, extra->timer, g_orbitRingParams[4]);
+    ease = 1.0f - EvaluateEasingCurve(3, extra->timer, g_orbitRingParams[4]);
     extra->angle = scene->frameDt * (g_orbitRingParams[0] * ease) + extra->angle;
     TurnOrbitRing(extra, extra->angle);
     held = extra->held;
@@ -599,13 +606,13 @@ void TurnOrbitRing(ActorCode22ExtraData *extra, f32 angle) {
     RotateVectors(turn.m, &extra->hub->rot[0], g_unitAxes, 3);
     extra->hub->flags |= ACTOR_FLAG_ROTATED;
     extra->hub->pos.x = extra->center->pos.x;
-    extra->hub->pos.y = lbl_8029DDFC + extra->center->pos.y;
+    extra->hub->pos.y = 3.8f + extra->center->pos.y;
     extra->hub->pos.z = extra->center->pos.z;
     if (extra->spare != NULL) {
         RotateVectors(turn.m, &extra->spare->rot[0], g_unitAxes, 3);
         extra->spare->flags |= ACTOR_FLAG_ROTATED;
         extra->spare->pos.x = extra->center->pos.x;
-        extra->spare->pos.y = lbl_8029DE10 + (lbl_8029DDFC + extra->center->pos.y);
+        extra->spare->pos.y = 0.48f + (3.8f + extra->center->pos.y);
         extra->spare->pos.z = extra->center->pos.z;
     }
 
@@ -613,9 +620,9 @@ void TurnOrbitRing(ActorCode22ExtraData *extra, f32 angle) {
         Mtx44Identity(shift.m);
         base = shift;
         shift.m[3][0] = -extra->center->pos.x;
-        shift.m[3][1] = lbl_8029DDFC - extra->center->pos.y;
-        shift.m[3][2] = lbl_8029DE38 - extra->center->pos.z;
-        RotYToMtx44(turn.m, lbl_8029DE3C * (f32) i + angle);
+        shift.m[3][1] = 3.8f - extra->center->pos.y;
+        shift.m[3][2] = 2.364f - extra->center->pos.z;
+        RotYToMtx44(turn.m, 1.0471976f * (f32) i + angle);
         base.m[3][0] = extra->center->pos.x;
         base.m[3][1] = extra->center->pos.y;
         base.m[3][2] = extra->center->pos.z;
@@ -629,10 +636,10 @@ void TurnOrbitRing(ActorCode22ExtraData *extra, f32 angle) {
         RotateVectors(turn.m, &extra->ring[i]->rot[0], g_unitAxes, 3);
         extra->ring[i]->flags |= ACTOR_FLAG_ROTATED;
         if (!(extra->spark[i]->flags & 0x20000000)) {
-            RotYToMtx44(tilt.m, lbl_8029DE40 * (lbl_8029DE48 * (f32) i + lbl_8029DE44) / lbl_8029DE44);
+            RotYToMtx44(tilt.m, 3.1415927f * (60.0f * (f32) i + 180.0f) / 180.0f);
             RotateVectors(tilt.m, basis, g_unitAxes, 3);
             TransformPoint(&extra->spark[i]->pos, &point, orbit.m);
-            extra->spark[i]->pos.y += lbl_8029DE10;
+            extra->spark[i]->pos.y += 0.48f;
             RotateVectors(turn.m, &extra->spark[i]->rot[0], basis, 3);
             extra->spark[i]->flags |= ACTOR_FLAG_ROTATED;
         }
@@ -709,7 +716,7 @@ void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, A
     ((ActorCode24ExtraData *) extra->top->extraData)->ring = extra;
     ((ActorCode24ExtraData *) extra->top->extraData)->center = actor;
     extra->top->pos.x = extra->center->pos.x;
-    extra->top->pos.y = lbl_8029DDFC + extra->center->pos.y;
+    extra->top->pos.y = 3.8f + extra->center->pos.y;
     extra->top->pos.z = extra->center->pos.z;
     extra->top->flags |= 0x140;
     extra->spark[0] = spark0;
@@ -734,10 +741,10 @@ void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, A
     if (shapeSource != NULL) {
         extra->shadow = AllocActorWithBytes(actor, 0x11, 2);
         AddTextureKeyframe(extra->shadow);
-        AppendTextureKeyframe(extra->shadow, actor->param2, lbl_8029DE18, 1);
-        AppendTextureKeyframe(extra->shadow, shapeSource->param2, lbl_8029DE58, 0);
+        AppendTextureKeyframe(extra->shadow, actor->param2, 3.0f, 1);
+        AppendTextureKeyframe(extra->shadow, shapeSource->param2, 6.0f, 0);
         *(u16 *) ((u8 *) extra->shadow->extraData + 0x2E) = 1;
     }
-    extra->emitter = SpawnSfxEmitterActor(0x112, extra->center, lbl_8029DE30);
-    TurnOrbitRing(extra, lbl_8029DE5C);
+    extra->emitter = SpawnSfxEmitterActor(0x112, extra->center, 20.0f);
+    TurnOrbitRing(extra, 0.03f);
 }

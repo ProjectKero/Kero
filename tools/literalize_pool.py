@@ -269,4 +269,5 @@ def main():
         open('config/GKREB2/splits.txt', 'w', encoding='utf-8', newline='').write(sp)
 
 
-main()
+if __name__ == '__main__':
+    main()
