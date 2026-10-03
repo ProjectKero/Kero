@@ -1,10 +1,8 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "game/ReleasePoolNodeTree.h"
 #include "doom/z_zone.h"
-#include "game/InitObjectPoolNodes.h"
-#include "game/fn_8006E440.h"
 
 
 /**
@@ -12,27 +10,21 @@
  * @note Size: 0x78
  * @note Match: 100% (fuzzy)
  *
- * If `node`'s own +0x3C0 field (a pool node chain head) is non-NULL,
- * releases the whole chain via ReleasePoolNodeTree(g_scene's
- * own +0x48 field, ...) and clears it. `node`'s own +0x3C4/+0x3C8
- * fields, if non-NULL, are each freed directly via Z_Free and
- * cleared. `scene` is a genuine dead argument - the real chain
- * owner is loaded fresh from the g_scene global instead.
+ * Releases the catalog's pool node tree to g_scene's actor pool and frees
+ * its two buffers. `scene` is never read; the pool comes from g_scene.
  */
-void ReleaseObjectPoolNodes(Scene *scene, void *node) {
-    u8 *n = (u8 *) node;
-
-    if (*(void **) (n + 0x3C0) != NULL) {
-        ReleasePoolNodeTree(g_scene->actorPool, *(void **) (n + 0x3C0));
-        *(void **) (n + 0x3C0) = NULL;
+void ReleaseCatalogDisplay(Scene *scene, CatalogDisplay *catalog) {
+    if (catalog->poolTree != NULL) {
+        ReleasePoolNodeTree(g_scene->actorPool, catalog->poolTree);
+        catalog->poolTree = NULL;
     }
-    if (*(void **) (n + 0x3C4) != NULL) {
-        Z_Free(*(void **) (n + 0x3C4));
-        *(void **) (n + 0x3C4) = NULL;
+    if (catalog->buffer3C4 != NULL) {
+        Z_Free(catalog->buffer3C4);
+        catalog->buffer3C4 = NULL;
     }
-    if (*(void **) (n + 0x3C8) != NULL) {
-        Z_Free(*(void **) (n + 0x3C8));
-        *(void **) (n + 0x3C8) = NULL;
+    if (catalog->buffer3C8 != NULL) {
+        Z_Free(catalog->buffer3C8);
+        catalog->buffer3C8 = NULL;
     }
 }
 
@@ -41,14 +33,13 @@ void ReleaseObjectPoolNodes(Scene *scene, void *node) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Zeroes `node`'s own +0x3C4/+0x3C8 fields, then forwards to
- * fn_8006E440(node, count) and always returns 1. `scene` is a
- * genuine dead argument.
+ * Clears the catalog's two buffers and lays it out for `mode`; always
+ * returns 1. `scene` is never read.
  */
-s32 InitObjectPoolNodes(Scene *scene, void *node, s32 count) {
+s32 InitCatalogDisplay(Scene *scene, CatalogDisplay *catalog, s32 mode) {
 
-    *(u32 *) ((u8 *) node + 0x3C4) = 0;
-    *(u32 *) ((u8 *) node + 0x3C8) = 0;
-    fn_8006E440(node, count);
+    catalog->buffer3C4 = NULL;
+    catalog->buffer3C8 = NULL;
+    LayoutCatalogDisplay(catalog, mode);
     return 1;
 }

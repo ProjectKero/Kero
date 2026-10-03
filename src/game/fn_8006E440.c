@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/sweep_data/sweep_data_80143640.h"
-#include "game/fn_8006E440.h"
+#include "game/CatalogDisplay.h"
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"
 #include "game/SetVec3.h"
@@ -22,184 +22,130 @@
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 83.71% (fuzzy)
+ * @note Match: 93.05% (fuzzy)
  *
- * Real 2-argument signature confirmed via its sole real caller,
- * game/ReleaseObjectPoolNodes.c's own `InitObjectPoolNodes`
- * (TRUE 100% Matching) - `count` there is really this function's own
- * `mode` selector (checked against 0/1/2/3/4, not used as a loop
- * bound), kept as-is for header consistency with that caller.
+ * Sets up a CatalogDisplay for one screen layout (`mode`, 0-4):
+ * 1) Resets the scene's fourth view to an eye at (0, 0.5, -1.4) with an
+ *    identity basis.
+ * 2) Lays out each of the 15 frogs' name and bio as glyph cells, at the
+ *    position and line spacing `mode` picks (mode 2 leaves the frogs
+ *    empty).
+ * 3) Registers the font texture in the texture cache (fontTexSlot).
+ * 4) For each of the 20 stocked items: records its render-slot model
+ *    (g_actorTable[0x12B + i]) with its rotation and position, then lays
+ *    out its name and description the same way (mode 2 has its own
+ *    layout here).
+ * 5) Loads the "hand" model at scale 15, clears field3D4-3DC and adds a
+ *    disabled white camera light.
  *
- * Sets up `ctx`'s own "roster display" record arrays for a shop-style
- * item/character picker:
- * 1) `ctx+0x3e4` (a Vec6-ish sub-object): `SetVec3` to a fixed
- *    (0.0, 0.5, -1.4) position, then 9 more floats forming what looks
- *    like 3 "no skew" default rows (1,0,0,0 / 1,0,0,0 / 1,...), then
- *    `RotYXZToMtx44` (game/BuildRotationMatrices.c's own combined-
- *    rotation builder) into a local Mtx44, with a fixed 0/pi angle
- *    pair - real purpose of the local matrix (never stored back into
- *    `ctx`) unconfirmed.
- * 2) 15 "frog roster" records at `ctx+0x3e4`, stride 0x338: for each,
- *    lays out one of 5 text variants (via `LayoutGlyphCells`/
- *    `LayoutGlyphCellsLfLines`/`LayoutGlyphCellsCrLines`, own fixed
- *    x/y/lineHeight per variant): the frog's name into the record's
- *    +0x8 glyph-cell buffer and its bio into +0x188,
- *    selected by `mode` (0/1/3/4 each a distinct layout; `mode==2`
- *    and anything outside 0-4 instead zero both records' own leading
- *    flag byte) - the laid-out cell count is stashed into the
- *    record's own +0x4/+0x5 bytes.
- * 3) Reads the current font atlas's own +0x18 field into a shared
- *    UI record (`g_fontBindingDesc+0x28`), then registers `g_renderState`'s
- *    own +0x1168 message-texture-cache base via
- *    `AppendTextureCacheEntryIndex`, storing the new slot's index into
- *    `ctx+0x3e0`.
- * 4) 20 "stocked item" records at `ctx+0x342c`, stride 0x338: for
- *    each `i`, if `g_actorTable[0x12b + i]` (a render-slot
- *    handle) is non-NULL, converts its own +0x44 Mtx33 to a Mtx44
- *    (`Mtx33ToMtx44Alt`), scales it (`ScaleMtx44ByAxisVec`), converts back to
- *    a Mtx33 into the record's own +0x308 field, copies its own
- *    +0x38/+0x3c/+0x40 words into the record's own +0x32c/+0x330/
- *    +0x334, and ORs 2 flag bits into its own +0x10 word. Then lays
- *    out the same 5 layout variants as step 2 (the item's name and
- *    description), but with a DIFFERENT `mode`
- *    mapping (confirmed independently against disasm): `mode==2`
- *    gets a real layout here (step 2 zeroes instead), and the
- *    layout bodies `mode==1`/`mode==2` select are swapped relative
- *    to step 2's own `mode==1`/implicit-zero mapping.
- * 5) Loads the "hand" MSF DVD asset (`SpawnSceneModel(g_scene,
- *    &g_handMsfPath, "hand")`) into `ctx+0x3cc`, sets 2 flag words on
- *    the result and 3 float fields on `ctx` itself to fixed values,
- *    then adds a disabled white camera light to the scene, storing it
- *    into `ctx+0x3d0`.
- *
- * First-time decompile of a previously fully-unclaimed gap; every
- * callee/branch/offset confirmed against disasm, but the real struct
- * layout of `ctx`'s own records and the 2 allocated sub-objects is
- * not independently understood - kept as raw offsets, same bar as
- * game/DrawItemListSetup.c's own sibling cluster. 66.70% fuzzy,
- * NonMatching: written as a real per-mode `switch` (dense 0-4),
- * which MWCC compiles via a jump table - retail's own dispatch is a
- * cmp-chain (no jump table at all). Tried a literal if/else-if
- * rewrite matching retail's exact chain shape; it made codegen
- * WORSE (53.0% fuzzy, more mismatches) - MWCC's own optimizer
- * restructures the if-chain differently from both the switch and
- * retail's real shape, so this isn't a source-level lever with this
- * compiler; reverted to the switch. Real, confirmed logic fix
- * landed instead: the 2nd loop's `mode`-to-layout mapping had 3
- * bodies cross-swapped relative to retail (re-derived from the exact
- * branch targets, not guessed) - a genuine behavior bug now fixed,
- * independent of the match-percent residual.
+ * Retail dispatches `mode` through a compare chain; this switch compiles
+ * to a jump table, and an if/else-if chain compiled further from retail.
  */
-void fn_8006E440(void *node, s32 mode) {
-    u8 *ctx = (u8 *) node;
-    u8 *a = (u8 *) g_scene + 0xb50;
-    Vec unused;
+void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
+    SceneView *view = &g_scene->views[3];
+    Vec unitScale;
     Mtx44 rotate;
     s32 i;
 
-    unused = lbl_8014A2B0;
-    SetVec3((f32 *) (a + 0), 0.0f, 0.5f, -1.4f);
-    *(f32 *) (a + 0xc) = 1.0f;
-    *(f32 *) (a + 0x10) = 0.0f;
-    *(f32 *) (a + 0x14) = 0.0f;
-    *(f32 *) (a + 0x18) = 0.0f;
-    *(f32 *) (a + 0x1c) = 1.0f;
-    *(f32 *) (a + 0x20) = 0.0f;
-    *(f32 *) (a + 0x24) = 0.0f;
-    *(f32 *) (a + 0x28) = 0.0f;
-    *(f32 *) (a + 0x2c) = 1.0f;
-    *(u8 *) (a + 0x2f0) = 0;
+    unitScale = lbl_8014A2B0;
+    SetVec3(&view->camera.eye.x, 0.0f, 0.5f, -1.4f);
+    view->camera.right.x = 1.0f;
+    view->camera.right.y = 0.0f;
+    view->camera.right.z = 0.0f;
+    view->camera.up.x = 0.0f;
+    view->camera.up.y = 1.0f;
+    view->camera.up.z = 0.0f;
+    view->camera.forward.x = 0.0f;
+    view->camera.forward.y = 0.0f;
+    view->camera.forward.z = 1.0f;
+    view->status = 0;
     RotYXZToMtx44(rotate, -0.5f, PI_F, 0.0f);
 
     for (i = 0; i < 15; i++) {
-        u8 *rec = ctx + 0x3e4 + i * 0x338;
-        GlyphCell *cellsA = (GlyphCell *) (rec + 0x8);
-        GlyphCell *cellsB = (GlyphCell *) (rec + 0x188);
+        CatalogEntry *entry = &catalog->frogs[i];
 
         switch (mode) {
         case 0:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeFrogRosterTable[i].name, 0x25, 0x36);
-            rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, g_activeFrogRosterTable[i].bio, 0x25, 0x4b, 0x15);
+            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeFrogRosterTable[i].name, 0x25, 0x36);
+            entry->textCellCount = (u8) LayoutGlyphCellsLfLines(entry->textCells, g_activeFrogRosterTable[i].bio, 0x25, 0x4b, 0x15);
             break;
         case 1:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeFrogRosterTable[i].name, 0x3e, 0x18a);
-            rec[0x5] = (u8) LayoutGlyphCells(cellsB, g_activeFrogRosterTable[i].bio, 0x40, 0x19f);
+            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeFrogRosterTable[i].name, 0x3e, 0x18a);
+            entry->textCellCount = (u8) LayoutGlyphCells(entry->textCells, g_activeFrogRosterTable[i].bio, 0x40, 0x19f);
             break;
         case 3:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeFrogRosterTable[i].name, -0x45, -0x11);
-            rec[0x5] = (u8) LayoutGlyphCellsCrLines(cellsB, g_activeFrogRosterTable[i].bio, -0x45, 0xb, 0x18);
+            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeFrogRosterTable[i].name, -0x45, -0x11);
+            entry->textCellCount = (u8) LayoutGlyphCellsCrLines(entry->textCells, g_activeFrogRosterTable[i].bio, -0x45, 0xb, 0x18);
             break;
         case 4:
-            rec[0x4] = 0;
-            rec[0x5] = (u8) LayoutGlyphCells(cellsB, g_activeFrogRosterTable[i].bio, 0x40, 0x17c);
+            entry->nameCellCount = 0;
+            entry->textCellCount = (u8) LayoutGlyphCells(entry->textCells, g_activeFrogRosterTable[i].bio, 0x40, 0x17c);
             break;
         default:
-            rec[0x4] = 0;
-            rec[0x5] = 0;
+            entry->nameCellCount = 0;
+            entry->textCellCount = 0;
             break;
         }
     }
 
     g_fontBindingDesc.item.unk8 = GetFontAtlas(0)->fontTexIndex;
-    *(u16 *) (ctx + 0x3e0) = AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &g_fontBindingDesc);
+    catalog->fontTexSlot = AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &g_fontBindingDesc);
 
     for (i = 0; i < 20; i++) {
-        u8 *rec = ctx + 0x342c + i * 0x338;
+        CatalogEntry *entry = &catalog->items[i];
         Actor *handle = g_actorTable[0x12b + i];
-        GlyphCell *cellsA = (GlyphCell *) (rec + 0x8);
-        GlyphCell *cellsB = (GlyphCell *) (rec + 0x188);
 
         if (handle != 0) {
             Mtx44 tmp44;
 
-            *(Actor **) rec = handle;
+            entry->model = handle;
             Mtx33ToMtx44Alt(tmp44, handle->rotMtx);
-            ScaleMtx44ByAxisVec(tmp44, rec + 0x10);
-            Mtx44ToMtx33(tmp44, (f32 (*)[3]) (rec + 0x308));
-            *(Vec *) (rec + 0x32c) = handle->pos;
+            ScaleMtx44ByAxisVec(tmp44, &unitScale);
+            Mtx44ToMtx33(tmp44, entry->rotation);
+            entry->pos = handle->pos;
             handle->flags |= 0x18000040;
         }
 
         switch (mode) {
         case 0:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeStockedItemTable[i].name, 0x25, 0x36);
-            rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, g_activeStockedItemTable[i].desc, 0x25, 0x4b, 0x15);
+            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x25, 0x36);
+            entry->textCellCount = (u8) LayoutGlyphCellsLfLines(entry->textCells, g_activeStockedItemTable[i].desc, 0x25, 0x4b, 0x15);
             break;
         case 1:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeStockedItemTable[i].name, 0x3e, 0x18a);
-            rec[0x5] = (u8) LayoutGlyphCells(cellsB, g_activeStockedItemTable[i].desc, 0x40, 0x19f);
+            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x3e, 0x18a);
+            entry->textCellCount = (u8) LayoutGlyphCells(entry->textCells, g_activeStockedItemTable[i].desc, 0x40, 0x19f);
             break;
         case 2:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeStockedItemTable[i].name, 0x36, 0x170);
-            rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, g_activeStockedItemTable[i].desc, 0x36, 0x185, 0x15);
+            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x36, 0x170);
+            entry->textCellCount = (u8) LayoutGlyphCellsLfLines(entry->textCells, g_activeStockedItemTable[i].desc, 0x36, 0x185, 0x15);
             break;
         case 3:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeStockedItemTable[i].name, -0x45, -0x11);
-            rec[0x5] = (u8) LayoutGlyphCellsCrLines(cellsB, g_activeStockedItemTable[i].desc, -0x45, 0xb, 0x18);
+            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, -0x45, -0x11);
+            entry->textCellCount = (u8) LayoutGlyphCellsCrLines(entry->textCells, g_activeStockedItemTable[i].desc, -0x45, 0xb, 0x18);
             break;
         case 4:
-            rec[0x4] = 0;
-            rec[0x5] = (u8) LayoutGlyphCells(cellsB, g_activeStockedItemTable[i].desc, 0x40, 0x17c);
+            entry->nameCellCount = 0;
+            entry->textCellCount = (u8) LayoutGlyphCells(entry->textCells, g_activeStockedItemTable[i].desc, 0x40, 0x17c);
             break;
         default:
-            rec[0x4] = 0;
-            rec[0x5] = 0;
+            entry->nameCellCount = 0;
+            entry->textCellCount = 0;
             break;
         }
     }
 
-    *(void **) (ctx + 0x3cc) = SpawnSceneModel(g_scene, &g_handMsfPath, "hand");
+    catalog->hand = SpawnSceneModel(g_scene, &g_handMsfPath, "hand");
     {
-        u8 *hand = *(u8 **) (ctx + 0x3cc);
-        *(s32 *) (hand + 0x10) &= ~0x6; /* dead: fully overwritten by the next line */
-        *(s32 *) (hand + 0x10) = 0x18000040;
-        *(f32 *) (hand + 0x70) = 15.0f;
-        *(f32 *) (hand + 0x6c) = 15.0f;
-        *(f32 *) (hand + 0x68) = 15.0f;
+        Actor *hand = catalog->hand;
+        hand->flags &= ~0x6; /* dead: fully overwritten by the next line */
+        hand->flags = 0x18000040;
+        hand->scale.z = 15.0f;
+        hand->scale.y = 15.0f;
+        hand->scale.x = 15.0f;
     }
-    *(f32 *) (ctx + 0x3d4) = 0.0f;
-    *(f32 *) (ctx + 0x3d8) = 0.0f;
-    *(f32 *) (ctx + 0x3dc) = 0.0f;
+    catalog->field3D4 = 0.0f;
+    catalog->field3D8 = 0.0f;
+    catalog->field3DC = 0.0f;
 
     {
         SceneLight *light = AddSceneLight(g_scene->lights);
@@ -210,6 +156,6 @@ void fn_8006E440(void *node, s32 mode) {
             *(u32 *) &light->desc.color = 0xFFFFFF00; /* white */
             light->desc.flags &= ~SCENE_LIGHT_ENABLED;
         }
-        *(SceneLight **) (ctx + 0x3d0) = light;
+        catalog->light = light;
     }
 }

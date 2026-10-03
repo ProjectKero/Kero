@@ -46,7 +46,7 @@ extern const f32 lbl_8029E4A0; /* defined at the end of the file */
 #include "game/MainLoop.h"
 #include "game/DvdReadMode.h"
 #include "game/ExitVsSetupState.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "game/ResetScene.h"
 #include "doom/z_zone.h"
 #include <dolphin/mtx.h>
@@ -54,7 +54,6 @@ extern const f32 lbl_8029E4A0; /* defined at the end of the file */
 #include "game/AmbientSoundChannel.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/GetTextureCacheSlot.h"
-#include "game/InitObjectPoolNodes.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/LoadStateScene.h"
 #include "game/SetVec3.h"
@@ -2173,11 +2172,9 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
  * structural lever (e.g. the shared-pointer-helper-function trick that
  * has closed wholesale register swaps elsewhere in this project).
  *
- * Then: ClearPadSlotFlags(1), ReleaseObjectPoolNodes(g_scene,
- * state+0x1ce4), ResetScene(g_scene), Z_Free(state),
- * state = NULL - the identical teardown sequence game/ExitGashaponState.c
- * already established (this state's own object-pool-chain offset is
- * +0x1ce4 here vs Gashapon's +0x400 - a real, much larger state blob).
+ * Then: ClearPadSlotFlags(1), ReleaseCatalogDisplay on the wizard's
+ * catalog, ResetScene(g_scene), Z_Free(state), state = NULL - the same
+ * teardown as ExitGashaponState.
  */
 void ExitVsSetupState(void) {
     u8 *slot;
@@ -2210,7 +2207,7 @@ void ExitVsSetupState(void) {
     }
 
     ClearPadSlotFlags(1);
-    ReleaseObjectPoolNodes(g_scene, g_vsSetupState->poolNodes);
+    ReleaseCatalogDisplay(g_scene, &g_vsSetupState->catalog);
     ResetScene(g_scene);
     Z_Free(g_vsSetupState);
     g_vsSetupState = NULL;
@@ -2259,7 +2256,7 @@ void ExitVsSetupState(void) {
  *    (`clrlwi`/`subfic`/`stwux`) here, same established convention as
  *    game/LevelState.c's own aligned `colorStart`/`colorEnd` locals (see that
  *    file's own comment for the fuller evidence trail).
- * 3) InitObjectPoolNodes(g_scene, wizard+0x1CE4, 4).
+ * 3) InitCatalogDisplay(g_scene, &wizard->catalog, 4).
  * 4) If g_actorTable[0] (a real render-slot handle) is non-NULL, looks
  *    up that slot's own +0x14 icon id against a SEPARATE 8-byte-stride
  *    table reached via g_scene's own +0x4C field (structurally
@@ -2366,7 +2363,7 @@ void InitVsSetupState(void) {
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[5], FALSE, NULL);
     RotYXZToMtx44(unusedMtx.m, -0.2f, PI_F, 0.0f);
-    InitObjectPoolNodes(scene, w->poolNodes, 4);
+    InitCatalogDisplay(scene, &w->catalog, 4);
 
     if (g_actorTable[0] != NULL) {
         Actor *slot = g_actorTable[0];

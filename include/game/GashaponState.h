@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/GameSystem.h"
+#include "game/CatalogDisplay.h"
 
 /* The Gashapon screen (state 8): the 0x788C-byte blob g_gashaponState points
  * to. Only the fields the update steps touch are named. */
@@ -25,7 +26,7 @@ typedef struct GashaponState {
     f32 scroll;         /* 0x38: how far the background has scrolled */
     f32 timer;          /* 0x3C: seconds left in a timed phase */
     u8 pad40[0x400 - 0x40];
-    u8 poolNodes[0x788C - 0x400]; /* 0x400: InitObjectPoolNodes, 3 nodes */
+    CatalogDisplay catalog; /* 0x400 */
 } GashaponState;
 
 #define GASHAPON_PHASE_LEAVE 0      /* going back to the hub */

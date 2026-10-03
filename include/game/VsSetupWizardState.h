@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/ApproachValue.h"
 #include "game/LayoutGlyphCells.h"
+#include "game/CatalogDisplay.h"
 
 struct PadSlot;
 
@@ -76,7 +77,7 @@ typedef struct VsSetupWizard {
         };
     };
     u8 pad1BD4[0x1CE4 - 0x1BD4];
-    u8 poolNodes[0x9170 - 0x1CE4]; /* 0x1CE4: InitObjectPoolNodes, 4 nodes */
+    CatalogDisplay catalog;        /* 0x1CE4 */
 } VsSetupWizard;
 
 /* NULL outside the Vs setup wizard. */

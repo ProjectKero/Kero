@@ -138,7 +138,7 @@
 #include "game/AdvanceRumbleWaveforms.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/ConditionalHeapFree2.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/FreeLevelTextureSets.h"
 #include "game/CopyPlayerCustomization.h"
@@ -153,7 +153,6 @@
 #include "game/MainLoop.h"
 #include "game/DvdReadMode.h"
 #include "game/game.h"
-#include "game/InitObjectPoolNodes.h"
 #include "game/AllocActor.h"
 #include "game/LoadStateScene.h"
 #include "game/SetTaskManagerSlot.h"
@@ -2262,7 +2261,7 @@ void ExitLevelStateAttractMode(void) {
     StepPadRumbleChannels(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    ReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
+    ReleaseCatalogDisplay(g_scene, &level->catalog);
     ResetScene(g_scene);
 
     for (j = 7; j >= 4; j--) {
@@ -2355,7 +2354,7 @@ void InitLevelStateAttractMode(void) {
     /* Cache g_scene into a local, matching retail's own register
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
      * function entry and reused across ResetScene/LoadStateScene/
-     * InitObjectPoolNodes/SpawnSceneModel/the 2 ->0xC field reads below,
+     * InitCatalogDisplay/SpawnSceneModel/the 2 ->0xC field reads below,
      * while the 2 ->0x44 field reads (StartActorEvent's arg) and the
      * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
      * literal g_scene reads at those 3 sites, same shape as the
@@ -2379,7 +2378,7 @@ void InitLevelStateAttractMode(void) {
 
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickAttractModeKinds);
-    InitObjectPoolNodes(scene, ctx + 0x1164, 0);
+    InitCatalogDisplay(scene, &((LevelData *) ctx)->catalog, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by

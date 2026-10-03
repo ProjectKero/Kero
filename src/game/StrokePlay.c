@@ -168,7 +168,7 @@
 #include "game/StrokePlayHud.h"
 #include "game/FadeColors.h"
 #include "game/ConditionalHeapFree2.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/ResetScene.h"
@@ -179,7 +179,6 @@
 #include "game/StepPadRumbleChannels.h"
 #include "game/StopAmbientTrack.h"
 #include "game/game.h"
-#include "game/InitObjectPoolNodes.h"
 #include "game/AllocActor.h"
 #include "game/LoadStateScene.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -406,7 +405,7 @@ void ExitLevelStateStrokePlay(void) {
     StepPadRumbleChannels(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    ReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
+    ReleaseCatalogDisplay(g_scene, &level->catalog);
     ResetScene(g_scene);
 
     for (j = 7; j >= 4; j--) {
@@ -2697,7 +2696,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * Remaining gap after these 3 fixes is a real, chased-but-unresolved
  * register-allocation tie-break: retail caches `g_scene` into ONE
  * callee-saved register (r28) for the WHOLE function (reused at
- * ResetScene/LoadStateScene/InitObjectPoolNodes/SpawnSceneModel/
+ * ResetScene/LoadStateScene/InitCatalogDisplay/SpawnSceneModel/
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
  * the 2 `->0x44` field reads (WriteS16RecordFields/StartActorEvent's args) - reproduced
  * here via a local `scene` variable read at the same early point in
@@ -2748,7 +2747,7 @@ void InitLevelStateStrokePlay(void) {
 
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickStrokePlayKinds);
-    InitObjectPoolNodes(scene, ctx + 0x1164, 0);
+    InitCatalogDisplay(scene, &((LevelData *) ctx)->catalog, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by

@@ -43,9 +43,8 @@
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "doom/z_zone.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "game/ResetScene.h"
-#include "game/InitObjectPoolNodes.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/GetTextureCacheSlot.h"
@@ -1630,8 +1629,8 @@ void DrawShopGridBadges(void *ctx) {
  * `SetSyncDvdRead` - see game/DvdReadMode.c's own extern comment for the
  * confirmed polarity: this is NOT "sync mode", the old function names had
  * it backwards),
- * initializes a per-state object-node pool (`InitObjectPoolNodes`,
- * paired with `ExitShopState`'s own `ReleaseObjectPoolNodes`
+ * initializes a per-state object-node pool (`InitCatalogDisplay`,
+ * paired with `ExitShopState`'s own `ReleaseCatalogDisplay`
  * call at the SAME `ctx+0x334` offset - see that function's own header),
  * configures the state's own animation-channel substruct
  * (`ctx->0x700->0x74`, via `SwitchAnimChannel(renderCtx, 2)` - real 2-arg
@@ -1723,7 +1722,7 @@ void InitShopState(void) {
     ResetFontAtlases();
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[2], FALSE, NULL);
-    InitObjectPoolNodes(scene, (u8 *) ctx + 0x334, 2);
+    InitCatalogDisplay(scene, (CatalogDisplay *) ((u8 *) ctx + 0x334), 2);
 
     renderCtx = M2C_FIELD(ctx, void **, 0x700);
     {
@@ -1937,7 +1936,7 @@ void InitShopState(void) {
  * @note Match: 100.00% (fuzzy)
  *
  * Exit handler for game state 5 (shop). Tears down the same pool node
- * (`ctx+0x334`) InitShopState's own InitObjectPoolNodes call
+ * (`ctx+0x334`) InitShopState's own InitCatalogDisplay call
  * sets up, resets the scene, and frees the shared state block.
  */
 void ExitShopState(void) {
@@ -1945,7 +1944,7 @@ void ExitShopState(void) {
 
     SetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1U);
-    ReleaseObjectPoolNodes(g_scene, (u8 *) lbl_8029C0D0 + 0x334);
+    ReleaseCatalogDisplay(g_scene, (CatalogDisplay *) ((u8 *) lbl_8029C0D0 + 0x334));
     ResetScene(g_scene);
     Z_Free(lbl_8029C0D0);
     lbl_8029C0D0 = 0;

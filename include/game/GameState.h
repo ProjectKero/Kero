@@ -6,6 +6,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/Actor.h"
 #include "game/MotionSweep.h"
+#include "game/CatalogDisplay.h"
 
 /* Per-slot function-pointer types for g_gameStates' entries - one per
  * dispatch slot, each matching the real per-slot calling convention
@@ -1246,7 +1247,8 @@ typedef struct LevelData {
     u8 pad801;
     u8 field802;                /* 0x802 */
     u8 field803;                /* 0x803 */
-    u8 pad804[0x85F0 - 0x804];
+    u8 pad804[0x1164 - 0x804];
+    CatalogDisplay catalog;     /* 0x1164: frog and item texts for the level's panels */
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
     u8 pad85F1;
     u8 field85F2;               /* 0x85F2 */

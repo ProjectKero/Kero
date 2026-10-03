@@ -228,7 +228,7 @@
 #include "game/AdvanceRumbleWaveforms.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/ConditionalHeapFree2.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/FreeLevelTextureSets.h"
@@ -5078,7 +5078,7 @@ void UpdateLevelState(s32 elapsedFrames) {
  * direct disasm), `FreeLevelTextureSets(g_levelData)`, one more conditional
  * `Z_Free` (`+0x5F0`), `StepPadRumbleChannels(g_padRumbleChannels)`,
  * `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords` (the same pair `InitLevelState` calls
- * at entry), `ReleaseObjectPoolNodes(g_scene,
+ * at entry), `ReleaseCatalogDisplay(g_scene,
  * g_levelData+0x1164)`, `ResetScene(g_scene)` (also mirrors
  * `InitLevelState`), a `StopAmbientTrack` sweep from channel 7 down to 2
  * (real 1-arg signature confirmed via direct disasm of `StopAmbientTrack`
@@ -5215,7 +5215,7 @@ void ExitLevelState(void) {
     StepPadRumbleChannels(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    ReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
+    ReleaseCatalogDisplay(g_scene, &level->catalog);
     ResetScene(g_scene);
 
     for (j = 7; j >= 2; j--) {

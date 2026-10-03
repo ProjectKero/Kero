@@ -2171,7 +2171,7 @@ extern char lbl_80149EA0[];
 
 extern char lbl_80149EBC[];
 
-extern Vec lbl_8014A2B0; /* fn_8006E440 copies it into a local it never reads */
+extern Vec lbl_8014A2B0; /* (1, 1, 1): LayoutCatalogDisplay scales the item rotations by it */
 
 extern char lbl_8014A8B0[];
 

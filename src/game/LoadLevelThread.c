@@ -11,7 +11,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/DvdReadMode.h"
 #include "game/GameState.h"
-#include "game/InitObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "game/LevelTransitionParams.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/LoadLevelTextureSets.h"
@@ -59,7 +59,7 @@ void *LoadLevelThread(void *arg) {
     printf("SCENELoad:\n");
     LoadStateScene(scene, &g_stateAssetTable[g_levelTransitionParams.courseIndex], TRUE, PickCourseKinds);
     printf("load_database_additem:\n");
-    InitObjectPoolNodes(scene, (u8 *) lv + 0x1164, 0);
+    InitCatalogDisplay(scene, &lv->catalog, 0);
     lv->startPos = g_resolvedCourseHandle.zones[lv->startZone];
     lv->aimTarget = g_resolvedCourseHandle.zones[lv->aimZone];
     lv->playerCount = 0;

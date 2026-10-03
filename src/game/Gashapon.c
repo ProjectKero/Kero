@@ -42,7 +42,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/ExitGashaponState.h"
 #include "game/PoolNodeList.h"
-#include "game/ReleaseObjectPoolNodes.h"
+#include "game/CatalogDisplay.h"
 #include "game/ResetScene.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
@@ -53,7 +53,6 @@
 #include <string.h>
 #include "game/LoadStateScene.h"
 #include "game/SpawnSceneModel.h"
-#include "game/InitObjectPoolNodes.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/SetVec3.h"
@@ -780,9 +779,8 @@ void DrawGashaponPrizePopup(GashaponState *state) {
  *
  * GAME_STATE_GASHAPON (8)'s real exit handler: mutes the ambient sound
  * channel, clears pad slot 1's own flags, releases the state's own
- * +0x14 pool-node child (if any) via ReleasePoolNode, releases
- * the state's own +0x400 object-pool chain via
- * ReleaseObjectPoolNodes, resets the scene, frees the
+ * machine model (if any) via ReleasePoolNode, releases its catalog
+ * display, resets the scene, frees the
  * whole state blob via Z_Free, and clears the state pointer.
  */
 void ExitGashaponState(void) {
@@ -794,7 +792,7 @@ void ExitGashaponState(void) {
     if (child != NULL) {
         ReleasePoolNode(g_scene->actorPool, child);
     }
-    ReleaseObjectPoolNodes(g_scene, g_gashaponState->poolNodes);
+    ReleaseCatalogDisplay(g_scene, &g_gashaponState->catalog);
     ResetScene(g_scene);
     Z_Free(g_gashaponState);
     g_gashaponState = NULL;
@@ -835,11 +833,8 @@ void ExitGashaponState(void) {
  * documentation, matching this project's established honest-first-cut
  * convention (see e.g. game/ShopState.c's own InitShopState).
  *
- * `InitObjectPoolNodes(g_scene, state + 0x400, 3)` pairs with
- * ExitGashaponState's own `ReleaseObjectPoolNodes(g_scene,
- * state + 0x400)` call - CONFIRMED exact +0x400 offset match, same
- * "Init pairs with Exit" convention game/ShopState.c's own comment
- * documents for its own +0x334 pool.
+ * Lays out the state's catalog display in mode 3; ExitGashaponState
+ * releases it.
  *
  * Then, only when `g_actorTable[0]` (a render-slot handle) is set, binds
  * that slot's own texture-cache entry via `GetTextureCacheSlot` (base
@@ -926,7 +921,7 @@ void InitGashaponState(void) {
         *animFlags |= 0xC0000000;
     }
 
-    InitObjectPoolNodes(scene, state->poolNodes, 3);
+    InitCatalogDisplay(scene, &state->catalog, 3);
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     if (g_actorTable[0] != 0) {
