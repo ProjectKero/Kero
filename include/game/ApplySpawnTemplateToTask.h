@@ -41,9 +41,9 @@ typedef struct PackedParticleTemplate {
     f32 sizeEnd;        /* 0x30 */
     f32 spare;          /* 0x34 */
     f32 spareSpread;    /* 0x38 */
-    u32 colorStart;     /* 0x3C: four quantized components */
-    u32 colorSpread;    /* 0x40 */
-    u32 colorEnd;       /* 0x44 */
+    GXColor colorStart; /* 0x3C */
+    GXColor colorSpread; /* 0x40 */
+    GXColor colorEnd;   /* 0x44 */
     s32 vertexArray;    /* 0x48 */
 } PackedParticleTemplate;
 

@@ -551,7 +551,7 @@ static inline void SetResultF32(ActorEventRecord *record, f32 value) {
 /**
  * @note Address: 0x80025F50
  * @note Size: 0x640
- * @note Match: 93.06% (fuzzy)
+ * @note Match: 94.29% (fuzzy)
  *
  * Entry 472 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). The script's shot
@@ -564,36 +564,9 @@ static inline void SetResultF32(ActorEventRecord *record, f32 value) {
  * landing and aim directions (case 0) and the aim point's elevation
  * (case 23), and runs the landing simulation (case 21).
  *
- * The distance cases build their delta with the two paired-single helpers
- * below: the XZ form loads x and z as single elements and never computes a
- * real y, which ComputeXZDistance ignores anyway.
+ * The distance cases build their delta with SubVec or, for the XZ
+ * distances, SubVecXZ.
  */
-static void ComputeVec4Delta(register f32 *dst, register void *a, register void *b) {
-    ASM {
-        psq_l f3, 0(a), 0, 0
-        psq_l f1, 0(b), 0, 0
-        psq_l f2, 8(a), 1, 0
-        psq_l f0, 8(b), 1, 0
-        ps_sub f3, f3, f1
-        ps_sub f2, f2, f0
-        psq_st f3, 0(dst), 0, 0
-        psq_st f2, 8(dst), 1, 0
-    }
-}
-
-static void ComputeVec4DeltaXZ(register f32 *dst, register void *a, register void *b) {
-    ASM {
-        psq_l f3, 0(a), 1, 0
-        psq_l f1, 0(b), 1, 0
-        psq_l f2, 8(a), 1, 0
-        psq_l f0, 8(b), 1, 0
-        ps_sub f3, f3, f1
-        ps_sub f2, f2, f0
-        psq_st f3, 0(dst), 0, 0
-        psq_st f2, 8(dst), 1, 0
-    }
-}
-
 void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
     u32 code = ((u32 *) stack)[-2];
     LevelData *level = g_levelData;
@@ -659,45 +632,45 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         SetResultF32(record, sweep->speed);
         return;
     case 9: {
-        AlignedVec4 delta;
-        ComputeVec4DeltaXZ(delta.v, &sweep->origin, &sweep->aimPoint);
-        SetResultF32(record, ComputeXZDistance(delta.v));
+        AlignedVec delta;
+        SubVecXZ(&delta, &sweep->origin, &sweep->aimPoint);
+        SetResultF32(record, ComputeXZDistance(&delta.x));
         return;
     }
     case 10: {
-        AlignedVec4 delta;
-        ComputeVec4Delta(delta.v, &sweep->aimPoint, &player->frog->pos);
-        SetResultF32(record, ComputeDistance3D(delta.v));
+        AlignedVec delta;
+        SubVec(&delta, &sweep->aimPoint, &player->frog->pos);
+        SetResultF32(record, ComputeDistance3D(&delta.x));
         return;
     }
     case 11:
         SetResultF32(record, sweep->aimPoint.y - sweep->origin.y);
         return;
     case 12: {
-        AlignedVec4 delta;
-        ComputeVec4DeltaXZ(delta.v, &sweep->landing, &sweep->origin);
-        SetResultF32(record, ComputeXZDistance(delta.v));
+        AlignedVec delta;
+        SubVecXZ(&delta, &sweep->landing, &sweep->origin);
+        SetResultF32(record, ComputeXZDistance(&delta.x));
         return;
     }
     case 13: {
-        AlignedVec4 delta;
-        ComputeVec4Delta(delta.v, &sweep->landing, &sweep->origin);
-        SetResultF32(record, ComputeDistance3D(delta.v));
+        AlignedVec delta;
+        SubVec(&delta, &sweep->landing, &sweep->origin);
+        SetResultF32(record, ComputeDistance3D(&delta.x));
         return;
     }
     case 14:
         SetResultF32(record, sweep->landing.y - sweep->origin.y);
         return;
     case 15: {
-        AlignedVec4 delta;
-        ComputeVec4DeltaXZ(delta.v, &level->aimTarget, &sweep->origin);
-        SetResultF32(record, ComputeXZDistance(delta.v));
+        AlignedVec delta;
+        SubVecXZ(&delta, &level->aimTarget, &sweep->origin);
+        SetResultF32(record, ComputeXZDistance(&delta.x));
         return;
     }
     case 16: {
-        AlignedVec4 delta;
-        ComputeVec4Delta(delta.v, &level->aimTarget, &sweep->origin);
-        SetResultF32(record, ComputeDistance3D(delta.v));
+        AlignedVec delta;
+        SubVec(&delta, &level->aimTarget, &sweep->origin);
+        SetResultF32(record, ComputeDistance3D(&delta.x));
         return;
     }
     case 17:
@@ -727,18 +700,18 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         /* The aim point's elevation from the origin in degrees: the angle
          * between the delta and its XZ projection, negative when the aim
          * point is above. */
-        AlignedVec4 delta;
-        AlignedVec4 deltaXZ;
+        AlignedVec delta;
+        AlignedVec deltaXZ;
         f32 dot, angle, ratio, rawDeltaY;
 
-        ComputeVec4Delta(delta.v, &sweep->aimPoint, &sweep->origin);
-        rawDeltaY = delta.v[1];
-        deltaXZ.v[0] = delta.v[0];
-        deltaXZ.v[1] = 0.0f;
-        deltaXZ.v[2] = delta.v[2];
-        NormalizeVec3(delta.v);
-        NormalizeVec3(deltaXZ.v);
-        dot = DotVec((Vec *) delta.v, (Vec *) deltaXZ.v);
+        SubVec(&delta, &sweep->aimPoint, &sweep->origin);
+        rawDeltaY = delta.y;
+        deltaXZ.x = delta.x;
+        deltaXZ.y = 0.0f;
+        deltaXZ.z = delta.z;
+        NormalizeVec3(&delta);
+        NormalizeVec3(&deltaXZ);
+        dot = DotVec(&delta, &deltaXZ);
         angle = GetReflectionAngle(dot);
         ratio = (180.0f * angle) / PI_F;
         if (rawDeltaY > 0.0f) {
@@ -757,15 +730,15 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         SetResultF32(record, *(f32 *) &player->field8C);
         return;
     case 27: {
-        AlignedVec4 delta;
-        ComputeVec4DeltaXZ(delta.v, &level->aimTarget, &sweep->aimPoint);
-        SetResultF32(record, ComputeXZDistance(delta.v));
+        AlignedVec delta;
+        SubVecXZ(&delta, &level->aimTarget, &sweep->aimPoint);
+        SetResultF32(record, ComputeXZDistance(&delta.x));
         return;
     }
     case 28: {
-        AlignedVec4 delta;
-        ComputeVec4Delta(delta.v, &level->aimTarget, &sweep->aimPoint);
-        SetResultF32(record, ComputeDistance3D(delta.v));
+        AlignedVec delta;
+        SubVec(&delta, &level->aimTarget, &sweep->aimPoint);
+        SetResultF32(record, ComputeDistance3D(&delta.x));
         return;
     }
     case 29:
@@ -2539,7 +2512,7 @@ void OpSetTaskFlags(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027DFC
  * @note Size: 0x158
- * @note Match: 95.57% (fuzzy)
+ * @note Match: 95.35% (fuzzy)
  *
  * Entry 202 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same AllocTask +
@@ -2547,21 +2520,14 @@ void OpSetTaskFlags(ActorEventRecord *dest, void *stackRaw) {
  * stack[-5]+0x38, NULL, 0, 0x70), stored into stack[-5]'s own
  * `stack[-4]`-indexed +0x68 table slot; template resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, stack[-2])), but with a
- * DIFFERENT destination field mapping and 3 extra packed-word ->
- * paired-float conversions: tmpl's own +0x3C/+0x40/+0x44 fields are
- * each dequantized (real Gekko GQR2-quantized `psq_l`, undecodable by
- * m2c - see kero_ps_math_asm_blocks memory, same technique
- * game/LevelStateUpdate.c already uses for a GQR2 quantize-store) into
- * 2 floats apiece, scaled by the shared paired constant lbl_8029BFFC,
- * and written to the new task's own +0xE0/+0xE8, +0xF0/+0xF8, +0x100/
- * +0x108 fields. Finally stores tmpl's own +0x48 field (u16) into the
- * task's own +0xA, `stack[-5]` into the task's own +0x0 back-pointer,
- * and `stack[-1]` (u16) into the task's own +0xC. NonMatching: the
- * length matches exactly and the psq_l/ps_mul/psq_st mnemonic sequence
- * for all 3 dequantize blocks is byte-identical to retail (confirms the
- * reversed shape is correct); a residual register-allocation gap
- * remains in the simple field-copy loop (f0 vs f3) and the constant
- * pointer's materialization timing.
+ * DIFFERENT destination field mapping, and the template's three packed
+ * colors are unpacked into the task's float colors (UnpackColor4f).
+ * Finally stores the template's vertexArray, the owner back-pointer and
+ * `stack[-1]` (u16) into the task.
+ *
+ * NonMatching: retail loads the lbl_8029BFFC scale pair once for all three
+ * colors; UnpackColor4f reloads it for the second and third, and the
+ * register holding its address is set up earlier.
  */
 void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
@@ -2590,43 +2556,16 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, 
         task->spareSpread = tmpl->spareSpread;
 
         {
-            s32 stage;
-            register void *pTmpl = tmpl;
-            register void *pTask = task;
-            register void *pStage = &stage;
-            register f32 *pConst = lbl_8029BFFC;
+            GXColor start;
+            GXColor spread;
+            GXColor end;
 
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lwz    r0, 0x3c(pTmpl)
-                stw    r0, 0(pStage)
-                psq_l  f2, 0(pStage), 0, 2
-                psq_l  f1, 2(pStage), 0, 2
-                psq_l  f0, 0(pConst), 0, 0
-                ps_mul f2, f2, f0
-                ps_mul f1, f1, f0
-                psq_st f2, 0xe0(pTask), 0, 0
-                psq_st f1, 0xe8(pTask), 0, 0
-
-                lwz    r0, 0x40(pTmpl)
-                stw    r0, 0(pStage)
-                psq_l  f2, 0(pStage), 0, 2
-                psq_l  f1, 2(pStage), 0, 2
-                ps_mul f2, f2, f0
-                ps_mul f1, f1, f0
-                psq_st f2, 0xf0(pTask), 0, 0
-                psq_st f1, 0xf8(pTask), 0, 0
-
-                lwz    r0, 0x44(pTmpl)
-                stw    r0, 0(pStage)
-                psq_l  f2, 0(pStage), 0, 2
-                psq_l  f1, 2(pStage), 0, 2
-                ps_mul f2, f2, f0
-                ps_mul f1, f1, f0
-                psq_st f2, 0x100(pTask), 0, 0
-                psq_st f1, 0x108(pTask), 0, 0
-            }
-#endif // clang-format on
+            start = tmpl->colorStart;
+            UnpackColor4f(task->colorStart, &start.r, lbl_8029BFFC);
+            spread = tmpl->colorSpread;
+            UnpackColor4f(task->colorSpread, &spread.r, lbl_8029BFFC);
+            end = tmpl->colorEnd;
+            UnpackColor4f(task->colorEnd, &end.r, lbl_8029BFFC);
         }
 
         task->vertexArray = (u16) tmpl->vertexArray;
