@@ -55,7 +55,6 @@
 #include "game/ApplyStrokePlayAimInput.h"
 #include "game/BuildLookAtMtx44.h"
 #include "game/SetActorRotFromMtxColumns.h"
-#include "game/TurnPlayerTowardTarget.h"
 #include "game/AdvanceStrokePlayTurn.h"
 
 #pragma inline_max_size(10000)
@@ -260,6 +259,39 @@ u8 g_strokePlaySlotColors[32] = {
 
 extern u8 g_scriptCounter;
 
+/* The speed of a throw at the sweep's angle with the player's power. */
+static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {
+    return CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+}
+
+/* Poses `view` from the keyframe table `table` (a word count, 11 words per
+ * key, then the keys: position, then Z/X/Y rotation) at `time` seconds;
+ * TRUE once past its last key. */
+static BOOL PlayViewCurve(void *view, s32 *table, f32 time) {
+    CurveChannel channel;
+    f32 out[6];
+    Mtx44 mtx;
+    f32 frame = time * 30.0f;
+
+    channel.keyCount = (u32) (s16) *table / 11;
+    channel.keys = (CurveKey *) (table + 1);
+    channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
+
+    EvaluateCurveChannel(&channel, 6, out, frame);
+
+    *(f32 *) ((u8 *) view + 0x0) = out[0];
+    *(f32 *) ((u8 *) view + 0x4) = out[1];
+    *(f32 *) ((u8 *) view + 0x8) = out[2];
+
+    RotZXYToMtx44(mtx, out[3], out[4], out[5]);
+
+    *(Vec *) ((u8 *) view + 0xC) = *(Vec *) mtx[0];
+    *(Vec *) ((u8 *) view + 0x18) = *(Vec *) mtx[1];
+    *(Vec *) ((u8 *) view + 0x24) = *(Vec *) mtx[2];
+
+    return (s32) frame > channel.lastFrame;
+}
+
 /**
  * @note Address: 0x8008FE64
  * @note Size: 0x36C
@@ -335,35 +367,9 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
         break;
 
-    case 2: {
-        s32 *table;
-        CurveChannel channel;
-        f32 out[6];
-        Mtx44 mtx;
-        f32 scaledTimer;
-
+    case 2:
         level->phaseTime = level->phaseTime + dt;
-        scaledTimer = level->phaseTime * 30.0f;
-        table = level->field85FC;
-
-        /* table: a word count (11 words per key), then the keys */
-        channel.keyCount = (u32) (s16) *table / 11;
-        channel.keys = (CurveKey *) (table + 1);
-        channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
-
-        EvaluateCurveChannel(&channel, 6, out, scaledTimer);
-
-        *(f32 *) ((u8 *) actor + 0x0) = out[0];
-        *(f32 *) ((u8 *) actor + 0x4) = out[1];
-        *(f32 *) ((u8 *) actor + 0x8) = out[2];
-
-        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
-
-        *(Vec *) ((u8 *) actor + 0xC) = *(Vec *) mtx[0];
-        *(Vec *) ((u8 *) actor + 0x18) = *(Vec *) mtx[1];
-        *(Vec *) ((u8 *) actor + 0x24) = *(Vec *) mtx[2];
-
-        if ((s32) scaledTimer > channel.lastFrame) {
+        if (PlayViewCurve(actor, level->field85FC, level->phaseTime)) {
             level->phaseTime = 0.0f;
             lv->phaseFrames = 3;
         }
@@ -371,7 +377,6 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             lv->phaseFrames = 4;
         }
         break;
-    }
 
     case 3:
         level->phaseTime = level->phaseTime + dt;
@@ -595,9 +600,83 @@ void PickStrokePlayKinds(void) {
     }
 }
 
+/* Stroke play's turn of a player's frog and its attached parts toward the aim
+ * target (AimPlayerAtTarget makes the same turn). The file
+ * raises the inline limits with `#pragma inline_max_size`. */
+static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
+    Actor *frog = level->playerStates[playerIndex].frog;
+    Actor *model;
+    Mtx44 look;
+    Vec toTarget;
+    Vec target;
+    s32 i;
+
+    target.x = level->aimTarget.x;
+    target.y = frog->pos.y;
+    target.z = level->aimTarget.z;
+    BuildLookAtMtx44(look, &frog->pos, &target, &g_unitAxes[1]);
+    SetActorRotFromMtxColumns(frog, look);
+    SubVec(&toTarget, &level->aimTarget, &frog->pos);
+    level->playerStates[playerIndex].targetDistance = ComputeDistance3D(&toTarget.x);
+
+    model = level->playerStates[playerIndex].parts[0];
+    SetActorRotFromMtxColumns(model, look);
+    ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
+    i = 0;
+    while ((model = level->playerStates[playerIndex].parts[i + 1]) != NULL && i < 2) {
+        i++;
+        SetActorRotFromMtxColumns(model, look);
+        ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
+    }
+}
+
+/* Lowers the shot until its arc reaches `dist`: the speed that lands it
+ * there, capped at the maximum; a steep shot that would hit the ground
+ * before its apex is flattened by ten degrees and solved again. */
+static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
+    for (;;) {
+        s32 done = 1;
+
+        if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
+            f32 sinV;
+            f32 cosV;
+            f32 dz;
+            f32 gate;
+
+            dz = level->aimTarget.y - level->aimFrom.y;
+            SinCosPoly(&sinV, &cosV, -level->sweep.angle);
+            gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
+            if (gate > 0.0f) {
+                f32 quotient = (9.81f * level->sweep.gravityScale) / gate;
+
+                level->sweep.speed = dist * FastSqrt(quotient);
+                if (!(level->flags & 1)) {
+                    if (level->sweep.speed > level->sweep.maxSpeed) {
+                        level->sweep.speed = level->sweep.maxSpeed;
+                    } else if (level->sweep.angle < -1.4835298f) {
+                        u16 hitStep;
+
+                        if (level->sweep.path == NULL) {
+                            level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+                        }
+                        if (FindProjectileGroundHits(&level->sweep, teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
+                            done = 0;
+                            level->sweep.angle = level->sweep.angle - 0.17453294f;
+                        }
+                    }
+                }
+            }
+        }
+        if (done) {
+            break;
+        }
+    }
+}
+
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
+ * @note Match: 96.70% (fuzzy)
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
@@ -715,7 +794,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
         } else {
             powerDelta = powerDelta - power;
         }
-        turnDelta = 2.0f * (3.1415927f * (rate * stick.x) * 0.125f);
+        turnDelta = 2.0f * (3.1415927f * (rate * stick.x) / 8.0f);
         if (fabsf(powerDelta) > kFloatEpsilon || fabsf(turnDelta) > kFloatEpsilon) {
             changed = TRUE;
         }
@@ -1651,11 +1730,11 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
                 /* Pan the camera along its up and right axes by the stick delta. */
                 if (dy != 0) {
-                    ScaleAddVec(&vec, &view->camera.up, (2.0f * (176.0f * ((f32) dy * dt))) / 74.0f, &vec);
+                    ScaleAddVec(&vec, &view->camera.up, (2.0f * (10.0f * ((f32) dy * dt))) / 74.0f, &vec);
                     anyTilt = TRUE;
                 }
                 if (dx != 0) {
-                    ScaleAddVec(&vec, &view->camera.right, (2.0f * (176.0f * ((f32) dx * dt))) / 74.0f, &vec);
+                    ScaleAddVec(&vec, &view->camera.right, (2.0f * (10.0f * ((f32) dx * dt))) / 74.0f, &vec);
                     anyTilt = TRUE;
                 }
                 if (anyTilt) {
@@ -1918,7 +1997,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             level->sweep.gravityScale = *(f32 *) ((u8 *) anim->extraData + 0x18);
             level->sweep.angle = -0.7853982f;
-            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed = BaseShotSpeed(level, rec);
             level->sweep.speed = level->sweep.speed * g_throwSpeedScales[rec->preset.unk27];
             if (level->pendingEvent == 0xC) {
                 level->sweep.speed = level->sweep.speed * 1.3f;
@@ -1959,43 +2038,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
 
                 teePos = ctx + 0x354;
-                for (;;) {
-                    s32 done = 1;
-
-                    if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
-                        f32 sinV;
-                        f32 cosV;
-                        f32 dz;
-                        f32 gate;
-
-                        dz = level->aimTarget.y - level->aimFrom.y;
-                        SinCosPoly(&sinV, &cosV, -level->sweep.angle);
-                        gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
-                        if (gate > 0.0f) {
-                            f32 quotient = (9.81f * level->sweep.gravityScale) / gate;
-
-                            level->sweep.speed = dist * FastSqrt(quotient);
-                            if (!(lv->flags & 1)) {
-                                if (level->sweep.speed > level->sweep.maxSpeed) {
-                                    level->sweep.speed = level->sweep.maxSpeed;
-                                } else if (level->sweep.angle < -1.4835298f) {
-                                    u16 hitStep;
-
-                                    if (level->sweep.path == NULL) {
-                                        level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-                                    }
-                                    if (FindProjectileGroundHits(&level->sweep, teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
-                                        done = 0;
-                                        level->sweep.angle = level->sweep.angle - 0.17453294f;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if (done) {
-                        break;
-                    }
-                }
+                FitShotToTarget(level, dist, teePos);
             }
 
             if (level->sweep.path != NULL) {
