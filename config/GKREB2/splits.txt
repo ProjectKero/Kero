@@ -945,6 +945,7 @@ game/fn_800869F8.c:
 
 game/ActorCode36.c:
 	.text       start:0x80086A24 end:0x800876C4
+	.sdata2     start:0x8029E5E8 end:0x8029E608
 
 game/UpdateFollowMotion.c:
 	.text       start:0x800876C4 end:0x80087844
@@ -1031,6 +1032,7 @@ game/sweep_data/sweep_data_8016E4A8.c:
 
 game/ActorCode3C.c:
 	.text       start:0x8008F4C8 end:0x8008FDF4
+	.sdata2     start:0x8029E878 end:0x8029E898
 
 game/InitTargetLockState.c:
 	.text       start:0x8008FDF4 end:0x8008FE64

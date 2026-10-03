@@ -35,25 +35,16 @@
 #include "game/AllocParticleTask.h"
 #include "game/fn_8008F994.h"
 
-extern const f32 lbl_8029E87C;
-extern const f32 lbl_8029E880;
-extern const f32 lbl_8029E890;
-extern const f32 lbl_8029E894;
 
 
-extern const f32 lbl_8029E884; /* real .sdata2 float constant, real value/purpose unconfirmed. */
 
 
-extern const f32 lbl_8029E878; /* real .sdata2 float constant, real value/purpose unconfirmed. */
 
 
-extern const f32 lbl_8029E888; /* real .sdata2 float constant, real value/purpose unconfirmed. */
 
 
-extern const f32 lbl_8029E88C; /* real .sdata2 float constant, real value/purpose unconfirmed. */
 
 
-extern const f32 lbl_8029E87C; /* real .sdata2 float constant, real value/purpose unconfirmed. */
 
 /**
  * @note Address: 0x8008F4C8
@@ -111,11 +102,11 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
         FlushChannelState();
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
-            if (p->age >= lbl_8029E878) {
+            if (p->age >= 0.0f) {
                 u32 packed = 0xFFFFFFFF;
                 u8 *color = (u8 *) &packed;
 
-                if (p->spare != lbl_8029E878) {
+                if (p->spare != 0.0f) {
                     f32 sinA;
                     f32 cosA;
                     f32 a;
@@ -126,31 +117,31 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
                     b = p->size * (cosA - sinA);
                     in[0][0] = -a;
                     in[0][1] = b;
-                    in[0][2] = lbl_8029E878;
+                    in[0][2] = 0.0f;
                     in[1][0] = b;
                     in[1][1] = a;
-                    in[1][2] = lbl_8029E878;
+                    in[1][2] = 0.0f;
                     in[2][0] = a;
                     in[2][1] = -b;
-                    in[2][2] = lbl_8029E878;
+                    in[2][2] = 0.0f;
                     in[3][0] = -b;
                     in[3][1] = -a;
-                    in[3][2] = lbl_8029E878;
+                    in[3][2] = 0.0f;
                 } else {
                     f32 s = p->size;
 
                     in[0][0] = -s;
                     in[0][1] = s;
-                    in[0][2] = lbl_8029E878;
+                    in[0][2] = 0.0f;
                     in[1][0] = s;
                     in[1][1] = s;
-                    in[1][2] = lbl_8029E878;
+                    in[1][2] = 0.0f;
                     in[2][0] = s;
                     in[2][1] = -s;
-                    in[2][2] = lbl_8029E878;
+                    in[2][2] = 0.0f;
                     in[3][0] = -s;
                     in[3][1] = -s;
-                    in[3][2] = lbl_8029E878;
+                    in[3][2] = 0.0f;
                 }
                 if (((ParticleTask *) item)->flags & 0x20) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
@@ -163,16 +154,16 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
                 GXColor4u8(color[0], color[1], color[2], color[3]);
-                GXTexCoord2f32(lbl_8029E878, lbl_8029E878);
+                GXTexCoord2f32(0.0f, 0.0f);
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
                 GXColor4u8(color[0], color[1], color[2], color[3]);
-                GXTexCoord2f32(lbl_8029E87C, lbl_8029E878);
+                GXTexCoord2f32(1.0f, 0.0f);
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
                 GXColor4u8(color[0], color[1], color[2], color[3]);
-                GXTexCoord2f32(lbl_8029E87C, lbl_8029E87C);
+                GXTexCoord2f32(1.0f, 1.0f);
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor4u8(color[0], color[1], color[2], color[3]);
-                GXTexCoord2f32(lbl_8029E878, lbl_8029E87C);
+                GXTexCoord2f32(0.0f, 1.0f);
             }
         }
         if (fogWasOn != 0) {
@@ -227,14 +218,14 @@ void fn_8008F928(void *a, void *b, void *out) {
 void fn_8008F95C(void *owner, void *dst, f32 scale) {
     u8 *aB = (u8 *) dst;
 
-    *(f32 *) (aB + 0x40) = lbl_8029E884;
-    *(f32 *) (aB + 0x50) = lbl_8029E878;
-    *(f32 *) (aB + 0x44) = lbl_8029E888;
-    *(f32 *) (aB + 0x54) = lbl_8029E878;
-    *(f32 *) (aB + 0x48) = lbl_8029E88C;
-    *(f32 *) (aB + 0x58) = lbl_8029E878;
-    *(f32 *) (aB + 0x4c) = lbl_8029E87C;
-    *(f32 *) (aB + 0x5c) = lbl_8029E878;
+    *(f32 *) (aB + 0x40) = 0.61f;
+    *(f32 *) (aB + 0x50) = 0.0f;
+    *(f32 *) (aB + 0x44) = 0.32f;
+    *(f32 *) (aB + 0x54) = 0.0f;
+    *(f32 *) (aB + 0x48) = 0.11f;
+    *(f32 *) (aB + 0x58) = 0.0f;
+    *(f32 *) (aB + 0x4c) = 1.0f;
+    *(f32 *) (aB + 0x5c) = 0.0f;
 }
 
 /**
@@ -307,7 +298,7 @@ s32 TickActorCode3C(ActorTick *tick, Actor *actor) {
     switch (extra->state) {
     case 0:
         if (g_levelData->player != NULL) {
-            if (IsLevelPlayerNear(actor, lbl_8029E890, lbl_8029E880)) {
+            if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
                 extra->state = 2;
             } else {
                 extra->state = 1;
@@ -317,14 +308,14 @@ s32 TickActorCode3C(ActorTick *tick, Actor *actor) {
     case 1:
         if (g_levelData->player == NULL) {
             extra->state = 0;
-        } else if (IsLevelPlayerNear(actor, lbl_8029E890, lbl_8029E880)) {
+        } else if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
             ActorCode3CExtraData *self;
             Actor *emitter;
             Actor *carrier;
 
             extra->state = 2;
             self = actor->extraData;
-            emitter = SpawnPositionedEmitter(actor, lbl_8029E878, lbl_8029E880, lbl_8029E878);
+            emitter = SpawnPositionedEmitter(actor, 0.0f, 0.5f, 0.0f);
             emitter->flags &= ~0x20000040;
             emitter->flags |= 0x100000;
             carrier = AllocActor(5, (u32) emitter, -1);
@@ -335,14 +326,14 @@ s32 TickActorCode3C(ActorTick *tick, Actor *actor) {
             }
             carrier->flags &= ~0x20000040;
             carrier->flags |= 0x100000;
-            InitActorSubStateType3(emitter, lbl_8029E87C, fn_8008F9CC, fn_8008F994);
-            PlaySfxAtPositionB(0x129, &actor->pos, lbl_8029E894);
+            InitActorSubStateType3(emitter, 1.0f, fn_8008F9CC, fn_8008F994);
+            PlaySfxAtPositionB(0x129, &actor->pos, 20.0f);
         }
         break;
     case 2:
         if (g_levelData->player == NULL) {
             extra->state = 0;
-        } else if (!IsLevelPlayerNear(actor, lbl_8029E890, lbl_8029E880)) {
+        } else if (!IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
             extra->state = 1;
         }
         break;

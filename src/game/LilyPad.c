@@ -82,7 +82,7 @@
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 98.34% (fuzzy)
+ * @note Match: 98.30% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's
@@ -144,10 +144,10 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
         FlushChannelState();
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
-            if (p->age >= lbl_8029E878) {
+            if (p->age >= 0.0f) {
                 QuantizeColor4f(color, p->color);
                 packed = *(u32 *) color;
-                if (p->spare != lbl_8029E878) {
+                if (p->spare != 0.0f) {
                     f32 a;
                     f32 b;
 
@@ -171,16 +171,16 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
 
                     in[0][0] = -s;
                     in[0][1] = s;
-                    in[0][2] = lbl_8029E878;
+                    in[0][2] = 0.0f;
                     in[1][0] = s;
                     in[1][1] = s;
-                    in[1][2] = lbl_8029E878;
+                    in[1][2] = 0.0f;
                     in[2][0] = s;
                     in[2][1] = -s;
-                    in[2][2] = lbl_8029E878;
+                    in[2][2] = 0.0f;
                     in[3][0] = -s;
                     in[3][1] = -s;
-                    in[3][2] = lbl_8029E878;
+                    in[3][2] = 0.0f;
                 }
                 if (((ParticleTask *) item)->flags & 0x20) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
