@@ -245,7 +245,7 @@ s32 fn_8004F704(void *self, void *data) {
 /**
  * @note Address: 0x8004F73C
  * @note Size: 0xA8
- * @note Match: 89.36% (fuzzy)
+ * @note Match: 94.83% (fuzzy)
  *
  * NonMatching: same +0xA0 copy register/load-grouping tiebreak
  * documented in game/fn_8004F99C.c (retail keeps `other` in r4;
@@ -283,9 +283,7 @@ s32 fn_8004F73C(void *a, f32 b) {
 
     other = *(void **) (aB + 0xa0);
     if (other != NULL) {
-        *(s32 *) (aB + 0x88) = *(s32 *) (other + 0x38);
-        *(s32 *) (aB + 0x8c) = *(s32 *) (other + 0x3c);
-        *(s32 *) (aB + 0x90) = *(s32 *) (other + 0x40);
+        *(Vec *) (aB + 0x88) = ((Actor *) other)->pos;
     }
 
     *(f32 *) (aB + 0x74) = 2.0f * (3.1415927f * MTRandomFloat());
@@ -505,7 +503,7 @@ s32 fn_8004F950(void *unused, void *a, f32 t) {
 /**
  * @note Address: 0x8004F99C
  * @note Size: 0x6C
- * @note Match: 91.30% (fuzzy)
+ * @note Match: 99.81% (fuzzy)
  *
  * NonMatching: same MWCC independent-scalar-load scheduling tiebreak
  * (a->0x44 vs the pooled threshold constant) documented in game/
@@ -538,9 +536,7 @@ s32 fn_8004F99C(void *a, f32 b) {
 
     other = *(void **) (aB + 0xa0);
     if (other != NULL) {
-        *(s32 *) (aB + 0x88) = *(s32 *) (other + 0x38);
-        *(s32 *) (aB + 0x8c) = *(s32 *) (other + 0x3c);
-        *(s32 *) (aB + 0x90) = *(s32 *) (other + 0x40);
+        *(Vec *) (aB + 0x88) = ((Actor *) other)->pos;
     }
 
     *(f32 *) (aB + 0x78) = -*(f32 *) (aB + 0x78);
