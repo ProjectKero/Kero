@@ -543,10 +543,16 @@ void OpStartTableSearch(ActorEventRecord *dest, void *stackRaw) {
  * caller anywhere in the project - a pure m2c misattribution, not a
  * tie-break). */
 
+/* The script reads a float result as its bits; retail moves them through
+ * memory. */
+static inline void SetResultF32(ActorEventRecord *record, f32 value) {
+    record->result = *(s32 *) &value;
+}
+
 /**
  * @note Address: 0x80025F50
  * @note Size: 0x640
- * @note Match: 71.66% (fuzzy)
+ * @note Match: 91.64% (fuzzy)
  *
  * Entry 472 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
@@ -682,7 +688,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         *(f32 *) (ctx + 0xC) += (3.1415927f * ((f32 *) stack)[-1]) / 180.0f;
         /* fallthrough */
     case 1:
-        *(f32 *) &record->result = (180.0f * *(f32 *) (ctx + 0xC)) / 3.1415927f;
+        SetResultF32(record, (180.0f * *(f32 *) (ctx + 0xC)) / 3.1415927f);
         return;
     case 0: {
         /* The signed angle between the XZ directions from ctx+0x18 to
@@ -704,7 +710,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
             }
         }
         mag = GetReflectionAngle(dot);
-        *(f32 *) &record->result = (f32) sign * ((180.0f * mag) / 3.1415927f);
+        SetResultF32(record, (f32) sign * ((180.0f * mag) / 3.1415927f));
         return;
     }
     case 3:
@@ -738,56 +744,56 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         }
         /* fallthrough */
     case 2:
-        *(f32 *) &record->result = *(f32 *) (level + 0x300);
+        SetResultF32(record, *(f32 *) (level + 0x300));
         return;
     case 9: {
         AlignedVec4 delta;
         ComputeVec4DeltaXZ(delta.v, ctx + 0x18, ctx + 0x6C);
-        *(f32 *) &record->result = ComputeXZDistance(delta.v);
+        SetResultF32(record, ComputeXZDistance(delta.v));
         return;
     }
     case 10: {
         AlignedVec4 delta;
         void *p = *(void **) (slot + 0x10);
         ComputeVec4Delta(delta.v, ctx + 0x6C, (u8 *) p + 0x38);
-        *(f32 *) &record->result = ComputeDistance3D(delta.v);
+        SetResultF32(record, ComputeDistance3D(delta.v));
         return;
     }
     case 11:
-        *(f32 *) &record->result = *(f32 *) (ctx + 0x70) - *(f32 *) (ctx + 0x1C);
+        SetResultF32(record, *(f32 *) (ctx + 0x70) - *(f32 *) (ctx + 0x1C));
         return;
     case 12: {
         AlignedVec4 delta;
         ComputeVec4DeltaXZ(delta.v, ctx + 0x54, ctx + 0x18);
-        *(f32 *) &record->result = ComputeXZDistance(delta.v);
+        SetResultF32(record, ComputeXZDistance(delta.v));
         return;
     }
     case 13: {
         AlignedVec4 delta;
         ComputeVec4Delta(delta.v, ctx + 0x54, ctx + 0x18);
-        *(f32 *) &record->result = ComputeDistance3D(delta.v);
+        SetResultF32(record, ComputeDistance3D(delta.v));
         return;
     }
     case 14:
-        *(f32 *) &record->result = *(f32 *) (ctx + 0x58) - *(f32 *) (ctx + 0x1C);
+        SetResultF32(record, *(f32 *) (ctx + 0x58) - *(f32 *) (ctx + 0x1C));
         return;
     case 15: {
         AlignedVec4 delta;
         ComputeVec4DeltaXZ(delta.v, level + 0x2DC, ctx + 0x18);
-        *(f32 *) &record->result = ComputeXZDistance(delta.v);
+        SetResultF32(record, ComputeXZDistance(delta.v));
         return;
     }
     case 16: {
         AlignedVec4 delta;
         ComputeVec4Delta(delta.v, level + 0x2DC, ctx + 0x18);
-        *(f32 *) &record->result = ComputeDistance3D(delta.v);
+        SetResultF32(record, ComputeDistance3D(delta.v));
         return;
     }
     case 17:
-        *(f32 *) &record->result = *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x1C);
+        SetResultF32(record, *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x1C));
         return;
     case 18:
-        *(f32 *) &record->result = CalcProjectileRange(*(f32 *) (level + 0x300), *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10));
+        SetResultF32(record, CalcProjectileRange(*(f32 *) (level + 0x300), *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10)));
         return;
     case 19:
         *(s32 *) (level + 4) |= 0x1000;
@@ -842,38 +848,38 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         deltaXZ.v[2] = delta.v[2];
         NormalizeVec3(delta.v);
         NormalizeVec3(deltaXZ.v);
-        dot = delta.v[0] * deltaXZ.v[0] + delta.v[2] * deltaXZ.v[2];
+        dot = DotVec((Vec *) delta.v, (Vec *) deltaXZ.v);
         angle = GetReflectionAngle(dot);
         ratio = (180.0f * angle) / PI_F;
         if (rawDeltaY > 0.0f) {
             ratio = -ratio;
         }
-        *(f32 *) &record->result = ratio;
+        SetResultF32(record, ratio);
         return;
     }
     case 24:
         *(f32 *) (slot + 0x8C) = ((f32 *) stack)[-1];
         return;
     case 25:
-        *(f32 *) &record->result = *(f32 *) (level + ((s32 *) stack)[-1] * 0xA0 + 0xA0);
+        SetResultF32(record, *(f32 *) (level + ((s32 *) stack)[-1] * 0xA0 + 0xA0));
         return;
     case 26:
-        *(f32 *) &record->result = *(f32 *) (slot + 0x8C);
+        SetResultF32(record, *(f32 *) (slot + 0x8C));
         return;
     case 27: {
         AlignedVec4 delta;
         ComputeVec4DeltaXZ(delta.v, level + 0x2DC, ctx + 0x6C);
-        *(f32 *) &record->result = ComputeXZDistance(delta.v);
+        SetResultF32(record, ComputeXZDistance(delta.v));
         return;
     }
     case 28: {
         AlignedVec4 delta;
         ComputeVec4Delta(delta.v, level + 0x2DC, ctx + 0x6C);
-        *(f32 *) &record->result = ComputeDistance3D(delta.v);
+        SetResultF32(record, ComputeDistance3D(delta.v));
         return;
     }
     case 29:
-        *(f32 *) &record->result = *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x70);
+        SetResultF32(record, *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x70));
         return;
     case 30:
         *(f32 *) (level + 0x710) = ((f32 *) stack)[-1];
@@ -884,7 +890,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
          * in the project, while MTRandomFloat (zero-arg, f32-returning,
          * same signature) has 4 genuine real callers elsewhere - confirmed
          * via ground-truth disasm at this exact call site. */
-        *(f32 *) &record->result = MTRandomFloat();
+        SetResultF32(record, MTRandomFloat());
         return;
     case 32:
         *(s8 *) (slot + 0x7F) = ((s8 *) stack)[-1];
