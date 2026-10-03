@@ -189,7 +189,7 @@ static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {
 /* Poses `view` from the keyframe table `table` (a word count, 11 words per
  * key, then the keys: position, then Z/X/Y rotation) at `time` seconds;
  * TRUE once past its last key. */
-static BOOL PlayViewCurve(void *view, s32 *table, f32 time) {
+static BOOL PlayViewCurve(SceneView *view, s32 *table, f32 time) {
     CurveChannel channel;
     f32 out[6];
     Mtx44 mtx;
@@ -201,15 +201,15 @@ static BOOL PlayViewCurve(void *view, s32 *table, f32 time) {
 
     EvaluateCurveChannel(&channel, 6, out, frame);
 
-    *(f32 *) ((u8 *) view + 0x0) = out[0];
-    *(f32 *) ((u8 *) view + 0x4) = out[1];
-    *(f32 *) ((u8 *) view + 0x8) = out[2];
+    view->camera.eye.x = out[0];
+    view->camera.eye.y = out[1];
+    view->camera.eye.z = out[2];
 
     RotZXYToMtx44(mtx, out[3], out[4], out[5]);
 
-    *(Vec *) ((u8 *) view + 0xC) = *(Vec *) mtx[0];
-    *(Vec *) ((u8 *) view + 0x18) = *(Vec *) mtx[1];
-    *(Vec *) ((u8 *) view + 0x24) = *(Vec *) mtx[2];
+    view->camera.right = *(Vec *) mtx[0];
+    view->camera.up = *(Vec *) mtx[1];
+    view->camera.forward = *(Vec *) mtx[2];
 
     return (s32) frame > channel.lastFrame;
 }
@@ -224,79 +224,77 @@ static BOOL PlayViewCurve(void *view, s32 *table, f32 time) {
  * UpdateChampionResultsTransitionPhase: aims the camera at the landed throw,
  * waits, then plays the camera curve picked by the course's kind/sub-kind
  * (g_attractZoneEntries) before handing control back. Any player holding a button
- * in 0xF00 skips straight to the end. One instruction differs from retail:
- * the scaled timer multiplies as `timer * const` in ours, `const * timer`
- * there.
+ * in 0xF00 skips straight to the end.
+ *
+ * NonMatching: float register numbering in phase 2's timer update (as in
+ * UpdateChampionResultsTransitionPhase).
  */
 s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    void *actor = g_scene->activeView;
+    SceneView *view = g_scene->activeView;
     u32 mask = 0;
-    u8 *ctx = (u8 *) level;
-    LevelData *lv = (LevelData *) level;
-    s32 count = lv->playerCount;
-    u8 *player = ctx;
+    s32 count = level->playerCount;
+    s32 i;
 
-    for (; count > 0; count--) {
-        s8 slot = *(s8 *) (player + 0x91);
+    for (i = 0; i < count; i++) {
+        s8 slot = level->playerStates[i].padSlotIndex;
         if (slot != -1) {
-            mask |= (*(PadSlot **) (ctx + 0x2BC + slot * 4))->held;
+            mask |= level->pads[slot]->held;
         }
-        player += 0xA0;
     }
 
-    switch (lv->phaseFrames) {
+    switch (level->phaseFrames) {
     case 0: {
         Vec dir;
 
-        *(u8 *) ((u8 *) actor + 0x2F0) = 0;
-        SubVec(&dir, &lv->aimTarget, &lv->startPos);
-        StartSceneViewOverhead(actor, &lv->startPos, &dir, 25.0f);
-        ctx[0x778] = 0xA;
-        lv->phaseFrames = 1;
+        view->status = 0;
+        SubVec(&dir, &level->aimTarget, &level->startPos);
+        StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
+        level->field778 = 0xA;
+        level->phaseFrames = 1;
         break;
     }
 
     case 1:
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) > 2.0f) {
-            void **table = *(void ***) (ctx + 0x85F8);
+        level->phaseTime += dt;
+        if (level->phaseTime > 2.0f) {
+            void **table = level->field85F8;
 
             if (table != NULL) {
                 void *entry = table[g_attractZoneEntries[level->startZone][level->aimZone]];
 
-                *(s32 **) (ctx + 0x85FC) = (s32 *) ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
-                lv->phaseFrames = 2;
+                level->field85FC = ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
+                level->phaseFrames = 2;
             } else {
-                lv->phaseFrames = 3;
+                level->phaseFrames = 3;
             }
-            *(f32 *) (ctx + 0x70C) = 0.0f;
+            level->phaseTime = 0.0f;
         }
         if (mask & 0xF00) {
-            lv->phaseFrames = 4;
+            level->phaseFrames = 4;
         }
         break;
 
     case 2:
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (PlayViewCurve(actor, *(s32 **) (ctx + 0x85FC), *(f32 *) (ctx + 0x70C))) {
-            *(f32 *) (ctx + 0x70C) = 0.0f;
-            lv->phaseFrames = 3;
+        level->phaseTime += dt;
+        if (PlayViewCurve(view, level->field85FC, level->phaseTime)) {
+            level->phaseTime = 0.0f;
+            level->phaseFrames = 3;
         }
         if (mask & 0xF00) {
-            lv->phaseFrames = 4;
+            level->phaseFrames = 4;
         }
         break;
 
     case 3:
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) >= 10.0f || (mask & 0xF00)) {
-            lv->phaseFrames = 4;
+        level->phaseTime += dt;
+        if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
+            level->phaseFrames = 4;
         }
         break;
 
     case 4:
-        ctx[0x778] = 6;
-        *(f32 *) (ctx + 0x8604) = 0.0f;
+        level->field778 = 6;
+        level->field8604 = 0.0f;
         return 0;
     }
 

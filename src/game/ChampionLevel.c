@@ -457,8 +457,11 @@ TexturedRect g_itemListPopupRects[6] = {
     { 0x0197, 0x00C4, 0x01AF, 0x00F4, 0x2A00, 0x0000, 0x3000, 0x1800 },
 };
 
-u8 g_championZoneEntries[12] = {
-    0x00, 0x00, 0x01, 0x02, 0x00, 0x03, 0x04, 0x05, 0x00, 0x00, 0x00, 0x00,
+u8 g_championZoneEntries[4][3] = {
+    { 0x00, 0x00, 0x01 },
+    { 0x02, 0x00, 0x03 },
+    { 0x04, 0x05, 0x00 },
+    { 0x00, 0x00, 0x00 },
 };
 
 u32 g_championSlotColors[8] = {
@@ -1993,79 +1996,26 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 93.57% (fuzzy)
+ * @note Match: 99.83% (fuzzy)
  *
- * `g_championStateHandlers`'s own state 10 - Champion mode's real "round/course
- * results transition" state: a themed background-color fade-in followed
- * by a scripted keyframe move of the current scene's own active
- * actor (`*(g_scene+0xC)`, the same "active actor" field the
- * `ActorEventHandlerCluster_*` op handlers scatter position/rotation
- * into - see game/ActorEventHandlerCluster_80028138.c's own top comment
- * for the same scatter idiom, though this function's own scatter order
- * is row-major, not that file's column-major shape). A LevelPhaseHandler
- * that never reads `pad`.
+ * `g_championStateHandlers` state 10, the course intro fly-over. Every
+ * phase ends early when any player's pad holds a 0xF00 button.
+ *  - 0: sets the clear colour for the course's planet, points the view
+ *    straight down from 25 units above the tee (screen up toward the aim
+ *    target) and sets field778 to 0xA.
+ *  - 1: after 2 seconds, resolves the course zone's camera curve from
+ *    field85F8 into field85FC (phase 2), or skips to phase 3 without one.
+ *  - 2: plays that curve (a word count, 11 words per key, then the keys)
+ *    into the camera's eye and basis at 30 frames a second, then phase 3.
+ *  - 3: holds for 10 seconds.
+ *  - 4: sets field778 to 6, clears field8604 and returns 0.
+ * Every other pass returns -1.
  *
- * A per-player pad-event mask (`mask`, OR'd across every connected
- * player's own assigned pad slot - the SAME "OR across all active
- * players' pads" loop already documented in game/AdvanceChampionTurn.c's own
- * top comment, here using `!= -1` for the "no pad assigned" sentinel
- * check instead of that sibling's `>= 0`, confirmed via disasm not a
- * transcription slip) is computed unconditionally up front, then used by
- * every one of the 5 sub-states below as a "skip the rest of this
- * transition, force-advance now" escape hatch.
- *
- * Sub-states (`ctx->2`):
- *  - 0: picks `g_textClearColor` from 4 fixed RGBA constants keyed off
- *    `g_levelData->0x85F0` (the current course index) via the SAME
- *    "0x1D->0, 0x1C->4, else (courseIndex-8)/4" special-case mapping
- *    documented in game/LevelStateAttractMode.c's own top comment for
- *    its sibling `GetCoursePlanetIndex` (a real, separately-named helper there -
- *    here the identical logic is duplicated inline instead of called,
- *    the same per-TU-duplicate class as this cluster's other siblings).
- *    Clears the active view's status, then points it straight down
- *    from 25 units above the start position, the screen's up toward the
- *    aim target (StartSceneViewOverhead).
- *    Sets `ctx->778 = 0xA` (a "phase" byte shared with SetupLevelStateTurn/
- *    UpdateChampionCameraPhase's own use of the same field) and advances to state 1.
- *  - 1: accumulates `ctx->70C` by `dt`; once it exceeds `2.0f`,
- *    resolves a per-course keyframe-table entry via
- *    `ResolveRelOffsetEntry` (indexed through a small fixed 12-byte
- *    lookup table, `g_championZoneEntries`, by 2 as-yet-unnamed `ctx` byte
- *    fields) if `ctx->85F8` is non-NULL, storing the result at
- *    `ctx->85FC` and advancing to state 2; otherwise advances directly
- *    to state 3. Resets the timer either way.
- *  - 2: accumulates the SAME `ctx->70C` timer, scales it by
- *    `30.0f` into a frame, wraps the keyframe table at `ctx->85FC`
- *    (a word count, 11 words per key, then the keys) in a CurveChannel on
- *    the stack and evaluates it with `EvaluateCurveChannel` into a 6-float
- *    position+angle output, writing the position into the active
- *    actor's own `+0x0/0x4/0x8` fields and the angles through
- *    `RotZXYToMtx44` (game/BuildRotationMatrices.h's own established
- *    4-arg signature) into the actor's own `+0xC..+0x2C` 3x3 rotation
- *    submatrix (row-major scatter, skipping each row's own 4th/
- *    translation column - see this file's own top comment). Once the
- *    truncated frame passes the channel's last key frame, resets the
- *    timer and advances to state 3.
- *  - 3: accumulates `ctx->70C` again; once it reaches `10.0f`
- *    advances to state 4. Confirmed via disasm: the real comparison is
- *    `>=` (`cror eq,gt,eq` synthesizing it from `fcmpo`), not `==` as
- *    m2c's own raw output rendered it - the same idiom this project has
- *    hit many times before.
- *  - 4: sets `ctx->778 = 6` and `ctx->8604 = 0.0f` (the SAME field
- *    game/SetupLevelStateTurn.c also clears to 0.0f) and returns 0 (done) -
- *    the only sub-state with its own explicit return; every other
- *    sub-state (and the implicit default for any out-of-range value)
- *    falls to the function's single trailing `return -1`.
- *
- * NonMatching: register numbering differs throughout (ctx/mask/actor get
- * r29-r31 in a different order than retail) and the matrix-scatter tail
- * pairs its loads and stores differently. `ctx`'s per-player/per-course
- * sub-structs are still raw offsets.
+ * NonMatching: float register numbering in phase 2's timer update.
  */
 s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    void *actor = g_scene->activeView;
+    SceneView *view = g_scene->activeView;
     u32 mask = 0;
-    u8 *ctx = (u8 *) level;
     s32 count = level->playerCount;
     s32 i;
 
@@ -2085,7 +2035,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
 
     switch (level->phaseFrames) {
     case 0: {
-        u8 kind = *(u8 *) ((u8 *) g_levelData + 0x85F0);
+        u8 kind = g_levelData->courseIndex;
         s32 idx;
 
         switch (kind) {
@@ -2112,51 +2062,36 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
             break;
         }
 
-        *(u8 *) ((u8 *) actor + 0x2F0) = 0;
+        view->status = 0;
 
-        /* Real 4th argument to StartSceneViewOverhead below (its own `dirVec`
-         * param, r5) - NOT dead: StartSceneViewOverhead forwards this exact stack
-         * vector whole into NormalizeVec3Into as a real normalize input,
-         * writing a live result into `actor+0x18` that later feeds its
-         * own perpendicular-vector computation at `actor+0xc` - see
-         * game/StartSceneViewOverhead.c's own top comment for the full ground-truth
-         * disasm writeup. (This file's own top comment previously
-         * mischaracterized this as a dead "leftover register" value -
-         * corrected here once StartSceneViewOverhead itself was decompiled and its
-         * real body confirmed the 3rd GPR argument IS read.) Hand-
-         * transcribed from disasm, m2c can't decode ps_sub/psq_l. */
+        /* look along the line from the tee to the aim target */
         {
             Vec dir;
 
             SubVec(&dir, &level->aimTarget, &level->startPos);
-            StartSceneViewOverhead(actor, &level->startPos, &dir, 25.0f);
+            StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
         }
 
-        ctx[0x778] = 0xA;
+        level->field778 = 0xA;
         level->phaseFrames = 1;
         break;
     }
 
     case 1: {
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
+        level->phaseTime += dt;
 
-        if (*(f32 *) (ctx + 0x70C) > 2.0f) {
-            void **table = *(void ***) (ctx + 0x85F8);
+        if (level->phaseTime > 2.0f) {
+            void **table = level->field85F8;
 
             if (table != NULL) {
-                u8 group = level->startZone;
-                u8 sub = level->aimZone;
-                u8 idx = g_championZoneEntries[group * 3 + sub];
-                void *entry = table[idx];
-                void *mgr44 = g_scene->eventRecords;
+                u8 idx = g_championZoneEntries[level->startZone][level->aimZone];
 
-                *(s32 **) (ctx + 0x85FC) =
-                    ResolveRelOffsetEntry(mgr44, (s32) entry);
+                level->field85FC = ResolveRelOffsetEntry(g_scene->eventRecords, (s32) table[idx]);
                 level->phaseFrames = 2;
             } else {
                 level->phaseFrames = 3;
             }
-            *(f32 *) (ctx + 0x70C) = 0.0f;
+            level->phaseTime = 0.0f;
         }
 
         if (mask & 0xF00) {
@@ -2166,26 +2101,27 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
     }
 
     case 2: {
-        s32 *table = *(s32 **) (ctx + 0x85FC);
+        s32 *table;
         CurveChannel channel;
         f32 out[6];
         Mtx44 mtx;
         f32 scaledTimer;
         s32 truncated;
 
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        scaledTimer = 30.0f * *(f32 *) (ctx + 0x70C);
+        level->phaseTime += dt;
+        table = level->field85FC;
+        scaledTimer = 30.0f * level->phaseTime;
 
         /* table: a word count (11 words per key), then the keys */
-        channel.keys = (CurveKey *) (table + 1);
         channel.keyCount = (u32) (s16) *table / 11;
+        channel.keys = (CurveKey *) (table + 1);
         channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
 
         EvaluateCurveChannel(&channel, 6, out, scaledTimer);
 
-        *(f32 *) ((u8 *) actor + 0x0) = out[0];
-        *(f32 *) ((u8 *) actor + 0x4) = out[1];
-        *(f32 *) ((u8 *) actor + 0x8) = out[2];
+        view->camera.eye.x = out[0];
+        view->camera.eye.y = out[1];
+        view->camera.eye.z = out[2];
 
         RotZXYToMtx44(mtx, out[3], out[4], out[5]);
 
@@ -2193,13 +2129,13 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
          * u32 (lwz/stw), not f32 (lfs/stfs) - confirmed via disasm (no
          * float-pipe instructions at all for this whole block). A pure
          * bit-pattern copy, not floating-point motion. */
-        *(Vec *) ((u8 *) actor + 0xC) = *(Vec *) mtx[0];
-        *(Vec *) ((u8 *) actor + 0x18) = *(Vec *) mtx[1];
-        *(Vec *) ((u8 *) actor + 0x24) = *(Vec *) mtx[2];
+        view->camera.right = *(Vec *) mtx[0];
+        view->camera.up = *(Vec *) mtx[1];
+        view->camera.forward = *(Vec *) mtx[2];
 
         truncated = (s32) scaledTimer;
         if (truncated > channel.lastFrame) {
-            *(f32 *) (ctx + 0x70C) = 0.0f;
+            level->phaseTime = 0.0f;
             level->phaseFrames = 3;
         }
 
@@ -2210,15 +2146,15 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
     }
 
     case 3:
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) >= 10.0f || (mask & 0xF00)) {
+        level->phaseTime += dt;
+        if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
             level->phaseFrames = 4;
         }
         break;
 
     case 4:
-        ctx[0x778] = 6;
-        *(f32 *) (ctx + 0x8604) = 0.0f;
+        level->field778 = 6;
+        level->field8604 = 0.0f;
         return 0;
     }
 
