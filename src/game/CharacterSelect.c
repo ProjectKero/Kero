@@ -77,8 +77,6 @@ extern f32 g_worldHubPlanetTilts[5];
 
 typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
-extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quads */
-extern TexturedRect lbl_8016D920;    /* confirm-panel quad */
 
 /* Defined after its user, which loads it as retail does. */
 CharacterSelectPhaseFn g_characterSelectPhaseHandlers[2] = {
@@ -87,6 +85,15 @@ CharacterSelectPhaseFn g_characterSelectPhaseHandlers[2] = {
 };
 
 /* Scales planet `index` up by its selection highlight. */
+TexturedRect lbl_8016D8E0[4] = {
+    { 424, 43, 624, 107, 0, 0, 12800, 8192 },
+    { 424, 43, 624, 107, 0, 8192, 12800, 16384 },
+    { 499, 27, 547, 51, 12800, 0, 15872, 3072 },
+    { 499, 107, 547, 131, 12800, 3072, 15872, 6144 },
+};
+
+TexturedRect lbl_8016D920 = { 81, 59, 177, 91, 0, 12288, 12288, 16384 };
+
 static inline void GrowPlanet(CharacterSelectState *state, s32 index) {
     Actor *planet = g_actorTable[CHARACTER_SELECT_PLANET_SLOT + index];
     f32 scale;

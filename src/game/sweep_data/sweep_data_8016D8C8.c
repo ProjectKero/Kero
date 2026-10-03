@@ -246,20 +246,3 @@ CornerShot g_cornerShot = {
     6.0f,
     { 0.0f, 0.0f, 0.0f },
 };
-
-/* TexturedRect[4]: disasm at 0x80084CA4-0x80084CF4 loads this table with a
- * clean 0x10-byte stride (0,0x10,0x20,0x30) and passes each entry to
- * DrawColoredQuad/DrawQuad.
- */
-TexturedRect lbl_8016D8E0[0x4] = {
-    { 424, 43, 624, 107, 0, 0, 12800, 8192 },
-    { 424, 43, 624, 107, 0, 8192, 12800, 16384 },
-    { 499, 27, 547, 51, 12800, 0, 15872, 3072 },
-    { 499, 107, 547, 131, 12800, 3072, 15872, 6144 },
-};
-
-/* TexturedRect: disasm at 0x80084D50-0x80084D5C passes this object directly
- * (no stride) to DrawQuad as its rect arg; size is exactly one
- * TexturedRect (0x10 bytes).
- */
-TexturedRect lbl_8016D920 = { 81, 59, 177, 91, 0, 12288, 12288, 16384 };
