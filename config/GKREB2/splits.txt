@@ -1709,7 +1709,7 @@ game/TickActorCode39.c:
 	.data       start:0x8016E1E0 end:0x8016E208
 
 game/sweep_data/sweep_data_8016E208.c:
-	.data       start:0x8016E208 end:0x8016E510
+	.data       start:0x8016E208 end:0x8016E460
 
 game/AppendToFieldArray.c:
 	.text       start:0x8008DD40 end:0x8008DD60
@@ -1722,6 +1722,10 @@ game/BuildSideBasisFromDirection.c:
 
 game/TickActorCode3B.c:
 	.text       start:0x8008DF74 end:0x8008E9C0
+	.data       start:0x8016E460 end:0x8016E480
+
+game/sweep_data/sweep_data_8016E480.c:
+	.data       start:0x8016E480 end:0x8016E510
 
 game/fn_8008E9C0.c:
 	.text       start:0x8008E9C0 end:0x8008EA6C
