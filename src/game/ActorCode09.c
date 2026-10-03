@@ -501,21 +501,21 @@ Actor *InitActorCode09(Actor *actor, s32 b, s32 order, u16 first, u16 second, u1
     extra->order = order;
     switch (order) {
     case 0:
-        fn_8002F588(child);
+        ResetMotionPlayback(child);
         AppendMotionFrame(child, first, 0.5f, 3);
         AppendMotionFrame(child, second, 0.5f, 3);
         AppendMotionFrame(child, third, 0.5f, 3);
         SetActorExtraDataShortField0x28(child, -1);
         break;
     case 1:
-        fn_8002F588(child);
+        ResetMotionPlayback(child);
         AppendMotionFrame(child, first, 0.5f, 3);
         AppendMotionFrame(child, third, 0.5f, 3);
         AppendMotionFrame(child, second, 0.5f, 3);
         SetActorExtraDataShortField0x28(child, -1);
         break;
     case 2:
-        fn_8002F588(child);
+        ResetMotionPlayback(child);
         AppendMotionFrame(child, first, 0.5f, 3);
         AppendMotionFrame(child, second, 0.23333333f, 3);
         AppendMotionFrame(child, third, 0.43333334f, 3);

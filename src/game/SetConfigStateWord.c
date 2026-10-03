@@ -9,13 +9,13 @@
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Real first arg (r3) is dead - trivial setter for lbl_80263D90.word10. Part
+ * Real first arg (r3) is dead - trivial setter for g_configState.word10. Part
  * of a small cluster of getters/setters into this same struct (see siblings
  * GetConfigStateWord.c/ResetConfigStateByte.c/ GetConfigStateWord0x4.c). 4
  * direct bl callers found, none yet identified.
  */
 void SetConfigStateWord(s32 unused, s32 value) {
-    lbl_80263D90.word10 = value;
+    g_configState.word10 = value;
 }
 
 /**
@@ -23,14 +23,14 @@ void SetConfigStateWord(s32 unused, s32 value) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Pure getter for lbl_80263D90.word10, pairing with SetConfigStateWord
+ * Pure getter for g_configState.word10, pairing with SetConfigStateWord
  * (game/SetConfigStateWord.c). Real signature has an s32 argument (see
  * game/SetConfigStateWord.h) even though this body never reads it. Sole bl
  * caller at 0x8002ADC0 (OpForwardValueToDestField0x10_8, game/
  * ActorEventHandlerCluster_8002AD5C.c).
  */
 s32 GetConfigStateWord(s32 arg) {
-    return lbl_80263D90.word10;
+    return g_configState.word10;
 }
 
 /**
@@ -41,9 +41,9 @@ s32 GetConfigStateWord(s32 arg) {
  * Confirmed real signature has an s32 argument (see game/
  * SetConfigStateWord.h) even though this body never reads it - both real
  * callers set up a genuine r3 argument before the `bl`. Resets
- * lbl_80263D90.active to 0. 2 direct bl callers found, neither yet
+ * g_configState.active to 0. 2 direct bl callers found, neither yet
  * identified.
  */
 void ResetConfigStateByte(s32 value) {
-    lbl_80263D90.active = 0;
+    g_configState.active = 0;
 }

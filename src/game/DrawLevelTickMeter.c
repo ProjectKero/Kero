@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GetLevelTickDelta.h"
 #include "game/GameState.h"
-#include "game/fn_8006DEA4.h"
+#include "game/DrawLevelTickMeter.h"
 #include "game/TextureCacheEntry.h"
 #include "game/SetTevPresetA.h"
 #include "game/DrawEngineFlush.h"
@@ -60,7 +60,7 @@ TexturedRect lbl_8016C348[0x3] = {
  * allocation across the many `bl`s between them - do not re-derive it
  * separately at each site.
  */
-void fn_8006DEA4(void) {
+void DrawLevelTickMeter(void) {
     TextureCacheEntry *tex = &g_levelData->textures[9];
     LevelTickState *state = &g_levelTickState;
     s32 quadCount;

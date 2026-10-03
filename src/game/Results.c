@@ -14,7 +14,7 @@
 #include "game/SaveSlotState.h"
 #include "game/SharedConstants.h"
 #include "game/TevStageSetters.h"
-#include "game/fn_800A1BE0.h"
+#include "game/DrawScaleRecordBanner.h"
 #include "game/sweep/IsScaleRecordActive.h"
 #include "game/sweep_data/sweep_data_8016A5F8.h"
 #include "m2c_macros.h"
@@ -326,7 +326,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 
     for (i = 0; i < 4; i++) {
         if (IsScaleRecordActive(ctx->scaleRecords[i]) != 0) {
-            fn_800A1BE0(ctx->scaleRecords[i], &ctx->texCache[0], &g_resultsAwardUvs[GetScaleRecordType(ctx->scaleRecords[i]) - 0xF], 1, 1.0f);
+            DrawScaleRecordBanner(ctx->scaleRecords[i], &ctx->texCache[0], &g_resultsAwardUvs[GetScaleRecordType(ctx->scaleRecords[i]) - 0xF], 1, 1.0f);
         }
     }
     if (ctx->phase == 6 && (ctx->flags & 8)) {

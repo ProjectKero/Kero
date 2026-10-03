@@ -42,7 +42,7 @@
 27 OpSetActorFieldBitsAndRegisterActor
 28 OpForwardActorField0x1ABits
 29 OpSetActorSubStateByte0x4
-30 OpSetInnerRecordCallbacksAndClearField0x8
+30 OpSetMotionTracks
 31 OpSetActorSubStateWord0x0
 32 OpSetActorExtraDataScaledPositionFields0x10
 33 OpRelinkActorPoolNode

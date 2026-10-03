@@ -12,7 +12,7 @@
 static inline void ReplayTimedEventLog(ActorCode32ExtraData *extra, Actor **ids, f32 *values, u8 *count) {
     s32 i;
 
-    fn_8002F588(extra->child);
+    ResetMotionPlayback(extra->child);
     for (i = 0; i < *count; i++) {
         AppendMotionFrame(extra->child, ids[i]->param2, values[i], 0);
     }

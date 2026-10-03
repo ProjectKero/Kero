@@ -344,7 +344,7 @@ void AppendMotionFrame(void *actor, u16 frame, f32 duration, s32 mode) {
  * load itself positioned right after the +5 byte clear, to match
  * retail's real instruction order.
  */
-void fn_8002F588(void *arg0) {
+void ResetMotionPlayback(void *arg0) {
     f32 value2;
     void *record = ((Actor *) arg0)->extraData;
     f32 value = lbl_8029D010;

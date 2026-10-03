@@ -339,7 +339,7 @@ BOOL ForwardToGetMarkerStateBit(SND_EMITTER *em) {
  * struct/field/function names and the Y-negation's real meaning (a
  * coordinate-system flip of some kind) are unconfirmed.
  */
-void fn_800CD54C(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
+void UpdateSoundEmitter(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
     f32 localA[3];
     f32 localB[3];
     u8 clean = (u8) arg3;

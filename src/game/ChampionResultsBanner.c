@@ -14,7 +14,7 @@
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/CurveKey.h"
 #include "game/ScaleRecord.h"
-#include "game/fn_800A1BE0.h"
+#include "game/DrawScaleRecordBanner.h"
 #include "game/GameStates_3.h"
 #include "game/MainLoop.h"
 #include <string.h>
@@ -198,7 +198,7 @@ void DrawBoundTextureQuad(void *ctx) {
  * hand-transcribed). Finally, if `IsScaleRecordActive(*(ScaleRecord**)(ctx+0x85F4))`
  * (a `ScaleRecord`, see game/ScaleRecord.h and game/ResultsStateUpdate.c's
  * own already-confirmed signature) is active, calls the still-undecompiled
- * `fn_800A1BE0` with a per-language byte/pointer pair from
+ * `DrawScaleRecordBanner` with a per-language byte/pointer pair from
  * `lbl_80166248`/`lbl_801661D0`.
  *
  * Confirmed via m2c + full ground-truth disasm cross-check
@@ -208,7 +208,7 @@ void DrawBoundTextureQuad(void *ctx) {
  * not freshly loaded, it's the SAME register still holding the +0x50
  * phase-progress value from the comparison 3 instructions earlier (the
  * same "value already in the right register" pattern documented elsewhere
- * in this project, e.g. game/fn_80088198.c); (2) `sp2C` (the 2nd Hermite
+ * in this project, e.g. game/DrawPlayerMarkerBillboard.c); (2) `sp2C` (the 2nd Hermite
  * weight m2c referenced but never assigned) is `EvaluateCurveChannel`'s own 2nd
  * output float, not a separate uninitialized read. NonMatching, large
  * function - real control flow/field offsets/call arg counts confirmed via
@@ -364,7 +364,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
          * live in the separate u32 lbl_80166268 table (not read here). */
         u8 byteVal = lbl_80166248[lang1 * 5 + idx];
         s32 lang2 = GetLanguage();
-        fn_800A1BE0(*(ScaleRecord **) (c + 0x85F4), &widget->textures[3],
+        DrawScaleRecordBanner(*(ScaleRecord **) (c + 0x85F4), &widget->textures[3],
                     lbl_801661D0[lang2 * 5 + idx], byteVal, 1.0f);
     }
 }

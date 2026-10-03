@@ -8,7 +8,7 @@
  * GetLevelTickDelta. Cleared by ClearLevelTickBlob. */
 typedef struct LevelTickState {
     u8 enabled;     /* 0x00: ticks only count while set (ResetConfigStateByte2 clears it) */
-    u8 remaining;   /* 0x01: counts down from 4 (SetLevelTickState); fn_8006DEA4 draws 5 - remaining quads */
+    u8 remaining;   /* 0x01: counts down from 4 (SetLevelTickState); DrawLevelTickMeter draws 5 - remaining quads */
     u8 marked;      /* 0x02: markTicks is set */
     u8 pad03;
     u32 ticks;      /* 0x04 */

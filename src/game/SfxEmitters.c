@@ -16,7 +16,7 @@
 #include "game/ForwardToGetMarkerStateBit.h"
 #include "game/PoolNodeList.h"
 #include "game/Scene.h"
-#include "game/fn_800CD54C.h"
+#include "game/UpdateSoundEmitter.h"
 #include "game/sweep_data/TickPositionedSoundEmitter.h"
 
 
@@ -278,7 +278,7 @@ void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
     extra->lastPos.z = pos.z;
     ScaleVec(&extra->velocity, &extra->velocity, 1.0f / scene->frameDt);
     if (ForwardToGetMarkerStateBit(&extra->emitter)) {
-        fn_800CD54C(&extra->emitter, &pos.x, &extra->velocity.x, extra->volume);
+        UpdateSoundEmitter(&extra->emitter, &pos.x, &extra->velocity.x, extra->volume);
     }
     zero = 0.0f;
     if (zero != extra->timer) {

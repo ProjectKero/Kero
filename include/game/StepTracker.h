@@ -13,14 +13,8 @@ typedef struct StepTracker {
         s8 count;          /* +0x00: number of steps */
         s8 counter;        /* entries appended so far */
     };
-    union {
-        s8 config;         /* +0x01: which config state word tracks the step */
-        s8 sentinel1;      /* set to -1 by fn_8006DE64; real purpose unconfirmed */
-    };
-    union {
-        s8 step;           /* +0x02: current step */
-        s8 sentinel2;      /* set to -1 by fn_8006DE64; real purpose unconfirmed */
-    };
+    s8 config;             /* +0x01: which config state word tracks the step, -1 for none */
+    s8 step;               /* +0x02: current step, -1 once ClearStepTracker has run */
     s8 state;              /* +0x03: 1 running, 2 target reached, 3 finished */
     union {
         s16 thresholds[6]; /* +0x04: a config value that ends the run at each step */

@@ -456,7 +456,7 @@ game/PicwickScreen.c:
 	.data       start:0x8016A868 end:0x8016B398
 	.sdata2     start:0x8029DB88 end:0x8029DBF0
 
-game/fn_8005FBEC.c:
+game/DrawShapeAfterLinkedBillboard.c:
 	.text       start:0x8005FBEC end:0x8005FCD8
 
 game/GadgetActorCode20.c:
@@ -509,7 +509,7 @@ game/DrawLevelTickQuad.c:
 game/AccumulateLevelTickAndCStickDelta.c:
 	.text       start:0x80066D40 end:0x80066E18
 
-game/fn_80066E18.c:
+game/ResetConfigThreshold.c:
 	.text       start:0x80066E18 end:0x80066E34
 
 game/SetConfigStateWord.c:
@@ -575,10 +575,10 @@ game/ActorExtraDataGroup.c:
 	.text       start:0x8006DC00 end:0x8006DE64
 	.sdata2     start:0x8029DF88 end:0x8029DF90
 
-game/fn_8006DE64.c:
+game/ClearStepTracker.c:
 	.text       start:0x8006DE64 end:0x8006DEA4
 
-game/fn_8006DEA4.c:
+game/DrawLevelTickMeter.c:
 	.text       start:0x8006DEA4 end:0x8006E1CC
 	.data       start:0x8016C348 end:0x8016C378
 
@@ -809,10 +809,10 @@ game/InitActorSubStateType3.c:
 game/SpawnPositionedEmitter.c:
 	.text       start:0x8008787C end:0x80087910
 
-game/fn_80087910.c:
+game/BindLinkedSecondTexture.c:
 	.text       start:0x80087910 end:0x80087968
 
-game/fn_80087968.c:
+game/BindLinkedFirstTexture.c:
 	.text       start:0x80087968 end:0x800879C0
 
 game/ActorCode37.c:
@@ -822,7 +822,7 @@ game/ActorCode37.c:
 game/ResetLinkedActorList.c:
 	.text       start:0x80088098 end:0x80088198
 
-game/fn_80088198.c:
+game/DrawPlayerMarkerBillboard.c:
 	.text       start:0x80088198 end:0x80088388
 	.data       start:0x8016D930 end:0x8016DA20
 	.sdata2     start:0x8029E628 end:0x8029E630

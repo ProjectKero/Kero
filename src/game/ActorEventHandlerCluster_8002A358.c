@@ -4,7 +4,7 @@
 #include "game/GameState.h"
 #include "game/SaveSlotState.h"
 #include "game/NewGameSetup.h"
-#include "game/fn_80094AD0.h"
+#include "game/GetStrokePlayGrade.h"
 #include "game/StateByte8029C142Cluster.h"
 #include "game/InitTargetLockState.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
@@ -23,14 +23,14 @@
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Stores fn_80094AD0(stack[-1])'s return value into dest->result (same
+ * Stores GetStrokePlayGrade(stack[-1])'s return value into dest->result (same
  * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
  * Reached only through g_actorEventOpcodeTable.
  */
 void OpForwardValueToDestField0x10_20(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = fn_80094AD0(stack[-1]);
+    dest->result = GetStrokePlayGrade(stack[-1]);
 }
 
 /**

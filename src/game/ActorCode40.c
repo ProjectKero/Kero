@@ -156,7 +156,7 @@ void StartTimedSequence(Actor *actor, Actor *parent, Vec *offset) {
         actor->rot[1] = ((Actor *) extra->parent)->rot[1];
         actor->rot[2] = ((Actor *) extra->parent)->rot[2];
     }
-    fn_8002F588(extra->sequence);
+    ResetMotionPlayback(extra->sequence);
     scale = 0.033333335f;
     for (i = 0; i < extra->count; i++) {
         AppendMotionFrame(extra->sequence, extra->items[i]->param2, scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i],

@@ -748,7 +748,7 @@ Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param) {
 static inline void ShowActorCode1CShape(ActorCode1CPart *part, u16 oldShape, u16 shape, f32 hold) {
     Actor *child = part->child;
 
-    fn_8002F588(child);
+    ResetMotionPlayback(child);
     AppendMotionFrame(child, oldShape, hold, 0);
     AppendMotionFrame(child, shape, 0.0f, 0);
     SetActorExtraDataShortField0x28(child, 1);

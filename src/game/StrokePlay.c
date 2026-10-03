@@ -147,7 +147,7 @@
 #include "game/DrawCameraTargetBillboard.h"
 #include "game/DrawChampionOverlay.h"
 #include "game/DrawLevelTickQuad.h"
-#include "game/fn_8006DEA4.h"
+#include "game/DrawLevelTickMeter.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/DrawFormattedLevelMessage.h"
@@ -192,7 +192,7 @@
 #include "game/ShotMeter.h"
 #include "game/GetActiveWidgetRecordMask.h"
 #include "game/NopCluster_8000B678.h"
-#include "game/fn_80094AD0.h"
+#include "game/GetStrokePlayGrade.h"
 
 
 
@@ -2286,7 +2286,7 @@ done:
  * draw, exactly bracketing `DrawActiveWidgetRecords`/the `g_strokePlayRamp`-gated
  * `DrawStrokePlayOverlayPanel` call - NOT present in Champion's own update at this exact
  * position, a real StrokePlay-specific bracket), `DrawCameraTargetBillboard`,
- * `DrawChampionOverlay`, `DrawLevelTickQuad`, `fn_8006DEA4`, and the same
+ * `DrawChampionOverlay`, `DrawLevelTickQuad`, `DrawLevelTickMeter`, and the same
  * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
  * `ctx[0x8618]`.
  *
@@ -2507,7 +2507,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     SetTextRenderState();
     DrawChampionOverlay(ctx);
     DrawLevelTickQuad();
-    fn_8006DEA4();
+    DrawLevelTickMeter();
 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
@@ -2854,7 +2854,7 @@ void InitLevelStateStrokePlay(void) {
  * set and 2 when the active player's float at +0x80 is below 4.0; kind 2
  * gives 3 when lbl_8029C141 is above 1 and 2 when it is 1.
  */
-s32 fn_80094AD0(s32 kind) {
+s32 GetStrokePlayGrade(s32 kind) {
     switch (kind) {
     case 0:
         if (g_strokePlayFrozenPower >= 1.0f) {

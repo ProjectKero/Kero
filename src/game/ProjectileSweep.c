@@ -149,7 +149,7 @@
  * Confirmed via full ground-truth disasm (build/GKREB2/asm/auto_01_8003B620_text.s
  * covers this address) - m2c itself failed outright (the same
  * `clrlwi`/`subfic`/`stwux` dynamic stack-realignment prologue class
- * documented on game/fn_80088198.c, m2c's parser can't model it; MWCC
+ * documented on game/DrawPlayerMarkerBillboard.c, m2c's parser can't model it; MWCC
  * generates this automatically here too, purely from saving f22-f31 to the
  * stack - no manual prologue asm needed). NonMatching, first cut - real
  * control flow/field offsets/every asm island's instruction sequence

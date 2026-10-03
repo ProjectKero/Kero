@@ -169,7 +169,7 @@
 #include "game/OpSetSceneRotationFromEulerAngles.h"
 #include "game/OpSetSceneSlotAndMaskField0x10.h"
 #include "game/OpSetSkyDomePosition.h"
-#include "game/OpSetInnerRecordCallbacksAndClearField0x8.h"
+#include "game/OpSetMotionTracks.h"
 #include "game/OpSetLevelTransitionByte.h"
 #include "game/OpSetMessageTexCacheSlotField0x8.h"
 #include "game/OpSetTaskAngleField0x78AndCallbackField0x14.h"
@@ -571,7 +571,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetActorFieldBitsAndRegisterActor, /* 0x11B */
     OpForwardActorField0x1ABits, /* 0x11C */
     OpSetActorSubStateByte0x4, /* 0x11D */
-    OpSetInnerRecordCallbacksAndClearField0x8, /* 0x11E */
+    OpSetMotionTracks, /* 0x11E */
     OpSetActorSubStateWord0x0, /* 0x11F */
     OpSetActorExtraDataScaledPositionFields0x10, /* 0x120 */
     OpRelinkActorPoolNode, /* 0x121 */

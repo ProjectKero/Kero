@@ -447,7 +447,7 @@ Actor *InitActorCode07(Actor *actor, Actor *link, s32 event, s32 childKind, s32 
     body->used = 0;
     body->event = event;
     body->unk28 = 120.0f * MTRandomFloat();
-    fn_8002F588(child);
+    ResetMotionPlayback(child);
     AppendMotionFrame(child, shapeA, 0.23333333f, 3);
     AppendMotionFrame(child, shapeB, 0.3f, 3);
     AppendMotionFrame(child, shapeC, 0.2f, 3);

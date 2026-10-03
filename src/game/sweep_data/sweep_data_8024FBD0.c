@@ -108,12 +108,12 @@
 #include "game/DrawJitteredShapePrimitive.h"
 #include "game/DrawShimmerShapePrimitive.h"
 #include "game/DrawShapePrimitiveListed.h"
-#include "game/fn_8005FBEC.h"
+#include "game/DrawShapeAfterLinkedBillboard.h"
 #include "game/DrawBillboardNumber.h"
-#include "game/sweep_data/fn_80062008.h"
+#include "game/sweep_data/DrawBillboardShape.h"
 #include "game/GlowRings.h"
 #include "game/sweep_data/DrawActorCode33.h"
-#include "game/sweep_data/fn_800786C8.h"
+#include "game/sweep_data/DrawDoubleSpinShape.h"
 #include "game/DrawBalloonString.h"
 #include "game/UpdateSceneViewCornerShot.h"
 #include "game/UpdateSceneViewDuel.h"
@@ -155,7 +155,7 @@
 #include "game/DrawDentedShapePrimitiveFlagged.h"
 #include "game/DrawWeightBlendedActor.h"
 #include "game/DrawAltShapePrimitive.h"
-#include "game/fn_8008C654.h"
+#include "game/DrawShapePrimitiveWithVerticesBlended.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/SetScaleRecordType.h"
 #include "game/SetupHelpPopupWidget.h"
@@ -176,12 +176,12 @@ NodeItemDrawFn g_nodeItemDrawFns[32] = {
     DrawShimmerShapePrimitive, NULL,
     DrawShapePrimitiveListed, DrawShapePrimitiveListedFlagged,
     DrawActorCode0FCurveStrip, DrawActorCode0FCurveStrip,
-    fn_80062008, NULL,
+    DrawBillboardShape, NULL,
     DrawBillboardNodePrimitive, NULL,
     NULL, NULL,
     DrawQuadBatchNode, NULL,
     DrawBalloonString, NULL,
-    fn_800786C8, NULL,
+    DrawDoubleSpinShape, NULL,
     DrawActorCode33, NULL,
 };
 
@@ -214,6 +214,6 @@ ParticleItemDrawFn g_particleItemDrawFns[20] = {
  * also pass the draw handle. */
 NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
     DrawShapePrimitiveWithVertices, DrawAltShapePrimitive,
-    fn_8005FBEC, NULL,
-    fn_8008C654, NULL,
+    DrawShapeAfterLinkedBillboard, NULL,
+    DrawShapePrimitiveWithVerticesBlended, NULL,
 };

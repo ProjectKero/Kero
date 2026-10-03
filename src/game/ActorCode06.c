@@ -1102,7 +1102,7 @@ void AnimateActorCode06ToFirstPose(Actor *actor) {
         extra[0x1C] = 0x15;
         first->flags &= ~0x40;
         actor->flags |= 0x40;
-        fn_8002F588(other);
+        ResetMotionPlayback(other);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8C), lbl_8029D0A4, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8A), lbl_8029D0A8, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x88), lbl_8029D088, 3);
@@ -1135,7 +1135,7 @@ void AnimateActorCode06ToSecondPose(Actor *actor) {
         extra[0x1C] = 0x15;
         first->flags &= ~0x40;
         actor->flags |= 0x40;
-        fn_8002F588(other);
+        ResetMotionPlayback(other);
         AppendMotionFrame(other, *(u16 *) (extra + 0x88), lbl_8029D0A8, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8A), lbl_8029D0A4, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8C), lbl_8029D088, 3);
@@ -1201,7 +1201,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * thinks code 6 is the ice stage's tornado gimmick (it picks the player up
  * and carries it); not confirmed yet.
  *
- * ResetWalkerForLaunch/AppendMotionFrame/fn_8002F588/FindNearestNodeAndStoreResult/BindActorEventRecord/
+ * ResetWalkerForLaunch/AppendMotionFrame/ResetMotionPlayback/FindNearestNodeAndStoreResult/BindActorEventRecord/
  * PlaySfxAtPositionB/SetActorExtraDataShortField0x28 are
  * likely animation/motion-blend and marker-callback helpers going by
  * their established call shapes elsewhere in the project; ResetWalkerForLaunch's
@@ -1326,7 +1326,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 body->state = 0x15U;
                 temp_r4->flags = (temp_r4->flags & 0xFFFFFFBF);
                 actor->flags = (actor->flags | 0x40);
-                fn_8002F588(temp_r31_2);
+                ResetMotionPlayback(temp_r31_2);
                 AppendMotionFrame(temp_r31_2, body->frames[0][0], 0.2f, 3);
                 AppendMotionFrame(temp_r31_2, body->frames[0][4], 0.1f, 3);
                 AppendMotionFrame(temp_r31_2, body->frames[0][3], 0.2f, 3);
@@ -1463,7 +1463,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             temp_r31_4 = temp_r28->extraData;
             temp_r4_6->flags = (temp_r4_6->flags & 0xFFFFFFBF);
             actor->flags = (actor->flags | 0x40);
-            fn_8002F588(temp_r28);
+            ResetMotionPlayback(temp_r28);
             AppendMotionFrame(temp_r28, body->frames[0][2], (1.0f / 30.0f), 3);
             AppendMotionFrame(temp_r28, body->frames[0][2], 0.0f, 3);
             temp_r31_4->callback = LiftPlayerOntoActorCode06;
@@ -1956,7 +1956,7 @@ void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg) {
     secondExtra = (u8 *) second->extraData;
     first->flags &= ~0x40;
     actor->flags |= 0x40;
-    fn_8002F588(second);
+    ResetMotionPlayback(second);
     AppendMotionFrame(second, *(u16 *) (extra + 0x8C), lbl_8029D130, 3);
     AppendMotionFrame(second, *(u16 *) (extra + 0x9E), lbl_8029D0A4, 3);
     AppendMotionFrame(second, *(u16 *) (extra + 0x9E), lbl_8029D134, 3);

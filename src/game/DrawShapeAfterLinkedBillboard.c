@@ -7,7 +7,7 @@
 #include "game/Scene.h"
 #include "game/SetChannelMtx.h"
 #include "game/ShapeRecord.h"
-#include "game/fn_8005FBEC.h"
+#include "game/DrawShapeAfterLinkedBillboard.h"
 #include "game/DrawBillboardNumber.h"
 
 /**
@@ -23,7 +23,7 @@
  * names past the offsets used here are unconfirmed - kept as raw offset
  * casts.
  */
-void fn_8005FBEC(Actor *node, void *item, void *vertices) {
+void DrawShapeAfterLinkedBillboard(Actor *node, void *item, void *vertices) {
     u8 *extra = (u8 *) node->extraData;
     AlignedMtx44 mtx;
 

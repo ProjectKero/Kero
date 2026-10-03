@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/fn_80088198.h"
+#include "game/DrawPlayerMarkerBillboard.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/SetChannelMtx.h"
 #include "game/game.h"
@@ -31,7 +31,7 @@ typedef struct ParticleTaskKind {
 } ParticleTaskKind;
 
 /* FloatUvRect[5]: real ARRAY SHAPE recovered via
- * a fresh full-.text accessor search at the CALLER, fn_80088198 (two sites,
+ * a fresh full-.text accessor search at the CALLER, DrawPlayerMarkerBillboard (two sites,
  * 0x80088198+0x11C and +0x134): `mulli r4,r0,0x18` (24-byte stride,
  * confirmed - not guessed) computes `base + index*0x18` before calling the
  * landed DrawFloatUvRectQuad(record, depth); 0x78/0x18 = 5 records
@@ -40,7 +40,7 @@ typedef struct ParticleTaskKind {
  * differs); the trailing 8 bytes are the 4 s16 texture-UV corners
  * DrawFloatUvRectQuad feeds GXTexCoord2s16 (they read as implausible
  * denormal floats as f32 - consistent with s16 halfwords, values 0x1800-0x4000.
- * Same 0x18 shape as the caller's own extern (game/fn_80088198.c). */
+ * Same 0x18 shape as the caller's own extern (game/DrawPlayerMarkerBillboard.c). */
 FloatUvRect lbl_8016D930[5] = {
     { -0.5f, 1.0f, 0.5f, 0.0f, { 0x2200, 0x0000, 0x3200, 0x4000 } },
     { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3200, 0x0000, 0x3800, 0x1800 } },
@@ -69,7 +69,7 @@ ParticleTaskKind lbl_8016D9A8[10] = {
  * @note Match: 100% (fuzzy)
  *
  * Called from LevelStateUpdate.c's own per-other-player visibility loop
- * as `fn_80088198(ctx, player->field0x24, j)` - once per OTHER
+ * as `DrawPlayerMarkerBillboard(ctx, player->field0x24, j)` - once per OTHER
  * active/visible player whose actor object has its own +0x10 bit 0x40
  * set.
  *
@@ -89,7 +89,7 @@ ParticleTaskKind lbl_8016D9A8[10] = {
  * record" is the leading guess, not confirmed, so the fn_ name is
  * kept.
  */
-void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
+void DrawPlayerMarkerBillboard(void *ctx, void *actorObj, s32 playerIndex) {
     AlignedMtx44 mtx;
     u8 *a = (u8 *) actorObj;
 

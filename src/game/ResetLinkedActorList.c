@@ -11,7 +11,7 @@
  *
  * Empties g_linkedActorList and sets its four textures from the first
  * primitive of the shapes the four nodes use: `a` and `c` are what
- * fn_80087968 binds (firstTex[0] and [1]), `b` and `d` what fn_80087910
+ * BindLinkedFirstTexture binds (firstTex[0] and [1]), `b` and `d` what BindLinkedSecondTexture
  * binds (secondTex[0] and [1]).
  */
 void ResetLinkedActorList(Actor *a, Actor *b, Actor *c, Actor *d) {

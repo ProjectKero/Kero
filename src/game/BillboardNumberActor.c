@@ -28,7 +28,7 @@
 #include "game/DrawShapePrimitive.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/MtxRowConcat.h"
-#include "game/sweep_data/fn_80062008.h"
+#include "game/sweep_data/DrawBillboardShape.h"
 #include "game/BuildAabbCorners.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/DrawBillboardNode.h"
@@ -576,7 +576,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
  * by the block's roll (+0x48) about Z. Real struct names are unconfirmed -
  * kept as raw offsets.
  */
-void fn_80062008(Actor *node, void *item) {
+void DrawBillboardShape(Actor *node, void *item) {
     u8 *extra = (u8 *) ((Actor *) node)->extraData;
     AlignedMtx44 mtx;
     AlignedMtx44 roll;

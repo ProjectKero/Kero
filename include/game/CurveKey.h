@@ -62,7 +62,7 @@ typedef struct VecKey2 {
     f32 spline[6];  /* 0x14 */
 } VecKey2; /* size 0x2C */
 
-/* VecKey2 as a curve file stores it (fn_80138024 expands it): the flags
+/* VecKey2 as a curve file stores it (BuildTrackKeys expands it): the flags
  * come last. */
 typedef struct VecKey2File {
     s32 frame;
@@ -78,7 +78,7 @@ typedef struct VecKey3 {
     f32 spline[2];  /* 0x1C */
 } VecKey3; /* size 0x24 */
 
-/* VecKey3 as a curve file stores it (fn_80138024 expands it): the value
+/* VecKey3 as a curve file stores it (BuildTrackKeys expands it): the value
  * comes first. */
 typedef struct VecKey3File {
     s32 frame;
@@ -87,7 +87,7 @@ typedef struct VecKey3File {
     f32 spline[2];  /* 0x1C */
 } VecKey3File; /* size 0x24 */
 
-/* QuatSplineKey as a curve file stores it (fn_80138024 expands it): the
+/* QuatSplineKey as a curve file stores it (BuildTrackKeys expands it): the
  * rotation comes before the spline shape. */
 typedef struct QuatSplineKeyFile {
     s32 frame;
@@ -115,6 +115,13 @@ typedef struct QuatKey4 { /* types 4 and 5 */
 
 /* Type 6 keys are QuatSplineKeys. */
 
+/* A track as a script stores it: the key layout, the key count, then that
+ * many keys in their file layout, which BuildTrackKeys converts. */
+typedef struct TrackFile {
+    s32 type;     /* 0x0 */
+    s32 keyCount; /* 0x4 */
+} TrackFile;
+
 /* A node's scripted motion: a position track and a rotation track. */
 typedef struct MotionTracks {
     VecTrack pos;  /* 0x0 */
@@ -125,6 +132,9 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame);
 u32 GetVecTrackLastFrame(VecTrack *track);
 u32 GetQuatTrackLastFrame(MotionTracks *tracks);
 void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame);
+void *BuildTrackKeys(s32 count, s32 type, void *src);
+void SetMotionPosTrack(MotionTracks *tracks, TrackFile *src);
+void SetMotionRotTrack(MotionTracks *tracks, TrackFile *src);
 void LoadCurveChannel(CurveChannel *channel, CurveResource *resource);
 void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 frame);
 f32 EvaluatePackedCurve(PackedCurveKey *keys, s32 keyCount, f32 seconds);

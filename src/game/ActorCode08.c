@@ -222,7 +222,7 @@ s32 TickActorCode08(Scene *scene, Actor *actor) {
         case 1: {
             Actor *log = sub->log;
 
-            fn_8002F588(log);
+            ResetMotionPlayback(log);
             AppendMotionFrame(log, sub->ids[0], 2.0f, 0);
             AppendMotionFrame(log, sub->ids[1], 0.46666667f, 0);
             AppendMotionFrame(log, sub->ids[1], 0.06666667f, 0);
@@ -266,7 +266,7 @@ s32 TickActorCode08(Scene *scene, Actor *actor) {
 
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 0.0f)) {
-                fn_8002F588(log);
+                ResetMotionPlayback(log);
                 AppendMotionFrame(log, sub->ids[0], 0.5f, 0);
                 AppendMotionFrame(log, sub->ids[4], 0.8333333f, 0);
                 AppendMotionFrame(log, sub->ids[5], 0.6666667f, 0);
@@ -332,7 +332,7 @@ static void ThrowPlayerFromGadget(Scene *scene, Actor *actor, ActorCode08State *
 
     sub->phase = 6;
     sub->timer = 0.46666667f;
-    fn_8002F588(log);
+    ResetMotionPlayback(log);
     AppendMotionFrame(log, sub->ids[1], 0.06666667f, 0);
     AppendMotionFrame(log, sub->ids[0], 0.06666667f, 0);
     AppendMotionFrame(log, sub->ids[3], 0.13333334f, 0);
@@ -430,7 +430,7 @@ Actor *InitActorCode08(Actor *actor, s32 *slotIds, s32 c) {
     extra->unk44 = 0.0f;
     extra->unk48 = 0.0f;
     extra->unk4C = 0.0f;
-    fn_8002F588(child);
+    ResetMotionPlayback(child);
     AppendMotionFrame(child, extra->slots[0], 0.5f, 0);
     AppendMotionFrame(child, extra->slots[4], 0.8333333f, 0);
     AppendMotionFrame(child, extra->slots[5], 0.6666667f, 0);

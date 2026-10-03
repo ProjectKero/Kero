@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80088198
-#define _GAME_FN_80088198
+#ifndef _GAME_DRAWPLAYERMARKERBILLBOARD
+#define _GAME_DRAWPLAYERMARKERBILLBOARD
 
 #include <dolphin/types.h>
 
@@ -10,8 +10,8 @@
  * (actorObj) is NEVER reloaded before the `bl`, it's the SAME register
  * still holding `player->field0x24` from the visibility-flag check 3
  * instructions earlier - a real "value already in the right register"
- * compiler optimization, not a 2-arg call. See game/fn_80088198.c's own
+ * compiler optimization, not a 2-arg call. See game/DrawPlayerMarkerBillboard.c's own
  * top comment for the full body writeup. */
-void fn_80088198(void *ctx, void *actorObj, s32 playerIndex);
+void DrawPlayerMarkerBillboard(void *ctx, void *actorObj, s32 playerIndex);
 
 #endif

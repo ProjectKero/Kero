@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include "game/fn_800A1BE0.h"
+#include "game/DrawScaleRecordBanner.h"
 #include "game/Message.h"            /* BindTextTexture */
 #include "game/DrawEngineFlush.h"     /* ResetTevStage/SetTevStageParam/FlushChannelState */
 #include "game/CurveKey.h"
@@ -23,7 +23,7 @@
  * (unk10, unk14) with y flipped; each corner is scaled by scaleY. Then
  * binds the texture named at `texture`+8 and draws one quad per UV rect.
  */
-void fn_800A1BE0(ScaleRecord *record, void *texture, FloatUvUvCorners *uvRects, s32 quadCount, f32 depth)
+void DrawScaleRecordBanner(ScaleRecord *record, void *texture, FloatUvUvCorners *uvRects, s32 quadCount, f32 depth)
 {
     f32 samples[5][6];
     f32 corners[50][8];
@@ -284,7 +284,7 @@ s32 GetScaleRecordType(ScaleRecord *record) {
  * for each recognized type it zero-fills the record, seeds its scale and
  * offset pairs (per type, some per language via lbl_8014C9A0), and appends
  * a fixed per-(type, language[, arg2]) list of channel sets (5 CurveChannels
- * each) with AppendCurveSampleRef; fn_800A1BE0 evaluates them.
+ * each) with AppendCurveSampleRef; DrawScaleRecordBanner evaluates them.
  *
  * The 687 channel-set addresses are all formed as `(u8 *) lbl_8017E218 +
  * offset`: retail materializes lbl_8017E218 once and reaches every other

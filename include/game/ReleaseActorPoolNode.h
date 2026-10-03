@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-void fn_8002F588(void *arg0);
+void ResetMotionPlayback(void *arg0);
 void ReleaseActorPoolNode(void **nodeRef);
 
 #endif

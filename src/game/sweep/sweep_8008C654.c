@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/game.h"
-#include "game/fn_8008C654.h"
+#include "game/DrawShapePrimitiveWithVerticesBlended.h"
 #include "game/DrawShapePrimitive.h"
 
 /**
@@ -11,7 +11,7 @@
  * Draws `item` through DrawShapePrimitiveWithVertices with depth writes off and blending
  * on, then turns depth writes back on.
  */
-void fn_8008C654(Actor *node, void *item, void *vertices) {
+void DrawShapePrimitiveWithVerticesBlended(Actor *node, void *item, void *vertices) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     DrawShapePrimitiveWithVertices(node, item, vertices);

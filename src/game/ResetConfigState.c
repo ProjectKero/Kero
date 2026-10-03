@@ -10,14 +10,14 @@
  * @note Size: 0x68
  * @note Match: 100% (fuzzy)
  *
- * First arg (`a`) is dead. Resets the shared `lbl_80263D90`
+ * First arg (`a`) is dead. Resets the shared `g_configState`
  * config-state blob to `{ active=1, threshold=0, baseline=b, flags=0,
  * word10=0 }`, then, only if the active player has no pad assigned
  * (`padSlotIndex == -1`, i.e. a CPU/attract-mode player), overwrites
  * `threshold` with `(b * field7F) / 100`.
  */
 void ResetConfigState(s32 a, s32 b) {
-    ConfigState *cfg = &lbl_80263D90;
+    ConfigState *cfg = &g_configState;
     LevelData *level;
 
     cfg->active = 1;

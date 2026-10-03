@@ -84,7 +84,7 @@ ActorCode2ARingSets g_actorCode2ARings;
 ActorCode2ABoxes g_actorCode2ABoxes[1];
 f32 g_proximityTierRadii[4];  /* real type per symbols.txt's own data:float detection - see game/StoreIndexedRingEntryAndField.c's own top comment */
 LevelTickState g_levelTickState;
-ConfigState lbl_80263D90; /* was u8 lbl_80263D90[0x18] - see include/game/ConfigState.h */
+ConfigState g_configState; /* was u8 g_configState[0x18] - see include/game/ConfigState.h */
 Mtx44 lbl_80263D50;
 TimedEventLogSet g_timedEventLogSet;
 TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/game/TimedEventLog3C.h */

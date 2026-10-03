@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Real 0x18-byte config-state blob (`lbl_80263D90`), confirmed field-by-
+/* Real 0x18-byte config-state blob (`g_configState`), confirmed field-by-
  * field via disasm across game/CompareConfigStateWords.c/
  * GetConfigStateWord0x4.c/SetConfigStateWord.c/DrawLevelTickQuad.c/
  * ResetConfigState.c. `threshold`/`baseline` are compared `>=` by

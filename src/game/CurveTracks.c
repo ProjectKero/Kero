@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "doom/z_zone.h"
+#include "game/CurveKey.h"
 #include "game/QuatSplineKey.h"
 #include "game/QuatMath.h"
 #include "game/NormalizeVec3Into.h"
@@ -59,7 +60,7 @@
  * NonMatching: register numbering, and cases 1/3/4/5 copy through a
  * separate `d` pointer where retail keeps dst in r3.
  */
-void *fn_80138024(s32 count, s32 kind, void *src) {
+void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     switch (kind) {
     case 1: {
         void *dst = Z_Malloc(count * sizeof(VecKey1));

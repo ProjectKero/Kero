@@ -164,12 +164,12 @@
 #include "game/DrawJitteredShapePrimitive.h"
 #include "game/DrawShimmerShapePrimitive.h"
 #include "game/DrawShapePrimitiveListed.h"
-#include "game/fn_8005FBEC.h"
+#include "game/DrawShapeAfterLinkedBillboard.h"
 #include "game/DrawBillboardNumber.h"
-#include "game/sweep_data/fn_80062008.h"
+#include "game/sweep_data/DrawBillboardShape.h"
 #include "game/GlowRings.h"
 #include "game/sweep_data/DrawActorCode33.h"
-#include "game/sweep_data/fn_800786C8.h"
+#include "game/sweep_data/DrawDoubleSpinShape.h"
 #include "game/DrawBalloonString.h"
 #include "game/DrawParticleBillboards.h"
 #include "game/DecodeOctreeVertexColorUv3.h"
@@ -209,7 +209,7 @@
 #include "game/DrawDentedShapePrimitive.h"
 #include "game/DrawDentedShapePrimitiveFlagged.h"
 #include "game/DrawWeightBlendedActor.h"
-#include "game/fn_8008C654.h"
+#include "game/DrawShapePrimitiveWithVerticesBlended.h"
 
 BoxPlane g_nodeOutsidePlanes[6] = {
     {{-1.0f, 0.0f, 0.0f}, 0.0f},

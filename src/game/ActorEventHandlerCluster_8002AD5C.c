@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/fn_80066E18.h"
+#include "game/ResetConfigThreshold.h"
 #include "game/ResetConfigState.h"
 #include "game/SetConfigStateWord.h"
 #include "game/GetConfigStateWord0x4.h"
@@ -16,12 +16,12 @@
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_80066E18 (same shape as OpForwardActorInitValue,
+ * Forwards to ResetConfigThreshold (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue10(ActorEventRecord *unused, void *ctx) {
-    fn_80066E18(*(s32 *) ((u8 *) ctx - 4));
+    ResetConfigThreshold(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

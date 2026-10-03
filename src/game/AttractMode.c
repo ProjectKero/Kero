@@ -119,7 +119,7 @@
 #include "game/DrawLevelTickQuad.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
-#include "game/fn_8006DEA4.h"
+#include "game/DrawLevelTickMeter.h"
 #include "game/LatchPlayerPressTick.h"
 #include "game/LevelEffectActors.h"
 #include "game/DrawChampionSceneFrame.h"
@@ -2038,7 +2038,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     SetTextRenderState();
     DrawChampionOverlay(ctx);
     DrawLevelTickQuad();
-    fn_8006DEA4();
+    DrawLevelTickMeter();
 
     if (level->subState == ATTRACT_SUBSTATE_THROW_RESULT) {
         DrawAttractModeThrowMarkerBoard(&level->throwResult);

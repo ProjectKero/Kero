@@ -92,7 +92,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                         StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
                     }
-                    fn_8002F588(extra->child);
+                    ResetMotionPlayback(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++) {
                         AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->param2, g_timedEventPhaseLogs.times0[i],
                                                 0);
@@ -113,7 +113,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
             if (extra->timer >= g_timedEventPhaseLogs.durations[0]) {
                 extra->timer = 0.0f;
                 extra->state = 2;
-                fn_8002F588(extra->child);
+                ResetMotionPlayback(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
                     AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, g_timedEventPhaseLogs.times1[i],
                                             0);
@@ -134,7 +134,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
             if (extra->timer >= g_timedEventPhaseLogs.durations[1]) {
                 if (extra->flags & 2) {
                     extra->timer = 0.0f;
-                    fn_8002F588(extra->child);
+                    ResetMotionPlayback(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
                         AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, g_timedEventPhaseLogs.times1[i],
                                                 0);
@@ -145,7 +145,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
                 {
                     s32 id;
 
-                    fn_8002F588(extra->child);
+                    ResetMotionPlayback(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[2]; i++) {
                         AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids2[i]->param2, g_timedEventPhaseLogs.times2[i],
                                                 0);
@@ -193,7 +193,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
                 ResetStepTracker(&g_timedEventPhaseLog);
                 extra->timer = 0.0f;
                 extra->startY = actor->pos.y;
-                fn_8002F588(extra->child);
+                ResetMotionPlayback(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
                     AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->param2, g_timedEventPhaseLogs.times3[i],
                                             0);
@@ -249,7 +249,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
         case 5: {
             s32 i;
 
-            fn_8002F588(extra->child);
+            ResetMotionPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
                 AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->param2, g_timedEventPhaseLogs.times3[i],
                                         0);

@@ -9,7 +9,7 @@
 #include "game/RotateVectors.h"
 #include "game/SetChannelMtx.h"
 #include "game/UnitAxes.h"
-#include "game/sweep_data/fn_800786C8.h"
+#include "game/sweep_data/DrawDoubleSpinShape.h"
 #include "game/DrawEngineFlush.h"
 #include "game/ActorCode3DExtraData.h"
 #include "game/ComputeNormalizedDelta.h"
@@ -81,7 +81,7 @@
  * NonMatching: scheduling only - retail loads the cull-mode option id (0x16)
  * before choosing the mode value.
  */
-void fn_800786C8(Actor *node, void *item) {
+void DrawDoubleSpinShape(Actor *node, void *item) {
     s32 pass;
     u8 *extra = (u8 *) ((Actor *) node)->extraData;
     AlignedMtx44 mtx;

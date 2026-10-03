@@ -38,7 +38,7 @@
 #include "game/Scene.h"
 #include "game/game.h"
 #include "game/SinPoly.h"
-#include "game/fn_800A1BE0.h"
+#include "game/DrawScaleRecordBanner.h"
 #include "game/SetScaleRecordType.h"
 #include "game/GetScaleRecordType.h"
 #include "game/SaveSlotState.h"
@@ -1040,7 +1040,7 @@ UvRectList lbl_801660E0[6][5] = {
 /* The same 30 rect tables as lbl_801660E0's runs, 5 per language x 6
  * languages, without their counts (those are lbl_80166248; read by
  * game/DrawScrollingNameBannerPair.c as [lang*5+idx]). Stays lbl_ until
- * fn_800A1BE0 (header-only, not decompiled) is landed - it is the one
+ * DrawScaleRecordBanner (header-only, not decompiled) is landed - it is the one
  * function that consumes the pointed-to records. */
 void *lbl_801661D0[30] = {
     (void*)lbl_801657F8,
@@ -1867,22 +1867,22 @@ void DrawChampionOverlay(LevelData *level) {
         if (GetScaleRecordType(level->scaleRecord) != 1) {
             SetScaleRecordType(level->scaleRecord, 1, 0);
         }
-        fn_800A1BE0(level->scaleRecord, &level->textures[6], lbl_80165148[GetLanguage()].rects, lbl_80165148[GetLanguage()].count, 1.0f);
+        DrawScaleRecordBanner(level->scaleRecord, &level->textures[6], lbl_80165148[GetLanguage()].rects, lbl_80165148[GetLanguage()].count, 1.0f);
         break;
     case 3:
         if (GetScaleRecordType(level->scaleRecord) != 3) {
             SetScaleRecordType(level->scaleRecord, 3, 0);
         }
-        fn_800A1BE0(level->scaleRecord, &level->textures[8], lbl_80164FC8[GetLanguage()].rects, lbl_80164FC8[GetLanguage()].count, 1.0f);
+        DrawScaleRecordBanner(level->scaleRecord, &level->textures[8], lbl_80164FC8[GetLanguage()].rects, lbl_80164FC8[GetLanguage()].count, 1.0f);
         break;
     case 2:
         if (GetScaleRecordType(level->scaleRecord) != 2) {
             SetScaleRecordType(level->scaleRecord, 2, 0);
         }
-        fn_800A1BE0(level->scaleRecord, &level->textures[6], lbl_801653A8[GetLanguage()].rects, lbl_801653A8[GetLanguage()].count, 1.0f);
+        DrawScaleRecordBanner(level->scaleRecord, &level->textures[6], lbl_801653A8[GetLanguage()].rects, lbl_801653A8[GetLanguage()].count, 1.0f);
         break;
     case 4:
-        fn_800A1BE0(level->scaleRecord, &level->textures[7], lbl_80165540[GetLanguage()].rects, lbl_80165540[GetLanguage()].count, 1.0f);
+        DrawScaleRecordBanner(level->scaleRecord, &level->textures[7], lbl_80165540[GetLanguage()].rects, lbl_80165540[GetLanguage()].count, 1.0f);
         break;
     case 10: {
         s32 lang = GetLanguage();

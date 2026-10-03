@@ -88,7 +88,7 @@
  *    "no case" fallthrough); read back by `GetScaleRecordType` and by
  *    `IsScaleRecordActive` (`!= 0` check).
  *  - records: up to 25 channel sets (5 CurveChannels each), evaluated by
- *    fn_800A1BE0 and finished when IsScaleRecordFinished finds every
+ *    DrawScaleRecordBanner and finished when IsScaleRecordFinished finds every
  *    channel past its lastFrame.
  *
  * pad0C and pad1E are genuinely unconfirmed byte ranges - no consuming

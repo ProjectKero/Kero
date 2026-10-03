@@ -13,24 +13,24 @@
  * Called once per frame from `UpdateLevelState` as `AccumulateLevelTickAndCStickDelta(0, 1,
  * g_levelData)` whenever no message is pending. `a` (r3) is dead - real
  * retail overwrites it immediately without reading it. Always
- * accumulates `b` into `lbl_80263D90`'s own `+0xC` field (the same
+ * accumulates `b` into `g_configState`'s own `+0xC` field (the same
  * running tick `DrawLevelTickQuad` later reads bits 3-4 of to pick a rotating
  * render preset).
  *
  * Looks up the active player's padSlotIndex. If there's no active pad slot
  * (-1): only when `g_gameStateIndex == 0x10` does it also bump
- * `lbl_80263D90`'s own `+4` field by a fixed `0x49`.
+ * `g_configState`'s own `+4` field by a fixed `0x49`.
  *
  * Otherwise, fetches that slot's PadSlot from level->pads and - only when
- * `lbl_80263D90`'s own offset-0 flag is set - accumulates the
+ * `g_configState`'s own offset-0 flag is set - accumulates the
  * frame-to-frame absolute delta of the C-stick position
  * (`PadSlot::prevSubstickX/Y`) into that same `+4` field: a running
  * "total C-stick movement" counter. Always stores the current
- * `prevSubstickX/Y` into `lbl_80263D90`'s own `+2`/`+3` bytes for the
+ * `prevSubstickX/Y` into `g_configState`'s own `+2`/`+3` bytes for the
  * next frame's delta, regardless of whether the flag was set.
  */
 void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, LevelData *level) {
-    ConfigState *cfg = &lbl_80263D90;
+    ConfigState *cfg = &g_configState;
     s32 activeSlot;
     PadSlot *pad;
 

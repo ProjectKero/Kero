@@ -34,14 +34,14 @@ TexturedRect lbl_8016BBF0[3] = {
  * @note Match: 100% (fuzzy)
  *
  * Called once per frame from `UpdateLevelState` with no arguments. A
- * no-op unless `g_levelData` is set and `lbl_80263D90.active` is
+ * no-op unless `g_levelData` is set and `g_configState.active` is
  * nonzero. Ensures `g_levelData+0x500`'s own `+4` texture handle is
  * initialized via `LoadTextureCacheEntry` if still `-1`, binds it via
  * `SetTexObj`/`GetTexCacheEntryPtr` (reading the shared texture-cache
  * base pointer out of `g_renderState`'s own `+0x116C` field), sets up a
  * fixed alpha-blended, unlit, non-Z-tested TEV/blend render state, then
  * draws one of 3 pre-built `TexturedRect`s (`lbl_8016BBF0`) selected by
- * `lbl_80263D90.flags`'s own bits 3-4 (a 2-bit `preset` code remapped
+ * `g_configState.flags`'s own bits 3-4 (a 2-bit `preset` code remapped
  * 0->1, 1->0, 2->1, 3->2) via `DrawQuadOffsetXY`. `entry =
  * g_levelData + 0x500` is computed BEFORE the `g_levelData == NULL`
  * early-return check (a harmless instruction-scheduling artifact, not
@@ -57,7 +57,7 @@ void DrawLevelTickQuad(void) {
     if (g_levelData == NULL) {
         return;
     }
-    cfg = &lbl_80263D90;
+    cfg = &g_configState;
 
     if (cfg->active == 0) {
         return;

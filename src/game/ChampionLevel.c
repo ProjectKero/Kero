@@ -74,7 +74,7 @@
 
 
 #include "game/DrawLevelSlotHighlights.h"
-#include "game/fn_80088198.h"
+#include "game/DrawPlayerMarkerBillboard.h"
 #include "game/FlagParentGroup.h"
 #include "game/LevelTransitionParams.h"
 #include "game/MTRandomFloat.h"
@@ -208,7 +208,7 @@
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/fn_8006CB7C.h"
-#include "game/fn_8006DEA4.h"
+#include "game/DrawLevelTickMeter.h"
 #include "game/LatchPlayerPressTick.h"
 #include "game/LevelEffectActors.h"
 #include "game/DrawScrollingNameBannerPair.h"
@@ -1646,7 +1646,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
  * stride, entry = ctx + i*0xA0): skips the slot if `ctx`'s own `+0xe`
  * byte equals `i` (the local player's own slot), if `entry->0x15` is
  * 0, if `entry->0x16` is nonzero, or if `entry->0x24->0x10`'s bit
- * 0x40 is clear; otherwise calls `fn_80088198(ctx, entry->0x24, i)`.
+ * 0x40 is clear; otherwise calls `DrawPlayerMarkerBillboard(ctx, entry->0x24, i)`.
  * Real caller confirmed (game/LevelStateUpdateAttractMode.c,
  * game/StrokePlayLevelState.c) - real signature per the pre-existing
  * header's own confirmed disasm at those call sites.
@@ -1674,7 +1674,7 @@ void DrawLevelSlotHighlights(void *ctx, s32 scene) {
             }
         }
 
-        fn_80088198(ctx, *(void **) (entry + 0x24), i);
+        DrawPlayerMarkerBillboard(ctx, *(void **) (entry + 0x24), i);
     }
 }
 
@@ -4760,7 +4760,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             for (j = 0; j < (s32) level->playerCount; j++) {
                 if ((s32) level->activePlayer != j && level->playerStates[j].active != 0
                         && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
-                    fn_80088198(ctx, level->playerStates[j].frog, j);
+                    DrawPlayerMarkerBillboard(ctx, level->playerStates[j].frog, j);
                 }
             }
 
@@ -4835,7 +4835,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             SetTextRenderState();
             DrawChampionOverlay((LevelData *) ctx);
             DrawLevelTickQuad();
-            fn_8006DEA4();
+            DrawLevelTickMeter();
 
             if (level->subState == 7) {
                 DrawAttractModeThrowMarkerBoard(&level->throwResult);

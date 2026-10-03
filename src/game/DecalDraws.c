@@ -142,7 +142,7 @@ void DrawOctreeDecal(OctreeDecal *decal) {
  *
  * Confirmed via full ground-truth disasm - m2c fails outright on this
  * function's own dynamic stack-realignment prologue (same class as
- * game/fn_80088198.c/game/DrawChampionAimRibbon.c). NonMatching, first cut - every
+ * game/DrawPlayerMarkerBillboard.c/game/DrawChampionAimRibbon.c). NonMatching, first cut - every
  * field/global/call and asm block verified against disasm instruction-by-
  * instruction; not yet raw_bytes_match-verified given the size, and (same
  * as DrawChampionAimRibbon.c) the register/stack-slot allocation around the many

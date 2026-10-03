@@ -3,7 +3,7 @@
 #include "game/ResetTimedEventPhaseLogs.h"
 #include "game/TimedEventLog3C.h"
 #include "game/TimedEventPhaseLogs.h"
-#include "game/fn_8006DE64.h"
+#include "game/ClearStepTracker.h"
 
 
 /**
@@ -15,5 +15,5 @@
  */
 void ResetTimedEventPhaseLogs(void) {
     memset(&g_timedEventPhaseLogs, 0, sizeof(g_timedEventPhaseLogs));
-    fn_8006DE64(&g_timedEventPhaseLog);
+    ClearStepTracker(&g_timedEventPhaseLog);
 }

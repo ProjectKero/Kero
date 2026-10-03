@@ -118,7 +118,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         if (g_motionTrailBuffer.ptrCount != 0) {
             s32 i;
 
-            fn_8002F588(mark->trailA);
+            ResetMotionPlayback(mark->trailA);
             for (i = 0; i < (s32) g_motionTrailBuffer.ptrCount; i++) {
                 Actor *entry = g_motionTrailBuffer.actorEntries[i];
                 AppendMotionFrame(mark->trailA, entry->param2, g_motionTrailBuffer.floatEntries[i], 0);
@@ -135,7 +135,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         LevelData *levelData = g_levelData;
         if (levelData->player != NULL) {
             u16 flags;
-            fn_8002F588(mark->trailA);
+            ResetMotionPlayback(mark->trailA);
             flags = mark->flags & 0xFE01;
             mark->flags = flags;
             mark->phase = 0U;
@@ -200,8 +200,8 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             Actor *slot44;
 
             mark->phase = 1U;
-            fn_8002F588(mark->trailA);
-            fn_8002F588(mark->trailB);
+            ResetMotionPlayback(mark->trailA);
+            ResetMotionPlayback(mark->trailB);
             {
                 s32 i;
                 for (i = 0; i < (s32) g_motionTrailBuffer.entryCount; i++) {
@@ -291,7 +291,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
 
         if (t > lbl_80168888[3]) {
             anim->u.frames.hold = 0.0f;
-            fn_8002F588(mark->trailB);
+            ResetMotionPlayback(mark->trailB);
             dst2 = mark->curve;
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 3);

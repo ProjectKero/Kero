@@ -4,7 +4,7 @@
 #include "game/ResetTimedEventLogSet.h"
 #include "game/TimedEventLog3C.h"
 #include "game/TimedEventLogSet.h"
-#include "game/fn_8006DE64.h"
+#include "game/ClearStepTracker.h"
 
 
 /**
@@ -16,5 +16,5 @@
  */
 void ResetTimedEventLogSet(void) {
     memset(&g_timedEventLogSet, 0, offsetof(TimedEventLogSet, unkD8));
-    fn_8006DE64(&g_timedEventLog);
+    ClearStepTracker(&g_timedEventLog);
 }

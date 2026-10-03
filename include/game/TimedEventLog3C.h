@@ -6,7 +6,7 @@
 
 /* Real 0x3C-byte timed-event log shape, confirmed via game/AppendTimedEventToLog.c's
  * own disasm - 3 parallel arrays (u16/f32/s32) sharing one counter, reset
- * by game/fn_8006DE64.c (zeroes the counter, sets 2 still-unconfirmed
+ * by game/ClearStepTracker.c (zeroes the counter, sets 2 still-unconfirmed
  * sentinel bytes to -1). 2 real instances exist project-wide (g_timedEventPhaseLog,
  * g_timedEventLog - see their own extern comments), each with its own thin
  * AppendTimedEventToLog forwarder (game/AppendTimedEventLogEntry.c for g_timedEventLog,

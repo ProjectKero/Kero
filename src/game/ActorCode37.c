@@ -20,8 +20,8 @@
 #include "game/AbandonGroundMovement.h"
 #include "game/ActorCode.h"
 #include "game/RenderSlotFlags.h"
-#include "game/fn_80087910.h"
-#include "game/fn_80087968.h"
+#include "game/BindLinkedSecondTexture.h"
+#include "game/BindLinkedFirstTexture.h"
 #include "game/InitActorCode37Link.h"
 
 
@@ -243,7 +243,7 @@ void TickActorCode37(Scene *scene, Actor *actor) {
  * Links `partner` (which gets extraData subtype 0x37) to `owner`: the
  * partner's extra data keeps a float, `owner`'s height (+0x24), the value 4
  * (+0x28) and both actors (+0x2C owner, +0x30 partner). `owner` draws with
- * fn_80087968 and `partner` with fn_80087910; both get the 0x20 flag and
+ * BindLinkedFirstTexture and `partner` with BindLinkedSecondTexture; both get the 0x20 flag and
  * `partner` the 0x800000 one and `owner`'s +0x18 value. The partner is
  * appended to g_linkedActorList and `owner` is returned. Real struct names
  * past the offsets used here are unconfirmed - kept as raw offset casts.
@@ -262,8 +262,8 @@ Actor *InitActorCode37Link(Actor *owner, Actor *partner) {
     *(f32 *) (extra + 0x24) = owner->pos.y;
     *(Actor **) (extra + 0x2C) = owner;
     *(Actor **) (extra + 0x30) = partner;
-    (*(Actor **) (extra + 0x2C))->callback = fn_80087968;
-    (*(Actor **) (extra + 0x30))->callback = fn_80087910;
+    (*(Actor **) (extra + 0x2C))->callback = BindLinkedFirstTexture;
+    (*(Actor **) (extra + 0x30))->callback = BindLinkedSecondTexture;
     partner->flags |= 0x800000;
     partner->unk18 = owner->unk18;
     owner->flags |= 0x20;

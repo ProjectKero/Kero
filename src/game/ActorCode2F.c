@@ -215,8 +215,8 @@ void TickActorCode2E(Scene *scene, Actor *actor) {
         PairedTimedEventLogs *logs = &g_pairedTimedEventLogs;
         PairedTimedEventLog *log = &logs->log0;
 
-        fn_8002F588(ctx->logA);
-        fn_8002F588(ctx->logB);
+        ResetMotionPlayback(ctx->logA);
+        ResetMotionPlayback(ctx->logB);
         for (i = 0; i < logs->counts[0]; i++) {
             AppendMotionFrame(ctx->logA, log->idsA[0]->param2, log->times[0], 0);
             AppendMotionFrame(ctx->logB, log->idsB[0]->param2, log->times[0], 0);

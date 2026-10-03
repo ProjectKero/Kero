@@ -8,18 +8,18 @@
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * If `lbl_80263D90.active` is clear, returns 0. Otherwise returns
- * `lbl_80263D90.threshold >= lbl_80263D90.baseline` (a plain signed
+ * If `g_configState.active` is clear, returns 0. Otherwise returns
+ * `g_configState.threshold >= g_configState.baseline` (a plain signed
  * comparison, real 0/1 boolean).
  */
 s32 CompareConfigStateWords(s32 arg) {
     s32 a;
     s32 b;
 
-    if (lbl_80263D90.active == 0) {
+    if (g_configState.active == 0) {
         return 0;
     }
-    a = lbl_80263D90.threshold;
-    b = lbl_80263D90.baseline;
+    a = g_configState.threshold;
+    b = g_configState.baseline;
     return a >= b;
 }

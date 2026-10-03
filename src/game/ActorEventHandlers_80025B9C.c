@@ -187,8 +187,6 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpSetActorExtraDataShortTriple0x10.h"
 #include "game/OpSetActorExtraDataVec3Field0x18.h"
 #include "game/OpSetActorSubStateWord0x0.h"
-#include "game/fn_80137F1C.h"
-#include "game/fn_80137FA0.h"
 #include "game/AllocActor.h"
 #include "game/OpAllocRenderSlotEntry.h"
 #include "game/ActorType8ExtraData.h"
@@ -4172,36 +4170,32 @@ void OpSetActorSubStateWord0x0(ActorEventRecord *unused, void *endRaw) {
  * @note Size: 0x9C
  * @note Match: 100% (fuzzy)
  *
- * Entry 30 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =
- * ((void*)stack[-3])->unk74`. Same ResolveRelOffsetEntry-or-NULL
- * forwarding shape as OpLoadCurveChannel.c,
- * applied twice: `stack[-2]` gates the arg to `fn_80137F1C(inner+0x10,
- * arg)`, `stack[-1]` gates the arg to `fn_80137FA0(inner+0x10, arg2)`.
- * Finally zeroes `inner->unk8`.
+ * Script op 30: gives the motion node stack[-3] the position track at script
+ * entry stack[-2] and the rotation track at entry stack[-1] (an entry of 0 or
+ * less clears the track) and restarts its timer.
  */
-void OpSetInnerRecordCallbacksAndClearField0x8(ActorEventRecord *record, void *stack) {
+void OpSetMotionTracks(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-3] + 0x74);
-    void *arg;
+    MotionNodeState *state = ((Actor *) argStack[-3])->extraData;
+    TrackFile *src;
 
     if (argStack[-2] > 0) {
         u8 *resolved = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
-        arg = resolved + 4;
+        src = (TrackFile *) (resolved + 4);
     } else {
-        arg = NULL;
+        src = NULL;
     }
-    fn_80137F1C(inner + 0x10, arg);
+    SetMotionPosTrack(&state->u.tracks, src);
 
     if (argStack[-1] > 0) {
         u8 *resolved = ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]);
-        arg = resolved + 4;
+        src = (TrackFile *) (resolved + 4);
     } else {
-        arg = NULL;
+        src = NULL;
     }
-    fn_80137FA0(inner + 0x10, arg);
+    SetMotionRotTrack(&state->u.tracks, src);
 
-    *(f32 *) (inner + 0x8) = 0.0f;
+    state->time = 0.0f;
 }
 
 /**
