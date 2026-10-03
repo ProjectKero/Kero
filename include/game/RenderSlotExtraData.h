@@ -63,7 +63,8 @@ typedef struct RenderSlotExtraData {
         struct MotionSweep *sweep; /* 0x110: the same record seen as the sweep ResetWalkerForLaunch sets up */
     };
     u16 markerSfx;   /* 0x114: the sound played when the animation reaches unk7E, 0xFFFF once it has */
-    u8 pad116[0x11C - 0x116];
+    u8 pad116[0x118 - 0x116];
+    struct PlayerKindPreset *preset; /* 0x118: the player's kind preset, set when its turn starts */
     f32 stateTime;   /* 0x11C: seconds in the current movement state (cleared on a rail grab) */
     struct Actor *sfxEmitter; /* 0x120: the looping sound a scroll-surface ride plays, or NULL */
     u8 pad124[0x128 - 0x124];

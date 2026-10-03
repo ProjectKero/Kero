@@ -4196,7 +4196,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 91.91% (fuzzy)
+ * @note Match: 91.81% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -4252,7 +4252,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
     f32 sp8, spC;
     s32 var_r4, var_r5, var_r6, var_r22, var_r28;
     u8 var_r5_2;
-    void *var_r3;
+    PlayerState *var_r3;
     ShapePrimitive *prim;
 
     Scene *scene = g_scene;
@@ -4333,34 +4333,34 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             AimPlayerAtTarget(arg0, arg0->activePlayer);
         }
 
-        var_r3 = (u8 *) arg0 + 0x14;
+        var_r3 = arg0->playerStates;
         var_r4 = 0;
         arg0->field710 = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
         for (; var_r4 < lv->playerCount; var_r4++) {
-            u8 *cur = var_r3;
+            PlayerState *cur = var_r3;
 
             if (var_r4 == lv->activePlayer) {
-                (*(Actor **) (cur + 4))->flags &= ~(0x20000000 | 0x40);
-                if (*(Actor **) (cur + 8) != NULL) {
-                    (*(Actor **) (cur + 8))->flags &= ~(0x20000000 | 0x40);
+                cur->parts[0]->flags &= ~(0x20000000 | 0x40);
+                if (cur->parts[1] != NULL) {
+                    cur->parts[1]->flags &= ~(0x20000000 | 0x40);
                 }
-                if (*(Actor **) (cur + 0xC) != NULL) {
-                    (*(Actor **) (cur + 0xC))->flags &= ~(0x20000000 | 0x40);
+                if (cur->parts[2] != NULL) {
+                    cur->parts[2]->flags &= ~(0x20000000 | 0x40);
                 }
-                (*(Actor **) (cur + 0x10))->flags &= ~(0x20000000 | 0x40);
+                cur->frog->flags &= ~(0x20000000 | 0x40);
             } else {
-                (*(Actor **) (cur + 4))->flags |= 0x20000000 | 0x40;
-                if (*(Actor **) (cur + 8) != NULL) {
-                    (*(Actor **) (cur + 8))->flags |= 0x20000000 | 0x40;
+                cur->parts[0]->flags |= 0x20000000 | 0x40;
+                if (cur->parts[1] != NULL) {
+                    cur->parts[1]->flags |= 0x20000000 | 0x40;
                 }
-                if (*(Actor **) (cur + 0xC) != NULL) {
-                    (*(Actor **) (cur + 0xC))->flags |= 0x20000000 | 0x40;
+                if (cur->parts[2] != NULL) {
+                    cur->parts[2]->flags |= 0x20000000 | 0x40;
                 }
-                (*(Actor **) (cur + 0x10))->flags |= 0x20000000 | 0x40;
+                cur->frog->flags |= 0x20000000 | 0x40;
             }
             /* The fifth child is flagged for every slot, the current one too. */
-            (*(Actor **) (cur + 0x14))->flags |= 0x20000000 | 0x40;
-            var_r3 = cur + 0xA0;
+            cur->catapult->flags |= 0x20000000 | 0x40;
+            var_r3 = cur + 1;
         }
 
         {
@@ -4380,7 +4380,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             } else {
                 rec->field70 = 3U;
             }
-            M2C_FIELD(anim->extraData, void **, 0x118) = &rec->preset;
+            ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
             var_r5_2 = arg0->field803;
             if (M2C_FIELD(g_actorTable, void **, 0x18) != NULL) {

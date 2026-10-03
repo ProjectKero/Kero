@@ -1880,6 +1880,7 @@ static inline void SetStrokePlayScriptedShot(u8 *ctx, Actor *anim, f32 teeX, f32
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
+ * @note Match: 97.61% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1975,32 +1976,32 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         {
             s32 i;
             s32 active;
-            u8 *cur = ctx + 0x14;
+            PlayerState *cur = lv->playerStates;
 
-            ctx[(lv->activePlayer * 0xA0) + 0x84] = 3;
+            lv->playerStates[lv->activePlayer].field70 = 3;
             active = lv->activePlayer;
             for (i = 0; i < lv->playerCount; i++) {
                 if (i == active) {
-                    (*(Actor **) (cur + 4))->flags &= ~(0x20000000 | 0x40);
-                    if (*(Actor **) (cur + 8) != NULL) {
-                        (*(Actor **) (cur + 8))->flags &= ~(0x20000000 | 0x40);
+                    cur->parts[0]->flags &= ~(0x20000000 | 0x40);
+                    if (cur->parts[1] != NULL) {
+                        cur->parts[1]->flags &= ~(0x20000000 | 0x40);
                     }
-                    if (*(Actor **) (cur + 0xC) != NULL) {
-                        (*(Actor **) (cur + 0xC))->flags &= ~(0x20000000 | 0x40);
+                    if (cur->parts[2] != NULL) {
+                        cur->parts[2]->flags &= ~(0x20000000 | 0x40);
                     }
-                    (*(Actor **) (cur + 0x10))->flags &= ~(0x20000000 | 0x40);
+                    cur->frog->flags &= ~(0x20000000 | 0x40);
                 } else {
-                    (*(Actor **) (cur + 4))->flags |= 0x20000000 | 0x40;
-                    if (*(Actor **) (cur + 8) != NULL) {
-                        (*(Actor **) (cur + 8))->flags |= 0x20000000 | 0x40;
+                    cur->parts[0]->flags |= 0x20000000 | 0x40;
+                    if (cur->parts[1] != NULL) {
+                        cur->parts[1]->flags |= 0x20000000 | 0x40;
                     }
-                    if (*(Actor **) (cur + 0xC) != NULL) {
-                        (*(Actor **) (cur + 0xC))->flags |= 0x20000000 | 0x40;
+                    if (cur->parts[2] != NULL) {
+                        cur->parts[2]->flags |= 0x20000000 | 0x40;
                     }
-                    (*(Actor **) (cur + 0x10))->flags |= 0x20000000 | 0x40;
+                    cur->frog->flags |= 0x20000000 | 0x40;
                 }
-                (*(Actor **) (cur + 0x14))->flags |= 0x20000000 | 0x40;
-                cur += 0xA0;
+                cur->catapult->flags |= 0x20000000 | 0x40;
+                cur++;
             }
         }
 
@@ -2014,7 +2015,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             rec->field00 = rec->active;
             anim = rec->frog;
             child1 = rec->parts[0];
-            *(PlayerKindPreset **) ((u8 *) anim->extraData + 0x118) = &rec->preset;
+            ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
             slot = level->field803;
             if (g_actorTable[6] != NULL) {
@@ -2109,7 +2110,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 Vec delta;
                 u8 *teePos;
 
-                SubVec(&delta, (Vec *) (ctx + 0x318), (Vec *) (ctx + 0x2DC));
+                SubVecXZ(&delta, &level->aimFrom, &level->aimTarget);
                 dist = ComputeXZDistance(&delta.x);
                 if (dist < 2.0f) {
                     lv->flags |= 1;

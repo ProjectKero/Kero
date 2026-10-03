@@ -1394,6 +1394,7 @@ extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
+ * @note Match: 98.74% (fuzzy)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
@@ -1472,32 +1473,32 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         {
             s32 i;
             s32 active;
-            u8 *cur = ctx + 0x14;
+            PlayerState *cur = lv->playerStates;
 
-            ctx[(lv->activePlayer * 0xA0) + 0x84] = 3;
+            lv->playerStates[lv->activePlayer].field70 = 3;
             active = lv->activePlayer;
             for (i = 0; i < lv->playerCount; i++) {
                 if (i == active) {
-                    (*(Actor **) (cur + 4))->flags &= ~(0x20000000 | 0x40);
-                    if (*(Actor **) (cur + 8) != NULL) {
-                        (*(Actor **) (cur + 8))->flags &= ~(0x20000000 | 0x40);
+                    cur->parts[0]->flags &= ~(0x20000000 | 0x40);
+                    if (cur->parts[1] != NULL) {
+                        cur->parts[1]->flags &= ~(0x20000000 | 0x40);
                     }
-                    if (*(Actor **) (cur + 0xC) != NULL) {
-                        (*(Actor **) (cur + 0xC))->flags &= ~(0x20000000 | 0x40);
+                    if (cur->parts[2] != NULL) {
+                        cur->parts[2]->flags &= ~(0x20000000 | 0x40);
                     }
-                    (*(Actor **) (cur + 0x10))->flags &= ~(0x20000000 | 0x40);
+                    cur->frog->flags &= ~(0x20000000 | 0x40);
                 } else {
-                    (*(Actor **) (cur + 4))->flags |= 0x20000000 | 0x40;
-                    if (*(Actor **) (cur + 8) != NULL) {
-                        (*(Actor **) (cur + 8))->flags |= 0x20000000 | 0x40;
+                    cur->parts[0]->flags |= 0x20000000 | 0x40;
+                    if (cur->parts[1] != NULL) {
+                        cur->parts[1]->flags |= 0x20000000 | 0x40;
                     }
-                    if (*(Actor **) (cur + 0xC) != NULL) {
-                        (*(Actor **) (cur + 0xC))->flags |= 0x20000000 | 0x40;
+                    if (cur->parts[2] != NULL) {
+                        cur->parts[2]->flags |= 0x20000000 | 0x40;
                     }
-                    (*(Actor **) (cur + 0x10))->flags |= 0x20000000 | 0x40;
+                    cur->frog->flags |= 0x20000000 | 0x40;
                 }
-                (*(Actor **) (cur + 0x14))->flags |= 0x20000000 | 0x40;
-                cur += 0xA0;
+                cur->catapult->flags |= 0x20000000 | 0x40;
+                cur++;
             }
         }
 
@@ -1511,7 +1512,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             rec->field00 = rec->active;
             anim = rec->frog;
             child1 = rec->parts[0];
-            *(PlayerKindPreset **) ((u8 *) anim->extraData + 0x118) = &rec->preset;
+            ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
             slot = level->field803;
             if (g_actorTable[6] != NULL) {
@@ -1548,7 +1549,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->sweep.landing.x = *(f32 *) (cfg + 0x14);
                 level->sweep.landing.z = *(f32 *) (cfg + 0x18);
                 level->sweep.landing.y = kRoundDataField0x3CZero;
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, ctx + 0x354, &height);
+                FindNearestNodeAndStoreResult(g_scene->field0x1C, &level->sweep.landing, &height);
                 level->sweep.landing.y = height;
                 level->sweep.angle = *(f32 *) (cfg + 0x20);
                 level->sweep.sideAccel = *(f32 *) (cfg + 0x24);
@@ -1565,10 +1566,10 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 anim->rot[1].x = kRoundDataField0x3CZero;
             }
 
-            NormalizeVec3(ctx + 0x324);
+            NormalizeVec3(&level->aimDir);
             ScaleVec(&level->sweep.extraAccel, &level->windDir, lbl_8029E9F8 * level->windSpeed);
 
-            level->sweep.gravityScale = *(f32 *) ((u8 *) anim->extraData + 0x18);
+            level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
             level->sweep.speed = CalcProjectileSpeed(lbl_8029E9D8 * rec->field24, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.maxSpeed = level->sweep.speed;
             if (cfg != NULL) {
@@ -1581,7 +1582,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 Vec delta;
                 u8 *teePos;
 
-                SubVec(&delta, (Vec *) (ctx + 0x318), (Vec *) (ctx + 0x2DC));
+                SubVecXZ(&delta, &level->aimFrom, &level->aimTarget);
                 dist = ComputeXZDistance(&delta.x);
                 if (dist < lbl_8029E9E4) {
                     lv->flags |= 1;
@@ -1615,7 +1616,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                                     if (level->sweep.path == NULL) {
                                         level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                     }
-                                    if (FindProjectileGroundHits((MotionSweep *) (ctx + 0x300), teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
+                                    if (FindProjectileGroundHits(&level->sweep, teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
                                         done = 0;
                                         level->sweep.angle = level->sweep.angle - lbl_8029EA08;
                                     }
@@ -1640,7 +1641,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 targetY = level->aimTarget.y;
                 level->aimPoint.y = targetY - lbl_8029E9F4;
                 level->aimPoint.z = level->aimTarget.z;
-                *(s32 *) (ctx + 0x294) = 0;
+                level->player = NULL;
                 level->field85F2 = 0;
                 StepSceneViewFrames(view, 0x3C, ctx + 0x10000, targetY);
             }
