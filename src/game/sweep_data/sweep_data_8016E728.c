@@ -54,14 +54,8 @@
 #include "game/sweep_80060BAC.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 #include "game/sweep_data/sweep_data_8016A5F8.h"
+#include "game/AttractMode.h"
 
-extern void SetupBallisticPowerTurnState(void);
-extern void SetupAimTurnState(void);
-extern void UpdateAttractModePowerPhase(void);
-extern void DispatchAttractModeAimReaction(void);
-extern void UpdateAttractModeRetryPhase(void);
-extern void UpdateAttractModeDialogPhase(void);
-extern void UpdateAttractModeCameraPhase(void);
 
 #pragma force_active on
 

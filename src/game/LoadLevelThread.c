@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
 #include <dolphin/os/OSFastCast.h>
+#include <stdio.h>
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
@@ -29,7 +30,6 @@
 
 
 extern u8 lbl_80164760[];   /* the voice bank each character uses */
-extern int printf(const char *fmt, ...);
 
 /**
  * @note Address: 0x800A0CBC

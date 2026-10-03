@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
+#include "game/AdvanceChampionTurn.h"
 
 /**
  * @note Address: 0x80009F24

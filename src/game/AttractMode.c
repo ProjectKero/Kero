@@ -177,6 +177,7 @@
 #include "game/TurnSlot7ToRandomHeading.h"
 #include <dolphin/os.h>
 #include "game/MathConstants.h"
+#include "game/AttractMode.h"
 
 extern u8 lbl_8016E7A4[][3];
 /* This unit's shared float constants, defined at the end of the file:

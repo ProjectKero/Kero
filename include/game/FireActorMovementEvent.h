@@ -9,4 +9,6 @@
  * and this function's own actor->extraData/posX field accesses. */
 void FireActorMovementEvent(Actor *actor, s32 b);
 
+void FireActorMovementEvent(Actor *actor, s32 b);
+
 #endif

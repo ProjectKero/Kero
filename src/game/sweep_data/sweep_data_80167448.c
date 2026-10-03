@@ -56,9 +56,9 @@
 #pragma force_active on
 
 #include "game/TickActorCode06.h"
-extern void InitCtxSubtypeAndAllocExtraData(void);
 #include "game/TickActorCode0C.h"
 #include "game/TickAimCurve.h"
+#include "game/RenderSlotFlags.h"
 extern u8 lbl_8029CC20[];
 extern u8 lbl_8029CC28[];
 extern u8 lbl_8029CC30[];

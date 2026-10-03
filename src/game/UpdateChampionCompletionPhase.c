@@ -6,6 +6,7 @@
 #include "game/SetScaleRecordType.h"
 #include "game/IsScaleRecordFinished.h"
 #include "game/SharedConstants.h"
+#include "game/UpdateChampionCompletionPhase.h"
 
 
 /**

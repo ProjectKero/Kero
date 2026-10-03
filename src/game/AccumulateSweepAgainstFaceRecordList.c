@@ -5,45 +5,22 @@
 #include "game/TestSweepVsFacePlaneAndPolygon.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
+#include "game/AccumulateSweepAgainstFaceRecordList.h"
 
-
- /* game/TestSweepVsFacePlaneAndPolygon.c, now decompiled */
 
 /**
  * @note Address: 0x800B2F74
  * @note Size: 0x12C
  * @note Match: 94.44% (fuzzy)
  *
- * `a`'s shape is a collision face mesh (ShapeFaceMesh): its face normals
- * follow its vertices, and its length-prefixed face index lists follow
- * the normals (same normal/face co-iteration idiom as TestSweepVsFaceMesh.c - the
- * two are siblings over the same per-level mesh). Builds a local query record from `b`
- * (raw-copies its own +0x38/+0x3c/+0x40 fields), `c` (a Vec3, copied as
- * the record's running "position"), and `e` (a float), then for each of
- * the mesh's faces calls TestSweepVsFacePlaneAndPolygon(record,
- * normal, vertices, face) - if it returns nonzero, accumulates the
- * record's callee-written output fields into `d` (and refreshes the
- * record's own position copy with the running total, so later
- * iterations query against the accumulated result rather than the
- * original `c`). Returns 1 if any record matched, 0 otherwise. Real
- * struct/field names beyond the confirmed offsets are unconfirmed.
- * TestSweepVsFacePlaneAndPolygon (game/TestSweepVsFacePlaneAndPolygon.c) is now decompiled too - a segment-
- * vs-face-plane-band + 2D point-in-polygon test, see its own comment.
- * NonMatching, 71/300 bytes: frame size, control flow,
- * and every field offset confirmed correct via full instruction diff -
- * remaining residual is pure prologue/load-store scheduling noise (one
- * real bug found and fixed while chasing this: `c`'s Vec3 copy uses raw
- * 32-bit word loads/stores, not float loads, matching `b`'s own copy
- * style - same "bulk verbatim copy" idiom). Re-ran longer after the
- * Actor struct conversion (~5800 iterations, -j 8, GC/2.7 +
- * `-use_lmw_stmw on`): best score improved to 2115 vs base 2460, still
- * did not reach 0 - a real, not-yet-closed residual, not confirmed
- * unfixable given the run length.
+ * Sweeps `actor` from its position to `target` against the faces of
+ * `node`'s collision face mesh (ShapeFaceMesh: face normals follow the
+ * vertices, and the length-prefixed face index lists follow the normals).
+ * Every face TestSweepVsFacePlaneAndPolygon reports hit moves the end
+ * point: `hitPosOut` becomes the end plus the face's push, and later faces
+ * are tested against that. Returns 1 if any face was hit, else 0.
  */
-s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32 e) {
-    Actor *a1 = (Actor *) a;
-    Actor *b1 = (Actor *) b;
-    f32 *c1 = (f32 *) c;
+s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target, Vec *hitPosOut, f32 threshold) {
     Scene *mgr = g_scene;
     SweepQueryContext record;
     s32 found = 0;
@@ -53,13 +30,13 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     Vec *vertices, *normal;
     u16 *face;
 
-    record.self = b1;
-    record.threshold = e;
-    record.srcPoints[0] = b1->pos;
-    record.srcPoints[1] = *(Vec *) c1;
+    record.self = actor;
+    record.threshold = threshold;
+    record.srcPoints[0] = actor->pos;
+    record.srcPoints[1] = *target;
     record.bestFraction = lbl_8029ED5C;
 
-    idx = a1->shapeIndex;
+    idx = node->shapeIndex;
     shape = mgr->shapeTable->entries[idx].shape;
     vertices = shape->faceMesh.vertices;
     vertexCount = shape->faceMesh.vertexCount;
@@ -70,8 +47,8 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     for (i = 0; i < shape->faceMesh.faceCount; i++) {
         if (TestSweepVsFacePlaneAndPolygon(&record, face, vertices, &normal->x) != 0) {
             found = 1;
-            AddVec((Vec *) d, &record.srcPoints[1], &record.delta0);
-            record.srcPoints[1] = *(Vec *) d;
+            AddVec(hitPosOut, &record.srcPoints[1], &record.delta0);
+            record.srcPoints[1] = *hitPosOut;
         }
 
         {

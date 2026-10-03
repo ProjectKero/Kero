@@ -1,13 +1,14 @@
 #include <dolphin/types.h>
+#include "game/NopCluster_8000B678.h"
 
 /**
  * @note Address: 0x8000B678
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Real no-op stub, not an unclaimed function.
+ * A no-op that takes a pad (UpdateLevelStateStrokePlay passes each player's).
  */
-void Nop_8000B678(void) {
+void Nop_8000B678(PadSlot *pad) {
 }
 
 /**
@@ -15,8 +16,7 @@ void Nop_8000B678(void) {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Sibling of Nop_8000B678 above (retail-contiguous, immediately
- * following it): another real no-op stub.
+ * A second pad no-op, like Nop_8000B678.
  */
-void Nop_8000B67C(void) {
+void Nop_8000B67C(PadSlot *pad) {
 }

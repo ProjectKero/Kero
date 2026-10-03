@@ -11,6 +11,7 @@
 #include "game/CurveKey.h"
 #include "game/SetupAimTrailMarker.h"
 #include "game/SharedConstants.h"
+#include "game/UpdateChampionResultsTransitionPhase.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

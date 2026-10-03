@@ -7,6 +7,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/ResolveTaskManagerTexture.h"
 #include "game/RenderPipelineState.h"
+#include "game/SetMessageBlendState.h"
 
 
 /**

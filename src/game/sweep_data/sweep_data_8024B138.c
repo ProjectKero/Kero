@@ -1349,7 +1349,6 @@ extern u8 lbl_8029F484[];
 extern u8 lbl_8029F48C[];
 extern u8 lbl_8029F494[];
 extern u8 lbl_8029F49C[];
-extern void SetScaleRecordType(void);
 #include "game/fn_80033380.h"
 #include "game/fn_80033378.h"
 #include "game/fn_800343F8.h"
@@ -1358,8 +1357,9 @@ extern void SetScaleRecordType(void);
 #include "game/Nop_800AA830.h"
 #include "game/fn_8008C654.h"
 #include "game/DepthSortedDrawList.h"
-extern void SetupHelpPopupWidget(void);
-extern void UpdateVsArenaSetupState(void);
+#include "game/SetScaleRecordType.h"
+#include "game/SetupHelpPopupWidget.h"
+#include "game/UpdateVsArenaSetupState.h"
 
 CurveKey lbl_8024B138[4] = {
     {{0}, 0, 1},

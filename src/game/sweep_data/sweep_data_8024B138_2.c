@@ -243,8 +243,6 @@ extern u8 lbl_8029F0E8[];
 extern u8 lbl_8029F0F0[];
 extern u8 lbl_8029F0F8[];
 extern u8 lbl_8029F100[];
-extern void SetupHelpPopupWidget(void);
-extern void UpdateVsArenaSetupState(void);
 
 #pragma force_active on
 
@@ -1401,15 +1399,8 @@ extern u8 lbl_8029F484[];
 extern u8 lbl_8029F48C[];
 extern u8 lbl_8029F494[];
 extern u8 lbl_8029F49C[];
-extern void SetScaleRecordType(void);
-extern void fn_80033380(void);
-extern void fn_80033378(void);
-extern void fn_800343F8(void);
-extern void fn_800343F0(void);
-extern void DrawWeightBlendedActor(void);
 #include "game/Nop_800AA830.h"
 #include "game/Message.h"
-extern void fn_8008C654(void);
 
 
 /* Physically split out of game/sweep_data/sweep_data_8024B138.c
@@ -1461,6 +1452,15 @@ BoxPlane g_nodeOutsidePlanes[6] = {
 };
 
 #include "game/ShapeStreamFns.h"
+#include "game/SetupHelpPopupWidget.h"
+#include "game/UpdateVsArenaSetupState.h"
+#include "game/SetScaleRecordType.h"
+#include "game/fn_80033380.h"
+#include "game/fn_80033378.h"
+#include "game/fn_800343F8.h"
+#include "game/fn_800343F0.h"
+#include "game/DrawWeightBlendedActor.h"
+#include "game/fn_8008C654.h"
 
 /* The shape index-stream tables. */
 ShapeStreamFn g_shapeTriangleStreamFns[36] = {

@@ -61,13 +61,10 @@
 #include "game/sweep_data/WaitAndFadeSaveScreenTransition.h"
 #include "game/sweep_data/UpdateSaveScreenActorState.h"
 #include "game/UpdateChampionResultsBannerSequencer.h"
+#include "game/SaveScreen.h"
 
 #pragma force_active on
 
-extern void PollCardStatusOrCancel(void);
-extern void RunSaveConfirmPopup(void);
-extern void PollCardStatusChange(void);
-extern void ReprobeCardAfterUnmount(void);
 
 struct {
     u8 b1[6724];

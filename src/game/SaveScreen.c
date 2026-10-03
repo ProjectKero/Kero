@@ -142,6 +142,7 @@ typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, 
 
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "main.h"
+#include "game/SaveScreen.h"
 
 
 /**

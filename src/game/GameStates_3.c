@@ -134,16 +134,16 @@
  * function reads them. */
 #include "game/GameStates_3.h"
 #include "game/DrawQuad.h"
-extern void UpdateChampionCompletionPhase(void);
-extern void UpdateChampionResultsTransitionPhase(void);
-extern void fn_80008A8C(void);
-extern void UpdateChampionDialogPhase(void);
-extern void AdvanceChampionTurn(void);
-extern void UpdateChampionSwingPhase(void);
-extern void UpdateChampionPowerPhase(void);
-extern void UpdateChampionAimPhase(void);
-extern void SetupLevelStateTurn(void);
-extern void TeardownChampionTexBindingCache(void);
+#include "game/UpdateChampionCompletionPhase.h"
+#include "game/UpdateChampionResultsTransitionPhase.h"
+#include "game/fn_80008A8C.h"
+#include "game/UpdateChampionDialogPhase.h"
+#include "game/AdvanceChampionTurn.h"
+#include "game/UpdateChampionSwingPhase.h"
+#include "game/UpdateChampionPowerPhase.h"
+#include "game/UpdateChampionAimPhase.h"
+#include "game/ChampionLevelState.h"
+#include "game/ChampionResultsBanner.h"
 
 /* Physically split out of game/GameStates.c (2026-09-24, continuing
  * the same recipe as GameStates_2.c's own split) so game/GameBoot.c

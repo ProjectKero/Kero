@@ -96,9 +96,9 @@ extern char kSebastianItemNameJp[];
 extern char kSebastianItemDescJp[];
 extern char kSluggerItemNameJp[];
 extern char kSluggerItemDescJp[];
-extern void fn_80070E3C(void);
-extern void fn_8006FFB4(void);
 #include "game/sweep_data/sweep_data_8016A5F8.h"
+#include "game/sweep/sweep_80070E3C.h"
+#include "game/sweep/sweep_8006FFB4.h"
 
 struct {
     void* p1;

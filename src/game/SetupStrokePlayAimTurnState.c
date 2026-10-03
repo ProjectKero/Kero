@@ -30,6 +30,7 @@
 #include "game/SetTargetIdAndFlag.h"
 #include "game/SetupAimTrailMarker.h"
 #include "game/StateByte8029C142Cluster.h"
+#include "game/SetupStrokePlayAimTurnState.h"
 
 /* Not yet decompiled sibling function living in this same auto blob
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own

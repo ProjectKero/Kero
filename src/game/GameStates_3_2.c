@@ -133,9 +133,8 @@
  * appears to pass are leftovers of its own indirect-call setup; no state
  * function reads them. */
 #include "game/GameStates_3.h"
-extern void AdvanceThrowResultOutcome(void);
-extern void UpdateChampionSwingPhase(void);
-extern void DrawChampionOverlay(void);
+#include "game/UpdateChampionSwingPhase.h"
+#include "game/DrawChampionOverlay.h"
 extern FloatUvUvCorners lbl_8029BC40[1];
 
 /* Physically split out of game/GameStates.c (2026-09-24, continuing

@@ -35,6 +35,7 @@
 #include "game/UpdateParticleBoxEmitter.h"
 #include "game/fabsf.h"
 #include "game/ParticleTexCoords.h"
+#include "game/SetMessageBlendState.h"
 
 /**
  * @note Address: 0x80038044
@@ -145,7 +146,6 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
 extern u8 lbl_80167E2C[]; /* the first texture-coordinate table, 4 bytes a cell */
 extern u8 lbl_80167E3C[];
 
-extern s32 SetMessageBlendState(void *ctx);
 
 /**
  * @note Address: 0x8003851C

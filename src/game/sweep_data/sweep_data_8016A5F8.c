@@ -378,35 +378,15 @@ extern char kFUVBcDescJp[];
 extern char kTheFrolfCupBcNameJp[];
 extern char kTheFrolfCupBcTaglineJp[];
 extern char kTheFrolfCupBcDescJp[];
-extern void UpdatePicwickMenuGrid(void);
-extern void fn_80070E3C(void);
-extern void fn_8006FFB4(void);
 #include "game/GetResultsValue.h" /* real signature - only ever address-taken here for dispatch-table storage */
 #include "game/sweep_data/sweep_data_8016A5F8.h"
-extern void UpdateVsSetupWizard(void);
-extern void SetupStrokePlayAimTurnState(void);
-extern void SetupBallisticPowerTurnState(void);
-extern void SetupAimTurnState(void);
-extern void UpdateAttractModePowerPhase(void);
-extern void DispatchAttractModeAimReaction(void);
-extern void UpdateAttractModeRetryPhase(void);
-extern void UpdateAttractModeDialogPhase(void);
-extern void UpdateAttractModeCameraPhase(void);
-extern void SaveSlotPhaseInit(void);
-extern void SaveSlotPhaseMountCard(void);
-extern void SaveSlotPhaseScanCard(void);
-extern void SaveSlotPhaseReadSaveFile(void);
-extern void SaveSlotPhasePickSlot(void);
-extern void SaveSlotPhaseConfirmDeleteFile(void);
-extern void SaveSlotPhaseConfirmFormat(void);
-extern void SaveSlotPhaseWaitForButton(void);
-extern void SaveSlotPhaseHold11(void);
-extern void SaveSlotPhaseConfirmErase(void);
-extern void SaveSlotPhaseWriteSaveFile(void);
-extern void SaveSlotPhaseConfirmSave(void);
-extern void SaveSlotPhaseConfirmContinue(void);
-extern void SaveSlotPhaseHold16(void);
-extern void SaveSlotPhaseHold17(void);
+#include "game/PicwickMenuGrid.h"
+#include "game/sweep/sweep_80070E3C.h"
+#include "game/sweep/sweep_8006FFB4.h"
+#include "game/UpdateVsSetupWizard.h"
+#include "game/SetupStrokePlayAimTurnState.h"
+#include "game/AttractMode.h"
+#include "game/SaveSlotSelectPhases.h"
 
 /* Accessor search done: real callers found (disasm) - SetActorTexturedBlendState,
  * Mtx44Identity, SetChannelMtx, DrawRingStrip, EvaluatePackedCurve - the same real-

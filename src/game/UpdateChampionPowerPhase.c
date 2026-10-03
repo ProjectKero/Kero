@@ -6,6 +6,7 @@
 #include "game/sweep/fn_80010130.h"
 #include "game/InitAspectRatioStructAndPlaySound.h"
 #include "game/OrbitSceneViewCamera.h"
+#include "game/UpdateChampionPowerPhase.h"
 
 
 

@@ -38,15 +38,7 @@ extern f32 lbl_8029BC48;
  * site (registers actually populated immediately before each `bl`), not
  * independently confirmed against their own bodies. */
 #include "game/sweep_800B7C14.h"
-/* Real definition (game/AccumulateSweepAgainstFaceRecordList.c) declares
- * its 3rd/4th params as generic void* - this file's own narrower f32*
- * pair here is the semantically correct match, not a disagreement:
- * the definition's own body immediately casts the 3rd param to f32* and
- * does f32*-scaled pointer arithmetic on it (c1+0/c1+1/c1+2), and the
- * 4th param is passed straight through as an opaque address to
- * AccumulateRecordOutput (raw asm byte offsets, works identically
- * either way). Kept the narrower, more accurate local type. */
-extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *pos, f32 *hitPosOut, f32 threshold);
+#include "game/AccumulateSweepAgainstFaceRecordList.h"
 #include "game/RefineActorGroundY.h"
 
 /**
@@ -186,7 +178,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     Vec hitPos;
                     Vec delta;
 
-                    if (AccumulateSweepAgainstFaceRecordList(face, arg0, &posAccum.x, &hitPos.x, *(f32 *) (obj + 0x80)) != 0) {
+                    if (AccumulateSweepAgainstFaceRecordList(face, arg0, &posAccum, &hitPos, *(f32 *) (obj + 0x80)) != 0) {
                         SubVec(&delta, &hitPos, &posAccum);
                         AddVecInPlace(&push, &delta);
                         posAccum = hitPos;

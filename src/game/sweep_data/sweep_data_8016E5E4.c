@@ -6,8 +6,8 @@
 
 #include <dolphin/types.h>
 #include "game/SetupStrokePlayTurnState.h"
+#include "game/SetupStrokePlayAimTurnState.h"
 
-extern void SetupStrokePlayAimTurnState(void);
 
 #pragma force_active on
 

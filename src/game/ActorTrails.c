@@ -23,6 +23,7 @@
 #include "game/Scene.h"
 #include "game/TrailPool.h"
 #include "game/TickActorTrailPools.h"
+#include "game/ActorTrails.h"
 
 typedef void (*ActorTypeCallback)(void *scene, void *node);
 
@@ -36,8 +37,6 @@ typedef void (*ActorTypeCallback)(void *scene, void *node);
  * through this table's generic 2-arg type the same way this project's
  * other dispatch tables (e.g. game/GameStates.c's own) call through a
  * wider pointer type than some slots' own real bodies read. */
-extern s32 TreeStateCallbackNoop2(void);
-extern s32 TreeStateCallbackNoop1(void);
 
 ActorTypeCallback lbl_801665A8[13] = {
     NULL,

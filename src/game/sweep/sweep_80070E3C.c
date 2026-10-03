@@ -4,6 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/sweep/sweep_80070E3C.h"
 
 s32 fn_80070E3C(void) {
 

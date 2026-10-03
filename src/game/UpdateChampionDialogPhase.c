@@ -7,6 +7,7 @@
 #include "game/PopupItemListCallback.h"
 
 #include "game/GetLanguage.h"
+#include "game/UpdateChampionDialogPhase.h"
 
 
 /**

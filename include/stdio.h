@@ -4,6 +4,7 @@
 #include <stdarg.h>
 #include <MSL/ansi_files.h>
 
+int printf(const char* format, ...);
 int vprintf(const char* format, va_list arg);
 int sprintf(char* s, const char* format, ...);
 int fclose(FILE* file);

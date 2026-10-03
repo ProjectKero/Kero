@@ -235,15 +235,9 @@ extern char kTheFrolfCupBcNameJp[];
 extern char kTheFrolfCupBcTaglineJp[];
 extern char kTheFrolfCupBcDescJp[];
 #include "game/sweep_data/sweep_data_8016A5F8.h"
-extern void UpdateVsSetupWizard(void);
-extern void SetupStrokePlayAimTurnState(void);
-extern void SetupBallisticPowerTurnState(void);
-extern void SetupAimTurnState(void);
-extern void UpdateAttractModePowerPhase(void);
-extern void DispatchAttractModeAimReaction(void);
-extern void UpdateAttractModeRetryPhase(void);
-extern void UpdateAttractModeDialogPhase(void);
-extern void UpdateAttractModeCameraPhase(void);
+#include "game/UpdateVsSetupWizard.h"
+#include "game/SetupStrokePlayAimTurnState.h"
+#include "game/AttractMode.h"
 
 /* The THP player's volume curve: the attenuation (Q1.15) for each of
  * the 128 volume levels. */

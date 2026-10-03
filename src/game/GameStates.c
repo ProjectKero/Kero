@@ -197,19 +197,6 @@ GameStateEntry g_gameStates[23] = {
 
 #include "game/CheckObjectTrigger.h"
 #include "game/GetLevelDataValue.h" /* real 2-arg signature - only ever address-taken here for dispatch-table storage */
-extern void AdvanceThrowResultOutcome(void);
-extern void UpdateChampionCompletionPhase(void);
-extern void UpdateChampionResultsTransitionPhase(void);
-extern void fn_80008A8C(void);
-extern void UpdateChampionDialogPhase(void);
-extern void AdvanceChampionTurn(void);
-extern void UpdateChampionSwingPhase(void);
-extern void UpdateChampionPowerPhase(void);
-extern void UpdateChampionAimPhase(void);
-extern void SetupLevelStateTurn(void);
-extern void DrawChampionOverlay(void);
-extern void FireActorMovementEvent(void);
-extern void TeardownChampionTexBindingCache(void);
 
 /* Real localized-asset-filename language-suffix table (found via this
  * file's own string scan - each entry is a real 4-byte, NUL-padded ASCII

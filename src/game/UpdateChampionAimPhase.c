@@ -48,6 +48,7 @@
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/SetTargetIdAndFlag.h"
 #include "game/OrbitSceneViewCamera.h"
+#include "game/UpdateChampionAimPhase.h"
 extern const f32 lbl_8029C980;
 
 /**

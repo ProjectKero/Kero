@@ -9,6 +9,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SaveSlotState.h"
+#include "game/fn_80008A8C.h"
 
 
 

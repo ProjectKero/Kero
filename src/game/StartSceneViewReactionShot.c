@@ -54,6 +54,11 @@ static inline void FollowActorFromBehind(SceneView *view, f32 x, f32 y, f32 z) {
  * by the target's node matrix. 7 is status 10, the eye at `pos` plus an offset
  * turned by the target's heading, with the heading's side as the side axis.
  * The last two keep the look target on the target if there is one.
+ *
+ * The code matches, but the unit is NonMatching: the switch's jump table
+ * (0x8025010C, in sweep_data_8024B138_2) starts on a 4-byte boundary, so it
+ * shared a .data section with the data before it in retail; MWCC 8-aligns a
+ * file's .data, and alone it links 4 bytes late.
  */
 void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 shot) {
     Vec nodeDir;

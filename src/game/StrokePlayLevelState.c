@@ -96,6 +96,7 @@
 #include "game/UpdateSlotModeIntegrator.h"
 #include "game/GetActiveWidgetRecordMask.h"
 #include "game/PsVec.h"
+#include "game/NopCluster_8000B678.h"
 
 
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionSceneFrame" gate byte, see this function's own comment */
@@ -205,16 +206,6 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * end, not a missing/wrong call.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
-    /* Nop_8000B67C/Nop_8000B678's own real confirmed definitions
-     * (game/NopCluster_8000B678.c) are TRUE 100% 4-byte `blr` no-op stubs
-     * taking NO arguments - these call sites' own local externs still
-     * declare a PadSlot* param because the argument is genuinely passed
-     * (and silently ignored) at each real call site below; kept faithful
-     * to the real call-site bytes rather than dropping the (harmless)
-     * argument. */
-    extern void Nop_8000B67C(PadSlot *pad);
-    extern void Nop_8000B678(PadSlot *pad);
-
     u8 *ctx = (u8 *) g_levelData;
     LevelSubStateFn *table = (LevelSubStateFn *) lbl_8016E4BC;
     s32 i;

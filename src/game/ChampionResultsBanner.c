@@ -280,6 +280,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
  * only reflects the callee's own body, which never reads r5; every real
  * caller still passes it). */
 #include "game/FlushMessageTextureCacheEntry.h"
+#include "game/ChampionResultsBanner.h"
 /* real 1-arg signature confirmed via this call site - not yet independently decompiled */
 
 

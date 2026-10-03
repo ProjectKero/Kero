@@ -49,6 +49,7 @@
 #include "game/fabsf.h"
 #include "game/PsVec.h"
 #include "game/GetReflectionAngle.h"
+#include "game/UpdateChampionSwingPhase.h"
 
 extern const f32 lbl_8029C940; /* 0.98f - CONFIRMED real "powered-up" power threshold (normal costume) */
 extern const f32 lbl_8029C944; /* 0.95f - CONFIRMED real "powered-up" power threshold (ctx->29C == 8 costume variant) */

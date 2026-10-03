@@ -47,6 +47,7 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "m2c_macros.h"
+#include "game/sweep/sweep_8006FFB4.h"
 
 
 s32 fn_8006FFB4(void *arg0, f32 farg0) {

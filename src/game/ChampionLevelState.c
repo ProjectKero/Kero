@@ -113,6 +113,7 @@
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/FastSqrt.h"
+#include "game/ChampionLevelState.h"
 
 
 
