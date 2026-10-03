@@ -603,7 +603,7 @@ void RequestMusicStreamStart(void *filename, s32 flags) {
  * No argument used - sets g_musicStreamState's own +4 byte field to the
  * constant 1.
  */
-void SetDebugFlagByte0x4(void) {
+void CancelMusicStream(void) {
     g_musicStreamState.cancelFlag = 1;
 }
 

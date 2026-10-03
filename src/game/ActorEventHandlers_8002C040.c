@@ -114,8 +114,8 @@ typedef struct {
 #include "game/GetActorExtraDataFloatField0x2C.h"
 #include "game/GetActorSubStateFlagByte.h"
 #include "game/GetActorExtraDataIntField0x28.h"
-#include "game/fn_8007764C.h"
-#include "game/fn_8007767C.h"
+#include "game/AppendPairedTimedEvent1.h"
+#include "game/AppendPairedTimedEvent0.h"
 #include "game/LinkAlphaFollower.h"
 #include "game/InitActorCode33.h"
 #include "game/InitActorCode2D.h"
@@ -167,10 +167,10 @@ typedef struct {
 #include "game/fn_800603FC.h"
 #include "game/SetSubFieldsAndClampGap.h"
 #include "game/InitActorCode20.h"
-#include "game/fn_80060DE8.h"
-#include "game/fn_80060E20.h"
-#include "game/fn_80060E58.h"
-#include "game/fn_80060E90.h"
+#include "game/AppendTimedEventLog3.h"
+#include "game/AppendTimedEventLog2.h"
+#include "game/AppendTimedEventLog1.h"
+#include "game/AppendTimedEventLog0.h"
 #include "game/AppendTimedEventLogEntry.h"
 #include "game/fn_80067514.h"
 #include "game/fn_800675CC.h"
@@ -203,10 +203,10 @@ typedef struct {
 #include "game/OpSetActorExtraDataBitFlag0x1F.h"
 #include "game/ResetTimedEventLogSet.h"
 #include "game/InitActorCode1E.h"
-#include "game/fn_8005ACE4.h"
-#include "game/fn_8005AD1C.h"
-#include "game/fn_8005AD54.h"
-#include "game/fn_8005AD8C.h"
+#include "game/AppendTimedEventPhase2.h"
+#include "game/AppendTimedEventPhase1.h"
+#include "game/AppendTimedEventPhase0.h"
+#include "game/AppendTimedEventPhase3.h"
 #include "game/AppendTimedEventPhaseLogEntry.h"
 #include "game/InitActorCode21.h"
 #include "game/SetActorExtraDataByteField0x25.h"
@@ -2087,7 +2087,7 @@ void OpInitActorCode2D(ActorEventRecord *record, void *stack) {
  * forwards them plus 0.033333335f * (f32) stack[-1] (same frames-to-
  * seconds scale as game/ForwardTableLookupScaledFloat1.c - the int-to-
  * float bit-trick constants MWCC emits for a plain `(f32) stack[-1]`
- * cast) to fn_8007764C. No result stored.
+ * cast) to AppendPairedTimedEvent1. No result stored.
  *
  * NOT byte-matched (14 words, all instruction-scheduling): retail
  * loads the 2nd sdata2 constant (0.033333335f) right after the 1st,
@@ -2099,7 +2099,7 @@ void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
-    fn_8007764C(g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], (1.0f / 30.0f) * (f32) argStack[-1]);
+    AppendPairedTimedEvent1(g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], (1.0f / 30.0f) * (f32) argStack[-1]);
 }
 
 /**
@@ -2108,14 +2108,14 @@ void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
  * @note Match: 100.00% (fuzzy)
  *
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002D488.c, forwarding to
- * fn_8007767C instead. Same NOT-byte-matched scheduling residual as
+ * AppendPairedTimedEvent0 instead. Same NOT-byte-matched scheduling residual as
  * that file.
  */
 void OpForwardTwoLookupsScaledFloat1(ActorEventRecord *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
-    fn_8007767C(g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], (1.0f / 30.0f) * (f32) argStack[-1]);
+    AppendPairedTimedEvent0(g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], (1.0f / 30.0f) * (f32) argStack[-1]);
 }
 
 /* real body not yet ported */
@@ -2703,7 +2703,7 @@ void OpInitActorCode20(ActorEventRecord *record, void *stack) {
  */
 void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060DE8(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventLog3(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2714,11 +2714,11 @@ void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
  * (see that file for the full write-up and the remaining
- * list-scheduling gap), forwarding to fn_80060E20 instead.
+ * list-scheduling gap), forwarding to AppendTimedEventLog2 instead.
  */
 void OpForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060E20(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventLog2(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2729,11 +2729,11 @@ void OpForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
  * (see that file for the full write-up and the remaining
- * list-scheduling gap), forwarding to fn_80060E58 instead.
+ * list-scheduling gap), forwarding to AppendTimedEventLog1 instead.
  */
 void OpForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060E58(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventLog1(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2744,11 +2744,11 @@ void OpForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
  * (see that file for the full write-up and the remaining
- * list-scheduling gap), forwarding to fn_80060E90 instead.
+ * list-scheduling gap), forwarding to AppendTimedEventLog0 instead.
  */
 void OpForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060E90(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventLog0(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /* real body not yet ported */
@@ -2888,11 +2888,11 @@ void OpInitActorExtraDataDefaults(ActorEventRecord *record, void *stack) {
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
  * (see that file for the full write-up and the remaining
- * list-scheduling gap), forwarding to fn_8005ACE4 instead.
+ * list-scheduling gap), forwarding to AppendTimedEventPhase2 instead.
  */
 void OpForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8005ACE4(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventPhase2(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2903,11 +2903,11 @@ void OpForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw) {
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
  * (see that file for the full write-up and the remaining
- * list-scheduling gap), forwarding to fn_8005AD1C instead.
+ * list-scheduling gap), forwarding to AppendTimedEventPhase1 instead.
  */
 void OpForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8005AD1C(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventPhase1(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2918,11 +2918,11 @@ void OpForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw) {
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
  * (see that file for the full write-up and the remaining
- * list-scheduling gap), forwarding to fn_8005AD54 instead.
+ * list-scheduling gap), forwarding to AppendTimedEventPhase0 instead.
  */
 void OpForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8005AD54(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventPhase0(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2933,11 +2933,11 @@ void OpForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw) {
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
  * (see that file for the full write-up and the remaining
- * list-scheduling gap), forwarding to fn_8005AD8C instead.
+ * list-scheduling gap), forwarding to AppendTimedEventPhase3 instead.
  */
 void OpForwardTableLookupScaledFloat8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8005AD8C(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventPhase3(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /* real body not yet ported */

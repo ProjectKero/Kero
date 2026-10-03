@@ -11,7 +11,7 @@
  *
  * Transparent void(void) forwarder to the already-landed ForwardToSetDebugFlagByte0x4
  * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to
- * SetDebugFlagByte0x4 - same "ForwardVoidCallTo<Target>" convention
+ * CancelMusicStream - same "ForwardVoidCallTo<Target>" convention
  * used throughout this project for this shape (see e.g.
  * game/ForwardToSndFXKeyOff.c). No direct `bl` caller exists
  * anywhere in .text; confirmed reached only through a data-held function

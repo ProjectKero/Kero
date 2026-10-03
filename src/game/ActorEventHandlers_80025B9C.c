@@ -1618,14 +1618,14 @@ void OpPlayUISoundAndShowLocalizedMessage(ActorEventRecord *record, void *stack)
  * Entry 505 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
  * OpPlayUISoundAndShowLocalizedMessage above, but forwards
- * `stack[-6]` to fn_800CC4C8 instead of PlayUISound.
+ * `stack[-6]` to PlayStreamTrack instead of PlayUISound.
  */
 void OpForwardValueAndShowLocalizedMessage(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     s32 language = GetLanguage();
 
     if (listI[-6] > 0) {
-        fn_800CC4C8(listI[-6]);
+        PlayStreamTrack(listI[-6]);
     }
 
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
@@ -1662,7 +1662,7 @@ void OpForwardValueAndShowLocalizedMessage(ActorEventRecord *record, void *stack
  * (.data:0x80166C58, see game/ActorEventRecord.h). Simplified sibling of
  * OpPlayUISoundAndShowLocalizedMessage/
  * OpForwardValueAndShowLocalizedMessage above (no
- * language-table lookup): if `stack[-2] > 0`, forwards it to fn_800CC4C8.
+ * language-table lookup): if `stack[-2] > 0`, forwards it to PlayStreamTrack.
  * Then, if g_gameStateIndex is GAME_STATE_RESULTS or GAME_STATE_SAVE_SCREEN,
  * forwards `stack[-1]` (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val)) to
@@ -1672,7 +1672,7 @@ void OpForwardValueAndShowMessage(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
 
     if (listI[-2] > 0) {
-        fn_800CC4C8(listI[-2]);
+        PlayStreamTrack(listI[-2]);
     }
 
     if (g_gameStateIndex == GAME_STATE_RESULTS) {

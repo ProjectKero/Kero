@@ -18,14 +18,14 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_800AA430.h"
-#include "game/fn_800AA480.h"
-#include "game/fn_800AA4D4.h"
-#include "game/fn_800AA528.h"
-#include "game/fn_800AA57C.h"
-#include "game/fn_800AA5C4.h"
-#include "game/fn_800AA610.h"
-#include "game/fn_800AA65C.h"
+#include "game/DecodeOctreeVertexColorUv3.h"
+#include "game/DecodeOctreeVertexColorUv2.h"
+#include "game/DecodeOctreeVertexColorUv1.h"
+#include "game/DecodeOctreeVertexColorUv0.h"
+#include "game/DecodeOctreeVertexUv3.h"
+#include "game/DecodeOctreeVertexUv2.h"
+#include "game/DecodeOctreeVertexUv1.h"
+#include "game/DecodeOctreeVertexUv0.h"
 #include "game/FreeOctreeRoot.h"
 #include "game/AllocOctreeRoot.h"
 
@@ -43,7 +43,7 @@ typedef struct Word2Pair {
  * inside, -1 if all are outside one plane, else 0. */
 /* The vertex decoders AddShapeToOctreeMesh reads shape primitives with. */
 OctreeVertexDecoder g_octreeVertexDecoders[8] = {
-    fn_800AA65C, fn_800AA610, fn_800AA5C4, fn_800AA57C, fn_800AA528, fn_800AA4D4, fn_800AA480, fn_800AA430,
+    DecodeOctreeVertexUv0, DecodeOctreeVertexUv1, DecodeOctreeVertexUv2, DecodeOctreeVertexUv3, DecodeOctreeVertexColorUv0, DecodeOctreeVertexColorUv1, DecodeOctreeVertexColorUv2, DecodeOctreeVertexColorUv3,
 };
 
 OctantBounds g_octantBounds[8] = {
@@ -1067,7 +1067,7 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
  * indirect-call dispatch site). Copies 9 leading words (0x24 bytes) from
  * `src` into `dest`, then returns `src` advanced past them.
  */
-void *fn_800AA430(void *dest, void *src) {
+void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
@@ -1085,13 +1085,13 @@ void *fn_800AA430(void *dest, void *src) {
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_800AA430 (see that function's own comment for the shared
+ * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 8 leading words (0x20 bytes) from `src` into `dest`, zero-fills
  * `dest`'s own trailing +0x20/+0x22 halfwords, and returns `src`
  * advanced past the consumed bytes.
  */
-void *fn_800AA480(void *dest, void *src) {
+void *DecodeOctreeVertexColorUv2(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
@@ -1110,13 +1110,13 @@ void *fn_800AA480(void *dest, void *src) {
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_800AA430 (see that function's own comment for the shared
+ * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 7 leading words (0x1c bytes) from `src` into `dest`, zero-fills
  * `dest`'s own trailing +0x1c/+0x1e/+0x20/+0x22 halfwords, and returns
  * `src` advanced past the consumed bytes.
  */
-void *fn_800AA4D4(void *dest, void *src) {
+void *DecodeOctreeVertexColorUv1(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
@@ -1136,13 +1136,13 @@ void *fn_800AA4D4(void *dest, void *src) {
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_800AA430 (see that function's own comment for the shared
+ * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 6 leading words (0x18 bytes) from `src` into `dest`, zero-fills
  * `dest`'s own trailing +0x18..+0x22 halfwords, and returns `src`
  * advanced past the consumed bytes.
  */
-void *fn_800AA528(void *dest, void *src) {
+void *DecodeOctreeVertexColorUv0(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
@@ -1163,7 +1163,7 @@ void *fn_800AA528(void *dest, void *src) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_800AA430 (see that function's own comment for the shared
+ * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 5 leading words straight through
  * (+0x0..+0x10), then 3 more words shifted 4 bytes forward in `dest`
@@ -1171,7 +1171,7 @@ void *fn_800AA528(void *dest, void *src) {
  * - `dest`'s own +0x14 is a genuine gap, never written by this handler.
  * Returns `src` advanced past the consumed bytes.
  */
-void *fn_800AA57C(void *dest, void *src) {
+void *DecodeOctreeVertexUv3(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
@@ -1189,16 +1189,16 @@ void *fn_800AA57C(void *dest, void *src) {
  * @note Size: 0x4C
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_800AA430 (see that function's own comment for the shared
+ * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 5 leading words straight through
  * (+0x0..+0x10), then 2 more words shifted 4 bytes forward in `dest`
  * (`src`'s own +0x14/+0x18 land at `dest`'s own +0x18/+0x1c, leaving
- * `dest`'s own +0x14 unwritten like fn_800AA57C above), zero-fills
+ * `dest`'s own +0x14 unwritten like DecodeOctreeVertexUv3 above), zero-fills
  * `dest`'s own trailing +0x20/+0x22 halfwords, and returns `src`
  * advanced past the consumed bytes.
  */
-void *fn_800AA5C4(void *dest, void *src) {
+void *DecodeOctreeVertexUv2(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
@@ -1217,16 +1217,16 @@ void *fn_800AA5C4(void *dest, void *src) {
  * @note Size: 0x4C
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_800AA430 (see that function's own comment for the shared
+ * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 5 leading words straight through
  * (+0x0..+0x10), then 1 more word shifted 4 bytes forward in `dest`
  * (`src`'s own +0x14 lands at `dest`'s own +0x18, leaving `dest`'s own
- * +0x14 unwritten like fn_800AA57C above), zero-fills `dest`'s own
+ * +0x14 unwritten like DecodeOctreeVertexUv3 above), zero-fills `dest`'s own
  * trailing +0x1c..+0x22 halfwords, and returns `src` advanced past the
  * consumed bytes.
  */
-void *fn_800AA610(void *dest, void *src) {
+void *DecodeOctreeVertexUv1(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
@@ -1246,16 +1246,16 @@ void *fn_800AA610(void *dest, void *src) {
  * @note Size: 0x4C
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_800AA430 (see that function's own comment for the shared
+ * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
  * 5 leading words (+0x0..+0x10) - `src`
  * is never read past +0x10, so `dest`'s own +0x14 stays unwritten same
- * as fn_800AA57C/fn_800AA5C4/fn_800AA610 above, just without the shift
+ * as DecodeOctreeVertexUv3/DecodeOctreeVertexUv2/DecodeOctreeVertexUv1 above, just without the shift
  * since there's no trailing field left to shift down. Zero-fills
  * `dest`'s own trailing +0x18..+0x22 halfwords, and returns `src`
  * advanced past the consumed bytes.
  */
-void *fn_800AA65C(void *dest, void *src) {
+void *DecodeOctreeVertexUv0(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 

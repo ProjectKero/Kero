@@ -236,7 +236,7 @@ void UpdateSoundTestState(s32 elapsedFrames) {
  *    `g_soundTestSfx[index]`), `PAD_TRIGGER_R` switches to the VOX tab: any
  *    of the 4 scroll-overflow bits instead just RESETS the SFX index
  *    (+0x1A) to 0 - a real asymmetry with the VOX tab below, not a bug.
- *  - VOX tab: `PAD_BUTTON_A` plays the selected VOX line (`fn_800CC4C8`) or
+ *  - VOX tab: `PAD_BUTTON_A` plays the selected VOX line (`PlayStreamTrack`) or
  *    stops playback if the index is 0 (`ForwardToSetDebugFlagByte0x4`), `PAD_TRIGGER_R`
  *    switches back to the SFX tab; the 4 scroll-overflow bits step the VOX
  *    index (+0x1C) by -1/+1/-10/+10 with wraparound over 77 entries.
@@ -394,7 +394,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
                     u16 index = state->voxIndex;
 
                     if (index != 0) {
-                        fn_800CC4C8(index - 1);
+                        PlayStreamTrack(index - 1);
                     } else {
                         ForwardToSetDebugFlagByte0x4();
                     }

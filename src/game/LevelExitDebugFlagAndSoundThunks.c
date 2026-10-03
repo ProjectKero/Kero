@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ForwardToSndFXKeyOff.h"
-#include "game/SetDebugFlagByte0x4.h"
+#include "game/CancelMusicStream.h"
 #include "game/LevelExitSoundCategoryThunks.h"
 
 
@@ -10,12 +10,12 @@
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Transparent void(void) forwarder to SetDebugFlagByte0x4.
+ * Transparent void(void) forwarder to CancelMusicStream.
  * Callers are ExitLevelState (game/LevelStateExit.c) and
  * game/SoundTestState.c.
  */
 void ForwardToSetDebugFlagByte0x4(void) {
-    SetDebugFlagByte0x4();
+    CancelMusicStream();
 }
 
 /**

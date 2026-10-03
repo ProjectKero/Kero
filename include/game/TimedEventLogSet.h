@@ -7,7 +7,7 @@
 
 /* Four independent "append (id, value), keep a running sum" logs, each with
  * its own counter. Log 0 holds 5 entries, logs 1-3 hold 6. Appended to by
- * the AppendTimedEventCluster_80060DE8 functions, cleared (except unkD8) by
+ * AppendTimedEventLog0-3, cleared (except unkD8) by
  * ResetTimedEventLogSet. */
 typedef struct TimedEventLog6 {
     Actor *ids[6];

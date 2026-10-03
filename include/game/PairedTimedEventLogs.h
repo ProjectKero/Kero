@@ -12,7 +12,7 @@ typedef struct PairedTimedEventLog {
     f32 times[5];  /* 0x28 */
 } PairedTimedEventLog;
 
-/* Appended to by the AppendPairedTimedEventCluster_8007764C functions,
+/* Appended to by AppendPairedTimedEvent0/1,
  * cleared (except unk84) by ResetTimedEventLog. */
 typedef struct PairedTimedEventLogs {
     PairedTimedEventLog log0;  /* 0x00 */

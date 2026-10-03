@@ -29,7 +29,7 @@
  *    the state machine's case 1 successfully calls DVDOpen. Also gates
  *    case 2/3's own "abort" branch (`requestFlag != 0` there means a NEW
  *    request has arrived mid-stream).
- *  - cancelFlag: set to 1 by SetDebugFlagByte0x4.c (`SetDebug
+ *  - cancelFlag: set to 1 by CancelMusicStream.c (`SetDebug
  *    FlagByte0x4`, name unconfirmed - only ever writes this one field);
  *    cleared and consumed by cases 2/3's own abort branch, same as
  *    `requestFlag`.

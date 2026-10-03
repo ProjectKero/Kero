@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/PairedTimedEventLogs.h"
-#include "game/fn_8007764C.h"
-#include "game/fn_8007767C.h"
+#include "game/AppendPairedTimedEvent1.h"
+#include "game/AppendPairedTimedEvent0.h"
 
 /* One function per log of g_pairedTimedEventLogs: each appends
  * (idA, idB, time) at the log's counter. Sole caller
@@ -11,7 +11,7 @@
  * @note Address: 0x8007764C
  * @note Size: 0x30
  */
-void fn_8007764C(Actor *idA, Actor *idB, f32 time) {
+void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
     int n = g_pairedTimedEventLogs.counts[1];
 
     g_pairedTimedEventLogs.log1.idsA[n] = idA;
@@ -24,7 +24,7 @@ void fn_8007764C(Actor *idA, Actor *idB, f32 time) {
  * @note Address: 0x8007767C
  * @note Size: 0x30
  */
-void fn_8007767C(Actor *idA, Actor *idB, f32 time) {
+void AppendPairedTimedEvent0(Actor *idA, Actor *idB, f32 time) {
     int n = g_pairedTimedEventLogs.counts[0];
 
     g_pairedTimedEventLogs.log0.idsA[n] = idA;

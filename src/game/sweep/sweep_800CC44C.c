@@ -28,7 +28,7 @@ void PreloadMusicTrack(s32 value) {
  *
  * Starts music track `track` with only its table flags' bit 0.
  */
-void fn_800CC44C(s32 track) {
+void PlayStreamTrackAsSe(s32 track) {
     MusicTrackEntry *entry = &lbl_80167938[track];
 
     RequestMusicStreamStart(entry->filename, entry->flags & 1);
@@ -41,7 +41,7 @@ void fn_800CC44C(s32 track) {
  *
  * Starts music track `track` with its table flags' bit 0 plus bit 1.
  */
-void fn_800CC488(s32 track) {
+void PlayStreamTrackAsBgm(s32 track) {
     MusicTrackEntry *entry = &lbl_80167938[track];
 
     RequestMusicStreamStart(entry->filename, (entry->flags & 1) | 2);
@@ -54,7 +54,7 @@ void fn_800CC488(s32 track) {
  *
  * Starts music track `track` with its table flags unchanged.
  */
-void fn_800CC4C8(s32 track) {
+void PlayStreamTrack(s32 track) {
     MusicTrackEntry *entry = &lbl_80167938[track];
 
     RequestMusicStreamStart(entry->filename, entry->flags);

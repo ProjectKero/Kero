@@ -435,7 +435,7 @@ game/ActorCode1E.c:
 	.text       start:0x8005A46C end:0x8005ACE4
 	.sdata2     start:0x8029DB10 end:0x8029DB58
 
-game/AppendTimedEventCluster_8005ACE4.c:
+game/AppendTimedEventPhase.c:
 	.text       start:0x8005ACE4 end:0x8005ADB8
 
 game/ResetTimedEventPhaseLogs.c:
@@ -464,7 +464,7 @@ game/GadgetActorCode20.c:
 	.data       start:0x8016B398 end:0x8016B3E0
 	.sdata2     start:0x8029DBF0 end:0x8029DC38
 
-game/AppendTimedEventCluster_80060DE8.c:
+game/AppendTimedEventLog.c:
 	.text       start:0x80060DE8 end:0x80060EC8
 
 game/AppendTimedEventLogEntry.c:
@@ -677,7 +677,7 @@ game/ActorCode2F.c:
 	.data       start:0x8016CCF0 end:0x8016CD18
 	.sdata2     start:0x8029E258 end:0x8029E288
 
-game/AppendPairedTimedEventCluster_8007764C.c:
+game/AppendPairedTimedEvent.c:
 	.text       start:0x8007764C end:0x800776AC
 
 game/ResetTimedEventLog.c:

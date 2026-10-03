@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-void fn_800CC44C(s32 arg0);
-void fn_800CC488(s32 arg0);
-void fn_800CC4C8(s32 arg0);
+void PlayStreamTrackAsSe(s32 arg0);
+void PlayStreamTrackAsBgm(s32 arg0);
+void PlayStreamTrack(s32 arg0);
 
 #endif
