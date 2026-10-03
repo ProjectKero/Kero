@@ -2,7 +2,8 @@
 #define _GAME_COPYACTORMANAGERSLOTWIDGET
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-void CopySceneSlotView(void *pool, s32 destSlot, s32 srcSlot);
+void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot);
 
 #endif
