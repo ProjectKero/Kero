@@ -1477,9 +1477,7 @@ config.libs = [
             Object(Matching, "game/Nop_800AAB18.c"),
             Object(NonMatching, "game/DrawShapePrimitive.c"),
             Object(Matching, "game/Nop_800AB218.c"),
-            Object(NonMatching, "game/DrawParticleBlades.c"),
-            Object(NonMatching, "game/DrawParticleChannelQuads.c"),
-            Object(Matching, "game/SetActorTexturedBlendState.c"),
+            Object(NonMatching, "game/ParticleBlades.c"),
             Object(Matching, "game/GetSkyDomePosition.c"),
             Object(NonMatching, "game/Scene.c"),  # one retail TU: the scene functions share one .sdata2 pool
             Object(Matching, "game/ActorMarkerQueue.c"),

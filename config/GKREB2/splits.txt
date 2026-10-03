@@ -1887,14 +1887,9 @@ game/DrawShapePrimitiveIndexed.c:
 game/Nop_800AB218.c:
 	.text       start:0x800AB218 end:0x800AB21C
 
-game/DrawParticleBlades.c:
-	.text       start:0x800AB21C end:0x800AB738
-
-game/DrawParticleChannelQuads.c:
-	.text       start:0x800AB738 end:0x800ABC10
-
-game/SetActorTexturedBlendState.c:
-	.text       start:0x800ABC10 end:0x800ABDD4
+game/ParticleBlades.c:
+	.text       start:0x800AB21C end:0x800ABDD4
+	.sdata2     start:0x8029ECC0 end:0x8029ECE0
 
 game/GetSkyDomePosition.c:
 	.text       start:0x800ABDD4 end:0x800ABE0C
