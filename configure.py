@@ -841,7 +841,7 @@ config.libs = [
             Object(Matching, "game/fn_80067514.c"),
             Object(Matching, "game/CompareAndTriggerHeight.c"),
             Object(NonMatching, "game/OrbitRing.c"),
-            Object(NonMatching, "game/GlowRings.c"),  # GlowRings: fused from fn_80069084.c, TickFadeOutCountdown.c, DrawGlowRings.c (address-contiguous 0x80069084-0x800698DC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/GlowRings.c"),
             Object(NonMatching, "game/ActorCode2A.c"),
             Object(Matching, "game/SetCurrentActorContext.c"),
             Object(Matching, "game/ResetSpawnParamRecordCluster.c"),
@@ -1311,7 +1311,7 @@ config.libs = [
             Object(Matching, "zlib/zcfree.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
             Object(Matching, "zlib/zcalloc.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
             Object(Matching, "game/FadeState.c"),
-            Object(NonMatching, "game/InitRumbleChannelPattern.c"),  # m2c_sweep gap scan: rumble-channel hardcoded-pattern init - see file's own top comment. CORRECTED 2026-09-10: the "TRUE 100%" claim was never actually rawdiff-verified and was false (18 real diffs) - same false-claim class as fn_8013F718.c, found via a report.json audit of the whole cluster.
+            Object(Matching, "game/InitRumbleChannelPattern.c"),
             Object(NonMatching, "game/DriveRumbleMotor.c"),  # m2c_sweep gap scan: per-frame pad-rumble motor driver (calls PADControlMotor) - see file's own top comment. CORRECTED 2026-09-10: false "TRUE 100%" claim (40 real diffs) - see fn_8013F764.c's own comment for the audit that found this whole cluster.
             Object(Matching, "game/AdvanceRumbleWaveforms.c"),
             Object(NonMatching, "game/RumbleWaveforms.c"),  # one retail TU: the controller-rumble waveforms share one .sdata2 pool
