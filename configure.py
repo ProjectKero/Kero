@@ -1087,8 +1087,7 @@ config.libs = [
             Object(Matching, "game/InitActorVec6AndAngleFields.c"),
             Object(Matching, "game/fn_800BCBF8.c"),
             Object(Matching, "game/StartSceneViewRebound.c"),
-            Object(Matching, "game/StartSceneViewReactionShot.c"),
-            Object(Matching, "game/sweep_data/sweep_data_8025012C.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(NonMatching, "game/StartSceneViewReactionShot.c"),  # code matches; its switch jump table 0x8025010C sits in sweep_data_8024B138_2 (not 8-aligned, so it cannot be split out alone)
             Object(NonMatching, "game/PlaceFollowViewEye.c"),
             Object(Matching, "game/fn_800BD6A8.c"),
             Object(NonMatching, "game/StartArcChaseCamera.c"),
@@ -1682,13 +1681,13 @@ config.libs = [
             Object(Matching, "game/ClearStreamBuffer.c"),
             Object(Matching, "game/AllocStreamBuffer.c"),
             Object(Matching, "game/GetStreamBufferLimit.c"),
-            Object(NonMatching, "game/ActorEventLowOpCluster_80135394.c"),  # 8 functions covering address range 0x80135394-0x8013567C (previously a fully-unclaimed auto-blob gap), all real handlers of the separate 56-entry code<0x100 dispatch table at 0x8025EDD8 (NOT g_actorEventOpcodeTable): OpShiftRightArithmetic, OpShiftLeft, OpBitwiseNot, OpPushIndirect, OpPushLocal, OpPushGlobal, OpPushImmediate32, OpInitOwnerHandleClearFlagAndForwardResolvedOffset - a coherent little stack-VM instruction family operating directly on record->argSlots/argSlotIndex (this table's handlers get only `dest`, no external `list`). 5/8 TRUE 100% (OpBitwiseNot, OpPushIndirect, OpPushLocal, OpPushGlobal, OpInitOwnerHandleClearFlagAndForwardResolvedOffset). 3/8 NonMatching with honest documented register/scheduling residuals only (OpShiftRightArithmetic/OpShiftLeft: a shared address-computation scheduling tie; OpPushImmediate32: a pure r5/r6 register-tiebreak) - see each function's own doc comment for what was tried.
+            Object(Matching, "game/ActorEventLowOpCluster_80135394.c"),  # handlers of the 56-entry code<0x100 dispatch table at 0x8025EDD8: shifts, bitwise not, pushes (indirect, local, global, 32-bit immediate) and the owner-handle op
             Object(Matching, "game/OpSetActorEventFlag0x80.c"),
             Object(NonMatching, "game/ActorEventLowOpCluster_8013568C.c"),  # 2 functions covering address range 0x8013568C-0x80135750, both real handlers of the separate 56-entry code<0x100 dispatch table at 0x8025EDD8 (NOT g_actorEventOpcodeTable): OpStringEquals (pops 2 argSlots, resolves each through owner+8's relative-offset table, strcmp()s them, pushes 1/0 - real logic 100%, NonMatching: 4-byte load-scheduling tie between the two resolved-index reads, see file's own comment) and OpPushResult (pushes dest->result onto argSlots, TRUE 100%).
             Object(Matching, "game/CopyIndexedField0x2C.c"),
             Object(Matching, "game/ActorEventLowOpCluster_80135768.c"),
             Object(Matching, "game/OpDecrementActorEventArgSlotIndex.c"),
-            Object(NonMatching, "game/ActorEventLowOpCluster_80135B2C.c"),  # 27 functions covering address range 0x80135B2C-0x8013615C, all real handlers of the separate 56-entry code<0x100 dispatch table at 0x8025EDD8 (NOT g_actorEventOpcodeTable): OpPushLocalRef, OpPushImmediateWord, OpPushImmediate16, OpJumpOrTerminate, OpCall, OpJumpRelative, OpJumpRelativeIfNonZero, OpJumpRelativeIfZero, OpJumpRelative2, OpNotEqual, OpEqual, OpLessOrEqual, OpLessThan, OpGreaterOrEqual, OpGreaterThan, OpXor, OpLogicalAnd, OpLogicalOr, OpSetHighBit, OpLogicalNot, OpBitwiseAnd, OpBitwiseOr, OpModulo, OpDivide, OpSubtract, OpMultiply, OpAddAlt - a real control-flow (call/jump/return) + comparison + arithmetic instruction family for this stack VM. 19/27 TRUE 100% (OpModulo joined by writing the real `%` operator instead of a manual `a-(a/b)*b` expansion - let MWCC pick its own natural divw/mullw/subf sequence). 8/27 NonMatching: 6 are documented pure register/scheduling ties (real logic 100% confirmed - see each function's own comment for what was tried); the compare family (OpGreaterThan, OpGreaterOrEqual, OpLessThan, OpLessOrEqual) is plain C relational operators.
+            Object(Matching, "game/ActorEventLowOpCluster_80135B2C.c"),  # handlers of the 56-entry code<0x100 dispatch table at 0x8025EDD8: pushes, call/jump/return, comparisons, logical and arithmetic ops
             Object(Matching, "game/OpNop.c"),
             Object(Matching, "game/SetTaskManagerSlot.c"),
             Object(NonMatching, "game/ParticleTasks.c"),

@@ -14,52 +14,30 @@
 /**
  * @note Address: 0x80135394
  * @note Size: 0x34
- * @note Match: 95.77% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * A handler of the separate, smaller 56-entry code<0x100 dispatch table
- * at 0x8025EDD8 (NOT g_actorEventOpcodeTable - see
- * include/game/ActorEventRecord.h's top comment). This is a real
- * stack-VM binary opcode: pops the top argSlots value as the shift
- * amount (argSlotIndex indexes the current top directly, unlike the
- * high table's post-push `list[-1]` convention), decrements
- * argSlotIndex, then replaces the new top in place with
- * `top >> poppedShiftAmount` (arithmetic, `sraw`). Real logic 100%
- * confirmed (verified instruction-by-instruction against ground-truth
- * disasm). NonMatching: 6 raw bytes differ, all within the address-
- * computation prologue - retail computes the popped-operand's address
- * via one register cached from BEFORE the argSlotIndex store, ours
- * schedules that load earlier; tried several statement reorderings
- * (explicit `old`/`old-1` locals, an intermediate address-of local,
- * reading via `argSlotIndex+1`), each either reproduced this same
- * scheduling tie or regressed to a structurally different (but
- * shorter) shared-base-register form - a genuine MWCC scheduling
- * tie-break, not a missing-logic gap.
+ * A handler of the separate 56-entry code<0x100 dispatch table at
+ * 0x8025EDD8 (not g_actorEventOpcodeTable - see
+ * include/game/ActorEventRecord.h). Pops the shift amount and shifts
+ * the new top right by it (arithmetic).
  */
 void OpShiftRightArithmetic(ActorEventRecord *dest) {
-    s32 idx = dest->argSlotIndex;
-    s32 *slots = dest->argSlots;
-    s32 *top = slots + idx;
+    s32 rhs = dest->argSlots[dest->argSlotIndex--];
 
-    dest->argSlotIndex = idx - 1;
-    dest->argSlots[dest->argSlotIndex] >>= *top;
+    dest->argSlots[dest->argSlotIndex] >>= rhs;
 }
 
 /**
  * @note Address: 0x801353C8
  * @note Size: 0x34
- * @note Match: 95.77% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to OpShiftRightArithmetic above, but
- * `slw` (logical shift left) instead of `sraw`. Same NonMatching
- * class/residual as that sibling - see its own comment.
+ * Pops the shift amount and shifts the new top left by it.
  */
 void OpShiftLeft(ActorEventRecord *dest) {
-    s32 idx = dest->argSlotIndex;
-    s32 *slots = dest->argSlots;
-    s32 *top = slots + idx;
+    s32 rhs = dest->argSlots[dest->argSlotIndex--];
 
-    dest->argSlotIndex = idx - 1;
-    dest->argSlots[dest->argSlotIndex] <<= *top;
+    dest->argSlots[dest->argSlotIndex] <<= rhs;
 }
 
 /**
@@ -150,28 +128,18 @@ void OpPushGlobal(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135538
  * @note Size: 0x50
- * @note Match: 98.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Reads two inline 16-bit code words (codes[codeIndex+1]/[+2]) and
- * combines them into one 32-bit value (`hi << 16 | (lo & 0xffff)`),
- * pushing it as a literal immediate - a "push 32-bit constant" opcode
- * spanning 2 code words, advancing codeIndex by 2 instead of 1. Real
- * logic 100% confirmed. NonMatching: 6 raw bytes differ, a pure r5/r6
- * register-tiebreak in the merge (retail: lo in r5, hi<<16-then-merged
- * result in r6; ours: opposite pairing) - `(u16)lo | (hi << 16)`
- * assigned through an explicit `combined` local written in that exact
- * order was needed just to stop MWCC's rlwimi-with-embedded-shift
- * peephole from firing (which produced a shorter, structurally
- * different 76-byte form); several other operand/statement orderings
- * tried, none broke the remaining r5/r6 tie.
+ * Pushes the 32-bit immediate held in the next two code words (low half
+ * first) and skips them.
  */
 void OpPushImmediate32(ActorEventRecord *dest) {
-    s32 lo = dest->codes[dest->codeIndex + 1];
+    u16 lo = dest->codes[dest->codeIndex + 1];
     s32 hi = dest->codes[dest->codeIndex + 2];
     s32 combined;
 
     dest->argSlotIndex += 1;
-    combined = (u16) lo;
+    combined = lo;
     combined |= hi << 16;
     dest->argSlots[dest->argSlotIndex] = combined;
     dest->codeIndex += 2;
