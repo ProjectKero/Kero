@@ -15,7 +15,13 @@
  * floats of row 0 (`lbl_8024FE30[0..2]`, read back below as a plane
  * normal) are never written here, so they must already hold real,
  * presumably-static plane-normal data from elsewhere - unconfirmed. */
-extern f32 lbl_8024FE30[16];
+/* The four side planes of the clip box (x, y, z normal and distance, filled in per box). */
+f32 lbl_8024FE30[16] = {
+    0.0f, 0.0f, -1.0f, 0.0f,
+    -1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f,
+    1.0f, 0.0f, 0.0f, 0.0f,
+};
 
 
 

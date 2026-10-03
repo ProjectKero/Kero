@@ -9,9 +9,14 @@
 #define ASM
 #endif
 
-extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - shared scratch
-                               * "corners" buffer for SetGqr6AndCullOctree, same convention as the local
-                               * stack arrays DrawActorMarkerGeometry.c/DrawChampionTrailMarkerDecal.c build */
+/* The five clip planes of a marker decal (x, y, z normal and distance, filled in per decal). */
+f32 lbl_802510C0[20] = {
+    0.0f, 0.0f, -1.0f, 0.0f,
+    -1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f,
+    1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, -1.0f, 0.0f, 0.0f,
+};
 
 
 

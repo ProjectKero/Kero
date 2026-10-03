@@ -150,7 +150,8 @@ if moved:
     utext = uraw.replace('\r\n', '\n')
     # a unit that already defines the object (typed) keeps its own definition
     moved = [(a, d) for a, d in moved
-             if not re.search(r'^(?!extern\b)[^\n;(]*\b%s\s*(?:\[[^\]]*\])*\s*=' % re.escape(d[2]), utext, re.M)]
+             # a definition starts in column 0; an indented `x[3] = ...` is code
+             if not re.search(r'^(?!extern\b)\w[^\n;(]*\b%s\s*(?:\[[^\]]*\])*\s*=' % re.escape(d[2]), utext, re.M)]
     for a, d in moved:
         # the declaration, plus a trailing comment that wraps onto more lines
         utext = re.sub(r'^extern [^;\n]*\b%s\b[^;\n]*;(?:[ \t]*/\*.*?\*/)?[^\n]*\n' % re.escape(d[2]), '', utext,
