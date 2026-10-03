@@ -44,46 +44,6 @@
 
 #pragma force_active on
 
-extern char kFrogFuelItemNameJp[];
-extern char kFrogFuelItemDescJp[];
-extern char kPowerFuelItemNameJp[];
-extern char kPowerFuelItemDescJp[];
-extern char kBetaRibbotinItemNameJp[];
-extern char kBetaRibbotinItemDescJp[];
-extern char kJumpPumpItemNameJp[];
-extern char kJumpPumpItemDescJp[];
-extern char kWingItemNameJp[];
-extern char kWingItemDescJp[];
-extern char kFlyDarItemNameJp[];
-extern char kFlyDarItemDescJp[];
-extern char kFrogGuardItemNameJp[];
-extern char kFrogGuardItemDescJp[];
-extern char kSloMoMakerItemNameJp[];
-extern char kSloMoMakerItemDescJp[];
-extern char kSuperSpringItemNameJp[];
-extern char kSuperSpringItemDescJp[];
-extern char kInstaIceItemNameJp[];
-extern char kInstaIceItemDescJp[];
-extern char kFlyByeItemNameJp[];
-extern char kFlyByeItemDescJp[];
-extern char kFrocketItemNameJp[];
-extern char kFrocketItemDescJp[];
-extern char kScubaFrogItemNameJp[];
-extern char kScubaFrogItemDescJp[];
-extern char kDeBouncerItemNameJp[];
-extern char kDeBouncerItemDescJp[];
-extern char kPowerStarItemNameJp[];
-extern char kPowerStarItemDescJp[];
-extern char kRockItemNameJp[];
-extern char kRockItemDescJp[];
-extern char kLuckyPlaqueItemNameJp[];
-extern char kLuckyPlaqueItemDescJp[];
-extern char kBig10BangItemNameJp[];
-extern char kBig10BangItemDescJp[];
-extern char kSebastianItemNameJp[];
-extern char kSebastianItemDescJp[];
-extern char kSluggerItemNameJp[];
-extern char kSluggerItemDescJp[];
 #include "game/sweep_data/sweep_data_8016A5F8.h"
 #include "game/sweep/sweep_80070E3C.h"
 #include "game/sweep/sweep_8006FFB4.h"

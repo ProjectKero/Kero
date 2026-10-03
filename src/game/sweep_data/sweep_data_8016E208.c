@@ -43,36 +43,6 @@
 
 #pragma force_active on
 
-extern char kSkitterFrogNameJp[];
-extern char kSkitterFrogBioJp[];
-extern char kSebastianFrogNameJp[];
-extern char kSebastianFrogBioJp[];
-extern char kSluggerFrogNameJp[];
-extern char kSluggerFrogBioJp[];
-extern char kPouncerFrogNameJp[];
-extern char kPouncerFrogBioJp[];
-extern char kDipsyFrogNameJp[];
-extern char kDipsyFrogBioJp[];
-extern char kLilLunkFrogNameJp[];
-extern char kLilLunkFrogBioJp[];
-extern char kBinkyFrogNameJp[];
-extern char kBinkyFrogBioJp[];
-extern char kWadsworthFrogNameJp[];
-extern char kWadsworthFrogBioJp[];
-extern char kShakeyFrogNameJp[];
-extern char kShakeyFrogBioJp[];
-extern char kAtomFrogNameJp[];
-extern char kAtomFrogBioJp[];
-extern char kFlippyFrogNameJp[];
-extern char kFlippyFrogBioJp[];
-extern char kFlyGuyFrogNameJp[];
-extern char kFlyGuyFrogBioJp[];
-extern char kScrappyFrogNameJp[];
-extern char kScrappyFrogBioJp[];
-extern char kKingCroakyFrogNameJp[];
-extern char kKingCroakyFrogBioJp[];
-extern char kPigStyFrogNameJp[];
-extern char kPigStyFrogBioJp[];
 extern char kScooterBcNameJp[];
 extern char kScooterBcTaglineJp[];
 extern char kScooterBcDescJp[];

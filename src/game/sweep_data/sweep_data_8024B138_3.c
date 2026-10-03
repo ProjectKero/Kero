@@ -143,25 +143,6 @@
 #include "game/sweep_data/sweep_data_80143640.h"
 #pragma force_active on
 
-extern CurveKey lbl_8024A638[];
-extern CurveKey lbl_8024A664[];
-extern CurveKey lbl_8024A714[];
-extern CurveKey lbl_8024A874[];
-extern CurveKey lbl_8024A7C4[];
-extern CurveKey lbl_8024A924[];
-extern CurveKey lbl_8024A950[];
-extern CurveKey lbl_8024AA00[];
-extern CurveKey lbl_8024AB60[];
-extern CurveKey lbl_8024AAB0[];
-extern CurveKey lbl_8024AC10[];
-extern CurveKey lbl_8024AC3C[];
-extern CurveKey lbl_8024ACEC[];
-extern CurveKey lbl_8024AE4C[];
-extern CurveKey lbl_8024AD9C[];
-extern CurveKey lbl_8024AEFC[];
-extern CurveKey lbl_8024AF28[];
-extern CurveKey lbl_8024AFD8[];
-extern CurveKey lbl_8024B088[];
 extern char kScooterBcNameIt[];
 extern char kScooterBcTaglineIt[];
 extern char kScooterBcDescIt[];
@@ -1261,30 +1242,6 @@ extern char kKingCroakyFrogNameFr[];
 extern char kKingCroakyFrogBioFr[];
 extern char kPigStyFrogNameFr[];
 extern char kPigStyFrogBioFr[];
-extern u8 lbl_8029F3F0[];
-extern u8 lbl_8029F3F8[];
-extern u8 lbl_8029F400[];
-extern u8 lbl_8029F408[];
-extern u8 lbl_8029F410[];
-extern u8 lbl_8029F418[];
-extern u8 lbl_8029F420[];
-extern u8 lbl_8029F424[];
-extern u8 lbl_8029F42C[];
-extern u8 lbl_8029F434[];
-extern u8 lbl_8029F43C[];
-extern u8 lbl_8029F444[];
-extern u8 lbl_8029F44C[];
-extern u8 lbl_8029F454[];
-extern u8 lbl_8029F45C[];
-extern u8 lbl_8029F460[];
-extern u8 lbl_8029F468[];
-extern u8 lbl_8029F470[];
-extern u8 lbl_8029F478[];
-extern u8 lbl_8029F47C[];
-extern u8 lbl_8029F484[];
-extern u8 lbl_8029F48C[];
-extern u8 lbl_8029F494[];
-extern u8 lbl_8029F49C[];
 #include "game/Nop_800AA830.h"
 #include "game/Message.h"
 #include "game/SetScaleRecordType.h"
