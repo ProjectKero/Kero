@@ -15,8 +15,6 @@ extern const f32 lbl_8029CAE4;
 extern const f32 lbl_8029CFE0;
 extern const f32 lbl_8029D010;
 extern const f32 lbl_8029D014;
-extern const f32 lbl_8029D858;
-extern const f32 lbl_8029D85C;
 /* stroke play's copies of attract mode's 0.5f and 0.1f (StrokePlayLevelState,
  * UpdateStrokePlayDialogPhase) */
 /* stroke play's own 0.0f and 1.0f (StrokePlayLevelState, ApplyStrokePlayAimInput) */
@@ -31,15 +29,12 @@ extern const f32 kSegmentIntersectOne;
 extern const f32 lbl_8029EF20; /* 10.0f */
 extern const f32 lbl_8029FD90;
 extern const f32 lbl_8029CAE0;
-extern const f32 lbl_8029D8F4;
 
 /* Pool constants (.sdata2) declared by two or more files, hoisted from their local externs. */
 extern const f32 kFloatHalf;
 extern const f32 kFloatZero;
 extern const f32 kHalfPi;
 extern const f32 kMinGapValue;
-extern const f32 kPointEight;
-extern const f32 kPointTwo;
 extern const f32 kRenderSlotDefaultScale;
 extern const f32 kWobbleResetZero; /* 0.0f */
 extern const f32 lbl_8029CA84;
@@ -49,15 +44,6 @@ extern const f32 lbl_8029CB08;
 extern const f32 lbl_8029D088;
 extern const f32 lbl_8029D0A4;
 extern const f32 lbl_8029D0A8;
-extern const f32 lbl_8029D860;
-extern const f32 lbl_8029D864;
-extern const f32 lbl_8029D87C;
-extern const f32 lbl_8029D88C;
-extern const f32 lbl_8029D890;
-extern const f32 lbl_8029D894;
-extern const f32 lbl_8029D8B4;
-extern const f32 lbl_8029D8B8;
-extern const f32 lbl_8029D8D4;
 extern const f32 lbl_8029DBF8;
 extern const f32 lbl_8029DC04;
 extern f32 lbl_8029BD18; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */

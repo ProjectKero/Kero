@@ -805,19 +805,7 @@ config.libs = [
             Object(Matching, "game/SpawnActorCopy.c"),
             Object(NonMatching, "game/DecalDraws.c"),  # DecalDraws: fused from DrawOctreeDecal.c, DrawChampionTrailMarkerDecal.c (address-contiguous 0x8004E2DC-0x8004EA90). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/ActorCode11.c"),  # ActorCode11: fused from fn_8004EA90.c, HitActorCode16.c, HitActorCode11.c, BindTextureFromNestedActorExtraDataField0x32.c, TickActorCode11.c, LinkActorPair.c (address-contiguous 0x8004EA90-0x8004F678). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
-            Object(Matching, "game/fn_8004F6A4.c"),
-            Object(NonMatching, "game/fn_8004F73C.c"),
-            Object(Matching, "game/fn_8004F7E4.c"),
-            Object(Matching, "game/fn_8004F858.c"),
-            Object(NonMatching, "game/fn_8004FA08.c"),  # fn_8004FA08 (0x8004FA08, size 0x58): if g_levelData->0x2A0 is NULL, returns 0. Otherwise copies actor's own +0x38/+0x3c/+0x40 into its own +0x6c sub-object's +0x88/+0x8c/+0x90, stores 2 pooled float constants, clears a flag bit, returns 1. Was previously unclaimed, confirmed 1 real call site (game/SwingAndYAxisMovementStates.c).
-            Object(NonMatching, "game/fn_8004F8B4.c"),  # fn_8004F8B4 (0x8004F8B4-0x8004F950, size 0x9C): first-time decompile, only caller game/UpdateCorridorGroundNormalMovementState.c. Same g_levelData->0x2A0->0x70 sub-object as fn_8004F7E4.c, but takes a separate `pos` vec3 pointer instead of reading it off `actor`, and `actor` itself is optional (NULL-checked): the null-actor branch stores different pooled float constants into +0x50/+0xA0 (the latter as a raw float, not a pointer) and adjusts +0x8C in place. Every field offset/global/branch cross-checked against build/GKREB2/asm/auto_01_8004F8B4_text.s. See file's own comment for the exact residual.
-            Object(NonMatching, "game/DrawFadingParticleItem.c"),
-            Object(NonMatching, "game/DrawRingStrip.c"),
-            Object(NonMatching, "game/fn_8004FE78.c"),  # fn_8004FE78 (0x8004FE78, size 0x40): if a's own +0x44 float field is > lbl_8029D858 (same sub-object family as game/fn_8004FA08.c), subtracts b, clamps+flags if the result drops <= that constant, always returns 1. Was previously unclaimed, no real caller found via static analysis.
-            Object(NonMatching, "game/DrawParticleGlintQuads.c"),
-            Object(NonMatching, "game/SpawnSpark.c"),
-            Object(Matching, "game/StepSparkPoolParticles.c"),
-            Object(NonMatching, "game/SpawnSparkleNode.c"),
+            Object(NonMatching, "game/SparkParticles.c"),
             Object(NonMatching, "game/LilyPad.c"),
             Object(NonMatching, "game/NumberPopup.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
