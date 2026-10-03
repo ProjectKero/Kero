@@ -117,8 +117,6 @@ extern const f32 lbl_8029D278;
 extern const f32 lbl_8029D27C;
 extern const f32 lbl_8029D2A8; /* 1e-7f: smallest usable length, sin * cos or plane distance */
 extern const f32 lbl_8029D2AC; /* -1e-7f */
-extern const f32 lbl_8029D33C;
-extern const f32 lbl_8029D354;
 extern const f32 lbl_8029D860;
 extern const f32 lbl_8029D864;
 extern const f32 lbl_8029D87C;
@@ -259,10 +257,6 @@ extern const f32 lbl_8029D56C;
 extern const f32 lbl_8029D570;
 extern const f32 lbl_8029D574;
 extern const f32 lbl_8029D578;
-extern const f32 lbl_8029D364;
-extern const f32 lbl_8029D368;
-extern const f32 lbl_8029D36C;
-extern const f32 lbl_8029D370;
 extern const f32 lbl_8029E25C;
 extern const f32 lbl_8029E264;
 extern const f32 lbl_8029E278;

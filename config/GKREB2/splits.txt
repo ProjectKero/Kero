@@ -603,29 +603,9 @@ game/ResetLevelExitGlobals.c:
 game/AllocActorWithBytes.c:
 	.text       start:0x80042A88 end:0x80042B18
 
-game/DrawActorCode0FCurveStrip.c:
-	.text       start:0x80042B18 end:0x80042F1C
-
-game/SpawnActorCode0FWithTextures.c:
-	.text       start:0x80042F1C end:0x80043000
-
-game/SpawnScaledActorCopy.c:
-	.text       start:0x80043000 end:0x800431C0
-
-game/StepFlickerTexture.c:
-	.text       start:0x800431C0 end:0x800432D0
-
-game/ResetActorCounterByte0x1D.c:
-	.text       start:0x800432D0 end:0x800432E4
-
-game/TickActorCode09.c:
-	.text       start:0x800432E4 end:0x80043884
-
-game/ActorCounterByte0x1E_1.c:
-	.text       start:0x80043884 end:0x800438AC
-
-game/InitActorCode09.c:
-	.text       start:0x800438AC end:0x80043A74
+game/ActorCode09.c:
+	.text       start:0x80042B18 end:0x80043A74
+	.sdata2     start:0x8029D338 end:0x8029D380
 
 game/WorldHubPauseMenu.c:
 	.text       start:0x80043A74 end:0x80043D4C

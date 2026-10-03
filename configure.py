@@ -817,9 +817,7 @@ config.libs = [
             Object(NonMatching, "game/FindProjectileGroundHits.c"),  # FindProjectileGroundHits (0x80041610, size 0x388): marches a projectile arc and reports the steps that reach the ground.
             Object(Matching, "game/CalcProjectileRange.c"),
             Object(NonMatching, "game/ActorCode08.c"),
-            Object(NonMatching, "game/TickActorCode09.c"),
-            Object(Matching, "game/ActorCounterByte0x1E_1.c"),
-            Object(Matching, "game/InitActorCode09.c"),
+            Object(NonMatching, "game/ActorCode09.c"),
             Object(Matching, "game/WorldHubPauseMenu.c"),
             Object(NonMatching, "game/WorldHub.c"),
             Object(NonMatching, "game/ActorCode0C.c"),
@@ -1242,11 +1240,6 @@ config.libs = [
             Object(Matching, "game/CompareSweepContacts.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocActorWithBytes.c"),
-            Object(NonMatching, "game/DrawActorCode0FCurveStrip.c"),
-            Object(Matching, "game/SpawnActorCode0FWithTextures.c"),
-            Object(Matching, "game/SpawnScaledActorCopy.c"),
-            Object(NonMatching, "game/StepFlickerTexture.c"),
-            Object(Matching, "game/ResetActorCounterByte0x1D.c"),
             Object(NonMatching, "game/RenderSlotPose.c"),
         ],
     },
