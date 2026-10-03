@@ -1354,30 +1354,10 @@ game/ClassifySlotHeight.c:
 game/InitActorCode2D.c:
 	.text       start:0x80078628 end:0x800786C8
 
-game/fn_800786C8.c:
-	.text       start:0x800786C8 end:0x80078834
-
-game/RefreshDrawItemListField0x18.c:
-	.text       start:0x80078834 end:0x800788B4
-
-game/TickActorCode3D.c:
-	.text       start:0x800788B4 end:0x80078C40
-
-game/SetActorExtraDataIntField0x74.c:
-	.text       start:0x80078C40 end:0x80078C4C
-
-game/HitSwitch.c:
-	.text       start:0x80078C4C end:0x80078E10
-
-game/TickActorCode28.c:
-	.text       start:0x80078E10 end:0x800798BC
+game/SwitchActors.c:
+	.text       start:0x800786C8 end:0x80079AA4
 	.data       start:0x8016CD18 end:0x8016CD78
-
-game/SetActorExtraDataFlag0x2At0x21.c:
-	.text       start:0x800798BC end:0x800798E0
-
-game/InitSwitch.c:
-	.text       start:0x800798E0 end:0x80079AA4
+	.sdata2     start:0x8029E2D8 end:0x8029E350
 
 thp/THPAudioDecode.c:
 	.text       start:0x80079AA4 end:0x80079E10
