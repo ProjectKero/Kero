@@ -1298,8 +1298,8 @@ s32 fn_8001267C(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void
  * events 0x1D/0x1C/0x1A respectively, but only actually reachable when
  * `obj->0x7A`'s own state byte does NOT already equal that mapped index
  * (when it DOES match, fires a plain event 6 instead); the mapped path
- * then gates on a real 3-float dot product (`actor->rot[2] . obj(0xAC,
- * 0xB0,0xB4)`, the shared `PS_DOT_FOLD3` idiom) against `lbl_8029CB08`
+ * then gates on the dot product of actor->rot[2] and obj->velocity against
+ * `lbl_8029CB08`
  * - below threshold fires event 6, otherwise re-derives `obj`'s own
  * lean vector from `actor`'s own basis and resets its own velocity
  * fields (`+0x6C/+0x70/+0x74`) to 0.0f before firing the mapped event.
@@ -3600,14 +3600,10 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
  * position to classify it against the level's lean-node graph; if bit
  * 0x2 isn't set in the result, does nothing further and returns 0.
  *
- * Otherwise re-derives `self`'s own cached tangent vector
- * (`self->0x5c/0x60/0x64`) via the shared GROUND_PROBE_TANGENT_ROTATE
- * idiom (game/GroundProbeAsm.h). If the self-to-obj heading's own
- * normalized magnitude (NormalizeVec3's leftover return) is large
- * enough, rebuilds the tangent fresh from a fixed `g_unitAxes` row;
- * otherwise reuses (optionally negated, when `obj->0x7a==0x17` and
- * `obj->0` bit 0x10 are both set) `self`'s OWN pre-existing tangent
- * through 2 more chained rotate steps against that same fixed row.
+ * Otherwise turns the actor to face away from unkEC in the XZ plane,
+ * upright, with rot[0] = up x forward. When it is too close to unkEC for
+ * a heading it keeps its current forward (flipped in XZ for pose 0x17 with
+ * flag 0x10) and squares up rot[0] and rot[2] against the Y axis instead.
  *
  * Then, if the hit node FindFirstGroundHit found has its own 0x1000 flag set
  * and the companion object's own linked node (`obj->0x118`) doesn't
@@ -3628,23 +3624,8 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
  * If that whole condition is false, instead fires event 0x13 and hands
  * off entirely to UpdateSwingRotationMovementState, returning 1.
  *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80018320_text.s). All Gekko paired-single
- * math hand-transcribed as inline asm (m2c cannot decode ps_* math) -
- * every GROUND_PROBE_TANGENT_ROTATE call site's own math instructions
- * verified byte-identical against retail. Remaining gap (84.42% fuzzy)
- * is register-allocation/instruction-scheduling noise around the 2
- * local `hp`-shaped out-buffers passed to FindFirstGroundHit and the
- * tangent-rebuild preambles - a genetic-mode permuter run (~350
- * candidates, best isolated score 5030) found one candidate that
- * improved the permuter's OWN isolated scorer but did NOT reduce the
- * real in-project instruction-mismatch count when reapplied and
- * rebuilt (kero-permuter-workflow's documented isolated-vs-real-build
- * divergence) - not chased further this pass. The 3 real
- * PlaySfxAtPositionB call sites in this function each pass a
- * genuine 3rd float argument (100.0f, confirmed via ground-truth
- * disasm at each site - all load the same literal sda2 constant).
+ * NonMatching: register allocation and scheduling around the two
+ * GroundProbe locals passed to FindFirstGroundHit.
  */
 s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
     s32 flags;
