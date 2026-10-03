@@ -101,7 +101,6 @@
 #include "game/RenderSlotAnim.h"
 #include "game/SetupStrokePlayAimTurnState.h"
 
-
 #include <stdlib.h>
 #include "game/AdvanceThrowResultOutcome.h"
 #include "game/CalcProjectileRange.h"
@@ -194,59 +193,21 @@
 #include "game/NopCluster_8000B678.h"
 #include "game/GetStrokePlayGrade.h"
 
-
-
-
-
 /* stroke play's own copies of the aim constants */
-
-
-
-
-
-
-
-
-
-
-
 
 /* Not yet decompiled sibling function living in this same auto blob
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own
  * address range) - real 4-arg (ctx, actor, buf, dt) call shape confirmed
  * via both of this function's own call sites. */
 
-
 /* Shared per-throw aim/resolve micro-state byte, see
  * game/StateByte8029C142Cluster.c - independent of `ctx[0]`, the outer
  * per-frame `g_strokePlayPhaseHandlers`-table dispatch selector read by
  * UpdateLevelStateStrokePlay. */
 
-
 extern u8 g_strokePlayAngleVariant;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 extern u8 g_strokePlayRampUp; /* a 2nd, unrelated gate byte selecting the g_strokePlayRamp ramp direction below */
-
-
-
 
 u8 g_strokePlayCharacterPicks[20] = {
     0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E,
@@ -296,116 +257,6 @@ u8 g_strokePlaySlotColors[32] = {
     0xFA, 0x66, 0x40, 0xFF, 0x80, 0xE6, 0xF5, 0xFF,
     0xF0, 0xF0, 0x80, 0xFF, 0xE8, 0x80, 0xF0, 0xFF,
 };
-
-/**
- * @note Address: 0x800943F0
- * @note Size: 0x1CC
- * @note Match: 96.20% (fuzzy)
- *
- * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit`. Copies each
- * player's score and result fields (PlayerState score, distances and counts)
- * into g_levelTransitionParams.players, then tears the level down and
- * clears g_levelData with the same sequence as ExitLevelState (Champion)
- * and ExitLevelStateAttractMode.
- *
- * Unlike those two, there is no finisher-order rank copy: only the
- * fallback loop, bounded by the player count, which (like theirs) re-tests
- * player 0 on every pass. Its rank/time results are then reset anyway,
- * along with every player's score, so stroke play hands back no
- * placement.
- *
- * NonMatching: register numbering in the two copy loops (which of r3-r6
- * holds `count`, `rankOut` and `timeOut`) plus a GPR copy of the inner
- * loop's trip count.
- */
-void ExitLevelStateStrokePlay(void) {
-    LevelData *level = g_levelData;
-    u8 *ctx = (u8 *) level;
-    LevelTransitionParams *params;
-    s32 count;
-    s32 j;
-
-    ResetLevelExitState();
-    ReleaseLevelEffectActors(g_levelData, g_scene);
-
-    params = &g_levelTransitionParams;
-    for (j = 0; j < (s32) level->playerCount; j++) {
-        PlayerState *player = &((LevelData *) ctx)->playerStates[j];
-
-        params->players[j].score = player->score;
-        params->players[j].floatA = player->distances[0];
-        params->players[j].floatB = player->distances[1];
-        params->players[j].shortA = player->counts[0];
-        params->players[j].shortB = player->counts[1];
-        params->players[j].shortC = player->counts[2];
-    }
-
-    /* the unfinished-player fallback, re-testing player 0 every pass */
-    {
-        s32 *timeOut = params->time;
-        s8 *rankOut = params->rank;
-
-        for (count = 0; count < (s32) level->playerCount; count++) {
-            PlayerState *player0 = &((LevelData *) ctx)->playerStates[0];
-            s32 k;
-
-            for (k = 0; k < (s32) level->playerCount; k++) {
-                if (player0->finished == 0) {
-                    *rankOut = player0->character;
-                    *timeOut = player0->score;
-                    break;
-                }
-            }
-
-            rankOut++;
-            timeOut++;
-        }
-    }
-
-    g_levelTransitionParams.rank[3] = -1;
-    g_levelTransitionParams.rank[2] = -1;
-    g_levelTransitionParams.rank[1] = -1;
-    g_levelTransitionParams.rank[0] = -1;
-    g_levelTransitionParams.time[3] = 0;
-    g_levelTransitionParams.time[2] = 0;
-    g_levelTransitionParams.time[1] = 0;
-    g_levelTransitionParams.time[0] = 0;
-    g_levelTransitionParams.players[3].score = 0;
-    g_levelTransitionParams.players[2].score = 0;
-    g_levelTransitionParams.players[1].score = 0;
-    g_levelTransitionParams.players[0].score = 0;
-
-    ForwardToSetDebugFlagByte0x4();
-    ConditionalHeapFree2(level->scaleRecord);
-    CopyPlayerCustomization(ctx + 0x808);
-
-    if (level->snapshots != NULL) {
-        Z_Free(level->snapshots);
-    }
-    if (*(void **) (ctx + 0x480) != NULL) {
-        FreeIndexedElementArray(*(void **) (ctx + 0x480));
-    }
-    if (*(void **) (ctx + 0x378) != NULL) {
-        FreeIndexedElementArray(*(void **) (ctx + 0x378));
-    }
-
-    FreeLevelTextureSets((LevelData *) ctx);
-
-    StepPadRumbleChannels(g_padRumbleChannels);
-    FreeAllWidgetRecords();
-    ReleaseAllPadTriggerPopupRecords();
-    ReleaseCatalogDisplay(g_scene, &level->catalog);
-    ResetScene(g_scene);
-
-    for (j = 7; j >= 4; j--) {
-        StopAmbientTrack(j);
-    }
-
-    Z_Free(ctx);
-    g_levelData = NULL;
-}
-
-
 
 extern u8 g_scriptCounter;
 
@@ -2540,6 +2391,114 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     RestoreRenderState();
     FinishFrameCopy();
+}
+
+/**
+ * @note Address: 0x800943F0
+ * @note Size: 0x1CC
+ * @note Match: 96.20% (fuzzy)
+ *
+ * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit`. Copies each
+ * player's score and result fields (PlayerState score, distances and counts)
+ * into g_levelTransitionParams.players, then tears the level down and
+ * clears g_levelData with the same sequence as ExitLevelState (Champion)
+ * and ExitLevelStateAttractMode.
+ *
+ * Unlike those two, there is no finisher-order rank copy: only the
+ * fallback loop, bounded by the player count, which (like theirs) re-tests
+ * player 0 on every pass. Its rank/time results are then reset anyway,
+ * along with every player's score, so stroke play hands back no
+ * placement.
+ *
+ * NonMatching: register numbering in the two copy loops (which of r3-r6
+ * holds `count`, `rankOut` and `timeOut`) plus a GPR copy of the inner
+ * loop's trip count.
+ */
+void ExitLevelStateStrokePlay(void) {
+    LevelData *level = g_levelData;
+    u8 *ctx = (u8 *) level;
+    LevelTransitionParams *params;
+    s32 count;
+    s32 j;
+
+    ResetLevelExitState();
+    ReleaseLevelEffectActors(g_levelData, g_scene);
+
+    params = &g_levelTransitionParams;
+    for (j = 0; j < (s32) level->playerCount; j++) {
+        PlayerState *player = &((LevelData *) ctx)->playerStates[j];
+
+        params->players[j].score = player->score;
+        params->players[j].floatA = player->distances[0];
+        params->players[j].floatB = player->distances[1];
+        params->players[j].shortA = player->counts[0];
+        params->players[j].shortB = player->counts[1];
+        params->players[j].shortC = player->counts[2];
+    }
+
+    /* the unfinished-player fallback, re-testing player 0 every pass */
+    {
+        s32 *timeOut = params->time;
+        s8 *rankOut = params->rank;
+
+        for (count = 0; count < (s32) level->playerCount; count++) {
+            PlayerState *player0 = &((LevelData *) ctx)->playerStates[0];
+            s32 k;
+
+            for (k = 0; k < (s32) level->playerCount; k++) {
+                if (player0->finished == 0) {
+                    *rankOut = player0->character;
+                    *timeOut = player0->score;
+                    break;
+                }
+            }
+
+            rankOut++;
+            timeOut++;
+        }
+    }
+
+    g_levelTransitionParams.rank[3] = -1;
+    g_levelTransitionParams.rank[2] = -1;
+    g_levelTransitionParams.rank[1] = -1;
+    g_levelTransitionParams.rank[0] = -1;
+    g_levelTransitionParams.time[3] = 0;
+    g_levelTransitionParams.time[2] = 0;
+    g_levelTransitionParams.time[1] = 0;
+    g_levelTransitionParams.time[0] = 0;
+    g_levelTransitionParams.players[3].score = 0;
+    g_levelTransitionParams.players[2].score = 0;
+    g_levelTransitionParams.players[1].score = 0;
+    g_levelTransitionParams.players[0].score = 0;
+
+    ForwardToSetDebugFlagByte0x4();
+    ConditionalHeapFree2(level->scaleRecord);
+    CopyPlayerCustomization(ctx + 0x808);
+
+    if (level->snapshots != NULL) {
+        Z_Free(level->snapshots);
+    }
+    if (*(void **) (ctx + 0x480) != NULL) {
+        FreeIndexedElementArray(*(void **) (ctx + 0x480));
+    }
+    if (*(void **) (ctx + 0x378) != NULL) {
+        FreeIndexedElementArray(*(void **) (ctx + 0x378));
+    }
+
+    FreeLevelTextureSets((LevelData *) ctx);
+
+    StepPadRumbleChannels(g_padRumbleChannels);
+    FreeAllWidgetRecords();
+    ReleaseAllPadTriggerPopupRecords();
+    ReleaseCatalogDisplay(g_scene, &level->catalog);
+    ResetScene(g_scene);
+
+    for (j = 7; j >= 4; j--) {
+        StopAmbientTrack(j);
+    }
+
+    Z_Free(ctx);
+    g_levelData = NULL;
 }
 
  /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
