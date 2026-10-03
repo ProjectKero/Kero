@@ -177,23 +177,44 @@ extern u8 g_attractZoneEntries[][3];
 /* This unit's shared float constants, defined at the end of the file:
  * each function compiles against these declarations, loading the constant
  * from .sdata2 as retail does instead of folding the value in. */
-extern const f32 lbl_8029E9D8;
-extern const f32 lbl_8029E9DC;
-extern const f32 lbl_8029E9E0;
-extern const f32 lbl_8029E9E4;
-extern const f32 kRoundDataField0x3CZero;
-extern const f32 lbl_8029E9EC;
-extern const f32 lbl_8029E9F0;
-extern const f32 lbl_8029E9F4;
-extern const f32 lbl_8029E9F8;
-extern const f32 lbl_8029EA00;
-extern const f32 lbl_8029EA04;
-extern const f32 lbl_8029EA08;
-extern const f32 lbl_8029EA0C; /* stick-byte normalize divisor */
+
+/* The speed of a throw at the sweep's angle with the player's power. */
+static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {
+    return CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+}
+
+/* Poses `view` from the keyframe table `table` (a word count, 11 words per
+ * key, then the keys: position, then Z/X/Y rotation) at `time` seconds;
+ * TRUE once past its last key. */
+static BOOL PlayViewCurve(void *view, s32 *table, f32 time) {
+    CurveChannel channel;
+    f32 out[6];
+    Mtx44 mtx;
+    f32 frame = time * 30.0f;
+
+    channel.keyCount = (u32) (s16) *table / 11;
+    channel.keys = (CurveKey *) (table + 1);
+    channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
+
+    EvaluateCurveChannel(&channel, 6, out, frame);
+
+    *(f32 *) ((u8 *) view + 0x0) = out[0];
+    *(f32 *) ((u8 *) view + 0x4) = out[1];
+    *(f32 *) ((u8 *) view + 0x8) = out[2];
+
+    RotZXYToMtx44(mtx, out[3], out[4], out[5]);
+
+    *(Vec *) ((u8 *) view + 0xC) = *(Vec *) mtx[0];
+    *(Vec *) ((u8 *) view + 0x18) = *(Vec *) mtx[1];
+    *(Vec *) ((u8 *) view + 0x24) = *(Vec *) mtx[2];
+
+    return (s32) frame > channel.lastFrame;
+}
 
 /**
  * @note Address: 0x80094BFC
  * @note Size: 0x318
+ * @note Match: 99.80% (fuzzy)
  *
  * Attract mode's twin of stroke play's UpdateStrokePlayTransitionPhase
  * (game/UpdateStrokePlayTransitionPhase.c) without the planet tint, and of
@@ -226,7 +247,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
         SubVec(&dir, &lv->aimTarget, &lv->startPos);
-        StartSceneViewOverhead(actor, &lv->startPos, &dir, lbl_8029E9E0);
+        StartSceneViewOverhead(actor, &lv->startPos, &dir, 25.0f);
         ctx[0x778] = 0xA;
         lv->phaseFrames = 1;
         break;
@@ -234,7 +255,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     case 1:
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) > lbl_8029E9E4) {
+        if (*(f32 *) (ctx + 0x70C) > 2.0f) {
             void **table = *(void ***) (ctx + 0x85F8);
 
             if (table != NULL) {
@@ -245,61 +266,34 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 lv->phaseFrames = 3;
             }
-            *(f32 *) (ctx + 0x70C) = kRoundDataField0x3CZero;
+            *(f32 *) (ctx + 0x70C) = 0.0f;
         }
         if (mask & 0xF00) {
             lv->phaseFrames = 4;
         }
         break;
 
-    case 2: {
-        s32 *table;
-        CurveChannel channel;
-        f32 out[6];
-        Mtx44 mtx;
-        f32 scaledTimer;
-
+    case 2:
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        scaledTimer = *(f32 *) (ctx + 0x70C) * lbl_8029E9DC;
-        table = *(s32 **) (ctx + 0x85FC);
-
-        /* table: a word count (11 words per key), then the keys */
-        channel.keyCount = (u32) (s16) *table / 11;
-        channel.keys = (CurveKey *) (table + 1);
-        channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
-
-        EvaluateCurveChannel(&channel, 6, out, scaledTimer);
-
-        *(f32 *) ((u8 *) actor + 0x0) = out[0];
-        *(f32 *) ((u8 *) actor + 0x4) = out[1];
-        *(f32 *) ((u8 *) actor + 0x8) = out[2];
-
-        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
-
-        *(Vec *) ((u8 *) actor + 0xC) = *(Vec *) mtx[0];
-        *(Vec *) ((u8 *) actor + 0x18) = *(Vec *) mtx[1];
-        *(Vec *) ((u8 *) actor + 0x24) = *(Vec *) mtx[2];
-
-        if ((s32) scaledTimer > channel.lastFrame) {
-            *(f32 *) (ctx + 0x70C) = kRoundDataField0x3CZero;
+        if (PlayViewCurve(actor, *(s32 **) (ctx + 0x85FC), *(f32 *) (ctx + 0x70C))) {
+            *(f32 *) (ctx + 0x70C) = 0.0f;
             lv->phaseFrames = 3;
         }
         if (mask & 0xF00) {
             lv->phaseFrames = 4;
         }
         break;
-    }
 
     case 3:
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) >= lbl_8029E9EC || (mask & 0xF00)) {
+        if (*(f32 *) (ctx + 0x70C) >= 10.0f || (mask & 0xF00)) {
             lv->phaseFrames = 4;
         }
         break;
 
     case 4:
         ctx[0x778] = 6;
-        *(f32 *) (ctx + 0x8604) = kRoundDataField0x3CZero;
+        *(f32 *) (ctx + 0x8604) = 0.0f;
         return 0;
     }
 
@@ -331,6 +325,7 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
+ * @note Match: 99.80% (fuzzy)
  *
  * `g_attractModePhaseHandlers[6]`, attract mode's scene view camera phase: the same code
  * as stroke play's UpdateStrokePlayCameraPhase (game/UpdateStrokePlayCameraPhase.c)
@@ -380,9 +375,9 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
-            ScaleAddVec((Vec *) obj, &delta, lbl_8029E9F0, &target->pos);
-            obj->camera.eye.y = obj->camera.eye.y + lbl_8029E9F4;
-            SetupVec3AddPairedSingle(obj, target, kRoundDataField0x3CZero, lbl_8029E9F8, kRoundDataField0x3CZero);
+            ScaleAddVec((Vec *) obj, &delta, 4.0f, &target->pos);
+            obj->camera.eye.y = obj->camera.eye.y + 1.0f;
+            SetupVec3AddPairedSingle(obj, target, 0.0f, 0.5f, 0.0f);
             obj->status = 4;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
         }
@@ -393,7 +388,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             level->field778 = 2;
         }
-        level->field77C = lbl_8029E9F8;
+        level->field77C = 0.5f;
         break;
     }
 
@@ -403,7 +398,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (((u8 *) frog->extraData)[0x7A] == 8) {
             lv->phaseFrames = state + 1;
             level->field778 = 1;
-            level->field77C = kRoundDataField0x3CZero;
+            level->field77C = 0.0f;
         }
         break;
     }
@@ -476,7 +471,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (level->phaseFrames == 0) {
         level->messageWidget = AllocWidgetRecord(0, 0, 0x1E, 4);
-        SetWidgetRecordPivot(level->messageWidget, lbl_8029E9F8, 0.1f);
+        SetWidgetRecordPivot(level->messageWidget, 0.5f, 0.1f);
         SetWidgetRecordPosition(level->messageWidget, 0x140, 0x140);
         SetWidgetRecordText(level->messageWidget, kStrJpYamemasuka2);
 
@@ -565,10 +560,53 @@ void PickAttractModeKinds(void) {
 
 
 
+/* Lowers the shot until its arc reaches `dist`: the speed that lands it
+ * there, capped at the maximum; a steep shot that would hit the ground
+ * before its apex is flattened by ten degrees and solved again. */
+static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
+    for (;;) {
+        s32 done = 1;
+
+        if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
+            f32 sinV;
+            f32 cosV;
+            f32 dz;
+            f32 gate;
+
+            dz = level->aimTarget.y - level->aimFrom.y;
+            SinCosPoly(&sinV, &cosV, -level->sweep.angle);
+            gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
+            if (gate > 0.0f) {
+                f32 quotient = (9.81f * level->sweep.gravityScale) / gate;
+
+                level->sweep.speed = dist * FastSqrt(quotient);
+                if (!(level->flags & 1)) {
+                    if (level->sweep.speed > level->sweep.maxSpeed) {
+                        level->sweep.speed = level->sweep.maxSpeed;
+                    } else if (level->sweep.angle < -1.4835298f) {
+                        u16 hitStep;
+
+                        if (level->sweep.path == NULL) {
+                            level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+                        }
+                        if (FindProjectileGroundHits(&level->sweep, teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
+                            done = 0;
+                            level->sweep.angle = level->sweep.angle - 0.17453294f;
+                        }
+                    }
+                }
+            }
+        }
+        if (done) {
+            break;
+        }
+    }
+}
+
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 91.18% (fuzzy)
+ * @note Match: 93.18% (fuzzy)
  *
  * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
  * and ApplyStrokePlayAimInput (without the click sounds); called from
@@ -591,9 +629,9 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
     u8 *ctx = (u8 *) ctx_;
     s32 padBits;
     BOOL anyDelta = FALSE;
-    f32 angleDelta = kRoundDataField0x3CZero;
-    f32 stickDelta = kRoundDataField0x3CZero;
-    f32 powerDelta = kRoundDataField0x3CZero;
+    f32 angleDelta = 0.0f;
+    f32 stickDelta = 0.0f;
+    f32 powerDelta = 0.0f;
 
     view->unk2F1 &= ~2;
 
@@ -603,19 +641,19 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
         f32 stick[3];
         f32 mag;
 
-        stick[0] = (f32) pad->prevStickX / lbl_8029EA0C;
-        stick[1] = kRoundDataField0x3CZero;
-        stick[2] = (f32) pad->prevStickY / lbl_8029EA0C;
+        stick[0] = (f32) pad->prevStickX / 74.0f;
+        stick[1] = 0.0f;
+        stick[2] = (f32) pad->prevStickY / 74.0f;
         mag = ComputeDistance3D(stick);
 
-        if (mag > kRoundDataField0x3CZero) {
+        if (mag > 0.0f) {
             f32 charge = ctx_->aimCharge;
             f32 power = ctx_->sweep.speed;
             f32 maxPower = ctx_->sweep.maxSpeed;
             f32 scaledCharge;
 
             if (charge < 1.0f) {
-                charge = charge + (lbl_8029E9E4 * (0.25f * mag * dt));
+                charge = charge + (2.0f * (0.25f * mag * dt));
                 if (charge > 1.0f) {
                     charge = 1.0f;
                 }
@@ -623,14 +661,14 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             }
 
             scaledCharge = charge * dt;
-            powerDelta = (lbl_8029E9E4 * (lbl_8029E9F8 * (scaledCharge * stick[2]))) + power;
+            powerDelta = (2.0f * (0.5f * (scaledCharge * stick[2]))) + power;
 
             if (powerDelta >= maxPower) {
                 if (power <= maxPower) {
                     ctx_->sweep.speed = maxPower;
-                    powerDelta = kRoundDataField0x3CZero;
+                    powerDelta = 0.0f;
                 } else if (powerDelta >= power) {
-                    powerDelta = kRoundDataField0x3CZero;
+                    powerDelta = 0.0f;
                 } else {
                     powerDelta = powerDelta - power;
                 }
@@ -640,31 +678,31 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
                 powerDelta = powerDelta - power;
             }
 
-            stickDelta = lbl_8029E9E4 * (PI_F * (scaledCharge * stick[0]) * 0.125f);
+            stickDelta = 2.0f * (PI_F * (scaledCharge * stick[0]) / 8.0f);
 
             if (fabsf(powerDelta) > kFloatEpsilon || fabsf(stickDelta) > kFloatEpsilon) {
                 anyDelta = TRUE;
             }
         } else {
-            ctx_->aimCharge = kRoundDataField0x3CZero;
+            ctx_->aimCharge = 0.0f;
         }
     }
 
     if (padBits & 0xC) {
-        f32 delta = kRoundDataField0x3CZero;
+        f32 delta = 0.0f;
 
         if (padBits & 8) {
-            delta = -((lbl_8029E9E4 * (DEG_TO_RAD(4.0f) * dt)) - delta);
+            delta = -((2.0f * (DEG_TO_RAD(4.0f) * dt)) - delta);
         }
         if (padBits & 4) {
-            delta += lbl_8029E9E4 * (DEG_TO_RAD(4.0f) * dt);
+            delta += 2.0f * (DEG_TO_RAD(4.0f) * dt);
         }
-        if (kRoundDataField0x3CZero != delta) {
+        if (0.0f != delta) {
             f32 newAngle = delta + ctx_->sweep.angle;
 
             angleDelta = delta;
             if (newAngle < -DEG_TO_RAD(85.0f) || newAngle > -0.17453294f) {
-                angleDelta = kRoundDataField0x3CZero;
+                angleDelta = 0.0f;
             }
             if (fabsf(angleDelta) > kFloatEpsilon) {
                 anyDelta = TRUE;
@@ -673,7 +711,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
     }
 
     if (padBits & 3) {
-        f32 delta = kRoundDataField0x3CZero;
+        f32 delta = 0.0f;
 
         if (padBits & 1) {
             delta = -((0.2f * dt) - delta);
@@ -681,7 +719,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
         if (padBits & 2) {
             delta += 0.2f * dt;
         }
-        if (kRoundDataField0x3CZero != delta) {
+        if (0.0f != delta) {
             PlayerState *player = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
             f32 cap = player->aimCap;
             s32 pendingEventId;
@@ -722,7 +760,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
 
         trial.angle += angleDelta;
         trial.speed += powerDelta;
-        if (stickDelta != kRoundDataField0x3CZero) {
+        if (stickDelta != 0.0f) {
             AxisAngleToMtx44(turn.m, &g_unitAxes[1], stickDelta);
             RotatePoint(&trial.anchor, &trial.anchor, turn.m);
             NormalizeVec3(&trial.anchor);
@@ -839,10 +877,8 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * per-frame reaction to where the thrown frog (`anim`) is. Differences from
  * that one: no reset of the frog's 0x114 field, the camera swing in state 6
  * always takes the dot product, and the rebound states 14 to 17 do not mark
- * the frog's parts. Its constants are literals here, in this unit's pool.
- *
- * Only the pool symbol names differ from retail (the pool entries are
- * `lbl_8029E9D8..EA6C` there, `@N` in ours).
+ * the frog's parts, and the swing pulls goalDistance in toward 1.0 (stroke
+ * play's stops at 1.75).
  */
 s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     LevelData *lv = (LevelData *) level;
@@ -865,7 +901,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         level->swingStartRot[0] = anim->rot[0];
         level->swingStartRot[1] = anim->rot[1];
         level->swingStartRot[2] = anim->rot[2];
-        SetupVec3AddPairedSingle(actor, anim, kRoundDataField0x3CZero, 1.0f, kRoundDataField0x3CZero);
+        SetupVec3AddPairedSingle(actor, anim, 0.0f, 1.0f, 0.0f);
         actor->status = 4;
 
         if (lv->flags & 1) {
@@ -916,7 +952,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     if (lv->flags & 0x20) {
         if (level->field778 != 3) {
             level->field778 = 3;
-            level->field8608 = kRoundDataField0x3CZero;
+            level->field8608 = 0.0f;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
@@ -970,18 +1006,18 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     FireActorMovementEvent(anim, 3);
                     PlaySfxAtPositionB(0x144, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
-                        InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, kRoundDataField0x3CZero);
+                        InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
                 } else {
                     FireActorMovementEvent(anim, 2);
                     PlaySfxAtPositionB(g_frogKindSfxIds[*(u16 *) ((u8 *) anim->extraData + 0x78)], &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         if (lv->flags & 0x80) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, kRoundDataField0x3CZero);
+                            InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                         } else if (lv->flags & 0x100) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 768.0f, 255.0f, kRoundDataField0x3CZero);
+                            InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 768.0f, 255.0f, 0.0f);
                         } else {
-                            InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1108.0f, 255.0f, kRoundDataField0x3CZero);
+                            InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1108.0f, 255.0f, 0.0f);
                         }
                     }
                 }
@@ -1001,14 +1037,14 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 if (!(lv->flags & 0x200)) {
                     lv->flags |= 0x200;
-                    level->field8610 = kRoundDataField0x3CZero;
+                    level->field8610 = 0.0f;
                 } else if (level->field8610 < 1.0f) {
-                    level->field8610 = lbl_8029E9E4 * dt + level->field8610;
+                    level->field8610 = 2.0f * dt + level->field8610;
                     if (level->field8610 > 1.0f) {
                         level->field8610 = 1.0f;
                     }
                 }
-                if (actor->goalDistance > 1.75f) {
+                if (actor->goalDistance > 1.0f) {
                     actor->goalDistance = actor->goalDistance - 0.1f;
                 }
                 if (actor->goalPitch > -(PI_F / 4.0f)) {
@@ -1020,7 +1056,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
                     ComputeNormalizedXZDelta(&delta, &anim->pos, &actor->camera.eye);
                     dir.x = anim->rot[2].x;
-                    dir.y = kRoundDataField0x3CZero;
+                    dir.y = 0.0f;
                     dir.z = anim->rot[2].z;
                     NormalizeVec3(&dir);
                     dot = DotVec(&delta, &dir);
@@ -1196,7 +1232,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 99.82% (fuzzy)
+ * @note Match: 99.98% (fuzzy)
  *
  * `g_attractModePhaseHandlers[1]`, attract mode's aim phase and the twin of stroke play's
  * SetupStrokePlayAimTurnState (game/SetupStrokePlayAimTurnState.c), without
@@ -1231,10 +1267,10 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
         RefreshAimReticle(ctx);
         lv->flags |= 0xC0000000;
-        level->shot.power = kRoundDataField0x3CZero;
+        level->shot.power = 0.0f;
         SlideShotHud(&level->shot, 1);
         aimView = ActivateSceneView(scene, 0);
-        SetupVec3AddPairedSingle(aimView, lv->playerStates[lv->activePlayer].frog, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
+        SetupVec3AddPairedSingle(aimView, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
         OrbitSceneViewCamera(aimView, &level->aimDir, 0);
         CopySceneSlotView(scene, 2, 0);
         if (level->sweep.path == NULL) {
@@ -1244,8 +1280,8 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             CollectSweepHits(&level->sweep);
         }
         CopySceneSlotView(scene, 1, 0);
-        level->aimCharge = kRoundDataField0x3CZero;
-        level->phaseTime = kRoundDataField0x3CZero;
+        level->aimCharge = 0.0f;
+        level->phaseTime = 0.0f;
         level->phaseFrames = level->phaseFrames + 1;
     }
 
@@ -1316,12 +1352,12 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     if (view->status == 3) {
         if (pad->prevSubstickX != 0 || pad->prevSubstickY != 0) {
             if (pad->prevSubstickY != 0) {
-                view->arcProgress = view->arcProgress + lbl_8029E9E4 * ((f32) pad->prevSubstickY * dt) / lbl_8029EA0C;
+                view->arcProgress = view->arcProgress + 2.0f * ((f32) pad->prevSubstickY * dt) / 74.0f;
                 if (view->arcProgress > 1.0f) {
                     view->arcProgress = 1.0f;
                 }
-                if (view->arcProgress < kRoundDataField0x3CZero) {
-                    view->arcProgress = kRoundDataField0x3CZero;
+                if (view->arcProgress < 0.0f) {
+                    view->arcProgress = 0.0f;
                 }
                 SetArcChaseGoals(view, &level->sweep);
             }
@@ -1329,11 +1365,11 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     } else {
         /* Pan the camera along its up and right axes by the substick tilt. */
         if (pad->prevSubstickY != 0) {
-            ScaleAddVec(&view->camera.eye, &view->camera.up, (lbl_8029E9E4 * (lbl_8029E9EC * ((f32) pad->prevSubstickY * dt))) / lbl_8029EA0C,
+            ScaleAddVec(&view->camera.eye, &view->camera.up, (2.0f * (10.0f * ((f32) pad->prevSubstickY * dt))) / 74.0f,
                         &view->camera.eye);
         }
         if (pad->prevSubstickX != 0) {
-            ScaleAddVec(&view->camera.eye, &view->camera.right, (lbl_8029E9E4 * (lbl_8029E9EC * ((f32) pad->prevSubstickX * dt))) / lbl_8029EA0C,
+            ScaleAddVec(&view->camera.eye, &view->camera.right, (2.0f * (10.0f * ((f32) pad->prevSubstickX * dt))) / 74.0f,
                         &view->camera.eye);
         }
     }
@@ -1345,7 +1381,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         SubVec(&delta, &level->sweep.landing, &lv->playerStates[lv->activePlayer].frog->pos);
         level->aimDistance = ComputeDistance3D(&delta.x);
     }
-    UpdateAimTargetLock(ctx, 4.0f, lbl_8029E9E4);
+    UpdateAimTargetLock(ctx, 4.0f, 2.0f);
     SettleAimParts(rec);
     return -1;
 }
@@ -1356,7 +1392,7 @@ extern u8 g_attractSlotColors[]; /* real array shape unconfirmed */
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 98.74% (fuzzy)
+ * @note Match: 98.80% (fuzzy)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
@@ -1393,7 +1429,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         if (lv->flags & 0x10400000) {
             SetScaleRecordType(level->scaleRecord, 0, 0);
             level->field778 = 6;
-            level->field8604 = kRoundDataField0x3CZero;
+            level->field8604 = 0.0f;
 
             if (!(lv->flags & 0x400000)) {
                 level->turnsTaken = level->turnsTaken + 1;
@@ -1501,7 +1537,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             view = ActivateSceneView(scene, 0);
             view->status = 1;
             ResetSceneViewOrbit(view);
-            SetupVec3AddPairedSingle(view, child1, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
+            SetupVec3AddPairedSingle(view, child1, 0.0f, 1.0f, 0.0f);
             OrbitSceneViewCamera(view, &child1->rot[2], 1);
             level->aimFrom = anim->pos;
 
@@ -1510,7 +1546,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
                 level->sweep.landing.x = *(f32 *) (cfg + 0x14);
                 level->sweep.landing.z = *(f32 *) (cfg + 0x18);
-                level->sweep.landing.y = kRoundDataField0x3CZero;
+                level->sweep.landing.y = 0.0f;
                 FindNearestNodeAndStoreResult(g_scene->field0x1C, &level->sweep.landing, &height);
                 level->sweep.landing.y = height;
                 level->sweep.angle = *(f32 *) (cfg + 0x20);
@@ -1521,23 +1557,23 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 anim->rot[0].z = -*(f32 *) (cfg + 0xC);
                 anim->rot[2].x = *(f32 *) (cfg + 0xC);
                 anim->rot[2].z = *(f32 *) (cfg + 0x10);
-                anim->rot[1].y = lbl_8029E9F4;
-                anim->rot[2].y = kRoundDataField0x3CZero;
-                anim->rot[0].y = kRoundDataField0x3CZero;
-                anim->rot[1].z = kRoundDataField0x3CZero;
-                anim->rot[1].x = kRoundDataField0x3CZero;
+                anim->rot[1].y = 1.0f;
+                anim->rot[2].y = 0.0f;
+                anim->rot[0].y = 0.0f;
+                anim->rot[1].z = 0.0f;
+                anim->rot[1].x = 0.0f;
             }
 
             NormalizeVec3(&level->aimDir);
-            ScaleVec(&level->sweep.extraAccel, &level->windDir, lbl_8029E9F8 * level->windSpeed);
+            ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
 
             level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
-            level->sweep.speed = CalcProjectileSpeed(lbl_8029E9D8 * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed = BaseShotSpeed(level, rec);
             level->sweep.maxSpeed = level->sweep.speed;
             if (cfg != NULL) {
                 level->sweep.speed = *(f32 *) (cfg + 0x1C);
             }
-            level->aimCharge = kRoundDataField0x3CZero;
+            level->aimCharge = 0.0f;
             level->sweep.unk14 = rec->preset.params[3];
             {
                 f32 dist;
@@ -1546,50 +1582,14 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
                 SubVecXZ(&delta, &level->aimFrom, &level->aimTarget);
                 dist = ComputeXZDistance(&delta.x);
-                if (dist < lbl_8029E9E4) {
+                if (dist < 2.0f) {
                     lv->flags |= 1;
                 } else {
                     lv->flags &= ~1;
                 }
 
                 teePos = ctx + 0x354;
-                for (;;) {
-                    s32 done = 1;
-
-                    if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
-                        f32 sinV;
-                        f32 cosV;
-                        f32 dz;
-                        f32 gate;
-
-                        dz = level->aimTarget.y - level->aimFrom.y;
-                        SinCosPoly(&sinV, &cosV, -level->sweep.angle);
-                        gate = lbl_8029E9E4 * (cosV * (dist * sinV) - cosV * (dz * cosV));
-                        if (gate > kRoundDataField0x3CZero) {
-                            f32 quotient = (lbl_8029EA00 * level->sweep.gravityScale) / gate;
-
-                            level->sweep.speed = dist * FastSqrt(quotient);
-                            if (!(lv->flags & 1)) {
-                                if (level->sweep.speed > level->sweep.maxSpeed) {
-                                    level->sweep.speed = level->sweep.maxSpeed;
-                                } else if (level->sweep.angle < lbl_8029EA04) {
-                                    u16 hitStep;
-
-                                    if (level->sweep.path == NULL) {
-                                        level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-                                    }
-                                    if (FindProjectileGroundHits(&level->sweep, teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
-                                        done = 0;
-                                        level->sweep.angle = level->sweep.angle - lbl_8029EA08;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if (done) {
-                        break;
-                    }
-                }
+                FitShotToTarget(level, dist, teePos);
             }
 
             if (level->sweep.path != NULL) {
@@ -1601,7 +1601,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
                 level->aimPoint.x = level->aimTarget.x;
                 targetY = level->aimTarget.y;
-                level->aimPoint.y = targetY - lbl_8029E9F4;
+                level->aimPoint.y = targetY - 1.0f;
                 level->aimPoint.z = level->aimTarget.z;
                 level->player = NULL;
                 level->field85F2 = 0;
@@ -1866,7 +1866,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 level->prevSubState = level->subState;
                 level->subState = (u8) newState;
                 level->phaseFrames = 0;
-                level->phaseTime = kRoundDataField0x3CZero;
+                level->phaseTime = 0.0f;
             }
         }
 
@@ -1875,7 +1875,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         if (level->flags & 0x40000000) {
             f32 t = level->field384 - 0.02f;
             level->field384 = t;
-            if (t < kRoundDataField0x3CZero) {
+            if (t < 0.0f) {
                 level->field384 = t + kOne;
             }
         }
@@ -1990,21 +1990,21 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
             if (level->flags & 2) {
                 level->fadeColor[0] = kOne;
-                level->fadeColor[1] = kRoundDataField0x3CZero;
-                level->fadeColor[2] = kRoundDataField0x3CZero;
+                level->fadeColor[1] = 0.0f;
+                level->fadeColor[2] = 0.0f;
                 level->fadeColor[3] = kOne;
             } else {
-                level->fadeColor[0] = kRoundDataField0x3CZero;
+                level->fadeColor[0] = 0.0f;
                 level->fadeColor[1] = kOne;
-                level->fadeColor[2] = kRoundDataField0x3CZero;
+                level->fadeColor[2] = 0.0f;
                 level->fadeColor[3] = kOne;
             }
         } else {
             t = level->fadeTime;
-            if (t > kRoundDataField0x3CZero) {
+            if (t > 0.0f) {
                 t = t - (1.0f / 30.0f);
-                if (t < kRoundDataField0x3CZero) {
-                    t = kRoundDataField0x3CZero;
+                if (t < 0.0f) {
+                    t = 0.0f;
                 }
                 level->fadeTime = t;
             }
@@ -2013,7 +2013,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             s32 packed;
 
-            if (level->fadeTime > kRoundDataField0x3CZero) {
+            if (level->fadeTime > 0.0f) {
                 f32 in4[4];
                 f32 out4[4];
 
@@ -2315,7 +2315,7 @@ void InitLevelStateAttractMode(void) {
     scene = g_scene;
 
     ResetScene(scene);
-    g_attractModeTime = kRoundDataField0x3CZero;
+    g_attractModeTime = 0.0f;
     SetTaskManagerSlot(0, GetResourceSlot(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
@@ -2355,7 +2355,7 @@ void InitLevelStateAttractMode(void) {
 
             frog->pos.x = *(f32 *) &entry[4];
             frog->pos.z = *(f32 *) &entry[8];
-            frog->pos.y = kRoundDataField0x3CZero;
+            frog->pos.y = 0.0f;
             FindNearestNodeAndStoreResult(g_scene->field0x1C, &frog->pos, &adjusted);
             frog->pos.y = adjusted;
         }
@@ -2435,8 +2435,8 @@ void InitLevelStateAttractMode(void) {
     *(s32 *) (ctx + 0x2CC) = 0x5DC;
     InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
     scene->activeView->status = 1;
-    SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], kRoundDataField0x3CZero,
-        1.0f, kRoundDataField0x3CZero);
+    SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f,
+        1.0f, 0.0f);
     *(f32 *) (ctx + 0x8600) = 25.0f;
     ClearConfigStateHead(ctx + 0x10000);
     ClearLevelTickBlob();
@@ -2448,7 +2448,7 @@ void InitLevelStateAttractMode(void) {
 
     colorStart.c = kFadeColorBlackOpaqueAttractMode;
     colorEnd.c = kFadeColorBlackTransparentAttractMode;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, lbl_8029E9F8);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
 
     g_screenFadeOverlay.flags |= 1;
     *(s32 *) (ctx + 0x7C) = 0;
@@ -2579,7 +2579,7 @@ s32 StartNewGameSetup(void) {
                 M2C_FIELD(roundData, f32 *, 0x38) = *(f32 *) &entry[4];
                 heightTarget = *(f32 *) &entry[8];
                 M2C_FIELD(roundData, f32 *, 0x40) = heightTarget;
-                M2C_FIELD(roundData, f32 *, 0x3C) = kRoundDataField0x3CZero;
+                M2C_FIELD(roundData, f32 *, 0x3C) = 0.0f;
                 {
                     f32 adjusted;
                     FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) roundData + 0x38, &adjusted);
@@ -2622,16 +2622,3 @@ s32 StartNewGameSetup(void) {
     return 1;
 }
 
-const f32 lbl_8029E9D8 = 20.0f;
-const f32 lbl_8029E9DC = 30.0f;
-const f32 lbl_8029E9E0 = 25.0f;
-const f32 lbl_8029E9E4 = 2.0f;
-const f32 kRoundDataField0x3CZero = 0.0f;
-const f32 lbl_8029E9EC = 10.0f;
-const f32 lbl_8029E9F0 = 4.0f;
-const f32 lbl_8029E9F4 = 1.0f;
-const f32 lbl_8029E9F8 = 0.5f;
-const f32 lbl_8029EA00 = 9.81f;
-const f32 lbl_8029EA04 = -DEG_TO_RAD(85.0f);
-const f32 lbl_8029EA08 = 0.17453294f;
-const f32 lbl_8029EA0C = 74.0f;
