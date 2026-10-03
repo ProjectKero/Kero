@@ -37,7 +37,6 @@
 #include "game/fn_80081D48.h"
 #include "game/SharedConstants.h"
 
-extern const f32 lbl_8029E4A0; /* defined at the end of the file */
 #include "game/LevelTransitionParams.h"
 #include <dolphin/pad.h>
 #include "game/MTRandom.h"
@@ -80,7 +79,7 @@ struct {
     u8 nextCharacter[20];   /* the character the next player starts on, by the previous player's */
     u8 itemCounts[17];      /* how many of each item a player may pick */
     u8 pad39[3];
-    u16 joinSlotX[4][4];    /* how far right each joined player's panel is drawn, by players joined */
+    s16 joinSlotX[4][4];    /* how far right each joined player's panel is drawn, by players joined */
 } g_vsWizardTables = {
     { 0x00, 0x01, 0x02, 0x03, 0x03, 0x04, 0x04, 0x05, 0x05, 0x06,
       0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x09, 0x0A, 0x00, 0x00 },
@@ -219,7 +218,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 84.17% (fuzzy)
+ * @note Match: 84.98% (fuzzy)
  *
  * The real "drawing half" of GAME_STATE_VS_SETUP's wizard - see
  * game/VsSetupState.c's own top comment for the full trace confirming this,
@@ -312,8 +311,8 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[1], 1, (s32) (159.0f + base), 0x45);
         {
-            f32 dy = 214.0f + base;
             s32 dx = (s32) (24.0f * wizard->scoringChoices[0].scale.current);
+            f32 dy = 214.0f + base;
 
             DrawQuadAtCorners(&g_vsSetupWizardRects[2], 1, (s32) dy, 0xb9 - dx,
                                (s32) (dy + (f32) (s32) (184.0f * wizard->scoringChoices[0].scale.current)), dx + 0xb9);
@@ -442,7 +441,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
             {
                 f32 rowY = (22.0f + base) + (f32) (i * 0x98);
-                u16 slotOff = g_vsWizardTables.joinSlotX[wizard->optionCursor][i];
+                s16 slotOff = g_vsWizardTables.joinSlotX[wizard->optionCursor][i];
 
                 DrawQuadOffsetXY(&g_vsSetupWizardRects[0x29], 1, (s32) (rowY + (f32) slotOff), 0x9d);
                 rowY = (17.0f + base) + (f32) (i * 0x98);
@@ -615,7 +614,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 94.45% (fuzzy)
+ * @note Match: 94.53% (fuzzy)
  *
  * Real sibling of game/DrawVsSetupWizard.c's own DrawVsSetupWizard
  * (called there as `DrawVsSetupWizardItemTrackPanel(wizard)`, same wizard record `w` - see that
@@ -629,7 +628,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
  * are the same "item count"/"selected index" pair DrawVsSetupWizard.h
  * documents): each of the 3 cases is real per-case duplicated logic
  * (confirmed via disasm - not a refactor target), differing only in which
- * `lbl_8029E4xx` tuning-constant set it reads. Per case, walks item indices
+ * set of layout constants it uses. Per case, walks item indices
  * `0..w->0x34` inclusive, drawing an offset quad per item
  * (`g_vsSetupWizardRects[0x21+i]`) positioned along a track by the progress float,
  * and - for every item except the one matching `w->0x35` - 2 corner quads
@@ -681,9 +680,9 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21 + i], 1, (s32) (243.0f + itemProgress), 0xA1);
             if (i != (s32) wizard->slotCursor) {
                 f32 spread = wizard->slotScale[i].current;
+                f32 dy = 40.0f * spread;
                 f32 center = 274.0f + itemProgress;
                 f32 dx = 48.0f * spread;
-                f32 dy = 40.0f * spread;
 
                 DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
                 spread = wizard->slotScale[i].current;
@@ -811,7 +810,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 93.23% (fuzzy)
+ * @note Match: 93.28% (fuzzy)
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
@@ -969,7 +968,7 @@ loop_243:
                     f32 c498 = 0.3f;
                     f32 c3F4 = 128.0f;
                     f32 c49C = 1.25f;
-                    f32 c4A0 = lbl_8029E4A0;
+                    f32 c4A0 = 0.4f;
                     f32 c4A4 = 255.0f;
                     f32 c4A8 = 0.2f;
                     wizard->optionScale[wizard->optionCursor].target = c494;
@@ -1007,7 +1006,7 @@ loop_243:
                     if ((u8) wizard->scoringMode != 0) {
                         wizard->scoringMode = 0U;
                         wizard->scoringChoices[0].scale.target = (f32) 1.25f;
-                        wizard->scoringChoices[0].scale.rate = (f32) lbl_8029E4A0;
+                        wizard->scoringChoices[0].scale.rate = 0.4f;
                         wizard->scoringChoices[0].alpha.target = (f32) 255.0f;
                         wizard->scoringChoices[0].alpha.rate = (f32) 0.2f;
                         wizard->scoringChoices[1].scale.target = (f32) 1.0f;
@@ -1023,7 +1022,7 @@ loop_243:
                     if ((u8) wizard->scoringMode == 0) {
                         wizard->scoringMode = 1U;
                         wizard->scoringChoices[1].scale.target = (f32) 1.25f;
-                        wizard->scoringChoices[1].scale.rate = (f32) lbl_8029E4A0;
+                        wizard->scoringChoices[1].scale.rate = 0.4f;
                         wizard->scoringChoices[1].alpha.target = (f32) 255.0f;
                         wizard->scoringChoices[1].alpha.rate = (f32) 0.2f;
                         wizard->scoringChoices[0].scale.target = (f32) 1.0f;
@@ -1065,7 +1064,7 @@ loop_243:
                         wizard->slotScale[wizard->slotCursor].rate = 0.3f;
                         wizard->slotCursor = (u8) wizard->optionCursor;
                         wizard->slotScale[wizard->slotCursor].target = 1.25f;
-                        wizard->slotScale[wizard->slotCursor].rate = lbl_8029E4A0;
+                        wizard->slotScale[wizard->slotCursor].rate = 0.4f;
                     }
                     wizard->phase = 3U;
                     wizard->panelX[1].target = (f32) -640.0f;
@@ -1084,7 +1083,7 @@ loop_243:
                         wizard->optionAlpha[wizard->optionCursor].rate = 0.3f;
                         wizard->optionCursor = (u8) (wizard->optionCursor - 1);
                         wizard->optionScale[wizard->optionCursor].target = 1.25f;
-                        wizard->optionScale[wizard->optionCursor].rate = lbl_8029E4A0;
+                        wizard->optionScale[wizard->optionCursor].rate = 0.4f;
                         wizard->optionAlpha[wizard->optionCursor].target = 255.0f;
                         wizard->optionAlpha[wizard->optionCursor].rate = 0.2f;
                         temp_r3_4 = wizard->slotCursor;
@@ -1093,7 +1092,7 @@ loop_243:
                             wizard->slotScale[wizard->slotCursor].rate = 0.3f;
                             wizard->slotCursor = (u8) wizard->optionCursor;
                             wizard->slotScale[wizard->slotCursor].target = 1.25f;
-                            wizard->slotScale[wizard->slotCursor].rate = lbl_8029E4A0;
+                            wizard->slotScale[wizard->slotCursor].rate = 0.4f;
                         }
                         PlayUISound(0x177);
                     } else {
@@ -1109,7 +1108,7 @@ loop_243:
                         wizard->optionAlpha[wizard->optionCursor].rate = 0.3f;
                         wizard->optionCursor = (u8) (wizard->optionCursor + 1);
                         wizard->optionScale[wizard->optionCursor].target = 1.25f;
-                        wizard->optionScale[wizard->optionCursor].rate = lbl_8029E4A0;
+                        wizard->optionScale[wizard->optionCursor].rate = 0.4f;
                         wizard->optionAlpha[wizard->optionCursor].target = 255.0f;
                         wizard->optionAlpha[wizard->optionCursor].rate = 0.2f;
                         PlayUISound(0x177);
@@ -1220,7 +1219,7 @@ loop_84:
                         wizard->slotScale[wizard->slotCursor].rate = 0.3f;
                         wizard->slotCursor = (u8) (wizard->slotCursor - 1);
                         wizard->slotScale[wizard->slotCursor].target = 1.25f;
-                        wizard->slotScale[wizard->slotCursor].rate = lbl_8029E4A0;
+                        wizard->slotScale[wizard->slotCursor].rate = 0.4f;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
@@ -1233,7 +1232,7 @@ loop_84:
                         wizard->slotScale[wizard->slotCursor].rate = 0.3f;
                         wizard->slotCursor = (u8) (wizard->slotCursor + 1);
                         wizard->slotScale[wizard->slotCursor].target = 1.25f;
-                        wizard->slotScale[wizard->slotCursor].rate = lbl_8029E4A0;
+                        wizard->slotScale[wizard->slotCursor].rate = 0.4f;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
@@ -1470,11 +1469,11 @@ loop_167:
                             var_r9->scale.target = (f32) 1.0f;
                             var_r9->scale.current = (f32) 1.0f;
                             var_r9->x.target = (f32) var_r3[68].x;
-                            var_r9->x.rate = (f32) lbl_8029E4A0;
+                            var_r9->x.rate = 0.4f;
                             temp_r0_10 = var_r3[68].y;
                             var_r3++;
                             var_r9->y.target = (f32) temp_r0_10;
-                            var_r9->y.rate = (f32) lbl_8029E4A0;
+                            var_r9->y.rate = 0.4f;
                             var_r9++;
                             goto loop_167;
                         }
@@ -1491,9 +1490,9 @@ loop_167:
                             temp_r7_2->scale.target = (f32) 1.0f;
                             temp_r7_2->scale.current = (f32) 1.0f;
                             temp_r7_2->x.target = (f32) temp_r5_7->x;
-                            temp_r7_2->x.rate = (f32) lbl_8029E4A0;
+                            temp_r7_2->x.rate = 0.4f;
                             temp_r7_2->y.target = (f32) temp_r5_7->y;
-                            temp_r7_2->y.rate = (f32) lbl_8029E4A0;
+                            temp_r7_2->y.rate = 0.4f;
                         } else {
                                                         wizard->pickMarkers[wizard->activePlayer][wizard->pickCount - 1] = temp_r5_6 + 1;
                             temp_r5_8 = &g_vsWizardIconPos[temp_r5_6];
@@ -1506,9 +1505,9 @@ loop_167:
                             temp_r6_10->scale.target = (f32) 1.0f;
                             temp_r6_10->scale.current = (f32) 1.0f;
                             temp_r6_10->x.target = (f32) temp_r5_8->x;
-                            temp_r6_10->x.rate = (f32) lbl_8029E4A0;
+                            temp_r6_10->x.rate = 0.4f;
                             temp_r6_10->y.target = (f32) temp_r5_8->y;
-                            temp_r6_10->y.rate = (f32) lbl_8029E4A0;
+                            temp_r6_10->y.rate = 0.4f;
                         }
                         wizard->itemEnabled[temp_r5_6] = wizard->itemEnabled[temp_r5_6] + 1;
                         temp_r3_18 = wizard->pickCount - 1;
@@ -1580,11 +1579,11 @@ loop_167:
                                 temp_r5_10->scale.target = temp_f1_3;
                                 temp_r5_10->scale.current = temp_f1_3;
                                 temp_r5_10->x.target = (f32) g_vsWizardIconPos[68 + wizard->pickCount].x;
-                                temp_r5_10->x.rate = (f32) lbl_8029E4A0;
+                                temp_r5_10->x.rate = 0.4f;
                                 temp_r5_10->y.target = (f32) g_vsWizardIconPos[68 + wizard->pickCount].y;
-                                temp_r5_10->y.rate = (f32) lbl_8029E4A0;
+                                temp_r5_10->y.rate = 0.4f;
                                 temp_r5_10->scale.target = (f32) 1.0f;
-                                temp_r5_10->scale.rate = (f32) lbl_8029E4A0;
+                                temp_r5_10->scale.rate = 0.4f;
                                 temp_r3_21 = wizard->itemEnabled[wizard->gridCursor] - 1;
                                 wizard->itemEnabled[wizard->gridCursor] = temp_r3_21;
                                 if (temp_r3_21 == 0) {
@@ -1604,7 +1603,7 @@ loop_167:
                             if (temp_r0_14 != 0) {
                                 if (0.0f != gridIcons[temp_r0_14].scale.target) {
                                     gridIcons[temp_r0_14].scale.target = 1.0f;
-                                    gridIcons[wizard->gridCursor].scale.rate = lbl_8029E4A0;
+                                    gridIcons[wizard->gridCursor].scale.rate = 0.4f;
                                 }
                                 wizard->gridCursor = (u8) (wizard->gridCursor - 1);
                                 if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
@@ -1622,7 +1621,7 @@ loop_167:
                             if (temp_r0_17 < 0x10U) {
                                 if (0.0f != gridIcons[temp_r0_17].scale.target) {
                                     gridIcons[temp_r0_17].scale.target = 1.0f;
-                                    gridIcons[wizard->gridCursor].scale.rate = lbl_8029E4A0;
+                                    gridIcons[wizard->gridCursor].scale.rate = 0.4f;
                                 }
                                 wizard->gridCursor = (u8) (wizard->gridCursor + 1);
                                 if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
@@ -1640,7 +1639,7 @@ loop_167:
                             if (temp_r0_20 < 0xCU) {
                                 if (0.0f != gridIcons[temp_r0_20].scale.target) {
                                     gridIcons[temp_r0_20].scale.target = 1.0f;
-                                    gridIcons[wizard->gridCursor].scale.rate = lbl_8029E4A0;
+                                    gridIcons[wizard->gridCursor].scale.rate = 0.4f;
                                 }
                                 wizard->gridCursor = (u8) (wizard->gridCursor + 5);
                                 if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
@@ -1659,7 +1658,7 @@ loop_167:
                                 if ((u8) wizard->picks[wizard->activePlayer][0] != 0) {
                                     if (0.0f != gridIcons[temp_r4_11].scale.target) {
                                         gridIcons[temp_r4_11].scale.target = 1.0f;
-                                        gridIcons[wizard->gridCursor].scale.rate = lbl_8029E4A0;
+                                        gridIcons[wizard->gridCursor].scale.rate = 0.4f;
                                     }
                                     wizard->subState = 1U;
                                     wizard->listCursor = (u8) (wizard->pickCount - 1);
@@ -1671,7 +1670,7 @@ loop_167:
                             } else {
                                 if (0.0f != gridIcons[temp_r4_11].scale.target) {
                                     gridIcons[temp_r4_11].scale.target = 1.0f;
-                                    gridIcons[wizard->gridCursor].scale.rate = lbl_8029E4A0;
+                                    gridIcons[wizard->gridCursor].scale.rate = 0.4f;
                                 }
                                 wizard->gridCursor = (u8) (wizard->gridCursor - 5);
                                 if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
@@ -1858,9 +1857,6 @@ s32 StickToPhantomDpad(VsSetupWizard *wizard, s32 slot) {
  * state value is a no-op. State 2's row/column split (`% 5`, `/ 5`) is a
  * real compiler-generated signed-divide-by-5 idiom, not hand-written
  * shift/mask.
- *
- * Remaining gap: the 2 `lfd`s of MWCC's synthesized u8->f32 magic double
- * reference an anonymous pool slot instead of retail's lbl_8029E458.
  */
 void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
     s32 state = wizard->subState;
@@ -1868,15 +1864,15 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
     switch (state) {
     case 1:
         wizard->cursorIcon.x.target = (f32) (wizard->listCursor * 0x3D + 0x14A);
-        wizard->cursorIcon.x.rate = lbl_8029E4A0;
+        wizard->cursorIcon.x.rate = 0.4f;
         wizard->cursorIcon.y.target = 170.0f;
-        wizard->cursorIcon.y.rate = lbl_8029E4A0;
+        wizard->cursorIcon.y.rate = 0.4f;
         return;
     case 2:
         wizard->cursorIcon.x.target = (f32) ((wizard->gridCursor % 5) * 0x69 + 0x82);
-        wizard->cursorIcon.x.rate = lbl_8029E4A0;
+        wizard->cursorIcon.x.rate = 0.4f;
         wizard->cursorIcon.y.target = (f32) ((wizard->gridCursor / 5) * 0x28 + 0xFA);
-        wizard->cursorIcon.y.rate = lbl_8029E4A0;
+        wizard->cursorIcon.y.rate = 0.4f;
         return;
     }
 }
@@ -2418,5 +2414,3 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
     }
 }
 
-/* Defined after its users, which load it as retail does. */
-const f32 lbl_8029E4A0 = 0.4f;
