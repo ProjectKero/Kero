@@ -647,7 +647,7 @@ game/Gashapon.c:
 	.sdata2     start:0x8029E020 end:0x8029E0E0
 
 game/sweep_data/sweep_data_8016C938.c:
-	.data       start:0x8016C938 end:0x8016CCD0
+	.data       start:0x8016C938 end:0x8016C9B0
 
 game/ProximityGadget.c:
 	.text       start:0x80073530 end:0x80074144
@@ -677,6 +677,7 @@ game/SetActorExtraDataByteField0x27.c:
 
 game/ScorecardStateUpdate.c:
 	.text       start:0x800749B0 end:0x80074C78
+	.data       start:0x8016C9B0 end:0x8016CCD0
 
 game/Scorecard.c:
 	.text       start:0x80074C78 end:0x800767B8
