@@ -42,7 +42,6 @@
 #include "game/TickScorecardState.h"
 #include "game/sweep_80060BAC.h"
 #include "game/sweep_data/sweep_data_80143640.h"
-#include "game/sweep_data/sweep_data_8016A5F8.h"
 #include "game/AttractMode.h"
 
 

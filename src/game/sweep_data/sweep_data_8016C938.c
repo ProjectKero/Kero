@@ -74,7 +74,6 @@ extern char kKingCroakyFrogNameJp[];
 extern char kKingCroakyFrogBioJp[];
 extern char kPigStyFrogNameJp[];
 extern char kPigStyFrogBioJp[];
-#include "game/sweep_data/sweep_data_8016A5F8.h"
 #include "game/UpdateVsSetupWizard.h"
 #include "game/SetupStrokePlayAimTurnState.h"
 #include "game/AttractMode.h"

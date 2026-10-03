@@ -1,52 +1,12 @@
 /* The part of the 0x8016A5F8-0x8016F3C0 .data span that follows
    game/DrawBillboardNumber.c's tables; see sweep_data_8016A5F8.c for how
-   these objects were recovered. */
+   these objects were recovered. The results screen's tables that used to
+   follow g_fontBindingDesc here belong to game/Results.c. */
 
-#include "game/CornerShot.h"
-#include "game/DrawItemListSetup.h"
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
-#include "game/LanguageStringTables.h"
-#include "game/DrawQuad.h"
-#include "game/DrawFloatUvRectQuad.h"
-#include "game/SaveSlotSelectDraw.h"
-#include "game/ShopMenuGrid.h"
-#include "game/UpdateSuddenDeathThrowResult.h"
-#include "game/TryClaimFlaggedSlot.h"
-#include "game/TryClaimFlaggedSlot2.h"
-#include "game/TickActorCode1CParts.h"
-#include "game/TickActorCode20.h"
-#include "game/sweep_data/TickGadget.h"
-#include "game/TickActorCode22.h"
-#include "game/ResultsPhases.h"
-#include "game/UpdateResultsLeavePhase.h"
-#include "game/RunGashaponFrames.h"
-#include "game/TickActorCode2E.h"
-#include "game/TickActorCode28.h"
-#include "game/TickLandingBonusBalloon.h"
-#include "game/JpTitlePhases.h"
-#include "game/ParticleEffectPresets.h"
-#include "game/TickActorCode39.h"
-#include "game/TickActorCode3B.h"
-#include "game/TickActorCode3A.h"
-#include "game/UpdateStrokePlayTransitionPhase.h"
-#include "game/UpdateStrokePlayCameraPhase.h"
-#include "game/UpdateStrokePlayDialogPhase.h"
-#include "game/AdvanceStrokePlayTurn.h"
-#include "game/DispatchStrokePlayAimReaction.h"
-#include "game/UpdateStrokePlayPowerPhase.h"
-#include "game/SetupStrokePlayTurnState.h"
-#include "game/AutoAdvanceStrokePlayThrowResult.h"
-#include "game/UpdateAttractModeTransitionPhase.h"
-#include "game/TickScorecardState.h"
-#include "game/sweep_80060BAC.h"
-#include "game/sweep_data/sweep_data_80143640.h"
+#include "game/DrawItemListSetup.h"
 
 #pragma force_active on
-
-#include "game/sweep_data/sweep_data_8016A5F8.h"
-#include "game/sweep/sweep_80070E3C.h"
-#include "game/sweep/sweep_8006FFB4.h"
 
 DrawItemListDesc g_fontBindingDesc = {
     {0xFFFFFFFF},
@@ -60,95 +20,3 @@ DrawItemListDesc g_fontBindingDesc = {
     0,
     {4, 2, 3, 1, 4, 2, 3, 1, -1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
 };
-
-/* struct { f32 a, b; }[0xA]: field-level shape RE-DERIVED by re-running the
- * accessor search with a full-.text find_address_taken_refs sweep (the
- * u8-flag/pointer/f32-56/64 reading in the older comment above this one
- * conflated a DIFFERENT function's stack offsets with this object's own
- * layout - superseded here). Real disasm at game/GameStates.c's
- * InitResultsState (still asm, not yet decompiled to C, but the
- * symbol name itself is already real per symbols.txt), 0x80071944-
- * 0x80071964: `slwi r5,r0,3` (index*8 - real 8-byte stride) then
- * `lfs f0,0(r4)` / `lfs f0,4(r4)` copy both floats out of the indexed
- * record into a destination struct's own fields. Field b reads as 0.0 in
- * every one of the 10 retail records - real content, not a placeholder;
- * evidently unused/reserved for this record set. g_resultsPlacePositions below is the
- * same struct shape via a different accessor. */
-struct {
-    f32 a, b;
-} g_resultsLayoutPoints[0xA] = {
-    { -1.60000002f, 0.0f },
-    { 1.60000002f, 0.0f },
-    { -2.0f, 0.0f },
-    { 0.0f, 0.0f },
-    { 2.0f, 0.0f },
-    { -2.0f, 0.0f },
-    { -0.699999988f, 0.0f },
-    { 0.699999988f, 0.0f },
-    { 2.0f, 0.0f },
-    { -0.699999988f, 0.0f },
-};
-
-/* struct { f32 a, b; }[9]: same struct shape as g_resultsLayoutPoints above (see
- * that table's own comment for the general pattern) - confirmed via real
- * disasm at AssignResultsPlaceScaleRecords, two independent sites (0x8006fde0-0x8006fe1c and
- * 0x8006fe40-0x8006fe88), both computing `index*8` (`slwi r0,r0,3`) then
- * `lfs f1,0(r4)` / `lfs f2,4(r4)` and forwarding both floats as args to the
- * same still-undecompiled callee (0x800a20cc). */
-ResultsPlacePosition g_resultsPlacePositions[9] = {
-    { 148.0f, 118.0f },
-    { 480.0f, 118.0f },
-    { 88.0f, 118.0f },
-    { 320.0f, 118.0f },
-    { 540.0f, 118.0f },
-    { 88.0f, 118.0f },
-    { 240.0f, 118.0f },
-    { 400.0f, 118.0f },
-    { 560.0f, 118.0f },
-};
-
-/* 20-entry flat byte lookup: field-level role confirmed via real disasm at
- * InitResultsState (0x80071a74-0x80071a98) - a state/type byte read
- * from another struct is used to `lbzx` (byte-indexed, stride 1) into this
- * table, and the resulting byte is shifted left 3 (`slwi r0,r29,3`) to
- * index a SEPARATE stride-8 pointer/data table at 0x801677F8 (inside
- * game/ActorInitValueHandlers.c's claimed .data range). Same exact
- * code shape as g_strokePlayCharacterPicks later in this file (same remap-table family,
- * different state's own remap contents) - genuinely a flat table, no
- * further struct shape. */
-u8 g_resultsCostumes[0x14] = {
-    0x08,0x09,0x13,0x0A,0x0A,0x0B,0x0B,0x0E,0x0E,0x0C,0x0D,0x10,0x10,0x11,0x11,0x0F,
-    0x0F,0x12,0x16,0x17,
-};
-
-/* The results screen's phases, indexed by ResultsScreenContext.phase
- * (UpdateResultsState). */
-ResultsPhaseHandler g_resultsPhaseHandlers[8] = {
-    UpdateResultsLeavePhase,
-    ResultsIdlePhase,
-    UpdateResultsFadeOutPhase,
-    UpdateResultsDigitRevealPhase,
-    UpdateResultsDigitRollPhase,
-    UpdateResultsTallyPhase,
-    UpdateResultsPopupPhase,
-    UpdateResultsMoneyCountPhase,
-};
-
-/* Accessor search done: real callers found (disasm) - Z_Malloc,
- * Z_Free, InflateBuffer, SpawnSceneModel, SetAnimChannelNodeFlag - a real
- * compressed-resource-load descriptor (InflateBuffer is this project's
- * confirmed real zlib decompressor entry point). Confirmed real fields:
- * u8 at offsets 1/2, a 4-byte pointer/word at offset 16, u8 at offset 23,
- * u16 at offset 24, f32 at offsets 36/48/68/72 - a plausible "heap alloc +
- * inflate + init" parameter block, but the full record shape isn't
- * confirmed. Left opaque. */
-u8 g_characterModelParts[0x3C] = {
-    0x00,0xFF,0xFF,0x01,0xFF,0xFF,0x02,0xFF,0xFF,0x03,0xFF,0xFF,0x04,0xFF,0xFF,0x05,
-    0xFF,0xFF,0x06,0xFF,0xFF,0x07,0xFF,0xFF,0x08,0xFF,0xFF,0x09,0xFF,0xFF,0x0A,0x14,
-    0x15,0x0B,0xFF,0xFF,0x0C,0xFF,0xFF,0x0D,0x16,0xFF,0x0E,0x16,0xFF,0x0F,0xFF,0xFF,
-    0x10,0xFF,0xFF,0x11,0xFF,0xFF,0x12,0xFF,0xFF,0x13,0xFF,0xFF,
-};
-
-/* The award picture's rectangle on the results screen (drawn from the second
- * texture, texCache[1]). */
-TexturedRect g_resultsAwardRect = { 37, 74, 133, 106, 0, 12288, 12288, 16384 };

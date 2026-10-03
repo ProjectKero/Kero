@@ -84,7 +84,6 @@ extern char kSebastianItemNameJp[];
 extern char kSebastianItemDescJp[];
 extern char kSluggerItemNameJp[];
 extern char kSluggerItemDescJp[];
-#include "game/sweep_data/sweep_data_8016A5F8.h"
 #include "game/sweep/sweep_80070E3C.h"
 #include "game/sweep/sweep_8006FFB4.h"
 

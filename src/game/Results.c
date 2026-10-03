@@ -16,7 +16,6 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawScaleRecordBanner.h"
 #include "game/sweep/IsScaleRecordActive.h"
-#include "game/sweep_data/sweep_data_8016A5F8.h"
 #include "m2c_macros.h"
 #include "game/SetResultsWidgetText.h"
 #include "game/WidgetRecord.h"
@@ -50,7 +49,7 @@
  * it.
  *
  * Slot 8 (last entry) of the 8-entry function-pointer table `g_resultsPhaseHandlers`
- * in game/sweep_data/sweep_data_8016A5F8.c, alongside UpdateResultsLeavePhase/
+ * (defined below), alongside UpdateResultsLeavePhase/
  * ResultsIdlePhase (game/sweep/sweep_80070E3C.c, already landed as a real
  * no-op stub)/fn_80070D68/fn_80070978/fn_80070740/fn_80070340/
  * fn_80070068 - a per-state dispatch table, real signature here is
@@ -156,41 +155,159 @@ u8 gap_05_8016C624_data[0x4] = {0};
 
 
 
-extern u8 g_characterModelParts[0x3C]; /* see game/sweep_data/sweep_data_8016A5F8.c's own comment - only the
-                                 * first 0x3C bytes (20 rows of 3 signed part-id bytes, -1/0xFF
-                                 * terminated) are used by this function */
-
-
 extern u32 g_characterPartAnims[6]; /* see game/sweep_data/sweep_data_801696EC.c - really a 24-byte table,
                                 byte-indexed here by part id; 0xFF is a per-part "no anim channel"
                                 sentinel */
 
+/* The characters' floor spots: two players start at row 0, three at 2, four
+ * at 5 and one at 9. */
+ResultsLayoutPoint g_resultsLayoutPoints[10] = {
+    { -1.6f, 0.0f },
+    { 1.6f, 0.0f },
+    { -2.0f, 0.0f },
+    { 0.0f, 0.0f },
+    { 2.0f, 0.0f },
+    { -2.0f, 0.0f },
+    { -0.7f, 0.0f },
+    { 0.7f, 0.0f },
+    { 2.0f, 0.0f },
+    { -0.7f, 0.0f },
+};
 
+/* Where each place's award banner is anchored (AssignResultsPlaceScaleRecords). */
+ResultsPlacePosition g_resultsPlacePositions[9] = {
+    { 148.0f, 118.0f },
+    { 480.0f, 118.0f },
+    { 88.0f, 118.0f },
+    { 320.0f, 118.0f },
+    { 540.0f, 118.0f },
+    { 88.0f, 118.0f },
+    { 240.0f, 118.0f },
+    { 400.0f, 118.0f },
+    { 560.0f, 118.0f },
+};
 
+u8 g_resultsCostumes[CHARACTER_COUNT] = {
+    0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E, 0x0E, 0x0C,
+    0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F, 0x0F, 0x12, 0x16, 0x17,
+};
 
+/* The results screen's phases, indexed by ResultsScreenContext.phase
+ * (UpdateResultsState). */
+ResultsPhaseHandler g_resultsPhaseHandlers[8] = {
+    UpdateResultsLeavePhase,
+    ResultsIdlePhase,
+    UpdateResultsFadeOutPhase,
+    UpdateResultsDigitRevealPhase,
+    UpdateResultsDigitRollPhase,
+    UpdateResultsTallyPhase,
+    UpdateResultsPopupPhase,
+    UpdateResultsMoneyCountPhase,
+};
 
+s8 g_characterModelParts[CHARACTER_COUNT][3] = {
+    { 0, -1, -1 },   /* CHARACTER_SCOOTER */
+    { 1, -1, -1 },   /* CHARACTER_PICWICK */
+    { 2, -1, -1 },   /* CHARACTER_SLUGGY */
+    { 3, -1, -1 },   /* CHARACTER_PAN_PAN_1 */
+    { 4, -1, -1 },   /* CHARACTER_PAN_PAN_2 */
+    { 5, -1, -1 },   /* CHARACTER_TIPPI_1 */
+    { 6, -1, -1 },   /* CHARACTER_TIPPI_2 */
+    { 7, -1, -1 },   /* CHARACTER_LUNK_1 */
+    { 8, -1, -1 },   /* CHARACTER_LUNK_2 */
+    { 9, -1, -1 },   /* CHARACTER_PAPPY */
+    { 10, 20, 21 },  /* CHARACTER_PEPE_PAPPY_PAPOO */
+    { 11, -1, -1 },  /* CHARACTER_WADDLELOT_1 */
+    { 12, -1, -1 },  /* CHARACTER_WADDLELOT_2 */
+    { 13, 22, -1 },  /* CHARACTER_SPARKY_WHOOSH_1 */
+    { 14, 22, -1 },  /* CHARACTER_SPARKY_WHOOSH_2 */
+    { 15, -1, -1 },  /* CHARACTER_KOSMO_1 */
+    { 16, -1, -1 },  /* CHARACTER_KOSMO_2 */
+    { 17, -1, -1 },  /* CHARACTER_GUMBAH_GOO */
+    { 18, -1, -1 },  /* CHARACTER_KING_HIPPITY_HOP */
+    { 19, -1, -1 },  /* CHARACTER_CAPTAIN_OINKA */
+};
 
+TexturedRect g_resultsAwardRect = { 37, 74, 133, 106, 0, 12288, 12288, 16384 };
 
-/* The 8-entry per-substate dispatch table for GAME_STATE_RESULTS (see
- * game/sweep_data/sweep_data_8016A5F8.c's own `g_resultsPhaseHandlers` definition) -
- * same "claim a substate handler by a small state-index byte" family as
- * Champion/Attract Mode/Stroke Play's own per-mode dispatch tables
- * (`g_championStateHandlers`/`g_strokePlayPhaseHandlers`/`g_attractModePhaseHandlers`), but scoped to the
- * results/ranking screen's own substates (not identified per entry yet). */
+TexturedRect g_resultsRects[16] = {
+    { 70, 40, 570, 80, 0, 9557, 16000, 11264 },             /* 0: banner */
+    { 409, 382, 601, 438, 4096, 11264, 10240, 13653 },      /* 1: money counter */
+    { 494, 401, 510, 421, 10240, 11264, 10752, 12117 },     /* 2: money digit */
+    { 53, 352, 157, 400, 0, 11264, 3328, 13312 },           /* 3: popup row, highlighted */
+    { 53, 352, 157, 400, 0, 13312, 3328, 15360 },           /* 4: popup row */
+    { 0, 0, 192, 80, 10240, 12288, 16384, 15701 },          /* 5: TickResultsQuadWidget's quad */
+    { 152, 403, 184, 443, 0, 0, 1024, 1706 },               /* 6: tally digits, one player */
+    { 31, 403, 63, 443, 0, 0, 1024, 1706 },                 /* 7-8: two players */
+    { 433, 403, 465, 443, 0, 0, 1024, 1706 },
+    { 0, 403, 32, 443, 0, 0, 1024, 1706 },                  /* 9-11: three players */
+    { 248, 403, 280, 443, 0, 0, 1024, 1706 },
+    { 476, 403, 508, 443, 0, 0, 1024, 1706 },
+    { 7, 403, 39, 443, 0, 0, 1024, 1706 },                  /* 12-15: four players */
+    { 149, 403, 181, 443, 0, 0, 1024, 1706 },
+    { 339, 403, 371, 443, 0, 0, 1024, 1706 },
+    { 505, 403, 537, 443, 0, 0, 1024, 1706 },
+};
 
+FloatUvUvCorners g_resultsAwardUvs[6] = {
+    { 0, 1706, 5376, 4778 },
+    { 5376, 1706, 12288, 4778 },
+    { 12288, 1706, 16128, 4778 },
+    { 0, 4778, 4800, 7850 },
+    { 4800, 4778, 9152, 7850 },
+    { 9152, 4778, 13504, 7850 },
+};
 
-extern struct { f32 a, b; } g_resultsLayoutPoints[0xA];
+/**
+ * @note Address: 0x8006EF64
+ * @note Size: 0x170
+ * @note Match: 89.18% (fuzzy)
+ *
+ * The owner hook of the results screen's prompt popup (see
+ * UpdateResultsPopupPhase), which takes over the popup's drawing (op 3): one
+ * backdrop row per item, the highlighted item's row drawn from the lit
+ * rectangle, then the first two items' texts at fixed spots in the lit or plain
+ * colour. Ops 1 and 2 (and anything else) do nothing and let the popup carry
+ * on; drawing reports itself handled.
+ */
+s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
+    switch (op) {
+    case 3: {
+        s32 i;
+        s32 y;
+        PadTriggerPopupItem *item;
 
- /* per-player-count slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
-extern u8 g_resultsCostumes[0x14];  /* costume/state remap table, see that same file's own comment */
-
-
+        BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        ClearVtxDesc(0);
+        SetVtxAttr(0, 9, 1, 1, 3, 0);
+        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+        FlushChannelState();
+        for (i = 0, y = 0, item = record->items; i < record->itemCount; i++, y += 0x28, item++) {
+            if (item->flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+                DrawQuadOffsetY(&g_resultsRects[3], 3, y);
+            } else {
+                DrawQuadOffsetY(&g_resultsRects[4], 3, y);
+            }
+        }
+        SetFontAtlas(0);
+        BindTextTexture(-1);
+        DrawTextLineById(0x4C, 0x16C, record->items[0].text, (record->items[0].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
+        DrawTextLineById(0x51, 0x194, record->items[1].text, (record->items[1].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
+        return 1;
+    }
+    case 2:
+        return 0;
+    default:
+        return 0;
+    }
+}
 
 
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 77.11% (fuzzy)
+ * @note Match: 77.85% (fuzzy)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -206,10 +323,11 @@ extern u8 g_resultsCostumes[0x14];  /* costume/state remap table, see that same 
  *  - the award icons of the players' scale records, then (phase 6, flag 8)
  *    the award picture from the second texture.
  *
- * NonMatching: retail reaches all the results rectangles and award
- * rectangles through one base address (g_resultsLayoutPoints, kept in a stack slot)
- * and holds the address of every field of the tally rectangle in its own
- * callee-saved register (18 of them), which this compile does not.
+ * NonMatching: both compiles reach the results and award rectangles through
+ * one base address (this unit's .data), but retail keeps that base in a
+ * stack slot and holds the address of every field of the tally rectangle in
+ * its own callee-saved register (18 of them), while this compile keeps the
+ * base in r30.
  */
 void DrawResultsScreen(ResultsScreenContext *ctx) {
     s32 player;
@@ -1301,12 +1419,12 @@ s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070E44
  * @note Size: 0x1DC
- * @note Match: 99.44% (fuzzy)
+ * @note Match: 99.52% (fuzzy)
  *
  * Spawns the model actors for `character` into the next slot of the
  * results context's `characterParts`.
  *
- * `g_characterModelParts[character*3 .. +2]` lists up to 3 model ids
+ * `g_characterModelParts[character]` lists up to 3 model ids
  * (negative = stop): most characters are one model, Pepe, Pappy and Papoo
  * (stacked) are three and Sparky & Whoosh two. Each id selects a `g_characterModels`
  * entry, spawned via `SpawnSceneModel`.
@@ -1330,20 +1448,19 @@ s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * (primary) model actor.
  *
  * NonMatching: register allocation only. Retail keeps the parts pointer
- * in r30 and the part offset in r29 (swapped here), and loads partId
- * straight into its own register.
+ * in r30 and the part offset in r29 (swapped here).
  */
 void *SpawnCharacterActor(Character character) {
-    u8 *partPtr;
+    s8 *partPtr;
     void *scene = g_scene;
     void *rec;
     s32 j;
-    s8 partId;
+    s32 partId;
 
-    partPtr = &g_characterModelParts[character * 3];
+    partPtr = g_characterModelParts[character];
 
     for (j = 0; j < 3; j++, partPtr++) {
-        partId = (s8) *partPtr;
+        partId = *partPtr;
 
         if (partId < 0) {
             break;
@@ -2025,8 +2142,8 @@ void InitResultsState(void) {
             Actor *rec = SpawnCharacterActor((u8) rank);
 
             if (rec != NULL) {
-                rec->pos.x = g_resultsLayoutPoints[layoutBase + i].a;
-                rec->pos.z = g_resultsLayoutPoints[layoutBase + i].b;
+                rec->pos.x = g_resultsLayoutPoints[layoutBase + i].x;
+                rec->pos.z = g_resultsLayoutPoints[layoutBase + i].z;
             }
 
             if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {

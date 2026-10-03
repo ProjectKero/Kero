@@ -713,7 +713,6 @@ config.libs = [
             Object(NonMatching, "game/ActorEventVM.c"),
             Object(Matching, "game/sweep_data/sweep_data_8016B698.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016C378.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/sweep_data/sweep_data_8016C5D8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_801733B0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80183BB8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8018BB38.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -1098,7 +1097,6 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_8016E728.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016E850.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/LoadResultsDemoArchive.c"),
-            Object(NonMatching, "game/DrawResultsPromptPopup.c"),  # DrawResultsPromptPopup (0x8006EF64, size 0x170): the results prompt popup's draw hook. First decompile.
             Object(Matching, "game/SetActorExtraDataByteField0x27.c"),
             Object(NonMatching, "game/SeedPreviewTransitionParams.c"),
             Object(NonMatching, "game/ActorCode2F.c"),

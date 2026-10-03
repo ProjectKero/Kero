@@ -23,8 +23,6 @@ typedef struct RawWords8 {
     u32 w[8];
 } RawWords8;
 
-extern u8 g_characterModelParts[0x3C];
-
 /* Section `index` of the demo archive, inflated into a new heap buffer: the
  * archive starts with a table of section offsets, and a section is its
  * decompressed size followed by the deflate stream. The decompressed size
@@ -88,6 +86,7 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
+ * @note Match: 97.91% (fuzzy)
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
@@ -127,7 +126,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                     actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][0] : ctx->characterParts[2][0];
                     extra = actor->extraData;
                     BuildActorSecondSkeleton(actor, data);
-                    if ((s8) g_characterModelParts[extra->modelKind * 3 + 1] >= 0) {
+                    if (g_characterModelParts[extra->modelKind][1] >= 0) {
                         data = InflateArchiveSection(archive, 7, NULL);
                         if (data != NULL) {
                             actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][1] : ctx->characterParts[2][1];
@@ -135,7 +134,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                             BuildActorSecondSkeleton(actor, data);
                         }
                     }
-                    if ((s8) g_characterModelParts[extra->modelKind * 3 + 2] >= 0) {
+                    if (g_characterModelParts[extra->modelKind][2] >= 0) {
                         data = InflateArchiveSection(archive, 8, NULL);
                         if (data != NULL) {
                             actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][2] : ctx->characterParts[2][2];
