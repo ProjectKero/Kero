@@ -167,6 +167,8 @@ typedef struct Actor {
 #define ACTOR_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
                                                   * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
 #define ACTOR_FLAG_HAS_EVENT 0x00800000 /* eventIndex is valid (LoadPoolNodeTree); gates the event dispatch in FinishHitReaction */
+#define ACTOR_FLAG_BOUNDS_DIRTY 0x01000000 /* on a branch: a child moved, so TickCollisionTreeSiblings rebuilds its
+                                          * bounds (FlagParentGroup sets it) */
 #define ACTOR_FLAG_MORPH 0x04000000 /* drawn with DrawMorphShapeNode instead of DrawShapeNode */
 #define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
 #define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */

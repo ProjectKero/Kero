@@ -96,7 +96,7 @@ void FlagParentGroup(Actor *actor) {
     if (node != NULL) {
         s32 state = node->treeState;
         if (state == 2 || state == 9) {
-            node->flags |= 0x01000000;
+            node->flags |= ACTOR_FLAG_BOUNDS_DIRTY;
         }
     }
 }

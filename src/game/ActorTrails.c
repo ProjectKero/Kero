@@ -85,9 +85,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
  * dispatchCallback;` inside a `do {} while` loop, with `type` an `s32`
  * (the `treeState == 2` re-checks are signed compares).
  *
- * Bit flags 0x200 and 0x01000000 are not yet in game/Actor.h's
- * own confirmed-flags list - kept as raw hex pending a confirming
- * caller elsewhere.
+ * Flag 0x200 has no name yet: a node with it skips its update callback.
  */
 void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
     do {
@@ -146,7 +144,7 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
         }
 
     afterMerge:
-        if (type == 2 && (node->flags & 0x01000000)) {
+        if (type == 2 && (node->flags & ACTOR_FLAG_BOUNDS_DIRTY)) {
             node->extentMin.x = FLT_MAX;
             node->extentMin.y = FLT_MAX;
             node->extentMin.z = FLT_MAX;
@@ -154,7 +152,7 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
             node->extentMax.y = -FLT_MAX;
             node->extentMax.z = -FLT_MAX;
             MergeAabbTreeRecursive(node, node->child);
-            node->flags &= ~0x01000000;
+            node->flags &= ~ACTOR_FLAG_BOUNDS_DIRTY;
         }
 
         node = node->next;
@@ -314,7 +312,7 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
     for (sibling = actor->parent; sibling != NULL; sibling = sibling->parent) {
         if (sibling->type == 2) {
             if ((void *) sibling != scene->poolNodeListHead) {
-                sibling->flags |= 0x01000000;
+                sibling->flags |= ACTOR_FLAG_BOUNDS_DIRTY;
             }
             break;
         }
