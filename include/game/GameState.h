@@ -505,7 +505,7 @@ typedef enum GameStateIndex {
                                        * `lbl_801693F4` row table game/DispatchAttractModeAimReaction.c's own per-target-"kind"
                                        * dispatch uses. After this first-frame resolve, the rest of the function
                                        * is a per-frame 31-way switch on the target's own animation-controller
-                                       * state byte (`jumptable_UpdateChampionSwingPhase`) that is a structural TWIN of
+                                       * state byte that is a structural TWIN of
                                        * game/DispatchAttractModeAimReaction.c's own internal 31-entry dispatch (same case
                                        * groupings, same callees) - the real per-target flight/landing-reaction
                                        * step, confirming this "claim/aim/resolve" shape is shared between

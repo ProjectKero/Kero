@@ -3376,7 +3376,7 @@ typedef struct BitFlagByte0x1F {
 } BitFlagByte0x1F;
 /* Real identity axis/basis table (X/Y/Z unit vectors) - confirmed via
  * direct DOL byte read at 0x80166450: {1,0,0},{0,1,0},{0,0,1}, followed
- * by a 4-byte zero pad before the next real symbol (jumptable_80166478). */
+ * by a 4-byte zero pad before SetActorReactionKindAndSwitchAnim's switch table. */
 
 /**
  * @note Address: 0x80028B24

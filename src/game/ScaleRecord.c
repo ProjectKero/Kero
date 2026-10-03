@@ -280,7 +280,7 @@ s32 GetScaleRecordType(ScaleRecord *record) {
  * @note Size: 0x299C
  * @note Match: 100.00% (fuzzy)
  *
- * Rebuilds a ScaleRecord for animation `arg1` (0-25, jumptable_SetScaleRecordType):
+ * Rebuilds a ScaleRecord for animation `arg1` (0-25):
  * for each recognized type it zero-fills the record, seeds its scale and
  * offset pairs (per type, some per language via lbl_8014C9A0), and appends
  * a fixed per-(type, language[, arg2]) list of channel sets (5 CurveChannels

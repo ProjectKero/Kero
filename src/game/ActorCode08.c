@@ -194,7 +194,7 @@ s32 PauseEmitterTasks(void *arg0) {
  * for the player to be gone or away again (phases 9 and 0), 7 with event 7. Whenever
  * `grabbed` is set the player is kept in pose 8. Returns 0.
  *
- * NonMatching: register numbering only, plus the retail jump table (jumptable_TickActorCode08).
+ * NonMatching: register numbering only.
  */
 s32 TickActorCode08(Scene *scene, Actor *actor) {
     ActorCode08ExtraData *extra = actor->extraData;

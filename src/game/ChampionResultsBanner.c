@@ -440,7 +440,7 @@ s32 TeardownChampionTexBindingCache(LevelData *level, PadSlot *pad, f32 dt) {
  *
  * `g_championStateHandlers`'s own state 8 - Champion mode's real "results
  * banner" sequencer (called `(ctx, dt)`), dispatched via its own internal
- * 8-entry jump table (`jumptable_UpdateChampionResultsBannerSequencer`) on phaseFrames. The level's
+ * 8-way switch on phaseFrames. The level's
  * bannerTexCache (a ChampionBanner, built in state 0) is read once at
  * entry, as retail does.
  *
@@ -465,22 +465,14 @@ s32 TeardownChampionTexBindingCache(LevelData *level, PadSlot *pad, f32 dt) {
  *   call (2nd arg literal 0, not the state-3 computation) before
  *   freeing both scratch buffers and returning 0xA.
  *
- * Ground-truth disasm only (m2c can't process this function - its own
- * internal jump table isn't representable as a raw unclaimed-blob data
- * reference since `jumptable_UpdateChampionResultsBannerSequencer` is already a landed C array).
+ * Ground-truth disasm only.
  * `ctx->5F0`'s own sub-record shape kept as raw offset casts (real field
  * layout not independently confirmed), matching this cluster's
  * convention.
  *
  * NonMatching, 72.4% fuzzy match (our compile 688 bytes vs retail's real
- * 724) - a large first-pass landing, not chased to byte parity. Part of
- * the gap is the already-accepted "anonymous vs named jump table" class
- * documented elsewhere in this project (this function's own `switch`
- * compiles to a fresh private jump table rather than reusing the shared
- * `jumptable_UpdateChampionResultsBannerSequencer` symbol, even though the case targets are
- * identical); the rest is real register pressure from this function's
- * own size/local-variable count, not chased further given the function's
- * scale.
+ * 724) - a large first-pass landing, not chased to byte parity: register
+ * pressure from this function's size and local count.
  */
 s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) level;

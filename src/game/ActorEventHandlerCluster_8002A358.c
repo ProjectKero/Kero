@@ -116,10 +116,8 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * own +0x96 flag bit / +0x2 ring-buffer cursor, zeroes its own +0x4..+0x93
  * block via `memset`, then sets `g_pendingPlayMode = (lbl_8029C156 != 0) ? 2 :
  * 0` (LogoState.c's own Attract-Mode/Stroke-Play/Champion selector - 2 =
- * Stroke Play). If `lbl_8029C156 <= 10`, dispatches through an 11-entry
- * jump table (`jumptable_80167D18`, 0..10 - the real named data symbol,
- * already claimed/verified in game/sweep_data/sweep_data_80167448.c) that
- * just picks +0x94's value (0 or 1) and a local `flag` (1 for cases 0-7, 0
+ * Stroke Play). If `lbl_8029C156 <= 10`, switches (0..10) to
+ * pick +0x94's value (0 or 1) and a local `flag` (1 for cases 0-7, 0
  * for cases 8-10) - +0x95 is always 2 regardless of case. `flag` is left
  * genuinely uninitialized (a stale caller-saved r31) when
  * `lbl_8029C156 > 10` - a real retail quirk, not an m2c artifact, kept
@@ -155,13 +153,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * (`stateId`/`one`/`negOne`/`five`/`zero`) as its own local, declared in
  * the same order retail's disasm shows each value first computed, which
  * closed the 11 switch cases' own `flag`-register mismatch outright.
- * The switch's own jump table now resolves to retail's real named
- * `jumptable_80167D18`
- * (fixed 2026-09-24 - see kero_switch_jumptable_ceiling_is_fixable
- * memory; this file's own jump table sits in its own claimed splits.txt
- * sub-range, physically split out of
- * game/sweep_data/sweep_data_80167448.c), closing 2 of the previously-65
- * real diffs (now 63). Remaining gap is a wholesale
+ * Remaining gap is a wholesale
  * register-color swap through the entire shared tail (same instruction
  * shape/order throughout, only physical register numbers differ) rooted
  * in retail using a 3rd callee-saved register (r29, for
@@ -383,8 +375,8 @@ void OpCheckMusicEnabled(ActorEventRecord *dest, void *stack) {
     dest->result = (g_currentSaveSlot->bgmVolume != 0);
 }
 
-/* Real 4-byte zero gap right after OpStartChampionOrStrokePlayPreset's own
- * switch-synthesized jumptable_80167D18 - absorbed into this file's own
+/* Real 4-byte zero gap right after OpStartChampionOrStrokePlayPreset's
+ * switch table - absorbed into this file's own
  * claimed range (instead of the following sweep_data_80167448_2.c) so
  * that split boundary lands on an 8-byte-aligned address (0x80167D48),
  * per configure.py's own top-of-file note on the "Matching unit whose

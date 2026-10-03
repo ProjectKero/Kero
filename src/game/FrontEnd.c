@@ -1139,7 +1139,7 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
  * (`elapsedSeconds`) - this is the confirmed source of the continuous
  * sinusoidal "Press Start" pulse the user remembered: this phase's own
  * still-unported DRAW routine (case 2 of UpdateFrontEndState's
- * `jumptable_UpdateFrontEndState` draw dispatch, .text:0x80024FD8-0x80025134) computes
+ * draw switch, .text:0x80024FD8-0x80025134) computes
  * `0.05f * sin(2.0f * promptScale) + 1.0f` every single
  * frame (no gating condition at all, unlike the analogous one-shot
  * computation in the main-menu's own draw case) and uses it to scale a

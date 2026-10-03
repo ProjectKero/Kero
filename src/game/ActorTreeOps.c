@@ -214,11 +214,8 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
  *
  * The actor system's generic allocator (see game/ActorSpawnQueue.c for
  * the same g_scene "scene" global - this pulls from its
- * +0x48 pool via AllocActorSlot). `type` selects a jump table entry
- * (jumptable_8024FD40, its own claimed range in this file's splits.txt
- * entry - physically split out of game/sweep_data/sweep_data_8024B138.c,
- * 11 slots for type values 3-13; anything outside that range returns
- * NULL immediately) that decides a per-type "extra data" size to attach
+ * +0x48 pool via AllocActorSlot). A switch on `type`
+ * (3-13; anything else returns NULL immediately) decides a per-type "extra data" size to attach
  * via AllocExtraBuffer: 0 for most types, a fixed 0x120 for type 8, a
  * dynamic value from GetActorType13ExtraDataSize() (always 0x84 in this build) for type
  * 13, or an outright NULL return for types 7/9/11/12 (valid range, but
@@ -393,10 +390,6 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * @note Address: 0x800B1C58
  * @note Size: 0x130
  * @note Match: 96.05% (fuzzy)
- * (jump table now resolves to the real named `jumptable_8024FD6C` via
- * this file's own claimed splits.txt range - see
- * kero_switch_jumptable_ceiling_is_fixable memory - leaving only the
- * register tie-break below)
  *
  * The shared pool-node release hook: registered via
  * game/InitScene.c's `SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook)`,
@@ -407,13 +400,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * placeholder this file's header previously declared). Switches on the
  * node's own +0x16 "actor type" byte (the SAME byte
  * game/ReleaseActorPoolNode.c and game/ReleasePoolNode.c's own
- * ReleasePoolNode already inspect) via a real
- * jumptable_8024FD6C-dispatching `switch` (same proven pattern as
- * game/ActorTree.c's own jumptable_8024FD40 switch - MWCC's own
- * compiler-synthesized table, not a hand-claimed one; sweep_data's
- * already-landed `jumptable_8024FD6C` array, expressed as
- * `PoolNodeReleaseHook + offset` entries, is independent confirmation of every
- * case target address used here) to run per-actor-kind teardown of
+ * ReleasePoolNode already inspect) to run per-actor-kind teardown of
  * whatever sub-resources that kind owns, before the generic +0x74 free:
  *  - type 3 or 0xC: if flag bit 0x04000000 of +0x10 is set, frees (and
  *    clears) +0x74's own +0xC sub-buffer.

@@ -135,8 +135,6 @@ s32 HitActorCode3A(Actor *target, Actor *mover, Vec *moverPos) {
  * waypoint back before the first (state 7); 7 steps `cur` and `next` along
  * the waypoints (wrapping), works out the carry time from the distance, moves
  * the gadget to the waypoint and goes back to state 0.
- *
- * NonMatching: only its jump table (jumptable_TickActorCode3A, retail's data in sweep_data) and the (f32) int conversion constant (lbl_8029E870, in the unit's shared pool) differ; the code is byte-identical.
  */
 void TickActorCode3A(Scene *scene, Actor *actor) {
     PlainMtx44 turn;

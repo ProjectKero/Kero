@@ -7,10 +7,7 @@
  * @note Size: 0xD8
  * @note Match: 100% (fuzzy)
  *
- * Dispatches on `kind` (0-6, anything else no-ops) via a 7-entry jump
- * table (`jumptable_80166478`, its own claimed range in this file's
- * splits.txt entry - physically split out of game/GameStates.c, see
- * that file's own top comment). Always caches `kind` into
+ * Dispatches on `kind` (0-6, anything else no-ops) in a switch. Always caches `kind` into
  * `actor->extraData`'s own +0x7A "state byte" (see
  * game/ForwardExtraDataStateByte0x7A.c) and sets bit 0x800 on its own +0
  * flags word first. Cases 0/1 clear bit 0x40000000 of that same +0

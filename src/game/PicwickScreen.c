@@ -519,11 +519,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * - the winner, 9372 bytes (~2340 instructions), the largest remaining
  * unclaimed function in the game at the time.
  *
- * NOT a fresh, unidentified function: game/sweep_data/sweep_data_8016A5F8.c's
- * own `jumptable_UpdatePicwickMenuGrid` comment already named this address ("the same
- * large fn_8005B898/DrawPicwickScreenFrame-area 'Picwick' state functions") while
- * documenting a DIFFERENT table, and game/PicwickState_2.c's
- * `UpdatePicwickState` independently confirms the call chain: it
+ * game/PicwickState_2.c's `UpdatePicwickState` confirms the call chain: it
  * forwards to `UpdatePicwickScreenFrame(g_picwickState, arg)` (game/UpdatePicwickScreenFrame.c, now
  * decompiled - the real outer per-catch-up-frame pad-polling loop), which
  * in turn calls `fn_8005B898(ctx, ctx->pad0)` once per frame - this
@@ -534,9 +530,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  *
  * Dispatches on `state`'s own mode byte (+0x7DF, set to 1 by
  * game/PicwickState.c's InitPicwickState) through the SAME real
- * 7-entry jump table (`jumptable_UpdatePicwickMenuGrid`, already independently landed
- * in game/sweep_data/sweep_data_8016A5F8.c) that function's own comment
- * names: mode 0 is idle (jump target is literally this function's own
+ * 7-way switch: mode 0 is idle (jump target is literally this function's own
  * shared "do nothing, return" tail - confirmed via the jump table's own
  * `fn_8005B898 + 0x247C` entry landing exactly on that block), mode 1 is
  * the top-level tab bar (PAD_BUTTON_LEFT/RIGHT move a 0-2 tab highlight
@@ -1187,12 +1181,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 PlayUISound(0x17C);
                 return;
             }
-            /* A 2nd, distinct PAD_BUTTON_UP handler (confirmed via m2c
-             * re-decompile against a synthetic jumptable_UpdatePicwickMenuGrid stand-in,
-             * since that data is now claimed elsewhere as real C and no
-             * longer available as a raw auto-blob for m2c's usual cross-
-             * object jtbl lookup) - completely missing from this file
-             * before. UP is tested a SECOND time (independent of the
+            /* A 2nd, distinct PAD_BUTTON_UP handler. UP is tested a SECOND time (independent of the
              * bulk-reset block above, which only fires when idx<5): with
              * idx>4, it "scroll up by one page of 5" (idx-5), snapping to
              * 0xE specifically when idx was already at the max (0x11) -

@@ -141,7 +141,7 @@ s32 HitActorCode2E(Actor *target, Actor *mover, Vec *moverPos) {
  * raises flag 4 on all six parts again, clears flag 2 and the byte at +0x26
  * and goes back to state 0.
  *
- * NonMatching: its jump table is retail's (jumptable_TickActorCode2E, in sweep_data_8016C628), and in state 6 retail loads the timer and 1.0f in a different order.
+ * NonMatching: in state 6 retail loads the timer and 1.0f in a different order.
  */
 void TickActorCode2E(Scene *scene, Actor *actor) {
     GadgetHandoffContext *ctx = actor->extraData;

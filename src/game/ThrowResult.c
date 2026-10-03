@@ -216,21 +216,11 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  *
  * `sub` is the level's ThrowResultScreen (LevelData+0x808). Confirmed via
  * m2c (build/GKREB2/asm/auto_01_80069BE0_text.s) + ground-truth disasm
- * of both internal jump tables (`jumptable_UpdateSuddenDeathThrowResult`/`jumptable_UpdateSuddenDeathThrowResult_2`); NonMatching, first cut - not
+ * of both internal switches; NonMatching, first cut - not
  * chased to byte-exact given the size of this function.
  *
- * INVESTIGATED 2026-09-05/06 (relocation-SET comparison of retail's real
- * disasm vs this compile's own object): `jumptable_UpdateSuddenDeathThrowResult`/
- * `jumptable_UpdateSuddenDeathThrowResult_2` show as "missing" from this compile's own
- * relocations, but they are NOT actually missing - this file's own switch
- * statements for the 2 identical 4-way sound-group dispatches (grouping
- * confirmed correct: {7,9,12,13,16}/{5,10,11,14,17}/{4,6,8}/{15}, matching
- * both real tables' own 14-entry contents index-for-index) DO compile to
- * real jump tables, just MWCC's own per-object anonymous pool labels
- * instead of the specific named symbols dtk assigns retail's already-
- * linked copy - the accepted "static/compiler-synthesized data with no
- * symbols.txt entry" residual class (see kero_raw_bytes_match_two_bugs_fixed
- * memory), not a real bug.
+ * The 2 identical 4-way sound-group switches ({7,9,12,13,16}/{5,10,11,14,17}/
+ * {4,6,8}/{15}) match both retail tables' 14 entries index for index.
  *
  * REINVESTIGATED 2026-09-06 with a real `rawdiff` cross-check (not just
  * the fuzzy score): the earlier claim that 5 blocks were "individually

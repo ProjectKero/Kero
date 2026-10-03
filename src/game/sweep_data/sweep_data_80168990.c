@@ -9,10 +9,7 @@
  * the target is a switch-statement jump table landing mid-function)
  * is a CONFIRMED real R_PPC_ADDR32 relocation extracted directly
  * from decomp-toolkit's own auto-generated reference object for this
- * span (tools/elfutil.py's read_relocations()) - not guessed. Several
- * `jumptable_*` entries are real switch-jump-tables for functions
- * not yet ported to C (their case count/targets are a genuine new
- * data point about those functions' real control flow). Words with
+ * span (tools/elfutil.py's read_relocations()) - not guessed. Words with
  * NO relocation are plain data (verified: not a pointer at that
  * word) - represented as `u32` (portable 32-bit words, correct for
  * any target endianness) since individual field-level semantics for

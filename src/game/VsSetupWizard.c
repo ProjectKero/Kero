@@ -956,7 +956,7 @@ loop_243:
         wizard->frameCount = (u8) (wizard->frameCount + 1);
         wizard->fieldB1A = (u8) (wizard->fieldB1A + 1);
         temp_r0_2 = wizard->phase;
-        switch (temp_r0_2) {                        /* switch 1 - real 7-entry jumptable_UpdateVsSetupWizard (states 0-6); state 0 is a no-op fallthrough to the tail, matching retail's own entry 0 target */
+        switch (temp_r0_2) {                        /* switch 1 - 7-way (states 0-6); state 0 is a no-op fallthrough to the tail, matching retail's own entry 0 target */
         case 0:                                     /* switch 1 */
             break;
         case 1:                                     /* switch 1 */
