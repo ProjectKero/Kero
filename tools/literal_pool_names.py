@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Give address-named literal-pool symbols the compiler's own `@N` names.
+
+    python tools/literal_pool_names.py [--section .sdata2] [--apply]
+
+MWCC names a unit's anonymous constants (float literals, string literals,
+switch tables) `@N`, local to the object. Where symbols.txt still calls one
+of them `lbl_8xxxxxxx`, that slot has no other name, so the real name is the
+`@N` our own build of the unit gives the same slot.
+
+For every unit in splits.txt with a range in the section, this compares the
+section in our src object with retail's (the extracted obj/ object). Only
+when the bytes are identical is the layout trusted: each `lbl_` in the range
+that src/include never mention by name, and that starts where one of our
+local `@N` symbols starts (with the same size), is renamed to that `@N` and
+marked scope:local, like the existing `@N` entries. Without --apply it only
+prints the counts and the units whose pools differ.
+"""
+import os
+import re
+import sys
+import subprocess
+import collections
+
+sys.path.insert(0, os.path.dirname(__file__))
+from elfutil import list_symbols, read_elf_sections, get_str  # noqa: E402
+
+SYMBOLS = 'config/GKREB2/symbols.txt'
+
+
+def unit_ranges(section):
+    out = {}
+    unit = None
+    for line in open('config/GKREB2/splits.txt'):
+        m = re.match(r'^(\S.*\.(?:c|cpp|s)):\s*$', line)
+        if m:
+            unit = m.group(1)
+            continue
+        m = re.match(r'^\s+(\.\w+)\s+start:0x([0-9A-Fa-f]+) end:0x([0-9A-Fa-f]+)', line)
+        if m and unit and m.group(1) == section:
+            out[unit] = (int(m.group(2), 16), int(m.group(3), 16))
+    return out
+
+
+def section_data(path, section):
+    data = open(path, 'rb').read()
+    sections, shstr = read_elf_sections(data)
+    for i, s in enumerate(sections):
+        if get_str(data, s[0], shstr) == section:
+            return data[s[2]:s[2] + s[3]] if s[1] != 8 else bytes(s[3]), i
+    return None, None
+
+
+def main():
+    args = sys.argv[1:]
+    section = args[args.index('--section') + 1] if '--section' in args else '.sdata2'
+    apply = '--apply' in args
+    mentioned = set(subprocess.run(['git', 'grep', '-ohwE', r'lbl_[0-9A-F]{8}', '--', 'src', 'include'],
+                                   capture_output=True, text=True).stdout.split())
+    lbls = {}
+    for line in open(SYMBOLS):
+        m = re.match(r'(lbl_[0-9A-F]{8}) = (\.\w+):0x([0-9A-F]+);.*?size:0x([0-9A-F]+)', line)
+        if m and m.group(2) == section:
+            lbls[int(m.group(3), 16)] = (m.group(1), int(m.group(4), 16))
+    renames = {}
+    differ = []
+    stats = collections.Counter()
+    for unit, (start, end) in sorted(unit_ranges(section).items(), key=lambda x: x[1]):
+        stem = os.path.splitext(unit)[0]
+        src_o = 'build/GKREB2/src/%s.o' % stem
+        obj_o = 'build/GKREB2/obj/%s.o' % stem
+        inside = [a for a in lbls if start <= a < end]
+        if not inside:
+            continue
+        if not (os.path.exists(src_o) and os.path.exists(obj_o)):
+            stats['no object'] += len(inside)
+            continue
+        ours, shndx = section_data(src_o, section)
+        theirs, _ = section_data(obj_o, section)
+        if ours is None or theirs is None or ours != theirs:
+            differ.append((unit, len(inside)))
+            stats['pool differs'] += len(inside)
+            continue
+        locals_ = {}
+        for name, value, size, info, sh, secname in list_symbols(src_o):
+            if sh == shndx and name.startswith('@'):
+                locals_[value] = (name, size)
+        for a in inside:
+            name, size = lbls[a]
+            hit = locals_.get(a - start)
+            if name in mentioned:
+                stats['named in src'] += 1
+            elif hit and hit[1] == size:
+                renames[name] = hit[0]
+                stats['renamed'] += 1
+            else:
+                stats['no @N at slot'] += 1
+    for k, v in stats.most_common():
+        print('%6d  %s' % (v, k))
+    for unit, n in sorted(differ, key=lambda x: -x[1])[:25]:
+        print('  pool differs: %s (%d)' % (unit, n))
+    if apply and renames:
+        out = []
+        for line in open(SYMBOLS):
+            m = re.match(r'(lbl_[0-9A-F]{8})( = .*)$', line.rstrip('\n'))
+            if m and m.group(1) in renames:
+                rest = m.group(2)
+                if 'scope:' not in rest:
+                    rest = re.sub(r'(size:0x[0-9A-Fa-f]+)', r'\1 scope:local', rest, count=1)
+                line = renames[m.group(1)] + rest + '\n'
+            out.append(line)
+        open(SYMBOLS, 'w', newline='\n').writelines(out)
+        print('applied %d' % len(renames))
+
+
+if __name__ == '__main__':
+    main()
