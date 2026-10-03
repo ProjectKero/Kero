@@ -1584,7 +1584,6 @@ extern char lbl_8014C897[];
 extern char lbl_8014C8E3[];
 
 
-extern char kEndingFadeColorEnd[];
 
 extern char kLoadLevelThreadRodata[];
 
