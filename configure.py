@@ -969,7 +969,7 @@ config.libs = [
             Object(Matching, "game/fn_800988C4.c"),
             Object(NonMatching, "game/StartTableSearch.c"),
             Object(Matching, "game/GetActiveWidgetRecordMask.c"),
-            Object(NonMatching, "game/StrokePlayHud.c"),  # its .sdata2 pool is shared with the still-asm fn_80099170
+            Object(NonMatching, "game/StrokePlayHudDraw.c"),
             Object(Matching, "game/ForwardActorResultFromGameStateSaveScreen.c"),
             Object(NonMatching, "game/SaveScreen.c"),
             Object(NonMatching, "game/UpdateEndingState.c"),  # first-time decompile (0x8009F950, size 0x2BC), previously-unclaimed real-named function - GAME_STATE_ENDING (18)'s own Update handler. Found and fixed a dropped-argument bug in its own header (was void(void), real signature is s32(s32 elapsedFrames)). Forwards to still-unclaimed fn_8009FC0C (the ending's own sub-state advance logic), draws up to 3 scrolling name-banner quads via DrawQuadAtCorners/DrawColoredQuadAtCorners gated on the blob's own float fields, and the shared g_screenFadeOverlay/g_fadeState fade overlays. NonMatching, first pass - the per-banner uvRect/position table record layout and render-slot lookup chain's own full field semantics aren't independently understood, real diff count not chased to a tight residual given the size of the 15-function batch this landed alongside.
@@ -1442,8 +1442,6 @@ config.libs = [
             Object(NonMatching, "game/ActorCode37.c"),
             Object(Matching, "game/ResetLinkedActorList.c"),
             Object(NonMatching, "game/fn_80088198.c"),
-            Object(Matching, "game/Nop_8009916C.c"),
-            Object(NonMatching, "game/DrawStrokePlayPopup.c"),
             Object(NonMatching, "game/IsInLocalBox.c"),
             Object(Matching, "game/IsInLocalRadius.c"),
             Object(NonMatching, "game/TickActorCode41.c"),
