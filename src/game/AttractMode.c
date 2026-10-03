@@ -491,34 +491,34 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
 
     if (level->phaseFrames == 0) {
-        *(WidgetRecord **) (ctx + 0x704) = AllocWidgetRecord(0, 0, 0x1E, 4);
-        SetWidgetRecordPivot(*(WidgetRecord **) (ctx + 0x704), lbl_8029E9F8, 0.1f);
-        SetWidgetRecordPosition(*(WidgetRecord **) (ctx + 0x704), 0x140, 0x140);
-        SetWidgetRecordText(*(WidgetRecord **) (ctx + 0x704), lbl_8014C830);
+        level->messageWidget = AllocWidgetRecord(0, 0, 0x1E, 4);
+        SetWidgetRecordPivot(level->messageWidget, lbl_8029E9F8, 0.1f);
+        SetWidgetRecordPosition(level->messageWidget, 0x140, 0x140);
+        SetWidgetRecordText(level->messageWidget, lbl_8014C830);
 
-        *(PadTriggerPopupRecord **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
+        level->popup = AllocPadTriggerPopupRecord();
 
-        if (*(PadTriggerPopupRecord **) (ctx + 0x708) != NULL) {
-            AddPadTriggerPopupItem(*(PadTriggerPopupRecord **) (ctx + 0x708), 0, lbl_80169FF8[language].line1, 8);
-            AddPadTriggerPopupItem(*(PadTriggerPopupRecord **) (ctx + 0x708), 1, lbl_80169FF8[language].line0, 0);
+        if (level->popup != NULL) {
+            AddPadTriggerPopupItem(level->popup, 0, lbl_80169FF8[language].line1, 8);
+            AddPadTriggerPopupItem(level->popup, 1, lbl_80169FF8[language].line0, 0);
         }
 
-        SetPadTriggerPopupPos(*(PadTriggerPopupRecord **) (ctx + 0x708), 0xC4, 0xCC, 1);
-        SetPadTriggerPopupSlidePos(*(PadTriggerPopupRecord **) (ctx + 0x708), -0xC8, 0x14, 1);
+        SetPadTriggerPopupPos(level->popup, 0xC4, 0xCC, 1);
+        SetPadTriggerPopupSlidePos(level->popup, -0xC8, 0x14, 1);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
-        (*(PadTriggerPopupRecord **) (ctx + 0x708))->flags |= 5;
+        (level->popup)->flags |= 5;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     {
         s32 result;
 
-        if (GetPadTriggerPopupResult(*(PadTriggerPopupRecord **) (ctx + 0x708), &result) != 0) {
-            ToggleRecordFlagAndTeardown(*(WidgetRecord **) (ctx + 0x704));
-            *(WidgetRecord **) (ctx + 0x704) = NULL;
-            ReleasePadTriggerPopupRecord(*(PadTriggerPopupRecord **) (ctx + 0x708));
-            *(PadTriggerPopupRecord **) (ctx + 0x708) = NULL;
+        if (GetPadTriggerPopupResult(level->popup, &result) != 0) {
+            ToggleRecordFlagAndTeardown(level->messageWidget);
+            level->messageWidget = NULL;
+            ReleasePadTriggerPopupRecord(level->popup);
+            level->popup = NULL;
             ClearPadSlotFlags(1);
 
             if (result == 1) {
@@ -954,7 +954,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
         if (((u8 *) anim->extraData)[0x7A] != 6) {
             level->field8608 = level->field8608 + dt;
-            if (level->field8608 > 3.0f || IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
+            if (level->field8608 > 3.0f || IsScaleRecordFinished(level->scaleRecord) != 0) {
                 fn_8004F678();
                 return 4;
             }
@@ -991,10 +991,10 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         switch (((u8 *) anim->extraData)[0x7A]) {
         case 1:
             if (IsModelAnimPastMarker(child1) == 1) {
-                *(void **) (ctx + 0x7B0) = Z_Malloc(0x1000);
+                level->snapshots = Z_Malloc(0x1000);
                 level->field802 = 0;
                 level->field800 = 0;
-                *(Actor **) (ctx + 0x294) = anim;
+                level->player = anim;
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & 1) {
                     FireActorMovementEvent(anim, 3);
@@ -1428,13 +1428,13 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             cfg = g_levelTable + (lbl_8029C15C[(s8) lbl_8029BD80] * 0x2C);
         }
 
-        if (*(void **) (ctx + 0x7B0) != NULL) {
-            Z_Free(*(void **) (ctx + 0x7B0));
-            *(void **) (ctx + 0x7B0) = NULL;
+        if (level->snapshots != NULL) {
+            Z_Free(level->snapshots);
+            level->snapshots = NULL;
         }
 
         if (lv->flags & 0x10400000) {
-            SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
+            SetScaleRecordType(level->scaleRecord, 0, 0);
             level->field778 = 6;
             level->field8604 = kRoundDataField0x3CZero;
 
@@ -1943,7 +1943,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
-        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), (1.0f / 30.0f));
+        AccumulateOptionalFloat((f32 *) level->scaleRecord, (1.0f / 30.0f));
         CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
         AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
 
@@ -2244,11 +2244,11 @@ void ExitLevelStateAttractMode(void) {
     }
 
     ForwardToSetDebugFlagByte0x4();
-    ConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
+    ConditionalHeapFree2(level->scaleRecord);
     CopyPlayerCustomization(ctx + 0x808);
 
-    if (*(void **) (ctx + 0x7B0) != NULL) {
-        Z_Free(*(void **) (ctx + 0x7B0));
+    if (level->snapshots != NULL) {
+        Z_Free(level->snapshots);
     }
     if (*(void **) (ctx + 0x480) != NULL) {
         FreeIndexedElementArray(*(void **) (ctx + 0x480));

@@ -552,12 +552,12 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
     }
 
     case 3:
-        SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), (u16) (GetCoursePlanetIndex() + 0x15), 0);
+        SetScaleRecordType(level->scaleRecord, (u16) (GetCoursePlanetIndex() + 0x15), 0);
         level->phaseFrames = (u8) (level->phaseFrames + 1);
         break;
 
     case 4:
-        if (IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
+        if (IsScaleRecordFinished(level->scaleRecord) != 0) {
             level->phaseFrames = (u8) (level->phaseFrames + 1);
         }
         break;
@@ -583,7 +583,7 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
         if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             DestroyWorkerThread(ctx);
             FinishChampionLevelLoad(ctx);
-            SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
+            SetScaleRecordType(level->scaleRecord, 0, 0);
             Z_Free(*(void **) (ctx + 0x5EC));
             Z_Free(*(void **) (ctx + 0x5F0));
             *(void **) (ctx + 0x5F0) = NULL;

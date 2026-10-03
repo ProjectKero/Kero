@@ -1070,9 +1070,9 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
              * function, which is what lets `kind` stay resident in one
              * register (r29 in retail) the entire time instead of
              * needing a second callee-saved register. */
-            *(u32 *) ((u8 *) (*(void **) (ctx + 0x298)) + 0x10) |= 0x20000040;
-            UnlinkPoolNode(*(void **) (ctx + 0x298));
-            LinkPoolNode(NULL, *(void **) (ctx + 0x298));
+            *(u32 *) ((u8 *) (level->partner) + 0x10) |= 0x20000040;
+            UnlinkPoolNode(level->partner);
+            LinkPoolNode(NULL, level->partner);
         }
     }
 
@@ -1189,7 +1189,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
     case 16:
     case 17:
     case4_12:
-        if (RebuildCourseBasis(rec->frog, *(void **) (ctx + 0x298)) != 0) {
+        if (RebuildCourseBasis(rec->frog, level->partner) != 0) {
             /* Same "always re-read fresh" pattern as above - retail
              * reloads `*(ctx+0x298)` independently for each of these
              * uses (confirmed: separate `lwz` at every site, even
@@ -1197,16 +1197,16 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
              * final block below where one load feeds several
              * immediately-following field stores with nothing else in
              * between. */
-            UnlinkPoolNode(*(void **) (ctx + 0x298));
-            LinkPoolNode(rec->frog, *(void **) (ctx + 0x298));
+            UnlinkPoolNode(level->partner);
+            LinkPoolNode(rec->frog, level->partner);
             level->pendingEvent = kind;
             {
                 Actor *slot = g_actorTable[kind + 0x12A];
-                *(u16 *) ((u8 *) (*(void **) (ctx + 0x298)) + 0x14) = slot->param2;
+                *(u16 *) ((u8 *) (level->partner) + 0x14) = slot->param2;
             }
-            *(u32 *) ((u8 *) (*(void **) (ctx + 0x298)) + 0x10) &= 0xDFFFFFBF;
+            *(u32 *) ((u8 *) (level->partner) + 0x10) &= 0xDFFFFFBF;
             {
-                void *node = *(void **) (ctx + 0x298);
+                void *node = level->partner;
                 u16 idx = *(u16 *) ((u8 *) node + 0x14);
                 ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
@@ -2068,7 +2068,7 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
         (ld + level->activePlayer * sizeof(PlayerRecord))[0x16] = 1;
         level->finishedCount = level->finishedCount + 1;
         arg0->field778 = 4;
-        SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 4, 0);
+        SetScaleRecordType(arg0->scaleRecord, 4, 0);
         arg0->phaseTime = 0.0f;
         arg0->phaseFrames = arg0->phaseFrames + 1;
     } else if (arg0->phaseFrames == 1) {
@@ -2079,7 +2079,7 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
+    if (IsScaleRecordFinished(arg0->scaleRecord) != 0) {
         arg0->flags |= 0x10000000;
         return 0;
     }
@@ -2490,33 +2490,33 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
     if (level->phaseFrames == 0) {
         s32 language = GetLanguage();
 
-        *(PadTriggerPopupRecord **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
+        level->popup = AllocPadTriggerPopupRecord();
 
-        if (*(PadTriggerPopupRecord **) (ctx + 0x708) != NULL) {
-            AddPadTriggerPopupItem(*(PadTriggerPopupRecord **) (ctx + 0x708), 0, lbl_80169FC8[language].line1, 0);
-            AddPadTriggerPopupItem(*(PadTriggerPopupRecord **) (ctx + 0x708), 1, lbl_80169FC8[language].line0, 8);
+        if (level->popup != NULL) {
+            AddPadTriggerPopupItem(level->popup, 0, lbl_80169FC8[language].line1, 0);
+            AddPadTriggerPopupItem(level->popup, 1, lbl_80169FC8[language].line0, 8);
         }
 
-        SetPadTriggerPopupPos(*(PadTriggerPopupRecord **) (ctx + 0x708), 0xE0, 0xC4, 1);
-        SetPadTriggerPopupSlidePos(*(PadTriggerPopupRecord **) (ctx + 0x708), 0xDE, 0xC4, 1);
+        SetPadTriggerPopupPos(level->popup, 0xE0, 0xC4, 1);
+        SetPadTriggerPopupSlidePos(level->popup, 0xDE, 0xC4, 1);
 
         {
-            u16 *flags = &(*(PadTriggerPopupRecord **) (ctx + 0x708))->flags;
+            u16 *flags = &(level->popup)->flags;
             *flags = (u16) (*flags & ~0x4005);
         }
-        InitPadTriggerPopupRecord(*(PadTriggerPopupRecord **) (ctx + 0x708), PopupItemListCallback, 0x10, 0);
+        InitPadTriggerPopupRecord(level->popup, PopupItemListCallback, 0x10, 0);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
-        (*(PadTriggerPopupRecord **) (ctx + 0x708))->flags |= 5;
+        (level->popup)->flags |= 5;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     {
         s32 result;
 
-        if (GetPadTriggerPopupResult(*(PadTriggerPopupRecord **) (ctx + 0x708), &result) != 0) {
-            ReleasePadTriggerPopupRecord(*(PadTriggerPopupRecord **) (ctx + 0x708));
-            *(PadTriggerPopupRecord **) (ctx + 0x708) = NULL;
+        if (GetPadTriggerPopupResult(level->popup, &result) != 0) {
+            ReleasePadTriggerPopupRecord(level->popup);
+            level->popup = NULL;
             ClearPadSlotFlags(1);
 
             if (result == 0) {
@@ -3107,7 +3107,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            void *obj = *(void **) (ctx + 0x298);
+            void *obj = level->partner;
             *(s32 *) ((u8 *) obj + 0x10) |= 0x20000000 | 0x40;
         }
         level->pendingEvent = -1;
@@ -4284,10 +4284,10 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
     LevelData *lv = (LevelData *) arg0;
 
     if ((u8) arg0->phaseFrames == 0) {
-        void *tmp = M2C_FIELD(arg0, void **, 0x7B0);
+        void *tmp = arg0->snapshots;
         if (tmp != NULL) {
             Z_Free(tmp);
-            M2C_FIELD(arg0, void **, 0x7B0) = NULL;
+            arg0->snapshots = NULL;
         }
         if ((u8) arg0->finishedCount == (u8) arg0->playerCount) {
             g_nextGameStateIndex = 9;
@@ -4298,7 +4298,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
         if (arg0->flags & 0x10400000) {
             PlayerState *slotRec;
 
-            SetScaleRecordType(M2C_FIELD(arg0, ScaleRecord **, 0x85F4), 0, 0);
+            SetScaleRecordType(arg0->scaleRecord, 0, 0);
             arg0->field778 = 6;
             arg0->field8604 = (f32) 0.0f;
             if (arg0->flags & 0x20) {
@@ -4885,7 +4885,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
-        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), (1.0f / 30.0f));
+        AccumulateOptionalFloat((f32 *) level->scaleRecord, (1.0f / 30.0f));
         AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
     }
 
@@ -5193,11 +5193,11 @@ void ExitLevelState(void) {
     }
 
     ForwardToSetDebugFlagByte0x4();
-    ConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
+    ConditionalHeapFree2(level->scaleRecord);
     CopyPlayerCustomization(ctx + 0x808);
 
-    if (*(void **) (ctx + 0x7B0) != NULL) {
-        Z_Free(*(void **) (ctx + 0x7B0));
+    if (level->snapshots != NULL) {
+        Z_Free(level->snapshots);
     }
     if (*(void **) (ctx + 0x480) != NULL) {
         FreeIndexedElementArray(*(void **) (ctx + 0x480));

@@ -97,12 +97,14 @@ def replacement(name, by_off, off, t, write):
     left alone."""
     f = by_off.get(off)
     if f and not f[2]:
-        ft = norm(f[1])
+        ft = re.sub(r'^struct ', '', norm(f[1]))
         if ft == t:
             return '%s->%s' % (name, f[0]), 'SAME', f
         if ft in INTS and t in INTS and INTS[ft] == INTS[t]:
             return ('%s->%s' % (name, f[0]) if write else '(%s) %s->%s' % (t, name, f[0])), 'SIGN', f
-        if ft == 'void *' and t.endswith('*'):
+        # a void * on either side converts implicitly (and a void * result
+        # used in arithmetic fails to compile rather than miscompiling)
+        if ft.endswith('*') and t.endswith('*') and 'void *' in (ft, t):
             return '%s->%s' % (name, f[0]), 'PTR', f
         if ft == 'Vec' and t == 'f32':
             return '%s->%s.x' % (name, f[0]), 'VEC', f
