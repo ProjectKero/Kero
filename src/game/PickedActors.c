@@ -835,7 +835,7 @@ s32 ResetPickedActorsSettled(void) {
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
- * @note Match: 99.30% (fuzzy)
+ * @note Match: 99.88% (fuzzy)
  *
  * Real signature (see
  * include/game/InitActorCollisionShapeAndLevelExitCallback.h and the
@@ -891,8 +891,7 @@ s32 ResetPickedActorsSettled(void) {
  *
  * A `cached` local reloads g_ringShapeIndex only on the recompute path
  * (retail's skip-branch reuses the pre-comparison register). The last store
- * scales `pi * storedB` by 0.125f in its own statement: retail pools pi
- * ahead of 0.125f, which a single expression doesn't reproduce. Residual:
+ * divides by 8.0f (compiled as * 0.125f, pooled after pi). Residual:
  * register numbering in that fmuls/fmadds chain.
  */
 void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
@@ -942,9 +941,7 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
 
     {
         f32 storedB = *(f32 *) ((u8 *) extra + 0x28);
-        f32 eighthTurn = 3.1415927f * storedB;
 
-        eighthTurn *= 0.125f;
-        *(f32 *) ((u8 *) extra + 0x38) = storedB * 0.25f + eighthTurn;
+        *(f32 *) ((u8 *) extra + 0x38) = storedB * 0.25f + 3.1415927f * storedB / 8.0f;
     }
 }
