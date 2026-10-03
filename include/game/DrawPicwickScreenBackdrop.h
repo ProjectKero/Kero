@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void DrawPicwickScreenBackdrop(void *state);
+struct PicwickScreen;
+
+void DrawPicwickScreenBackdrop(struct PicwickScreen *state);
 
 #endif

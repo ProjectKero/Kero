@@ -25,7 +25,7 @@
  * value.
  */
 void UpdatePicwickState(s32 arg) {
-    void *state = g_picwickState;
+    PicwickScreen *state = g_picwickState;
 
     UpdatePicwickScreenFrame(g_picwickState, arg);
     if (g_frameUpdateSuspended == 0) {

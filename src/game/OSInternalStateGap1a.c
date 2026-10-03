@@ -119,7 +119,7 @@ u8 lbl_8029C0D0[0x8];
 u8 lbl_8029C0CC[0x4];
 f32 lbl_8029C0C8;
 u8 lbl_8029C0C4;
-void *g_picwickState;
+PicwickScreen *g_picwickState;
 f32 g_uvJitterScratch[2];
 s32 lbl_8029C0B4;
 s32 lbl_8029C0B0;  /* size 0x4 */

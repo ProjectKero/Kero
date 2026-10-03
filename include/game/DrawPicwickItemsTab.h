@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void DrawPicwickItemsTab(void *state);
+struct PicwickScreen;
+
+void DrawPicwickItemsTab(struct PicwickScreen *state);
 
 #endif
