@@ -1602,7 +1602,7 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 77.10% (fuzzy)
+ * @note Match: 80.17% (fuzzy)
  *
  * The Shop screen's (game state 5) real `init` entry point -
  * `g_gameStates[GAME_STATE_SHOP].init` (game/GameState.h). Was a
@@ -1695,10 +1695,10 @@ void InitShopState(void) {
 /* TRUE 100% elsewhere, see game/SetScreenFadeOverlayEasingType.c */
 
 
-    SaveSlotData *saveSlot = g_currentSaveSlot;
     Scene *scene = g_scene;
+    SaveSlotData *saveSlot = g_currentSaveSlot;
     ShopState *ctx;
-    void *renderCtx;
+    Actor *hand;
     s32 i;
     u8 unlockStreak;
 
@@ -1712,37 +1712,36 @@ void InitShopState(void) {
     LoadStateScene(scene, &g_stateAssetTable[2], FALSE, NULL);
     InitCatalogDisplay(scene, &ctx->catalog, 2);
 
-    renderCtx = ctx->catalog.hand;
+    hand = ctx->catalog.hand;
     {
-        /* retail loads 0.7f ONCE and reuses the register for all
-         * 3 stores (disasm-confirmed - 1 lfs, not 3). */
-        f32 zero = 0.7f;
+        /* retail loads 0.7f once for all three stores */
+        f32 scale = 0.7f;
 
-        M2C_FIELD(renderCtx, f32 *, 0x68) = zero;
-        M2C_FIELD(renderCtx, f32 *, 0x6C) = zero;
-        M2C_FIELD(renderCtx, f32 *, 0x70) = zero;
+        hand->scale.x = scale;
+        hand->scale.y = scale;
+        hand->scale.z = scale;
     }
-    M2C_FIELD(renderCtx, s32 *, 0x10) = M2C_FIELD(renderCtx, s32 *, 0x10) & 0x9FFFFFBF; /* dead - immediately overwritten below, kept for honest byte-for-byte parity with retail */
-    M2C_FIELD(renderCtx, s32 *, 0x10) = 0x18000000;
-    *M2C_FIELD(renderCtx, s32 **, 0x74) |= 0x40000000;
-    SwitchAnimChannel(renderCtx, 2);
+    hand->flags &= 0x9FFFFFBF; /* overwritten by the next store, as in retail */
+    hand->flags = 0x18000000;
+    ((RenderSlotExtraData *) hand->extraData)->flags |= 0x40000000;
+    SwitchAnimChannel(hand, 2);
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     if (g_actorTable[0] != 0) {
-        u16 count = M2C_FIELD(g_actorTable[0], u16 *, 0x14);
-        ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
+        u16 count = g_actorTable[0]->shapeIndex;
+        ShapeTableEntry *entry = &scene->shapeTable->entries[count];
         ShapeRecord *shape = entry->shape;
         void *texBindingCache = g_renderState.texBindingCache;
-        void *texCacheEntry = GetTextureCacheSlot(texBindingCache, shape->firstPrimitive.textureId);
+        DrawItemList *texCacheEntry = GetTextureCacheSlot(texBindingCache, shape->firstPrimitive.textureId);
         u8 alpha;
 
-        M2C_FIELD(texCacheEntry, f32 *, 0x14) = 0.1f;
-        alpha = (u8) (255.0f * (1.0f - M2C_FIELD(texCacheEntry, f32 *, 0x14)));
-        M2C_FIELD(texCacheEntry, u8 *, 3) = alpha;
-        M2C_FIELD(texCacheEntry, u8 *, 0xF) = alpha;
-        M2C_FIELD(texCacheEntry, u16 *, 0x1C) = (u16) (M2C_FIELD(texCacheEntry, u16 *, 0x1C) | 0x10);
-        M2C_FIELD(M2C_FIELD(texCacheEntry, void **, 0x20), u8 *, 4) = 3;
+        texCacheEntry->transparency = 0.1f;
+        alpha = (u8) (255.0f * (1.0f - texCacheEntry->transparency));
+        texCacheEntry->defaultChanColor.rgba.a = alpha;
+        texCacheEntry->color0C.rgba.a = alpha;
+        texCacheEntry->unk1C |= 0x10;
+        texCacheEntry->items->unk4 = 3;
     }
 
     {
@@ -1767,21 +1766,21 @@ void InitShopState(void) {
     for (i = 0; i < 2; i++) {
         s32 off = i * 10;
 
-        ctx->itemCounts[off + 0] = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 0);
-        ctx->itemCounts[off + 1] = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 1);
-        ctx->itemCounts[off + 2] = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 2);
-        ctx->itemCounts[off + 3] = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 3);
-        ctx->itemCounts[off + 4] = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 4);
-        ctx->itemCounts[off + 5] = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 5);
-        ctx->itemCounts[off + 6] = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 6);
-        ctx->itemCounts[off + 7] = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 7);
-        ctx->itemCounts[off + 8] = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 8);
-        ctx->itemCounts[off + 9] = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 9);
+        ctx->itemCounts[off + 0] = saveSlot->itemCounts[off + 0];
+        ctx->itemCounts[off + 1] = saveSlot->itemCounts[off + 1];
+        ctx->itemCounts[off + 2] = saveSlot->itemCounts[off + 2];
+        ctx->itemCounts[off + 3] = saveSlot->itemCounts[off + 3];
+        ctx->itemCounts[off + 4] = saveSlot->itemCounts[off + 4];
+        ctx->itemCounts[off + 5] = saveSlot->itemCounts[off + 5];
+        ctx->itemCounts[off + 6] = saveSlot->itemCounts[off + 6];
+        ctx->itemCounts[off + 7] = saveSlot->itemCounts[off + 7];
+        ctx->itemCounts[off + 8] = saveSlot->itemCounts[off + 8];
+        ctx->itemCounts[off + 9] = saveSlot->itemCounts[off + 9];
     }
 
     ctx->stockCount = 0;
     for (i = 0; i < 5; i++) {
-        u8 v = M2C_FIELD(saveSlot, u8 *, 0x19 + i);
+        u8 v = saveSlot->stockedItems[i];
 
         if (v != 0) {
             ctx->stock[i] = v - 1;
@@ -1826,7 +1825,7 @@ void InitShopState(void) {
     {
         u8 tab = ctx->tab;
 
-        *(Vec *) ((u8 *) renderCtx + 0x38) = g_shopTabCameraTargets[tab];
+        ctx->catalog.hand->pos = g_shopTabCameraTargets[tab];
     }
 
     ctx->stickRepeatY = 0;
