@@ -66,7 +66,7 @@
 #include "game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1.h"
 #include "game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2.h"
 #include "game/OpAccumulateVec3Field0x38.h"
-#include "game/OpAdvanceSoundEngineByteCountersAndNotify.h"
+#include "game/OpAdvanceKeyProgress.h"
 #include "game/OpAdvanceStateByteAndStorePayload0x150.h"
 #include "game/OpAllocTaskAndApplyExtendedSpawnFields1.h"
 #include "game/OpAllocTaskAndApplyExtendedSpawnFields2.h"
@@ -1000,7 +1000,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpInitTargetLockState, /* 0x2C6 */
     OpSetUnlockRecordFlag1, /* 0x2C7 */
     OpSetUnlockRecordFlag3, /* 0x2C8 */
-    OpAdvanceSoundEngineByteCountersAndNotify, /* 0x2C9 */
+    OpAdvanceKeyProgress, /* 0x2C9 */
     OpForwardStartNewGameSetupWithSeed, /* 0x2CA */
     OpStartChampionOrStrokePlayPreset, /* 0x2CB */
     OpForwardStartNewGameSetup, /* 0x2CC */

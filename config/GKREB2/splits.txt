@@ -118,7 +118,7 @@ game/OpRequestScorecardTransition.c:
 game/RequestScorecardTransition.c:
 	.text       start:0x8002A838 end:0x8002A850
 
-game/OpAdvanceSoundEngineByteCountersAndNotify.c:
+game/OpAdvanceKeyProgress.c:
 	.text       start:0x8002A850 end:0x8002A984
 
 game/SetUnlockRecordFlag3.c:

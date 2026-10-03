@@ -741,7 +741,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_802530E8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/ActorEventHandlers_80025B9C.c"),  # one retail TU: these actor-event handlers share one .sdata2 pool
             Object(Matching, "game/OpRequestScorecardTransition.c"),
-            Object(NonMatching, "game/OpAdvanceSoundEngineByteCountersAndNotify.c"),  # Entry 457 of g_actorEventOpcodeTable: counts+advances g_currentSaveSlot's unk6..unk23 state bytes, calls fn_80026D7C(0x2D) if count>=12. IMPROVED 2026-09-10: was 376 bytes vs retail's 308 (the old "indexed_load_store_plateau" characterization understated a real structural gap - retail hand-unrolls the 15-element loop into 5 groups of 3, not a single 15-trip loop) - now 300 bytes, remaining gap is a real cmpwi-flag-reuse codegen tie-break, see file's own comment.
+            Object(NonMatching, "game/OpAdvanceKeyProgress.c"),  # Entry 457 of g_actorEventOpcodeTable: counts+advances g_currentSaveSlot's unk6..unk23 state bytes, calls fn_80026D7C(0x2D) if count>=12. IMPROVED 2026-09-10: was 376 bytes vs retail's 308 (the old "indexed_load_store_plateau" characterization understated a real structural gap - retail hand-unrolls the 15-element loop into 5 groups of 3, not a single 15-trip loop) - now 300 bytes, remaining gap is a real cmpwi-flag-reuse codegen tie-break, see file's own comment.
             Object(Matching, "game/OpDispatchOneArgByFlag1.c"),
         ],
     },

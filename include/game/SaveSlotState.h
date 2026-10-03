@@ -38,7 +38,7 @@ typedef struct SaveSlotData {
                              * spawns them beside the player's own frog */
     u8 keyProgress[0xF]; /* +0x09 - a per-key byte table, set to 1/3 by
                           * OpSetUnlockRecordFlag1/3 and counted past 2 by
-                          * OpAdvanceSoundEngineByteCountersAndNotify */
+                          * OpAdvanceKeyProgress */
     u8 pad18;
     u8 look[5]; /* +0x19 - the player's customization bytes, copied from its
                  * LevelTransitionPlayer record (+0x71..+0x75) on leaving a level (CopyPlayerCustomization) */
@@ -170,12 +170,12 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     decremented/read back in game/PicwickState.c's exit handler - real
  *     meaning unconfirmed.
  *   +0x6/+0x7/+0x8 (game/ActorEventHandlerCluster_8002A9B4.c's
- *     OpAdvanceSoundEngineByteCountersAndNotify /
+ *     OpAdvanceKeyProgress /
  *     OpCheckSoundEngineKeyCache): a 3-slot "recently used key" cache.
  *   +0x9..+0x17 (15 bytes, same file, plus game/SetUnlockRecordFlag3.c's
  *     OpSetUnlockRecordFlag3/OpSetUnlockRecordFlag1): a per-key
  *     byte table, dynamically indexed - likely bumped 1->2->3 as some
- *     per-key state advances (OpAdvanceSoundEngineByteCountersAndNotify
+ *     per-key state advances (OpAdvanceKeyProgress
  *     counts how many of these exceed 2 and fires UnlockBottleCap(0x2D) at
  *     12).
  *   +0x3B/+0x3C/+0x3D (game/ActorEventHandlerCluster_80026630.c's

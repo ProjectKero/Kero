@@ -469,7 +469,7 @@
 454 OpInitTargetLockState
 455 OpSetUnlockRecordFlag1
 456 OpSetUnlockRecordFlag3
-457 OpAdvanceSoundEngineByteCountersAndNotify
+457 OpAdvanceKeyProgress
 458 OpForwardStartNewGameSetupWithSeed
 459 OpStartChampionOrStrokePlayPreset
 460 OpForwardStartNewGameSetup

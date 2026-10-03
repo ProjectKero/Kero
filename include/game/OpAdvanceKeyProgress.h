@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *stack);
+void OpAdvanceKeyProgress(ActorEventRecord *record, void *stack);
 
 #endif
