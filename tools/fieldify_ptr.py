@@ -208,6 +208,8 @@ def main():
             for typ, name in decls:
                 counts[name] = counts.get(name, 0) + 1
             typed = [(typ, name) for typ, name in decls if counts[name] == 1]
+            retype = []
+            used = set()
             # `u8 *a = (u8 *) b;` with b a typed local, parameter or global:
             # accesses through `a` are accesses of b's fields
             for a, b in re.findall(r'\bu8 \*(\w+) = \(u8 \*\) (\w+);', body):
@@ -227,6 +229,13 @@ def main():
                     local = LOCAL_NAMES.get(t, t[0].lower() + t[1:])
                     if not re.search(r'\b%s\b' % local, params + body):
                         typed.append((t, (a, local, b)))
+            # `void *a = g;` with g a typed global: a void * takes part in
+            # no arithmetic, so giving it g's type changes nothing but the
+            # field names its casts can now use
+            for a, b in re.findall(r'\bvoid \*(\w+) = (\w+);', body):
+                if counts.get(a) == 1 and b in GLOBALS and not re.search(r'(?<![\w*])%s\s*=[^=]' % re.escape(a), body.replace('void *%s = ' % a, '')):
+                    typed.append((GLOBALS[b], a))
+                    retype.append((a, b, GLOBALS[b]))
             # typed global pointers used directly, after the byte views so a
             # view of a global still goes through a typed local (each direct
             # read reloads the global either way)
@@ -259,10 +268,18 @@ def main():
                     if apply and new:
                         edits.append((body_start + m.start(), body_start + m.end(), new))
                         rewritten += 1
+                        used.add(name)
                 if glob_src and rewritten:
                     d = re.search(r'^([ \t]*)u8 \*%s = \(u8 \*\) %s;' % (re.escape(alias), re.escape(glob_src)), body, re.M)
                     edits.append((body_start + d.start(), body_start + d.end(),
                                   '%s%s *%s = %s;\n%su8 *%s = (u8 *) %s;' % (d.group(1), typ, name, glob_src, d.group(1), alias, name)))
+            if apply:
+                body_start = s.index(body, start)
+                for a, b, t in retype:
+                    if a not in used:
+                        continue
+                    d = re.search(r'\bvoid \*%s = %s;' % (re.escape(a), re.escape(b)), body)
+                    edits.append((body_start + d.start(), body_start + d.end(), '%s *%s = %s;' % (t, a, b)))
         if edits:
             for a, b, r in sorted(edits, reverse=True):
                 s = s[:a] + r + s[b:]

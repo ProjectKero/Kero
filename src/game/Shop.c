@@ -1708,7 +1708,7 @@ void InitShopState(void) {
 /* TRUE 100% elsewhere, see game/SetScreenFadeOverlayEasingType.c */
 
 
-    void *saveSlot = g_currentSaveSlot;
+    SaveSlotData *saveSlot = g_currentSaveSlot;
     Scene *scene = g_scene;
     void *ctx;
     void *renderCtx;
@@ -1863,7 +1863,7 @@ void InitShopState(void) {
     }
     M2C_FIELD(ctx, f32 *, 0xB4) = -100.0f;
 
-    M2C_FIELD(ctx, s32 *, 4) = M2C_FIELD(saveSlot, s32 *, 0x70);
+    M2C_FIELD(ctx, s32 *, 4) = saveSlot->money;
     M2C_FIELD(ctx, u8 *, 8) = 1;
     M2C_FIELD(ctx, s16 *, 0xE) = 0x3E8;
     M2C_FIELD(ctx, u8 *, 0xB) = M2C_FIELD(saveSlot, u8 *, 0x1F);

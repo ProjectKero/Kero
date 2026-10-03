@@ -387,7 +387,7 @@ TexturedRect g_picwickBadgeRects[18] = {
  * offset-based comments rather than guessed field names.
  */
 void UpdatePicwickScreenFrame(void *state, s32 frames) {
-    void *saveSlot = g_currentSaveSlot;
+    SaveSlotData *saveSlot = g_currentSaveSlot;
     s32 frame;
     s32 i;
     u8 tab;
@@ -458,7 +458,7 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
             FadeDownPicwickOverlay((u8 *) state + 0x44, (2.0f / 15.0f));
         }
 
-        if (M2C_FIELD(saveSlot, u16 *, 0x3E) & 1) {
+        if (saveSlot->flags & 1) {
             FadeUpPicwickOverlay((u8 *) state + 0x54, (1.0f / 6.0f));
             FadeDownPicwickOverlay((u8 *) state + 0x5C, (2.0f / 15.0f));
         } else {
@@ -467,19 +467,19 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
         }
 
         for (i = 0; i < 4; i++) {
-            if ((s32) M2C_FIELD(saveSlot, u8 *, 0xB6) == i) {
+            if ((s32) saveSlot->bgmVolume == i) {
                 FadeUpPicwickOverlay((u8 *) state + (i + 9) * 8 + 0x1C, 0.23333335f);
             } else {
                 FadeDownPicwickOverlay((u8 *) state + (i + 9) * 8 + 0x1C, (2.0f / 15.0f));
             }
-            if ((s32) M2C_FIELD(saveSlot, u8 *, 0xB7) == i) {
+            if ((s32) saveSlot->seVolume == i) {
                 FadeUpPicwickOverlay((u8 *) state + (i + 0xD) * 8 + 0x1C, 0.23333335f);
             } else {
                 FadeDownPicwickOverlay((u8 *) state + (i + 0xD) * 8 + 0x1C, (2.0f / 15.0f));
             }
         }
 
-        if (M2C_FIELD(saveSlot, u16 *, 0x3E) & 4) {
+        if (saveSlot->flags & 4) {
             FadeUpPicwickOverlay((u8 *) state + 0xA4, (1.0f / 6.0f));
             FadeDownPicwickOverlay((u8 *) state + 0xAC, (2.0f / 15.0f));
         } else {
@@ -488,7 +488,7 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
         }
 
         for (i = 0; i < 3; i++) {
-            if ((s32) M2C_FIELD(saveSlot, u8 *, 0xC8) == i) {
+            if ((s32) saveSlot->controllerType == i) {
                 FadeUpPicwickOverlay((u8 *) state + (i + 0x13) * 8 + 0x1C, 0.23333335f);
             } else {
                 FadeDownPicwickOverlay((u8 *) state + (i + 0x13) * 8 + 0x1C, (2.0f / 15.0f));

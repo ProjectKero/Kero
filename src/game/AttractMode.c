@@ -2675,12 +2675,12 @@ s32 StartNewGameSetup(void) {
     step = lbl_8029BD80;
 
     if (step != 0) {
-        void *levelData = g_levelData;
+        LevelData *levelData = g_levelData;
         void *roundData;
 
         entry = GetAttractCourseEntry(step);
         if (entry != NULL) {
-            roundData = M2C_FIELD(levelData, void **, 0x24);
+            roundData = levelData->playerStates[0].frog;
             if (roundData != NULL) {
                 f32 heightTarget;
 

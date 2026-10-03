@@ -2313,7 +2313,7 @@ void ExitVsArenaState(void) {
  */
 void InitVsArenaState(void) {
     Scene *scene = g_scene;
-    void *saveSlot = g_currentSaveSlot;
+    SaveSlotData *saveSlot = g_currentSaveSlot;
     VsArenaSetupState *state;
     s32 saveFlags32;
     s32 saveFlags33;
@@ -2378,7 +2378,7 @@ void InitVsArenaState(void) {
     if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
         state->availableCharacterMask |= 0x20000;
     }
-    if (*(s32 *) ((u8 *) saveSlot + 0x7C) & 0x20) {
+    if (saveSlot->unlockMask & 0x20) {
         state->availableCharacterMask |= 0x40000;
     }
 
@@ -2410,11 +2410,11 @@ void InitVsArenaState(void) {
     if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
         state->availableFrogMask |= 0x400;
     }
-    saveFlags7C = *(s32 *) ((u8 *) saveSlot + 0x7C);
+    saveFlags7C = saveSlot->unlockMask;
     if (saveFlags7C & 0x10) {
         state->availableFrogMask |= 0x1000;
     }
-    saveFlags7C = *(s32 *) ((u8 *) saveSlot + 0x7C);
+    saveFlags7C = saveSlot->unlockMask;
     if (saveFlags7C & 0x20) {
         state->availableFrogMask |= 0x2000;
     }
