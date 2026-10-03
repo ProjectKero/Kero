@@ -183,10 +183,48 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
     GXWGFifo.u8 = (u8) (u32) (255.0f * alpha);
 }
 
+/* SendShimmerCorner as retail has it for the third corner of each quad: the
+ * alpha byte there is the corner's height plus the shimmer alpha (a quirk of
+ * the original; the other six corners send the alpha alone). */
+static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *entry, ShapeShimmerState *state, Vec *eye,
+                                     u8 *tint) {
+    ShapeSkinVertex *vertex;
+    f32 clock;
+    f32 phase;
+    Vec toward;
+    Vec normal;
+    f32 alpha;
+
+    GXWGFifo.u16 = *entry;
+    GXWGFifo.u16 = *entry;
+    clock = state->clock;
+    vertex = &vertices[*entry];
+    phase = vertex->pos.x + vertex->pos.y;
+    S16VecToVecGQR6(&normal, &vertex->normal);
+    ComputeNormalizedDelta(&toward, &vertex->pos, eye);
+    alpha = 0.1f
+        * (10.0f
+           * (DotVec(&toward, &normal)
+              * (0.5f
+                 * (1.0f
+                    + SampleJitteredSmoothWave(50.0f * clock + 100.0f * phase, 0.0f, 0.0f,
+                                               1.0f)))));
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
+    }
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
+    }
+    GXWGFifo.u8 = tint[0];
+    GXWGFifo.u8 = tint[1];
+    GXWGFifo.u8 = tint[2];
+    GXWGFifo.u8 = (u8) (vertex->pos.y + (f32) (u32) (255.0f * alpha));
+}
+
 /**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
- * @note Match: 92.64% (fuzzy)
+ * @note Match: 95.29% (fuzzy)
  *
  * Draws a shape primitive that has no vertex colors (kind 6 of the node-item
  * draw table), its triangles and then its quads, with a shimmering alpha: each
@@ -196,9 +234,7 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
  * channel 1 matrix's translation taken into the node's space.
  *
  * NonMatching: retail keeps three copies of the 0 and 1 constants in float
- * registers for the clamps and reloads them for the wave's arguments, and
- * converts the alpha byte through a different path (about 28 instructions
- * more).
+ * registers for the clamps and reloads them for the wave's arguments.
  */
 void DrawShimmerShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
@@ -253,7 +289,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
         for (i = 0; i < quadCount; i++) {
             SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[0], state, &eye, (u8 *) &tint);
             SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[1], state, &eye, (u8 *) &tint);
-            SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[2], state, &eye, (u8 *) &tint);
+            SendShimmerCornerPlusHeight((ShapeSkinVertex *) vertices, &stream[2], state, &eye, (u8 *) &tint);
             SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[3], state, &eye, (u8 *) &tint);
             stream += 4;
         }
