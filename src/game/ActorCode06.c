@@ -1222,7 +1222,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * (game/MTRandom.h), masking its own output to [0,0x7FFF) by hand rather
  * than calling the dedicated MTRandomSmall.
  *
- * The real jump table (jumptable_80167DC8, game/sweep_data/
+ * The real jump table (jumptable_TickActorCode06, game/sweep_data/
  * sweep_data_80167448.c) covers case values 0-21 (22 entries); 3 of them
  * (11, 15, 21) share the same "no-op, fall out of the switch" target as
  * the implicit default and have no case body of their own - included here
@@ -1235,7 +1235,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * DrawPulledShapePrimitive/DrawDentedShapePrimitive (an extra callee-saved GPR cascading into a
  * register rotation) plus one specific to this function: our compile
  * necessarily emits its own fresh switch jump table rather than reusing
- * jumptable_80167DC8's real address, since that table is a separately-
+ * jumptable_TickActorCode06's real address, since that table is a separately-
  * claimed data symbol in a different source file.
  */
 s32 TickActorCode06(Scene *scene, Actor *actor) {

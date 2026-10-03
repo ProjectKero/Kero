@@ -1211,7 +1211,7 @@ struct {
     void* p24;
     void* p25;
     void* p26;
-} jumptable_8024F954 = {
+} jumptable_SetScaleRecordType = {
     (void*)((u8*)SetScaleRecordType + 0x2984),
     (void*)((u8*)SetScaleRecordType + 0xE8),
     (void*)((u8*)SetScaleRecordType + 0x37C),

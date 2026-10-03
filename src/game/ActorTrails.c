@@ -29,7 +29,7 @@ typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 
 /* Indexed by Actor::treeState (0-12; retail's own table is
  * only sized for that range - treeState==13 falls into this same
- * dispatch path per jumptable_801665DC but would read 1 past the
+ * dispatch path per jumptable_TickCollisionTreeSiblings but would read 1 past the
  * table's own end, an existing retail quirk transcribed as-is, not
  * fixed here). NULL slots mean "no callback for this treeState".
  * UpdateModelActor, UpdateMotionNode and TickPositionedSoundEmitter are
@@ -70,7 +70,7 @@ ActorTypeCallback lbl_801665A8[13] = {
  * afterward.
  *
  * A `treeState <= 0xD` node's callback/AABB-reset path is chosen by a
- * SELF-REFERENTIAL jump table (`jumptable_801665DC`, .data at
+ * SELF-REFERENTIAL jump table (`jumptable_TickCollisionTreeSiblings`, .data at
  * 0x801665DC): each entry is one of 4 addresses INSIDE this same
  * function's own body (this project's game/GameStates_2.c also takes 4
  * of these exact byte offsets - +0x44/+0x50/+0x5c/+0x94 - as a reusable

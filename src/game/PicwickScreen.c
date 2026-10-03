@@ -520,7 +520,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * unclaimed function in the game at the time.
  *
  * NOT a fresh, unidentified function: game/sweep_data/sweep_data_8016A5F8.c's
- * own `jumptable_8016B37C` comment already named this address ("the same
+ * own `jumptable_UpdatePicwickMenuGrid` comment already named this address ("the same
  * large fn_8005B898/DrawPicwickScreenFrame-area 'Picwick' state functions") while
  * documenting a DIFFERENT table, and game/PicwickState_2.c's
  * `UpdatePicwickState` independently confirms the call chain: it
@@ -534,7 +534,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  *
  * Dispatches on `state`'s own mode byte (+0x7DF, set to 1 by
  * game/PicwickState.c's InitPicwickState) through the SAME real
- * 7-entry jump table (`jumptable_8016B37C`, already independently landed
+ * 7-entry jump table (`jumptable_UpdatePicwickMenuGrid`, already independently landed
  * in game/sweep_data/sweep_data_8016A5F8.c) that function's own comment
  * names: mode 0 is idle (jump target is literally this function's own
  * shared "do nothing, return" tail - confirmed via the jump table's own
@@ -1188,7 +1188,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 return;
             }
             /* A 2nd, distinct PAD_BUTTON_UP handler (confirmed via m2c
-             * re-decompile against a synthetic jumptable_8016B37C stand-in,
+             * re-decompile against a synthetic jumptable_UpdatePicwickMenuGrid stand-in,
              * since that data is now claimed elsewhere as real C and no
              * longer available as a raw auto-blob for m2c's usual cross-
              * object jtbl lookup) - completely missing from this file

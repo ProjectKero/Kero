@@ -13,7 +13,7 @@ struct ShopState;
 void UpdateShopMenuGrid(struct ShopState *shop, s32 frames);
 
 /* `ctx->0`'s real 9-state jump-table-dispatched shop-panel animation mode
- * (jumptable_8016BBCC) - see game/ShopMenuGrid.c's own top comment for the
+ * (jumptable_UpdateShopMenuGrid) - see game/ShopMenuGrid.c's own top comment for the
  * full disasm-confirmed field-level writeup of every case. Only 2 of the 9
  * states have a confidently nameable real-world role (a plain input-driven
  * idle gate, and a state this file's own comment already independently

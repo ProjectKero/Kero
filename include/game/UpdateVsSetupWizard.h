@@ -22,7 +22,7 @@ struct VsSetupWizard;
  * function's own real ground-truth disasm - not yet a standalone
  * Object() in configure.py, still folded into that unclaimed auto
  * span) plus build/GKREB2/asm/game/sweep_data/sweep_data_8016A5F8.s for
- * the real `jumptable_8016D660` switch-table data it needs (7 entries,
+ * the real `jumptable_UpdateVsSetupWizard` switch-table data it needs (7 entries,
  * matching the 6 confirmed sub-states below plus one fallthrough/tail
  * case). Not yet compiled/verified byte-for-byte - this is an honest
  * partial landing (real address/size/behavior confirmed, no attempt at

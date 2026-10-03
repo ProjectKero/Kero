@@ -33,7 +33,7 @@ static inline BOOL IsNearCompareActor(u8 *sub, Actor *target) {
  * @note Match: 87.38% (fuzzy)
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `self`'s
- * own `extraData->0x1c` state byte (0-9, via `jumptable_80168968` -
+ * own `extraData->0x1c` state byte (0-9, via `jumptable_TickActorCode0A` -
  * still referenced as raw `TickActorCode0A+offset` entries from
  * game/sweep_data/sweep_data_80167448_3.c since this function was
  * previously fully unclaimed). No-ops entirely if `extraData->0x1d`

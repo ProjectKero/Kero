@@ -216,12 +216,12 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  *
  * `sub` is the level's ThrowResultScreen (LevelData+0x808). Confirmed via
  * m2c (build/GKREB2/asm/auto_01_80069BE0_text.s) + ground-truth disasm
- * of both internal jump tables (`jumptable_8016C2D8`/`jumptable_8016C310`); NonMatching, first cut - not
+ * of both internal jump tables (`jumptable_UpdateSuddenDeathThrowResult`/`jumptable_UpdateSuddenDeathThrowResult_2`); NonMatching, first cut - not
  * chased to byte-exact given the size of this function.
  *
  * INVESTIGATED 2026-09-05/06 (relocation-SET comparison of retail's real
- * disasm vs this compile's own object): `jumptable_8016C2D8`/
- * `jumptable_8016C310` show as "missing" from this compile's own
+ * disasm vs this compile's own object): `jumptable_UpdateSuddenDeathThrowResult`/
+ * `jumptable_UpdateSuddenDeathThrowResult_2` show as "missing" from this compile's own
  * relocations, but they are NOT actually missing - this file's own switch
  * statements for the 2 identical 4-way sound-group dispatches (grouping
  * confirmed correct: {7,9,12,13,16}/{5,10,11,14,17}/{4,6,8}/{15}, matching

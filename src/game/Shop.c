@@ -398,7 +398,7 @@ void UpdateShopState(s32 arg) {
  *    repeated taps - confirmed via dolphin/pad.h's real PAD_BUTTON_*
  *    values matching exactly.
  *  - A `ctx+0x0` byte mode dispatched through a real 9-entry jump table
- *    (`jumptable_8016BBCC`, cases 0-8: idle/input, several are a
+ *    (`jumptable_UpdateShopMenuGrid`, cases 0-8: idle/input, several are a
  *    fixed-length open/close animation sequence for the shop UI panel -
  *    confirmed via the many `ctx+0x0 = <next mode>` transitions chained
  *    case-to-case). Case 0 (idle, awaiting input) is the real gate:
@@ -561,10 +561,10 @@ void UpdateShopState(s32 arg) {
  * indexed-vs-immediate-offset addressing choice in case 8's counter-
  * increment block, and `selected` re-derived fresh vs reused from its own
  * cached local at one `if` check) - real register/addressing-mode
- * tie-breaks, not chased further. Plus the `jumptable_8016BBCC` vs an anonymous compiler-
+ * tie-breaks, not chased further. Plus the `jumptable_UpdateShopMenuGrid` vs an anonymous compiler-
  * local jump-table symbol naming difference (an objdiff-cli symbol-
  * identity false-positive - the real jump table's own byte content,
- * game/sweep_data/sweep_data_8016A5F8.c's `jumptable_8016BBCC`, is
+ * game/sweep_data/sweep_data_8016A5F8.c's `jumptable_UpdateShopMenuGrid`, is
  * independently confirmed correct).
  */
 void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {

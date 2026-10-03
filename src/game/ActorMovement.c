@@ -1605,7 +1605,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
- * `obj->0x7A` (via `jumptable_80166498`) to one of ~30 movement-state
+ * `obj->0x7A` (via `jumptable_DispatchActorMovementState`) to one of ~30 movement-state
  * handlers, including the already-landed siblings UpdateCorridorFollowMovementState/
  * UpdateCorridorFollowVariantMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingCorridorMovementState/
  * UpdateGroundProbeMovementState/UpdateHoleCompletionMovementState.
@@ -1641,7 +1641,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_800114F4_text.s) and the self-relative
- * `jumptable_80166498` (game/GameStates_2.c).
+ * `jumptable_DispatchActorMovementState` (game/GameStates_2.c).
  */
 void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;

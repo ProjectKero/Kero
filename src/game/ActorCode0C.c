@@ -35,7 +35,7 @@
 #endif
 
 /* Not yet decompiled (still an auto blob) - real 18-entry sub-state
- * dispatch handler for state 17 (see jumptable_80168840,
+ * dispatch handler for state 17 (see jumptable_TickActorCode0C,
  * game/sweep_data/sweep_data_80167448.c). */
 /* Not yet decompiled (still an auto blob) - real sub-state handler for
  * state 12. */
@@ -297,7 +297,7 @@ s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
  * to below as `sub`, real struct shape not independently confirmed):
- * dispatches on `sub[0x1C]` (0-17, matching `jumptable_80168840`'s own
+ * dispatches on `sub[0x1C]` (0-17, matching `jumptable_TickActorCode0C`'s own
  * 18 entries, game/sweep_data/sweep_data_80167448.c) unless `sub[0x1D]`
  * is already set. Every state transitions by writing a new value to
  * `sub[0x1C]`; most states gate on `g_levelData->unk294` (the active
