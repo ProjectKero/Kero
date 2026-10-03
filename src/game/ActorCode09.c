@@ -23,7 +23,7 @@
 #include "game/AllocActor.h"
 #include "game/PsVec.h"
 #include "game/StepFlickerTexture.h"
-#include "game/fn_8005A3CC.h"
+#include "game/AttachActorEffect.h"
 #include "game/SpawnScaledActorCopy.h"
 #include "game/CopyTexBindingCacheEntry.h"
 #include "game/ResetActorCounterByte0x1D.h"
@@ -214,7 +214,7 @@ Actor *SpawnActorCode0FWithTextures(Actor *owner, s32 *handles) {
  *
  * Makes a type 3 actor that copies `source`'s vectors, scaled by
  * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `b`'s flags) and
- * with `b`'s param2. Gives it an effect (fn_8005A3CC with StepFlickerTexture as the
+ * with `b`'s param2. Gives it an effect (AttachActorEffect with StepFlickerTexture as the
  * callback) and fills that effect's eight texture ids from the render slots
  * `slotIds` lists. Returns the actor.
  */
@@ -236,7 +236,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
     copy->flags &= 0x9FFFFFBF;
     copy->flags |= (b->flags & 0x08000000) | 0x10100000;
     copy->param2 = b->param2;
-    effect = fn_8005A3CC(copy, StepFlickerTexture);
+    effect = AttachActorEffect(copy, StepFlickerTexture);
     ids = (s16 *) ((u8 *) effect->extraData + 0x3C);
     *(f32 *) ((u8 *) ids + 0x18) = 0.0f;
     for (i = 0; i < 8; i++) {

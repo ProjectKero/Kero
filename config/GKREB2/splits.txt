@@ -434,7 +434,7 @@ game/CopyTexBindingCacheEntry.c:
 game/GetSceneTextureId.c:
 	.text       start:0x8005A3B0 end:0x8005A3CC
 
-game/fn_8005A3CC.c:
+game/AttachActorEffect.c:
 	.text       start:0x8005A3CC end:0x8005A46C
 
 game/ActorCode1E.c:
