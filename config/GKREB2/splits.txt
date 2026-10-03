@@ -2503,7 +2503,7 @@ game/SetupHelpPopupWidget.c:
 	.data       start:0x80250268 end:0x802502B0
 
 game/sweep_data/sweep_data_802502B0.c:
-	.data       start:0x802502B0 end:0x80251110
+	.data       start:0x802502B0 end:0x80250D78
 
 game/DrawNineSliceFrame.c:
 	.text       start:0x800C0294 end:0x800C07FC
@@ -2511,7 +2511,11 @@ game/DrawNineSliceFrame.c:
 
 game/VsArena.c:
 	.text       start:0x800C07FC end:0x800C5A2C
+	.data       start:0x80250D78 end:0x80250DA8
 	.sdata2     start:0x8029EEB0 end:0x8029EF60
+
+game/sweep_data/sweep_data_80250DA8.c:
+	.data       start:0x80250DA8 end:0x80251110
 
 game/FadeUpPicwickOverlay.c:
 	.text       start:0x800C5A2C end:0x800C5ABC
