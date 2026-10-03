@@ -595,7 +595,7 @@ game/fn_8006DEA4.c:
 	.data       start:0x8016C348 end:0x8016C378
 
 game/sweep_data/sweep_data_8016C378.c:
-	.data       start:0x8016C378 end:0x8016C608
+	.data       start:0x8016C378 end:0x8016C4D8
 
 game/fn_8006E1CC.c:
 	.text       start:0x8006E1CC end:0x8006E288
@@ -628,6 +628,10 @@ game/LoadResultsDemoArchive.c:
 
 game/DrawResultsPromptPopup.c:
 	.text       start:0x8006EF64 end:0x8006F0D4
+	.data       start:0x8016C4D8 end:0x8016C5D8
+
+game/sweep_data/sweep_data_8016C5D8.c:
+	.data       start:0x8016C5D8 end:0x8016C608
 
 game/Results.c:
 	.text       start:0x8006F0D4 end:0x80071B94

@@ -213,38 +213,3 @@ u8 g_characterModelParts[0x3C] = {
 /* The award picture's rectangle on the results screen (drawn from the second
  * texture, texCache[1]). */
 TexturedRect g_resultsAwardRect = { 37, 74, 133, 106, 0, 12288, 12288, 16384 };
-
-/* TexturedRect[0x10]: REAL, independently confirmed via already-decompiled
- * project source - game/TickResultsQuadWidget.c declares
- * `extern u8 g_resultsRects[0x130];` and passes `g_resultsRects + 0x50` (entry
- * 5) directly to DrawQuad; disasm at 0x8006EFF4-0x8006F008 additionally
- * confirms entries 3 and 4 (offsets 0x30/0x40) feed DrawQuadOffsetY.
- */
-TexturedRect g_resultsRects[0x10] = {
-    { 70, 40, 570, 80, 0, 9557, 16000, 11264 },
-    { 409, 382, 601, 438, 4096, 11264, 10240, 13653 },
-    { 494, 401, 510, 421, 10240, 11264, 10752, 12117 },
-    { 53, 352, 157, 400, 0, 11264, 3328, 13312 },
-    { 53, 352, 157, 400, 0, 13312, 3328, 15360 },
-    { 0, 0, 192, 80, 10240, 12288, 16384, 15701 },
-    { 152, 403, 184, 443, 0, 0, 1024, 1706 },
-    { 31, 403, 63, 443, 0, 0, 1024, 1706 },
-    { 433, 403, 465, 443, 0, 0, 1024, 1706 },
-    { 0, 403, 32, 443, 0, 0, 1024, 1706 },
-    { 248, 403, 280, 443, 0, 0, 1024, 1706 },
-    { 476, 403, 508, 443, 0, 0, 1024, 1706 },
-    { 7, 403, 39, 443, 0, 0, 1024, 1706 },
-    { 149, 403, 181, 443, 0, 0, 1024, 1706 },
-    { 339, 403, 371, 443, 0, 0, 1024, 1706 },
-    { 505, 403, 537, 443, 0, 0, 1024, 1706 },
-};
-
-/* The rectangles of the award icons (indexed by the scale record type minus 0xF), as texture coordinates. */
-FloatUvUvCorners g_resultsAwardUvs[6] = {
-    { 0, 1706, 5376, 4778 },
-    { 5376, 1706, 12288, 4778 },
-    { 12288, 1706, 16128, 4778 },
-    { 0, 4778, 4800, 7850 },
-    { 4800, 4778, 9152, 7850 },
-    { 9152, 4778, 13504, 7850 },
-};
