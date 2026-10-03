@@ -37,7 +37,9 @@
 #include "thp/THPPlayer.h"
 #include "game/ResourceSlotTable.h"
 
-/* Retail .sbss storage, including real unreferenced gaps. Definitions are in
+/* Retail .sbss storage. The sAlignPad arrays are the padding the linker put
+ * between units to keep each unit's .sbss 8-byte aligned; nothing
+ * references them. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
 #pragma force_active on
 
@@ -65,23 +67,23 @@ RingBuffer *g_textStringData;
 RingBuffer *g_fontAtlasData;
 void *g_songBankBuffer;
 u8 g_ambientSoundFadeTimer;  /* was lbl_8029C1B0 */
-u8 lbl_8029C1AC[0x4];
+static u8 sAlignPad19[0x4];
 SoundTestState *g_soundTestState;
-u8 lbl_8029C1A4[0x4];
+static u8 sAlignPad18[0x4];
 HolePreviewState *g_holePreviewState;
-u8 lbl_8029C19C[0x4];
+static u8 sAlignPad17[0x4];
 VsArenaSetupState *g_vsArenaSetupState;
-u8 lbl_8029C194[0x4];
+static u8 sAlignPad16[0x4];
 PadTriggerPopupManager *g_padTriggerPopupManager;
-u8 lbl_8029C18C[0x4];
+static u8 sAlignPad15[0x4];
 WidgetRecordManager *g_widgetRecordManager;
-u8 lbl_8029C184[0x4];
+static u8 sAlignPad14[0x4];
 s32 g_resourceSlotCount;
 TextureCacheEntry *g_resourceSlotTable;
 void *g_resourceSlotBlob;
 u8 g_endingVariant;
 void *lbl_8029C170;
-u8 lbl_8029C16C[0x4];
+static u8 sAlignPad13[0x4];
 SaveSlotSelectState *g_saveSlotSelectState;
 u16 lbl_8029C15C[6];
 f32 g_attractModeTime;
@@ -95,7 +97,7 @@ f32 g_strokePlayRamp;
 u8 g_strokePlayThrowKind;
 u8 lbl_8029C141;
 u8 g_useEventTick;
-u8 lbl_8029C13C[0x4];
+static u8 sAlignPad12[0x4];
 BottleCapGallery *g_bottleCapState;
 s32 lbl_8029C130[2];
 s32 g_pickedCount;
@@ -104,41 +106,41 @@ s32 g_candidateCount;
 s32 g_pickedIndex[2];
 Actor *g_currentSpiderweb;
 s32 g_pickedActorsSettled;
-u8 lbl_8029C10C[0x4];
+static u8 sAlignPad11[0x4];
 JpTitleState *g_jpTitleState;
-u8 lbl_8029C104[0x4];
+static u8 sAlignPad10[0x4];
 VsSetupWizard *g_vsSetupState;
-u8 lbl_8029C0FC[0x4];
+static u8 sAlignPad9[0x4];
 THPPlayer *g_thpPlayer;
-u8 lbl_8029C0F4[0x4];
+static u8 sAlignPad8[0x4];
 ScorecardContext *g_scorecardContext;
 Actor *lbl_8029C0EC;
 void *lbl_8029C0E8;
-u8 lbl_8029C0E4[0x4];
+static u8 sAlignPad7[0x4];
 GashaponState *g_gashaponState;
-u8 lbl_8029C0DC[0x4];
+static u8 sAlignPad6[0x4];
 ResultsScreenContext *g_resultsScreenContext;
-u8 lbl_8029C0D4[0x4];
+static u8 sAlignPad5[0x4];
 ShopState *g_shopState;
-u8 lbl_8029C0CC[0x4];
+static u8 sAlignPad4[0x4];
 f32 lbl_8029C0C8;
 u8 lbl_8029C0C4;
 PicwickScreen *g_picwickState;
 f32 g_uvJitterScratch[2];
 s32 lbl_8029C0B4;
 s32 lbl_8029C0B0;  /* size 0x4 */
-u8 lbl_8029C0AC[0x4];
+static u8 sAlignPad3[0x4];
 SelectScreenState g_selectScreenState;
 Actor *lbl_8029C0A4;
 ActorCode7Body *lbl_8029C0A0;
-u8 lbl_8029C09C[0x4];
+static u8 sAlignPad2[0x4];
 FrontEndState *g_frontEndState;
-u8 lbl_8029C094[0x4];
-u8 lbl_8029C093;
-u8 lbl_8029C092;
-u8 lbl_8029C091;
+static u8 sAlignPad1d[0x4];
+static u8 sAlignPad1c;
+static u8 sAlignPad1b;
+static u8 sAlignPad1a;
 u8 g_pendingPlayMode;
-u8 lbl_8029C08C[0x4];
+static u8 sAlignPad0[0x4];
 Vec *lbl_8029C088;
 u32 g_frameStartRetraceCount;  /* was lbl_8029C084, size 0x4 */
 u32 g_retraceCount;  /* was lbl_8029C080, size 0x4 */
