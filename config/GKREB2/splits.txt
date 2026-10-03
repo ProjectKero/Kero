@@ -1523,17 +1523,9 @@ game/fn_80087910.c:
 game/fn_80087968.c:
 	.text       start:0x80087968 end:0x800879C0
 
-game/TryPickUpItem.c:
-	.text       start:0x800879C0 end:0x80087B0C
-
-game/HitActorCode37.c:
-	.text       start:0x80087B0C end:0x80087C80
-
-game/TickActorCode37.c:
-	.text       start:0x80087C80 end:0x80087FC0
-
-game/InitActorCode37Link.c:
-	.text       start:0x80087FC0 end:0x80088098
+game/ActorCode37.c:
+	.text       start:0x800879C0 end:0x80088098
+	.sdata2     start:0x8029E610 end:0x8029E628
 
 game/ResetLinkedActorList.c:
 	.text       start:0x80088098 end:0x80088198

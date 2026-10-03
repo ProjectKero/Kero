@@ -240,8 +240,6 @@ extern const f32 lbl_8029E5B8;
 extern const f32 lbl_8029E5BC;
 extern const f32 lbl_8029E5C0;
 extern const f32 lbl_8029E5C4;
-extern const f32 lbl_8029E610;
-extern const f32 lbl_8029E614;
 extern const f32 lbl_8029E7A0;
 extern const f32 lbl_8029ED48;
 extern const f32 kCapBandSlack; /* 0.0001f: how far inside a capsule's top cap the Y band reaches */
@@ -383,9 +381,6 @@ extern const f32 lbl_8029E2A0;
 extern const f32 lbl_8029E2A4;
 extern const f32 lbl_8029E2AC;
 extern const f32 kSlotHeightThreshold;
-extern const f32 lbl_8029E61C;
-extern const f32 lbl_8029E620;
-extern const f32 lbl_8029E624;
 extern const f32 lbl_8029E880;
 extern const f32 lbl_8029E890;
 extern const f32 lbl_8029E894;
