@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GetLevelTickDelta.h"
 #include "game/GameState.h"
 #include "game/fn_8006DEA4.h"
 #include "game/TextureCacheEntry.h"
@@ -13,7 +14,6 @@
 #include "game/Message.h"
 #include "game/DrawQuadAtCorners.h"
 
-extern u8 lbl_80263DA8[0x10];
 
 /* TexturedRect[3]: disasm at 0x8006E070-0x8006E188 loads this table with a
  * clean 0x10-byte stride (0,0x10,0x20) and passes each entry to
@@ -35,7 +35,7 @@ TexturedRect lbl_8016C348[0x3] = {
  * Called once per frame from LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/
  * LevelStateUpdateAttractMode.c's own shared draw-path tail, right after
  * DrawLevelTickQuad and before the pending-message-formatting block
- * (DrawFormattedLevelMessage/DrawIndexedLevelBox). Entirely gated on `lbl_80263DA8[0]` (reset to 0
+ * (DrawFormattedLevelMessage/DrawIndexedLevelBox). Entirely gated on `g_levelTickState.enabled` (reset to 0
  * by ResetConfigStateByte2, game/GetLevelTickDelta.c) - draws nothing while
  * that flag is clear.
  *
@@ -47,25 +47,25 @@ TexturedRect lbl_8016C348[0x3] = {
  * quads from the 3-entry `lbl_8016C348` TexturedRect table (index 0 always,
  * index 2 repeated up to 3 more times, then index 1 once more) via
  * `DrawQuadAtPoints` - the quad count is
- * `5 - lbl_80263DA8[1]`, i.e. more of `lbl_80263DA8`'s own state means
- * FEWER quads drawn. Real semantic of `lbl_80263DA8`/what this HUD element
+ * `5 - g_levelTickState.used`, i.e. more of `g_levelTickState`'s own state means
+ * FEWER quads drawn. Real semantic of `g_levelTickState`/what this HUD element
  * represents (a streak/combo meter is the leading guess, given the sibling
  * `GetLevelTickDelta`'s own "clamped distance between 2 s32 fields" reading of
  * the same struct) is NOT confirmed, so the `fn_` name is kept rather than
  * guessing - see game/GetLevelTickDelta.c's own top comment for what else is
  * known about this struct.
  *
- * `lbl_80263DA8`'s base address is cached once into `state` and used
+ * `g_levelTickState`'s base address is cached once into `state` and used
  * for both the [0] and [1] reads, matching retail's own register
  * allocation across the many `bl`s between them - do not re-derive it
  * separately at each site.
  */
 void fn_8006DEA4(void) {
     TextureCacheEntry *tex = (TextureCacheEntry *) ((u8 *) g_levelData + 0x4F4);
-    u8 *state = lbl_80263DA8;
+    LevelTickState *state = &g_levelTickState;
     s32 quadCount;
 
-    if (state[0] != 0) {
+    if (state->enabled != 0) {
         if (tex->handle == -1) {
             LoadTextureCacheEntry(tex, 0, 0);
         }
@@ -92,7 +92,7 @@ void fn_8006DEA4(void) {
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0U);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0U);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0U);
-        quadCount = 5 - state[1];
+        quadCount = 5 - state->used;
         SetTevPresetB(1);
 
         DrawQuadAtPoints(&lbl_8016C348[0], 1, 0x248, 0xC8, 0x248, 0x150, 0x208, 0xC8, 0x208, 0x150);
