@@ -95,10 +95,10 @@ extern VsSetupStringTable g_vsSetupStringTableJapanese, g_vsSetupStringTableEngl
 
 /* Per-language planet text, [language][world]: each string is the planet's
  * name, "\r\r", then its description. */
-extern char **lbl_8016977C[6];
+extern char **g_selectionDescriptions[6];
 
 /* Per-language save-screen and memory card messages, [language][message]
  * (a save screen's 1-based messageKind picks message messageKind - 1). */
-extern char **lbl_80169B4C[6];
+extern char **g_saveMessageTexts[6];
 
 #endif

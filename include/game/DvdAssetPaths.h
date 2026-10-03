@@ -19,7 +19,7 @@ extern char *g_handMsfPath;
 extern char *g_songsPackPath;
 
 /* Course archive paths, chosen by LevelState from the course index. */
-extern char *lbl_80167518[7];
+extern char *g_levelStateAssetPaths[7];
 
 /* The demo archives ("demo0.cat" and on), one per stage, with a terminating NULL. */
 extern char *g_demoCatPaths[24];

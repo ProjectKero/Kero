@@ -66,7 +66,7 @@
  * pattern was found (raw content mixes small integer counts and IEEE-754
  * floats, consistent with a per-slot particle/effect parameter block, not
  * confirmed). Left opaque - field-level layout not determined. */
-u8 lbl_8016A5F8[0x130] = {
+u8 g_fadingParticleCurves[0x130] = {
     0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
     0x00,0x00,0x00,0x00,0x40,0x00,0x00,0x00,0x00,0x1E,0x00,0x00,0x00,0x00,0x00,0x00,
     0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x3C,0x00,0x00,
@@ -553,7 +553,7 @@ s32 StartSparkleFlash(Actor *actor) {
  * share of the fade, puts an identity matrix at the item's position,
  * switches to the textured blend state and draws two glow layers
  * (DrawRingStrip) whose sizes and tints follow the packed curves in
- * lbl_8016A5F8. Items with a count in +0x38 go on to DrawParticleChannelQuads. When it
+ * g_fadingParticleCurves. Items with a count in +0x38 go on to DrawParticleChannelQuads. When it
  * changed the render state it puts fog, depth writes, blending and lighting
  * back. Real item struct names are unconfirmed - kept as raw offsets.
  *
@@ -564,7 +564,7 @@ s32 StartSparkleFlash(Actor *actor) {
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
     u8 *itemBytes = (u8 *) item;
     AlignedMtx44 mtx;
-    u8 *curves = lbl_8016A5F8;
+    u8 *curves = g_fadingParticleCurves;
     f32 fade;
     f32 curve;
     f32 sizeA;
@@ -616,7 +616,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
  * @note Match: 96.31% (fuzzy)
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
- * `a` picks the texture rectangle row of lbl_8024FAA0, `color` is the RGB
+ * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
  * packed in its bytes 0-2, `outer` and `inner` are the radii of the two edges
  * (at heights `height` and 0) and `fade` (0 to 1) sets the alpha byte to fade
  * out. Each vertex is a position, a color and a texture coordinate pair;
@@ -627,7 +627,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
  * compile hoists it into a callee-saved register (one register more).
  */
 void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade) {
-    s16 *row = (s16 *) (lbl_8024FAA0 + a * 8);
+    s16 *row = (s16 *) (g_ringUvRows + a * 8);
     u8 *rgba = (u8 *) &color;
     f32 angle;
     f32 sine;
@@ -795,8 +795,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
                 QuantizeColor4f(color, p->color);
                 packed = *(u32 *) color;
                 c = (u8 *) &packed;
-                GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + p->rowA * 8, 4);
-                GXSetArray(GX_VA_TEX1, lbl_8024FAA0 + p->rowB * 8, 4);
+                GXSetArray(GX_VA_TEX0, g_ringUvRows + p->rowA * 8, 4);
+                GXSetArray(GX_VA_TEX1, g_ringUvRows + p->rowB * 8, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(p->pos.x + b, p->pos.y, p->pos.z + a);
                 GXColor4u8(c[0], c[1], c[2], c[3]);

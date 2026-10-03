@@ -15,7 +15,7 @@
  * any target endianness) since individual field-level semantics for
  * this non-pointer data were not recoverable in the time available
  * (checked for a consistent record stride and for embedded text;
- * found one real string table - see lbl_80164714 below - but
+ * found one real string table - see g_langFileSuffixes below - but
  * nothing else - see the per-symbol names/sizes below, which ARE
  * decomp-toolkit's own real confirmed symbol boundaries, not
  * arbitrary chunking). Also cross-referenced every symbol name
@@ -219,7 +219,7 @@ char *g_stateAssetTable[52] = {
     (void*)kStrVsset2Db,
 };
 
-char *lbl_80167518[7] = {
+char *g_levelStateAssetPaths[7] = {
     (void*)kStrGIntroCat,
     (void*)kStrFIntroCat,
     (void*)kStrCIntroCat,
@@ -229,7 +229,7 @@ char *lbl_80167518[7] = {
     (void*)kStrNIntroCat,
 };
 
-void *lbl_80167534[5] = {
+void *g_planetVariantCatalogPaths[5] = {
     (void*)kStrGCintroCat,
     (void*)kStrFCintroCat,
     (void*)kStrCCintroCat,
@@ -298,7 +298,7 @@ ModelAsset g_characterModels[23] = {
     {kStrAPochMsf, kStrAPoch},
 };
 
-ModelAsset lbl_80167700[15] = {
+ModelAsset g_playerModelPresets[15] = {
     { kStrFPuriMsf, kStrFPuri },
     { kStrFBaskMsf, kStrFBask },
     { kStrFRefeMsf, kStrFRefe },
@@ -363,17 +363,17 @@ SfxBankEntry g_sfxBanks[24] = {
 };
 
 /* Real SongBankSourceEntry[0x10] (see include/game/SongBank.h /
- * game/LoadSongBank.c: `extern SongBankSourceEntry lbl_801678B8[0x10]`,
- * read as `lbl_801678B8[i].w0`/`.w1`). Retyped here from a generic u32[32]
+ * game/LoadSongBank.c: `extern SongBankSourceEntry g_songBankSources[0x10]`,
+ * read as `g_songBankSources[i].w0`/`.w1`). Retyped here from a generic u32[32]
  * to the real 8-byte-stride struct once the existing extern was found. */
-SongBankSourceEntry lbl_801678B8[16] = {
+SongBankSourceEntry g_songBankSources[16] = {
     {0x14, 0x0}, {0x14, 0x1}, {0x14, 0x2}, {0x14, 0x3}, {0x14, 0x4}, {0x14, 0x5},
     {0x14, 0x6}, {0x14, 0x7}, {0x14, 0x8}, {0x14, 0x9}, {0x14, 0xa}, {0x14, 0xb},
     {0x14, 0xc}, {0x14, 0xd}, {0x14, 0xe}, {0x14, 0xf},
 };
 
 /* The 76-track music table - see game/MusicTrackTable.h. */
-MusicTrackEntry lbl_80167938[76] = {
+MusicTrackEntry g_musicTracks[76] = {
     { 3, kStrTrack01Adp },
     { 3, kStrTrack02Adp },
     { 3, kStrTrack03Adp },
@@ -515,9 +515,9 @@ char *g_demoCatPaths[24] = {
 };
 
 /* Real u16[12] (see game/ActorEventHandlerCluster_80029A40.c: `extern u16
- * lbl_80167C78[12]`, OR'd against g_padStatus->held). Each entry is a
+ * g_scriptButtonMasks[12]`, OR'd against g_padStatus->held). Each entry is a
  * single-bit pad-button mask - retyped here from a generic u32[6] once
  * the existing extern was found. */
-u16 lbl_80167C78[12] = {
+u16 g_scriptButtonMasks[12] = {
     0x8000, 0x2000, 0x4000, 0x1000, 0x0200, 0x0008, 0x0004, 0x0020, 0x0040, 0x0010, 0x0080, 0x0800,
 };

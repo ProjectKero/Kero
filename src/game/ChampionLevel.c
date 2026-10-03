@@ -435,12 +435,12 @@ LevelPhaseHandler g_championStateHandlers[12] = {
     UpdateChampionCompletionPhase,
 };
 
-u16 lbl_801647A4[16] = {
+u16 g_frogKindSfxIds[16] = {
     0x0140, 0x0140, 0x0140, 0x0141, 0x0140, 0x0142, 0x0140, 0x0143,
     0x0140, 0x0140, 0x0141, 0x0140, 0x0140, 0x0140, 0x0140, 0x0000,
 };
 
-TexturedRect lbl_801647C4[6] = {
+TexturedRect g_itemListPopupRects[6] = {
     { 0x00CC, 0x00C4, 0x010C, 0x00F4, 0x0000, 0x0000, 0x1000, 0x1800 },
     { 0x010C, 0x00C4, 0x0197, 0x00F4, 0x1000, 0x0000, 0x1200, 0x1800 },
     { 0x0197, 0x00C4, 0x01AF, 0x00F4, 0x1200, 0x0000, 0x1800, 0x1800 },
@@ -449,18 +449,18 @@ TexturedRect lbl_801647C4[6] = {
     { 0x0197, 0x00C4, 0x01AF, 0x00F4, 0x2A00, 0x0000, 0x3000, 0x1800 },
 };
 
-u8 lbl_80164824[12] = {
+u8 g_championZoneEntries[12] = {
     0x00, 0x00, 0x01, 0x02, 0x00, 0x03, 0x04, 0x05, 0x00, 0x00, 0x00, 0x00,
 };
 
-u32 lbl_80164830[8] = {
+u32 g_championSlotColors[8] = {
     0xffffffff, 0x0000ffff, 0xff0000ff, 0x00ff00ff, 0xfa6640ff, 0x80e6f5ff,
     0xf0f080ff, 0xe880f0ff,
 };
 
-Color4f lbl_80164850 = {0.0f, 0.0f, 0.0f, 0.3f};
+Color4f g_messageDimColor = {0.0f, 0.0f, 0.0f, 0.3f};
 
-Color4f lbl_80164860 = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f g_messageDimClearColor = {0.0f, 0.0f, 0.0f, 0.0f};
 
 /**
  * @note Address: 0x80006238
@@ -478,8 +478,8 @@ void NoStateHandler(void) {
  *
  * If the level message hasn't been shown yet (`ctx[0x8619]` clear) and
  * START was just pressed, clears the message-pending flag `ctx[0x8618]` and
- * fades g_screenFadeOverlay with Champion mode's fade colors
- * (`lbl_80164850` -> `lbl_80164860`, kind 2, easing type 2).
+ * fades g_screenFadeOverlay out from the message dim (30% black)
+ * to clear (g_messageDimColor -> g_messageDimClearColor, kind 2, easing type 2).
  *
  * NonMatching: retail leaves the early return through a separate `b`.
  */
@@ -492,7 +492,7 @@ void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad) {
     if (activePad->trg & PAD_BUTTON_START) {
         level->messageShown = 0;
         OnLevelMessageClosed(0);
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860, 0.2f, 0.1f);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor, 0.2f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
     }
 }
@@ -536,7 +536,7 @@ s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Size: 0x54
  * @note Match: 100.00% (fuzzy)
  *
- * Fades `g_screenFadeOverlay` from `lbl_80164850` to `lbl_80164860`
+ * Fades `g_screenFadeOverlay` from `g_messageDimColor` to `g_messageDimClearColor`
  * (Champion mode's fade colors, same pair game/StrokePlayLevelState.c's
  * own DismissLevelMessageOnStart uses), kind 2, over a duration/
  * depth pair of pooled constants, then sets its easing type to 2. Was
@@ -544,7 +544,7 @@ s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
  * own GetCoursePlanetIndex; no real caller found via static analysis.
  */
 void StartChampionFade(void) {
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860, 0.2f, 0.1f);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor, 0.2f, 0.1f);
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
 }
 
@@ -615,7 +615,7 @@ void SetCurrentSlotFlag0x92(void) {
  *
  * Swaps `newFrog` in as the active player's frog and returns the old one.
  * The new frog takes the old one's position and orientation, and the
- * player's preset is reloaded from `lbl_80168990[kind]` (keeping field00 as
+ * player's preset is reloaded from `g_playerKindPresets[kind]` (keeping field00 as
  * the throw kind for kind 0xB, otherwise resetting it to 3). The old frog is
  * hidden and the new one shown; the new frog's extra data takes the preset's
  * scale (halved on courses 0x18-0x1C) and the old frog's flags, pose and
@@ -628,7 +628,7 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
      * register holding `kind` be freed for reuse by the multiply. */
     s32 isKindB = (kind == 0xB);
     LevelData *level = g_levelData;
-    PlayerKindPreset *preset = &lbl_80168990[kind];
+    PlayerKindPreset *preset = &g_playerKindPresets[kind];
     PlayerState *rec = &level->playerStates[level->activePlayer];
     Actor *oldFrog = rec->frog;
 
@@ -1772,14 +1772,14 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
     Actor *actor;
 
     if (preset > 0) {
-        actor = SpawnSceneModel(g_scene, &lbl_80167700[preset - 1].msfPath, lbl_80167700[preset - 1].name);
+        actor = SpawnSceneModel(g_scene, &g_playerModelPresets[preset - 1].msfPath, g_playerModelPresets[preset - 1].name);
         if (actor != NULL) {
             *slot = actor;
             actor->flags |= SPAWNED_MODEL_FLAGS;
             actor->subtype = 2;
             *(s16 *) ((u8 *) actor->extraData + 0x78) = preset - 1;
             *(f32 *) ((u8 *) actor->extraData + 0x80) = 0.1f;
-            lbl_80168990[preset - 1].unk27 = 3;
+            g_playerKindPresets[preset - 1].unk27 = 3;
         }
     }
 }
@@ -1805,8 +1805,8 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     Actor *actor;
 
     rec->character = entry->id;
-    rec->stats = lbl_80168BE8[entry->id];
-    rec->preset = lbl_80168990[entry->field2];
+    rec->stats = g_characterStats[entry->id];
+    rec->preset = g_playerKindPresets[entry->field2];
     rec->preset.unk27 = 3;
     rec->padSlotIndex = entry->padSlot;
     rec->score = entry->score;
@@ -1857,7 +1857,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         }
     }
 
-    if ((rec->frog = SpawnSceneModel(g_scene, &lbl_80167700[entry->field2].msfPath, lbl_80167700[entry->field2].name)) != NULL) {
+    if ((rec->frog = SpawnSceneModel(g_scene, &g_playerModelPresets[entry->field2].msfPath, g_playerModelPresets[entry->field2].name)) != NULL) {
         actor = rec->frog;
         actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
@@ -2031,7 +2031,7 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
  *  - 1: accumulates `ctx->70C` by `dt`; once it exceeds `2.0f`,
  *    resolves a per-course keyframe-table entry via
  *    `ResolveRelOffsetEntry` (indexed through a small fixed 12-byte
- *    lookup table, `lbl_80164824`, by 2 as-yet-unnamed `ctx` byte
+ *    lookup table, `g_championZoneEntries`, by 2 as-yet-unnamed `ctx` byte
  *    fields) if `ctx->85F8` is non-NULL, storing the result at
  *    `ctx->85FC` and advancing to state 2; otherwise advances directly
  *    to state 3. Resets the timer either way.
@@ -2147,7 +2147,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
             if (table != NULL) {
                 u8 group = level->startZone;
                 u8 sub = level->aimZone;
-                u8 idx = lbl_80164824[group * 3 + sub];
+                u8 idx = g_championZoneEntries[group * 3 + sub];
                 void *entry = table[idx];
                 void *mgr44 = g_scene->eventRecords;
 
@@ -2327,7 +2327,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  *
  * On the first call for this state (`ctx->2 == 0`): allocates a widget
  * (`AllocPadTriggerPopupRecord`, stored at `ctx->708`) and, if it succeeded, feeds it 2
- * fields from a per-language table (`lbl_80169FC8`, indexed by
+ * fields from a per-language table (`g_pauseMenuPrompts`, indexed by
  * `GetLanguage() * 8`) via 2 `AddPadTriggerPopupItem` calls (flags `0`/`8` -
  * NOTE the opposite flags order from game/UpdateAttractModeDialogPhase.c's own identical-
  * looking pair, confirmed via disasm, not a transcription slip).
@@ -2367,8 +2367,8 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->popup = AllocPadTriggerPopupRecord();
 
         if (level->popup != NULL) {
-            AddPadTriggerPopupItem(level->popup, 0, lbl_80169FC8[language].line1, 0);
-            AddPadTriggerPopupItem(level->popup, 1, lbl_80169FC8[language].line0, 8);
+            AddPadTriggerPopupItem(level->popup, 0, g_pauseMenuPrompts[language].line1, 0);
+            AddPadTriggerPopupItem(level->popup, 1, g_pauseMenuPrompts[language].line0, 8);
         }
 
         SetPadTriggerPopupPos(level->popup, 0xE0, 0xC4, 1);
@@ -2448,13 +2448,13 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
             if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
-                DrawQuadOffsetY(&lbl_801647C4[0], 1, dy);
-                DrawQuadOffsetY(&lbl_801647C4[1], 1, dy);
-                DrawQuadOffsetY(&lbl_801647C4[2], 1, dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[0], 1, dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[1], 1, dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[2], 1, dy);
             } else {
-                DrawQuadOffsetY(&lbl_801647C4[3], 1, dy);
-                DrawQuadOffsetY(&lbl_801647C4[4], 1, dy);
-                DrawQuadOffsetY(&lbl_801647C4[5], 1, dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[3], 1, dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[4], 1, dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[5], 1, dy);
             }
             DrawTextLineById(0xFE, textY, record->items[i].text, (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
             dy += 0x28;
@@ -3028,7 +3028,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * the `==` m2c's own raw output renders them as). Each kind forwards the
  * per-child "target lock" state (`StartWalkerSweep`/`StartRandomLob`/
  * `StartWalkerSweepUnscaled`), looks up a per-kind sound-event id from the SAME
- * `lbl_801693F4` row table `DispatchAttractModeAimReaction` uses, and calls
+ * `g_characterAimReactions` row table `DispatchAttractModeAimReaction` uses, and calls
  * `SetActorExtraDataFields0x114And0x7E`/`PlaySfxAtPositionB`.
  * Every `PlaySfxAtPositionB` call in this function passes a real
  * 3rd argument (100.0f, confirmed via ground-truth disasm at each call
@@ -3140,7 +3140,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            s16 *row = lbl_801693F4[rec->character];
+            s16 *row = g_characterAimReactions[rec->character];
             SetActorExtraDataFields0x114And0x7E(child1, row[kind], row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, &child1->pos, 100.0f);
@@ -3221,7 +3221,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             }
                         } else {
                             FireActorMovementEvent(frog, 2);
-                            PlaySfxAtPositionB(lbl_801647A4[((RenderSlotExtraData *) frog->extraData)->modelKind], &childB->pos, 100.0f);
+                            PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) frog->extraData)->modelKind], &childB->pos, 100.0f);
                             if ((s8) rec->padSlotIndex >= 0) {
                                 s32 flags2 = (s32) level->flags;
                                 if (flags2 & 0x80) {
@@ -4269,7 +4269,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 }
                 var_r28 = 0;
                 {
-                    u8 *src = (u8 *) lbl_80164830 + (slot5 * 4);
+                    u8 *src = (u8 *) g_championSlotColors + (slot5 * 4);
                     while (var_r28 < (s32) shape->primitiveCount) {
                         void *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
                         var_r28 += 1;
@@ -4717,7 +4717,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             if (level->messageKind == 0 && (activeRecord->trg & 0x1000)) {
                 level->messageShown = 0;
                 OnLevelMessageClosed(0);
-                SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860,
+                SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor,
                     0.2f, 0.1f);
                 SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
             }
@@ -5154,8 +5154,8 @@ void FinishChampionLevelLoad(LevelData *level) {
  * and zeroes the 0x86B0-byte `g_levelData` blob, copies the course index
  * and exit reason out of `g_levelTransitionParams`, and allocates the
  * course's scale record. `ctx[0]` becomes 8 (stream the selected course's
- * archive) or 9 (load the fallback archive `lbl_80167518[6]`); case 8 maps
- * the course index to a `lbl_80167518` entry (0x1C -> 4, 0x1D -> 0, else
+ * archive) or 9 (load the fallback archive `g_levelStateAssetPaths[6]`); case 8 maps
+ * the course index to a `g_levelStateAssetPaths` entry (0x1C -> 4, 0x1D -> 0, else
  * (course-8)/4) and falls through to case 9 if that load fails. Course
  * 0x1D is the tutorial ("tutorial%s.db", only entered via
  * OpStartChampionOrStrokePlayPreset); 0x1C's `g_stateAssetTable` slot is
@@ -5213,14 +5213,14 @@ void InitLevelState(void) {
             break;
         }
 
-        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&lbl_80167518[tableIndex], &sp10);
+        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&g_levelStateAssetPaths[tableIndex], &sp10);
         if (*(u32 *) (ctx + 0x5F0) != 0) {
             break;
         }
         ctx[0] = 9;
         /* fallthrough */
     case 9:
-        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&lbl_80167518[6], &sp10);
+        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&g_levelStateAssetPaths[6], &sp10);
         break;
     }
 

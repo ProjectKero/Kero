@@ -76,7 +76,7 @@ DrawItemListDesc g_fontBindingDesc = {
  * same struct shape via a different accessor. */
 struct {
     f32 a, b;
-} lbl_8016C3C0[0xA] = {
+} g_resultsLayoutPoints[0xA] = {
     { -1.60000002f, 0.0f },
     { 1.60000002f, 0.0f },
     { -2.0f, 0.0f },
@@ -89,7 +89,7 @@ struct {
     { -0.699999988f, 0.0f },
 };
 
-/* struct { f32 a, b; }[9]: same struct shape as lbl_8016C3C0 above (see
+/* struct { f32 a, b; }[9]: same struct shape as g_resultsLayoutPoints above (see
  * that table's own comment for the general pattern) - confirmed via real
  * disasm at AssignResultsPlaceScaleRecords, two independent sites (0x8006fde0-0x8006fe1c and
  * 0x8006fe40-0x8006fe88), both computing `index*8` (`slwi r0,r0,3`) then
@@ -113,10 +113,10 @@ ResultsPlacePosition g_resultsPlacePositions[9] = {
  * table, and the resulting byte is shifted left 3 (`slwi r0,r29,3`) to
  * index a SEPARATE stride-8 pointer/data table at 0x801677F8 (inside
  * game/ActorInitValueHandlers.c's claimed .data range). Same exact
- * code shape as lbl_8016E4A8 later in this file (same remap-table family,
+ * code shape as g_strokePlayCharacterPicks later in this file (same remap-table family,
  * different state's own remap contents) - genuinely a flat table, no
  * further struct shape. */
-u8 lbl_8016C458[0x14] = {
+u8 g_resultsCostumes[0x14] = {
     0x08,0x09,0x13,0x0A,0x0A,0x0B,0x0B,0x0E,0x0E,0x0C,0x0D,0x10,0x10,0x11,0x11,0x0F,
     0x0F,0x12,0x16,0x17,
 };

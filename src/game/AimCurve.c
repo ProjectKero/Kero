@@ -74,10 +74,10 @@ extern MotionTrailBuffer g_motionTrailBuffer;
 
 
 
-static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };
+static f32 g_aimCurveTimings[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };
 
 /* ActorCode03's bobbing frame for each sixteenth of its cycle: up 0-7, back down. */
-u8 lbl_801688C8[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
+u8 g_actorCode03FrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
 
 
 extern MotionTrailBuffer g_motionTrailBuffer;
@@ -259,7 +259,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
     case 1: {
         MotionNodeState *anim = mark->trailB->extraData;
         anim->u.frames.hold = 1e-05f;
-        if (mark->timer > lbl_80168888[1]) {
+        if (mark->timer > g_aimCurveTimings[1]) {
             mark->phase = 2U;
             return;
         }
@@ -271,7 +271,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         f32 result;
         Actor *dst2;
 
-        if (t > lbl_80168888[2]) {
+        if (t > g_aimCurveTimings[2]) {
             mark->flags = (u16) (mark->flags | 1);
             mark->phase = 3U;
             dst2 = mark->curve;
@@ -280,7 +280,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             }
             return;
         }
-        result = EvaluateEasingCurve(1, (t - lbl_80168888[1]) / (lbl_80168888[2] - lbl_80168888[1]), 1.0f);
+        result = EvaluateEasingCurve(1, (t - g_aimCurveTimings[1]) / (g_aimCurveTimings[2] - g_aimCurveTimings[1]), 1.0f);
         anim->u.frames.hold = (result * mark->flightTime);
         return;
     }
@@ -289,7 +289,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         MotionNodeState *anim = mark->trailB->extraData;
         Actor *dst2;
 
-        if (t > lbl_80168888[3]) {
+        if (t > g_aimCurveTimings[3]) {
             anim->u.frames.hold = 0.0f;
             ResetMotionPlayback(mark->trailB);
             dst2 = mark->curve;
@@ -300,7 +300,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             return;
         }
         {
-            f32 ease = EvaluateEasingCurve(1, 1.0f - ((t - lbl_80168888[2]) / (lbl_80168888[3] - lbl_80168888[2])), 1.0f);
+            f32 ease = EvaluateEasingCurve(1, 1.0f - ((t - g_aimCurveTimings[2]) / (g_aimCurveTimings[3] - g_aimCurveTimings[2])), 1.0f);
 
             ScaleAddVec(&mark->target->pos, &mark->toLanding, ease,
                         &mark->landing->pos);
@@ -313,7 +313,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         u16 flags40;
         Actor *dst2;
 
-        if (t > lbl_80168888[4]) {
+        if (t > g_aimCurveTimings[4]) {
             Actor *slot1C = mark->target;
             Actor *slot48 = mark->landing;
 
@@ -359,7 +359,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         return;
     }
     case 5: {
-        if (mark->timer > lbl_80168888[5]) {
+        if (mark->timer > g_aimCurveTimings[5]) {
             PlaySfxAtPositionB(0x10D, &mark->curve->pos, 20.0f);
             mark->phase = 6U;
             return;
@@ -416,7 +416,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             mark->flags = (u16) (mark->flags & 0xFFFE);
         }
 
-        if (mark->timer > lbl_80168888[6]) {
+        if (mark->timer > g_aimCurveTimings[6]) {
             Actor *dst2;
             SetActorModelFlags(mark->rainbow, 1);
             SetTextureKeyframeFlags(mark->targetDecal, 1);

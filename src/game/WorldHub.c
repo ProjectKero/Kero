@@ -119,7 +119,7 @@
 #define WORLD_HUB_PLANET_SLOT 5
 #define WORLD_HUB_WORLD_COUNT 5
 
-extern u8 lbl_80169F10[][4];
+extern u8 g_fuvConflicts[][4];
 
 /* The world hub TU is generated deferred: functions come out in reverse
  * definition order, so they are defined here from the highest address
@@ -141,7 +141,7 @@ static inline void GrowPlanet(WorldHubState *state, s32 world) {
 
 /* Shows the current world's name in the cursor widget. */
 static inline void ShowWorldName(WorldHubState *state) {
-    SetWidgetRecordText(state->cursorWidget, lbl_8016977C[GetLanguage()][state->currentWorldIndex]);
+    SetWidgetRecordText(state->cursorWidget, g_selectionDescriptions[GetLanguage()][state->currentWorldIndex]);
 }
 
 /* The model (other than the player) the player is pointing at: within
@@ -954,7 +954,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * substep's own "line 3" choice. One-time phase-entry setup opens a 3-line
  * hint/message box widget via `SetupHelpPopupWidget(8, 0,
  * GetResourceSlot(9))` (kind 8: see game/SetupHelpPopupWidget.c's own
- * kind switch - box position (0xAC,0xA4), 3-line per-language `lbl_80169E58`
+ * kind switch - box position (0xAC,0xA4), 3-line per-language `g_helpPopupTexts6`
  * hint table).
  *
  * On completion: line 0 -> substep 0 (idle/browse), first notifying
@@ -1021,7 +1021,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  *
  * - 0: opens a 4-line "category" hint widget via
  *   `SetupHelpPopupWidget(9, 0, GetResourceSlot(9))` (kind 9: see
- *   game/SetupHelpPopupWidget.c's own kind switch - box (0x9C,0x98), `lbl_80169D30`
+ *   game/SetupHelpPopupWidget.c's own kind switch - box (0x9C,0x98), `g_scoreboardStyleTexts`
  *   table, plus its own per-category "already seen" bit tests) into
  *   `state->activePopupWidget`; advances its own sub-state to 1.
  * - 1: polls that widget. Once a category line is chosen: if the result
@@ -1092,7 +1092,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
  * slot; every other object is a render slot (from
  * g_actorTable[0x32]) whose hidden flag follows its bit.
  * Switching an object on also switches off every object its
- * lbl_80169F10 entry lists.
+ * g_fuvConflicts entry lists.
  */
 void ToggleFuvObject(WorldHubState *state, s32 id) {
     u64 bit = (u64) 1 << id;
@@ -1113,7 +1113,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
         } else if (obj != NULL) {
             obj->flags &= ~FUV_OBJECT_HIDDEN;
         }
-        conflicts = lbl_80169F10[id];
+        conflicts = g_fuvConflicts[id];
         for (i = 0; i < 4; i++) {
             s32 slot = conflicts[i];
 

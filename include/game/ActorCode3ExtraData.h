@@ -13,7 +13,7 @@ typedef struct ActorCode3ExtraData {
     u16 kind;         /* 0x20: 0-2, picks the sound of the landing */
     u8 unk22;         /* 0x22 */
     u8 settled;       /* 0x23: set once the player has been thrown, stops the bobbing */
-    s16 frame;        /* 0x24: the bobbing frame from lbl_801688C8 */
+    s16 frame;        /* 0x24: the bobbing frame from g_actorCode03FrameCycle */
     u8 state;         /* 0x26: 0 waiting, 1 holding, 2 fading, 4 done */
     u8 pad27;
     f32 unk28;        /* 0x28: seconds, starts at a random 0-3 */
@@ -24,6 +24,6 @@ typedef struct ActorCode3ExtraData {
 } ActorCode3ExtraData;
 
 /* The 16 bobbing frames, indexed by the pad clock. */
-extern u8 lbl_801688C8[16];
+extern u8 g_actorCode03FrameCycle[16];
 
 #endif

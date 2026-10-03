@@ -10,7 +10,7 @@
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Looks up `lbl_80167938[value]`'s own `filename` field (the 76-track
+ * Looks up `g_musicTracks[value]`'s own `filename` field (the 76-track
  * music table, see include/game/MusicTrackTable.h) and forwards it to
  * the real no-op PreloadMusicFile. Was previously unclaimed, address-
  * contiguous right before this file's own function below; confirmed 1
@@ -18,7 +18,7 @@
  * dead load from `ctx-4`.
  */
 void PreloadMusicTrack(s32 value) {
-    PreloadMusicFile((s32) lbl_80167938[value].filename);
+    PreloadMusicFile((s32) g_musicTracks[value].filename);
 }
 
 /**
@@ -29,7 +29,7 @@ void PreloadMusicTrack(s32 value) {
  * Starts music track `track` with only its table flags' bit 0.
  */
 void PlayStreamTrackAsSe(s32 track) {
-    MusicTrackEntry *entry = &lbl_80167938[track];
+    MusicTrackEntry *entry = &g_musicTracks[track];
 
     RequestMusicStreamStart(entry->filename, entry->flags & 1);
 }
@@ -42,7 +42,7 @@ void PlayStreamTrackAsSe(s32 track) {
  * Starts music track `track` with its table flags' bit 0 plus bit 1.
  */
 void PlayStreamTrackAsBgm(s32 track) {
-    MusicTrackEntry *entry = &lbl_80167938[track];
+    MusicTrackEntry *entry = &g_musicTracks[track];
 
     RequestMusicStreamStart(entry->filename, (entry->flags & 1) | 2);
 }
@@ -55,7 +55,7 @@ void PlayStreamTrackAsBgm(s32 track) {
  * Starts music track `track` with its table flags unchanged.
  */
 void PlayStreamTrack(s32 track) {
-    MusicTrackEntry *entry = &lbl_80167938[track];
+    MusicTrackEntry *entry = &g_musicTracks[track];
 
     RequestMusicStreamStart(entry->filename, entry->flags);
 }

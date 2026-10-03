@@ -34,7 +34,7 @@
        following as their own plain filler field instead of being guessed
        into the wrong symbol).
      - 104 are `M2C_UNK` scalar externs (address-of only, e.g.
-       game/sweep/sweep_800CC44C.c's real, already-landed `lbl_80167938`
+       game/sweep/sweep_800CC44C.c's real, already-landed `g_musicTracks`
        dispatch table, which takes the address of 72 of these as a
        confirmed dense table of ADPCM audio track filenames -
        "track01.adp".."track14.adp", "butin_only_*.adp", "jyujyu_*_only.adp",
@@ -68,12 +68,12 @@
            (fixed there in the same pass as this file, see that file's own
            updated comment)
 
-   game/LevelState.c's `lbl_80167518[7]` pointer table (a separate, still-
+   game/LevelState.c's `g_levelStateAssetPaths[7]` pointer table (a separate, still-
    unclaimed .data symbol) additionally points AT plain strings inside this
    span (offsets 0x31c/0x32c/0x33c/0x34c/0x35c/NULL/0x36c -
    "g_intro%s.cat"/"f_intro%s.cat"/"c_intro%s.cat"/"i_intro%s.cat"/
    "s_intro%s.cat"/(null)/"n_intro%s.cat") - noted here for a future .data
-   pass that defines lbl_80167518 itself with real `const char *` element
+   pass that defines g_levelStateAssetPaths itself with real `const char *` element
    types. include/game/MainMenuState.h independently found the literal
    string "Erase Ribbit King save data?" at .rodata:0x80145B64 (offset
    0x2524) via raw DOL search - further confirmation this whole span is
@@ -98,7 +98,7 @@
    0x8016A5F8-0x80258A10 span covering sweep_data_8016A5F8.c through
    sweep_data_80257ED0.c). This followed up on 3 tables already found and
    named in an earlier pass (g_vsSetupStringTableEnglish 24-entry golf-mode-name+description
-   table and lbl_8016977C 5-entry "pick a planet" table, both in
+   table and g_selectionDescriptions 5-entry "pick a planet" table, both in
    sweep_data_801696EC.c; the 50-entry numbered "Bottle Cap" list in
    sweep_data_8024B138.c). Each candidate below is flagged for a FUTURE pass
    to actually decompile/name/type - none of these are landed yet, this is
@@ -113,7 +113,7 @@
       Frosticle", "Hypnotron") x 6 languages (English at kStrRibbetopiaAPlanetCoveredWithAForestOfPal, then
       Spanish kStrRibbetopiaPlanetaCubiertoDePalmerasYHabi, French lbl_80144A38, German kStrRibbetopiaEinPlanetDerVonEinemPalmenwald, Italian
       kStrRibbetopiaUnPianetaRicopertoDaForesteDiP, plus a Japanese copy). These are the actual strings that
-      lbl_8016977C[language][planetIndex] (sweep_data_801696EC.c) points at -
+      g_selectionDescriptions[language][planetIndex] (sweep_data_801696EC.c) points at -
       see the course-select lookup finding below for the confirmed reader
       code.
    2. kStrPanPan2, lines ~1749-1908 (RESOLVED 2026-09-05, was HIGH-confidence
@@ -134,7 +134,7 @@
       playable roster, not a duplicate of it. The REAL parent "table of
       tables" was found: `g_characterNameTable[6]` in
       game/sweep_data/sweep_data_801696EC.c (one pointer per language, same
-      6-language order as the neighboring `lbl_8016977C` planet table) ->
+      6-language order as the neighboring `g_selectionDescriptions` planet table) ->
       each points at a 20-entry `void*[20]` per-language roster
       (g_characterNameTableJapanese JP / g_characterNameTableEnglish EN / g_characterNameTableSpanish ES / g_characterNameTableFrench FR
       / g_characterNameTableGerman DE / g_characterNameTableItalian IT) mixing these 19 static name
@@ -158,7 +158,7 @@
       is ~1092 bytes/273 instructions with float scroll-offset math and 2
       draw-call sites - a real future decompile target, not attempted here);
       the data-side finding (real table + real 2 call sites) is what's new.
-      The sibling `u32 lbl_8016998C[6]` (one word per language, right after
+      The sibling `u32 g_characterPartAnims[6]` (one word per language, right after
       `g_characterNameTable` in that file) is a real, still-unexplained per-language
       4-byte-per-language sequence (raw bytes 00 00 06 00 / 00 06 06 07 /
       07 05 05 08 / 00 07 07 04 / 00 05 05 06 / 05 05 ff 00 for JP/EN/ES/FR/
@@ -204,22 +204,22 @@
       rule-description help text like "The player with the highest total
       score after 4 holes wins."). HIGH confidence, byte-verified against the
       real char[] definitions in this file (sweep_data_80143640.c).
-      NOTE: no "table of tables" indexing g_vsSetupStringTableEnglish and lbl_8016977C
+      NOTE: no "table of tables" indexing g_vsSetupStringTableEnglish and g_selectionDescriptions
       together was found - they are ~0x9B4 bytes apart with unrelated data
       between them and are consumed independently.
-   7. lbl_8016A0A0[18], sweep_data_801696EC.c:1457-1476 (HIGH): "analog
+   7. g_levelMessageFormats[18], sweep_data_801696EC.c:1457-1476 (HIGH): "analog
       controller disconnected" system warning, 3-line message x languages.
-   8. lbl_8016A058[6][2], sweep_data_80168768.c (HIGH): per language, the
+   8. g_saveSlotLabels[6][2], sweep_data_80168768.c (HIGH): per language, the
       "Play Time" and "Money" labels of a save slot.
-   9. lbl_8016A088[6], sweep_data_801696EC.c:1448-1455 (MEDIUM): likely a
+   9. g_saveSlotEmptyLabels[6], sweep_data_801696EC.c:1448-1455 (MEDIUM): likely a
       sibling stat label to #8; only the Japanese slot is a static string,
       others are runtime-buffer placeholders - needs translation to confirm.
-   10. lbl_8016A384[6], sweep_data_8016A354.c:62-69 (MEDIUM): "Information"
+   10. g_scoreboardInfoTexts[6], sweep_data_8016A354.c:62-69 (MEDIUM): "Information"
        tab-label table (JP/EN "Information"/ES "Información"/IT
        "Informazioni"; FR/DE slots look like placeholders, worth a second
        look).
    11. g_stateAssetTable (g_stateAssetTable), sweep_data_80167448.c:433-486, plus
-       15 sibling arrays lbl_80167518..lbl_80169560 at lines 488-1916: CONFIRMED
+       15 sibling arrays g_levelStateAssetPaths..g_holeModePairs at lines 488-1916: CONFIRMED
        structure - each slot is either a pointer to a DVD-asset filename
        format string in this file (e.g. "basket%s.db", "shop%s.db",
        "gashpong%s.db", "bocap%s.db", "awardtex%s.cat", "g_intro%s.cat" /
@@ -246,7 +246,7 @@
    COURSE-SELECT "PICK A PLANET" LOOKUP CODE - FOUND (follow-up on an
    earlier-flagged open thread; GAME_STATE_WORLD_HUB's own
    Maybe{Init,Update,Exit}WorldHubState bodies in src/game/GameStates.c
-   don't touch lbl_8016977C directly, but one indirect-call hop deeper does):
+   don't touch g_selectionDescriptions directly, but one indirect-call hop deeper does):
      - InitWorldHubState (0x80047010, still undecompiled asm)
        references g_stateAssetTable/g_stateAssetTable directly at .text:0x80047088
        (two back-to-back asset-preload calls via LoadStateScene, second one
@@ -259,10 +259,10 @@
        handlers) is the real per-language planet name/description lookup -
        confirmed at 3 identical call sites (.text:0x452a8/0x45458/0x455fc):
        reads the selected planet index, calls GetLanguage (0x8002391C),
-       then indexes lbl_8016977C[language][planetIndex] and passes the
+       then indexes g_selectionDescriptions[language][planetIndex] and passes the
        result to SetWidgetRecordText (0x800BA818).
      - A second caller of the identical
-       GetLanguage -> lbl_8016977C[lang][idx] -> SetWidgetRecordText
+       GetLanguage -> g_selectionDescriptions[lang][idx] -> SetWidgetRecordText
        pattern exists in CharacterSelectPickPhase (0x80084370, size 0x620, 3 sites at
        .text:0x84418/0x84558/0x8466c). Its own caller table IS
        g_characterSelectPhaseHandlers (GAME_STATE_CHARACTER_SELECT's own 2-entry phase-handler

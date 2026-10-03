@@ -9,7 +9,7 @@
  * own m2c-derived content exactly). Was a `static` local copy of this
  * file's own guess at the content with no confirmed address; now wired to
  * the one real global instead of duplicating it. */
-extern char lbl_80164714[6][4];
+extern char g_langFileSuffixes[6][4];
 
 /**
  * @note Address: 0x800056C0
@@ -30,5 +30,5 @@ void FormatLangSuffixedFilename(char *dst, const char *fmt) {
     if (lang == 1) {
         lang = 1;
     }
-    sprintf(dst, fmt, lbl_80164714[lang]);
+    sprintf(dst, fmt, g_langFileSuffixes[lang]);
 }

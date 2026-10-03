@@ -160,7 +160,7 @@ extern u8 g_characterModelParts[0x3C]; /* see game/sweep_data/sweep_data_8016A5F
                                  * terminated) are used by this function */
 
 
-extern u32 lbl_8016998C[6]; /* see game/sweep_data/sweep_data_801696EC.c - really a 24-byte table,
+extern u32 g_characterPartAnims[6]; /* see game/sweep_data/sweep_data_801696EC.c - really a 24-byte table,
                                 byte-indexed here by part id; 0xFF is a per-part "no anim channel"
                                 sentinel */
 
@@ -178,10 +178,10 @@ extern u32 lbl_8016998C[6]; /* see game/sweep_data/sweep_data_801696EC.c - reall
  * results/ranking screen's own substates (not identified per entry yet). */
 
 
-extern struct { f32 a, b; } lbl_8016C3C0[0xA];
+extern struct { f32 a, b; } g_resultsLayoutPoints[0xA];
 
  /* per-player-count slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
-extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
+extern u8 g_resultsCostumes[0x14];  /* costume/state remap table, see that same file's own comment */
 
 
 
@@ -206,7 +206,7 @@ extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file'
  *    the award picture from the second texture.
  *
  * NonMatching: retail reaches all the results rectangles and award
- * rectangles through one base address (lbl_8016C3C0, kept in a stack slot)
+ * rectangles through one base address (g_resultsLayoutPoints, kept in a stack slot)
  * and holds the address of every field of the tally rectangle in its own
  * callee-saved register (18 of them), which this compile does not.
  */
@@ -921,11 +921,11 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
             ctx->popup = AllocPadTriggerPopupRecord();
             if (ctx->popup != NULL) {
                 if (!(ctx->phaseEntered & 1)) {
-                    AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) lbl_8016A354[GetLanguage()])->line0, 8);
-                    AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) lbl_8016A354[GetLanguage()])->line1, 0);
+                    AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line0, 8);
+                    AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line1, 0);
                 } else {
-                    AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) lbl_8016A36C[GetLanguage()])->line0, 8);
-                    AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) lbl_8016A36C[GetLanguage()])->line1, 0);
+                    AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line0, 8);
+                    AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line1, 0);
                 }
                 ctx->popup->flags &= ~5;
                 ctx->popup->flags |= 0x4000;
@@ -1320,7 +1320,7 @@ s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * `SnapActorToGroundHeight` finalize) plus a `+0x17` byte (1 for the first/primary
  * part, 0xf for any secondary part) and an anim-channel flag via
  * `SetAnimChannelNodeFlag` (looked up per part id through
- * `lbl_8016998C`, skipped when that byte is 0xFF; Pappy and Pepe, Pappy and
+ * `g_characterPartAnims`, skipped when that byte is 0xFF; Pappy and Pepe, Pappy and
  * Papoo additionally always flag channel 6). Secondary parts (`j` > 0) are unlinked from the
  * global pool-node list and re-linked as children of the group's own
  * first part via `UnlinkPoolNode`/`LinkPoolNode`.
@@ -1364,7 +1364,7 @@ void *SpawnCharacterActor(Character character) {
                     g_actorTable[g_resultsScreenContext->characterCount] = rec;
                 }
 
-                animByte = ((u8 *) lbl_8016998C)[partId];
+                animByte = ((u8 *) g_characterPartAnims)[partId];
                 if (animByte != 0xff) {
                     SetAnimChannelNodeFlag((Actor *) rec, animByte, FALSE);
                 }
@@ -1919,7 +1919,7 @@ void ExitResultsState(void) {
  *
  * Picks a slot-layout base index from the player count
  * (`g_levelTransitionParams[2]`: 1 player -> 9, 2 -> 0, 3 -> 2, 4 -> 5)
- * into the 10-entry `lbl_8016C3C0` position table, then for each player
+ * into the 10-entry `g_resultsLayoutPoints` position table, then for each player
  * (bounded by that same count): if their ALREADY-COMPUTED rank byte
  * (`g_levelTransitionParams[0xA8+i]`) is non-negative, spawns that
  * value's character model actors (`SpawnCharacterActor` - so this byte holds
@@ -1936,7 +1936,7 @@ void ExitResultsState(void) {
  * (`ctx+0x80`/`ctx+0x8C`) via `FlushTextureCacheEntry`
  * (called here with the confirmed real 4-register shape - see that
  * function's own header comment), then for every player, remaps their
- * character through `lbl_8016C458` to a voice bank in `g_sfxBanks` and
+ * character through `g_resultsCostumes` to a voice bank in `g_sfxBanks` and
  * loads it via `LoadAndPlayAmbientTrackFromDvd` unless `FindAmbientTrackChannel` finds
  * it already loaded.
  *
@@ -2024,8 +2024,8 @@ void InitResultsState(void) {
             Actor *rec = SpawnCharacterActor((u8) rank);
 
             if (rec != NULL) {
-                rec->pos.x = lbl_8016C3C0[layoutBase + i].a;
-                rec->pos.z = lbl_8016C3C0[layoutBase + i].b;
+                rec->pos.x = g_resultsLayoutPoints[layoutBase + i].a;
+                rec->pos.z = g_resultsLayoutPoints[layoutBase + i].b;
             }
 
             if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {
@@ -2063,7 +2063,7 @@ void InitResultsState(void) {
     SetSyncDvdRead();
 
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-        u8 costume = lbl_8016C458[g_levelTransitionParams.players[i].id];
+        u8 costume = g_resultsCostumes[g_levelTransitionParams.players[i].id];
 
         if (FindAmbientTrackChannel(g_sfxBanks[costume].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, costume);

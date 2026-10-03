@@ -4704,7 +4704,7 @@ void SetIndirectFloatField0x38(ActorEventRecord *unused, void *endRaw) {
     *(f32 *) (*(u8 **) (end - 8) + 0x38) = *(f32 *) (end - 4);
 }
 
-extern u16 lbl_80167C78[12];
+extern u16 g_scriptButtonMasks[12];
 
 /**
  * @note Address: 0x80029A40
@@ -5027,7 +5027,7 @@ void OpForwardThreeValuesWithSelf(ActorEventRecord *dest, void *stackRaw) {
  * Entry 14 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `stack` is unused. Walks the bits of
- * `g_padStatus->held` (up to 12), OR-ing in `lbl_80167C78[i]` for every
+ * `g_padStatus->held` (up to 12), OR-ing in `g_scriptButtonMasks[i]` for every
  * set bit, and stores the combined result into `record->result`.
  *
  * NonMatching, improved to 11/0x50 bytes (was 13/0x50) - logic/
@@ -5048,7 +5048,7 @@ void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *stack) {
 
     while (held != 0 && i < 12) {
         if (held & 1) {
-            result |= lbl_80167C78[i];
+            result |= g_scriptButtonMasks[i];
         }
         held >>= 1;
         i++;
@@ -5081,7 +5081,7 @@ void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *stack) {
 
     while (trg != 0 && i < 12) {
         if (trg & 1) {
-            result |= lbl_80167C78[i];
+            result |= g_scriptButtonMasks[i];
         }
         trg >>= 1;
         i++;

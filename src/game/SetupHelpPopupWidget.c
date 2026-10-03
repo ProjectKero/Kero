@@ -66,15 +66,15 @@ PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCa
     case 5:
         boxX = 0xCC;
         boxY = 0xB4;
-        table = lbl_80169DC8[GetLanguage()];
+        table = g_helpPopupTexts0[GetLanguage()];
         lineCount = 2;
         node->style = 0;
         goto shared_loop;
     case 1:
-        table = lbl_80169DE0[GetLanguage()];
+        table = g_helpPopupTexts1[GetLanguage()];
         goto shared_b;
     case 2:
-        table = lbl_80169DF8[GetLanguage()];
+        table = g_helpPopupTexts2[GetLanguage()];
 shared_b:
         boxX = 0xCC;
         node->style = 1;
@@ -82,22 +82,22 @@ shared_b:
         lineCount = 3;
         goto shared_loop;
     case 3:
-        table = lbl_80169DC8[GetLanguage()];
+        table = g_helpPopupTexts0[GetLanguage()];
         goto shared_b;
     case 4:
         boxX = 0x98;
         boxY = 0xB4;
-        table = lbl_80169E10[GetLanguage()];
+        table = g_helpPopupTexts3[GetLanguage()];
         lineCount = 2;
         node->style = 2;
         goto shared_loop;
     case 6:
-        table = lbl_80169E28[GetLanguage()];
+        table = g_helpPopupTexts4[GetLanguage()];
         goto shared_b;
     case 7:
         boxX = 0x62;
         boxY = 0x7C;
-        table = lbl_80169E40[GetLanguage()];
+        table = g_helpPopupTexts5[GetLanguage()];
         lineCount = 4;
         node->style = 3;
         recordCursor = 0;
@@ -108,14 +108,14 @@ shared_b:
     case 8:
         boxX = 0xAC;
         boxY = 0xA4;
-        table = lbl_80169E58[GetLanguage()];
+        table = g_helpPopupTexts6[GetLanguage()];
         lineCount = 3;
         recordCursor = 0;
         node->style = 4;
         goto shared_loop;
     case 9: {
         node->style = 5;
-        table = lbl_80169D30;
+        table = g_scoreboardStyleTexts;
         boxX = 0x9C;
         boxY = 0x98;
         lineCount = 4;
@@ -137,37 +137,37 @@ shared_b:
     case 10:
         boxX = 0x7C;
         boxY = 0x50;
-        AddHintListItems(node, lbl_80169D40, 0, 0xA);
+        AddHintListItems(node, g_hintItems00, 0, 0xA);
         node->style = 6;
         goto tail;
     case 11:
         boxX = 0x7C;
         boxY = 0x50;
-        AddHintListItems(node, lbl_80169D68, 0xA, 0xA);
+        AddHintListItems(node, g_hintItems10, 0xA, 0xA);
         node->style = 7;
         goto tail;
     case 12:
         boxX = 0x7C;
         boxY = 0x80;
-        AddHintListItems(node, lbl_80169D90, 0x14, 6);
+        AddHintListItems(node, g_hintItems20, 0x14, 6);
         node->style = 8;
         goto tail;
     case 13:
         boxX = 0x7C;
         boxY = 0x68;
-        AddHintListItems(node, lbl_80169DA8, 0x1A, 8);
+        AddHintListItems(node, g_hintItems26, 0x1A, 8);
         node->style = 9;
         goto tail;
     case 14:
         boxX = 0x9C;
         boxY = 0xD0;
-        table = &lbl_80169F98[GetLanguage()];
+        table = &g_helpPopupLines0[GetLanguage()];
         node->style = 0xA;
         lineCount = 1;
         recordCursor = 0;
         goto shared_loop;
     case 15:
-        table = &lbl_80169F98[1];
+        table = &g_helpPopupLines0[1];
         node->style = 0xB;
         boxX = 0x9C;
         boxY = 0xD0;
@@ -177,7 +177,7 @@ shared_b:
     case 16:
         boxX = 0x9C;
         boxY = 0xD0;
-        table = &lbl_80169FB0[GetLanguage()];
+        table = &g_helpPopupLines1[GetLanguage()];
         node->style = 0xB;
         lineCount = 1;
         recordCursor = 0;

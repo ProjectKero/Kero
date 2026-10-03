@@ -18,12 +18,12 @@ extern FloatUvRect g_hudRects[34];
 extern FloatUvRect g_characterIconRects[20];
 extern FloatUvRect g_frogPortraitRects[8];
 /* [6 languages][5-byte row] byte table (the DrawScrollingNameBannerPair
- * `lbl_80166248[lang*5 + idx]` read) + 2 trailing pad bytes; kept 32 bytes so the
+ * `g_nameBannerQuadCounts[lang*5 + idx]` read) + 2 trailing pad bytes; kept 32 bytes so the
  * float table below stays u32-aligned. */
-extern u8 lbl_80166248[32];
-/* Six screen rects (position + UV corners), directly before lbl_801662F8. */
+extern u8 g_nameBannerQuadCounts[32];
+/* Six screen rects (position + UV corners), directly before g_levelBoxUvRects. */
 extern FloatUvRect lbl_80166268[6];
-extern FloatUvRect lbl_801662F8[2];
+extern FloatUvRect g_levelBoxUvRects[2];
 extern FloatUvRect lbl_80166328[9];
 
 #endif

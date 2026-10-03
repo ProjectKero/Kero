@@ -143,7 +143,7 @@
 /* Both still-unclaimed 1-arg siblings, called only with `state` from the
  * 2 switches below - real bodies not independently decompiled yet. */
 
-TexturedRect lbl_8016C628[6] = {
+TexturedRect g_gashaponPanelRects[6] = {
     { 0, 0, 248, 184, 8192, 0, 16128, 5888 },
     { 0, 0, 160, 40, 0, 7936, 5120, 9216 },
     { 0, 0, 120, 40, 5120, 7936, 8960, 9216 },
@@ -152,7 +152,7 @@ TexturedRect lbl_8016C628[6] = {
     { 0, 0, 256, 248, 0, 0, 8192, 7936 },
 };
 
-TexturedRect lbl_8016C688[39] = {
+TexturedRect g_gashaponRects[39] = {
     { 0, 0, 240, 176, 7936, 0, 15616, 5632 },
     { 0, 0, 152, 32, 7936, 5632, 12800, 6656 },
     { 0, 0, 112, 32, 12800, 5632, 16384, 6656 },
@@ -194,7 +194,7 @@ TexturedRect lbl_8016C688[39] = {
     { 0, 0, 48, 48, 13824, 6144, 15360, 12288 },
 };
 
-TexturedRect lbl_8016C8F8 = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
+TexturedRect g_gashaponDimRect = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
 
 /**
  * @note Address: 0x80071B94
@@ -214,7 +214,7 @@ TexturedRect lbl_8016C8F8 = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
  * portrait texture (g_actorTable[4], the SAME slot/idiom game/
  * DrawHolePreviewModeSelector.c's own `EnableBlendingB`/`BindTextTexture`
  * pair uses) and a 10-row x 6-column scrolling tiled background (60
- * quads from a single source tile, lbl_8016C688[0x12], offset by a
+ * quads from a single source tile, g_gashaponRects[0x12], offset by a
  * running per-tile position derived from `state`'s own +0x38 float
  * field - the same field InitGashaponState's own conditional block
  * initializes, see that file's own comment).
@@ -302,7 +302,7 @@ void UpdateGashaponState(s32 arg) {
         SetTevPresetB(1);
 
         {
-            TexturedRect *rect = &lbl_8016C688[0x12];
+            TexturedRect *rect = &g_gashaponRects[0x12];
 
             pitchX = 128.0f;
             pitchY = 64.0f;
@@ -351,7 +351,7 @@ void UpdateGashaponState(s32 arg) {
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
             SetTexturedBlendState();
             SetTevPresetA(1);
-            DrawColoredQuad(&lbl_8016C8F8, 1, 0x7F);
+            DrawColoredQuad(&g_gashaponDimRect, 1, 0x7F);
             SetFontAtlas(0);
             DrawMultilineText(0xEB, 0x13D, 0x12, 0x18, 0,
                                       g_activeVsSetupStringTable->needMoreCoinsMsg, -1);
@@ -364,7 +364,7 @@ void UpdateGashaponState(s32 arg) {
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
             SetTexturedBlendState();
             SetTevPresetA(1);
-            DrawColoredQuad(&lbl_8016C8F8, 1, 0x7F);
+            DrawColoredQuad(&g_gashaponDimRect, 1, 0x7F);
             SetFontAtlas(0);
             DrawMultilineText(0x9E, 0x13D, 0x12, 0x18, 1,
                                       g_activeVsSetupStringTable->inventoryFullMsg, -1);
@@ -651,28 +651,28 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016C628[0], 1, 0x176, 0x1F);
+    DrawQuadOffsetXY(&g_gashaponPanelRects[0], 1, 0x176, 0x1F);
     if (state->phase != 3) {
-        DrawQuadOffsetXY(&lbl_8016C628[1], 1, 0x1B7, 0xEA);
+        DrawQuadOffsetXY(&g_gashaponPanelRects[1], 1, 0x1B7, 0xEA);
     }
-    DrawQuadOffsetXY(&lbl_8016C628[2], 1, 0x1E1, 0x114);
-    DrawQuadOffsetXY(&lbl_8016C628[3], 1, 0x1B7, 0x13A);
-    DrawQuadOffsetXY(&lbl_8016C628[4], 1, 0x198, 0x16E);
+    DrawQuadOffsetXY(&g_gashaponPanelRects[2], 1, 0x1E1, 0x114);
+    DrawQuadOffsetXY(&g_gashaponPanelRects[3], 1, 0x1B7, 0x13A);
+    DrawQuadOffsetXY(&g_gashaponPanelRects[4], 1, 0x198, 0x16E);
 
     shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016C688[0], 1, 0x176, 0x1F);
+    DrawQuadOffsetXY(&g_gashaponRects[0], 1, 0x176, 0x1F);
     if (state->phase != 3) {
-        DrawQuadOffsetXY(&lbl_8016C688[1], 1, 0x1B9, 0xEC);
+        DrawQuadOffsetXY(&g_gashaponRects[1], 1, 0x1B9, 0xEC);
     }
-    DrawQuadOffsetXY(&lbl_8016C688[2], 1, 0x1E1, 0x114);
-    DrawQuadOffsetXY(&lbl_8016C688[3], 1, 0x1B9, 0x13C);
-    DrawQuadOffsetXY(&lbl_8016C688[4], 1, 0x197, 0x16E);
+    DrawQuadOffsetXY(&g_gashaponRects[2], 1, 0x1E1, 0x114);
+    DrawQuadOffsetXY(&g_gashaponRects[3], 1, 0x1B9, 0x13C);
+    DrawQuadOffsetXY(&g_gashaponRects[4], 1, 0x197, 0x16E);
     if (state->phase == 3) {
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&lbl_8016C688[1], 1, 0xFFFFFF7F, 0x1B9, 0xEC);
+        DrawColoredQuadOffset(&g_gashaponRects[1], 1, 0xFFFFFF7F, 0x1B9, 0xEC);
     }
     SetTevPresetB(1);
 
@@ -695,7 +695,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     }
     x = 0x228;
     for (i = 0; i < digits; i++) {
-        DrawQuadOffsetXY(&lbl_8016C688[coins % 10 + 5], 1, x, 0x181);
+        DrawQuadOffsetXY(&g_gashaponRects[coins % 10 + 5], 1, x, 0x181);
         coins /= 10;
         x -= 12;
     }
@@ -712,13 +712,13 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
  * channel matrix carrying the same scale and position, the prize name and
  * its description. The channel matrix goes back to a unit scale at the end.
  *
- * NonMatching: retail keeps the address of lbl_8016C628 in a saved register for
+ * NonMatching: retail keeps the address of g_gashaponPanelRects in a saved register for
  * the three quads (adding 0x60 and 0x110 for the second, so the second and
- * third come from lbl_8016C688 as one object with the first) and numbers the
+ * third come from g_gashaponRects as one object with the first) and numbers the
  * float registers differently; this compile rebuilds the address each time.
  */
 void DrawGashaponPrizePopup(GashaponState *state) {
-    TexturedRect *rects = lbl_8016C628;
+    TexturedRect *rects = g_gashaponPanelRects;
     AlignedMtx44 mtx;
     ShapeRecord *shape;
     f32 scale;

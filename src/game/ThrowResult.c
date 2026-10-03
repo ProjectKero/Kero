@@ -48,7 +48,7 @@
  * Independently landed, TRUE 100%, at game/TickApproachIntegratorWidget.c. */
 
 
-TexturedRect lbl_8016BE78 = { 0, 0, 640, 480, 0, 0, 16384, -4096 };
+TexturedRect g_throwMarkerBoardRect = { 0, 0, 640, 480, 0, 0, 16384, -4096 };
 
 TexturedRect g_stackedPanelRects[2] = {
     { 0, 0, 224, 48, 0, 9216, 7168, 15360 },
@@ -112,7 +112,7 @@ TexturedRect g_splitFrameTextRects[10] = {
     { 0, 0, 24, 64, 14592, 0, 15360, 8192 },
 };
 
-TexturedRect lbl_8016C0A8[10] = {
+TexturedRect g_windowFrameRects[10] = {
     { 0, 0, 6, 6, 16160, 64, 16352, 448 },
     { 0, 0, 7, 64, 13568, 0, 13792, 4096 },
     { 0, 0, 32, 64, 13824, 0, 14848, 4096 },
@@ -125,7 +125,7 @@ TexturedRect lbl_8016C0A8[10] = {
     { 0, 0, 32, 32, 14336, 7680, 15360, 9728 },
 };
 
-TexturedRect lbl_8016C148 = { 0, 0, 72, 96, 12032, 4608, 14336, 10752 };
+TexturedRect g_offsetQuadRect = { 0, 0, 72, 96, 12032, 4608, 14336, 10752 };
 
 TexturedRect g_throwMarkerIcons[18] = {
     { 0, 0, 48, 48, 0, 0, 1536, 6144 },
@@ -199,7 +199,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * deque, capped at 4-5 entries) rather than by any per-character
  * selector, and is a completely different array (different base, index
  * source, and value domain) than the per-character
- * voice-bank tables `lbl_8016E728`/`g_sfxBanks` (game/LevelStateAttractMode.c) -
+ * voice-bank tables `g_attractCharacterPicks`/`g_sfxBanks` (game/LevelStateAttractMode.c) -
  * those are indexed by `g_levelTransitionParams` at level-SETUP time,
  * not by anything derived from this per-throw slot counter. No pointer
  * table referencing the project's trophy/name string blob
@@ -1016,7 +1016,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
  * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
  * while the active player's sub-state is 7 (the throw-result caption that
  * fn_80069BE0 drives is on screen). Draws:
- *  1. A translucent backdrop (lbl_8016BE78) tinted by `ctx->unk92C`.
+ *  1. A translucent backdrop (g_throwMarkerBoardRect) tinted by `ctx->unk92C`.
  *  2. The 8 markers of g_throwMarkerDraws, each called with
  *     `(ctx, ctx+0x828+i*0x20, boardW, boardH, 9999.0f)`: every
  *     background first, then the foregrounds over GetResourceSlot(3)'s
@@ -1072,7 +1072,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetTevPresetA(1);
-    DrawColoredQuad(&lbl_8016BE78, 1, ((u32) (s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
+    DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((u32) (s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
@@ -1350,7 +1350,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
     dy = (s32) (arg1[4] + *(f32 *) ((u8 *) arg0 + 0x898));
     if ((s32) (255.0f * *(f32 *) ((u8 *) arg0 + 0x93C)) != 0) {
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&lbl_8016C148, 1,
+        DrawColoredQuadOffset(&g_offsetQuadRect, 1,
             (u8) (s32) (255.0f * *(f32 *) ((u8 *) arg0 + 0x93C)) | 0xFFFFFF00,
             dx, dy);
     }
@@ -1361,8 +1361,8 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
  * @note Size: 0x7C
  * @note Match: 100.00% (fuzzy)
  *
- * Calls SetTevPresetB(1), then draws `lbl_8016C148` via
- * DrawQuadOffsetXY(&lbl_8016C148, 1, (s32)(b[0]+a->0x8a8),
+ * Calls SetTevPresetB(1), then draws `g_offsetQuadRect` via
+ * DrawQuadOffsetXY(&g_offsetQuadRect, 1, (s32)(b[0]+a->0x8a8),
  * (s32)(b[4]+a->0x8b8)) - a version of DrawStackedPanelText that also adds a scroll/camera-style offset (`a`'s own
  * +0x8a8/+0x8b8 floats) to the base position (`b`) before truncating -
  * similar offset family to this file's own DrawAlphaBlendedOffsetQuad
@@ -1374,7 +1374,7 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
     s32 dy = (s32) (b[4] + *(f32 *) (aB + 0x8b8));
 
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016C148, 1, dx, dy);
+    DrawQuadOffsetXY(&g_offsetQuadRect, 1, dx, dy);
 }
 
 /**
@@ -1383,7 +1383,7 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
  * @note Match: 94.21% (fuzzy)
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
- * pieces of lbl_8016C0A8 (corners, edges and the fill) and, when the window's
+ * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
  * fade value (+0x94C, 0 to 1) is not zero, the tinted overlay on top of them.
  * A table entry; the window object's other fields are not known yet.
  *
@@ -1406,29 +1406,29 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     x = (s32) pos[0];
     y = (s32) pos[4];
     SetTevPresetB(1);
-    DrawQuadAtCorners(&lbl_8016C0A8[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
+    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
                       (s32) (((f32) (y + 0x31) + 128.0f) - 58.0f));
     x2 = x + 0x40;
     y2 = y + 0x40;
-    DrawQuadAtCorners(&lbl_8016C0A8[1], 1, x2, y, (s32) ((((f32) x2 + 440.0f) - 64.0f) - 32.0f), y2);
+    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (s32) ((((f32) x2 + 440.0f) - 64.0f) - 32.0f), y2);
     edge = ((f32) x + 440.0f) - 32.0f;
     left = (s32) edge;
     right = (s32) (32.0f + edge);
-    DrawQuadAtCorners(&lbl_8016C0A8[2], 1, left, y, right, y2);
+    DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
     lower = (s32) ((((f32) y2 + 128.0f) - 64.0f) - 32.0f);
-    DrawQuadAtCorners(&lbl_8016C0A8[3], 1, left, y2, right, lower);
+    DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
     edge = ((f32) y + 128.0f) - 32.0f;
     top = (s32) edge;
     bottom = (s32) (32.0f + edge);
-    DrawQuadAtCorners(&lbl_8016C0A8[4], 1, left, top, right, bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[4], 1, left, top, right, bottom);
     x3 = x + 0x20;
-    DrawQuadAtCorners(&lbl_8016C0A8[5], 1, x3, top, (s32) ((((f32) x3 + 440.0f) - 32.0f) - 32.0f), bottom);
-    DrawQuadAtCorners(&lbl_8016C0A8[6], 1, x, top, x3, bottom);
-    DrawQuadAtCorners(&lbl_8016C0A8[7], 1, x, y2, x3, lower);
-    DrawQuadAtCorners(&lbl_8016C0A8[8], 1, x, y, x2, y2);
+    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (s32) ((((f32) x3 + 440.0f) - 32.0f) - 32.0f), bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
+    DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
     if ((s32) (255.0f * *(f32 *) ((u8 *) window + 0x94C)) != 0) {
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&lbl_8016C0A8[9], 1, (u8) (s32) (255.0f * *(f32 *) ((u8 *) window + 0x94C)) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * *(f32 *) ((u8 *) window + 0x94C)) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
 
@@ -1455,29 +1455,29 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
     x = (s32) pos[0];
     y = (s32) pos[4];
     SetTevPresetB(1);
-    DrawQuadAtCorners(&lbl_8016C0A8[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
+    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
                       (s32) (((f32) (y + 0x31) + 128.0f) - 58.0f));
     x2 = x + 0x40;
     y2 = y + 0x40;
-    DrawQuadAtCorners(&lbl_8016C0A8[1], 1, x2, y, (s32) ((((f32) x2 + 440.0f) - 64.0f) - 32.0f), y2);
+    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (s32) ((((f32) x2 + 440.0f) - 64.0f) - 32.0f), y2);
     edge = ((f32) x + 440.0f) - 32.0f;
     left = (s32) edge;
     right = (s32) (32.0f + edge);
-    DrawQuadAtCorners(&lbl_8016C0A8[2], 1, left, y, right, y2);
+    DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
     lower = (s32) ((((f32) y2 + 128.0f) - 64.0f) - 32.0f);
-    DrawQuadAtCorners(&lbl_8016C0A8[3], 1, left, y2, right, lower);
+    DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
     edge = ((f32) y + 128.0f) - 32.0f;
     top = (s32) edge;
     bottom = (s32) (32.0f + edge);
-    DrawQuadAtCorners(&lbl_8016C0A8[4], 1, left, top, right, bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[4], 1, left, top, right, bottom);
     x3 = x + 0x20;
-    DrawQuadAtCorners(&lbl_8016C0A8[5], 1, x3, top, (s32) ((((f32) x3 + 440.0f) - 32.0f) - 32.0f), bottom);
-    DrawQuadAtCorners(&lbl_8016C0A8[6], 1, x, top, x3, bottom);
-    DrawQuadAtCorners(&lbl_8016C0A8[7], 1, x, y2, x3, lower);
-    DrawQuadAtCorners(&lbl_8016C0A8[8], 1, x, y, x2, y2);
+    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (s32) ((((f32) x3 + 440.0f) - 32.0f) - 32.0f), bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
+    DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
     if ((s32) (255.0f * *(f32 *) ((u8 *) window + 0x94C)) != 0) {
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&lbl_8016C0A8[9], 1, (u8) (s32) (255.0f * *(f32 *) ((u8 *) window + 0x94C)) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * *(f32 *) ((u8 *) window + 0x94C)) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
 

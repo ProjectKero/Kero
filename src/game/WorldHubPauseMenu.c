@@ -33,8 +33,8 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     } else if (state->pauseMenuStep == 1) {
         state->activePopupWidget = AllocPadTriggerPopupRecord();
         if (state->activePopupWidget != NULL) {
-            AddPadTriggerPopupItem(state->activePopupWidget, 0, lbl_80169FC8[language].line0, PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED);
-            AddPadTriggerPopupItem(state->activePopupWidget, 1, lbl_80169FC8[language].line1, 0);
+            AddPadTriggerPopupItem(state->activePopupWidget, 0, g_pauseMenuPrompts[language].line0, PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED);
+            AddPadTriggerPopupItem(state->activePopupWidget, 1, g_pauseMenuPrompts[language].line1, 0);
         }
         SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
         SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
@@ -50,8 +50,8 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
             if (result == 1) {
                 state->activePopupWidget = AllocPadTriggerPopupRecord();
                 if (state->activePopupWidget != NULL) {
-                    AddPadTriggerPopupItem(state->activePopupWidget, 0, lbl_80169FF8[language].line0, 0);
-                    AddPadTriggerPopupItem(state->activePopupWidget, 1, lbl_80169FF8[language].line1, PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED);
+                    AddPadTriggerPopupItem(state->activePopupWidget, 0, g_confirmPrompts[language].line0, 0);
+                    AddPadTriggerPopupItem(state->activePopupWidget, 1, g_confirmPrompts[language].line1, PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED);
                 }
                 SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
                 SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);

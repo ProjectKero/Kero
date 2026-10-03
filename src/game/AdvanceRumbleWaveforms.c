@@ -12,7 +12,7 @@
  * byte-offset addressing below (m2c's original guess, later confirmed
  * correct via the DOL read). game/InitRumbleChannelPattern.c hardcodes index 1
  * (table[0] = RumbleWaveformRamp) as its one fixed startup pattern. */
-extern void (*lbl_80261AE8[4])(void *, f32);
+extern void (*g_rumbleWaveformSteps[4])(void *, f32);
 
 /**
  * @note Address: 0x8013F894
@@ -26,7 +26,7 @@ extern void (*lbl_80261AE8[4])(void *, f32);
  * word past the "flags" byte the index itself came from (matches ground-truth
  * disasm: `addi r3, r30, 0x4` computed unconditionally before the `beq` test,
  * not the table-lookup pointer `temp_r4` m2c's own first-cut guessed). See
- * lbl_80261AE8's own comment above for the table contents/indexing scheme.
+ * g_rumbleWaveformSteps's own comment above for the table contents/indexing scheme.
  *
  * `idx` is declared `u8`, not `u32` - even though it's already masked to
  * 0-127 via `& 0x7F` so the VALUE is identical either way, MWCC only emits
@@ -44,7 +44,7 @@ void AdvanceRumbleWaveforms(void *a, f32 dt) {
         do {
             idx = (M2C_FIELD(elem, u8 *, 4) >> 1U) & 0x7F;
             if (idx != 0) {
-                M2C_FIELD((u8 *) lbl_80261AE8 + idx * 4, void (**)(void *, f32), -4)((u8 *) elem + 4, dt);
+                M2C_FIELD((u8 *) g_rumbleWaveformSteps + idx * 4, void (**)(void *, f32), -4)((u8 *) elem + 4, dt);
             }
             i += 1;
             elem = (u8 *) elem + 0x24;

@@ -21,7 +21,7 @@
  * DrawColoredQuadAtCorners (0x800A4CAC/0x800A4FA8, same TexturedRect*
  * first-arg convention).
  */
-TexturedRect lbl_8016C348[0x3] = {
+TexturedRect g_levelTickMeterRects[0x3] = {
     { 0, 0, 136, 64, 0, 0, 8704, 16384 },
     { 0, 0, 40, 40, 8704, 6144, 11264, 16384 },
     { 0, 0, 32, 32, 11264, 8192, 13312, 16384 },
@@ -44,7 +44,7 @@ TexturedRect lbl_8016C348[0x3] = {
  * lazily materializing it via LoadTextureCacheEntry the first time that handle is -1.
  * Sets up a fixed additive-blend/no-depth-test/no-alpha-test TEV state
  * (2 texture channels, `SetChannelParams` slots 0/2), then draws 1-5
- * quads from the 3-entry `lbl_8016C348` TexturedRect table (index 0 always,
+ * quads from the 3-entry `g_levelTickMeterRects` TexturedRect table (index 0 always,
  * index 2 repeated up to 3 more times, then index 1 once more) via
  * `DrawQuadAtPoints` - the quad count is
  * `5 - g_levelTickState.remaining`, i.e. more of `g_levelTickState`'s own state means
@@ -95,18 +95,18 @@ void DrawLevelTickMeter(void) {
         quadCount = 5 - state->remaining;
         SetTevPresetB(1);
 
-        DrawQuadAtPoints(&lbl_8016C348[0], 1, 0x248, 0xC8, 0x248, 0x150, 0x208, 0xC8, 0x208, 0x150);
+        DrawQuadAtPoints(&g_levelTickMeterRects[0], 1, 0x248, 0xC8, 0x248, 0x150, 0x208, 0xC8, 0x208, 0x150);
         if (quadCount > 1) {
-            DrawQuadAtPoints(&lbl_8016C348[2], 1, 0x239, 0xD1, 0x239, 0xF1, 0x219, 0xD1, 0x219, 0xF1);
+            DrawQuadAtPoints(&g_levelTickMeterRects[2], 1, 0x239, 0xD1, 0x239, 0xF1, 0x219, 0xD1, 0x219, 0xF1);
         }
         if (quadCount > 2) {
-            DrawQuadAtPoints(&lbl_8016C348[2], 1, 0x239, 0xE7, 0x239, 0x107, 0x219, 0xE7, 0x219, 0x107);
+            DrawQuadAtPoints(&g_levelTickMeterRects[2], 1, 0x239, 0xE7, 0x239, 0x107, 0x219, 0xE7, 0x219, 0x107);
         }
         if (quadCount > 3) {
-            DrawQuadAtPoints(&lbl_8016C348[2], 1, 0x239, 0xFD, 0x239, 0x11D, 0x219, 0xFD, 0x219, 0x11D);
+            DrawQuadAtPoints(&g_levelTickMeterRects[2], 1, 0x239, 0xFD, 0x239, 0x11D, 0x219, 0xFD, 0x219, 0x11D);
         }
         if (quadCount > 4) {
-            DrawQuadAtPoints(&lbl_8016C348[1], 1, 0x23D, 0x11B, 0x23D, 0x143, 0x215, 0x11B, 0x215, 0x143);
+            DrawQuadAtPoints(&g_levelTickMeterRects[1], 1, 0x23D, 0x11B, 0x23D, 0x143, 0x215, 0x11B, 0x215, 0x143);
         }
     }
 }

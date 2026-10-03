@@ -11,7 +11,7 @@ typedef struct ModelAsset {
 } ModelAsset;
 
 /* The frog model of each preset. */
-extern ModelAsset lbl_80167700[15];
+extern ModelAsset g_playerModelPresets[15];
 
 typedef struct ScaledModelAsset {
     char *msfPath;

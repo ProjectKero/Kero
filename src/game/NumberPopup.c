@@ -49,7 +49,7 @@
  *      0x80052428, and reads `lha r0,8(r22)` / `lha r3,0xa(r22)` at
  *      0x8005259c - s16 loads at offsets 8/0xa, exactly TexturedRect's own
  *      u0/v0 field offsets. */
-TexturedRect lbl_8016A728[0xC] = {
+TexturedRect g_numberPopupGlyphs[0xC] = {
     { 0, 0, 64, 72, 4096, 10532, 8192, 15798 },
     { 0, 0, 64, 72, 0, 0, 4096, 5266 },
     { 0, 0, 64, 72, 4096, 0, 8192, 5266 },
@@ -167,7 +167,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     GXBegin(GX_QUADS, GX_VTXFMT0, (count * 4) & 0xFFFC);
     entry = popup->entries;
     for (i = 0; i < count; i++, entry++) {
-        TexturedRect *glyph = &lbl_8016A728[entry->glyph];
+        TexturedRect *glyph = &g_numberPopupGlyphs[entry->glyph];
         f32 *quadIn = in[i];
         f32 *quadOut = out[i];
         u8 *color = colors[i];
@@ -227,7 +227,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
  * TickNumberPopupPulse with `a`, `b`, that same
  * substruct, and `a`'s own +4 float field. Always returns 0. Not directly called anywhere - only stored as
  * a function-pointer table entry (game/GameStates_2.c's own
- * lbl_801665A8), so its real 2-arg signature (widest evidence: the
+ * g_actorTypeCallbacks), so its real 2-arg signature (widest evidence: the
  * body itself, since no direct caller exists to disagree) is safe to
  * declare even though the table casts it to `void*`.
  */

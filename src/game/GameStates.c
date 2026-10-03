@@ -176,7 +176,7 @@ GameStateEntry g_gameStates[23] = {
  * any target endianness) since individual field-level semantics for
  * this non-pointer data were not recoverable in the time available
  * (checked for a consistent record stride and for embedded text;
- * found one real string table - see lbl_80164714 below - but
+ * found one real string table - see g_langFileSuffixes below - but
  * nothing else - see the per-symbol names/sizes below, which ARE
  * decomp-toolkit's own real confirmed symbol boundaries, not
  * arbitrary chunking). Also cross-referenced every symbol name
@@ -208,7 +208,7 @@ GameStateEntry g_gameStates[23] = {
  * (an independently m2c-derived TRUE 100% function that reads this same
  * 6-entry table by index) - that file now `extern`s this real global
  * instead of duplicating it as an address-less local static. */
-char lbl_80164714[6][4] = {
+char g_langFileSuffixes[6][4] = {
     "", "_en", "_sp", "_fr", "_ge", "_it",
 };
 

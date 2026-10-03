@@ -45,7 +45,7 @@ typedef struct {
                * reset site found (CharacterSelectState.c, NewGameSetup.c,
                * OpStartChampionOrStrokePlayPreset); no confirmed reader. */
     u8 field2; /* +0x2 - a real looked-up byte, not just a boolean flag:
-                * NewGameSetup.c writes `lbl_8016E758[startHole]` here;
+                * NewGameSetup.c writes `g_attractRivalByHole[startHole]` here;
                 * ExitVsSetupState.c/ExitVsArenaState.c both read
                 * it (+1) into g_currentSaveSlot's own "recently used key
                 * cache" (+6). OpStartChampionOrStrokePlayPreset also writes
@@ -165,7 +165,7 @@ typedef struct {
  *  - mode0/mode1: a small {icon?,name?} or similar pair, written directly
  *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c/
  *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
- *    `list[-2]` pair) and by game/SortLevelTransitionPlayers.c (from a `lbl_80169560`
+ *    `list[-2]` pair) and by game/SortLevelTransitionPlayers.c (from a `g_holeModePairs`
  *    lookup table indexed by a save-slot-derived value); reset to -1/-1
  *    (none) by game/WorldHubStateInit.c and game/CharacterSelectState.c.
  *    Read by PickAttractModeKinds (game/AttractMode.c), which treats a
@@ -216,10 +216,10 @@ extern LevelTransitionParams g_levelTransitionParams;
 
 /* Every ordered pair of distinct values 0-2, for (mode0, mode1); picked by a
  * random 0-5 roll in character select and by SortLevelTransitionPlayers. */
-extern u8 lbl_80169560[6][2];
+extern u8 g_holeModePairs[6][2];
 
 /* Per character (characterId): the rival's LevelTransitionPlayer.field2 in
  * a Champion mode course (SetupChampionCourseHole). */
-extern u8 lbl_801693E0[20];
+extern u8 g_rivalPresetIds[20];
 
 #endif

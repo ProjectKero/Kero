@@ -71,7 +71,7 @@ typedef struct SaveSlotSelectState {
     u8 savedSlotCount;      /* +0x70 - save slots in use in the save file read */
     u8 saveResult;          /* +0x71 - card write outcome: 1 done, 2 failed */
     s16 messageKind;        /* +0x72 - 0 hides `widget`; N shows message N-1 of
-                             * lbl_80169B4C[language] */
+                             * g_saveMessageTexts[language] */
     u32 fileLength;         /* +0x74 - save file size (0x4000), CARDStat.length */
     u32 foundFileLength;    /* +0x78 - length of the save file found on the card */
     s32 cardMemSize[2];     /* +0x7C - CARDProbeEx memSize, per channel */

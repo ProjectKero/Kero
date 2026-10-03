@@ -19,7 +19,7 @@ void InitPadSystem(int unused) {
 
 /* PAD_CHAN0_BIT..PAD_CHAN3_BIT, real constant table (byte-verified: raw
  * bytes are 80000000 40000000 20000000 10000000 00000000 00000000). */
-extern const u32 lbl_8025EC28[6];
+extern const u32 g_padResetMasks[6];
 
 /* Per-controller "connected this frame" bitmask/count, set together
  * whenever a slot's PADStatus.err is PAD_ERR_NONE or PAD_ERR_TRANSFER -
@@ -34,7 +34,7 @@ extern u32 g_connectedPadCount;
  *
  * Refreshes all 4 controller slots (PADRead + PADClamp +
  * UpdatePadSlot) the first time it's called with port 0 in a given
- * frame, tracking newly-disconnected controllers via lbl_8025EC28's
+ * frame, tracking newly-disconnected controllers via g_padResetMasks's
  * PAD_CHANx_BIT table and force-resetting them via PADReset. Always
  * returns a pointer to the combined PadSlot state for the requested
  * port.
@@ -59,7 +59,7 @@ PadSlot *UpdatePadSystem(s32 port) {
                 g_connectedPadMask |= 1 << i;
                 break;
             case PAD_ERR_NO_CONTROLLER:
-                resetMask |= lbl_8025EC28[i];
+                resetMask |= g_padResetMasks[i];
                 break;
             }
             UpdatePadSlot(&statuses[i], &PadSlotTable[i]);

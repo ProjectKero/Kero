@@ -82,10 +82,10 @@ typedef struct PadTriggerPopupFrame {
     s16 v1;     /* 0xE */
 } PadTriggerPopupFrame;
 
-extern PadTriggerPopupFrame lbl_802500B0[1];
+extern PadTriggerPopupFrame g_padTriggerPopupFrames[1];
 
 /* The three backdrop pieces of a popup row, highlighted first, then plain (PopupItemListCallback). */
-extern TexturedRect lbl_801647C4[6];
+extern TexturedRect g_itemListPopupRects[6];
 
 BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result);
 void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z);

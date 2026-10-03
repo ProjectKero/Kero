@@ -41,7 +41,7 @@
 #include "game/LanguagePreviewStrings.h"
 #include "game/LocalizedText.h"
 
-PlayerKindPreset lbl_80168990[15] = {
+PlayerKindPreset g_playerKindPresets[15] = {
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 3, 0, 0},
     {{0.2f, 1.1f, 1.0f, 1.05f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
     {{0.2f, 0.9f, 1.0f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
@@ -59,7 +59,7 @@ PlayerKindPreset lbl_80168990[15] = {
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
 };
 
-CharacterStats lbl_80168BE8[20] = {
+CharacterStats g_characterStats[20] = {
     { { 0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000, 0x00000000, 0x00000000 } },
     { { 0x3f7ae148, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000, 0x00000000, 0x00000000 } },
     { { 0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000, 0x00000000, 0x00000000 } },
@@ -105,7 +105,7 @@ ModelAnimMarkerTimes g_modelAnimMarkerTimes[20] = {
     { { 0x0565, 0x0505, 0x07AC, 0x04FD, 0x015D } },
 };
 
-MovementKindParams lbl_80168EE0[15] = {
+MovementKindParams g_frogKindMovementParams[15] = {
     {1.278f, 1.252f, 0.709f, 0x0320, 0xFFFF, 0x0258, 0x0279},
     {1.278f, 1.252f, 0.709f, 0x0320, 0xFFFF, 0x0258, 0x0279},
     {1.28f, 1.252f, 0.7f, 0x0295, 0xFFFF, 0x0258, 0x0279},
@@ -204,12 +204,12 @@ WorldHubCourse g_worldHubCourses[WORLD_HUB_COURSE_COUNT] = {
     {14, 0xFF, 22, 0, 22, {0x0B, 0x04, 0x0A, 0x05, 0x09, 0x03, 0x08, 0x01}},
 };
 
-u8 lbl_801693E0[20] = {
+u8 g_rivalPresetIds[20] = {
     0x00, 0x01, 0x02, 0x03, 0x03, 0x04, 0x04, 0x05, 0x05, 0x06,
     0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x09, 0x0A, 0x0D, 0x0E,
 };
 
-s16 lbl_801693F4[20][8] = {
+s16 g_characterAimReactions[20][8] = {
     {0x00C0, 0x0000, 0x00C1, 0x0000, 0x00C2, 0x0000, 0x00C3, 0x0000},
     {0x00B2, 0x0000, 0x00B3, 0x0000, 0x00B4, 0x0000, 0x00B5, 0x0000},
     {0x0050, 0x0000, 0x0051, 0x0000, 0x0052, 0x0000, 0x0053, 0x0000},
@@ -232,16 +232,16 @@ s16 lbl_801693F4[20][8] = {
     {0x0000, 0x0000, 0x0001, 0x0010, 0x0002, 0x0000, 0x0003, 0x0000},
 };
 
-u32 lbl_80169534[8] = {
+u32 g_corridorCodeEventTables[8] = {
     0x011600f2, 0x010100e1, 0x00ca0117, 0x00f20101, 0x00e100ca, 0x011800f3,
     0x0103017c, 0x017c0000,
 };
 
-u32 lbl_80169554[3] = {
+u32 g_holeCompletionMarkers[3] = {
     0x01190100, 0x010800e3, 0x00db0000,
 };
 
-u8 lbl_80169560[6][2] = {
+u8 g_holeModePairs[6][2] = {
     {0, 1}, {0, 2}, {1, 0}, {1, 2}, {2, 0}, {2, 1},
 };
 
@@ -268,7 +268,7 @@ char kStrRibbitKingShotAFrogToFrogIn2[64] =
 char kStrRibbitKingShotAFrogToFrogIn3[64] =
     "Ribbit King                     Shot a frog to Frog-In!         ";
 
-void *lbl_801696EC[6] = {
+void *g_saveFileComments[6] = {
     (void*)lbl_8016956C,
     (void*)kStrRibbitKingDidYouFrolfToday,
     (void*)lbl_801695EC,
@@ -325,7 +325,7 @@ char *lbl_80169768[5] = {
     "Ipnotron\015\015Una galassia di stelle.\015Qui potrai trovare qualcosa\015di straordinario.",
 };
 
-char **lbl_8016977C[6] = {
+char **g_selectionDescriptions[6] = {
     lbl_80169704,
     lbl_80169718,
     lbl_8016972C,
@@ -481,7 +481,7 @@ void *g_characterNameTable[6] = {
     (void*)g_characterNameTableItalian,
 };
 
-u32 lbl_8016998C[6] = {
+u32 g_characterPartAnims[6] = {
     0x00000600, 0x00060607, 0x07050508, 0x00070704, 0x00050506, 0x0505ff00,
 };
 
@@ -609,7 +609,7 @@ char *lbl_80169B08[17] = {
     "Vuoi salvare i dati di Ribbit King\015sulla Memory Card (Scheda Memoria)\015nello Slot A\?",
 };
 
-char **lbl_80169B4C[6] = {
+char **g_saveMessageTexts[6] = {
     lbl_801699A4,
     lbl_801699E8,
     lbl_80169A34,
@@ -853,14 +853,14 @@ char *lbl_80169D24[3] = {
     "Indietro",
 };
 
-char *lbl_80169D30[4] = {
+char *g_scoreboardStyleTexts[4] = {
     "\x82\xA8\x82\xE0\x82\xBF\x82\xE1" /* おもちゃ */,
     "\x83\x49\x83\x75\x83\x57\x83\x46" /* オブジェ */,
     "\x82\xA8\x82\xB5\x82\xE1\x82\xEA" /* おしゃれ */,
     "\x82\xE0\x82\xE6\x82\xA4\x82\xAA\x82\xA6" /* もようがえ */,
 };
 
-char *lbl_80169D40[10] = {
+char *g_hintItems00[10] = {
     "\x83\x76\x83\x8A\x83\x76\x83\x8A\x83\x50\x83\x8D\x82\xAE\x82\xE9\x82\xDD" /* プリプリケロぐるみ */,
     "\x83\x76\x83\x8A\x83\x93\x83\x50\x83\x8D\x82\xAE\x82\xE9\x82\xDD" /* プリンケロぐるみ */,
     "\x83\x79\x83\x43\x83\x79\x83\x43\x83\x50\x83\x8D\x82\xAE\x82\xE9\x82\xDD" /* ペイペイケロぐるみ */,
@@ -873,7 +873,7 @@ char *lbl_80169D40[10] = {
     "\x83\x52\x83\x8D\x83\x52\x83\x8D\x83\x52\x83\x7E\x83\x62\x83\x4E" /* コロコロコミック */,
 };
 
-char *lbl_80169D68[10] = {
+char *g_hintItems10[10] = {
     "\x83\x50\x83\x8D\x83\x74\x83\x7D\x83\x93\x81\x45\x83\x7C\x83\x62\x83\x76" /* ケロフマン・ポップ */,
     "\x83\x50\x83\x8D\x83\x74\x83\x7D\x83\x58\x83\x63\x83\x8A\x81\x5B" /* ケロフマスツリー */,
     "\x83\x5F\x83\x8B\x82\xD0\x82\xDF\x81\x45\x83\x7C\x83\x62\x83\x76" /* ダルひめ・ポップ */,
@@ -886,7 +886,7 @@ char *lbl_80169D68[10] = {
     "\x83\x49\x83\x49\x83\x4F\x83\x60\x83\x41\x83\x69\x83\x4A\x81\x5B\x83\x79\x83\x62\x83\x67" /* オオグチアナカーペット */,
 };
 
-char *lbl_80169D90[6] = {
+char *g_hintItems20[6] = {
     "\x83\x76\x83\x8A\x83\x76\x83\x8A\x82\xCC\x83\x4E\x83\x8A\x83\x58\x83\x7D\x83\x58\x83\x4C\x83\x83\x83\x62\x83\x76" /* プリプリのクリスマスキャップ */,
     "\x82\xA4\x82\xF1\x82\xBF\x82\xE1\x82\xF1\x83\x4C\x83\x83\x83\x62\x83\x76" /* うんちゃんキャップ */,
     "\x83\x6F\x83\x58\x83\x50\x83\x62\x83\x67\x82\xCC\x83\x4E\x83\x8A\x83\x58\x83\x7D\x83\x58\x83\x4C\x83\x83\x83\x62\x83\x76" /* バスケットのクリスマスキャップ */,
@@ -895,7 +895,7 @@ char *lbl_80169D90[6] = {
     "\x83\x6E\x83\x47\x83\x58\x83\x65\x83\x62\x83\x4A\x81\x5B" /* ハエステッカー */,
 };
 
-char *lbl_80169DA8[8] = {
+char *g_hintItems26[8] = {
     "\x83\x4A\x83\x47\x83\x8B\x82\xBF\x82\xE1\x82\xF1\x82\xA9\x82\xD7\x82\xAA\x82\xDD" /* カエルちゃんかべがみ */,
     "\x83\x4F\x81\x5B\x83\x60\x83\x87\x83\x4C\x83\x70\x81\x5B\x82\xA9\x82\xD7\x82\xAA\x82\xDD" /* グーチョキパーかべがみ */,
     "\x83\x74\x83\x8D\x83\x62\x83\x4D\x81\x5B\x83\x4C\x83\x83\x83\x6D\x83\x93\x82\xA9\x82\xD7\x82\xAA\x82\xDD" /* フロッギーキャノンかべがみ */,
@@ -906,7 +906,7 @@ char *lbl_80169DA8[8] = {
     "\x83\x66\x83\x6F\x83\x4C\x83\x85\x81\x5B\x83\x75\x81\x45\x83\x63\x83\x41\x81\x5B" /* デバキューブ・ツアー */,
 };
 
-char **lbl_80169DC8[6] = {
+char **g_helpPopupTexts0[6] = {
     (void*)lbl_80169B64,
     (void*)lbl_80169BB4,
     (void*)lbl_80169C00,
@@ -915,7 +915,7 @@ char **lbl_80169DC8[6] = {
     (void*)lbl_80169CE4,
 };
 
-char **lbl_80169DE0[6] = {
+char **g_helpPopupTexts1[6] = {
     (void*)lbl_80169B70,
     (void*)lbl_80169BC0,
     (void*)lbl_80169C0C,
@@ -924,7 +924,7 @@ char **lbl_80169DE0[6] = {
     (void*)lbl_80169CF0,
 };
 
-char **lbl_80169DF8[6] = {
+char **g_helpPopupTexts2[6] = {
     (void*)lbl_80169B7C,
     (void*)lbl_80169BCC,
     (void*)lbl_80169C18,
@@ -933,7 +933,7 @@ char **lbl_80169DF8[6] = {
     (void*)lbl_80169CFC,
 };
 
-char **lbl_80169E10[6] = {
+char **g_helpPopupTexts3[6] = {
     (void*)g_windPromptJp,
     (void*)g_windPromptEn,
     (void*)g_windPromptEs,
@@ -942,7 +942,7 @@ char **lbl_80169E10[6] = {
     (void*)g_windPromptIt,
 };
 
-char **lbl_80169E28[6] = {
+char **g_helpPopupTexts4[6] = {
     (void*)lbl_80169B88,
     (void*)lbl_80169BD8,
     (void*)lbl_80169C24,
@@ -951,7 +951,7 @@ char **lbl_80169E28[6] = {
     (void*)lbl_80169D08,
 };
 
-char **lbl_80169E40[6] = {
+char **g_helpPopupTexts5[6] = {
     (void*)lbl_80169B94,
     (void*)lbl_80169BE4,
     (void*)lbl_80169C30,
@@ -960,7 +960,7 @@ char **lbl_80169E40[6] = {
     (void*)lbl_80169D14,
 };
 
-char **lbl_80169E58[6] = {
+char **g_helpPopupTexts6[6] = {
     (void*)lbl_80169BA8,
     (void*)lbl_80169BF4,
     (void*)lbl_80169C40,
@@ -1009,7 +1009,7 @@ char *g_optionsHelpTextIt[4][2] = {
     {"Attiva/disattiva la funz. Rumble ", NULL},
 };
 
-u8 lbl_80169F10[34][4] = {
+u8 g_fuvConflicts[34][4] = {
     { 53, 55, 0, 0 },
     { 54, 56, 0, 0 },
     { 51, 55, 0, 0 },
@@ -1046,7 +1046,7 @@ u8 lbl_80169F10[34][4] = {
     { 80, 81, 82, 83 },
 };
 
-char *lbl_80169F98[6] = {
+char *g_helpPopupLines0[6] = {
     "\x83\x7B\x83\x67\x83\x8B\x83\x4C\x83\x83\x83\x62\x83\x76\x83\x51\x83\x62\x83\x67\x81\x49" /* ボトルキャップゲット！ */,
     "New BottleCap!",
     "\241Nueva chapa!",
@@ -1055,7 +1055,7 @@ char *lbl_80169F98[6] = {
     "Nuovo oggetto",
 };
 
-char *lbl_80169FB0[6] = {
+char *g_helpPopupLines1[6] = {
     "\x83\x7B\x83\x67\x83\x8B\x83\x4C\x83\x83\x83\x62\x83\x76\x83\x51\x83\x62\x83\x67\x81\x49" /* ボトルキャップゲット！ */,
     "Got a new clip!",
     "Un nuevo video clip!",
@@ -1064,7 +1064,7 @@ char *lbl_80169FB0[6] = {
     "New BottleCap",
 };
 
-TextLinePair lbl_80169FC8[6] = {
+TextLinePair g_pauseMenuPrompts[6] = {
     {"\x82\xC2\x82\xC3\x82\xAF\x82\xE9" /* つづける */, "\x82\xE2\x82\xDF\x82\xE9" /* やめる */},
     {"       CONTINUE", "           QUIT"},
     {"      Continuar", "      Abandonar"},
@@ -1073,7 +1073,7 @@ TextLinePair lbl_80169FC8[6] = {
     {"       Continua", "         Esci"},
 };
 
-TextLinePair lbl_80169FF8[6] = {
+TextLinePair g_confirmPrompts[6] = {
     {"\x82\xCD\x82\xA2" /* はい */, "\x82\xA2\x82\xA2\x82\xA6" /* いいえ */},
     {"            Yes", "             No"},
     {"             S\355 ", "            No"},
@@ -1082,7 +1082,7 @@ TextLinePair lbl_80169FF8[6] = {
     {"             S\354 ", "            No"},
 };
 
-TextLinePair lbl_8016A028[6] = {
+TextLinePair g_saveCrawlLines[6] = {
     {"\x82\xCD\x82\xA2" /* はい */, "\x82\xA2\x82\xA2\x82\xA6" /* いいえ */},
     {"Yes", "No"},
     {" S\355 ", "No"},
@@ -1091,7 +1091,7 @@ TextLinePair lbl_8016A028[6] = {
     {" S\354 ", "No"},
 };
 
-char *lbl_8016A058[6][2] = {
+char *g_saveSlotLabels[6][2] = {
     {"\x83\x76\x83\x8C\x83\x43\x82\xB6\x82\xA9\x82\xF1" /* プレイじかん */, "\x82\xA8\x82\xA9\x82\xCB" /* おかね */},
     {"Play Time", "Money"},
     {"  Tiempo", "Dinero"},
@@ -1100,7 +1100,7 @@ char *lbl_8016A058[6][2] = {
     {"Tempo gioco", "Denaro"},
 };
 
-char *lbl_8016A088[6] = {
+char *g_saveSlotEmptyLabels[6] = {
     "\x82\xCD\x82\xB6\x82\xDF\x82\xA9\x82\xE7" /* はじめから */,
     " NEW",
     " NUE",
@@ -1111,7 +1111,7 @@ char *lbl_8016A088[6] = {
 
 char *g_playerNumberStrings[2] = { "1", "2" };
 
-char *lbl_8016A0A0[18] = {
+char *g_levelMessageFormats[18] = {
     "",
     "",
     "",
@@ -1252,7 +1252,7 @@ VsSetupStringTable g_vsSetupStringTableItalian = {
     "Scegli\012OK\012Indietro", 
 };
 
-char *lbl_8016A328[6] = {
+char *g_scoreboardTitleTexts[6] = {
     "\x83\x81\x83\x6A\x83\x85\x81\x5B" /* メニュー */,
     "Menu",
     "Men\372 ",
@@ -1300,7 +1300,7 @@ char *g_languagePreviewStrings[5] = {
  * any target endianness) since individual field-level semantics for
  * this non-pointer data were not recoverable in the time available
  * (checked for a consistent record stride and for embedded text;
- * found one real string table - see lbl_80164714 below - but
+ * found one real string table - see g_langFileSuffixes below - but
  * nothing else - see the per-symbol names/sizes below, which ARE
  * decomp-toolkit's own real confirmed symbol boundaries, not
  * arbitrary chunking). Also cross-referenced every symbol name
@@ -1308,7 +1308,7 @@ char *g_languagePreviewStrings[5] = {
  * type/accessor before finalizing - see individual symbol comments
  * below where one was found and retyped accordingly. */
 
-void *lbl_8016A354[6] = {
+void *g_resultsPopupLinesA[6] = {
     (void*)g_buyChoiceJp,
     (void*)g_yesNoEn,
     (void*)g_yesNoEs,
@@ -1317,7 +1317,7 @@ void *lbl_8016A354[6] = {
     (void*)g_yesNoIt,
 };
 
-void *lbl_8016A36C[6] = {
+void *g_resultsPopupLinesB[6] = {
     (void*)g_wantChoiceJp,
     (void*)g_yesNoEn,
     (void*)g_yesNoEs,
@@ -1340,7 +1340,7 @@ char *g_yesNoIt[2] = { "   S\354 ", "  No" };
 
 char *g_wantChoiceJp[2] = { "\x82\xD9\x82\xB5\x82\xA2" /* ほしい */, "\x82\xA2\x82\xE7\x82\xC8\x82\xA2" /* いらない */ };
 
-void *lbl_8016A384[6] = {
+void *g_scoreboardInfoTexts[6] = {
     "\x82\xA8\x82\xB5\x82\xE7\x82\xB9" /* おしらせ */,
     "Information",
     "Informaci\363n",

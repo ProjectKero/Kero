@@ -20,10 +20,10 @@
 #include "game/MathConstants.h"
 
 
-extern void *lbl_8016A384[]; /* per-language pointer table, real shape unconfirmed */
+extern void *g_scoreboardInfoTexts[]; /* per-language pointer table, real shape unconfirmed */
 
 /* The scoreboard message frame per style (DrawNineSliceFrame). */
-ScreenRect lbl_80250130[12] = {
+ScreenRect g_scoreboardFrames[12] = {
     { 0, 0, 232, 120 },
     { 0, 0, 232, 144 },
     { 0, 0, 336, 120 },
@@ -66,9 +66,9 @@ TexturedRect lbl_802501E8[5] = {
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
  * `arg0->style` (0-11) to pick which per-style
- * caption text/glyph-position table entry (from `lbl_80250130`'s own
- * data blob) and localized string (`lbl_8016A328`/`lbl_80169E40`/
- * `lbl_8016A384`/`lbl_80169D30`, indexed by `GetLanguage`) to draw,
+ * caption text/glyph-position table entry (from `g_scoreboardFrames`'s own
+ * data blob) and localized string (`g_scoreboardTitleTexts`/`g_helpPopupTexts5`/
+ * `g_scoreboardInfoTexts`/`g_scoreboardStyleTexts`, indexed by `GetLanguage`) to draw,
  * then walks `arg0->items` drawing each one's own
  * glyph text (`DrawTextGlyphs`) and, for styles 3-9, an extra highlight
  * quad row gated by `g_currentSaveSlot`'s own +0xC0/+0xC4 bitmask
@@ -78,7 +78,7 @@ TexturedRect lbl_802501E8[5] = {
  * paired-single content, zero M2C_ERROR spots. `DrawTextGlyphs`'s 3rd
  * `size` argument (always the literal 0x12 here) is a confirmed-dead
  * parameter per that function's own doc comment, dropped here to match
- * its real 5-arg signature. NonMatching first pass - `lbl_80250130`'s
+ * its real 5-arg signature. NonMatching first pass - `g_scoreboardFrames`'s
  * own data blob kept as raw offset casts, not independently confirmed.
  */
 s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
@@ -96,7 +96,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    DrawNineSliceFrame(&lbl_80250130[arg0->style], 2, arg0->style < 3 ? 0 : -1);
+    DrawNineSliceFrame(&g_scoreboardFrames[arg0->style], 2, arg0->style < 3 ? 0 : -1);
 
     var_r27 = arg0->items;
     var_r24 = 0;
@@ -123,7 +123,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(0x7C, 0xB, 0x93, 4, 0x128, 0xB, 0x10B, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_8016A328[GetLanguage()], 0x12, 196.0f, 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, g_scoreboardTitleTexts[GetLanguage()], 0x12, 196.0f, 11.0f, 1.0f);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
@@ -131,7 +131,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][3], 0x12, (f32) (lbl_802501D0[GetLanguage()] + 0x64), 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, g_helpPopupTexts5[GetLanguage()][3], 0x12, (f32) (lbl_802501D0[GetLanguage()] + 0x64), 11.0f, 1.0f);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
@@ -139,7 +139,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][4], 0x12, 75.0f, 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, g_helpPopupTexts5[GetLanguage()][4], 0x12, 75.0f, 11.0f, 1.0f);
         var_r24_2 = 0x80;
         var_r25 = 0x38;
         break;
@@ -149,7 +149,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_80169D30[arg0->style - 6], 0x12, 161.0f, 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, g_scoreboardStyleTexts[arg0->style - 6], 0x12, 161.0f, 11.0f, 1.0f);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
         break;
@@ -157,7 +157,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(0x59, 0xB, 0x70, 4, 0x117, 0xB, 0xFA, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_80169D30[3], 0x12, 152.0f, 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, g_scoreboardStyleTexts[3], 0x12, 152.0f, 11.0f, 1.0f);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
         break;
@@ -167,7 +167,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawQuadOffsetXY(&lbl_80250190[1], 1, 0x116, 0x2E);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A384[GetLanguage()], 0x12, (f32) (lbl_802501DC[GetLanguage()] + 0x80), 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, (char *) g_scoreboardInfoTexts[GetLanguage()], 0x12, (f32) (lbl_802501DC[GetLanguage()] + 0x80), 11.0f, 1.0f);
         var_r24_2 = 0x1F;
         var_r25 = 0x30;
         break;

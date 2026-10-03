@@ -8,7 +8,7 @@
 
 /* Real DVD-asset handles: real address+size confirmed via disasm (see this
  * file's own top comment below). */
-extern u8 lbl_801733B0[];
+extern u8 g_textStringBlob[];
 extern s32 g_textStringBlobSize;
 extern s32 g_textStringIndexBlobSize;
 
@@ -7615,9 +7615,9 @@ SubtitleScriptTable g_subtitleScripts = {
  * The real boot-time initializer for 2 compressed font/text-atlas
  * assets embedded directly in the DOL's .data/.rodata:
  *
- *   - lbl_801733B0, size 34988 (g_textStringBlobSize) - decompresses into
+ *   - g_textStringBlob, size 34988 (g_textStringBlobSize) - decompresses into
  *     g_fontAtlas0's and g_fontAtlas1's real glyph pixel data.
- *   - lbl_8017BC5C, size 9656 (g_textStringIndexBlobSize) - decompresses into
+ *   - g_textStringIndexBlob, size 9656 (g_textStringIndexBlobSize) - decompresses into
  *     whatever game/Message.c's FlushTextRingSegment1/2 stream out via
  *     g_textStringData (a separate RingBuffer* consumer this function
  *     fills in).
@@ -7641,7 +7641,7 @@ void InitTextStringData(void) {
     s32 size;
 
     if (g_fontAtlasData == NULL) {
-        buf = DecompressLzBuffer(lbl_801733B0, g_textStringBlobSize, &size);
+        buf = DecompressLzBuffer(g_textStringBlob, g_textStringBlobSize, &size);
         g_fontAtlasData = buf;
 
         InitFontAtlas(&g_fontAtlas0, (TexImageDesc *) ((u8 *) buf + buf->unk4), buf->unk8 - buf->unk4, 0xa, 0x18, 0x8f);
@@ -7652,6 +7652,6 @@ void InitTextStringData(void) {
     }
 
     if (g_textStringData == NULL) {
-        g_textStringData = DecompressLzBuffer(&lbl_8017BC5C, g_textStringIndexBlobSize, &size);
+        g_textStringData = DecompressLzBuffer(&g_textStringIndexBlob, g_textStringIndexBlobSize, &size);
     }
 }

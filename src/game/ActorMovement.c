@@ -359,7 +359,7 @@ extern const f32 lbl_8029CB30;
 extern f32 g_groundMoveDamping;
 
 
-extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by GetCoursePlanetIndex()'s own return - real element count/shape unconfirmed */
+extern s16 g_holeCompletionMarkers[]; /* per-hazard marker-callback-index table, indexed by GetCoursePlanetIndex()'s own return - real element count/shape unconfirmed */
 
 
 extern const f32 lbl_8029CAD8;
@@ -458,7 +458,7 @@ extern const f32 lbl_8029CB98;
 
 
 
-extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA + GetCoursePlanetIndex()*2] below */
+extern s16 g_corridorCodeEventTables[]; /* 2-column-per-row lookup table, indexed [state*0xA + GetCoursePlanetIndex()*2] below */
 
 
 extern const f32 lbl_8029CBAC; /* pi */
@@ -961,7 +961,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
     s32 found;
     s32 i;
 
-    limit = lbl_80168EE0[extra->modelKind].unk08;
+    limit = g_frogKindMovementParams[extra->modelKind].unk08;
     span = reach + limit;
     ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], span, &actor->pos);
     root = g_scene->field0x1C;
@@ -3081,7 +3081,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             }
 
             {
-                s16 markerIdx = lbl_80169554[GetCoursePlanetIndex()];
+                s16 markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
                 if (markerIdx >= 0) {
                     PlaySfxAtPositionB((u16) markerIdx, &arg0->pos, 100.0f);
                 }
@@ -3173,7 +3173,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                         AddPlayerSlotCounterDelta(2, 1);
                     }
                     {
-                        s16 markerIdx = lbl_80169554[GetCoursePlanetIndex()];
+                        s16 markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
                         if (markerIdx >= 0) {
                             PlaySfxAtPositionB((u16) markerIdx, &arg0->pos, 100.0f);
                         }
@@ -3995,7 +3995,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
  * `stmw r26,...` plus individual `stw`s for r22-r25) and f22-f31 (10
  * FPRs), while this compile only needs r28-r31 (4 GPRs) and f29-f31 (3
  * FPRs) - meaning retail's real source keeps roughly 6 more values
- * (very likely including `seg`, the `lbl_80168EE0`-indexed per-segment
+ * (very likely including `seg`, the `g_frogKindMovementParams`-indexed per-segment
  * record pointer, which retail computes once into a callee-saved
  * register and reuses via small-immediate loads like `lhz r0,
  * 0x12(r29)`, where this compile currently re-derives the same
@@ -4034,7 +4034,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
     case 15: {
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-        if (arg1->unk46 == 0 && (u32) arg1->animTime >= lbl_80168EE0[arg1->modelKind].unk10) {
+        if (arg1->unk46 == 0 && (u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk10) {
             arg1->unk46 = 1;
             arg1->unk47 = 3;
         }
@@ -4080,7 +4080,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             SpawnSpark(&mid.x);
         }
 
-        if ((u32) arg1->animTime >= lbl_80168EE0[arg1->modelKind].unk12) {
+        if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk12) {
             f32 dur;
 
             if (arg1->flags & 0x1000) {
@@ -4097,7 +4097,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                 MotionSweep *marker = arg1->sweep;
 
                 marker->angle = dur;
-                marker->speed = CalcProjectileSpeed(kProbeForwardScale * lbl_80168EE0[arg1->modelKind].unk04, dur, arg1->scale);
+                marker->speed = CalcProjectileSpeed(kProbeForwardScale * g_frogKindMovementParams[arg1->modelKind].unk04, dur, arg1->scale);
                 marker->anchor = arg1->unkF8;
                 marker->origin = arg0->pos;
                 marker->sideAccel = lbl_8029CAD4;
@@ -4399,7 +4399,7 @@ tail:
  * PlaySfxAtPositionB event (index 0x152/0x153 based on
  * `obj->0x78==4`) and falls through. If bit 0x800 is set, clears it and
  * tries FindGroundReachFraction then FindSteppableNodeAhead (both passed a per-segment
- * threshold from the shared `lbl_80168EE0` table, indexed by
+ * threshold from the shared `g_frogKindMovementParams` table, indexed by
  * `obj->0x78`), forwarding to UpdateSwingCorridorMovementState on success; otherwise resets
  * `obj->0x46` (a sub-phase byte) and `obj->0xC4` (from one of 2 level-
  * state-gated constants). Then ticks the anim clock and calls
@@ -4408,7 +4408,7 @@ tail:
  * (negated if it and `obj->0xa4` both point the "wrong way" against
  * `self->0x5c...`, a fixed heading vector). Runs `obj->0x46`'s own
  * 2-stage swing-duration state machine (gated by
- * `lbl_80168EE0[obj->0x78].0xC/0xE`), and while `obj->0x47`'s swing
+ * `g_frogKindMovementParams[obj->0x78].0xC/0xE`), and while `obj->0x47`'s swing
  * counter is running, applies a scaled position nudge (segment
  * midpoint blended via FindFirstGroundHit's band classification) then
  * SpawnSpark. If StepRootMotionOnGround returned 0, computes a fixed-axis
@@ -4436,7 +4436,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
     }
 
     if ((s32) arg1->flags & 0x800) {
-        f32 *radius = &lbl_80168EE0[arg1->modelKind].unk04;
+        f32 *radius = &g_frogKindMovementParams[arg1->modelKind].unk04;
 
         arg1->flags &= ~0x800;
 
@@ -4483,7 +4483,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
     {
         u8 stage = arg1->unk46;
-        MovementKindParams *seg = &lbl_80168EE0[arg1->modelKind];
+        MovementKindParams *seg = &g_frogKindMovementParams[arg1->modelKind];
 
         if (stage == 0) {
             if ((u32) arg1->animTime >= seg->unk0C) {
@@ -4883,7 +4883,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  * shape (bit 0x80000000 forwards to UpdateSwingCorridorMovementState or UpdateSwingRotationMovementState; bit
  * 0x800 clears and re-derives a fixed local frame from `self->0x5c` via
  * a Gekko cross-product against `g_unitAxes`'s row, then tries
- * FindGroundReachFraction/FindSteppableNodeAhead against the shared `lbl_80168EE0` per-segment
+ * FindGroundReachFraction/FindSteppableNodeAhead against the shared `g_frogKindMovementParams` per-segment
  * table) and its own tail (fixed-axis cross-product/rotation, then the
  * standard collision-dispatch block).
  *
@@ -4942,8 +4942,8 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
         arg0->basisRow1 = g_unitAxes[1];
 
-        if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, lbl_80168EE0[arg1->modelKind].unk00) != 0 ||
-            FindSteppableNodeAhead(arg0, lbl_80168EE0[arg1->modelKind].unk00) != 0) {
+        if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, g_frogKindMovementParams[arg1->modelKind].unk00) != 0 ||
+            FindSteppableNodeAhead(arg0, g_frogKindMovementParams[arg1->modelKind].unk00) != 0) {
             arg1->flags |= 0x1000;
         }
 
@@ -6002,7 +6002,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             if (code == 0 && g_levelData->courseIndex == 0x11) {
                 PlaySfxAtPositionB(0x102, &arg0->pos, 100.0f);
             } else if (code >= 0) {
-                s16 table = lbl_80169534[code * 5 + GetCoursePlanetIndex()];
+                s16 table = g_corridorCodeEventTables[code * 5 + GetCoursePlanetIndex()];
                 if (table >= 0) {
                     PlaySfxAtPositionB((u16) table, &arg0->pos, 100.0f);
                 }
@@ -7464,7 +7464,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
  * own flags/course-state, resets `track->0x7e`/`0x8c`, copies `obj->0xf8/
  * 0xfc/0x100` into `track->0x24/0x28/0x2c`, then calls the still-unclaimed
  * `SimulateProjectileLanding(track, track+0x54, 0)`; on success (nonzero), runs an
- * XZ-distance check against `lbl_80168EE0[obj->0x78]`'s own threshold
+ * XZ-distance check against `g_frogKindMovementParams[obj->0x78]`'s own threshold
  * field using the sweep's path (bails if the path from its
  * first to last point is not longer than it), then `CollectSweepHits(track)`,
  * then walks the sweep's contacts looking for one whose node has flag
@@ -7588,7 +7588,7 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         delta[2] = last[2] - first[2];
         dist = ComputeXZDistance(delta);
 
-        seg = &lbl_80168EE0[obj->modelKind];
+        seg = &g_frogKindMovementParams[obj->modelKind];
         if (dist <= seg->unk08) {
             return 0;
         }
@@ -7610,7 +7610,7 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
                     delta[2] = elemPos[2] - first[2];
                     dist = ComputeXZDistance(delta);
 
-                    seg = &lbl_80168EE0[obj->modelKind];
+                    seg = &g_frogKindMovementParams[obj->modelKind];
                     if (dist <= seg->unk08) {
                         return 0;
                     }

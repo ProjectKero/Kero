@@ -85,14 +85,14 @@ CharacterSelectPhaseFn g_characterSelectPhaseHandlers[2] = {
 };
 
 /* Scales planet `index` up by its selection highlight. */
-TexturedRect lbl_8016D8E0[4] = {
+TexturedRect g_characterSelectRects[4] = {
     { 424, 43, 624, 107, 0, 0, 12800, 8192 },
     { 424, 43, 624, 107, 0, 8192, 12800, 16384 },
     { 499, 27, 547, 51, 12800, 0, 15872, 3072 },
     { 499, 107, 547, 131, 12800, 3072, 15872, 6144 },
 };
 
-TexturedRect lbl_8016D920 = { 81, 59, 177, 91, 0, 12288, 12288, 16384 };
+TexturedRect g_characterSelectBackRect = { 81, 59, 177, 91, 0, 12288, 12288, 16384 };
 
 static inline void GrowPlanet(CharacterSelectState *state, s32 index) {
     Actor *planet = g_actorTable[CHARACTER_SELECT_PLANET_SLOT + index];
@@ -278,7 +278,7 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * AllocWidgetRecord), configures it via the same +0x1C/+0x1D/+0x20/+0x38 fields
  * game/DrawableQuadSetters.c/game/CreateResultsWidget.c's own identical widgets use,
  * fetches the current language via GetLanguage and shows planet 0's
- * name and description (lbl_8016977C[lang][0]) in it via
+ * name and description (g_selectionDescriptions[lang][0]) in it via
  * SetWidgetRecordText, resets selectedIndex/targetIndex to 0, and seeds
  * slots[0].highlight to 1.0 (the other 4 slots stay 0.0 from the state's own
  * Init-time zero-fill).
@@ -315,12 +315,12 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * comment already documents from the opposite (reward-time) side. This
  * CONFIRMS selectedIndex doubles as a course-group selector (0-4, one of
  * the 5 groups ResultsStateExit.c already names): it is the planet whose
- * name and description lbl_8016977C holds.
+ * name and description g_selectionDescriptions holds.
  * g_activeCourse is then pointed at this freshly-filled descriptor,
  * several `g_levelTransitionParams` byte/word fields are zeroed, `[1]` and
  * `g_pendingStageIndex` both get the first opponent's own assigned course index,
  * `[0x94]/[0x95]` get a RANDOM (not selection-derived) pair from
- * `lbl_80169560` (meaning beyond "a distinct byte pair" unconfirmed), a
+ * `g_holeModePairs` (meaning beyond "a distinct byte pair" unconfirmed), a
  * save-slot byte (`+0x41`) is cleared, a confirm sound (0x179) plays, and
  * the function returns 1 - advancing g_characterSelectPhaseHandlers's own phase index to
  * CharacterSelectConfirmPhase.
@@ -337,7 +337,7 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * (PAD_SYNTH_STICK_DOWN|PAD_BUTTON_DOWN)` sets it - this is the SAME flag
  * bit game/CharacterSelectState.c's own UpdateCharacterSelectState
  * already reads to pick which of the 2 highlight-pulse quad pairs
- * (lbl_8016D8E0[0]/[3] vs [1]/[2]) to draw, i.e. an UP/DOWN tab toggle for
+ * (g_characterSelectRects[0]/[3] vs [1]/[2]) to draw, i.e. an UP/DOWN tab toggle for
  * a second on-screen panel. Either the tab toggle OR a just-started move
  * plays UI sound 0x177 (ClearWidgetRecordText(state->widget) also runs on a
  * just-started move, real purpose unconfirmed).
@@ -359,7 +359,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 
         {
             s32 lang = GetLanguage();
-            SetWidgetRecordText(state->widget, lbl_8016977C[lang][state->selectedIndex]);
+            SetWidgetRecordText(state->widget, g_selectionDescriptions[lang][state->selectedIndex]);
         }
 
         state->selectedIndex = 0;
@@ -387,7 +387,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                 if ((g_currentSaveSlot->rivalWins[11] != 0 || state->selectedIndex != 2) &&
                     (g_currentSaveSlot->rivalWins[4] != 0 || state->selectedIndex != 4)) {
                     s32 lang = GetLanguage();
-                    SetWidgetRecordText(state->widget, lbl_8016977C[lang][state->selectedIndex]);
+                    SetWidgetRecordText(state->widget, g_selectionDescriptions[lang][state->selectedIndex]);
                 }
             } else {
                 state->slots[state->selectedIndex].highlight -= dt;
@@ -405,7 +405,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                 if ((g_currentSaveSlot->rivalWins[11] != 0 || state->selectedIndex != 2) &&
                     (g_currentSaveSlot->rivalWins[4] != 0 || state->selectedIndex != 4)) {
                     s32 lang = GetLanguage();
-                    SetWidgetRecordText(state->widget, lbl_8016977C[lang][state->selectedIndex]);
+                    SetWidgetRecordText(state->widget, g_selectionDescriptions[lang][state->selectedIndex]);
                 }
             } else {
                 state->slots[state->selectedIndex].highlight -= dt;
@@ -472,8 +472,8 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                 g_levelTransitionParams.players[3].unk1 = 0;
                 g_levelTransitionParams.courseIndex = course->holes[0].stage;
                 g_pendingStageIndex = course->holes[0].stage;
-                g_levelTransitionParams.mode0 = lbl_80169560[course->holes[0].mode][0];
-                g_levelTransitionParams.mode1 = lbl_80169560[course->holes[0].mode][1];
+                g_levelTransitionParams.mode0 = g_holeModePairs[course->holes[0].mode][0];
+                g_levelTransitionParams.mode1 = g_holeModePairs[course->holes[0].mode][1];
                 g_currentSaveSlot->courseHole = 0;
             }
 
@@ -680,11 +680,11 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
         tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFF0000;
         if (!(g_levelTransitionParams.flags & 1)) {
-            DrawColoredQuad(&lbl_8016D8E0[0], 1, (u32) -1);
-            DrawColoredQuad(&lbl_8016D8E0[3], 1, tint);
+            DrawColoredQuad(&g_characterSelectRects[0], 1, (u32) -1);
+            DrawColoredQuad(&g_characterSelectRects[3], 1, tint);
         } else {
-            DrawColoredQuad(&lbl_8016D8E0[1], 1, (u32) -1);
-            DrawColoredQuad(&lbl_8016D8E0[2], 1, tint);
+            DrawColoredQuad(&g_characterSelectRects[1], 1, (u32) -1);
+            DrawColoredQuad(&g_characterSelectRects[2], 1, tint);
         }
     }
 
@@ -693,7 +693,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
-    DrawQuad(&lbl_8016D920, 1);
+    DrawQuad(&g_characterSelectBackRect, 1);
 
     DrawActiveWidgetRecords();
     DrawActivePadTriggerPopupRecords();

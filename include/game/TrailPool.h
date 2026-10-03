@@ -24,7 +24,7 @@ typedef struct TrailParticle {
 typedef struct TrailPool {
     Actor *bounds; /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
     u8 pad04[6];
-    u16 vertexArray;       /* 0x0A: which lbl_8024FAA0 row the draw takes its texture coordinates from */
+    u16 vertexArray;       /* 0x0A: which g_ringUvRows row the draw takes its texture coordinates from */
     s16 state;             /* 0x0C: 6 once built */
     s16 count;             /* 0x0E */
     u8 pad10[8];

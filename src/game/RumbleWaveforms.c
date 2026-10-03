@@ -16,7 +16,7 @@
  * @note Size: 0xC4
  * @note Match: 100.00% (fuzzy)
  *
- * Vibration-waveform table entry 3 of 4 (lbl_80261AE8[3]). Advances the
+ * Vibration-waveform table entry 3 of 4 (g_rumbleWaveformSteps[3]). Advances the
  * channel's own smoothed level (+0x4, rate +0x14) and a 2nd tracked
  * value (+0x10, rate +0x18, decreasing). Once +0x10 drops to/below
  * zero, clears the "active" bit; otherwise calls
@@ -51,7 +51,7 @@ void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
  * @note Size: 0xE0
  * @note Match: 100.00% (fuzzy)
  *
- * Vibration-waveform table entry 2 of 4 (lbl_80261AE8[2] - see
+ * Vibration-waveform table entry 2 of 4 (g_rumbleWaveformSteps[2] - see
  * game/AdvanceRumbleWaveforms.c's own doc comment for the table). Decrements the
  * channel's own level (+0x4) by `dt`; once it drops to/below zero, clears the
  * "active" bit and pins +0x10 to zero. Otherwise ramps +0x10 toward a bound:
@@ -98,7 +98,7 @@ void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
  * @note Size: 0xAC
  * @note Match: 100% (fuzzy)
  *
- * Vibration-waveform table entry 1 of 4 (lbl_80261AE8[1]). Ramps +0x10
+ * Vibration-waveform table entry 1 of 4 (g_rumbleWaveformSteps[1]). Ramps +0x10
  * down by rate +0x18 each call; once it drops to/below zero, clears
  * the "active" bit and pins both +0x10 and +0x14 to zero. Otherwise
  * decrements the level (+0x4) by `dt`, and once THAT drops to/below
@@ -143,7 +143,7 @@ void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0) {
  * @note Size: 0xA0
  * @note Match: 100.00% (fuzzy)
  *
- * Vibration-waveform table entry 0 of 4 (lbl_80261AE8[0]). Ramps +0x10
+ * Vibration-waveform table entry 0 of 4 (g_rumbleWaveformSteps[0]). Ramps +0x10
  * toward a bound: if the "direction" flag (+0x2) is clear, ramps up by
  * rate +0x14 toward max +0x20 (setting the flag once reached); if set,
  * ramps down by rate +0x18 toward the +0x1C bound, clearing the

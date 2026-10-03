@@ -17,7 +17,7 @@ typedef struct GlintParticle {
     Vec pos;            /* 0x14 */
     f32 color[4];       /* 0x20 */
     u8 pad30[0x10];
-    u16 rowA;           /* 0x40: the first texture's row of lbl_8024FAA0 */
+    u16 rowA;           /* 0x40: the first texture's row of g_ringUvRows */
     u16 rowB;           /* 0x42: the second texture's */
     u8 pad44[0xC];
 } GlintParticle;

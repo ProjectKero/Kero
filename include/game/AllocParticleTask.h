@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-/* Allocates a task of the particle kind `kind` (lbl_8016D9A8) with `count`
+/* Allocates a task of the particle kind `kind` (g_particleTaskKinds) with `count`
  * particles, starting at `initPos`, whose bounds are `bounds`; returns it.
  * `unused` is the carrier actor, which the body never reads. */
 void *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds);

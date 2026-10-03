@@ -126,7 +126,7 @@ typedef struct TevStageRecord {
     u8 colorInB;      /* +0x7 */
     u8 colorInC;      /* +0x8 */
     u8 colorInD;      /* +0x9 */
-    u8 alphaPreset;   /* +0xA - alpha preset index (low 7 bits, into lbl_8025ECEC); bit 7 = preset applied */
+    u8 alphaPreset;   /* +0xA - alpha preset index (low 7 bits, into g_tevAlphaPresets); bit 7 = preset applied */
     u8 alphaOp;       /* +0xB GXTevOp */
     u8 alphaBias;     /* +0xC GXTevBias */
     u8 alphaScale;    /* +0xD GXTevScale */

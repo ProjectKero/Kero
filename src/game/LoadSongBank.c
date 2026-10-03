@@ -15,7 +15,7 @@
 /* 16 consecutive 8-byte metadata records read alongside songs.pack's own
  * offset table (1 per song) - real per-field meaning not confirmed, see
  * game/SongBank.h's own top comment. */
-extern SongBankSourceEntry lbl_801678B8[0x10];
+extern SongBankSourceEntry g_songBankSources[0x10];
 
 /**
  * @note Address: 0x800CBB88
@@ -28,7 +28,7 @@ extern SongBankSourceEntry lbl_801678B8[0x10];
  */
 void LoadSongBank(void) {
     s32 size;
-    SongBankSourceEntry *table = lbl_801678B8;
+    SongBankSourceEntry *table = g_songBankSources;
     s32 i;
     u8 *buf;
 

@@ -37,7 +37,7 @@ typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
  * setting r3), while the others return 0 and the dispatcher ignores the
  * result. */
 
-ActorTypeCallback lbl_801665A8[13] = {
+ActorTypeCallback g_actorTypeCallbacks[13] = {
     NULL,
     TreeStateCallbackNoop1,
     TreeStateCallbackNoop2,
@@ -59,7 +59,7 @@ ActorTypeCallback lbl_801665A8[13] = {
  * @note Match: 100.00% (fuzzy)
  *
  * Walks a collision-tree sibling chain (`node`, then `node->next`),
- * dispatching each node's own callback (`lbl_801665A8[treeState - 1]`;
+ * dispatching each node's own callback (`g_actorTypeCallbacks[treeState - 1]`;
  * type 0 has no entry, gated on `unk17 != 0xff` and the
  * `ACTOR_FLAG_DISABLED` bit), then recurses into `node->child`
  * (skipped for a disabled `treeState == 2` node), then - for a
@@ -128,7 +128,7 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
 
     checkDisabled:
         if (!(node->flags & ACTOR_FLAG_DISABLED)) {
-            ActorTypeCallback callback = lbl_801665A8[type - 1];
+            ActorTypeCallback callback = g_actorTypeCallbacks[type - 1];
 
             if (callback != NULL) {
                 callback(scene, node);
@@ -230,7 +230,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
  * @note Size: 0x68
  *
  * Advances each of `b`'s four tasks (the words at +0x68) by the scene's
- * dt (`a` + 4). A lbl_801665A8 table entry, so the signature is fixed by
+ * dt (`a` + 4). A g_actorTypeCallbacks table entry, so the signature is fixed by
  * that table.
  */
 s32 StepActorTrailTasks(Scene *scene, Actor *actor) {

@@ -25,7 +25,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 extern void (*g_padTriggerPopupDrawFns[2])(PadTriggerPopupRecord *record, s32 texture, f32 openness);
 
 /* One row's frame quad, in `color`. */
-PadTriggerPopupFrame lbl_802500B0[1] = {
+PadTriggerPopupFrame g_padTriggerPopupFrames[1] = {
     { 256.0f, 32.0f, 0x0000, 0x3000, 0x4000, 0x4000 },
 };
 
@@ -126,10 +126,10 @@ void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 opennes
         z = i * step + pos.z;
 
         BindTextTexture(texture);
-        DrawPadTriggerPopupFrame(&lbl_802500B0[record->style], color, pos.x, y, z);
+        DrawPadTriggerPopupFrame(&g_padTriggerPopupFrames[record->style], color, pos.x, y, z);
 
         SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, record->textColor);
-        frame = &lbl_802500B0[record->style];
+        frame = &g_padTriggerPopupFrames[record->style];
         DrawTextCenteredInBox(color, record->items[i].text, frame->width, frame->height, -1, pos.x, y, pos.z);
     }
 }

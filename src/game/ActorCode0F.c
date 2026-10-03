@@ -17,7 +17,7 @@
 
 
 
-u32 lbl_80168800[16] = {
+u32 g_actorCode0FRotation[16] = {
     0x3f74d068, 0xbe95b1c8, 0x00000000, 0x00000000, 0x3e936b90, 0x3f71183b,
     0xbe31d0c8, 0x00000000, 0x3d4ff434, 0x3e2a0be5, 0x3f7c1c61, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x3f800000,
@@ -32,7 +32,7 @@ u32 lbl_80168800[16] = {
  * counts its timer (extraData+0x24) down and releases it at 0. Otherwise by
  * its mode byte (+0x1C): 0 eases the actor's scale (+0x68, copied to +0x6C
  * and +0x70) toward extraData+0x28; 1 turns its three basis rows through
- * the matrix lbl_80168800; 2 sets extraData+0x20 to the timer over 0.2.
+ * the matrix g_actorCode0FRotation; 2 sets extraData+0x20 to the timer over 0.2.
  * Always returns 0. Real struct names past the offsets used here are
  * unconfirmed - kept as raw offset casts.
  *
@@ -59,11 +59,11 @@ s32 TickActorCode0F(Scene *scene, Actor *actor) {
             break;
         }
         case 1:
-            RotatePoint(&turned, &actor->rot[0], lbl_80168800);
+            RotatePoint(&turned, &actor->rot[0], g_actorCode0FRotation);
             actor->rot[0] = turned;
-            RotatePoint(&turned, &actor->rot[1], lbl_80168800);
+            RotatePoint(&turned, &actor->rot[1], g_actorCode0FRotation);
             actor->rot[1] = turned;
-            RotatePoint(&turned, &actor->rot[2], lbl_80168800);
+            RotatePoint(&turned, &actor->rot[2], g_actorCode0FRotation);
             actor->rot[2] = turned;
             break;
         case 2:

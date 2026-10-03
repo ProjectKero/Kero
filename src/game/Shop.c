@@ -69,11 +69,11 @@ Vec g_shopTabCameraTargets[3] = {
 /* TexturedRect[0x35]: REAL, independently confirmed via already-decompiled
  * project source - game/DrawShopGlowPanelsAndReadouts.c, game/ShopGridBadgeDraw.c and
  * game/ShopStateUpdate.c all declare
- * `extern TexturedRect lbl_8016B75C[0x35];` and index it directly
- * (`&lbl_8016B75C[i]`) as a shop-screen icon/digit atlas table. Not a
+ * `extern TexturedRect g_shopRects[0x35];` and index it directly
+ * (`&g_shopRects[i]`) as a shop-screen icon/digit atlas table. Not a
  * disasm re-derivation - this is the real, already-landed type.
  */
-TexturedRect lbl_8016B75C[0x35] = {
+TexturedRect g_shopRects[0x35] = {
     { 0, 0, 128, 64, 4352, 9472, 8448, 11520 },
     { 0, 0, 216, 48, 0, 0, 6912, 1536 },
     { 0, 0, 216, 48, 0, 1536, 6912, 3072 },
@@ -131,10 +131,10 @@ TexturedRect lbl_8016B75C[0x35] = {
 
 /* TexturedRect[0x12]: REAL, independently confirmed via already-decompiled
  * project source - game/DrawShopGlowPanelsAndReadouts.c declares
- * `extern TexturedRect lbl_8016BAAC[0x12];` and indexes it directly
- * (`&lbl_8016BAAC[i]`) for the shop screen's panel/border quads.
+ * `extern TexturedRect g_shopGlowPanelRects[0x12];` and indexes it directly
+ * (`&g_shopGlowPanelRects[i]`) for the shop screen's panel/border quads.
  */
-TexturedRect lbl_8016BAAC[0x12] = {
+TexturedRect g_shopGlowPanelRects[0x12] = {
     { 0, 0, 32, 56, 0, 5120, 1024, 8704 },
     { 0, 0, 8, 56, 1024, 5120, 1280, 8704 },
     { 0, 0, 32, 56, 1280, 5120, 2304, 8704 },
@@ -277,7 +277,7 @@ TexturedRect lbl_8016BAAC[0x12] = {
  * for (a)/(b), not further hand permutation.
  */
 void UpdateShopState(s32 arg) {
-    extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/DrawShopGlowPanelsAndReadouts.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
+    extern TexturedRect g_shopRects[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/DrawShopGlowPanelsAndReadouts.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
 
     ShopState *ctx = g_shopState;
@@ -340,7 +340,7 @@ void UpdateShopState(s32 arg) {
             f32 tilt = ctx->dropY;
             f32 tiltMinus = tilt - sinRaw;
             f32 tiltPlus = tilt + sinRaw;
-            void *entry = &lbl_8016B75C[ctx->shownKind + 0x23]; /* see this file's own comment on lbl_8016B75C */
+            void *entry = &g_shopRects[ctx->shownKind + 0x23]; /* see this file's own comment on g_shopRects */
 
             DrawQuadAtPointsF(entry,
                         (s32) (sumB - sinRaw), (s32) (tiltPlus - cosRaw),
@@ -1278,7 +1278,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
  *     `g_actorTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
  *     UpdateShopState's own draw path just did - real mechanism
  *     confirmed identical, not guessed) then draws a scrolling 10x6 grid
- *     of the SAME small atlas quad (`lbl_8016B75C[0]`), whose screen
+ *     of the SAME small atlas quad (`g_shopRects[0]`), whose screen
  *     position depends on both the grid cell AND `ctx->0xB8` (a float
  *     that appears to be a continuously-accumulating scroll offset,
  *     sliding the whole grid sideways over time) - real background tile
@@ -1288,7 +1288,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
  *     draws a UI panel: 4 separate 3-piece bars (end-cap/stretched-middle/
  *     end-cap, the middle piece via game/DrawQuadAtCorners.c's own
  *     `DrawQuadAtCorners`) plus 2 standalone quads, all from
- *     `lbl_8016BAAC`'s own 18-entry atlas table, followed by 4
+ *     `g_shopGlowPanelRects`'s own 18-entry atlas table, followed by 4
  *     `SHOP_HIGHLIGHT_GLOW_COLOR` overlays keyed to `ctx->0xE4..0xE7` - i.e.
  *     4 independent glow-highlighted UI elements (grid slots?
  *     stat rows? - exact real-world meaning not confirmed, but the
@@ -1296,13 +1296,13 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
  *     comment on the same `ctx+0xE4..` field family).
  *  3. Re-binds the item texture from step 1 (SAME lookup, `g_actorTable[4]`
  *     again) and draws a second, similar bar/panel arrangement from
- *     `lbl_8016B75C`'s own atlas table (a different sub-range of entries
+ *     `g_shopRects`'s own atlas table (a different sub-range of entries
  *     than step 1's background quad), followed by 8 more
  *     `SHOP_HIGHLIGHT_GLOW_COLOR` overlays spanning `ctx->0xE4` through
  *     `ctx->0xEE` (11 consecutive bytes total across both panels - a
  *     plausible "up to 11 visible grid slots" highlight-easing array).
  *  4. Renders `ctx->unk4` (an s32, clamped to 999999) as a right-aligned
- *     decimal number using per-digit icon quads from `lbl_8016B75C`
+ *     decimal number using per-digit icon quads from `g_shopRects`
  *     (index `digit+0x19`) - almost certainly a money/price HUD readout,
  *     consistent with game/ShopMenuGrid.c's own confirmed
  *     `g_currentSaveSlot+0x70` "money/points total" and its
@@ -1334,8 +1334,8 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
  * comment on its inline position blend).
  */
 void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
-    extern TexturedRect lbl_8016B75C[0x35];
-    extern TexturedRect lbl_8016BAAC[0x12];
+    extern TexturedRect g_shopRects[0x35];
+    extern TexturedRect g_shopGlowPanelRects[0x12];
 
     f32 rowStep = 64.0f;
     f32 colStep = 128.0f;
@@ -1364,7 +1364,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
             f32 colPos = colStep * (f32) col + colOffset;
             s32 dx = (s32) (colPos - colStep);
             s32 dy = (s32) (rowStep * (f32) row - colOffset);
-            DrawQuadOffsetXY(&lbl_8016B75C[0], 1, dx, dy);
+            DrawQuadOffsetXY(&g_shopRects[0], 1, dx, dy);
         }
     }
 
@@ -1379,33 +1379,33 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     SetTevPresetB(1);
 
     /* First panel: 4 separate 3-piece bars + 2 standalone quads. */
-    DrawQuadOffsetXY(&lbl_8016BAAC[0], 1, 0x12, 0x2B);
-    DrawQuadAtCorners(&lbl_8016BAAC[1], 1, 0x32, 0x2B, 0xD2, 0x63);
-    DrawQuadOffsetXY(&lbl_8016BAAC[2], 1, 0xD2, 0x2B);
-    DrawQuadOffsetXY(&lbl_8016BAAC[0], 1, 0x12, 0x5B);
-    DrawQuadAtCorners(&lbl_8016BAAC[1], 1, 0x32, 0x5B, 0xD2, 0x93);
-    DrawQuadOffsetXY(&lbl_8016BAAC[2], 1, 0xD2, 0x5B);
-    DrawQuadOffsetXY(&lbl_8016BAAC[3], 1, 0x10, 0xC4);
-    DrawQuadAtCorners(&lbl_8016BAAC[4], 1, 0x30, 0xC4, 0x160, 0x114);
-    DrawQuadOffsetXY(&lbl_8016BAAC[5], 1, 0x160, 0xC4);
-    DrawQuadOffsetXY(&lbl_8016BAAC[3], 1, 0x10, 0x10D);
-    DrawQuadAtCorners(&lbl_8016BAAC[4], 1, 0x30, 0x10D, 0x160, 0x15D);
-    DrawQuadOffsetXY(&lbl_8016BAAC[5], 1, 0x160, 0x10D);
-    DrawQuadOffsetXY(&lbl_8016BAAC[6], 1, 0x10, 0x160);
-    DrawQuadAtCorners(&lbl_8016BAAC[7], 1, 0x30, 0x160, 0x160, 0x1C0);
-    DrawQuadOffsetXY(&lbl_8016BAAC[8], 1, 0x160, 0x160);
-    DrawQuadOffsetXY(&lbl_8016BAAC[9], 1, 0xF6, 0x2B);
-    DrawQuadAtCorners(&lbl_8016BAAC[10], 1, 0x116, 0x2B, 0x15E, 0x83);
-    DrawQuadOffsetXY(&lbl_8016BAAC[11], 1, 0x15E, 0x2B);
-    DrawQuadOffsetXY(&lbl_8016BAAC[12], 1, 0x7A, 0x94);
-    DrawQuadOffsetXY(&lbl_8016BAAC[13], 1, 0x11, 0x97);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x2B);
+    DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x2B, 0xD2, 0x63);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[2], 1, 0xD2, 0x2B);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x5B);
+    DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x5B, 0xD2, 0x93);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[2], 1, 0xD2, 0x5B);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[3], 1, 0x10, 0xC4);
+    DrawQuadAtCorners(&g_shopGlowPanelRects[4], 1, 0x30, 0xC4, 0x160, 0x114);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[5], 1, 0x160, 0xC4);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[3], 1, 0x10, 0x10D);
+    DrawQuadAtCorners(&g_shopGlowPanelRects[4], 1, 0x30, 0x10D, 0x160, 0x15D);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[5], 1, 0x160, 0x10D);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[6], 1, 0x10, 0x160);
+    DrawQuadAtCorners(&g_shopGlowPanelRects[7], 1, 0x30, 0x160, 0x160, 0x1C0);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[8], 1, 0x160, 0x160);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[9], 1, 0xF6, 0x2B);
+    DrawQuadAtCorners(&g_shopGlowPanelRects[10], 1, 0x116, 0x2B, 0x15E, 0x83);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[11], 1, 0x15E, 0x2B);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[12], 1, 0x7A, 0x94);
+    DrawQuadOffsetXY(&g_shopGlowPanelRects[13], 1, 0x11, 0x97);
 
     SetTevPresetA(1);
 
-    DrawColoredQuadOffset(&lbl_8016BAAC[14], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[0]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016BAAC[15], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[1]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016BAAC[16], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[2]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016BAAC[17], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[3]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopGlowPanelRects[14], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[0]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopGlowPanelRects[15], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[1]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopGlowPanelRects[16], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[2]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[3]), 0x2F, 0x96);
 
     /* --- bind #3: the item texture again (slot 4, same lookup as #1) --- */
     {
@@ -1420,37 +1420,37 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     SetTevPresetB(1);
 
     /* Second panel: another bar/frame arrangement, this time from
-     * lbl_8016B75C's own atlas entries. */
-    DrawQuadOffsetXY(&lbl_8016B75C[1], 1, 0x14, 0x2D);
-    DrawQuadOffsetXY(&lbl_8016B75C[3], 1, 0x14, 0x5D);
-    DrawQuadOffsetXY(&lbl_8016B75C[0x16], 1, 0x12, 0x162);
-    DrawQuadAtCorners(&lbl_8016B75C[0x17], 1, 0x32, 0x162, 0x15A, 0x1BA);
-    DrawQuadOffsetXY(&lbl_8016B75C[0x18], 1, 0x15A, 0x162);
-    DrawQuadOffsetXY(&lbl_8016B75C[0xD], 1, 0x7C, 0x96);
-    DrawQuadOffsetXY(&lbl_8016B75C[0xE], 1, 0x13, 0x99);
-    DrawQuadOffsetXY(&lbl_8016B75C[0xF], 1, 0xF8, 0x2D);
-    DrawQuadOffsetXY(&lbl_8016B75C[5], 1, 0x12, 0xC6);
-    DrawQuadOffsetXY(&lbl_8016B75C[7], 1, 0x12, 0x10F);
-    DrawQuadAtCorners(&lbl_8016B75C[8], 1, 0x52, 0x10F, 0x152, 0x157);
-    DrawQuadOffsetXY(&lbl_8016B75C[9], 1, 0x152, 0x10F);
+     * g_shopRects's own atlas entries. */
+    DrawQuadOffsetXY(&g_shopRects[1], 1, 0x14, 0x2D);
+    DrawQuadOffsetXY(&g_shopRects[3], 1, 0x14, 0x5D);
+    DrawQuadOffsetXY(&g_shopRects[0x16], 1, 0x12, 0x162);
+    DrawQuadAtCorners(&g_shopRects[0x17], 1, 0x32, 0x162, 0x15A, 0x1BA);
+    DrawQuadOffsetXY(&g_shopRects[0x18], 1, 0x15A, 0x162);
+    DrawQuadOffsetXY(&g_shopRects[0xD], 1, 0x7C, 0x96);
+    DrawQuadOffsetXY(&g_shopRects[0xE], 1, 0x13, 0x99);
+    DrawQuadOffsetXY(&g_shopRects[0xF], 1, 0xF8, 0x2D);
+    DrawQuadOffsetXY(&g_shopRects[5], 1, 0x12, 0xC6);
+    DrawQuadOffsetXY(&g_shopRects[7], 1, 0x12, 0x10F);
+    DrawQuadAtCorners(&g_shopRects[8], 1, 0x52, 0x10F, 0x152, 0x157);
+    DrawQuadOffsetXY(&g_shopRects[9], 1, 0x152, 0x10F);
 
     SetTevPresetA(1);
 
-    DrawColoredQuadOffset(&lbl_8016B75C[0x10], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[0]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016B75C[0x11], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[1]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016B75C[0x12], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[2]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016B75C[0x13], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[3]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016B75C[6], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[1]), 0x12, 0xC6);
+    DrawColoredQuadOffset(&g_shopRects[0x10], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[0]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopRects[0x11], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[1]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopRects[0x12], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[2]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopRects[0x13], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[3]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopRects[6], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[1]), 0x12, 0xC6);
 
     colorEA = SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[2]);
-    DrawColoredQuadOffset(&lbl_8016B75C[0xA], 1, colorEA, 0x12, 0x10F);
-    DrawColoredQuadAtCorners(&lbl_8016B75C[0xB], 1, colorEA, 0x52, 0x10F, 0x152, 0x157);
-    DrawColoredQuadOffset(&lbl_8016B75C[0xC], 1, colorEA, 0x152, 0x10F);
+    DrawColoredQuadOffset(&g_shopRects[0xA], 1, colorEA, 0x12, 0x10F);
+    DrawColoredQuadAtCorners(&g_shopRects[0xB], 1, colorEA, 0x52, 0x10F, 0x152, 0x157);
+    DrawColoredQuadOffset(&g_shopRects[0xC], 1, colorEA, 0x152, 0x10F);
 
-    DrawColoredQuadOffset(&lbl_8016B75C[0x14], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[3]), 0x14, 0x2D);
-    DrawColoredQuadOffset(&lbl_8016B75C[0x15], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[4]), 0x14, 0x5D);
-    DrawColoredQuadOffset(&lbl_8016B75C[2], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[5]), 0x14, 0x2D);
-    DrawColoredQuadOffset(&lbl_8016B75C[4], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[6]), 0x14, 0x5D);
+    DrawColoredQuadOffset(&g_shopRects[0x14], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[3]), 0x14, 0x2D);
+    DrawColoredQuadOffset(&g_shopRects[0x15], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[4]), 0x14, 0x5D);
+    DrawColoredQuadOffset(&g_shopRects[2], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[5]), 0x14, 0x2D);
+    DrawColoredQuadOffset(&g_shopRects[4], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[6]), 0x14, 0x5D);
 
     SetTevPresetB(1);
 
@@ -1476,7 +1476,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
 
     xPos = 0x149;
     for (i = 0; i < digitCount; i++) {
-        DrawQuadOffsetXY(&lbl_8016B75C[(amount % 10) + 0x19], 1, xPos, 0x57);
+        DrawQuadOffsetXY(&g_shopRects[(amount % 10) + 0x19], 1, xPos, 0x57);
         xPos -= 0xC;
         amount /= 10;
     }
@@ -1495,10 +1495,10 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
         s32 tens = raw / 10;
         s32 ones = raw % 10;
         if (tens != 0) {
-            DrawQuadOffsetXY(&lbl_8016B75C[tens + 0x19], 1, xPos, 0x12B);
-            DrawQuadOffsetXY(&lbl_8016B75C[ones + 0x19], 1, xPos + 0xC, 0x12B);
+            DrawQuadOffsetXY(&g_shopRects[tens + 0x19], 1, xPos, 0x12B);
+            DrawQuadOffsetXY(&g_shopRects[ones + 0x19], 1, xPos + 0xC, 0x12B);
         } else if (ones != 0) {
-            DrawQuadOffsetXY(&lbl_8016B75C[ones + 0x19], 1, xPos + 0xC, 0x12B);
+            DrawQuadOffsetXY(&g_shopRects[ones + 0x19], 1, xPos + 0xC, 0x12B);
         }
         xPos += 0x61;
     }
@@ -1520,7 +1520,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
  *     `g_actorTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
  *     game/DrawShopGlowPanelsAndReadouts.c's own "bind #1/#3" and UpdateShopState's own
  *     draw path all already use (real mechanism confirmed identical, not
- *     guessed), then draws one quad at `lbl_8016B75C[ctx->0xA4 + 0x23]`,
+ *     guessed), then draws one quad at `g_shopRects[ctx->0xA4 + 0x23]`,
  *     positioned at `(ctx->0x9C, ctx->0xA0)` - likely a "current tab"
  *     indicator, since `ctx->0xA4` mirrors game/ShopStateUpdate.c's own
  *     `ctx->0xA5` field (same `+0x23` atlas-index pattern, used there for
@@ -1531,14 +1531,14 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
  *     comment and include/game/SaveSlotState.h for the confirmed
  *     writer/reader mechanism - here used purely as nonzero boolean
  *     gates instead), drawing a small marker quad from
- *     `lbl_8016B75C[i+0x23]` at a position taken from 2 parallel
+ *     `g_shopRects[i+0x23]` at a position taken from 2 parallel
  *     `f32[3]` arrays inside `ctx` (`+0x70`/`+0x90`) if the flag is set.
  *     Reads as "3 tab notification badges" (you have >=1 of this
  *     category) given the shop context, real-world category label still
  *     not confirmed.
  *  3. Loops 5 times over `g_currentSaveSlot[0x19..0x1D]` (5 more bytes,
  *     distinct from step 2's range), drawing a marker quad from
- *     `lbl_8016B75C[badge+0x22]` (the byte VALUE selects which icon
+ *     `g_shopRects[badge+0x22]` (the byte VALUE selects which icon
  *     variant, not just a boolean - so this isn't a plain flag) at a
  *     position from 2 more parallel `f32[5]` arrays inside `ctx`
  *     (`+0x5C`/`+0x7C`). Reads as "5 grid-item notification badges", same
@@ -1551,7 +1551,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
  * DrawShopGlowPanelsAndReadouts.c's own comment.
  */
 void DrawShopGridBadges(ShopState *ctx) {
-    extern TexturedRect lbl_8016B75C[0x35];
+    extern TexturedRect g_shopRects[0x35];
 
     u8 tab;
     s32 i;
@@ -1567,7 +1567,7 @@ void DrawShopGridBadges(ShopState *ctx) {
     SetTevPresetB(1);
 
     tab = ctx->cursorTab;
-    DrawQuadOffsetXY(&lbl_8016B75C[tab + 0x23], 1,
+    DrawQuadOffsetXY(&g_shopRects[tab + 0x23], 1,
                       (s32) ctx->cursorX,
                       (s32) ctx->cursorY);
 
@@ -1576,7 +1576,7 @@ void DrawShopGridBadges(ShopState *ctx) {
             f32 yBaseline = (f32) (0x4C + i * 0x61);
             f32 itemX = ctx->counterOffsetX[i];
             f32 itemY = ctx->counterOffsetY[i];
-            DrawQuadOffsetXY(&lbl_8016B75C[i + 0x23], 1,
+            DrawQuadOffsetXY(&g_shopRects[i + 0x23], 1,
                               (s32) (itemX + yBaseline),
                               (s32) (284.0f + itemY));
         }
@@ -1588,7 +1588,7 @@ void DrawShopGridBadges(ShopState *ctx) {
             f32 yBaseline = (f32) (0x42 + i * 0x3D);
             f32 itemX = ctx->stockOffsetX[i];
             f32 itemY = ctx->stockOffsetY[i];
-            DrawQuadOffsetXY(&lbl_8016B75C[badge + 0x22], 1,
+            DrawQuadOffsetXY(&g_shopRects[badge + 0x22], 1,
                               (s32) (itemX + yBaseline),
                               (s32) (212.0f + itemY));
         }

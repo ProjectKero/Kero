@@ -108,7 +108,7 @@
  * SetTevPresetA/B, SetRenderOption) are the same texture/render-state
  * setup this game always pairs with drawing a TexturedRect-driven panel.
  */
-TexturedRect lbl_8016DA20[0x7c] = {
+TexturedRect g_bottleCapGalleryRects[0x7c] = {
     { 0, 0, 512, 480, 0, 0, 16384, 15360 },
     { 0, 0, 640, 480, 0, 0, 20480, 15360 },
     { 512, 0, 640, 480, 0, 0, 4096, 15360 },
@@ -661,7 +661,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  * retail's, and a swapped f1/f2 pair through the rsqrt refinement.
  */
 void UpdateBottleCapGallery(BottleCapGallery *ctx) {
-    TexturedRect *base = lbl_8016DA20; /* kept live the whole function - real disasm holds this in one register (r31) from entry to return, same convention as game/DrawBottleCapGalleryPanel.c */
+    TexturedRect *base = g_bottleCapGalleryRects; /* kept live the whole function - real disasm holds this in one register (r31) from entry to return, same convention as game/DrawBottleCapGalleryPanel.c */
     s32 i;
 
     ResetRenderState();
@@ -841,20 +841,20 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  * pulse work. Ground-truth disasm confirmed (build/GKREB2/asm/
  * auto_01_8008AF9C_text.s):
  *
- *  1. Draws a slowly-rotating background panel quad (`lbl_8016DA20[0]`) at
+ *  1. Draws a slowly-rotating background panel quad (`g_bottleCapGalleryRects[0]`) at
  *     an angle eased from `ctx->0x34` (a free-running timer, incremented
  *     every frame by fn_8008AF9C) via SinPoly.
  *  2. Draws 2 more static message-channel-textured quads
- *     (`lbl_8016DA20[2]`, using render-slot index 5).
+ *     (`g_bottleCapGalleryRects[2]`, using render-slot index 5).
  *  3. Draws a pulsing highlight box behind the currently-focused grid
- *     slot (`lbl_8016DA20[0x35 + ctx->0x30]`) - color is R=G=(u8)(255*
+ *     slot (`g_bottleCapGalleryRects[0x35 + ctx->0x30]`) - color is R=G=(u8)(255*
  *     easedAngle), B=0, A=0xFF, i.e. a pulsing yellow underline whose
  *     brightness oscillates between roughly 0.65 and 1.0 of full (255 *
  *     (0.35*ease+0.65)).
  *  4. Re-binds render-slot index 5's texture (setup for the "new item"
  *     markers below).
  *  5. If `ctx->0x1B` is set, loops the 50 grid slots (`ctx+0x50`, stride
- *     0xA0) and draws a small marker quad (`lbl_8016DA20[i+3]`) for every
+ *     0xA0) and draws a small marker quad (`g_bottleCapGalleryRects[i+3]`) for every
  *     slot whose own +0x5 byte is set - reads as a per-slot "newly
  *     unlocked" marker icon.
  *  6. Looks up the currently-focused slot id (`ctx->0x2C`) in the 50-bit
@@ -866,7 +866,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  *     the label text - confirms the previously-documented "unlocked name
  *     vs. locked tagline" display mechanism exactly.
  *  7. If `ctx->0x1A` is set (a "show detail panel" flag), draws a 9-slice
- *     description-panel background (`lbl_8016DA20[0x6A..0x78]`, a mix of
+ *     description-panel background (`g_bottleCapGalleryRects[0x6A..0x78]`, a mix of
  *     plain quads and corner-stretched `DrawQuadAtCorners` panels) and
  *     forwards a fixed header/label string (`g_activeVsSetupStringTable`'s own +0x30
  *     field - a different, un-identified opaque table, NOT the per-item
@@ -884,7 +884,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  * offsets named above.
  */
 void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
-    TexturedRect *base = lbl_8016DA20; /* kept live the whole function - real disasm holds this in one register (r30) from entry to return */
+    TexturedRect *base = g_bottleCapGalleryRects; /* kept live the whole function - real disasm holds this in one register (r30) from entry to return */
     f32 easedAngle;
     s32 focusedId;
     u32 highlightColor;

@@ -173,7 +173,7 @@
 #include "game/MathConstants.h"
 #include "game/AttractMode.h"
 
-extern u8 lbl_8016E7A4[][3];
+extern u8 g_attractZoneEntries[][3];
 /* This unit's shared float constants, defined at the end of the file:
  * each function compiles against these declarations, loading the constant
  * from .sdata2 as retail does instead of folding the value in. */
@@ -199,7 +199,7 @@ extern const f32 lbl_8029EA0C; /* stick-byte normalize divisor */
  * (game/UpdateStrokePlayTransitionPhase.c) without the planet tint, and of
  * UpdateChampionResultsTransitionPhase: aims the camera at the landed throw,
  * waits, then plays the camera curve picked by the course's kind/sub-kind
- * (lbl_8016E7A4) before handing control back. Any player holding a button
+ * (g_attractZoneEntries) before handing control back. Any player holding a button
  * in 0xF00 skips straight to the end. One instruction differs from retail:
  * the scaled timer multiplies as `timer * const` in ours, `const * timer`
  * there.
@@ -238,7 +238,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             void **table = *(void ***) (ctx + 0x85F8);
 
             if (table != NULL) {
-                void *entry = table[lbl_8016E7A4[level->startZone][level->aimZone]];
+                void *entry = table[g_attractZoneEntries[level->startZone][level->aimZone]];
 
                 *(s32 **) (ctx + 0x85FC) = (s32 *) ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
                 lv->phaseFrames = 2;
@@ -440,7 +440,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * positions/sizes it (`SetWidgetRecordPivot`/`SetWidgetRecordPosition`), gives it the Japanese
  * "Quit?" text `lbl_8014C830` via `SetWidgetRecordText`, then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
  * `ctx->708`) and - if that succeeded - feeds it 2 fields (offsets +0/+4)
- * out of a per-language table (`lbl_80169FF8`, indexed by
+ * out of a per-language table (`g_confirmPrompts`, indexed by
  * `GetLanguage() * 8`) via 2 `AddPadTriggerPopupItem` calls. Finishes the
  * first-frame setup with 2 more widget-position calls
  * (`SetPadTriggerPopupPos`/`SetPadTriggerPopupSlidePos`), a pad-repeat config
@@ -483,8 +483,8 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->popup = AllocPadTriggerPopupRecord();
 
         if (level->popup != NULL) {
-            AddPadTriggerPopupItem(level->popup, 0, lbl_80169FF8[language].line1, 8);
-            AddPadTriggerPopupItem(level->popup, 1, lbl_80169FF8[language].line0, 0);
+            AddPadTriggerPopupItem(level->popup, 0, g_confirmPrompts[language].line1, 8);
+            AddPadTriggerPopupItem(level->popup, 1, g_confirmPrompts[language].line0, 0);
         }
 
         SetPadTriggerPopupPos(level->popup, 0xC4, 0xCC, 1);
@@ -900,7 +900,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            s16 *row = lbl_801693F4[rec->character];
+            s16 *row = g_characterAimReactions[rec->character];
 
             SetActorExtraDataFields0x114And0x7E(rec->parts[0], row[kind], row[kind + 1]);
         }
@@ -974,7 +974,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     }
                 } else {
                     FireActorMovementEvent(anim, 2);
-                    PlaySfxAtPositionB(lbl_801647A4[*(u16 *) ((u8 *) anim->extraData + 0x78)], &childB->pos, 20.0f);
+                    PlaySfxAtPositionB(g_frogKindSfxIds[*(u16 *) ((u8 *) anim->extraData + 0x78)], &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         if (lv->flags & 0x80) {
                             InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, kRoundDataField0x3CZero);
@@ -1351,7 +1351,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 
-extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
+extern u8 g_attractSlotColors[]; /* real array shape unconfirmed */
 
 /**
  * @note Address: 0x80096EE4
@@ -1488,9 +1488,9 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 for (j = 0; j < shape->primitiveCount; j++) {
                     DrawItemList *texSlot = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
 
-                    texSlot->defaultChanColor.rgba.r = lbl_8016E7B0[slot * 4];
-                    texSlot->defaultChanColor.rgba.g = lbl_8016E7B0[slot * 4 + 1];
-                    texSlot->defaultChanColor.rgba.b = lbl_8016E7B0[slot * 4 + 2];
+                    texSlot->defaultChanColor.rgba.r = g_attractSlotColors[slot * 4];
+                    texSlot->defaultChanColor.rgba.g = g_attractSlotColors[slot * 4 + 1];
+                    texSlot->defaultChanColor.rgba.b = g_attractSlotColors[slot * 4 + 2];
                     prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                 }
             }
@@ -1646,7 +1646,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 extern f32 g_attractShakeY;   /* a 2nd copy of the same value stored into g_attractShakeX below - real purpose (2 mirrored globals) unconfirmed */
 extern f32 g_attractShakeX;
 
-extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches DrawQuadAtCorners' own confirmed struct */
+extern TexturedRect g_attractShakeRect; /* a real TexturedRect (uv rect), matches DrawQuadAtCorners' own confirmed struct */
 
 /* Attract Mode's own 10-entry per-state substate dispatch table
  * (.data:0x8016E77C, size 0x28 = 10 * 4), keyed by g_levelData[0] exactly
@@ -1664,7 +1664,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * standing "does real hole-by-hole scoring hide here" question: NO. This
  * is the SAME generic per-"kind" claim/aim/resolve mini state machine
  * already independently found elsewhere in this codebase (the
- * `g_strokePlayPhaseHandlers`/`lbl_8016C458` table family, confirmed shared with
+ * `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family, confirmed shared with
  * Champion mode's own per-item dispatch) - slot 8 (the already-landed
  * `TryClaimFlaggedSlot2`) is the generic "claim this target" step;
  * slot 7 (real name `UpdateSuddenDeathThrowResult`, was `fn_80069BE0`,
@@ -1681,7 +1681,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * recovered from static analysis alone (see AdvanceThrowResultOutcome.c's own comment
  * for the full mechanism and why). Slot 9 (0x80094BFC) waits for the
  * throw to land then picks the next per-kind table via the shared
- * `lbl_8016E7A4` row/col remap; slot 4 (0x80095B94) re-invokes
+ * `g_attractZoneEntries` row/col remap; slot 4 (0x80095B94) re-invokes
  * `StartNewGameSetup` and on failure sets the real global transition bits
  * (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`, `g_nextGameStateIndex = GAME_STATE_FRONT_END`)
  * to bail back to the loading screen - the mechanism that lets this
@@ -1723,8 +1723,8 @@ typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */
     ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* UpdateAttractModeCameraPhase - a render-slot/child-actor sub-state machine; real role not confirmed */
     ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* UpdateSuddenDeathThrowResult (was fn_80069BE0) - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
-    ATTRACT_SUBSTATE_CLAIM = 8,          /* TryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the g_strokePlayPhaseHandlers/lbl_8016C458 table family */
-    ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared lbl_8016E7A4 row/col remap */
+    ATTRACT_SUBSTATE_CLAIM = 8,          /* TryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the g_strokePlayPhaseHandlers/g_resultsCostumes table family */
+    ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared g_attractZoneEntries row/col remap */
 } AttractSubstate;
 
 /**
@@ -2071,7 +2071,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
             dx = 32.0f * g_attractShakeX;
             dy = 128.0f * g_attractShakeY;
-            DrawQuadAtCorners(&lbl_8016E76C, 1,
+            DrawQuadAtCorners(&g_attractShakeRect, 1,
                 (s32) (150.0f - dy), (s32) (370.0f - dx),
                 (s32) (150.0f + dy), (s32) (370.0f + dx));
         }
@@ -2224,7 +2224,7 @@ void ExitLevelStateAttractMode(void) {
     g_textClearColor = 0;
 }
 
-extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
+extern u8 g_attractCharacterPicks[0x14]; /* character -> g_sfxBanks voice bank index */
 
 /**
  * @note Address: 0x80098018
@@ -2257,7 +2257,7 @@ extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
  *    palette instead of an asset-table lookup: `GetCoursePlanetIndex` (real
  *    confirmed 0-arg signature - reads `g_levelData+0x85F0` itself, the
  *    SAME "0x1D->0, 0x1C->4, else (courseIndex-8)/4" special-case mapping
- *    Champion's own init already uses for `lbl_80167518` indexing) picks
+ *    Champion's own init already uses for `g_levelStateAssetPaths` indexing) picks
  *    a `g_textClearColor` value from 4 fixed RGBA constants (0x1D8832FF/
  *    0x9F9799FF/0x2F4CB9FF/0x00000000) - i.e. this state is keyed to the
  *    SAME 40-course pool Champion mode uses (not a separate "arena" course
@@ -2267,7 +2267,7 @@ extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
  * 3) Per-player voice banks: for each participating player (bounded by
  *    `g_levelTransitionParams[2]`, the same "player count" field Champion's
  *    own init copies), maps the player's character through
- *    `lbl_8016E728[g_levelTransitionParams[finisherIndex+4]]` to a
+ *    `g_attractCharacterPicks[g_levelTransitionParams[finisherIndex+4]]` to a
  *    `g_sfxBanks` entry and loads it via `LoadAndPlayAmbientTrackFromDvd`
  *    unless `FindAmbientTrackChannel` finds it loaded - not present in Champion's own
  *    init at all. CONFIRMED 2026-09-10: in this state's
@@ -2409,7 +2409,7 @@ void InitLevelStateAttractMode(void) {
 
     /* Load each player's character voice bank unless it is already loaded. */
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-        u8 pick = lbl_8016E728[((u8 *) &g_levelTransitionParams)[4 + i]];
+        u8 pick = g_attractCharacterPicks[((u8 *) &g_levelTransitionParams)[4 + i]];
         if (FindAmbientTrackChannel(g_sfxBanks[pick].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
         }
@@ -2485,7 +2485,7 @@ extern u8 g_levelTable[40 * 0x2C];
  * 1..16 with 1/27 weight - a real weighted distribution, not a uniform
  * shuffle or a "day of year" table (matching this file's own note that
  * the "day" name was wrong). */
-extern u8 lbl_8016E73C[0x1C];   /* 28-entry byte lookup, indexed by MTRandomSmall() % 27 - not actually day-related, see this file's own comment on the "day"-named locals below (kept for now despite the misleading name) */
+extern u8 g_attractStartHoles[0x1C];   /* 28-entry byte lookup, indexed by MTRandomSmall() % 27 - not actually day-related, see this file's own comment on the "day"-named locals below (kept for now despite the misleading name) */
 /* CONFIRMED via direct DOL byte read (.data:0x8016E758, 20 bytes): {0,1,2,
  * 3,3,4,4,5,5,6,6,7,7,8,8,9,9,10, 0,0} - indices 0-2 map identically
  * (0->0,1->1,2->2), then indices 3-16 pair up 2-to-1 (3,3 -> 3; 5,6 -> 4;
@@ -2495,7 +2495,7 @@ extern u8 lbl_8016E73C[0x1C];   /* 28-entry byte lookup, indexed by MTRandomSmal
  * looks like a "starting checkpoint/section index" grouping (later holes
  * pair up into shared sections) but the exact gameplay concept it
  * represents isn't independently confirmed beyond this shape. */
-extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C's result */
+extern u8 g_attractRivalByHole[0x14];   /* 20-entry byte lookup, indexed by g_attractStartHoles's result */
 
 /**
  * @note Address: 0x800987B8
@@ -2549,11 +2549,11 @@ void SeedNewGameRandomOrder(void) {
  * Starts attract mode, one step per call; returns 0 once all four steps
  * are done. Step 0 sets up g_levelTransitionParams for a one-player game
  * on the first shuffled course, with a random character (the "starting
- * hole" byte, lbl_8016E73C[MTRandomSmall() % 27]), and requests the
+ * hole" byte, g_attractStartHoles[MTRandomSmall() % 27]), and requests the
  * logo/router state. Steps 1-3 aim the current round at the next course's
  * target and snap its height to the ground.
  *
- * NonMatching: register numbering only (in step 0, lbl_8016E758's base,
+ * NonMatching: register numbering only (in step 0, g_attractRivalByHole's base,
  * the -1 and the 0 constants land in r10/r8/r7 where ours uses r7/r10/r8).
  */
 s32 StartNewGameSetup(void) {
@@ -2600,13 +2600,13 @@ s32 StartNewGameSetup(void) {
         memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
 
         randomValue = MTRandomSmall();
-        startHole = lbl_8016E73C[randomValue % 0x1B];
+        startHole = g_attractStartHoles[randomValue % 0x1B];
 
         g_levelTransitionParams.players[0].padSlot = -1;
         g_levelTransitionParams.players[0].unk1 = 0;
         g_levelTransitionParams.players[0].unk9 = 0;
         g_levelTransitionParams.players[0].id = startHole;
-        g_levelTransitionParams.players[0].field2 = lbl_8016E758[startHole];
+        g_levelTransitionParams.players[0].field2 = g_attractRivalByHole[startHole];
         g_levelTransitionParams.players[0].score = 0;
         g_levelTransitionParams.rank[3] = -1;
         g_levelTransitionParams.rank[2] = -1;

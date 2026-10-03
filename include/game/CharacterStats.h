@@ -9,6 +9,6 @@ typedef struct CharacterStats {
 } CharacterStats;
 
 /* The stats of each character kind. */
-extern CharacterStats lbl_80168BE8[20];
+extern CharacterStats g_characterStats[20];
 
 #endif

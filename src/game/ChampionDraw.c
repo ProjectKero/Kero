@@ -142,7 +142,7 @@
 #define LEVEL_TEX(k) (&level->textures[k])
 
 
-extern u32 lbl_80166400[8];
+extern u32 g_playerRingColors[8];
 
 /* A small per-`b` (0/1) sprintf argument table (.sdata). Declared without
  * a size: retail forms its address with lis/addi, as MWCC does only when it
@@ -168,7 +168,7 @@ extern u32 lbl_80166400[8];
 
 
 
-extern void *lbl_80167534[5]; /* one catalog path per variant */
+extern void *g_planetVariantCatalogPaths[5]; /* one catalog path per variant */
 
 /* One ring: it grows from nothing at `phase` 0 to 96 across at 1, staying
  * opaque for the first three quarters of that and fading out over the rest. */
@@ -1039,11 +1039,11 @@ UvRectList lbl_801660E0[6][5] = {
 };
 
 /* The same 30 rect tables as lbl_801660E0's runs, 5 per language x 6
- * languages, without their counts (those are lbl_80166248; read by
+ * languages, without their counts (those are g_nameBannerQuadCounts; read by
  * game/DrawScrollingNameBannerPair.c as [lang*5+idx]). Stays lbl_ until
  * DrawScaleRecordBanner (header-only, not decompiled) is landed - it is the one
  * function that consumes the pointed-to records. */
-void *lbl_801661D0[30] = {
+void *g_nameBannerUvRects[30] = {
     (void*)lbl_801657F8,
     (void*)lbl_801658C0,
     (void*)lbl_80165D78,
@@ -1077,16 +1077,16 @@ void *lbl_801661D0[30] = {
 };
 
 /* [6 languages][5-byte row] byte table (the DrawScrollingNameBannerPair
- * `lbl_80166248[lang*5 + idx]` read) + 2 trailing pad bytes, kept 32 bytes so the
+ * `g_nameBannerQuadCounts[lang*5 + idx]` read) + 2 trailing pad bytes, kept 32 bytes so the
  * float table below stays u32-aligned. */
-u8 lbl_80166248[32] = {
+u8 g_nameBannerQuadCounts[32] = {
     0x05, 0x05, 0x08, 0x06, 0x09, 0x0a, 0x0e, 0x0e,
     0x0f, 0x09, 0x0a, 0x0f, 0x0f, 0x10, 0x09, 0x0a,
     0x0e, 0x08, 0x09, 0x09, 0x0a, 0x0e, 0x0e, 0x0f,
     0x09, 0x0a, 0x0f, 0x0f, 0x13, 0x08, 0x00, 0x00,
 };
 
-/* Six screen rects (position + UV corners), directly before lbl_801662F8. */
+/* Six screen rects (position + UV corners), directly before g_levelBoxUvRects. */
 FloatUvRect lbl_80166268[6] = {
     { 267.0f, 76.0f, 399.0f, 130.0f, 0x0000, 0x0000, 0x2100, 0x3600 },
     { 389.0f, 78.0f, 437.0f, 132.0f, 0x0000, 0x0000, 0x1000, 0x1492 },
@@ -1096,7 +1096,7 @@ FloatUvRect lbl_80166268[6] = {
     { 388.0f, 133.0f, 436.0f, 187.0f, 0x0000, 0x0000, 0x1000, 0x1492 },
 };
 
-FloatUvRect lbl_801662F8[2] = {
+FloatUvRect g_levelBoxUvRects[2] = {
     { 191.0f, 219.0f, 447.0f, 259.0f, {  0x0000, 0x1800, 0x4000, 0x2C00 } },
     { 191.0f, 159.0f, 447.0f, 199.0f, {  0x0000, 0x2C00, 0x4000, 0x4000 } },
 };
@@ -1115,7 +1115,7 @@ FloatUvRect lbl_80166328[9] = {
     { 86.0f, 39.0f, 110.0f, 71.0f, {  0x2C00, 0x0C00, 0x3800, 0x1C00 } },
 };
 
-u32 lbl_80166400[8] = {
+u32 g_playerRingColors[8] = {
     0x00000000, 0x4373ff00, 0x00dcff00, 0x64ff6400, 0xffff6400, 0xffbe0000,
     0xff7c6e00, 0xaa78b400,
 };
@@ -1137,7 +1137,7 @@ u32 lbl_80166474 = 0;
 
 static inline void DrawColorRing(u32 *packed, f32 phase, f32 centreY, f32 depth) {
     FloatUvRect rect;
-    s16 *uv = (s16 *) lbl_8024FAA0;
+    s16 *uv = (s16 *) g_ringUvRows;
     f32 half;
 
     if (phase < 0.75f) {
@@ -1171,7 +1171,7 @@ static inline void DrawColorRing(u32 *packed, f32 phase, f32 centreY, f32 depth)
  * NonMatching: retail copies the four texture coordinates before the alpha test and the colour blend is scheduled differently.
  */
 void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
-    u32 packed = lbl_80166400[slot];
+    u32 packed = g_playerRingColors[slot];
     f32 phaseTime;
     f32 centreY;
     f32 phase;
@@ -1179,7 +1179,7 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     if (slot == 0) {
         s32 index;
         f32 frac = SplitFloatToInt(&index, Fmodf(time, 7.0f));
-        u32 from = lbl_80166400[1 + index];
+        u32 from = g_playerRingColors[1 + index];
         u32 to;
         u8 *a;
         u8 *b;
@@ -1189,7 +1189,7 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         if (index >= 7) {
             index = 0;
         }
-        to = lbl_80166400[1 + index];
+        to = g_playerRingColors[1 + index];
         a = (u8 *) &from;
         b = (u8 *) &to;
         out = (u8 *) &packed;
@@ -1247,9 +1247,9 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
  * `UpdateLevelState` as `DrawFormattedLevelMessage(ctx[
  * 0x861B], (s8) ctx[0x861A])`. A no-op unless `b >= 0`. Formats a
  * message string via `sprintf` using the current language's format
- * string (`lbl_8016A0A0[lang*3+0]`) and `g_playerNumberStrings[b]`, draws it,
+ * string (`g_levelMessageFormats[lang*3+0]`) and `g_playerNumberStrings[b]`, draws it,
  * then draws the current language's fixed line-1/line-2 text
- * (`lbl_8016A0A0[lang*3+1]`/`[lang*3+2]`) - the line-2 draw is skipped
+ * (`g_levelMessageFormats[lang*3+1]`/`[lang*3+2]`) - the line-2 draw is skipped
  * when that language's own line-2 string is empty (first byte 0). The
  * 2nd `DrawText` arg (`0xF2F264FF`, an integer packed-color value, same
  * at all 3 call sites) is loaded into a GPR, not an FPU register -
@@ -1267,11 +1267,11 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
     lang = GetLanguage();
     BindTextRenderState();
 
-    sprintf(buf, lbl_8016A0A0[lang * 3 + 0], g_playerNumberStrings[b]);
+    sprintf(buf, g_levelMessageFormats[lang * 3 + 0], g_playerNumberStrings[b]);
     DrawText(buf, 0xF2F264FF, 1.0f, 320.0f, 140.0f);
-    DrawText(lbl_8016A0A0[lang * 3 + 1], 0xF2F264FF, 1.0f, 320.0f, 160.0f);
-    if (lbl_8016A0A0[lang * 3 + 2][0] != 0) {
-        DrawText(lbl_8016A0A0[lang * 3 + 2], 0xF2F264FF, 1.0f, 320.0f, 180.0f);
+    DrawText(g_levelMessageFormats[lang * 3 + 1], 0xF2F264FF, 1.0f, 320.0f, 160.0f);
+    if (g_levelMessageFormats[lang * 3 + 2][0] != 0) {
+        DrawText(g_levelMessageFormats[lang * 3 + 2], 0xF2F264FF, 1.0f, 320.0f, 180.0f);
     }
 }
 
@@ -1285,7 +1285,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
  * Lazily kicks a resource load (`GetResourceSlot(8)` -> `LoadTextureCacheEntry`) the
  * first time `IsResourceSlotLoaded(8)` reports not-yet-loaded, then always sets
  * up a fixed TEV/texture render state and draws the `a`'th
- * `lbl_801662F8` rect via `DrawFloatUvRectQuad`.
+ * `g_levelBoxUvRects` rect via `DrawFloatUvRectQuad`.
  *
  * `BindTextTexture`'s argument is `GetResourceSlotBinding(8)`'s
  * OWN return value (real retail never sets up a fresh `r3` between the
@@ -1304,7 +1304,7 @@ void DrawIndexedLevelBox(u32 a, s8 b) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
-    DrawFloatUvRectQuad(&lbl_801662F8[a], 1.0f);
+    DrawFloatUvRectQuad(&g_levelBoxUvRects[a], 1.0f);
 }
 
 /* Binds `texture` for the next UI quad: alpha blended, the texture's color
@@ -2144,7 +2144,7 @@ void LoadLevelTextureSets(LevelData *level) {
         UpdateTexBindingCacheFade(LEVEL_TEX(1), (u8 *) catalog + catalog[0x70 / 4], catalog[0x74 / 4] - catalog[0x70 / 4], 1, 0x520, 0, 0, 0.0f);
     }
     level->textureCatalog = catalog;
-    variantCatalog = LoadDvdAssetEntry((char **) &lbl_80167534[GetCoursePlanetIndex()], &size);
+    variantCatalog = LoadDvdAssetEntry((char **) &g_planetVariantCatalogPaths[GetCoursePlanetIndex()], &size);
     if (variantCatalog != NULL) {
         u32 *words = variantCatalog;
         UpdateTexBindingCacheFade(LEVEL_TEX(28), (u8 *) variantCatalog + words[1], words[2] - words[1], 1, 0x520, 0, 0, 0.0f);

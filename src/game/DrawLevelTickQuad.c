@@ -22,7 +22,7 @@
  * passed to DrawQuadOffsetXY - a dynamically-indexed sibling of this file's
  * many other TexturedRect atlas tables.
  */
-TexturedRect lbl_8016BBF0[3] = {
+TexturedRect g_levelTickQuadRects[3] = {
     { 0, 0, 64, 64, 0, 0, 8192, 8192 },
     { 0, 0, 64, 64, 8192, 0, 16384, 8192 },
     { 0, 0, 64, 64, 0, 8192, 8192, 16384 },
@@ -40,7 +40,7 @@ TexturedRect lbl_8016BBF0[3] = {
  * `SetTexObj`/`GetTexCacheEntryPtr` (reading the shared texture-cache
  * base pointer out of `g_renderState`'s own `+0x116C` field), sets up a
  * fixed alpha-blended, unlit, non-Z-tested TEV/blend render state, then
- * draws one of 3 pre-built `TexturedRect`s (`lbl_8016BBF0`) selected by
+ * draws one of 3 pre-built `TexturedRect`s (`g_levelTickQuadRects`) selected by
  * `g_configState.flags`'s own bits 3-4 (a 2-bit `preset` code remapped
  * 0->1, 1->0, 2->1, 3->2) via `DrawQuadOffsetXY`. `entry =
  * g_levelData + 0x500` is computed BEFORE the `g_levelData == NULL`
@@ -107,5 +107,5 @@ void DrawLevelTickQuad(void) {
     }
 
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016BBF0[preset], 1, 0x208, 0xC8);
+    DrawQuadOffsetXY(&g_levelTickQuadRects[preset], 1, 0x208, 0xC8);
 }

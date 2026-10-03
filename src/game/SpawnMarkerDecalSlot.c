@@ -10,7 +10,7 @@
 #endif
 
 /* The five clip planes of a marker decal (x, y, z normal and distance, filled in per decal). */
-f32 lbl_802510C0[20] = {
+f32 g_markerDecalCorners[20] = {
     0.0f, 0.0f, -1.0f, 0.0f,
     -1.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 1.0f, 0.0f,
@@ -35,7 +35,7 @@ f32 lbl_802510C0[20] = {
  * `trail` local - into the slot's +0x18.
  *
  * If that allocation succeeds, computes 5 "corner delta" values into
- * the shared `lbl_802510C0` scratch buffer: for each of 5 fixed
+ * the shared `g_markerDecalCorners` scratch buffer: for each of 5 fixed
  * template corners (real content not confirmed - likely a symmetric
  * footprint/basis, same role as DrawActorMarkerGeometry.c's own
  * local `corners[10]`), dots the template's xyz against
@@ -97,7 +97,7 @@ s32 SpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
             f32 dot0, dot1, dot2, dot3, dot4;
 
             {
-                register f32 *corners = lbl_802510C0;
+                register f32 *corners = g_markerDecalCorners;
                 register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
                 register f32 *pQuery = (f32 *) a1;
 #ifdef __MWERKS__ // clang-format off
@@ -138,13 +138,13 @@ s32 SpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
                 dot4 = ps_11;
             }
 
-            lbl_802510C0[3] = farg0 - dot0;
-            lbl_802510C0[7] = farg0 - dot1;
-            lbl_802510C0[11] = farg0 - dot2;
-            lbl_802510C0[15] = farg0 - dot3;
-            lbl_802510C0[19] = farg0 - dot4;
+            g_markerDecalCorners[3] = farg0 - dot0;
+            g_markerDecalCorners[7] = farg0 - dot1;
+            g_markerDecalCorners[11] = farg0 - dot2;
+            g_markerDecalCorners[15] = farg0 - dot3;
+            g_markerDecalCorners[19] = farg0 - dot4;
 
-            SetGqr6AndCullOctree(arg0, 5, (Plane *) lbl_802510C0, list);
+            SetGqr6AndCullOctree(arg0, 5, (Plane *) g_markerDecalCorners, list);
 
             if (*(s32 *) ((u8 *) list + 8) > 0) {
                 SealIndexedElementArray(list, TRUE);

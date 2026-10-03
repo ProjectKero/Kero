@@ -336,10 +336,10 @@ typedef enum GameStateIndex {
                                        *    `g_levelTransitionParams[2] = 1` (player count) unconditionally.
                                        *  - "Random" character: this state's own `InitLevelStateAttractMode`
                                        *    picks each player's costume via
-                                       *    `lbl_8016E728[g_levelTransitionParams[4 + i]]`. For this path,
+                                       *    `g_attractCharacterPicks[g_levelTransitionParams[4 + i]]`. For this path,
                                        *    `g_levelTransitionParams[4]` was set by `StartNewGameSetup` to a
                                        *    weighted-random 0-16 "starting hole" value
-                                       *    (`lbl_8016E73C[MTRandomSmall() % 0x1B]`) - a field genuinely meant
+                                       *    (`g_attractStartHoles[MTRandomSmall() % 0x1B]`) - a field genuinely meant
                                        *    as a hole index in Champion's own flow, reused here (there is no
                                        *    real character-select step anywhere in the auto-start chain) as a
                                        *    costume lookup index instead. The "randomized" character the user
@@ -502,7 +502,7 @@ typedef enum GameStateIndex {
                                        *   - otherwise (0.25 <= power < threshold): a real "default/mid-power"
                                        *     outcome - kind 2, sound event 0x12E, `StartWalkerSweepUnscaled`.
                                        * Each kind picks a per-target animation/flag pair from the SAME
-                                       * `lbl_801693F4` row table game/DispatchAttractModeAimReaction.c's own per-target-"kind"
+                                       * `g_characterAimReactions` row table game/DispatchAttractModeAimReaction.c's own per-target-"kind"
                                        * dispatch uses. After this first-frame resolve, the rest of the function
                                        * is a per-frame 31-way switch on the target's own animation-controller
                                        * state byte that is a structural TWIN of
@@ -555,7 +555,7 @@ typedef enum GameStateIndex {
                                        * win detection or any player-vs-player score comparison. All 10 are the
                                        * SAME generic "per-target-kind" claim/aim/resolve mini state machine
                                        * already independently characterized elsewhere in this codebase (the
-                                       * `g_strokePlayPhaseHandlers`/`lbl_8016C458` table family in sweep_data_8016A5F8.c,
+                                       * `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family in sweep_data_8016A5F8.c,
                                        * confirmed reused by Champion mode's own per-item dispatch too) - i.e. the
                                        * generic "claim a lily-pad target, aim, resolve the throw's score/combo
                                        * bonus, show a caption+SFX pair, then move on" mechanic every mode shares,
@@ -568,7 +568,7 @@ typedef enum GameStateIndex {
                                        * jump table keyed off a small "outcome kind" byte - real per-throw
                                        * scoring feedback, not match-level bookkeeping; slot 9 (0x80094BFC) is a
                                        * "wait for the throw to land, then pick the next per-kind table via the
-                                       * shared `lbl_8016E7A4` row/col remap" step; slot 4 (0x80095B94) is
+                                       * shared `g_attractZoneEntries` row/col remap" step; slot 4 (0x80095B94) is
                                        * genuinely interesting - it calls `StartNewGameSetup` (the SAME
                                        * attract-mode auto-start entry point documented above) again from INSIDE
                                        * this state, and on failure directly sets the
@@ -772,7 +772,7 @@ extern s16 g_prevGameStateIndex;
 
 #define GAME_STATE_FLAG_TRANSITION_PENDING 0x1000
 
-/* One of 15 per-kind player presets (lbl_80168990). */
+/* One of 15 per-kind player presets (g_playerKindPresets). */
 typedef struct PlayerKindPreset {
     f32 params[9]; /* 0x00: params[0] also seeds the actor target's +0x18 */
     u8 unk24;
@@ -784,7 +784,7 @@ typedef struct PlayerKindPreset {
     u8 unk27;
 } PlayerKindPreset;
 
-extern PlayerKindPreset lbl_80168990[15];
+extern PlayerKindPreset g_playerKindPresets[15];
 
 /* A player's state in LevelData: the records start after the 0x14-byte
  * session header, 0xA0 apart (0x14 + 4 * 0xA0 is LevelData.player at 0x294). */
@@ -799,7 +799,7 @@ typedef struct PlayerState {
     struct Actor *catapult;  /* 0x14 */
     struct Actor *frogs[3];  /* 0x18: [0] the frog, [1]/[2] the companion frogs */
     union {
-        CharacterStats stats; /* 0x24: the character's lbl_80168BE8 row */
+        CharacterStats stats; /* 0x24: the character's g_characterStats row */
         struct {
             f32 field24;     /* 0x24 */
             f32 aimCap;      /* 0x28: the aim angle clamp (ApplyAttractAimInput) */
@@ -812,7 +812,7 @@ typedef struct PlayerState {
     u8 stockedItems[5];  /* 0x71 */
     u8 field76;              /* 0x76 */
     u8 thrownCount;          /* 0x77 */
-    u8 frogIds[3];           /* 0x78: each of frogs[]'s roster id + 1 (g_activeFrogRosterTable, its lbl_80168990 preset), 0 for none */
+    u8 frogIds[3];           /* 0x78: each of frogs[]'s roster id + 1 (g_activeFrogRosterTable, its g_playerKindPresets preset), 0 for none */
     u8 pad7B;
     u8 frogInPlay;           /* 0x7C: which of frogs[] is in play (SwapActivePlayerActor) */
     s8 padSlotIndex;         /* 0x7D: index into LevelData's pad slots, -1 for none */

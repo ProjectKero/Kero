@@ -10,11 +10,11 @@ typedef struct TextLinePair {
 } TextLinePair;
 
 /* Champion dialog prompt (UpdateChampionDialogPhase). */
-extern TextLinePair lbl_80169FC8[6];
+extern TextLinePair g_pauseMenuPrompts[6];
 /* Attract mode dialog prompt (UpdateAttractModeDialogPhase and the
  * 0x8009B638-0x8009C1A4 state handlers). */
-extern TextLinePair lbl_80169FF8[6];
+extern TextLinePair g_confirmPrompts[6];
 /* Save screen text crawl (DrawSaveScreenTextCrawl). */
-extern TextLinePair lbl_8016A028[6];
+extern TextLinePair g_saveCrawlLines[6];
 
 #endif

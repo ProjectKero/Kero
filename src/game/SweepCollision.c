@@ -122,11 +122,11 @@ extern const f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) *
 /* module-level scratch (0x40 bytes = 4 rows of 0x10), NOT stack-local -
  * shared/persistent across calls. This function only ever writes each
  * row's trailing "d" scalar (`+0xc/+0x1c/+0x2c/+0x3c`); the first 3
- * floats of row 0 (`lbl_8024FE30[0..2]`, read back below as a plane
+ * floats of row 0 (`g_clipPlaneNormals[0..2]`, read back below as a plane
  * normal) are never written here, so they must already hold real,
  * presumably-static plane-normal data from elsewhere - unconfirmed. */
 /* The four side planes of the clip box (x, y, z normal and distance, filled in per box). */
-f32 lbl_8024FE30[16] = {
+f32 g_clipPlaneNormals[16] = {
     0.0f, 0.0f, -1.0f, 0.0f,
     -1.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 1.0f, 0.0f,
@@ -143,7 +143,7 @@ typedef struct {
 
 
 
-/* the 6 quad faces of a cube, same vertex-index convention as lbl_8024FE00 */
+/* the 6 quad faces of a cube, same vertex-index convention as g_boxEdgePairs */
 typedef struct {
     u8 v0, v1, v2, v3;
 } FaceIdx;
@@ -159,12 +159,12 @@ BoxPlane g_nodeInsidePlanes[6] = {
     {{0.0f, 1.0f, 0.0f}, 0.0f},
 };
 
-EdgeIdx lbl_8024FE00[12] = {
+EdgeIdx g_boxEdgePairs[12] = {
     { 0x00, 0x01 }, { 0x01, 0x02 }, { 0x02, 0x03 }, { 0x03, 0x00 }, { 0x04, 0x05 }, { 0x05, 0x06 }, { 0x06, 0x07 }, { 0x07, 0x04 },
     { 0x00, 0x04 }, { 0x01, 0x05 }, { 0x02, 0x06 }, { 0x03, 0x07 },
 };
 
-FaceIdx lbl_8024FE18[6] = {
+FaceIdx g_boxFaceTriangles[6] = {
     { 0x03, 0x02, 0x01, 0x00 }, { 0x04, 0x05, 0x06, 0x07 }, { 0x00, 0x01, 0x05, 0x04 }, { 0x01, 0x02, 0x06, 0x05 },
     { 0x02, 0x03, 0x07, 0x06 }, { 0x03, 0x00, 0x04, 0x07 },
 };
@@ -2517,7 +2517,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
  *    from `kCollisionFltMax`/`kCollisionNegFltMax`. Skips the node outright if this
  *    box doesn't overlap `outList`'s own query box (3-axis AABB overlap).
  * 3. On overlap, copies `segA`/`segB` into local working points and
- *    stashes the box's max-Z/max-X/min-Z/min-X into `lbl_8024FE30`'s 4
+ *    stashes the box's max-Z/max-X/min-Z/min-X into `g_clipPlaneNormals`'s 4
  *    rows (`+0xc/+0x1c/+0x2c/+0x3c`), then runs up to 4 passes of a
  *    plane-vs-segment clip. Retail's pass reads only row 0's normal and
  *    reuses the live max-Z value as the plane's `d` term every pass (the
@@ -2581,15 +2581,15 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
             pointA = *(Vec *) segA;
             pointB = *(Vec *) segB;
 
-            lbl_8024FE30[3] = boxMax.z;  /* +0xc */
-            lbl_8024FE30[7] = boxMax.x;  /* +0x1c */
-            lbl_8024FE30[11] = boxMin.z; /* +0x2c */
-            lbl_8024FE30[15] = boxMin.x; /* +0x3c */
+            g_clipPlaneNormals[3] = boxMax.z;  /* +0xc */
+            g_clipPlaneNormals[7] = boxMax.x;  /* +0x1c */
+            g_clipPlaneNormals[11] = boxMin.z; /* +0x2c */
+            g_clipPlaneNormals[15] = boxMin.x; /* +0x3c */
 
             for (pass = 0; pass < 4; pass++) {
                 f32 d = boxMax.z;          /* same live value every pass - see doc comment */
-                f32 sideA = d + DotVec((Vec *) lbl_8024FE30, &pointA);
-                f32 sideB = d + DotVec((Vec *) lbl_8024FE30, &pointB);
+                f32 sideA = d + DotVec((Vec *) g_clipPlaneNormals, &pointA);
+                f32 sideB = d + DotVec((Vec *) g_clipPlaneNormals, &pointB);
                 s32 insideA = sideA >= kSegmentIntersectZero;
                 s32 insideB = sideB >= kSegmentIntersectZero;
 
@@ -2803,14 +2803,14 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
  * for `a`'s shape). Builds a matrix from `a` via
  * BuildNodeWorldToLocalMtx, transforms `b`'s 8 points through it via TransformPoints.
  *
- * Loop 1 (12 iterations, `lbl_8024FE00`'s 12 cube edges): for each edge,
+ * Loop 1 (12 iterations, `g_boxEdgePairs`'s 12 cube edges): for each edge,
  * finds the closest point to the origin on segment [vtxA,vtxB] in the
  * XZ plane (Y ignored throughout, a ground-plane game) via the standard
  * clamped-projection formula, calling the still-undecompiled
  * ComputeXZInverseDistance for the interior-projection case. Returns 1 immediately
  * if any edge's closest-point distance-squared is under radiusSq.
  *
- * Loop 2 (6 iterations, `lbl_8024FE18`'s 6 cube faces): for each face,
+ * Loop 2 (6 iterations, `g_boxFaceTriangles`'s 6 cube faces): for each face,
  * builds its normal via game/ComputeTriangleNormal.c, computes
  * the plane constant, guards against a near-zero Y-extent (skip if
  * `|normal.y * (a->0x30-a->0x24)| < kSegmentIntersectEpsilon`), computes a
@@ -2853,8 +2853,8 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
     TransformPoints(mtx.m, pts, b, 8);
 
     for (i = 0; i < 12; i++) {
-        register Vec *vtxA = &pts[lbl_8024FE00[i].v0];
-        register Vec *vtxB = &pts[lbl_8024FE00[i].v1];
+        register Vec *vtxA = &pts[g_boxEdgePairs[i].v0];
+        register Vec *vtxB = &pts[g_boxEdgePairs[i].v1];
         f32 bottom = a1->extentMin.y;
         f32 top = a1->extentMax.y;
         s32 hit;
@@ -2913,10 +2913,10 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
     }
 
     for (i = 0; i < 6; i++) {
-        register Vec *pv0 = &pts[lbl_8024FE18[i].v0];
-        register Vec *pv1 = &pts[lbl_8024FE18[i].v1];
-        Vec *pv2 = &pts[lbl_8024FE18[i].v2];
-        Vec *pv3 = &pts[lbl_8024FE18[i].v3];
+        register Vec *pv0 = &pts[g_boxFaceTriangles[i].v0];
+        register Vec *pv1 = &pts[g_boxFaceTriangles[i].v1];
+        Vec *pv2 = &pts[g_boxFaceTriangles[i].v2];
+        Vec *pv3 = &pts[g_boxFaceTriangles[i].v3];
         Vec normal __attribute__((aligned(8)));
         f32 d;
         f32 normalY;

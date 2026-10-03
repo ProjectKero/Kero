@@ -32,7 +32,7 @@
 
 
 
-extern void *lbl_801661D0[30]; /* game/ChampionDraw.c, 5 entries per language x 6 languages */
+extern void *g_nameBannerUvRects[30]; /* game/ChampionDraw.c, 5 entries per language x 6 languages */
 
 
 
@@ -58,7 +58,7 @@ extern void *lbl_801661D0[30]; /* game/ChampionDraw.c, 5 entries per language x 
 
 
 
-TexturedRect lbl_80173040 = { 0, 165, 640, 405, 0, 0, 10240, 16384 };
+TexturedRect g_nameBannerBackRect = { 0, 165, 640, 405, 0, 0, 10240, 16384 };
 
 FloatUvRect lbl_80173050[18] = {
     { 50.0f, 198.0f, 234.0f, 406.0f, { { 0x0F80, 0x2D00, 0x1B00, 0x3A00 } } },
@@ -120,7 +120,7 @@ s16 lbl_80173338[18][2] = {
 CurveChannel g_championBannerCurve = { 6, 33, lbl_80173230 };
 
 /* Where DrawBoundTextureQuad draws the bound texture (the whole texture). */
-TexturedRect lbl_80173380 = { 64, 176, 576, 304, 0, 0, 16384, 16384 };
+TexturedRect g_boundTextureRect = { 64, 176, 576, 304, 0, 0, 16384, 16384 };
 
 /**
  * @note Address: 0x800A0280
@@ -143,7 +143,7 @@ s32 GetEndingStateByte(void) {
  *
  * Binds the texture ID stored 8 bytes into a nested struct at ctx+0x5EC, sets
  * up 2 Tev stages (attrs 9 and 0xD, both comp-type 3), flushes the channel
- * state, and draws a fixed quad (lbl_80173380) at depth 1. Only one direct
+ * state, and draws a fixed quad (g_boundTextureRect) at depth 1. Only one direct
  * `bl` caller found (0x8000C9C0), reached from a per-substate dispatch (a
  * byte at ctx+0 compared against 8/9/... selecting between several draw
  * paths) inside an unidentified larger function - `ctx`'s real type is
@@ -158,7 +158,7 @@ void DrawBoundTextureQuad(void *ctx) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
-    DrawQuad(&lbl_80173380, 1);
+    DrawQuad(&g_boundTextureRect, 1);
 }
 
 /**
@@ -178,20 +178,20 @@ void DrawBoundTextureQuad(void *ctx) {
  *
  * No-ops unless `ctx+0x5EC` (a widget/record pointer, fields used below:
  * +0x8/+0x14/+0x20/+0x24 texture ids, +0x40/+0x50/+0x60 per-phase progress
- * floats) is non-NULL. Draws 2 quads from `lbl_80173040` (a shared 2-quad
+ * floats) is non-NULL. Draws 2 quads from `g_nameBannerBackRect` (a shared 2-quad
  * template table) via TWO separate TEV setups, then eases 2 "rank" widget
  * positions (`g_levelTransitionParams[4]`/`[0x28]`, the 1st/2nd place
- * player indices) toward `lbl_80173040+0x10`'s own per-slot position
+ * player indices) toward `g_nameBannerBackRect+0x10`'s own per-slot position
  * fields via `DrawFloatUvRectQuadOffsetX`/`DrawFloatUvRectQuad` depending on whether the +0x40
  * phase progress is still ramping. A 2nd phase (+0x50 progress) blends a
- * quad's rect (`lbl_80173040+0x1C0..0x1D4`) via 2 hermite-eased weights
+ * quad's rect (`g_nameBannerBackRect+0x1C0..0x1D4`) via 2 hermite-eased weights
  * from the still-undecompiled `EvaluateCurveChannel` (see game/HermiteBasis.c's own
  * comment - its sole other caller uses the exact same 4-value Hermite
  * basis internally) before drawing it, or draws it unblended once the
  * ease finishes. A 3rd phase (+0x60 progress) drives the actual 2 scrolling
  * name-banner draws described above, reading a 2-half (whole+fraction)
  * s16 pair from `lbl_80173230+0x108` (a real separate neighboring .data
- * object, not part of `lbl_80173040` itself - see this file's own extern
+ * object, not part of `g_nameBannerBackRect` itself - see this file's own extern
  * comment) per rank index and converting it with a plain int-to-float cast (retail's own
  * "magic double" bit-trick reproduction of the same conversion, same
  * accepted class of gap as game/ShopMenuGrid.c's own documented one - not
@@ -199,7 +199,7 @@ void DrawBoundTextureQuad(void *ctx) {
  * (a `ScaleRecord`, see game/ScaleRecord.h and game/ResultsStateUpdate.c's
  * own already-confirmed signature) is active, calls the still-undecompiled
  * `DrawScaleRecordBanner` with a per-language byte/pointer pair from
- * `lbl_80166248`/`lbl_801661D0`.
+ * `g_nameBannerQuadCounts`/`g_nameBannerUvRects`.
  *
  * Confirmed via m2c + full ground-truth disasm cross-check
  * (build/GKREB2/asm/auto_01_800A0318_text.s). Two real bugs found and
@@ -250,7 +250,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
-    DrawQuad(&lbl_80173040, 1);
+    DrawQuad(&g_nameBannerBackRect, 1);
 
     BindTextTexture(widget->textures[1].boundIndex);
     ClearVtxDesc(0);
@@ -355,17 +355,17 @@ void DrawScrollingNameBannerPair(void *ctx) {
     if (IsScaleRecordActive(*(ScaleRecord **) (c + 0x85F4)) != 0) {
         s32 idx = GetCoursePlanetIndex();
         s32 lang1 = GetLanguage();
-        /* lbl_80166248 is a [6 languages][5-byte row] byte table read as
+        /* g_nameBannerQuadCounts is a [6 languages][5-byte row] byte table read as
          * [lang][5-byte row]: GetLanguage returns
          * g_gameSettings.language (0-5), and GetCoursePlanetIndex() is a small column
          * selector (0-4, from g_levelData's byte @+0x85f0). This picks the idx-th
-         * byte of the current language's 5-byte row. lbl_80166248 is now a clean
+         * byte of the current language's 5-byte row. g_nameBannerQuadCounts is now a clean
          * u8[32] (the [6][5] table + 2 pad bytes); the trailing float-like words
          * live in the separate u32 lbl_80166268 table (not read here). */
-        u8 byteVal = lbl_80166248[lang1 * 5 + idx];
+        u8 byteVal = g_nameBannerQuadCounts[lang1 * 5 + idx];
         s32 lang2 = GetLanguage();
         DrawScaleRecordBanner(*(ScaleRecord **) (c + 0x85F4), &widget->textures[3],
-                    lbl_801661D0[lang2 * 5 + idx], byteVal, 1.0f);
+                    g_nameBannerUvRects[lang2 * 5 + idx], byteVal, 1.0f);
     }
 }
 

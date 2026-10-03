@@ -16,6 +16,6 @@ typedef struct MovementKindParams {
     u16 unk12;   /* 0x12 */
 } MovementKindParams;
 
-extern MovementKindParams lbl_80168EE0[15];
+extern MovementKindParams g_frogKindMovementParams[15];
 
 #endif

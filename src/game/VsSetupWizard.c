@@ -120,7 +120,7 @@ VsWizardIconPos g_vsWizardIconPos[89] = {
     { 0x0226, 0x00FB },
 };
 
-TexturedRect lbl_8016D150[81] = {
+TexturedRect g_vsSetupWizardRects[81] = {
     { 0, 0, 128, 64, 11904, 4096, 13952, 5120 },
     { 0, 0, 320, 56, 2432, 1280, 7552, 2176 },
     { 0, 0, 184, 48, 8192, 2944, 11136, 3712 },
@@ -300,7 +300,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         s32 lo7 = scrollByte & 0x7f;
 
         for (row = 0; row < 6; row++) {
-            DrawQuadAtCorners(&lbl_8016D150[0], 1,
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0], 1,
                                lo7 + ((row - 1) << 7), (col << 6) - lo6,
                                lo7 + (row << 7), ((col + 1) << 6) - lo6);
         }
@@ -310,19 +310,19 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
     if (wizard->panelX[0].current < 640.0f && wizard->panelX[0].current > -640.0f) {
         f32 base = wizard->panelX[0].current;
 
-        DrawQuadOffsetXY(&lbl_8016D150[1], 1, (s32) (159.0f + base), 0x45);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[1], 1, (s32) (159.0f + base), 0x45);
         {
             f32 dy = 214.0f + base;
             s32 dx = (s32) (24.0f * wizard->scoringChoices[0].scale.current);
 
-            DrawQuadAtCorners(&lbl_8016D150[2], 1, (s32) dy, 0xb9 - dx,
+            DrawQuadAtCorners(&g_vsSetupWizardRects[2], 1, (s32) dy, 0xb9 - dx,
                                (s32) (dy + (f32) (s32) (184.0f * wizard->scoringChoices[0].scale.current)), dx + 0xb9);
         }
         {
             f32 dy = 215.0f + base;
             s32 dx = (s32) (24.0f * wizard->scoringChoices[1].scale.current);
 
-            DrawQuadAtCorners(&lbl_8016D150[3], 1, (s32) dy, 0xfc - dx,
+            DrawQuadAtCorners(&g_vsSetupWizardRects[3], 1, (s32) dy, 0xfc - dx,
                                (s32) (dy + (f32) (s32) (216.0f * wizard->scoringChoices[1].scale.current)), dx + 0xfc);
         }
         {
@@ -331,10 +331,10 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
             s32 dxB;
             s32 x = (s32) dy;
 
-            DrawQuadAtCorners(&lbl_8016D150[4], 1, x, 0xb5 - dxA,
+            DrawQuadAtCorners(&g_vsSetupWizardRects[4], 1, x, 0xb5 - dxA,
                                (s32) (dy + (f32) (s32) (176.0f * wizard->scoringChoices[0].scale.current)), dxA + 0xb5);
             dxB = (s32) (24.0f * wizard->scoringChoices[1].scale.current);
-            DrawQuadAtCorners(&lbl_8016D150[5], 1, x, 0xf7 - dxB,
+            DrawQuadAtCorners(&g_vsSetupWizardRects[5], 1, x, 0xf7 - dxB,
                                (s32) (dy + (f32) (s32) (208.0f * wizard->scoringChoices[1].scale.current)), dxB + 0xf7);
         }
         {
@@ -345,17 +345,17 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
             left = (s32) (128.0f + base);
             right = (s32) (512.0f + base);
-            DrawQuadAtCorners(&lbl_8016D150[6], 1, left, 0x150, right, 0x190);
-            DrawQuadAtCorners(&lbl_8016D150[7], 1, left, 0x130, right, 0x150);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[6], 1, left, 0x150, right, 0x190);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[7], 1, left, 0x130, right, 0x150);
             mid = (s32) (544.0f + base);
-            DrawQuadAtCorners(&lbl_8016D150[8], 1, right, 0x130, mid, 0x150);
-            DrawQuadAtCorners(&lbl_8016D150[9], 1, right, 0x150, mid, 0x190);
-            DrawQuadAtCorners(&lbl_8016D150[10], 1, right, 0x190, mid, 0x1b0);
-            DrawQuadAtCorners(&lbl_8016D150[11], 1, left, 0x190, right, 0x1b0);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[8], 1, right, 0x130, mid, 0x150);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[9], 1, right, 0x150, mid, 0x190);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[10], 1, right, 0x190, mid, 0x1b0);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[11], 1, left, 0x190, right, 0x1b0);
             mid2 = (s32) (96.0f + base);
-            DrawQuadAtCorners(&lbl_8016D150[12], 1, mid2, 0x190, left, 0x1b0);
-            DrawQuadAtCorners(&lbl_8016D150[13], 1, mid2, 0x150, left, 0x190);
-            DrawQuadAtCorners(&lbl_8016D150[14], 1, mid2, 0x130, left, 0x150);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[12], 1, mid2, 0x190, left, 0x1b0);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[13], 1, mid2, 0x150, left, 0x190);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[14], 1, mid2, 0x130, left, 0x150);
         }
     }
 
@@ -365,13 +365,13 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         s32 i;
         u8 counter; /* real but observably-dead loop counter, see below */
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x11], 1, (s32) (231.0f + base), 0x1d);
-        DrawQuadAtCorners(&lbl_8016D150[2], 1, (s32) (65.0f + base), 0x11, (s32) (156.0f + (65.0f + base)), 0x39);
-        DrawQuadAtCorners(&lbl_8016D150[4], 1, (s32) (65.0f + base), 0x11, (s32) (149.0f + (65.0f + base)), 0x39);
-        DrawQuadOffsetXY(&lbl_8016D150[0x12], 1, (s32) (104.0f + base), 0x86);
-        DrawQuadOffsetXY(&lbl_8016D150[0x13], 1, (s32) (104.0f + base), 0xd6);
-        DrawQuadOffsetXY(&lbl_8016D150[0x14], 1, (s32) (104.0f + base), 0x126);
-        DrawQuadOffsetXY(&lbl_8016D150[0x15], 1, (s32) (104.0f + base), 0x176);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x11], 1, (s32) (231.0f + base), 0x1d);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[2], 1, (s32) (65.0f + base), 0x11, (s32) (156.0f + (65.0f + base)), 0x39);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[4], 1, (s32) (65.0f + base), 0x11, (s32) (149.0f + (65.0f + base)), 0x39);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x12], 1, (s32) (104.0f + base), 0x86);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x13], 1, (s32) (104.0f + base), 0xd6);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x14], 1, (s32) (104.0f + base), 0x126);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x15], 1, (s32) (104.0f + base), 0x176);
 
         for (i = 0; i < 4; i++) {
             f32 scale = wizard->optionScale[i].current;
@@ -379,7 +379,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
             s32 dy = (s32) (24.0f * scale);
             s32 y = 0x94 + i * 0x50;
 
-            DrawQuadAtCorners(&lbl_8016D150[0x16 + i], 1, (s32) ((83.0f + base) - (f32) dx), y - dy,
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x16 + i], 1, (s32) ((83.0f + base) - (f32) dx), y - dy,
                                (s32) ((83.0f + base) + (f32) dx), dy + y);
         }
 
@@ -412,7 +412,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         f32 base = wizard->panelX[3].current;
         s32 i;
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x28], 1, (s32) (75.0f + base), 0x29);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x28], 1, (s32) (75.0f + base), 0x29);
         for (i = 0; i < wizard->optionCursor + 1; i++) {
             u8 pageChoice = wizard->playerOrder[i];
             f32 panelY;
@@ -420,22 +420,22 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
             switch (i) {
             case 0:
                 panelY = 34.0f + base;
-                DrawQuadOffsetXY(&lbl_8016D150[0x21], 1,
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21], 1,
                                   (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
                 break;
             case 1:
                 panelY = 186.0f + base;
-                DrawQuadOffsetXY(&lbl_8016D150[0x22], 1,
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x22], 1,
                                   (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
                 break;
             case 2:
                 panelY = 338.0f + base;
-                DrawQuadOffsetXY(&lbl_8016D150[0x23], 1,
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x23], 1,
                                   (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
                 break;
             default:
                 panelY = 490.0f + base;
-                DrawQuadOffsetXY(&lbl_8016D150[0x24], 1,
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x24], 1,
                                   (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
                 break;
             }
@@ -444,9 +444,9 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
                 f32 rowY = (22.0f + base) + (f32) (i * 0x98);
                 u16 slotOff = g_vsWizardTables.joinSlotX[wizard->optionCursor][i];
 
-                DrawQuadOffsetXY(&lbl_8016D150[0x29], 1, (s32) (rowY + (f32) slotOff), 0x9d);
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x29], 1, (s32) (rowY + (f32) slotOff), 0x9d);
                 rowY = (17.0f + base) + (f32) (i * 0x98);
-                DrawQuadOffsetXY(&lbl_8016D150[0x2a], 1, (s32) (rowY + (f32) slotOff), 0x98);
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x2a], 1, (s32) (rowY + (f32) slotOff), 0x98);
             }
 
             {
@@ -454,7 +454,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
                 f32 panelX = (89.0f + base) + (f32) (i * 0x98) +
                              (f32) g_vsWizardTables.joinSlotX[wizard->optionCursor][i];
 
-                DrawQuadAtCorners(&lbl_8016D150[0x2b + wizard->playerOrder[i]], 1, (s32) panelX, 0x5a,
+                DrawQuadAtCorners(&g_vsSetupWizardRects[0x2b + wizard->playerOrder[i]], 1, (s32) panelX, 0x5a,
                                    (s32) ((f32) (s32) (0.8f * (f32) fixedWidth) + panelX), 0x8d);
             }
         }
@@ -468,16 +468,16 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         f32 base = wizard->playerPanelX[0].current;
         s32 i;
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
-        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (231.0f + base), 0x54);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (s32) (267.0f + base), 0x31);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (s32) (231.0f + base), 0x54);
         {
             s32 x = (s32) (29.0f + base);
 
-            DrawQuadOffsetXY(&lbl_8016D150[0x32], 1, x, 0xad);
-            DrawQuadOffsetXY(&lbl_8016D150[0x33], 1, x, 0x17f);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x32], 1, x, 0xad);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x33], 1, x, 0x17f);
         }
-        DrawQuadOffsetXY(&lbl_8016D150[0x21], 1, (s32) (154.0f + base), 0x30);
-        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21], 1, (s32) (154.0f + base), 0x30);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
             u8 itemId = wizard->itemEnabled[i];
@@ -486,7 +486,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
                 u16 gx = g_vsWizardIconPos[i].x;
                 u16 gy = g_vsWizardIconPos[i].y;
 
-                DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x35 + itemId], 1,
                                   (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
             }
         }
@@ -495,16 +495,16 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         f32 base = wizard->playerPanelX[1].current;
         s32 i;
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
-        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (231.0f + base), 0x54);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (s32) (267.0f + base), 0x31);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (s32) (231.0f + base), 0x54);
         {
             s32 x = (s32) (29.0f + base);
 
-            DrawQuadOffsetXY(&lbl_8016D150[0x32], 1, x, 0xad);
-            DrawQuadOffsetXY(&lbl_8016D150[0x33], 1, x, 0x17f);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x32], 1, x, 0xad);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x33], 1, x, 0x17f);
         }
-        DrawQuadOffsetXY(&lbl_8016D150[0x22], 1, (s32) (154.0f + base), 0x30);
-        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x22], 1, (s32) (154.0f + base), 0x30);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
             u8 itemId = wizard->itemEnabled[i];
@@ -513,7 +513,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
                 u16 gx = g_vsWizardIconPos[i].x;
                 u16 gy = g_vsWizardIconPos[i].y;
 
-                DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x35 + itemId], 1,
                                   (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
             }
         }
@@ -522,16 +522,16 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         f32 base = wizard->playerPanelX[2].current;
         s32 i;
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
-        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (231.0f + base), 0x54);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (s32) (267.0f + base), 0x31);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (s32) (231.0f + base), 0x54);
         {
             s32 x = (s32) (29.0f + base);
 
-            DrawQuadOffsetXY(&lbl_8016D150[0x32], 1, x, 0xad);
-            DrawQuadOffsetXY(&lbl_8016D150[0x33], 1, x, 0x17f);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x32], 1, x, 0xad);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x33], 1, x, 0x17f);
         }
-        DrawQuadOffsetXY(&lbl_8016D150[0x23], 1, (s32) (154.0f + base), 0x30);
-        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x23], 1, (s32) (154.0f + base), 0x30);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
             u8 itemId = wizard->itemEnabled[i];
@@ -540,7 +540,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
                 u16 gx = g_vsWizardIconPos[i].x;
                 u16 gy = g_vsWizardIconPos[i].y;
 
-                DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x35 + itemId], 1,
                                   (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
             }
         }
@@ -549,16 +549,16 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         f32 base = wizard->playerPanelX[3].current;
         s32 i;
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
-        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (231.0f + base), 0x54);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (s32) (267.0f + base), 0x31);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (s32) (231.0f + base), 0x54);
         {
             s32 x = (s32) (29.0f + base);
 
-            DrawQuadOffsetXY(&lbl_8016D150[0x32], 1, x, 0xad);
-            DrawQuadOffsetXY(&lbl_8016D150[0x33], 1, x, 0x17f);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x32], 1, x, 0xad);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x33], 1, x, 0x17f);
         }
-        DrawQuadOffsetXY(&lbl_8016D150[0x24], 1, (s32) (154.0f + base), 0x30);
-        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x24], 1, (s32) (154.0f + base), 0x30);
+        DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
             u8 itemId = wizard->itemEnabled[i];
@@ -567,7 +567,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
                 u16 gx = g_vsWizardIconPos[i].x;
                 u16 gy = g_vsWizardIconPos[i].y;
 
-                DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x35 + itemId], 1,
                                   (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
             }
         }
@@ -621,9 +621,9 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
  * (called there as `DrawVsSetupWizardItemTrackPanel(wizard)`, same wizard record `w` - see that
  * file's own extern comment). Reads `w+0x9A4` as a transition-progress
  * float; if `w+0xB1B` is nonzero, draws 9 fixed atlas rects
- * (`lbl_8016D150[6..0xE]`) at corners built from that progress float plus
+ * (`g_vsSetupWizardRects[6..0xE]`) at corners built from that progress float plus
  * `128.0f`/`512.0f`/`544.0f`/`96.0f`. Always draws
- * one more offset quad (`lbl_8016D150[0x20]`).
+ * one more offset quad (`g_vsSetupWizardRects[0x20]`).
  *
  * Then switches on `w+0x34` (0, 1, 2 or anything else - `w+0x34`/`w+0x35`
  * are the same "item count"/"selected index" pair DrawVsSetupWizard.h
@@ -631,20 +631,20 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
  * (confirmed via disasm - not a refactor target), differing only in which
  * `lbl_8029E4xx` tuning-constant set it reads. Per case, walks item indices
  * `0..w->0x34` inclusive, drawing an offset quad per item
- * (`lbl_8016D150[0x21+i]`) positioned along a track by the progress float,
+ * (`g_vsSetupWizardRects[0x21+i]`) positioned along a track by the progress float,
  * and - for every item except the one matching `w->0x35` - 2 corner quads
- * (`lbl_8016D150[0x25]` and `lbl_8016D150[0x1B + w->0x3C[i]]`) using a
+ * (`g_vsSetupWizardRects[0x25]` and `g_vsSetupWizardRects[0x1B + w->0x3C[i]]`) using a
  * per-item float array at `w+0xAC4` (stride 0x10) to compute a horizontal
  * spread around a shared vertical center (`266.0f`). After the loop,
  * repeats the same pair of corner quads once more for the selected item
  * `w->0x35` itself, then draws 2 final offset quads
- * (`lbl_8016D150[0x26]`/`[0x27]`) whose position folds in `w->0x35`.
+ * (`g_vsSetupWizardRects[0x26]`/`[0x27]`) whose position folds in `w->0x35`.
  *
  * Confirmed via full ground-truth disasm - real DrawQuadAtCorners (6-arg)/
  * DrawQuadOffsetXY (4-arg) signatures needed fixing from m2c's own raw
  * output, which mis-rendered several leftover-register values as extra
  * call arguments (same known m2c artifact class documented in
- * game/DrawVsSetupWizard.c's own comment), and every `&lbl_8016D150 +
+ * game/DrawVsSetupWizard.c's own comment), and every `&g_vsSetupWizardRects +
  * N` byte offset converted to its real array index (N / sizeof(TexturedRect)).
  * NonMatching: real field/struct names beyond the confirmed offsets are
  * unconfirmed.
@@ -658,38 +658,38 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
         s32 x1 = (s32) (512.0f + progress);
         s32 x2;
 
-        DrawQuadAtCorners(&lbl_8016D150[6], 1, x0, 0x164, x1, 0x1A4);
-        DrawQuadAtCorners(&lbl_8016D150[7], 1, x0, 0x144, x1, 0x164);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[6], 1, x0, 0x164, x1, 0x1A4);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[7], 1, x0, 0x144, x1, 0x164);
         x2 = (s32) (544.0f + progress);
-        DrawQuadAtCorners(&lbl_8016D150[8], 1, x1, 0x144, x2, 0x164);
-        DrawQuadAtCorners(&lbl_8016D150[9], 1, x1, 0x164, x2, 0x1A4);
-        DrawQuadAtCorners(&lbl_8016D150[0xA], 1, x1, 0x1A4, x2, 0x1C4);
-        DrawQuadAtCorners(&lbl_8016D150[0xB], 1, x0, 0x1A4, x1, 0x1C4);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[8], 1, x1, 0x144, x2, 0x164);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[9], 1, x1, 0x164, x2, 0x1A4);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[0xA], 1, x1, 0x1A4, x2, 0x1C4);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[0xB], 1, x0, 0x1A4, x1, 0x1C4);
         x1 = (s32) (96.0f + progress);
-        DrawQuadAtCorners(&lbl_8016D150[0xC], 1, x1, 0x1A4, x0, 0x1C4);
-        DrawQuadAtCorners(&lbl_8016D150[0xD], 1, x1, 0x164, x0, 0x1A4);
-        DrawQuadAtCorners(&lbl_8016D150[0xE], 1, x1, 0x144, x0, 0x164);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[0xC], 1, x1, 0x1A4, x0, 0x1C4);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[0xD], 1, x1, 0x164, x0, 0x1A4);
+        DrawQuadAtCorners(&g_vsSetupWizardRects[0xE], 1, x1, 0x144, x0, 0x164);
     }
 
-    DrawQuadOffsetXY(&lbl_8016D150[0x20], 1, (s32) (120.0f + progress), 0x46);
+    DrawQuadOffsetXY(&g_vsSetupWizardRects[0x20], 1, (s32) (120.0f + progress), 0x46);
 
     switch (wizard->optionCursor) {
     case 1:
         for (i = 0; i <= (s32) wizard->optionCursor; i++) {
             f32 itemProgress = progress + (f32) (i * 0x60);
 
-            DrawQuadOffsetXY(&lbl_8016D150[0x21 + i], 1, (s32) (243.0f + itemProgress), 0xA1);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21 + i], 1, (s32) (243.0f + itemProgress), 0xA1);
             if (i != (s32) wizard->slotCursor) {
                 f32 spread = wizard->slotScale[i].current;
                 f32 center = 274.0f + itemProgress;
                 f32 dx = 48.0f * spread;
                 f32 dy = 40.0f * spread;
 
-                DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+                DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
                 spread = wizard->slotScale[i].current;
                 dx = 48.0f * spread;
                 dy = 40.0f * spread;
-                DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[i]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+                DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[i]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
             }
         }
         {
@@ -700,31 +700,31 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             f32 selProgress = progress + (f32) (sel * 0x60);
             f32 center = 274.0f + selProgress;
 
-            DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
             spread = wizard->slotScale[sel].current;
             dx = 48.0f * spread;
             dy = 40.0f * spread;
-            DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[sel]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (250.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0xC8);
-            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (250.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0x12D);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[sel]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x26], 1, (s32) (250.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0xC8);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x27], 1, (s32) (250.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0x12D);
         }
         return;
     case 2:
         for (i = 0; i <= (s32) wizard->optionCursor; i++) {
             f32 itemProgress = progress + (f32) (i * 0x60);
 
-            DrawQuadOffsetXY(&lbl_8016D150[0x21 + i], 1, (s32) (195.0f + itemProgress), 0xA1);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21 + i], 1, (s32) (195.0f + itemProgress), 0xA1);
             if (i != (s32) wizard->slotCursor) {
                 f32 spread = wizard->slotScale[i].current;
                 f32 center = 226.0f + itemProgress;
                 f32 dx = 48.0f * spread;
                 f32 dy = 40.0f * spread;
 
-                DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+                DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
                 spread = wizard->slotScale[i].current;
                 dx = 48.0f * spread;
                 dy = 40.0f * spread;
-                DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[i]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+                DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[i]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
             }
         }
         {
@@ -735,31 +735,31 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             f32 selProgress = progress + (f32) (sel * 0x60);
             f32 center = 226.0f + selProgress;
 
-            DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
             spread = wizard->slotScale[sel].current;
             dx = 48.0f * spread;
             dy = 40.0f * spread;
-            DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[sel]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (202.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0xC8);
-            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (202.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0x12D);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[sel]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x26], 1, (s32) (202.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0xC8);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x27], 1, (s32) (202.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0x12D);
         }
         return;
     default:
         for (i = 0; i <= (s32) wizard->optionCursor; i++) {
             f32 itemProgress = progress + (f32) (i * 0x60);
 
-            DrawQuadOffsetXY(&lbl_8016D150[0x21 + i], 1, (s32) (147.0f + itemProgress), 0xA1);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21 + i], 1, (s32) (147.0f + itemProgress), 0xA1);
             if (i != (s32) wizard->slotCursor) {
                 f32 spread = wizard->slotScale[i].current;
                 f32 center = 178.0f + itemProgress;
                 f32 dx = 48.0f * spread;
                 f32 dy = 40.0f * spread;
 
-                DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+                DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
                 spread = wizard->slotScale[i].current;
                 dx = 48.0f * spread;
                 dy = 40.0f * spread;
-                DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[i]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+                DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[i]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
             }
         }
         {
@@ -770,13 +770,13 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             f32 selProgress = progress + (f32) (sel * 0x60);
             f32 center = 178.0f + selProgress;
 
-            DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
             spread = wizard->slotScale[sel].current;
             dx = 48.0f * spread;
             dy = 40.0f * spread;
-            DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[sel]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (154.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0xC8);
-            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (154.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0x12D);
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[sel]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x26], 1, (s32) (154.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0xC8);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x27], 1, (s32) (154.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0x12D);
         }
         return;
     }

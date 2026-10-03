@@ -85,9 +85,9 @@
  * given use-specific names. */
 
 
-extern void *lbl_801696EC[6]; /* real .data object, size 0x18 = 6 pointers - a per-language table indexed by
+extern void *g_saveFileComments[6]; /* real .data object, size 0x18 = 6 pointers - a per-language table indexed by
                                 * GetLanguage()'s return value, same convention as the already-confirmed
-                                * lbl_80169B4C[6] (game/UpdateSaveScreenState.c's own extern comment). */
+                                * g_saveMessageTexts[6] (game/UpdateSaveScreenState.c's own extern comment). */
 
 
 /* 15-entry function-pointer dispatch table indexed by `state->phase`
@@ -115,7 +115,7 @@ typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, 
 
 
 /* The banner and icon images InitSaveScreenState copies into the save file. */
-u8 lbl_8016F3C0[0x3800] = {
+u8 g_saveBannerIcons[0x3800] = {
     0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33,
     0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33,
     0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33, 0x0D, 0x33,
@@ -1033,7 +1033,7 @@ SaveScreenStateHandler g_saveScreenStateHandlers[15] = {
     SaveScreenPhase14,
 };
 
-TexturedRect lbl_80172BFC[13] = {
+TexturedRect g_saveCrawlRects[13] = {
     { 0, 0, 512, 480, 0, 0, 16384, 10240 },
     { 512, 0, 640, 240, 0, 10240, 4096, 15360 },
     { 512, 240, 640, 480, 4608, 10581, 8704, 15701 },
@@ -1064,13 +1064,13 @@ TexturedRect lbl_80172BFC[13] = {
  * 2x SetVtxAttr/FlushChannelState - the same Tev-stage prep
  * shape game/BindTextRenderState.c's own BindTextRenderState uses, just
  * different literal Tev values), then draws a fixed sequence of quads from
- * the `lbl_80172BFC` rect table. `BindTextTexture` here is bound from
+ * the `g_saveCrawlRects` rect table. `BindTextTexture` here is bound from
  * `g_saveSlotSelectState->textures[0].boundIndex` (re-fetched directly from
  * the global rather than through this function's own `state` argument -
  * confirmed via disasm, not a mistake).
  *
  * `state->phase == 0` gates 6 extra quads, 2 of which are built from a local
- * copy of a `lbl_80172BFC` record with its own `x1` field shifted by
+ * copy of a `g_saveCrawlRects` record with its own `x1` field shifted by
  * +0x1D0/+0x1E0 respectively (confirmed via disasm - NOT `x0` as first
  * guessed; a real horizontal-offset "second copy of the same template
  * quad" pattern - exact visual purpose unconfirmed).
@@ -1079,7 +1079,7 @@ TexturedRect lbl_80172BFC[13] = {
  * `BindTextRenderState()` (confirmed via disasm to be the real 0-arg
  * function game/BindTextRenderState.c documents, NOT `g_gameSettings`-
  * argument as m2c's own raw guess mis-attributed), then draws 2 lines of
- * text from `lbl_8016A028[g_gameSettings.language]`'s own 2-pointer record,
+ * text from `g_saveCrawlLines[g_gameSettings.language]`'s own 2-pointer record,
  * with the draw scale (1.0f vs 1.5f) for each line SWAPPED depending on
  * `state->cursor` - a real "the currently-selected line draws larger" effect
  * for what is very likely a 2-option confirm/cancel prompt.
@@ -1096,8 +1096,8 @@ TexturedRect lbl_80172BFC[13] = {
  * from ground-truth disasm. Remaining 44/183 real word diffs are ALL one
  * single confirmed register/instruction-selection tie repeated twice (once
  * per `state->cursor` branch): the FIRST of each branch's 2 `DrawText` calls
- * fetches `lbl_8016A028[language*8]` via a plain indexed `lwzx` in retail,
- * but ours materializes `lbl_8016A028+language*8` into its own register
+ * fetches `g_saveCrawlLines[language*8]` via a plain indexed `lwzx` in retail,
+ * but ours materializes `g_saveCrawlLines+language*8` into its own register
  * first, then does an immediate-offset `lwz` - same class of tie already
  * documented in game/ValidateSaveRecordMagicChecksum.c/game/SaveScreenPhase9.c, resistant to the
  * same rephrasing techniques tried there; not chased further.
@@ -1113,34 +1113,34 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
-    DrawQuad(&lbl_80172BFC[0], 1);
-    DrawQuad(&lbl_80172BFC[1], 1);
-    DrawQuad(&lbl_80172BFC[2], 1);
+    DrawQuad(&g_saveCrawlRects[0], 1);
+    DrawQuad(&g_saveCrawlRects[1], 1);
+    DrawQuad(&g_saveCrawlRects[2], 1);
 
     if (state->phase == 0) {
-        DrawQuad(&lbl_80172BFC[6], 1);
+        DrawQuad(&g_saveCrawlRects[6], 1);
 
-        rect = lbl_80172BFC[7];
+        rect = g_saveCrawlRects[7];
         rect.x1 += 0x1D0;
         DrawQuad(&rect, 1);
 
-        DrawQuad(&lbl_80172BFC[8], 1);
-        DrawQuad(&lbl_80172BFC[3], 1);
+        DrawQuad(&g_saveCrawlRects[8], 1);
+        DrawQuad(&g_saveCrawlRects[3], 1);
 
-        rect = lbl_80172BFC[4];
+        rect = g_saveCrawlRects[4];
         rect.x1 += 0x1E0;
         DrawQuad(&rect, 1);
 
-        DrawQuad(&lbl_80172BFC[5], 1);
+        DrawQuad(&g_saveCrawlRects[5], 1);
     }
 
     if (state->flags & 2) {
-        DrawQuad(&lbl_80172BFC[9], 1);
+        DrawQuad(&g_saveCrawlRects[9], 1);
     }
 
     if (state->flags & 1) {
-        DrawQuad(&lbl_80172BFC[11], 1);
-        DrawQuad(&lbl_80172BFC[10], 1);
+        DrawQuad(&g_saveCrawlRects[11], 1);
+        DrawQuad(&g_saveCrawlRects[10], 1);
     }
 
     if (state->flags & 1) {
@@ -1149,14 +1149,14 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
         BindTextRenderState();
 
         if (state->cursor != 0) {
-            DrawText(lbl_8016A028[language].line0, 0xFFFF,
+            DrawText(g_saveCrawlLines[language].line0, 0xFFFF,
                      1.0f, 564.0f, 349.0f);
-            DrawText(lbl_8016A028[language].line1, 0xFFFF,
+            DrawText(g_saveCrawlLines[language].line1, 0xFFFF,
                      1.5f, 564.0f, 384.0f);
         } else {
-            DrawText(lbl_8016A028[language].line0, 0xFFFF,
+            DrawText(g_saveCrawlLines[language].line0, 0xFFFF,
                      1.5f, 564.0f, 349.0f);
-            DrawText(lbl_8016A028[language].line1, 0xFFFF,
+            DrawText(g_saveCrawlLines[language].line1, 0xFFFF,
                      1.0f, 564.0f, 384.0f);
         }
     }
@@ -1568,8 +1568,8 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
     g_saveDataBuffer.crc = Crc32(state->crcTable, 0, (u8 *) &g_saveDataBuffer.saveId, sizeof(SaveDataBuffer) - 4);
 
     memset(&state->cardFile, 0, state->fileLength);
-    memcpy(state->cardFile.comment, lbl_801696EC[GetLanguage()], 0x40);
-    memcpy((u8 *) &state->cardFile + offsetof(SaveCardFile, bannerIcons), lbl_8016F3C0, sizeof(state->cardFile.bannerIcons));
+    memcpy(state->cardFile.comment, g_saveFileComments[GetLanguage()], 0x40);
+    memcpy((u8 *) &state->cardFile + offsetof(SaveCardFile, bannerIcons), g_saveBannerIcons, sizeof(state->cardFile.bannerIcons));
     memcpy(state->cardFile.saveData, &g_saveDataBuffer, sizeof(SaveDataBuffer));
 }
 
@@ -2229,7 +2229,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * near-byte-identical in shape to that one (same field offsets for
  * `widget`/+0x10, `movie`/+0x54, `prevMessageKind`/+0x6D,
  * `messageKind`/+0x72, same shared g_screenFadeOverlay/g_fadeState/
- * lbl_80169B4C globals, same tail housekeeping sequence), strongly
+ * g_saveMessageTexts globals, same tail housekeeping sequence), strongly
  * suggesting this is a shared "hub state" update idiom reused across
  * several game states (also seen in game/CharacterSelectState.c,
  * game/WorldHubStateUpdate.c, game/FrontEnd.c,
@@ -2249,7 +2249,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * both), updates the shared hint/message widget at `state->widget`
  * whenever `state->messageKind` (current message kind) differs from
  * `state->prevMessageKind` (the last-applied one) via ClearWidgetRecordText +
- * SetWidgetRecordText(widget, lbl_80169B4C[GetLanguage()]
+ * SetWidgetRecordText(widget, g_saveMessageTexts[GetLanguage()]
  * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
  * when messageKind is 0 - runs the message box per-frame tick
  * (UpdateTypewriterText(state->typewriter, dt)) and, if the movie
@@ -2315,7 +2315,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         if (state->messageKind != state->prevMessageKind) {
             ClearWidgetRecordText(state->widget);
             if (state->messageKind > 0) {
-                SetWidgetRecordText(state->widget, lbl_80169B4C[GetLanguage()][state->messageKind - 1]);
+                SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][state->messageKind - 1]);
                 state->widget->flags &= ~4;
             } else {
                 state->widget->flags |= 4;

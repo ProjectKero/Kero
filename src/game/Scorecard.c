@@ -177,8 +177,8 @@ extern const s32 g_zeroWord; /* real zero constant, used only to seed a stack-lo
  * the saved registers are numbered differently.
  */
 void DrawScorecardRanking(ScorecardContext *ctx) {
-    TexturedRect *rects = lbl_8016C9B0;
-    TexturedRect *marks = &lbl_8016C9B0[0x1F];
+    TexturedRect *rects = g_scorecardRects;
+    TexturedRect *marks = &g_scorecardRects[0x1F];
     ShapeRecord *shape;
     ScorecardSprite *sprite;
     s32 i;
@@ -259,7 +259,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
  * for every quad; this compile rebuilds it for the first.
  */
 void DrawScorecardHeadToHead(ScorecardContext *ctx) {
-    TexturedRect *rects = lbl_8016C9B0;
+    TexturedRect *rects = g_scorecardRects;
     ShapeRecord *shape;
     f32 offset;
     s32 i;

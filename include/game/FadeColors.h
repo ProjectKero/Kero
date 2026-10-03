@@ -58,7 +58,7 @@ extern Color4f kFadeColorBlackTransparentVsArena;
 
 /* Champion mode's fade colors (.data, game/ChampionLevel.c):
  * {0,0,0,0.3} fading to transparent black. */
-extern Color4f lbl_80164850;
-extern Color4f lbl_80164860;
+extern Color4f g_messageDimColor;
+extern Color4f g_messageDimClearColor;
 
 #endif

@@ -226,7 +226,7 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
  * @note Size: 0x100
  * @note Match: 100.00% (fuzzy)
  *
- * Opens the Memory Card Manager's two-item confirmation popup (lbl_80169FF8's
+ * Opens the Memory Card Manager's two-item confirmation popup (g_confirmPrompts's
  * line pair for the current language) at (`x`, `y`), with item `selected`
  * (0 or 1) highlighted. The popup is already fully open and stays open once
  * answered; MemoryCardConfirmPopupCallback draws it.
@@ -732,16 +732,16 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
             u32 minutes = slot->playSeconds / 60;
 
             labelY = 75.0f + frame->y0;
-            DrawText(lbl_8016A058[language][0], 0x7DFFFF, scale, pivot[0], labelY);
+            DrawText(g_saveSlotLabels[language][0], 0x7DFFFF, scale, pivot[0], labelY);
             sprintf(buf, "%3d:%02d", minutes / 60, minutes % 60);
             DrawText(buf, 0x7DFFFF, scale, pivot[0], 25.0f + labelY);
 
             labelY = 1.3e+02f + frame->y0;
-            DrawText(lbl_8016A058[language][1], 0x7DFFFF, scale, pivot[0], labelY);
+            DrawText(g_saveSlotLabels[language][1], 0x7DFFFF, scale, pivot[0], labelY);
             sprintf(buf, "%6d", slot->money);
             DrawText(buf, 0x7DFFFF, scale, pivot[0], 25.0f + labelY);
         } else {
-            DrawText(lbl_8016A088[language], 0x7DFFFF, scale, pivot[0], 75.0f + frame->y0);
+            DrawText(g_saveSlotEmptyLabels[language], 0x7DFFFF, scale, pivot[0], 75.0f + frame->y0);
         }
     }
 }
@@ -839,7 +839,7 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
 
     if (arg0->subStep == 0) {
         ClearWidgetRecordText(arg0->widget);
-        SetWidgetRecordText(arg0->widget, lbl_80169B4C[GetLanguage()][11]);
+        SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][11]);
         widget = arg0->widget;
         temp_r4 = widget->flags & ~4;
         widget->flags = (u16) temp_r4;
@@ -940,7 +940,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
             return 0;
         }
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, lbl_80169B4C[GetLanguage()][2]);
+        SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][2]);
         state->widget->flags = (u16) (state->widget->flags & ~4);
         state->prevMessageKind = 0;
         state->messageKind = 0;
@@ -1042,7 +1042,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
     switch ((s32) temp_r0) {
     case 0:
         ClearWidgetRecordText(arg0->widget);
-        SetWidgetRecordText(arg0->widget, lbl_80169B4C[GetLanguage()][1]);
+        SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][1]);
         temp_r5 = arg0->widget;
         temp_r4 = temp_r5->flags & ~4;
         temp_r5->flags = (u16) temp_r4;
@@ -1139,7 +1139,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
     var_r31 = -1;
     if (arg0->subStep == 0) {
         ClearWidgetRecordText(arg0->widget);
-        SetWidgetRecordText(arg0->widget, lbl_80169B4C[GetLanguage()][8]);
+        SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][8]);
         temp_r5 = arg0->widget;
         temp_r4 = temp_r5->flags & ~4;
         temp_r5->flags = (u16) temp_r4;
@@ -1205,7 +1205,7 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     result = -1;
     if (state->subStep == 0) {
         ClearWidgetRecordText(state->widget);
-        SetWidgetRecordText(state->widget, lbl_80169B4C[GetLanguage()][9]);
+        SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][9]);
         state->widget->flags = (u16) (state->widget->flags & ~4);
         state->prevMessageKind = 0;
         state->messageKind = 0;
@@ -1263,7 +1263,7 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
     char **messages;
 
     ClearWidgetRecordText(state->widget);
-    messages = lbl_80169B4C[GetLanguage()];
+    messages = g_saveMessageTexts[GetLanguage()];
     SetWidgetRecordText(state->widget, messages[code - 1]);
     state->widget->flags &= ~4;
     state->prevMessageKind = 0;
@@ -1899,7 +1899,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (item->messageKind != item->prevMessageKind) {
             ClearWidgetRecordText(item->widget);
             if (item->messageKind > 0) {
-                SetWidgetRecordText(item->widget, lbl_80169B4C[GetLanguage()][item->messageKind - 1]);
+                SetWidgetRecordText(item->widget, g_saveMessageTexts[GetLanguage()][item->messageKind - 1]);
                 item->widget->flags &= ~4;
             } else {
                 item->widget->flags |= 4;

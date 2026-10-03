@@ -909,7 +909,7 @@ void BindTextTexture(s32 texId) {
 
 /* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
  * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
-extern Mtx44 lbl_8025EC40;
+extern Mtx44 g_texIdentityMtx;
 
 /**
  * @note Address: 0x80130930
@@ -1132,8 +1132,8 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
             SetTexObj(slot, NULL);
             bit = 1 << slot;
             if (pendingTexMtx & bit) {
-                SetChannelMtx(slot + 6, lbl_8025EC40);
-                SetChannelMtx(slot + 0x10, lbl_8025EC40);
+                SetChannelMtx(slot + 6, g_texIdentityMtx);
+                SetChannelMtx(slot + 0x10, g_texIdentityMtx);
                 SetTexCoordGenNoPostMtx(slot, GX_TG_MTX3x4, GX_TG_TEX0, GX_IDENTITY);
                 pendingTexMtx &= ~bit;
             }
@@ -1194,7 +1194,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
  * the binding changed, then sets up the slot's texgen by the high nibble of
  * item->texGenMode: 0x20 leaves it alone, 0 is a plain TEX0+n texgen, and
  * 0x10/0x30 build a view-space reflection texture matrix (rotated onto
- * lbl_8025EC40's third row) with a normal-based texgen. Returns `texSlot`.
+ * g_texIdentityMtx's third row) with a normal-based texgen. Returns `texSlot`.
  * `itemIndex` is passed by both callers but unused.
  */
 s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlot, DrawItemList *list) {
@@ -1257,12 +1257,12 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
 
             TransformPoint(&dir, &rs->unk1410, rs->chanMtx[2]);
             NormalizeVec3(&dir);
-            gate = DotVec(&dir, (Vec *) lbl_8025EC40[2]);
+            gate = DotVec(&dir, (Vec *) g_texIdentityMtx[2]);
             if (gate < 1.0f) {
                 AlignedMtx44 reflected;
                 f32 angle;
 
-                CrossVec(&dir, (Vec *) lbl_8025EC40[2], &axis);
+                CrossVec(&dir, (Vec *) g_texIdentityMtx[2], &axis);
                 angle = GetReflectionAngle(gate);
                 AxisAngleToMtx44(reflected.m, &axis, angle);
                 ConcatMtx44(texMtx.m, texMtx.m, reflected.m);
@@ -1873,8 +1873,8 @@ void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
     }
 }
 
-extern u8 lbl_8025EC80[4 * 11]; /* see game/TevStagePresets.c/ApplyTevColorPreset */
-extern u8 lbl_8025ECEC[4 * 11]; /* see game/TevStagePresets.c/ApplyTevAlphaPreset */
+extern u8 g_tevColorPresets[4 * 11]; /* see game/TevStagePresets.c/ApplyTevColorPreset */
+extern u8 g_tevAlphaPresets[4 * 11]; /* see game/TevStagePresets.c/ApplyTevAlphaPreset */
 extern u8 g_tevColorInputRemap[8];
 extern u8 g_tevAlphaInputRemap[8];
 
@@ -1952,7 +1952,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_TEXC_TEXA: {
         BOOL changed = FALSE;
-        u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
+        u8 *entry = g_tevColorPresets + (stage->terminator & 0x7F) * 4;
         s32 lookup = g_tevColorInputRemap[param & 0xF];
         s32 rascMask;
         s32 i;
@@ -1986,7 +1986,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_CPREV_APREV: {
         BOOL changed = FALSE;
-        u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
+        u8 *entry = g_tevColorPresets + (stage->terminator & 0x7F) * 4;
         s32 lookup = g_tevColorInputRemap[param & 0xF];
         s32 rascMask;
         s32 i;
@@ -2028,7 +2028,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
 
     case SLOT_OPTION_REMAP_ALPHA_TEXA: {
-        u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
+        u8 *entry = g_tevAlphaPresets + (stage->alphaPreset & 0x7F) * 4;
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
@@ -2046,7 +2046,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     }
 
     case SLOT_OPTION_REMAP_ALPHA_APREV: {
-        u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
+        u8 *entry = g_tevAlphaPresets + (stage->alphaPreset & 0x7F) * 4;
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
@@ -2065,7 +2065,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_C0_A0: {
         BOOL changed = FALSE;
-        u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
+        u8 *entry = g_tevColorPresets + (stage->terminator & 0x7F) * 4;
         s32 lookup = g_tevColorInputRemap[param & 0xF];
         s32 rascMask;
         s32 i;
@@ -2098,7 +2098,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     }
 
     case SLOT_OPTION_REMAP_ALPHA_A0: {
-        u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
+        u8 *entry = g_tevAlphaPresets + (stage->alphaPreset & 0x7F) * 4;
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
@@ -2160,7 +2160,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
  * The alpha-stage sibling of ApplyTevColorPreset immediately
  * above it in retail (called from the same SetSlotOption, right
  * after the color-preset call, same `stage`/`presetId`/`stageIndex`
- * args) - writes alphaInA-D from `lbl_8025ECEC`'s own 4-byte table
+ * args) - writes alphaInA-D from `g_tevAlphaPresets`'s own 4-byte table
  * entry, alphaOp/alphaBias/alphaScale (same presetId-driven table as
  * the color preset's own colorBias/colorScale), forces alphaClamp=1/
  * alphaOutReg=0. At `stageIndex == 0`, any table byte that's exactly 0
@@ -2168,11 +2168,11 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
  * guessed. Does not touch texCoord/texMap/channel (those are the
  * color preset's job). Same "no dirty bits, no old-value check" shape
  * as ApplyTevColorPreset - confirmed via m2c + ground-truth
- * disasm; table contents (`lbl_8025ECEC`) not independently decoded.
+ * disasm; table contents (`g_tevAlphaPresets`) not independently decoded.
  * Not yet independently byte-diffed against retail.
  */
 void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
-    u8 *entry = lbl_8025ECEC + presetId * 4;
+    u8 *entry = g_tevAlphaPresets + presetId * 4;
     s8 alphaInFlag, alphaBias, alphaScale;
     s32 val;
 
@@ -2245,7 +2245,7 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * SetSlotOption's caller does that uniformly after every case,
  * for every preset it installs.
  *
- * `presetId` (0-10) indexes a 4-byte `lbl_8025EC80` table entry
+ * `presetId` (0-10) indexes a 4-byte `g_tevColorPresets` table entry
  * copied into colorInA-D; at `stageIndex == 0` each raw table byte is
  * remapped 0->0xA (GX_CC_RASC)/1->0xB (GX_CC_RASA) instead of copied
  * directly - real behavior, not guessed, confirmed via disasm.
@@ -2256,11 +2256,11 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * i.e. this preset also picks which rasterized color channel (if any)
  * the stage reads from. Confirmed via m2c + ground-truth disasm
  * (build/GKREB2/asm/auto_01_801328AC_text.s); table contents
- * (`lbl_8025EC80`) not independently decoded. Not yet independently
+ * (`g_tevColorPresets`) not independently decoded. Not yet independently
  * byte-diffed against retail.
  */
 void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
-    u8 *entry = lbl_8025EC80 + presetId * 4;
+    u8 *entry = g_tevColorPresets + presetId * 4;
     s8 colorInFlag, colorBias, colorScale;
     u8 val;
 
@@ -2892,8 +2892,8 @@ void RestoreRenderState(void) {
 void SetTextRenderState(void) {
     AlignedMtx44 box;
 
-    SetChannelMtx(0, lbl_8025EC40);
-    SetChannelMtx(1, lbl_8025EC40);
+    SetChannelMtx(0, g_texIdentityMtx);
+    SetChannelMtx(1, g_texIdentityMtx);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
     SetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
@@ -3029,8 +3029,8 @@ s32 ResetRenderState(void) {
     if (rs->unk6EB != 0) {
         for (i = 0; i < 0x10; i++) {
             if (rs->unk6EB & (1 << i)) {
-                SetChannelMtx(i + 6, lbl_8025EC40);
-                SetChannelMtx(i + 0x10, lbl_8025EC40);
+                SetChannelMtx(i + 6, g_texIdentityMtx);
+                SetChannelMtx(i + 0x10, g_texIdentityMtx);
             }
         }
         rs->unk6EB = 0;

@@ -50,37 +50,37 @@
 
 /* Accessor search done: no `bl` call or direct load/store found referencing
  * this object directly, but it is byte-identical to this file's own
- * lbl_8016E4A8 above (see that table's comment, and the neighboring
+ * g_strokePlayCharacterPicks above (see that table's comment, and the neighboring
  * g_attractModePhaseHandlers dispatch-table comment) - real evidence this is the same
  * per-"kind" dispatch-slot-selector table shape reused verbatim. Left
  * opaque - no further field shape confirmed. */
-u8 lbl_8016E728[0x14] = {
+u8 g_attractCharacterPicks[0x14] = {
     0x08,0x09,0x13,0x0A,0x0A,0x0B,0x0B,0x0E,0x0E,0x0C,0x0D,0x10,0x10,0x11,0x11,0x0F,
     0x0F,0x12,0x16,0x17,
 };
 
 /* 28-entry flat byte lookup: REAL, independently confirmed via already-
  * decompiled project source - game/NewGameSetup.c declares
- * `extern u8 lbl_8016E73C[0x1C];` and indexes it with
+ * `extern u8 g_attractStartHoles[0x1C];` and indexes it with
  * `MTRandomSmall() % 0x1B` (mod 27) to pick a "start hole" - indices 0-10
  * are 0, indices 11-26 ramp 1..16 (index 27 exists but is unreachable).
  * A real weighted-random-pick table, not a day-of-year table (that file's
  * own comment documents an earlier, wrong name for this same object). No
  * further struct shape - genuinely a flat table. */
-u8 lbl_8016E73C[0x1C] = {
+u8 g_attractStartHoles[0x1C] = {
     0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x02,0x03,0x04,0x05,
     0x06,0x07,0x08,0x09,0x0A,0x0B,0x0C,0x0D,0x0E,0x0F,0x10,0x00,
 };
 
 /* 20-entry flat byte lookup: REAL, independently confirmed via already-
  * decompiled project source - game/NewGameSetup.c declares
- * `extern u8 lbl_8016E758[0x14];` and indexes it with the "start hole"
- * value from lbl_8016E73C above, storing the result into
+ * `extern u8 g_attractRivalByHole[0x14];` and indexes it with the "start hole"
+ * value from g_attractStartHoles above, storing the result into
  * `g_levelTransitionParams[6]`. A monotonic many-to-one grouping (indices
  * 0-2 map identically, 3-16 pair up 2-to-1); indices 17-19 are unused
  * padding since startHole tops out at 16. No further struct shape -
  * genuinely a flat table. */
-u8 lbl_8016E758[0x14] = {
+u8 g_attractRivalByHole[0x14] = {
     0x00,0x01,0x02,0x03,0x03,0x04,0x04,0x05,0x05,0x06,0x06,0x07,0x07,0x08,0x08,0x09,
     0x09,0x0A,0x00,0x00,
 };
@@ -91,7 +91,7 @@ u8 lbl_8016E758[0x14] = {
  * computed corner coordinates; size is exactly one TexturedRect (0x10
  * bytes).
  */
-TexturedRect lbl_8016E76C = { 0, 0, 128, 64, 0, 0, 16384, 16384 };
+TexturedRect g_attractShakeRect = { 0, 0, 128, 64, 0, 0, 16384, 16384 };
 
 /* Attract mode's phases, indexed by LevelData.subState
  * (UpdateLevelStateAttractMode). */
@@ -108,15 +108,15 @@ LevelPhaseHandler g_attractModePhaseHandlers[10] = {
     UpdateAttractModeTransitionPhase,
 };
 
-/* u8[4][3]: same real row/column shape as lbl_8016E4E4 above (see that
+/* u8[4][3]: same real row/column shape as g_strokePlayZoneEntries above (see that
  * table's own comment) - UpdateAttractModeTransitionPhase (this "kind"'s own Update
  * handler, per g_attractModePhaseHandlers's slot-9 entry two tables up) reproduces the
  * IDENTICAL disasm shape at 0x80094d1c-0x80094d40 (`mulli r5,r0,3` row
  * stride, `lbzx` row+col byte read, forwarded into
  * game/ActorEventVM.c's `ResolveRelOffsetEntry`) - and the byte
- * content is byte-for-byte identical to lbl_8016E4E4 too, confirming this
+ * content is byte-for-byte identical to g_strokePlayZoneEntries too, confirming this
  * is the same shared table shape reused per "kind", not a coincidence. */
-u8 lbl_8016E7A4[4][3] = {
+u8 g_attractZoneEntries[4][3] = {
     { 0x00, 0x00, 0x01 },
     { 0x02, 0x00, 0x03 },
     { 0x04, 0x05, 0x00 },
@@ -137,7 +137,7 @@ u8 lbl_8016E7A4[4][3] = {
  * is real data, just not consumed by this particular caller). */
 struct {
     u8 r, g, b, a;
-} lbl_8016E7B0[8] = {
+} g_attractSlotColors[8] = {
     { 0xFF, 0xFF, 0xFF, 0xFF },
     { 0x00, 0x00, 0xFF, 0xFF },
     { 0xFF, 0x00, 0x00, 0xFF },

@@ -10,7 +10,7 @@
 PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s16 x, s16 y, s32 selected);
 s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 arg);
 
-/* Opens the Memory Card Manager's two-item confirmation popup (lbl_80169FF8's
+/* Opens the Memory Card Manager's two-item confirmation popup (g_confirmPrompts's
  * line pair for the current language) at (`x`, `y`), with item `selected`
  * (0 or 1) highlighted. The popup is already fully open and stays open once
  * answered; MemoryCardConfirmPopupCallback draws it. OpenMemoryCardConfirmPopupAt
@@ -20,8 +20,8 @@ static inline PadTriggerPopupRecord *OpenMemoryCardConfirmPopup(s16 x, s16 y, s3
     PadTriggerPopupRecord *popup = AllocPadTriggerPopupRecord();
 
     if (popup != NULL) {
-        AddPadTriggerPopupItem(popup, 0, lbl_80169FF8[language].line0, selected == 0 ? PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED : 0);
-        AddPadTriggerPopupItem(popup, 1, lbl_80169FF8[language].line1, selected == 1 ? PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED : 0);
+        AddPadTriggerPopupItem(popup, 0, g_confirmPrompts[language].line0, selected == 0 ? PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED : 0);
+        AddPadTriggerPopupItem(popup, 1, g_confirmPrompts[language].line1, selected == 1 ? PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED : 0);
         SetPadTriggerPopupPos(popup, x, y, 1);
         SetPadTriggerPopupSlidePos(popup, x, y, 1);
         popup->flags = popup->flags & ~0x4005;

@@ -23,7 +23,7 @@ typedef struct {
     u8 zlibStream[0x25BC - 6];
 } LzAsset;
 
-extern LzAsset lbl_8017BC5C;
+extern LzAsset g_textStringIndexBlob;
 
 extern CurveKey g_textBannerCurveBase[7];
 extern CurveKey g_textBannerCurves04Keys00[8];

@@ -260,7 +260,7 @@ void TickActorCode03(Scene *scene, Actor *actor) {
 
     extra->unk28 = extra->unk28 + scene->frameDt;
     ease = EvaluateEasingCurve(3, extra->unk28, 1.0f) - 0.5f;
-    extra->frame = lbl_801688C8[(s32) (extra->unk28 / 0.0125f) & 0xF];
+    extra->frame = g_actorCode03FrameCycle[(s32) (extra->unk28 / 0.0125f) & 0xF];
     if (extra->settled == 0) {
         actor->pos.z = extra->home.z;
         actor->pos.x = 0.5f * noise2(actor->pos.x, actor->pos.y) + extra->home.x;

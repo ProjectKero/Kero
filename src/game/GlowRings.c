@@ -168,13 +168,13 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
  * side: `from` and `to` are {top height, outer radius, bottom height, inner
  * radius} shapes mixed by `blend`, `colorA` colors the top edge and `colorB`
  * the bottom, `fade` (0 to 1) sets the alpha byte, and `a` picks the texture
- * rectangle row of lbl_8024FAA0.
+ * rectangle row of g_ringUvRows.
  *
  * NonMatching: register numbering and the order the four shape values are
  * mixed and the vertex math scheduled.
  */
 static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
-    s16 *row = (s16 *) (lbl_8024FAA0 + a * 8);
+    s16 *row = (s16 *) (g_ringUvRows + a * 8);
     u8 *top = (u8 *) &colorA;
     u8 *bottom = (u8 *) &colorB;
     f32 topY = from[0] + blend * (to[0] - from[0]);
@@ -238,7 +238,7 @@ static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
  * NonMatching: register numbering only.
  */
 static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
-    s16 *row = (s16 *) (lbl_8024FAA0 + a * 8);
+    s16 *row = (s16 *) (g_ringUvRows + a * 8);
     u8 *top = (u8 *) &colorA;
     u8 *bottom = (u8 *) &colorB;
     f32 topY = from[0] + blend * (to[0] - from[0]);

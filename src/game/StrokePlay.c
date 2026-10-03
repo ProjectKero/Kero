@@ -248,7 +248,7 @@ extern u8 g_strokePlayRampUp; /* a 2nd, unrelated gate byte selecting the g_stro
 
 
 
-u8 lbl_8016E4A8[20] = {
+u8 g_strokePlayCharacterPicks[20] = {
     0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E,
     0x0E, 0x0C, 0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F,
     0x0F, 0x12, 0x16, 0x17,
@@ -281,16 +281,16 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
  * game/ActorEventVM.c's `ResolveRelOffsetEntry(s32 a, s32 b)` -
  * this project's confirmed real relative-offset-table resolver (see
  * kero_resolvereloffsetentry memory), consistent with the pre-existing
- * finding here. lbl_8016E7A4 later in this file is the SAME code shape
+ * finding here. g_attractZoneEntries later in this file is the SAME code shape
  * (shared cluster, different kind's own row contents). */
-u8 lbl_8016E4E4[4][3] = {
+u8 g_strokePlayZoneEntries[4][3] = {
     { 0x00, 0x00, 0x01 },
     { 0x02, 0x00, 0x03 },
     { 0x04, 0x05, 0x00 },
     { 0x00, 0x00, 0x00 },
 };
 
-u8 lbl_8016E4F0[32] = {
+u8 g_strokePlaySlotColors[32] = {
     0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0xFF,
     0xFF, 0x00, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF,
     0xFA, 0x66, 0x40, 0xFF, 0x80, 0xE6, 0xF5, 0xFF,
@@ -417,7 +417,7 @@ extern u8 g_scriptCounter;
  * `g_strokePlayPhaseHandlers[9]`, stroke play's twin of attract mode's
  * UpdateAttractModeTransitionPhase: sets the background tint for the
  * course's planet, aims the camera at the landed throw, waits, then plays
- * the camera curve picked by the course's kind/sub-kind (lbl_8016E4E4)
+ * the camera curve picked by the course's kind/sub-kind (g_strokePlayZoneEntries)
  * before handing control back. Any player holding a button in 0xF00
  * skips straight to the end.
  *
@@ -470,7 +470,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             void **table = level->field85F8;
 
             if (table != NULL) {
-                void *entry = table[lbl_8016E4E4[level->startZone][level->aimZone]];
+                void *entry = table[g_strokePlayZoneEntries[level->startZone][level->aimZone]];
 
                 level->field85FC = (s32 *) ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
                 lv->phaseFrames = 2;
@@ -666,8 +666,8 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->popup = AllocPadTriggerPopupRecord();
 
         if (level->popup != NULL) {
-            AddPadTriggerPopupItem(level->popup, 0, lbl_80169FF8[language].line1, 8);
-            AddPadTriggerPopupItem(level->popup, 1, lbl_80169FF8[language].line0, 0);
+            AddPadTriggerPopupItem(level->popup, 0, g_confirmPrompts[language].line1, 8);
+            AddPadTriggerPopupItem(level->popup, 1, g_confirmPrompts[language].line0, 0);
         }
 
         SetPadTriggerPopupPos(level->popup, 0xC4, 0xCC, 1);
@@ -1170,7 +1170,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            s16 *row = lbl_801693F4[rec->character];
+            s16 *row = g_characterAimReactions[rec->character];
 
             SetActorExtraDataFields0x114And0x7E(rec->parts[0], row[kind], row[kind + 1]);
         }
@@ -1244,7 +1244,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     }
                 } else {
                     FireActorMovementEvent(anim, 2);
-                    PlaySfxAtPositionB(lbl_801647A4[*(u16 *) ((u8 *) anim->extraData + 0x78)], &childB->pos, 20.0f);
+                    PlaySfxAtPositionB(g_frogKindSfxIds[*(u16 *) ((u8 *) anim->extraData + 0x78)], &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         if (lv->flags & 0x80) {
                             InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
@@ -2018,9 +2018,9 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 for (j = 0; j < shape->primitiveCount; j++) {
                     DrawItemList *texSlot = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
 
-                    texSlot->defaultChanColor.rgba.r = lbl_8016E4F0[slot * 4];
-                    texSlot->defaultChanColor.rgba.g = lbl_8016E4F0[slot * 4 + 1];
-                    texSlot->defaultChanColor.rgba.b = lbl_8016E4F0[slot * 4 + 2];
+                    texSlot->defaultChanColor.rgba.r = g_strokePlaySlotColors[slot * 4];
+                    texSlot->defaultChanColor.rgba.g = g_strokePlaySlotColors[slot * 4 + 1];
+                    texSlot->defaultChanColor.rgba.b = g_strokePlaySlotColors[slot * 4 + 2];
                     prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                 }
             }
@@ -2795,7 +2795,7 @@ void InitLevelStateStrokePlay(void) {
 
     /* Load each player's character voice bank unless it is already loaded. */
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-        u8 pick = lbl_8016E4A8[((u8 *) &g_levelTransitionParams)[4 + i]];
+        u8 pick = g_strokePlayCharacterPicks[((u8 *) &g_levelTransitionParams)[4 + i]];
         if (FindAmbientTrackChannel(g_sfxBanks[pick].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
         }

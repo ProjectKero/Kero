@@ -25,7 +25,7 @@
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 
-TexturedRect lbl_8016C9B0[50] = {
+TexturedRect g_scorecardRects[50] = {
     { 0, 0, 128, 64, 8192, 11776, 12288, 15872 },
     { 0, 0, 128, 64, 8192, 7936, 12288, 9984 },
     { 0, 0, 80, 72, 0, 0, 2560, 2304 },
@@ -89,7 +89,7 @@ TexturedRect lbl_8016C9B0[50] = {
  * own already-landed `ExitScorecardState`).
  *
  * First calls this state's own per-frame tick/populate helper
- * (`TickScorecardState(ctx, elapsedFrames, &lbl_8016C9B0)`, still undecompiled -
+ * (`TickScorecardState(ctx, elapsedFrames, &g_scorecardRects)`, still undecompiled -
  * this is presumably where `ctx`'s own `+0x18`/`+0x1E`/`+0x1F` fields read
  * below get filled in). Then, unless the game is frame-suspended: resets
  * text-window/render state, draws the fullscreen gradient background
@@ -97,13 +97,13 @@ TexturedRect lbl_8016C9B0[50] = {
  * (`g_actorTable[6]`, the SAME "handle -> `+0x14` count -> `g_scene
  * +0x4C` array" indirection game/DrawShopGlowPanelsAndReadouts.c's own Shop-screen draw
  * helper already established) and draws a 9-row x 6-column grid of
- * `lbl_8016C9B0`-sourced quads (9 rows, 6 columns - the "9-column tile
+ * `g_scorecardRects`-sourced quads (9 rows, 6 columns - the "9-column tile
  * grid" this state's own enum comment already describes, laid out via
  * `ctx+0x1E`'s own packed low/high nibble-ish byte) before calling one of
  * 2 per-tab draw helpers (`DrawScorecardHeadToHead`/`DrawScorecardRanking`) depending on
  * `ctx+0x18` (a tab/view-mode byte: 0 selects the `DrawScorecardRanking`/
- * `&lbl_8016C9B0+0` branch, any other value selects `DrawScorecardHeadToHead`/
- * `&lbl_8016C9B0+0x10`).
+ * `&g_scorecardRects+0` branch, any other value selects `DrawScorecardHeadToHead`/
+ * `&g_scorecardRects+0x10`).
  *
  * ONE REAL PLAYER-VS-PLAYER COMPARISON FOUND: when `ctx+0x18==2` (with
  * `ctx+0x1F` still below 4) OR whenever `ctx+0x1F==4` (regardless of
@@ -163,7 +163,7 @@ TexturedRect lbl_8016C9B0[50] = {
 void UpdateScorecardState(s32 elapsedFrames) {
     ScorecardContext *ctx = g_scorecardContext;
 
-    TickScorecardState(ctx, elapsedFrames, lbl_8016C9B0);
+    TickScorecardState(ctx, elapsedFrames, g_scorecardRects);
 
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();
@@ -173,9 +173,9 @@ void UpdateScorecardState(s32 elapsedFrames) {
         /* CORRECTED 2026-09-06: ground-truth disasm shows the render-slot
          * portrait lookup + 9x6 tile-grid draw is NOT run unconditionally
          * with a ternary-selected quad source - it's fully DUPLICATED,
-         * once per tab branch (tab!=0 draws from &lbl_8016C9B0[0x10] and
+         * once per tab branch (tab!=0 draws from &g_scorecardRects[0x10] and
          * calls DrawScorecardHeadToHead plus the tie banner below; tab==0 draws from
-         * &lbl_8016C9B0[0] and calls DrawScorecardRanking with no tie banner at
+         * &g_scorecardRects[0] and calls DrawScorecardRanking with no tie banner at
          * all). The previous pass's single shared loop fed by a ternary
          * quad pointer ran this whole block even when tab==0, a real
          * over-eager-draw bug, not just a register-alloc gap. */
@@ -195,7 +195,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                     s32 dx = (packed & 0x7F) + ((col - 1) << 7);
                     s32 dy = row * 0x40 - (packed & 0x3F);
 
-                    DrawQuadOffsetXY(&lbl_8016C9B0[1], 1, dx, dy);
+                    DrawQuadOffsetXY(&g_scorecardRects[1], 1, dx, dy);
                 }
             }
 
@@ -209,7 +209,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                 if (ctx->holeCount < 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetTevPresetA(1);
-                    DrawColoredQuadAtCorners(&lbl_8016C9B0[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+                    DrawColoredQuadAtCorners(&g_scorecardRects[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
@@ -217,7 +217,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                 if (ctx->holeCount == 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetTevPresetA(1);
-                    DrawColoredQuadAtCorners(&lbl_8016C9B0[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+                    DrawColoredQuadAtCorners(&g_scorecardRects[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
@@ -238,7 +238,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                     s32 dx = (ctx->scroll & 0x7F) + ((col - 1) << 7);
                     s32 dy = row * 0x40 - (ctx->scroll & 0x3F);
 
-                    DrawQuadOffsetXY(lbl_8016C9B0, 1, dx, dy);
+                    DrawQuadOffsetXY(g_scorecardRects, 1, dx, dy);
                 }
             }
 

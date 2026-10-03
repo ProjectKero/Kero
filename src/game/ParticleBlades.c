@@ -66,7 +66,7 @@
 
 
 
-u8 lbl_8024FAA0[304] = {
+u8 g_ringUvRows[304] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00,
     0x08, 0x00, 0x00, 0x00, 0x08, 0x00, 0x10, 0x00,
     0x10, 0x00, 0x00, 0x00, 0x10, 0x00, 0x10, 0x00,
@@ -169,7 +169,7 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + ((BladeTask *) item)->vertexArray * 8, 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows + ((BladeTask *) item)->vertexArray * 8, 4);
         p = ((BladeTask *) item)->particles;
         for (i = 0; i < ((BladeTask *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
@@ -303,7 +303,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + ((ParticleTask *) item)->vertexArray * 8, 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows + ((ParticleTask *) item)->vertexArray * 8, 4);
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {

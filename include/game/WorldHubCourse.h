@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* One hole of a course: the stage played and its rules (lbl_80169560
+/* One hole of a course: the stage played and its rules (g_holeModePairs
  * index, giving LevelTransitionParams.mode0/mode1). */
 typedef struct WorldHubCourseHole {
     u8 stage;

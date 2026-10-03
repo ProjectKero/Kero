@@ -41,7 +41,7 @@ typedef struct ParticleTaskKind {
  * DrawFloatUvRectQuad feeds GXTexCoord2s16 (they read as implausible
  * denormal floats as f32 - consistent with s16 halfwords, values 0x1800-0x4000.
  * Same 0x18 shape as the caller's own extern (game/DrawPlayerMarkerBillboard.c). */
-FloatUvRect lbl_8016D930[5] = {
+FloatUvRect g_playerMarkerUvRects[5] = {
     { -0.5f, 1.0f, 0.5f, 0.0f, { 0x2200, 0x0000, 0x3200, 0x4000 } },
     { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3200, 0x0000, 0x3800, 0x1800 } },
     { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3800, 0x0000, 0x3E00, 0x1800 } },
@@ -50,7 +50,7 @@ FloatUvRect lbl_8016D930[5] = {
 };
 
 /* The particle effect presets, by AllocParticleTask kind. */
-ParticleTaskKind lbl_8016D9A8[10] = {
+ParticleTaskKind g_particleTaskKinds[10] = {
     { ConfigureRandomHeadingEffectB, TickRandomHeadingPresetB, 0 },
     { ConfigureRandomHeadingEffect, TickRandomHeadingPreset, 0 },
     { ConfigureInwardHalfScatterEffect, TickInwardHalfScatterPreset, 0 },
@@ -80,7 +80,7 @@ ParticleTaskKind lbl_8016D9A8[10] = {
  * the matrix's translation row ends up holding the target player's
  * real position. Binds a text-cache texture from `ctx+0x4CC`, sets up
  * a fixed additive-blend 1-stage TEV state, then calls the landed
- * `DrawFloatUvRectQuad` twice against `lbl_8016D930`'s own
+ * `DrawFloatUvRectQuad` twice against `g_playerMarkerUvRects`'s own
  * 5-entry, 0x18-stride record array - once at index 0 unconditionally,
  * once at index `playerIndex+1` (this function's own 3rd arg) - both
  * times passing the same `0.0f` value as the 2nd (f32)
@@ -115,8 +115,8 @@ void DrawPlayerMarkerBillboard(void *ctx, void *actorObj, s32 playerIndex) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
-    DrawFloatUvRectQuad(&lbl_8016D930[0], 0.0f);
-    DrawFloatUvRectQuad(&lbl_8016D930[playerIndex + 1], 0.0f);
+    DrawFloatUvRectQuad(&g_playerMarkerUvRects[0], 0.0f);
+    DrawFloatUvRectQuad(&g_playerMarkerUvRects[playerIndex + 1], 0.0f);
 }
 
 /**
@@ -124,18 +124,18 @@ void DrawPlayerMarkerBillboard(void *ctx, void *actorObj, s32 playerIndex) {
  * @note Size: 0x88
  * @note Match: 100% (fuzzy)
  *
- * Allocates a task of particle preset `kind` (lbl_8016D9A8) with `count`
+ * Allocates a task of particle preset `kind` (g_particleTaskKinds) with `count`
  * particles starting at `initPos`, attaches it to `bounds`, and runs the
  * preset's configure hook on it. No caller has been found (a table or
  * indirect call not yet identified, or dead code).
  */
 void *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
-    void *task = AllocTask(count, initPos, lbl_8016D9A8[kind].tick, lbl_8016D9A8[kind].userData, 0x70);
+    void *task = AllocTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
 
     *(Actor **) task = bounds;
 
-    if (lbl_8016D9A8[kind].configure != NULL) {
-        lbl_8016D9A8[kind].configure(task);
+    if (g_particleTaskKinds[kind].configure != NULL) {
+        g_particleTaskKinds[kind].configure(task);
     }
 
     return task;
