@@ -13,6 +13,8 @@ extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - s
                                * "corners" buffer for SetGqr6AndCullOctree, same convention as the local
                                * stack arrays DrawActorMarkerGeometry.c/DrawChampionTrailMarkerDecal.c build */
 
+
+
 /**
  * @note Address: 0x800C6F68
  * @note Size: 0x1B4
