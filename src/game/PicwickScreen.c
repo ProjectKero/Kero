@@ -1370,10 +1370,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         u8 cursor = state->partyCursor;
                         f32 rate = 0.4f;
 
-                        state->frogX[last].target = (f32) g_picwickLayout.items[0x68 + cursor].x;
-                        state->frogX[last].current = (f32) g_picwickLayout.items[0x68 + cursor].x;
-                        state->frogY[last].target = (f32) g_picwickLayout.items[0x6A + cursor].x;
-                        state->frogY[last].current = (f32) g_picwickLayout.items[0x6A + cursor].x;
+                        state->frogX[last].target = (f32) g_picwickLayout.party[cursor].x;
+                        state->frogX[last].current = (f32) g_picwickLayout.party[cursor].x;
+                        state->frogY[last].target = (f32) g_picwickLayout.party[cursor].y;
+                        state->frogY[last].current = (f32) g_picwickLayout.party[cursor].y;
                         state->frogX[last].target = (f32) g_picwickLayout.frogs[last].x;
                         state->frogX[last].rate = rate;
                         state->frogY[last].target = (f32) g_picwickLayout.frogs[last].y;
@@ -1384,9 +1384,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         if (cursor >= state->partyCount) {
                             cursor -= 1;
                             state->partyCursor = cursor;
-                            state->cursorX.target = (f32) (g_picwickLayout.items[0x68 + cursor].x + 0x1A);
+                            state->cursorX.target = (f32) (g_picwickLayout.party[cursor].x + 0x1A);
                             state->cursorX.rate = rate;
-                            state->cursorY.target = (f32) (g_picwickLayout.items[0x6A + cursor].x + 0x10);
+                            state->cursorY.target = (f32) (g_picwickLayout.party[cursor].y + 0x10);
                             state->cursorY.rate = rate;
                             PlayUISound(0x184);
                             return;
@@ -2533,7 +2533,7 @@ void ExitPicwickState(void) {
 /**
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
- * @note Match: 79.37% (fuzzy)
+ * @note Match: 79.60% (fuzzy)
  *
  * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
  * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
@@ -2563,9 +2563,9 @@ void InitPicwickState(void) {
     s32 subVariant;
     s32 i;
     f32 *rec;
-    u8 *dstA;
-    u8 *dstB;
-    u8 *dstC;
+    ApproachValue *dstA;
+    ApproachValue *dstB;
+    ApproachValue *dstC;
     PicwickPoint *row;
     f32 v;
     AlignedColor4f colorStart;
@@ -2640,78 +2640,73 @@ void InitPicwickState(void) {
     state->optionCursorY.current = override2;
     }
 
-    /* 3 table rows (0x18 bytes/row, 6 u16 pairs each) drive 3 parallel
-     * record arrays at +0x110/+0x380/+0x5F0 (6 slots/row, 0x60 stride
-     * between rows). */
+    /* The item grid, three rows of six: each icon starts at its place, at
+     * full size. */
     {
     f32 origin = 1.0f;
     for (i = 0; i < 3; i++) {
         row = g_picwickLayout.items + i * 6;
-        dstA = (u8 *) state + 0x110 + i * 0x60;
-        dstB = (u8 *) state + 0x380 + i * 0x60;
-        dstC = (u8 *) state + 0x5F0 + i * 0x60;
+        dstA = &state->itemX[i * 6];
+        dstB = &state->itemY[i * 6];
+        dstC = &state->itemScale[i * 6];
 
         v = (f32) row[0].x;
-        M2C_FIELD(dstA, f32 *, 0) = v;
-        M2C_FIELD(dstA, f32 *, -4) = v;
+        dstA[0].target = v;
+        dstA[0].current = v;
         v = (f32) row[0].y;
-        M2C_FIELD(dstB, f32 *, 0) = v;
-        M2C_FIELD(dstB, f32 *, -4) = v;
-        M2C_FIELD(dstC, f32 *, 0) = origin;
-        M2C_FIELD(dstC, f32 *, -4) = origin;
+        dstB[0].target = v;
+        dstB[0].current = v;
+        dstC[0].target = origin;
+        dstC[0].current = origin;
 
         v = (f32) row[1].x;
-        M2C_FIELD(dstA, f32 *, 0x10) = v;
-        M2C_FIELD(dstA, f32 *, 0xC) = v;
+        dstA[1].target = v;
+        dstA[1].current = v;
         v = (f32) row[1].y;
-        M2C_FIELD(dstB, f32 *, 0x10) = v;
-        M2C_FIELD(dstB, f32 *, 0xC) = v;
-        M2C_FIELD(dstC, f32 *, 0x10) = origin;
-        M2C_FIELD(dstC, f32 *, 0xC) = origin;
+        dstB[1].target = v;
+        dstB[1].current = v;
+        dstC[1].target = origin;
+        dstC[1].current = origin;
 
         v = (f32) row[2].x;
-        M2C_FIELD(dstA, f32 *, 0x20) = v;
-        M2C_FIELD(dstA, f32 *, 0x1C) = v;
+        dstA[2].target = v;
+        dstA[2].current = v;
         v = (f32) row[2].y;
-        M2C_FIELD(dstB, f32 *, 0x20) = v;
-        M2C_FIELD(dstB, f32 *, 0x1C) = v;
-        M2C_FIELD(dstC, f32 *, 0x20) = origin;
-        M2C_FIELD(dstC, f32 *, 0x1C) = origin;
+        dstB[2].target = v;
+        dstB[2].current = v;
+        dstC[2].target = origin;
+        dstC[2].current = origin;
 
         v = (f32) row[3].x;
-        M2C_FIELD(dstA, f32 *, 0x30) = v;
-        M2C_FIELD(dstA, f32 *, 0x2C) = v;
+        dstA[3].target = v;
+        dstA[3].current = v;
         v = (f32) row[3].y;
-        M2C_FIELD(dstB, f32 *, 0x30) = v;
-        M2C_FIELD(dstB, f32 *, 0x2C) = v;
-        M2C_FIELD(dstC, f32 *, 0x30) = origin;
-        M2C_FIELD(dstC, f32 *, 0x2C) = origin;
+        dstB[3].target = v;
+        dstB[3].current = v;
+        dstC[3].target = origin;
+        dstC[3].current = origin;
 
         v = (f32) row[4].x;
-        M2C_FIELD(dstA, f32 *, 0x40) = v;
-        M2C_FIELD(dstA, f32 *, 0x3C) = v;
+        dstA[4].target = v;
+        dstA[4].current = v;
         v = (f32) row[4].y;
-        M2C_FIELD(dstB, f32 *, 0x40) = v;
-        M2C_FIELD(dstB, f32 *, 0x3C) = v;
-        M2C_FIELD(dstC, f32 *, 0x40) = origin;
-        M2C_FIELD(dstC, f32 *, 0x3C) = origin;
+        dstB[4].target = v;
+        dstB[4].current = v;
+        dstC[4].target = origin;
+        dstC[4].current = origin;
 
         v = (f32) row[5].x;
-        M2C_FIELD(dstA, f32 *, 0x50) = v;
-        M2C_FIELD(dstA, f32 *, 0x4C) = v;
+        dstA[5].target = v;
+        dstA[5].current = v;
         v = (f32) row[5].y;
-        M2C_FIELD(dstB, f32 *, 0x50) = v;
-        M2C_FIELD(dstB, f32 *, 0x4C) = v;
-        M2C_FIELD(dstC, f32 *, 0x50) = origin;
-        M2C_FIELD(dstC, f32 *, 0x4C) = origin;
+        dstB[5].target = v;
+        dstB[5].current = v;
+        dstC[5].target = origin;
+        dstC[5].current = origin;
     }
     }
 
-    /* 5 more slots continuing the row loop's own table range (which ends
-     * at +0x48 after 3 rows of 0x18 bytes each) into the +0x230/+0x4A0
-     * addresses immediately preceding the 13-slot arrays below - flat
-     * sequential stores, no loop, and unlike the row loop above there is
-     * no 3rd/origin write paired with these. */
+    /* The five stock slots, placed without a size. */
     {
     f32 w;
     w = (f32) g_picwickLayout.stock[0].x;
@@ -2746,31 +2741,26 @@ void InitPicwickState(void) {
     state->stockY[4].current = w;
     }
 
-    /* 13 slots (0xD) driven by table bytes starting at row-relative +0x74,
-     * same row/stride shape as the loop above, into a 2nd pair of
-     * parallel arrays at +0x280/+0x4F0 (+0x710 gets the shared constant
-     * again). */
+    /* The frogs, the same way. */
     {
     f32 origin = 1.0f;
     for (i = 0; i < 13; i++) {
-        dstA = (u8 *) state + 0x280 + i * 0x10;
-        dstB = (u8 *) state + 0x4F0 + i * 0x10;
-        dstC = (u8 *) state + 0x710 + i * 0x10;
+        dstA = &state->frogX[i];
+        dstB = &state->frogY[i];
+        dstC = &state->frogScale[i];
 
-        v = (f32) g_picwickLayout.items[0x74 + i].x;
-        M2C_FIELD(dstA, f32 *, 0) = v;
-        M2C_FIELD(dstA, f32 *, -4) = v;
-        v = (f32) g_picwickLayout.items[0x76 + i].x;
-        M2C_FIELD(dstB, f32 *, 0) = v;
-        M2C_FIELD(dstB, f32 *, -4) = v;
-        M2C_FIELD(dstC, f32 *, 0) = origin;
-        M2C_FIELD(dstC, f32 *, -4) = origin;
+        v = (f32) g_picwickLayout.frogs[i].x;
+        dstA[0].target = v;
+        dstA[0].current = v;
+        v = (f32) g_picwickLayout.frogs[i].y;
+        dstB[0].target = v;
+        dstB[0].current = v;
+        dstC[0].target = origin;
+        dstC[0].current = origin;
     }
     }
 
-    /* 3 more slots continuing the same +0x280/+0x710 arrays (but not
-     * +0x4F0) from a separate, fixed table region (+0x68..+0x72) - real
-     * retail code does this as flat sequential stores, not a loop. */
+    /* The three party slots, placed without a size. */
     state->partyX[0].target = (f32) g_picwickLayout.party[0].x;
     state->partyX[0].current = (f32) g_picwickLayout.party[0].x;
     state->partyY[0].target = (f32) g_picwickLayout.party[0].y;
