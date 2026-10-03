@@ -175,42 +175,208 @@ extern u8 lbl_8029CF58[];
 extern u8 lbl_8029CF60[];
 extern u8 lbl_8029CF68[];
 extern u8 lbl_8029CF70[];
-
-
-/* Physically split out of game/sweep_data/sweep_data_80167448.c
- * (2026-09-24) so game/ActorEventHandlerCluster_8002A358.c could
- * claim its own jumptable_80167D18 sub-range - see
- * kero_switch_jumptable_ceiling_is_fixable memory for the general
- * recipe. Full preamble (#includes/externs) duplicated verbatim
- * from the original file rather than hand-pruned, since this file
- * has zero 'static' symbols (confirmed) so there's no
- * cross-TU-visibility risk from the duplication. */
-
-/* Physically split out of game/sweep_data/sweep_data_80167448_2.c
- * (2026-09-24, further split) so game/InitCtxSubtypeAndAllocExtraData.c could claim its
- * own jumptable_801680D8 sub-range - see
- * kero_switch_jumptable_ceiling_is_fixable memory. Full preamble
- * duplicated (again) verbatim, same zero-static-symbols reasoning
- * as the prior split. */
-
-/* Physically split out of game/sweep_data/sweep_data_80167448_3.c so
- * game/WorldHubStateUpdate.c could own the hub data at
- * 0x80168500-0x80168768, and game/RenderSlotPose.c its jump tables at
- * 0x80168768-0x801687D8. Preamble duplicated from that file. */
-
-void *jumptable_801687D8[7] = {
-    (void*)((u8*)TickActorCode0D + 0x78),
-    (void*)((u8*)TickActorCode0D + 0x90),
-    (void*)((u8*)TickActorCode0D + 0xb4),
-    (void*)((u8*)TickActorCode0D + 0xd0),
-    (void*)((u8*)TickActorCode0D + 0x358),
-    (void*)((u8*)TickActorCode0D + 0xec),
-    (void*)((u8*)TickActorCode0D + 0x104),
-};
-
-u32 gap_05_801687F4_data[3] = {
-    0x00000000, 0x00000000, 0x00000000,
-};
+extern char kOptionsStereoMonoDescJp[];
+extern char kOptionsRumbleDescJp[];
+extern char kOptionsStereoMonoDescEn[];
+extern char kOptionsStereoMonoDescEs[];
+extern char kOptionsRumbleDescEs[];
+extern char kOptionsStereoMonoDescFr[];
+extern char kOptionsRumbleDescFr[];
+extern char kOptionsStereoMonoDescDe[];
+extern char kOptionsRumbleDescDe[];
+extern char kOptionsStereoMonoDescIt[];
+extern char kShopPromptJp[];
+extern char kOptionsBgmVolumeDescJp[];
+extern char kOptionsSfxVolumeDescJp[];
+extern char kChangeReturnPromptJp[];
+extern char kVsRuleTotalScoreDescJp[];
+extern char kVsRuleMostHolesDescJp[];
+extern char kSelectOkReturnPromptJp[];
+extern char kSelectAddRemoveDonePromptJp[];
+extern char kNeedMoreCoinsMsgJp[];
+extern char kInventoryFullMsgJp[];
+extern char kItemGalleryHeaderPromptJp[];
+extern char kItemActionFeedFrogsJp[];
+extern char kItemActionUseItemsJp[];
+extern char kItemActionRemoveFromListJp[];
+extern char kItemActionSwapItemsJp[];
+extern char kItemActionNoItemJp[];
+extern char kFrogActionInUseJp[];
+extern char kFrogActionSwapFrogsJp[];
+extern char kModeDescChampionJp[];
+extern char kModeDescVsArenaJp[];
+extern char kModeDescSuddenDeathJp[];
+extern char kShopPromptEn[];
+extern char kOptionsBgmVolumeDescEn[];
+extern char kOptionsSfxVolumeDescEn[];
+extern char kOptionsRumbleDescEn[];
+extern char kChangeReturnPromptEn[];
+extern char kVsRuleTotalScoreDescEn[];
+extern char kVsRuleMostHolesDescEn[];
+extern char kSelectOkReturnPromptEn[];
+extern char kSelectAddRemoveDonePromptEn[];
+extern char kNeedMoreCoinsMsgEn[];
+extern char kInventoryFullMsgEn[];
+extern char kItemActionFeedFrogsEn[];
+extern char kItemActionUseItemsEn[];
+extern char kItemActionRemoveFromListEn[];
+extern char kItemActionSwapItemsEn[];
+extern char kFrogActionSwapFrogsEn[];
+extern char kModeDescChampionEn[];
+extern char kModeDescVsArenaEn[];
+extern char kModeDescSuddenDeathEn[];
+extern char kShopPromptEs[];
+extern char kOptionsBgmVolumeDescEs[];
+extern char kOptionsSfxVolumeDescEs[];
+extern char kChangeReturnPromptEs[];
+extern char kVsRuleTotalScoreDescEs[];
+extern char kVsRuleMostHolesDescEs[];
+extern char kSelectOkReturnPromptEs[];
+extern char kSelectAddRemoveDonePromptEs[];
+extern char kNeedMoreCoinsMsgEs[];
+extern char kInventoryFullMsgEs[];
+extern char kItemActionFeedFrogsEs[];
+extern char kItemActionUseItemsEs[];
+extern char kItemActionRemoveFromListEs[];
+extern char kItemActionSwapItemsEs[];
+extern char kItemActionNoItemEs[];
+extern char kFrogActionSwapFrogsEs[];
+extern char kModeDescChampionEs[];
+extern char kModeDescVsArenaEs[];
+extern char kModeDescSuddenDeathEs[];
+extern char kShopPromptFr[];
+extern char kOptionsBgmVolumeDescFr[];
+extern char kOptionsSfxVolumeDescFr[];
+extern char kChangeReturnPromptFr[];
+extern char kVsRuleTotalScoreDescFr[];
+extern char kVsRuleMostHolesDescFr[];
+extern char kSelectOkReturnPromptFr[];
+extern char kSelectAddRemoveDonePromptFr[];
+extern char kNeedMoreCoinsMsgFr[];
+extern char kInventoryFullMsgFr[];
+extern char kItemActionFeedFrogsFr[];
+extern char kItemActionUseItemsFr[];
+extern char kItemActionRemoveFromListFr[];
+extern char kItemActionSwapItemsFr[];
+extern char kFrogActionInUseFr[];
+extern char kFrogActionSwapFrogsFr[];
+extern char kModeDescChampionFr[];
+extern char kModeDescVsArenaFr[];
+extern char kModeDescSuddenDeathFr[];
+extern char kShopPromptDe[];
+extern char kOptionsBgmVolumeDescDe[];
+extern char kOptionsSfxVolumeDescDe[];
+extern char kChangeReturnPromptDe[];
+extern char kVsRuleTotalScoreDescDe[];
+extern char kVsRuleMostHolesDescDe[];
+extern char kSelectOkReturnPromptDe[];
+extern char kSelectAddRemoveDonePromptDe[];
+extern char kNeedMoreCoinsMsgDe[];
+extern char kInventoryFullMsgDe[];
+extern char kItemActionFeedFrogsDe[];
+extern char kItemActionUseItemsDe[];
+extern char kItemActionRemoveFromListDe[];
+extern char kItemActionSwapItemsDe[];
+extern char kItemActionNoItemDe[];
+extern char kFrogActionInUseDe[];
+extern char kModeDescChampionDe[];
+extern char kModeDescVsArenaDe[];
+extern char kModeDescSuddenDeathDe[];
+extern char kShopPromptIt[];
+extern char kOptionsBgmVolumeDescIt[];
+extern char kOptionsSfxVolumeDescIt[];
+extern char kOptionsRumbleDescIt[];
+extern char kChangeReturnPromptIt[];
+extern char kVsRuleTotalScoreDescIt[];
+extern char kVsRuleMostHolesDescIt[];
+extern char kSelectOkReturnPromptIt[];
+extern char kSelectAddRemoveDonePromptIt[];
+extern char kNeedMoreCoinsMsgIt[];
+extern char kInventoryFullMsgIt[];
+extern char kItemActionFeedFrogsIt[];
+extern char kItemActionUseItemsIt[];
+extern char kItemActionRemoveFromListIt[];
+extern char kItemActionSwapItemsIt[];
+extern char kItemActionNoItemIt[];
+extern char kFrogActionSwapFrogsIt[];
+extern char kModeDescChampionIt[];
+extern char kModeDescVsArenaIt[];
+extern char kModeDescSuddenDeathIt[];
+extern u8 lbl_8029BC90[];
+extern u8 lbl_8029BC98[];
+extern u8 lbl_8029BCA0[];
+extern u8 lbl_8029BCA8[];
+extern u8 lbl_8029BCB0[];
+extern u8 lbl_8029BCB8[];
+extern u8 lbl_8029D5F0[];
+extern u8 lbl_8029D5F8[];
+extern u8 lbl_8029D600[];
+extern u8 lbl_8029D608[];
+extern u8 lbl_8029D610[];
+extern u8 lbl_8029D618[];
+extern u8 lbl_8029D620[];
+extern u8 lbl_8029D628[];
+extern u8 lbl_8029D630[];
+extern u8 lbl_8029D638[];
+extern u8 lbl_8029D640[];
+extern char lbl_8029D648[];
+extern u8 lbl_8029D64C[];
+extern u8 lbl_8029D654[];
+extern u8 lbl_8029D65C[];
+extern u8 lbl_8029D664[];
+extern u8 lbl_8029D668[];
+extern u8 lbl_8029D670[];
+extern u8 lbl_8029D678[];
+extern u8 lbl_8029D680[];
+extern u8 lbl_8029D688[];
+extern u8 lbl_8029D690[];
+extern u8 lbl_8029D698[];
+extern u8 lbl_8029D6A0[];
+extern u8 lbl_8029D6A8[];
+extern u8 lbl_8029D6B0[];
+extern u8 lbl_8029D6B8[];
+extern u8 lbl_8029D6C0[];
+extern u8 lbl_8029D6C8[];
+extern u8 lbl_8029D6D0[];
+extern u8 lbl_8029D6D8[];
+extern u8 lbl_8029D6E0[];
+extern u8 lbl_8029D6E8[];
+extern u8 lbl_8029D6F0[];
+extern u8 lbl_8029D6F8[];
+extern u8 lbl_8029D700[];
+extern u8 lbl_8029D708[];
+extern u8 lbl_8029D710[];
+extern char lbl_8029D718[];
+extern char lbl_8029D720[];
+extern char lbl_8029D728[];
+extern char lbl_8029D730[];
+extern char lbl_8029D734[];
+extern char lbl_8029D738[];
+extern char lbl_8029D740[];
+extern char lbl_8029D744[];
+extern char lbl_8029D748[];
+extern char lbl_8029D74C[];
+extern char lbl_8029D754[];
+extern u8 lbl_8029D75C[];
+extern u8 lbl_8029D764[];
+extern u8 lbl_8029D76C[];
+extern u8 lbl_8029D774[];
+extern u8 lbl_8029D77C[];
+extern u8 lbl_8029D784[];
+extern u8 lbl_8029D78C[];
+extern u8 lbl_8029D794[];
+extern u8 lbl_8029D79C[];
+extern u8 lbl_8029D7A4[];
+extern u8 lbl_8029D7AC[];
+extern u8 lbl_8029D7BC[];
+extern char kItemActionNoItemEn[];
+extern char kFrogActionInUseEn[];
+extern char kFrogActionInUseEs[];
+extern char kItemActionNoItemFr[];
+extern char kFrogActionInUseIt[];
+extern u8 lbl_8029D7E8[];
+extern u8 lbl_8029D7F0[];
+extern u8 lbl_8029D7F8[];
 
 u32 lbl_80168800[16] = {
     0x3f74d068, 0xbe95b1c8, 0x00000000, 0x00000000, 0x3e936b90, 0x3f71183b,
@@ -495,38 +661,6 @@ u8 lbl_80169560[6][2] = {
     {0, 1}, {0, 2}, {1, 0}, {1, 2}, {2, 0}, {2, 1},
 };
 
-/* ---- formerly game/BannerLocalizedText.c (same retail translation unit) ---- */
-
-/* Real localized 2-line text table, 6 records of 64 bytes each
- * (.data:0x8016956C-0x801696EC), found via a raw ASCII-string scan of the
- * former unclaimed auto_05_80164714_data span (no existing decompiled code
- * references it yet, so the exact runtime consumer is unconfirmed - named
- * descriptively from its own content). Each record is a real fixed-width
- * pair: a 32-byte space-padded game-name line followed by a 32-byte
- * space-padded tagline, both real localized text - CONFIRMED not guessed,
- * this is the literal retail byte content:
- *   0: Japanese (Shift-JIS - the string literal below is written as plain
- *      sequential \xNN byte escapes rather than mixed literal/escaped
- *      characters, and decoded here verbatim rather than paraphrased):
- *      "ケロケロキングＤＸ　　　　　　　カエルとばしてカエルイン！　　　"
- *      - "Kero Kero King DX" (the DX spelled with full-width Latin "ＤＸ",
- *      not katakana) is the game's real Japanese title and the origin of
- *      this whole project's own "Kero" nickname; the tagline is "kaeru
- *      tobashite kaeru in!" ("flick the frog, Frog-in!")
- *   1: English "Ribbit King" / "Did you Frolf today?"
- *   2: Spanish "Ribbit King" / "¿Has jugado hoy al Frolf?" (the leading
- *      "¿" is Latin-1 0xBF, written as \xbf in the string below)
- *   3-5: "Ribbit King" / "Shot a frog to Frog-In!" - CONFIRMED byte-for-
- *      byte identical retail content for all 3 remaining language slots
- *      (French/German/Italian by this project's own established EFIGS
- *      language order), i.e. these 3 locales genuinely ship an
- *      untranslated English fallback string here in the real retail ROM -
- *      not a gap in this port.
- * Referenced by game/sweep_data/sweep_data_801696EC.c's own
- * `lbl_801696EC[6]` pointer array (a real relocation-confirmed table of
- * pointers to these exact 6 records, found the same way). */
-
-
 /* ケロケロキングＤＸ　　　　　　　カエルとばしてカエルイン！　　　 */
 char lbl_8016956C[64] =
     "\x83P\x83\x8D\x83P\x83\x8D\x83L\x83\x93\x83O\x82" "c\x82w\x81@\x81@\x81@\x81@\x81@"
@@ -548,240 +682,6 @@ char lbl_8016966C[64] =
 char lbl_801696AC[64] =
     "Ribbit King                     Shot a frog to Frog-In!         ";
 
-/* ---- formerly game/sweep_data/sweep_data_801696EC.c (same retail translation unit) ---- */
-
-/* Real relocation-resolved claim of a sub-range of the former
- * auto_05_80164714_data unclaimed .data span (see
- * src/game/ActorInitValueHandlers.c / FrontEnd.c /
- * BannerLocalizedText.c / LanguagePreviewStrings.c for the real
- * structures independently identified elsewhere in this same
- * original span - this file covers what's left AROUND those).
- * Every relocation entry here (`void*` array elements pointing at a
- * real named function or data symbol, with a real byte addend where
- * the target is a switch-statement jump table landing mid-function)
- * is a CONFIRMED real R_PPC_ADDR32 relocation extracted directly
- * from decomp-toolkit's own auto-generated reference object for this
- * span (tools/elfutil.py's read_relocations()) - not guessed. Several
- * `jumptable_*` entries are real switch-jump-tables for functions
- * not yet ported to C (their case count/targets are a genuine new
- * data point about those functions' real control flow). Words with
- * NO relocation are plain data (verified: not a pointer at that
- * word) - represented as `u32` (portable 32-bit words, correct for
- * any target endianness) since individual field-level semantics for
- * this non-pointer data were not recoverable in the time available
- * (checked for a consistent record stride and for embedded text;
- * found one real string table - see lbl_80164714 below - but
- * nothing else - see the per-symbol names/sizes below, which ARE
- * decomp-toolkit's own real confirmed symbol boundaries, not
- * arbitrary chunking). Also cross-referenced every symbol name
- * against the whole existing codebase for an already-known real
- * type/accessor before finalizing - see individual symbol comments
- * below where one was found and retyped accordingly. */
-
-
-extern char kOptionsStereoMonoDescJp[];
-extern char kOptionsRumbleDescJp[];
-extern char kOptionsStereoMonoDescEn[];
-extern char kOptionsStereoMonoDescEs[];
-extern char kOptionsRumbleDescEs[];
-extern char kOptionsStereoMonoDescFr[];
-extern char kOptionsRumbleDescFr[];
-extern char kOptionsStereoMonoDescDe[];
-extern char kOptionsRumbleDescDe[];
-extern char kOptionsStereoMonoDescIt[];
-extern char kShopPromptJp[];
-extern char kOptionsBgmVolumeDescJp[];
-extern char kOptionsSfxVolumeDescJp[];
-extern char kChangeReturnPromptJp[];
-extern char kVsRuleTotalScoreDescJp[];
-extern char kVsRuleMostHolesDescJp[];
-extern char kSelectOkReturnPromptJp[];
-extern char kSelectAddRemoveDonePromptJp[];
-extern char kNeedMoreCoinsMsgJp[];
-extern char kInventoryFullMsgJp[];
-extern char kItemGalleryHeaderPromptJp[];
-extern char kItemActionFeedFrogsJp[];
-extern char kItemActionUseItemsJp[];
-extern char kItemActionRemoveFromListJp[];
-extern char kItemActionSwapItemsJp[];
-extern char kItemActionNoItemJp[];
-extern char kFrogActionInUseJp[];
-extern char kFrogActionSwapFrogsJp[];
-extern char kModeDescChampionJp[];
-extern char kModeDescVsArenaJp[];
-extern char kModeDescSuddenDeathJp[];
-extern char kShopPromptEn[];
-extern char kOptionsBgmVolumeDescEn[];
-extern char kOptionsSfxVolumeDescEn[];
-extern char kOptionsRumbleDescEn[];
-extern char kChangeReturnPromptEn[];
-extern char kVsRuleTotalScoreDescEn[];
-extern char kVsRuleMostHolesDescEn[];
-extern char kSelectOkReturnPromptEn[];
-extern char kSelectAddRemoveDonePromptEn[];
-extern char kNeedMoreCoinsMsgEn[];
-extern char kInventoryFullMsgEn[];
-extern char kItemActionFeedFrogsEn[];
-extern char kItemActionUseItemsEn[];
-extern char kItemActionRemoveFromListEn[];
-extern char kItemActionSwapItemsEn[];
-extern char kFrogActionSwapFrogsEn[];
-extern char kModeDescChampionEn[];
-extern char kModeDescVsArenaEn[];
-extern char kModeDescSuddenDeathEn[];
-extern char kShopPromptEs[];
-extern char kOptionsBgmVolumeDescEs[];
-extern char kOptionsSfxVolumeDescEs[];
-extern char kChangeReturnPromptEs[];
-extern char kVsRuleTotalScoreDescEs[];
-extern char kVsRuleMostHolesDescEs[];
-extern char kSelectOkReturnPromptEs[];
-extern char kSelectAddRemoveDonePromptEs[];
-extern char kNeedMoreCoinsMsgEs[];
-extern char kInventoryFullMsgEs[];
-extern char kItemActionFeedFrogsEs[];
-extern char kItemActionUseItemsEs[];
-extern char kItemActionRemoveFromListEs[];
-extern char kItemActionSwapItemsEs[];
-extern char kItemActionNoItemEs[];
-extern char kFrogActionSwapFrogsEs[];
-extern char kModeDescChampionEs[];
-extern char kModeDescVsArenaEs[];
-extern char kModeDescSuddenDeathEs[];
-extern char kShopPromptFr[];
-extern char kOptionsBgmVolumeDescFr[];
-extern char kOptionsSfxVolumeDescFr[];
-extern char kChangeReturnPromptFr[];
-extern char kVsRuleTotalScoreDescFr[];
-extern char kVsRuleMostHolesDescFr[];
-extern char kSelectOkReturnPromptFr[];
-extern char kSelectAddRemoveDonePromptFr[];
-extern char kNeedMoreCoinsMsgFr[];
-extern char kInventoryFullMsgFr[];
-extern char kItemActionFeedFrogsFr[];
-extern char kItemActionUseItemsFr[];
-extern char kItemActionRemoveFromListFr[];
-extern char kItemActionSwapItemsFr[];
-extern char kFrogActionInUseFr[];
-extern char kFrogActionSwapFrogsFr[];
-extern char kModeDescChampionFr[];
-extern char kModeDescVsArenaFr[];
-extern char kModeDescSuddenDeathFr[];
-extern char kShopPromptDe[];
-extern char kOptionsBgmVolumeDescDe[];
-extern char kOptionsSfxVolumeDescDe[];
-extern char kChangeReturnPromptDe[];
-extern char kVsRuleTotalScoreDescDe[];
-extern char kVsRuleMostHolesDescDe[];
-extern char kSelectOkReturnPromptDe[];
-extern char kSelectAddRemoveDonePromptDe[];
-extern char kNeedMoreCoinsMsgDe[];
-extern char kInventoryFullMsgDe[];
-extern char kItemActionFeedFrogsDe[];
-extern char kItemActionUseItemsDe[];
-extern char kItemActionRemoveFromListDe[];
-extern char kItemActionSwapItemsDe[];
-extern char kItemActionNoItemDe[];
-extern char kFrogActionInUseDe[];
-extern char kModeDescChampionDe[];
-extern char kModeDescVsArenaDe[];
-extern char kModeDescSuddenDeathDe[];
-extern char kShopPromptIt[];
-extern char kOptionsBgmVolumeDescIt[];
-extern char kOptionsSfxVolumeDescIt[];
-extern char kOptionsRumbleDescIt[];
-extern char kChangeReturnPromptIt[];
-extern char kVsRuleTotalScoreDescIt[];
-extern char kVsRuleMostHolesDescIt[];
-extern char kSelectOkReturnPromptIt[];
-extern char kSelectAddRemoveDonePromptIt[];
-extern char kNeedMoreCoinsMsgIt[];
-extern char kInventoryFullMsgIt[];
-extern char kItemActionFeedFrogsIt[];
-extern char kItemActionUseItemsIt[];
-extern char kItemActionRemoveFromListIt[];
-extern char kItemActionSwapItemsIt[];
-extern char kItemActionNoItemIt[];
-extern char kFrogActionSwapFrogsIt[];
-extern char kModeDescChampionIt[];
-extern char kModeDescVsArenaIt[];
-extern char kModeDescSuddenDeathIt[];
-extern u8 lbl_8029BC90[];
-extern u8 lbl_8029BC98[];
-extern u8 lbl_8029BCA0[];
-extern u8 lbl_8029BCA8[];
-extern u8 lbl_8029BCB0[];
-extern u8 lbl_8029BCB8[];
-extern u8 lbl_8029D5F0[];
-extern u8 lbl_8029D5F8[];
-extern u8 lbl_8029D600[];
-extern u8 lbl_8029D608[];
-extern u8 lbl_8029D610[];
-extern u8 lbl_8029D618[];
-extern u8 lbl_8029D620[];
-extern u8 lbl_8029D628[];
-extern u8 lbl_8029D630[];
-extern u8 lbl_8029D638[];
-extern u8 lbl_8029D640[];
-extern char lbl_8029D648[];
-extern u8 lbl_8029D64C[];
-extern u8 lbl_8029D654[];
-extern u8 lbl_8029D65C[];
-extern u8 lbl_8029D664[];
-extern u8 lbl_8029D668[];
-extern u8 lbl_8029D670[];
-extern u8 lbl_8029D678[];
-extern u8 lbl_8029D680[];
-extern u8 lbl_8029D688[];
-extern u8 lbl_8029D690[];
-extern u8 lbl_8029D698[];
-extern u8 lbl_8029D6A0[];
-extern u8 lbl_8029D6A8[];
-extern u8 lbl_8029D6B0[];
-extern u8 lbl_8029D6B8[];
-extern u8 lbl_8029D6C0[];
-extern u8 lbl_8029D6C8[];
-extern u8 lbl_8029D6D0[];
-extern u8 lbl_8029D6D8[];
-extern u8 lbl_8029D6E0[];
-extern u8 lbl_8029D6E8[];
-extern u8 lbl_8029D6F0[];
-extern u8 lbl_8029D6F8[];
-extern u8 lbl_8029D700[];
-extern u8 lbl_8029D708[];
-extern u8 lbl_8029D710[];
-extern char lbl_8029D718[];
-extern char lbl_8029D720[];
-extern char lbl_8029D728[];
-extern char lbl_8029D730[];
-extern char lbl_8029D734[];
-extern char lbl_8029D738[];
-extern char lbl_8029D740[];
-extern char lbl_8029D744[];
-extern char lbl_8029D748[];
-extern char lbl_8029D74C[];
-extern char lbl_8029D754[];
-extern u8 lbl_8029D75C[];
-extern u8 lbl_8029D764[];
-extern u8 lbl_8029D76C[];
-extern u8 lbl_8029D774[];
-extern u8 lbl_8029D77C[];
-extern u8 lbl_8029D784[];
-extern u8 lbl_8029D78C[];
-extern u8 lbl_8029D794[];
-extern u8 lbl_8029D79C[];
-extern u8 lbl_8029D7A4[];
-extern u8 lbl_8029D7AC[];
-extern u8 lbl_8029D7BC[];
-extern char kItemActionNoItemEn[];
-extern char kFrogActionInUseEn[];
-extern char kFrogActionInUseEs[];
-extern char kItemActionNoItemFr[];
-extern char kFrogActionInUseIt[];
-extern u8 lbl_8029D7E8[];
-extern u8 lbl_8029D7F0[];
-extern u8 lbl_8029D7F8[];
-
 void *lbl_801696EC[6] = {
     (void*)lbl_8016956C,
     (void*)lbl_801695AC,
@@ -790,68 +690,6 @@ void *lbl_801696EC[6] = {
     (void*)lbl_8016966C,
     (void*)lbl_801696AC,
 };
-
-/* Real localized "pick a planet" world name+description table:
- * `lbl_8016977C[6]` (defined further below) is 6 language-slot pointers,
- * each into one of the 6 five-entry sub-arrays immediately below
- * (`lbl_80169704`/`80169718`/`8016972C`/`80169740`/`80169754`/`80169768`),
- * in the same JP/EN/ES/FR/DE/IT order already established by this same
- * file's own `lbl_801696EC[6]` banner-text table (see
- * game/BannerLocalizedText.c's doc comment) - CONFIRMED by literal string
- * content, not guessed. Each 5-entry sub-array is one pointer per WORLD
- * (not per individual course/hole) - confirmed both by there being
- * exactly 5 entries per language here, AND independently by
- * game/NewGameSetup.c's `SeedNewGameRandomOrder`, whose real formula
- * `lbl_8029C15C[i] = (seed % 5) * 8 + slot` proves the game has EXACTLY
- * 5 worlds of 8 courses each (5*8=40, matching `g_levelTable`'s own
- * real 40-entry size exactly).
- *
- * Each string is `<name>\r\r<2-3 line flavor text>\0`. The 5 real English
- * (`lbl_80169718`) world names/blurbs, byte-exact from the retail DOL:
- *   0: "Ribbetopia" - "A planet covered with a forest of palms. Home to
- *      many animal species." (thematically the "green" world - see
- *      game/sweep_data/sweep_data_80167448.c's own `green1..4.db` DVD
- *      filenames at g_stateAssetTable[8..11])
- *   1: "Planet Lavatron" - "A rocky planet with lots of hot lava. It can
- *      be scary. You might run into a ghost." ("fire" world,
- *      `fire1..4.db` at g_stateAssetTable[12..15])
- *   2: "Planet Techtron" - "A planet run by machines. It's full of
- *      buildings and factories." ("city" world, `city1/5/3/4.db` at
- *      g_stateAssetTable[16..19])
- *   3: "Planet Frosticle" - "A snowy, icy planet. It's very slippery - a
- *      tough place to get around." (the "ice" world implied by
- *      `ic_award.db` at g_stateAssetTable[35] alongside `fr_award.db`
- *      (fire)/`ct_award.db` (city)/`sp_award.db` (space) - but its
- *      per-course `.db` DVD filenames were NOT found at the expected
- *      g_stateAssetTable[20..23] slot: those 4 relocation targets
- *      (lbl_8029CC30/38/40/48) are addresses PAST the end of every static
- *      DOL section (checked against the real DOL header's own bss
- *      address+size field, 0x80190FE0+0x3DBD4 = end 0x801CEBB4, well
- *      below 0x8029CC30) - i.e. not compile-time string data at all,
- *      most likely dynamically-allocated runtime/heap addresses; also
- *      independently confirmed as a
- *      real in-game planet by the bestiary text in this same source
- *      file, e.g. "A giant from Planet Frosticle." and "Have you been to
- *      top of Planet Frosticle's mountain?")
- *   4: "Hypnotron" - "A galaxy of stars. You may encounter something
- *      amazing here." ("space" world, `space1..4.db` at
- *      g_stateAssetTable[24..27])
- * The Japanese slot 0 (`lbl_80169704[0]` = `lbl_80144580`) is this
- * project's own earlier-decoded Shift-JIS palm-forest/animal-species
- * planet description - this table confirms it is world index 0
- * (Ribbetopia), matching the English text above almost word-for-word.
- *
- * Real shape: a genuine JAGGED array-of-pointers-to-arrays, NOT a flat
- * `[6][5]` - each of the 6 rows below (`lbl_80169704`..`lbl_80169768`)
- * is its own separately-linked object, and `lbl_8016977C[6]` is a
- * DISTINCT, separately-linked outer object whose 6 elements are real
- * stored addresses of those rows (confirmed via dtk's own relocations
- * against these exact symbols) - collapsing this into one flat `[6][5]`
- * declaration would drop that real outer indirection object and change
- * retail's actual byte layout (see this file's own `g_vsSetupStringTableJapanese`
- * comment below for a real example of a table that LOOKED similarly
- * mergeable by address alone but turned out to need 6 separate symbols
- * for a real reason - always verify, don't assume from shape alone). */
 
 char *lbl_80169704[5] = {
     lbl_80144580,

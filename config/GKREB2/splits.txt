@@ -777,8 +777,15 @@ game/RenderSlotPose.c:
 	.data       start:0x80168768 end:0x801687D8
 	.sdata2     start:0x8029D408 end:0x8029D428
 
-game/sweep_data/sweep_data_80168768.c:
-	.data       start:0x801687D8 end:0x8016A340
+game/UpdateSceneViewPathFollow.c:
+	.text       start:0x8004838C end:0x8004869C
+
+game/SplineCarrier.c:
+	.text       start:0x8004869C end:0x80049D80
+	.data       start:0x801687D8 end:0x80168800
+
+game/sweep_data/sweep_data_80168800.c:
+	.data       start:0x80168800 end:0x8016A340
 
 game/LanguagePreviewStrings.c:
 	.data       start:0x8016A340 end:0x8016A39C
@@ -788,12 +795,6 @@ game/MessageStrings.c:
 
 game/sweep_data/sweep_data_8016A5F8.c:
 	.data       start:0x8016A5F8 end:0x8016A7E8
-
-game/UpdateSceneViewPathFollow.c:
-	.text       start:0x8004838C end:0x8004869C
-
-game/SplineCarrier.c:
-	.text       start:0x8004869C end:0x80049D80
 
 game/AppendActorExtraDataFields.c:
 	.text       start:0x80049D80 end:0x80049ED0
