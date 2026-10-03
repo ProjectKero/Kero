@@ -20,6 +20,7 @@ that breaks link order, and tools/dol_first_diff.py confirms the DOL.
 """
 import os
 import re
+import struct
 import sys
 
 APPLY = '--apply' in sys.argv
@@ -49,6 +50,78 @@ def read(p):
 def write(p, s):
     if APPLY:
         open(p, 'w', encoding='utf-8' if p.endswith(('.txt', '.py')) else 'latin-1', newline='').write(s)
+
+
+size_of = {}
+for line in open('config/GKREB2/symbols.txt', encoding='utf-8'):
+    m = re.match(r'(\S+) = \.\w+:0x[0-9A-Fa-f]+; // .*?size:0x([0-9A-Fa-f]+)', line)
+    if m:
+        size_of[m.group(1)] = int(m.group(2), 16)
+
+
+def dol_bytes(addr, size, dol='orig/GKREB2/sys/main.dol'):
+    d = open(dol, 'rb').read()
+    offs = struct.unpack('>18I', d[:72])
+    addrs = struct.unpack('>18I', d[72:144])
+    sizes = struct.unpack('>18I', d[144:216])
+    for i in range(18):
+        if addrs[i] <= addr < addrs[i] + sizes[i]:
+            return d[offs[i] + addr - addrs[i]:offs[i] + addr - addrs[i] + size]
+    die('0x%08X is not in the DOL' % addr)
+
+
+def f32lit(word):
+    b = struct.pack('>I', word)
+    v = struct.unpack('>f', b)[0]
+    if v == 0:
+        return '-0.0f' if word & 0x80000000 else '0.0f'
+    for p in range(1, 10):
+        s = '%.*g' % (p, v)
+        if struct.pack('>f', float(s)) == b:
+            break
+    return (s if ('.' in s or 'e' in s) else s + '.0') + 'f'
+
+
+# element type -> (size, struct format, how one element is written)
+ELEMENTS = {
+    'TexturedRect': (16, '>8h', lambda v: '{ %s }' % ', '.join(str(x) for x in v)),
+    'Vec': (12, '>3I', lambda v: '{ %s }' % ', '.join(f32lit(x) for x in v)),
+    'f32': (4, '>I', lambda v: f32lit(v[0])),
+    's32': (4, '>i', lambda v: str(v[0])),
+    'u32': (4, '>I', lambda v: '0x%08X' % v[0]),
+    's16': (2, '>h', lambda v: str(v[0])),
+    'u16': (2, '>H', lambda v: '0x%04X' % v[0]),
+    's8': (1, '>b', lambda v: str(v[0])),
+    'u8': (1, '>B', lambda v: '0x%02X' % v[0]),
+}
+
+
+def declared_type(name, unit_text):
+    """(element type, is_array) from the unit's or a header's extern, when the
+    element type is one typed_definition can write."""
+    texts = [unit_text]
+    for dp, _, fs in os.walk('include'):
+        for f in fs:
+            if f.endswith('.h') and os.path.isfile(os.path.join(dp, f)):
+                texts.append(open(os.path.join(dp, f), encoding='latin-1').read())
+    for t in texts:
+        m = re.search(r'^extern\s+(?:const\s+)?(\w+)\s+%s\s*(\[[^\]]*\])?\s*;' % re.escape(name), t, re.M)
+        if m and m.group(1) in ELEMENTS:
+            return m.group(1), bool(m.group(2))
+    return None
+
+
+def typed_definition(name, etype, is_array, addr):
+    size, fmt, write = ELEMENTS[etype]
+    total = size_of.get(name, size)
+    count = total // size
+    raw = dol_bytes(addr, count * size)
+    items = [write(struct.unpack(fmt, raw[i * size:(i + 1) * size])) for i in range(count)]
+    if not is_array and count == 1:
+        return '%s %s = %s;' % (etype, name, items[0])
+    per = 1 if size >= 12 else (4 if size == 4 else 8)
+    rows = ['    ' + ', '.join(items[i:i + per]) + ',' for i in range(0, count, per)]
+    return '%s %s[%d] = {\n%s\n};' % (etype, name, count, '\n'.join(rows))
 
 
 addr_of = {}
@@ -152,6 +225,11 @@ if moved:
     moved = [(a, d) for a, d in moved
              # a definition starts in column 0; an indented `x[3] = ...` is code
              if not re.search(r'^(?!extern\b)\w[^\n;(]*\b%s\s*(?:\[[^\]]*\])*\s*=' % re.escape(d[2]), utext, re.M)]
+    typed = {}
+    for a, d in moved:
+        t = declared_type(d[2], utext)
+        if t:
+            typed[d[2]] = typed_definition(d[2], t[0], t[1], a)
     for a, d in moved:
         # the declaration, plus a trailing comment that wraps onto more lines
         utext = re.sub(r'^extern [^;\n]*\b%s\b[^;\n]*;(?:[ \t]*/\*.*?\*/)?[^\n]*\n' % re.escape(d[2]), '', utext,
@@ -165,7 +243,7 @@ if moved:
     doc = utext.rfind('/**', 0, at)
     if doc != -1 and '*/' in utext[doc:at] and not utext[utext.index('*/', doc) + 2:at].strip():
         at = doc
-    block = '\n\n'.join('\n'.join(lines[f:l + 1]) for a, (f, l, n) in moved) + '\n\n'
+    block = '\n\n'.join(typed.get(n) or '\n'.join(lines[f:l + 1]) for a, (f, l, n) in moved) + '\n\n'
     utext = utext[:at] + block + utext[at:]
     print('moves %s into %s' % (', '.join(d[2] for a, d in moved), upath))
     write(upath, utext.replace('\n', unl))
