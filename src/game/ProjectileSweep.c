@@ -84,7 +84,7 @@
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 89.37% (fuzzy)
+ * @note Match: 89.38% (fuzzy)
  *
  * User-confirmed real visual identity (2026-09-06): this draws the rainbow
  * shot-AIMING preview ribbon - visible only while actively aiming a shot,
@@ -208,15 +208,15 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             SetTevOrder(0, 0xFF, 0xFF, 4);
             FlushChannelState();
 
+            params.v[0] = sweep->ribbonHue;
+            params.v[1] = 1.0f;
+            params.v[2] = 1.0f;
+            params.v[3] = 0.0f;
             fadeStep = 0.25f / (f32) count; /* real single fdivs, computed once after the setup calls */
             fadeFrac = 0.25f;
-            params.v[0] = sweep->ribbonHue;
-            params.v[1] = 1.0f; /* 1.0f */
-            params.v[2] = 1.0f; /* 1.0f */
-            params.v[3] = 0.0f; /* 0.0f */
             alphaScale = 255.0f;
             tStep = 0.005f;
-            zero = 0.0f; /* 0.0f */
+            zero = 0.0f;
 
             /* These 4 constants are read on EVERY vertex but never change -
              * retail loads each ONCE here (persisting in a callee-saved FPR
@@ -350,7 +350,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                 {
                     f32 t = params.v[0] - tStep;
                     if (t < zero) {
-                        t += 1.0f; /* 1.0f */
+                        t += 1.0f;
                     }
                     params.v[0] = t;
                 }
