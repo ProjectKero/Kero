@@ -1140,7 +1140,7 @@ game/ActorCode21.c:
 	.sdata2     start:0x8029DC68 end:0x8029DC90
 
 game/sweep_data/sweep_data_8016B698.c:
-	.data       start:0x8016B698 end:0x8016BC20
+	.data       start:0x8016B698 end:0x8016B738
 
 game/DrawTimedShapeNode.c:
 	.text       start:0x80063330 end:0x800638D4
@@ -1155,7 +1155,11 @@ game/LayoutGlyphCells.c:
 
 game/Shop.c:
 	.text       start:0x80063D0C end:0x80066AFC
+	.data       start:0x8016B738 end:0x8016BBF0
 	.sdata2     start:0x8029DCD0 end:0x8029DDD8
+
+game/sweep_data/sweep_data_8016BBF0.c:
+	.data       start:0x8016BBF0 end:0x8016BC20
 
 game/DrawLevelTickQuad.c:
 	.text       start:0x80066AFC end:0x80066D40

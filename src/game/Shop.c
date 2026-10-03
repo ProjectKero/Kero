@@ -58,6 +58,102 @@
 #include "game/Color4f.h"
 #include "game/MathConstants.h"
 
+/* Where the shop camera looks for each of the three tabs. */
+Vec g_shopTabCameraTargets[3] = {
+    { 0.303439975f, 0.710000038f, -0.0700000003f },
+    { 0.473439962f, 0.75f, -0.0500000007f },
+    { 0.613439918f, 0.710000038f, -0.150000006f },
+};
+
+/* TexturedRect[0x35]: REAL, independently confirmed via already-decompiled
+ * project source - game/DrawShopGlowPanelsAndReadouts.c, game/ShopGridBadgeDraw.c and
+ * game/ShopStateUpdate.c all declare
+ * `extern TexturedRect lbl_8016B75C[0x35];` and index it directly
+ * (`&lbl_8016B75C[i]`) as a shop-screen icon/digit atlas table. Not a
+ * disasm re-derivation - this is the real, already-landed type.
+ */
+TexturedRect lbl_8016B75C[0x35] = {
+    { 0, 0, 128, 64, 4352, 9472, 8448, 11520 },
+    { 0, 0, 216, 48, 0, 0, 6912, 1536 },
+    { 0, 0, 216, 48, 0, 1536, 6912, 3072 },
+    { 0, 0, 216, 48, 6912, 0, 13824, 1536 },
+    { 0, 0, 216, 48, 6912, 1536, 13824, 3072 },
+    { 0, 0, 360, 72, 0, 4608, 11520, 6912 },
+    { 0, 0, 360, 72, 0, 6912, 11520, 9216 },
+    { 0, 0, 64, 72, 11520, 4608, 13568, 6912 },
+    { 0, 0, 8, 72, 13568, 4608, 13824, 6912 },
+    { 0, 0, 40, 72, 13824, 4608, 15104, 6912 },
+    { 0, 0, 64, 72, 11520, 6912, 13568, 9216 },
+    { 0, 0, 8, 72, 13568, 6912, 13824, 9216 },
+    { 0, 0, 40, 72, 13824, 6912, 15104, 9216 },
+    { 0, 0, 272, 40, 0, 11776, 8704, 13056 },
+    { 0, 0, 32, 32, 13824, 2816, 14848, 3840 },
+    { 0, 0, 128, 80, 0, 9216, 4096, 11776 },
+    { 0, 0, 80, 40, 8704, 9216, 11264, 10496 },
+    { 0, 0, 80, 40, 11264, 9216, 13824, 10496 },
+    { 0, 0, 80, 40, 8704, 10496, 11264, 11776 },
+    { 0, 0, 80, 40, 11264, 10496, 13824, 11776 },
+    { 0, 0, 216, 48, 0, 3072, 6912, 4608 },
+    { 0, 0, 216, 48, 6912, 3072, 13824, 4608 },
+    { 0, 0, 32, 88, 13824, 0, 14848, 2816 },
+    { 0, 0, 8, 88, 14848, 0, 15104, 2816 },
+    { 0, 0, 32, 88, 15104, 0, 16128, 2816 },
+    { 0, 0, 16, 24, 8704, 11776, 9216, 12544 },
+    { 0, 0, 16, 24, 9216, 11776, 9728, 12544 },
+    { 0, 0, 16, 24, 9728, 11776, 10240, 12544 },
+    { 0, 0, 16, 24, 10240, 11776, 10752, 12544 },
+    { 0, 0, 16, 24, 10752, 11776, 11264, 12544 },
+    { 0, 0, 16, 24, 11264, 11776, 11776, 12544 },
+    { 0, 0, 16, 24, 11776, 11776, 12288, 12544 },
+    { 0, 0, 16, 24, 12288, 11776, 12800, 12544 },
+    { 0, 0, 16, 24, 12800, 11776, 13312, 12544 },
+    { 0, 0, 16, 24, 13312, 11776, 13824, 12544 },
+    { 0, 0, 48, 48, 0, 13056, 1536, 14592 },
+    { 0, 0, 48, 48, 1536, 13056, 3072, 14592 },
+    { 0, 0, 48, 48, 3072, 13056, 4608, 14592 },
+    { 0, 0, 48, 48, 4608, 13056, 6144, 14592 },
+    { 0, 0, 48, 48, 6144, 13056, 7680, 14592 },
+    { 0, 0, 48, 48, 7680, 13056, 9216, 14592 },
+    { 0, 0, 48, 48, 9216, 13056, 10752, 14592 },
+    { 0, 0, 48, 48, 10752, 13056, 12288, 14592 },
+    { 0, 0, 48, 48, 12288, 13056, 13824, 14592 },
+    { 0, 0, 48, 48, 0, 14592, 1536, 16128 },
+    { 0, 0, 48, 48, 1536, 14592, 3072, 16128 },
+    { 0, 0, 48, 48, 3072, 14592, 4608, 16128 },
+    { 0, 0, 48, 48, 4608, 14592, 6144, 16128 },
+    { 0, 0, 48, 48, 6144, 14592, 7680, 16128 },
+    { 0, 0, 48, 48, 7680, 14592, 9216, 16128 },
+    { 0, 0, 48, 48, 9216, 14592, 10752, 16128 },
+    { 0, 0, 48, 48, 10752, 14592, 12288, 16128 },
+    { 0, 0, 48, 48, 12288, 14592, 13824, 16128 },
+};
+
+/* TexturedRect[0x12]: REAL, independently confirmed via already-decompiled
+ * project source - game/DrawShopGlowPanelsAndReadouts.c declares
+ * `extern TexturedRect lbl_8016BAAC[0x12];` and indexes it directly
+ * (`&lbl_8016BAAC[i]`) for the shop screen's panel/border quads.
+ */
+TexturedRect lbl_8016BAAC[0x12] = {
+    { 0, 0, 32, 56, 0, 5120, 1024, 8704 },
+    { 0, 0, 8, 56, 1024, 5120, 1280, 8704 },
+    { 0, 0, 32, 56, 1280, 5120, 2304, 8704 },
+    { 0, 0, 32, 80, 0, 0, 1024, 5120 },
+    { 0, 0, 8, 80, 1024, 0, 1280, 5120 },
+    { 0, 0, 32, 80, 1280, 0, 2304, 5120 },
+    { 0, 0, 32, 96, 2304, 0, 3328, 6144 },
+    { 0, 0, 8, 96, 3328, 0, 3584, 6144 },
+    { 0, 0, 32, 96, 3584, 0, 4608, 6144 },
+    { 0, 0, 32, 88, 4608, 0, 5632, 5632 },
+    { 0, 0, 8, 88, 5632, 0, 5888, 5632 },
+    { 0, 0, 32, 88, 5888, 0, 6912, 5632 },
+    { 0, 0, 280, 48, 6912, 0, 15872, 3072 },
+    { 0, 0, 40, 40, 5120, 6144, 6400, 8704 },
+    { 0, 0, 80, 40, 6912, 3072, 9472, 5632 },
+    { 0, 0, 80, 40, 9728, 3072, 12288, 5632 },
+    { 0, 0, 80, 40, 12544, 3072, 15104, 5632 },
+    { 0, 0, 80, 40, 2304, 6144, 4864, 8704 },
+};
+
 /**
  * @note Address: 0x80063D0C
  * @note Size: 0x278
@@ -340,7 +436,7 @@ void UpdateShopState(s32 arg) {
  *    transcription: a prior scalar port blended a bogus 4TH field
  *    (renderCtx+0x44, sourced from target+0xC) that doesn't exist -
  *    retail's real Vec3 blend only ever touches renderCtx+0x38/+0x3C/
- *    +0x40 against `lbl_8016B738`'s own real 3-float (0xC-byte) per-tab
+ *    +0x40 against `g_shopTabCameraTargets`'s own real 3-float (0xC-byte) per-tab
  *    record; `target+0xC` was actually reading/writing the NEXT tab's
  *    own first field. See the blend's own inline comment for the full
  *    writeup.
@@ -491,7 +587,6 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
      * [itemId+10]'s value is itself a render-slot handle/pointer (cast to
      * `void *` below), later dereferenced for ITS OWN +0x3C field - see
      * `anchor` below. */
-    extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records */
 
 
     s32 playerIndex;
@@ -1124,16 +1219,16 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
          * full size), so the removed 4th line was actually reading/
          * writing the FIRST field of the NEXT tab's own record, not a
          * real 4th component of this one. This also matches
-         * lbl_8016B738's own already-documented "3 x 0xC-byte per-tab
+         * g_shopTabCameraTargets's own already-documented "3 x 0xC-byte per-tab
          * camera-target records" comment (3 f32 = 0xC bytes each, no 4th
          * field). */
         {
             void *renderCtx = M2C_FIELD(arg0, void **, 0x700);
-            u8 *target = lbl_8016B738 + M2C_FIELD(arg0, u8 *, 1) * 0xC;
+            Vec *target = &g_shopTabCameraTargets[M2C_FIELD(arg0, u8 *, 1)];
 
             {
                 register u8 *rc = renderCtx;
-                register u8 *tgt = target;
+                register Vec *tgt = target;
                 register f32 factor = 0.4f;
                 register f32 p0, p1, d0, d1;
                 asm {
@@ -1552,7 +1647,7 @@ void DrawShopGridBadges(void *ctx) {
  * `saveSlot+0x19..0x1D` into `ctx+0x318..0x31C` (counting non-zero
  * entries into `ctx+0x31D`), inits the camera-target 3x3 matrix at
  * `ctx+0x38` to identity, seeds `ctx->0x700`'s own camera-target fields
- * from `lbl_8016B738[1]` (the SAME per-tab table game/ShopMenuGrid.c's
+ * from `g_shopTabCameraTargets[1]` (the SAME per-tab table game/ShopMenuGrid.c's
  * own tail block blends toward every frame - this seeds tab 1's target
  * as the initial value, since `ctx->1` = 1 here), and finally starts a
  * fade from opaque to transparent black on g_screenFadeOverlay before
@@ -1606,7 +1701,6 @@ void DrawShopGridBadges(void *ctx) {
  */
 void InitShopState(void) {
     extern void *lbl_8029C0D0;
-    extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
 
 /* real 0-arg signature, TRUE 100% elsewhere - see game/DvdReadMode.c. This call site loads `1.0f` into f1 right before the `bl`, but the real function never reads it - same class of dead-argument m2c misattribution as elsewhere in this file. */
     /* real signature: game/StoreFontAtlasFieldGlobal.h */
@@ -1752,11 +1846,8 @@ void InitShopState(void) {
 
     {
         u8 tab = M2C_FIELD(ctx, u8 *, 1);
-        u8 *tabRecord = lbl_8016B738 + tab * 0xC;
 
-        M2C_FIELD(renderCtx, s32 *, 0x38) = M2C_FIELD(tabRecord, s32 *, 0);
-        M2C_FIELD(renderCtx, s32 *, 0x3C) = M2C_FIELD(tabRecord, s32 *, 4);
-        M2C_FIELD(renderCtx, s32 *, 0x40) = M2C_FIELD(tabRecord, s32 *, 8);
+        *(Vec *) ((u8 *) renderCtx + 0x38) = g_shopTabCameraTargets[tab];
     }
 
     M2C_FIELD(ctx, s32 *, 0x34) = 0;
