@@ -1128,7 +1128,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 /**
  * @note Address: 0x8001267C
  * @note Size: 0x27C
- * @note Match: 97.25% (fuzzy)
+ * @note Match: 97.28% (fuzzy)
  *
  * Ground/ledge-probe search helper - see include/game/ProbePathGroundAhead.h's own
  * comment for the real signature derivation. `obj->0x110` owns the same
@@ -1208,7 +1208,7 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
                     continue;
                 }
 
-                return ((probe.node->flags & 0x00200000) != 0) + 1;
+                return ((probe.node->flags & 0x800) != 0) + 1;
             }
             case 2: {
                 if (hitOut != NULL) {
@@ -5998,7 +5998,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 93.19% (fuzzy)
+ * @note Match: 93.96% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -6222,7 +6222,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 }
 
                 if (!skip) {
-                    if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x104) {
+                    if ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4) {
                         arg1->supportNode = (Actor *) hitNode;
 
                         {
@@ -6286,7 +6286,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
             if (hitNode != NULL) {
                 arg1->supportNode = (Actor *) hitNode;
 
-                if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x400000) {
+                if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x100) {
                     MotionSweep *track = arg1->sweep;
                     u16 cursor = track->pathCursor;
                     u16 count = track->pathCount;
@@ -6337,7 +6337,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                     }
                 }
 
-                if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) {
+                if ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200004) == 4) {
                     switch (ProbePathGroundAhead(arg0, arg1, 0x18, &sp64, 0)) {
                     case 1:
                         FireActorMovementEvent(arg0, 0xE);

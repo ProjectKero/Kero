@@ -278,7 +278,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80053D78
  * @note Size: 0x268
- * @note Match: 92.22% (fuzzy)
+ * @note Match: 93.00% (fuzzy)
  *
  * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
@@ -303,13 +303,13 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
  * shrinking-oscillation rotation angle from 2 nested `SinPoly` calls and
  * builds a rotation matrix (`AxisAngleToMtx44`) around the axis cached
  * at `extra->0x28`, applying it to `self->0x44` (a basis) into
- * `extra->0x6c`, then sets `self`'s own flags bit `0x800`. If
+ * `extra->0x6c`, then sets `self`'s own flags bit `0x08000000`. If
  * `extra->0x36` bit 0 is (still) set, additionally builds a
  * rotate-about-`self`'s-own-position matrix (translate by `-self->pos`,
  * apply the axis-angle matrix, translate back by `+self->pos`) and
  * applies it to the linked actor's own position (`TransformPoint`) and
  * basis (`RotateVectors` into its own `+0x90`), setting its own flags
- * bit `0x800` too.
+ * bit `0x08000000` too.
  *
  * Finishes by advancing `extra->0x20` by `a->0x4` (delta time) unless
  * the early-exit (timer threshold) path already returned.
@@ -369,7 +369,7 @@ s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
 
         AxisAngleToMtx44(axisMtx.m, (Vec *) (rec + 0x28), rotAngle);
         RotateVectors(axisMtx.m, (u8 *) self + 0x44, rec + 0x6c, 3);
-        self->flags |= 0x800;
+        self->flags |= 0x08000000;
 
         if (*(u16 *) (rec + 0x36) & 1) {
             AlignedMtx44 negTranslate;
@@ -391,7 +391,7 @@ s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
 
             TransformPoint(&linked->pos.x, rec + 0xb4, negTranslate.m);
             RotateVectors(negTranslate.m, (u8 *) linked + 0x44, rec + 0x90, 3);
-            linked->flags |= 0x800;
+            linked->flags |= 0x08000000;
         }
     }
 
