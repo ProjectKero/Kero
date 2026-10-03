@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, s32 keepView, f32 radius, f32 angle, f32 height, f32 lift, f32 blend);
+void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radius, f32 angle, f32 height, f32 lift, f32 blend, s32 keepView);
 
 #endif
