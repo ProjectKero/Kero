@@ -91,6 +91,7 @@ static inline void BuildNodeFrame(f32 m[16], Actor *node) {
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
+ * @note Match: 96.72% (fuzzy)
  *
  * The per-frame callback of scripted-motion nodes (treeState 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
@@ -272,15 +273,14 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
             Quaternion step;
             Quaternion turned;
             Mtx44 mtx;
-            Quaternion *last = &state->u.turn.last;
-
+    
             QuatSlerp(&step, &state->u.turn.from, &state->u.turn.to, progress);
             NormalizeQuat(&step, &step);
-            last->x = -last->x;
-            last->y = -last->y;
-            last->z = -last->z;
-            QuatMultiply(&turned, &step, last);
-            *last = step;
+            state->u.turn.last.x = -state->u.turn.last.x;
+            state->u.turn.last.y = -state->u.turn.last.y;
+            state->u.turn.last.z = -state->u.turn.last.z;
+            QuatMultiply(&turned, &step, &state->u.turn.last);
+            state->u.turn.last = step;
             QuatToMtx44(mtx, &turned);
             if (state->flags & MOTION_FLAG_LOCAL) {
                 Vec *direction = &((LocalMotionTarget *) state->target)->direction;
