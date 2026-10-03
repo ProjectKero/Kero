@@ -780,7 +780,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             }
             if (view->status == 3) {
                 StartArcChaseCamera(view, &ctx_->sweep, 1);
-                SetArcChaseGoals(view, ctx + 0x300);
+                SetArcChaseGoals(view, &ctx_->sweep);
             }
         }
     }
@@ -1283,7 +1283,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 view = ActivateSceneView(scene, 2);
                 StartArcChaseCamera(view, &level->sweep, 1);
-                SetArcChaseGoals(view, ctx + 0x300);
+                SetArcChaseGoals(view, &level->sweep);
             }
         } else if (mask & 0x100) {
             if (view != &scene->views[0]) {
@@ -1309,7 +1309,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
         view = ActivateSceneView(scene, 2);
         StartArcChaseCamera(view, &level->sweep, 0);
-        SetArcChaseGoals(view, ctx + 0x300);
+        SetArcChaseGoals(view, &level->sweep);
         SlideShotHud(&level->shot, 0);
     }
 
@@ -1323,7 +1323,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 if (view->arcProgress < kRoundDataField0x3CZero) {
                     view->arcProgress = kRoundDataField0x3CZero;
                 }
-                SetArcChaseGoals(view, ctx + 0x300);
+                SetArcChaseGoals(view, &level->sweep);
             }
         }
     } else {

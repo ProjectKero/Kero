@@ -2889,7 +2889,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             }
             if (view->status == 3) {
                 StartArcChaseCamera(view, &ctx_->sweep, 1);
-                SetArcChaseGoals(view, ctx + 0x300);
+                SetArcChaseGoals(view, &ctx_->sweep);
             }
         }
     }
@@ -3773,7 +3773,7 @@ tilt_check : {
         memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
         marker = ActivateSceneView(scene, 2);
         StartArcChaseCamera(marker, &level->sweep, 0);
-        SetArcChaseGoals(marker, ctx + 0x300);
+        SetArcChaseGoals(marker, &level->sweep);
         SlideShotHud(&level->shot, 0);
     }
 
@@ -3786,7 +3786,7 @@ tilt_check : {
             if (marker->arcProgress < 0.0f) {
                 marker->arcProgress = (f32) 0.0f;
             }
-            SetArcChaseGoals(marker, ctx + 0x300);
+            SetArcChaseGoals(marker, &level->sweep);
         }
     } else {
         Vec candidate;
