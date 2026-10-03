@@ -3113,7 +3113,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 92.62% (fuzzy)
+ * @note Match: 93.68% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 3 - Champion mode's real "SWING" phase,
  a LevelPhaseHandler like every slot of that table. `pad` is never read,
@@ -3189,54 +3189,46 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * analogous case does not touch - both differences cross-checked directly
  * against ground-truth disasm, not guessed.
  *
- * Confirmed via m2c plus full ground-truth disasm
- * cross-check of every M2C_ERROR spot (both `cror` combines, 1 fabsf gate,
- * 3 paired-single delta/ComputeDistance3D-shaped islands, the dot-product
- * fold, the cross-product axis block) and every callee whose real arg
- * count/type disagreed with m2c's own guess, cross-checked against this
- * project's own already-confirmed headers where one existed (10+ real
- * call-argument fixes total). `ctx`/`rec`/`anim`/`actor`'s own real struct
- * shapes kept as raw M2C_FIELD offset casts, not independently confirmed -
- * matching this cluster's own established convention. NonMatching first
- * pass - not chased to byte parity given the size of this function, per
- * this project's own established convention for this dispatch-table
- * cluster.
+ * The 0x80000000 level flag clears once the level's field47D is 0 (an
+ * earlier cut read it from the frog actor instead).
+ *
+ * NonMatching: register numbering, and a frame 0x10 bytes larger than
+ * retail's.
  */
 s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
-    void *actor = g_scene->activeView;
+    SceneView *view = g_scene->activeView;
     PlayerState *rec = &level->playerStates[level->activePlayer];
-    void *anim = rec->frog;
-    void *child1 = rec->parts[0];
-    void *childB = rec->catapult;
+    Actor *frog = rec->frog;
+    Actor *child1 = rec->parts[0];
+    Actor *childB = rec->catapult;
 
     if ((u8) level->phaseFrames == 0) {
         s32 kind;
         u16 soundEvent;
 
-        M2C_FIELD(ctx, Vec *, 0x780) = ((Actor *) anim)->pos;
-        M2C_FIELD(ctx, Vec *, 0x78C) = ((Actor *) anim)->rot[0];
-        M2C_FIELD(ctx, Vec *, 0x798) = ((Actor *) anim)->rot[1];
-        M2C_FIELD(ctx, Vec *, 0x7A4) = ((Actor *) anim)->rot[2];
+        level->swingStartPos = frog->pos;
+        level->swingStartRot[0] = frog->rot[0];
+        level->swingStartRot[1] = frog->rot[1];
+        level->swingStartRot[2] = frog->rot[2];
 
         /* NOT present in game/DispatchAttractModeAimReaction.c's own analogous block - a
          * real, confirmed extra reset on this slot only. */
-        M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x114) = 0;
+        ((RenderSlotExtraData *) frog->extraData)->markerSfx = 0;
 
-        SetupVec3AddPairedSingle(actor, anim, 0.0f, 1.0f, 0.0f);
-        M2C_FIELD(actor, u8 *, 0x2F0) = 4U;
+        SetupVec3AddPairedSingle(view, frog, 0.0f, 1.0f, 0.0f);
+        view->status = 4U;
 
         if (level->flags & 1) {
             SetCharacterReaction(rec, 5);
             kind = 6;
-            StartWalkerSweep((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
+            StartWalkerSweep(frog, &level->sweep, (u8 *) level + 0x460);
             soundEvent = 0x12E;
         } else if (level->shotPower < 0.25f) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
             level->flags |= 0x80;
             SetCharacterReaction(rec, 4);
             kind = 4;
-            StartRandomLob((Actor *) anim, (MotionSweep *) (ctx + 0x300));
+            StartRandomLob(frog, &level->sweep);
             soundEvent = 0x12F;
         } else {
             f32 threshold = 0.98f;
@@ -3248,7 +3240,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
              * `cror eq,gt,eq` (confirmed at 0x8000A2E8/0x8000A2F4), m2c's
              * own raw output mis-renders this combined-bits idiom as
              * `==`. */
-            if ((M2C_FIELD(ctx, f32 *, 0x300) >= M2C_FIELD(ctx, f32 *, 0x304)) &&
+            if ((level->sweep.speed >= level->sweep.maxSpeed) &&
                 (level->shotPower >= threshold)) {
                 /* THE REAL "POWERED-UP" POWER THRESHOLD: power >= 0.98
                  * (or >= 0.95 for the ctx->29C == 8 costume variant). */
@@ -3262,45 +3254,45 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 kind = 2;
                 soundEvent = 0x12E;
             }
-            StartWalkerSweepUnscaled((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
+            StartWalkerSweepUnscaled(frog, &level->sweep, (u8 *) level + 0x460);
         }
 
         {
             s16 *row = lbl_801693F4[rec->character];
             SetActorExtraDataFields0x114And0x7E(child1, row[kind], row[kind + 1]);
         }
-        PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 100.0f);
+        PlaySfxAtPositionB(soundEvent, &child1->pos, 100.0f);
         level->flags &= 0xFFFFFFE3;
-        M2C_FIELD(ctx, s8 *, 0x779) = 0;
+        level->field779 = 0;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     {
         Vec delta;
 
-        SubVec(&delta, &level->aimTarget, &((Actor *) anim)->pos);
-        *(f32 *) (ctx + (level->activePlayer * 0xA0) + 0x80) = ComputeDistance3D(&delta.x);
+        SubVec(&delta, &level->aimTarget, &frog->pos);
+        rec->targetDistance = ComputeDistance3D(&delta.x);
     }
 
     if (level->flags & 0x20) {
-        if ((u8) M2C_FIELD(ctx, u8 *, 0x778) != 3) {
-            M2C_FIELD(ctx, u8 *, 0x778) = 3U;
-            M2C_FIELD(ctx, f32 *, 0x8608) = (f32) 0.0f;
+        if (level->field778 != 3) {
+            level->field778 = 3U;
+            level->field8608 = (f32) 0.0f;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
-        if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&
-            (((M2C_FIELD(ctx, f32 *, 0x8608) = (f32) (M2C_FIELD(ctx, f32 *, 0x8608) + dt)), (M2C_FIELD(ctx, f32 *, 0x8608) > 3.0f)) ||
-             (IsScaleRecordFinished(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 0))) {
+        if (((u8) ((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
+            (((level->field8608 = (f32) (level->field8608 + dt)), (level->field8608 > 3.0f)) ||
+             (IsScaleRecordFinished(level->scaleRecord) != 0))) {
             fn_8004F678();
             return 4;
         }
     }
 
     if (level->flags & 0x200) {
-        u8 animState = M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A);
+        u8 animState = ((RenderSlotExtraData *) frog->extraData)->pose;
         if (!((s32) animState < 4 || ((s32) animState >= 5 && (s32) animState < 7))) {
             level->flags &= 0xFFFFFDFF;
         }
@@ -3308,7 +3300,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     {
         s32 flags = (s32) level->flags;
-        if ((flags & 0x80000000) && ((s32) M2C_FIELD(anim, s8 *, 0x47D) == 0)) {
+        if ((flags & 0x80000000) && (level->field47D == 0)) {
             level->flags = (s32) (flags & 0x7FFFFFFF);
         }
     }
@@ -3316,38 +3308,38 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     {
         s32 flags = (s32) level->flags;
         if (!(flags & 0x400)) {
-            if ((flags & 0x02000000) && ((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 0x1E)) {
-                f32 prev = M2C_FIELD(actor, f32 *, 0x33C);
+            if ((flags & 0x02000000) && ((u8) ((RenderSlotExtraData *) frog->extraData)->pose != 0x1E)) {
+                f32 prev = view->unk33C;
                 /* Real fabsf() gate - m2c cannot decode `ps_abs`, its raw
                  * output rendered this as a plain (wrong) `>` comparison
                  * missing the absolute value entirely. */
-                f32 diff = M2C_FIELD(ctx, f32 *, 0x8614) - prev;
+                f32 diff = level->field8614 - prev;
                 if (fabsf(diff) > 0.05f) {
-                    M2C_FIELD(actor, f32 *, 0x33C) = (f32) ((0.125f * diff) + prev);
+                    view->unk33C = (f32) ((0.125f * diff) + prev);
                 } else {
                     level->flags &= 0xFDFFFFFF;
                 }
             }
 
             {
-                u8 animState = M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A);
+                u8 animState = ((RenderSlotExtraData *) frog->extraData)->pose;
                 switch (animState) {
                 case 1:
                     if (IsModelAnimPastMarker(child1) == 1) {
-                        M2C_FIELD(ctx, void **, 0x7B0) = Z_Malloc(0x1000U);
+                        level->snapshots = Z_Malloc(0x1000U);
                         level->snapshotCount = 0;
                         level->snapshotHead = 0;
-                        M2C_FIELD(ctx, void **, 0x294) = anim;
+                        level->player = frog;
                         SetTargetIdAndFlag(childB, 1);
                         if (level->flags & 1) {
-                            FireActorMovementEvent(anim, 3);
-                            PlaySfxAtPositionB(0x144U, (u8 *) childB + 0x38, 100.0f);
+                            FireActorMovementEvent(frog, 3);
+                            PlaySfxAtPositionB(0x144U, &childB->pos, 100.0f);
                             if ((s8) rec->padSlotIndex >= 0) {
                                 InitRumbleChannelPattern(g_padRumbleChannels, (s8) rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                             }
                         } else {
-                            FireActorMovementEvent(anim, 2);
-                            PlaySfxAtPositionB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 100.0f);
+                            FireActorMovementEvent(frog, 2);
+                            PlaySfxAtPositionB(lbl_801647A4[((RenderSlotExtraData *) frog->extraData)->modelKind], &childB->pos, 100.0f);
                             if ((s8) rec->padSlotIndex >= 0) {
                                 s32 flags2 = (s32) level->flags;
                                 if (flags2 & 0x80) {
@@ -3359,18 +3351,18 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                                 }
                             }
                         }
-                        SetSlotModeFlag(ctx + 0x460, 0);
+                        SetSlotModeFlag((u8 *) level + 0x460, 0);
                     }
                     return -1;
 
                 case 6:
-                    if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 1) {
-                        StartSceneViewFollow(actor, anim, 1);
+                    if (view->status != 1) {
+                        StartSceneViewFollow(view, frog, 1);
                     } else {
                         s32 flags3 = (s32) level->flags;
                         if (flags3 & 0x20) {
-                            if ((u8) M2C_FIELD(ctx, u8 *, 0x778) != 3) {
-                                M2C_FIELD(ctx, u8 *, 0x778) = 3U;
+                            if (level->field778 != 3) {
+                                level->field778 = 3U;
                                 {
                                     /* Real disasm re-reads `g_levelData`
                                      * fresh from its own global (rather
@@ -3394,57 +3386,57 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         } else {
                             if (!(flags3 & 0x200)) {
                                 level->flags = (s32) (flags3 | 0x200);
-                                M2C_FIELD(ctx, f32 *, 0x8610) = (f32) 0.0f;
+                                level->field8610 = (f32) 0.0f;
                             } else {
-                                f32 t = M2C_FIELD(ctx, f32 *, 0x8610);
+                                f32 t = level->field8610;
                                 if (t < 1.0f) {
                                     t = (2.0f * dt) + t;
                                     if (t > 1.0f) {
                                         t = 1.0f;
                                     }
-                                    M2C_FIELD(ctx, f32 *, 0x8610) = t;
+                                    level->field8610 = t;
                                 }
                             }
                             {
-                                f32 trailFade1 = M2C_FIELD(actor, f32 *, 0x33C);
+                                f32 trailFade1 = view->unk33C;
                                 if (trailFade1 > 1.75f) {
-                                    M2C_FIELD(actor, f32 *, 0x33C) = (f32) (trailFade1 - 0.1f);
+                                    view->unk33C = (f32) (trailFade1 - 0.1f);
                                 }
                             }
                             {
-                                f32 trailFade2 = M2C_FIELD(actor, f32 *, 0x334);
+                                f32 trailFade2 = view->unk334;
                                 if (trailFade2 > -0.7853982f) {
-                                    M2C_FIELD(actor, f32 *, 0x334) = (f32) (trailFade2 - 0.017453292f);
+                                    view->unk334 = (f32) (trailFade2 - 0.017453292f);
                                 }
                             }
 
                             {
-                                /* Turns `actor` about `anim`'s origin toward `anim`'s facing,
+                                /* Turns `view` about `frog`'s origin toward `frog`'s facing,
                                 * or snaps it one facing-step ahead when it is already at the
                                 * origin (a check DispatchAttractModeAimReaction lacks). */
                                 Vec delta;
                                 Vec dir;
 
-                                dir.x = M2C_FIELD(anim, f32 *, 0x5C);
+                                dir.x = frog->rot[2].x;
                                 dir.y = 0.0f;
-                                dir.z = M2C_FIELD(anim, f32 *, 0x64);
+                                dir.z = frog->rot[2].z;
                                 NormalizeVec3(&dir);
 
-                                if (ComputeNormalizedXZDelta(&delta, (Vec *) ((u8 *) anim + 0x38), (Vec *) actor) <= 1e-07f) {
-                                    AddVec((Vec *) actor, &dir, (Vec *) ((u8 *) anim + 0x38));
+                                if (ComputeNormalizedXZDelta(&delta, &frog->pos, &view->camera.eye) <= 1e-07f) {
+                                    AddVec(&view->camera.eye, &dir, &frog->pos);
                                 } else {
                                     f32 dot = DotVec(&delta, &dir);
 
                                     if (dot < 0.9848077f) {
-                                        Mtx44 rotMtx;
+                                        AlignedMtx44 rotMtx;
                                         Vec offset;
 
                                         CrossVec(&delta, &dir, &delta);
                                         NormalizeVec3(&delta);
-                                        AxisAngleToMtx44(rotMtx, &delta, GetReflectionAngle(dot) * 0.0625f);
-                                        SubVec(&offset, (Vec *) actor, (Vec *) ((u8 *) anim + 0x38));
-                                        RotatePoint(&offset, &offset, rotMtx);
-                                        AddVec((Vec *) actor, (Vec *) ((u8 *) anim + 0x38), &offset);
+                                        AxisAngleToMtx44(rotMtx.m, &delta, GetReflectionAngle(dot) * 0.0625f);
+                                        SubVec(&offset, &view->camera.eye, &frog->pos);
+                                        RotatePoint(&offset, &offset, rotMtx.m);
+                                        AddVec(&view->camera.eye, &frog->pos, &offset);
                                     }
                                 }
                             }
@@ -3454,8 +3446,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
                 case 19:
                 case 24:
-                    if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 0x11) {
-                        fn_800BCBF8((s32) actor, (s32) anim);
+                    if (view->status != 0x11) {
+                        fn_800BCBF8((s32) view, (s32) frog);
                     }
                     return -1;
 
@@ -3467,7 +3459,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     s32 flags4 = (s32) level->flags;
                     if (!(flags4 & 4)) {
                         level->flags = (s32) (flags4 | 4);
-                        StartSceneViewFollow(actor, anim, 1);
+                        StartSceneViewFollow(view, frog, 1);
                     }
                     return -1;
                 }
@@ -3477,14 +3469,14 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     if (!(flags5 & 0x10)) {
                         Vec pos;
                         s32 rank;
-                        pos.x = M2C_FIELD(anim, f32 *, 0x38);
-                        pos.y = M2C_FIELD(anim, f32 *, 0x3C);
-                        pos.z = M2C_FIELD(anim, f32 *, 0x40);
+                        pos.x = frog->pos.x;
+                        pos.y = frog->pos.y;
+                        pos.z = frog->pos.z;
                         level->flags = (s32) (flags5 | 0x10);
-                        rank = fn_8001149C(anim, 0x14);
+                        rank = fn_8001149C(frog, 0x14);
                         if (rank > 0) {
-                            RewindActorSnapshot(anim, rank);
-                            StartSceneViewReactionShot(actor, anim, &pos, -1);
+                            RewindActorSnapshot(frog, rank);
+                            StartSceneViewReactionShot(view, frog, &pos, -1);
                         }
                     }
                     return -1;
@@ -3497,38 +3489,38 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     s32 flags6 = (s32) level->flags;
                     if (!(flags6 & 8)) {
                         level->flags = (s32) ((flags6 & 0xFFFFFFFB) | 8);
-                        StartSceneViewRebound(actor, anim);
+                        StartSceneViewRebound(view, frog);
                         /* NOT present in game/DispatchAttractModeAimReaction.c's own
                          * analogous case - a real, confirmed extra flag
                          * pair set on up to 4 related record pointers'
                          * own `+0x10` field. */
-                        M2C_FIELD(child1, s32 *, 0x10) |= 0x20000000 | 0x40;
-                        M2C_FIELD(childB, s32 *, 0x10) |= 0x20000000 | 0x40;
+                        child1->flags |= 0x20000000 | 0x40;
+                        childB->flags |= 0x20000000 | 0x40;
                         if (rec->parts[1] != NULL) {
-                            M2C_FIELD(rec->parts[1], s32 *, 0x10) |= 0x20000000 | 0x40;
+                            rec->parts[1]->flags |= ACTOR_FLAG_DISABLED | 0x40;
                         }
                         if (rec->parts[2] != NULL) {
-                            M2C_FIELD(rec->parts[2], s32 *, 0x10) |= 0x20000000 | 0x40;
+                            rec->parts[2]->flags |= ACTOR_FLAG_DISABLED | 0x40;
                         }
                     }
                     return -1;
                 }
 
                 case 30:
-                    if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 1) {
-                        StartSceneViewFollow(actor, anim, 1);
+                    if (view->status != 1) {
+                        StartSceneViewFollow(view, frog, 1);
                     }
                     {
                         s32 flags7 = (s32) level->flags;
                         if (!(flags7 & 0x02000000)) {
                             level->flags = (s32) (flags7 | 0x02000000);
-                            M2C_FIELD(ctx, f32 *, 0x8614) = (f32) M2C_FIELD(actor, f32 *, 0x33C);
+                            level->field8614 = (f32) view->unk33C;
                         }
                     }
                     {
-                        f32 shakeAngle = M2C_FIELD(actor, f32 *, 0x33C);
+                        f32 shakeAngle = view->unk33C;
                         if (shakeAngle < 5.0f) {
-                            M2C_FIELD(actor, f32 *, 0x33C) = (f32) (shakeAngle + 0.1f);
+                            view->unk33C = (f32) (shakeAngle + 0.1f);
                         }
                     }
                     return -1;
