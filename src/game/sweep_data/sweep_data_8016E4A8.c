@@ -239,32 +239,6 @@ extern char kTheFrolfCupBcDescJp[];
 #include "game/SetupStrokePlayAimTurnState.h"
 #include "game/AttractMode.h"
 
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-} jumptable_8016E480 = {
-    (void*)((u8*)TickActorCode3A + 0x424),
-    (void*)((u8*)TickActorCode3A + 0x84),
-    (void*)((u8*)TickActorCode3A + 0xC8),
-    (void*)((u8*)TickActorCode3A + 0x1A8),
-    (void*)((u8*)TickActorCode3A + 0x204),
-    (void*)((u8*)TickActorCode3A + 0x2D8),
-    (void*)((u8*)TickActorCode3A + 0x310),
-    (void*)((u8*)TickActorCode3A + 0x33C),
-    (void*)((u8*)TickActorCode3A + 0x424)
-};
-
-u8 gap_05_8016E4A4_data[0x4] = {
-    0x00,0x00,0x00,0x00,
-};
-
 /* 20-entry flat byte lookup: field-level role RECOVERED via a fresh
  * full-.text accessor search - game/GameStates.c's
  * InitLevelStateStrokePlay (still asm, real symbols.txt name)
