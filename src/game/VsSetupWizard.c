@@ -1392,7 +1392,7 @@ loop_146:
                     UpdateVsWizardCursorWidgetPos(wizard);
                 } else {
                     wizard->phase = 0U;
-                    g_nextGameStateIndex = 0xE;
+                    g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
             }
@@ -1438,7 +1438,7 @@ loop_146:
                     UpdateVsWizardCursorWidgetPos(wizard);
                 } else {
                     wizard->phase = 0U;
-                    g_nextGameStateIndex = 0xE;
+                    g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
                 wizard->field32 = 1;

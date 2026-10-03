@@ -1560,10 +1560,10 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     if (pad->trg & 0x100) {
         if (g_levelTransitionParams.exitReason == 2) {
             g_gameStateFlags |= 0x1000;
-            g_nextGameStateIndex = 0;
+            g_nextGameStateIndex = GAME_STATE_FRONT_END;
         } else {
             g_gameStateFlags |= 0x1000;
-            g_nextGameStateIndex = 3;
+            g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
         }
     }
 

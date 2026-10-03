@@ -585,7 +585,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames, TexturedRect *
                     g_pendingStageIndex = 0;
                     break;
                 }
-                g_nextGameStateIndex = 1;
+                g_nextGameStateIndex = GAME_STATE_LOGO;
                 g_gameStateFlags |= 0x1000;
             }
             break;

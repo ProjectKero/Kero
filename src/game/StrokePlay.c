@@ -1834,7 +1834,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->snapshots = NULL;
         }
         if (lv->finishedCount == lv->playerCount) {
-            g_nextGameStateIndex = 9;
+            g_nextGameStateIndex = GAME_STATE_SCORECARD;
             g_gameStateFlags |= 0x1000;
             return -1;
         }

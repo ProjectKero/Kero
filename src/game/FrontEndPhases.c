@@ -49,7 +49,7 @@
  * sets up), writes the picked entry's fields into `g_levelTransitionParams`
  * (player count HARDCODED to 1, course index = `g_pendingStageIndex`,
  * `g_pendingPlayMode` = 1), sets `g_gameStateFlags`'s pending-transition bit,
- * and sets `g_nextGameStateIndex = 1` - transitioning THROUGH state 1
+ * and sets `g_nextGameStateIndex = GAME_STATE_LOGO` - transitioning THROUGH state 1
  * (`LogoState`/the router in game/LogoState.c), which then reads back the
  * exact `g_pendingStageIndex`/`g_pendingPlayMode` this function just wrote to pick the
  * real destination. `g_pendingPlayMode = 1` is set in EXACTLY this one place in

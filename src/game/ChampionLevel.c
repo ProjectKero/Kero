@@ -4140,7 +4140,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             arg0->snapshots = NULL;
         }
         if ((u8) arg0->finishedCount == (u8) arg0->playerCount) {
-            g_nextGameStateIndex = 9;
+            g_nextGameStateIndex = GAME_STATE_SCORECARD;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             return -1;
         }

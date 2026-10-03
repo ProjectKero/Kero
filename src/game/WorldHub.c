@@ -1258,7 +1258,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
         *((u8 *) g_currentSaveSlot + 0x41) = 0;
     } else if (kind == 3) {
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-        g_nextGameStateIndex = 0xA;
+        g_nextGameStateIndex = GAME_STATE_SAVE_SCREEN;
     }
     g_selectScreenState.courseSelect->pendingTransitionKind = kind;
     g_selectScreenState.courseSelect->prevPhase = g_selectScreenState.courseSelect->phase;

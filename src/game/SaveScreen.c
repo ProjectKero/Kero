@@ -2067,7 +2067,7 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
             g_nextGameStateIndex = g_prevGameStateIndex;
         } else {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-            g_nextGameStateIndex = 0;
+            g_nextGameStateIndex = GAME_STATE_FRONT_END;
         }
     }
 

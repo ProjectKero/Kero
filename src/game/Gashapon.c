@@ -426,7 +426,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
 
             if (pad->trg & 0x200) {
                 PlayUISound(0x17B);
-                g_nextGameStateIndex = 3;
+                g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 g_gameStateFlags |= 0x1000;
                 state->phase = GASHAPON_PHASE_LEAVE;
             } else if ((u32) g_currentSaveSlot->money < 0x7D0U) {
@@ -455,7 +455,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
         case GASHAPON_PHASE_NO_MONEY:
             if (state->pads[0]->trg & 0x300) {
                 PlayUISound(0x17B);
-                g_nextGameStateIndex = 3;
+                g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 g_gameStateFlags |= 0x1000;
                 state->phase = GASHAPON_PHASE_LEAVE;
             }

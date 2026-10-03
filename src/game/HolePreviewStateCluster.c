@@ -313,7 +313,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
                 memset(&g_levelTransitionParams, 0, 0xAC);
                 g_currentSaveSlot->championFlags |= 0x40;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-                g_nextGameStateIndex = 3;
+                g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             }
 
             state->promptPhase += 1;
