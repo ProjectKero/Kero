@@ -90,8 +90,6 @@
 
 extern FontAtlasContext *g_activeFontAtlas;
 extern const char lbl_8029EB18[4]; /* "%6d", defined at the end of the file */
-extern char lbl_8014C880[9];
-extern char lbl_8014C88C[0xB];
 
 
 /* The phase handlers, indexed by SaveSlotSelectState.phase
