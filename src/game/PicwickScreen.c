@@ -96,20 +96,18 @@ extern u8 lbl_8029C0C4;
  * top comment already documents for this exact state block. */
 
 /* The Picwick screen's layout tables (see game/PicwickScreenData.h). */
-u16 g_picwickGridPos[0x62] = {
-    0x0059, 0x00B4, 0x00BF, 0x00B4, 0x0125, 0x00B4, 0x018B, 0x00B4,
-    0x01F1, 0x00B4, 0x0059, 0x00DF, 0x00BF, 0x00DF, 0x0125, 0x00DF,
-    0x018B, 0x00DF, 0x01F1, 0x00DF, 0x0059, 0x010A, 0x00BF, 0x010A,
-    0x0125, 0x010A, 0x018B, 0x010A, 0x01F1, 0x010A, 0x0059, 0x0135,
-    0x00BF, 0x0135, 0x01F1, 0x0135, 0x011E, 0x0064, 0x015B, 0x0064,
-    0x0198, 0x0064, 0x01D5, 0x0064, 0x0212, 0x0064, 0x0095, 0x001E,
-    0x0159, 0x001E, 0x021D, 0x001E, 0x0053, 0x0061, 0x0090, 0x0061,
-    0x00CD, 0x0061, 0x0064, 0x00B7, 0x00CA, 0x00B7, 0x0130, 0x00B7,
-    0x0196, 0x00B7, 0x01FC, 0x00B7, 0x0064, 0x00F9, 0x00CA, 0x00F9,
-    0x0130, 0x00F9, 0x0196, 0x00F9, 0x01FC, 0x00F9, 0x0064, 0x0133,
-    0x00CA, 0x0133, 0x0130, 0x0133, 0x0196, 0x0133, 0x01FC, 0x0133,
-    0x0504, 0x0301, 0x0002, 0x0405, 0x0301, 0x0002, 0x0504, 0x0908,
-    0x0002, 0x0000,
+PicwickLayout g_picwickLayout = {
+    { { 89, 180 }, { 191, 180 }, { 293, 180 }, { 395, 180 }, { 497, 180 }, { 89, 223 }, { 191, 223 }, { 293, 223 }, { 395, 223 }, { 497, 223 }, { 89, 266 }, { 191, 266 }, { 293, 266 }, { 395, 266 }, { 497, 266 }, { 89, 309 }, { 191, 309 }, { 497, 309 } }, /* items */
+    { { 286, 100 }, { 347, 100 }, { 408, 100 }, { 469, 100 }, { 530, 100 } }, /* stock */
+    { { 149, 30 }, { 345, 30 }, { 541, 30 } }, /* tabs */
+    { { 83, 97 }, { 144, 97 }, { 205, 97 } }, /* party */
+    { { 100, 183 }, { 202, 183 }, { 304, 183 }, { 406, 183 }, { 508, 183 }, { 100, 249 }, { 202, 249 }, { 304, 249 }, { 406, 249 }, { 508, 249 }, { 100, 307 }, { 202, 307 }, { 304, 307 }, { 406, 307 }, { 508, 307 } }, /* frogs */
+    {
+        { 5, 4, 3, 1, 0, 2 },
+        { 4, 5, 3, 1, 0, 2 },
+        { 5, 4, 9, 8, 0, 2 },
+    },
+    { 0, 0 },
 };
 
 TexturedRect g_picwickFrameRects[102] = {
@@ -509,7 +507,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
- * @note Match: 84.42% (fuzzy)
+ * @note Match: 84.38% (fuzzy)
  *
  * The Picwick screen's (game state 4, see GAME_STATE_PICWICK in
  * include/game/GameState.h - the hub-world companion character
@@ -612,14 +610,14 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * time, rebuild+check the prologue each step): it was NEVER modes 2/3/5 or
  * even most of mode 4 - it was exactly ONE block, mode 4's own
  * PAD_BUTTON_A handler's post-loop "commit the picked frog" block, which
- * cached `lastEntryX`/`lastEntryY` (both `g_picwickGridPos + 0x68`/`+0x6A`) in
+ * cached `lastEntryX`/`lastEntryY` (the party point's x and y) in
  * named pointer locals reused both BEFORE and AFTER a `PlayUISound`
  * call - forcing MWCC to keep both resident in 2 more callee-saved GPRs
  * across the call boundary (retail's real disasm confirms it does NOT do
  * this: it re-derives both addresses fresh, via 2 more cheap SDA-relative
  * `lis`/`addi` pairs, after the call instead of keeping them live across
  * it). Removing just those 2 cached pointers - inlining the same
- * `g_picwickGridPos + 0x68/0x6A + cursor*4` computation directly at each of
+ * `g_picwickLayout.party[cursor]` reads directly at each of
  * the 2 (pre-call, post-call) use sites instead - restored retail's exact
  * narrow `stw r28-r31` prologue with zero other changes, fixing every
  * mode's persistent-register numbering at once (a cascading win: this
@@ -858,9 +856,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 resetY = 0.3f;
                     state->partyCursor = (u8) (state->partyCount - 1);
                     state->mode = 4;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->partyCursor * 4 + 0x68) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->partyCursor * 4 + 0x6A) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     state->frogScale[state->frogCursor].target = resetX;
                     state->frogScale[state->frogCursor].rate = resetY;
@@ -871,16 +869,16 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         f32 rate = 0.4f;
                         state->stockCursor = (u8) (state->stockCount - 1);
                         state->mode = 2;
-                        state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->stockCursor * 4 + 0x48) + 0x1A);
+                        state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                         state->cursorX.rate = rate;
-                        state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->stockCursor * 4 + 0x4A) + 0x10);
+                        state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                         state->cursorY.rate = rate;
                     } else {
                         f32 rate = 0.4f;
                         state->mode = 3;
-                        state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4) + 0x1A);
+                        state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                         state->cursorX.rate = rate;
-                        state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4 + 2) + 0x10);
+                        state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
                         state->cursorY.rate = rate;
                         state->itemScale[state->itemCursor].target = 1.2f;
                         state->itemScale[state->itemCursor].rate = 0.3f;
@@ -905,9 +903,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (state->tabCursor != 0) {
                     f32 rate = 0.4f;
                     state->tabCursor = (u8) (state->tabCursor - 1);
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->tabCursor * 4 + 0x5C) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->tabCursor * 4 + 0x5E) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x177);
                 } else {
@@ -918,9 +916,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (state->tabCursor < 2) {
                     f32 rate = 0.4f;
                     state->tabCursor = (u8) (state->tabCursor + 1);
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->tabCursor * 4 + 0x5C) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->tabCursor * 4 + 0x5E) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x177);
                     return;
@@ -951,9 +949,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 f32 rate = 0.4f;
                 state->mode = 1;
                 state->tabCursor = idx;
-                state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, idx * 4 + 0x5C) + 0x1A);
+                state->cursorX.target = (f32) (g_picwickLayout.tabs[idx].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, idx * 4 + 0x5E) + 0x10);
+                state->cursorY.target = (f32) (g_picwickLayout.tabs[idx].y + 0x10);
                 state->cursorY.rate = rate;
                 PlayUISound(0x184);
                 return;
@@ -962,9 +960,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 u8 idx = state->itemCursor;
                 f32 rate = 0.4f;
                 state->mode = 3;
-                state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, idx * 4) + 0x1A);
+                state->cursorX.target = (f32) (g_picwickLayout.items[idx].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, idx * 4 + 2) + 0x10);
+                state->cursorY.target = (f32) (g_picwickLayout.items[idx].y + 0x10);
                 state->cursorY.rate = rate;
                 state->itemScale[idx].target = 1.2f;
                 state->itemScale[idx].rate = 0.3f;
@@ -990,47 +988,44 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 state->stockCount = count;
                 while (cursor < count) {
                     u8 *item = (u8 *) saveSlot + cursor;
-                    u8 *entry = (u8 *) g_picwickGridPos + cursor * 4;
                     ApproachValue *x = &state->stockX[cursor];
                     ApproachValue *y = &state->stockY[cursor];
                     u8 next = M2C_FIELD(item, u8 *, 0x1A);
                     f32 rate = 0.4f;
                     cursor += 1;
                     M2C_FIELD(item, u8 *, 0x19) = next;
-                    x->target = (f32) M2C_FIELD(entry, u16 *, 0x4C);
-                    x->current = (f32) M2C_FIELD(entry, u16 *, 0x4C);
-                    y->target = (f32) M2C_FIELD(entry, u16 *, 0x4E);
-                    y->current = (f32) M2C_FIELD(entry, u16 *, 0x4E);
-                    x->target = (f32) M2C_FIELD(entry, u16 *, 0x48);
+                    x->target = (f32) g_picwickLayout.stock[cursor + 1].x;
+                    x->current = (f32) g_picwickLayout.stock[cursor + 1].x;
+                    y->target = (f32) g_picwickLayout.stock[cursor + 1].y;
+                    y->current = (f32) g_picwickLayout.stock[cursor + 1].y;
+                    x->target = (f32) g_picwickLayout.stock[cursor].x;
                     x->rate = rate;
-                    y->target = (f32) M2C_FIELD(entry, u16 *, 0x4A);
+                    y->target = (f32) g_picwickLayout.stock[cursor].y;
                     y->rate = rate;
                 }
 
                 pickedRecord = (u8 *) saveSlot + pickedIdx;
                 if (M2C_FIELD(pickedRecord, u8 *, 0x1E) != 0) {
-                    u8 *itemEntry = (u8 *) g_picwickGridPos + cursor * 4;
                     f32 rate = 0.4f;
                     state->stockMarkers[cursor] = (s8) (pickedIdx + 1);
-                    state->stockX[cursor].target = (f32) M2C_FIELD(itemEntry, u16 *, 0x48);
-                    state->stockX[cursor].current = (f32) M2C_FIELD(itemEntry, u16 *, 0x48);
-                    state->stockY[cursor].target = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
-                    state->stockY[cursor].current = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
-                    state->stockX[cursor].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, pickedIdx * 4);
+                    state->stockX[cursor].target = (f32) g_picwickLayout.stock[cursor].x;
+                    state->stockX[cursor].current = (f32) g_picwickLayout.stock[cursor].x;
+                    state->stockY[cursor].target = (f32) g_picwickLayout.stock[cursor].y;
+                    state->stockY[cursor].current = (f32) g_picwickLayout.stock[cursor].y;
+                    state->stockX[cursor].target = (f32) g_picwickLayout.items[pickedIdx].x;
                     state->stockX[cursor].rate = rate;
-                    state->stockY[cursor].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, pickedIdx * 4 + 2);
+                    state->stockY[cursor].target = (f32) g_picwickLayout.items[pickedIdx].y;
                     state->stockY[cursor].rate = rate;
                 } else {
-                    u8 *itemEntry = (u8 *) g_picwickGridPos + cursor * 4;
                     f32 rate = 0.4f;
                     state->stockMarkers[cursor] = 0;
-                    state->itemX[pickedIdx].target = (f32) M2C_FIELD(itemEntry, u16 *, 0x48);
-                    state->itemX[pickedIdx].current = (f32) M2C_FIELD(itemEntry, u16 *, 0x48);
-                    state->itemY[pickedIdx].target = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
-                    state->itemY[pickedIdx].current = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
-                    state->itemX[pickedIdx].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, pickedIdx * 4);
+                    state->itemX[pickedIdx].target = (f32) g_picwickLayout.stock[cursor].x;
+                    state->itemX[pickedIdx].current = (f32) g_picwickLayout.stock[cursor].x;
+                    state->itemY[pickedIdx].target = (f32) g_picwickLayout.stock[cursor].y;
+                    state->itemY[pickedIdx].current = (f32) g_picwickLayout.stock[cursor].y;
+                    state->itemX[pickedIdx].target = (f32) g_picwickLayout.items[pickedIdx].x;
                     state->itemX[pickedIdx].rate = rate;
-                    state->itemY[pickedIdx].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, pickedIdx * 4 + 2);
+                    state->itemY[pickedIdx].target = (f32) g_picwickLayout.items[pickedIdx].y;
                     state->itemY[pickedIdx].rate = rate;
                 }
 
@@ -1043,9 +1038,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (state->stockCount == 0) {
                     f32 rate = 0.4f;
                     state->mode = 3;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4 + 2) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
@@ -1053,9 +1048,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 } else if (state->stockCursor >= state->stockCount) {
                     f32 rate = 0.4f;
                     state->stockCursor = (u8) (state->stockCursor - 1);
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->stockCursor * 4 + 0x48) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->stockCursor * 4 + 0x4A) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                     state->cursorY.rate = rate;
                 }
                 PlayUISound(0x178);
@@ -1065,9 +1060,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (state->stockCursor != 0) {
                     f32 rate = 0.4f;
                     state->stockCursor = (u8) (state->stockCursor - 1);
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->stockCursor * 4 + 0x48) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->stockCursor * 4 + 0x4A) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1078,9 +1073,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if ((s32) state->stockCursor < (s32) (state->stockCount - 1)) {
                     f32 rate = 0.4f;
                     state->stockCursor = (u8) (state->stockCursor + 1);
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->stockCursor * 4 + 0x48) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->stockCursor * 4 + 0x4A) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                     return;
@@ -1128,16 +1123,16 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     if (state->stockCount != 0) {
                         state->stockCursor = (u8) (state->stockCount - 1);
                         state->mode = 2;
-                        state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->stockCursor * 4 + 0x48) + 0x1A);
+                        state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                         state->cursorX.rate = rate;
-                        state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->stockCursor * 4 + 0x4A) + 0x10);
+                        state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                         state->cursorY.rate = rate;
                     } else {
                         state->mode = 1;
                         state->tabCursor = 1;
-                        state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 1 * 4 + 0x5C) + 0x1A);
+                        state->cursorX.target = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
                         state->cursorX.rate = rate;
-                        state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 1 * 4 + 0x5E) + 0x10);
+                        state->cursorY.target = (f32) (g_picwickLayout.tabs[1].y + 0x10);
                         state->cursorY.rate = rate;
                     }
                 }
@@ -1183,8 +1178,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                      * re-reads instead of caching" pattern this whole file
                      * has confirmed repeatedly, here at its most extreme
                      * (every single field access, not just a handful). */
-                    u16 x = (u16) M2C_FIELD(g_picwickGridPos, u16 *, idx * 4);
-                    u16 y = M2C_FIELD(g_picwickGridPos, u16 *, idx * 4 + 2);
+                    u16 x = (u16) g_picwickLayout.items[idx].x;
+                    u16 y = g_picwickLayout.items[idx].y;
                     f32 rate = 0.4f;
                     M2C_FIELD((u8 *) saveSlot + state->stockCount, s8 *, 0x19) = (s8) (idx + 1);
                     M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) = (u8) (M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) - 1);
@@ -1192,9 +1187,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->stockX[state->stockCount].current = (f32) x;
                     state->stockY[state->stockCount].target = (f32) y;
                     state->stockY[state->stockCount].current = (f32) y;
-                    state->stockX[state->stockCount].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, state->stockCount * 4);
+                    state->stockX[state->stockCount].target = (f32) g_picwickLayout.items[state->stockCount].x;
                     state->stockX[state->stockCount].rate = rate;
-                    state->stockY[state->stockCount].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, state->stockCount * 4 + 2);
+                    state->stockY[state->stockCount].target = (f32) g_picwickLayout.items[state->stockCount].y;
                     state->stockY[state->stockCount].rate = rate;
                     state->stockCount = (u8) (state->stockCount + 1);
                     PlayUISound(0x178);
@@ -1231,9 +1226,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->itemCursor = (state->itemCursor < 0x11) ? (u8) (state->itemCursor - 5) : 0xE;
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4 + 2) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1258,9 +1253,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     }
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4 + 2) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1281,9 +1276,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->itemCursor = (u8) (state->itemCursor - 1);
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4 + 2) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1298,9 +1293,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->itemCursor = (u8) (state->itemCursor + 1);
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->itemCursor * 4 + 2) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                     return;
@@ -1338,25 +1333,24 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
                     while (anchor < count) {
                         u8 *item = (u8 *) saveSlot + anchor;
-                        u8 *entry = (u8 *) g_picwickGridPos + anchor * 4;
                         ApproachValue *x = &state->partyX[anchor];
                         ApproachValue *y = &state->partyY[anchor];
                         u8 next = M2C_FIELD(item, u8 *, 7);
                         f32 rate = 0.4f;
                         anchor += 1;
                         M2C_FIELD(item, u8 *, 6) = next;
-                        x->target = (f32) M2C_FIELD(entry, u16 *, 0x6C);
-                        x->current = (f32) M2C_FIELD(entry, u16 *, 0x6C);
-                        y->target = (f32) M2C_FIELD(entry, u16 *, 0x6E);
-                        y->current = (f32) M2C_FIELD(entry, u16 *, 0x6E);
-                        x->target = (f32) M2C_FIELD(entry, u16 *, 0x68);
+                        x->target = (f32) g_picwickLayout.party[anchor + 1].x;
+                        x->current = (f32) g_picwickLayout.party[anchor + 1].x;
+                        y->target = (f32) g_picwickLayout.party[anchor + 1].y;
+                        y->current = (f32) g_picwickLayout.party[anchor + 1].y;
+                        x->target = (f32) g_picwickLayout.party[anchor].x;
                         x->rate = rate;
-                        y->target = (f32) M2C_FIELD(entry, u16 *, 0x6A);
+                        y->target = (f32) g_picwickLayout.party[anchor].y;
                         y->rate = rate;
                     }
 
                     {
-                        /* lastEntryX/lastEntryY (g_picwickGridPos+0x68/+0x6A) are
+                        /* lastEntryX/lastEntryY (g_picwickLayout.party[cursor]) are
                          * NOT cached across the PlayUISound(0x178) call
                          * below - real disasm confirms retail re-derives both
                          * addresses fresh after the call (a cheap SDA-
@@ -1374,16 +1368,15 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                          * everything else identical - restored retail's
                          * narrow stw r28-r31 prologue outright). */
                         u8 cursor = state->partyCursor;
-                        u8 *entry2 = (u8 *) g_picwickGridPos + last * 4;
                         f32 rate = 0.4f;
 
-                        state->frogX[last].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x68 + cursor * 4);
-                        state->frogX[last].current = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x68 + cursor * 4);
-                        state->frogY[last].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6A + cursor * 4);
-                        state->frogY[last].current = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6A + cursor * 4);
-                        state->frogX[last].target = (f32) M2C_FIELD(entry2, u16 *, 0x74);
+                        state->frogX[last].target = (f32) g_picwickLayout.items[0x68 + cursor].x;
+                        state->frogX[last].current = (f32) g_picwickLayout.items[0x68 + cursor].x;
+                        state->frogY[last].target = (f32) g_picwickLayout.items[0x6A + cursor].x;
+                        state->frogY[last].current = (f32) g_picwickLayout.items[0x6A + cursor].x;
+                        state->frogX[last].target = (f32) g_picwickLayout.frogs[last].x;
                         state->frogX[last].rate = rate;
-                        state->frogY[last].target = (f32) M2C_FIELD(entry2, u16 *, 0x76);
+                        state->frogY[last].target = (f32) g_picwickLayout.frogs[last].y;
                         state->frogY[last].rate = rate;
                         M2C_FIELD((u8 *) saveSlot + anchor, s8 *, 6) = 0;
                         PlayUISound(0x178);
@@ -1391,9 +1384,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         if (cursor >= state->partyCount) {
                             cursor -= 1;
                             state->partyCursor = cursor;
-                            state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 0x68 + cursor * 4) + 0x1A);
+                            state->cursorX.target = (f32) (g_picwickLayout.items[0x68 + cursor].x + 0x1A);
                             state->cursorX.rate = rate;
-                            state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 0x6A + cursor * 4) + 0x10);
+                            state->cursorY.target = (f32) (g_picwickLayout.items[0x6A + cursor].x + 0x10);
                             state->cursorY.rate = rate;
                             PlayUISound(0x184);
                             return;
@@ -1415,9 +1408,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 f32 rate = 0.4f;
                 state->mode = 1;
                 state->tabCursor = 0;
-                state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 0) + 0x1A);
+                state->cursorX.target = (f32) (g_picwickLayout.items[0].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 2) + 0x10);
+                state->cursorY.target = (f32) (g_picwickLayout.items[0].y + 0x10);
                 state->cursorY.rate = rate;
                 PlayUISound(0x184);
                 return;
@@ -1425,9 +1418,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_DOWN) {
                 f32 rate = 0.4f;
                 state->mode = 5;
-                state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->frogCursor * 4) + 0x1A);
+                state->cursorX.target = (f32) (g_picwickLayout.items[state->frogCursor].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->frogCursor * 4 + 2) + 0x10);
+                state->cursorY.target = (f32) (g_picwickLayout.items[state->frogCursor].y + 0x10);
                 state->cursorY.rate = rate;
                 state->frogScale[state->frogCursor].target = 1.2f;
                 state->frogScale[state->frogCursor].rate = 0.3f;
@@ -1438,9 +1431,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (state->partyCursor != 0) {
                     f32 rate = 0.4f;
                     state->partyCursor = (u8) (state->partyCursor - 1);
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->partyCursor * 4 + 0x68) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->partyCursor * 4 + 0x6A) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1451,9 +1444,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if ((s32) state->partyCursor < (s32) (state->partyCount - 1)) {
                     f32 rate = 0.4f;
                     state->partyCursor = (u8) (state->partyCursor + 1);
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->partyCursor * 4 + 0x68) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->partyCursor * 4 + 0x6A) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                     return;
@@ -1497,9 +1490,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 rate = 0.4f;
                     state->partyCursor = (u8) (state->partyCount - 1);
                     state->mode = 4;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->partyCursor * 4 + 0x68) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->partyCursor * 4 + 0x6A) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
                 }
                 PlayUISound(0x184);
@@ -1511,9 +1504,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     u8 idx = state->frogCursor;
                     if (M2C_FIELD((u8 *) saveSlot + idx, u8 *, 9) > 2) {
                         u8 *item = (u8 *) saveSlot + idx;
-                        u8 *entry = (u8 *) g_picwickGridPos + idx * 4;
-                        u16 x = M2C_FIELD(entry, u16 *, 0);
-                        u16 y = M2C_FIELD(entry, u16 *, 2);
+                        u16 x = g_picwickLayout.items[idx].x;
+                        u16 y = g_picwickLayout.items[idx].y;
                         f32 rate = 0.4f;
 
                         M2C_FIELD((u8 *) saveSlot + count, s8 *, 6) = (s8) (idx + 1);
@@ -1522,9 +1514,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         state->partyX[count].current = (f32) x;
                         state->partyY[count].target = (f32) y;
                         state->partyY[count].current = (f32) y;
-                        state->partyX[count].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, count * 4 + 0x68);
+                        state->partyX[count].target = (f32) g_picwickLayout.party[count].x;
                         state->partyX[count].rate = rate;
-                        state->partyY[count].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, count * 4 + 0x6A);
+                        state->partyY[count].target = (f32) g_picwickLayout.party[count].y;
                         state->partyY[count].rate = rate;
                         state->partyCount = (u8) (count + 1);
                         PlayUISound(0x178);
@@ -1547,9 +1539,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor = (u8) (state->frogCursor - 5);
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->frogCursor * 4 + 0x74) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->frogCursor * 4 + 0x76) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1568,9 +1560,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor = (u8) (state->frogCursor + 5);
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->frogCursor * 4 + 0x74) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->frogCursor * 4 + 0x76) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1585,9 +1577,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor = (u8) (state->frogCursor - 1);
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->frogCursor * 4 + 0x74) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->frogCursor * 4 + 0x76) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1602,9 +1594,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor = (u8) (state->frogCursor + 1);
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->frogCursor * 4 + 0x74) + 0x1A);
+                    state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, state->frogCursor * 4 + 0x76) + 0x10);
+                    state->cursorY.target = (f32) (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                     return;
@@ -2076,7 +2068,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
     u32 color;
     s32 i;
     u8 *rec;
-    u16 *pos;
+    PicwickPoint *pos;
 
     {
         Actor *slot = g_actorTable[5];
@@ -2092,7 +2084,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
     DrawColoredQuad(&g_picwickTabRects[5], 1, color);
     DrawColoredQuad(&g_picwickTabRects[0x28], 1, color);
 
-    for (i = 0, rec = state, pos = g_picwickGridPos; i < 0x12; i++, rec += 0x10, pos += 2) {
+    for (i = 0, rec = state, pos = g_picwickLayout.items; i < 0x12; i++, rec += 0x10, pos++) {
         u8 count = *((u8 *) saveSlot + 0x1E + i);
 
         if (count != 0 && i != state_->itemCursor) {
@@ -2105,9 +2097,9 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
             DrawColoredQuadAtCorners(&g_picwickTabRects[i + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
             if (i < 0x11) {
                 if ((s32) tens != 0) {
-                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, pos[0] + 0x37, pos[1] + 0x14);
+                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, pos->x + 0x37, pos->y + 0x14);
                 }
-                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, pos[0] + 0x47, pos[1] + 0x14);
+                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, pos->x + 0x47, pos->y + 0x14);
             }
         }
     }
@@ -2126,9 +2118,9 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
             DrawColoredQuadAtCorners(&g_picwickTabRects[held + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
             if ((s32) held < 0x11) {
                 if ((s32) tens != 0) {
-                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, g_picwickGridPos[held * 2] + 0x37, g_picwickGridPos[held * 2 + 1] + 0x14);
+                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, g_picwickLayout.items[held].x + 0x37, g_picwickLayout.items[held].y + 0x14);
                 }
-                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, g_picwickGridPos[held * 2] + 0x47, g_picwickGridPos[held * 2 + 1] + 0x14);
+                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, g_picwickLayout.items[held].x + 0x47, g_picwickLayout.items[held].y + 0x14);
             }
         }
     }
@@ -2431,7 +2423,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
         for (i = 0x58, quad = &g_picwickFrameRects[0x58]; i < 0x5B; i++, quad++) {
             DrawColoredQuad(quad, 1, color);
         }
-        layout = (u8 *) g_picwickGridPos + 0xB0 + saveSlot->controllerType * 6;
+        layout = g_picwickLayout.controllerIcons[saveSlot->controllerType];
         icon = layout[0];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x16F);
         icon = layout[1];
@@ -2541,233 +2533,24 @@ void ExitPicwickState(void) {
 /**
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
- * @note Match: 79.64% (fuzzy)
+ * @note Match: 79.37% (fuzzy)
  *
- * Real init handler for game state 4 (see ExitPicwickState above and
- * GAME_STATE_PICWICK in include/game/GameState.h) - allocates and
- * zero-fills a 0x7F4-byte UI/gameplay-parameter block (stashed in
- * g_picwickState, freed by ExitPicwickState), derives two small
- * course/save-data-driven selector values from g_currentSaveSlot's own
- * save-data flag bytes (+0x19..+0x1D picks 0-5, +6..+8 picks 0-3 - real
- * meaning of either selector not independently confirmed) and stores them
- * at +0x7E6/+0x7E7, then fills a large run of 4-float (likely Vec4)
- * records at +0xCC..+0x7DC with 2 shared constants (probably a default
- * scale/identity pair - real semantics unconfirmed), before layering
- * per-slot float values pulled from a real course/item table
- * (g_picwickGridPos, a real 0xC4-byte .data object - exact field layout not
- * independently confirmed) on top of parts of that same block. Finishes
- * by resetting the scene/font atlases, switching to the async
- * DVD-read+disc-error-polling mode for its own asset load (via
- * SetDvdReadMode(1)/SetSyncDvdRead - see game/DvdReadMode.c's own extern
- * comment for the confirmed polarity: this is NOT "force sync", the old
- * function names had it backwards), priming the first actor's
- * (`g_scene`'s own `+0xC` sub-object) render/sound parameters, and
- * driving the shared screen-fade overlay (g_screenFadeOverlay, see
- * game/SetScreenFadeOverlayEasingType.c) through SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType into
- * its "Picwick loading" state.
+ * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
+ * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
+ * (look) and the party frogs, and resets every tween to rest (rate 0,
+ * threshold 0.0001). The cursor starts on the ITEMS tab and the options
+ * cursor at (94, 185); every item, stocked item, frog and party frog icon
+ * starts at its g_picwickLayout point, full size. Then the tab panels are
+ * faded up, the scene is loaded, the view is reset to the eye at
+ * (0, 0.5, -1.4) with an identity basis, the pad repeat is configured and
+ * the screen fades in.
  *
- * Real logic + control flow confirmed via disasm cross-check
- * (build/GKREB2/asm/auto_01_8005F200_text.s) and tools/m2c first-cut; 2
- * real m2c argument-count bugs fixed by hand: memset's dropped
- * destination-pointer argument, and FadeUpPicwickOverlay's spurious 2nd pointer
- * argument (real disasm shows r4 dead - holding an unrelated
- * magic-double conversion constant, not a real argument - at every one of
- * its 3 call sites here; same class of m2c misattribution already
- * confirmed for ConfigurePadRepeatState's spurious 5th argument in
- * game/OptionsLanguageSetting.c, so the 4-arg-only call below matches
- * that established real signature too).
- *
- * NonMatching: the repeating-record fill loops' exact MWCC -O4 unroll
- * shape (7x16 + remainder for the first array, 2x6 + remainder for the
- * third) was not reproduced instruction-for-instruction this pass -
- * logic and addressing confirmed correct via disasm, not the codegen
- * shape. UPDATE 2026-09-05: the first array's mtctr-count claim above was
- * WRONG - re-verified via a real side-by-side disasm (tools/elfutil.py's
- * diff_symbol/raw_bytes_match, not fuzzy_match_percent), both real retail
- * AND this file's own prior compile already used the SAME mtctr(7)/
- * 16-unrolled-body/1-record-tail shape (the earlier "0xE-count ctr loop"
- * note was a misread, not a real measurement). The 2 real remaining gaps
- * closed this pass, found by comparing raw instruction addresses word-
- * for-word: (1) the loop's own body stored `rec[-1]` before `rec[0]`
- * (matching this file's source statement order) where retail stores
- * `rec[0]` first - reordering the 4 per-record assignments so the "main"
- * slot (`rec[0]`) is written before the `-1`/`+1`/`+2` neighbors, AND
- * swapping which of the 2 cached constants (`k1`/`k2`) is declared first
- * (`k2` before `k1`), now reproduces retail's exact per-record store
- * order AND its f0/f1 register roles simultaneously - both were coupled
- * to the same 2 source-order choices, not independent tie-breaks.
- * (2) A more consequential structural bug: this loop's index (`i`, `s32`)
- * being SIGNED made MWCC emit an extra, unnecessary `cmpwi`/`bge` guard
- * before the main 7x16 loop that real retail does NOT have (retail's
- * mtctr(7) main loop runs unconditionally - only its 1-record tail loop
- * is runtime-guarded, since the tail's remaining count is a real
- * register value, not a compile-time constant, even though the main
- * loop's own trip count IS one). Declaring the loop index `u32` (a
- * loop-local `j`, since the shared function-top `i` is still `s32` and
- * reused by 2 unrelated loops below) removes that extra guard entirely -
- * MWCC can prove an unsigned literal-bounded loop's main-unrolled portion
- * always runs without a runtime check, the same way it already could for
- * retail's own (evidently also `u32`-indexed) real loop. Combined,
- * raw_bytes_match went from 455 to 388 real word-diffs (fuzzy_match_percent
- * 60.5%->62.2%, no display-artifact discrepancy this time - both metrics
- * agree). The loop's own compiled bytes (mtctr setup through the 1-record
- * tail) are now BYTE-IDENTICAL to retail; the remaining diffs are 2 small,
- * separate, pre-existing residuals - a `subVariant` register tie-break
- * (retail keeps it in r4, this compile reuses r3 right after
- * `courseVariant`'s own r3 lifetime ends; tried `u32`-typing and
- * reordering its declaration relative to `courseVariant`, neither moved
- * it - a genuine tie-break, not chased further) and everything from the
- * table-driven-overrides section onward (the "2x6 + remainder for the
- * third [array]" 13-slot loop below still fully unrolls regardless of
- * `u32`-typing its own index - tried, zero byte change, reverted to keep
- * the source minimal). A future pass should try the SAME "unsigned
- * literal-bounded loop index" lever on that 13-slot loop's real blocker
- * once its own guard/shape is disassembled the same way this one was.
- *
- * UPDATE 2026-09-06: found and fixed a real redundant-constant-reload
- * class (the same one landed in game/PicwickMenuGrid.c the same
- * session) throughout the table-driven-overrides section this comment
- * flagged above as unchased: `1.0f` (the shared "reset to
- * origin" constant) was being re-read via its own `lfs` inside BOTH the
- * 3-iteration and 13-iteration record-fill loops, and independently for
- * each of the 9 `player`-record field writes below - real disasm shows
- * retail loads each shared constant ONCE per loop/block and reuses the
- * same FPR throughout. Hoisting `f32 origin = 1.0f;` (and, where
- * paired, `f32 scale = 0.0f;`) to just above each loop/block
- * closed `1.0f` from 21 references (retail: 8) down to an exact
- * 8-for-8 (well, 7-for-8, one remaining single-instance tie-break) match,
- * and similarly for `0.0f`/`94.0f`/`185.0f`. Also
- * tried the SAME "unsigned literal-bounded loop index" lever the prior
- * pass flagged as a future TODO for the 3-iteration table-row loop above
- * (declaring its own local `u32 j` instead of the shared `s32 i`) - this
- * one was a genuine NO-OP: raw diff count and total function length were
- * BYTE-IDENTICAL before and after (388 diffs, 2048 bytes both times,
- * confirmed via a real before/after diff-of-diffs), just a lateral
- * register shuffle with zero net improvement - reverted, and the 13-slot
- * loop's own real blocker (already known not to respond to the same
- * lever) was not re-tried. fuzzy_match_percent 63.61% -> 65.86% this
- * pass (388 -> 367 real word diffs) from the redundant-constant fix
- * alone. All function calls (Z_Malloc/memset/FadeUpPicwickOverlay x3/
- * ResetScene/ResetFontAtlases/SetDvdReadMode/LoadStateScene/
- * SetSyncDvdRead/SetVec3/UpdateSceneViewProjection/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
- * SetScreenFadeOverlayEasingType/SetAmbientSoundChannel) cross-checked call-count-exact
- * against retail - no missing/extra/duplicated calls. Same still-unexplained
- * `4503601774854144.0`/`lbl_8029DBC0` magic-double-bias-constant naming gap as
- * PicwickMenuGrid.c (retail: 1 and 4 references respectively; this file's
- * own compiled output: 0 of either) - not chased here either, see that
- * file's own doc comment for the fuller writeup of what's been ruled out
- * so far.
- *
- * CORRECTED 2026-09-10: the prior "genuinely register-tiebreak-dominated"
- * characterization above was never checked against the actual compiled
- * SIZE gap and is wrong - a pure register tie-break cannot change
- * instruction count. Real numbers (elfutil.py diff --full against
- * build/GKREB2/obj/game/PicwickState.o): compiled size 1964 bytes vs
- * retail's real 2540 (576 bytes / 144 instructions short), 457 mismatches
- * of 660 instructions. Two concrete, address-verified structural gaps
- * found this pass (neither fixed - see below for what was tried and
- * reverted):
- * (1) The `k1`/`k2` main+tail unroll pair (0x71-record loop, item covered
- * above): retail's compiled tail (the 1-record remainder after the main
- * mtctr(7)/16-wide loop) RE-LOADS both `0.0f`/`0.0001f` fresh
- * (2 extra `lfs` before the tail's own `mtctr 1`/`cmpwi`/`bge`) where this
- * compile reuses the already-live registers from the main loop - a real,
- * address-confirmed 8-byte gap right at the main/tail boundary. Tried:
- * splitting the loop into an exact 0x70-count main loop (no compiler-
- * generated tail at all, since 0x70 is evenly divisible by 16) plus a
- * separate explicit 1-record block with its own fresh `0.0f`/
- * `0.0001f` locals - this REGRESSED both metrics (467 mismatches,
- * 1932 bytes) instead of reproducing retail's reload, so reverted. (That
- * regression was from the explicit main/tail SPLIT, unrelated to
- * const-qualification - see 2026-09-17 update below.)
- * (2) The 13-slot loop (`for (i=0;i<13;i++)` over `g_picwickGridPos+0x74`):
- * retail's real disasm has a `cmpwi r5,0xd`/`bge` guard immediately before
- * the loop's own `mtctr`/body (build/GKREB2/asm/game/PicwickState.s
- * :0x8005F950-0x8005F954) that this compile's output does NOT have at all
- * (confirmed via direct raw disasm of this file's own compiled .o, not
- * just the diff tool's LCS-aligned display, which was misaligning this
- * whole section and made it look like retail had extra unrelated stores).
- * A guard implies retail's real trip count for this loop is NOT simply a
- * compile-time literal `13` the way this source models it - possibly a
- * runtime-derived count reusing the SAME register/variable as the
- * preceding 3-row loop's own index (the disasm shows this loop's guard
- * register, r5, is not freshly zeroed here) - not yet resolved; a fresh
- * disasm-only re-read of this loop's real prologue (ignoring the earlier
- * m2c-derived model entirely) is the concrete next step, not a source-
- * level type/declaration tweak (already tried per the note above, zero
- * effect).
- *
- * UPDATE 2026-09-10 (2nd pass, same day): found and fixed a REAL missing
- * block, not a tie-break - a whole 5-slot table-driven override section
- * (`g_picwickGridPos`+0x48..+0x5A, 10 u16 values) that this file never
- * generated at all, writing flat/sequential (no loop) into
- * `state`+0x230..+0x270 and +0x4A0..+0x4E0 (each value stored twice, at
- * offset 0 and -4, same convention as the row loop above; unlike that
- * loop there is no paired 3rd/origin write). Found by disassembling
- * retail's own object directly (raw_symbol_bytes + disasm(), bypassing
- * objdiff-cli's LCS-aligned display entirely, which was hiding this whole
- * block by mis-pairing it against unrelated instructions) and noticing 5
- * `lhz`+`fsubs`+`stfs`x2 groups at retail offset 0x458-0x590, positioned
- * right after the 3-row loop ends (which itself consumes table bytes
- * [0,0x48) - 3 rows * 0x18 bytes/row - so table offset 0x48 is exactly
- * where this new block picks up) and right before the 13-slot loop's own
- * setup (`li r5,0` priming that loop's guard register happens BEFORE this
- * block, at retail offset 0x474, confirming the two are adjacent but
- * distinct). Landed as 20 explicit `M2C_FIELD` statement pairs (one cached
- * local `w` per table read, reused for both the main and -4 duplicate
- * store, matching retail's real single-`lhz`-per-entry shape confirmed via
- * direct disasm - an initial attempt using 2 independent M2C_FIELD reads
- * per entry compiled to double the real `lhz`/`fsubs` count and was
- * rejected in favor of this cached-local version). Improved compiled size
- * 1964 -> 2244 bytes (576 -> 296 bytes short of retail's 2540); this new
- * block's own span is 296 bytes vs retail's 312 for the equivalent
- * address range (a small residual register tie-break within the block
- * itself - `f0`/`f1` naming - not chased further).
- *
- * The remaining ~296-byte gap is now understood to be ENTIRELY the 13-slot
- * loop's own unroll shape (residual (2) above), now further diagnosed: a
- * direct disasm read (not the LCS display) shows retail's real 13-slot
- * section is NOT one 13-iteration loop at all - it is `mtctr(2)` real
- * loop each iteration doing 6 slots (table-relative +0x0..+0x16, dst
- * stride 0x60, IDENTICAL shape/style to the 3-row loop above just with a
- * different table/dst base), i.e. the exact same "MWCC auto-splits an
- * unrolled main loop + guarded remainder tail" mechanism already
- * confirmed for the 0x71-record loop, just with unroll factor 6 instead
- * of 16 (a smaller factor for a 6-store-per-slot body vs that loop's
- * 4-store-per-slot body - consistent with a per-unrolled-group
- * instruction-budget heuristic). 2 more things tried this pass to
- * reproduce it, both dead ends:
- * (a) Broadened the already-documented "u32 loop index" lever - tried the
- * shared function-top `i` itself as `u32` (affecting BOTH the row loop and
- * this loop simultaneously, not just a local shadow as tried previously) -
- * zero byte change, confirming this is not a signedness question at all
- * for this loop (unlike the ORIGINAL k1/k2-loop fix, which really was
- * signedness-gated).
- * (b) Hand-restructured the source into a real `for (j=0;j<2;j++)` loop
- * with the SAME 6-store-per-iteration body shape as the row loop (table
- * base `+0x74+j*0x18`, dst base `+0x280+j*0x60`), plus a separate explicit
- * 13th-slot block for the remainder - this does NOT reproduce retail's
- * `mtctr(2)`/`bdnz` real loop; MWCC instead fully unrolls the 2-iteration
- * loop into 2 duplicated copies of the body (since trip-count 2 is a
- * prime small-loop-unroll target), overshooting to 2620 bytes (80 OVER
- * retail's 2540) with MORE mismatches (510 vs 437) - reverted. The
- * takeaway: getting MWCC to keep this as a genuine runtime loop (not fully
- * unroll it) requires whatever makes retail's compiler treat it as "part
- * of one 13-count loop that gets auto-split by the unroller", not a
- * hand-written 2-count loop - i.e. the fix, if there is one, is a lever on
- * the EXISTING flat `for (i=0;i<13;i++)` single-slot-per-iteration loop
- * (reverted back to, and kept, this pass) that makes MWCC's own unroller
- * apply factor-6 splitting to it, not a manual pre-split. What that lever
- * is remains unresolved - the concrete next step for a future pass.
- *
- * UPDATE 2026-09-17: every pooled `.sdata2` float constant this function
- * references (`1.0f`/`0.0f`/`0.0001f`/`94.0f`/
- * `185.0f`/`0.5f`/`-1.4f`/`0.9599311f`) was declared
- * as a bare (non-`const`) `extern`; per kero_register_tiebreak_playbook's
- * "always fix" rule, re-declared `extern const` - real improvement, 439 ->
- * 432 raw diffs, no regression on this or the sibling ExitPicwickState
- * (still IDENTICAL). Residual gap is unrelated to const-qualification -
- * see the structural loop/tail-reload findings above.
+ * NonMatching: the item rows are filled a row of six at a time, which
+ * matches retail's three-iteration loop, but the frog loop's unroll
+ * (retail: two iterations of six plus a guarded tail) is not reproduced:
+ * a plain 13-iteration loop and a hand-split 2 x 6 loop both compile to a
+ * different shape. A 13-loop and an 18-loop over the typed groups were
+ * tried as well and were further off.
  */
 void InitPicwickState(void) {
 
@@ -2783,7 +2566,7 @@ void InitPicwickState(void) {
     u8 *dstA;
     u8 *dstB;
     u8 *dstC;
-    u8 *row;
+    PicwickPoint *row;
     f32 v;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
@@ -2844,10 +2627,10 @@ void InitPicwickState(void) {
     }
 
     /* Table-driven overrides on top of the first 2 records above. */
-    state->cursorX.target = (f32) (g_picwickGridPos[0x30] + 0x1A); /* table u16 @ 0x60 */
-    state->cursorX.current = (f32) (g_picwickGridPos[0x30] + 0x1A);
-    state->cursorY.target = (f32) (g_picwickGridPos[0x31] + 0x10); /* table u16 @ 0x62 */
-    state->cursorY.current = (f32) (g_picwickGridPos[0x31] + 0x10);
+    state->cursorX.target = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
+    state->cursorX.current = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
+    state->cursorY.target = (f32) (g_picwickLayout.tabs[1].y + 0x10);
+    state->cursorY.current = (f32) (g_picwickLayout.tabs[1].y + 0x10);
     {
     f32 override1 = 94.0f;
     f32 override2 = 185.0f;
@@ -2863,60 +2646,60 @@ void InitPicwickState(void) {
     {
     f32 origin = 1.0f;
     for (i = 0; i < 3; i++) {
-        row = (u8 *) g_picwickGridPos + i * 0x18;
+        row = g_picwickLayout.items + i * 6;
         dstA = (u8 *) state + 0x110 + i * 0x60;
         dstB = (u8 *) state + 0x380 + i * 0x60;
         dstC = (u8 *) state + 0x5F0 + i * 0x60;
 
-        v = (f32) M2C_FIELD(row, u16 *, 0x0);
+        v = (f32) row[0].x;
         M2C_FIELD(dstA, f32 *, 0) = v;
         M2C_FIELD(dstA, f32 *, -4) = v;
-        v = (f32) M2C_FIELD(row, u16 *, 0x2);
+        v = (f32) row[0].y;
         M2C_FIELD(dstB, f32 *, 0) = v;
         M2C_FIELD(dstB, f32 *, -4) = v;
         M2C_FIELD(dstC, f32 *, 0) = origin;
         M2C_FIELD(dstC, f32 *, -4) = origin;
 
-        v = (f32) M2C_FIELD(row, u16 *, 0x4);
+        v = (f32) row[1].x;
         M2C_FIELD(dstA, f32 *, 0x10) = v;
         M2C_FIELD(dstA, f32 *, 0xC) = v;
-        v = (f32) M2C_FIELD(row, u16 *, 0x6);
+        v = (f32) row[1].y;
         M2C_FIELD(dstB, f32 *, 0x10) = v;
         M2C_FIELD(dstB, f32 *, 0xC) = v;
         M2C_FIELD(dstC, f32 *, 0x10) = origin;
         M2C_FIELD(dstC, f32 *, 0xC) = origin;
 
-        v = (f32) M2C_FIELD(row, u16 *, 0x8);
+        v = (f32) row[2].x;
         M2C_FIELD(dstA, f32 *, 0x20) = v;
         M2C_FIELD(dstA, f32 *, 0x1C) = v;
-        v = (f32) M2C_FIELD(row, u16 *, 0xA);
+        v = (f32) row[2].y;
         M2C_FIELD(dstB, f32 *, 0x20) = v;
         M2C_FIELD(dstB, f32 *, 0x1C) = v;
         M2C_FIELD(dstC, f32 *, 0x20) = origin;
         M2C_FIELD(dstC, f32 *, 0x1C) = origin;
 
-        v = (f32) M2C_FIELD(row, u16 *, 0xC);
+        v = (f32) row[3].x;
         M2C_FIELD(dstA, f32 *, 0x30) = v;
         M2C_FIELD(dstA, f32 *, 0x2C) = v;
-        v = (f32) M2C_FIELD(row, u16 *, 0xE);
+        v = (f32) row[3].y;
         M2C_FIELD(dstB, f32 *, 0x30) = v;
         M2C_FIELD(dstB, f32 *, 0x2C) = v;
         M2C_FIELD(dstC, f32 *, 0x30) = origin;
         M2C_FIELD(dstC, f32 *, 0x2C) = origin;
 
-        v = (f32) M2C_FIELD(row, u16 *, 0x10);
+        v = (f32) row[4].x;
         M2C_FIELD(dstA, f32 *, 0x40) = v;
         M2C_FIELD(dstA, f32 *, 0x3C) = v;
-        v = (f32) M2C_FIELD(row, u16 *, 0x12);
+        v = (f32) row[4].y;
         M2C_FIELD(dstB, f32 *, 0x40) = v;
         M2C_FIELD(dstB, f32 *, 0x3C) = v;
         M2C_FIELD(dstC, f32 *, 0x40) = origin;
         M2C_FIELD(dstC, f32 *, 0x3C) = origin;
 
-        v = (f32) M2C_FIELD(row, u16 *, 0x14);
+        v = (f32) row[5].x;
         M2C_FIELD(dstA, f32 *, 0x50) = v;
         M2C_FIELD(dstA, f32 *, 0x4C) = v;
-        v = (f32) M2C_FIELD(row, u16 *, 0x16);
+        v = (f32) row[5].y;
         M2C_FIELD(dstB, f32 *, 0x50) = v;
         M2C_FIELD(dstB, f32 *, 0x4C) = v;
         M2C_FIELD(dstC, f32 *, 0x50) = origin;
@@ -2931,34 +2714,34 @@ void InitPicwickState(void) {
      * no 3rd/origin write paired with these. */
     {
     f32 w;
-    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x48);
+    w = (f32) g_picwickLayout.stock[0].x;
     state->stockX[0].target = w;
     state->stockX[0].current = w;
-    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x4A);
+    w = (f32) g_picwickLayout.stock[0].y;
     state->stockY[0].target = w;
     state->stockY[0].current = w;
-    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x4C);
+    w = (f32) g_picwickLayout.stock[1].x;
     state->stockX[1].target = w;
     state->stockX[1].current = w;
-    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x4E);
+    w = (f32) g_picwickLayout.stock[1].y;
     state->stockY[1].target = w;
     state->stockY[1].current = w;
-    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x50);
+    w = (f32) g_picwickLayout.stock[2].x;
     state->stockX[2].target = w;
     state->stockX[2].current = w;
-    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x52);
+    w = (f32) g_picwickLayout.stock[2].y;
     state->stockY[2].target = w;
     state->stockY[2].current = w;
-    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x54);
+    w = (f32) g_picwickLayout.stock[3].x;
     state->stockX[3].target = w;
     state->stockX[3].current = w;
-    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x56);
+    w = (f32) g_picwickLayout.stock[3].y;
     state->stockY[3].target = w;
     state->stockY[3].current = w;
-    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x58);
+    w = (f32) g_picwickLayout.stock[4].x;
     state->stockX[4].target = w;
     state->stockX[4].current = w;
-    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x5A);
+    w = (f32) g_picwickLayout.stock[4].y;
     state->stockY[4].target = w;
     state->stockY[4].current = w;
     }
@@ -2974,10 +2757,10 @@ void InitPicwickState(void) {
         dstB = (u8 *) state + 0x4F0 + i * 0x10;
         dstC = (u8 *) state + 0x710 + i * 0x10;
 
-        v = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x74 + i * 4);
+        v = (f32) g_picwickLayout.items[0x74 + i].x;
         M2C_FIELD(dstA, f32 *, 0) = v;
         M2C_FIELD(dstA, f32 *, -4) = v;
-        v = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x76 + i * 4);
+        v = (f32) g_picwickLayout.items[0x76 + i].x;
         M2C_FIELD(dstB, f32 *, 0) = v;
         M2C_FIELD(dstB, f32 *, -4) = v;
         M2C_FIELD(dstC, f32 *, 0) = origin;
@@ -2988,18 +2771,18 @@ void InitPicwickState(void) {
     /* 3 more slots continuing the same +0x280/+0x710 arrays (but not
      * +0x4F0) from a separate, fixed table region (+0x68..+0x72) - real
      * retail code does this as flat sequential stores, not a loop. */
-    state->partyX[0].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x68);
-    state->partyX[0].current = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x68);
-    state->partyY[0].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6A);
-    state->partyY[0].current = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6A);
-    state->partyX[1].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6C);
-    state->partyX[1].current = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6C);
-    state->partyY[1].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6E);
-    state->partyY[1].current = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6E);
-    state->partyX[2].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x70);
-    state->partyX[2].current = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x70);
-    state->partyY[2].target = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x72);
-    state->partyY[2].current = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x72);
+    state->partyX[0].target = (f32) g_picwickLayout.party[0].x;
+    state->partyX[0].current = (f32) g_picwickLayout.party[0].x;
+    state->partyY[0].target = (f32) g_picwickLayout.party[0].y;
+    state->partyY[0].current = (f32) g_picwickLayout.party[0].y;
+    state->partyX[1].target = (f32) g_picwickLayout.party[1].x;
+    state->partyX[1].current = (f32) g_picwickLayout.party[1].x;
+    state->partyY[1].target = (f32) g_picwickLayout.party[1].y;
+    state->partyY[1].current = (f32) g_picwickLayout.party[1].y;
+    state->partyX[2].target = (f32) g_picwickLayout.party[2].x;
+    state->partyX[2].current = (f32) g_picwickLayout.party[2].x;
+    state->partyY[2].target = (f32) g_picwickLayout.party[2].y;
+    state->partyY[2].current = (f32) g_picwickLayout.party[2].y;
 
     FadeUpPicwickOverlay(&state->tabPanels[1], 1.0f);
     FadeUpPicwickOverlay(&state->tabIcons[1], 1.0f);

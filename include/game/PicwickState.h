@@ -18,7 +18,7 @@ typedef struct PicwickFade {
  * bytes, allocated by InitPicwickState and freed by ExitPicwickState.
  * Every on-screen position is an ApproachValue easing toward where the
  * cursor or an icon should be; UpdatePicwickScreenFrame ticks all 113 of
- * them through `tweens`. The icon groups follow g_picwickGridPos's
+ * them through `tweens`. The icon groups follow g_picwickLayout's
  * entries: the 18 inventory items (saveSlot's item counts), the 5 stocked
  * items (look), the 13 frogs (keyProgress) and the 3 party frogs (unk6 and
  * companionPresets). */
