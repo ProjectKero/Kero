@@ -39,7 +39,7 @@ ScreenRect g_scoreboardFrames[12] = {
 };
 
 /* The entry kind icons' uv rects. */
-TexturedRect lbl_80250190[4] = {
+TexturedRect g_scoreboardEntryKindRects[4] = {
     { 0, 0, 24, 24, 9216, 0, 12288, 3072 },
     { 0, 0, 24, 24, 9216, 3072, 12288, 6144 },
     { 0, 0, 24, 24, 9216, 6144, 12288, 9216 },
@@ -47,11 +47,11 @@ TexturedRect lbl_80250190[4] = {
 };
 
 /* Per-language x offsets of the two captions. */
-s16 lbl_802501D0[6] = { 0, 0, 0, -12, -16, 33 };
-s16 lbl_802501DC[6] = { 0, -19, -20, 10, -20, -24 };
+s16 g_scoreboardHelpTextXOffsets[6] = { 0, 0, 0, -12, -16, 33 };
+s16 g_scoreboardInfoTextXOffsets[6] = { 0, -19, -20, 10, -20, -24 };
 
 /* The item list's backing and marker rects. */
-TexturedRect lbl_802501E8[5] = {
+TexturedRect g_scoreboardRowRects[5] = {
     { 24, 54, 72, 78, 0, 0, 6144, 6144 },
     { 24, 54, 72, 78, 6144, 0, 12288, 6144 },
     { 24, 54, 72, 78, 3072, 0, 9216, 6144 },
@@ -104,7 +104,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     while (var_r24 < (s32) arg0->itemCount) {
         u8 entryKind = var_r27->icon;
         if ((s32) entryKind > 0) {
-            DrawQuadOffsetXY(&lbl_80250190[entryKind - 1], 1, 0x2E, var_r28);
+            DrawQuadOffsetXY(&g_scoreboardEntryKindRects[entryKind - 1], 1, 0x2E, var_r28);
         }
         var_r27 += 1;
         var_r28 += 0x18;
@@ -131,7 +131,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, g_helpPopupTexts5[GetLanguage()][3], 0x12, (f32) (lbl_802501D0[GetLanguage()] + 0x64), 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, g_helpPopupTexts5[GetLanguage()][3], 0x12, (f32) (g_scoreboardHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
@@ -164,10 +164,10 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     case 10:
     case 11:
         DrawNineSliceTitleOrnaments(0x19, 0xB, 0x30, 4, 0x118, 0xB, 0xFA, 4, 1);
-        DrawQuadOffsetXY(&lbl_80250190[1], 1, 0x116, 0x2E);
+        DrawQuadOffsetXY(&g_scoreboardEntryKindRects[1], 1, 0x116, 0x2E);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) g_scoreboardInfoTexts[GetLanguage()], 0x12, (f32) (lbl_802501DC[GetLanguage()] + 0x80), 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, (char *) g_scoreboardInfoTexts[GetLanguage()], 0x12, (f32) (g_scoreboardInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f);
         var_r24_2 = 0x1F;
         var_r25 = 0x30;
         break;
@@ -209,9 +209,9 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         BindTextTexture(entry->boundIndex);
         FlushChannelState();
         if (arg0->style == 5) {
-            DrawQuadOffsetXY(&lbl_802501E8[0], 1, 0x29, var_r30 * 0x18);
+            DrawQuadOffsetXY(&g_scoreboardRowRects[0], 1, 0x29, var_r30 * 0x18);
         } else {
-            DrawQuadOffsetY(&lbl_802501E8[0], 1, var_r30 * 0x18);
+            DrawQuadOffsetY(&g_scoreboardRowRects[0], 1, var_r30 * 0x18);
         }
         if (arg0->style >= 6U) {
             var_r27_2 = 0;
@@ -219,9 +219,9 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
             var_r26_2 = 0;
             while (var_r27_2 < (s32) arg0->itemCount) {
                 if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << var_r25_2->id)) {
-                    DrawQuadOffsetY(&lbl_802501E8[3], 1, var_r26_2);
+                    DrawQuadOffsetY(&g_scoreboardRowRects[3], 1, var_r26_2);
                 } else {
-                    DrawQuadOffsetY(&lbl_802501E8[4], 1, var_r26_2);
+                    DrawQuadOffsetY(&g_scoreboardRowRects[4], 1, var_r26_2);
                 }
                 var_r25_2 += 1;
                 var_r26_2 += 0x18;

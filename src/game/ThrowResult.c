@@ -148,9 +148,9 @@ TexturedRect g_throwMarkerIcons[18] = {
     { 0, 0, 48, 48, 12288, 6144, 13824, 12288 },
 };
 
-TexturedRect lbl_8016C278 = { 0, 0, 64, 64, 12288, 0, 16384, 8192 };
+TexturedRect g_throwResultCornerRectA = { 0, 0, 64, 64, 12288, 0, 16384, 8192 };
 
-TexturedRect lbl_8016C288 = { 0, 0, 48, 56, 14848, 12800, 16384, 16384 };
+TexturedRect g_throwResultCornerRectB = { 0, 0, 48, 56, 14848, 12800, 16384, 16384 };
 
 ThrowMarkerEntry g_throwMarkerDraws[8] = {
     { DrawStackedPanelText, DrawStackedPanel },
@@ -1219,7 +1219,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
                     EnableBlendingA();
                     BindTextTexture(texSlot->boundIndex);
                     SetTevPresetB(1);
-                    DrawQuadAtCorners(&lbl_8016C278, 1, x - 0x31, y + 9, x + 7, y + 0x41);
+                    DrawQuadAtCorners(&g_throwResultCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
                 }
             }
         }
@@ -1327,7 +1327,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         fc = ctx->slots[8][2].current;
         fy = ctx->slots[8][0].current - 15.0f;
 
-        DrawQuadAtCorners(&lbl_8016C288, 1,
+        DrawQuadAtCorners(&g_throwResultCornerRectB, 1,
             (s32) -((7.0f * fc) - fy), (s32) -((6.0f * fc) - fx),
             (s32) ((41.0f * fc) + fy), (s32) ((50.0f * fc) + fx));
     }

@@ -993,7 +993,7 @@ FloatUvUvCorners g_nameBannerUvRects_29[8] = {
 
 /* The runs DrawChampionOverlay's results state draws after the header,
  * by language and course group. */
-UvRectList lbl_801660E0[6][5] = {
+UvRectList g_courseNumberDigitRects[6][5] = {
     {
         { g_nameBannerUvRects_00, 5 },
         { g_nameBannerUvRects_01, 5 },
@@ -1038,7 +1038,7 @@ UvRectList lbl_801660E0[6][5] = {
     },
 };
 
-/* The same 30 rect tables as lbl_801660E0's runs, 5 per language x 6
+/* The same 30 rect tables as g_courseNumberDigitRects's runs, 5 per language x 6
  * languages, without their counts (those are g_nameBannerQuadCounts; read by
  * game/DrawScrollingNameBannerPair.c as [lang*5+idx]). Stays lbl_ until
  * DrawScaleRecordBanner (header-only, not decompiled) is landed - it is the one
@@ -1087,7 +1087,7 @@ u8 g_nameBannerQuadCounts[32] = {
 };
 
 /* Six screen rects (position + UV corners), directly before g_levelBoxUvRects. */
-FloatUvRect lbl_80166268[6] = {
+FloatUvRect g_bonusCounterRects[6] = {
     { 267.0f, 76.0f, 399.0f, 130.0f, 0x0000, 0x0000, 0x2100, 0x3600 },
     { 389.0f, 78.0f, 437.0f, 132.0f, 0x0000, 0x0000, 0x1000, 0x1492 },
     { 261.0f, 133.0f, 309.0f, 187.0f, 0x0000, 0x0000, 0x1000, 0x1492 },
@@ -1103,7 +1103,7 @@ FloatUvRect g_levelBoxUvRects[2] = {
 
 /* The nine pieces of the icon DrawChampionOverlay draws at (522, 185): five
  * always, the last four blinking. */
-FloatUvRect lbl_80166328[9] = {
+FloatUvRect g_championBlinkRects[9] = {
     { 23.0f, 23.0f, 87.0f, 87.0f, {  0x0000, 0x0000, 0x2000, 0x2000 } },
     { 31.0f, 0.0f, 79.0f, 24.0f, {  0x1800, 0x2000, 0x3000, 0x2C00 } },
     { 31.0f, 86.0f, 79.0f, 110.0f, {  0x1800, 0x2C00, 0x3000, 0x3800 } },
@@ -1132,7 +1132,7 @@ Vec g_unitAxes[3] = {
 };
 
 #pragma explicit_zero_data on
-u32 lbl_80166474 = 0;
+u32 g_championDrawUnusedWord = 0;
 #pragma explicit_zero_data reset
 
 static inline void DrawColorRing(u32 *packed, f32 phase, f32 centreY, f32 depth) {
@@ -1413,9 +1413,9 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
 
     if (rec[0] < 8) {
         BindBlendedUiTexture(*(s32 *) (ctx + 0x4CC));
-        DrawColoredFloatUvRectQuad(&lbl_80166268[0], color, 1.0f);
+        DrawColoredFloatUvRectQuad(&g_bonusCounterRects[0], color, 1.0f);
         BindBlendedUiTexture(*(s32 *) (ctx + 0x4B4));
-        rect = lbl_80166268[1];
+        rect = g_bonusCounterRects[1];
         {
             u8 turn = rec[0];
 
@@ -1439,7 +1439,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     }
 
     bonus = *(u16 *) (ctx + 0x2CC);
-    digitRect = &lbl_80166268[6];
+    digitRect = &g_bonusCounterRects[6];
     do {
         digitRect--;
         rect = *digitRect;
@@ -1846,16 +1846,16 @@ void DrawChampionOverlay(LevelData *level) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
-            DrawFloatUvRectQuadOffsetXY(&lbl_80166328[0], 1.0f, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY(&lbl_80166328[1], 1.0f, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY(&lbl_80166328[2], 1.0f, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY(&lbl_80166328[3], 1.0f, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY(&lbl_80166328[4], 1.0f, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[0], 1.0f, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[1], 1.0f, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[2], 1.0f, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[3], 1.0f, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[4], 1.0f, 522.0f, 185.0f);
             if (blink & 1) {
-                DrawFloatUvRectQuadOffsetXY(&lbl_80166328[5], 1.0f, 522.0f, 185.0f);
-                DrawFloatUvRectQuadOffsetXY(&lbl_80166328[6], 1.0f, 522.0f, 185.0f);
-                DrawFloatUvRectQuadOffsetXY(&lbl_80166328[7], 1.0f, 522.0f, 185.0f);
-                DrawFloatUvRectQuadOffsetXY(&lbl_80166328[8], 1.0f, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[5], 1.0f, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[6], 1.0f, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[7], 1.0f, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[8], 1.0f, 522.0f, 185.0f);
             }
         }
     }
@@ -1909,7 +1909,7 @@ void DrawChampionOverlay(LevelData *level) {
         DrawScaleRecordQuadRuns(level, texture,
                                 level->playMode == 1 ? g_courseNumberBannerRects[lang].rects : g_courseNumberBannerRectsVs[lang].rects,
                                 level->playMode == 1 ? g_courseNumberBannerRects[lang].count : g_courseNumberBannerRectsVs[lang].count,
-                                lbl_801660E0[lang][number].rects, lbl_801660E0[lang][number].count, 1.0f);
+                                g_courseNumberDigitRects[lang][number].rects, g_courseNumberDigitRects[lang][number].count, 1.0f);
         break;
     }
     }

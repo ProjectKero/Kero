@@ -192,7 +192,7 @@ f32 g_worldHubCarouselAngles[6] = {
 
 /* PAD_BUTTON_A, Y, B, X, then the D-pad right, left, down, up; no reader
  * found. */
-u16 lbl_80168560[8] = {
+u16 g_worldHubButtonOrder[8] = {
     0x0100, 0x0800, 0x0200, 0x0400, 0x0002, 0x0001, 0x0004, 0x0008,
 };
 
@@ -216,7 +216,7 @@ static TexturedRect sScrollTileRect = {0, 0, 0x80, 0x80, 0x0000, 0x0000, 0x4000,
 
 /* Six float-positioned rects (x, y, w, h as f32, then u0, v0, u1, v1);
  * no reader found. */
-u32 lbl_801685F4[36] = {
+u32 g_worldHubUnusedFloatRects[36] = {
     0x00000000, 0x00000000, 0x42800000, 0x42400000, 0x00000000, 0x10001800,
     0x00000000, 0x00000000, 0x41000000, 0x42400000, 0x10000000, 0x12001800,
     0x00000000, 0x00000000, 0x41C00000, 0x42400000, 0x12000000, 0x18001800,
@@ -239,7 +239,7 @@ static TexturedRect sGlyphRects[9] = {
 };
 
 /* Five more TexturedRects, then a zero word; no reader found. */
-u32 lbl_80168714[21] = {
+u32 g_worldHubUnusedRects[21] = {
     0x00000000, 0x00300060, 0x00000000, 0x06003000,
     0x00300000, 0x01380060, 0x06000000, 0x07003000,
     0x01380000, 0x01500060, 0x07000000, 0x0A003000,

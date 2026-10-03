@@ -22,8 +22,8 @@ extern FloatUvRect g_frogPortraitRects[8];
  * float table below stays u32-aligned. */
 extern u8 g_nameBannerQuadCounts[32];
 /* Six screen rects (position + UV corners), directly before g_levelBoxUvRects. */
-extern FloatUvRect lbl_80166268[6];
+extern FloatUvRect g_bonusCounterRects[6];
 extern FloatUvRect g_levelBoxUvRects[2];
-extern FloatUvRect lbl_80166328[9];
+extern FloatUvRect g_championBlinkRects[9];
 
 #endif

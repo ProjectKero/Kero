@@ -60,7 +60,7 @@ extern void *g_nameBannerUvRects[30]; /* game/ChampionDraw.c, 5 entries per lang
 
 TexturedRect g_nameBannerBackRect = { 0, 165, 640, 405, 0, 0, 10240, 16384 };
 
-FloatUvRect lbl_80173050[18] = {
+FloatUvRect g_characterNameplateRects[18] = {
     { 50.0f, 198.0f, 234.0f, 406.0f, { { 0x0F80, 0x2D00, 0x1B00, 0x3A00 } } },
     { 386.0f, 221.0f, 618.0f, 405.0f, { { 0x2800, 0x2D00, 0x3680, 0x3880 } } },
     { 386.0f, 221.0f, 618.0f, 405.0f, { { 0x2800, 0x2D00, 0x3680, 0x3880 } } },
@@ -81,7 +81,7 @@ FloatUvRect lbl_80173050[18] = {
     { 396.0f, 197.0f, 604.0f, 405.0f, { { 0x1B00, 0x2D00, 0x2800, 0x3A00 } } },
 };
 
-FloatUvRect lbl_80173200[2] = {
+FloatUvRect g_resultsBannerBoxRects[2] = {
     { 223.0f, 288.0f, 383.0f, 432.0f, { { 0x0000, 0x0000, 0x1400, 0x4000 } } },
     { 223.0f, 288.0f, 383.0f, 432.0f, { { 0x1400, 0x0000, 0x2800, 0x4000 } } },
 };
@@ -95,7 +95,7 @@ CurveKey g_championBannerCurve_01[6] = {
     { { 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f }, 33, 0, 0.0f, 0.0f, 0.0f },
 };
 
-s16 lbl_80173338[18][2] = {
+s16 g_characterNameplateHalfWidths[18][2] = {
     { 104, 36 },
     { 490, 63 },
     { 470, 36 },
@@ -269,17 +269,17 @@ void DrawScrollingNameBannerPair(void *ctx) {
     progress = 30.0f * widget->slideTime;
     if (progress < 5.0f) {
         ratio = 1.0f - (progress / 5.0f);
-        DrawFloatUvRectQuadOffsetX(&lbl_80173050[params->players[0].id], 1.0f, -225.0f * ratio);
-        DrawFloatUvRectQuadOffsetX(&lbl_80173050[rank2], 1.0f, 225.0f * ratio);
+        DrawFloatUvRectQuadOffsetX(&g_characterNameplateRects[params->players[0].id], 1.0f, -225.0f * ratio);
+        DrawFloatUvRectQuadOffsetX(&g_characterNameplateRects[rank2], 1.0f, 225.0f * ratio);
     } else {
-        DrawFloatUvRectQuad(&lbl_80173050[params->players[0].id], 1.0f);
-        DrawFloatUvRectQuad(&lbl_80173050[rank2], 1.0f);
+        DrawFloatUvRectQuad(&g_characterNameplateRects[params->players[0].id], 1.0f);
+        DrawFloatUvRectQuad(&g_characterNameplateRects[rank2], 1.0f);
     }
 
     progress = 30.0f * widget->bounceTime;
     if (progress > 20.0f) {
         /* A local copy, scaled about its center by the bounce. */
-        FloatUvRect box = lbl_80173200[0];
+        FloatUvRect box = g_resultsBannerBoxRects[0];
         BOOL skip = FALSE;
 
         if (progress < 33.0f) {
@@ -331,23 +331,23 @@ void DrawScrollingNameBannerPair(void *ctx) {
         BindTextRenderState();
         EvaluateCurveChannel(&g_championBannerCurve, 6, weights, progress);
 
-        aHalf = lbl_80173338[rank1][0];
-        bHalf = lbl_80173338[rank1][1];
+        aHalf = g_characterNameplateHalfWidths[rank1][0];
+        bHalf = g_characterNameplateHalfWidths[rank1][1];
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = 428.0f;
         lang = GetLanguage();
-        aHalf = lbl_80173338[rank1][0];
+        aHalf = g_characterNameplateHalfWidths[rank1][0];
         DrawTextScaledAbout(pair, (char *) *(s32 *) ((u8 *) g_characterNameTable[lang] + rank1 * 4), -1,
                     1.2f * weights[0], (f32) aHalf, 418.0f, 18.0f);
 
-        aHalf = lbl_80173338[rank2][0];
-        bHalf = lbl_80173338[rank2][1];
+        aHalf = g_characterNameplateHalfWidths[rank2][0];
+        bHalf = g_characterNameplateHalfWidths[rank2][1];
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = 428.0f;
         lang = GetLanguage();
-        aHalf = lbl_80173338[rank2][0];
+        aHalf = g_characterNameplateHalfWidths[rank2][0];
         DrawTextScaledAbout(pair, (char *) *(s32 *) ((u8 *) g_characterNameTable[lang] + rank2 * 4), -1,
                     1.2f * weights[0], (f32) aHalf, 418.0f, 18.0f);
     }
@@ -361,7 +361,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
          * selector (0-4, from g_levelData's byte @+0x85f0). This picks the idx-th
          * byte of the current language's 5-byte row. g_nameBannerQuadCounts is now a clean
          * u8[32] (the [6][5] table + 2 pad bytes); the trailing float-like words
-         * live in the separate u32 lbl_80166268 table (not read here). */
+         * live in the separate u32 g_bonusCounterRects table (not read here). */
         u8 byteVal = g_nameBannerQuadCounts[lang1 * 5 + idx];
         s32 lang2 = GetLanguage();
         DrawScaleRecordBanner(*(ScaleRecord **) (c + 0x85F4), &widget->textures[3],
