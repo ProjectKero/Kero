@@ -297,24 +297,14 @@ void OpSpawnSfxEmitterActor(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x80
  * @note Match: 93.28% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3 from
- * stack[-5]/stack[-4]/stack[-3], then walks a singly-linked list starting
- * at stack[-6] (next pointer at each node's own +0x0), accumulating
- * each node's own Vec3 at +0x38/+0x3C/+0x40 into it (real Gekko
- * paired-single add: xy as one pair, z alone - m2c can't decode ps_*
- * math, see kero_ps_math_asm_blocks memory - hand-transcribed directly
- * from disasm). Finally forwards the accumulated Vec3 (plus stack[-7],
- * stack[-1], stack[-2]) to PlaySfxAtPositionA.
+ * Script arguments (sound, actor, offset x/y/z, max distance, unused):
+ * plays the sound at `offset` from the actor (its position plus its
+ * parents'), through PlaySfxAtPositionA.
  *
- * NOT byte-matched (4/33 words differ): retail keeps the saved `stack`
- * copy in r5 (this file's compile picks r6) and loads the final
- * stack[-2]/stack[-1] pair in the opposite order - both pure MWCC -O4
- * register-allocation/scheduling tie-breaks, not logic differences;
- * every other instruction (including the hand-transcribed ps_add loop)
- * matches byte-for-byte.
+ * NonMatching: retail keeps the saved `stack` copy in r5 (ours r6) and
+ * loads the final stack[-2]/stack[-1] pair in the opposite order.
  */
-void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *record, void *stack) {
+void OpPlaySfxAtActorOffsetA(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-6];
     Vec pos;
@@ -336,17 +326,11 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *reco
  * @note Size: 0x7C
  * @note Match: 100% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
- * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1.c: builds a Vec3 from stack[-4]/stack[-3]/stack[-2],
- * walks a singly-linked list starting at stack[-5] (next pointer at
- * each node's own +0x0), accumulating each node's own Vec3 at
- * +0x38/+0x3C/+0x40 into it (real Gekko paired-single add - see
- * kero_ps_math_asm_blocks memory - hand-transcribed directly from
- * disasm). Finally forwards the accumulated Vec3 (plus stack[-6],
- * stack[-1]) to PlaySfxAtPositionB.
+ * Script arguments (sound, actor, offset x/y/z, max distance): plays the
+ * sound at `offset` from the actor (its position plus its parents'),
+ * through PlaySfxAtPositionB.
  */
-void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *record, void *stack) {
+void OpPlaySfxAtActorOffsetB(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-5];
     Vec pos;
@@ -368,24 +352,11 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *reco
  * @note Size: 0x88
  * @note Match: 94.12% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
- * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1.c, except the starting Vec3 is a fixed constant
- * (lbl_80144574) rather than argSlots values: walks a singly-linked
- * list starting at stack[-3] (next pointer at each node's own +0x0),
- * accumulating each node's own Vec3 at +0x38/+0x3C/+0x40 into it (real
- * Gekko paired-single add - see kero_ps_math_asm_blocks memory - hand-
- * transcribed directly from disasm). Finally forwards the accumulated
- * Vec3 (plus stack[-4], stack[-1], stack[-2]) to
+ * Script arguments (sound, actor, max distance, unused): plays the sound
+ * at the actor's world position (its position plus its parents'), through
  * PlaySfxAtPositionA.
- *
- * NOT byte-matched (2/35 words differ): retail loads the final
- * stack[-2]/stack[-1] pair in the opposite order (float before int) -
- * a pure MWCC -O4 scheduling tie-break, not a logic difference; every
- * other instruction (including the whole-struct constant copy and the
- * hand-transcribed ps_add loop) matches byte-for-byte.
  */
-void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *record, void *stack) {
+void OpPlaySfxAtActorA(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-3];
     Vec pos = lbl_80144574;
@@ -403,18 +374,11 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *reco
  * @note Size: 0x84
  * @note Match: 100% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
- * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2.c, except the starting Vec3 constant is
- * lbl_80144568 and the target is PlaySfxAtPositionB: walks a
- * singly-linked list starting at stack[-2] (next pointer at each node's
- * own +0x0), accumulating each node's own Vec3 at +0x38/+0x3C/+0x40
- * into it (real Gekko paired-single add - see kero_ps_math_asm_blocks
- * memory - hand-transcribed directly from disasm). Finally forwards
- * the accumulated Vec3 (plus stack[-3], stack[-1]) to
+ * Script arguments (sound, actor, max distance): plays the sound at the
+ * actor's world position (its position plus its parents'), through
  * PlaySfxAtPositionB.
  */
-void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *record, void *stack) {
+void OpPlaySfxAtActorB(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-2];
     Vec pos = lbl_80144568;

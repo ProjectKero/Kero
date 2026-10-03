@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *record, void *stack);
+void OpPlaySfxAtActorOffsetB(ActorEventRecord *record, void *stack);
 
 #endif

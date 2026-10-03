@@ -228,8 +228,8 @@
 213 OpSetLevelDataFlagByte
 214 OpGetGrowStateProgressComplete
 215 Nop_8002E668
-216 OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2
-217 OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2
+216 OpPlaySfxAtActorB
+217 OpPlaySfxAtActorA
 218 OpSpawnSfxEmitterActor
 219 OpSpawnActorWithColor2
 220 OpForwardIntTwoFloats4
@@ -322,8 +322,8 @@
 307 OpForwardIntVec3Float2
 308 OpForwardIntVec3Float1
 309 OpSetActorExtraDataFloatField0x68
-310 OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1
-311 OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1
+310 OpPlaySfxAtActorOffsetB
+311 OpPlaySfxAtActorOffsetA
 312 OpSpawnPositionedSfxEmitterActor
 313 OpSpawnActorExtended2
 314 OpForwardSoundParams3

@@ -757,8 +757,8 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetLevelDataFlagByte, /* 0x1D5 */
     OpGetGrowStateProgressComplete, /* 0x1D6 */
     Nop_8002E668, /* 0x1D7 */
-    OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2, /* 0x1D8 */
-    OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2, /* 0x1D9 */
+    OpPlaySfxAtActorB, /* 0x1D8 */
+    OpPlaySfxAtActorA, /* 0x1D9 */
     OpSpawnSfxEmitterActor, /* 0x1DA */
     OpSpawnActorWithColor2, /* 0x1DB */
     OpForwardIntTwoFloats4, /* 0x1DC */
@@ -851,8 +851,8 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardIntVec3Float2, /* 0x233 */
     OpForwardIntVec3Float1, /* 0x234 */
     OpSetActorExtraDataFloatField0x68, /* 0x235 */
-    OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1, /* 0x236 */
-    OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1, /* 0x237 */
+    OpPlaySfxAtActorOffsetB, /* 0x236 */
+    OpPlaySfxAtActorOffsetA, /* 0x237 */
     OpSpawnPositionedSfxEmitterActor, /* 0x238 */
     OpSpawnActorExtended2, /* 0x239 */
     OpForwardSoundParams3, /* 0x23A */
