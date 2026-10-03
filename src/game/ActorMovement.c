@@ -3003,7 +3003,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 88.61% (fuzzy)
+ * @note Match: 92.64% (fuzzy)
  *
  * The movement state that follows the corridor while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateCorridorFollowVariantMovementState.
@@ -3084,24 +3084,16 @@ void UpdateCorridorFollowDelayedMovementState(void *arg0, void *arg1, f32 farg0)
             u16 cursor = *(u16 *) (track + 0x7e);
             u16 count = *(u16 *) (track + 0x80);
             u8 *cand = *(u8 **) (*(u8 **) (track + 0x78) + 0x14);
-            s32 idx = cursor;
+            s32 idx;
+            f32 best = lbl_8029CB04;
 
-            if (cursor < count) {
-                f32 best = lbl_8029CB04;
-                s32 remain = count - cursor;
+            for (idx = cursor; idx < count; idx++) {
+                f32 distSq = SquareDistVec((Vec *) cand, (Vec *) (self + 0x38));
 
-                do {
-                    f32 dx = *(f32 *) (cand + 0) - *(f32 *) (self + 0x38);
-                    f32 dz = *(f32 *) (cand + 8) - *(f32 *) (self + 0x40);
-                    f32 distSq = dx * dx + dz * dz;
-
-                    if (distSq >= best) {
-                        break;
-                    }
-                    best = distSq;
-                    idx++;
-                    remain--;
-                } while (remain != 0);
+                if (distSq >= best) {
+                    break;
+                }
+                best = distSq;
             }
 
             idx--;
@@ -7139,7 +7131,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 88.09% (fuzzy)
+ * @note Match: 92.09% (fuzzy)
  *
  * The corridor-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateCorridorFollowQuickMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -7224,24 +7216,16 @@ void UpdateCorridorFollowQuickSoundMovementState(void *arg0, void *arg1, f32 far
             u16 cursor = *(u16 *) (track + 0x7e);
             u16 count = *(u16 *) (track + 0x80);
             u8 *cand = *(u8 **) (*(u8 **) (track + 0x78) + 0x14);
-            s32 idx = cursor;
+            s32 idx;
+            f32 best = lbl_8029CB04;
 
-            if (cursor < count) {
-                f32 best = lbl_8029CB04;
-                s32 remain = count - cursor;
+            for (idx = cursor; idx < count; idx++) {
+                f32 distSq = SquareDistVec((Vec *) cand, (Vec *) (self + 0x38));
 
-                do {
-                    f32 dx = *(f32 *) (cand + 0) - *(f32 *) (self + 0x38);
-                    f32 dz = *(f32 *) (cand + 8) - *(f32 *) (self + 0x40);
-                    f32 distSq = dx * dx + dz * dz;
-
-                    if (distSq >= best) {
-                        break;
-                    }
-                    best = distSq;
-                    idx++;
-                    remain--;
-                } while (remain != 0);
+                if (distSq >= best) {
+                    break;
+                }
+                best = distSq;
             }
 
             idx--;
@@ -7417,7 +7401,7 @@ fallback:
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 86.69% (fuzzy)
+ * @note Match: 90.40% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -7534,7 +7518,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
 
     /* Shared by both branches above (retail falls straight through from
      * the arg1->0xb8<0x50c path into this same code, not a duplicate):
-     * a `bdnz`-bounded search comparing SELF's own XZ position against
+     * a `bdnz`-bounded search comparing SELF's own position against
      * `arrBase[0]` (the corridor array's FIRST entry) REPEATEDLY -
      * confirmed via disasm the candidate pointer is never advanced
      * per-iteration, only the counted index is, so this can only ever
@@ -7545,24 +7529,16 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
         u16 cursor = *(u16 *) (track + 0x7e);
         u16 count = *(u16 *) (track + 0x80);
         u8 *cand = *(u8 **) (*(u8 **) (track + 0x78) + 0x14);
-        s32 idx = cursor;
+        s32 idx;
+        f32 best = lbl_8029CB04;
 
-        if (cursor < count) {
-            f32 best = lbl_8029CB04;
-            s32 remain = count - cursor;
+        for (idx = cursor; idx < count; idx++) {
+            f32 distSq = SquareDistVec((Vec *) cand, (Vec *) (self + 0x38));
 
-            do {
-                f32 dx = *(f32 *) (cand + 0) - *(f32 *) (self + 0x38);
-                f32 dz = *(f32 *) (cand + 8) - *(f32 *) (self + 0x40);
-                f32 distSq = dx * dx + dz * dz;
-
-                if (distSq >= best) {
-                    break;
-                }
-                best = distSq;
-                idx++;
-                remain--;
-            } while (remain != 0);
+            if (distSq >= best) {
+                break;
+            }
+            best = distSq;
         }
 
         idx--;
@@ -7642,7 +7618,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 88.48% (fuzzy)
+ * @note Match: 92.41% (fuzzy)
  *
  * The corridor-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateCorridorFollowDelayedMovementState without the entry sound. Past the threshold it
@@ -7724,24 +7700,16 @@ void UpdateCorridorFollowQuickMovementState(void *arg0, void *arg1, f32 farg0) {
             u16 cursor = *(u16 *) (track + 0x7e);
             u16 count = *(u16 *) (track + 0x80);
             u8 *cand = *(u8 **) (*(u8 **) (track + 0x78) + 0x14);
-            s32 idx = cursor;
+            s32 idx;
+            f32 best = lbl_8029CB04;
 
-            if (cursor < count) {
-                f32 best = lbl_8029CB04;
-                s32 remain = count - cursor;
+            for (idx = cursor; idx < count; idx++) {
+                f32 distSq = SquareDistVec((Vec *) cand, (Vec *) (self + 0x38));
 
-                do {
-                    f32 dx = *(f32 *) (cand + 0) - *(f32 *) (self + 0x38);
-                    f32 dz = *(f32 *) (cand + 8) - *(f32 *) (self + 0x40);
-                    f32 distSq = dx * dx + dz * dz;
-
-                    if (distSq >= best) {
-                        break;
-                    }
-                    best = distSq;
-                    idx++;
-                    remain--;
-                } while (remain != 0);
+                if (distSq >= best) {
+                    break;
+                }
+                best = distSq;
             }
 
             idx--;
