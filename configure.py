@@ -736,7 +736,7 @@ config.libs = [
             Object(NonMatching, "game/MessageStrings.c"),  # g_sysMessageStringTable: real EN/JP/ES/FR/DE/IT localized strings extracted from build/orig_main.dol; now the real 0x25C size (wrapped in a MessageStringTable struct with a trailing u32 pad - the extra word is genuinely part of this symbol's own span, confirmed via the immediately-following lbl_8016A5F8 symbol in symbols.txt). Remaining diffs are all pooled-string relocation-name gaps (lbl_XXXXXXXX vs anonymous @N), not a size/shape issue. (This file's .data triggers the benign "Alignment expected 8" SPLIT warning - see file-top note.)
             Object(Matching, "game/sweep_data/sweep_data_8016B698.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016BC58.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/sweep_data/sweep_data_8016C348.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_8016C378.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80172D20.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_801733B0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80183BB8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),

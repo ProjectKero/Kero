@@ -100,18 +100,6 @@ extern char kSluggerItemDescJp[];
 #include "game/sweep/sweep_80070E3C.h"
 #include "game/sweep/sweep_8006FFB4.h"
 
-/* TexturedRect[3]: disasm at 0x8006E070-0x8006E188 loads this table with a
- * clean 0x10-byte stride (0,0x10,0x20) and passes each entry to
- * DrawQuadAtPoints, an undecompiled sibling of DrawQuadAtCorners/
- * DrawColoredQuadAtCorners (0x800A4CAC/0x800A4FA8, same TexturedRect*
- * first-arg convention).
- */
-TexturedRect lbl_8016C348[0x3] = {
-    { 0, 0, 136, 64, 0, 0, 8704, 16384 },
-    { 0, 0, 40, 40, 8704, 6144, 11264, 16384 },
-    { 0, 0, 32, 32, 11264, 8192, 13312, 16384 },
-};
-
 DrawItemListDesc g_fontBindingDesc = {
     {0xFFFFFFFF},
     {0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00},

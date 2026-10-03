@@ -14,7 +14,18 @@
 #include "game/DrawQuadAtCorners.h"
 
 extern u8 lbl_80263DA8[0x10];
-extern TexturedRect lbl_8016C348[3];
+
+/* TexturedRect[3]: disasm at 0x8006E070-0x8006E188 loads this table with a
+ * clean 0x10-byte stride (0,0x10,0x20) and passes each entry to
+ * DrawQuadAtPoints, an undecompiled sibling of DrawQuadAtCorners/
+ * DrawColoredQuadAtCorners (0x800A4CAC/0x800A4FA8, same TexturedRect*
+ * first-arg convention).
+ */
+TexturedRect lbl_8016C348[0x3] = {
+    { 0, 0, 136, 64, 0, 0, 8704, 16384 },
+    { 0, 0, 40, 40, 8704, 6144, 11264, 16384 },
+    { 0, 0, 32, 32, 11264, 8192, 13312, 16384 },
+};
 
 /**
  * @note Address: 0x8006DEA4
