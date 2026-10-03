@@ -311,7 +311,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
                 OpStartChampionOrStrokePlayPreset(NULL, &argList[1]);
             } else {
                 memset(&g_levelTransitionParams, 0, 0xAC);
-                *((u8 *) g_currentSaveSlot + 0x42) |= 0x40;
+                g_currentSaveSlot->championFlags |= 0x40;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = 3;
             }
@@ -339,7 +339,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
     PadSlot *pad0;
     u32 input;
     u32 held;
-    u8 worldCleared;
+    u8 flags;
 
     for (tick = 0; tick < catchUpFrames; tick++) {
         if (tick > 0) {
@@ -412,11 +412,11 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                 PlayUISound(0x178);
                 switch (state->mode) {
                 case 0: /* Course Select choice */
-                    worldCleared = *((u8 *) g_currentSaveSlot + 0x42);
-                    if (worldCleared == 0) {
+                    flags = g_currentSaveSlot->championFlags;
+                    if (flags == 0) {
                         state->pendingAction = 1;
-                    } else if (*((u8 *) g_currentSaveSlot + 0x3A) == 0xF
-                               && !(worldCleared & 0x40)) {
+                    } else if (g_currentSaveSlot->progress == 0xF
+                               && !(flags & 0x40)) {
                         state->pendingAction = 2;
                     } else {
                         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;

@@ -6911,10 +6911,10 @@ finish_hit_reaction:
                     PlaySfxAtPositionB(0x159, (u8 *) hitNode + 0x38, 100.0f);
                     FinishHitReaction((Actor *) hitNode);
                     {
-                        u16 count4 = *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E);
+                        u16 count4 = g_currentSaveSlot->field8E;
                         if (count4 < 0x32U) {
-                            *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E) = (u16) (count4 + 1);
-                            if (*(u16 *) ((u8 *) g_currentSaveSlot + 0x8E) >= 0x32U) {
+                            g_currentSaveSlot->field8E = (u16) (count4 + 1);
+                            if (g_currentSaveSlot->field8E >= 0x32U) {
                                 UnlockBottleCap(0x12);
                             }
                         }

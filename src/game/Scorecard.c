@@ -813,7 +813,7 @@ void InitScorecardState(void) {
     SetSyncDvdRead();
     ctx->state = 1;
     ctx->delay = 0x14;
-    ctx->holeCount = (u8) (*((u8 *) g_currentSaveSlot + 0x41) + 1);
+    ctx->holeCount = (u8) (g_currentSaveSlot->courseHole + 1);
 
     if (ctx->viewMode != 0) {
         g_levelTransitionParams.players[0].score = g_levelTransitionParams.players[1].score = 0;

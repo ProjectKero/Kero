@@ -1397,10 +1397,10 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         }
         if (!(g_saveDataBuffer.usedSlotMask & (1 << temp_r29))) {
             memset(g_currentSaveSlot, 0, 0x100);
-            M2C_FIELD(g_currentSaveSlot, s8 *, 4) = 0;
+            g_currentSaveSlot->leadFrog = 0;
             g_currentSaveSlot->partyFrogs[0] = 1;
             g_currentSaveSlot->kdMagic = 0x4B44;
-            M2C_FIELD(g_currentSaveSlot, s16 *, 2) = 0x104;
+            g_currentSaveSlot->version = 0x104;
             g_currentSaveSlot->money = 0x7D0;
             g_currentSaveSlot->rivalsBeatenMask = 3;
             g_currentSaveSlot->flags = g_gameSettings.soundModeOffset;

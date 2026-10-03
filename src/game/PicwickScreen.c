@@ -2516,7 +2516,7 @@ void DrawPicwickSelectionWindow(PicwickScreen *state) {
  * own corner), confirmed via a real screenshot of the menu.
  */
 void ExitPicwickState(void) {
-    M2C_FIELD(g_currentSaveSlot, s8 *, 4) = (s8) (g_currentSaveSlot->partyFrogs[0] - 1);
+    g_currentSaveSlot->leadFrog = g_currentSaveSlot->partyFrogs[0] - 1;
 
     ClearPadSlotFlags(1U);
 

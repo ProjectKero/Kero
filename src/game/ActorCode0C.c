@@ -650,10 +650,10 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                 ResetWalkerForLaunch(actor, 0, st->launchSpeed, st->launchLift);
                 st->field05 = 0U;
                 {
-                    u16 count = M2C_FIELD(g_currentSaveSlot, u16 *, 0x90);
+                    u16 count = g_currentSaveSlot->field90;
                     if (count < 0x32U) {
                         count++;
-                        M2C_FIELD(g_currentSaveSlot, u16 *, 0x90) = count;
+                        g_currentSaveSlot->field90 = count;
                         if (count >= 0x32U) {
                             UnlockBottleCap(0x14);
                         }

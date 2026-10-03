@@ -363,7 +363,7 @@ void UpdateShopState(s32 arg) {
 /**
  * @note Address: 0x80063F84
  * @note Size: 0x16FC
- * @note Match: 91.08% (fuzzy)
+ * @note Match: 91.23% (fuzzy)
  *
  * The Shop screen's (game state 5) real per-frame update core - called
  * directly from `UpdateShopState` (game/ShopStateUpdate.c) as
@@ -909,15 +909,15 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                         tab = 4;
                     }
                     arg0->stockSlot = tab;
-                    M2C_FIELD(g_currentSaveSlot, u8 *, tab + 0x19) = arg0->items[arg0->tab].kind + 1;
+                    g_currentSaveSlot->stockedItems[tab] = arg0->items[arg0->tab].kind + 1;
                     arg0->popupGoalX = (f32) (tab * 0x3D + 0x5A);
                     arg0->popupGoalY = 234.0f;
                     arg0->stockOffsetX[tab] = (f32) (0x1E0 - (tab * 0x3D + 0x42));
                     arg0->stockOffsetY[tab] = 188.0f;
                 }
-                if (M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) < 0x32) {
-                    M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) = M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) + 1;
-                    if (M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) >= 0x32) {
+                if (g_currentSaveSlot->purchaseCount < 0x32) {
+                    g_currentSaveSlot->purchaseCount = g_currentSaveSlot->purchaseCount + 1;
+                    if (g_currentSaveSlot->purchaseCount >= 0x32) {
                         UnlockBottleCap(0x2F);
                     }
                 }

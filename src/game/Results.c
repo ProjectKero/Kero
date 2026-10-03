@@ -138,46 +138,12 @@
 #include "game/SetVec3.h"
 #include "game/game.h"
 #include "game/LoadStateScene.h"
-
-
-
-
-/* returns the locally-active player's index into g_levelTransitionParams' rank array */
-
-/* Retail's own disasm reloads BOTH g_currentSaveSlot and g_resultsScreenContext fresh
- * (a full re-derivation via their real SDA-relative symbol, never a stack
- * reload) at nearly every single use throughout this function - it never
- * caches either pointer into a local. These macros exist only so each call
- * site can stay readable while still expanding to the exact same repeated
- * expression retail's own compiler saw (see kero_dont_cache_pointer_fields
- * memory) - caching either one into a real local regresses the match. */
-#define SAVE ((u8 *) g_currentSaveSlot)
 #include "game/ResolvedCourseHandle.h"
-
-
-   /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see this function's own body */
-
-/* returns the locally-active player's index into g_levelTransitionParams' rank array */
-
-/* Retail's own disasm reloads BOTH g_currentSaveSlot and g_resultsScreenContext fresh
- * (a full re-derivation via their real SDA-relative symbol, never a stack
- * reload) at nearly every single use throughout this function - it never
- * caches either pointer into a local. These macros exist only so each call
- * site can stay readable while still expanding to the exact same repeated
- * expression retail's own compiler saw (see kero_dont_cache_pointer_fields
- * memory) - caching either one into a real local regresses the match. */
-#define SAVE ((u8 *) g_currentSaveSlot)
 #include "game/Actor.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/AllocScaleRecord.h"
 #include "game/LoadResultsDemoArchive.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
-/* real signature unconfirmed */
-/* real signature unconfirmed */
-
-/* Real signature is the 4-register shape (entry/srcPtr/size/flags) - see
- * game/FlushMessageTextureCacheEntry.h's own comment and
- * game/FrontEndEntry.c's identical local shadow. */
 #include "game/FlushMessageTextureCacheEntry.h"
 
 
@@ -1760,12 +1726,12 @@ void ExitResultsState(void) {
 
     reasonPtr = &g_levelTransitionParams.exitReason;
     if (*reasonPtr == 0) {
-        u8 rounds = SAVE[0x43] & 0xFF;
+        u8 rounds = g_currentSaveSlot->soloClears & 0xFF;
         s32 group;
 
         if (rounds < 0xA) {
             rounds += 1;
-            SAVE[0x43] = rounds;
+            g_currentSaveSlot->soloClears = rounds;
             if (rounds >= 0xA) {
                 UnlockBottleCap(0x28);
             }
@@ -1779,8 +1745,8 @@ void ExitResultsState(void) {
             group = (group - 8) / 4;
             break;
         }
-        SAVE[0x74] = (u8) (SAVE[0x74] | (1 << group));
-        if ((SAVE[0x74] & 0x1F) == 0x1F) {
+        g_currentSaveSlot->soloWorldMask = (u8) (g_currentSaveSlot->soloWorldMask | (1 << group));
+        if ((g_currentSaveSlot->soloWorldMask & 0x1F) == 0x1F) {
             UnlockBottleCap(0x2E);
         }
     } else if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
@@ -1794,14 +1760,14 @@ void ExitResultsState(void) {
          * target (tried and reverted) changes which body compiles as the
          * near/far branch and regresses this part of the match. */
         if (playerIdx >= 0 && g_levelTransitionParams.rank[playerIdx] == 0) {
-            s32 total = *(s32 *) (SAVE + 0x70) + g_resultsScreenContext->moneyClamped;
+            s32 total = g_currentSaveSlot->money + g_resultsScreenContext->moneyClamped;
 
             if (total < 0) {
                 total = 0;
             } else if (total > 999999) {
                 total = 999999;
             }
-            *(s32 *) (SAVE + 0x70) = total;
+            g_currentSaveSlot->money = total;
 
             if (g_activeCourse != NULL && g_levelTransitionParams.exitReason == 1) {
                 g_currentSaveSlot->worldMask |= 1 << g_activeCourse->world;
@@ -1845,8 +1811,8 @@ void ExitResultsState(void) {
                             case 29: group = 0; break;
                             default: group = ((s32) g_levelTransitionParams.courseIndex - 8) / 4; break;
                             }
-                            SAVE[0x42] = (u8) (SAVE[0x42] | (1 << group));
-                            if ((SAVE[0x42] & 0x1F) == 0x1F) {
+                            g_currentSaveSlot->championFlags = (u8) (g_currentSaveSlot->championFlags | (1 << group));
+                            if ((g_currentSaveSlot->championFlags & 0x1F) == 0x1F) {
                                 UnlockBottleCap(1);
                             }
                             break;
@@ -1859,22 +1825,22 @@ void ExitResultsState(void) {
                  * EACH comparison (never keeps the just-incremented value
                  * in a register across the 2 threshold checks) - written
                  * here with no local, matching that. */
-                if (*(u16 *) (SAVE + 0x88) < 0x28) {
-                    *(u16 *) (SAVE + 0x88) += 1;
-                    if (*(u16 *) (SAVE + 0x88) >= 0x28) {
+                if (g_currentSaveSlot->championWins < 0x28) {
+                    g_currentSaveSlot->championWins += 1;
+                    if (g_currentSaveSlot->championWins >= 0x28) {
                         UnlockBottleCap(0x2B);
                     }
-                    if (*(u16 *) (SAVE + 0x88) >= 0x14) {
+                    if (g_currentSaveSlot->championWins >= 0x14) {
                         UnlockBottleCap(0x2C);
                     }
                 }
 
-                if (*(u16 *) (SAVE + 0xF4) < 0xA) {
-                    *(u16 *) (SAVE + 0xF4) += 1;
-                    if (*(u16 *) (SAVE + 0xF4) >= 5) {
+                if (g_currentSaveSlot->winStreak < 0xA) {
+                    g_currentSaveSlot->winStreak += 1;
+                    if (g_currentSaveSlot->winStreak >= 5) {
                         SetUnlockFlag(2);
                     }
-                    if (*(u16 *) (SAVE + 0xF4) >= 0xA) {
+                    if (g_currentSaveSlot->winStreak >= 0xA) {
                         SetUnlockFlag(5);
                     }
                 }
@@ -1883,17 +1849,17 @@ void ExitResultsState(void) {
             /* Same "always re-read fresh, never cache a u16 field in a
              * local" pattern confirmed above - real disasm reloads this
              * field from memory again for the post-increment check too. */
-            if (*(u16 *) (SAVE + 0x86) < 0xA) {
-                *(u16 *) (SAVE + 0x86) += 1;
-                if (*(u16 *) (SAVE + 0x86) >= 0xA) {
+            if (g_currentSaveSlot->championLosses < 0xA) {
+                g_currentSaveSlot->championLosses += 1;
+                if (g_currentSaveSlot->championLosses >= 0xA) {
                     UnlockBottleCap(0x2A);
                 }
             }
-            *(u16 *) (SAVE + 0xF4) = 0;
+            g_currentSaveSlot->winStreak = 0;
         }
 
         if (g_levelTransitionParams.exitReason == 7) {
-            SAVE[0x42] |= 0x80;
+            g_currentSaveSlot->championFlags |= 0x80;
         }
     }
 
