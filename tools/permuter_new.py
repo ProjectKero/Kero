@@ -233,6 +233,24 @@ def _pin_mwcc_stdc_version(base_c_path: str) -> None:
             f.write(new_text)
 
 
+def _define_mwerks(base_c_path: str) -> None:
+    """Make decomp-permuter's GNU cpp pass take every `__MWERKS__` branch.
+
+    Its cpp never defines __MWERKS__, so each `#ifdef __MWERKS__ ... #else`
+    in base.c (every PsVec.h helper has one) resolved to the portable C
+    fallback: the permuter then scored candidates that compiled C_VEC*
+    calls and scalar math where MWCC compiles paired-single asm.
+    Measured on SimulateProjectileLanding: base score 13240 without the
+    define, 1665 with it. Every run before this fix on a function using
+    PsVec helpers was scored against the wrong baseline.
+    """
+    with open(base_c_path, encoding="utf-8") as f:
+        text = f.read()
+    if not text.startswith("#define __MWERKS__"):
+        with open(base_c_path, "w", encoding="utf-8") as f:
+            f.write("#define __MWERKS__ 1\n" + text)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("func_name")
@@ -336,6 +354,7 @@ objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway"
         _pin_mwcc_stdarg(base_c_path)
         _pin_mwcc_stdc_version(base_c_path)
         n_wrapped = _wrap_asm_blocks_in_perm_ignore(base_c_path)
+        _define_mwerks(base_c_path)
         if n_wrapped:
             print(f"wrapped {n_wrapped} MWCC asm{{}}/ASM{{}} block(s) in PERM_IGNORE() "
                   f"(decomp-permuter's own pycparser fork only understands GNU "
