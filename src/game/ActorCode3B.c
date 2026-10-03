@@ -32,20 +32,10 @@
 #define ASM
 #endif
 
-
 #include "game/AddCannonPart.h"
 #include "game/ActorCode.h"
 #include "game/RenderSlotFlags.h"
 #include "game/InitActorCode3B.h"
-
-
-
-
-
-
-
-
-
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {
@@ -62,6 +52,131 @@ static inline s32 IsInAirbornePose(Actor *actor) {
         result = 0;
     }
     return result;
+}
+
+static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ctx);
+static s32 CannonCatchPlayer(Scene *scene, Actor *actor, ActorCode3BExtraData *ctx);
+
+/**
+ * @note Address: 0x8008DF74
+ * @note Size: 0x40C
+ *
+ * Tick callback of a code 0x3B actor, a cannon that takes the level player
+ * and fires it. The state byte picks the step. 0 waits for the player
+ * (CannonCatchPlayer). 1 closes the cannon parts one after another at
+ * 0.1f seconds apart (a sound and the part counter reset for the
+ * first) and goes to 2 when all are done, waiting for the event started on
+ * taking hold to finish first. 2 runs events 1 to 3 at three times, then event
+ * 4 and a sound and goes to 3. 3 runs event 5, puts the held player on the
+ * cannon, plays a sound and goes to 4 (CannonAimAndFire). 5 waits
+ * 0.3f seconds, drops the player and goes to 6; 6 waits for the
+ * player to be gone, runs event 8 and goes to 7; 7 resets the cannon, sets the
+ * parts flag 0x20000040 and goes back to 0.
+ *
+ * NonMatching: first cut.
+ */
+void TickActorCode3B(Scene *scene, Actor *actor) {
+    ActorCode3BExtraData *ctx = actor->extraData;
+
+    switch (ctx->state) {
+    case 0:
+        CannonCatchPlayer(scene, actor, ctx);
+        break;
+    case 1:
+        if (!(actor->flags & 0x800000) || (ctx->event->flags1 & 0x80)) {
+            ctx->timer = ctx->timer + scene->frameDt;
+            if (ctx->timer >= 0.1f * (f32) ctx->partIndex && (f32) ctx->partIndex < ctx->timer / 0.1f) {
+                if (ctx->partIndex == 0) {
+                    PlaySfxAtPositionB(0x115, &ctx->parts[ctx->partIndex]->pos, 30.0f);
+                }
+                ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(ctx->parts[ctx->partIndex]);
+                ctx->partIndex = ctx->partIndex + 1;
+            }
+            if (ctx->partIndex >= ctx->partCount) {
+                ctx->timer = 0.0f;
+                ctx->state = 2;
+            }
+        }
+        break;
+    case 2:
+        ctx->timer = ctx->timer + scene->frameDt;
+        if (1.0f < ctx->timer && !(ctx->flags & 1)) {
+            if (actor->flags & 0x800000) {
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
+            }
+            ctx->flags |= 1;
+        } else if (2.0f < ctx->timer && !(ctx->flags & 2)) {
+            if (actor->flags & 0x800000) {
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
+            }
+            ctx->flags |= 2;
+        } else if (3.0f < ctx->timer && !(ctx->flags & 4)) {
+            if (actor->flags & 0x800000) {
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
+            }
+            ctx->flags |= 4;
+        } else if (4.0f < ctx->timer) {
+            if (actor->flags & 0x800000) {
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 4);
+            }
+            PlaySfxAtPositionB(0x114, &actor->pos, 20.0f);
+            ctx->timer = 0.0f;
+            ctx->state = 3;
+        }
+        break;
+    case 3: {
+        Actor *held = ctx->held;
+
+        if (actor->flags & 0x800000) {
+            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 5);
+        }
+        ctx->dist = 0.0f;
+        PlaySfxAtPositionB(0x15E, &actor->pos, 40.0f);
+        held->pos.x = actor->pos.x;
+        held->pos.y = actor->pos.y;
+        held->pos.z = actor->pos.z;
+        ctx->timer = 0.0f;
+        ctx->state = 4;
+        break;
+    }
+    case 4:
+        CannonAimAndFire(scene, actor, ctx);
+        break;
+    case 5:
+        ctx->timer = ctx->timer + scene->frameDt;
+        if (ctx->timer >= 0.3f) {
+            ctx->held = NULL;
+            ctx->timer = 0.0f;
+            ctx->state = 6;
+        }
+        break;
+    case 6:
+        if (g_levelData->player == NULL) {
+            if (actor->flags & 0x800000) {
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 8);
+            }
+            ctx->timer = 0.0f;
+            ctx->state = 7;
+        }
+        break;
+    case 7: {
+        s32 i;
+        ActorCode3BExtraData *self;
+
+        ctx->timer = 0.0f;
+        ctx->event = NULL;
+        ctx->flags = ctx->flags & 0xFFF8;
+        ctx->flags = ctx->flags | 8;
+        ctx->partIndex = 0;
+        ctx->timer = 0.0f;
+        ctx->state = 0;
+        self = actor->extraData;
+        for (i = 0; i < self->partCount; i++) {
+            self->parts[i]->flags |= 0x20000040;
+        }
+        break;
+    }
+    }
 }
 
 /**
@@ -212,128 +327,6 @@ static s32 CannonCatchPlayer(Scene *scene, Actor *actor, ActorCode3BExtraData *c
         }
     }
     return 1;
-}
-
-/**
- * @note Address: 0x8008DF74
- * @note Size: 0x40C
- *
- * Tick callback of a code 0x3B actor, a cannon that takes the level player
- * and fires it. The state byte picks the step. 0 waits for the player
- * (CannonCatchPlayer). 1 closes the cannon parts one after another at
- * 0.1f seconds apart (a sound and the part counter reset for the
- * first) and goes to 2 when all are done, waiting for the event started on
- * taking hold to finish first. 2 runs events 1 to 3 at three times, then event
- * 4 and a sound and goes to 3. 3 runs event 5, puts the held player on the
- * cannon, plays a sound and goes to 4 (CannonAimAndFire). 5 waits
- * 0.3f seconds, drops the player and goes to 6; 6 waits for the
- * player to be gone, runs event 8 and goes to 7; 7 resets the cannon, sets the
- * parts flag 0x20000040 and goes back to 0.
- *
- * NonMatching: first cut.
- */
-void TickActorCode3B(Scene *scene, Actor *actor) {
-    ActorCode3BExtraData *ctx = actor->extraData;
-
-    switch (ctx->state) {
-    case 0:
-        CannonCatchPlayer(scene, actor, ctx);
-        break;
-    case 1:
-        if (!(actor->flags & 0x800000) || (ctx->event->flags1 & 0x80)) {
-            ctx->timer = ctx->timer + scene->frameDt;
-            if (ctx->timer >= 0.1f * (f32) ctx->partIndex && (f32) ctx->partIndex < ctx->timer / 0.1f) {
-                if (ctx->partIndex == 0) {
-                    PlaySfxAtPositionB(0x115, &ctx->parts[ctx->partIndex]->pos, 30.0f);
-                }
-                ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(ctx->parts[ctx->partIndex]);
-                ctx->partIndex = ctx->partIndex + 1;
-            }
-            if (ctx->partIndex >= ctx->partCount) {
-                ctx->timer = 0.0f;
-                ctx->state = 2;
-            }
-        }
-        break;
-    case 2:
-        ctx->timer = ctx->timer + scene->frameDt;
-        if (1.0f < ctx->timer && !(ctx->flags & 1)) {
-            if (actor->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
-            }
-            ctx->flags |= 1;
-        } else if (2.0f < ctx->timer && !(ctx->flags & 2)) {
-            if (actor->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
-            }
-            ctx->flags |= 2;
-        } else if (3.0f < ctx->timer && !(ctx->flags & 4)) {
-            if (actor->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
-            }
-            ctx->flags |= 4;
-        } else if (4.0f < ctx->timer) {
-            if (actor->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 4);
-            }
-            PlaySfxAtPositionB(0x114, &actor->pos, 20.0f);
-            ctx->timer = 0.0f;
-            ctx->state = 3;
-        }
-        break;
-    case 3: {
-        Actor *held = ctx->held;
-
-        if (actor->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 5);
-        }
-        ctx->dist = 0.0f;
-        PlaySfxAtPositionB(0x15E, &actor->pos, 40.0f);
-        held->pos.x = actor->pos.x;
-        held->pos.y = actor->pos.y;
-        held->pos.z = actor->pos.z;
-        ctx->timer = 0.0f;
-        ctx->state = 4;
-        break;
-    }
-    case 4:
-        CannonAimAndFire(scene, actor, ctx);
-        break;
-    case 5:
-        ctx->timer = ctx->timer + scene->frameDt;
-        if (ctx->timer >= 0.3f) {
-            ctx->held = NULL;
-            ctx->timer = 0.0f;
-            ctx->state = 6;
-        }
-        break;
-    case 6:
-        if (g_levelData->player == NULL) {
-            if (actor->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 8);
-            }
-            ctx->timer = 0.0f;
-            ctx->state = 7;
-        }
-        break;
-    case 7: {
-        s32 i;
-        ActorCode3BExtraData *self;
-
-        ctx->timer = 0.0f;
-        ctx->event = NULL;
-        ctx->flags = ctx->flags & 0xFFF8;
-        ctx->flags = ctx->flags | 8;
-        ctx->partIndex = 0;
-        ctx->timer = 0.0f;
-        ctx->state = 0;
-        self = actor->extraData;
-        for (i = 0; i < self->partCount; i++) {
-            self->parts[i]->flags |= 0x20000040;
-        }
-        break;
-    }
-    }
 }
 
 /**

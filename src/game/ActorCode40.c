@@ -42,40 +42,9 @@
 #include "game/AppendToFieldArray.h"
 #include "game/AllocActor.h"
 
-
-
 extern u16 kRiderAttachPoints[2];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static s32 StepActorCode39Carry(Scene *scene, Actor *actor, ActorCode39ExtraData *state);
-
 
 static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData *state);
 
@@ -230,6 +199,37 @@ Actor *InitActorCode40(Actor *node) {
     node->drawKind = 2;
     *(s32 *) ((u8 *) sub + 0x84) = (s32) AllocChildActorWithShapeRecordBuffer(node);
     return node;
+}
+
+/* Holds the carried player at the creature's attach point: point 0 in
+ * states 3, 4 and 6; point 1, a little higher, in 5 and 7, turning the
+ * player toward where the creature faces. */
+static void HoldRider(Scene *scene, Actor *actor, ActorCode39ExtraData *state, Actor *rider) {
+    Vec attach;
+    Vec heading;
+
+    switch (state->state) {
+    case 3:
+    case 4:
+    case 6:
+        GetAttachPointPositions(state->owner, 1, &kRiderAttachPoints[0], &attach, FALSE);
+        rider->pos = attach;
+        break;
+    case 5:
+    case 7:
+        GetAttachPointPositions(((ActorCode39ExtraData *) actor->extraData)->owner, 1,
+                                &kRiderAttachPoints[1], &attach, FALSE);
+        attach.y += 0.1f;
+        rider->pos = attach;
+        SteerHeadingToward(&heading, rider, &state->owner->rot[2], scene->frameDt);
+        FaceBasisAlong(rider->rot, &heading);
+        break;
+    }
+}
+
+/* Whether the creature's animation moved it this frame. */
+static BOOL HasRootMotion(RenderSlotExtraData *extra) {
+    return fabsf(extra->rootDelta.y) > 1e-07f;
 }
 
 /**
@@ -408,7 +408,7 @@ void TickActorCode39(Scene *scene, Actor *actor) {
         break;
     }
     }
-    if (state->state != 0 && state->state != 3 && fabsf(ownerExtra->rootDelta.y) > 1e-07f) {
+    if (state->state != 0 && state->state != 3 && HasRootMotion(ownerExtra)) {
         ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y, &owner->pos);
         if (rider != NULL) {
             for (i = 0; i < state->holderCount; i++) {
@@ -438,29 +438,78 @@ void TickActorCode39(Scene *scene, Actor *actor) {
         }
     }
     if (rider != NULL && (state->flags & 2)) {
-        Vec attach;
-        Vec heading;
-
-        switch (state->state) {
-        case 3:
-        case 4:
-        case 6:
-            GetAttachPointPositions(state->owner, 1, &kRiderAttachPoints[0], &attach, FALSE);
-            rider->pos = attach;
-            break;
-        case 5:
-        case 7:
-            GetAttachPointPositions(((ActorCode39ExtraData *) actor->extraData)->owner, 1,
-                                    &kRiderAttachPoints[1], &attach, FALSE);
-            attach.y += 0.1f;
-            rider->pos = attach;
-            SteerHeadingToward(&heading, rider, &state->owner->rot[2], scene->frameDt);
-            FaceBasisAlong(rider->rot, &heading);
-            break;
-        }
+        HoldRider(scene, actor, state, rider);
     }
     AdvanceAnimTimerAndEvaluate(owner, scene->frameDt);
     ownerExtra->unkEC = owner->pos;
+}
+
+/**
+ * @note Address: 0x8008D69C
+ * @note Size: 0x218
+ * @note Match: 98.58% (fuzzy)
+ *
+ * State 6 of ACTOR_CODE_39, the creature putting the player down: keeps the
+ * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
+ * ends the state (state 8, cleared value at +0x4C). At tick 0x1D7 of the
+ * creature's timer it runs the creature's event 0xB and plays a sound
+ * (once). At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
+ * actor the creature's basis, keeps the creature's drop point, hands the
+ * level's two actors their flag (0x40 cleared), lets go of it, runs the
+ * creature's event 9 and plays another sound. Returns 0.
+ *
+ * NonMatching: register numbering only (the level data pointer and the two
+ * level actors).
+ */
+static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData *state) {
+    Actor *child = state->rider;
+    RenderSlotExtraData *ownerExtra = state->owner->extraData;
+    Actor *owner;
+    Actor *player;
+    Actor *partner;
+    MotionSweep *part;
+
+    ownerExtra->flags |= 0x40000000;
+    if (ownerExtra->flags & 0x80000000) {
+        state->timer = 0.0f;
+        state->state = 8;
+        return 1;
+    }
+    if (ownerExtra->animTime >= 0x1D7 && !(state->flags & 4)) {
+        owner = state->owner;
+        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 0xB);
+        }
+        state->flags |= 4;
+        PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
+    }
+    if (ownerExtra->animTime >= 0x2FC && (state->flags & 2)) {
+        owner = state->owner;
+        part = ((RenderSlotExtraData *) child->extraData)->sweep;
+        part->anchor = owner->rot[2];
+        child->rot[0] = state->owner->rot[0];
+        child->rot[1] = state->owner->rot[1];
+        child->rot[2] = state->owner->rot[2];
+        player = g_levelData->player;
+        partner = g_levelData->partner;
+        if (player != NULL) {
+            player->flags &= ~0x40;
+        }
+        if (g_levelData->pendingEvent != -1) {
+            partner->flags &= ~0x40;
+        }
+        ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
+        state->rider = NULL;
+        ((RenderSlotExtraData *) child->extraData)->sweep->angle = -1.0471976f;
+        state->flags &= ~2;
+        ownerExtra->flags |= 0x40000000;
+        owner = state->owner;
+        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 9);
+        }
+        PlaySfxAtPositionB(0x122, &state->owner->pos, 30.0f);
+    }
+    return 0;
 }
 
 /**
@@ -534,74 +583,6 @@ static s32 StepActorCode39Carry(Scene *scene, Actor *actor, ActorCode39ExtraData
         state->state = 4;
         state->sfxEmitter = SpawnSfxEmitterActor(0x121, state->owner, 20.0f);
         return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x8008D69C
- * @note Size: 0x218
- * @note Match: 98.58% (fuzzy)
- *
- * State 6 of ACTOR_CODE_39, the creature putting the player down: keeps the
- * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
- * ends the state (state 8, cleared value at +0x4C). At tick 0x1D7 of the
- * creature's timer it runs the creature's event 0xB and plays a sound
- * (once). At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
- * actor the creature's basis, keeps the creature's drop point, hands the
- * level's two actors their flag (0x40 cleared), lets go of it, runs the
- * creature's event 9 and plays another sound. Returns 0.
- *
- * NonMatching: register numbering only (the level data pointer and the two
- * level actors).
- */
-static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData *state) {
-    Actor *child = state->rider;
-    RenderSlotExtraData *ownerExtra = state->owner->extraData;
-    Actor *owner;
-    Actor *player;
-    Actor *partner;
-    MotionSweep *part;
-
-    ownerExtra->flags |= 0x40000000;
-    if (ownerExtra->flags & 0x80000000) {
-        state->timer = 0.0f;
-        state->state = 8;
-        return 1;
-    }
-    if (ownerExtra->animTime >= 0x1D7 && !(state->flags & 4)) {
-        owner = state->owner;
-        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 0xB);
-        }
-        state->flags |= 4;
-        PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
-    }
-    if (ownerExtra->animTime >= 0x2FC && (state->flags & 2)) {
-        owner = state->owner;
-        part = ((RenderSlotExtraData *) child->extraData)->sweep;
-        part->anchor = owner->rot[2];
-        child->rot[0] = state->owner->rot[0];
-        child->rot[1] = state->owner->rot[1];
-        child->rot[2] = state->owner->rot[2];
-        player = g_levelData->player;
-        partner = g_levelData->partner;
-        if (player != NULL) {
-            player->flags &= ~0x40;
-        }
-        if (g_levelData->pendingEvent != -1) {
-            partner->flags &= ~0x40;
-        }
-        ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
-        state->rider = NULL;
-        ((RenderSlotExtraData *) child->extraData)->sweep->angle = -1.0471976f;
-        state->flags &= ~2;
-        ownerExtra->flags |= 0x40000000;
-        owner = state->owner;
-        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 9);
-        }
-        PlaySfxAtPositionB(0x122, &state->owner->pos, 30.0f);
     }
     return 0;
 }
