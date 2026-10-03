@@ -1022,7 +1022,6 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/NopGameStateSentinel.c"),
-            Object(Matching, "game/GameStates_3_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/ChampionDraw.c"),
             Object(NonMatching, "game/ActorWalker.c"),
             Object(NonMatching, "game/ActorMovement.c"),
