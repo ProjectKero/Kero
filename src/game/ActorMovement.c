@@ -1423,7 +1423,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
             return;
         }
 
-        if ((u32) obj->unk08 != 0) {
+        if (obj->contact != NULL) {
             FireActorMovementEvent(actor, 6);
             return;
         }
@@ -1628,7 +1628,7 @@ sel2_unrecognized: {
  */
 void *fn_80012BD4(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
     u8 *state = (u8 *) obj;
-    Actor *tracked = *(Actor **) (state + 8);
+    Actor *tracked = obj->contact;
     u8 *entries = *(u8 **) (state + 0x110);
     Actor *found;
     f32 out[3];
@@ -1644,7 +1644,7 @@ void *fn_80012BD4(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNorm
             pos->y = out[1] + obj->rootPos.z;
             return tracked;
         }
-        *(Actor **) (state + 8) = NULL;
+        obj->contact = NULL;
     }
     found = NULL;
     if (FindNearestNodeAndStoreResult(g_scene->field0x1C, pos, &best) == 0) {
@@ -1724,7 +1724,7 @@ void *fn_80012BD4(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNorm
 s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 weight) {
     u8 *a = (u8 *) actor;
     u8 *objb = (u8 *) obj;
-    void *node = *(void **) (objb + 0x8);
+    void *node = obj->contact;
 
     if (node != NULL) {
         f32 out[3];
@@ -1736,7 +1736,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
             return 8;
         }
 
-        *(void **) (objb + 0x8) = NULL;
+        obj->contact = NULL;
         /* falls through to the re-search below, same as node == NULL */
     }
 
@@ -3703,7 +3703,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             }
             break;
         case 3:
-            *(void **) (obj + 8) = hitOut;
+            arg1->contact = hitOut;
             /* fallthrough */
         case 4:
             arg1->flags |= 2;
@@ -4086,7 +4086,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
                     f32 dot;
 
                     arg1->supportNode = (Actor *) found;
-                    *(void **) (obj + 8) = NULL;
+                    arg1->contact = NULL;
                     dot = DotVec(&g_unitAxes[1], (Vec *) (self + 0x5C));
                     if (dot > lbl_8029CB1C) {
                         arg0->basisRow2.x = -arg0->basisRow1.x;
@@ -4157,7 +4157,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
         arg1->flags = flags & ~0x800;
 
         {
-            void *hit = *(void **) (obj + 8);
+            void *hit = arg1->contact;
 
             if (hit != NULL && *(u8 *) ((u8 *) hit + 0x16) == 0xC) {
                 DispatchActorHit(hit, self, self + 0x38);
@@ -4607,7 +4607,7 @@ tail:
                         f32 span = *(f32 *) (hitNode + 0x30) + *(f32 *) (hitNode + 0x3c);
 
                         if (rangeMin[1] >= span - lbl_8029CAF0 && rangeMin[1] < lbl_8029CAF0 + span) {
-                            *(void **) (obj + 8) = hitNode;
+                            arg1->contact = (Actor *) hitNode;
                             {
                                 u8 *hit = *(u8 **) (obj + 8);
 
@@ -6068,7 +6068,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
     if (arg1->animTime < 0x4A7U) {
-        if (*(void **) (obj + 8) == NULL) {
+        if (arg1->contact == NULL) {
             u8 *track = *(u8 **) (obj + 0x110);
             u8 *trackDesc = *(u8 **) (track + 0x78);
             u16 cursor = *(u16 *) (track + 0x7E);
@@ -6169,7 +6169,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 
                                 AddVec(&sum, (Vec *) (obj + 0x104), &spos);
                                 if (sum.y >= (combinedH - lbl_8029CAF0) && sum.y < (combinedH + lbl_8029CAF0)) {
-                                    *(void **) (obj + 8) = hitNode;
+                                    arg1->contact = hitNode;
                                 }
                             }
                         } else if ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4) {
@@ -6194,7 +6194,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
         }
 
         if (arg1->animTime >= 0x443U) {
-            void *cached = *(void **) (obj + 8);
+            void *cached = arg1->contact;
             if (cached == NULL) {
                 void *found = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (found != NULL) {
@@ -6250,7 +6250,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
             NormalizeVec3(self + 0x5C);
         } else {
-            void *cached = *(void **) (obj + 8);
+            void *cached = arg1->contact;
             if (cached == NULL) {
                 void *found = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (found != NULL) {
@@ -6429,7 +6429,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
     Vec sp64;
 
     *(s32 *) (obj + 0x1C) = 0;
-    arg1->unk08 = 0;
+    arg1->contact = NULL;
     arg1->supportNode = NULL;
 
     {

@@ -16,7 +16,7 @@ typedef struct ActorCode37ExtraData {
     u8 state;               /* 0x28: 0 idle, 1 lowering, 2 raising, 3 waiting on its event, 4 waiting for the player to go */
     u8 pad29[3];
     Actor *platform;        /* 0x2C */
-    s32 rodValue;           /* 0x30: given to the rod's extra data when it is let go */
+    Actor *self;            /* 0x30: the lift's own actor; the rider stands on it once let go */
     ActorEventRecord *event; /* 0x34: the event of state 3 while it runs */
 } ActorCode37ExtraData;
 

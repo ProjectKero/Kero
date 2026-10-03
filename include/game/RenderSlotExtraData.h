@@ -19,7 +19,7 @@ struct MotionSweep;
 typedef struct RenderSlotExtraData {
     u32 flags;       /* 0x00: RENDER_SLOT_* */
     struct Actor *supportNode; /* 0x04: the steppable collision node the actor stands on or faces (FindSteppableNodeAhead; the movement states) */
-    s32 unk08;       /* 0x08 */
+    struct Actor *contact; /* 0x08: the node the walker stands on or last hit, NULL for none */
     u8 pad0C[4];
     f32 unk10;       /* 0x10 */
     u8 pad14[4];

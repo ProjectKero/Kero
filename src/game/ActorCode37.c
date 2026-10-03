@@ -215,7 +215,7 @@ void TickActorCode37(Scene *scene, Actor *actor) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
             }
             rod = extra->rod;
-            ((RenderSlotExtraData *) rod->extraData)->unk08 = extra->rodValue;
+            ((RenderSlotExtraData *) rod->extraData)->contact = extra->self;
             rod->rot[1] = g_unitAxes[1];
             rod->rot[2].y = 0.0f;
             NormalizeVec3(&rod->rot[2]);
