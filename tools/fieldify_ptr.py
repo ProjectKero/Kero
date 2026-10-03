@@ -44,7 +44,7 @@ def struct_headers():
 SKIP = {'UpdateChampionResultsTransitionPhase', 'UpdateChampionSwingPhase',
         'UpdateAttractModeTransitionPhase', 'ExitLevelState', 'ExitLevelStateStrokePlay',
         'ExitLevelStateAttractMode', 'TeardownChampionTexBindingCache',
-        'CommitSwingHitReaction', 'UpdateHitReactionMovementState',
+'UpdateHitReactionMovementState',
         'UpdateCorridorFollowVariantMovementState'}
 
 

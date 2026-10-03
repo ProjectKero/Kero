@@ -1583,7 +1583,7 @@ sel2_unrecognized: {
 /**
  * @note Address: 0x80012BD4
  * @note Size: 0x230
- * @note Match: 98.7% (fuzzy)
+ * @note Match: 98.66% (fuzzy)
  *
  * The ground lookup of the corridor movement states. If the state (`obj`)
  * still tracks a node (obj+8) and it holds, uses it: `outNormal` is the
@@ -1603,14 +1603,12 @@ sel2_unrecognized: {
  * paired-single ps_abs where fabsf here compiles to an fabs.
  */
 void *fn_80012BD4(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
-    u8 *state = (u8 *) obj;
     Actor *tracked = obj->contact;
-    u8 *entries = *(u8 **) (state + 0x110);
+    MotionSweep *sweep = obj->sweep;
     Actor *found;
     f32 out[3];
     f32 best;
     GroundProbe probe;
-    u8 *entry;
     s32 i;
     f32 distance;
 
@@ -1627,9 +1625,8 @@ void *fn_80012BD4(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNorm
         *(u16 *) ((u8 *) g_scene->field0x1C + 0x370) = 0x8000;
         best = lbl_8029CAE0;
     }
-    entry = entries;
-    for (i = 0; i < *(s32 *) (entries + 0x94); i++) {
-        probe.node = *(Actor **) (entry + 0xA8);
+    for (i = 0; i < sweep->contactCount; i++) {
+        probe.node = sweep->contacts[i].node;
         probe.pos = *pos;
         switch (ProbeNodeGroundHeight(&probe)) {
         case 1:
@@ -1648,7 +1645,6 @@ void *fn_80012BD4(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNorm
             }
             break;
         }
-        entry += 0x14;
     }
     if (found != NULL) {
         obj->markerSfx = 0;
@@ -3702,7 +3698,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 88.78% (fuzzy)
+ * @note Match: 90.63% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -3760,8 +3756,6 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
  * disasm at each site - all load the same literal sda2 constant).
  */
 s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
-    u8 *companion = (u8 *) obj;
-    u8 *self = (u8 *) actor;
     s32 flags;
     GroundProbe probe;
 
@@ -3774,8 +3768,8 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 
     {
         f32 delta[3];
-        register void *a = self + 0x38;
-        register void *b = companion + 0xec;
+        register void *a = &actor->pos;
+        register void *b = &obj->unkEC;
         register void *dst = delta;
         ASM {
             psq_l f3, 0x0(a), 1, 0
@@ -3792,43 +3786,43 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
             actor->rot[2] = *(Vec *) delta;
             actor->rot[1] = g_unitAxes[1];
             {
-                register void *pSelf = self + 0x5c;
-                register void *pRow = self + 0x50;
-                register void *dst2 = self + 0x44;
+                register void *pSelf = &actor->rot[2];
+                register void *pRow = &actor->rot[1];
+                register void *dst2 = &actor->rot[0];
                 ASM {
                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst2, f30, f29)
                 }
             }
-            NormalizeVec3(self + 0x44);
+            NormalizeVec3(&actor->rot[0]);
         } else {
-            if ((*(u8 *) (companion + 0x7a) == 0x17) && (*(s32 *) (companion + 0) & 0x10)) {
-                *(f32 *) (self + 0x5c) = -*(f32 *) (self + 0x5c);
-                *(f32 *) (self + 0x64) = -*(f32 *) (self + 0x64);
+            if ((obj->pose == 0x17) && (obj->flags & 0x10)) {
+                actor->rot[2].x = -actor->rot[2].x;
+                actor->rot[2].z = -actor->rot[2].z;
             }
             {
-                register void *pSelf = self + 0x5c;
+                register void *pSelf = &actor->rot[2];
                 register void *pRow = &g_unitAxes[1];
-                register void *dst2 = self + 0x44;
+                register void *dst2 = &actor->rot[0];
                 ASM {
                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst2, f29, f30)
                 }
             }
-            NormalizeVec3(self + 0x44);
+            NormalizeVec3(&actor->rot[0]);
 
             actor->rot[1] = g_unitAxes[1];
             {
                 register void *pSelf = &g_unitAxes[1];
-                register void *pRow = self + 0x44;
-                register void *dst2 = self + 0x5c;
+                register void *pRow = &actor->rot[0];
+                register void *dst2 = &actor->rot[2];
                 ASM {
                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst2, f28, f27)
                 }
             }
-            NormalizeVec3(self + 0x5c);
+            NormalizeVec3(&actor->rot[2]);
         }
     }
 
-    if ((*(u32 *) ((u8 *) probe.platformNode + 0x10) & 0x1000) && !(*(u8 *) (*(u8 **) (companion + 0x118) + 0x26) & 2)) {
+    if ((*(u32 *) ((u8 *) probe.platformNode + 0x10) & 0x1000) && !(obj->preset->unk26 & 2)) {
         s32 dispatch;
 
         if (g_levelData->flags & 0x08000000) {
@@ -3838,35 +3832,33 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
         }
 
         if (dispatch != 0xa) {
-            u8 shotCount = *(u8 *) (companion + 0x7e) + 1;
-            *(u8 *) (companion + 0x7e) = shotCount;
+            u8 shotCount = obj->markerTime + 1;
+            obj->markerTime = shotCount;
 
             if (shotCount > 4) {
                 g_levelData->flags &= ~0x04000000;
                 g_levelData->flags |= 0x20;
-                PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
-                FireActorMovementEvent((Actor *) self, 0xe);
+                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
+                FireActorMovementEvent(actor, 0xe);
             } else {
                 s32 band;
                 f32 bound;
                 MotionSweep *marker;
                 f32 dur;
 
-                PlaySfxAtPositionB(0x14d, self + 0x38, 100.0f);
-                PlaySfxAtPositionB(0xf4, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                fn_8004F6A4(self + 0x38, self, g_levelData, lbl_8029CB78);
+                fn_8004F6A4(&actor->pos, actor, g_levelData, lbl_8029CB78);
 
                 {
-                    s32 aim[3];
-                    if (GetStickWorldDirection((Vec *) aim) != 0) {
-                        *(s32 *) (companion + 0xf8) = aim[0];
-                        *(s32 *) (companion + 0xfc) = aim[1];
-                        *(s32 *) (companion + 0x100) = aim[2];
+                    Vec aim;
+                    if (GetStickWorldDirection(&aim) != 0) {
+                        obj->unkF8 = aim;
                     } else {
                         Mtx44 mtx;
                         RotYToMtx44(mtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
-                        RotatePoint(companion + 0xf8, companion + 0xf8, mtx);
+                        RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
                     }
                 }
 
@@ -3884,25 +3876,25 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                         break;
                     case 3:
                         bound = probe2.ceilY;
-                        if (!((bound - *(f32 *) (self + 0x3c)) < lbl_8029CAF4)) {
+                        if (!((bound - actor->pos.y) < lbl_8029CAF4)) {
                             bound = probe2.floorY;
                         }
                         break;
                     default:
-                        bound = *(f32 *) (self + 0x3c);
+                        bound = actor->pos.y;
                         break;
                     }
                 }
 
-                if (*(f32 *) (self + 0x3c) < bound) {
-                    *(f32 *) (self + 0x3c) = bound;
+                if (actor->pos.y < bound) {
+                    actor->pos.y = bound;
                 }
 
-                dur = CalcProjectileSpeed(lbl_8029CAD0 + MTRandomFloat(), lbl_8029CB38, *(f32 *) (companion + 0x18));
-                marker = *(MotionSweep **) (companion + 0x110);
+                dur = CalcProjectileSpeed(lbl_8029CAD0 + MTRandomFloat(), lbl_8029CB38, obj->scale);
+                marker = obj->sweep;
                 marker->angle = lbl_8029CB38;
                 marker->speed = dur;
-                marker->anchor = *(Vec *) (companion + 0xf8);
+                marker->anchor = obj->unkF8;
                 marker->origin = actor->pos;
                 marker->sideAccel = lbl_8029CAD4;
 
@@ -3910,7 +3902,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                     CollectSweepHits(marker);
                     marker->pathCursor = 0;
 
-                    FireActorMovementEvent((Actor *) self, 0xb);
+                    FireActorMovementEvent(actor, 0xb);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
@@ -3928,8 +3920,8 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
         }
     }
 
-    FireActorMovementEvent((Actor *) self, 0x13);
-    UpdateSwingRotationMovementState((Actor *) self, (RenderSlotExtraData *) companion, farg0);
+    FireActorMovementEvent(actor, 0x13);
+    UpdateSwingRotationMovementState(actor, obj, farg0);
     return 1;
 }
 
@@ -7901,22 +7893,20 @@ s32 fn_80021620(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
  *
  * Sets up the walker sweep record at extraData+0x110 for a launch along
  * `dir`: clears its angle and +0x8C, stores the normalised direction in
- * `anchor` (and at extraData+0xF8), the actor's position in `origin` (and at
- * extraData+0xEC) and `speed`, clears extraData+0x44 and sets +0x45 to the
- * byte at +0x25 of the record at +0x118 plus a random bit less one. When
- * SimulateProjectileLanding accepts the sweep it collects the contacts, clears +0x7E,
- * fires event 13 on the actor and returns 1; otherwise returns 0. Real
- * struct names past the offsets used here are unconfirmed - kept as raw
- * offset casts like game/ResetWalkerForLaunch.c.
+ * `anchor` (and unkF8), the actor's position in `origin` (and unkEC) and
+ * `speed`, clears poseRepeats and sets unk45 to the preset's unk25 plus a
+ * random bit less one. When SimulateProjectileLanding accepts the sweep it
+ * collects the contacts, rewinds pathCursor, fires event 13 on the actor
+ * and returns 1; otherwise returns 0.
  *
  * NonMatching: register numbering only (retail keeps the sweep in r31, the
  * actor in r30 and the extra data in r29; here they come out in the reverse
  * order).
  */
 s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
-    u8 *extra = (u8 *) actor->extraData;
+    RenderSlotExtraData *extra = actor->extraData;
     s32 bias;
-    MotionSweep *sweep = *(MotionSweep **) (extra + 0x110);
+    MotionSweep *sweep = extra->sweep;
 
 
     sweep->angle = lbl_8029CAD4;
@@ -7924,11 +7914,11 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     NormalizeVec3Into(&sweep->anchor, dir);
     sweep->origin = actor->pos;
     sweep->speed = speed;
-    *(Vec *) (extra + 0xF8) = sweep->anchor;
-    extra[0x44] = 0;
+    extra->unkF8 = sweep->anchor;
+    extra->poseRepeats = 0;
     bias = (MTRandomSmall() & 1) - 1;
-    extra[0x45] = (u8) (*(u8 *) (*(u8 **) (extra + 0x118) + 0x25) + bias);
-    *(Vec *) (extra + 0xEC) = actor->pos;
+    extra->unk45 = extra->preset->unk25 + bias;
+    extra->unkEC = actor->pos;
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         CollectSweepHits(sweep);
         sweep->pathCursor = 0;
