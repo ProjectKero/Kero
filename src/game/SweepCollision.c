@@ -64,6 +64,10 @@
 #include "game/CollectActorsAlongSweep.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/ResolveNodeAabb.h"
+#include "game/FindNearestSteppableNodeY.h"
+#include "game/TestPointInsideConvexFaceRegion.h"
+#include "game/TestVerticalProbeVsActor.h"
+#include "game/TestPointVsActor.h"
 
 extern const f32 kCollisionNegFltMax; /* -FLT_MAX */
 extern const f32 kCollisionFltMax;    /* FLT_MAX */
@@ -3450,7 +3454,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, void *node, ShapeRecord *shape
  *     threshold)^2`, with `radius` the node's shape's.
  *   - 3 (capsule): `TestSegmentVsCapsuleNode((SweepQueryContext *) record, node)`.
  */
-s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
+s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
     Actor *n = (Actor *) node;
     /* The full 0x160-byte record ResolveActorSweepCollision uses; retail's
      * 0x1C0-byte frame only fits that size, though this function touches
@@ -3464,7 +3468,7 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
     /* The segment from self's position to `pos`, read by both segment
      * tests and by the box case's TransformPoints. */
     *(Vec *) (record + 0x28) = *(Vec *) ((u8 *) self + 0x38);
-    *(Vec *) (record + 0x34) = *(Vec *) pos;
+    *(Vec *) (record + 0x34) = *pos;
     *(s32 *) (record + 0x08) = 0;
     *(f32 *) (record + 0x0c) = kCollisionFltMax;
     *(f32 *) (record + 0x10) = kSegmentIntersectZero;

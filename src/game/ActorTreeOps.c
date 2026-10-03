@@ -36,6 +36,9 @@
 #include "game/RenderSlotKeyTable.h"
 #include "game/InitActorFromTemplate.h"
 #include "game/MergeAabbTreeRecursive.h"
+#include "game/AllocActorFromKey.h"
+#include "game/RecomputePoolBounds.h"
+#include "game/SnapActorToGroundHeight.h"
 
 
 

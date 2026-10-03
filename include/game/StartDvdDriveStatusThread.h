@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void StartDvdDriveStatusThread(void);
+s32 StartDvdDriveStatusThread(void);
 
 #endif

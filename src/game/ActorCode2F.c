@@ -35,6 +35,7 @@
 #include "game/RotateVectors.h"
 #include "game/SharedConstants.h"
 #include "game/UpdateGadgetHandoffState.h"
+#include "game/HitActorCode2E.h"
 
 
 

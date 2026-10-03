@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "game/ArcSinPoly.h"
+#include "game/GetReflectionAngle.h"
 
 
 /**

@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/Actor.h"
 #include "game/ActorPool.h"
+#include "game/AllocActorSlot.h"
 
 /**
  * @note Address: 0x8012CB5C

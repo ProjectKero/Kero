@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ReturnThirdArg8.h"
 
 /**
  * @note Address: 0x800B7FD4

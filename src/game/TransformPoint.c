@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/TransformPoint.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

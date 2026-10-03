@@ -3,6 +3,7 @@
 #include "game/MTRandom.h"
 #include "game/AllocActorWithBytes.h"
 #include "game/Actor.h"
+#include "game/RandomSign.h"
 
 /**
  * @note Address: 0x80042A88

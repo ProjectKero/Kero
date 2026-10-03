@@ -80,6 +80,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorFlag0x20000000AndClearExtraDataByte0x12.h"
 #include "game/InitActorCode20.h"
+#include "game/SetVec3State0xCC.h"
 
 
 

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/LinkPoolNodeToChain.h"
 
 /**
  * @note Address: 0x8012A4B4

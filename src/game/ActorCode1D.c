@@ -24,6 +24,7 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/InitActorCode1D.h"
+#include "game/ClearActorExtraDataFlag0x2At0x22.h"
 
 
 

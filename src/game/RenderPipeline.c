@@ -35,6 +35,7 @@
 #include <dolphin/os.h>
 #include "doom/z_zone.h"
 #include "game/MathConstants.h"
+#include "game/Message.h"
 
 /* FlushChannelState (the real "apply everything SetRenderOption
  * queued up" pass, called right before real GX draw calls throughout the
@@ -3248,6 +3249,8 @@ void RenderEngine_init(void) {
     GXSetScissor(0, 0, rs->renderMode.fbWidth, rs->renderMode.efbHeight);
     GXGetYScaleFactor(rs->renderMode.efbHeight, rs->renderMode.xfbHeight);
     GXSetDispCopySrc(0, 0, rs->renderMode.fbWidth, rs->renderMode.efbHeight);
+    /* xfbHeight is uninitialised, as in retail (see above); FinishFrameCopy's
+     * GXSetDispCopyYScale sets the real copy height every frame. */
     GXSetDispCopyDst(rs->renderMode.fbWidth, xfbHeight);
     GXSetCopyFilter(rs->renderMode.aa, rs->renderMode.sample_pattern, GX_TRUE, rs->renderMode.vfilter);
 

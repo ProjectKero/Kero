@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetGameLanguage(u8 messageId);
+void SetGameLanguage(s32 language);
 
 #endif

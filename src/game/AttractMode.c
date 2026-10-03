@@ -172,6 +172,9 @@
 #include <dolphin/os.h>
 #include "game/MathConstants.h"
 #include "game/AttractMode.h"
+#include "game/ExitLevelStateAttractMode.h"
+#include "game/InitLevelStateAttractMode.h"
+#include "game/TryClaimFlaggedSlot2.h"
 
 extern u8 g_attractZoneEntries[][3];
 /* This unit's shared float constants, defined at the end of the file:

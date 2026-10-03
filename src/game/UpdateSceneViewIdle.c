@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
+#include "game/UpdateSceneViewIdle.h"
 
 /**
  * @note Address: 0x800BEB88

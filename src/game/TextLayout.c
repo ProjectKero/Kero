@@ -2,6 +2,7 @@
 #include "game/Message.h"
 #include "game/ComputeTextLineWidth.h"
 #include "game/LayoutText.h"
+#include "game/LayoutTextLine.h"
 
 extern FontAtlasContext *g_activeFontAtlas;
 

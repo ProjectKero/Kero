@@ -135,6 +135,7 @@
 #include "game/UpdateChampionResultsBannerSequencer.h"
 #include "game/UpdateChampionSwingPhase.h"
 #include "game/DrawChampionOverlay.h"
+#include "game/FreeLevelTextureSets.h"
 
 
 

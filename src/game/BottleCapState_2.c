@@ -3,6 +3,7 @@
 #include "game/BottleCapGallery.h"
 #include "game/UpdateBottleCapGallery.h"
 #include "game/BottleCapState.h"
+#include "game/UpdateBottleCapState.h"
 
 
 

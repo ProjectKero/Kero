@@ -6,6 +6,7 @@
 #include "game/Actor.h"
 
 #include "game/SpawnMarkerDecalSlot.h"
+#include "game/NotifyActorSoundEvent.h"
 
 /**
  * @note Address: 0x8007494C

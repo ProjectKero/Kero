@@ -19,6 +19,7 @@
  * stays un-graduated. */
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/SuppressShapeDraw.h"
 
 BOOL SuppressShapeDraw(Actor *node, void *item) {
 

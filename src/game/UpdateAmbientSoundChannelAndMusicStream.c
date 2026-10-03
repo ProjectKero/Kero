@@ -5,6 +5,7 @@
 #include "game/ReleaseSoundChannel.h"
 #include "game/SetSoundChannelVolume.h"
 #include "game/UpdateMusicStreamState.h"
+#include "game/UpdateAmbientSoundChannelAndMusicStream.h"
 
 
 /**

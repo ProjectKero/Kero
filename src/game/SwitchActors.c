@@ -51,6 +51,7 @@
 #include "game/ShapeRecord.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/InitSwitch.h"
+#include "game/SetActorExtraDataIntField0x74.h"
 
 
 

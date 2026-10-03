@@ -73,6 +73,9 @@
 #include "game/WidgetRecord.h"
 #include "game/OpSetBitFlagInRecordArray1.h"
 #include "game/SetResultToSmallRandom.h"
+#include "game/OpInitOwnerHandleAndForwardResolvedOffset.h"
+#include "game/OpTestBitFlagInRecordArray1.h"
+#include "game/UpdateActorEventRecords.h"
 
 /**
  * @note Address: 0x80134AC8

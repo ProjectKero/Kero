@@ -13,6 +13,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/SinCosPoly.h"
 #include "game/ParticleTexCoords.h"
+#include "game/TickFadeOutCountdown.h"
 
 
 

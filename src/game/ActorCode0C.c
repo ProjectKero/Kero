@@ -51,6 +51,8 @@
 #include "game/FastSqrt.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/StartActorEvent.h"
+#include "game/ActorCounterByte0x1D_3.h"
+#include "game/InitActorCode0C.h"
 
 
 

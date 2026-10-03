@@ -2,6 +2,7 @@
 #include "game/ActorCode.h"
 #include "game/InitActorCode35.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/ClearActorCode35Set.h"
 
 /**
  * @note Address: 0x8008699C

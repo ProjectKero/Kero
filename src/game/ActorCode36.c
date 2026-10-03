@@ -30,6 +30,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/Scene.h"
 #include "game/BuildShapePathExtraData.h"
+#include "game/SetActorExtraDataFloats0x1C0x200x24.h"
 
 
 

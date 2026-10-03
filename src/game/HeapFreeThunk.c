@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "doom/z_zone.h"
+#include "game/HeapFreeThunk.h"
 
 /**
  * @note Address: 0x800CEC28

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Message.h"
+#include "game/BindStateTexture.h"
 
 /**
  * @note Address: 0x8008EBAC

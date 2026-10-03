@@ -46,6 +46,9 @@
 #include "game/DrawWidgetGlyphsMode3.h"
 #include "game/DrawWidgetGlyphsMode2.h"
 #include "game/DrawWidgetGlyphsMode1.h"
+#include "game/SetWidgetRecordCellSize.h"
+#include "game/SetWidgetRecordPivot.h"
+#include "game/SetWidgetRecordPosition.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

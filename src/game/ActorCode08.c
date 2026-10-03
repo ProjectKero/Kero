@@ -34,6 +34,9 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/FlagAncestorGroups.h"
 #include "game/InitActorCode08.h"
+#include "game/ActorCounterByte0x1D_2.h"
+#include "game/SetActorSubStateAnglesAt0x44.h"
+#include "game/SetProjectileVelocity.h"
 
 
 

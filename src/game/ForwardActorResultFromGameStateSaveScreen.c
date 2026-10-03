@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SaveSlotSelectState.h"
 #include "game/TypewriterText.h"
+#include "game/ForwardActorResultFromGameStateSaveScreen.h"
 
 /**
  * @note Address: 0x8009DB04

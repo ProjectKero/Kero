@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DrawPadTriggerPopupNone.h"
 
 /**
  * @note Address: 0x800BB8B4
@@ -7,5 +8,5 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void DrawPadTriggerPopupNone(void) {
+void DrawPadTriggerPopupNone(PadTriggerPopupRecord *record, s32 texture, f32 openness) {
 }

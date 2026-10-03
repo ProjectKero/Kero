@@ -80,6 +80,9 @@
 #include "game/DrawItemListSetup.h"
 #include "game/MathConstants.h"
 #include <float.h>
+#include "game/InitScene.h"
+#include "game/ResetScene.h"
+#include "game/SpawnSceneModel.h"
 
 
 /**

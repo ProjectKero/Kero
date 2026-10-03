@@ -70,6 +70,8 @@
 #include "game/FreeAllWidgetRecords.h"
 #include "game/InitSoundEngineState.h"
 #include "game/MathConstants.h"
+#include "game/DrawBootSplashBackground.h"
+#include "game/SetGameLanguage.h"
 
 FrontEndPhaseHandler g_frontEndPhaseHandlers[10] = {
     RunFrontEndLoadSequence, /* FRONT_END_PHASE_LOAD_SEQUENCE */

@@ -18,6 +18,7 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/Scene.h"
 #include "game/SetTextureKeyframeFlags.h"
+#include "game/SetActorFlag0x20000000AndClearExtraDataByte0x12.h"
 
 
 /* The header copy FadeTargetDrawCallback edits before installing it. */
@@ -370,6 +371,9 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
 #include "game/SharedConstants.h"
 #include "m2c_macros.h"
 #include "game/AddTextureKeyframe.h"
+#include "game/AppendColorKeyframe.h"
+#include "game/ResetActorSubStateAt0x10.h"
+#include "game/SetActorModelFlags.h"
 
 void AddTextureKeyframe(Actor *arg0) {
 

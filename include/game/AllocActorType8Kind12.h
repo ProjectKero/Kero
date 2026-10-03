@@ -2,7 +2,8 @@
 #define GAME_ALLOCACTORTYPE8KIND12_H
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 AllocActorType8Kind12(s32 arg);
+Actor *AllocActorType8Kind12(s32 initData);
 
 #endif

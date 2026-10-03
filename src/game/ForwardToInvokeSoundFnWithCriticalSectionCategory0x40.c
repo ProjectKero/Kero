@@ -24,6 +24,7 @@
  * callers found (0x8002B58C, 0x80045B48).
  */
 #include "game/LevelExitSoundCategoryThunks.h"
+#include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
 
 void ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(s32 a, s32 b) {
     ForwardToSndFXStartEx(a, b, 0x40);

@@ -1,5 +1,8 @@
 #include <dolphin/types.h>
 #include <game/GameState.h>
+#include "game/ExitLogoState.h"
+#include "game/InitLogoState.h"
+#include "game/UpdateLogoState.h"
 
 /**
  * @note Address: 0x80022CBC

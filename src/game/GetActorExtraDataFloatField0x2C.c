@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/SetActorPosFromExtraData.h"
+#include "game/GetActorExtraDataFloatField0x2C.h"
 
 /**
  * @note Address: 0x8007D2A0

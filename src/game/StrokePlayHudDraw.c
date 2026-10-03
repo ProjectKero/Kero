@@ -20,6 +20,7 @@
 #include "game/PadTriggerPopup.h"
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
+#include "game/DrawStrokePlayPopupNone.h"
 
 
 

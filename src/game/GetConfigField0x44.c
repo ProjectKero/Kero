@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/CardWorkerState.h"
+#include "game/GetConfigField0x44.h"
 
 /**
  * @note Address: 0x800AE754

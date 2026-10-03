@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <game/Actor.h>
 #include "game/RenderSlotAnim.h"
+#include "game/SetActorReactionKindAndSwitchAnim.h"
 
 /**
  * @note Address: 0x800111F4

@@ -33,6 +33,7 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/InitActorLink.h"
+#include "game/RenderSlotLink.h"
 
 
 

@@ -2,6 +2,7 @@
 #include "game/EvaluateLoopingCatmullRomSpline.h"
 #include "game/FloatSplitUtil.h"
 #include "game/PsVec.h"
+#include "game/HermiteBasis.h"
 
 
 

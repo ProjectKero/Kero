@@ -3,6 +3,7 @@
 #include "game/AmbientSoundChannelState.h"
 #include "doom/z_zone.h"
 #include "game/InitSoundBankState.h"
+#include "game/InitSoundBankAndAmbientChannels.h"
 
 /**
  * @note Address: 0x800CCF94

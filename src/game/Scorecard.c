@@ -37,6 +37,8 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 #include "game/macros.h"
+#include "game/ExitScorecardState.h"
+#include "game/InitScorecardState.h"
 
 
 

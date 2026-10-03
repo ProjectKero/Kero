@@ -47,6 +47,7 @@
 #include "game/UnitAxes.h"
 #include "game/GetActorExtraDataIntField0x28.h"
 #include "game/InitActorCode2D.h"
+#include "game/ClassifySlotHeight.h"
 
 
 

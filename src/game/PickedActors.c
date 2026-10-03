@@ -52,6 +52,9 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/FlagParentGroup.h"
+#include "game/GetActorExtraDataShortField0x2E.h"
+#include "game/InitActorCollisionShapeAndLevelExitCallback.h"
+#include "game/PushCandidateActor.h"
 
 
 

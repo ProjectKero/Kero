@@ -86,6 +86,10 @@
 #include "game/GetSceneTextureId.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/InitActorCode06.h"
+#include "game/ActorCounterByte0x1D_1.h"
+#include "game/IsActorCode06InSecondPose.h"
+#include "game/SetActorCode06LaunchParams.h"
+#include "game/SetActorExtraDataFloatField0x78.h"
 
 
 /**

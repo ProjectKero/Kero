@@ -146,6 +146,13 @@
 #include "game/LoadResultsDemoArchive.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/FlushMessageTextureCacheEntry.h"
+#include "game/CreateResultsWidget.h"
+#include "game/ExitResultsState.h"
+#include "game/ForwardActorResultFromGameStateResults.h"
+#include "game/FreeResultsWidget.h"
+#include "game/InitResultsState.h"
+#include "game/ShiftAndStoreHistoryByte.h"
+#include "game/UpdateResultsState.h"
 
 
 

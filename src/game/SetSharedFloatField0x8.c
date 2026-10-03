@@ -1,6 +1,9 @@
 #include <dolphin/types.h>
 #include "game/CornerShot.h"
 #include "game/Scene.h"
+#include "game/SetSharedFloatField0x8.h"
+#include "game/SetSharedFloatField0x4.h"
+#include "game/UpdateSceneViewIdle16.h"
 
 /**
  * @note Address: 0x80083178

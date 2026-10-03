@@ -2,6 +2,7 @@
 #include "game/Actor.h"
 #include "game/TransformPoints.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/BuildNodeWorldAabbCorners.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

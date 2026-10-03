@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/GetActorExtraDataIntField0x24.h"
 
 /**
  * @note Address: 0x8004A698

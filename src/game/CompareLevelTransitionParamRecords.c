@@ -2,6 +2,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/SaveSlotState.h"
 #include "game/WorldHubCourse.h"
+#include "game/CompareLevelTransitionParamRecords.h"
 
 /**
  * @note Address: 0x800850D0

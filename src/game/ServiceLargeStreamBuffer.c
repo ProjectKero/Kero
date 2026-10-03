@@ -7,6 +7,7 @@
 #include "game/StreamBuffer.h"
 #include "game/DvdReadMode.h"
 #include "game/macros.h"
+#include "game/ServiceLargeStreamBuffer.h"
 
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 

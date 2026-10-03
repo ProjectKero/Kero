@@ -16,6 +16,9 @@
 #include "doom/z_zone.h"
 #include "game/PsVec.h"
 #include "game/macros.h"
+#include "game/AllocActorType8Kind12.h"
+#include "game/AllocChildActorWithShapeRecordBuffer.h"
+#include "game/ReleasePoolNodeFromScene.h"
 
 
 
@@ -249,7 +252,7 @@ void ReleasePoolNodeFromScene(s32 arg0) {
  * locals closed a separate early-vs-late-load ordering gap, but the
  * fetch-register tie itself persisted. Not chased further.
  */
-void AllocActorType8Kind12(s32 initData) {
+Actor *AllocActorType8Kind12(s32 initData) {
     Actor *actor = AllocActor(8, initData, -1);
     ActorType8Kind12Data *extra;
     f32 a, b;
@@ -266,6 +269,7 @@ void AllocActorType8Kind12(s32 initData) {
     extra->unk2A = 0;
     ((u8 *) extra)[0x29] = 0;
     ((u8 *) extra)[0x28] = 0;
+    return actor;
 }
 
 /**

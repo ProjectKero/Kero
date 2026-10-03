@@ -41,6 +41,9 @@
 #include "game/TickActorCode39.h"
 #include "game/AppendToFieldArray.h"
 #include "game/AllocActor.h"
+#include "game/InitActorCode40.h"
+#include "game/SetSlotVec3Field.h"
+#include "game/SpawnLinkedChildActor.h"
 
 extern u16 kRiderAttachPoints[2];
 

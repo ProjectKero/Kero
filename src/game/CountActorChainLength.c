@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CountActorChainLength.h"
 
 /**
  * @note Address: 0x80037138

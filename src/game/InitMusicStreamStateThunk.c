@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/InitMusicStreamState.h"
+#include "game/InitMusicStreamStateThunk.h"
 
 /**
  * @note Address: 0x800CCF74

@@ -2,6 +2,7 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/RenderSlot.h"
+#include "game/RenderSlotMotion.h"
 
 /**
  * @note Address: 0x8005426C

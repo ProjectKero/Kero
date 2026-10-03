@@ -36,6 +36,9 @@
 #include "game/ReleaseActorPoolNode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorExtraDataShortField0x28.h"
+#include "game/ActorCounterByte0x1D_5.h"
+#include "game/AddActorCode1CLaunch.h"
+#include "game/SetActorSubStateAnglesAt0x80.h"
 
 
 

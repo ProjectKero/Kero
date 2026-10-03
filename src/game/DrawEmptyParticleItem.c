@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DrawEmptyParticleItem.h"
 
 /**
  * @note Address: 0x800AB218
@@ -7,5 +8,5 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void DrawEmptyParticleItem(void) {
+void DrawEmptyParticleItem(struct SceneView *view, Actor *node, void *item) {
 }

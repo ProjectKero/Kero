@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include "game/CardWorkerState.h"
 #include "game/GetCardXferred.h"
+#include "game/StopCardWorkerThread.h"
 
 
 /**

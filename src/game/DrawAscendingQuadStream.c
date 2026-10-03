@@ -1,5 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/DrawAscendingQuadStream.h"
+#include "game/DrawDescendingQuadStream.h"
+#include "game/DrawDoubledQuadStream.h"
 
 /**
  * @note Address: 0x800B82A8

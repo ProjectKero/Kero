@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/sweep_800CC44C.h"
+#include "game/OpDispatchOneArgByFlag1.h"
 
 
 /**

@@ -70,6 +70,8 @@
  * game/OptionsMenu.c's own identical documented case). Declared locally
  * with the dead 1-arg shape to match retail's real bytes at the call site. */
 #include "game/StereoMonoModeThunk.h"
+#include "game/ExitPicwickState.h"
+#include "game/InitPicwickState.h"
 
 /* Widget-highlight animation rate/position constants - same shared-constant
  * idiom as game/PicwickState.c/game/UpdateVsArenaSetupState.c (a small pool

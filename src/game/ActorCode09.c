@@ -45,6 +45,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/InitActorCode09.h"
+#include "game/ActorCounterByte0x1E_1.h"
 
 
 

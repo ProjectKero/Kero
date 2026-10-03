@@ -8,6 +8,7 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
+#include "game/DrawTiledScrollBackground.h"
 
 /**
  * @note Address: 0x80099CA0

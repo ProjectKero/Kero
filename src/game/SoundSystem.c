@@ -50,6 +50,10 @@
 #include <dolphin/ar.h>
 #include "game/InitSoundBankState.h"
 #include "dolphin/ai/InitAudioDmaQueue.h"
+#include "game/CancelMusicStream.h"
+#include "game/ForwardToSndFXKeyOff.h"
+#include "game/SetMusicStreamVolumeRamp.h"
+#include "game/UpdateSoundEmitter.h"
 
 
 

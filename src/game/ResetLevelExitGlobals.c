@@ -14,6 +14,7 @@
 #include "game/SinPoly.h"
 #include "game/fabsf.h"
 #include "game/MathConstants.h"
+#include "game/ResetLevelExitGlobals.h"
 
 
 /* NormalizeVec3's real signature confirmed in

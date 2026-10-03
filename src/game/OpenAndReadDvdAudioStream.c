@@ -6,6 +6,7 @@
 #include "game/FormatLangSuffixedFilename.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/StreamBuffer.h"
+#include "game/OpenAndReadDvdAudioStream.h"
 
 
 /* Opens `filename` in the first free stream slot, or returns NULL if every

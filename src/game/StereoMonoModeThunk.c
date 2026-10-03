@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SoundModeByte.h"
+#include "game/StereoMonoModeThunk.h"
 
 /**
  * @note Address: 0x800CC608

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/LevelExitSoundCategoryThunks.h"
+#include "game/PlayUISound.h"
 
 /**
  * @note Address: 0x800CC5E0

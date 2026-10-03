@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "doom/z_zone.h"
 #include "m2c_macros.h"
+#include "game/FreeActorVertexBuffer.h"
 
 /**
  * @note Address: 0x8012C3E0

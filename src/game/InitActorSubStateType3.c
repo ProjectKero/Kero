@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/InitActorSubStateType3.h"
+#include "game/NopActorInitTargetCluster_80087868.h"
 
 
 /**

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/CardWorkerState.h"
+#include "game/GetCardWorkerResult.h"
 
 /**
  * @note Address: 0x800AF1C4

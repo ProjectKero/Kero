@@ -266,6 +266,15 @@
  * SetDvdReadMode/SetSyncDvdRead are likewise declared via game/game.h
  * (also included above) rather than local externs. */
 #include "game/SetScreenFadeOverlayThresholds.h"
+#include "game/AddPlayerSlotCounterDelta.h"
+#include "game/ExitLevelState.h"
+#include "game/GetCoursePlanetIndex.h"
+#include "game/IncrementStickyErrorCounter.h"
+#include "game/InitLevelState.h"
+#include "game/RecordPlayerTurn.h"
+#include "game/SetCurrentSlotFlag0x92.h"
+#include "game/SetLevelSubState.h"
+#include "game/UpdateLevelState.h"
 
 
 

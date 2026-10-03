@@ -4,6 +4,8 @@
 #include "game/GetItemPurchaseCount.h"
 #include "game/OpGetSlotByteField0x84.h"
 #include "game/SaveSlotState.h"
+#include "game/OpIncrementSoundCategoryCounter.h"
+#include "game/OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter.h"
 
 
 /**

@@ -3,6 +3,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/TextureCacheEntry.h"
 #include "game/UpdateTexBindingCacheFade.h"
+#include "game/FlushMessageTextureCacheEntry.h"
 
 
 /* real 4-arg signature confirmed via disasm - r3 (this function's own

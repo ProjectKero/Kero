@@ -303,6 +303,7 @@
 #include "game/StartWalkerSweepUnscaled.h"
 #include "game/SetActorStateAndForward.h"
 #include "game/InvokeMarker.h"
+#include "game/PickRewindRank.h"
 
 
 
@@ -3594,7 +3595,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                 PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
                 PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                StartSparkleBurst(&actor->pos, actor, g_levelData, 9999.9f);
+                StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
                 {
                     Vec aim;
@@ -4692,7 +4693,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                StartSparkleBurst(&arg0->pos, arg0, g_levelData, 9999.9f);
+                StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     arg1->unkF8 = stickDir;
@@ -4993,7 +4994,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                                 g_levelData->flags |= 0x04000000;
-                                StartSparkleBurst(&arg0->pos, arg0, g_levelData, 9999.9f);
+                                StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
 
                                 if (GetStickWorldDirection(&stickDir) != 0) {
                                     arg1->unkF8 = stickDir;
@@ -6991,7 +6992,7 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                StartSparkleBurst(&arg0->pos, arg0, g_levelData, 9999.9f);
+                StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     arg1->unkF8 = stickDir;

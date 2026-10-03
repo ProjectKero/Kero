@@ -52,6 +52,11 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/FlagAncestorGroups.h"
 #include "game/InitLilyPad.h"
+#include "game/ActorCounterByte0x1E_2.h"
+#include "game/SetActorExtraDataFloatField0x68.h"
+#include "game/SetActorSubStateAnglesAt0x6C.h"
+#include "game/SetLilyPadTextures.h"
+#include "game/SetSplashParticleFade.h"
 
 
 

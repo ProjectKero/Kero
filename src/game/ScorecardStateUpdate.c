@@ -20,6 +20,7 @@
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/UpdateScorecardState.h"
 
 /* game/SetTevPresetA.c, no header export yet */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */

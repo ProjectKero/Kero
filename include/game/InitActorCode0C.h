@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 InitActorCode0C(s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
+void *InitActorCode0C(void *source, void *node, s32 arg2, f32 farg0, f32 farg1);
 
 #endif

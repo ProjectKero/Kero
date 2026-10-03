@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void StartSparkleBurst(void *a, void *b, void *levelData, f32 c);
+s32 StartSparkleBurst(void *pos, s32 actor, f32 radius);
 
 #endif

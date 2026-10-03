@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ApplyCustomizationEntry.h"
 
 /**
  * @note Address: 0x80069BDC

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/TransposeMtx44InPlace.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

@@ -112,6 +112,8 @@ typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, 
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "main.h"
 #include "game/SaveScreen.h"
+#include "game/InitSaveScreenState.h"
+#include "game/UpdateSaveScreenState.h"
 
 /* The save screen's fades: in from black on entry and out to black on exit.
  * File-scope constants: retail pools them ahead of the unit's strings, in

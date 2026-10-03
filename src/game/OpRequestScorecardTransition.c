@@ -2,6 +2,7 @@
 #include <game/ActorEventRecord.h>
 #include "game/GameState.h"
 #include "game/SeedPreviewTransitionParams.h"
+#include "game/OpRequestScorecardTransition.h"
 
 
 /**

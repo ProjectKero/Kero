@@ -191,6 +191,9 @@
 #include "game/GetActiveWidgetRecordMask.h"
 #include "game/NopCluster_8000B678.h"
 #include "game/GetStrokePlayGrade.h"
+#include "game/ExitLevelStateStrokePlay.h"
+#include "game/InitLevelStateStrokePlay.h"
+#include "game/UpdateLevelStateStrokePlay.h"
 
 /* stroke play's own copies of the aim constants */
 

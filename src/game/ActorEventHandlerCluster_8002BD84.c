@@ -7,6 +7,7 @@
 #include "game/OpDecrementActorCounterByte0x1D_5.h"
 #include "game/OpIncrementActorCounterByte0x1D_5.h"
 #include "game/OpInitActorCode1C.h"
+#include "game/OpSetActorExtraDataFloatField0x78.h"
 
 
 /**

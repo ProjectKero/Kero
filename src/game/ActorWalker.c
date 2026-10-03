@@ -34,6 +34,7 @@
 #include "game/SteerActorWithStick.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/MathConstants.h"
+#include "game/SetActorExtraDataFields0x114And0x7E.h"
 
 
 

@@ -31,6 +31,7 @@
 #include "m2c_macros.h"
 #include "game/game.h"
 #include "game/GetInverseViewRotation.h"
+#include "game/SetActorTexturedBlendState.h"
 
 
 

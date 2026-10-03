@@ -23,14 +23,14 @@
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Calls IsActorCode06InSecondPose(stack[-1]) and stores the result into dest->result
+ * Calls IsActorCode06InSecondPose((void *) stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardValueToDestField0x10_13(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = IsActorCode06InSecondPose(stack[-1]);
+    dest->result = IsActorCode06InSecondPose((void *) stack[-1]);
 }
 
 /**
@@ -106,14 +106,14 @@ void OpInitActorCode6(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Calls CountActorChainLength(stack[-1]) and stores the result into dest->result
+ * Calls CountActorChainLength((void *) stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardValueToDestField0x10_18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = CountActorChainLength(stack[-1]);
+    dest->result = CountActorChainLength((void *) stack[-1]);
 }
 
 /**

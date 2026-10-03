@@ -3,6 +3,7 @@
 #include "game/InitVsSetupState.h"
 #include "game/DrawVsSetupWizard.h"
 #include "game/UpdateVsSetupWizard.h"
+#include "game/UpdateVsSetupState.h"
 
 
 

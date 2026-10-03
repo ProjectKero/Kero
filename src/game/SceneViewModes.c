@@ -25,6 +25,7 @@
 #include "game/JitteredWaves.h"
 #include "game/UpdateSceneViewShake.h"
 #include "game/StartSceneViewShake.h"
+#include "game/UpdateSceneViewIdle13.h"
 
 
 /**

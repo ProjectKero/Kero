@@ -3,6 +3,7 @@
 #include "game/PicwickState.h"
 #include "game/UpdatePicwickScreenFrame.h"
 #include "game/DrawPicwickScreenFrame.h"
+#include "game/UpdatePicwickState.h"
 
 
 

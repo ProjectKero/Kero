@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/MtxRowConcat.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

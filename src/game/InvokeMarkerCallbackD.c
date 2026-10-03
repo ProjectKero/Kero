@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 
 #include "game/LevelExitSoundCategoryThunks.h"
+#include "game/InvokeMarkerCallbackD.h"
 
 /**
  * @note Address: 0x800CC56C

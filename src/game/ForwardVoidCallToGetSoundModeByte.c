@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SoundModeByte.h"
 #include "game/ForwardVoidCallToGetSoundModeByte.h"
+#include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
 
 /**
  * @note Address: 0x800CD004

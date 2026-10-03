@@ -43,6 +43,7 @@
 #include "game/InvokeMarkerCallbackE.h"
 
 #include "game/SetScreenFadeOverlayEasingType.h"
+#include "game/ExitSoundTestState.h"
 
 
 /* The Sound Test's track names, by track. */

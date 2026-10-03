@@ -1,5 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/DrawAscendingTriStream.h"
+#include "game/DrawDoubledTriStream.h"
+#include "game/DrawUnrolledDescendingTriStream.h"
 
 /**
  * @note Address: 0x800B857C

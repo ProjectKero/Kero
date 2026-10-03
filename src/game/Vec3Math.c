@@ -14,6 +14,11 @@
 
 
 #include "game/AddScaledVec4.h"
+#include "game/ActorGroundFrame.h"
+#include "game/ComputeNormalizedDelta.h"
+#include "game/ComputeNormalizedXZDelta.h"
+#include "game/ComputeTriangleNormal.h"
+#include "game/NormalizeVec3Into.h"
 
 
 /**

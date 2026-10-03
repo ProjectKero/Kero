@@ -49,6 +49,11 @@
 #include "game/SparkleNodePools.h"
 #include "game/FadeSparkleBurstTail.h"
 #include "game/SpawnSparkleNode.h"
+#include "game/IsSparkleGlowActive.h"
+#include "game/StartSparkleBurst.h"
+#include "game/StartSparkleGlow.h"
+#include "game/StartSparkleGlowAt.h"
+#include "game/StopSparkleGlow.h"
 
 
 

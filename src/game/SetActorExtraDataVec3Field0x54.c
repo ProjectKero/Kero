@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/MotionTrailBuffer.h"
 #include "game/Actor.h"
+#include "game/AppendMotionTrailActor.h"
+#include "game/SetActorExtraDataVec3Field0x54.h"
 
 extern MotionTrailBuffer g_motionTrailBuffer;
 

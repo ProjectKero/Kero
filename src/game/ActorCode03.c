@@ -31,6 +31,9 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
 #include "game/InitActorCode03.h"
+#include "game/DrawActorCode03Sprite.h"
+#include "game/FinishHitReaction.h"
+#include "game/GetActorExtraDataShortField0x20.h"
 
 
 

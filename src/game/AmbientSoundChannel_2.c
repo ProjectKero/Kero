@@ -6,6 +6,7 @@
 #include "game/SoundGroupStack.h"
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/StopAmbientTrack.h"
+#include "game/AmbientSoundChannel_2.h"
 
 /* g_ambientSoundChannelState is a real 8-entry array (see
  * include/game/AmbientSoundChannelState.h) - game/AmbientSoundChannel.c's

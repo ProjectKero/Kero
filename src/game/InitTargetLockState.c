@@ -3,6 +3,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
 #include "game/GetSceneTextureId.h"
+#include "game/InitTargetLockState.h"
 
 
 /**

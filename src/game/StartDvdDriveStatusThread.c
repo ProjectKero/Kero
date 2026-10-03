@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/DvdDriveStatusThread.h"
+#include "game/StartDvdDriveStatusThread.h"
 
 /* Real backing storage is g_maybeDvdDriverState (u32[0x10CA] = 0x4328
  * bytes), declared as a raw array elsewhere since only this file and

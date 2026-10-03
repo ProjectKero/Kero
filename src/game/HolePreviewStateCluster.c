@@ -60,6 +60,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/StereoMonoModeThunk.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/ExitHolePreviewState.h"
 
 /* The fade-in pair InitHolePreviewState copies: opaque black to clear. */
 const Color4f kHolePreviewFadeColorStart = {0.0f, 0.0f, 0.0f, 1.0f};

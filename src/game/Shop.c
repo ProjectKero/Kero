@@ -58,6 +58,9 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 #include "game/MathConstants.h"
+#include "game/ExitShopState.h"
+#include "game/InitShopState.h"
+#include "game/UpdateShopState.h"
 
 /* Where the shop camera looks for each of the three tabs. */
 Vec g_shopTabCameraTargets[3] = {

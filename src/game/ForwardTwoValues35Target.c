@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SetMusicStreamVolumeRamp.h"
+#include "game/ForwardTwoValues35Target.h"
 
 
 /**

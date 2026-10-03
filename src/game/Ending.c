@@ -29,6 +29,7 @@
 #include "game/Color4f.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/UpdateEndingState.h"
+#include "game/ExitEndingState.h"
 
 /* When each banner of the first variant starts to scroll (seconds). */
 f32 g_endingStartTimes0[14] = {

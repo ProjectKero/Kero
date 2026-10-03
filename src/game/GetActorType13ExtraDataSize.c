@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GetActorType13ExtraDataSize.h"
 
 /**
  * @note Address: 0x800CC688

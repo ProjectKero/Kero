@@ -67,6 +67,9 @@
 #include "game/UpdateSceneViewBlendOrbit.h"
 #include "game/UpdateSceneViewIdle16.h"
 #include "game/UpdateSceneViewDuel.h"
+#include "game/SceneViewHelpers.h"
+#include "game/StartSceneViewCloseOrbit.h"
+#include "game/StartSceneViewOverhead.h"
 
 extern const f32 kSceneViewEpsilon;
 extern const f32 kSceneViewPitchEase;

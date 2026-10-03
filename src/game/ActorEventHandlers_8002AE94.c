@@ -70,6 +70,15 @@
 #include "game/OpSetLilyPadTextures.h"
 #include "game/OpAttachType8ControllerActor.h"
 #include "game/MathConstants.h"
+#include "game/OpPlaySfxAtActorA.h"
+#include "game/OpPlaySfxAtActorB.h"
+#include "game/OpPlaySfxAtActorOffsetA.h"
+#include "game/OpPlaySfxAtActorOffsetB.h"
+#include "game/OpSetActorExtraDataFloatField0x68.h"
+#include "game/OpSetScenePositionFromRotatedOffset.h"
+#include "game/OpSpawnActorExtended1.h"
+#include "game/OpSpawnActorExtended2.h"
+#include "game/OpSpawnActorWithColor2.h"
 
 
 
@@ -821,5 +830,5 @@ void OpIncrementActorCounterByte0x1D_3(ActorEventRecord *unused, void *ctx) {
  */
 void OpForwardSpawnParams1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = InitActorCode0C(stack[-5], stack[-4], stack[-3], (void *) stack, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) InitActorCode0C((void *) stack[-5], (void *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

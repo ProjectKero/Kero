@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ConfigState.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/CompareConfigStateWords.h"
 
 
 /**
