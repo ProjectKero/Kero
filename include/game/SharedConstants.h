@@ -32,8 +32,6 @@ extern const f32 lbl_8029CAE0;
 extern const f32 kHalfPi;
 extern const f32 kRenderSlotDefaultScale;
 extern const f32 kWobbleResetZero; /* 0.0f */
-extern const f32 lbl_8029CA84;
-extern const f32 lbl_8029CA88;
 extern const f32 lbl_8029CAF4;
 extern const f32 lbl_8029CB08;
 extern f32 lbl_8029BD18; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */

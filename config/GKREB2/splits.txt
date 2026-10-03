@@ -49,27 +49,9 @@ game/ChampionDraw.c:
 	.text       start:0x8000D4C4 end:0x800104E8
 	.sdata2     start:0x8029C9A8 end:0x8029CA80
 
-game/UpdateFollowerActor.c:
-	.text       start:0x800104E8 end:0x80010690
-
-game/fn_80010690.c:
-	.text       start:0x80010690 end:0x8001071C
-
-game/UpdateActorWalker.c:
-	.text       start:0x8001071C end:0x80010B8C
-
-game/IsModelAnimPastMarker.c:
-	.text       start:0x80010B8C end:0x80010C58
-
-game/SettleYOnGround.c:
-	.text       start:0x80010C58 end:0x80010F80
-
-game/SetActorExtraDataFields0x114And0x7E.c:
-	.text       start:0x80010F80 end:0x80010F90
-
-game/SteerActorWithStick.c:
-	.text       start:0x80010F90 end:0x800111F4
-	.sdata2     start:0x8029CAA4 end:0x8029CAC8
+game/ActorWalker.c:
+	.text       start:0x800104E8 end:0x800111F4
+	.sdata2     start:0x8029CA80 end:0x8029CAC8
 
 game/SetActorReactionKindAndSwitchAnim.c:
 	.text       start:0x800111F4 end:0x800112CC
