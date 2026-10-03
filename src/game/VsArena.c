@@ -2121,7 +2121,7 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
 /**
  * @note Address: 0x800C4CA4
  * @note Size: 0x1A4
- * @note Match: 72.9% (fuzzy)
+ * @note Match: 89.28% (fuzzy)
  *
  * GAME_STATE_VS_ARENA (20)'s real exit handler - see game/GameStates.c's
  * own dispatch table. If the VsArenaSetupState's own +0x42 byte is
@@ -2133,89 +2133,71 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
  * pattern game/ExitVsSetupState.c already established, into
  * g_currentSaveSlot's own real "recently used key cache" (+6/+7/+8) and
  * the first 5 bytes of its "Shop item-collection counters" (+0x19-0x1d,
- * see include/game/SaveSlotState.h). None of the source-side
- * VsArenaSetupState field offsets used here (+0x65..0x80) have been
- * independently confirmed/named by the sibling VS-Arena functions yet -
- * kept as raw offset casts rather than guessed field names. Also writes
- * g_levelTransitionParams[0] (2 or 4, keyed by state's own +0x65 byte)
- * and g_levelTransitionParams[2] (state's own +0x66 byte, +1) once,
- * before the per-hole loop.
+ * see include/game/SaveSlotState.h). Also sets the transition's exit
+ * reason (4 for the second ruleset, else 2) and player count once, before
+ * the per-player loop.
  *
- * Finishes with ClearPadSlotFlags(0x1f), ResetScene,
- * Z_Free(state), state = NULL - the same teardown shape as the 5
- * sibling state-exit handlers landed earlier this session, though this
- * one clears ALL pad slots (mask 0x1f) rather than just slot 1.
+ * Finishes with ClearPadSlotFlags(0x1f), ResetScene and freeing the
+ * state, the same teardown as the sibling state exits, though this one
+ * clears ALL pad slots (mask 0x1f) rather than just slot 1.
  *
- * NonMatching, honest first-cut only - 94/116 real word diffs (elfutil.py
- * diff_symbol), NOT close to matching yet. Every real value/field-offset
- * read and every destination write is confirmed present and correctly
- * sourced via direct disasm cross-check (no logic/field-offset bugs
- * found), but retail's real per-hole write-interleaving order and
- * register reuse pattern differ substantially from this straightforward
- * transcription - retail appears to read each hole's own "outcome" byte
- * (+0x78) ONCE and reuse it across all 5 threshold comparisons via a
- * widening cmplwi chain on one register, and interleaves the
- * g_levelTransitionParams vs g_currentSaveSlot writes in a different
- * relative order than this file's own per-threshold pairing. Not
- * restructured further this pass - a genuine future target, likely
- * needing either m2c assistance or a scoped permuter run once the
- * simpler write-ordering hypothesis is worked out by hand.
+ * Retail rereads each player's pickedCount for every threshold and walks
+ * the transition records with a pointer.
+ *
+ * NonMatching: register numbering and the order of a few stores.
  */
 void ExitVsArenaState(void) {
-    void *state = g_vsArenaSetupState;
-    u8 *slot = (u8 *) g_currentSaveSlot;
+    VsArenaSetupState *state = g_vsArenaSetupState;
+    SaveSlotData *slot = g_currentSaveSlot;
 
-    if (*(u8 *) ((u8 *) state + 0x42) != 0) {
+    if (state->unk42 != 0) {
         s32 i;
-        u8 reasonByte = (*(u8 *) ((u8 *) state + 0x65) != 0) ? 4 : 2;
+        LevelTransitionPlayerRecord *dest;
+        u8 reason = (state->ruleset != 0) ? 4 : 2;
 
-        g_levelTransitionParams.exitReason = reasonByte;
-        g_levelTransitionParams.playerCount = *(u8 *) ((u8 *) state + 0x66) + 1;
+        g_levelTransitionParams.exitReason = reason;
+        g_levelTransitionParams.playerCount = state->joinedPlayerCount + 1;
 
-        for (i = 0; i < 4; i++) {
-            u8 *dest = (u8 *) g_levelTransitionParams.players + i * 0x24;
-            u8 *holeInfo = (u8 *) state + i;
-            u8 *perHoleExtra = (u8 *) state + i * 5;
-            u8 outcome = holeInfo[0x78];
+        for (i = 0, dest = g_levelTransitionParams.players; i < 4; i++, dest++) {
             u8 v;
 
-            v = (outcome < 1) ? 0 : perHoleExtra[0x7c] + 1;
-            dest[3] = v;
-            slot[0x19] = v;
+            v = (state->pickedCount[i] < 1) ? 0 : state->pickedItems[i][0] + 1;
+            dest->throwOutcomeCode[0] = v;
+            slot->look[0] = v;
 
-            v = (outcome < 2) ? 0 : perHoleExtra[0x7d] + 1;
-            dest[4] = v;
-            slot[0x1a] = v;
+            v = (state->pickedCount[i] < 2) ? 0 : state->pickedItems[i][1] + 1;
+            dest->throwOutcomeCode[1] = v;
+            slot->look[1] = v;
 
-            v = (outcome < 3) ? 0 : perHoleExtra[0x7e] + 1;
-            dest[5] = v;
-            slot[0x1b] = v;
+            v = (state->pickedCount[i] < 3) ? 0 : state->pickedItems[i][2] + 1;
+            dest->throwOutcomeCode[2] = v;
+            slot->look[2] = v;
 
-            v = (outcome < 4) ? 0 : perHoleExtra[0x7f] + 1;
-            dest[6] = v;
-            slot[0x1c] = v;
+            v = (state->pickedCount[i] < 4) ? 0 : state->pickedItems[i][3] + 1;
+            dest->throwOutcomeCode[3] = v;
+            slot->look[3] = v;
 
-            v = (outcome < 5) ? 0 : perHoleExtra[0x80] + 1;
-            dest[7] = v;
-            slot[0x1d] = v;
+            v = (state->pickedCount[i] < 5) ? 0 : state->pickedItems[i][4] + 1;
+            dest->throwOutcomeCode[4] = v;
+            slot->look[4] = v;
 
-            dest[0] = holeInfo[0x6c];
-            dest[2] = holeInfo[0x70];
+            dest->id = state->characterCursor[i];
+            dest->field2 = state->frogCursor[i];
 
-            v = holeInfo[0x67];
-            dest[8] = (v > 4) ? 0 : v;
+            v = state->playerPadSlot[i];
+            dest->field8 = (v > 4) ? 0 : v;
 
-            slot[6] = dest[2] + 1;
-            slot[7] = 0;
-            slot[8] = 0;
+            slot->unk6 = dest->field2 + 1;
+            slot->companionPresets[0] = 0;
+            slot->companionPresets[1] = 0;
 
-            dest[0xa] = holeInfo[0x74];
+            dest->fieldA = state->doneMenuCursor[i];
         }
     }
 
     ClearPadSlotFlags(0x1f);
     ResetScene(g_scene);
-    Z_Free(state);
+    Z_Free(g_vsArenaSetupState);
     g_vsArenaSetupState = NULL;
 }
 
