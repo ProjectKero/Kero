@@ -15,7 +15,6 @@
 #include "game/HitComboTarget.h"
 
 
-extern ActorCode2ARings lbl_80263DEC[];
 
 /**
  * @note Address: 0x800742EC
@@ -126,7 +125,7 @@ s32 TickActorCode2AIdle(ActorTick *tick, Actor *actor, ActorCode2AExtraData *ext
         if (((u8 *) player->extraData)[0x7A] == 6) {
             found = -1;
             if (extra->table >= 0) {
-                ActorCode2ARings *rings = &lbl_80263DEC[extra->table];
+                ActorCode2ARings *rings = &g_actorCode2ARings.sets[extra->table];
                 s32 i;
 
                 for (i = 0; i < rings->count; i++) {

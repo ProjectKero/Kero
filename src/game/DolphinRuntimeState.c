@@ -80,7 +80,7 @@ WeightedRollTables g_weightedRollTables;
 Actor *g_gimmickModelActors[18];
 ScratchDrawItemList g_scratchDrawItemList;
 PairedTimedEventLogs g_pairedTimedEventLogs;
-u8 lbl_80263DEC[0x2C];
+ActorCode2ARingSets g_actorCode2ARings;
 ActorCode2ABoxes g_actorCode2ABoxes[1];
 f32 g_proximityTierRadii[4];  /* real type per symbols.txt's own data:float detection - see game/StoreIndexedRingEntryAndField.c's own top comment */
 LevelTickState g_levelTickState;

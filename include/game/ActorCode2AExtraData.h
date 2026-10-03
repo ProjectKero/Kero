@@ -25,6 +25,15 @@ typedef struct ActorCode2ARings {
     f32 radiusSq[4];
 } ActorCode2ARings;
 
+/* The ring sets ActorCode2A actors pick by their table index; the
+ * AppendSquaredValueTo*List ops fill them. */
+typedef struct ActorCode2ARingSets {
+    ActorCode2ARings sets[2];
+    u8 pad28[4]; /* never referenced */
+} ActorCode2ARingSets;
+
+extern ActorCode2ARingSets g_actorCode2ARings;
+
 /* A set of nested boxes: half extents in x and z. */
 typedef struct ActorCode2ABoxes {
     s32 count;

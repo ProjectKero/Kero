@@ -4,7 +4,6 @@
 #include "game/AppendSquaredValueToSecondList.h"
 #include "game/AppendSquaredValueToFirstList.h"
 
-extern u8 lbl_80263DEC[0x2C]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 lbl_80263DEC[0x2C]` - address-contiguous right after g_actorCode2ABoxes, but a SEPARATE, independently-declared symbol (dtk's own boundary detection draws the line here) - holds 2 independent counter+f32[4] mini-structures, one each for AppendSquaredValueToFirstList/AppendSquaredValueToSecondList below. game/ActorEventHandlerCluster_8002DC24.c's own OpForwardTwoValuesSwitch1 picks between those 2 functions (passing the SAME 2 arguments to whichever one) based on a caller-side mode switch - confirming they're alternate categories of the same "append b^2" operation, not 2 fields of one shared struct. */
 
 /**
  * @note Address: 0x800748C0
@@ -28,22 +27,15 @@ void AppendActorCode2ABox(s32 table, s32 index, f32 halfX, f32 halfZ) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Confirmed via ground-truth disasm. Category 1 of the shared "append
- * b^2" operation (see this file's own top comment) - own counter+array
- * mini-structure at lbl_80263DEC's own `+0x14`. `a` is unused. Reached
- * via game/ActorEventHandlerCluster_8002DC24.c's own
- * OpForwardTwoValuesSwitch1 (mode 1).
- *
- * The array is indexed from a base with its offset added,
- * `((f32 *) (base + 0x4))[count]`, which is what gives retail's add then
- * displacement store.
+ * Appends `b` squared (a ring radius) to ring set 1 of g_actorCode2ARings.
+ * `a` is unused. Mode 1 of the OpForwardTwoValuesSwitch1 script op.
  */
 void AppendSquaredValueToSecondList(s32 a, f32 b) {
     f32 sq = b * b;
-    u8 *base = lbl_80263DEC + 0x14;
+    ActorCode2ARings *rings = &g_actorCode2ARings.sets[1];
 
-    ((f32 *) (base + 0x4))[*(s32 *) base] = sq;
-    *(s32 *) base = *(s32 *) base + 1;
+    rings->radiusSq[rings->count] = sq;
+    rings->count++;
 }
 
 /**
@@ -51,13 +43,10 @@ void AppendSquaredValueToSecondList(s32 a, f32 b) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Category 0 of the shared "append b^2" operation (see this file's own
- * top comment) - own counter+array mini-structure at lbl_80263DEC's own
- * `+0x0`. `a` is unused.
+ * Appends `b` squared to ring set 0 of g_actorCode2ARings. `a` is unused.
+ * Mode 0 of the OpForwardTwoValuesSwitch1 script op.
  */
 void AppendSquaredValueToFirstList(s32 a, f32 b) {
-    u8 *entry = lbl_80263DEC + *(s32 *) lbl_80263DEC * 4;
-
-    *(f32 *) (entry + 0x4) = b * b;
-    *(s32 *) lbl_80263DEC = *(s32 *) lbl_80263DEC + 1;
+    g_actorCode2ARings.sets[0].radiusSq[g_actorCode2ARings.sets[0].count] = b * b;
+    g_actorCode2ARings.sets[0].count++;
 }
