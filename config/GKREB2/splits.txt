@@ -224,26 +224,8 @@ game/ActorEventForwarders2.c:
 game/ActorEventHandlerCluster_8002F1E8.c:
 	.text       start:0x8002F1E8 end:0x8002F2F0
 
-game/BlendShapePrimitiveVertices.c:
-	.text       start:0x8002F2F0 end:0x8002F4A4
-
-game/ReleasePoolNodeFromScene.c:
-	.text       start:0x8002F4A4 end:0x8002F4D0
-
-game/AllocActorType8Kind12.c:
-	.text       start:0x8002F4D0 end:0x8002F538
-
-game/SetActorExtraDataShortField0x28.c:
-	.text       start:0x8002F538 end:0x8002F544
-
-game/AppendActorHistoryEntry.c:
-	.text       start:0x8002F544 end:0x8002F588
-
-game/ReleaseActorPoolNode.c:
-	.text       start:0x8002F588 end:0x8002F628
-
-game/AllocChildActorWithShapeRecordBuffer.c:
-	.text       start:0x8002F628 end:0x8002F8D8
+game/ActorAlloc.c:
+	.text       start:0x8002F2F0 end:0x8002F8D8
 
 game/Motion.c:
 	.text       start:0x8002F8D8 end:0x8003268C

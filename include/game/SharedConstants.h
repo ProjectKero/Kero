@@ -13,8 +13,6 @@ extern f32 kQuarter;
 extern const f32 lbl_8029CAD4;
 extern const f32 lbl_8029CAE4;
 extern const f32 lbl_8029CFE0;
-extern const f32 lbl_8029D010;
-extern const f32 lbl_8029D014;
 /* stroke play's copies of attract mode's 0.5f and 0.1f (StrokePlayLevelState,
  * UpdateStrokePlayDialogPhase) */
 /* stroke play's own 0.0f and 1.0f (StrokePlayLevelState, ApplyStrokePlayAimInput) */

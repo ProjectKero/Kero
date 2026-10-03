@@ -1398,6 +1398,14 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
             if kind == "directive" and _re.sub(r"/\*.*?\*/|//[^\n]*", "", chunk, flags=_re.S).strip().startswith("#pragma"):
                 functions.append(chunk.strip("\n"))
                 continue
+            # an #if block holding code (an `asm` function and its C
+            # fallback) stays among the functions; only a block of plain
+            # directives (#define ASM asm / #else / ...) joins the preamble
+            if kind == "directive":
+                code = _re.sub(r"/\*.*?\*/|//[^\n]*", "", chunk, flags=_re.S)
+                if any(l.strip() and not l.strip().startswith("#") for l in code.split("\n")):
+                    functions.append(chunk.strip("\n"))
+                    continue
             norm = chunk.strip()
             if not norm:
                 continue

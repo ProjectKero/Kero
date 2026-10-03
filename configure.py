@@ -1076,13 +1076,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/ActorEventForwarders2.c"),
-            Object(Matching, "game/BlendShapePrimitiveVertices.c"),
-            Object(Matching, "game/ReleasePoolNodeFromScene.c"),
-            Object(NonMatching, "game/AllocActorType8Kind12.c"),  # 14/26 real word diffs, register-allocation tie on the +0x74 re-fetch - see file's own doc comment for what was tried.
-            Object(Matching, "game/SetActorExtraDataShortField0x28.c"),
-            Object(Matching, "game/AppendActorHistoryEntry.c"),
-            Object(Matching, "game/ReleaseActorPoolNode.c"),
-            Object(NonMatching, "game/AllocChildActorWithShapeRecordBuffer.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x2B0). AllocActor(8, ctx, -1)-based child-actor factory; see file's own doc comment for the confirmed single-argument signature (r4 is a genuine dead trailing arg some callers pass, never read).
+            Object(NonMatching, "game/ActorAlloc.c"),
             Object(NonMatching, "game/Motion.c"),
             Object(Matching, "game/GameStates_5.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/MotionNodeOps.c"),  # fn_80032C58: stfsu folds the record pointer (4 bytes short); everything else matches
