@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
+struct VsSetupWizard;
+
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
@@ -164,6 +166,6 @@
  * course groups the round will draw its 4 (randomly order-shuffled)
  * courses from.
  */
-void UpdateVsSetupWizard(u8 *w, s32 b);
+void UpdateVsSetupWizard(struct VsSetupWizard *wizard, s32 b);
 
 #endif

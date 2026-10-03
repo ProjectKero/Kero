@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ApproachValue.h"
+#include "game/VsSetupWizardState.h"
 #include "game/Scene.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
@@ -298,7 +299,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  * gap, not just a tie-break, and is now fixed regardless of its small
  * effect on the byte-diff count.
  */
-void DrawVsSetupWizard(u8 *w) {
+void DrawVsSetupWizard(VsSetupWizard *wizard) {
     s32 col, row;
 
     ResetRenderState();
@@ -307,7 +308,7 @@ void DrawVsSetupWizard(u8 *w) {
 
     /* Repeating 9x6 tiled background grid, phase-scrolled by +0xB18. */
     for (col = 0; col < 9; col++) {
-        s32 scrollByte = *(u8 *) (w + 0xb18);
+        s32 scrollByte = wizard->frameCount;
         s32 lo6 = scrollByte & 0x3f;
         s32 lo7 = scrollByte & 0x7f;
 
@@ -319,35 +320,35 @@ void DrawVsSetupWizard(u8 *w) {
     }
 
     /* "VS SETTINGS" ruleset picker: hole-count choice (4-way). */
-    if (*(f32 *) (w + 0x984) < 640.0f && *(f32 *) (w + 0x984) > -640.0f) {
-        f32 base = *(f32 *) (w + 0x984);
+    if (wizard->panelX[0].current < 640.0f && wizard->panelX[0].current > -640.0f) {
+        f32 base = wizard->panelX[0].current;
 
         DrawQuadOffsetXY(&lbl_8016D150[1], 1, (s32) (159.0f + base), 0x45);
         {
             f32 dy = 214.0f + base;
-            s32 dx = (s32) (24.0f * *(f32 *) (w + 0xa04));
+            s32 dx = (s32) (24.0f * wizard->scoringChoices[0].scale.current);
 
             DrawQuadAtCorners(&lbl_8016D150[2], 1, (s32) dy, 0xb9 - dx,
-                               (s32) (dy + (f32) (s32) (184.0f * *(f32 *) (w + 0xa04))), dx + 0xb9);
+                               (s32) (dy + (f32) (s32) (184.0f * wizard->scoringChoices[0].scale.current)), dx + 0xb9);
         }
         {
             f32 dy = 215.0f + base;
-            s32 dx = (s32) (24.0f * *(f32 *) (w + 0xa24));
+            s32 dx = (s32) (24.0f * wizard->scoringChoices[1].scale.current);
 
             DrawQuadAtCorners(&lbl_8016D150[3], 1, (s32) dy, 0xfc - dx,
-                               (s32) (dy + (f32) (s32) (216.0f * *(f32 *) (w + 0xa24))), dx + 0xfc);
+                               (s32) (dy + (f32) (s32) (216.0f * wizard->scoringChoices[1].scale.current)), dx + 0xfc);
         }
         {
             f32 dy = 217.0f + base;
-            s32 dxA = (s32) (24.0f * *(f32 *) (w + 0xa04));
+            s32 dxA = (s32) (24.0f * wizard->scoringChoices[0].scale.current);
             s32 dxB;
             s32 x = (s32) dy;
 
             DrawQuadAtCorners(&lbl_8016D150[4], 1, x, 0xb5 - dxA,
-                               (s32) (dy + (f32) (s32) (176.0f * *(f32 *) (w + 0xa04))), dxA + 0xb5);
-            dxB = (s32) (24.0f * *(f32 *) (w + 0xa24));
+                               (s32) (dy + (f32) (s32) (176.0f * wizard->scoringChoices[0].scale.current)), dxA + 0xb5);
+            dxB = (s32) (24.0f * wizard->scoringChoices[1].scale.current);
             DrawQuadAtCorners(&lbl_8016D150[5], 1, x, 0xf7 - dxB,
-                               (s32) (dy + (f32) (s32) (208.0f * *(f32 *) (w + 0xa24))), dxB + 0xf7);
+                               (s32) (dy + (f32) (s32) (208.0f * wizard->scoringChoices[1].scale.current)), dxB + 0xf7);
         }
         {
             s32 left;
@@ -372,8 +373,8 @@ void DrawVsSetupWizard(u8 *w) {
     }
 
     /* "VS SETTINGS" ruleset picker page 2. */
-    if (*(f32 *) (w + 0x994) < 640.0f && *(f32 *) (w + 0x994) > -640.0f) {
-        f32 base = *(f32 *) (w + 0x994);
+    if (wizard->panelX[1].current < 640.0f && wizard->panelX[1].current > -640.0f) {
+        f32 base = wizard->panelX[1].current;
         s32 i;
         u8 counter; /* real but observably-dead loop counter, see below */
 
@@ -386,7 +387,7 @@ void DrawVsSetupWizard(u8 *w) {
         DrawQuadOffsetXY(&lbl_8016D150[0x15], 1, (s32) (104.0f + base), 0x176);
 
         for (i = 0; i < 4; i++) {
-            f32 scale = *(f32 *) (w + 0xa44 + i * 0x10);
+            f32 scale = wizard->optionScale[i].current;
             s32 dx = (s32) (20.0f * scale);
             s32 dy = (s32) (24.0f * scale);
             s32 y = 0x94 + i * 0x50;
@@ -415,18 +416,18 @@ void DrawVsSetupWizard(u8 *w) {
     }
 
     /* Deferred entirely to the sibling draw function. */
-    if (*(f32 *) (w + 0x9a4) < 640.0f && *(f32 *) (w + 0x9a4) > -640.0f) {
-        DrawVsSetupWizardItemTrackPanel(w);
+    if (wizard->panelX[2].current < 640.0f && wizard->panelX[2].current > -640.0f) {
+        DrawVsSetupWizardItemTrackPanel(wizard);
     }
 
     /* ASSIGN PLAYERS: 4 per-player join icons. */
-    if (*(f32 *) (w + 0x9b4) < 640.0f && *(f32 *) (w + 0x9b4) > -640.0f) {
-        f32 base = *(f32 *) (w + 0x9b4);
+    if (wizard->panelX[3].current < 640.0f && wizard->panelX[3].current > -640.0f) {
+        f32 base = wizard->panelX[3].current;
         s32 i;
 
         DrawQuadOffsetXY(&lbl_8016D150[0x28], 1, (s32) (75.0f + base), 0x29);
-        for (i = 0; i < *(u8 *) (w + 0x34) + 1; i++) {
-            u8 pageChoice = *(u8 *) (w + 0x3c + i);
+        for (i = 0; i < wizard->optionCursor + 1; i++) {
+            u8 pageChoice = wizard->playerOrder[i];
             f32 panelY;
 
             switch (i) {
@@ -454,7 +455,7 @@ void DrawVsSetupWizard(u8 *w) {
 
             {
                 f32 rowY = (22.0f + base) + (f32) (i * 0x98);
-                u16 slotOff = *(u16 *) (lbl_8016CF90 + 0x3c + (*(u8 *) (w + 0x34) * 8) + i * 2);
+                u16 slotOff = *(u16 *) (lbl_8016CF90 + 0x3c + (wizard->optionCursor * 8) + i * 2);
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x29], 1, (s32) (rowY + (f32) slotOff), 0x9d);
                 rowY = (17.0f + base) + (f32) (i * 0x98);
@@ -462,11 +463,11 @@ void DrawVsSetupWizard(u8 *w) {
             }
 
             {
-                s32 fixedWidth = ((s32) *(u8 *) (w + 0x3c + i) > 3) ? 0x50 : 0x40;
+                s32 fixedWidth = ((s32) wizard->playerOrder[i] > 3) ? 0x50 : 0x40;
                 f32 panelX = (89.0f + base) + (f32) (i * 0x98) +
-                             (f32) *(u16 *) (lbl_8016CF90 + 0x3c + (*(u8 *) (w + 0x34) * 8) + i * 2);
+                             (f32) *(u16 *) (lbl_8016CF90 + 0x3c + (wizard->optionCursor * 8) + i * 2);
 
-                DrawQuadAtCorners(&lbl_8016D150[0x2b + *(u8 *) (w + 0x3c + i)], 1, (s32) panelX, 0x5a,
+                DrawQuadAtCorners(&lbl_8016D150[0x2b + wizard->playerOrder[i]], 1, (s32) panelX, 0x5a,
                                    (s32) ((f32) (s32) (0.8f * (f32) fixedWidth) + panelX), 0x8d);
             }
         }
@@ -476,8 +477,8 @@ void DrawVsSetupWizard(u8 *w) {
      * player slot (confirmed via disasm - NOT a compiled loop, each panel
      * is its own straight-line block, unlike the shared 17-item inner loop
      * each one contains). */
-    if (*(f32 *) (w + 0x9c4) < 640.0f && *(f32 *) (w + 0x9c4) > -640.0f) {
-        f32 base = *(f32 *) (w + 0x9c4);
+    if (wizard->playerPanelX[0].current < 640.0f && wizard->playerPanelX[0].current > -640.0f) {
+        f32 base = wizard->playerPanelX[0].current;
         s32 i;
 
         DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
@@ -492,7 +493,7 @@ void DrawVsSetupWizard(u8 *w) {
         DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
-            u8 itemId = *(u8 *) (w + 0x48 + i);
+            u8 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
                 u16 gx = lbl_8016CFEC[i].x;
@@ -503,8 +504,8 @@ void DrawVsSetupWizard(u8 *w) {
             }
         }
     }
-    if (*(f32 *) (w + 0x9d4) < 640.0f && *(f32 *) (w + 0x9d4) > -640.0f) {
-        f32 base = *(f32 *) (w + 0x9d4);
+    if (wizard->playerPanelX[1].current < 640.0f && wizard->playerPanelX[1].current > -640.0f) {
+        f32 base = wizard->playerPanelX[1].current;
         s32 i;
 
         DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
@@ -519,7 +520,7 @@ void DrawVsSetupWizard(u8 *w) {
         DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
-            u8 itemId = *(u8 *) (w + 0x48 + i);
+            u8 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
                 u16 gx = lbl_8016CFEC[i].x;
@@ -530,8 +531,8 @@ void DrawVsSetupWizard(u8 *w) {
             }
         }
     }
-    if (*(f32 *) (w + 0x9e4) < 640.0f && *(f32 *) (w + 0x9e4) > -640.0f) {
-        f32 base = *(f32 *) (w + 0x9e4);
+    if (wizard->playerPanelX[2].current < 640.0f && wizard->playerPanelX[2].current > -640.0f) {
+        f32 base = wizard->playerPanelX[2].current;
         s32 i;
 
         DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
@@ -546,7 +547,7 @@ void DrawVsSetupWizard(u8 *w) {
         DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
-            u8 itemId = *(u8 *) (w + 0x48 + i);
+            u8 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
                 u16 gx = lbl_8016CFEC[i].x;
@@ -557,8 +558,8 @@ void DrawVsSetupWizard(u8 *w) {
             }
         }
     }
-    if (*(f32 *) (w + 0x9f4) < 640.0f && *(f32 *) (w + 0x9f4) > -640.0f) {
-        f32 base = *(f32 *) (w + 0x9f4);
+    if (wizard->playerPanelX[3].current < 640.0f && wizard->playerPanelX[3].current > -640.0f) {
+        f32 base = wizard->playerPanelX[3].current;
         s32 i;
 
         DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
@@ -573,7 +574,7 @@ void DrawVsSetupWizard(u8 *w) {
         DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
-            u8 itemId = *(u8 *) (w + 0x48 + i);
+            u8 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
                 u16 gx = lbl_8016CFEC[i].x;
@@ -592,13 +593,13 @@ void DrawVsSetupWizard(u8 *w) {
      * field the ASSIGN PLAYERS block above already gated on) and, if still
      * in range, counts using +0xb19 with no store ever escaping the block.
      * Reproduced verbatim from ground-truth disasm. */
-    if (*(f32 *) (w + 0x9b4) < 640.0f && *(f32 *) (w + 0x9b4) > -640.0f) {
-        u8 counter2 = *(u8 *) (w + 0xb19);
+    if (wizard->panelX[3].current < 640.0f && wizard->panelX[3].current > -640.0f) {
+        u8 counter2 = wizard->setupPlayer;
         s32 ctr = counter2 + 1;
         s32 i2 = 0;
 
         if ((s32) counter2 >= 0) {
-            while (i2 <= (s32) *(u8 *) (w + 0x34)) {
+            while (i2 <= (s32) wizard->optionCursor) {
                 i2++;
                 ctr--;
                 if (ctr == 0) {
@@ -627,10 +628,10 @@ void DrawVsSetupWizard(u8 *w) {
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 93.32% (fuzzy)
+ * @note Match: 94.45% (fuzzy)
  *
  * Real sibling of game/DrawVsSetupWizard.c's own DrawVsSetupWizard
- * (called there as `DrawVsSetupWizardItemTrackPanel(w)`, same wizard record `w` - see that
+ * (called there as `DrawVsSetupWizardItemTrackPanel(wizard)`, same wizard record `w` - see that
  * file's own extern comment). Reads `w+0x9A4` as a transition-progress
  * float; if `w+0xB1B` is nonzero, draws 9 fixed atlas rects
  * (`lbl_8016D150[6..0xE]`) at corners built from that progress float plus
@@ -661,11 +662,11 @@ void DrawVsSetupWizard(u8 *w) {
  * NonMatching: real field/struct names beyond the confirmed offsets are
  * unconfirmed.
  */
-void DrawVsSetupWizardItemTrackPanel(u8 *w) {
-    f32 progress = *(f32 *) (w + 0x9A4);
+void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
+    f32 progress = wizard->panelX[2].current;
     s32 i;
 
-    if (*(u8 *) (w + 0xB1B) != 0) {
+    if (wizard->fieldB1B != 0) {
         s32 x0 = (s32) (128.0f + progress);
         s32 x1 = (s32) (512.0f + progress);
         s32 x2;
@@ -685,110 +686,110 @@ void DrawVsSetupWizardItemTrackPanel(u8 *w) {
 
     DrawQuadOffsetXY(&lbl_8016D150[0x20], 1, (s32) (120.0f + progress), 0x46);
 
-    switch (*(u8 *) (w + 0x34)) {
+    switch (wizard->optionCursor) {
     case 1:
-        for (i = 0; i <= (s32) *(u8 *) (w + 0x34); i++) {
+        for (i = 0; i <= (s32) wizard->optionCursor; i++) {
             f32 itemProgress = progress + (f32) (i * 0x60);
 
             DrawQuadOffsetXY(&lbl_8016D150[0x21 + i], 1, (s32) (243.0f + itemProgress), 0xA1);
-            if (i != (s32) *(u8 *) (w + 0x35)) {
-                f32 spread = *(f32 *) (w + 0xAC4 + i * 0x10);
+            if (i != (s32) wizard->slotCursor) {
+                f32 spread = wizard->slotScale[i].current;
                 f32 center = 274.0f + itemProgress;
                 f32 dx = 48.0f * spread;
                 f32 dy = 40.0f * spread;
 
                 DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-                spread = *(f32 *) (w + 0xAC4 + i * 0x10);
+                spread = wizard->slotScale[i].current;
                 dx = 48.0f * spread;
                 dy = 40.0f * spread;
-                DrawQuadAtCorners(&lbl_8016D150[0x1B + *(u8 *) (w + 0x3C + i)], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+                DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[i]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
             }
         }
         {
-            u8 sel = *(u8 *) (w + 0x35);
-            f32 spread = *(f32 *) (w + 0xAC4 + sel * 0x10);
+            u8 sel = wizard->slotCursor;
+            f32 spread = wizard->slotScale[sel].current;
             f32 dx = 48.0f * spread;
             f32 dy = 40.0f * spread;
             f32 selProgress = progress + (f32) (sel * 0x60);
             f32 center = 274.0f + selProgress;
 
             DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            spread = *(f32 *) (w + 0xAC4 + sel * 0x10);
+            spread = wizard->slotScale[sel].current;
             dx = 48.0f * spread;
             dy = 40.0f * spread;
-            DrawQuadAtCorners(&lbl_8016D150[0x1B + *(u8 *) (w + 0x3C + sel)], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (250.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0xC8);
-            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (250.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0x12D);
+            DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[sel]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (250.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0xC8);
+            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (250.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0x12D);
         }
         return;
     case 2:
-        for (i = 0; i <= (s32) *(u8 *) (w + 0x34); i++) {
+        for (i = 0; i <= (s32) wizard->optionCursor; i++) {
             f32 itemProgress = progress + (f32) (i * 0x60);
 
             DrawQuadOffsetXY(&lbl_8016D150[0x21 + i], 1, (s32) (195.0f + itemProgress), 0xA1);
-            if (i != (s32) *(u8 *) (w + 0x35)) {
-                f32 spread = *(f32 *) (w + 0xAC4 + i * 0x10);
+            if (i != (s32) wizard->slotCursor) {
+                f32 spread = wizard->slotScale[i].current;
                 f32 center = 226.0f + itemProgress;
                 f32 dx = 48.0f * spread;
                 f32 dy = 40.0f * spread;
 
                 DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-                spread = *(f32 *) (w + 0xAC4 + i * 0x10);
+                spread = wizard->slotScale[i].current;
                 dx = 48.0f * spread;
                 dy = 40.0f * spread;
-                DrawQuadAtCorners(&lbl_8016D150[0x1B + *(u8 *) (w + 0x3C + i)], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+                DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[i]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
             }
         }
         {
-            u8 sel = *(u8 *) (w + 0x35);
-            f32 spread = *(f32 *) (w + 0xAC4 + sel * 0x10);
+            u8 sel = wizard->slotCursor;
+            f32 spread = wizard->slotScale[sel].current;
             f32 dx = 48.0f * spread;
             f32 dy = 40.0f * spread;
             f32 selProgress = progress + (f32) (sel * 0x60);
             f32 center = 226.0f + selProgress;
 
             DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            spread = *(f32 *) (w + 0xAC4 + sel * 0x10);
+            spread = wizard->slotScale[sel].current;
             dx = 48.0f * spread;
             dy = 40.0f * spread;
-            DrawQuadAtCorners(&lbl_8016D150[0x1B + *(u8 *) (w + 0x3C + sel)], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (202.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0xC8);
-            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (202.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0x12D);
+            DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[sel]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (202.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0xC8);
+            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (202.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0x12D);
         }
         return;
     default:
-        for (i = 0; i <= (s32) *(u8 *) (w + 0x34); i++) {
+        for (i = 0; i <= (s32) wizard->optionCursor; i++) {
             f32 itemProgress = progress + (f32) (i * 0x60);
 
             DrawQuadOffsetXY(&lbl_8016D150[0x21 + i], 1, (s32) (147.0f + itemProgress), 0xA1);
-            if (i != (s32) *(u8 *) (w + 0x35)) {
-                f32 spread = *(f32 *) (w + 0xAC4 + i * 0x10);
+            if (i != (s32) wizard->slotCursor) {
+                f32 spread = wizard->slotScale[i].current;
                 f32 center = 178.0f + itemProgress;
                 f32 dx = 48.0f * spread;
                 f32 dy = 40.0f * spread;
 
                 DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-                spread = *(f32 *) (w + 0xAC4 + i * 0x10);
+                spread = wizard->slotScale[i].current;
                 dx = 48.0f * spread;
                 dy = 40.0f * spread;
-                DrawQuadAtCorners(&lbl_8016D150[0x1B + *(u8 *) (w + 0x3C + i)], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+                DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[i]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
             }
         }
         {
-            u8 sel = *(u8 *) (w + 0x35);
-            f32 spread = *(f32 *) (w + 0xAC4 + sel * 0x10);
+            u8 sel = wizard->slotCursor;
+            f32 spread = wizard->slotScale[sel].current;
             f32 dx = 48.0f * spread;
             f32 dy = 40.0f * spread;
             f32 selProgress = progress + (f32) (sel * 0x60);
             f32 center = 178.0f + selProgress;
 
             DrawQuadAtCorners(&lbl_8016D150[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            spread = *(f32 *) (w + 0xAC4 + sel * 0x10);
+            spread = wizard->slotScale[sel].current;
             dx = 48.0f * spread;
             dy = 40.0f * spread;
-            DrawQuadAtCorners(&lbl_8016D150[0x1B + *(u8 *) (w + 0x3C + sel)], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (154.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0xC8);
-            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (154.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0x12D);
+            DrawQuadAtCorners(&lbl_8016D150[0x1B + wizard->playerOrder[sel]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
+            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (154.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0xC8);
+            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (154.0f + (progress + (f32) (wizard->slotCursor * 0x60))), 0x12D);
         }
         return;
     }
@@ -823,7 +824,7 @@ void DrawVsSetupWizardItemTrackPanel(u8 *w) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 87.51% (fuzzy)
+ * @note Match: 93.42% (fuzzy)
  *
  * Real per-frame update for the entire VS-mode setup flow reached from
  * GAME_STATE_VS_SETUP (state 13) - see include/game/UpdateVsSetupWizard.h
@@ -1030,7 +1031,8 @@ void DrawVsSetupWizardItemTrackPanel(u8 *w) {
  * reordering doesn't respond to source declaration order the way a
  * dependency chain would, so more hoisting is not automatically better.)
  */
-void UpdateVsSetupWizard(u8 *w, s32 b) {
+void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
+    u8 *w = (u8 *) wizard;
     u8 *cf90 = lbl_8016CF90;
     f32 temp_f0;
     f32 temp_f0_2;
@@ -1041,7 +1043,6 @@ void UpdateVsSetupWizard(u8 *w, s32 b) {
     f32 temp_f2_2;
     f32 temp_f2_3;
     f32 temp_f2_4;
-    s32 temp_r0_11;
     s32 temp_r0_12;
     s32 temp_r0_13;
     s32 temp_r0_15;
@@ -1054,15 +1055,14 @@ void UpdateVsSetupWizard(u8 *w, s32 b) {
     s32 temp_r0_24;
     s32 temp_r0_25;
     u8 *temp_r0_9;
-    s32 temp_r10_2;
     u8 *temp_r23;
     s32 temp_r24;
+    u8 *temp_r10;
+    s32 temp_r10_2;
+    u8 *temp_r10_3;
     s32 temp_r24_2;
     s32 temp_r3;
-    s32 temp_r4_10;
     s32 temp_r5_6;
-    s32 temp_r6;
-    s32 temp_r6_2;
     s32 temp_r6_9;
     s32 var_r20;
     s32 var_r20_2;
@@ -1130,20 +1130,11 @@ void UpdateVsSetupWizard(u8 *w, s32 b) {
     u8 var_r23;
     u8 var_r4_4;
     u8 var_r4_5;
-    u8 *temp_r10;
-    u8 *temp_r10_3;
-    u8 *temp_r20;
-    u8 *temp_r3_15;
-    u8 *temp_r4_4;
     u8 *temp_r4_5;
-    u8 *temp_r4_6;
     u8 *temp_r4_9;
     u8 *temp_r5;
     u8 *temp_r5_10;
     u8 *temp_r5_2;
-    u8 *temp_r5_3;
-    u8 *temp_r5_4;
-    u8 *temp_r5_5;
     u8 *temp_r5_7;
     u8 *temp_r5_8;
     u8 *temp_r6_10;
@@ -1158,44 +1149,44 @@ void UpdateVsSetupWizard(u8 *w, s32 b) {
 loop_243:
     if (var_r31 < b) {
         if (var_r31 > 0) {
-            M2C_FIELD(w, PadSlot **, 0) = UpdatePadSystem(0);
+            wizard->pads[0] = UpdatePadSystem(0);
         } else {
-            M2C_FIELD(w, PadSlot **, 0) = (PadSlot *) g_padStatus;
+            wizard->pads[0] = (PadSlot *) g_padStatus;
         }
-        M2C_FIELD(w, PadSlot **, 4) = UpdatePadSystem(1);
-        M2C_FIELD(w, PadSlot **, 8) = UpdatePadSystem(2);
-        M2C_FIELD(w, PadSlot **, 0xC) = UpdatePadSystem(3);
-        temp_r0 = M2C_FIELD(w, u8 *, 0x30);
+        wizard->pads[1] = UpdatePadSystem(1);
+        wizard->pads[2] = UpdatePadSystem(2);
+        wizard->pads[3] = UpdatePadSystem(3);
+        temp_r0 = wizard->phase;
         if (temp_r0 == 6) {
-            temp_r4 = M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0x37) + 0x3C));
-            temp_r5 = M2C_FIELD(w, u8 **, ((temp_r4 * 4) & 0x3FC));
+            temp_r4 = wizard->playerOrder[wizard->activePlayer];
+            temp_r5 = (u8 *) wizard->pads[temp_r4];
             temp_r24 = M2C_FIELD(temp_r5, s32 *, 8);
-            var_r24 = temp_r24 | StickToPhantomDpad(w, temp_r4);
-        } else if ((temp_r0 == 4) && (temp_r4_2 = M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x3C)), ((temp_r4_2 < 4U) != 0))) {
-            temp_r5_2 = M2C_FIELD(w, u8 **, ((temp_r4_2 * 4) & 0x3FC));
+            var_r24 = temp_r24 | StickToPhantomDpad(wizard, temp_r4);
+        } else if ((temp_r0 == 4) && (temp_r4_2 = wizard->playerOrder[wizard->setupPlayer], ((temp_r4_2 < 4U) != 0))) {
+            temp_r5_2 = (u8 *) wizard->pads[temp_r4_2];
             temp_r24_2 = M2C_FIELD(temp_r5_2, s32 *, 8);
-            var_r24 = temp_r24_2 | StickToPhantomDpad(w, temp_r4_2);
+            var_r24 = temp_r24_2 | StickToPhantomDpad(wizard, temp_r4_2);
         } else {
             var_r23 = 0;
-            var_r24 = M2C_FIELD(w, PadSlot **, 0xC)->trg | (M2C_FIELD(w, PadSlot **, 8)->trg | (M2C_FIELD(w, PadSlot **, 0)->trg | M2C_FIELD(w, PadSlot **, 4)->trg));
+            var_r24 = wizard->pads[3]->trg | (wizard->pads[2]->trg | (wizard->pads[0]->trg | wizard->pads[1]->trg));
             do {
-                temp_r3 = StickToPhantomDpad(w, var_r23);
+                temp_r3 = StickToPhantomDpad(wizard, var_r23);
                 var_r23 += 1;
                 var_r24 |= temp_r3;
             } while ((s32) var_r23 < 4);
         }
-        M2C_FIELD(w, u8 *, 0xB18) = (u8) (M2C_FIELD(w, u8 *, 0xB18) + 1);
-        M2C_FIELD(w, u8 *, 0xB1A) = (u8) (M2C_FIELD(w, u8 *, 0xB1A) + 1);
-        temp_r0_2 = M2C_FIELD(w, u8 *, 0x30);
+        wizard->frameCount = (u8) (wizard->frameCount + 1);
+        wizard->fieldB1A = (u8) (wizard->fieldB1A + 1);
+        temp_r0_2 = wizard->phase;
         switch (temp_r0_2) {                        /* switch 1 - real 7-entry jumptable_8016D660 (states 0-6); state 0 is a no-op fallthrough to the tail, matching retail's own entry 0 target */
         case 0:                                     /* switch 1 */
             break;
         case 1:                                     /* switch 1 */
-            BuildVsPlayerOrder(w);
+            BuildVsPlayerOrder(wizard);
             if (var_r24 & 0x200) {
                 PlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
-                if ((u8) M2C_FIELD(w, u8 *, 0x33) != 0) {
+                if ((u8) wizard->scoringMode != 0) {
                     f32 c494 = 1.0f;
                     f32 c498 = 0.3f;
                     f32 c3F4 = 128.0f;
@@ -1203,64 +1194,64 @@ loop_243:
                     f32 c4A0 = lbl_8029E4A0;
                     f32 c4A4 = 255.0f;
                     f32 c4A8 = 0.2f;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA48)) = c494;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = c498;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = c3F4;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = c498;
-                    M2C_FIELD(w, u8 *, 0x34) = 1U;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA48)) = c49C;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = c4A0;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = c4A4;
-                    M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = c4A8;
-                    temp_r3_2 = M2C_FIELD(w, u8 *, 0x35);
-                    if (temp_r3_2 > (u8) M2C_FIELD(w, u8 *, 0x34)) {
-                        M2C_FIELD(w, f32 *, (((temp_r3_2 * 0x10) & 0xFF0) + 0xAC8)) = c494;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = c498;
-                        M2C_FIELD(w, u8 *, 0x35) = (u8) M2C_FIELD(w, u8 *, 0x34);
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xAC8)) = c49C;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = c4A0;
+                    wizard->optionScale[wizard->optionCursor].target = c494;
+                    wizard->optionScale[wizard->optionCursor].rate = c498;
+                    wizard->optionAlpha[wizard->optionCursor].target = c3F4;
+                    wizard->optionAlpha[wizard->optionCursor].rate = c498;
+                    wizard->optionCursor = 1U;
+                    wizard->optionScale[wizard->optionCursor].target = c49C;
+                    wizard->optionScale[wizard->optionCursor].rate = c4A0;
+                    wizard->optionAlpha[wizard->optionCursor].target = c4A4;
+                    wizard->optionAlpha[wizard->optionCursor].rate = c4A8;
+                    temp_r3_2 = wizard->slotCursor;
+                    if (temp_r3_2 > (u8) wizard->optionCursor) {
+                        wizard->slotScale[temp_r3_2].target = c494;
+                        wizard->slotScale[wizard->slotCursor].rate = c498;
+                        wizard->slotCursor = (u8) wizard->optionCursor;
+                        wizard->slotScale[wizard->slotCursor].target = c49C;
+                        wizard->slotScale[wizard->slotCursor].rate = c4A0;
                     }
-                    M2C_FIELD(w, u8 *, 0x30) = 3U;
-                    M2C_FIELD(w, f32 *, 0x988) = (f32) -640.0f;
-                    M2C_FIELD(w, f32 *, 0x98C) = (f32) c498;
-                    M2C_FIELD(w, f32 *, 0x9A8) = (f32) 0.0f;
-                    M2C_FIELD(w, f32 *, 0x9AC) = (f32) c4A8;
+                    wizard->phase = 3U;
+                    wizard->panelX[0].target = (f32) -640.0f;
+                    wizard->panelX[0].rate = (f32) c498;
+                    wizard->panelX[2].target = (f32) 0.0f;
+                    wizard->panelX[2].rate = (f32) c4A8;
                 } else {
-                    M2C_FIELD(w, u8 *, 0x30) = 2U;
-                    M2C_FIELD(w, f32 *, 0x988) = (f32) -640.0f;
-                    M2C_FIELD(w, f32 *, 0x98C) = (f32) 0.3f;
-                    M2C_FIELD(w, f32 *, 0x998) = (f32) 0.0f;
-                    M2C_FIELD(w, f32 *, 0x99C) = (f32) 0.2f;
+                    wizard->phase = 2U;
+                    wizard->panelX[0].target = (f32) -640.0f;
+                    wizard->panelX[0].rate = (f32) 0.3f;
+                    wizard->panelX[1].target = (f32) 0.0f;
+                    wizard->panelX[1].rate = (f32) 0.2f;
                 }
                 PlayUISound(0x178);
             } else {
                 if (var_r24 & 8) {
-                    if ((u8) M2C_FIELD(w, u8 *, 0x33) != 0) {
-                        M2C_FIELD(w, u8 *, 0x33) = 0U;
-                        M2C_FIELD(w, f32 *, 0xA08) = (f32) 1.25f;
-                        M2C_FIELD(w, f32 *, 0xA0C) = (f32) lbl_8029E4A0;
-                        M2C_FIELD(w, f32 *, 0xA18) = (f32) 255.0f;
-                        M2C_FIELD(w, f32 *, 0xA1C) = (f32) 0.2f;
-                        M2C_FIELD(w, f32 *, 0xA28) = (f32) 1.0f;
-                        M2C_FIELD(w, f32 *, 0xA2C) = (f32) 0.3f;
-                        M2C_FIELD(w, f32 *, 0xA38) = (f32) 0.0f;
-                        M2C_FIELD(w, f32 *, 0xA3C) = (f32) 0.3f;
+                    if ((u8) wizard->scoringMode != 0) {
+                        wizard->scoringMode = 0U;
+                        wizard->scoringChoices[0].scale.target = (f32) 1.25f;
+                        wizard->scoringChoices[0].scale.rate = (f32) lbl_8029E4A0;
+                        wizard->scoringChoices[0].alpha.target = (f32) 255.0f;
+                        wizard->scoringChoices[0].alpha.rate = (f32) 0.2f;
+                        wizard->scoringChoices[1].scale.target = (f32) 1.0f;
+                        wizard->scoringChoices[1].scale.rate = (f32) 0.3f;
+                        wizard->scoringChoices[1].alpha.target = (f32) 0.0f;
+                        wizard->scoringChoices[1].alpha.rate = (f32) 0.3f;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
                     }
                 }
                 if (var_r24 & 4) {
-                    if ((u8) M2C_FIELD(w, u8 *, 0x33) == 0) {
-                        M2C_FIELD(w, u8 *, 0x33) = 1U;
-                        M2C_FIELD(w, f32 *, 0xA28) = (f32) 1.25f;
-                        M2C_FIELD(w, f32 *, 0xA2C) = (f32) lbl_8029E4A0;
-                        M2C_FIELD(w, f32 *, 0xA38) = (f32) 255.0f;
-                        M2C_FIELD(w, f32 *, 0xA3C) = (f32) 0.2f;
-                        M2C_FIELD(w, f32 *, 0xA08) = (f32) 1.0f;
-                        M2C_FIELD(w, f32 *, 0xA0C) = (f32) 0.3f;
-                        M2C_FIELD(w, f32 *, 0xA18) = (f32) 0.0f;
-                        M2C_FIELD(w, f32 *, 0xA1C) = (f32) 0.3f;
+                    if ((u8) wizard->scoringMode == 0) {
+                        wizard->scoringMode = 1U;
+                        wizard->scoringChoices[1].scale.target = (f32) 1.25f;
+                        wizard->scoringChoices[1].scale.rate = (f32) lbl_8029E4A0;
+                        wizard->scoringChoices[1].alpha.target = (f32) 255.0f;
+                        wizard->scoringChoices[1].alpha.rate = (f32) 0.2f;
+                        wizard->scoringChoices[0].scale.target = (f32) 1.0f;
+                        wizard->scoringChoices[0].scale.rate = (f32) 0.3f;
+                        wizard->scoringChoices[0].alpha.target = (f32) 0.0f;
+                        wizard->scoringChoices[0].alpha.rate = (f32) 0.3f;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
@@ -1269,62 +1260,62 @@ loop_243:
             }
             break;
         case 2:                                     /* switch 1 */
-            BuildVsPlayerOrder(w);
+            BuildVsPlayerOrder(wizard);
             if (var_r24 & 0x200) {
-                M2C_FIELD(w, u8 *, 0x30) = 1U;
-                M2C_FIELD(w, f32 *, 0x998) = (f32) 640.0f;
-                M2C_FIELD(w, f32 *, 0x99C) = (f32) 0.3f;
-                M2C_FIELD(w, f32 *, 0x988) = (f32) 0.0f;
-                M2C_FIELD(w, f32 *, 0x98C) = (f32) 0.2f;
+                wizard->phase = 1U;
+                wizard->panelX[1].target = (f32) 640.0f;
+                wizard->panelX[1].rate = (f32) 0.3f;
+                wizard->panelX[0].target = (f32) 0.0f;
+                wizard->panelX[0].rate = (f32) 0.2f;
                 PlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
-                temp_r0_3 = M2C_FIELD(w, u8 *, 0x34);
+                temp_r0_3 = wizard->optionCursor;
                 if (temp_r0_3 == 0) {
                     f32 rate4A8 = 0.2f;
-                    M2C_FIELD(w, u8 *, 0x30) = 4U;
-                    M2C_FIELD(w, u8 *, 0x31) = 0U;
-                    M2C_FIELD(w, u8 *, 0x36) = 0U;
-                    M2C_FIELD(w, u8 *, 0xB19) = 0U;
-                    M2C_FIELD(w, f32 *, 0x998) = (f32) -640.0f;
-                    M2C_FIELD(w, f32 *, 0x99C) = rate4A8;
-                    M2C_FIELD(w, f32 *, 0x9B8) = (f32) 0.0f;
-                    M2C_FIELD(w, f32 *, 0x9BC) = rate4A8;
+                    wizard->phase = 4U;
+                    wizard->field31 = 0U;
+                    wizard->field36 = 0U;
+                    wizard->setupPlayer = 0U;
+                    wizard->panelX[1].target = (f32) -640.0f;
+                    wizard->panelX[1].rate = rate4A8;
+                    wizard->panelX[3].target = (f32) 0.0f;
+                    wizard->panelX[3].rate = rate4A8;
                 } else {
-                    temp_r3_3 = M2C_FIELD(w, u8 *, 0x35);
+                    temp_r3_3 = wizard->slotCursor;
                     if (temp_r3_3 > temp_r0_3) {
-                        M2C_FIELD(w, f32 *, (((temp_r3_3 * 0x10) & 0xFF0) + 0xAC8)) = 1.0f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = 0.3f;
-                        M2C_FIELD(w, u8 *, 0x35) = (u8) M2C_FIELD(w, u8 *, 0x34);
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xAC8)) = 1.25f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = lbl_8029E4A0;
+                        wizard->slotScale[temp_r3_3].target = 1.0f;
+                        wizard->slotScale[wizard->slotCursor].rate = 0.3f;
+                        wizard->slotCursor = (u8) wizard->optionCursor;
+                        wizard->slotScale[wizard->slotCursor].target = 1.25f;
+                        wizard->slotScale[wizard->slotCursor].rate = lbl_8029E4A0;
                     }
-                    M2C_FIELD(w, u8 *, 0x30) = 3U;
-                    M2C_FIELD(w, f32 *, 0x998) = (f32) -640.0f;
-                    M2C_FIELD(w, f32 *, 0x99C) = (f32) 0.2f;
-                    M2C_FIELD(w, f32 *, 0x9A8) = (f32) 0.0f;
-                    M2C_FIELD(w, f32 *, 0x9AC) = (f32) 0.2f;
+                    wizard->phase = 3U;
+                    wizard->panelX[1].target = (f32) -640.0f;
+                    wizard->panelX[1].rate = (f32) 0.2f;
+                    wizard->panelX[2].target = (f32) 0.0f;
+                    wizard->panelX[2].rate = (f32) 0.2f;
                 }
                 PlayUISound(0x178);
             } else {
                 if (var_r24 & 8) {
-                    temp_r0_4 = M2C_FIELD(w, u8 *, 0x34);
+                    temp_r0_4 = wizard->optionCursor;
                     if (temp_r0_4 != 0) {
-                        M2C_FIELD(w, f32 *, (((temp_r0_4 * 0x10) & 0xFF0) + 0xA48)) = 1.0f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = 0.3f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = 128.0f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = 0.3f;
-                        M2C_FIELD(w, u8 *, 0x34) = (u8) (M2C_FIELD(w, u8 *, 0x34) - 1);
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA48)) = 1.25f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = lbl_8029E4A0;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = 255.0f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = 0.2f;
-                        temp_r3_4 = M2C_FIELD(w, u8 *, 0x35);
-                        if (temp_r3_4 > (u8) M2C_FIELD(w, u8 *, 0x34)) {
-                            M2C_FIELD(w, f32 *, (((temp_r3_4 * 0x10) & 0xFF0) + 0xAC8)) = 1.0f;
-                            M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = 0.3f;
-                            M2C_FIELD(w, u8 *, 0x35) = (u8) M2C_FIELD(w, u8 *, 0x34);
-                            M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xAC8)) = 1.25f;
-                            M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = lbl_8029E4A0;
+                        wizard->optionScale[temp_r0_4].target = 1.0f;
+                        wizard->optionScale[wizard->optionCursor].rate = 0.3f;
+                        wizard->optionAlpha[wizard->optionCursor].target = 128.0f;
+                        wizard->optionAlpha[wizard->optionCursor].rate = 0.3f;
+                        wizard->optionCursor = (u8) (wizard->optionCursor - 1);
+                        wizard->optionScale[wizard->optionCursor].target = 1.25f;
+                        wizard->optionScale[wizard->optionCursor].rate = lbl_8029E4A0;
+                        wizard->optionAlpha[wizard->optionCursor].target = 255.0f;
+                        wizard->optionAlpha[wizard->optionCursor].rate = 0.2f;
+                        temp_r3_4 = wizard->slotCursor;
+                        if (temp_r3_4 > (u8) wizard->optionCursor) {
+                            wizard->slotScale[temp_r3_4].target = 1.0f;
+                            wizard->slotScale[wizard->slotCursor].rate = 0.3f;
+                            wizard->slotCursor = (u8) wizard->optionCursor;
+                            wizard->slotScale[wizard->slotCursor].target = 1.25f;
+                            wizard->slotScale[wizard->slotCursor].rate = lbl_8029E4A0;
                         }
                         PlayUISound(0x177);
                     } else {
@@ -1332,17 +1323,17 @@ loop_243:
                     }
                 }
                 if (var_r24 & 4) {
-                    temp_r0_5 = M2C_FIELD(w, u8 *, 0x34);
+                    temp_r0_5 = wizard->optionCursor;
                     if (temp_r0_5 < 3U) {
-                        M2C_FIELD(w, f32 *, (((temp_r0_5 * 0x10) & 0xFF0) + 0xA48)) = 1.0f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = 0.3f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = 128.0f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = 0.3f;
-                        M2C_FIELD(w, u8 *, 0x34) = (u8) (M2C_FIELD(w, u8 *, 0x34) + 1);
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA48)) = 1.25f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = lbl_8029E4A0;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = 255.0f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = 0.2f;
+                        wizard->optionScale[temp_r0_5].target = 1.0f;
+                        wizard->optionScale[wizard->optionCursor].rate = 0.3f;
+                        wizard->optionAlpha[wizard->optionCursor].target = 128.0f;
+                        wizard->optionAlpha[wizard->optionCursor].rate = 0.3f;
+                        wizard->optionCursor = (u8) (wizard->optionCursor + 1);
+                        wizard->optionScale[wizard->optionCursor].target = 1.25f;
+                        wizard->optionScale[wizard->optionCursor].rate = lbl_8029E4A0;
+                        wizard->optionAlpha[wizard->optionCursor].target = 255.0f;
+                        wizard->optionAlpha[wizard->optionCursor].rate = 0.2f;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
@@ -1351,122 +1342,120 @@ loop_243:
             }
             break;
         case 3:                                     /* switch 1 */
-            temp_r3_5 = M2C_FIELD(w, u8 *, 0x3C);
-            if ((temp_r3_5 != 4) && ((s8) M2C_FIELD(M2C_FIELD(w, u8 **, ((temp_r3_5 * 4) & 0x3FC)), u8 *, 0x22) == -1)) {
-                M2C_FIELD(w, u8 *, 0x3C) = 4U;
+            temp_r3_5 = wizard->playerOrder[0];
+            if ((temp_r3_5 != 4) && ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r3_5], u8 *, 0x22) == -1)) {
+                wizard->playerOrder[0] = 4U;
             }
-            temp_r3_6 = M2C_FIELD(w, u8 *, 0x3D);
-            if ((temp_r3_6 != 4) && ((s8) M2C_FIELD(M2C_FIELD(w, u8 **, ((temp_r3_6 * 4) & 0x3FC)), u8 *, 0x22) == -1)) {
-                M2C_FIELD(w, u8 *, 0x3D) = 4U;
+            temp_r3_6 = wizard->playerOrder[1];
+            if ((temp_r3_6 != 4) && ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r3_6], u8 *, 0x22) == -1)) {
+                wizard->playerOrder[1] = 4U;
             }
-            temp_r3_7 = M2C_FIELD(w, u8 *, 0x3E);
-            if ((temp_r3_7 != 4) && ((s8) M2C_FIELD(M2C_FIELD(w, u8 **, ((temp_r3_7 * 4) & 0x3FC)), u8 *, 0x22) == -1)) {
-                M2C_FIELD(w, u8 *, 0x3E) = 4U;
+            temp_r3_7 = wizard->playerOrder[2];
+            if ((temp_r3_7 != 4) && ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r3_7], u8 *, 0x22) == -1)) {
+                wizard->playerOrder[2] = 4U;
             }
-            temp_r3_8 = M2C_FIELD(w, u8 *, 0x3F);
-            if ((temp_r3_8 != 4) && ((s8) M2C_FIELD(M2C_FIELD(w, u8 **, ((temp_r3_8 * 4) & 0x3FC)), u8 *, 0x22) == -1)) {
-                M2C_FIELD(w, u8 *, 0x3F) = 4U;
+            temp_r3_8 = wizard->playerOrder[3];
+            if ((temp_r3_8 != 4) && ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r3_8], u8 *, 0x22) == -1)) {
+                wizard->playerOrder[3] = 4U;
             }
-            M2C_FIELD(w, u8 *, 0xB1B) = 1U;
-            temp_r3_9 = M2C_FIELD(w, u8 *, 0x34);
+            wizard->fieldB1B = 1U;
+            temp_r3_9 = wizard->optionCursor;
             for (var_r4 = 0; var_r4 <= (s32) temp_r3_9; var_r4++) {
-                if ((u8) M2C_FIELD(w, u8 *, (var_r4 + 0x3C)) != 4) {
-                    M2C_FIELD(w, u8 *, 0xB1B) = 0U;
+                if ((u8) wizard->playerOrder[var_r4] != 4) {
+                    wizard->fieldB1B = 0U;
                     break;
                 }
             }
             if (var_r24 & 0x200) {
-                if ((u8) M2C_FIELD(w, u8 *, 0x33) != 0) {
-                    M2C_FIELD(w, u8 *, 0x30) = 1U;
-                    M2C_FIELD(w, f32 *, 0x9A8) = (f32) 640.0f;
-                    M2C_FIELD(w, f32 *, 0x9AC) = (f32) 0.3f;
-                    M2C_FIELD(w, f32 *, 0x988) = (f32) 0.0f;
-                    M2C_FIELD(w, f32 *, 0x98C) = (f32) 0.2f;
+                if ((u8) wizard->scoringMode != 0) {
+                    wizard->phase = 1U;
+                    wizard->panelX[2].target = (f32) 640.0f;
+                    wizard->panelX[2].rate = (f32) 0.3f;
+                    wizard->panelX[0].target = (f32) 0.0f;
+                    wizard->panelX[0].rate = (f32) 0.2f;
                 } else {
-                    M2C_FIELD(w, u8 *, 0x30) = 2U;
-                    M2C_FIELD(w, f32 *, 0x9A8) = (f32) 640.0f;
-                    M2C_FIELD(w, f32 *, 0x9AC) = (f32) 0.3f;
-                    M2C_FIELD(w, f32 *, 0x998) = (f32) 0.0f;
-                    M2C_FIELD(w, f32 *, 0x99C) = (f32) 0.2f;
+                    wizard->phase = 2U;
+                    wizard->panelX[2].target = (f32) 640.0f;
+                    wizard->panelX[2].rate = (f32) 0.3f;
+                    wizard->panelX[1].target = (f32) 0.0f;
+                    wizard->panelX[1].rate = (f32) 0.2f;
                 }
-                M2C_FIELD(w, u8 *, 0xB1B) = 0U;
+                wizard->fieldB1B = 0U;
                 PlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
-                if ((u8) M2C_FIELD(w, u8 *, 0xB1B) != 0) {
+                if ((u8) wizard->fieldB1B != 0) {
                     PlayUISound(0x17C);
                 } else {
-                    M2C_FIELD(w, u8 *, 0x30) = 4U;
-                    M2C_FIELD(w, u8 *, 0x31) = 0U;
-                    M2C_FIELD(w, u8 *, 0x36) = 0U;
-                    M2C_FIELD(w, u8 *, 0xB19) = 0U;
-                    M2C_FIELD(w, f32 *, 0x9A8) = (f32) -640.0f;
-                    M2C_FIELD(w, f32 *, 0x9AC) = (f32) 0.2f;
-                    M2C_FIELD(w, f32 *, 0x9B8) = (f32) 0.0f;
-                    M2C_FIELD(w, f32 *, 0x9BC) = (f32) 0.2f;
+                    wizard->phase = 4U;
+                    wizard->field31 = 0U;
+                    wizard->field36 = 0U;
+                    wizard->setupPlayer = 0U;
+                    wizard->panelX[2].target = (f32) -640.0f;
+                    wizard->panelX[2].rate = (f32) 0.2f;
+                    wizard->panelX[3].target = (f32) 0.0f;
+                    wizard->panelX[3].rate = (f32) 0.2f;
                     PlayUISound(0x178);
                 }
             } else {
                 if (var_r24 & 8) {
 loop_76:
-                    temp_r6 = M2C_FIELD(w, u8 *, 0x35) + 0x3C;
-                    M2C_FIELD(w, u8 *, temp_r6) = (M2C_FIELD(w, u8 *, temp_r6) + 4) % 5;
-                    temp_r0_6 = M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0x35) + 0x3C));
+                    wizard->playerOrder[wizard->slotCursor] = (wizard->playerOrder[wizard->slotCursor] + 4) % 5;
+                    temp_r0_6 = wizard->playerOrder[wizard->slotCursor];
                     if (temp_r0_6 != 4) {
-                        if ((s8) M2C_FIELD(M2C_FIELD(w, u8 **, ((temp_r0_6 * 4) & 0x3FC)), u8 *, 0x22) == -1) {
+                        if ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r0_6], u8 *, 0x22) == -1) {
                             goto loop_76;
                         }
                     }
                     PlayUISound(0x177);
-                    M2C_FIELD(w, u8 *, 0xB1B) = 1U;
-                    temp_r3_10 = M2C_FIELD(w, u8 *, 0x34);
+                    wizard->fieldB1B = 1U;
+                    temp_r3_10 = wizard->optionCursor;
                     for (var_r4_2 = 0; var_r4_2 <= (s32) temp_r3_10; var_r4_2++) {
-                        if ((u8) M2C_FIELD(w, u8 *, (var_r4_2 + 0x3C)) != 4) {
-                            M2C_FIELD(w, u8 *, 0xB1B) = 0U;
+                        if ((u8) wizard->playerOrder[var_r4_2] != 4) {
+                            wizard->fieldB1B = 0U;
                             break;
                         }
                     }
                 }
                 if (var_r24 & 4) {
 loop_84:
-                    temp_r6_2 = M2C_FIELD(w, u8 *, 0x35) + 0x3C;
-                    M2C_FIELD(w, u8 *, temp_r6_2) = (M2C_FIELD(w, u8 *, temp_r6_2) + 1) % 5;
-                    temp_r0_7 = M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0x35) + 0x3C));
+                    wizard->playerOrder[wizard->slotCursor] = (wizard->playerOrder[wizard->slotCursor] + 1) % 5;
+                    temp_r0_7 = wizard->playerOrder[wizard->slotCursor];
                     if (temp_r0_7 != 4) {
-                        if ((s8) M2C_FIELD(M2C_FIELD(w, u8 **, ((temp_r0_7 * 4) & 0x3FC)), u8 *, 0x22) == -1) {
+                        if ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r0_7], u8 *, 0x22) == -1) {
                             goto loop_84;
                         }
                     }
                     PlayUISound(0x177);
-                    M2C_FIELD(w, u8 *, 0xB1B) = 1U;
-                    temp_r3_11 = M2C_FIELD(w, u8 *, 0x34);
+                    wizard->fieldB1B = 1U;
+                    temp_r3_11 = wizard->optionCursor;
                     for (var_r4_3 = 0; var_r4_3 <= (s32) temp_r3_11; var_r4_3++) {
-                        if ((u8) M2C_FIELD(w, u8 *, (var_r4_3 + 0x3C)) != 4) {
-                            M2C_FIELD(w, u8 *, 0xB1B) = 0U;
+                        if ((u8) wizard->playerOrder[var_r4_3] != 4) {
+                            wizard->fieldB1B = 0U;
                             break;
                         }
                     }
                 }
                 if (var_r24 & 1) {
-                    temp_r0_8 = M2C_FIELD(w, u8 *, 0x35);
+                    temp_r0_8 = wizard->slotCursor;
                     if (temp_r0_8 != 0) {
-                        M2C_FIELD(w, f32 *, (((temp_r0_8 * 0x10) & 0xFF0) + 0xAC8)) = 1.0f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = 0.3f;
-                        M2C_FIELD(w, u8 *, 0x35) = (u8) (M2C_FIELD(w, u8 *, 0x35) - 1);
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xAC8)) = 1.25f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = lbl_8029E4A0;
+                        wizard->slotScale[temp_r0_8].target = 1.0f;
+                        wizard->slotScale[wizard->slotCursor].rate = 0.3f;
+                        wizard->slotCursor = (u8) (wizard->slotCursor - 1);
+                        wizard->slotScale[wizard->slotCursor].target = 1.25f;
+                        wizard->slotScale[wizard->slotCursor].rate = lbl_8029E4A0;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
                     }
                 }
                 if (var_r24 & 2) {
-                    temp_r3_12 = M2C_FIELD(w, u8 *, 0x35);
-                    if (temp_r3_12 < (u8) M2C_FIELD(w, u8 *, 0x34)) {
-                        M2C_FIELD(w, f32 *, (((temp_r3_12 * 0x10) & 0xFF0) + 0xAC8)) = 1.0f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = 0.3f;
-                        M2C_FIELD(w, u8 *, 0x35) = (u8) (M2C_FIELD(w, u8 *, 0x35) + 1);
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xAC8)) = 1.25f;
-                        M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = lbl_8029E4A0;
+                    temp_r3_12 = wizard->slotCursor;
+                    if (temp_r3_12 < (u8) wizard->optionCursor) {
+                        wizard->slotScale[temp_r3_12].target = 1.0f;
+                        wizard->slotScale[wizard->slotCursor].rate = 0.3f;
+                        wizard->slotCursor = (u8) (wizard->slotCursor + 1);
+                        wizard->slotScale[wizard->slotCursor].target = 1.25f;
+                        wizard->slotScale[wizard->slotCursor].rate = lbl_8029E4A0;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
@@ -1476,116 +1465,115 @@ loop_84:
             break;
         case 4:                                     /* switch 1 */
             if (var_r24 & 0x200) {
-                if ((u8) M2C_FIELD(w, u8 *, 0x31) != 0) {
-                    M2C_FIELD(w, s32 *, 0xB1C) = (s32) (M2C_FIELD(w, s32 *, 0xB1C) | (1 << M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x40))));
-                    M2C_FIELD(w, u8 *, 0x36) = (u8) M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x40));
-                    M2C_FIELD(w, u8 *, 0x31) = 0U;
+                if ((u8) wizard->field31 != 0) {
+                    wizard->unlockedItems = (s32) (wizard->unlockedItems | (1 << wizard->field40[wizard->setupPlayer]));
+                    wizard->field36 = (u8) wizard->field40[wizard->setupPlayer];
+                    wizard->field31 = 0U;
                 } else {
-                    temp_r3_13 = M2C_FIELD(w, u8 *, 0xB19);
+                    temp_r3_13 = wizard->setupPlayer;
                     if (temp_r3_13 != 0) {
-                        M2C_FIELD(w, u8 *, 0xB19) = (u8) (temp_r3_13 - 1);
-                        M2C_FIELD(w, s32 *, 0xB20) = (s32) (M2C_FIELD(w, s32 *, 0xB20) | (1 << M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x44))));
-                        M2C_FIELD(w, u8 *, 0x36) = (u8) M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x44));
-                        M2C_FIELD(w, u8 *, 0x31) = 1U;
-                    } else if ((u8) M2C_FIELD(w, u8 *, 0x34) == 0) {
-                        M2C_FIELD(w, u8 *, 0x30) = 2U;
-                        M2C_FIELD(w, f32 *, 0x9B8) = (f32) 640.0f;
-                        M2C_FIELD(w, f32 *, 0x9BC) = (f32) 0.3f;
-                        M2C_FIELD(w, f32 *, 0x998) = (f32) 0.0f;
-                        M2C_FIELD(w, f32 *, 0x99C) = (f32) 0.2f;
+                        wizard->setupPlayer = (u8) (temp_r3_13 - 1);
+                        wizard->unlockedGroups = (s32) (wizard->unlockedGroups | (1 << wizard->field44[wizard->setupPlayer]));
+                        wizard->field36 = (u8) wizard->field44[wizard->setupPlayer];
+                        wizard->field31 = 1U;
+                    } else if ((u8) wizard->optionCursor == 0) {
+                        wizard->phase = 2U;
+                        wizard->panelX[3].target = (f32) 640.0f;
+                        wizard->panelX[3].rate = (f32) 0.3f;
+                        wizard->panelX[1].target = (f32) 0.0f;
+                        wizard->panelX[1].rate = (f32) 0.2f;
                     } else {
-                        M2C_FIELD(w, u8 *, 0x30) = 3U;
-                        M2C_FIELD(w, f32 *, 0x9B8) = (f32) 640.0f;
-                        M2C_FIELD(w, f32 *, 0x9BC) = (f32) 0.3f;
-                        M2C_FIELD(w, f32 *, 0x9A8) = (f32) 0.0f;
-                        M2C_FIELD(w, f32 *, 0x9AC) = (f32) 0.2f;
+                        wizard->phase = 3U;
+                        wizard->panelX[3].target = (f32) 640.0f;
+                        wizard->panelX[3].rate = (f32) 0.3f;
+                        wizard->panelX[2].target = (f32) 0.0f;
+                        wizard->panelX[2].rate = (f32) 0.2f;
                     }
                 }
                 PlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
                 PlayUISound(0x179);
-                if ((u8) M2C_FIELD(w, u8 *, 0x31) != 0) {
-                    M2C_FIELD(w, s32 *, 0xB20) = (s32) (M2C_FIELD(w, s32 *, 0xB20) & ~(1 << M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x44))));
-                    M2C_FIELD(w, u8 *, 0xB19) = (u8) (M2C_FIELD(w, u8 *, 0xB19) + 1);
-                    temp_r4_3 = M2C_FIELD(w, u8 *, 0xB19);
-                    if (temp_r4_3 > (u8) M2C_FIELD(w, u8 *, 0x34)) {
-                        M2C_FIELD(w, u8 *, 0x30) = 5U;
-                        M2C_FIELD(w, f32 *, 0xB14) = (f32) 1.0f;
+                if ((u8) wizard->field31 != 0) {
+                    wizard->unlockedGroups = (s32) (wizard->unlockedGroups & ~(1 << wizard->field44[wizard->setupPlayer]));
+                    wizard->setupPlayer = (u8) (wizard->setupPlayer + 1);
+                    temp_r4_3 = wizard->setupPlayer;
+                    if (temp_r4_3 > (u8) wizard->optionCursor) {
+                        wizard->phase = 5U;
+                        wizard->startDelay = (f32) 1.0f;
                     } else {
-                        M2C_FIELD(w, u8 *, 0x36) = (u8) M2C_FIELD(cf90, u8 *, 0x14 + *(w + (temp_r4_3 + 0x3F)));
+                        wizard->field36 = (u8) M2C_FIELD(cf90, u8 *, 0x14 + wizard->field40[temp_r4_3 - 1]);
 loop_112:
-                        temp_r6_3 = M2C_FIELD(w, u8 *, 0x36);
-                        if (!(M2C_FIELD(w, s32 *, 0xB1C) & (1 << temp_r6_3))) {
-                            M2C_FIELD(w, u8 *, 0x36) = (u8) ((temp_r6_3 + 1) % 18);
+                        temp_r6_3 = wizard->field36;
+                        if (!(wizard->unlockedItems & (1 << temp_r6_3))) {
+                            wizard->field36 = (u8) ((temp_r6_3 + 1) % 18);
                             goto loop_112;
                         }
-                        M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x40)) = temp_r6_3;
-                        M2C_FIELD(w, u8 *, 0x31) = 0U;
+                        wizard->field40[wizard->setupPlayer] = temp_r6_3;
+                        wizard->field31 = 0U;
                     }
                 } else {
-                    M2C_FIELD(w, s32 *, 0xB1C) = (s32) (M2C_FIELD(w, s32 *, 0xB1C) & ~(1 << M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x40))));
-                    M2C_FIELD(w, u8 *, 0x36) = (u8) M2C_FIELD(cf90, u8 *, *(w + (M2C_FIELD(w, u8 *, 0xB19) + 0x40)));
+                    wizard->unlockedItems = (s32) (wizard->unlockedItems & ~(1 << wizard->field40[wizard->setupPlayer]));
+                    wizard->field36 = (u8) M2C_FIELD(cf90, u8 *, wizard->field40[wizard->setupPlayer]);
 loop_116:
-                    temp_r6_4 = M2C_FIELD(w, u8 *, 0x36);
-                    if (!(M2C_FIELD(w, s32 *, 0xB20) & (1 << temp_r6_4))) {
-                        M2C_FIELD(w, u8 *, 0x36) = (u8) ((temp_r6_4 + 1) % 11);
+                    temp_r6_4 = wizard->field36;
+                    if (!(wizard->unlockedGroups & (1 << temp_r6_4))) {
+                        wizard->field36 = (u8) ((temp_r6_4 + 1) % 11);
                         goto loop_116;
                     }
-                    M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x44)) = temp_r6_4;
-                    M2C_FIELD(w, u8 *, 0x31) = 1U;
+                    wizard->field44[wizard->setupPlayer] = temp_r6_4;
+                    wizard->field31 = 1U;
                 }
             } else {
                 if (var_r24 & 1) {
                     PlayUISound(0x177);
-                    if ((u8) M2C_FIELD(w, u8 *, 0x31) != 0) {
+                    if ((u8) wizard->field31 != 0) {
                         do {
-                            M2C_FIELD(w, u8 *, 0x36) = (u8) ((M2C_FIELD(w, u8 *, 0x36) + 0xA) % 11);
-                            temp_r6_5 = M2C_FIELD(w, u8 *, 0x36);
-                        } while (!(M2C_FIELD(w, s32 *, 0xB20) & (1 << temp_r6_5)));
-                        M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x44)) = temp_r6_5;
+                            wizard->field36 = (u8) ((wizard->field36 + 0xA) % 11);
+                            temp_r6_5 = wizard->field36;
+                        } while (!(wizard->unlockedGroups & (1 << temp_r6_5)));
+                        wizard->field44[wizard->setupPlayer] = temp_r6_5;
                     } else {
                         do {
-                            M2C_FIELD(w, u8 *, 0x36) = (u8) ((M2C_FIELD(w, u8 *, 0x36) + 0x11) % 18);
-                            temp_r6_6 = M2C_FIELD(w, u8 *, 0x36);
-                        } while (!(M2C_FIELD(w, s32 *, 0xB1C) & (1 << temp_r6_6)));
-                        M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x40)) = temp_r6_6;
+                            wizard->field36 = (u8) ((wizard->field36 + 0x11) % 18);
+                            temp_r6_6 = wizard->field36;
+                        } while (!(wizard->unlockedItems & (1 << temp_r6_6)));
+                        wizard->field40[wizard->setupPlayer] = temp_r6_6;
                     }
                 }
                 if (var_r24 & 2) {
                     PlayUISound(0x177);
-                    if ((u8) M2C_FIELD(w, u8 *, 0x31) != 0) {
+                    if ((u8) wizard->field31 != 0) {
                         do {
-                            M2C_FIELD(w, u8 *, 0x36) = (u8) ((M2C_FIELD(w, u8 *, 0x36) + 1) % 11);
-                            temp_r6_7 = M2C_FIELD(w, u8 *, 0x36);
-                        } while (!(M2C_FIELD(w, s32 *, 0xB20) & (1 << temp_r6_7)));
-                        M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x44)) = temp_r6_7;
+                            wizard->field36 = (u8) ((wizard->field36 + 1) % 11);
+                            temp_r6_7 = wizard->field36;
+                        } while (!(wizard->unlockedGroups & (1 << temp_r6_7)));
+                        wizard->field44[wizard->setupPlayer] = temp_r6_7;
                     } else {
                         do {
-                            M2C_FIELD(w, u8 *, 0x36) = (u8) ((M2C_FIELD(w, u8 *, 0x36) + 1) % 18);
-                            temp_r6_8 = M2C_FIELD(w, u8 *, 0x36);
-                        } while (!(M2C_FIELD(w, s32 *, 0xB1C) & (1 << temp_r6_8)));
-                        M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x40)) = temp_r6_8;
+                            wizard->field36 = (u8) ((wizard->field36 + 1) % 18);
+                            temp_r6_8 = wizard->field36;
+                        } while (!(wizard->unlockedItems & (1 << temp_r6_8)));
+                        wizard->field40[wizard->setupPlayer] = temp_r6_8;
                     }
                 }
             }
             break;
         case 5:                                     /* switch 1 */
-            M2C_FIELD(w, f32 *, 0xB14) = (f32) (M2C_FIELD(w, f32 *, 0xB14) - (1.0f / 30.0f));
-            if (M2C_FIELD(w, f32 *, 0xB14) < 0.0f) {
+            wizard->startDelay = (f32) (wizard->startDelay - (1.0f / 30.0f));
+            if (wizard->startDelay < 0.0f) {
                 var_r22 = 0;
                 var_r21 = 0;
                 var_r4_4 = 2;
-                if ((u8) M2C_FIELD(w, u8 *, 0x33) != 0) {
+                if ((u8) wizard->scoringMode != 0) {
                     var_r4_4 = 4;
                 }
                 var_r23_2 = 0;
                 var_r24_2 = (u8 *) &g_levelTransitionParams;
-                var_r24_2[2] = M2C_FIELD(w, u8 *, 0xB19);
+                var_r24_2[2] = wizard->setupPlayer;
                 var_r24_2[0] = var_r4_4;
 loop_146:
-                if (var_r23_2 < (s32) M2C_FIELD(w, u8 *, 0xB19)) {
-                    temp_r20 = w + var_r23_2;
-                    if ((u8) M2C_FIELD(temp_r20, u8 *, 0x3C) < 4U) {
+                if (var_r23_2 < (s32) wizard->setupPlayer) {
+                    if ((u8) wizard->playerOrder[var_r23_2] < 4U) {
                         if (var_r22 == 0) {
                             var_r21 = var_r23_2;
                             var_r22 = 1;
@@ -1594,9 +1582,9 @@ loop_146:
                         FillVsPickList(&var_r24_2[4]);
                     }
                     var_r0 = -1U;
-                    var_r24_2[4] = M2C_FIELD(temp_r20, u8 *, 0x40);
-                    var_r24_2[6] = M2C_FIELD(temp_r20, u8 *, 0x44);
-                    temp_r3_14 = M2C_FIELD(temp_r20, u8 *, 0x3C);
+                    var_r24_2[4] = wizard->field40[var_r23_2];
+                    var_r24_2[6] = wizard->field44[var_r23_2];
+                    temp_r3_14 = wizard->playerOrder[var_r23_2];
                     if (temp_r3_14 <= 3U) {
                         var_r0 = temp_r3_14;
                     }
@@ -1606,102 +1594,96 @@ loop_146:
                     goto loop_146;
                 }
                 if (var_r22 != 0) {
-                    M2C_FIELD(w, u8 *, 0x30) = 6U;
-                    M2C_FIELD(w, u8 *, 0x37) = (u8) var_r21;
-                    memcpy(w + 0x48, cf90 + 0x28, 0x11U);
-                    M2C_FIELD(w, u8 *, 0x38) = 2U;
-                    M2C_FIELD(w, u8 *, 0x3A) = 0U;
-                    M2C_FIELD(w, u8 *, 0x39) = 0U;
-                    M2C_FIELD(w, u8 *, 0x3B) = 0U;
-                    ResetVsWizardItemScales(w, var_r21);
-                    temp_r5_3 = w + (var_r21 * 0x10);
-                    temp_r4_4 = w + (var_r21 * 0x330);
-                    M2C_FIELD(temp_r4_4, f32 *, 0xB48) = (f32) 1.5f;
-                    M2C_FIELD(temp_r4_4, f32 *, 0xB44) = (f32) 1.5f;
-                    M2C_FIELD(w, f32 *, 0x9B8) = (f32) -640.0f;
-                    M2C_FIELD(w, f32 *, 0x9BC) = (f32) 0.3f;
-                    M2C_FIELD(temp_r5_3, f32 *, 0x9C8) = (f32) 0.0f;
-                    M2C_FIELD(temp_r5_3, f32 *, 0x9CC) = (f32) 0.2f;
-                    M2C_FIELD(w, f32 *, 0xB08) = (f32) 0.7f;
-                    M2C_FIELD(w, f32 *, 0xB04) = (f32) 0.7f;
-                    M2C_FIELD(w, f32 *, 0x1BC8) = (f32) 1.0f;
-                    M2C_FIELD(w, f32 *, 0x1BC4) = (f32) 1.0f;
-                    UpdateVsWizardCursorWidgetPos(w);
+                    wizard->phase = 6U;
+                    wizard->activePlayer = (u8) var_r21;
+                    memcpy(wizard->itemEnabled, cf90 + 0x28, 0x11U);
+                    wizard->subState = 2U;
+                    wizard->gridCursor = 0U;
+                    wizard->listCursor = 0U;
+                    wizard->pickCount = 0U;
+                    ResetVsWizardItemScales(wizard, var_r21);
+                    wizard->itemIcons[var_r21][0].scale.target = (f32) 1.5f;
+                    wizard->itemIcons[var_r21][0].scale.current = (f32) 1.5f;
+                    wizard->panelX[3].target = (f32) -640.0f;
+                    wizard->panelX[3].rate = (f32) 0.3f;
+                    wizard->playerPanelX[var_r21].target = (f32) 0.0f;
+                    wizard->playerPanelX[var_r21].rate = (f32) 0.2f;
+                    wizard->gridScale.target = (f32) 0.7f;
+                    wizard->gridScale.current = (f32) 0.7f;
+                    wizard->cursorIcon.scale.target = (f32) 1.0f;
+                    wizard->cursorIcon.scale.current = (f32) 1.0f;
+                    UpdateVsWizardCursorWidgetPos(wizard);
                 } else {
-                    M2C_FIELD(w, u8 *, 0x30) = 0U;
+                    wizard->phase = 0U;
                     g_nextGameStateIndex = 0xE;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
             }
             break;
         case 6:                                     /* switch 1 */
-            temp_r7 = M2C_FIELD(w, u8 *, 0x37);
+            temp_r7 = wizard->activePlayer;
             temp_r6_9 = temp_r7 * 5;
-            temp_r23 = w + ((temp_r7 * 0x330) + 0xB24);
-            temp_r0_9 = w + (((temp_r6_9 + 0x44) * 0x30) + 0xB24);
+            temp_r23 = (u8 *) wizard->itemIcons[temp_r7];
+            temp_r0_9 = (u8 *) wizard->pickIcons[temp_r7];
             if (var_r24 & 0x1000) {
-                temp_r5_4 = w + (temp_r7 * 0x10);
-                M2C_FIELD(temp_r5_4, f32 *, 0x9C8) = (f32) -640.0f;
-                temp_r3_15 = w + temp_r6_9;
-                M2C_FIELD(temp_r5_4, f32 *, 0x9CC) = (f32) 0.3f;
+                wizard->playerPanelX[temp_r7].target = (f32) -640.0f;
+                wizard->playerPanelX[temp_r7].rate = (f32) 0.3f;
                 temp_r4_5 = (u8 *) &g_levelTransitionParams + (temp_r7 * 0x24);
                 var_r5 = temp_r7 + 1;
                 var_r6 = 0;
                 var_r21_2 = 0;
-                M2C_FIELD(temp_r4_5, u8 *, 7) = (u8) M2C_FIELD(temp_r3_15, u8 *, 0x59);
-                M2C_FIELD(temp_r4_5, u8 *, 8) = (u8) M2C_FIELD(temp_r3_15, u8 *, 0x5A);
-                M2C_FIELD(temp_r4_5, u8 *, 9) = (u8) M2C_FIELD(temp_r3_15, u8 *, 0x5B);
-                M2C_FIELD(temp_r4_5, u8 *, 0xA) = (u8) M2C_FIELD(temp_r3_15, u8 *, 0x5C);
-                M2C_FIELD(temp_r4_5, u8 *, 0xB) = (u8) M2C_FIELD(temp_r3_15, u8 *, 0x5D);
-                temp_r3_16 = M2C_FIELD(w, u8 *, 0xB19);
+                M2C_FIELD(temp_r4_5, u8 *, 7) = (u8) wizard->picks[temp_r7][0];
+                M2C_FIELD(temp_r4_5, u8 *, 8) = (u8) wizard->picks[temp_r7][1];
+                M2C_FIELD(temp_r4_5, u8 *, 9) = (u8) wizard->picks[temp_r7][2];
+                M2C_FIELD(temp_r4_5, u8 *, 0xA) = (u8) wizard->picks[temp_r7][3];
+                M2C_FIELD(temp_r4_5, u8 *, 0xB) = (u8) wizard->picks[temp_r7][4];
+                temp_r3_16 = wizard->setupPlayer;
                 for (; var_r5 < (s32) temp_r3_16; var_r5++) {
-                    if (((u8) M2C_FIELD(w, u8 *, (var_r5 + 0x3C)) < 4U) && (var_r6 == 0)) {
+                    if (((u8) wizard->playerOrder[var_r5] < 4U) && (var_r6 == 0)) {
                         var_r21_2 = var_r5;
                         var_r6 = 1;
                     }
                 }
                 if (var_r6 != 0) {
-                    M2C_FIELD(w, u8 *, 0x30) = 6U;
-                    M2C_FIELD(w, u8 *, 0x37) = (u8) var_r21_2;
-                    memcpy(w + 0x48, cf90 + 0x28, 0x11U);
-                    M2C_FIELD(w, u8 *, 0x38) = 2U;
-                    M2C_FIELD(w, u8 *, 0x3A) = 0U;
-                    M2C_FIELD(w, u8 *, 0x39) = 0U;
-                    M2C_FIELD(w, u8 *, 0x3B) = 0U;
-                    ResetVsWizardItemScales(w, var_r21_2);
-                    temp_r5_5 = w + (var_r21_2 * 0x10);
-                    temp_r4_6 = w + (var_r21_2 * 0x330);
-                    M2C_FIELD(temp_r4_6, f32 *, 0xB48) = (f32) 1.5f;
-                    M2C_FIELD(temp_r4_6, f32 *, 0xB44) = (f32) 1.5f;
-                    M2C_FIELD(temp_r5_5, f32 *, 0x9C8) = (f32) 0.0f;
-                    M2C_FIELD(temp_r5_5, f32 *, 0x9CC) = (f32) 0.2f;
-                    M2C_FIELD(w, f32 *, 0xB08) = (f32) 0.7f;
-                    M2C_FIELD(w, f32 *, 0xB04) = (f32) 0.7f;
-                    UpdateVsWizardCursorWidgetPos(w);
+                    wizard->phase = 6U;
+                    wizard->activePlayer = (u8) var_r21_2;
+                    memcpy(wizard->itemEnabled, cf90 + 0x28, 0x11U);
+                    wizard->subState = 2U;
+                    wizard->gridCursor = 0U;
+                    wizard->listCursor = 0U;
+                    wizard->pickCount = 0U;
+                    ResetVsWizardItemScales(wizard, var_r21_2);
+                    wizard->itemIcons[var_r21_2][0].scale.target = (f32) 1.5f;
+                    wizard->itemIcons[var_r21_2][0].scale.current = (f32) 1.5f;
+                    wizard->playerPanelX[var_r21_2].target = (f32) 0.0f;
+                    wizard->playerPanelX[var_r21_2].rate = (f32) 0.2f;
+                    wizard->gridScale.target = (f32) 0.7f;
+                    wizard->gridScale.current = (f32) 0.7f;
+                    UpdateVsWizardCursorWidgetPos(wizard);
                 } else {
-                    M2C_FIELD(w, u8 *, 0x30) = 0U;
+                    wizard->phase = 0U;
                     g_nextGameStateIndex = 0xE;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
-                M2C_FIELD(w, s8 *, 0x32) = 1;
+                wizard->field32 = 1;
                 PlayUISound(0x179);
             } else {
-                temp_r3_17 = M2C_FIELD(w, u8 *, 0x38);
+                temp_r3_17 = wizard->subState;
                 switch ((s32) temp_r3_17) {         /* switch 2; irregular */
                 case 1:                             /* switch 2 */
                     if (var_r24 & 0x100) {
-                        var_r4_5 = M2C_FIELD(w, u8 *, 0x39);
+                        var_r4_5 = wizard->listCursor;
                         var_r3 = cf90 + 0x5C + ((var_r4_5 * 4) & 0x3FC);
-                        temp_r5_6 = M2C_FIELD(w, u8 *, (temp_r6_9 + var_r4_5 + 0x59)) - 1;
-                        temp_r6_10 = temp_r0_9 + ((M2C_FIELD(w, u8 *, 0x3B) - 1) * 0x30);
+                        temp_r5_6 = wizard->picks[temp_r7][var_r4_5] - 1;
+                        temp_r6_10 = temp_r0_9 + ((wizard->pickCount - 1) * 0x30);
                         temp_r7_2 = temp_r23 + (temp_r5_6 * 0x30);
                         var_r9 = temp_r0_9 + (var_r4_5 * 0x30);
 loop_167:
-                        temp_r11 = M2C_FIELD(w, u8 *, 0x3B);
+                        temp_r11 = wizard->pickCount;
                         if ((s32) var_r4_5 < (s32) (temp_r11 - 1)) {
-                            temp_r10 = w + ((M2C_FIELD(w, u8 *, 0x37) * 5) + var_r4_5);
+                            temp_r10 = w + ((wizard->activePlayer * 5) + var_r4_5);
                             M2C_FIELD(temp_r10, u8 *, 0x59) = (u8) M2C_FIELD(temp_r10, u8 *, 0x5A);
-                            temp_r10_2 = (M2C_FIELD(w, u8 *, 0x37) * 5) + var_r4_5;
+                            temp_r10_2 = (wizard->activePlayer * 5) + var_r4_5;
                             var_r4_5 += 1;
                             temp_r10_3 = w + temp_r10_2;
                             M2C_FIELD(temp_r10_3, u8 *, 0x6D) = (u8) M2C_FIELD(temp_r10_3, u8 *, 0x6E);
@@ -1722,16 +1704,15 @@ loop_167:
                             var_r9 += 0x30;
                             goto loop_167;
                         }
-                        temp_r0_11 = temp_r5_6 + 0x48;
-                        M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + temp_r11 + 0x58)) = 0;
-                        if ((u8) M2C_FIELD(w, u8 *, temp_r0_11) == 0) {
+                        wizard->picks[wizard->activePlayer][temp_r11 - 1] = 0;
+                        if ((u8) wizard->itemEnabled[temp_r5_6] == 0) {
                             temp_r6_11 = cf90 + 0x5C;
                             temp_r5_7 = temp_r6_11 + (temp_r5_6 * 4);
-                            M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + M2C_FIELD(w, u8 *, 0x3B) + 0x6C)) = 0;
-                            temp_f2 = (f32) M2C_FIELD(temp_r6_11, u16 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x110));
+                            wizard->pickMarkers[wizard->activePlayer][wizard->pickCount - 1] = 0;
+                            temp_f2 = (f32) M2C_FIELD(temp_r6_11, u16 *, ((wizard->listCursor * 4) + 0x110));
                             M2C_FIELD(temp_r7_2, f32 *, 4) = temp_f2;
                             M2C_FIELD(temp_r7_2, f32 *, 0) = temp_f2;
-                            temp_f2_2 = (f32) M2C_FIELD(temp_r6_11, u16 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x112));
+                            temp_f2_2 = (f32) M2C_FIELD(temp_r6_11, u16 *, ((wizard->listCursor * 4) + 0x112));
                             M2C_FIELD(temp_r7_2, f32 *, 0x14) = temp_f2_2;
                             M2C_FIELD(temp_r7_2, f32 *, 0x10) = temp_f2_2;
                             M2C_FIELD(temp_r7_2, f32 *, 0x24) = (f32) 1.0f;
@@ -1742,12 +1723,12 @@ loop_167:
                             M2C_FIELD(temp_r7_2, f32 *, 0x18) = (f32) lbl_8029E4A0;
                         } else {
                             temp_r7_3 = cf90 + 0x5C;
-                            M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + M2C_FIELD(w, u8 *, 0x3B) + 0x6C)) = temp_r5_6 + 1;
+                            wizard->pickMarkers[wizard->activePlayer][wizard->pickCount - 1] = temp_r5_6 + 1;
                             temp_r5_8 = temp_r7_3 + (temp_r5_6 * 4);
-                            temp_f2_3 = (f32) M2C_FIELD(temp_r7_3, u16 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x110));
+                            temp_f2_3 = (f32) M2C_FIELD(temp_r7_3, u16 *, ((wizard->listCursor * 4) + 0x110));
                             M2C_FIELD(temp_r6_10, f32 *, 4) = temp_f2_3;
                             M2C_FIELD(temp_r6_10, f32 *, 0) = temp_f2_3;
-                            temp_f2_4 = (f32) M2C_FIELD(temp_r7_3, u16 *, ((M2C_FIELD(w, u8 *, 0x39) * 4) + 0x112));
+                            temp_f2_4 = (f32) M2C_FIELD(temp_r7_3, u16 *, ((wizard->listCursor * 4) + 0x112));
                             M2C_FIELD(temp_r6_10, f32 *, 0x14) = temp_f2_4;
                             M2C_FIELD(temp_r6_10, f32 *, 0x10) = temp_f2_4;
                             M2C_FIELD(temp_r6_10, f32 *, 0x24) = (f32) 1.0f;
@@ -1757,54 +1738,54 @@ loop_167:
                             M2C_FIELD(temp_r6_10, f32 *, 0x14) = (f32) M2C_FIELD(temp_r5_8, u16 *, 2);
                             M2C_FIELD(temp_r6_10, f32 *, 0x18) = (f32) lbl_8029E4A0;
                         }
-                        M2C_FIELD(w, u8 *, temp_r0_11) = M2C_FIELD(w, u8 *, temp_r0_11) + 1;
-                        temp_r3_18 = M2C_FIELD(w, u8 *, 0x3B) - 1;
-                        M2C_FIELD(w, u8 *, 0x3B) = temp_r3_18;
+                        wizard->itemEnabled[temp_r5_6] = wizard->itemEnabled[temp_r5_6] + 1;
+                        temp_r3_18 = wizard->pickCount - 1;
+                        wizard->pickCount = temp_r3_18;
                         if (temp_r3_18 == 0) {
-                            M2C_FIELD(w, u8 *, 0x38) = 2U;
-                            temp_r0_12 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
+                            wizard->subState = 2U;
+                            temp_r0_12 = (wizard->gridCursor * 0x30) + 0x24;
                             if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_12)) {
                                 M2C_FIELD(temp_r23, f32 *, temp_r0_12) = 1.5f;
-                                M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
+                                M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
                             }
-                            UpdateVsWizardCursorWidgetPos(w);
+                            UpdateVsWizardCursorWidgetPos(wizard);
                         } else {
-                            temp_r3_19 = M2C_FIELD(w, u8 *, 0x3B);
-                            if ((u8) M2C_FIELD(w, u8 *, 0x39) >= temp_r3_19) {
-                                M2C_FIELD(w, u8 *, 0x39) = (u8) (temp_r3_19 - 1);
-                                UpdateVsWizardCursorWidgetPos(w);
+                            temp_r3_19 = wizard->pickCount;
+                            if ((u8) wizard->listCursor >= temp_r3_19) {
+                                wizard->listCursor = (u8) (temp_r3_19 - 1);
+                                UpdateVsWizardCursorWidgetPos(wizard);
                             }
                         }
                         PlayUISound(0x178);
-                        M2C_FIELD(w, s8 *, 0x32) = 1;
+                        wizard->field32 = 1;
                     } else if (var_r24 & 8) {
                         PlayUISound(0x17C);
                     } else if (var_r24 & 4) {
-                        M2C_FIELD(w, u8 *, 0x38) = 2U;
-                        temp_r0_13 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
+                        wizard->subState = 2U;
+                        temp_r0_13 = (wizard->gridCursor * 0x30) + 0x24;
                         if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_13)) {
                             M2C_FIELD(temp_r23, f32 *, temp_r0_13) = 1.5f;
-                            M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
+                            M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
                         }
                         PlayUISound(0x184);
-                        UpdateVsWizardCursorWidgetPos(w);
+                        UpdateVsWizardCursorWidgetPos(wizard);
                     } else {
                         if (var_r24 & 1) {
-                            temp_r3_20 = M2C_FIELD(w, u8 *, 0x39);
+                            temp_r3_20 = wizard->listCursor;
                             if (temp_r3_20 != 0) {
-                                M2C_FIELD(w, u8 *, 0x39) = (u8) (temp_r3_20 - 1);
+                                wizard->listCursor = (u8) (temp_r3_20 - 1);
                                 PlayUISound(0x184);
-                                UpdateVsWizardCursorWidgetPos(w);
+                                UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
                                 PlayUISound(0x17C);
                             }
                         }
                         if (var_r24 & 2) {
-                            temp_r4_7 = M2C_FIELD(w, u8 *, 0x39);
-                            if ((s32) temp_r4_7 < (s32) (M2C_FIELD(w, u8 *, 0x3B) - 1)) {
-                                M2C_FIELD(w, u8 *, 0x39) = (u8) (temp_r4_7 + 1);
+                            temp_r4_7 = wizard->listCursor;
+                            if ((s32) temp_r4_7 < (s32) (wizard->pickCount - 1)) {
+                                wizard->listCursor = (u8) (temp_r4_7 + 1);
                                 PlayUISound(0x184);
-                                UpdateVsWizardCursorWidgetPos(w);
+                                UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
                                 PlayUISound(0x17C);
                             }
@@ -1813,10 +1794,10 @@ loop_167:
                     break;
                 case 2:                             /* switch 2 */
                     if (var_r24 & 0x100) {
-                        temp_r5_9 = M2C_FIELD(w, u8 *, 0x3B);
+                        temp_r5_9 = wizard->pickCount;
                         if (temp_r5_9 < 5U) {
-                            temp_r4_8 = M2C_FIELD(w, u8 *, 0x3A);
-                            if ((u8) M2C_FIELD(w, u8 *, (temp_r4_8 + 0x48)) != 0) {
+                            temp_r4_8 = wizard->gridCursor;
+                            if ((u8) wizard->itemEnabled[temp_r4_8] != 0) {
                                 temp_r4_9 = cf90 + 0x5C;
                                 temp_r6_12 = temp_r23 + (temp_r4_8 * 0x30);
                                 temp_f1 = M2C_FIELD(temp_r6_12, f32 *, 0);
@@ -1829,100 +1810,99 @@ loop_167:
                                 temp_f1_3 = M2C_FIELD(temp_r6_12, f32 *, 0x20);
                                 M2C_FIELD(temp_r5_10, f32 *, 0x24) = temp_f1_3;
                                 M2C_FIELD(temp_r5_10, f32 *, 0x20) = temp_f1_3;
-                                M2C_FIELD(temp_r5_10, f32 *, 4) = (f32) M2C_FIELD(temp_r4_9, u16 *, ((M2C_FIELD(w, u8 *, 0x3B) * 4) + 0x110));
+                                M2C_FIELD(temp_r5_10, f32 *, 4) = (f32) M2C_FIELD(temp_r4_9, u16 *, ((wizard->pickCount * 4) + 0x110));
                                 M2C_FIELD(temp_r5_10, f32 *, 8) = (f32) lbl_8029E4A0;
-                                M2C_FIELD(temp_r5_10, f32 *, 0x14) = (f32) M2C_FIELD(temp_r4_9, u16 *, ((M2C_FIELD(w, u8 *, 0x3B) * 4) + 0x112));
+                                M2C_FIELD(temp_r5_10, f32 *, 0x14) = (f32) M2C_FIELD(temp_r4_9, u16 *, ((wizard->pickCount * 4) + 0x112));
                                 M2C_FIELD(temp_r5_10, f32 *, 0x18) = (f32) lbl_8029E4A0;
                                 M2C_FIELD(temp_r5_10, f32 *, 0x24) = (f32) 1.0f;
                                 M2C_FIELD(temp_r5_10, f32 *, 0x28) = (f32) lbl_8029E4A0;
-                                temp_r4_10 = M2C_FIELD(w, u8 *, 0x3A) + 0x48;
-                                temp_r3_21 = M2C_FIELD(w, u8 *, temp_r4_10) - 1;
-                                M2C_FIELD(w, u8 *, temp_r4_10) = temp_r3_21;
+                                temp_r3_21 = wizard->itemEnabled[wizard->gridCursor] - 1;
+                                wizard->itemEnabled[wizard->gridCursor] = temp_r3_21;
                                 if (temp_r3_21 == 0) {
                                     M2C_FIELD(temp_r6_12, f32 *, 0x24) = (f32) 0.0f;
                                     M2C_FIELD(temp_r6_12, f32 *, 0x20) = (f32) 0.0f;
                                 }
-                                M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + M2C_FIELD(w, u8 *, 0x3B) + 0x59)) = M2C_FIELD(w, u8 *, 0x3A) + 1;
-                                M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + M2C_FIELD(w, u8 *, 0x3B) + 0x6D)) = M2C_FIELD(w, u8 *, 0x3A) + 1;
-                                M2C_FIELD(w, u8 *, 0x3B) = (u8) (M2C_FIELD(w, u8 *, 0x3B) + 1);
-                                M2C_FIELD(w, s8 *, 0x32) = 1;
+                                wizard->picks[wizard->activePlayer][wizard->pickCount] = wizard->gridCursor + 1;
+                                wizard->pickMarkers[wizard->activePlayer][wizard->pickCount] = wizard->gridCursor + 1;
+                                wizard->pickCount = (u8) (wizard->pickCount + 1);
+                                wizard->field32 = 1;
                                 PlayUISound(0x178);
                             }
                         }
                     } else {
                         if (var_r24 & 1) {
-                            temp_r0_14 = M2C_FIELD(w, u8 *, 0x3A);
+                            temp_r0_14 = wizard->gridCursor;
                             if (temp_r0_14 != 0) {
                                 temp_r0_15 = (temp_r0_14 * 0x30) + 0x24;
                                 if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_15)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_15) = 1.0f;
-                                    M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4A0;
+                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = lbl_8029E4A0;
                                 }
-                                M2C_FIELD(w, u8 *, 0x3A) = (u8) (M2C_FIELD(w, u8 *, 0x3A) - 1);
-                                temp_r0_16 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
+                                wizard->gridCursor = (u8) (wizard->gridCursor - 1);
+                                temp_r0_16 = (wizard->gridCursor * 0x30) + 0x24;
                                 if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_16)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_16) = 1.5f;
-                                    M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
+                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
                                 }
                                 PlayUISound(0x184);
-                                UpdateVsWizardCursorWidgetPos(w);
+                                UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
                                 PlayUISound(0x17C);
                             }
                         }
                         if (var_r24 & 2) {
-                            temp_r0_17 = M2C_FIELD(w, u8 *, 0x3A);
+                            temp_r0_17 = wizard->gridCursor;
                             if (temp_r0_17 < 0x10U) {
                                 temp_r0_18 = (temp_r0_17 * 0x30) + 0x24;
                                 if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_18)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_18) = 1.0f;
-                                    M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4A0;
+                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = lbl_8029E4A0;
                                 }
-                                M2C_FIELD(w, u8 *, 0x3A) = (u8) (M2C_FIELD(w, u8 *, 0x3A) + 1);
-                                temp_r0_19 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
+                                wizard->gridCursor = (u8) (wizard->gridCursor + 1);
+                                temp_r0_19 = (wizard->gridCursor * 0x30) + 0x24;
                                 if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_19)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_19) = 1.5f;
-                                    M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
+                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
                                 }
                                 PlayUISound(0x184);
-                                UpdateVsWizardCursorWidgetPos(w);
+                                UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
                                 PlayUISound(0x17C);
                             }
                         }
                         if (var_r24 & 4) {
-                            temp_r0_20 = M2C_FIELD(w, u8 *, 0x3A);
+                            temp_r0_20 = wizard->gridCursor;
                             if (temp_r0_20 < 0xCU) {
                                 temp_r0_21 = (temp_r0_20 * 0x30) + 0x24;
                                 if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_21)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_21) = 1.0f;
-                                    M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4A0;
+                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = lbl_8029E4A0;
                                 }
-                                M2C_FIELD(w, u8 *, 0x3A) = (u8) (M2C_FIELD(w, u8 *, 0x3A) + 5);
-                                temp_r0_22 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
+                                wizard->gridCursor = (u8) (wizard->gridCursor + 5);
+                                temp_r0_22 = (wizard->gridCursor * 0x30) + 0x24;
                                 if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_22)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_22) = 1.5f;
-                                    M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
+                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
                                 }
                                 PlayUISound(0x184);
-                                UpdateVsWizardCursorWidgetPos(w);
+                                UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
                                 PlayUISound(0x17C);
                             }
                         }
                         if (var_r24 & 8) {
-                            temp_r4_11 = M2C_FIELD(w, u8 *, 0x3A);
+                            temp_r4_11 = wizard->gridCursor;
                             if (temp_r4_11 < 5U) {
-                                if ((u8) M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + 0x59)) != 0) {
+                                if ((u8) wizard->picks[wizard->activePlayer][0] != 0) {
                                     temp_r0_23 = (temp_r4_11 * 0x30) + 0x24;
                                     if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_23)) {
                                         M2C_FIELD(temp_r23, f32 *, temp_r0_23) = 1.0f;
-                                        M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4A0;
+                                        M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = lbl_8029E4A0;
                                     }
-                                    M2C_FIELD(w, u8 *, 0x38) = 1U;
-                                    M2C_FIELD(w, u8 *, 0x39) = (u8) (M2C_FIELD(w, u8 *, 0x3B) - 1);
+                                    wizard->subState = 1U;
+                                    wizard->listCursor = (u8) (wizard->pickCount - 1);
                                     PlayUISound(0x184);
-                                    UpdateVsWizardCursorWidgetPos(w);
+                                    UpdateVsWizardCursorWidgetPos(wizard);
                                 } else {
                                     PlayUISound(0x17C);
                                 }
@@ -1930,16 +1910,16 @@ loop_167:
                                 temp_r0_24 = (temp_r4_11 * 0x30) + 0x24;
                                 if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_24)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_24) = 1.0f;
-                                    M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = lbl_8029E4A0;
+                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = lbl_8029E4A0;
                                 }
-                                M2C_FIELD(w, u8 *, 0x3A) = (u8) (M2C_FIELD(w, u8 *, 0x3A) - 5);
-                                temp_r0_25 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
+                                wizard->gridCursor = (u8) (wizard->gridCursor - 5);
+                                temp_r0_25 = (wizard->gridCursor * 0x30) + 0x24;
                                 if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_25)) {
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_25) = 1.5f;
-                                    M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
+                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
                                 }
                                 PlayUISound(0x184);
-                                UpdateVsWizardCursorWidgetPos(w);
+                                UpdateVsWizardCursorWidgetPos(wizard);
                             }
                         }
                     }
@@ -1949,7 +1929,7 @@ loop_167:
             break;
         }
         var_r20 = 0;
-        var_r21_3 = (ApproachValue *) (w + 0xB24);
+        var_r21_3 = &wizard->icons[0].x;
         do {
             TickApproachIntegratorWidget(var_r21_3);
             TickApproachIntegratorWidget(var_r21_3 + 1);
@@ -1958,7 +1938,7 @@ loop_167:
             var_r21_3 += 3;
         } while (var_r20 < 0x59);
         var_r20_2 = 0;
-        var_r21_4 = (ApproachValue *) (w + 0x984);
+        var_r21_4 = wizard->tweens;
         do {
             TickApproachIntegratorWidget(var_r21_4);
             var_r20_2 += 1;
@@ -1975,16 +1955,6 @@ loop_167:
     }
 }
 
-/* The Vs setup wizard's leading fields; the rest of the wizard is still
- * accessed by offset in game/UpdateVsSetupWizard.c. */
-typedef struct VsSetupWizardPads {
-    PadSlot *pads[4];   /* 0x00 */
-    s32 stickXAccum[4]; /* 0x10 */
-    s32 stickYAccum[4]; /* 0x20 */
-    u8 unk30[0xC];      /* 0x30 */
-    u8 playerOrder[4];  /* 0x3C */
-} VsSetupWizardPads;
-
 /**
  * @note Address: 0x800810F0
  * @note Size: 0xD8
@@ -1995,8 +1965,8 @@ typedef struct VsSetupWizardPads {
  * plugged in (its raw PADStatus copy's `err`, at PadSlot+0x22, isn't
  * PAD_ERR_NO_CONTROLLER), then 4 for each unused entry.
  */
-void BuildVsPlayerOrder(void *wizard) {
-    VsSetupWizardPads *w = (VsSetupWizardPads *) wizard;
+void BuildVsPlayerOrder(VsSetupWizard *wizard) {
+    VsSetupWizard *w = wizard;
     s32 i;
     s32 count;
 
@@ -2050,8 +2020,8 @@ void FillVsPickList(void *param) {
  * `wizard+0x10`/`wizard+0x20` fire once when the stick first leaves the
  * dead zone and again every 200 units past +/-500.
  */
-s32 StickToPhantomDpad(void *wizard, s32 slot) {
-    VsSetupWizardPads *w = (VsSetupWizardPads *) wizard;
+s32 StickToPhantomDpad(VsSetupWizard *wizard, s32 slot) {
+    VsSetupWizard *w = wizard;
     PadSlot *pad = w->pads[slot];
     s32 input = 0;
     s8 stickX;
@@ -2133,21 +2103,21 @@ s32 StickToPhantomDpad(void *wizard, s32 slot) {
  * Remaining gap: the 2 `lfd`s of MWCC's synthesized u8->f32 magic double
  * reference an anonymous pool slot instead of retail's lbl_8029E458.
  */
-void UpdateVsWizardCursorWidgetPos(void *wizard) {
-    s32 state = M2C_FIELD(wizard, u8 *, 0x38);
+void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
+    s32 state = wizard->subState;
 
     switch (state) {
     case 1:
-        M2C_FIELD(wizard, f32 *, 0x1BA8) = (f32) (M2C_FIELD(wizard, u8 *, 0x39) * 0x3D + 0x14A);
-        M2C_FIELD(wizard, f32 *, 0x1BAC) = lbl_8029E4A0;
-        M2C_FIELD(wizard, f32 *, 0x1BB8) = 170.0f;
-        M2C_FIELD(wizard, f32 *, 0x1BBC) = lbl_8029E4A0;
+        wizard->cursorIcon.x.target = (f32) (wizard->listCursor * 0x3D + 0x14A);
+        wizard->cursorIcon.x.rate = lbl_8029E4A0;
+        wizard->cursorIcon.y.target = 170.0f;
+        wizard->cursorIcon.y.rate = lbl_8029E4A0;
         return;
     case 2:
-        M2C_FIELD(wizard, f32 *, 0x1BA8) = (f32) ((M2C_FIELD(wizard, u8 *, 0x3A) % 5) * 0x69 + 0x82);
-        M2C_FIELD(wizard, f32 *, 0x1BAC) = lbl_8029E4A0;
-        M2C_FIELD(wizard, f32 *, 0x1BB8) = (f32) ((M2C_FIELD(wizard, u8 *, 0x3A) / 5) * 0x28 + 0xFA);
-        M2C_FIELD(wizard, f32 *, 0x1BBC) = lbl_8029E4A0;
+        wizard->cursorIcon.x.target = (f32) ((wizard->gridCursor % 5) * 0x69 + 0x82);
+        wizard->cursorIcon.x.rate = lbl_8029E4A0;
+        wizard->cursorIcon.y.target = (f32) ((wizard->gridCursor / 5) * 0x28 + 0xFA);
+        wizard->cursorIcon.y.rate = lbl_8029E4A0;
         return;
     }
 }
@@ -2240,7 +2210,7 @@ void ExitVsSetupState(void) {
     }
 
     ClearPadSlotFlags(1);
-    ReleaseObjectPoolNodes(g_scene, (u8 *) g_vsSetupState + 0x1ce4);
+    ReleaseObjectPoolNodes(g_scene, g_vsSetupState->poolNodes);
     ResetScene(g_scene);
     Z_Free(g_vsSetupState);
     g_vsSetupState = NULL;
@@ -2256,7 +2226,7 @@ void ExitVsSetupState(void) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 95.75% (fuzzy)
+ * @note Match: 96.18% (fuzzy)
  *
  * Real init for GAME_STATE_VS_SETUP (state 13, "VS SETTINGS") - allocates
  * the 0x9170-byte wizard record read/written throughout
@@ -2375,12 +2345,12 @@ void InitVsSetupState(void) {
     VsSetupStateRodata *table = &lbl_8014A740;
     void *saveSlot = g_currentSaveSlot;
     Scene *scene = g_scene;
-    u8 *w;
+    VsSetupWizard *w;
     AlignedMtx44 unusedMtx;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
     u8 *grid;
-    u8 *rec;
+    VsWizardIcon *icon;
     s32 i;
     u8 saveFlags32;
     u8 saveFlags33;
@@ -2396,7 +2366,7 @@ void InitVsSetupState(void) {
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[5], FALSE, NULL);
     RotYXZToMtx44(unusedMtx.m, -0.2f, PI_F, 0.0f);
-    InitObjectPoolNodes(scene, w + 0x1CE4, 4);
+    InitObjectPoolNodes(scene, w->poolNodes, 4);
 
     if (g_actorTable[0] != NULL) {
         Actor *slot = g_actorTable[0];
@@ -2414,83 +2384,83 @@ void InitVsSetupState(void) {
         msgSlot->items->unk4 = 3;
     }
 
-    M2C_FIELD(w, u8 *, 0x30) = 1;
-    M2C_FIELD(w, s32 *, 0xB1C) = 0xF;
+    w->phase = 1;
+    w->unlockedItems = 0xF;
     if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x08) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x10;
+        w->unlockedItems |= 0x10;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x10) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x20;
+        w->unlockedItems |= 0x20;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x20) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x40;
+        w->unlockedItems |= 0x40;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x10) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x80;
+        w->unlockedItems |= 0x80;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x20) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x100;
+        w->unlockedItems |= 0x100;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x40) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x200;
+        w->unlockedItems |= 0x200;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x80) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x400;
+        w->unlockedItems |= 0x400;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x01) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x800;
+        w->unlockedItems |= 0x800;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x02) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x1000;
+        w->unlockedItems |= 0x1000;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x04) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x2000;
+        w->unlockedItems |= 0x2000;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x08) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x4000;
+        w->unlockedItems |= 0x4000;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x40) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x8000;
+        w->unlockedItems |= 0x8000;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x80) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x10000;
+        w->unlockedItems |= 0x10000;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
-        M2C_FIELD(w, s32 *, 0xB1C) |= 0x20000;
+        w->unlockedItems |= 0x20000;
     }
 
-    M2C_FIELD(w, s32 *, 0xB20) = 0xF;
+    w->unlockedGroups = 0xF;
     saveFlags32 = *(u8 *) ((u8 *) saveSlot + 0x32);
     if ((saveFlags32 & 0x10) || (saveFlags32 & 0x20)) {
-        M2C_FIELD(w, s32 *, 0xB20) |= 0x10;
+        w->unlockedGroups |= 0x10;
     }
     saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
     if ((saveFlags33 & 0x10) || (saveFlags33 & 0x20)) {
-        M2C_FIELD(w, s32 *, 0xB20) |= 0x20;
+        w->unlockedGroups |= 0x20;
     }
     saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
     if ((saveFlags33 & 0x40) || (saveFlags33 & 0x80)) {
-        M2C_FIELD(w, s32 *, 0xB20) |= 0x40;
+        w->unlockedGroups |= 0x40;
     }
     saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
     if ((saveFlags33 & 0x01) || (saveFlags33 & 0x02)) {
-        M2C_FIELD(w, s32 *, 0xB20) |= 0x80;
+        w->unlockedGroups |= 0x80;
     }
     saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
     if ((saveFlags33 & 0x04) || (saveFlags33 & 0x08)) {
-        M2C_FIELD(w, s32 *, 0xB20) |= 0x100;
+        w->unlockedGroups |= 0x100;
     }
     saveFlags32 = *(u8 *) ((u8 *) saveSlot + 0x32);
     if ((saveFlags32 & 0x40) || (saveFlags32 & 0x80)) {
-        M2C_FIELD(w, s32 *, 0xB20) |= 0x200;
+        w->unlockedGroups |= 0x200;
     }
     if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
-        M2C_FIELD(w, s32 *, 0xB20) |= 0x400;
+        w->unlockedGroups |= 0x400;
     }
 
-    M2C_FIELD(w, u8 *, 0x81) = LayoutGlyphCellsLfLines((GlyphCell *) (w + 0x84), table->totalScoreModeText, 0x80, 0x14B, 0x1A);
-    M2C_FIELD(w, u8 *, 0x82) = LayoutGlyphCellsLfLines((GlyphCell *) (w + 0x384), table->holeMatchModeText, 0x80, 0x14B, 0x1A);
-    M2C_FIELD(w, u8 *, 0x83) = LayoutGlyphCellsLfLines((GlyphCell *) (w + 0x684), table->noHumanPlayerText, 0x80, 0x15F, 0x1A);
+    w->textLineCounts[0] = LayoutGlyphCellsLfLines(w->textCells[0], table->totalScoreModeText, 0x80, 0x14B, 0x1A);
+    w->textLineCounts[1] = LayoutGlyphCellsLfLines(w->textCells[1], table->holeMatchModeText, 0x80, 0x14B, 0x1A);
+    w->textLineCounts[2] = LayoutGlyphCellsLfLines(w->textCells[2], table->noHumanPlayerText, 0x80, 0x15F, 0x1A);
 
     {
         void *viewport = scene->activeView;
@@ -2519,133 +2489,133 @@ void InitVsSetupState(void) {
         *(f32 *) ((u8 *) viewport + 0x2C) = c494;
     }
 
-    M2C_FIELD(w, f32 *, 0x988) = c3C8;
-    M2C_FIELD(w, f32 *, 0x984) = c3C8;
-    M2C_FIELD(w, f32 *, 0x98C) = c4AC;
-    M2C_FIELD(w, f32 *, 0x990) = c4D4;
-    M2C_FIELD(w, f32 *, 0x998) = c3C8;
-    M2C_FIELD(w, f32 *, 0x994) = c3C8;
-    M2C_FIELD(w, f32 *, 0x99C) = c4AC;
-    M2C_FIELD(w, f32 *, 0x9A0) = c4D4;
-    M2C_FIELD(w, f32 *, 0x9A8) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9A4) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9AC) = c4AC;
-    M2C_FIELD(w, f32 *, 0x9B0) = c4D4;
-    M2C_FIELD(w, f32 *, 0x9B8) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9B4) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9BC) = c4AC;
-    M2C_FIELD(w, f32 *, 0x9C0) = c4D4;
-    M2C_FIELD(w, f32 *, 0x9C8) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9C4) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9CC) = c4AC;
-    M2C_FIELD(w, f32 *, 0x9D0) = c4D4;
-    M2C_FIELD(w, f32 *, 0x9D8) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9D4) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9DC) = c4AC;
-    M2C_FIELD(w, f32 *, 0x9E0) = c4D4;
-    M2C_FIELD(w, f32 *, 0x9E8) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9E4) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9EC) = c4AC;
-    M2C_FIELD(w, f32 *, 0x9F0) = c4D4;
-    M2C_FIELD(w, f32 *, 0x9F8) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9F4) = c3C8;
-    M2C_FIELD(w, f32 *, 0x9FC) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA00) = c4D4;
-    M2C_FIELD(w, f32 *, 0x988) = c4AC;
-    M2C_FIELD(w, f32 *, 0x98C) = c4A8;
-    M2C_FIELD(w, f32 *, 0xA08) = c49C;
-    M2C_FIELD(w, f32 *, 0xA04) = c49C;
-    M2C_FIELD(w, f32 *, 0xA0C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA10) = c4DC;
-    M2C_FIELD(w, f32 *, 0xA18) = c4A4;
-    M2C_FIELD(w, f32 *, 0xA14) = c4A4;
-    M2C_FIELD(w, f32 *, 0xA1C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA20) = c494;
-    M2C_FIELD(w, f32 *, 0xA28) = c494;
-    M2C_FIELD(w, f32 *, 0xA24) = c494;
-    M2C_FIELD(w, f32 *, 0xA2C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA30) = c4DC;
-    M2C_FIELD(w, f32 *, 0xA38) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA34) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA3C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA40) = c494;
-    M2C_FIELD(w, f32 *, 0xA48) = c49C;
-    M2C_FIELD(w, f32 *, 0xA44) = c49C;
-    M2C_FIELD(w, f32 *, 0xA4C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA50) = c4DC;
-    M2C_FIELD(w, f32 *, 0xA88) = c4A4;
-    M2C_FIELD(w, f32 *, 0xA84) = c4A4;
-    M2C_FIELD(w, f32 *, 0xA8C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA90) = c494;
-    M2C_FIELD(w, f32 *, 0xA58) = c494;
-    M2C_FIELD(w, f32 *, 0xA54) = c494;
-    M2C_FIELD(w, f32 *, 0xA5C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA60) = c4DC;
-    M2C_FIELD(w, f32 *, 0xA98) = c3F4;
-    M2C_FIELD(w, f32 *, 0xA94) = c3F4;
-    M2C_FIELD(w, f32 *, 0xA9C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xAA0) = c494;
-    M2C_FIELD(w, f32 *, 0xA68) = c494;
-    M2C_FIELD(w, f32 *, 0xA64) = c494;
-    M2C_FIELD(w, f32 *, 0xA6C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA70) = c4DC;
-    M2C_FIELD(w, f32 *, 0xAA8) = c3F4;
-    M2C_FIELD(w, f32 *, 0xAA4) = c3F4;
-    M2C_FIELD(w, f32 *, 0xAAC) = c4AC;
-    M2C_FIELD(w, f32 *, 0xAB0) = c494;
-    M2C_FIELD(w, f32 *, 0xA78) = c494;
-    M2C_FIELD(w, f32 *, 0xA74) = c494;
-    M2C_FIELD(w, f32 *, 0xA7C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xA80) = c4DC;
-    M2C_FIELD(w, f32 *, 0xAB8) = c3F4;
-    M2C_FIELD(w, f32 *, 0xAB4) = c3F4;
-    M2C_FIELD(w, f32 *, 0xABC) = c4AC;
-    M2C_FIELD(w, f32 *, 0xAC0) = c494;
-    M2C_FIELD(w, f32 *, 0xAC8) = c49C;
-    M2C_FIELD(w, f32 *, 0xAC4) = c49C;
-    M2C_FIELD(w, f32 *, 0xACC) = c4AC;
-    M2C_FIELD(w, f32 *, 0xAD0) = c4DC;
-    M2C_FIELD(w, f32 *, 0xAD8) = c494;
-    M2C_FIELD(w, f32 *, 0xAD4) = c494;
-    M2C_FIELD(w, f32 *, 0xADC) = c4AC;
-    M2C_FIELD(w, f32 *, 0xAE0) = c4DC;
-    M2C_FIELD(w, f32 *, 0xAE8) = c494;
-    M2C_FIELD(w, f32 *, 0xAE4) = c494;
-    M2C_FIELD(w, f32 *, 0xAEC) = c4AC;
-    M2C_FIELD(w, f32 *, 0xAF0) = c4DC;
-    M2C_FIELD(w, f32 *, 0xAF8) = c494;
-    M2C_FIELD(w, f32 *, 0xAF4) = c494;
-    M2C_FIELD(w, f32 *, 0xAFC) = c4AC;
-    M2C_FIELD(w, f32 *, 0xB00) = c4DC;
-    M2C_FIELD(w, f32 *, 0xB08) = c494;
-    M2C_FIELD(w, f32 *, 0xB04) = c494;
-    M2C_FIELD(w, f32 *, 0xB0C) = c4AC;
-    M2C_FIELD(w, f32 *, 0xB10) = c4DC;
+    w->panelX[0].target = c3C8;
+    w->panelX[0].current = c3C8;
+    w->panelX[0].rate = c4AC;
+    w->panelX[0].threshold = c4D4;
+    w->panelX[1].target = c3C8;
+    w->panelX[1].current = c3C8;
+    w->panelX[1].rate = c4AC;
+    w->panelX[1].threshold = c4D4;
+    w->panelX[2].target = c3C8;
+    w->panelX[2].current = c3C8;
+    w->panelX[2].rate = c4AC;
+    w->panelX[2].threshold = c4D4;
+    w->panelX[3].target = c3C8;
+    w->panelX[3].current = c3C8;
+    w->panelX[3].rate = c4AC;
+    w->panelX[3].threshold = c4D4;
+    w->playerPanelX[0].target = c3C8;
+    w->playerPanelX[0].current = c3C8;
+    w->playerPanelX[0].rate = c4AC;
+    w->playerPanelX[0].threshold = c4D4;
+    w->playerPanelX[1].target = c3C8;
+    w->playerPanelX[1].current = c3C8;
+    w->playerPanelX[1].rate = c4AC;
+    w->playerPanelX[1].threshold = c4D4;
+    w->playerPanelX[2].target = c3C8;
+    w->playerPanelX[2].current = c3C8;
+    w->playerPanelX[2].rate = c4AC;
+    w->playerPanelX[2].threshold = c4D4;
+    w->playerPanelX[3].target = c3C8;
+    w->playerPanelX[3].current = c3C8;
+    w->playerPanelX[3].rate = c4AC;
+    w->playerPanelX[3].threshold = c4D4;
+    w->panelX[0].target = c4AC;
+    w->panelX[0].rate = c4A8;
+    w->scoringChoices[0].scale.target = c49C;
+    w->scoringChoices[0].scale.current = c49C;
+    w->scoringChoices[0].scale.rate = c4AC;
+    w->scoringChoices[0].scale.threshold = c4DC;
+    w->scoringChoices[0].alpha.target = c4A4;
+    w->scoringChoices[0].alpha.current = c4A4;
+    w->scoringChoices[0].alpha.rate = c4AC;
+    w->scoringChoices[0].alpha.threshold = c494;
+    w->scoringChoices[1].scale.target = c494;
+    w->scoringChoices[1].scale.current = c494;
+    w->scoringChoices[1].scale.rate = c4AC;
+    w->scoringChoices[1].scale.threshold = c4DC;
+    w->scoringChoices[1].alpha.target = c4AC;
+    w->scoringChoices[1].alpha.current = c4AC;
+    w->scoringChoices[1].alpha.rate = c4AC;
+    w->scoringChoices[1].alpha.threshold = c494;
+    w->optionScale[0].target = c49C;
+    w->optionScale[0].current = c49C;
+    w->optionScale[0].rate = c4AC;
+    w->optionScale[0].threshold = c4DC;
+    w->optionAlpha[0].target = c4A4;
+    w->optionAlpha[0].current = c4A4;
+    w->optionAlpha[0].rate = c4AC;
+    w->optionAlpha[0].threshold = c494;
+    w->optionScale[1].target = c494;
+    w->optionScale[1].current = c494;
+    w->optionScale[1].rate = c4AC;
+    w->optionScale[1].threshold = c4DC;
+    w->optionAlpha[1].target = c3F4;
+    w->optionAlpha[1].current = c3F4;
+    w->optionAlpha[1].rate = c4AC;
+    w->optionAlpha[1].threshold = c494;
+    w->optionScale[2].target = c494;
+    w->optionScale[2].current = c494;
+    w->optionScale[2].rate = c4AC;
+    w->optionScale[2].threshold = c4DC;
+    w->optionAlpha[2].target = c3F4;
+    w->optionAlpha[2].current = c3F4;
+    w->optionAlpha[2].rate = c4AC;
+    w->optionAlpha[2].threshold = c494;
+    w->optionScale[3].target = c494;
+    w->optionScale[3].current = c494;
+    w->optionScale[3].rate = c4AC;
+    w->optionScale[3].threshold = c4DC;
+    w->optionAlpha[3].target = c3F4;
+    w->optionAlpha[3].current = c3F4;
+    w->optionAlpha[3].rate = c4AC;
+    w->optionAlpha[3].threshold = c494;
+    w->slotScale[0].target = c49C;
+    w->slotScale[0].current = c49C;
+    w->slotScale[0].rate = c4AC;
+    w->slotScale[0].threshold = c4DC;
+    w->slotScale[1].target = c494;
+    w->slotScale[1].current = c494;
+    w->slotScale[1].rate = c4AC;
+    w->slotScale[1].threshold = c4DC;
+    w->slotScale[2].target = c494;
+    w->slotScale[2].current = c494;
+    w->slotScale[2].rate = c4AC;
+    w->slotScale[2].threshold = c4DC;
+    w->slotScale[3].target = c494;
+    w->slotScale[3].current = c494;
+    w->slotScale[3].rate = c4AC;
+    w->slotScale[3].threshold = c4DC;
+    w->gridScale.target = c494;
+    w->gridScale.current = c494;
+    w->gridScale.rate = c4AC;
+    w->gridScale.threshold = c4DC;
 
     grid = (u8 *) lbl_8016CFEC;
-    rec = w + 0xB24;
+    icon = w->icons;
     for (i = 0; i < 0x59; i++) {
         f32 gx = (f32) *(u16 *) (grid + 0);
 
-        *(f32 *) (rec + 0x4) = gx;
-        *(f32 *) (rec + 0x0) = gx;
-        *(f32 *) (rec + 0x8) = c4AC;
-        *(f32 *) (rec + 0xC) = c494;
+        icon->x.target = gx;
+        icon->x.current = gx;
+        icon->x.rate = c4AC;
+        icon->x.threshold = c494;
         {
             f32 gy = (f32) *(u16 *) (grid + 2);
 
             grid += 4;
-            *(f32 *) (rec + 0x14) = gy;
-            *(f32 *) (rec + 0x10) = gy;
+            icon->y.target = gy;
+            icon->y.current = gy;
         }
-        *(f32 *) (rec + 0x18) = c4AC;
-        *(f32 *) (rec + 0x1C) = c494;
-        *(f32 *) (rec + 0x24) = c4AC;
-        *(f32 *) (rec + 0x20) = c4AC;
-        *(f32 *) (rec + 0x28) = c4AC;
-        *(f32 *) (rec + 0x2C) = c4E0;
+        icon->y.rate = c4AC;
+        icon->y.threshold = c494;
+        icon->scale.target = c4AC;
+        icon->scale.current = c4AC;
+        icon->scale.rate = c4AC;
+        icon->scale.threshold = c4E0;
 
-        rec += 0x30;
+        icon++;
     }
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
@@ -2673,26 +2643,21 @@ void InitVsSetupState(void) {
 /**
  * @note Address: 0x80081D48
  * @note Size: 0x4C
- * @note Match: 97.37% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Sets both scales (+0xB44/+0xB48) of each of the player's 17 item
- * entries (0x30 bytes apart) to 1 if the item is enabled (+0x48 + i),
- * else 0. The row offset is unsigned, which keeps retail's per-entry
- * multiply instead of a strength-reduced pointer.
- *
- * NonMatching: only the two float literals' pool symbols.
+ * Snaps the scale of each of the player's 17 item icons to 1 if the item
+ * is enabled, else 0. The row index is unsigned, which keeps retail's
+ * per-entry multiply instead of a strength-reduced pointer.
  */
-void ResetVsWizardItemScales(void *wizard, s32 playerIndex) {
-    u8 *w = (u8 *) wizard;
+void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
     s32 i;
     u32 row = playerIndex * 0x11;
 
     for (i = 0; i < 0x11; i++) {
-        f32 value = w[0x48 + i] != 0 ? 1.0f : 0.0f;
-        u8 *entry = w + (row + i) * 0x30;
+        f32 value = wizard->itemEnabled[i] != 0 ? 1.0f : 0.0f;
 
-        *(f32 *) (entry + 0xb48) = value;
-        *(f32 *) (entry + 0xb44) = value;
+        wizard->icons[row + i].scale.target = value;
+        wizard->icons[row + i].scale.current = value;
     }
 }
 

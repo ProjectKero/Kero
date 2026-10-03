@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void UpdateVsWizardCursorWidgetPos(void *wizard);
+struct VsSetupWizard;
+
+void UpdateVsWizardCursorWidgetPos(struct VsSetupWizard *wizard);
 
 #endif

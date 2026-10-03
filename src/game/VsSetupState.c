@@ -38,7 +38,7 @@
  * a state transition.
  */
 void UpdateVsSetupState(s32 arg) {
-    u8 *w = g_vsSetupState;
+    VsSetupWizard *w = g_vsSetupState;
 
     UpdateVsSetupWizard(g_vsSetupState, arg);
     if (g_frameUpdateSuspended == 0) {

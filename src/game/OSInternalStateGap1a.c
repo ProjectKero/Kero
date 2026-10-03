@@ -1,3 +1,4 @@
+#include "game/VsSetupWizardState.h"
 #include "game/UvJitterScratch.h"
 #include "game/ScorecardContext.h"
 #include "game/ActorCode7ExtraData.h"
@@ -104,7 +105,7 @@ s32 g_pickedActorsSettled;
 u8 lbl_8029C10C[0x4];
 JpTitleState *g_jpTitleState;
 u8 lbl_8029C104[0x4];
-void *g_vsSetupState;
+VsSetupWizard *g_vsSetupState;
 u8 lbl_8029C0FC[0x4];
 THPPlayer *g_thpPlayer;
 u8 lbl_8029C0F4[0x4];

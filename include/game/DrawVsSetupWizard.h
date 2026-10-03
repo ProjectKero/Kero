@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void DrawVsSetupWizard(u8 *w);
+struct VsSetupWizard;
+
+void DrawVsSetupWizard(struct VsSetupWizard *wizard);
 
 #endif

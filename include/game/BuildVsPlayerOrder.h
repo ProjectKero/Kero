@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void BuildVsPlayerOrder(void *wizard);
+struct VsSetupWizard;
+
+void BuildVsPlayerOrder(struct VsSetupWizard *wizard);
 
 #endif

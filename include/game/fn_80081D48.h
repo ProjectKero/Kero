@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void ResetVsWizardItemScales(void *wizard, s32 playerIndex);
+struct VsSetupWizard;
+
+void ResetVsWizardItemScales(struct VsSetupWizard *wizard, s32 playerIndex);
 
 #endif

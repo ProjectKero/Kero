@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-s32 StickToPhantomDpad(void *wizard, s32 slot);
+struct VsSetupWizard;
+
+s32 StickToPhantomDpad(struct VsSetupWizard *wizard, s32 slot);
 
 #endif

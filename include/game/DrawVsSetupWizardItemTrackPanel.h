@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void DrawVsSetupWizardItemTrackPanel(u8 *w);
+struct VsSetupWizard;
+
+void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
 
 #endif
