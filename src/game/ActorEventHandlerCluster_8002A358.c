@@ -176,7 +176,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
 void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
     extern u8 g_strokePlaySelected;
     s32 flag;
-    u8 soundByte;
+    u8 controllerType;
 
     g_strokePlaySelected = (u8) ((s32 *) stack)[-1];
     g_levelTransitionParams.flags = 1;
@@ -246,65 +246,37 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
     }
 
     {
-        s32 activeOffset = (flag ^ 1) * 0x24;
-        s32 stateId = 0x1D;
-        u8 *base = (u8 *) &g_levelTransitionParams;
-        s32 one;
-        void *saveSlot;
-        u8 *p4;
-        u8 *p6;
-        u8 *pC;
-        s32 negOne;
-        u8 *active;
-        s32 clearOffset;
-        s32 five;
-        s32 zero;
+        /* players[flag ^ 1] is the computer opponent, players[flag] the
+         * player on pad 0. */
+        g_pendingStageIndex = 0x1D;
+        g_levelTransitionParams.players[flag ^ 1].id = 1;
+        g_levelTransitionParams.players[flag ^ 1].field2 = 1;
+        g_levelTransitionParams.players[flag ^ 1].padSlot = -1;
+        g_levelTransitionParams.players[flag ^ 1].stockedItems[0] = 1;
+        g_levelTransitionParams.players[flag ^ 1].stockedItems[1] = 5;
+        g_levelTransitionParams.players[flag].id = 0;
+        g_levelTransitionParams.players[flag].field2 = 0;
+        g_levelTransitionParams.players[flag].padSlot = 0;
 
-        g_pendingStageIndex = stateId;
-        one = 1; /* reused below both as the "active" per-player flag value
-                   * and as GAME_STATE_LOGO (1) for g_nextGameStateIndex -
-                   * retail keeps this literal live in one register across
-                   * the whole tail, confirmed via disasm (same register
-                   * reused at both the flag stores and the final
-                   * g_nextGameStateIndex store). */
-        saveSlot = g_currentSaveSlot;
-        p4 = (u8 *) ((u32) base + 4);
-        p6 = base + 6;
-        p4[activeOffset] = (u8) one;
-        pC = base + 0xC;
-        negOne = -1;
-        active = base + activeOffset;
-        p6[activeOffset] = (u8) one;
-        clearOffset = flag * 0x24;
-        pC[activeOffset] = (u8) negOne;
-        five = 5;
-        active[7] = (u8) one;
-        active[8] = (u8) five;
-        zero = 0;
+        g_levelTransitionParams.players[1].unk1 = 0;
+        g_levelTransitionParams.players[0].unk1 = 0;
+        g_levelTransitionParams.players[1].unk9 = 0;
+        g_levelTransitionParams.players[0].unk9 = 0;
+        g_levelTransitionParams.players[1].score = 0;
+        g_levelTransitionParams.players[0].score = 0;
+        g_levelTransitionParams.rank[3] = -1;
+        g_levelTransitionParams.rank[2] = -1;
+        g_levelTransitionParams.rank[1] = -1;
+        g_levelTransitionParams.rank[0] = -1;
+        g_levelTransitionParams.courseIndex = 0x1D; /* the tutorial course */
+        g_levelTransitionParams.exitReason = 7;
 
-        p4[clearOffset] = (u8) zero;
-        p6[clearOffset] = (u8) zero;
-        pC[clearOffset] = (u8) zero;
+        controllerType = g_currentSaveSlot->controllerType;
+        g_levelTransitionParams.players[1].fieldA = controllerType;
+        g_levelTransitionParams.players[0].fieldA = controllerType;
+        g_currentSaveSlot->courseHole = 0;
 
-        base[0x29] = (u8) zero;
-        base[0x5] = (u8) zero;
-        base[0x31] = (u8) zero;
-        base[0xD] = (u8) zero;
-        *(s32 *) (base + 0x34) = zero;
-        *(s32 *) (base + 0x10) = zero;
-        base[0xAB] = (u8) negOne;
-        base[0xAA] = (u8) negOne;
-        base[0xA9] = (u8) negOne;
-        base[0xA8] = (u8) negOne;
-        base[0x1] = (u8) stateId;
-        base[0x0] = 7;
-
-        soundByte = *((u8 *) saveSlot + 0xC8);
-        base[0x32] = soundByte;
-        base[0xE] = soundByte;
-        *((u8 *) saveSlot + 0x41) = (u8) zero;
-
-        g_nextGameStateIndex = (s16) one;
+        g_nextGameStateIndex = GAME_STATE_LOGO;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     }
 }
