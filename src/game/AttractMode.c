@@ -2139,7 +2139,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80097E0C
  * @note Size: 0x20C
- * @note Match: 92.85% (fuzzy)
+ * @note Match: 95.31% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `exit` - a near-verbatim
  * sibling of game/LevelStateExit.c's ExitLevelState, confirmed via
@@ -2184,7 +2184,6 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
  */
 void ExitLevelStateAttractMode(void) {
     u8 *ctx = (u8 *) g_levelData;
-    u8 *dst;
     s32 count;
     s32 j;
 
@@ -2200,48 +2199,44 @@ void ExitLevelStateAttractMode(void) {
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x9C) = 0;
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98) = 0;
 
-    dst = (u8 *) &g_levelTransitionParams;
     for (j = 0; j < (s32) ctx[0xC]; j++) {
-        PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
+        PlayerState *player = &((LevelData *) ctx)->playerStates[j];
 
-        *(s32 *) (dst + 0x10) = player->field0x7C;
-        *(f32 *) (dst + 0x18) = *(f32 *) ((u8 *) player + 0xA4);
-        *(f32 *) (dst + 0x1C) = *(f32 *) ((u8 *) player + 0xA8);
-        *(s16 *) (dst + 0x20) = *(s16 *) ((u8 *) player + 0xAC);
-        *(s16 *) (dst + 0x22) = *(s16 *) ((u8 *) player + 0xAE);
-        *(s16 *) (dst + 0x24) = *(s16 *) ((u8 *) player + 0xB0);
-
-        dst += 0x24;
+        g_levelTransitionParams.players[j].score = player->score;
+        g_levelTransitionParams.players[j].floatA = player->field90;
+        g_levelTransitionParams.players[j].floatB = player->field94;
+        g_levelTransitionParams.players[j].shortA = player->field98;
+        g_levelTransitionParams.players[j].shortB = player->field9A;
+        g_levelTransitionParams.players[j].shortC = player->field9C;
     }
 
     {
         u8 *rankOut;
         s32 *timeOut;
 
-        count = 0;
-        for (j = 0; j < (s32) ctx[0xD]; j++) {
-            u8 finisherPlayerIndex = ctx[0x10 + j];
-            PlayerRecord *player = (PlayerRecord *) (ctx + (s32) finisherPlayerIndex * 0xA0);
+        rankOut = (u8 *) &g_levelTransitionParams;
+        timeOut = (s32 *) &g_levelTransitionParams;
+        for (count = 0; count < (s32) ctx[0xD]; count++) {
+            PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0x10 + count]];
 
-            ((u8 *) &g_levelTransitionParams)[0xA8 + count] = player->field0x17;
-            *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98 + count * 4) = player->field0x7C;
-            count += 1;
+            rankOut[0xA8] = player->rank;
+            rankOut += 1;
+            *(s32 *) ((u8 *) timeOut + 0x98) = player->score;
+            timeOut = (s32 *) ((u8 *) timeOut + 4);
         }
 
         rankOut = (u8 *) &g_levelTransitionParams + count;
         timeOut = (s32 *) ((u8 *) &g_levelTransitionParams + count * 4);
         for (; count < (s32) ctx[0xC]; count++) {
-            /* Real disasm quirk, kept faithful (same idiom
-             * game/LevelStateExit.c's own equivalent loop documents): this
-             * inner loop re-reads PlayerRecord[0]'s own +0x16/+0x17/+0x7C
-             * on every retry rather than advancing to the next player. */
-            PlayerRecord *player0 = (PlayerRecord *) ctx;
+            /* Retail checks player 0 on every pass instead of advancing
+             * through the players. */
+            PlayerState *player0 = &((LevelData *) ctx)->playerStates[0];
             s32 k;
 
             for (k = 0; k < (s32) ctx[0xC]; k++) {
-                if (player0->field0x16 == 0) {
-                    rankOut[0xA8] = player0->field0x17;
-                    *(s32 *) ((u8 *) timeOut + 0x98) = player0->field0x7C;
+                if (player0->finished == 0) {
+                    rankOut[0xA8] = player0->rank;
+                    *(s32 *) ((u8 *) timeOut + 0x98) = player0->score;
                     break;
                 }
             }

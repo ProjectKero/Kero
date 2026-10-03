@@ -5093,7 +5093,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8000CDA8
  * @note Size: 0x2A8
- * @note Match: 94.05% (fuzzy)
+ * @note Match: 94.49% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `exit`, called with no live arguments
  * read (matches the sibling `InitLevelState`'s own `void` signature).
@@ -5170,7 +5170,6 @@ void UpdateLevelState(s32 elapsedFrames) {
  */
 void ExitLevelState(void) {
     u8 *ctx = (u8 *) g_levelData;
-    LevelTransitionPlayerRecord *out;
     s32 count;
     s32 j;
 
@@ -5186,9 +5185,9 @@ void ExitLevelState(void) {
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x9C) = 0;
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98) = 0;
 
-    out = g_levelTransitionParams.players;
     for (j = 0; j < (s32) ctx[0xC]; j++) {
         PlayerState *player = &((LevelData *) ctx)->playerStates[j];
+        LevelTransitionPlayerRecord *out = &g_levelTransitionParams.players[j];
 
         out->score = player->score;
         out->floatA = player->field90;
@@ -5201,7 +5200,6 @@ void ExitLevelState(void) {
         out->throwOutcomeCode[2] = player->throwOutcomeCode[2];
         out->throwOutcomeCode[3] = player->throwOutcomeCode[3];
         out->throwOutcomeCode[4] = player->throwOutcomeCode[4];
-        out++;
     }
 
     if (g_levelTransitionParams.exitReason == 7) {
