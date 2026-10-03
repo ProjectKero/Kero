@@ -837,14 +837,9 @@ game/GetSceneTextureId.c:
 game/fn_8005A3CC.c:
 	.text       start:0x8005A3CC end:0x8005A46C
 
-game/TickActorCode1E.c:
-	.text       start:0x8005A46C end:0x8005AC10
-
-game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
-	.text       start:0x8005AC10 end:0x8005AC24
-
-game/InitActorCode1E.c:
-	.text       start:0x8005AC24 end:0x8005ACE4
+game/ActorCode1E.c:
+	.text       start:0x8005A46C end:0x8005ACE4
+	.sdata2     start:0x8029DB10 end:0x8029DB58
 
 game/AppendTimedEventCluster_8005ACE4.c:
 	.text       start:0x8005ACE4 end:0x8005ADB8

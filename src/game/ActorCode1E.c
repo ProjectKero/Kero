@@ -32,15 +32,20 @@
 #include "game/TimedEventPhaseLogs.h"
 #include "game/UnitAxes.h"
 #include "game/BindActorEventRecord.h"
+#include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
+#include "game/ActorCode.h"
+#include "game/InitActorCode1E.h"
+#include "game/RenderSlotFlags.h"
+#include "game/AllocChildActorWithShapeRecordBuffer.h"
 
 
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 97.66% (fuzzy)
+ * @note Match: 97.64% (fuzzy)
  *
  * Tick of a code 0x1E actor (InitActorCode1E), a launcher with a state machine
- * over the phase logs. 0: after a rest of lbl_8029DB10 seconds it takes hold
+ * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
  * of the level's player when the player is within lbl_8029BD18 of it on the
  * ground plane and just above it (the player is moved onto it, event 1 and the
  * first log run), state 1. 1: waits the first duration, then plays the second
@@ -48,9 +53,9 @@
  * either replays the second log (tracker still running) or plays the third log
  * and lets the tracker's event and the sound go, moving to 3 and running the
  * state machine again. 3: waits the third duration then event 3, the fourth
- * log and 4; before that, at lbl_8029DB28 seconds with the player held, the
+ * log and 4; before that, at 0.73333335f seconds with the player held, the
  * player is shot out at a random speed and yaw (its launch direction is set,
- * ResetWalkerForLaunch) and event 2 runs. 4: rests lbl_8029DB10 seconds. 5:
+ * ResetWalkerForLaunch) and event 2 runs. 4: rests 1.0f seconds. 5:
  * plays the fourth log, puts the actor back at its home and goes to 0.
  *
  * NonMatching: the same instructions as retail but for one copy of the actor
@@ -65,7 +70,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
         case 0: {
             Actor *player;
 
-            if (extra->timer < lbl_8029DB10) {
+            if (extra->timer < 1.0f) {
                 extra->timer = extra->timer + tick->dt;
                 return;
             }
@@ -75,7 +80,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                 f32 dz = actor->pos.z - player->pos.z;
 
                 if (dz * dz + dx * dx <= lbl_8029BD18 * lbl_8029BD18
-                    && player->pos.y < lbl_8029DB14 + (lbl_8029DB18 + extra->home.y)
+                    && player->pos.y < 1.4f + (2.0f + extra->home.y)
                     && !(((CarriedExtraData *) player->extraData)->flags & 0x80)) {
                     s32 i;
 
@@ -84,7 +89,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                     extra->playerY = player->pos.y;
                     player->pos = extra->owner->pos;
                     extra->flags |= 1;
-                    extra->timer = kActorExtraDataDefaultZero;
+                    extra->timer = 0.0f;
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                         StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
                     }
@@ -94,8 +99,8 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                                                 g_timedEventPhaseLogs.times0[i]);
                     }
                     SetActorExtraDataShortField0x28(extra->child, 1);
-                    PlaySfxAtPositionB(0xF5, &actor->pos, lbl_8029DB20);
-                    extra->timer = kActorExtraDataDefaultZero;
+                    PlaySfxAtPositionB(0xF5, &actor->pos, 100.0f);
+                    extra->timer = 0.0f;
                     extra->state = 1;
                     return;
                 }
@@ -107,7 +112,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
 
             extra->timer = extra->timer + tick->dt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[0]) {
-                extra->timer = kActorExtraDataDefaultZero;
+                extra->timer = 0.0f;
                 extra->state = 2;
                 fn_8002F588(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
@@ -117,7 +122,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                 SetActorExtraDataShortField0x28(extra->child, 1);
                 StartStepTracker(&g_timedEventPhaseLog, 0);
                 extra->flags |= 2;
-                extra->sfx = SpawnSfxEmitterActor(0xF6, actor, lbl_8029DB24);
+                extra->sfx = SpawnSfxEmitterActor(0xF6, actor, 20.0f);
                 return;
             }
             break;
@@ -129,7 +134,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
             extra->timer = extra->timer + tick->dt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[1]) {
                 if (extra->flags & 2) {
-                    extra->timer = kActorExtraDataDefaultZero;
+                    extra->timer = 0.0f;
                     fn_8002F588(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
                         AppendActorHistoryEntry(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, 0,
@@ -159,7 +164,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                     extra->sfx = NULL;
                 }
                 advanced = TRUE;
-                extra->timer = kActorExtraDataDefaultZero;
+                extra->timer = 0.0f;
                 extra->state = 3;
             } else {
             trackTracker:
@@ -187,7 +192,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                     StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
                 }
                 ResetStepTracker(&g_timedEventPhaseLog);
-                extra->timer = kActorExtraDataDefaultZero;
+                extra->timer = 0.0f;
                 extra->startY = actor->pos.y;
                 fn_8002F588(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
@@ -198,7 +203,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                 extra->state = 4;
                 return;
             }
-            if ((extra->flags & 1) && extra->timer >= lbl_8029DB28) {
+            if ((extra->flags & 1) && extra->timer >= 0.73333335f) {
                 Actor *player = extra->carried;
                 CarriedPart *part = ((CarriedExtraData0x110 *) player->extraData)->part;
                 PlainMtx44 yawMtx;
@@ -210,9 +215,9 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                 s32 jitter;
 
                 player->pos = actor->pos;
-                extra->carried->pos.y = extra->carried->pos.y + lbl_8029DB2C;
+                extra->carried->pos.y = extra->carried->pos.y + 3.86f;
                 launchDir = g_unitAxes[2];
-                reach = CalcProjectileSpeed(lbl_8029DB30 * lbl_8029BD18, lbl_8029DB34, part->unk10);
+                reach = CalcProjectileSpeed(1.2f * lbl_8029BD18, -45.0f, part->unk10);
                 spread = extra->maxSpeed - reach;
                 random = MTRandomFloat();
                 speed = reach + Fmodf(random, spread);
@@ -220,13 +225,13 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                 if (MTRandomSmall() & 1) {
                     jitter *= -1;
                 }
-                RotYToMtx44(yawMtx.m, lbl_8029DB38 * (jitter + extra->launchYaw) / lbl_8029DB3C);
+                RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
                 RotatePoint(&launchDir, &launchDir, yawMtx.m);
                 part->dropPoint = launchDir;
-                ResetWalkerForLaunch(extra->carried, 0, speed, lbl_8029DB40);
+                ResetWalkerForLaunch(extra->carried, 0, speed, -0.7853982f);
                 extra->carried = NULL;
                 extra->flags &= ~1;
-                PlaySfxAtPositionB(0xF7, &actor->pos, lbl_8029DB20);
+                PlaySfxAtPositionB(0xF7, &actor->pos, 100.0f);
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
                     return;
@@ -236,8 +241,8 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
         }
         case 4:
             extra->timer = extra->timer + tick->dt;
-            if (extra->timer >= lbl_8029DB10) {
-                extra->timer = kActorExtraDataDefaultZero;
+            if (extra->timer >= 1.0f) {
+                extra->timer = 0.0f;
                 extra->state = 5;
                 return;
             }
@@ -251,7 +256,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                                         g_timedEventPhaseLogs.times3[i]);
             }
             SetActorExtraDataShortField0x28(extra->child, -1);
-            extra->timer = kActorExtraDataDefaultZero;
+            extra->timer = 0.0f;
             extra->flags = 0;
             actor->pos = extra->home;
             extra->state = 0;
@@ -260,4 +265,55 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
         }
         return;
     }
+}
+
+/**
+ * @note Address: 0x8005AC10
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Writes 2 s16 fields (+0x38/+0x3A) and 1 f32 field (+0x50) into the
+ * actor's own extra-data buffer. Reached only through
+ * g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002E2AC.c's
+ * merged OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50 half, which forwards 3 raw
+ * argSlots values plus a trailing float - real field meaning
+ * unconfirmed beyond offsets/widths.
+ */
+void SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s32 a, s32 b, f32 c) {
+    void *extraData = ((Actor *) actor)->extraData;
+    *(s16 *) ((u8 *) extraData + 0x38) = a;
+    *(s16 *) ((u8 *) extraData + 0x3A) = b;
+    *(f32 *) ((u8 *) extraData + 0x50) = c;
+}
+
+/**
+ * @note Address: 0x8005AC24
+ * @note Size: 0xC0
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets `ctx` up as a code 0x1E launcher (ActorCode1EExtraData): the actor
+ * that records its phase logs, the actor itself and its position as home,
+ * state 5 (TickActorCode1E puts it at rest), a yaw spread of 0x1E degrees and
+ * a launch speed ceiling of 5.5. When ctx has flag 0x10000000 the grab radius
+ * lbl_8029BD18 is scaled by its X scale. Returns ctx.
+ */
+Actor *InitActorCode1E(Actor *ctx) {
+    ActorCode1EExtraData *extra;
+
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_1E);
+    extra = ctx->extraData;
+    extra->child = AllocChildActorWithShapeRecordBuffer(ctx);
+    extra->owner = ctx;
+    extra->home = extra->owner->pos;
+    extra->flags = 0;
+    extra->state = 5;
+    extra->timer = 0.0f;
+    extra->launchYaw = 0;
+    extra->yawSpread = 0x1E;
+    extra->maxSpeed = 5.5f;
+    if (ctx->flags & 0x10000000) {
+        lbl_8029BD18 *= ctx->scale.x;
+    }
+    ctx->flags |= 0x20;
+    return ctx;
 }
