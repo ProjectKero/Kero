@@ -64,7 +64,7 @@ extern Color4f kSaveScreenFadeColorEnd;
 extern Color4f kFadeColorBlackOpaqueVsArena;
 extern Color4f kFadeColorBlackTransparentVsArena;
 
-/* Champion mode's fade colors (.data, game/GameStates_3.c):
+/* Champion mode's fade colors (.data, game/ChampionLevel.c):
  * {0,0,0,0.3} fading to transparent black. */
 extern Color4f lbl_80164850;
 extern Color4f lbl_80164860;

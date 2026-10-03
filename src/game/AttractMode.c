@@ -1695,7 +1695,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
 
 /* Attract Mode's own 10-entry per-state substate dispatch table
  * (.data:0x8016E77C, size 0x28 = 10 * 4), keyed by g_levelData[0] exactly
- * like Champion mode's own `lbl_80164760+0x14` table - but a SEPARATE,
+ * like Champion mode's own `g_championStateHandlers` table - but a SEPARATE,
  * smaller table, and a SIMPLER call shape: confirmed via ground-truth
  * disasm that every entry is called with just `(ctx, activePad, dt)` (2
  * GPRs + 1 float register, activePad NULL when no pad slot is assigned) -
@@ -1793,7 +1793,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * 2) The per-state dispatch goes through Attract Mode's OWN, separate,
  *    smaller table (`lbl_8016E77C`, 10 entries, see the typedef comment
  *    above) with a simpler 3-arg call shape - not champion's
- *    `lbl_80164760+0x14` table.
+ *    `g_championStateHandlers` table.
  *
  * 3) A universal "any button exits" check, run for ALL 4 pad slots (not
  *    just the active player) every single elapsed frame, independent of

@@ -7,6 +7,7 @@
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildRotationMatrices.h"
+#include "game/ChampionLevelState.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DvdReadMode.h"
 #include "game/GameState.h"
@@ -29,7 +30,6 @@
 #include "game/StopAmbientTrack.h"
 
 
-extern u8 lbl_80164760[];   /* the voice bank each character uses */
 
 /**
  * @note Address: 0x800A0CBC
@@ -112,7 +112,7 @@ void *LoadLevelThread(void *arg) {
     }
 
     for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
-        s32 bank = lbl_80164760[g_levelTransitionParams.players[i].id];
+        s32 bank = g_characterVoiceBanks[g_levelTransitionParams.players[i].id];
 
         if (FindAmbientTrackChannel(g_sfxBanks[bank].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, bank);

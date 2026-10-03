@@ -58,6 +58,13 @@
 #include "game/game.h"
 #include "game/SetSlotOption.h"
 #include "game/MessageChannelParams.h"
+#include "game/AimReactionTable.h"
+#include "game/ChampionLevelState.h"
+#include "game/ChampionResultsBanner.h"
+#include "game/Nop_80006238.h"
+#include "game/PadTriggerPopup.h"
+#include "game/UpdateChampionResultsBannerSequencer.h"
+#include "game/UpdateSuddenDeathThrowResult.h"
 #include "game/DrawEngineFlush.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/TransformPoints.h"
@@ -320,7 +327,6 @@ extern CharacterStats lbl_80168BE8[20];
  * own established 4-arg EvaluateCurveChannel(table, kind, out2, param) call, same
  * literal `6` "kind"). */
 
-extern u32 lbl_80164824[3]; /* see game/GameStates_3.c's own declaration */
 
 
 
@@ -436,18 +442,76 @@ extern u32 lbl_80164824[3]; /* see game/GameStates_3.c's own declaration */
  * fade/alpha multiplier applied to a base RGBA color at ctx+0x440) by
  * this same {255.0, 255.0} pair before the quantized byte store. */
 
-
-
-
-
-/* Per-champion-state "tick" handler dispatched through lbl_80164760+0x14,
+/* Per-champion-state "tick" handler dispatched through g_championStateHandlers,
  * indexed by the current state byte (g_levelData[0]) - confirmed via the
  * `lwzx`+`mtctr`+`bctrl` sequence and its exact 4-argument shape (ctx, the
  * active player's PadSlot* or NULL, the table pointer ITSELF as a 3rd
  * argument - unusual but matches the raw disasm exactly, not an m2c
- * artifact -, and the shared per-frame dt). Real handler bodies not yet
- * ported (still all-`fn_` placeholders in the table). */
+ * artifact -, and the shared per-frame dt). Several handlers take fewer
+ * arguments (UpdateSuddenDeathThrowResult is also called directly with
+ * three), which is why the table itself stays void *. */
 typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
+
+u32 gap_05_80164758_data[2] = {
+    0x00000000, 0x00000000,
+};
+
+u8 g_characterVoiceBanks[20] = {
+    0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E, 0x0E, 0x0C,
+    0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F, 0x0F, 0x12, 0x16, 0x17,
+};
+
+void *g_championStateHandlers[12] = {
+    (void*)SetupLevelStateTurn,
+    (void*)UpdateChampionAimPhase,
+    (void*)UpdateChampionPowerPhase,
+    (void*)UpdateChampionSwingPhase,
+    (void*)AdvanceChampionTurn,
+    (void*)UpdateChampionDialogPhase,
+    (void*)fn_80008A8C,
+    (void*)UpdateSuddenDeathThrowResult,
+    (void*)UpdateChampionResultsBannerSequencer,
+    (void*)TeardownChampionTexBindingCache,
+    (void*)UpdateChampionResultsTransitionPhase,
+    (void*)UpdateChampionCompletionPhase,
+};
+
+u16 lbl_801647A4[16] = {
+    0x0140, 0x0140, 0x0140, 0x0141, 0x0140, 0x0142, 0x0140, 0x0143,
+    0x0140, 0x0140, 0x0141, 0x0140, 0x0140, 0x0140, 0x0140, 0x0000,
+};
+
+TexturedRect lbl_801647C4[6] = {
+    { 0x00CC, 0x00C4, 0x010C, 0x00F4, 0x0000, 0x0000, 0x1000, 0x1800 },
+    { 0x010C, 0x00C4, 0x0197, 0x00F4, 0x1000, 0x0000, 0x1200, 0x1800 },
+    { 0x0197, 0x00C4, 0x01AF, 0x00F4, 0x1200, 0x0000, 0x1800, 0x1800 },
+    { 0x00CC, 0x00C4, 0x010C, 0x00F4, 0x1800, 0x0000, 0x2800, 0x1800 },
+    { 0x010C, 0x00C4, 0x0197, 0x00F4, 0x2800, 0x0000, 0x2A00, 0x1800 },
+    { 0x0197, 0x00C4, 0x01AF, 0x00F4, 0x2A00, 0x0000, 0x3000, 0x1800 },
+};
+
+u8 lbl_80164824[12] = {
+    0x00, 0x00, 0x01, 0x02, 0x00, 0x03, 0x04, 0x05, 0x00, 0x00, 0x00, 0x00,
+};
+
+u32 lbl_80164830[8] = {
+    0xffffffff, 0x0000ffff, 0xff0000ff, 0x00ff00ff, 0xfa6640ff, 0x80e6f5ff,
+    0xf0f080ff, 0xe880f0ff,
+};
+
+Color4f lbl_80164850 = {0.0f, 0.0f, 0.0f, 0.3f};
+
+Color4f lbl_80164860 = {0.0f, 0.0f, 0.0f, 0.0f};
+
+/**
+ * @note Address: 0x80006238
+ * @note Size: 0x4
+ *
+ * The init/update/exit target of g_gameStates' sentinel entry
+ * (GAME_STATE_COUNT, see include/game/GameState.h) - all three slots.
+ */
+void Nop_80006238(void) {
+}
 
 /**
  * @note Address: 0x8000623C
@@ -1984,7 +2048,7 @@ void SetLevelSubState(s32 newState) {
  * @note Match: 100% (fuzzy)
  *
  * `LevelSubStateFn table[11]` (game/LevelStateUpdate.c's own `table` at
- * `lbl_80164760+0x14`, indexed directly by `g_levelData[0]`) - reached
+ * `g_championStateHandlers`, indexed directly by `g_levelData[0]`) - reached
  * purely through that data table's indirect `bctrl` dispatch, no direct
  * `bl` caller. Real signature is `LevelSubStateFn`
  * (`s32 (*)(void*, PadSlot*, void*, f32)`, see game/LevelStateUpdate.c);
@@ -2054,7 +2118,7 @@ s32 UpdateChampionCompletionPhase(void *arg0, PadSlot *pad, void *table, f32 dt)
  * @note Size: 0x3A8
  * @note Match: 90.66% (fuzzy)
  *
- * `lbl_80164760+0x14`'s own state 10 - Champion mode's real "round/course
+ * `g_championStateHandlers`'s own state 10 - Champion mode's real "round/course
  * results transition" state: a themed background-color fade-in followed
  * by a scripted keyframe move of the current scene's own active
  * actor (`*(g_scene+0xC)`, the same "active actor" field the
@@ -2222,7 +2286,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
             if (table != NULL) {
                 u8 group = ctx[0x2CE];
                 u8 sub = ctx[0x2CF];
-                u8 idx = ((u8 *) lbl_80164824)[group * 3 + sub];
+                u8 idx = lbl_80164824[group * 3 + sub];
                 void *entry = table[idx];
                 void *mgr44 = g_scene->eventRecords;
 
@@ -2306,7 +2370,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
  * @note Size: 0x1D0
  * @note Match: 100% (fuzzy)
  *
- * `lbl_80164760+0x14`'s own state 6 - Champion mode's OWN version of
+ * `g_championStateHandlers`'s own state 6 - Champion mode's OWN version of
  * game/UpdateAttractModeCameraPhase.c's own Attract Mode sibling (same overall shape: state 0
  * releases the active player's own held-child render flags then seeds
  * `ctx->778`/`77C`; state 1 waits for the active actor's own link- chain to
@@ -2411,7 +2475,7 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
  * @note Size: 0x1AC
  * @note Match: 100.00% (fuzzy)
  *
- * `lbl_80164760+0x14`'s own state 5 - Champion mode's per-turn UI-dialog
+ * `g_championStateHandlers`'s own state 5 - Champion mode's per-turn UI-dialog
  * setup/poll/teardown state (called `(ctx)`, no `pad`/`dt`). Same overall
  * shape as game/UpdateAttractModeDialogPhase.c's own Attract Mode sibling (`lbl_8016E77C[
  * 5]`), reusing several of the same callees.
@@ -2994,7 +3058,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
  * @note Size: 0x1E8
  * @note Match: 94.88% (fuzzy)
  *
- * `lbl_80164760+0x14`'s own state 4 - Champion mode's per-turn "advance
+ * `g_championStateHandlers`'s own state 4 - Champion mode's per-turn "advance
  * to next turn" gate (called `(ctx, pad)`, no `dt`).
  *
  * Computes a combined pad-event mask: with a real active pad, just its
@@ -3094,7 +3158,7 @@ s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
  * @note Size: 0xA00
  * @note Match: 92.62% (fuzzy)
  *
- * `lbl_80164760+0x14`'s own state 3 - Champion mode's real "SWING" phase,
+ * `g_championStateHandlers`'s own state 3 - Champion mode's real "SWING" phase,
  * called through the same `LevelSubStateFn` shape as every sibling slot in
  * this table (`(ctx, pad, table, dt)`, see game/LevelStateUpdate.c's own
  * typedef) - `pad`/`table` are genuinely dead here (never touched by the
@@ -3148,8 +3212,8 @@ s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
  * bit; 0x400/shake-ease 0x02000000 bit gated by a real `fabsf()` compile
  * m2c can't decode, `ps_abs`).
  *
- * The 31-way switch on `anim->74->7A` (jump table `jumptable_80164908`,
- * game/GameStates_3.c) is - case-grouping, target
+ * The 31-way switch on `anim->74->7A` (jump table at 0x80164908) is -
+ * case-grouping, target
  * offsets, and callees - a byte-for-byte structural TWIN of
  * game/DispatchAttractModeAimReaction.c's own internal switch (same 5-way group at
  * `0x858`/cases 8,10,20,21,25; same 4-way group at `0x8E0`/cases
@@ -3170,10 +3234,7 @@ s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
  * analogous case does not touch - both differences cross-checked directly
  * against ground-truth disasm, not guessed.
  *
- * Confirmed via m2c (build/GKREB2/asm/auto_01_800086E4_text.s, run
- * together with the jump table's own object,
- * build/GKREB2/asm/game/GameStates_3.s, to resolve the
- * `bctr` jump-table cross-object reference) plus full ground-truth disasm
+ * Confirmed via m2c plus full ground-truth disasm
  * cross-check of every M2C_ERROR spot (both `cror` combines, 1 fabsf gate,
  * 3 paired-single delta/ComputeDistance3D-shaped islands, the dot-product
  * fold, the cross-product axis block) and every callee whose real arg
@@ -3557,7 +3618,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
  * @note Size: 0x138
  * @note Match: 98.40% (fuzzy)
  *
- * `lbl_80164760+0x14`'s own state 2 - Champion mode's real "POWER" phase:
+ * `g_championStateHandlers`'s own state 2 - Champion mode's real "POWER" phase:
  * this is the state that arms the throw-power meter the user described
  * (a bar that auto-moves and is stopped by a button press). Called as
  * `(ctx, pad)` - no `dt` arg, unlike the Attract Mode `lbl_8016E77C`
@@ -3671,7 +3732,7 @@ s32 UpdateChampionPowerPhase(void *ctx_, PadSlot *pad) {
  * @note Size: 0xA34
  * @note Match: 94.86% (fuzzy)
  *
- * `lbl_80164760+0x14`'s own state 1 - Champion mode's real "AIM" phase:
+ * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
  * player steer the aim reticle before arming the meter (state 2,
  * `UpdateChampionPowerPhase`, game/UpdateChampionPowerPhase.c) and finally freezing it (state 3,
@@ -4736,15 +4797,6 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * callees remain as `fn_` extern placeholders (see the list above).
  * `PlayerRecord`'s `+0x91`/`+0x15`/`+0x16`/`+0x24` fields used above are
  * now added to that struct in `include/game/GameState.h`.
- *
- * UPDATED 2026-09-19: the `SetScreenFadeOverlayThresholds` call's
- * `colorStart`/`colorEnd` args were raw `lbl_80164760 + 0xF0`/`+ 0x100`
- * byte-pointer casts reaching past that symbol's own declared 0x44-byte
- * bound; those addresses are real separate .data objects
- * (`lbl_80164850`/`lbl_80164860`, each a confirmed `Color4f` -
- * same object game/StrokePlayLevelState.c's own `DismissLevelMessageOnStart` already
- * reaches). Referencing them by their real names closed 13 mismatches
- * (391->378 instruction mismatches via elfutil.py diff).
  */
 void UpdateLevelState(s32 elapsedFrames) {
     /* Real cross-TU type mismatch (see this file's own top comment on
@@ -4753,7 +4805,7 @@ void UpdateLevelState(s32 elapsedFrames) {
      * game/ShopMenuGrid.c already established - kept function-local rather
      * than mismatching SetupLevelStateTurn's own void* view above. */
     u8 *ctx = (u8 *) g_levelData;
-    LevelSubStateFn *table = (LevelSubStateFn *) (lbl_80164760 + 5);
+    LevelSubStateFn *table = (LevelSubStateFn *) g_championStateHandlers;
     s32 i;
 
     for (i = 0; i < elapsedFrames; i++) {

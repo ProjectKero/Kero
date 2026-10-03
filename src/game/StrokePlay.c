@@ -295,7 +295,7 @@ extern u8 lbl_8016E4BC[]; /* the SAME shared "per-kind claim/aim/resolve" 10-ent
  * which m2c's own raw output mis-renders as a different 4/5-arg call by
  * confusing the table-address computation for an extra argument register)
  * - NOT through its own separate table the way Attract Mode is, and NOT
- * through Champion's own `lbl_80164760+0x14` table either (game/
+ * through Champion's own `g_championStateHandlers` table either (game/
  * LevelStateUpdate.c). This is the SAME generic per-throw gameplay tick
  * used broadly across the game's frog-throwing minigame content - real
  * hole/stroke win-condition tracking, if it exists at all, is NOT inside

@@ -442,7 +442,7 @@ typedef enum GameStateIndex {
                                        * REAL POWER-BAR MECHANIC FOUND 2026-09-10 (in Champion mode's own per-turn
                                        * flow, not this Attract Mode cluster - confirmed via disasm + raw retail
                                        * DOL byte reads, not a guess): Champion mode's real per-turn dispatch table
-                                       * (`lbl_80164760+0x14`, see game/GameStates_3.c) has
+                                       * (`g_championStateHandlers`, see game/ChampionLevel.c) has
                                        * states 1->2->3 implementing exactly the mechanic the user described. State
                                        * 1 (`UpdateChampionAimPhase`, landed 2026-09-10, game/UpdateChampionAimPhase.c, 79.6% fuzzy
                                        * match) is the AIM phase - confirmed via full ground-truth disasm: resets

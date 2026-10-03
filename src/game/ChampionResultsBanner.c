@@ -32,7 +32,7 @@ extern u8 lbl_80173040[0x1F0]; /* real declaration, game/sweep_data/sweep_data_8
 extern u8 lbl_80173230[0x150]; /* real neighbor .data object immediately after lbl_80173040 (game/sweep_data/sweep_data_8016F3C0.c) - this function's own per-rank s16 whole/fraction pair lives at this object's own +0x108, see this file's own top comment */
 
 
-extern void *lbl_801661D0[30]; /* game/GameStates_3.c (rejoined out of the old sweep_data_80164714.c), 5 entries per language x 6 languages */
+extern void *lbl_801661D0[30]; /* game/ChampionDraw.c, 5 entries per language x 6 languages */
 
 
 
@@ -290,7 +290,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
  * @note Size: 0x114
  * @note Match: 91.38% (fuzzy)
  *
- * `lbl_80164760+0x14`'s own state 9 - Champion mode's per-turn "message
+ * `g_championStateHandlers`'s own state 9 - Champion mode's per-turn "message
  * texture cache teardown" state (called `(ctx)`, no `pad`/`dt`).
  *
  * State 0 (first call): allocates a fresh 0x68-byte cache-entry block
@@ -377,7 +377,7 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
  * @note Size: 0x2D4
  * @note Match: 72.56% (fuzzy)
  *
- * `lbl_80164760+0x14`'s own state 8 - Champion mode's real "results
+ * `g_championStateHandlers`'s own state 8 - Champion mode's real "results
  * banner" sequencer (called `(ctx, dt)`), dispatched via its own internal
  * 8-entry jump table (`jumptable_80173390`, already a landed data object
  * in game/sweep_data/sweep_data_8016F3C0.c) on `ctx->2`. `ctx->5EC`

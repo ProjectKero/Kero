@@ -12,8 +12,6 @@ typedef struct UvRectList {
     s32 count;
 } UvRectList;
 
-extern void *lbl_80164760[];
-extern u32 lbl_80164830[];
 extern u32 lbl_80164988[];
 /* [6 languages][5-byte row] byte table (the DrawScrollingNameBannerPair
  * `lbl_80166248[lang*5 + idx]` read) + 2 trailing pad bytes; kept 32 bytes so the

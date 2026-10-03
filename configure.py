@@ -660,7 +660,6 @@ config.libs = [
             Object(NonMatching, "game/sweep_data/sweep_data_8014CA00.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/sweep_data/sweep_data_8014CC08.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/GameStates_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_4.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/ActorTrails.c"),
@@ -1022,7 +1021,6 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/NopGameStateSentinel.c"),
             Object(NonMatching, "game/ChampionDraw.c"),
             Object(NonMatching, "game/ActorWalker.c"),
             Object(NonMatching, "game/ActorMovement.c"),
