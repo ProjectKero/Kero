@@ -535,90 +535,39 @@ static inline f32 UvV(s16 *uv) {
     return PS_PAIR_FIRST(PsLoadS16PairGQR6(&uv[1], 10));
 }
 
-/* The barycentric coordinates of `p` in the triangle (o, a, b) on the ground
- * plane, `wa` for a and `wb` for b (the one for o is the rest); FALSE when the
- * triangle is degenerate or faces the other way, or `p` is outside it. */
-static inline BOOL InsideTriangleXZ(Vec *o, Vec *a, Vec *b, Vec *p, f32 *wa, f32 *wb, f32 *wo) {
-    f32 ax = a->x - o->x;
-    f32 az = a->z - o->z;
-    f32 bx = b->x - o->x;
-    f32 bz = b->z - o->z;
-    f32 det = az * bx - ax * bz;
-    f32 inv;
-    f32 px;
-    f32 pz;
-
-    if (det < 1e-05f) {
-        return FALSE;
-    }
-    inv = 1.0f / det;
-    px = p->x - o->x;
-    pz = p->z - o->z;
-    *wb = inv * (az * px - ax * pz);
-    *wa = inv * (pz * bx - px * bz);
-    *wo = 1.0f - (*wa + *wb);
-    if (*wa < 0.0f || *wa > 1.0f || *wb < 0.0f || *wb > 1.0f || *wo < 0.0f
-        || *wo > 1.0f) {
-        return FALSE;
-    }
-    return TRUE;
-}
-
-/* How the position of the corner (pi, ti) changes with the texture coordinate
- * along its two edges to the corners (pj, tj) and (pk, tk): the sum of each
- * edge's position difference over its coordinate difference (an edge whose
- * coordinate does not change adds nothing). */
-static inline void CornerTangent(Vec *tangent, Vec *pi, f32 ti, Vec *pj, f32 tj, Vec *pk, f32 tk) {
-    Vec edge;
-    f32 dt = tj - ti;
+/* How position changes with the texture coordinate along the edge from
+ * (from, tFrom) to (to, tTo): the position difference over the coordinate
+ * difference, or nothing for an edge whose coordinate does not change.
+ * SetEdgeRate stores it in `rate`; AddEdgeRate adds it, working in `tmp`. */
+static inline void SetEdgeRate(Vec *rate, Vec *from, f32 tFrom, Vec *to, f32 tTo) {
+    f32 dt = tTo - tFrom;
 
     if (fabsf(dt) > 1e-05f) {
-        f32 inv = 1.0f / dt;
-
-        SubVec(&edge, pj, pi);
-        ScaleVec(tangent, &edge, inv);
+        SubScaleVec(rate, to, from, 1.0f / dt);
     } else {
-        tangent->x = 0.0f;
-        tangent->y = 0.0f;
-        tangent->z = 0.0f;
-    }
-    dt = tk - ti;
-    if (fabsf(dt) > 1e-05f) {
-        f32 inv = 1.0f / dt;
-
-        SubVec(&edge, pk, pi);
-        ScaleVec(&edge, &edge, inv);
-        AddVecInPlace(tangent, &edge);
+        rate->x = 0.0f;
+        rate->y = 0.0f;
+        rate->z = 0.0f;
     }
 }
 
-/* The velocity of the surface at a point with weights w0, w1, w2 over the
- * triangle whose corners are (p0, uv0), (p1, uv1) and (p2, uv2): the u
- * tangent there times link->scrollU plus the v tangent times link->scrollV. */
-static inline void TriangleScrollVelocity(Vec *out, ActorPairEffectExtraData *link, Vec *p0, s16 *uv0, f32 w0,
-                                          Vec *p1, s16 *uv1, f32 w1, Vec *p2, s16 *uv2, f32 w2) {
-    Vec uTan0;
-    Vec vTan0;
-    Vec uTan1;
-    Vec vTan1;
-    Vec uTan2;
-    Vec vTan2;
-    Vec sum;
+static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, f32 tFrom, Vec *to, f32 tTo) {
+    f32 dt = tTo - tFrom;
 
-    CornerTangent(&uTan0, p0, UvU(uv0), p1, UvU(uv1), p2, UvU(uv2));
-    CornerTangent(&vTan0, p0, UvV(uv0), p1, UvV(uv1), p2, UvV(uv2));
-    CornerTangent(&uTan1, p1, UvU(uv1), p0, UvU(uv0), p2, UvU(uv2));
-    CornerTangent(&vTan1, p1, UvV(uv1), p0, UvV(uv0), p2, UvV(uv2));
-    CornerTangent(&uTan2, p2, UvU(uv2), p0, UvU(uv0), p1, UvU(uv1));
-    CornerTangent(&vTan2, p2, UvV(uv2), p0, UvV(uv0), p1, UvV(uv1));
-    ScaleVec(out, &uTan0, w0);
-    ScaleVec(&sum, &vTan0, w0);
-    ScaleAddVec(&sum, &vTan1, w1, &sum);
-    ScaleAddVec(out, &uTan1, w1, out);
-    ScaleAddVec(out, &uTan2, w2, out);
-    ScaleAddVec(&sum, &vTan2, w2, &sum);
-    ScaleVec(out, out, link->scrollU);
-    ScaleAddVec(out, &sum, link->scrollV, out);
+    if (fabsf(dt) > 1e-05f) {
+        SubScaleVec(tmp, to, from, 1.0f / dt);
+        AddVecInPlace(rate, tmp);
+    }
+}
+
+/* The u and v tangents of the surface at the quad corner (p, uv), from its
+ * edges to its two neighbours on the quad, (pa, uva) and (pb, uvb). */
+static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *uv, Vec *pa, s16 *uva, Vec *pb,
+                                  s16 *uvb) {
+    SetEdgeRate(uTan, p, UvU(uv), pa, UvU(uva));
+    AddEdgeRate(uTan, tmp, p, UvU(uv), pb, UvU(uvb));
+    SetEdgeRate(vTan, p, UvV(uv), pb, UvV(uvb));
+    AddEdgeRate(vTan, tmp, p, UvV(uv), pa, UvV(uva));
 }
 
 #pragma always_inline reset
@@ -630,7 +579,7 @@ static inline void TriangleScrollVelocity(Vec *out, ActorPairEffectExtraData *li
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 61.05% (fuzzy)
+ * @note Match: 75.79% (fuzzy)
  *
  * How fast a texture-scrolling surface carries a point: `link` is the pair
  * link (ACTOR_CODE_18) of a node whose model has a scrolling texture, `quadIndex`
@@ -639,13 +588,12 @@ static inline void TriangleScrollVelocity(Vec *out, ActorPairEffectExtraData *li
  * split into the triangles (0, 1, 3) and (2, 3, 1) and the one `pos` is over
  * (its x and z) picked. At each of that triangle's corners the way position
  * changes with the texture coordinate u and with v is worked out from the
- * two edges there, and weighted by the barycentric coordinates of `pos` these
- * give the surface's tangent for u and for v at `pos`; `out` is the u one
- * times `link->scrollU` plus the v one times `link->scrollV`.
- *
- * NonMatching: written with the PsVec helpers, so the paired-single sequence
- * and the register use differ from retail's (which keeps the six corner
- * tangents on the stack and unrolls the edges).
+ * corner's edges to its two neighbours on the quad (not the triangle's other
+ * corners), and weighted by the barycentric coordinates of `pos` these give
+ * the surface's tangent for u and for v at `pos`; `out` is the u one times
+ * `link->scrollU` plus the v one times `link->scrollV`. In the first
+ * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
+ * the edge from 2 to 3 in place of its edge to 2.
  */
 s32 GetScrollSurfaceVelocity(Actor *node, ActorPairEffectExtraData *link, Vec *pos, s32 quadIndex, Vec *out) {
     Actor *model = g_actorTable[node->renderSlot + link->slotOffset - 1];
@@ -666,6 +614,15 @@ s32 GetScrollSurfaceVelocity(Actor *node, ActorPairEffectExtraData *link, Vec *p
     f32 w0;
     f32 w1;
     f32 w2;
+    Vec uTan0;
+    Vec vTan0;
+    Vec uTan1;
+    Vec vTan1;
+    Vec uTan2;
+    Vec vTan2;
+    Vec tmp;
+    f32 ax, az, bx, bz, det, inv, px, pz;
+    BOOL inside;
 
     if (model == NULL) {
         return 0;
@@ -689,13 +646,65 @@ s32 GetScrollSurfaceVelocity(Actor *node, ActorPairEffectExtraData *link, Vec *p
     uv2 = uvs[quad->uv2];
     uv3 = uvs[quad->uv3];
 
-    if (InsideTriangleXZ(p0, p1, p3, pos, &w1, &w2, &w0)) {
-        TriangleScrollVelocity(out, link, p0, uv0, w0, p1, uv1, w1, p3, uv3, w2);
-    } else if (InsideTriangleXZ(p2, p3, p1, pos, &w1, &w2, &w0)) {
-        TriangleScrollVelocity(out, link, p2, uv2, w0, p3, uv3, w1, p1, uv1, w2);
-    } else {
-        return 0;
+    ax = p1->x - p0->x;
+    az = p1->z - p0->z;
+    bx = p3->x - p0->x;
+    bz = p3->z - p0->z;
+    det = az * bx - ax * bz;
+    inside = FALSE;
+    if (!(det < 1e-05f)) {
+        inv = 1.0f / det;
+        px = pos->x - p0->x;
+        pz = pos->z - p0->z;
+        w2 = inv * (az * px - ax * pz);
+        w1 = inv * (pz * bx - px * bz);
+        w0 = 1.0f - (w1 + w2);
+        inside = !(w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f);
     }
+    if (!inside) {
+        ax = p3->x - p2->x;
+        az = p3->z - p2->z;
+        bx = p1->x - p2->x;
+        bz = p1->z - p2->z;
+        det = az * bx - ax * bz;
+        if (det < 1e-05f) {
+            return 0;
+        }
+        inv = 1.0f / det;
+        px = pos->x - p2->x;
+        pz = pos->z - p2->z;
+        w2 = inv * (az * px - ax * pz);
+        w1 = inv * (pz * bx - px * bz);
+        w0 = 1.0f - (w1 + w2);
+        if (w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f) {
+            return 0;
+        }
+        CornerTangents(&uTan0, &vTan0, &tmp, p2, uv2, p1, uv1, p3, uv3);
+        CornerTangents(&uTan1, &vTan1, &tmp, p3, uv3, p0, uv0, p2, uv2);
+        CornerTangents(&uTan2, &vTan2, &tmp, p1, uv1, p2, uv2, p0, uv0);
+    } else {
+        CornerTangents(&uTan0, &vTan0, &tmp, p0, uv0, p3, uv3, p1, uv1);
+        if (uv1[0] == uv2[0] && uv1[1] == uv2[1]) {
+            /* p1 and p2 share a texture coordinate: take p1's edge along
+             * the seam from p2 to p3 instead. */
+            SetEdgeRate(&uTan1, p2, UvU(uv2), p3, UvU(uv3));
+            AddEdgeRate(&uTan1, &tmp, p1, UvU(uv1), p0, UvU(uv0));
+            SetEdgeRate(&vTan1, p1, UvV(uv1), p0, UvV(uv0));
+            AddEdgeRate(&vTan1, &tmp, p2, UvV(uv2), p3, UvV(uv3));
+        } else {
+            CornerTangents(&uTan1, &vTan1, &tmp, p1, uv1, p2, uv2, p0, uv0);
+        }
+        CornerTangents(&uTan2, &vTan2, &tmp, p3, uv3, p0, uv0, p2, uv2);
+    }
+
+    ScaleVec(out, &uTan0, w0);
+    ScaleVec(&tmp, &vTan0, w0);
+    ScaleAddVec(&tmp, &vTan1, w1, &tmp);
+    ScaleAddVec(out, &uTan1, w1, out);
+    ScaleAddVec(out, &uTan2, w2, out);
+    ScaleAddVec(&tmp, &vTan2, w2, &tmp);
+    ScaleVec(out, out, link->scrollU);
+    ScaleAddVec(out, &tmp, link->scrollV, out);
     return 1;
 }
 
