@@ -38,7 +38,7 @@ typedef struct ParsedBlobHeader {
     s32 attachPointCount;        /* 0x08 - copy of the raw blob's own attach point count (blob+0x28) */
     AttachPoint *attachPoints;     /* 0x0C - recordTable + recordCount, only set if attachPointCount != 0 */
     AnimSkeleton skeletons[2];      /* 0x10 - [0] is the key table's skeleton, copied by
-                                     * AllocRenderSlotFromKey; SwitchAnimChannel picks [1]
+                                     * AllocActorFromKey; SwitchAnimChannel picks [1]
                                      * for channel indices >= 0x8000 */
     void *skeletonData[2];          /* 0x50 - the data skeletons[i] points into;
                                      * [1] is heap-owned (PoolNodeReleaseHook frees it) */

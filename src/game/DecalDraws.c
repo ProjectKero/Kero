@@ -20,11 +20,12 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/AlignedVec4.h"
 
+
 /* Sends one decal vertex: its position, its normal, and a texture
  * coordinate projected straight down onto the decal's square. */
 static inline void SendDecalVertex(ClipVertex *v, OctreeDecal *decal, f32 uvScale) {
     Vec d;
-    f32 half = kDecalHalf;
+    f32 half = 0.5f;
 
     GXPosition3f32(v->pos.x, v->pos.y, v->pos.z);
     GXNormal3s16(v->normal.x, v->normal.y, v->normal.z);
@@ -52,7 +53,7 @@ void DrawOctreeDecal(OctreeDecal *decal) {
 
     count = faces->count;
     if (count != 0) {
-        uvScale = kDecalHalf / decal->radius;
+        uvScale = 0.5f / decal->radius;
         words = (s32 *) faces->data;
         BindTextTexture(decal->textureId);
         ClearVtxDesc(GX_VTXFMT7);
@@ -329,8 +330,8 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
         SetVtxAttr(7, 0xD, 1, 1, 4, 0);
         FlushChannelState();
 
-        uvScale = kDecalHalf / scale;
-        uvHalf = kDecalHalf;
+        uvScale = 0.5f / scale;
+        uvHalf = 0.5f;
         i = 0;
         while (i < count) {
             s32 kind = *(s32 *) list;

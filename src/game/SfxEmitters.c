@@ -20,6 +20,7 @@
 #include "game/fn_800CD54C.h"
 #include "game/sweep_data/TickPositionedSoundEmitter.h"
 
+
 /**
  * @note Address: 0x800CBDD4
  * @note Size: 0x160
@@ -50,7 +51,7 @@ Actor *SpawnPositionedSfxActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32
 
     node = actor->parent;
     marker = (ActorType13ExtraData *) actor->extraData;
-    marker->unk0 = (s32) (lbl_8029F140 * range);
+    marker->unk0 = (s32) (100.0f * range);
     actor->pos.x = x;
     actor->pos.y = y;
     actor->pos.z = z;
@@ -99,7 +100,7 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
 
     node = actor->parent;
     marker = (ActorType13ExtraData *) actor->extraData;
-    marker->unk0 = (s32) (lbl_8029F140 * range);
+    marker->unk0 = (s32) (100.0f * range);
     if (node != NULL) {
         AddVec(&pos, &actor->pos, &node->pos);
     } else {
@@ -143,7 +144,7 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z,
 
     node = actor->parent;
     marker = (ActorType13ExtraData *) actor->extraData;
-    marker->unk0 = (s32) (lbl_8029F140 * range);
+    marker->unk0 = (s32) (100.0f * range);
     actor->pos.x = x;
     actor->pos.y = y;
     actor->pos.z = z;
@@ -187,7 +188,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
 
     node = actor->parent;
     marker = (ActorType13ExtraData *) actor->extraData;
-    marker->unk0 = (s32) (lbl_8029F140 * farg0);
+    marker->unk0 = (s32) (100.0f * farg0);
 
     if (node != NULL) {
         AddVec(&pos, &actor->pos, &node->pos);

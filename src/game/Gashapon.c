@@ -67,106 +67,72 @@
 extern TexturedRect lbl_8016C8F8; /* .data, a single real TexturedRect, see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 
 
-extern const f32 lbl_8029E024;
 
 
-extern const f32 lbl_8029E030;
 
 
-extern const f32 lbl_8029E034;
 
 
-extern const f32 lbl_8029E038;
 
 
-extern const f32 lbl_8029E03C;
 
 
-extern const f32 lbl_8029E040;
 
 
-extern const f32 lbl_8029E044;
 
 
-extern const f32 lbl_8029E048;
 
 
-extern const f32 lbl_8029E04C;
 
 
-extern const f32 lbl_8029E050;
 
 
-extern const f32 lbl_8029E054;
 
 
-extern const f32 lbl_8029E058;
 
 
-extern const f32 lbl_8029E05C;
 
 
-extern const f32 lbl_8029E060;
 
 
-extern const f32 lbl_8029E064;
 
 
-extern const f32 lbl_8029E068;
 
 
-extern const f32 lbl_8029E06C;
 
 
-extern const f32 lbl_8029E070;
 
 
-extern const f32 lbl_8029E074;
 
 
-extern const f32 lbl_8029E078;
 
 
-extern const f32 lbl_8029E07C;
 
 
-extern const f32 lbl_8029E080;
 
 
-extern const f32 lbl_8029E084;
 
 
-extern const f32 lbl_8029E088;
 
 
-extern const f32 lbl_8029E08C;
 
 
-extern const f32 lbl_8029E090;
 
 
-extern const f32 lbl_8029E094;
 
 
-extern const f32 lbl_8029E098;
 
 
-extern const f32 lbl_8029E09C;
 
 
-extern const f32 lbl_8029E0A0;
 
 
-extern const f32 lbl_8029E0A4;
 
 
-extern const f32 lbl_8029E0A8;
 
 
-extern const f32 lbl_8029E0AC;
 
 
-extern const f32 lbl_8029E0B0;
 
 /* Real 2-arg still-unclaimed sibling, address-contiguous right after this
  * function (0x80071E98, size 0x7F8) - forwards `state`/this function's own
@@ -175,13 +141,14 @@ extern const f32 lbl_8029E0B0;
  * dispatch on below) - not independently decompiled yet. */
 #include "game/RunGashaponFrames.h"
 #include "game/DolphinRuntimeState.h"
+
 /* Both still-unclaimed 1-arg siblings, called only with `state` from the
  * 2 switches below - real bodies not independently decompiled yet. */
 
 /**
  * @note Address: 0x80071B94
  * @note Size: 0x304
- * @note Match: 98.76% (fuzzy)
+ * @note Match: 98.96% (fuzzy)
  *
  * GAME_STATE_GASHAPON (8)'s real `update` handler - see game/GameStates.c's
  * own dispatch-table entry. First forwards (state, arg) to the still-
@@ -286,7 +253,7 @@ void UpdateGashaponState(s32 arg) {
         {
             TexturedRect *rect = &lbl_8016C688[0x12];
 
-            pitchX = lbl_8029E024;
+            pitchX = 128.0f;
             pitchY = 64.0f;
             row = 0;
             do {
@@ -373,7 +340,7 @@ void UpdateGashaponState(s32 arg) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 97.25% (fuzzy)
+ * @note Match: 96.97% (fuzzy)
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and
@@ -390,8 +357,8 @@ void UpdateGashaponState(s32 arg) {
 void RunGashaponFrames(void *state_, s32 frames) {
     GashaponState *state = (GashaponState *) state_;
     SaveSlotData *save = g_currentSaveSlot;
-    f32 one = lbl_8029E088;
-    f32 scrollStep = lbl_8029E08C;
+    f32 one = 1.0f;
+    f32 scrollStep = 0.0078125f;
     s32 step;
 
     for (step = 0; step < frames; step++) {
@@ -447,23 +414,23 @@ void RunGashaponFrames(void *state_, s32 frames) {
         case GASHAPON_PHASE_PAY:
             if (GASHAPON_ANIM_DONE(state)) {
                 g_currentSaveSlot->money = g_currentSaveSlot->money - 0x7D0;
-                state->timer = lbl_8029E030;
+                state->timer = 0.16666667f;
                 state->phase = GASHAPON_PHASE_TURN;
                 PlayUISound(0x43);
             }
             break;
         case GASHAPON_PHASE_TURN:
-            if (state->timer > lbl_8029E034) {
-                state->timer = state->timer - lbl_8029E038;
+            if (state->timer > 0.0f) {
+                state->timer = state->timer - 0.033333335f;
             } else if (GASHAPON_ANIM_DONE(state)) {
                 SwitchAnimChannel(state->machine, 2);
-                state->timer = lbl_8029E030;
+                state->timer = 0.16666667f;
                 state->phase = GASHAPON_PHASE_DROP;
             }
             break;
         case GASHAPON_PHASE_DROP:
-            if (state->timer > lbl_8029E034) {
-                state->timer = state->timer - lbl_8029E038;
+            if (state->timer > 0.0f) {
+                state->timer = state->timer - 0.033333335f;
             } else {
                 Actor *capsule = g_actorTable[19];
                 AlignedMtx44 identity;
@@ -475,19 +442,19 @@ void RunGashaponFrames(void *state_, s32 frames) {
                 pick = MTRandom();
                 capsuleShape->firstPrimitive.textureId = g_scene->shapeTable->entries[g_actorTable[20 + pick % 6]->param2].shape->firstPrimitive.textureId;
                 state->capsuleShown = 1;
-                state->popupX = lbl_8029E03C;
-                state->popupY = lbl_8029E040;
-                state->unk20 = lbl_8029E044;
-                state->popupScale = lbl_8029E044;
-                state->capsuleSpeed = lbl_8029E034;
+                state->popupX = 220.0f;
+                state->popupY = 330.0f;
+                state->unk20 = 0.7f;
+                state->popupScale = 0.7f;
+                state->capsuleSpeed = 0.0f;
                 Mtx44Identity(identity.m);
                 Mtx44ToMtx33(identity.m, capsule->rotMtx);
                 capsule->pos.x = state->machine->pos.x;
-                capsule->pos.y = lbl_8029E048 + state->machine->pos.y;
-                capsule->pos.z = state->machine->pos.z - lbl_8029E04C;
-                capsule->scale.z = lbl_8029E050;
-                capsule->scale.y = lbl_8029E050;
-                capsule->scale.x = lbl_8029E050;
+                capsule->pos.y = 0.31f + state->machine->pos.y;
+                capsule->pos.z = state->machine->pos.z - 0.05f;
+                capsule->scale.z = 0.8f;
+                capsule->scale.y = 0.8f;
+                capsule->scale.x = 0.8f;
                 state->prize = PickGashaponPrize(save);
                 state->phase = GASHAPON_PHASE_FALL;
             }
@@ -495,12 +462,12 @@ void RunGashaponFrames(void *state_, s32 frames) {
         case GASHAPON_PHASE_FALL: {
             f32 floor;
 
-            state->capsuleSpeed = state->capsuleSpeed - lbl_8029E054;
+            state->capsuleSpeed = state->capsuleSpeed - 0.002f;
             g_actorTable[19]->pos.y = g_actorTable[19]->pos.y + state->capsuleSpeed;
-            floor = lbl_8029E058 + state->machine->pos.y;
+            floor = 0.18f + state->machine->pos.y;
             if (g_actorTable[19]->pos.y <= floor) {
                 g_actorTable[19]->pos.y = floor;
-                state->capsuleSpeed = lbl_8029E050 * -state->capsuleSpeed;
+                state->capsuleSpeed = 0.8f * -state->capsuleSpeed;
                 state->phase = GASHAPON_PHASE_BOUNCE;
             }
             break;
@@ -512,15 +479,15 @@ void RunGashaponFrames(void *state_, s32 frames) {
             AlignedMtx44 both;
 
             Mtx33ToMtx44Alt(rot33.m, capsule->rotMtx);
-            RotYXZToMtx44(turn.m, lbl_8029E05C, lbl_8029E034, lbl_8029E034);
+            RotYXZToMtx44(turn.m, -0.83775806f, 0.0f, 0.0f);
             ConcatMtx44(both.m, rot33.m, turn.m);
             Mtx44ToMtx33(both.m, capsule->rotMtx);
-            state->capsuleSpeed = state->capsuleSpeed - lbl_8029E054;
+            state->capsuleSpeed = state->capsuleSpeed - 0.002f;
             capsule->pos.y = capsule->pos.y + state->capsuleSpeed;
-            capsule->pos.z = capsule->pos.z - lbl_8029E060;
+            capsule->pos.z = capsule->pos.z - 0.01f;
             if (capsule->pos.y <= state->machine->pos.y) {
                 capsule->pos.y = state->machine->pos.y;
-                state->timer = lbl_8029E064;
+                state->timer = 0.016666668f;
                 state->phase = GASHAPON_PHASE_OPEN;
                 g_actorTable[19]->flags |= 0x20000040;
             }
@@ -533,24 +500,24 @@ void RunGashaponFrames(void *state_, s32 frames) {
             AlignedMtx44 both;
 
             Mtx33ToMtx44Alt(rot33.m, capsule->rotMtx);
-            RotYXZToMtx44(turn.m, lbl_8029E05C, lbl_8029E034, lbl_8029E034);
+            RotYXZToMtx44(turn.m, -0.83775806f, 0.0f, 0.0f);
             ConcatMtx44(both.m, rot33.m, turn.m);
             Mtx44ToMtx33(both.m, capsule->rotMtx);
-            state->popupY = state->popupY + lbl_8029E068;
-            state->popupScale = state->popupScale + lbl_8029E06C;
-            state->timer = state->timer - lbl_8029E038;
-            if (state->timer <= lbl_8029E034) {
+            state->popupY = state->popupY + 8.0f;
+            state->popupScale = state->popupScale + 0.02f;
+            state->timer = state->timer - 0.033333335f;
+            if (state->timer <= 0.0f) {
                 AlignedMtx44 identity;
 
                 Mtx44Identity(identity.m);
                 Mtx44ToMtx33(identity.m, capsule->rotMtx);
-                state->popupX = lbl_8029E070;
-                state->popupY = lbl_8029E074;
-                state->unk20 = lbl_8029E078;
+                state->popupX = 200.0f;
+                state->popupY = 420.0f;
+                state->unk20 = 0.5f;
                 state->capsuleShown = 0;
-                state->popupGoalX = lbl_8029E07C;
-                state->popupGoalY = lbl_8029E080;
-                state->popupScale = lbl_8029E084;
+                state->popupGoalX = 496.0f;
+                state->popupGoalY = 236.0f;
+                state->popupScale = 0.3f;
                 state->phase = GASHAPON_PHASE_PRIZE;
                 PlayUISound(0x45);
                 if (g_currentSaveSlot->prizeCount < 0x32U) {
@@ -581,9 +548,9 @@ void RunGashaponFrames(void *state_, s32 frames) {
                 }
                 state->phase = GASHAPON_PHASE_IDLE;
             } else {
-                state->popupX = lbl_8029E084 * (state->popupGoalX - state->popupX) + state->popupX;
-                state->popupY = lbl_8029E084 * (state->popupGoalY - state->popupY) + state->popupY;
-                state->popupScale = lbl_8029E084 * (lbl_8029E088 - state->popupScale) + state->popupScale;
+                state->popupX = 0.3f * (state->popupGoalX - state->popupX) + state->popupX;
+                state->popupY = 0.3f * (state->popupGoalY - state->popupY) + state->popupY;
+                state->popupScale = 0.3f * (1.0f - state->popupScale) + state->popupScale;
             }
             break;
         case GASHAPON_PHASE_FULL:
@@ -591,9 +558,9 @@ void RunGashaponFrames(void *state_, s32 frames) {
                 PlayUISound(0x181);
                 state->phase = GASHAPON_PHASE_IDLE;
             } else {
-                state->popupX = lbl_8029E084 * (state->popupGoalX - state->popupX) + state->popupX;
-                state->popupY = lbl_8029E084 * (state->popupGoalY - state->popupY) + state->popupY;
-                state->popupScale = lbl_8029E084 * (lbl_8029E088 - state->popupScale) + state->popupScale;
+                state->popupX = 0.3f * (state->popupGoalX - state->popupX) + state->popupX;
+                state->popupY = 0.3f * (state->popupGoalY - state->popupY) + state->popupY;
+                state->popupScale = 0.3f * (1.0f - state->popupScale) + state->popupScale;
             }
             break;
         default:
@@ -607,9 +574,9 @@ void RunGashaponFrames(void *state_, s32 frames) {
         while (state->scroll > one) {
             state->scroll = state->scroll - one;
         }
-        AdvanceAnimTimerAndEvaluate(state->machine, lbl_8029E038);
-        TickChampionSceneFrame(g_scene, lbl_8029E038);
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E038);
+        AdvanceAnimTimerAndEvaluate(state->machine, 0.033333335f);
+        TickChampionSceneFrame(g_scene, 0.033333335f);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
     }
 }
 
@@ -688,7 +655,7 @@ void DrawGashaponPanelAndCoins(void *state_) {
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 82.38% (fuzzy)
+ * @note Match: 82.51% (fuzzy)
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
@@ -717,8 +684,8 @@ void DrawGashaponPrizePopup(void *state_) {
     scale = *(f32 *) (state + 0x24);
     posY = *(f32 *) (state + 0x1C);
     posX = *(f32 *) (state + 0x18);
-    DrawQuadAtCorners(&rects[5], 1, (s32) (lbl_8029E090 * scale + posX), (s32) (lbl_8029E094 * scale + posY),
-                      (s32) (lbl_8029E024 * scale + posX), (s32) (lbl_8029E098 * scale + posY));
+    DrawQuadAtCorners(&rects[5], 1, (s32) (-128.0f * scale + posX), (s32) (-124.0f * scale + posY),
+                      (s32) (128.0f * scale + posX), (s32) (124.0f * scale + posY));
 
     shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
     EnableBlendingB();
@@ -727,8 +694,8 @@ void DrawGashaponPrizePopup(void *state_) {
     posY = *(f32 *) (state + 0x1C);
     posX = *(f32 *) (state + 0x18);
     scale = *(f32 *) (state + 0x24);
-    DrawQuadAtCorners(&rects[0x17], 1, (s32) (lbl_8029E094 * scale + (f32) (s32) posX), (s32) (lbl_8029E09C * scale + (f32) (s32) posY),
-                      (s32) (lbl_8029E098 * scale + posX), (s32) (lbl_8029E0A0 * scale + posY));
+    DrawQuadAtCorners(&rects[0x17], 1, (s32) (-124.0f * scale + (f32) (s32) posX), (s32) (-120.0f * scale + (f32) (s32) posY),
+                      (s32) (124.0f * scale + posX), (s32) (120.0f * scale + posY));
 
     shape = g_scene->shapeTable->entries[g_actorTable[7]->param2].shape;
     EnableBlendingB();
@@ -737,9 +704,9 @@ void DrawGashaponPrizePopup(void *state_) {
     posY = *(f32 *) (state + 0x1C);
     posX = *(f32 *) (state + 0x18);
     scale = *(f32 *) (state + 0x24);
-    DrawQuadAtCorners(&rects[0x19 + state[0x12]], 1, (s32) (lbl_8029E0A4 * scale + (f32) (s32) posX),
-                      (s32) (lbl_8029E0A8 * scale + (f32) (s32) posY), (s32) (lbl_8029E0AC * scale + posX),
-                      (s32) (lbl_8029E0B0 * scale + posY));
+    DrawQuadAtCorners(&rects[0x19 + state[0x12]], 1, (s32) (-24.0f * scale + (f32) (s32) posX),
+                      (s32) (-74.0f * scale + (f32) (s32) posY), (s32) (24.0f * scale + posX),
+                      (s32) (-26.0f * scale + posY));
 
     Mtx44Identity(mtx.m);
     mtx.m[0][0] = *(f32 *) (state + 0x24);
@@ -750,10 +717,10 @@ void DrawGashaponPrizePopup(void *state_) {
     SetFontAtlas(0);
     DrawMultilineText(-0x5B, -0x11, 0x12, 0x18, 0, g_activeStockedItemTable[state[0x12]].name, 0xE758A5FF);
     DrawMultilineText(-0x4A, 0xB, 0x12, 0x18, 2, g_activeStockedItemTable[state[0x12]].desc, 0x7DFCFF);
-    mtx.m[1][1] = lbl_8029E088;
-    mtx.m[0][0] = lbl_8029E088;
-    mtx.m[3][1] = lbl_8029E034;
-    mtx.m[3][0] = lbl_8029E034;
+    mtx.m[1][1] = 1.0f;
+    mtx.m[0][0] = 1.0f;
+    mtx.m[3][1] = 0.0f;
+    mtx.m[3][0] = 0.0f;
     SetChannelMtx(0, mtx.m);
 }
 
@@ -790,7 +757,7 @@ void ExitGashaponState(void) {
 /**
  * @note Address: 0x80072D7C
  * @note Size: 0x2F4
- * @note Match: 97.35% (fuzzy)
+ * @note Match: 97.65% (fuzzy)
  *
  * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
  * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
@@ -831,7 +798,7 @@ void ExitGashaponState(void) {
  * render slot's shape's first primitive - the same lookup
  * DrawHolePreviewModeSelector.c's own `EnableBlendingB`/`BindTextTexture`
  * pair and this cluster's own UpdateGashaponState use) and writes a
- * computed fade-progress byte (`(s8)(255.0f * (lbl_8029E088 -
+ * computed fade-progress byte (`(s8)(255.0f * (1.0f -
  * cacheSlot->0x14))`, stored to both +3 and +0xF) plus an OR-mask on the
  * slot's own +0x1C halfword and a byte write through its own +0x20
  * pointer field - all raw offsets, real struct unconfirmed.
@@ -851,10 +818,10 @@ void ExitGashaponState(void) {
  * through - confirmed via that file's own extern comment): clears its
  * own +0x2F0 byte, calls the established 4-arg `SetVec3(dst, x, y,
  * z)` (game/SetVec3.h, TRUE 4-arg confirmed via 5+ other real
- * callers project-wide) with `x` reusing the SAME `lbl_8029E034` value
+ * callers project-wide) with `x` reusing the SAME `0.0f` value
  * just stored to `state->0x38` (a genuine single-value C-level reuse,
  * not a register-allocation artifact - confirmed via disasm: the value
- * is never reloaded from `lbl_8029E034` between the 2 uses), then writes
+ * is never reloaded from `0.0f` between the 2 uses), then writes
  * 9 more float fields (+0xC/+0x10/+0x14/+0x18/+0x1C/+0x20/+0x24/+0x28/
  * +0x2C, alternating between 2 fixed constants) plus a 10th at +0x164
  * and a final `UpdateSceneViewProjection(gameContext)` call.
@@ -902,7 +869,7 @@ void InitGashaponState(void) {
         mask &= 0x97FFFFBF;
         *(s32 *) ((u8 *) child + 0x10) = mask;
         *(f32 *) ((u8 *) child + 0x38) = -0.25f;
-        *(f32 *) ((u8 *) child + 0x40) = lbl_8029E048;
+        *(f32 *) ((u8 *) child + 0x40) = 0.31f;
         *(f32 *) ((u8 *) child + 0x44) = v0B8;
         *(f32 *) ((u8 *) child + 0x4C) = 0.17364818f;
         *(f32 *) ((u8 *) child + 0x5C) = -0.17364818f;
@@ -924,7 +891,7 @@ void InitGashaponState(void) {
         s8 fadeByte;
 
         *(f32 *) ((u8 *) cacheSlot + 0x14) = progress;
-        fadeByte = (s8) (255.0f * (lbl_8029E088 - *(f32 *) ((u8 *) cacheSlot + 0x14)));
+        fadeByte = (s8) (255.0f * (1.0f - *(f32 *) ((u8 *) cacheSlot + 0x14)));
         *(s8 *) ((u8 *) cacheSlot + 3) = fadeByte;
         *(s8 *) ((u8 *) cacheSlot + 0xF) = fadeByte;
         *(u16 *) ((u8 *) cacheSlot + 0x1C) |= 0x10;
@@ -932,7 +899,7 @@ void InitGashaponState(void) {
     }
 
     state[0x10] = 1;
-    scrollPitch = lbl_8029E034;
+    scrollPitch = 0.0f;
     *(f32 *) (state + 0x38) = scrollPitch;
 
     g_actorTable[0x13]->flags |= 0x18000040;
@@ -940,19 +907,19 @@ void InitGashaponState(void) {
     *(f32 *) (state + 0x18) = 320.0f;
     *(f32 *) (state + 0x1C) = 160.0f;
     *(f32 *) (state + 0x20) = 0.2f;
-    *(f32 *) (state + 0x24) = lbl_8029E088;
+    *(f32 *) (state + 0x24) = 1.0f;
 
     gameContext = scene->activeView;
     *(u8 *) ((u8 *) gameContext + 0x2F0) = 0;
-    SetVec3(gameContext, scrollPitch, lbl_8029E078, -1.4f);
+    SetVec3(gameContext, scrollPitch, 0.5f, -1.4f);
     *(f32 *) ((u8 *) gameContext + 0x164) = 0.9599311f;
     UpdateSceneViewProjection(gameContext);
     {
         /* Retail caches BOTH of these constants in 1 register each,
          * reused 3x (v088) / 6x (v034) - confirmed via disasm (only 2
          * real lfs instructions cover all 9 stores below). */
-        f32 v088 = lbl_8029E088;
-        f32 v034 = lbl_8029E034;
+        f32 v088 = 1.0f;
+        f32 v034 = 0.0f;
 
         *(f32 *) ((u8 *) gameContext + 0xC) = v088;
         *(f32 *) ((u8 *) gameContext + 0x10) = v034;
@@ -969,7 +936,7 @@ void InitGashaponState(void) {
 
     colorStart.c = tbl->fadeColorStart;
     colorEnd.c = tbl->fadeColorEnd;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029E088, lbl_8029E078);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
 
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

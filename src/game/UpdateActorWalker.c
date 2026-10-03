@@ -11,7 +11,7 @@
 #include "game/Scene.h"
 #include "game/SceneLight.h"
 #include "game/SettleYOnGround.h"
-#include "game/UpdateRenderSlotWalker.h"
+#include "game/UpdateActorWalker.h"
 #include "game/fabsf.h"
 #include "game/fn_80069084.h"
 
@@ -28,7 +28,7 @@ extern const f32 lbl_8029CA98;
  * @note Size: 0x470
  * @note Match: 95.57% (fuzzy)
  *
- * The per-frame step of a render-slot character that walks (UpdateRenderSlotNode
+ * The per-frame step of a render-slot character that walks (UpdateModelActor
  * subtypes 1 and 14), by the pose in its extra data. Pose 0 swaps between the
  * standing and walking animations as `walkRequest` comes and goes (the walking
  * one sped up by it) and moves the actor along its facing by the root bone's
@@ -42,7 +42,7 @@ extern const f32 lbl_8029CA98;
  * NonMatching: the walking step keeps the forward distance in a float register
  * across the ground settle in retail.
  */
-void UpdateRenderSlotWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     switch (extra->pose) {
     case 0: {
         RenderSlotExtraData *actorExtra = actor->extraData;

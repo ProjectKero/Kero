@@ -61,7 +61,7 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer BlendVertexSk
  * 1 on the first hit. Returns 0 if every entry/record/sub-record fails.
  *
  * NonMatching (raw_bytes_match: ~77 real diffs, retail 452 bytes vs our 440):
- * TestSweepVsFaceWithComputedNormal and PoseRenderSlotSkeleton are not independently landed (real logic here
+ * TestSweepVsFaceWithComputedNormal and PoseActorSkeleton are not independently landed (real logic here
  * calls into them as opaque externs only), and BlendVertexSkinningWeights (now landed,
  * see game/BlendVertexSkinningWeights.c) is itself a plain-scalar-C rewrite of dense
  * paired-single SIMD rather than a byte-match, so no byte-match was
@@ -101,7 +101,7 @@ s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHead
 
     BuildNodeWorldToLocalMtx(mtx.m, b);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
-    PoseRenderSlotSkeleton(b, FALSE);
+    PoseActorSkeleton(b, FALSE);
 
     count = *(u16 *) (e + 2);
     rec = (void **) (e + 4);

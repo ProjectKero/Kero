@@ -11,7 +11,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/RenderSlotKeyTable.h"
 #include "game/Actor.h"
-#include "game/InitRenderSlotFromTemplate.h"
+#include "game/InitActorFromTemplate.h"
 
 
 /**
@@ -29,7 +29,7 @@
  * non-NULL) the vertex buffer from AllocShapeVertexBuffer(link). Finishes with
  * SwitchAnimChannel(ctx, 0).
  */
-void InitRenderSlotFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
+void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
     RenderSlotExtraData *extraData;
     f32 scale;
 
@@ -87,7 +87,7 @@ typedef struct {
  * unconditionally, even when `link` is NULL), AllocShapeVertexBuffer(link) if
  * `link` is non-NULL, finishing with SwitchAnimChannel(actor, 0).
  */
-Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
+Actor *AllocActorFromKey(char **msfPath, char *key) {
     Scene *mgr = g_scene;
     void *link;
     Actor *actor;

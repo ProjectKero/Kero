@@ -6,6 +6,6 @@
 #include "game/Scene.h"
 #include "game/Actor.h"
 
-s32 BuildAndFlushRenderSlotChildren(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx);
+s32 BuildAndFlushActorChildren(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx);
 
 #endif

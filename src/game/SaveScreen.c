@@ -85,18 +85,14 @@ extern u8 lbl_80172BFC[0xD0]; /* real .data object, size 0xD0 - a table of pre-b
 
 /* Shared sda2 float-constant-pool entries (confirmed via direct DOL byte read: 1.0f/564.0f/349.0f/1.5f/
  * 384.0f respectively) - game/WaitAndFadeSaveScreenTransition.c's own extern comment already references 2 nearby siblings
- * (lbl_8029EB38/lbl_8029EB4C) for an unrelated purpose there; these are generic reused pool constants, not
+ * (1.0f/0.1f) for an unrelated purpose there; these are generic reused pool constants, not
  * given use-specific names. */
-extern const f32 lbl_8029EB3C;
 
 
-extern const f32 lbl_8029EB40;
 
 
-extern const f32 lbl_8029EB44;
 
 
-extern const f32 lbl_8029EB48;
 
 
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSaveRecordMagicChecksum.c's own top comment for the
@@ -122,7 +118,6 @@ extern u8 lbl_8016F3C0[0x3800]; /* real .data object, size 0x3800 EXACTLY matche
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - the game's own title, used here as a save-record
                                          * validation magic string (see this file's own top comment). */
 
-extern const f32 lbl_8029EB4C;
 
 
 /* 15-entry function-pointer dispatch table indexed by `state->phase`
@@ -147,7 +142,7 @@ typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, 
 
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "main.h"
-extern const f32 lbl_8029EB60;
+
 
 /**
  * @note Address: 0x8009DBB0
@@ -250,14 +245,14 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
 
         if (state->cursor != 0) {
             DrawText(lbl_8016A028[language].line0, 0xFFFF,
-                     lbl_8029EB38, lbl_8029EB3C, lbl_8029EB40);
+                     1.0f, 564.0f, 349.0f);
             DrawText(lbl_8016A028[language].line1, 0xFFFF,
-                     lbl_8029EB44, lbl_8029EB3C, lbl_8029EB48);
+                     1.5f, 564.0f, 384.0f);
         } else {
             DrawText(lbl_8016A028[language].line0, 0xFFFF,
-                     lbl_8029EB44, lbl_8029EB3C, lbl_8029EB40);
+                     1.5f, 564.0f, 349.0f);
             DrawText(lbl_8016A028[language].line1, 0xFFFF,
-                     lbl_8029EB38, lbl_8029EB3C, lbl_8029EB48);
+                     1.0f, 564.0f, 384.0f);
         }
     }
 }
@@ -1164,7 +1159,7 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
         colorStart.c = kSaveScreenFadeColorStart;
         colorEnd.c = kSaveScreenFadeColorEnd;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, lbl_8029EB38, lbl_8029EB4C);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
 
         if (state->cardMounted != 0) {
@@ -1666,7 +1661,7 @@ void InitSaveScreenState(void) {
         colorStart.c = kSaveScreenFadeInColorStart;
         colorEnd.c = kSaveScreenFadeInColorEnd;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029EB38, lbl_8029EB60);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

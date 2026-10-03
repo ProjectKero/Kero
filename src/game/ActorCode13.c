@@ -21,6 +21,7 @@
 #include "game/CalcProjectileRange.h"
 #include "game/ResetWalkerForLaunch.h"
 
+
 /**
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
@@ -88,12 +89,12 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
             targetExtra->mass = *(f32 *) ((u8 *) mover->extraData + 0x18);
             targetExtra->depth = -0.5f;
             *(u16 *) ((u8 *) target + 0x14) = lbl_8029BD64;
-            targetExtra->timer = lbl_8029D994;
+            targetExtra->timer = 0.0f;
             targetExtra->state = 1;
             targetExtra->holder = mover;
             targetExtra->holderPos = mover->pos;
 
-            half = lbl_8029D998 * (targetExtra->radius / 3.0f);
+            half = 2.0f * (targetExtra->radius / 3.0f);
             radiusSq = half * half;
             dx = target->pos.x - mover->pos.x;
             dz = target->pos.z - mover->pos.z;
@@ -104,13 +105,13 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
                 if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
                     StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) target + 0x18), (void *) target, 1);
                 }
-                PlaySfxAtPositionB(0x105, &target->pos.x, lbl_8029D9A0);
+                PlaySfxAtPositionB(0x105, &target->pos.x, 20.0f);
             } else {
                 targetExtra->sides |= 2;
                 if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
                     StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) target + 0x18), (void *) target, 2);
                 }
-                PlaySfxAtPositionB(0x106, &target->pos.x, lbl_8029D9A0);
+                PlaySfxAtPositionB(0x106, &target->pos.x, 20.0f);
             }
 
             *(u16 *) ((u8 *) target + 0x14) = lbl_8029BD64;
@@ -166,10 +167,10 @@ void TickAttachedProjectile(void *a, Actor *b) {
     case 1:
         sub->timer += *(f32 *) ((u8 *) a + 0x4);
         if (sub->sides & 2) {
-            sub->timer = lbl_8029D994;
+            sub->timer = 0.0f;
             sub->state = 2;
         } else if (sub->sides & 1) {
-            sub->timer = lbl_8029D994;
+            sub->timer = 0.0f;
             sub->state = 2;
         }
         break;
@@ -189,7 +190,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
         sub->holderPos.y = attached->pos.y;
 
         if (sub->timer >= 0.8f) {
-            sub->timer = lbl_8029D994;
+            sub->timer = 0.0f;
             sub->amplitude = sub->depth;
             sub->state = 3;
             if (b->flags & 0x800000) {
@@ -202,7 +203,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
         TickAttachedProjectileState3(a, b, sub);
         break;
     case 4:
-        sub->timer = lbl_8029D994;
+        sub->timer = 0.0f;
         *(u16 *) ((u8 *) b + 0x14) = lbl_8029BD60;
         sub->state = 0;
         *(u16 *) ((u8 *) b + 0x14) = lbl_8029BD60;
@@ -212,13 +213,13 @@ void TickAttachedProjectile(void *a, Actor *b) {
     if (attached != NULL && (sub->sides & 2)) {
         f32 p;
 
-        p = SampleJitteredSquareWave(*(f32 *) a, lbl_8029D994, lbl_8029D994, 1.0f);
+        p = SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
         attached->pos.x = sub->holderPos.x + 0.2f * p;
 
-        p = SampleJitteredSquareWave(*(f32 *) a, lbl_8029D994, lbl_8029D994, 1.0f);
+        p = SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
         attached->pos.y = sub->holderPos.y + 0.2f * p;
 
-        p = SampleJitteredSquareWave(*(f32 *) a, lbl_8029D994, lbl_8029D994, 1.0f);
+        p = SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
         attached->pos.z = sub->holderPos.z + 0.2f * p;
     }
 }
@@ -266,11 +267,11 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
     f32 remaining;
 
     sub->timer += *(f32 *) ((u8 *) a + 0x4);
-    remaining = lbl_8029D998 - sub->timer;
+    remaining = 2.0f - sub->timer;
 
-    if (remaining < lbl_8029D994) {
-        sub->timer = lbl_8029D994;
-        sub->amplitude = lbl_8029D994;
+    if (remaining < 0.0f) {
+        sub->timer = 0.0f;
+        sub->amplitude = 0.0f;
         if (b->flags & 0x800000) {
             StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 6);
         }
@@ -280,7 +281,7 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
 
     {
         f32 halfRemaining = remaining * 0.5f;
-        f32 ratio = lbl_8029D9A0 / sub->mass;
+        f32 ratio = 20.0f / sub->mass;
         f32 sqrtRatio = FastSqrt(ratio);
         f32 cosVal = CosPoly(sub->mass * sqrtRatio);
         f32 scaled = sub->amplitude * cosVal * halfRemaining;
@@ -303,26 +304,26 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
             }
         }
 
-        if (attached != NULL && scaled > lbl_8029D994) {
+        if (attached != NULL && scaled > 0.0f) {
             u8 *attachedExtra = (u8 *) attached->extraData;
             void *ctx = *(void **) (attachedExtra + 0x110);
             f32 angle;
             f32 speed1, speed2;
 
-            *(f32 *) ((u8 *) ctx + 0x8c) = lbl_8029D994;
+            *(f32 *) ((u8 *) ctx + 0x8c) = 0.0f;
             *(Vec *) ((u8 *) ctx + 0x24) = *(Vec *) (attachedExtra + 0xf8);
             NormalizeVec3((u8 *) ctx + 0x24);
 
             angle = *(f32 *) ((u8 *) ctx + 0xc);
             if (angle >= -1e-07f) {
                 angle = -1.0471976f;
-                speed1 = CalcProjectileSpeed(lbl_8029D998 * sub->radius, angle, sub->mass);
+                speed1 = CalcProjectileSpeed(2.0f * sub->radius, angle, sub->mass);
             } else if (angle < -1.308997f) {
                 angle = -1.308997f;
             }
 
             speed2 = sub->launchPower * *(f32 *) ((u8 *) g_levelData + 0x468);
-            speed1 = CalcProjectileSpeed(lbl_8029D998 * sub->radius, angle, sub->mass);
+            speed1 = CalcProjectileSpeed(2.0f * sub->radius, angle, sub->mass);
             if (speed2 < speed1) {
                 speed2 = speed1;
             }

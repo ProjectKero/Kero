@@ -863,7 +863,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
         state->posed.timer += dt;
         if (state->posed.timer >= state->posed.threshold) {
             state->posed.phase = 2;
-            SetRenderSlotPose(state->posed.actor, (MTRandomSmall() & 3) + 6);
+            SetActorPose(state->posed.actor, (MTRandomSmall() & 3) + 6);
         }
         break;
     case 1:
@@ -889,7 +889,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->player.timer = 0.0f;
         }
         if (state->posed.phase != 0) {
-            SetRenderSlotPose(state->posed.actor, 0);
+            SetActorPose(state->posed.actor, 0);
             state->posed.timer = 0.0f;
         }
     }
@@ -1320,7 +1320,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->targetWorldIndex = 0;
             state->cursorCourseIndex = 0;
             PlayUISound(0x4D);
-            SetRenderSlotPose(state->posed.actor, 0xA);
+            SetActorPose(state->posed.actor, 0xA);
             SetHubCharacterPose(state->player.actor, 0);
             state->phaseEntered += 1;
             /* fallthrough */
@@ -1360,7 +1360,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         if (state->phaseEntered == 0) {
             state->posed.actor->flags &= ~0x40;
             PlayUISound(0x4E);
-            SetRenderSlotPose(state->posed.actor, 0xB);
+            SetActorPose(state->posed.actor, 0xB);
             state->phaseEntered = 1;
         }
         state->orientationBlend -= dt;
@@ -2115,7 +2115,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
             state->phase = 9;
             state->phaseEntered = 0;
             SetHubCharacterPose(state->player.actor, 0);
-            SetRenderSlotPose(state->posed.actor, 0);
+            SetActorPose(state->posed.actor, 0);
             return;
         }
         DestroyMovie(movie);

@@ -18,6 +18,7 @@
 #include "game/AbandonGroundMovement.h"
 #include "game/HitComboTarget.h"
 
+
 /**
  * @note Address: 0x80099944
  * @note Size: 0x300
@@ -30,7 +31,7 @@
  * waits for that event to be over, then, if there is a `catcher` actor, gives
  * the catcher's extra data the player's position (its y lowered by the
  * catcher's height) and goes to 2; with no catcher the player is let go and
- * the state goes to 3. State 2 raises the catcher's y over lbl_8029EAD8
+ * the state goes to 3. State 2 raises the catcher's y over 2.5f
  * seconds and then hits the catcher with the player (HitComboTarget) and lets
  * the player go. State 3 waits for the player to be gone and 4 resets.
  *
@@ -100,7 +101,7 @@ void TickActorCode41(ActorTick *tick, Actor *actor) {
         u8 *catcherExtra;
 
         extra->timer = extra->timer + tick->dt;
-        if (extra->timer / lbl_8029EAD8 >= lbl_8029EADC) {
+        if (extra->timer / 2.5f >= 1.0f) {
             HitComboTarget(extra->catcher, held, &held->pos);
             AbandonGroundMovement(held, held->extraData);
             extra->state = 3;
@@ -108,10 +109,10 @@ void TickActorCode41(ActorTick *tick, Actor *actor) {
         }
         catcherExtra = extra->catcher->extraData;
         {
-            f32 ease = EvaluateEasingCurve(2, extra->timer, lbl_8029EAD8);
+            f32 ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
 
             *(f32 *) (catcherExtra + 0x24) = -(extra->catcher->vecB.y * extra->catcher->scale.y - held->pos.y);
-            *(f32 *) (catcherExtra + 0x24) = (lbl_8029EAE4 * extra->catcher->vecB.y + lbl_8029EAE0) * ease + *(f32 *) (catcherExtra + 0x24);
+            *(f32 *) (catcherExtra + 0x24) = (2.0f * extra->catcher->vecB.y + 0.6f) * ease + *(f32 *) (catcherExtra + 0x24);
         }
         return;
     }
@@ -122,7 +123,7 @@ void TickActorCode41(ActorTick *tick, Actor *actor) {
         }
         break;
     case 4:
-        extra->timer = lbl_8029EAE8;
+        extra->timer = 0.0f;
         extra->event = NULL;
         extra->catcher = NULL;
         extra->held = NULL;

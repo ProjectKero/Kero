@@ -16,6 +16,7 @@
 
 
 
+
 static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
 
 
@@ -50,7 +51,7 @@ s32 fn_80069084(void *a, f32 unused) {
         s32 v0 = *(s32 *) (aB + 0);
         s32 v1 = *(s32 *) (aB + 4);
         s32 v2 = *(s32 *) (aB + 8);
-        f32 constVal = lbl_8029DE60;
+        f32 constVal = 2.0f;
 
         *(s32 *) (sub + 0x88) = v0;
         *(s32 *) (sub + 0x8c) = v1;
@@ -68,7 +69,7 @@ s32 fn_80069084(void *a, f32 unused) {
  *
  * Task tick callback for the fade-out countdown task
  * (game/CreateFadeTask.c's CreateFadeTask). While `self`'s own
- * +0x44 float is above the floor value kFadeCountdownFloorZero,
+ * +0x44 float is above the floor value 0.0f,
  * subtracts `delta` from it, clamping back up to the floor if it
  * undershoots. Always returns 0. The trailing `current++; current--;`
  * is a semantically-empty perturbation needed to reproduce retail's
@@ -77,7 +78,7 @@ s32 fn_80069084(void *a, f32 unused) {
 s32 TickFadeOutCountdown(void *self, f32 delta) {
     u8 *base = (u8 *) self;
     f32 current = *(f32 *) (base + 0x44);
-    f32 floor = kFadeCountdownFloorZero;
+    f32 floor = 0.0f;
 
     if (current > floor) {
         *(f32 *) (base + 0x44) = *(f32 *) (base + 0x44) - delta;
@@ -113,8 +114,8 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
     f32 blend;
     s32 fog;
 
-    if (((ParticleItem *) rawItem)->timer > kFadeCountdownFloorZero) {
-        age = 0.5f * (lbl_8029DE60 - ((ParticleItem *) rawItem)->timer);
+    if (((ParticleItem *) rawItem)->timer > 0.0f) {
+        age = 0.5f * (2.0f - ((ParticleItem *) rawItem)->timer);
         Mtx44Identity(mtx.m);
         mtx.m[3][0] = ((ParticleItem *) rawItem)->pos.x;
         mtx.m[3][1] = ((ParticleItem *) rawItem)->pos.y;
@@ -257,7 +258,7 @@ static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
         FlushChannelState();
-        angle = kFadeCountdownFloorZero;
+        angle = 0.0f;
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 0x1A);
         col = 0;
         for (segment = 0; segment <= 12; segment++) {

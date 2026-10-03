@@ -12,6 +12,7 @@
 #include "game/InitTextRenderState.h"
 #include "game/UpdateTextScrollTimer.h"
 
+
 extern FontAtlasContext *g_activeFontAtlas;
 
 /* Pooled after this unit's subtitle strings, so it can't be a literal

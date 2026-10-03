@@ -384,7 +384,7 @@
 369 RequestVsSetupTransition
 370 OpForwardCurrentPlayerIndex
 371 OpGetActorExtraDataFloatField0x2C
-372 OpForwardConfigureRenderSlot
+372 OpForwardConfigureActor
 373 OpIsInLocalRadius
 374 OpIsInLocalBox
 375 OpSetActorExtraDataIntField0x28
@@ -401,7 +401,7 @@
 386 OpGetSlotByteField0x84
 387 OpSetActorExtraDataByteField0x23AndSubState
 388 OpInitActorCode35
-389 OpConfigureRenderSlotFromCtx
+389 OpConfigureActorFromCtx
 390 OpSetActorExtraDataFloatField0x78
 391 OpForwardSoundParams5
 392 OpSetActorExtraDataByteFlag0x10

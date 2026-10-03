@@ -35,7 +35,7 @@ static inline BOOL AnimEndsThisFrame(RenderSlotExtraData *extra, f32 dt) {
  *
  * Advances a posed render slot one frame.
  */
-void UpdatePosedRenderSlot(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdatePosedActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     switch (extra->pose) {
     case 0:
         AdvanceAnimTimerAndEvaluate(actor, dt);
@@ -131,7 +131,7 @@ void UpdatePoseIdleLoops(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * the idle variations, a random loop count); poses 10 and 11 switch
  * animation at once and hold it.
  */
-void SetRenderSlotPose(Actor *actor, s32 pose) {
+void SetActorPose(Actor *actor, s32 pose) {
     s32 anim = -1;
     RenderSlotExtraData *extra = actor->extraData;
 

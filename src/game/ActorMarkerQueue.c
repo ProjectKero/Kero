@@ -22,6 +22,7 @@
 #include "game/ResourceSlotTable.h"
 
 
+
 extern const f32 lbl_8029ED18;
 
 

@@ -26,10 +26,11 @@
 #include "game/UpdateSceneViewShake.h"
 #include "game/fn_80083E58.h"
 
+
 /**
  * @note Address: 0x800831D0
  * @note Size: 0x370
- * @note Match: 99.52% (fuzzy)
+ * @note Match: 99.89% (fuzzy)
  *
  * Camera mode 18 (entry 18 of the status table): a camera for two actors
  * facing each other. The follow distance eases toward unk33C, and the eye
@@ -58,16 +59,16 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
     f32 speed;
 
     dist = view->unk33C - view->unk340;
-    if (fabsf(dist) > lbl_8029E508) {
+    if (fabsf(dist) > 1e-07f) {
         view->unk340 = dt * (view->unk348 * dist) + view->unk340;
     }
     goal = view->eyeGoal;
     SubVec(&w, &view->camera.eye, &goal);
-    vel.x = lbl_8029E50C;
-    vel.y = lbl_8029E50C;
-    vel.z = lbl_8029E50C;
+    vel.x = 0.0f;
+    vel.y = 0.0f;
+    vel.z = 0.0f;
     dist = NormalizeVec3(&w);
-    if (dist > lbl_8029E508) {
+    if (dist > 1e-07f) {
         spring = view->unk348 * (view->unk340 - dist) + view->unk34C * DotVec(&w, &vel) / dist;
         ScaleAddVec(&view->camera.eye, &w, spring * dt, &view->camera.eye);
     }
@@ -76,7 +77,7 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
         NormalizeVec3(&side);
         CrossVec(&g_unitAxes[1], &side, &axis);
         NormalizeVec3(&axis);
-        RotYToMtx44(rot.m, lbl_8029E510 * view->duelAngle / lbl_8029E514);
+        RotYToMtx44(rot.m, 3.1415927f * view->duelAngle / 180.0f);
         RotatePoint(&side, &axis, rot.m);
         ScaleAddVec(&p, &side, view->duelRadius, &partner->pos);
         p.y = ((Actor *) view->partner)->pos.y + view->duelHeight;
@@ -86,7 +87,7 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
     LerpVec3(&goal, &target->pos, &partner->pos, view->duelBlend);
     goal.y = goal.y + view->duelLift;
     SubVec(&w, &goal, &view->lookTarget);
-    speed = kSceneViewCatchUpRate * lbl_8029E518 * NormalizeVec3(&w);
+    speed = kSceneViewCatchUpRate * 0.5f * NormalizeVec3(&w);
     catchUp = speed * dt;
     ScaleAddVec(&view->lookTarget, &w, catchUp, &view->lookTarget);
     if (view->duelOrbit) {
@@ -123,7 +124,7 @@ void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, s32 keep
     NormalizeVec3(&side);
     CrossVec(&g_unitAxes[1], &side, &axis);
     NormalizeVec3(&axis);
-    RotYToMtx44(rot.m, lbl_8029E510 * angle / lbl_8029E514);
+    RotYToMtx44(rot.m, 3.1415927f * angle / 180.0f);
     RotatePoint(&side, &axis, rot.m);
     ScaleAddVec(&p, &side, radius, &partner->pos);
     p.y = partner->pos.y + height;
@@ -133,7 +134,7 @@ void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, s32 keep
         LerpVec3(&view->lookTarget, &target->pos, &partner->pos, blend);
     }
     view->unk348 = kSceneViewCatchUpRate;
-    view->unk33C = lbl_8029E51C;
+    view->unk33C = 0.1f;
     SubVec(&delta, &view->camera.eye, &p);
     view->unk340 = ComputeDistance3D(&delta.x);
     view->lookTargetStart = view->camera.eye;
@@ -181,9 +182,9 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
             SubVec(&step, &view->lookTargetStart, &mid);
             ScaleVec(&step, &step, dt);
             dist = NormalizeVec3(&w);
-            if (dist > lbl_8029E508) {
+            if (dist > 1e-07f) {
                 dist = -view->unk340;
-                if (fabsf(dist) > lbl_8029E508) {
+                if (fabsf(dist) > 1e-07f) {
                     view->unk340 = dt * (view->unk348 * dist) + view->unk340;
                 }
                 spring = view->unk348 * (view->unk340 - dist) + view->unk34C * DotVec(&w, &step) / dist;
@@ -191,9 +192,9 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
                 SubVec(&w, &view->camera.eye, &mid);
                 dist = ComputeDistance3D(&w.x);
                 flat.x = w.x;
-                flat.y = lbl_8029E50C;
+                flat.y = 0.0f;
                 flat.z = w.z;
-                if (NormalizeVec3(&flat) > lbl_8029E508) {
+                if (NormalizeVec3(&flat) > 1e-07f) {
                     CrossVec(&g_unitAxes[1], &flat, &axis);
                     ScaleVec(&flat, &flat, dist);
                     AxisAngleToMtx44(rot.m, &axis, view->unk334);
@@ -205,7 +206,7 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
             }
             AddVecInPlace(&view->camera.eye, &step);
             view->lookTargetStart = mid;
-            LerpVec3(&mid, &((Actor *) view->partner)->pos, &target->pos, lbl_8029E518);
+            LerpVec3(&mid, &((Actor *) view->partner)->pos, &target->pos, 0.5f);
             SubVec(&w, &mid, &view->lookTarget);
             speed = kSceneViewCatchUpRate * NormalizeVec3(&w);
             catchUp = speed * dt;
@@ -238,10 +239,10 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
     ScaleAddVec(&view->blendTo, &dir, farDistance, &from->pos);
     view->followTarget = target;
     view->partner = from;
-    view->blendTime = lbl_8029E50C;
+    view->blendTime = 0.0f;
     view->blendDuration = duration;
     SetVec3(&view->camera.eye.x, view->blendFrom.x, view->blendFrom.y, view->blendFrom.z);
-    SetupVec3AddPairedSingle(view, target, lbl_8029E50C, lbl_8029E50C, lbl_8029E50C);
+    SetupVec3AddPairedSingle(view, target, 0.0f, 0.0f, 0.0f);
     view->lookTargetStart = view->lookTarget;
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
 }
@@ -325,7 +326,7 @@ void fn_80083E58(s32 a, s32 b, f32 c, f32 d, f32 e) {
 
     {
         u8 *src;
-        f32 constVal = lbl_8029E50C;
+        f32 constVal = 0.0f;
         src = (u8 *) g_scene->activeView;
 
         *(Vec *) (w + 0x350) = *(Vec *) (src + 0);

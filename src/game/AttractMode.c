@@ -2340,7 +2340,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * into `ctx+0x2D0..0x2E4`) and populates a per-scene entity list from
  * `g_resolvedCourseHandle`'s own `templates` array (bounded by its own
  * `courseCount` field)
- * via the shared `SpawnSceneModel`/`AllocRenderSlotFromKey` render-slot
+ * via the shared `SpawnSceneModel`/`AllocActorFromKey` render-slot
  * allocator - real field offsets confirmed via m2c + disasm cross-check,
  * but several sub-struct layouts (the entity-template record, the
  * per-entity spawn-parameter block) are NOT independently confirmed and

@@ -9,10 +9,10 @@
 #include "game/StartSceneView.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActivateSceneView.h"
-#include "game/AllocRenderSlotFromKey.h"
+#include "game/AllocActorFromKey.h"
 #include "game/RenderSlotAnim.h"
 #include <dolphin/mtx.h>
-#include "game/BuildAndFlushRenderSlotChildren.h"
+#include "game/BuildAndFlushActorChildren.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/DrawRenderTree.h"
@@ -226,15 +226,15 @@ SceneView *ActivateSceneView(Scene *scene, s32 index) {
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Forwards its own 2nd/3rd arguments (`b`, `c`) to AllocRenderSlotFromKey(b,
- * c) (game/AllocRenderSlotFromKey.c, part of the separate
+ * Forwards its own 2nd/3rd arguments (`b`, `c`) to AllocActorFromKey(b,
+ * c) (game/AllocActorFromKey.c, part of the separate
  * 0x800B1E40-0x800B7B3C cluster), and on a non-NULL result calls
  * SwitchAnimChannel(result, 0) - the same finishing call used by
- * game/InitRenderSlotFromTemplate.c/SetTargetIdAndFlag.c. Own 1st argument is
+ * game/InitActorFromTemplate.c/SetTargetIdAndFlag.c. Own 1st argument is
  * dead (never read). Real struct/field names unconfirmed.
  */
 void *SpawnSceneModel(void *unused, char **msfPath, char *name) {
-    void *result = AllocRenderSlotFromKey(msfPath, name);
+    void *result = AllocActorFromKey(msfPath, name);
 
     if (result != NULL) {
         SwitchAnimChannel(result, 0);
@@ -264,7 +264,7 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
                     u8 kind = node->subtype;
 
                     if (kind == 0x1C) {
-                        BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, NULL);
+                        BuildAndFlushActorChildren(mgr->activeView, node, mgr->shapeTable, NULL);
                         break;
                     }
                     if (kind == 0x1F && node->drawKind == 9) {
@@ -286,7 +286,7 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
                 }
                 break;
             case 4:
-                if (DrawRenderSlotNode(mgr->activeView, node, node->subtype == 6) > 0 && (node->flags & 0x20000)) {
+                if (DrawActorModel(mgr->activeView, node, node->subtype == 6) > 0 && (node->flags & 0x20000)) {
                     QueueActorMarkerNode(mgr->markerQueue, node);
                 }
                 break;
@@ -392,7 +392,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                         u8 kind = node->subtype;
 
                         if (kind == 0x1C) {
-                            BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, NULL);
+                            BuildAndFlushActorChildren(mgr->activeView, node, mgr->shapeTable, NULL);
                             goto drawn_special;
                         }
                         if ((kind == 0x1F || kind == 0x42) && node->drawKind == 9) {
@@ -429,7 +429,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                 break;
             case 4:
                 if (!(node->flags & 0x40)) {
-                    if (DrawRenderSlotNode(mgr->activeView, node,
+                    if (DrawActorModel(mgr->activeView, node,
                                     node->subtype == 6 || node->subtype == 0xE || node->subtype == 0xF) > 0 &&
                         (node->flags & 0x20000)) {
                         QueueActorMarkerNode(mgr->markerQueue, node);

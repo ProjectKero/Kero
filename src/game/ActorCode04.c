@@ -29,6 +29,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/RotatePoint.h"
 
+
 /**
  * @note Address: 0x80053664
  * @note Size: 0x30C
@@ -144,7 +145,7 @@ s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80053970
  * @note Size: 0x408
- * @note Match: 97.48% (fuzzy)
+ * @note Match: 97.66% (fuzzy)
  *
  * Tick of the subtype 4 actor (the swing whose hit handler is HitActorCode04),
  * by the state in its extra data. State 1 is TickActorType4SwingOut (the swing out) and
@@ -191,7 +192,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
             extra->riderStartRot[2].x = actor->rot[2].x;
             extra->riderStartRot[2].y = actor->rot[2].y;
             extra->riderStartRot[2].z = actor->rot[2].z;
-            extra->timer = lbl_8029D9D0;
+            extra->timer = 0.0f;
             extra->state = 3;
             return;
         }
@@ -226,7 +227,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
             }
             riderRecord = *(u8 **) ((u8 *) extra->rider->extraData + 0x110);
             *(f32 *) (riderRecord + 0x24) = rider->rot[2].x;
-            *(f32 *) (riderRecord + 0x28) = lbl_8029D9D0;
+            *(f32 *) (riderRecord + 0x28) = 0.0f;
             *(f32 *) (riderRecord + 0x2C) = rider->rot[2].z;
             ResetWalkerForLaunch(rider, 0, extra->unk38, -0.7853982f);
             extra->flags &= 0xFFFE;
@@ -234,8 +235,8 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
         }
         extra->timer = extra->timer + tick->dt;
         remaining = 3.0f - extra->timer;
-        if (remaining <= lbl_8029D9D0) {
-            extra->timer = lbl_8029D9D0;
+        if (remaining <= 0.0f) {
+            extra->timer = 0.0f;
             extra->state = 5;
             return;
         }
@@ -258,7 +259,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
             actor->rot[2].x = extra->baseRot[2].x;
             actor->rot[2].y = extra->baseRot[2].y;
             actor->rot[2].z = extra->baseRot[2].z;
-            extra->timer = lbl_8029D9D0;
+            extra->timer = 0.0f;
             extra->state = 0;
             if (actor->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 4);
@@ -327,7 +328,7 @@ s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
     f32 threshold = 7.0f * *(f32 *) (rec + 0x40);
 
     if (*(f32 *) (rec + 0x20) > threshold) {
-        *(f32 *) (rec + 0x20) = lbl_8029D9D0;
+        *(f32 *) (rec + 0x20) = 0.0f;
         *(u16 *) (rec + 0x34) = 5;
         return 1;
     }
@@ -348,7 +349,7 @@ s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
             linkedExtra = (u8 *) linked->extraData;
             sub = *(u8 **) (linkedExtra + 0x110);
             *(f32 *) (sub + 0x24) = *(f32 *) ((u8 *) linked + 0x5c);
-            *(f32 *) (sub + 0x28) = lbl_8029D9D0;
+            *(f32 *) (sub + 0x28) = 0.0f;
             *(f32 *) (sub + 0x2c) = *(f32 *) ((u8 *) linked + 0x64);
             ResetWalkerForLaunch((Actor *) linked, 0, *(f32 *) (rec + 0x38), -0.7853982f);
             *(u16 *) (rec + 0x36) &= ~1;
@@ -424,7 +425,7 @@ s32 TickActorType4SwingOut(ActorTick *tick, Actor *actor, ActorType4ExtraData *e
 
     extra->timer = extra->timer + tick->dt;
     if (extra->timer >= extra->duration) {
-        extra->timer = lbl_8029D9D0;
+        extra->timer = 0.0f;
         if (actor->flags & 0x800000) {
             StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
         }

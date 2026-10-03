@@ -8,7 +8,7 @@
 
 /* Actor.extraData's real shape for Actor.type == 4 ("render slot"),
  * allocated via AllocExtraBuffer(actor, 0x180, 0) in
- * game/AllocRenderSlotFromKey.c/game/InitRenderSlotFromTemplate.c (a
+ * game/AllocActorFromKey.c/game/InitActorFromTemplate.c (a
  * separate init path from ActorTree.c's own per-type dispatch). Only
  * the fields below are independently confirmed (both source files
  * agree exactly); the rest of the 0x180 bytes are unconfirmed and kept
@@ -30,7 +30,7 @@ typedef struct RenderSlotExtraData {
     u8 pad45[0x74 - 0x45];
     f32 walkRequest; /* 0x74: UpdateHubCharacterWalkPose's walker walks while this is nonzero; SetHubCharacterPose clears it */
     u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from */
-    u8 pose;         /* 0x7A: SetRenderSlotPose's pose */
+    u8 pose;         /* 0x7A: SetActorPose's pose */
     u8 pad7B[0x7E - 0x7B];
     u8 markerTime;   /* 0x7E: the animation time the sound at 0x114 plays at (also cleared when a spiderweb catches the frog) */
     u8 pad7F[1];
@@ -75,7 +75,7 @@ typedef struct RenderSlotExtraData {
 #define RENDER_SLOT_POSE_SET 0x00000800  /* set whenever the pose changes */
 #define RENDER_SLOT_ANIM_DONE 0x80000000 /* the animation reached its end */
 #define RENDER_SLOT_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */
-/* How PoseRenderSlotSkeleton keeps the animated root in place: */
+/* How PoseActorSkeleton keeps the animated root in place: */
 #define RENDER_SLOT_CANCEL_ROOT_POSE 0x08000000 /* undo the root bone's whole pose */
 #define RENDER_SLOT_PIN_ROOT 0x10000000         /* undo its position (with CANCEL_ROOT_POSE: keep its translation cancelled too) */
 #define RENDER_SLOT_PIN_ROOT_HEIGHT 0x20000000  /* hold its height at rootZOffset */

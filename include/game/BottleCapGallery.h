@@ -59,30 +59,6 @@ typedef struct BottleCapGallery {
 #define BOTTLE_CAP_GALLERY_LEAVE 3   /* fading out to the hub */
 
 /* The gallery screen's pooled constants (0x8029E700..). */
-extern const f32 kBottleCapSpinStep;       /* 7/60 */
-extern const f32 kBottleCapFrameTime;      /* 1/60 s per update */
-extern const f32 kBottleCapEaseRate;       /* 0.3 */
-extern const f32 kBottleCapEaseTarget;     /* -0.3 */
-extern const f32 kBottleCapEaseRateSlow;   /* 0.2 */
-extern const f32 kBottleCapStateFieldA;    /* -5.1f - state+0x38 */
-extern const f32 kBottleCapEntryOffsetY;   /* 640.1f - slot+0xC */
-extern const f32 kBottleCapEntryOffsetX;   /* 3.6f - slot+8 */
-extern const f32 kBottleCapSlotEaseRate;   /* 0.4 */
-extern const f32 kBottleCapSlotTargetX;    /* -4.85 */
-extern const f32 kBottleCapSlotTargetY;    /* -640.1 */
-extern const f32 kBottleCapActorHalf;      /* 0.5f - SetVec3's y arg */
-extern const f32 kBottleCapActorOne;       /* 1.0f */
-extern const f32 kBottleCapActorZero;      /* 0.0f - SetVec3's x arg */
-extern const f32 kBottleCapEntryScale;     /* 1.8f - slot+0x10 */
-extern const f32 kBottleCapSlideInX;       /* 3.5 */
-extern const f32 kBottleCapSlideOutX;      /* -4.75 */
-extern const f32 kBottleCapStickToAngle;   /* 1/320: radians per unit of stick */
-extern const f32 kBottleCapZoomPerStick;   /* 0.005 */
-extern const f32 kBottleCapScaleMax;       /* 2.8 */
-extern const f32 kBottleCapScaleMin;       /* 0.8 */
-extern const f32 kBottleCapStateFieldB;    /* 480.1f - state+0x3C */
-extern const f32 kBottleCapActorFieldD;    /* 0.9599311f - actor+0x164 */
-extern const f32 kBottleCapActorNegZ;      /* -1.4f - SetVec3's z arg */
 
 /* Steps the gallery `frames` times: reads the pads, runs the input state
  * machine, eases the panels and the caps toward where they belong and

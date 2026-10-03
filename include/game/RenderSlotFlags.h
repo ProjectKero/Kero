@@ -6,6 +6,6 @@
 
 void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code);
 
-void *ConfigureRenderSlot(void *ctx, s32 value);
+void *ConfigureActor(void *ctx, s32 value);
 
 #endif

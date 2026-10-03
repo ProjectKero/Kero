@@ -8,8 +8,8 @@
 #include "game/ClassifyAabbCorners.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/Nop_800AA830.h"
-#include "game/FlushRenderSlotItems.h"
-#include "game/FlushRenderSlotItemsStatic.h"
+#include "game/FlushActorItems.h"
+#include "game/FlushActorItemsStatic.h"
 #include "game/GrowBounds.h"
 #include "game/PsVec.h"
 
@@ -17,7 +17,7 @@
  * @note Address: 0x80057EF0
  * @note Size: 0x228
  *
- * Draws one child of a morphing render-slot node (BuildAndFlushRenderSlotChildren)
+ * Draws one child of a morphing render-slot node (BuildAndFlushActorChildren)
  * whose box crosses a clip plane: each primitive of `from`, blended toward
  * the matching primitive of `to` by `morph->weight` into
  * `morph->vertexBuffer`, unless its own box is culled (`corners` is
@@ -25,7 +25,7 @@
  * primitive is queued depth-sorted at `depth`, any other drawn straight
  * away. Every drawn primitive's box widens `node`'s bounds.
  */
-void FlushRenderSlotItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
+void FlushActorItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
                           ShapeRecord *to, MorphShapeData *morph, Vec *corners, f32 depth) {
     f32 weight;
     ShapePrimitive *prim;
@@ -81,10 +81,10 @@ void FlushRenderSlotItems(SceneView *view, Actor *node, Actor *child, ShapeRecor
  * @note Address: 0x80058118
  * @note Size: 0x1E8
  *
- * FlushRenderSlotItems for a child whose box is wholly inside the view:
+ * FlushActorItems for a child whose box is wholly inside the view:
  * the same blended draw of every primitive, without per-primitive culling.
  */
-void FlushRenderSlotItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
+void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
                                 ShapeRecord *to, MorphShapeData *morph, f32 depth) {
     f32 weight;
     ShapePrimitive *prim;

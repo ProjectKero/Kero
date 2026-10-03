@@ -3,12 +3,7 @@
 #include "game/FloatSplitUtil.h"
 #include "game/PsVec.h"
 
-extern const f32 lbl_802A00A0; /* -0.5f */
-extern const f32 lbl_802A00A4; /* 0.5f */
-extern const f32 kHermiteOne;  /* 1.0f */
-extern const f32 lbl_802A00AC; /* 2.5f */
-extern const f32 lbl_802A00B0; /* 1.5f */
-extern const f32 kHermiteTwo;  /* 2.0f */
+
 
 
 
@@ -25,7 +20,7 @@ extern const f32 kHermiteTwo;  /* 2.0f */
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
- * @note Match: 67.46% (fuzzy)
+ * @note Match: 67.60% (fuzzy)
  *
  * A real 4-argument `(count, points, out, t) -> out` looping
  * Catmull-Rom spline sample: splits `t` into a whole segment index and
@@ -85,10 +80,10 @@ void *EvaluateLoopingCatmullRomSpline(s32 count, void *points, void *out, f32 t)
     p2 = (Vec *) ((u8 *) points + i2 * 0xc);
     p3 = (Vec *) ((u8 *) points + i3 * 0xc);
 
-    b0 = (lbl_802A00A0 * local + t2) - (lbl_802A00A4 * t3);
-    b1 = (kHermiteOne - (lbl_802A00AC * t2)) + (lbl_802A00B0 * t3);
-    b2 = (lbl_802A00A4 * local + kHermiteTwo * t2) - (lbl_802A00B0 * t3);
-    b3 = lbl_802A00A0 * t2 + lbl_802A00A4 * t3;
+    b0 = (-0.5f * local + t2) - (0.5f * t3);
+    b1 = (1.0f - (2.5f * t2)) + (1.5f * t3);
+    b2 = (0.5f * local + 2.0f * t2) - (1.5f * t3);
+    b3 = -0.5f * t2 + 0.5f * t3;
 
     BlendVec4((Vec *) out, p0, b0, p1, b1, p2, b2, p3, b3);
 

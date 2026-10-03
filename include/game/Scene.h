@@ -30,8 +30,8 @@
  * NAMING CONFLICT NOTE (resolved): an earlier pass mis-identified +0x10
  * as a "collision tree root" root pointer, based on it being passed to
  * QueryCollisionTreeRange by a handful of collision-adjacent files
- * (AllocRenderSlotFromKey.c/FindNearestSteppableNodeY.c/
- * InitRenderSlotFromTemplate.c/ResolveActorSweepCollision.c). That is
+ * (AllocActorFromKey.c/FindNearestSteppableNodeY.c/
+ * InitActorFromTemplate.c/ResolveActorSweepCollision.c). That is
  * wrong - include/game/PoolNodeList.h's own disasm-confirmed comment
  * (double-indirection via the separate g_poolNodeListHead global) proves
  * +0x10 is really the intrusive owner/next-sibling/child-head Actor list
@@ -216,7 +216,7 @@ typedef struct Scene {
      * (registers this field's ADDRESS as the pool-node list head via
      * SetPoolNodeListHead), and every LinkPoolNode(g_scene->
      * poolNodeListHead, actor) call site (e.g.
-     * game/AllocRenderSlotFromKey.c). */
+     * game/AllocActorFromKey.c). */
     void *poolNodeListHead;
     /* +0x14: head of a THIRD, DISTINCT `Actor *` linked list (own
      * `next`/`flags`/`shapeIndex`/`extentMin`/`extentMax`/`pos` fields all
@@ -318,7 +318,7 @@ typedef struct Scene {
     /* +0x60: the render-slot-by-key lookup table - AllocCounted48ByteArray(0x80)
      * in game/InitScene.c, released via ResetRenderSlotLookupTable in
      * game/ResetScene.c. Looked up via LookupRenderSlotKeyRecordFast/
-     * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in game/AllocRenderSlotFromKey.c. */
+     * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in game/AllocActorFromKey.c. */
     RenderSlotKeyTable *renderSlotLookupTable;
     ActorMarkerQueue *markerQueue;   /* +0x64 */
     /* +0x68 / +0x6C: both lazily-allocated pointers, freed via

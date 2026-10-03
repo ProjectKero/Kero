@@ -4,7 +4,7 @@
 #include "game/FreeOctreeRoot.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ActorInitValueSecondHopTargets.h"
-#include "game/FreeRenderSlotVertexBuffer.h"
+#include "game/FreeActorVertexBuffer.h"
 #include "game/AnimSkeleton.h"
 #include "game/Actor.h"
 #include "game/RenderSlotExtraData.h"
@@ -40,7 +40,7 @@
  *    clears) +0x74's own +0xC sub-buffer.
  *  - type 4: if the slot's model has a second skeleton's data, frees it
  *    and tears that skeleton down via FreeAnimSkeleton, then always
- *    calls FreeRenderSlotVertexBuffer(node) (already-landed: clears +0x74's own +0xD0
+ *    calls FreeActorVertexBuffer(node) (already-landed: clears +0x74's own +0xD0
  *    and frees its +0xDC if set).
  *  - type 5 or 6: 4 consecutive Task* slots at +0x68/+0x6C/+0x70/+0x74
  *    are each freed via FreeTaskFromPool and cleared if non-NULL (the
@@ -101,7 +101,7 @@ void PoolNodeReleaseHook(u8 *node) {
             Z_Free(model->skeletonData[1]);
             FreeAnimSkeleton(&model->skeletons[1]);
         }
-        FreeRenderSlotVertexBuffer(node);
+        FreeActorVertexBuffer(node);
         break;
     }
     case 7:

@@ -115,7 +115,7 @@ typedef struct Actor {
         struct Actor *resultNext; /* 0x1C - result-list splice link, DISTINCT from `next`: FindNearestSteppableNodeY/ResolveActorSweepCollision/CollectAabbNodesAlongClippedSegment/QueryCollisionTreeRange walk and write a query RESULT list through it while `next` stays the tree's own sibling link */
     };
     union {
-        Vec vecA;               /* 0x20 - real Vec3 (confirmed via game/AllocRenderSlotFromKey.c's own 3-word block store) */
+        Vec vecA;               /* 0x20 - real Vec3 (confirmed via game/AllocActorFromKey.c's own 3-word block store) */
         Vec extentMin;          /* 0x20 - local-space AABB min (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/CollectAabbNodesAlongClippedSegment/TestPointVsActor) */
     };
     union {

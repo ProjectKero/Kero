@@ -831,7 +831,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * game/AllocExtraBuffer.c defines project-wide (SwapActivePlayerActor's own
  * `newTarget`/`oldTarget` read straight out of `+0x74`, and even write a
  * `scale` float to `+0x18` on it, matching
- * game/AllocRenderSlotFromKey.c's own `obj+0x18 = kRenderSlotDefaultScale`
+ * game/AllocActorFromKey.c's own `obj+0x18 = kRenderSlotDefaultScale`
  * for a freshly-allocated actor's extra-data buffer). Those 5 files' own
  * local variable names for this pointer ("channel"/"anim"/"childA") are
  * informal per-file choices, not evidence of a second real struct - this

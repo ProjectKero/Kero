@@ -22,10 +22,7 @@ extern const f32 kSceneViewGoalCatchUp;
 extern const f32 kSceneViewSpringMinDistance;
 
 /* pi and 180.0: degrees to radians for the duel camera's orbit angle. */
-extern const f32 lbl_8029E510;
-extern const f32 lbl_8029E514;
 /* 0.1: the eye distance a duel camera starts out easing toward. */
-extern const f32 lbl_8029E51C;
 
 /* -1.0, 30 degrees in radians (and its negative), 1.0 and 1.5: the rebound camera's constants. */
 extern const f32 lbl_8029EE1C;

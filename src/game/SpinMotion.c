@@ -9,21 +9,18 @@
 #include "game/AttachType8ControllerActor.h"
 
 
+
 typedef struct Mtx44Block {
     Mtx44 m;
 } Mtx44Block;
 
 
-extern const f32 lbl_8029DA0C; /* -0.5f */
 
 
-extern const f32 lbl_8029DA10; /* 0.5f */
 
 
-extern const f32 lbl_8029DA18; /* 0.0f */
 
 
-extern const f32 lbl_8029DA1C; /* 1.0f */
 
 /**
  * @note Address: 0x80055010
@@ -90,26 +87,26 @@ Actor *AttachType8ControllerActor(Actor *owner, s32 kind) {
     extra[4] = 0x15;
     owned = extra + 0x10;
     extra[0x14] = (u8) kind;
-    *(f32 *) (extra + 0x1C) = lbl_8029DA18;
+    *(f32 *) (extra + 0x1C) = 0.0f;
     ((Actor *) owner)->drawKind = 4;
     owner->flags |= 0x80000000;
     owner->extraData = owned;
-    *(f32 *) (extra + 0x20) = lbl_8029DA10;
-    *(f32 *) (extra + 0x24) = lbl_8029DA18;
-    *(f32 *) (extra + 0x28) = lbl_8029DA18;
-    *(f32 *) (extra + 0x2C) = lbl_8029DA18;
-    *(f32 *) (extra + 0x30) = lbl_8029DA18;
-    *(f32 *) (extra + 0x34) = lbl_8029DA0C;
-    *(f32 *) (extra + 0x38) = lbl_8029DA18;
-    *(f32 *) (extra + 0x3C) = lbl_8029DA18;
-    *(f32 *) (extra + 0x40) = lbl_8029DA18;
-    *(f32 *) (extra + 0x44) = lbl_8029DA18;
-    *(f32 *) (extra + 0x48) = lbl_8029DA18;
-    *(f32 *) (extra + 0x4C) = lbl_8029DA18;
-    *(f32 *) (extra + 0x50) = lbl_8029DA10;
-    *(f32 *) (extra + 0x54) = lbl_8029DA10;
-    *(f32 *) (extra + 0x58) = lbl_8029DA1C;
-    *(f32 *) (extra + 0x5C) = lbl_8029DA1C;
+    *(f32 *) (extra + 0x20) = 0.5f;
+    *(f32 *) (extra + 0x24) = 0.0f;
+    *(f32 *) (extra + 0x28) = 0.0f;
+    *(f32 *) (extra + 0x2C) = 0.0f;
+    *(f32 *) (extra + 0x30) = 0.0f;
+    *(f32 *) (extra + 0x34) = -0.5f;
+    *(f32 *) (extra + 0x38) = 0.0f;
+    *(f32 *) (extra + 0x3C) = 0.0f;
+    *(f32 *) (extra + 0x40) = 0.0f;
+    *(f32 *) (extra + 0x44) = 0.0f;
+    *(f32 *) (extra + 0x48) = 0.0f;
+    *(f32 *) (extra + 0x4C) = 0.0f;
+    *(f32 *) (extra + 0x50) = 0.5f;
+    *(f32 *) (extra + 0x54) = 0.5f;
+    *(f32 *) (extra + 0x58) = 1.0f;
+    *(f32 *) (extra + 0x5C) = 1.0f;
     switch (kind) {
     case 1:
         *(s32 *) owned = 0;

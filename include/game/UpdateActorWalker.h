@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/RenderSlotExtraData.h"
 
-void UpdateRenderSlotWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt);
+void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt);
 
 #endif

@@ -1354,7 +1354,7 @@ extern void SetScaleRecordType(void);
 #include "game/fn_80033378.h"
 #include "game/fn_800343F8.h"
 #include "game/fn_800343F0.h"
-#include "game/DrawWeightBlendedRenderSlot.h"
+#include "game/DrawWeightBlendedActor.h"
 #include "game/Nop_800AA830.h"
 #include "game/fn_8008C654.h"
 #include "game/DepthSortedDrawList.h"
@@ -2473,7 +2473,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
     (NodeItemDrawFn) fn_80033380, (NodeItemDrawFn) fn_80033378,
     (NodeItemDrawFn) fn_800343F8, (NodeItemDrawFn) fn_800343F0,
     DrawSpriteNode, NULL,
-    DrawWeightBlendedRenderSlot, NULL,
+    DrawWeightBlendedActor, NULL,
     DrawJitteredShapePrimitive, NULL,
     DrawShimmerShapePrimitive, NULL,
     DrawShapePrimitiveListed, Nop_80059F54,

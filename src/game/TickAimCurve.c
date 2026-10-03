@@ -13,7 +13,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/Fmodf.h"
-#include "game/SetRenderSlotFlags2.h"
+#include "game/SetActorModelFlags.h"
 #include "game/RandomSign.h"
 #include "game/fn_80032C58.h"
 #include "game/CopyMtx34ToVecRows.h"
@@ -383,7 +383,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
 
         if (mark->timer > lbl_80168888[6]) {
             void *dst2;
-            SetRenderSlotFlags2(mark->rainbow, 1);
+            SetActorModelFlags(mark->rainbow, 1);
             fn_80032C58(mark->targetDecal, 1);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {

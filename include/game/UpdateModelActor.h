@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void UpdateRenderSlotNode(Scene *scene, Actor *actor);
+void UpdateModelActor(Scene *scene, Actor *actor);
 
 #endif

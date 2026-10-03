@@ -71,6 +71,7 @@ extern TexturedRect lbl_8016DA20[0x7C];
 #include "game/SceneCamera.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/Message.h"
+
 void ClearStreamBuffer(void *buffer); /* game/ClearStreamBuffer.c */
 
 
@@ -104,7 +105,7 @@ extern TexturedRect lbl_8016DA20[0x7C];
 /**
  * @note Address: 0x8008AF9C
  * @note Size: 0x2AC
- * @note Match: 99.65% (fuzzy)
+ * @note Match: 98.95% (fuzzy)
  *
  * Steps the Bottle Cap gallery `frames` times. The spin counter moves on once
  * per call and the selection is remembered. Each frame it reads the four
@@ -116,10 +117,10 @@ extern TexturedRect lbl_8016DA20[0x7C];
  * mode names. The scene and both fades are advanced last.
  */
 void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
-    f32 frameTime = kBottleCapFrameTime;
+    f32 frameTime = 0.016666668f;
     s32 frame;
 
-    gallery->spin = gallery->spin + kBottleCapSpinStep;
+    gallery->spin = gallery->spin + 0.116666675f;
     gallery->previousSelected = gallery->selected;
     for (frame = 0; frame < frames; frame++) {
         BottleCapSlot *slot;
@@ -140,16 +141,16 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
             if (gallery->flashAlpha < 0xFF) {
                 gallery->flashAlpha = gallery->flashAlpha + 0xF;
             }
-            gallery->titleX += kBottleCapEaseRate * (kBottleCapEaseTarget - gallery->titleX);
-            gallery->titleY += kBottleCapEaseRate * -gallery->titleY;
+            gallery->titleX += 0.3f * (-0.3f - gallery->titleX);
+            gallery->titleY += 0.3f * -gallery->titleY;
         } else {
             s32 flash = gallery->flashAlpha;
 
             if (flash != 0) {
                 gallery->flashAlpha = flash - 0xF;
             }
-            gallery->titleX += kBottleCapEaseRateSlow * (kBottleCapStateFieldA - gallery->titleX);
-            gallery->titleY += kBottleCapEaseRate * (kBottleCapEntryOffsetY - gallery->titleY);
+            gallery->titleX += 0.2f * (-5.1f - gallery->titleX);
+            gallery->titleY += 0.3f * (640.1f - gallery->titleY);
         }
 
         if (gallery->infoShown) {
@@ -164,28 +165,28 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
         for (i = 0; i < 50; i++, slot++) {
             switch (slot->mode) {
             case BOTTLE_CAP_SLOT_GRID:
-                slot->x = kBottleCapEntryOffsetX;
-                slot->y = kBottleCapEntryOffsetY;
+                slot->x = 3.6f;
+                slot->y = 640.1f;
                 break;
             case BOTTLE_CAP_SLOT_INSPECTED:
-                slot->x += kBottleCapEaseRate * -slot->x;
-                slot->y += kBottleCapEaseRate * -slot->y;
+                slot->x += 0.3f * -slot->x;
+                slot->y += 0.3f * -slot->y;
                 break;
             case BOTTLE_CAP_SLOT_LEAVING_NEXT:
-                slot->x += kBottleCapSlotEaseRate * (kBottleCapSlotTargetX - slot->x);
-                slot->y += kBottleCapSlotEaseRate * (kBottleCapSlotTargetY - slot->y);
+                slot->x += 0.4f * (-4.85f - slot->x);
+                slot->y += 0.4f * (-640.1f - slot->y);
                 break;
             case BOTTLE_CAP_SLOT_LEAVING_PREV:
-                slot->x += kBottleCapSlotEaseRate * (kBottleCapEntryOffsetX - slot->x);
-                slot->y += kBottleCapSlotEaseRate * (kBottleCapEntryOffsetY - slot->y);
+                slot->x += 0.4f * (3.6f - slot->x);
+                slot->y += 0.4f * (640.1f - slot->y);
                 break;
             }
         }
 
-        TickChampionSceneFrame(g_scene, kBottleCapFrameTime);
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, kBottleCapFrameTime);
+        TickChampionSceneFrame(g_scene, 0.016666668f);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.016666668f);
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, kBottleCapFrameTime);
+            UpdateFadeState(&g_fadeState, 0.016666668f);
         }
     }
 }
@@ -193,7 +194,7 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
 /**
  * @note Address: 0x8008B248
  * @note Size: 0x7E8
- * @note Match: 95.39% (fuzzy)
+ * @note Match: 95.55% (fuzzy)
  *
  * The gallery's input for one frame, from `pad`'s newly pressed buttons plus
  * a press made by tilting the left stick past 0x1E and holding it (the
@@ -209,8 +210,8 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
  * edge). BOTTLE_CAP_GALLERY_INSPECT: START toggles the info text; B goes
  * back; R and L step to the next or previous cap the player has (wrapping),
  * sliding the old one out and the new one in; the right stick turns the
- * cap, and the left stick's Y zooms it between kBottleCapScaleMin and
- * kBottleCapScaleMax. BOTTLE_CAP_GALLERY_LEAVE waits for the fade to end
+ * cap, and the left stick's Y zooms it between 0.8f and
+ * 2.8f. BOTTLE_CAP_GALLERY_LEAVE waits for the fade to end
  * and then asks for the hub.
  *
  * NonMatching: register numbering (the pressed-button mask is r30 in retail,
@@ -274,13 +275,13 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
         gallery->hideUi = (pad->held >> 10) & 1;
         if (gallery->hideUi == 0) {
             if (buttons & PAD_BUTTON_B) {
-                if (gallery->age > kBottleCapActorHalf) {
+                if (gallery->age > 0.5f) {
                     AlignedColor4f from;
                     AlignedColor4f to;
 
                     from.c = kBottleCapFadeOutStart;
                     to.c = kBottleCapFadeOutEnd;
-                    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &from.c, &to.c, kBottleCapActorOne, kBottleCapActorHalf);
+                    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &from.c, &to.c, 1.0f, 0.5f);
                     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
                     gallery->mode = BOTTLE_CAP_GALLERY_LEAVE;
                     PlayUISound(0x17B);
@@ -300,15 +301,15 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                         for (i = 0; i < 50; i++, slot++) {
                             if (i == gallery->selected) {
                                 slot->mode = BOTTLE_CAP_SLOT_INSPECTED;
-                                slot->x = kBottleCapActorZero;
-                                slot->y = kBottleCapActorZero;
-                                slot->scale = kBottleCapEntryScale;
+                                slot->x = 0.0f;
+                                slot->y = 0.0f;
+                                slot->scale = 1.8f;
                                 Mtx44Identity(slot->spin);
                             } else {
                                 slot->mode = BOTTLE_CAP_SLOT_GRID;
-                                slot->x = kBottleCapEntryOffsetX;
-                                slot->y = kBottleCapEntryOffsetY;
-                                slot->scale = kBottleCapEntryScale;
+                                slot->x = 3.6f;
+                                slot->y = 640.1f;
+                                slot->scale = 1.8f;
                             }
                         }
                         PlayUISound(0x178);
@@ -361,7 +362,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             gallery->mode = BOTTLE_CAP_GALLERY_BROWSE;
             gallery->inspecting = 0;
             gallery->infoShown = 0;
-            gallery->age = kBottleCapActorZero;
+            gallery->age = 0.0f;
             PlayUISound(0x17B);
         } else if (buttons & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
             s32 old = gallery->selected;
@@ -383,14 +384,14 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                 shown->mode = BOTTLE_CAP_SLOT_INSPECTED;
                 if (buttons & PAD_TRIGGER_R) {
                     gallery->slots[gallery->selected].mode = BOTTLE_CAP_SLOT_LEAVING_NEXT;
-                    shown->x = kBottleCapSlideInX;
-                    shown->y = kBottleCapEntryOffsetY;
+                    shown->x = 3.5f;
+                    shown->y = 640.1f;
                 } else {
                     gallery->slots[gallery->selected].mode = BOTTLE_CAP_SLOT_LEAVING_PREV;
-                    shown->x = kBottleCapSlideOutX;
-                    shown->y = kBottleCapSlotTargetY;
+                    shown->x = -4.75f;
+                    shown->y = -640.1f;
                 }
-                shown->scale = kBottleCapEntryScale;
+                shown->scale = 1.8f;
                 Mtx44Identity(shown->spin);
                 gallery->selected = next;
                 PlayUISound(0x184);
@@ -404,7 +405,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             f32 b;
             s32 row;
 
-            SinCosPoly(&sinA, &cosA, kBottleCapStickToAngle * pad->prevSubstickX);
+            SinCosPoly(&sinA, &cosA, 0.003125f * pad->prevSubstickX);
             for (row = 0; row < 3; row++) {
                 a = slot->spin[row][0];
                 b = slot->spin[row][2];
@@ -420,7 +421,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             f32 b;
             s32 row;
 
-            SinCosPoly(&sinA, &cosA, kBottleCapStickToAngle * pad->prevSubstickY);
+            SinCosPoly(&sinA, &cosA, 0.003125f * pad->prevSubstickY);
             for (row = 0; row < 3; row++) {
                 a = slot->spin[row][1];
                 b = slot->spin[row][2];
@@ -431,13 +432,13 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
         if (pad->prevStickY != 0) {
             BottleCapSlot *slot = &gallery->slots[gallery->selected];
 
-            slot->scale += kBottleCapZoomPerStick * pad->prevStickY;
-            if (slot->scale > kBottleCapScaleMax) {
-                slot->scale = kBottleCapScaleMax;
+            slot->scale += 0.005f * pad->prevStickY;
+            if (slot->scale > 2.8f) {
+                slot->scale = 2.8f;
                 return;
             }
-            if (slot->scale < kBottleCapScaleMin) {
-                slot->scale = kBottleCapScaleMin;
+            if (slot->scale < 0.8f) {
+                slot->scale = 0.8f;
             }
         }
         break;
@@ -482,7 +483,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 76.47% (fuzzy)
+ * @note Match: 76.48% (fuzzy)
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * top-level per-frame update+draw routine - called from
@@ -560,7 +561,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         SceneView *view = g_scene->activeView;
         Mtx44 identA; /* built once, never mutated - passed as every DrawShapeNode call's constant 4th arg below */
 
-        SetVec3(&view->camera.eye.x, kBottleCapActorZero, kBottleCapActorHalf, kBottleCapActorNegZ);
+        SetVec3(&view->camera.eye.x, 0.0f, 0.5f, -1.4f);
         UpdateSceneViewPlanes(view);
         ClearStreamBuffer(g_scene->streamBuffer);
         Mtx44Identity(identA);
@@ -569,7 +570,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
             BottleCapSlot *slot = &ctx->slots[i];
             f32 slotX = slot->x;
 
-            if ((slotX > -3.5f) && (slotX < kBottleCapSlideInX)) {
+            if ((slotX > -3.5f) && (slotX < 3.5f)) {
                 Mtx44 identB;
                 Mtx44 rowMtx;
                 f32 axisVec[3];
@@ -580,7 +581,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
                 Mtx44Identity(identB);
 
-                if (distSq != kBottleCapActorZero) {
+                if (distSq != 0.0f) {
                     f32 rsqrt = RsqrtNewtonRaphson3(distSq);
                     dx *= rsqrt;
                     dy *= rsqrt;
@@ -595,7 +596,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
                 axisVec[0] = slot->scale;
                 axisVec[1] = slot->scale;
-                axisVec[2] = kBottleCapActorOne;
+                axisVec[2] = 1.0f;
 
                 ConcatMtx44(rowMtx, slot->modelMtx, identB);
                 ConcatMtx44(identB, rowMtx, slot->spin);
@@ -860,7 +861,7 @@ void ExitBottleCapState(void) {
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
- * @note Match: 92.20% (fuzzy)
+ * @note Match: 94.17% (fuzzy)
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
@@ -936,9 +937,9 @@ void InitBottleCapState(void) {
 
             model = g_actorTable[199 + i];
             slot->model = model;
-            slot->x = kBottleCapEntryOffsetX;
-            slot->y = kBottleCapEntryOffsetY;
-            slot->scale = kBottleCapEntryScale;
+            slot->x = 3.6f;
+            slot->y = 640.1f;
+            slot->scale = 1.8f;
             Mtx33ToMtx44Alt(slot->modelMtx, model->rotMtx);
             if (model != NULL) {
                 model->flags |= 0x60100040;
@@ -946,8 +947,8 @@ void InitBottleCapState(void) {
         }
     }
     state->unlockedCount = unlockedCount;
-    state->titleX = kBottleCapStateFieldA;
-    state->titleY = kBottleCapStateFieldB;
+    state->titleX = -5.1f;
+    state->titleY = 480.1f;
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
@@ -957,18 +958,18 @@ void InitBottleCapState(void) {
         void *actor = scene->activeView;
 
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
-        SetVec3(actor, kBottleCapActorZero, kBottleCapActorHalf, kBottleCapActorNegZ);
-        *(f32 *) ((u8 *) actor + 0x164) = kBottleCapActorFieldD;
+        SetVec3(actor, 0.0f, 0.5f, -1.4f);
+        *(f32 *) ((u8 *) actor + 0x164) = 0.9599311f;
         UpdateSceneViewProjection(actor);
-        *(f32 *) ((u8 *) actor + 0xC) = kBottleCapActorOne;
-        *(f32 *) ((u8 *) actor + 0x10) = kBottleCapActorZero;
-        *(f32 *) ((u8 *) actor + 0x14) = kBottleCapActorZero;
-        *(f32 *) ((u8 *) actor + 0x18) = kBottleCapActorZero;
-        *(f32 *) ((u8 *) actor + 0x1C) = kBottleCapActorOne;
-        *(f32 *) ((u8 *) actor + 0x20) = kBottleCapActorZero;
-        *(f32 *) ((u8 *) actor + 0x24) = kBottleCapActorZero;
-        *(f32 *) ((u8 *) actor + 0x28) = kBottleCapActorZero;
-        *(f32 *) ((u8 *) actor + 0x2C) = kBottleCapActorOne;
+        *(f32 *) ((u8 *) actor + 0xC) = 1.0f;
+        *(f32 *) ((u8 *) actor + 0x10) = 0.0f;
+        *(f32 *) ((u8 *) actor + 0x14) = 0.0f;
+        *(f32 *) ((u8 *) actor + 0x18) = 0.0f;
+        *(f32 *) ((u8 *) actor + 0x1C) = 1.0f;
+        *(f32 *) ((u8 *) actor + 0x20) = 0.0f;
+        *(f32 *) ((u8 *) actor + 0x24) = 0.0f;
+        *(f32 *) ((u8 *) actor + 0x28) = 0.0f;
+        *(f32 *) ((u8 *) actor + 0x2C) = 1.0f;
     }
 
     colorStart.c = kBottleCapFadeInStart;

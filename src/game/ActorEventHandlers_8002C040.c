@@ -55,7 +55,7 @@
 #include "game/OpReleaseActorPoolNode.h"
 #include "game/OpForwardConditionalCall3.h"
 #include "game/OpSettleYOnGround.h"
-#include "game/OpForwardConfigureRenderSlot.h"
+#include "game/OpForwardConfigureActor.h"
 #include "game/OpForwardExtraDataFloatField0x2C.h"
 #include "game/OpAppendActorCode40Record.h"
 #include "game/OpHandOverSceneView.h"
@@ -622,13 +622,13 @@ void OpIsInLocalRadius(ActorEventRecord *record, void *stack) {
  * @note Match: 100.00% (fuzzy)
  *
  * Event-forwarder: forwards 2 argSlots (a pointer and a value) into the
- * already-named ConfigureRenderSlot, storing its return in
+ * already-named ConfigureActor, storing its return in
  * dest->result. Reached only through g_actorEventOpcodeTable. True
  * 100%. Graduated out of the sweep pile.
  */
-void OpForwardConfigureRenderSlot(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardConfigureActor(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) ConfigureRenderSlot((void *) stack[-2], stack[-1]);
+    dest->result = (s32) ConfigureActor((void *) stack[-2], stack[-1]);
 }
 
 /**
@@ -3695,14 +3695,14 @@ void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *re
  * Real logic 100% confirmed via ground-truth disasm. Looks up
  * g_actorTable[stack[-5] - 1] (same render-slot-handle array
  * game/ForwardTableLookupScaledFloat1.c's own comment documents) and
- * forwards it plus 4 already-float argSlots to InitRenderSlotMotion,
+ * forwards it plus 4 already-float argSlots to InitActorMotion,
  * scaling the third one (stack[-3]) by 3.1415927f/180.0f first.
  */
 void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 scaled = (PI_F * *(f32 *) &stack[-3]) / 180.0f;
 
-    InitRenderSlotMotion(g_actorTable[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    InitActorMotion(g_actorTable[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

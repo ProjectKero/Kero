@@ -48,6 +48,7 @@ extern const f32 lbl_8029F10C;
 
 #include "game/SetScreenFadeOverlayEasingType.h"
 
+
 /**
  * @note Address: 0x800C6888
  * @note Size: 0x14C

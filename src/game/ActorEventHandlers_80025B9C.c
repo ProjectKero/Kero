@@ -158,7 +158,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataFloats0x1C0x200x24.h"
 #include "game/BuildShapePathExtraData.h"
-#include "game/OpConfigureRenderSlotFromCtx.h"
+#include "game/OpConfigureActorFromCtx.h"
 #include "game/PoolNodeList.h"
 #include "game/AllocSpawnRangesFromTemplate.h"
 #include "game/ScatterTreeTextureOffsets.h"
@@ -3585,7 +3585,7 @@ void OpInitUvRotateMotion(ActorEventRecord *record, void *stack) {
  * (game/SetActorExtraDataFloats0x1C0x200x24.c) forwarding 3 floats located
  * immediately before ctx.
  */
-void OpConfigureRenderSlotFromCtx(ActorEventRecord *unused, void *ctx) {
+void OpConfigureActorFromCtx(ActorEventRecord *unused, void *ctx) {
     void *slot = *(void **) ((u8 *) ctx - 0x10);
 
     if (slot != NULL) {
@@ -4453,7 +4453,7 @@ void OpSetInnerRecordCallbacksAndClearField0x8(ActorEventRecord *record, void *s
  *
  * Allocates via AllocActor(8, source's field -0xC, -1); on success, writes 2
  * bytes from the source's own fields -8/-4 into the new object's ctx+0x74
- * sub-struct (same nested pattern as ConfigureRenderSlot) at offsets
+ * sub-struct (same nested pattern as ConfigureActor) at offsets
  * 4/5, then always stores the (possibly NULL) result into ctx+0x10. The
  * ctx+0x74 sub-struct pointer must be re-read fresh before each of the 2 byte
  * stores (retail does), not cached in a local (same "always re-fetch" tell as

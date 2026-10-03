@@ -421,7 +421,7 @@ typedef struct TextureKeyframeRecord {
  * @note Match: 88.33% (fuzzy)
  *
  * Same `ctx+0x74` pattern as game/ResetActorSubStateAt0x10.c's own
- * sibling SetRenderSlotFlags2 (called right before this at this
+ * sibling SetActorModelFlags (called right before this at this
  * function's own sole call site): ORs `a` into a u16 at `sub+0x2E`; if
  * bit 0 of `a` is set, also resets `sub+0x10`'s own record - `+0x0`
  * float to `0.0f`, `+0x26` s16 to 0, `+0x22` copied from its
@@ -523,12 +523,12 @@ void ResetActorSubStateAt0x10(Actor *ctx) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Same ctx+0x74 render-slot pattern as ConfigureRenderSlot: ORs
+ * Same ctx+0x74 render-slot pattern as ConfigureActor: ORs
  * `flags` into a u16 at slot+0x56; if bit 0 of `flags` is set, also
  * resets the slot's own +0x10/+0x14 floats to 0.0f and
  * clears a byte at +0x50.
  */
-void SetRenderSlotFlags2(Actor *ctx, s32 flags) {
+void SetActorModelFlags(Actor *ctx, s32 flags) {
     u8 *slot = *(u8 **) ((u8 *) ctx + 0x74);
 
     *(u16 *) (slot + 0x56) |= flags;

@@ -297,7 +297,7 @@ void StepRailRide(Actor *player, PathExtraData *path, ActorTick *tick) {
  *
  * Stores 3 floats into the actor's own extra-data buffer at
  * +0x1C/+0x20/+0x24 (a position-like triple). Confirmed caller is
- * OpConfigureRenderSlotFromCtx (game/ConfigureRenderSlotFromCtx.c),
+ * OpConfigureActorFromCtx (game/ConfigureRenderSlotFromCtx.c),
  * forwarding 3 floats read from immediately before its own `ctx`
  * argument. Real field meaning unconfirmed beyond the offsets/widths.
  * `extraData` is re-read fresh for each store (not cached into a local)

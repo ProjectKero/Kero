@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void FreeRenderSlotVertexBuffer(void *arg0);
+void FreeActorVertexBuffer(void *arg0);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void SetRenderSlotFlags2(Actor *ctx, s32 flag);
+void SetActorModelFlags(Actor *ctx, s32 flag);
 
 #endif

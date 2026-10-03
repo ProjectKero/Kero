@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpConfigureRenderSlotFromCtx(ActorEventRecord *unused, void *ctx);
+void OpConfigureActorFromCtx(ActorEventRecord *unused, void *ctx);
 
 #endif

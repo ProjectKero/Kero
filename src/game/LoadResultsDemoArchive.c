@@ -6,7 +6,7 @@
 #include "game/DvdAssetPaths.h"
 #include "game/GetStreamBufferLimit.h"
 #include "game/InflateBuffer.h"
-#include "game/InitRenderSlotFromTemplate.h"
+#include "game/InitActorFromTemplate.h"
 #include "game/LevelTransitionParams.h"
 #include "game/LoadResultsDemoArchive.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
@@ -74,7 +74,7 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
                 *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
                 Z_Free(data);
             }
-            InitRenderSlotFromTemplate(actor, link);
+            InitActorFromTemplate(actor, link);
             actor->flags |= 0x20000000 | 0x40;
             actor->subtype = 6;
         } else {

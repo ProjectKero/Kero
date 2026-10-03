@@ -12,10 +12,11 @@
 #include "game/SinCosPoly.h"
 #include "game/BuildRotationMatrices.h"
 
+
 /**
  * @note Address: 0x801419A8
  * @note Size: 0x110
- * @note Match: 96.84% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Builds the matrix reflecting points through `plane` (a unit normal and
  * d): I - 2 n n^T in the upper 3x3, -2 d n in the translation row.
@@ -24,22 +25,22 @@
  * factor into f3 and the second into f2; ours swaps them).
  */
 void BuildReflectionMtx(AlignedMtx44 *out, f32 *plane) {
-    out->m[0][0] = kMtxOne + kMtxMinusTwo * plane[0] * plane[0];
-    out->m[0][1] = kMtxMinusTwo * plane[1] * plane[0];
-    out->m[0][2] = kMtxMinusTwo * plane[2] * plane[0];
-    out->m[0][3] = kMtxZero;
-    out->m[1][0] = kMtxMinusTwo * plane[0] * plane[1];
-    out->m[1][1] = kMtxOne + kMtxMinusTwo * plane[1] * plane[1];
-    out->m[1][2] = kMtxMinusTwo * plane[2] * plane[1];
-    out->m[1][3] = kMtxZero;
-    out->m[2][0] = kMtxMinusTwo * plane[0] * plane[2];
-    out->m[2][1] = kMtxMinusTwo * plane[1] * plane[2];
-    out->m[2][2] = kMtxOne + kMtxMinusTwo * plane[2] * plane[2];
-    out->m[2][3] = kMtxZero;
-    out->m[3][0] = kMtxMinusTwo * plane[0] * plane[3];
-    out->m[3][1] = kMtxMinusTwo * plane[1] * plane[3];
-    out->m[3][2] = kMtxMinusTwo * plane[2] * plane[3];
-    out->m[3][3] = kMtxOne;
+    out->m[0][0] = 1.0f + -2.0f * plane[0] * plane[0];
+    out->m[0][1] = -2.0f * plane[1] * plane[0];
+    out->m[0][2] = -2.0f * plane[2] * plane[0];
+    out->m[0][3] = 0.0f;
+    out->m[1][0] = -2.0f * plane[0] * plane[1];
+    out->m[1][1] = 1.0f + -2.0f * plane[1] * plane[1];
+    out->m[1][2] = -2.0f * plane[2] * plane[1];
+    out->m[1][3] = 0.0f;
+    out->m[2][0] = -2.0f * plane[0] * plane[2];
+    out->m[2][1] = -2.0f * plane[1] * plane[2];
+    out->m[2][2] = 1.0f + -2.0f * plane[2] * plane[2];
+    out->m[2][3] = 0.0f;
+    out->m[3][0] = -2.0f * plane[0] * plane[3];
+    out->m[3][1] = -2.0f * plane[1] * plane[3];
+    out->m[3][2] = -2.0f * plane[2] * plane[3];
+    out->m[3][3] = 1.0f;
 }
 
 /**
@@ -63,26 +64,26 @@ BOOL SetDirectionBasisLookAt(DirectionBasis *basis, Vec *eye, Vec *target, Vec *
     f32 length;
     f32 dot;
 
-    if (ComputeNormalizedDelta(&forward, eye, target) < lbl_802A0094) {
+    if (ComputeNormalizedDelta(&forward, eye, target) < 1e-07f) {
         return FALSE;
     }
     dot = DotVec(up, &forward);
     ScaleAddVec(&side, &forward, -dot, up);
-    if (lbl_802A0094 > (length = ComputeDistance3D(&side.x))) {
-        axis.x = kMtxZero;
-        axis.y = kMtxOne;
-        axis.z = kMtxZero;
+    if (1e-07f > (length = ComputeDistance3D(&side.x))) {
+        axis.x = 0.0f;
+        axis.y = 1.0f;
+        axis.z = 0.0f;
         ScaleAddVec(&side, &forward, -forward.y, &axis);
-        if (lbl_802A0094 > (length = ComputeDistance3D(&side.x))) {
-            axis.y = axis.x = kMtxZero;
-            axis.z = kMtxOne;
+        if (1e-07f > (length = ComputeDistance3D(&side.x))) {
+            axis.y = axis.x = 0.0f;
+            axis.z = 1.0f;
             ScaleAddVec(&side, &forward, -forward.y, &axis);
-            if (lbl_802A0094 > (length = ComputeDistance3D(&side.x))) {
+            if (1e-07f > (length = ComputeDistance3D(&side.x))) {
                 return FALSE;
             }
         }
     }
-    ScaleVec(&basis->up, &side, kMtxOne / length);
+    ScaleVec(&basis->up, &side, 1.0f / length);
     CrossVec(&basis->up, &forward, &basis->right);
     basis->dir.x = forward.x;
     basis->dir.y = forward.y;
@@ -112,30 +113,30 @@ BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up) {
     f32 length;
     f32 inv;
 
-    if (ComputeNormalizedDelta(&forward, eye, target) < lbl_802A0094) {
+    if (ComputeNormalizedDelta(&forward, eye, target) < 1e-07f) {
         return FALSE;
     }
     ScaleAddVec(&upPerp, &forward, -DotVec(up, &forward), up);
     length = ComputeDistance3D(&upPerp.x);
-    if (lbl_802A0094 > length) {
-        axis.z = kMtxZero;
-        axis.x = kMtxZero;
-        axis.y = kMtxOne;
+    if (1e-07f > length) {
+        axis.z = 0.0f;
+        axis.x = 0.0f;
+        axis.y = 1.0f;
         ScaleAddVec(&upPerp, &forward, -forward.y, &axis);
         length = ComputeDistance3D(&upPerp.x);
-        if (lbl_802A0094 > length) {
-            axis.z = kMtxOne;
-            axis.x = kMtxZero;
-            axis.y = kMtxZero;
+        if (1e-07f > length) {
+            axis.z = 1.0f;
+            axis.x = 0.0f;
+            axis.y = 0.0f;
             ScaleAddVec(&upPerp, &forward, -forward.y, &axis);
             length = ComputeDistance3D(&upPerp.x);
-            if (lbl_802A0094 > length) {
+            if (1e-07f > length) {
                 return FALSE;
             }
         }
     }
 
-    inv = kMtxOne / length;
+    inv = 1.0f / length;
     ScaleVec(&upPerp, &upPerp, inv);
     CrossVec(&upPerp, &forward, &right);
 
@@ -148,10 +149,10 @@ BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up) {
     m[0][2] = forward.x;
     m[1][2] = forward.y;
     m[2][2] = forward.z;
-    m[2][3] = kMtxZero;
-    m[1][3] = kMtxZero;
-    m[0][3] = kMtxZero;
-    m[3][3] = kMtxOne;
+    m[2][3] = 0.0f;
+    m[1][3] = 0.0f;
+    m[0][3] = 0.0f;
+    m[3][3] = 1.0f;
     m[3][0] = -DotVec(eye, &right);
     m[3][1] = -DotVec(eye, &upPerp);
     m[3][2] = -DotVec(eye, &forward);
@@ -294,9 +295,9 @@ void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     c2c3 = c2 * c3;
     s2c3 = s2 * c3;
     negC2s3 = -c2s3;
-    zero = kMtxZero;
+    zero = 0.0f;
     negS2c3 = -s2c3;
-    one = kMtxOne;
+    one = 1.0f;
 
     dst[0][0] = s1 * s2s3 + c2c3;
     dst[1][0] = s1 * s2c3 + negC2s3;
@@ -337,8 +338,8 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     c2s3 = c2 * s3;
     c2c3 = c2 * c3;
     s2c3 = s2 * c3;
-    zero = kMtxZero;
-    one = kMtxOne;
+    zero = 0.0f;
+    one = 1.0f;
 
     dst[0][0] = c2c3 - s1 * s2s3;
     dst[0][1] = s1 * s2c3 + c2s3;
@@ -375,7 +376,7 @@ Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
     xy = axis->x * axis->y;
     zx = axis->z * axis->x;
     zs = axis->z * s;
-    t = kMtxOne - c;
+    t = 1.0f - c;
     ys = axis->y * s;
     yz = axis->y * axis->z;
     txy = t * xy;
@@ -391,13 +392,13 @@ Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
     dst[2][0] = tzx + ys;
     dst[2][1] = tyz - xs;
     dst[2][2] = t * (axis->z * axis->z) + c;
-    dst[3][2] = kMtxZero;
-    dst[3][1] = kMtxZero;
-    dst[3][0] = kMtxZero;
-    dst[2][3] = kMtxZero;
-    dst[1][3] = kMtxZero;
-    dst[0][3] = kMtxZero;
-    dst[3][3] = kMtxOne;
+    dst[3][2] = 0.0f;
+    dst[3][1] = 0.0f;
+    dst[3][0] = 0.0f;
+    dst[2][3] = 0.0f;
+    dst[1][3] = 0.0f;
+    dst[0][3] = 0.0f;
+    dst[3][3] = 1.0f;
     return dst;
 }
 
@@ -426,8 +427,8 @@ void InverseAffineMtx44(Mtx44 dst, Mtx44 src) {
     m22 = src[2][2];
     m11 = src[1][1];
     cof00 = (m11 * m22) - (m12 * m21);
-    one = kMtxOne;
-    zero = kMtxZero;
+    one = 1.0f;
+    zero = 0.0f;
     invDet = one
         / ((src[0][2] * ((m10 * m21) - (m11 * m20)))
            + ((src[0][0] * cof00) - (src[0][1] * ((m10 * m22) - (m12 * m20)))));

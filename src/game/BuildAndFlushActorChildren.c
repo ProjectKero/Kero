@@ -1,14 +1,14 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/BuildAndFlushRenderSlotChildren.h"
+#include "game/BuildAndFlushActorChildren.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/MtxRowConcat.h"
 #include "game/BuildAabbCorners.h"
 #include "game/SetChannelMtx.h"
 #include "game/TransformPoint.h"
 #include "game/ClassifyAabbCorners.h"
-#include "game/FlushRenderSlotItems.h"
-#include "game/FlushRenderSlotItemsStatic.h"
+#include "game/FlushActorItems.h"
+#include "game/FlushActorItemsStatic.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 #include "game/Scene.h"
@@ -41,14 +41,14 @@ static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedM
  * matrix (re-parented through `parentMtx` when given) and its
  * model-view matrix, classifies `node`'s box against the view's clip
  * planes, and unless it is culled draws the three children with
- * FlushRenderSlotItemsStatic (fully inside) or FlushRenderSlotItems
+ * FlushActorItemsStatic (fully inside) or FlushActorItems
  * (crossing a plane, which tests each shape itself). Each child's matrices
  * are loaded into the view before its draw, and the first child's are
  * restored afterwards. `node`'s box is reset to empty first; the draws
  * refit it. The depth passed to the draws is the view-space depth of the
  * box centre.
  */
-s32 BuildAndFlushRenderSlotChildren(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx) {
+s32 BuildAndFlushActorChildren(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx) {
     MorphChildSlots *slots = node->extraData;
     Actor *child1 = slots->children[0].node;
     Actor *child2 = slots->children[1].node;
@@ -110,20 +110,20 @@ s32 BuildAndFlushRenderSlotChildren(SceneView *view, Actor *node, ShapeTable *sh
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
         SetViewNodeMtx(view, &world1, &modelView1);
-        FlushRenderSlotItemsStatic(view, node, child1, from1, to1, child1->extraData, centre.z);
+        FlushActorItemsStatic(view, node, child1, from1, to1, child1->extraData, centre.z);
         SetViewNodeMtx(view, &world2, &modelView2);
-        FlushRenderSlotItemsStatic(view, node, child2, from2, to2, child2->extraData, centre.z);
+        FlushActorItemsStatic(view, node, child2, from2, to2, child2->extraData, centre.z);
         SetViewNodeMtx(view, &world3, &modelView3);
-        FlushRenderSlotItemsStatic(view, node, child3, from3, to3, child3->extraData, centre.z);
+        FlushActorItemsStatic(view, node, child3, from3, to3, child3->extraData, centre.z);
         SetViewNodeMtx(view, &world1, &modelView1);
         break;
     case 0:
         SetViewNodeMtx(view, &world1, &modelView1);
-        FlushRenderSlotItems(view, node, child1, from1, to1, child1->extraData, corners, centre.z);
+        FlushActorItems(view, node, child1, from1, to1, child1->extraData, corners, centre.z);
         SetViewNodeMtx(view, &world2, &modelView2);
-        FlushRenderSlotItems(view, node, child2, from2, to2, child2->extraData, corners, centre.z);
+        FlushActorItems(view, node, child2, from2, to2, child2->extraData, corners, centre.z);
         SetViewNodeMtx(view, &world3, &modelView3);
-        FlushRenderSlotItems(view, node, child3, from3, to3, child3->extraData, corners, centre.z);
+        FlushActorItems(view, node, child3, from3, to3, child3->extraData, corners, centre.z);
         SetViewNodeMtx(view, &world1, &modelView1);
         break;
     }

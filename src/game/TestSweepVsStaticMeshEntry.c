@@ -29,7 +29,7 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
  * byte-for-byte structural detail, uses the straightforward version.
  *
  * NonMatching (raw_bytes_match: retail 444 bytes vs our 440, 67/118
- * instructions differ): TestSweepVsFaceWithComputedNormal and PoseRenderSlotSkeleton are not independently
+ * instructions differ): TestSweepVsFaceWithComputedNormal and PoseActorSkeleton are not independently
  * landed, and BlendVertexSkinningWeights (now landed, see game/BlendVertexSkinningWeights.c) is a
  * plain-scalar-C rewrite of dense paired-single SIMD rather than a
  * byte-match, so no byte-match was attempted here either. Real logic and
@@ -55,7 +55,7 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
 
     BuildNodeWorldToLocalMtx(mtx.m, b);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
-    PoseRenderSlotSkeleton(b, FALSE);
+    PoseActorSkeleton(b, FALSE);
 
     for (i = 0; i < *(u16 *) (e + 2); i++) {
         u8 *record = ((u8 **) (e + 4))[i];

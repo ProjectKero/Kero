@@ -99,7 +99,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
  * type (+0x16) and `param2` (+0x14), always ORs flag bit 0x40 into
  * +0x10 and calls LinkPoolNode(initData, actor) - this is the same
  * intrusive-pool-list link primitive used by game/PoolNodeList.c/
- * InitRenderSlotFromTemplate.c, here treating `initData` as an optional
+ * InitActorFromTemplate.c, here treating `initData` as an optional
  * "owner" node - passed through unless it's the sentinel -1 or a plain
  * NULL, in which case NULL is passed instead. Types 5/6 additionally
  * default 3 floats (+0x68/+0x6C/+0x70) to lbl_8029ED48 and OR in flag

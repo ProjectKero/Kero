@@ -27,6 +27,7 @@
 #include "game/StateAssetTable.h"
 #include "game/StopAmbientTrack.h"
 
+
 extern u8 lbl_80164760[];   /* the voice bank each character uses */
 extern int printf(const char *fmt, ...);
 
@@ -90,7 +91,7 @@ void *LoadLevelThread(void *arg) {
                 }
             }
             extra = model->extraData;
-            extra->scale = lbl_8029EC50;
+            extra->scale = 1.0f;
             extra->modelKind = entry->kind;
             RotYToMtx44(rotation.m, entry->yRotation);
             model->rot[0].x = rotation.m[0][0];

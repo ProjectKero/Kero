@@ -7,6 +7,6 @@
 void SwitchAnimChannel(Actor *actor, s32 animIndex);
 void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time);
 void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta);
-void PoseRenderSlotSkeleton(Actor *node, BOOL skipRootAdjust);
+void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust);
 
 #endif

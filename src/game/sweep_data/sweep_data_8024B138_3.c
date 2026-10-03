@@ -1336,7 +1336,7 @@ extern void fn_80033380(void);
 extern void fn_80033378(void);
 extern void fn_800343F8(void);
 extern void fn_800343F0(void);
-extern void DrawWeightBlendedRenderSlot(void);
+extern void DrawWeightBlendedActor(void);
 #include "game/Nop_800AA830.h"
 #include "game/Message.h"
 extern void fn_8008C654(void);

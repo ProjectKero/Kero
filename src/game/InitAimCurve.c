@@ -17,7 +17,7 @@
 #include "game/ResetActorSubStateAt0x10.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
-#include "game/SetRenderSlotFlags2.h"
+#include "game/SetActorModelFlags.h"
 #include "game/SharedConstants.h"
 #include "game/ShapeRecord.h"
 #include "game/TrailDecalPrimitiveHook.h"
@@ -119,7 +119,7 @@ Actor *InitAimCurve(Actor *curve, Actor *landing) {
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
     g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = texture;
-    SetRenderSlotFlags2(aim->rainbow, 1);
+    SetActorModelFlags(aim->rainbow, 1);
     fn_80032C58(aim->targetDecal, 1);
     return curve;
 }

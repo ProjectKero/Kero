@@ -131,7 +131,7 @@ typedef struct WorldHubState {
                                * a random pose after a while (UpdateCourseSelectPickerHighlight) */
     WorldHubIdleTimer spare;  /* 0x1D0: models[1]; set up like the others but never read */
     WorldHubIdleTimer posed;  /* 0x1E0: models[2], varied with random idle poses
-                               * (SetRenderSlotPose 6-9); the planet tilt poses it 10/11
+                               * (SetActorPose 6-9); the planet tilt poses it 10/11
                                * and toggles its flag 0x40 */
     u8 digitGlyphIndices[8]; /* 0x1F0: per-slot glyph/sub-rect selector (0 = no glyph drawn) consumed by Update's own phase-8 draw loop - draws up to 8 glyphs from a shared texture, each a 16-byte-stride DrawQuadOffsetX variant of the same base rect, 42px apart; real semantic meaning (a digit string? a hole-count readout?) unconfirmed */
     u8 pad1F8[0x1FC - 0x1F8]; /* 0x1F8: unconfirmed */

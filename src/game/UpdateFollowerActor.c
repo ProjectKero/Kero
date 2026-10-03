@@ -7,7 +7,7 @@
 #include "game/SharedConstants.h"
 #include "game/fabsf.h"
 #include "game/SettleYOnGround.h"
-#include "game/UpdateFollowerRenderSlot.h"
+#include "game/UpdateFollowerActor.h"
 
 extern const f32 lbl_8029CA80; /* 1e-7: smallest root motion worth applying */
 
@@ -22,7 +22,7 @@ extern const f32 lbl_8029CA80; /* 1e-7: smallest root motion worth applying */
  * animation flags (0x3D000000), advances its own animation timer by `dt`
  * and, if that moved its root vertically, applies the root motion.
  */
-void UpdateFollowerRenderSlot(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Actor *leader = actor->parent;
     RenderSlotExtraData *leaderExtra;
     Vec target;

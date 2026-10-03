@@ -195,13 +195,13 @@ game/FreeLevelTextureSets.c:
 game/LoadLevelTextureSets.c:
 	.text       start:0x80010238 end:0x800104E8
 
-game/UpdateFollowerRenderSlot.c:
+game/UpdateFollowerActor.c:
 	.text       start:0x800104E8 end:0x80010690
 
 game/fn_80010690.c:
 	.text       start:0x80010690 end:0x8001071C
 
-game/UpdateRenderSlotWalker.c:
+game/UpdateActorWalker.c:
 	.text       start:0x8001071C end:0x80010B8C
 
 game/IsModelAnimPastMarker.c:
@@ -346,7 +346,7 @@ game/ActorTrails.c:
 	.data       start:0x801665A8 end:0x80166614
 	.sdata2     start:0x8029CBC0 end:0x8029CBC8
 
-game/UpdateRenderSlotNode.c:
+game/UpdateModelActor.c:
 	.text       start:0x80022B8C end:0x80022CBC
 	.data       start:0x80166614 end:0x80166654
 
@@ -630,6 +630,7 @@ game/sweep/sweep_80039CD0.c:
 
 game/MeshParticleBurst.c:
 	.text       start:0x80039CD8 end:0x8003B5FC
+	.sdata2     start:0x8029D1F8 end:0x8029D210
 
 game/fn_8003B5FC.c:
 	.text       start:0x8003B5FC end:0x8003B620
@@ -876,6 +877,7 @@ game/SpawnActorCopy.c:
 
 game/DecalDraws.c:
 	.text       start:0x8004E2DC end:0x8004EA90
+	.sdata2     start:0x8029D5A8 end:0x8029D5B0
 
 game/ActorCode11.c:
 	.text       start:0x8004EA90 end:0x8004F678
@@ -961,6 +963,7 @@ game/QueueCallbackNodeDraw.c:
 
 game/NumberPopup.c:
 	.text       start:0x80052168 end:0x80052F14
+	.sdata2     start:0x8029D960 end:0x8029D990
 
 game/ActorCode13.c:
 	.text       start:0x80052F14 end:0x80053624
@@ -976,11 +979,12 @@ game/ActorCode04.c:
 game/RenderSlotMotion.c:
 	.text       start:0x8005426C end:0x8005435C
 
-game/DrawWeightBlendedRenderSlot.c:
+game/DrawWeightBlendedActor.c:
 	.text       start:0x8005435C end:0x80055010
 
 game/SpinMotion.c:
 	.text       start:0x80055010 end:0x80055290
+	.sdata2     start:0x8029DA08 end:0x8029DA20
 
 game/DrawParticleSpinQuads.c:
 	.text       start:0x80055290 end:0x800556EC
@@ -1012,7 +1016,7 @@ game/RenderSlotLink.c:
 game/InitActorLink.c:
 	.text       start:0x80057210 end:0x8005731C
 
-game/BuildAndFlushRenderSlotChildren.c:
+game/BuildAndFlushActorChildren.c:
 	.text       start:0x8005731C end:0x80057EF0
 	.sdata2     start:0x8029DA70 end:0x8029DA78
 
@@ -1080,7 +1084,7 @@ game/PicwickState_2.c:
 
 game/PicwickScreen.c:
 	.text       start:0x8005B4A8 end:0x8005FBEC
-	.sdata2     start:0x8029DBB0 end:0x8029DBF0
+	.sdata2     start:0x8029DB88 end:0x8029DBF0
 
 game/fn_8005FBEC.c:
 	.text       start:0x8005FBEC end:0x8005FCD8
@@ -1183,7 +1187,7 @@ game/sweep_data/sweep_data_8016BC58.c:
 
 game/GlowRings.c:
 	.text       start:0x80069084 end:0x800698DC
-	.sdata2     start:0x8029DE68 end:0x8029DE80
+	.sdata2     start:0x8029DE60 end:0x8029DE80
 
 game/CreateFadeTask.c:
 	.text       start:0x800698DC end:0x80069974
@@ -1356,6 +1360,7 @@ game/ResultsStateCluster.c:
 
 game/Gashapon.c:
 	.text       start:0x80071B94 end:0x80073530
+	.sdata2     start:0x8029E020 end:0x8029E0E0
 
 game/ActorCode29.c:
 	.text       start:0x80073530 end:0x80073AFC
@@ -1539,6 +1544,7 @@ game/VsSetupWizard.c:
 
 game/JpTitleState.c:
 	.text       start:0x80081D94 end:0x80082ECC
+	.sdata2     start:0x8029E4E8 end:0x8029E508
 
 game/UpdateSceneViewCornerShot.c:
 	.text       start:0x80082ECC end:0x800830A8
@@ -1554,7 +1560,7 @@ game/SetSharedFloatField0x8.c:
 
 game/SceneViewModes.c:
 	.text       start:0x800831D0 end:0x80083E94
-	.sdata2     start:0x8029E520 end:0x8029E528
+	.sdata2     start:0x8029E508 end:0x8029E540
 
 game/DrawCharacterSelectScene.c:
 	.text       start:0x80083E94 end:0x80084260
@@ -1657,7 +1663,7 @@ game/BottleCapState_2.c:
 
 game/BottleCapGallery.c:
 	.text       start:0x8008AF9C end:0x8008C654
-	.sdata2     start:0x8029E760 end:0x8029E798
+	.sdata2     start:0x8029E700 end:0x8029E7A0
 
 game/sweep/sweep_8008C654.c:
 	.text       start:0x8008C654 end:0x8008C6C8
@@ -1808,6 +1814,7 @@ game/IsInLocalRadius.c:
 
 game/TickActorCode41.c:
 	.text       start:0x80099944 end:0x80099C44
+	.sdata2     start:0x8029EAD8 end:0x8029EAF0
 
 game/SetActorExtraDataIntField0x28.c:
 	.text       start:0x80099C44 end:0x80099C50
@@ -1883,6 +1890,7 @@ game/ForwardActorResultFromGameStateSaveScreen.c:
 
 game/SaveScreen.c:
 	.text       start:0x8009DBB0 end:0x8009F950
+	.sdata2     start:0x8029EB38 end:0x8029EB68
 
 game/UpdateEndingState.c:
 	.text       start:0x8009F950 end:0x8009FC0C
@@ -1907,6 +1915,7 @@ game/WorkerThread.c:
 game/LoadLevelThread.c:
 	.text       start:0x800A0CBC end:0x800A1044
 	.rodata     start:0x8014C908 end:0x8014C990
+	.sdata2     start:0x8029EC50 end:0x8029EC58
 
 game/LoadDvdAssetEntry.c:
 	.text       start:0x800A1044 end:0x800A1200
@@ -2093,7 +2102,7 @@ game/PoolNodeReleaseHook.c:
 game/sweep_data/sweep_data_8024B138_2.c:
 	.data       start:0x8024FD98 end:0x8025010C
 
-game/InitRenderSlotFromTemplate.c:
+game/InitActorFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B2058
 
 game/RecomputePoolBounds.c:
@@ -2460,7 +2469,7 @@ game/DrawNineSliceFrame.c:
 
 game/VsArena.c:
 	.text       start:0x800C07FC end:0x800C5A2C
-	.sdata2     start:0x8029EEB8 end:0x8029EF60
+	.sdata2     start:0x8029EEB0 end:0x8029EF60
 
 game/FadeUpPicwickOverlay.c:
 	.text       start:0x800C5A2C end:0x800C5ABC
@@ -3455,11 +3464,12 @@ game/BlendVertexSkinningWeights.c:
 
 game/ShapeSkinning.c:
 	.text       start:0x8012B7E4 end:0x8012C390
+	.sdata2     start:0x8029FD68 end:0x8029FD78
 
 game/SetAnimChannelNodeFlag.c:
 	.text       start:0x8012C390 end:0x8012C3E0
 
-game/FreeRenderSlotVertexBuffer.c:
+game/FreeActorVertexBuffer.c:
 	.text       start:0x8012C3E0 end:0x8012C428
 
 game/AllocShapeVertexBuffer.c:
@@ -3852,6 +3862,7 @@ game/HsvConversion.c:
 
 game/CameraMatrices.c:
 	.text       start:0x801419A8 end:0x80142768
+	.sdata2     start:0x802A0088 end:0x802A0098
 
 game/QuatExpLog.c:
 	.text       start:0x80142768 end:0x80142950

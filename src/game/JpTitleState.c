@@ -54,6 +54,7 @@
 #include "game/game.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 
+
 typedef s32 (*JpTitlePhaseFunc)(void *ctx, PadSlot *pad, f32 dt);
 
 
@@ -62,12 +63,12 @@ extern JpTitlePhaseFunc g_jpTitlePhaseHandlers[6]; /* real sub-state dispatch ta
 /**
  * @note Address: 0x80081D94
  * @note Size: 0x41C
- * @note Match: 86.18% (fuzzy)
+ * @note Match: 86.37% (fuzzy)
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
  * tiled background. Phases other than 5 show the main menu: the title banner
  * and three rows, the highlighted row drawn pulsed (its rectangle scaled about
- * its centre by lbl_8029E4EC) instead of from the plain row rectangles, then
+ * its centre by 1.2f) instead of from the plain row rectangles, then
  * the footer strip. Phase 5 shows the options menu: for each of the three
  * options the label and the on/off pair (the lit one chosen by the toggle),
  * the cursor bar at the highlighted option, and the three toggle markers.
@@ -95,13 +96,13 @@ void DrawJpTitleState(JpTitleState *ctx) {
             if (i == ctx->menuIndex) {
                 TexturedRect *lit = &row[5];
                 TexturedRect pulsed;
-                f32 centerX = lbl_8029E4E8 * (f32) (lit->x0 + lit->x1);
-                f32 centerY = lbl_8029E4E8 * (f32) (lit->y0 + lit->y1);
+                f32 centerX = 0.5f * (f32) (lit->x0 + lit->x1);
+                f32 centerY = 0.5f * (f32) (lit->y0 + lit->y1);
 
-                pulsed.x0 = (s16) (lbl_8029E4EC * ((f32) lit->x0 - centerX) + centerX);
-                pulsed.x1 = (s16) (lbl_8029E4EC * ((f32) lit->x1 - centerX) + centerX);
-                pulsed.y0 = (s16) (lbl_8029E4EC * ((f32) lit->y0 - centerY) + centerY);
-                pulsed.y1 = (s16) (lbl_8029E4EC * ((f32) lit->y1 - centerY) + centerY);
+                pulsed.x0 = (s16) (1.2f * ((f32) lit->x0 - centerX) + centerX);
+                pulsed.x1 = (s16) (1.2f * ((f32) lit->x1 - centerX) + centerX);
+                pulsed.y0 = (s16) (1.2f * ((f32) lit->y0 - centerY) + centerY);
+                pulsed.y1 = (s16) (1.2f * ((f32) lit->y1 - centerY) + centerY);
                 pulsed.u0 = lit->u0;
                 pulsed.v0 = lit->v0;
                 pulsed.u1 = lit->u1;
@@ -274,7 +275,7 @@ s32 UpdateJpTitleFadeToVsSetupPhase(void *ctx_, PadSlot *pad, f32 dt) {
         colorStart.c = kJpTitleVsFadeStart;
         colorEnd.c = kJpTitleVsFadeEnd;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, lbl_8029E4E8, lbl_8029E4F8);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, 0.5f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         ctx->step = 1;
     }
@@ -363,7 +364,7 @@ s32 UpdateJpTitleFadeToHubPhase(void *ctx_, PadSlot *pad, f32 dt) {
         colorStart.c = kJpTitleHubFadeStart;
         colorEnd.c = kJpTitleHubFadeEnd;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, lbl_8029E4E8, lbl_8029E4F8);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, 0.5f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         ctx->step = 1;
     }

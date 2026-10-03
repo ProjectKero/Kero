@@ -219,7 +219,7 @@
 #include "game/OpCheckSoundEngineKeyCache.h"
 #include "game/OpClearBitFlagInRecordArray1.h"
 #include "game/OpClearBitFlagOnIndirectPtr1.h"
-#include "game/OpConfigureRenderSlotFromCtx.h"
+#include "game/OpConfigureActorFromCtx.h"
 #include "game/OpCopyActorSubStateField0x14.h"
 #include "game/OpCopyIndirectFieldOrZero1.h"
 #include "game/OpFindNthActorByTypeField0x16.h"
@@ -280,7 +280,7 @@
 #include "game/OpForwardConditionalCall3.h"
 #include "game/OpSettleYOnGround.h"
 #include "game/OpForwardConditionalExtraDataField0x78.h"
-#include "game/OpForwardConfigureRenderSlot.h"
+#include "game/OpForwardConfigureActor.h"
 #include "game/OpForwardCounterByte0x141.h"
 #include "game/OpForwardCurrentPlayerIndex.h"
 #include "game/OpForwardEndingStateByte.h"
@@ -915,7 +915,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     RequestVsSetupTransition, /* 0x271 */
     OpForwardCurrentPlayerIndex, /* 0x272 */
     OpGetActorExtraDataFloatField0x2C, /* 0x273 */
-    OpForwardConfigureRenderSlot, /* 0x274 */
+    OpForwardConfigureActor, /* 0x274 */
     OpIsInLocalRadius, /* 0x275 */
     OpIsInLocalBox, /* 0x276 */
     OpSetActorExtraDataIntField0x28, /* 0x277 */
@@ -932,7 +932,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpGetSlotByteField0x84, /* 0x282 */
     OpSetActorExtraDataByteField0x23AndSubState, /* 0x283 */
     OpInitActorCode35, /* 0x284 */
-    OpConfigureRenderSlotFromCtx, /* 0x285 */
+    OpConfigureActorFromCtx, /* 0x285 */
     OpSetActorExtraDataFloatField0x78, /* 0x286 */
     OpForwardSoundParams5, /* 0x287 */
     OpSetActorExtraDataByteFlag0x10, /* 0x288 */

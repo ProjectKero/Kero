@@ -26,6 +26,7 @@
 #include "game/TransformPoints.h"
 #include "game/TransposeMtx44InPlace.h"
 
+
 /* The glyph atlas the popup's digits, plus and minus come from. */
 extern TexturedRect lbl_8016A728[0xC];
 
@@ -37,10 +38,10 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
     f32 halfHeight;
 
     entry->column = column;
-    entry->color[2] = lbl_8029D978;
-    entry->color[1] = lbl_8029D978;
-    entry->color[0] = lbl_8029D978;
-    entry->fade = lbl_8029D978;
+    entry->color[2] = 1.0f;
+    entry->color[1] = 1.0f;
+    entry->color[0] = 1.0f;
+    entry->fade = 1.0f;
     entry->glyph = glyph;
     width = g_numberPopupGlyphWidth[sizeKind];
     halfHeight = g_numberPopupGlyphHalfHeight[sizeKind];
@@ -93,7 +94,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     Mtx44Identity(mtx.m);
     SetChannelMtx(0, mtx.m);
     GetChannelMtx(1, mtx.m);
-    mtx.m[3][2] = mtx.m[3][1] = mtx.m[3][0] = lbl_8029D960;
+    mtx.m[3][2] = mtx.m[3][1] = mtx.m[3][0] = 0.0f;
     TransposeMtx44InPlace(mtx.m);
     if (node->flags & 0x10000000) {
         ScaleMtx44ByAxisVec(mtx.m, &node->scale);
@@ -139,19 +140,19 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         f32 *quadOut = out[i];
         u8 *color = colors[i];
 
-        ScaleVec4(scaled, entry->color, lbl_8029D964);
+        ScaleVec4(scaled, entry->color, 255.0f);
         quadIn[0] = entry->x0;
         quadIn[1] = entry->y1;
-        quadIn[2] = lbl_8029D960;
+        quadIn[2] = 0.0f;
         quadIn[3] = entry->x1;
         quadIn[4] = entry->y1;
-        quadIn[5] = lbl_8029D960;
+        quadIn[5] = 0.0f;
         quadIn[6] = entry->x1;
         quadIn[7] = entry->y0;
-        quadIn[8] = lbl_8029D960;
+        quadIn[8] = 0.0f;
         quadIn[9] = entry->x0;
         quadIn[10] = entry->y0;
-        quadIn[11] = lbl_8029D960;
+        quadIn[11] = 0.0f;
         AddVec((Vec *) &quadIn[0], (Vec *) &quadIn[0], &node->pos);
         AddVec((Vec *) &quadIn[3], (Vec *) &quadIn[3], &node->pos);
         AddVec((Vec *) &quadIn[6], (Vec *) &quadIn[6], &node->pos);
@@ -163,16 +164,16 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         TransformPoints(mtx.m, quadOut, quadIn, 4);
         GXPosition3f32(quadOut[0], quadOut[1], quadOut[2]);
         GXColor4u8(color[0], color[1], color[2], color[3]);
-        GXTexCoord2f32(lbl_8029D968 * (f32) glyph->u0, lbl_8029D968 * (f32) glyph->v0);
+        GXTexCoord2f32(6.1035156e-05f * (f32) glyph->u0, 6.1035156e-05f * (f32) glyph->v0);
         GXPosition3f32(quadOut[3], quadOut[4], quadOut[5]);
         GXColor4u8(color[0], color[1], color[2], color[3]);
-        GXTexCoord2f32(lbl_8029D968 * (f32) glyph->u1, lbl_8029D968 * (f32) glyph->v0);
+        GXTexCoord2f32(6.1035156e-05f * (f32) glyph->u1, 6.1035156e-05f * (f32) glyph->v0);
         GXPosition3f32(quadOut[6], quadOut[7], quadOut[8]);
         GXColor4u8(color[0], color[1], color[2], color[3]);
-        GXTexCoord2f32(lbl_8029D968 * (f32) glyph->u1, lbl_8029D968 * (f32) glyph->v1);
+        GXTexCoord2f32(6.1035156e-05f * (f32) glyph->u1, 6.1035156e-05f * (f32) glyph->v1);
         GXPosition3f32(quadOut[9], quadOut[10], quadOut[11]);
         GXColor4u8(color[0], color[1], color[2], color[3]);
-        GXTexCoord2f32(lbl_8029D968 * (f32) glyph->u0, lbl_8029D968 * (f32) glyph->v1);
+        GXTexCoord2f32(6.1035156e-05f * (f32) glyph->u0, 6.1035156e-05f * (f32) glyph->v1);
     }
     SetDrawItemList(NULL);
     if (fog != 0) {
@@ -217,9 +218,9 @@ s32 TickNumberPopup(void *a, void *b) {
  * @note Match: 100% (fuzzy)
  *
  * Steps the sequence in `sub` (actor's extraData, kind 1) by `dt`. States 0
- * and 1 ease the actor's scale toward lbl_8029D980 (state 0) or
- * lbl_8029D988 (state 1) and swap to each other when the phase reaches
- * lbl_8029D984; when the timer runs out they go to state 2 instead. State 2
+ * and 1 ease the actor's scale toward 1.2f (state 0) or
+ * 0.8f (state 1) and swap to each other when the phase reaches
+ * 0.3f; when the timer runs out they go to state 2 instead. State 2
  * counts the phase down, writing it into every entry's fade, and releases
  * the actor when it reaches 0.
  */
@@ -235,45 +236,45 @@ void TickNumberPopupPulse(void *a, Actor *actor, FadeSequenceExtraData *sub, f32
     switch (sub->state) {
     case 0:
         sub->timer = sub->timer - dt;
-        if (sub->timer <= lbl_8029D960) {
+        if (sub->timer <= 0.0f) {
             sub->state = 2;
-            sub->phase = lbl_8029D978;
+            sub->phase = 1.0f;
             return;
         }
         current = actor->scale.x;
-        step = lbl_8029D97C * (lbl_8029D980 - current);
+        step = 5.0f * (1.2f - current);
         scale = step * dt + current;
         actor->scale.z = scale;
         actor->scale.y = scale;
         actor->scale.x = scale;
         sub->phase = sub->phase + dt;
-        if (sub->phase >= lbl_8029D984) {
+        if (sub->phase >= 0.3f) {
             sub->state = 1;
-            sub->phase = lbl_8029D960;
+            sub->phase = 0.0f;
         }
         break;
     case 1:
         sub->timer = sub->timer - dt;
-        if (sub->timer <= lbl_8029D960) {
+        if (sub->timer <= 0.0f) {
             sub->state = 2;
-            sub->phase = lbl_8029D978;
+            sub->phase = 1.0f;
             return;
         }
         current = actor->scale.x;
-        step = lbl_8029D97C * (lbl_8029D988 - current);
+        step = 5.0f * (0.8f - current);
         scale = step * dt + current;
         actor->scale.z = scale;
         actor->scale.y = scale;
         actor->scale.x = scale;
         sub->phase = sub->phase + dt;
-        if (sub->phase >= lbl_8029D984) {
+        if (sub->phase >= 0.3f) {
             sub->state = 0;
-            sub->phase = lbl_8029D960;
+            sub->phase = 0.0f;
         }
         break;
     case 2:
         sub->phase = sub->phase - dt;
-        if (sub->phase > lbl_8029D960) {
+        if (sub->phase > 0.0f) {
             entry = sub->entries;
             n = sub->count;
             for (i = 0; i < n; i++, entry++) {
@@ -312,24 +313,24 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
 
     actor = AllocActor(0xA, initData, -1);
     actor->flags &= 0x9FFFFFFF;
-    actor->vecB.x = actor->vecA.x = lbl_8029D960;
-    actor->vecB.y = actor->vecA.y = lbl_8029D960;
-    actor->vecB.z = actor->vecA.z = lbl_8029D960;
-    actor->pos.x = lbl_8029D960;
-    actor->pos.y = lbl_8029D960;
-    actor->pos.z = lbl_8029D960;
-    actor->rot[2].z = lbl_8029D978;
-    actor->rot[1].y = lbl_8029D978;
-    actor->rot[0].x = lbl_8029D978;
-    actor->rot[0].y = lbl_8029D960;
-    actor->rot[0].z = lbl_8029D960;
-    actor->rot[1].x = lbl_8029D960;
-    actor->rot[1].z = lbl_8029D960;
-    actor->rot[2].y = lbl_8029D960;
-    actor->rot[2].x = lbl_8029D960;
-    actor->scale.z = lbl_8029D978;
-    actor->scale.y = lbl_8029D978;
-    actor->scale.x = lbl_8029D978;
+    actor->vecB.x = actor->vecA.x = 0.0f;
+    actor->vecB.y = actor->vecA.y = 0.0f;
+    actor->vecB.z = actor->vecA.z = 0.0f;
+    actor->pos.x = 0.0f;
+    actor->pos.y = 0.0f;
+    actor->pos.z = 0.0f;
+    actor->rot[2].z = 1.0f;
+    actor->rot[1].y = 1.0f;
+    actor->rot[0].x = 1.0f;
+    actor->rot[0].y = 0.0f;
+    actor->rot[0].z = 0.0f;
+    actor->rot[1].x = 0.0f;
+    actor->rot[1].z = 0.0f;
+    actor->rot[2].y = 0.0f;
+    actor->rot[2].x = 0.0f;
+    actor->scale.z = 1.0f;
+    actor->scale.y = 1.0f;
+    actor->scale.x = 1.0f;
     actor->flags &= 0x9FFFFFBF;
     actor->flags |= 0x08100000;
 
@@ -338,8 +339,8 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     popup->sizeKind = sizeKind;
     entry = popup->entries;
     popup->count = 0;
-    popup->timer = lbl_8029D960;
-    popup->pad08 = lbl_8029D960;
+    popup->timer = 0.0f;
+    popup->pad08 = 0.0f;
     popup->state = 0;
 
     if (value < 0) {
@@ -364,7 +365,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
         total++;
     }
     remaining = digits;
-    cursor = lbl_8029D98C * (f32) (total - 2) * glyphWidth;
+    cursor = 0.5f * (f32) (total - 2) * glyphWidth;
     {
         s32 rest = value;
 
@@ -418,10 +419,10 @@ void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
     *(u8 *) ((u8 *) extraData + 2) = 0;
 
     if (b == 1) {
-        *(f32 *) ((u8 *) ctx + 0x70) = lbl_8029D960;
-        *(f32 *) ((u8 *) ctx + 0x6C) = lbl_8029D960;
-        *(f32 *) ((u8 *) ctx + 0x68) = lbl_8029D960;
-        *(f32 *) ((u8 *) extraData + 0xC) = lbl_8029D960;
+        *(f32 *) ((u8 *) ctx + 0x70) = 0.0f;
+        *(f32 *) ((u8 *) ctx + 0x6C) = 0.0f;
+        *(f32 *) ((u8 *) ctx + 0x68) = 0.0f;
+        *(f32 *) ((u8 *) extraData + 0xC) = 0.0f;
         *(u32 *) ((u8 *) ctx + 0x10) |= 0x10000000;
     }
 }

@@ -15,7 +15,7 @@
  * before the final 2 stores, with no other use of the original ctx after
  * InitCtxSubtypeAndAllocExtraData - the standard "returns its own first arg" pattern).
  */
-void *ConfigureRenderSlot(void *ctx, s32 value) {
+void *ConfigureActor(void *ctx, s32 value) {
     u8 *slot;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_41);

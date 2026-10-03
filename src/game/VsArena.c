@@ -58,6 +58,7 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 
+
 /**
  * @note Address: 0x800C07FC
  * @note Size: 0x1D0
@@ -391,7 +392,7 @@ loop_316:
                     PlayUISound(0x17B);
                 } else if (anyInput & 0x100) {
                     if (state->ruleset != 0) {
-                        f32 offTarget = lbl_8029EEB0;
+                        f32 offTarget = 1.0f;
                         f32 offRate = 0.2f;
                         f32 onTarget = 1.2f;
                         f32 onRate = 0.3f;
@@ -425,12 +426,12 @@ loop_316:
                         state->unk92[state->activePlayerCursor] = 3;
                         state->widgets[8].target = 1.1f;
                         state->widgets[8].current = 1.1f;
-                        state->widgets[9].target = lbl_8029EEB0;
-                        state->widgets[9].current = lbl_8029EEB0;
-                        state->widgets[10].target = lbl_8029EEB0;
-                        state->widgets[10].current = lbl_8029EEB0;
-                        state->widgets[11].target = lbl_8029EEB0;
-                        state->widgets[11].current = lbl_8029EEB0;
+                        state->widgets[9].target = 1.0f;
+                        state->widgets[9].current = 1.0f;
+                        state->widgets[10].target = 1.0f;
+                        state->widgets[10].current = 1.0f;
+                        state->widgets[11].target = 1.0f;
+                        state->widgets[11].current = 1.0f;
                         state->unk55 = 2;
                         PlayUISound(0x178);
                     } else {
@@ -457,7 +458,7 @@ loop_316:
             if (state->unk98 < 0.0f) {
                 if (state->unk90 != 0) {
                     state->unk90 = 0;
-                    state->unk98 = (lbl_8029EED0 * MTRandomFloat()) + 12.0f;
+                    state->unk98 = (20.0f * MTRandomFloat()) + 12.0f;
                 } else {
                     randBit = MTRandomSmall() & 1;
                     state->unk90 = (u8) (randBit + 1);
@@ -496,18 +497,18 @@ loop_316:
                     state->unk92[state->activePlayerCursor] = 3;
                     state->widgets[8].target = 1.1f;
                     state->widgets[8].current = 1.1f;
-                    state->widgets[9].target = lbl_8029EEB0;
-                    state->widgets[9].current = lbl_8029EEB0;
-                    state->widgets[10].target = lbl_8029EEB0;
-                    state->widgets[10].current = lbl_8029EEB0;
-                    state->widgets[11].target = lbl_8029EEB0;
-                    state->widgets[11].current = lbl_8029EEB0;
+                    state->widgets[9].target = 1.0f;
+                    state->widgets[9].current = 1.0f;
+                    state->widgets[10].target = 1.0f;
+                    state->widgets[10].current = 1.0f;
+                    state->widgets[11].target = 1.0f;
+                    state->widgets[11].current = 1.0f;
                     state->unk55 = 2;
                     PlayUISound(0x178);
                 } else {
                     if (anyInput & 8) {
                         if (state->joinedPlayerCount != 0) {
-                            f32 offTarget = lbl_8029EEB0;
+                            f32 offTarget = 1.0f;
                             f32 offRate = 0.2f;
                             f32 onTarget = 1.2f;
                             f32 onRate = 0.3f;
@@ -527,7 +528,7 @@ loop_316:
                     }
                     if (anyInput & 4) {
                         if (state->joinedPlayerCount < 3) {
-                            f32 offTarget = lbl_8029EEB0;
+                            f32 offTarget = 1.0f;
                             f32 offRate = 0.2f;
                             f32 onTarget = 1.2f;
                             f32 onRate = 0.3f;
@@ -551,7 +552,7 @@ loop_316:
             if (state->unk9C < 0.0f) {
                 if (state->unk91 != 0) {
                     state->unk91 = 0;
-                    state->unk9C = (lbl_8029EED0 * MTRandomFloat()) + 12.0f;
+                    state->unk9C = (20.0f * MTRandomFloat()) + 12.0f;
                 } else {
                     state->unk91 = 1;
                     state->unk9C = (3.0f * MTRandomFloat()) + 4.0f;
@@ -600,7 +601,7 @@ loop_316:
                 } else {
                     if (anyInput & 1) {
                         if (state->activePlayerCursor != 0) {
-                            state->widgets[13 + state->activePlayerCursor].target = lbl_8029EEB0;
+                            state->widgets[13 + state->activePlayerCursor].target = 1.0f;
                             state->widgets[13 + state->activePlayerCursor].rate = 0.2f;
                             state->unk92[state->activePlayerCursor] = 3;
                             state->unkA0[state->activePlayerCursor] = -1.0f;
@@ -615,7 +616,7 @@ loop_316:
                     }
                     if (anyInput & 2) {
                         if (state->activePlayerCursor < state->joinedPlayerCount) {
-                            state->widgets[13 + state->activePlayerCursor].target = lbl_8029EEB0;
+                            state->widgets[13 + state->activePlayerCursor].target = 1.0f;
                             state->widgets[13 + state->activePlayerCursor].rate = 0.2f;
                             state->unk92[state->activePlayerCursor] = 3;
                             state->unkA0[state->activePlayerCursor] = -1.0f;
@@ -631,13 +632,13 @@ loop_316:
                     if (anyInput & 8) {
                         state->playerPadSlot[state->activePlayerCursor] = GetPrevPadSlot(state, state->playerPadSlot[state->activePlayerCursor]);
                         state->unk92[state->activePlayerCursor] = 4;
-                        state->unkA0[state->activePlayerCursor] = lbl_8029EEE0;
+                        state->unkA0[state->activePlayerCursor] = 0.5f;
                         PlayUISound(0x177);
                     }
                     if (anyInput & 4) {
                         state->playerPadSlot[state->activePlayerCursor] = GetNextPadSlot(state, state->playerPadSlot[state->activePlayerCursor]);
                         state->unk92[state->activePlayerCursor] = 4;
-                        state->unkA0[state->activePlayerCursor] = lbl_8029EEE0;
+                        state->unkA0[state->activePlayerCursor] = 0.5f;
                         PlayUISound(0x177);
                     }
                 }
@@ -651,15 +652,15 @@ loop_316:
                     case 0:
                         randBit = MTRandomSmall() & 1;
                         state->unk92[slotIndex] = (u8) (randBit + 1);
-                        state->unkA0[slotIndex] = (4.0f * MTRandomFloat()) + lbl_8029EEE4;
+                        state->unkA0[slotIndex] = (4.0f * MTRandomFloat()) + 2.0f;
                         break;
                     case 4:
                         state->unk92[slotIndex] = 3;
-                        state->unkA0[slotIndex] = lbl_8029EEB0;
+                        state->unkA0[slotIndex] = 1.0f;
                         break;
                     default:
                         state->unk92[slotIndex] = 0;
-                        state->unkA0[slotIndex] = (lbl_8029EEE8 * MTRandomFloat()) + 12.0f;
+                        state->unkA0[slotIndex] = (30.0f * MTRandomFloat()) + 12.0f;
                         break;
                     }
                 }
@@ -723,7 +724,7 @@ loop_316:
                 } else if (anyInput & 0x100) {
                     state->availableFrogMask &= ~(1 << state->frogCursor[state->frogPickTurn]);
                     if (state->frogPickTurn >= (s32) state->joinedPlayerCount) {
-                        state->unkB0 = lbl_8029EEB0;
+                        state->unkB0 = 1.0f;
                         state->unk55 = 5;
                     } else {
                         state->charPickTurn = (u8) (state->frogPickTurn + 1);
@@ -1284,7 +1285,7 @@ PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {
  * locked, DrawVsArenaPromptBar draws what is over the frame.
  */
 void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
-    s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[0].value) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[0].value) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
 
     icon = GetRenderSlotIcon(g_actorTable[4]);
@@ -1341,7 +1342,7 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
  * every use; MWCC folds it into one register here.
  */
 void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
-    s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[1].value) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[1].value) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 *rowY;
     s32 row;
@@ -1358,7 +1359,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     rowY = (s32 *) &SHOP_RECTS[0x3A];
     for (row = 0; row < 4; row++) {
         s32 rowCenter = rowY[row];
-        s32 half = (s32) (lbl_8029EF1C * state->widgets[row].current);
+        s32 half = (s32) (24.0f * state->widgets[row].current);
 
         DrawColoredQuadOffset(&ENTRY_RECTS[row + 0xD], 1, color, 0x40, rowCenter - 0x10);
         DrawColoredQuadAtCorners(&ENTRY_RECTS[row + 0x11], 1, color, 0xB4, rowCenter - half, 0xDC, rowCenter + half);
@@ -1367,7 +1368,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     for (row = 0, y = 0x93; row < 4; row++, y += 0x50) {
         s32 top = y - 0x24;
         s32 bottom = y + 0x24;
-        s32 cellColor = (u8) (s32) (lbl_8029EF18 * (state->tabGlow[1].value * (lbl_8029EEE4 * (state->widgets[row].current - lbl_8029EEB0) + lbl_8029EEE0))) | 0xFFFF0000 | 0xFF00;
+        s32 cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].value * (2.0f * (state->widgets[row].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
         s32 x = 0x113;
 
         for (col = 0; col <= row; col++, x += 0x60) {
@@ -1428,7 +1429,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
     s32 count = joined + 1;
     s16 *slotX = (s16 *) (lbl_802502B0 + 0x3F8 + joined * 8);
-    s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[2].value) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[2].value) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 i;
     s32 cursor;
@@ -1449,17 +1450,17 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     grow = state->widgets[cursor + 8].current;
     left = slotX[cursor] - (s32) (10.0f * grow);
     right = slotX[cursor] + (s32) (10.0f * grow);
-    DrawColoredQuadAtCorners(&ENTRY_RECTS[0x21], 1, color, left, (s32) (lbl_8029EF24 * grow) + 0x106, right, (s32) (lbl_8029EF28 * grow) + 0x106);
+    DrawColoredQuadAtCorners(&ENTRY_RECTS[0x21], 1, color, left, (s32) (-52.0f * grow) + 0x106, right, (s32) (-28.0f * grow) + 0x106);
     grow = state->widgets[cursor + 8].current;
-    DrawColoredQuadAtCorners(&ENTRY_RECTS[0x22], 1, color, left, (s32) (lbl_8029EF2C * grow) + 0x106, right, (s32) (lbl_8029EF30 * grow) + 0x106);
+    DrawColoredQuadAtCorners(&ENTRY_RECTS[0x22], 1, color, left, (s32) (28.0f * grow) + 0x106, right, (s32) (52.0f * grow) + 0x106);
 
     for (i = 0; i < count; i++) {
         s8 port = state->playerPadSlot[i];
         s32 x = slotX[i];
         f32 widget = state->widgets[i + 8].current;
-        s32 half = (s32) (lbl_8029EF34 * widget);
-        s32 top = (s32) (lbl_8029EF38 * widget);
-        s32 bottom = (s32) (lbl_8029EF3C * widget);
+        s32 half = (s32) (44.0f * widget);
+        s32 top = (s32) (-36.0f * widget);
+        s32 bottom = (s32) (36.0f * widget);
 
         switch (port) {
         case 1: {
@@ -1515,7 +1516,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
 void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
     s16 *slotX = (s16 *) (lbl_802502B0 + 0x418 + joined * 8);
-    s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[3].value) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[3].value) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 i;
 
@@ -1686,7 +1687,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  * tight block right after the prologue (confirmed via disasm - r19/r30
  * are both live before the very first function call), matching this
  * source's own declaration order, but this compile's scheduler still
- * interleaves the `lbl_8029EEB0`/`lbl_8029EF18` loads in the opposite
+ * interleaves the `1.0f`/`255.0f` loads in the opposite
  * order retail uses for the FIRST couple of instructions - a pure
  * instruction-scheduling tie-break within an otherwise-correct 3-value
  * preload, not tried against the permuter yet (this session's own
@@ -1697,15 +1698,15 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  */
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     f32 tabValue = state->tabGlow[4 + playerIndex].value;
-    u32 panelColor = (u8) (s32) (lbl_8029EF18 * tabValue) | 0xFFFFFF00;
+    u32 panelColor = (u8) (s32) (255.0f * tabValue) | 0xFFFFFF00;
     u32 leftColor, rightColor;
     void *renderSlot;
     ShapeRecord *icon;
     s32 i;
 
     tabValue = state->tabGlow[4 + playerIndex].value;
-    leftColor = (u8) (s32) (lbl_8029EF18 * (tabValue * (lbl_8029EEB0 - state->unkFC))) | 0xFFFFFF00;
-    rightColor = (u8) (s32) (lbl_8029EF18 * (tabValue * state->unkFC)) | 0xFFFFFF00;
+    leftColor = (u8) (s32) (255.0f * (tabValue * (1.0f - state->unkFC))) | 0xFFFFFF00;
+    rightColor = (u8) (s32) (255.0f * (tabValue * state->unkFC)) | 0xFFFFFF00;
 
     renderSlot = g_actorTable[4];
     icon = GetRenderSlotIcon(renderSlot);
@@ -1862,7 +1863,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             if (state->stockedItemCounts[stockedId] != 0) {
                 DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
                                           g_activeStockedItemTable[stockedId].desc,
-                                          (u8) (s32) (lbl_8029EF18 * (state->tabGlow[4 + playerIndex].value * (lbl_8029EEB0 - state->unkFC))) | 0x7D0000 | 0xFC00);
+                                          (u8) (s32) (255.0f * (state->tabGlow[4 + playerIndex].value * (1.0f - state->unkFC))) | 0x7D0000 | 0xFC00);
             }
             break;
         }
@@ -1871,7 +1872,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
             DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
                                       g_activeStockedItemTable[pickedId].desc,
-                                      (u8) (s32) (lbl_8029EF18 * (state->tabGlow[4 + playerIndex].value * (lbl_8029EEB0 - state->unkFC))) | 0x7D0000 | 0xFC00);
+                                      (u8) (s32) (255.0f * (state->tabGlow[4 + playerIndex].value * (1.0f - state->unkFC))) | 0x7D0000 | 0xFC00);
             break;
         }
         }
@@ -2162,12 +2163,12 @@ void InitVsArenaState(void) {
     g_vsArenaSetupState = state;
     memset(state, 0, 0xD6C);
 
-    state->unk98 = lbl_8029EED0 * MTRandomFloat() + 15.0f;
-    state->unk9C = lbl_8029EED0 * MTRandomFloat() + 15.0f;
-    state->unkA0[0] = lbl_8029EEE8 * MTRandomFloat() + 10.0f;
-    state->unkA0[1] = lbl_8029EEE8 * MTRandomFloat() + 10.0f;
-    state->unkA0[2] = lbl_8029EEE8 * MTRandomFloat() + 10.0f;
-    state->unkA0[3] = lbl_8029EEE8 * MTRandomFloat() + 10.0f;
+    state->unk98 = 20.0f * MTRandomFloat() + 15.0f;
+    state->unk9C = 20.0f * MTRandomFloat() + 15.0f;
+    state->unkA0[0] = 30.0f * MTRandomFloat() + 10.0f;
+    state->unkA0[1] = 30.0f * MTRandomFloat() + 10.0f;
+    state->unkA0[2] = 30.0f * MTRandomFloat() + 10.0f;
+    state->unkA0[3] = 30.0f * MTRandomFloat() + 10.0f;
 
     state->availableCharacterMask = 0xF;
     if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x08) {

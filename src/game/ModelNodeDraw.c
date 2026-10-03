@@ -398,7 +398,7 @@ s32 DrawMorphShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx
  * bounds of the node and of its shapes from their primitives as it goes.
  * Returns the number of primitives drawn.
  */
-s32 DrawRenderSlotNode(SceneView *view, Actor *node, BOOL skipNodeCull) {
+s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
     RenderSlotExtraData *slot;
     ParsedBlobHeader *model;
     ShapeRecord *shape;
@@ -437,7 +437,7 @@ s32 DrawRenderSlotNode(SceneView *view, Actor *node, BOOL skipNodeCull) {
     if (visibility >= 0) {
         node->extentMin.z = node->extentMin.y = node->extentMin.x = 3.4028235e+38f;
         node->extentMax.z = node->extentMax.y = node->extentMax.x = -3.4028235e+38f;
-        PoseRenderSlotSkeleton(node, skipNodeCull);
+        PoseActorSkeleton(node, skipNodeCull);
         for (i = 0; i < model->recordCount; i++) {
             shape = model->recordTable[i];
             if (shape->flags & SHAPE_RECORD_HIDDEN) {

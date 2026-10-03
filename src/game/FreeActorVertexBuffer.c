@@ -11,7 +11,7 @@
  * cleared; its +0xDC is a "maybe absent" heap pointer - freed via
  * Z_Free and cleared if non-NULL.
  */
-void FreeRenderSlotVertexBuffer(void *arg0) {
+void FreeActorVertexBuffer(void *arg0) {
     void *temp_r31;
 
     temp_r31 = M2C_FIELD(arg0, void **, 0x74);

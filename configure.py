@@ -663,7 +663,7 @@ config.libs = [
             Object(Matching, "game/GameStates_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_4.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/ActorTrails.c"),
-            Object(NonMatching, "game/UpdateRenderSlotNode.c"),
+            Object(NonMatching, "game/UpdateModelActor.c"),
             Object(Matching, "game/ActorInitValueHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -882,14 +882,14 @@ config.libs = [
             Object(NonMatching, "game/DrawParticleFacingQuads.c"),
             Object(NonMatching, "game/fn_80055B60.c"),
             Object(NonMatching, "game/fn_80055CF8.c"),  # fn_80055CF8 (0x80055CF8, size 0x40): copies a's own +0x1c..+0x30 fields (6 words) into a->0's own +0x20..+0x34 fields (a fixed +4 shift), always returns 0. Was previously unclaimed, no real caller found via static analysis.
-            Object(NonMatching, "game/DrawWeightBlendedRenderSlot.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 render-slot pattern as game/RenderSlotMotion.c. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTextTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.
+            Object(NonMatching, "game/DrawWeightBlendedActor.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 render-slot pattern as game/RenderSlotMotion.c. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTextTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.
             Object(NonMatching, "game/DrawParticleFlipbookQuads.c"),
             Object(NonMatching, "game/DrawJitteredShapePrimitive.c"),
             Object(NonMatching, "game/DrawShimmerShapePrimitive.c"),
             Object(Matching, "game/TickActorCode18.c"),
             Object(Matching, "game/RenderSlotLink.c"),
             Object(Matching, "game/InitActorLink.c"),
-            Object(Matching, "game/BuildAndFlushRenderSlotChildren.c"),
+            Object(Matching, "game/BuildAndFlushActorChildren.c"),
             Object(Matching, "game/RenderSlotItems.c"),
             Object(NonMatching, "game/BlizzardMonster.c"),  # BlizzardMonster: fused from SetActorSubStateAnglesAt0x80.c, fn_80058320.c, SetPositionVelocityRotateCallbackField.c, RotatePositionVelocityByFixedAngle.c, ResetActorCounterByte0x1E_2.c, TickActorCode1C.c, UpdateWobbleSpring.c, TickActorCode1CIdle.c, ActorCounterByte0x1D_5.c, ActorCode1C.c (address-contiguous 0x80058300-0x80059F54). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/sweep_data/sweep_data_8016A868.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -1187,9 +1187,9 @@ config.libs = [
             Object(NonMatching, "game/InitAspectRatioStructAndPlaySound.c"),  # fn_8001013C: initializes an aspect-ratio-derived struct from a 2-float src, then plays UI sound 0x178. 16/46 raw diffs, all in the opening float-register scheduling - see file's own comment.
             Object(Matching, "game/FreeLevelTextureSets.c"),
             Object(NonMatching, "game/LoadLevelTextureSets.c"),
-            Object(Matching, "game/UpdateFollowerRenderSlot.c"),
+            Object(Matching, "game/UpdateFollowerActor.c"),
             Object(Matching, "game/fn_80010690.c"),
-            Object(NonMatching, "game/UpdateRenderSlotWalker.c"),
+            Object(NonMatching, "game/UpdateActorWalker.c"),
             Object(Matching, "game/IsModelAnimPastMarker.c"),
             Object(NonMatching, "game/SettleYOnGround.c"),
             Object(Matching, "game/SetActorExtraDataFields0x114And0x7E.c"),
@@ -1542,7 +1542,7 @@ config.libs = [
             Object(Matching, "game/ActorTree.c"),
             Object(Matching, "game/SnapActorToGroundHeight.c"),
             Object(NonMatching, "game/PoolNodeReleaseHook.c"),  # First-time decompile of a previously fully-unclaimed gap. Real signature is void(u8 *node), not the stale void(void) placeholder header - it's the shared pool-node release hook registered by game/InitScene.c via SetPoolNodeReleaseHook and invoked from game/ReleasePoolNode.c's ReleasePoolNode; per-actor-type (+0x16) teardown dispatch via jumptable_8024FD6C, same proven switch pattern as game/AllocActor.c's own jumptable_8024FD40. See file's own comment.
-            Object(Matching, "game/InitRenderSlotFromTemplate.c"),
+            Object(Matching, "game/InitActorFromTemplate.c"),
             Object(Matching, "game/LookupRenderSlotKeyRecordSlow.c"),
             Object(Matching, "game/LookupRenderSlotKeyRecordFast.c"),
             Object(NonMatching, "game/ParseResourceBlobAndComputeBounds.c"),  # fn_8013B5C4: first-time decompile (new split - previously unclaimed retail-passthrough range with no source file at all). Sibling of fn_8013B860.c/fn_8013B968.c but a different shape: parses a whole raw resource blob into ONE combined Z_Malloc'd allocation (own 0x60-byte header + copied data, not a separate bump-pool node) and computes an elementwise min/max bounding box over a table of flagged records inside it. See file's own comment for the full disasm-verified 3-pass breakdown. VERIFIED via elfutil.py diff --full on a freshly rebuilt object: byte-length-EXACT (0x29C/668 bytes) but 87/170 raw instruction mismatches (raw_bytes_match confirms 86 real differences) - every mismatch is a pure register-number/addressing-mode substitution, zero control-flow/call-argument/offset differences. Permuter tried (~14000 iterations, 1600->1185 best score) and plateaued short of 0 - not chased further.
@@ -1655,7 +1655,7 @@ config.libs = [
             Object(NonMatching, "game/BlendVertexSkinningWeights.c"),  # fn_8012B604 - real body now landed: a weighted multi-bone vertex-skinning blend (per-point `sum(weight * (boneMtx * localPos))` over a variable-length blend-weight stream, `boneMtx` from the not-independently-retyped `lbl_802975C0` bone-matrix table) that also folds each skinned point into a running AABB. CONFIRMS `lbl_80268D40`'s real type is `Vec[0x100]` (game/DolphinRuntimeState.c), not the opaque `u8[0xC00]` blob or "shared lookup table" game/fn_800B2928.c/game/fn_800B2DB8.c previously guessed - it's this function's own OUTPUT array. Dense Gekko paired-single SIMD (m2c can't decode ps_*/ps_sel math) reproduced as equivalent plain scalar C, same tradeoff as game/fn_800B2AEC.c - no byte-match attempted. Real algorithm/field-offsets/loop-bounds fully confirmed via full instruction cross-check against ground-truth disasm (build/GKREB2/asm/auto_01_8012B5C0_text.s). Confirmed callers: game/fn_800B2928.c, game/fn_800B2DB8.c.
             Object(NonMatching, "game/ShapeSkinning.c"),  # ShapeSkinning: fused from GetAttachPointPositions.c, SkinShapePrimitive.c, RenderSlotAnim.c (address-contiguous 0x8012B7E4-0x8012C390). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/SetAnimChannelNodeFlag.c"),
-            Object(Matching, "game/FreeRenderSlotVertexBuffer.c"),
+            Object(Matching, "game/FreeActorVertexBuffer.c"),
             Object(Matching, "game/AllocShapeVertexBuffer.c"),
             Object(Matching, "game/RebaseShapeTextureIds.c"),
         ],

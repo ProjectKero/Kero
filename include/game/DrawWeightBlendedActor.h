@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void DrawWeightBlendedRenderSlot(Actor *node, void *item);
+void DrawWeightBlendedActor(Actor *node, void *item);
 
 #endif

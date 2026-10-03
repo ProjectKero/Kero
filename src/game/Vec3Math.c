@@ -15,6 +15,7 @@
 
 #include "game/AddScaledVec4.h"
 
+
 /**
  * @note Address: 0x80140B4C
  * @note Size: 0xEC
@@ -22,7 +23,7 @@
  *
  * Writes the normal of triangle p0,p1,p2 to `outNormal`: the cross product
  * of the consecutive edges p1-p0 and p2-p1, normalized as NormalizeVec3
- * does (left unnormalized when shorter than kNormalizeEpsilon).
+ * does (left unnormalized when shorter than 1e-07f).
  * TestSphereVsOrientedBoxNode passes three corners of a quad face.
  */
 void ComputeTriangleNormal(void *outNormal, void *p0, void *p1, void *p2) {
@@ -34,7 +35,7 @@ void ComputeTriangleNormal(void *outNormal, void *p0, void *p1, void *p2) {
     SubVec(&edgeB, p2, p1);
     CrossVec(&edgeA, &edgeB, outNormal);
     mag = MagVec(outNormal);
-    if (mag >= kNormalizeEpsilon) {
+    if (mag >= 1e-07f) {
         ScaleVec(outNormal, outNormal, kFloatOne / mag);
     }
 }
@@ -62,7 +63,7 @@ void ComputeTriangleCross(void *dst, void *p0, void *p1, void *p2) {
  * @note Match: 100% (fuzzy)
  *
  * Writes the horizontal (XZ-plane) direction from `from` to `to` into
- * `dir`, with Y zeroed, normalized unless shorter than kNormalizeEpsilon,
+ * `dir`, with Y zeroed, normalized unless shorter than 1e-07f,
  * and returns its length.
  */
 f32 ComputeNormalizedXZDelta(Vec *dir, Vec *from, Vec *to) {
@@ -72,7 +73,7 @@ f32 ComputeNormalizedXZDelta(Vec *dir, Vec *from, Vec *to) {
     dir->z = to->z - from->z;
     dir->y = 0.0f;
     mag = MagVec(dir);
-    if (mag >= kNormalizeEpsilon) {
+    if (mag >= 1e-07f) {
         ScaleVec(dir, dir, kFloatOne / mag);
     }
     return mag;
@@ -85,14 +86,14 @@ f32 ComputeNormalizedXZDelta(Vec *dir, Vec *from, Vec *to) {
  *
  * Writes the direction from `a` to `b` into `dir` and returns the
  * distance; `dir` is normalized unless the distance is below
- * kNormalizeEpsilon.
+ * 1e-07f.
  */
 f32 ComputeNormalizedDelta(Vec *dir, Vec *a, Vec *b) {
     f32 mag;
 
     SubVec(dir, b, a);
     mag = MagVec(dir);
-    if (mag >= kNormalizeEpsilon) {
+    if (mag >= 1e-07f) {
         ScaleVec(dir, dir, kFloatOne / mag);
     }
     return mag;
@@ -129,13 +130,13 @@ f32 NormalizeVec3Into(void *dest, void *src) {
  * Scales the 3-float vector at `dir` to unit length and returns its
  * original length. The length is a paired-single rsqrte plus one
  * Newton-Raphson step (skipped when the squared length equals the 0.0f in
- * lbl_8029C898); vectors shorter than kNormalizeEpsilon (1e-7) are left
+ * lbl_8029C898); vectors shorter than 1e-07f (1e-7) are left
  * as they are.
  */
 f32 NormalizeVec3(void *v) {
     f32 mag = MagVec(v);
 
-    if (mag >= kNormalizeEpsilon) {
+    if (mag >= 1e-07f) {
         ScaleVec(v, v, kFloatOne / mag);
     }
     return mag;

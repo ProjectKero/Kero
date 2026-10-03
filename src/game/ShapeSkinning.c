@@ -19,6 +19,7 @@
 #include "game/PsVec.h"
 #include "game/RenderSlotAnim.h"
 
+
 /**
  * @note Address: 0x8012B7E4
  * @note Size: 0x2F0
@@ -28,7 +29,7 @@
  * the matrix that takes it from model space to the world: a correction that
  * swaps the model's Y and Z axes and, unless `skipRootAdjust`, keeps the
  * root in place per the slot's RENDER_SLOT_PIN_ROOT / PIN_ROOT_HEIGHT flags
- * (as PoseRenderSlotSkeleton does), then the node's own local-to-world
+ * (as PoseActorSkeleton does), then the node's own local-to-world
  * matrix. Each of the `count` indices then picks an attach point; its
  * position is the sum, over the bones that carry it, of the point run
  * through that bone's posed matrix and the world matrix, times the bone's
@@ -55,8 +56,8 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     anim = slot->animIndex & 0x7FFF;
     PoseAnimSkeleton(skeleton, anim, slot->animTime);
     Mtx44Identity(world.m);
-    world.m[1][1] = world.m[2][2] = lbl_8029FD68;
-    world.m[1][2] = world.m[2][1] = lbl_8029FD6C;
+    world.m[1][1] = world.m[2][2] = 0.0f;
+    world.m[1][2] = world.m[2][1] = 1.0f;
     if (!skipRootAdjust) {
         if (slot->flags & RENDER_SLOT_PIN_ROOT) {
             world.m[3][0] = -slot->rootPos.x;
@@ -73,7 +74,7 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     BuildNodeLocalToWorldMtx(local.m, actor);
     ConcatMtx44(world.m, world.m, local.m);
 
-    zero = lbl_8029FD68;
+    zero = 0.0f;
     for (i = 0; i < count; i++, out++) {
         s32 index = *indices++;
 
@@ -152,7 +153,7 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
  * stream after the vertices (and after `uvCount` more words when flag 0x1
  * is set) as a count and then (bone, weight) pairs. `bounds` gets the
  * skinned positions' min and max. Returns where the vertices went.
- * `model` is not read (DrawRenderSlotNode passes the slot's model).
+ * `model` is not read (DrawActorModel passes the slot's model).
  *
  * The paired-single arithmetic has no C spelling; each loop body is one
  * asm block on the loop's register variables.
@@ -347,7 +348,7 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
     Vec *root;
     s32 pending;
 
-    slot->animTime += (s32) (lbl_8029FD74 * (slot->animSpeed * delta));
+    slot->animTime += (s32) (1000.0f * (slot->animSpeed * delta));
     if (slot->animTime > (u32) slot->animDuration) {
         if (slot->flags & RENDER_SLOT_ANIM_HOLD) {
             slot->animTime = slot->animDuration;
@@ -382,7 +383,7 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
  * RENDER_SLOT_CANCEL_ROOT_POSE / PIN_ROOT / PIN_ROOT_HEIGHT flags. Then
  * rewinds the slot's skinned-vertex cursor for SkinShapePrimitive.
  */
-void PoseRenderSlotSkeleton(Actor *node, BOOL skipRootAdjust) {
+void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
     RenderSlotExtraData *slot = node->extraData;
     AnimSkeleton *skeleton = slot->skeleton;
     s32 anim = slot->animIndex & 0x7FFF;
@@ -394,17 +395,17 @@ void PoseRenderSlotSkeleton(Actor *node, BOOL skipRootAdjust) {
 
     PoseAnimSkeleton(skeleton, anim, slot->animTime);
     Mtx44Identity(adjust.m);
-    adjust.m[1][1] = adjust.m[2][2] = lbl_8029FD68;
-    adjust.m[1][2] = adjust.m[2][1] = lbl_8029FD6C;
+    adjust.m[1][1] = adjust.m[2][2] = 0.0f;
+    adjust.m[1][2] = adjust.m[2][1] = 1.0f;
     if (!skipRootAdjust) {
         if (slot->flags & RENDER_SLOT_CANCEL_ROOT_POSE) {
             InverseAffineMtx44(rootInv.m, skeleton->root->mtx);
             if (!(slot->flags & RENDER_SLOT_PIN_ROOT)) {
-                rootInv.m[3][0] = rootInv.m[3][1] = rootInv.m[3][2] = lbl_8029FD68;
+                rootInv.m[3][0] = rootInv.m[3][1] = rootInv.m[3][2] = 0.0f;
             }
             Mtx44Identity(adjust.m);
-            adjust.m[0][0] = adjust.m[1][1] = lbl_8029FD68;
-            adjust.m[1][0] = adjust.m[0][1] = lbl_8029FD70;
+            adjust.m[0][0] = adjust.m[1][1] = 0.0f;
+            adjust.m[1][0] = adjust.m[0][1] = -1.0f;
             ConcatMtx44(adjust.m, rootInv.m, adjust.m);
         } else if (slot->flags & RENDER_SLOT_PIN_ROOT) {
             adjust.m[3][0] = -slot->rootPos.x;

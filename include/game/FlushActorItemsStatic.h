@@ -7,7 +7,7 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 
-void FlushRenderSlotItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
+void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
                                 ShapeRecord *to, MorphShapeData *morph, f32 depth);
 
 #endif
