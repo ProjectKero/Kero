@@ -1120,12 +1120,13 @@ game/BillboardNumberActor.c:
 	.data       start:0x8016B3E0 end:0x8016B678
 	.sdata2     start:0x8029DC38 end:0x8029DC68
 
-game/sweep_data/sweep_data_8016B678.c:
-	.data       start:0x8016B678 end:0x8016BC20
-
 game/ActorCode21.c:
 	.text       start:0x800628AC end:0x80063330
+	.data       start:0x8016B678 end:0x8016B698
 	.sdata2     start:0x8029DC68 end:0x8029DC90
+
+game/sweep_data/sweep_data_8016B698.c:
+	.data       start:0x8016B698 end:0x8016BC20
 
 game/DrawTimedShapeNode.c:
 	.text       start:0x80063330 end:0x800638D4

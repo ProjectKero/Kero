@@ -100,26 +100,6 @@ extern char kSluggerItemDescJp[];
 #include "game/sweep/sweep_80070E3C.h"
 #include "game/sweep/sweep_8006FFB4.h"
 
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-} jumptable_8016B678 = {
-    (void*)((u8*)TickGadget + 0x54),
-    (void*)((u8*)TickGadget + 0x60),
-    (void*)((u8*)TickGadget + 0x6C),
-    (void*)((u8*)TickGadget + 0xA0),
-    (void*)((u8*)TickGadget + 0x100),
-    (void*)((u8*)TickGadget + 0x1F8),
-    (void*)((u8*)TickGadget + 0x180),
-    (void*)((u8*)TickGadget + 0x208)
-};
-
 /* Real evidence via direct disasm at SetLanguageStringTables
  * (0x800CE0F0 - a real symbols.txt name already referenced by
  * game/GameBoot.c's own comments, though the function body itself is
@@ -175,7 +155,6 @@ struct {
     { 0.473439962f, 0.75f, -0.0500000007f },
     { 0.613439918f, 0.710000038f, -0.150000006f },
 };
-
 
 /* TexturedRect[0x35]: REAL, independently confirmed via already-decompiled
  * project source - game/DrawShopGlowPanelsAndReadouts.c, game/ShopGridBadgeDraw.c and
@@ -240,7 +219,6 @@ TexturedRect lbl_8016B75C[0x35] = {
     { 0, 0, 48, 48, 12288, 14592, 13824, 16128 },
 };
 
-
 /* TexturedRect[0x12]: REAL, independently confirmed via already-decompiled
  * project source - game/DrawShopGlowPanelsAndReadouts.c declares
  * `extern TexturedRect lbl_8016BAAC[0x12];` and indexes it directly
@@ -266,7 +244,6 @@ TexturedRect lbl_8016BAAC[0x12] = {
     { 0, 0, 80, 40, 12544, 3072, 15104, 5632 },
     { 0, 0, 80, 40, 2304, 6144, 4864, 8704 },
 };
-
 
 /* Real MWCC switch jump table (HIGH confidence): all 9 slots are internal
    case-label addresses inside the already-decompiled UpdateShopMenuGrid
