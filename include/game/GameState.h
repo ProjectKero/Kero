@@ -1267,10 +1267,10 @@ typedef struct LevelData {
     f32 windPhase;              /* 0x860C: the fractional part of elapsedTime * windSpeed, animating the wind display */
     f32 field8610;              /* 0x8610 */
     f32 field8614;              /* 0x8614 */
-    u8 field8618;               /* 0x8618 */
-    u8 field8619;               /* 0x8619 */
-    u8 field861A;               /* 0x861A */
-    u8 pad861B;
+    u8 messageShown;            /* 0x8618: a level message is up (START dismisses it unless messageKind is set) */
+    u8 messageKind;             /* 0x8619: 0 for a message START dismisses; picks DrawIndexedLevelBox's box */
+    s8 messageArg;              /* 0x861A: the name DrawFormattedLevelMessage formats in, -1 for none */
+    u8 messageParam;            /* 0x861B: passed to DrawFormattedLevelMessage, which ignores it */
     u32 *searchTable;           /* 0x861C: StartTableSearch's table (its first word is its size in words) */
     u16 searchCount;            /* 0x8620: records in it */
     u16 searchHitCount;         /* 0x8622 */

@@ -4,7 +4,8 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
 
-void DismissLevelMessageOnStart(void *ctx_, PadSlot *activePad);
-s32 IsLevelMessageHoldingDispatch(void *ctx_, PadSlot *pad, f32 dt);
+struct LevelData;
+void DismissLevelMessageOnStart(struct LevelData *level, PadSlot *activePad);
+s32 IsLevelMessageHoldingDispatch(struct LevelData *level, PadSlot *pad, f32 dt);
 
 #endif

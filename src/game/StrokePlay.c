@@ -2236,7 +2236,7 @@ done:
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 83.24% (fuzzy)
+ * @note Match: 83.37% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -2336,8 +2336,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
         activePad = (activeSlot == -1) ? NULL : level->pads[activeSlot];
 
-        if (level->field8618 == 0) {
-            if (IsLevelMessageHoldingDispatch(ctx, activePad, 0.033333335f) == 0) {
+        if (level->messageShown == 0) {
+            if (IsLevelMessageHoldingDispatch((LevelData *) ctx, activePad, 0.033333335f) == 0) {
                 s32 newState;
 
                 if (activeSlot == -1) {
@@ -2404,7 +2404,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateActivePadTriggerPopupRecords(trg0, 0.033333335f);
             }
         } else {
-            DismissLevelMessageOnStart(ctx, level->pads[activeSlot]);
+            DismissLevelMessageOnStart((LevelData *) ctx, level->pads[activeSlot]);
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
@@ -2541,11 +2541,11 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
 
-    if (level->field8618 != 0) {
-        DrawFormattedLevelMessage(ctx[0x861B], (s8) level->field861A);
+    if (level->messageShown != 0) {
+        DrawFormattedLevelMessage(level->messageParam, level->messageArg);
         {
-            u8 v = level->field8619;
-            DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) level->field861A);
+            u8 v = level->messageKind;
+            DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, level->messageArg);
         }
     }
 

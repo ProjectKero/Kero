@@ -492,17 +492,14 @@ void Nop_80006238(void) {
  *
  * NonMatching: retail leaves the early return through a separate `b`.
  */
-void DismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
-
-    u8 *ctx = (u8 *) ctx_;
-
+void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad) {
     GetLanguage();
 
-    if ((s32) ctx[0x8619] != 0) {
+    if ((s32) level->messageKind != 0) {
         return;
     }
     if (activePad->trg & PAD_BUTTON_START) {
-        ctx[0x8618] = 0;
+        level->messageShown = 0;
         Nop_800CD024(0);
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860, 0.2f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
@@ -525,9 +522,8 @@ void DismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
  * padSlotIndex (ours indexes with lbzx), and tests the terminal states one
  * at a time where MWCC merges 9 and 0xA into a range check.
  */
-s32 IsLevelMessageHoldingDispatch(void *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
-    PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
+    PlayerState *player = &level->playerStates[level->activePlayer];
     s8 activeSlot = player->padSlotIndex;
 
     if (activeSlot == -1) {
@@ -538,10 +534,10 @@ s32 IsLevelMessageHoldingDispatch(void *ctx_, PadSlot *pad, f32 dt) {
         g_resetButtonPressed = TRUE;
         return 0;
     }
-    if (ctx[0] == 9 || ctx[0] == 0xA || ctx[0] == 5 || ctx[0] == 7 || ctx[0] == 8) {
+    if (level->subState == 9 || level->subState == 0xA || level->subState == 5 || level->subState == 7 || level->subState == 8) {
         return 0;
     }
-    return ctx[0x8618];
+    return level->messageShown;
 }
 
 /**
@@ -4560,7 +4556,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 88.99% (fuzzy)
+ * @note Match: 89.09% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in
@@ -4718,7 +4714,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         }
         level->pads[1] = UpdatePadSystem(1);
 
-        if (level->field8618 == 0) {
+        if (level->messageShown == 0) {
             AccumulateLevelTickAndCStickDelta(0, 1, ctx);
             fn_8006E1CC(0, 1, ctx);
         }
@@ -4728,7 +4724,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
         activeSlot = ((PlayerRecord *) ctx)[level->activePlayer].padSlotIndex;
 
-        if (level->field8618 == 0) {
+        if (level->messageShown == 0) {
             BOOL skipDispatch;
 
             if (activeSlot == -1) {
@@ -4842,8 +4838,8 @@ void UpdateLevelState(s32 elapsedFrames) {
             activeRecord = level->pads[activeSlot];
             GetLanguage();
 
-            if (level->field8619 == 0 && (activeRecord->trg & 0x1000)) {
-                level->field8618 = 0;
+            if (level->messageKind == 0 && (activeRecord->trg & 0x1000)) {
+                level->messageShown = 0;
                 Nop_800CD024(0);
                 SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860,
                     0.2f, 0.1f);
@@ -4981,12 +4977,12 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
 
-        if (level->field8618 != 0) {
-            DrawFormattedLevelMessage(ctx[0x861B], (s8) level->field861A);
+        if (level->messageShown != 0) {
+            DrawFormattedLevelMessage(level->messageParam, level->messageArg);
 
             {
-                u8 v = level->field8619;
-                DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) level->field861A);
+                u8 v = level->messageKind;
+                DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, level->messageArg);
             }
 
             if (level->subState != 9 && level->subState != 8) {
