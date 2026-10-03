@@ -2,7 +2,10 @@
 #define GAME_CLIPSEGMENTAGAINSTAABBPLANES
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
-s32 ClipSegmentAgainstAabbPlanes(void *a, void *b, void *c);
+struct Actor;
+
+s32 ClipSegmentAgainstAabbPlanes(struct Actor *node, Vec *start, Vec *end);
 
 #endif

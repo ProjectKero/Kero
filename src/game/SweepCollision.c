@@ -65,8 +65,8 @@
 #include "game/FindNodeHitBySweep.h"
 #include "game/ResolveNodeAabb.h"
 
-extern const f32 lbl_8029ED58;
-extern const f32 lbl_8029ED5C;
+extern const f32 kCollisionNegFltMax; /* -FLT_MAX */
+extern const f32 kCollisionFltMax;    /* FLT_MAX */
 extern const f32 kCollisionQueryPad;
 extern const f32 kCapBandSlack;
 extern const f32 kSweepTwo;
@@ -172,229 +172,68 @@ FaceIdx lbl_8024FE18[6] = {
 /**
  * @note Address: 0x800B27CC
  * @note Size: 0x158
- * @note Match: 94.36% (fuzzy)
+ * @note Match: 97.99% (fuzzy)
  *
- * `a`'s own AABB (max/min at the same +0x20../+0x34 layout as
- * TestAabbAgainstFrustum.c/TestPointInsideConvexFaceRegion.c/MergeAabbTreeRecursive.c) patches g_nodeOutsidePlanes's 6
- * plane distances (opposite sign per axis from TestAabbAgainstFrustum.c's own
- * g_nodeInsidePlanes patches). Then runs a classic Liang-Barsky-style
- * parametric segment-vs-convex-polyhedron clip of the line from `b` to
- * `c` against all 6 planes: for each plane, computes the segment's
- * direction (`c`-`b`) dotted with the plane normal (denominator) and
- * `b`'s own signed distance from the plane (numerator, `dist +
- * dot(b,normal)`); a near-zero denominator (segment parallel to the
- * plane, |denom| < kSegmentIntersectEpsilon) returns 0 immediately if `b` is
- * already outside (numerator > kSegmentIntersectZero); otherwise computes
- * t = -numerator/denom and narrows a running [near,far] parametric
- * interval (seeded from lbl_8029ED58/lbl_8029ED5C), returning 0
- * immediately if any plane would make the interval empty. After all 6
- * planes: returns 1 if near >= kSegmentIntersectZero, else returns whether
- * far < lbl_8029ED5C (the disasm's own real final comparison, re-using
- * the same constant `far` was originally seeded from - not a
- * simplification). Sibling of SegmentHitsPlane.c (same cluster,
- * same paired-single "asm block per sda21 constant" gotcha - see
- * kero_ps_math_asm_blocks memory) but 3D and against a real 6-plane
- * bounding volume rather than a single 2D determinant test.
+ * Slab test of the line through `start` and `end` (t = 0 at start, 1 at
+ * end) against `node`'s bounding box: fills g_nodeOutsidePlanes' distance
+ * terms from the box and narrows the line's range, starting from the whole
+ * line, against each face. A face the line runs parallel to rejects it
+ * when `start` is outside that face; an empty range rejects it. Returns 1
+ * when the line enters the box at or after `start`, otherwise whether some
+ * face bounded its exit.
  *
- * Two hand-transcription gotchas found while landing this, both now
- * documented for reuse: (1) a local scratch buffer passed to `psq_l`/
- * `psq_st` inside an asm block must be a `register f32 *` pointing at a
- * plain (non-register) backing array, NOT a `register f32 arr[]`
- * itself - using the array directly ICEs MWCC's inline assembler
- * (InlineAsmPPC.c:4196); (2) a small-data global's address must get its
- * OWN single-use `register f32 *pXxx = &lbl_X;` right before its one
- * `lfs`/`stfs` (MWCC then folds it into one `R_PPC_EMB_SDA21`-relocated
- * instruction with no separate address-compute - reusing one pointer
- * across multiple sites, or computing a non-small-data array's full
- * address into a plain `register T *` C variable instead of raw
- * `lis/addi @ha/@l` text, both leave a real extra instruction retail
- * doesn't have).
- *
- * NonMatching, tiny residual (338/344 bytes - only 6 real diffs, all
- * relocation-only, no byte-count/length difference): MWCC's inline
- * assembler schedules the two loop-invariant `lbl_8029ED58`/
- * `lbl_8029ED5C` seed loads (`near`/`far`) earlier/later respectively
- * than written, even across separate asm{} blocks (confirmed by
- * splitting each into its own block, which made no difference) - this
- * is NOT the same "hoist across a branch" hazard as
- * SegmentHitsPlane.c (there's no branch between these two loads
- * here) but some other MWCC scheduling heuristic for long-lived
- * register-pinned values; the sibling `kSegmentIntersectEpsilon` seed 2 lines later
- * does NOT get moved, so it isn't a blanket "hoist all loop-invariant
- * sda21 loads" rule either. Every actual comparison, branch, and
- * arithmetic op is byte-identical; only these 2 loads' relative
- * position swapped. Not chased further - real logic and structure are
- * fully confirmed correct via the instruction-level diff. Real
- * struct/field names beyond the confirmed offsets are unconfirmed; no
- * caller found yet. Hand-transcribed directly from disasm (real Gekko
- * paired-single dot-product math m2c can't decode).
+ * NonMatching: register numbering only (retail keeps the epsilon in f2 and
+ * the two dot products in f4/f5).
  */
-s32 ClipSegmentAgainstAabbPlanes(register void *a, register void *b, register void *c) {
-    f32 deltaBuf[4] __attribute__((aligned(8)));
-    register f32 *delta = deltaBuf;
-    register s32 result;
+s32 ClipSegmentAgainstAabbPlanes(Actor *node, Vec *start, Vec *end) {
+    BoxPlane *plane = g_nodeOutsidePlanes;
+    Vec delta;
+    f32 tNear;
+    f32 tFar;
+    s32 i;
 
-    {
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            lis      r6, g_nodeOutsidePlanes@ha
-            addi     r6, r6, g_nodeOutsidePlanes@l
-            li       r0, 6
-            psq_l    f2, 0(c), 0, 0
-            psq_l    f0, 0(b), 0, 0
-            psq_l    f3, 8(c), 1, 0
-            ps_sub   f2, f2, f0
-            psq_l    f1, 8(b), 1, 0
-            lfs      f0, 0x20(a)
-            ps_sub   f3, f3, f1
-        }
-#endif // clang-format on
-        {
-            register const f32 *pED58 = &lbl_8029ED58;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lfs      f6, 0(pED58)
-                stfs     f0, 0xc(r6)
+    SubVec(&delta, end, start);
+    plane[0].dist = node->extentMin.x;
+    tNear = kCollisionNegFltMax;
+    plane[1].dist = -node->extentMax.z;
+    tFar = kCollisionFltMax;
+    plane[2].dist = -node->extentMax.x;
+    plane[3].dist = node->extentMin.z;
+    plane[4].dist = -node->extentMax.y;
+    plane[5].dist = node->extentMin.y;
+
+    for (i = 0; i < 6; i++) {
+        f32 denom = DotVec(&delta, &plane[i].normal);
+        f32 dist = plane[i].dist + DotVec(start, &plane[i].normal);
+        f32 t;
+
+        if (fabsf(denom) < kSegmentIntersectEpsilon) {
+            if (dist > 0.0f) {
+                return 0;
             }
-#endif // clang-format on
+            continue;
         }
-        {
-            register const f32 *pED5C = &lbl_8029ED5C;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lfs      f7, 0(pED5C)
-                lfs      f0, 0x34(a)
-                psq_st   f2, 0(delta), 0, 0
-                fneg     f0, f0
+        t = -dist / denom;
+        if (denom < 0.0f) {
+            if (t > tFar) {
+                return 0;
             }
-#endif // clang-format on
-        }
-        {
-            register const f32 *pED60 = &kSegmentIntersectEpsilon;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lfs      f2, 0(pED60)
-                psq_st   f3, 8(delta), 1, 0
-                stfs     f0, 0x1c(r6)
+            if (t > tNear) {
+                tNear = t;
             }
-#endif // clang-format on
-        }
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            lfs      f0, 0x2c(a)
-            fneg     f0, f0
-            stfs     f0, 0x2c(r6)
-            lfs      f0, 0x28(a)
-            stfs     f0, 0x3c(r6)
-            lfs      f0, 0x30(a)
-            fneg     f0, f0
-            stfs     f0, 0x4c(r6)
-            lfs      f0, 0x24(a)
-            stfs     f0, 0x5c(r6)
-            mtctr    r0
-        loop_top:
-            psq_l    f4, 0(delta), 0, 0
-            psq_l    f1, 0(r6), 0, 0
-            psq_l    f5, 0(b), 0, 0
-            ps_mul   f4, f4, f1
-            psq_l    f3, 8(delta), 1, 0
-            psq_l    f0, 8(r6), 1, 0
-            ps_mul   f5, f5, f1
-            psq_l    f1, 8(b), 1, 0
-            ps_madd  f3, f3, f0, f4
-            ps_madd  f1, f1, f0, f5
-            lfs      f0, 0xc(r6)
-            ps_sum0  f4, f3, f4, f4
-            ps_sum0  f5, f1, f5, f5
-            ps_abs   f1, f4
-            fadds    f3, f0, f5
-            fcmpo    cr0, f1, f2
-            bge      not_parallel
-        }
-#endif // clang-format on
-        {
-            register const f32 *pED64a = &kSegmentIntersectZero;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lfs      f0, 0(pED64a)
-                fcmpo    cr0, f3, f0
-                ble      loop_continue
-                li       r3, 0
-                mr       result, r3
-                b        done
+        } else {
+            if (t < tNear) {
+                return 0;
             }
-#endif // clang-format on
-        }
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-        not_parallel:
-            fneg     f1, f3
-        }
-#endif // clang-format on
-        {
-            register const f32 *pED64b = &kSegmentIntersectZero;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lfs      f0, 0(pED64b)
-                fcmpo    cr0, f4, f0
-                fdivs    f0, f1, f4
-                bge      denom_nonneg
-                fcmpo    cr0, f0, f7
-                ble      check_near
-                li       r3, 0
-                mr       result, r3
-                b        done
-            check_near:
-                fcmpo    cr0, f0, f6
-                ble      loop_continue
-                fmr      f6, f0
-                b        loop_continue
-            denom_nonneg:
-                fcmpo    cr0, f0, f6
-                bge      check_far
-                li       r3, 0
-                mr       result, r3
-                b        done
-            check_far:
-                fcmpo    cr0, f0, f7
-                bge      loop_continue
-                fmr      f7, f0
-            loop_continue:
-                addi     r6, r6, 0x10
-                bdnz     loop_top
+            if (t < tFar) {
+                tFar = t;
             }
-#endif // clang-format on
-        }
-        {
-            register const f32 *pED64c = &kSegmentIntersectZero;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lfs      f0, 0(pED64c)
-                fcmpo    cr0, f6, f0
-                cror     2, 1, 2
-                bne      check_far_final
-                li       r3, 1
-                mr       result, r3
-                b        done
-            }
-#endif // clang-format on
-        }
-        {
-            register const f32 *pED5Cb = &lbl_8029ED5C;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-            check_far_final:
-                lfs      f0, 0(pED5Cb)
-                fcmpo    cr0, f7, f0
-                mfcr     r0
-                srwi     r3, r0, 31
-                mr       result, r3
-            }
-#endif // clang-format on
         }
     }
-done:
-    return result;
+    if (tNear >= 0.0f) {
+        return 1;
+    }
+    return tFar < kCollisionFltMax;
 }
 
 /* game/TestSweepVsFaceWithComputedNormal.c - tests `a` against the face `cur` describes, using
@@ -791,7 +630,7 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
     record.threshold = threshold;
     record.srcPoints[0] = actor->pos;
     record.srcPoints[1] = *target;
-    record.bestFraction = lbl_8029ED5C;
+    record.bestFraction = kCollisionFltMax;
 
     idx = node->shapeIndex;
     shape = mgr->shapeTable->entries[idx].shape;
@@ -958,7 +797,7 @@ static inline BOOL PushPointOutOfBox(SweepQueryContext *ctx, Actor *node) {
     plane[3].dist = node->extentMin.z;
     plane[4].dist = -node->extentMax.y;
     plane[5].dist = node->extentMin.y;
-    best = lbl_8029ED5C;
+    best = kCollisionFltMax;
     nearest = -1;
     for (i = 0; i < 6; i++, plane++) {
         f32 depth = plane->dist + DotVec(&plane->normal, &ctx->transformedPoints[1]);
@@ -1010,7 +849,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
     ctx.srcPoints[0] = *from;
     ctx.srcPoints[1] = *to;
     ctx.winnerNode = NULL;
-    ctx.bestFraction = lbl_8029ED5C;
+    ctx.bestFraction = kCollisionFltMax;
     ctx.delta0.z = ctx.delta0.y = ctx.delta0.x = kSegmentIntersectZero;
     if (node->treeState == 4 && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
         hit = TestSweepVsSkinnedMeshEntry(&ctx, node, ((RenderSlotExtraData *) node->extraData)->link);
@@ -2286,7 +2125,7 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
     }
 
     *outNode = NULL;
-    best = lbl_8029ED5C;
+    best = kCollisionFltMax;
 
     for (; list != NULL; list = (void *) ((Actor *) list)->resultNext) {
         Actor *node = (Actor *) list;
@@ -2385,7 +2224,7 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
  *     ALSO doubles as this driver's own retry condition (reset to NULL
  *     each pass, retry while non-NULL after a pass)
  *   - `+0x0c` = running best time-of-impact fraction (seeded from
- *     `lbl_8029ED5C`, the sentinel game/FindNearestSteppableNodeY.c also uses) - same
+ *     `kCollisionFltMax`, the sentinel game/FindNearestSteppableNodeY.c also uses) - same
  *     dual role, doubling as ResolveSweepVsCapsuleNode.c's own `sweep->0xc`
  *   - `+0x10/0x14/0x18` = cached `other - self` delta, matching
  *     ResolveSweepVsCapsuleNode.c's `sweep->0x10/0x14/0x18` direction field -
@@ -2499,7 +2338,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
      * before the retry loop even starts, and reuses that same cached copy
      * for BOTH the per-retry reseed below and the final commit test at the
      * bottom of the loop, rather than re-reading the global each time. */
-    sentinel = lbl_8029ED5C;
+    sentinel = kCollisionFltMax;
 
     sweep.self = self;
     selfPosPtr = (u8 *) &sweep.srcPoints[0];
@@ -2676,7 +2515,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
  *    math to game/BuildAabbCorners.c, just inlined without the matrix.
  * 2. Reduces the 8 corners to a min/max box (AccumulateCornerExtents, the
  *    paired-single ps_sel running min/max shared with ResolveNodeAabb), seeded
- *    from `lbl_8029ED5C`/`lbl_8029ED58`. Skips the node outright if this
+ *    from `kCollisionFltMax`/`kCollisionNegFltMax`. Skips the node outright if this
  *    box doesn't overlap `outList`'s own query box (3-axis AABB overlap).
  * 3. On overlap, copies `segA`/`segB` into local working points and
  *    stashes the box's max-Z/max-X/min-Z/min-X into `lbl_8024FE30`'s 4
@@ -2728,8 +2567,8 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
             corners[7][0] = lo.x; corners[7][1] = lo.y; corners[7][2] = lo.z;
         }
 
-        boxMin.x = boxMin.y = boxMin.z = lbl_8029ED5C;
-        boxMax.x = boxMax.y = boxMax.z = lbl_8029ED58;
+        boxMin.x = boxMin.y = boxMin.z = kCollisionFltMax;
+        boxMax.x = boxMax.y = boxMax.z = kCollisionNegFltMax;
         AccumulateCornerExtents(&corners[0][0], &boxMin.x, &boxMax.x);
 
         if (!(*(f32 *) (out + 0x1c) < boxMin.x) && !(*(f32 *) (out + 0x10) > boxMax.x) &&
@@ -3340,7 +3179,7 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
     return query->hits != NULL;
 }
 
-/* lbl_8029ED5C is read as 2 different roles by 2 different callers in this
+/* kCollisionFltMax is read as 2 different roles by 2 different callers in this
  * cluster: TestPointVsActor's own "large 'no hit yet' sentinel"
  * (see game/FindNearestSteppableNodeY.c) and fn_800B6FE0's own "no
  * candidate yet"/init sentinel (same value AccumulateSweepAgainstFaceRecordList.c
@@ -3654,7 +3493,7 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
     *(Vec *) (record + 0x28) = *(Vec *) ((u8 *) self + 0x38);
     *(Vec *) (record + 0x34) = *(Vec *) pos;
     *(s32 *) (record + 0x08) = 0;
-    *(f32 *) (record + 0x0c) = lbl_8029ED5C;
+    *(f32 *) (record + 0x0c) = kCollisionFltMax;
     *(f32 *) (record + 0x10) = kSegmentIntersectZero;
     *(f32 *) (record + 0x14) = kSegmentIntersectZero;
     *(f32 *) (record + 0x18) = kSegmentIntersectZero;
@@ -3800,7 +3639,7 @@ Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     record.self = actor;
     record.threshold = threshold;
     record.winnerNode = NULL;
-    record.bestFraction = lbl_8029ED5C;
+    record.bestFraction = kCollisionFltMax;
     SubVec(&record.delta0, pos, (Vec *) (a + 0x38));
     record.srcPoints[0] = *(Vec *) (a + 0x38);
     record.srcPoints[1].x = pos->x;
@@ -3923,7 +3762,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
     sweep.srcPoints[0] = *from;
     sweep.srcPoints[1] = *to;
     sweep.winnerNode = NULL;
-    sweep.bestFraction = lbl_8029ED5C;
+    sweep.bestFraction = kCollisionFltMax;
     SubVec(&sweep.delta0, to, from);
 
     for (; node != NULL; node = node->resultNext) {
@@ -4085,8 +3924,8 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
  * [boxMin, boxMax].
  */
 BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
-    f32 minSeed = lbl_8029ED5C;
-    f32 maxSeed = lbl_8029ED58;
+    f32 minSeed = kCollisionFltMax;
+    f32 maxSeed = kCollisionNegFltMax;
     Vec min;
     Vec max;
 

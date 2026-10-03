@@ -24,7 +24,7 @@ typedef struct SweepQueryContext {
     void *self;                 /* 0x00 - the querying object (set once) */
     f32 threshold;                 /* 0x04 - margin/band threshold (called "margin" by the TestSweepVs* family) */
     void *winnerNode;                 /* 0x08 - winning candidate node, NULL until a hit improves; ResolveActorSweepCollision.c's own retry condition */
-    f32 bestFraction;                    /* 0x0C - running best time-of-impact fraction, seeded from a large "no hit yet" sentinel (lbl_8029ED5C) */
+    f32 bestFraction;                    /* 0x0C - running best time-of-impact fraction, seeded from a large "no hit yet" sentinel (kCollisionFltMax) */
     Vec delta0;                             /* 0x10 - cached raw world-space "other - self" delta, re-derived from other's current position every retry pass */
     u8 unk1C[0x28 - 0x1c];
     Vec srcPoints[2];                          /* 0x28 - self's cached position (set once) @0x28, other's cached position (RE-READ every retry pass) @0x34; also the 2 local-space input points TransformPoints(mtx, &transformedPoints, &srcPoints, 2) transforms */
