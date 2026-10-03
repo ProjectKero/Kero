@@ -19,6 +19,6 @@ typedef struct RingEffectData {
     RingCurves rings[4];
 } RingEffectData;
 
-extern RingEffectData lbl_8016BC58;
+extern RingEffectData g_glowRings;
 
 #endif

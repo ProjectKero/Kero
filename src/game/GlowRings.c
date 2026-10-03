@@ -22,6 +22,34 @@ static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
 
 static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
 
+/* The four glow rings' shapes and animation curves. */
+RingEffectData g_glowRings = {
+    {
+        { 2.4f, 0.95f, 0.0f, 0.27f },
+        { 2.0f, 3.18f, 0.0f, 0.92f },
+        { 3.98f, 0.2f, -1.7f, 2.96f },
+        { 1.803f, 0.045f, 0.5f, 0.675f },
+    },
+    {
+        {
+            { { 0.0f, 5, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } },
+            { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 5, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 10, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } },
+        },
+        {
+            { { 0.0f, 10, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 25, 0, 0.0f, 0.0f, 0.0f } },
+            { { 1.0f, 5, 0, 0.0f, 0.0f, 0.0f }, { 0.0f, 10, 0, 0.0f, 0.0f, 0.0f }, { 0.0f, 15, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 20, 0, 0.0f, 0.0f, 0.0f } },
+        },
+        {
+            { { 0.0f, 15, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 30, 0, 0.0f, 0.0f, 0.0f } },
+            { { 1.0f, 10, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 15, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 20, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 25, 0, 0.0f, 0.0f, 0.0f } },
+        },
+        {
+            { { 0.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } },
+            { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 5, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 10, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } },
+        },
+    },
+};
+
 /**
  * @note Address: 0x80069084
  * @note Size: 0x3C
@@ -107,7 +135,7 @@ s32 TickFadeOutCountdown(void *self, f32 delta) {
  * compile computes both from the data pointer.
  */
 void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
-    RingEffectData *data = &lbl_8016BC58;
+    RingEffectData *data = &g_glowRings;
     AlignedMtx44 mtx;
     f32 age;
     f32 fade;

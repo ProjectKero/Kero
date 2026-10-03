@@ -1196,12 +1196,13 @@ game/OrbitRing.c:
 	.text       start:0x800676A8 end:0x80069084
 	.data       start:0x8016BC20 end:0x8016BC58
 
-game/sweep_data/sweep_data_8016BC58.c:
-	.data       start:0x8016BC58 end:0x8016C2D8
-
 game/GlowRings.c:
 	.text       start:0x80069084 end:0x800698DC
+	.data       start:0x8016BC58 end:0x8016BE78
 	.sdata2     start:0x8029DE60 end:0x8029DE80
+
+game/sweep_data/sweep_data_8016BE78.c:
+	.data       start:0x8016BE78 end:0x8016C2D8
 
 game/CreateFadeTask.c:
 	.text       start:0x800698DC end:0x80069974
