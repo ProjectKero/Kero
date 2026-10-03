@@ -1113,6 +1113,49 @@ typedef struct PlayerRecord {
     u8 pad_0xA0[0xA0 - 0x9C - 4];
 } PlayerRecord;
 
+/* A player's state in LevelData: the records start after the 0x14-byte
+ * session header, 0xA0 apart (0x14 + 4 * 0xA0 is LevelData.player at 0x294).
+ * PlayerRecord is the older view of the same bytes based 0x14 earlier, so its
+ * field0xNN is PlayerState offset NN - 0x14. */
+typedef struct PlayerState {
+    u8 field00;              /* 0x00: read by GetLevelDataValue as event script kind 11 */
+    u8 active;               /* 0x01 */
+    u8 finished;             /* 0x02: set once the player has holed out */
+    u8 rank;                 /* 0x03: placement, copied to g_levelTransitionParams on exit */
+    struct Actor *parts[3];  /* 0x04: [0] always set, [1]/[2] optional */
+    struct Actor *actor;     /* 0x10: the player's actor */
+    struct Actor *childB;    /* 0x14 */
+    u8 pad18[0x24 - 0x18];
+    f32 field24;             /* 0x24 */
+    f32 aimCap;              /* 0x28: the aim angle clamp (ApplyAttractAimInput) */
+    u8 pad2C[0x40 - 0x2C];
+    PlayerKindPreset preset; /* 0x40 */
+    s32 score;               /* 0x68: score or time, copied to g_levelTransitionParams on exit */
+    f32 targetDistance;      /* 0x6C */
+    u8 pad70;
+    u8 throwOutcomeCode[5];  /* 0x71 */
+    u8 pad76;
+    u8 thrownCount;          /* 0x77 */
+    u8 field78[3];           /* 0x78 */
+    u8 pad7B;
+    u8 highlightedThrowSlot; /* 0x7C */
+    s8 padSlotIndex;         /* 0x7D: index into LevelData's pad slots, -1 for none */
+    u8 field7E;              /* 0x7E */
+    u8 field7F;              /* 0x7F */
+    u8 field80;              /* 0x80 */
+    u8 pad81[3];
+    u8 controlScheme;        /* 0x84 */
+    u8 pad85[3];
+    s32 field88;             /* 0x88 */
+    u8 pad8C[4];
+    f32 field90;             /* 0x90 */
+    f32 field94;             /* 0x94 */
+    s16 field98;             /* 0x98 */
+    s16 field9A;             /* 0x9A */
+    s16 field9C;             /* 0x9C */
+    u8 pad9E[2];
+} PlayerState; /* 0xA0 */
+
 /* The level session (state 2, 0x86B0 bytes, Z_Malloc'd by InitLevelState):
  * the per-player records at the start (whose first bytes also hold the
  * session header) followed by the camera, aim and scoring scratch. Only the
@@ -1121,6 +1164,10 @@ typedef struct PlayerRecord {
 typedef struct LevelData {
     union {
         PlayerRecord players[4];
+        struct {
+            u8 header[0x14];
+            PlayerState playerStates[4]; /* 0x14 */
+        };
         struct {
             u8 subState;        /* 0x00: the phase table slot (lbl_8016E4BC etc.) the level is in */
             u8 pad01;
@@ -1133,7 +1180,6 @@ typedef struct LevelData {
             u8 activePlayer;    /* 0x0E */
         };
     };
-    u8 pad280[0x294 - 0x280];
     struct Actor *player;       /* 0x294: the level player (the frog everything chases); NULL between turns */
     struct Actor *partner;      /* 0x298: the second player's actor (valid while pendingEvent is not -1) */
     s32 pendingEvent;           /* 0x29C: the pending event id, -1 for none */

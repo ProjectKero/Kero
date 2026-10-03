@@ -5093,7 +5093,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8000CDA8
  * @note Size: 0x2A8
- * @note Match: 92.98% (fuzzy)
+ * @note Match: 94.05% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `exit`, called with no live arguments
  * read (matches the sibling `InitLevelState`'s own `void` signature).
@@ -5170,7 +5170,7 @@ void UpdateLevelState(s32 elapsedFrames) {
  */
 void ExitLevelState(void) {
     u8 *ctx = (u8 *) g_levelData;
-    u8 *dst;
+    LevelTransitionPlayerRecord *out;
     s32 count;
     s32 j;
 
@@ -5186,27 +5186,22 @@ void ExitLevelState(void) {
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x9C) = 0;
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98) = 0;
 
-    dst = (u8 *) &g_levelTransitionParams;
+    out = g_levelTransitionParams.players;
     for (j = 0; j < (s32) ctx[0xC]; j++) {
-        PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
+        PlayerState *player = &((LevelData *) ctx)->playerStates[j];
 
-        /* +0xA4/+0xA8 (f32 x2) and +0xAC/+0xAE/+0xB0 (s16 x3) below are past
-         * PlayerRecord's own confirmed 0xA0-byte stride - see the struct's
-         * own header comment for why these stay raw offset casts off
-         * `player` rather than struct member accesses. */
-        *(s32 *) (dst + 0x10) = player->field0x7C;
-        *(f32 *) (dst + 0x18) = *(f32 *) ((u8 *) player + 0xA4);
-        *(f32 *) (dst + 0x1C) = *(f32 *) ((u8 *) player + 0xA8);
-        *(s16 *) (dst + 0x20) = *(s16 *) ((u8 *) player + 0xAC);
-        *(s16 *) (dst + 0x22) = *(s16 *) ((u8 *) player + 0xAE);
-        *(s16 *) (dst + 0x24) = *(s16 *) ((u8 *) player + 0xB0);
-        dst[7] = player->throwOutcomeCode[0];
-        dst[8] = player->throwOutcomeCode[1];
-        dst[9] = player->throwOutcomeCode[2];
-        dst[0xA] = player->throwOutcomeCode[3];
-        dst[0xB] = player->throwOutcomeCode[4];
-
-        dst += 0x24;
+        out->score = player->score;
+        out->floatA = player->field90;
+        out->floatB = player->field94;
+        out->shortA = player->field98;
+        out->shortB = player->field9A;
+        out->shortC = player->field9C;
+        out->throwOutcomeCode[0] = player->throwOutcomeCode[0];
+        out->throwOutcomeCode[1] = player->throwOutcomeCode[1];
+        out->throwOutcomeCode[2] = player->throwOutcomeCode[2];
+        out->throwOutcomeCode[3] = player->throwOutcomeCode[3];
+        out->throwOutcomeCode[4] = player->throwOutcomeCode[4];
+        out++;
     }
 
     if (g_levelTransitionParams.exitReason == 7) {
@@ -5214,42 +5209,40 @@ void ExitLevelState(void) {
         s32 *timeOut = (s32 *) &g_levelTransitionParams;
 
         for (j = 0; j < (s32) ctx[0xC]; j++) {
-            PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
+            PlayerState *player = &((LevelData *) ctx)->playerStates[j];
 
-            rankOut[0xA8] = player->field0x17;
+            rankOut[0xA8] = player->rank;
             rankOut += 1;
-            *(s32 *) ((u8 *) timeOut + 0x98) = player->field0x7C;
+            *(s32 *) ((u8 *) timeOut + 0x98) = player->score;
             timeOut = (s32 *) ((u8 *) timeOut + 4);
         }
     } else {
         u8 *rankOut;
         s32 *timeOut;
 
-        count = 0;
-        for (j = 0; j < (s32) ctx[0xD]; j++) {
-            u8 finisherPlayerIndex = ctx[0x10 + j];
-            PlayerRecord *player = (PlayerRecord *) (ctx + (s32) finisherPlayerIndex * 0xA0);
+        rankOut = (u8 *) &g_levelTransitionParams;
+        timeOut = (s32 *) &g_levelTransitionParams;
+        for (count = 0; count < (s32) ctx[0xD]; count++) {
+            PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0x10 + count]];
 
-            ((u8 *) &g_levelTransitionParams)[0xA8 + count] = player->field0x17;
-            *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98 + count * 4) = player->field0x7C;
-            count += 1;
+            rankOut[0xA8] = player->rank;
+            rankOut += 1;
+            *(s32 *) ((u8 *) timeOut + 0x98) = player->score;
+            timeOut = (s32 *) ((u8 *) timeOut + 4);
         }
 
         rankOut = (u8 *) &g_levelTransitionParams + count;
         timeOut = (s32 *) ((u8 *) &g_levelTransitionParams + count * 4);
         for (; count < (s32) ctx[0xC]; count++) {
-            /* Real disasm quirk (kept faithful, not an m2c artifact): this
-             * inner loop re-reads PlayerRecord[0]'s own +0x16/+0x17/+0x7C
-             * (`ctx` itself, i.e. `(PlayerRecord *) ctx`) on every retry
-             * rather than advancing to the next player - see this
-             * function's own top comment. */
-            PlayerRecord *player0 = (PlayerRecord *) ctx;
+            /* Retail checks player 0 on every pass instead of advancing
+             * through the players. */
+            PlayerState *player0 = &((LevelData *) ctx)->playerStates[0];
             s32 k;
 
             for (k = 0; k < (s32) ctx[0xC]; k++) {
-                if (player0->field0x16 == 0) {
-                    rankOut[0xA8] = player0->field0x17;
-                    *(s32 *) ((u8 *) timeOut + 0x98) = player0->field0x7C;
+                if (player0->finished == 0) {
+                    rankOut[0xA8] = player0->rank;
+                    *(s32 *) ((u8 *) timeOut + 0x98) = player0->score;
                     break;
                 }
             }
