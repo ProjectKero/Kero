@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ForwardToSndFXKeyOff.h"
 #include "game/SoundListener.h"
-#include "game/fn_800CBD58.h"
+#include "game/UpdateSceneSoundListener.h"
 
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/sweep_800CD5B4.h"
@@ -27,7 +27,7 @@
  *    same per-actor-type dispatch table".
  *  - RemoveActorSoundEmitter is called by game/PoolNodeReleaseHook.c's own type-0xD case
  *    (the shared pool-node release hook's per-actor-type dispatch).
- * fn_800CBD58 has no independently-landed caller yet, but sits
+ * UpdateSceneSoundListener has no independently-landed caller yet, but sits
  * contiguously between the confirmed ones in retail's own address layout
  * with no gap, so is kept together in this file rather than split
  * further. All 4 forward onward to still-undecompiled functions
@@ -38,7 +38,7 @@ void RemoveSoundListenerThunk(void) {
     RemoveSoundListener();
 }
 
-void fn_800CBD58(Scene *scene) {
+void UpdateSceneSoundListener(Scene *scene) {
     SceneView *view = scene->activeView;
 
     UpdateSoundListener(view, &view->camera.eye, &view->camera.forward, &view->camera.up, scene->frameDt);

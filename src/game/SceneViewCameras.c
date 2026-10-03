@@ -26,7 +26,7 @@
 #include "game/StartSceneViewReactionShot.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/PlaceFollowViewEye.h"
-#include "game/fn_800BD6A8.h"
+#include "game/SetArcChaseGoals.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -489,7 +489,7 @@ void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance) {
  * separate scalar store), not derived - real struct/field names
  * unconfirmed, kept as raw offsets.
  */
-void fn_800BD6A8(register void *ctx, register void *pos) {
+void SetArcChaseGoals(register void *ctx, register void *pos) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6;
     register const f32 *pHalf = &kHalf;
     register const f32 *pGrav = &kGravityMagnitude;

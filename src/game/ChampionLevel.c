@@ -129,7 +129,7 @@
 #include "game/fabsf.h"
 #include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
-#include "game/fn_800BD6A8.h"
+#include "game/SetArcChaseGoals.h"
 #include "game/StartArcChaseCamera.h"
 #include "game/ApplyChampionAimInput.h"
 #include "game/AdvanceChampionTurn.h"
@@ -2893,7 +2893,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             }
             if (view->status == 3) {
                 StartArcChaseCamera(view, &ctx_->sweep, 1);
-                fn_800BD6A8(view, ctx + 0x300);
+                SetArcChaseGoals(view, ctx + 0x300);
             }
         }
     }
@@ -3777,7 +3777,7 @@ tilt_check : {
         memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
         marker = ActivateSceneView(scene, 2);
         StartArcChaseCamera(marker, &level->sweep, 0);
-        fn_800BD6A8(marker, ctx + 0x300);
+        SetArcChaseGoals(marker, ctx + 0x300);
         SlideShotHud(&level->shot, 0);
     }
 
@@ -3790,7 +3790,7 @@ tilt_check : {
             if (marker->arcProgress < 0.0f) {
                 marker->arcProgress = (f32) 0.0f;
             }
-            fn_800BD6A8(marker, ctx + 0x300);
+            SetArcChaseGoals(marker, ctx + 0x300);
         }
     } else {
         Vec candidate;

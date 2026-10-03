@@ -40,7 +40,7 @@
 #include "game/UpdateActorEventRecords.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/TickCollisionTreeSiblings.h"
-#include "game/fn_800CBD58.h"
+#include "game/UpdateSceneSoundListener.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/PoolNodeList.h"
 #include "game/DetachFlaggedSceneNodes.h"
@@ -620,7 +620,7 @@ void TickChampionSceneFrame(Scene *scene, f32 dt) {
     if (scene->eventRecords != NULL) {
         UpdateActorEventRecords(scene->eventRecords);
     }
-    fn_800CBD58(scene);
+    UpdateSceneSoundListener(scene);
     if (scene->poolNodeListHead != NULL) {
         TickCollisionTreeSiblings(scene, scene->poolNodeListHead);
     }

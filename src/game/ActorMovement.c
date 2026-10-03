@@ -19,7 +19,7 @@
 #include "game/Scene.h"
 #include "game/TestVerticalProbeVsActor.h"
 #include "game/FindSurfacesAboveAndBelow.h"
-#include "game/fn_800B6FE0.h"
+#include "game/CollectActorsAlongSweep.h"
 #include "game/FindGroundHeightForActor.h"
 #include "game/FindGroundHeightFromActorPos.h"
 #include "game/fabsf.h"
@@ -41,7 +41,7 @@
 #include "game/TestPointWithinScaledRadiusOfAabb.h"
 #include "game/TestSphereVsOrientedBoxNode.h"
 #include "game/TransformPoints.h"
-#include "game/fn_8001267C.h"
+#include "game/ProbePathGroundAhead.h"
 #include "game/RotatePoint.h"
 #include "game/ProbeNodeGroundHeight.h"
 
@@ -235,7 +235,7 @@
  * inferred from THIS function's own real disasm at each call site. */
 /* returns a small player/mode index used both as a bool and as a table column selector */
 #include "game/FindGroundHeight.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), confirmed - compiles identically either way */
-#include "game/fn_80021620.h"
+#include "game/TryCorridorJump.h"
 #include "game/StartSparkleGlow.h"
 #include "game/StartSparkleGlowAt.h"
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
@@ -248,7 +248,7 @@
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
 #include "game/FindGroundHeight.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
-#include "game/fn_8001267C.h" /* real 5th arg is void **hitOut (see its own header); this file's 3 call sites always pass literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
+#include "game/ProbePathGroundAhead.h" /* real 5th arg is void **hitOut (see its own header); this file's 3 call sites always pass literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 #include "game/SaveSlotState.h"
 
 /* Still-undecompiled callees OUTSIDE this pass's assigned address range
@@ -646,7 +646,7 @@ s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, f32 *pos, A
         code = -1;
         best = lbl_8029CAE0;
     }
-    node = fn_800B6FE0(actor, &probe.pos, obj->modelScale);
+    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0 &&
@@ -701,7 +701,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
         code = -1;
         best = lbl_8029CAE0;
     }
-    node = fn_800B6FE0(actor, &probe.pos, obj->modelScale);
+    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0 &&
@@ -788,7 +788,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
         code = -1;
         best = lbl_8029CAE0;
     }
-    node = fn_800B6FE0(actor, &probe.pos, obj->modelScale);
+    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0 &&
@@ -834,7 +834,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
  * A ground/ledge-probe classifier: tries a handful of already-existing
  * (still-unclaimed) search helpers against `g_scene->field0x1C`'s
  * collision context, then walks the `Actor` result list returned
- * by `fn_800B6FE0` looking for the highest-Y steppable node
+ * by `CollectActorsAlongSweep` looking for the highest-Y steppable node
  * (`TestVerticalProbeVsActor`'s own `out[1]`), then runs one more
  * search (`FindSurfacesAboveAndBelow`) whose 3-bit result mask can either return `1`
  * immediately (a hard "hazard" classification) or feed 2 more
@@ -884,7 +884,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
         }
     }
 
-    node = fn_800B6FE0(actor, &probe.pos, obj->modelScale);
+    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
 
     for (; node != NULL; node = node->resultNext) {
         if (node->flags & ACTOR_FLAG_STEPPABLE) {
@@ -1153,7 +1153,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
  * @note Size: 0x27C
  * @note Match: 97.25% (fuzzy)
  *
- * Ground/ledge-probe search helper - see include/game/fn_8001267C.h's own
+ * Ground/ledge-probe search helper - see include/game/ProbePathGroundAhead.h's own
  * comment for the real signature derivation. `obj->0x110` owns the same
  * `track` descriptor documented across this cluster's siblings (`track->
  * 0x78` an indexed Vec3 array context passed to `GetIndexedElement`,
@@ -1182,9 +1182,9 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
  *
  * NonMatching first pass - every field offset, branch, and call argument
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/fn_8001267C.s / the retail DOL directly).
+ * (build/GKREB2/asm/game/ProbePathGroundAhead.s / the retail DOL directly).
  */
-s32 fn_8001267C(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
+s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
     MotionSweep *track = obj->sweep;
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
@@ -1623,7 +1623,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
  * and reset a pending "reduce accuracy" flag. Cases 16 and 5 each
  * independently re-derive the same "advance to next corridor node,
  * cross-product-rotate `self->0x44` if the delta clears a threshold,
- * then dispatch on fn_8001267C's own classification" shape (real
+ * then dispatch on ProbePathGroundAhead's own classification" shape (real
  * retail duplication, not shared here either). Case 33 blends `self`'s
  * position toward a fixed target using `self->0x50/0x58`/`self->0x5C/
  * 0x64` weights, then runs the exact same collision-dispatch tail as
@@ -1749,7 +1749,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             void *hitOut;
             s32 kind;
 
-            kind = fn_8001267C(arg0, arg1, 4, &pos, &hitOut);
+            kind = ProbePathGroundAhead(arg0, arg1, 4, &pos, &hitOut);
             if (kind == 2 || kind == 3) {
                 if (kind == 2 && !(*(u8 *) (*(u8 **) (obj + 0x118) + 0x26) & 2) && (((g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent) != 0xA) && hitOut != NULL && (*(u32 *) ((u8 *) hitOut + 0x10) & 0x1000)) {
                     FireActorMovementEvent(arg0, 0x12);
@@ -5971,7 +5971,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
         }
 
         {
-            s32 hitEvent = fn_80021620(arg0, arg1, arg1->markerSfx);
+            s32 hitEvent = TryCorridorJump(arg0, arg1, arg1->markerSfx);
             u16 sel = arg1->markerSfx & 0xFF00;
             s32 code;
 
@@ -6392,7 +6392,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                     }
 
                     {
-                        s32 r = fn_8001267C(arg0, arg1, 0x18, &sp64, 0);
+                        s32 r = ProbePathGroundAhead(arg0, arg1, 0x18, &sp64, 0);
                         if (r != 2) {
                             return;
                         }
@@ -6401,7 +6401,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 }
 
                 if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) {
-                    switch (fn_8001267C(arg0, arg1, 0x18, &sp64, 0)) {
+                    switch (ProbePathGroundAhead(arg0, arg1, 0x18, &sp64, 0)) {
                     case 1:
                         FireActorMovementEvent(arg0, 0xE);
                         return;
@@ -6415,7 +6415,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 return;
             }
 
-            switch (fn_8001267C(arg0, arg1, 0x18, &sp64, 0)) {
+            switch (ProbePathGroundAhead(arg0, arg1, 0x18, &sp64, 0)) {
             case 2:
             event_10:
                 FireActorMovementEvent(arg0, 0x10);
@@ -7438,7 +7438,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
  * @note Match: 70.26% (fuzzy)
  *
  * Called from game/UpdateCorridorGroundNormalMovementState.c as
- * `fn_80021620(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
+ * `TryCorridorJump(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
  * same `track` descriptor documented across this cluster's siblings.
  *
  * On entry, lazily marks the level's own per-message-channel record
@@ -7478,9 +7478,9 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
  *
  * NonMatching first pass - every field offset, branch, and call argument
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/fn_80021620.s / the retail DOL directly).
+ * (build/GKREB2/asm/game/TryCorridorJump.s / the retail DOL directly).
  */
-s32 fn_80021620(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
+s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     MotionSweep *track = obj->sweep;
 
     {

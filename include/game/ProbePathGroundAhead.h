@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8001267C
-#define _GAME_FN_8001267C
+#ifndef _GAME_PROBEPATHGROUNDAHEAD
+#define _GAME_PROBEPATHGROUNDAHEAD
 
 #include <dolphin/types.h>
 
@@ -13,6 +13,6 @@ struct RenderSlotExtraData;
  * read after the call). game/UpdateCorridorFallbackSearchMovementState.c always passes literal 0 for
  * this argument (its own local extern previously typed it `s32 zero`) -
  * compiles identically to a NULL void**, not a real disagreement. */
-s32 fn_8001267C(struct Actor *actor, struct RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut);
+s32 ProbePathGroundAhead(struct Actor *actor, struct RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut);
 
 #endif

@@ -50,7 +50,7 @@
 #include "game/fabsf.h"
 #include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
-#include "game/fn_800BD6A8.h"
+#include "game/SetArcChaseGoals.h"
 #include "game/StartArcChaseCamera.h"
 #include "game/ApplyStrokePlayAimInput.h"
 #include "game/BuildLookAtMtx44.h"
@@ -1029,7 +1029,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             }
             if (view->status == 3) {
                 StartArcChaseCamera(view, &ctx_->sweep, 1);
-                fn_800BD6A8(view, ctx + 0x300);
+                SetArcChaseGoals(view, ctx + 0x300);
             }
         }
     }
@@ -1646,7 +1646,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         case 5:
             view = ActivateSceneView(scene, 2);
             StartArcChaseCamera(view, &level->sweep, 1);
-            fn_800BD6A8(view, ctx + 0x300);
+            SetArcChaseGoals(view, ctx + 0x300);
             g_strokePlayThrowKind = 0;
             break;
 
@@ -1775,7 +1775,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
                 view = ActivateSceneView(scene, 2);
                 StartArcChaseCamera(view, &level->sweep, 0);
-                fn_800BD6A8(view, ctx + 0x300);
+                SetArcChaseGoals(view, ctx + 0x300);
                 SlideShotHud(&level->shot, 0);
             }
 
@@ -1788,7 +1788,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     if (view->arcProgress < 0.0f) {
                         view->arcProgress = 0.0f;
                     }
-                    fn_800BD6A8(view, ctx + 0x300);
+                    SetArcChaseGoals(view, ctx + 0x300);
                 }
             } else {
                 Vec vec;

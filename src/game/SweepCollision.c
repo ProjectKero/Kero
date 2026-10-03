@@ -61,7 +61,7 @@
 #include "game/ClipSegmentAgainstAabbPlanes.h"
 #include "game/TestSegmentVsCapsuleNode.h"
 #include "game/TestSegmentVsFaceNode.h"
-#include "game/fn_800B6FE0.h"
+#include "game/CollectActorsAlongSweep.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/ResolveNodeAabb.h"
 
@@ -3163,9 +3163,9 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
 
 /* kCollisionFltMax is read as 2 different roles by 2 different callers in this
  * cluster: TestPointVsActor's own "large 'no hit yet' sentinel"
- * (see game/FindNearestSteppableNodeY.c) and fn_800B6FE0's own "no
+ * (see game/FindNearestSteppableNodeY.c) and CollectActorsAlongSweep's own "no
  * candidate yet"/init sentinel (same value AccumulateSweepAgainstFaceRecordList.c
- * writes into its own record's +0xc field; unread by fn_800B6FE0's own body
+ * writes into its own record's +0xc field; unread by CollectActorsAlongSweep's own body
  * but kept for parity with the shared "record" scratch layout this whole
  * cluster reuses) - same global, both real uses. */
 
@@ -3595,7 +3595,7 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
  * sibling tests expect. NonMatching: register allocation, a frame 0x10
  * bytes larger than retail's, and the order of the box-overlap compares.
  */
-Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
+Actor *CollectActorsAlongSweep(void *actor, Vec *pos, f32 threshold) {
     u8 *a = (u8 *) actor;
     f32 pad = kSweepTwo * threshold;
     f32 boxMax[3];
