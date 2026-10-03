@@ -2253,7 +2253,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 88.82% (fuzzy)
+ * @note Match: 89.32% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -2472,9 +2472,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             }
         }
 
-        *(s32 *) (obj + 0xac) = *(s32 *) (obj + 0x2c);
-        *(s32 *) (obj + 0xb0) = *(s32 *) (obj + 0x30);
-        *(s32 *) (obj + 0xb4) = *(s32 *) (obj + 0x34);
+        *(Vec *) (obj + 0xac) = *(Vec *) (obj + 0x2c);
 
         if (*(u32 *) (obj + 0) & 0x100) {
             f32 dist3D = ComputeDistance3D((f32 *) (obj + 0x2c)) / lbl_8029CB34;
