@@ -1,3 +1,4 @@
+#include "game/ShopState.h"
 #include "game/GashaponState.h"
 #include "game/VsSetupWizardState.h"
 #include "game/UvJitterScratch.h"
@@ -117,7 +118,8 @@ u8 lbl_8029C0E4[0x4];
 GashaponState *g_gashaponState;
 u8 lbl_8029C0DC[0x4];
 ResultsScreenContext *g_resultsScreenContext;
-u8 lbl_8029C0D0[0x8];
+u8 lbl_8029C0D4[0x4];
+ShopState *g_shopState;
 u8 lbl_8029C0CC[0x4];
 f32 lbl_8029C0C8;
 u8 lbl_8029C0C4;

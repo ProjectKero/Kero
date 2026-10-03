@@ -3,12 +3,14 @@
 
 #include <dolphin/types.h>
 
+struct ShopState;
+
 /* Real signature confirmed from its own body (game/ShopMenuGrid.c) AND
  * independently from its one real caller, UpdateShopState
- * (game/ShopStateUpdate.c): `UpdateShopMenuGrid(lbl_8029C0D0, arg)`,
+ * (game/ShopStateUpdate.c): `UpdateShopMenuGrid(g_shopState, arg)`,
  * where `arg` is UpdateShopState's own incoming parameter forwarded
  * unchanged (per-active-controller count). */
-void UpdateShopMenuGrid(void *ctx, s32 playerCount);
+void UpdateShopMenuGrid(struct ShopState *shop, s32 frames);
 
 /* `ctx->0`'s real 9-state jump-table-dispatched shop-panel animation mode
  * (jumptable_8016BBCC) - see game/ShopMenuGrid.c's own top comment for the
