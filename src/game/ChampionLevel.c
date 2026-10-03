@@ -2392,7 +2392,7 @@ s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         level->phaseFrames = 2;
-        if (ctx[0xF] >= level->playerCount) {
+        if (level->turnsTaken >= level->playerCount) {
             level->field778 = 1;
         } else {
             level->field778 = 2;
@@ -2407,7 +2407,7 @@ s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
         }
-        *(f32 *) (ctx + 0x77C) = 0.5f;
+        level->field77C = 0.5f;
         break;
 
     case 1:
@@ -2423,14 +2423,14 @@ s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
                 level->phaseFrames = (u8) (level->phaseFrames + 1);
                 tmp = 0.0f;
                 level->field778 = 1;
-                *(f32 *) (ctx + 0x77C) = tmp;
+                level->field77C = tmp;
             }
         }
         break;
 
     case 2:
     case 3:
-        *(f32 *) (ctx + 0x77C) = *(f32 *) (ctx + 0x77C) + dt;
+        level->field77C = level->field77C + dt;
         break;
 
     case 4:
@@ -3822,7 +3822,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         fn_80011418(channel, M2C_FIELD(channel, void **, 0x74));
         CopySceneSlotView(scene, 1, 0);
 
-        M2C_FIELD(ctx, f32 *, 0x388) = (f32) 0.0f;
+        level->aimCharge = (f32) 0.0f;
         level->phaseTime = (f32) 0.0f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
@@ -3982,7 +3982,7 @@ tilt_check : {
         Actor *field = M2C_FIELD(ctx + (level->activePlayer * 0xA0), Actor **, 0x24);
 
         SubVec(&delta, &level->sweep.landing, &field->pos);
-        M2C_FIELD(ctx, f32 *, 0x484) = ComputeDistance3D(&delta.x);
+        level->aimDistance = ComputeDistance3D(&delta.x);
     }
 
     if (level->sweep.speed > level->sweep.maxSpeed) {
@@ -3994,7 +3994,7 @@ tilt_check : {
     {
         s32 flags = (s32) level->flags;
         if (flags & 1) {
-            if (M2C_FIELD(ctx, f32 *, 0x484) > 4.0f) {
+            if (level->aimDistance > 4.0f) {
                 PlayerState *rec3 = &level->playerStates[level->activePlayer];
                 Actor *childA2;
                 void *childB2;
@@ -4021,7 +4021,7 @@ tilt_check : {
                     }
                 }
             }
-        } else if (M2C_FIELD(ctx, f32 *, 0x484) < 2.0f) {
+        } else if (level->aimDistance < 2.0f) {
             PlayerState *rec4 = &level->playerStates[level->activePlayer];
             Actor *childA3;
             void *childB3;
@@ -4311,11 +4311,11 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             }
             AimPlayerAtTarget(arg0, arg0->activePlayer);
             if (!(arg0->flags & 0x400000)) {
-                M2C_FIELD(arg0, u8 *, 0xF) = (u8) (M2C_FIELD(arg0, u8 *, 0xF) + 1);
+                arg0->turnsTaken = (u8) (arg0->turnsTaken + 1);
                 lv->activePlayer = PickNextUnfinishedPlayer(ctx);
             }
             arg0->flags &= 0xED9FC11F;
-            if ((u8) M2C_FIELD(arg0, u8 *, 0x77A) != 0) {
+            if ((u8) arg0->field77A != 0) {
                 if ((u8) arg0->finishedCount == 0) {
                     arg0->field2CC = 0x3E8U;
                 } else {
@@ -4325,11 +4325,11 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     } else {
                         arg0->field2CC = (u16) (t - 0x64);
                     }
-                    M2C_FIELD(arg0, u8 *, 0x803) = (u8) (M2C_FIELD(arg0, u8 *, 0x803) + 1);
+                    arg0->field803 = (u8) (arg0->field803 + 1);
                 }
             }
             slotRec = &((LevelData *) ctx)->playerStates[arg0->activePlayer];
-            ctx[0x77B] = 0;
+            arg0->field77B = 0;
             {
                 s8 anim = slotRec->field80;
                 if (anim > 0) {
@@ -4344,7 +4344,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 slotRec->field7E = 0U;
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
+                StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, arg0->turnsTaken);
             }
             if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->field88 != -1)) {
                 BindActorEventRecord(scene->eventRecords, 0, (void *) (s32) arg0->activePlayer, (void *) (s32) slotRec->character);
@@ -4406,7 +4406,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             }
             M2C_FIELD(anim->extraData, void **, 0x118) = &rec->preset;
 
-            var_r5_2 = M2C_FIELD(arg0, u8 *, 0x803);
+            var_r5_2 = arg0->field803;
             if (M2C_FIELD(g_actorTable, void **, 0x18) != NULL) {
                 void *entry = M2C_FIELD(g_actorTable, void **, 0x18);
                 ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) entry)->param2].shape;
@@ -4499,7 +4499,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                             }
                         }
                         arg0->sweep.maxSpeed = (f32) arg0->sweep.speed;
-                        M2C_FIELD(arg0, f32 *, 0x388) = (f32) 0.0f;
+                        arg0->aimCharge = (f32) 0.0f;
                         arg0->sweep.sideAccel = (f32) 0.0f;
                         arg0->sweep.unk14 = (f32) rec2->preset.params[3];
 
@@ -4751,7 +4751,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         }
         level->pads[1] = UpdatePadSystem(1);
 
-        if (ctx[0x8618] == 0) {
+        if (level->field8618 == 0) {
             AccumulateLevelTickAndCStickDelta(0, 1, ctx);
             fn_8006E1CC(0, 1, ctx);
         }
@@ -4761,7 +4761,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
         activeSlot = ((PlayerRecord *) ctx)[level->activePlayer].padSlotIndex;
 
-        if (ctx[0x8618] == 0) {
+        if (level->field8618 == 0) {
             BOOL skipDispatch;
 
             if (activeSlot == -1) {
@@ -4797,10 +4797,10 @@ void UpdateLevelState(s32 elapsedFrames) {
                     UpdateSlotModeIntegrator(ctx + 0x460, (1.0f / 30.0f));
 
                     if (level->flags & 0x40000000) {
-                        f32 t = *(f32 *) (ctx + 0x384) - 0.02f;
-                        *(f32 *) (ctx + 0x384) = t;
+                        f32 t = level->field384 - 0.02f;
+                        level->field384 = t;
                         if (t < 0.0f) {
-                            *(f32 *) (ctx + 0x384) = t + 1.0f;
+                            level->field384 = t + 1.0f;
                         }
                     }
 
@@ -4875,8 +4875,8 @@ void UpdateLevelState(s32 elapsedFrames) {
             activeRecord = *(void **) (ctx + (s32) activeSlot * 4 + 0x2BC);
             GetLanguage();
 
-            if (ctx[0x8619] == 0 && (*(s32 *) ((u8 *) activeRecord + 8) & 0x1000)) {
-                ctx[0x8618] = 0;
+            if (level->field8619 == 0 && (*(s32 *) ((u8 *) activeRecord + 8) & 0x1000)) {
+                level->field8618 = 0;
                 Nop_800CD024(0);
                 SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860,
                     0.2f, 0.1f);
@@ -4926,7 +4926,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
 
             if (level->flags & 0x40000000) {
-                void *trail = *(void **) (ctx + 0x480);
+                void *trail = level->aimTrail;
                 f32 t;
 
                 if (trail == NULL) {
@@ -5014,12 +5014,12 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
 
-        if (ctx[0x8618] != 0) {
-            DrawFormattedLevelMessage(ctx[0x861B], (s8) ctx[0x861A]);
+        if (level->field8618 != 0) {
+            DrawFormattedLevelMessage(ctx[0x861B], (s8) level->field861A);
 
             {
-                u8 v = ctx[0x8619];
-                DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) ctx[0x861A]);
+                u8 v = level->field8619;
+                DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) level->field861A);
             }
 
             if (level->subState != 9 && level->subState != 8) {

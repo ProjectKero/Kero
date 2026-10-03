@@ -403,12 +403,12 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         lv->phaseFrames = 2;
-        if (ctx[0xF] >= lv->playerCount) {
+        if (level->turnsTaken >= lv->playerCount) {
             level->field778 = 1;
         } else {
             level->field778 = 2;
         }
-        *(f32 *) (ctx + 0x77C) = lbl_8029E9F8;
+        level->field77C = lbl_8029E9F8;
         break;
     }
 
@@ -418,14 +418,14 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (((u8 *) frog->extraData)[0x7A] == 8) {
             lv->phaseFrames = state + 1;
             level->field778 = 1;
-            *(f32 *) (ctx + 0x77C) = kRoundDataField0x3CZero;
+            level->field77C = kRoundDataField0x3CZero;
         }
         break;
     }
 
     case 2:
     case 3:
-        *(f32 *) (ctx + 0x77C) = *(f32 *) (ctx + 0x77C) + dt;
+        level->field77C = level->field77C + dt;
         break;
     case 4:
         break;
@@ -1282,7 +1282,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             CollectSweepHits((MotionSweep *) (ctx + 0x300));
         }
         CopySceneSlotView(scene, 1, 0);
-        *(f32 *) (ctx + 0x388) = kRoundDataField0x3CZero;
+        level->aimCharge = kRoundDataField0x3CZero;
         level->phaseTime = kRoundDataField0x3CZero;
         level->phaseFrames = level->phaseFrames + 1;
     }
@@ -1381,7 +1381,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         Vec delta;
 
         SubVec(&delta, (Vec *) (ctx + 0x354), &lv->playerStates[lv->activePlayer].frog->pos);
-        *(f32 *) (ctx + 0x484) = ComputeDistance3D(&delta.x);
+        level->aimDistance = ComputeDistance3D(&delta.x);
     }
     UpdateAimTargetLock(ctx, 4.0f, lbl_8029E9E4);
     SettleAimParts(rec);
@@ -1439,12 +1439,12 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->field8604 = kRoundDataField0x3CZero;
 
             if (!(lv->flags & 0x400000)) {
-                ctx[0xF] = ctx[0xF] + 1;
+                level->turnsTaken = level->turnsTaken + 1;
                 lv->activePlayer = PickNextUnfinishedPlayer(ctx);
             }
 
             lv->flags &= 0xED9FC11F;
-            if (ctx[0x77A] != 0) {
+            if (level->field77A != 0) {
                 if (lv->finishedCount == 0) {
                     level->field2CC = 0x3E8;
                 } else {
@@ -1453,7 +1453,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     } else {
                         level->field2CC = level->field2CC - 0x64;
                     }
-                    ctx[0x803] = ctx[0x803] + 1;
+                    level->field803 = level->field803 + 1;
                 }
             }
 
@@ -1461,7 +1461,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 PlayerState *rec = &lv->playerStates[lv->activePlayer];
                 s8 countdown;
 
-                ctx[0x77B] = 0;
+                level->field77B = 0;
                 countdown = rec->field80;
                 if (countdown > 0) {
                     rec->field80 = 0;
@@ -1471,7 +1471,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
             }
         }
 
@@ -1519,7 +1519,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             child1 = rec->parts[0];
             *(PlayerKindPreset **) ((u8 *) anim->extraData + 0x118) = &rec->preset;
 
-            slot = ctx[0x803];
+            slot = level->field803;
             if (g_actorTable[6] != NULL) {
                 ShapeRecord *shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
                 ShapePrimitive *prim = &shape->firstPrimitive;
@@ -1580,7 +1580,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             if (cfg != NULL) {
                 level->sweep.speed = *(f32 *) (cfg + 0x1C);
             }
-            *(f32 *) (ctx + 0x388) = kRoundDataField0x3CZero;
+            level->aimCharge = kRoundDataField0x3CZero;
             level->sweep.unk14 = rec->preset.params[3];
             {
                 f32 dist;
@@ -1916,10 +1916,10 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         UpdateSlotModeIntegrator(ctx + 0x460, (1.0f / 30.0f));
 
         if (level->flags & 0x40000000) {
-            f32 t = *(f32 *) (ctx + 0x384) - 0.02f;
-            *(f32 *) (ctx + 0x384) = t;
+            f32 t = level->field384 - 0.02f;
+            level->field384 = t;
             if (t < kRoundDataField0x3CZero) {
-                *(f32 *) (ctx + 0x384) = t + kOne;
+                level->field384 = t + kOne;
             }
         }
 
@@ -2012,7 +2012,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     DrawLevelSlotHighlights(ctx, (s32) g_scene);
 
     if (level->flags & 0x40000000) {
-        void *trail = *(void **) (ctx + 0x480);
+        void *trail = level->aimTrail;
         f32 t;
 
         if (trail == NULL) {

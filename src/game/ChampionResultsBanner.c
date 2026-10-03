@@ -494,25 +494,25 @@ s32 TeardownChampionTexBindingCache(LevelData *level, PadSlot *pad, f32 dt) {
  */
 s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) level;
-    u8 *scratch = *(u8 **) (ctx + 0x5EC);
+    u8 *scratch = level->bannerTexCache;
 
     switch (level->phaseFrames) {
     case 0: {
-        u8 *rec = *(u8 **) (ctx + 0x5F0);
+        u8 *rec = level->bannerTexData;
 
         level->activePlayer = 0;
         GetCoursePlanetIndex();
 
-        *(void **) (ctx + 0x5EC) = Z_Malloc(0x68);
-        if (*(void **) (ctx + 0x5EC) == NULL) {
-            Z_Free(*(void **) (ctx + 0x5F0));
-            *(void **) (ctx + 0x5F0) = NULL;
+        level->bannerTexCache = Z_Malloc(0x68);
+        if (level->bannerTexCache == NULL) {
+            Z_Free(level->bannerTexData);
+            level->bannerTexData = NULL;
             return 0xA;
         }
 
-        memset(*(void **) (ctx + 0x5EC), 0, 0x68);
+        memset(level->bannerTexCache, 0, 0x68);
         {
-            u8 *newRec = *(u8 **) (ctx + 0x5EC);
+            u8 *newRec = level->bannerTexCache;
             s32 a = *(s32 *) (rec + 4);
             s32 b = *(s32 *) (rec + 8);
             s32 c = *(s32 *) (rec + 0xC);
@@ -584,9 +584,9 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
             DestroyWorkerThread(ctx);
             FinishChampionLevelLoad(ctx);
             SetScaleRecordType(level->scaleRecord, 0, 0);
-            Z_Free(*(void **) (ctx + 0x5EC));
-            Z_Free(*(void **) (ctx + 0x5F0));
-            *(void **) (ctx + 0x5F0) = NULL;
+            Z_Free(level->bannerTexCache);
+            Z_Free(level->bannerTexData);
+            level->bannerTexData = NULL;
             g_frameTimeNeedsReset = 1;
             return 0xA;
         }
