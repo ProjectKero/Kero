@@ -779,7 +779,7 @@ void PickStrokePlayKinds(void) {
  * NonMatching: a first cut; the control flow and every call follow
  * retail, the scheduling around the stick reads does not yet.
  */
-void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
+void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     f32 pitchDelta = 0.0f;
     f32 turnDelta = pitchDelta;
@@ -792,7 +792,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
 
     view->unk2F1 &= ~2;
 
-    switch (((LevelData *) ctx)->playerStates[ctx[0xE]].controlScheme) {
+    switch (((LevelData *) ctx)->playerStates[ctx_->activePlayer].controlScheme) {
     case 0:
         if (buttons & 0x40) {
             if (held & 0x100000) {
@@ -853,13 +853,13 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
         f32 power;
         f32 maxPower;
 
-        if (*(f32 *) (ctx + 0x388) < 1.0f) {
-            *(f32 *) (ctx + 0x388) = 2.0f * (0.25f * tilt * dt) + *(f32 *) (ctx + 0x388);
-            if (*(f32 *) (ctx + 0x388) > 1.0f) {
-                *(f32 *) (ctx + 0x388) = 1.0f;
+        if (ctx_->aimCharge < 1.0f) {
+            ctx_->aimCharge = 2.0f * (0.25f * tilt * dt) + ctx_->aimCharge;
+            if (ctx_->aimCharge > 1.0f) {
+                ctx_->aimCharge = 1.0f;
             }
         }
-        rate = *(f32 *) (ctx + 0x388) * dt;
+        rate = ctx_->aimCharge * dt;
         power = shot->speed;
         maxPower = shot->maxSpeed;
         powerDelta = 2.0f * (0.5f * (rate * stick.z)) + power;
@@ -882,7 +882,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
             changed = TRUE;
         }
     } else {
-        *(f32 *) (ctx + 0x388) = 0.0f;
+        ctx_->aimCharge = 0.0f;
     }
 
     if (buttons & 0xC) {
@@ -936,7 +936,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 limit = ((LevelData *) ctx)->playerStates[ctx[0xE]].aimCap;
+            f32 limit = ((LevelData *) ctx)->playerStates[ctx_->activePlayer].aimCap;
             s32 pendingEvent;
             f32 curve;
             f32 newCurve;
@@ -949,7 +949,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
             if (pendingEvent == 5) {
                 limit = 1.5f;
             }
-            curve = *(f32 *) (ctx + 0x38C);
+            curve = ctx_->sweep.sideAccel;
             newCurve = curve + delta;
             if (newCurve > limit) {
                 newCurve = limit;
@@ -957,7 +957,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
                 newCurve = -limit;
             }
             if (newCurve != curve) {
-                *(f32 *) (ctx + 0x38C) = newCurve;
+                ctx_->sweep.sideAccel = newCurve;
                 changed = TRUE;
             }
         }
@@ -982,7 +982,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
     }
 
     if (changed) {
-        MotionSweep trial = *(MotionSweep *) (ctx + 0x300);
+        MotionSweep trial = ctx_->sweep;
         AlignedMtx44 turn;
 
         trial.angle += pitchDelta;
@@ -993,10 +993,10 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
             NormalizeVec3(&trial.anchor);
         }
         if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
-            *(MotionSweep *) (ctx + 0x300) = trial;
+            ctx_->sweep = trial;
             CollectSweepHits((MotionSweep *) (ctx + 0x300));
             if (fabsf(turnDelta) > kFloatEpsilon) {
-                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
                 Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
@@ -1004,7 +1004,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
-                if (!(*(u32 *) (ctx + 4) & 1)) {
+                if (!(ctx_->flags & 1)) {
                     PlaceAimTurnChildActors(rec, actor, rec->catapult);
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -1495,6 +1495,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
+ * @note Match: 99.52% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[1]`, stroke play's aim phase and the twin of attract mode's
  * SetupAimTurnState (game/AttractMode.c). `g_strokePlayThrowKind` is the
@@ -1720,7 +1721,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         if (resolve) {
             Vec delta;
 
-            ApplyStrokePlayAimInput(ctx, view, &buf, dt);
+            ApplyStrokePlayAimInput(level, view, &buf, dt);
             SubVec(&delta, (Vec *) (ctx + 0x354), &lv->playerStates[lv->activePlayer].frog->pos);
             level->aimDistance = ComputeDistance3D(&delta.x);
             UpdateAimTargetLock(ctx, 4.0f, 2.0f);
@@ -1839,7 +1840,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
 
-            ApplyStrokePlayAimInput(ctx, view, pad, dt);
+            ApplyStrokePlayAimInput(level, view, pad, dt);
             {
                 Vec delta;
 

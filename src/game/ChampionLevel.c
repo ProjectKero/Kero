@@ -2754,7 +2754,7 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
  * NonMatching: a first cut; the control flow and every call follow
  * retail, the scheduling around the stick reads does not yet.
  */
-void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
+void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     f32 pitchDelta = 0.0f;
     f32 turnDelta = pitchDelta;
@@ -2767,7 +2767,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
 
     view->unk2F1 &= ~2;
 
-    switch (((LevelData *) ctx)->playerStates[ctx[0xE]].controlScheme) {
+    switch (((LevelData *) ctx)->playerStates[ctx_->activePlayer].controlScheme) {
     case 0:
         if (buttons & 0x40) {
             if (held & 0x100000) {
@@ -2828,13 +2828,13 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
         f32 power;
         f32 maxPower;
 
-        if (*(f32 *) (ctx + 0x388) < 1.0f) {
-            *(f32 *) (ctx + 0x388) = 2.0f * (0.25f * tilt * dt) + *(f32 *) (ctx + 0x388);
-            if (*(f32 *) (ctx + 0x388) > 1.0f) {
-                *(f32 *) (ctx + 0x388) = 1.0f;
+        if (ctx_->aimCharge < 1.0f) {
+            ctx_->aimCharge = 2.0f * (0.25f * tilt * dt) + ctx_->aimCharge;
+            if (ctx_->aimCharge > 1.0f) {
+                ctx_->aimCharge = 1.0f;
             }
         }
-        rate = *(f32 *) (ctx + 0x388) * dt;
+        rate = ctx_->aimCharge * dt;
         power = shot->speed;
         maxPower = shot->maxSpeed;
         powerDelta = 2.0f * (0.5f * (rate * stick.z)) + power;
@@ -2857,7 +2857,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             changed = TRUE;
         }
     } else {
-        *(f32 *) (ctx + 0x388) = 0.0f;
+        ctx_->aimCharge = 0.0f;
     }
 
     if (buttons & 0xC) {
@@ -2911,7 +2911,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 limit = ((LevelData *) ctx)->playerStates[ctx[0xE]].aimCap;
+            f32 limit = ((LevelData *) ctx)->playerStates[ctx_->activePlayer].aimCap;
             s32 pendingEvent;
             f32 curve;
             f32 newCurve;
@@ -2924,7 +2924,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             if (pendingEvent == 5) {
                 limit = 1.5f;
             }
-            curve = *(f32 *) (ctx + 0x38C);
+            curve = ctx_->sweep.sideAccel;
             newCurve = curve + delta;
             if (newCurve > limit) {
                 newCurve = limit;
@@ -2932,7 +2932,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
                 newCurve = -limit;
             }
             if (newCurve != curve) {
-                *(f32 *) (ctx + 0x38C) = newCurve;
+                ctx_->sweep.sideAccel = newCurve;
                 changed = TRUE;
             }
         }
@@ -2957,7 +2957,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     }
 
     if (changed) {
-        MotionSweep trial = *(MotionSweep *) (ctx + 0x300);
+        MotionSweep trial = ctx_->sweep;
         AlignedMtx44 turn;
 
         trial.angle += pitchDelta;
@@ -2968,10 +2968,10 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             NormalizeVec3(&trial.anchor);
         }
         if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
-            *(MotionSweep *) (ctx + 0x300) = trial;
+            ctx_->sweep = trial;
             CollectSweepHits((MotionSweep *) (ctx + 0x300));
             if (fabsf(turnDelta) > kFloatEpsilon) {
-                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
                 Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
@@ -2979,7 +2979,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
-                if (!(*(u32 *) (ctx + 4) & 1)) {
+                if (!(ctx_->flags & 1)) {
                     PlaceAimTurnChildActors(rec, actor, rec->catapult);
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -3674,7 +3674,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 95.48% (fuzzy)
+ * @note Match: 96.02% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -3975,7 +3975,7 @@ tilt_check : {
         }
     }
 
-    ApplyChampionAimInput(ctx, marker, pad, dt);
+    ApplyChampionAimInput(level, marker, pad, dt);
 
     {
         Vec delta;
@@ -5244,7 +5244,7 @@ void ExitLevelState(void) {
  * bound when the course has one and the rumble channels take the save slot's
  * rumble bit.
  */
-void FinishChampionLevelLoad(void *ctx_) {
+void FinishChampionLevelLoad(LevelData *ctx_) {
     u8 *ctx = (u8 *) ctx_;
     Scene *scene = g_scene;
     Mtx44 rotation;
@@ -5252,19 +5252,19 @@ void FinishChampionLevelLoad(void *ctx_) {
 
     *(Actor **) (ctx + 0x2A0) = SpawnSparkleNode();
     *(void **) (ctx + 0x2A4) = CreateFadeTask();
-    *(Actor **) (ctx + 0x298) = AllocActor(3, 0, -1);
-    (*(Actor **) (ctx + 0x298))->flags |= 0x20000000 | 0x60;
-    *(s32 *) (ctx + 0x29C) = -1;
-    ctx[0xD] = 0;
-    ctx[0xE] = 0;
+    ctx_->partner = AllocActor(3, 0, -1);
+    (ctx_->partner)->flags |= 0x20000000 | 0x60;
+    ctx_->pendingEvent = -1;
+    ctx_->finishedCount = 0;
+    ctx_->activePlayer = 0;
     RotYToMtx44(rotation, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
     *(f32 *) (ctx + 0x2E8) = rotation[2][0];
     *(f32 *) (ctx + 0x2EC) = rotation[2][1];
     *(f32 *) (ctx + 0x2F0) = rotation[2][2];
     if ((g_levelTransitionParams.flags & 1) || ctx[0x85F1] == 1) {
-        *(f32 *) (ctx + 0x2F4) = 0.0f;
+        ctx_->field2F4 = 0.0f;
     } else {
-        *(f32 *) (ctx + 0x2F4) = 2.5f * MTRandomFloat();
+        ctx_->field2F4 = 2.5f * MTRandomFloat();
     }
 
     slot = g_actorTable[7];
@@ -5283,21 +5283,21 @@ void FinishChampionLevelLoad(void *ctx_) {
         *(void **) ((u8 *) slot + 0x78) = (void *) InstallChannel6ScrollMtx;
     }
 
-    *(s16 *) (ctx + 0x2CC) = 0x5DC;
+    ctx_->field2CC = 0x5DC;
     InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
     ClearConfigStateHead();
     ClearLevelTickBlob();
     *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 1;
-    SetupVec3AddPairedSingle(scene->activeView, *(void **) (ctx + 0x18), 0.0f, 1.0f, 0.0f);
-    *(f32 *) (ctx + 0x8600) = 25.0f;
+    SetupVec3AddPairedSingle(scene->activeView, ctx_->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
+    ctx_->field8600 = 25.0f;
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx_->turnsTaken);
     }
     if (ctx[0x85F1] == 4 || ctx[0x85F1] == 5) {
-        *(s32 *) (ctx + 0x11C) = 0;
-        *(s32 *) (ctx + 0x7C) = 0;
+        ctx_->playerStates[1].score = 0;
+        ctx_->playerStates[0].score = 0;
     }
-    *(u32 *) (ctx + 4) |= 0x400000;
+    ctx_->flags |= 0x400000;
     SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
 }
 

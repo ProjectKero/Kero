@@ -608,7 +608,7 @@ void PickAttractModeKinds(void) {
  *
  * NonMatching: the scheduling around the stick reads does not yet match.
  */
-void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
+void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     s32 padBits;
     BOOL anyDelta = FALSE;
@@ -630,9 +630,9 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
         mag = ComputeDistance3D(stick);
 
         if (mag > kRoundDataField0x3CZero) {
-            f32 charge = M2C_FIELD(ctx, f32 *, 0x388);
-            f32 power = M2C_FIELD(ctx, f32 *, 0x300);
-            f32 maxPower = M2C_FIELD(ctx, f32 *, 0x304);
+            f32 charge = ctx_->aimCharge;
+            f32 power = ctx_->sweep.speed;
+            f32 maxPower = ctx_->sweep.maxSpeed;
             f32 scaledCharge;
 
             if (charge < 1.0f) {
@@ -640,7 +640,7 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
                 if (charge > 1.0f) {
                     charge = 1.0f;
                 }
-                M2C_FIELD(ctx, f32 *, 0x388) = charge;
+                ctx_->aimCharge = charge;
             }
 
             scaledCharge = charge * dt;
@@ -648,7 +648,7 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
 
             if (powerDelta >= maxPower) {
                 if (power <= maxPower) {
-                    M2C_FIELD(ctx, f32 *, 0x300) = maxPower;
+                    ctx_->sweep.speed = maxPower;
                     powerDelta = kRoundDataField0x3CZero;
                 } else if (powerDelta >= power) {
                     powerDelta = kRoundDataField0x3CZero;
@@ -667,7 +667,7 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
                 anyDelta = TRUE;
             }
         } else {
-            M2C_FIELD(ctx, f32 *, 0x388) = kRoundDataField0x3CZero;
+            ctx_->aimCharge = kRoundDataField0x3CZero;
         }
     }
 
@@ -681,7 +681,7 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             delta += lbl_8029E9E4 * (DEG_TO_RAD(4.0f) * dt);
         }
         if (kRoundDataField0x3CZero != delta) {
-            f32 newAngle = delta + M2C_FIELD(ctx, f32 *, 0x30C);
+            f32 newAngle = delta + ctx_->sweep.angle;
 
             angleDelta = delta;
             if (newAngle < -DEG_TO_RAD(85.0f) || newAngle > -0.17453294f) {
@@ -703,10 +703,10 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             delta += 0.2f * dt;
         }
         if (kRoundDataField0x3CZero != delta) {
-            PlayerState *player = &((LevelData *) ctx)->playerStates[M2C_FIELD(ctx, u8 *, 0xE)];
+            PlayerState *player = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
             f32 cap = player->aimCap;
             s32 pendingEventId;
-            f32 cur = M2C_FIELD(ctx, f32 *, 0x38C);
+            f32 cur = ctx_->sweep.sideAccel;
             f32 next;
 
             if (g_levelData->flags & 0x08000000) {
@@ -725,7 +725,7 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
                 next = -cap;
             }
             if (next != cur) {
-                M2C_FIELD(ctx, f32 *, 0x38C) = next;
+                ctx_->sweep.sideAccel = next;
                 anyDelta = TRUE;
             }
         }
@@ -738,7 +738,7 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     {
         /* Trial copy of the shot setup (ctx+0x300), modified below and
          * committed only if the trace over it succeeds. */
-        MotionSweep trial = *(MotionSweep *) (ctx + 0x300);
+        MotionSweep trial = ctx_->sweep;
         AlignedMtx44 turn;
 
         trial.angle += angleDelta;
@@ -750,11 +750,11 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
         }
 
         if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
-            *(MotionSweep *) (ctx + 0x300) = trial;
+            ctx_->sweep = trial;
             CollectSweepHits((MotionSweep *) (ctx + 0x300));
 
             if (fabsf(stickDelta) > kFloatEpsilon) {
-                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
                 Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
@@ -763,7 +763,7 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
 
-                if (!(*(u32 *) (ctx + 4) & 1)) {
+                if (!(ctx_->flags & 1)) {
                     PlaceAimTurnChildActors(rec, actor, rec->catapult);
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -1233,7 +1233,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 98.17% (fuzzy)
+ * @note Match: 99.82% (fuzzy)
  *
  * `g_attractModePhaseHandlers[1]`, attract mode's aim phase and the twin of stroke play's
  * SetupStrokePlayAimTurnState (game/SetupStrokePlayAimTurnState.c), without
@@ -1375,7 +1375,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    ApplyAttractAimInput(ctx, view, pad, dt);
+    ApplyAttractAimInput(level, view, pad, dt);
     {
         Vec delta;
 

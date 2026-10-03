@@ -2,9 +2,11 @@
 #define _GAME_APPLYSTROKEPLAYAIMINPUT
 
 #include <dolphin/types.h>
+
+struct LevelData;
 #include "game/GameSystem.h"
 #include "game/Scene.h"
 
-void ApplyStrokePlayAimInput(void *ctx, SceneView *view, PadSlot *pad, f32 dt);
+void ApplyStrokePlayAimInput(struct LevelData *level, SceneView *view, PadSlot *pad, f32 dt);
 
 #endif

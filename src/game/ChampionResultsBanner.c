@@ -421,7 +421,7 @@ s32 TeardownChampionTexBindingCache(LevelData *level, PadSlot *pad, f32 dt) {
     case 1:
         if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             DestroyWorkerThread(ctx);
-            FinishChampionLevelLoad(ctx);
+            FinishChampionLevelLoad(level);
             Z_Free(*(void **) (ctx + 0x5EC));
             Z_Free(*(void **) (ctx + 0x5F0));
             *(void **) (ctx + 0x5F0) = NULL;
@@ -562,7 +562,7 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
     case 7:
         if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             DestroyWorkerThread(ctx);
-            FinishChampionLevelLoad(ctx);
+            FinishChampionLevelLoad(level);
             SetScaleRecordType(level->scaleRecord, 0, 0);
             Z_Free(level->bannerTexCache);
             Z_Free(level->bannerTexData);
