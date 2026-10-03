@@ -1453,12 +1453,7 @@ config.libs = [
             Object(Matching, "game/SceneLight.c"),
             Object(Matching, "game/DrawOctreeNodeSlot.c"),
             Object(Matching, "game/CollectLeafNodesRecursive.c"),
-            Object(NonMatching, "game/CollectOctreeLeavesInFrustum.c"),
-            Object(NonMatching, "game/BuildOctreeRenderNode.c"),  # register numbering
-            Object(NonMatching, "game/BuildOctree.c"),
-            Object(Matching, "game/fn_800AA430.c"),
-            Object(NonMatching, "game/FreeOctreeRoot.c"),
-            Object(Matching, "game/AllocOctreeRoot.c"),
+            Object(NonMatching, "game/Octree.c"),
         ],
     },
     {

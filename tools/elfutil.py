@@ -1360,8 +1360,26 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
 
     for f, path in zip(file_names, paths):
         src = open(path, encoding="utf-8").read()
+        # a pragma a file sets and never resets ended with that file; in the
+        # fused file it must end at the same place
+        open_pragmas = []
+        for m in _re.finditer(r"^[ \t]*#pragma[ \t]+(\w+)[ \t]+(\w+)", _re.sub(r"/\*.*?\*/", "", src, flags=_re.S), _re.M):
+            name, arg = m.group(1), m.group(2)
+            if arg == "reset":
+                if name in open_pragmas:
+                    open_pragmas.remove(name)
+            elif arg in ("on", "off"):
+                open_pragmas.append(name)
+        if f is not file_names[-1]:
+            src = src.rstrip("\n") + "\n" + "".join("#pragma %s reset\n" % n for n in reversed(open_pragmas))
         for kind, chunk in split_c_top_level(src):
             if kind == "func":
+                functions.append(chunk.strip("\n"))
+                continue
+            # a #pragma governs the code after it (opt_common_subs off /
+            # reset around some functions): it stays where it was, in the
+            # function stream, never hoisted with the includes
+            if kind == "directive" and _re.sub(r"/\*.*?\*/|//[^\n]*", "", chunk, flags=_re.S).strip().startswith("#pragma"):
                 functions.append(chunk.strip("\n"))
                 continue
             norm = chunk.strip()

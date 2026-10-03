@@ -1839,23 +1839,9 @@ game/DrawOctreeNodeSlot.c:
 game/CollectLeafNodesRecursive.c:
 	.text       start:0x800A6F08 end:0x800A76FC
 
-game/CollectOctreeLeavesInFrustum.c:
-	.text       start:0x800A76FC end:0x800A8390
-
-game/BuildOctreeRenderNode.c:
-	.text       start:0x800A8390 end:0x800A8E64
-
-game/BuildOctree.c:
-	.text       start:0x800A8E64 end:0x800AA430
-
-game/fn_800AA430.c:
-	.text       start:0x800AA430 end:0x800AA6A8
-
-game/FreeOctreeRoot.c:
-	.text       start:0x800AA6A8 end:0x800AA7CC
-
-game/AllocOctreeRoot.c:
-	.text       start:0x800AA7CC end:0x800AA830
+game/Octree.c:
+	.text       start:0x800A76FC end:0x800AA830
+	.sdata2     start:0x8029ECB0 end:0x8029ECC0
 
 game/Nop_800AA830.c:
 	.text       start:0x800AA830 end:0x800AA834
