@@ -111,7 +111,7 @@
       "pick a planet" name+description string data - 5 planet entries
       ("Ribbetopia", "Planet Lavatron", "Planet Techtron", "Planet
       Frosticle", "Hypnotron") x 6 languages (English at kStrRibbetopiaAPlanetCoveredWithAForestOfPal, then
-      Spanish kStrRibbetopiaPlanetaCubiertoDePalmerasYHabi, French lbl_80144A38, German kStrRibbetopiaEinPlanetDerVonEinemPalmenwald, Italian
+      Spanish kStrRibbetopiaPlanetaCubiertoDePalmerasYHabi, French g_selectionDescriptionsFr_00, German kStrRibbetopiaEinPlanetDerVonEinemPalmenwald, Italian
       kStrRibbetopiaUnPianetaRicopertoDaForesteDiP, plus a Japanese copy). These are the actual strings that
       g_selectionDescriptions[language][planetIndex] (sweep_data_801696EC.c) points at -
       see the course-select lookup finding below for the confirmed reader
@@ -126,7 +126,7 @@
       "Pan-Pan 2", "Princess Tippi"/"Princess Tippi 2", "Pepe Pappy Papoo",
       "Sir Waddlelot"/"Sir Waddlelot 2", "Sparky&Whoosh"/"Sparky&Whoosh 2",
       "Gumbah-Goo", "King Hippity-Hop", "Captain Oinka". The real Japanese
-      base names (lbl_80144F80-lbl_80145088, just above, direct DOL Shift-JIS
+      base names (g_characterNameTableJapanese_00-g_characterNameTableJapanese_19, just above, direct DOL Shift-JIS
       read) are: puripuri/basuketto-kun/nurupon/pei-pei(+2)/daru-hime(+2)/
       gorugonzo-ra(+2)/goo-choki-pa/pengin-robo(+2)/pochi+tama(+2)/adamusuki
       (+2)/gashapon-mukku/ousama("King")/buuchin - 19 base identities, several

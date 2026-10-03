@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/CurveKey.h"
 
-extern CurveKey lbl_802379FC[];
+extern CurveKey g_textStringBlob_6826[];
 extern CurveKey g_textBannerCurves64Keys00[];
 extern CurveKey g_textBannerCurves64Keys01[];
 extern CurveKey g_textBannerCurves64Keys02[];

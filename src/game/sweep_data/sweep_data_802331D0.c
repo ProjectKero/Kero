@@ -937,7 +937,7 @@ CurveKey g_textBannerCurves63Keys18[4] = {
 };
 
 /* Also referenced mid-record (+0x4F) by sweep_data_801733B0.c. */
-CurveKey lbl_802379FC[4] = {
+CurveKey g_textStringBlob_6826[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{0.33f, -0.4f}, 41, 0},
@@ -1322,7 +1322,7 @@ struct {
         { (void*)(g_textBannerCurves63Keys15), { 4, 43 } },
         { (void*)(g_textBannerCurves63Keys16), { 4, 43 } },
         { (void*)(g_textBannerCurves63Keys17), { 4, 43 } },
-        { (void*)(lbl_802379FC), { 4, 43 } },
+        { (void*)(g_textStringBlob_6826), { 4, 43 } },
         { (void*)(g_textBannerCurves63Keys18), { 1, 0 } },
         { (void*)(g_textBannerCurves63Keys19), { 4, 47 } },
         { (void*)(g_textBannerCurves63Keys20), { 4, 47 } },

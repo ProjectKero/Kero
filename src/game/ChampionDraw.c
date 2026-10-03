@@ -256,21 +256,21 @@ FloatUvRect g_frogPortraitRects[8] = {
     { 23.0f, 390.0f, 87.0f, 454.0f, { 0x3000, 0x2000, 0x4000, 0x4000 } },
 };
 
-FloatUvUvCorners lbl_80164FB8[2] = {
+FloatUvUvCorners g_textBanner3RectsJp[2] = {
     { 0x0000, 0x0000, 0x1C00, 0x3B6D },
     { 0x1C00, 0x0000, 0x3800, 0x3B6D },
 };
 
-UvRectList lbl_80164FC8[6] = {
-    { lbl_80164FB8, 2 },
-    { lbl_80164FB8, 2 },
+UvRectList g_textBanner3Rects[6] = {
+    { g_textBanner3RectsJp, 2 },
+    { g_textBanner3RectsJp, 2 },
     { g_championRingUvs, 1 },
-    { lbl_80164FB8, 2 },
-    { lbl_80164FB8, 2 },
-    { lbl_80164FB8, 2 },
+    { g_textBanner3RectsJp, 2 },
+    { g_textBanner3RectsJp, 2 },
+    { g_textBanner3RectsJp, 2 },
 };
 
-FloatUvUvCorners lbl_80164FF8[6] = {
+FloatUvUvCorners g_textBanner1RectsJp[6] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
@@ -279,7 +279,7 @@ FloatUvUvCorners lbl_80164FF8[6] = {
     { 0x0000, 0x2924, 0x1200, 0x3DB6 },
 };
 
-FloatUvUvCorners lbl_80165028[8] = {
+FloatUvUvCorners g_textBanner1RectsEn[8] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
@@ -290,7 +290,7 @@ FloatUvUvCorners lbl_80165028[8] = {
     { 0x2400, 0x2924, 0x3600, 0x3DB6 },
 };
 
-FloatUvUvCorners lbl_80165068[11] = {
+FloatUvUvCorners g_textBanner1RectsEs[11] = {
     { 0x0000, 0x0000, 0x1000, 0x1400 },
     { 0x1000, 0x0000, 0x2000, 0x1400 },
     { 0x2000, 0x0000, 0x3000, 0x1400 },
@@ -304,14 +304,14 @@ FloatUvUvCorners lbl_80165068[11] = {
     { 0x2000, 0x1400, 0x3000, 0x2800 },
 };
 
-FloatUvUvCorners lbl_801650C0[4] = {
+FloatUvUvCorners g_textBanner1RectsFr[4] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
     { 0x0000, 0x1492, 0x1200, 0x2924 },
 };
 
-FloatUvUvCorners lbl_801650E0[9] = {
+FloatUvUvCorners g_textBanner1RectsDe[9] = {
     { 0x0000, 0x0000, 0x1000, 0x1492 },
     { 0x1000, 0x0000, 0x2000, 0x1492 },
     { 0x2000, 0x0000, 0x3000, 0x1492 },
@@ -323,23 +323,23 @@ FloatUvUvCorners lbl_801650E0[9] = {
     { 0x0000, 0x2924, 0x1000, 0x3DB6 },
 };
 
-FloatUvUvCorners lbl_80165128[4] = {
+FloatUvUvCorners g_textBanner1RectsIt[4] = {
     { 0x0000, 0x0000, 0x1280, 0x1524 },
     { 0x1280, 0x0000, 0x2500, 0x1524 },
     { 0x2500, 0x0000, 0x3780, 0x1524 },
     { 0x0000, 0x1524, 0x1280, 0x2A49 },
 };
 
-UvRectList lbl_80165148[6] = {
-    { lbl_80164FF8, 6 },
-    { lbl_80165028, 8 },
-    { lbl_80165068, 11 },
-    { lbl_801650C0, 4 },
-    { lbl_801650E0, 9 },
-    { lbl_80165128, 4 },
+UvRectList g_textBanner1Rects[6] = {
+    { g_textBanner1RectsJp, 6 },
+    { g_textBanner1RectsEn, 8 },
+    { g_textBanner1RectsEs, 11 },
+    { g_textBanner1RectsFr, 4 },
+    { g_textBanner1RectsDe, 9 },
+    { g_textBanner1RectsIt, 4 },
 };
 
-FloatUvUvCorners lbl_80165178[8] = {
+FloatUvUvCorners g_textBanner2RectsJp[8] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
@@ -350,7 +350,7 @@ FloatUvUvCorners lbl_80165178[8] = {
     { 0x0000, 0x2924, 0x1200, 0x3DB6 },
 };
 
-FloatUvUvCorners lbl_801651B8[12] = {
+FloatUvUvCorners g_textBanner2RectsEn[12] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
@@ -365,7 +365,7 @@ FloatUvUvCorners lbl_801651B8[12] = {
     { 0x2400, 0x2924, 0x3600, 0x3DB6 },
 };
 
-FloatUvUvCorners lbl_80165218[13] = {
+FloatUvUvCorners g_textBanner2RectsEs[13] = {
     { 0x2000, 0x2800, 0x3000, 0x3C00 },
     { 0x0000, 0x0000, 0x1000, 0x1400 },
     { 0x1000, 0x0000, 0x2000, 0x1400 },
@@ -381,7 +381,7 @@ FloatUvUvCorners lbl_80165218[13] = {
     { 0x1000, 0x2800, 0x2000, 0x3C00 },
 };
 
-FloatUvUvCorners lbl_80165280[11] = {
+FloatUvUvCorners g_textBanner2RectsFr[11] = {
     { 0x0000, 0x0000, 0x1200, 0x1492 },
     { 0x1200, 0x0000, 0x2400, 0x1492 },
     { 0x2400, 0x0000, 0x3600, 0x1492 },
@@ -395,7 +395,7 @@ FloatUvUvCorners lbl_80165280[11] = {
     { 0x2400, 0x2924, 0x3600, 0x3DB6 },
 };
 
-FloatUvUvCorners lbl_801652D8[16] = {
+FloatUvUvCorners g_textBanner2RectsDe[16] = {
     { 0x0000, 0x0000, 0x1000, 0x1492 },
     { 0x1000, 0x0000, 0x2000, 0x1492 },
     { 0x2000, 0x0000, 0x3000, 0x1492 },
@@ -414,7 +414,7 @@ FloatUvUvCorners lbl_801652D8[16] = {
     { 0x3000, 0x2924, 0x4000, 0x3DB6 },
 };
 
-FloatUvUvCorners lbl_80165358[10] = {
+FloatUvUvCorners g_textBanner2RectsIt[10] = {
     { 0x0000, 0x0000, 0x1280, 0x1524 },
     { 0x1280, 0x0000, 0x2500, 0x1524 },
     { 0x2500, 0x0000, 0x3780, 0x1524 },
@@ -427,16 +427,16 @@ FloatUvUvCorners lbl_80165358[10] = {
     { 0x1280, 0x2A49, 0x2500, 0x3F6D },
 };
 
-UvRectList lbl_801653A8[6] = {
-    { lbl_80165178, 8 },
-    { lbl_801651B8, 12 },
-    { lbl_80165218, 13 },
-    { lbl_80165280, 11 },
-    { lbl_801652D8, 16 },
-    { lbl_80165358, 10 },
+UvRectList g_textBanner2Rects[6] = {
+    { g_textBanner2RectsJp, 8 },
+    { g_textBanner2RectsEn, 12 },
+    { g_textBanner2RectsEs, 13 },
+    { g_textBanner2RectsFr, 11 },
+    { g_textBanner2RectsDe, 16 },
+    { g_textBanner2RectsIt, 10 },
 };
 
-FloatUvUvCorners lbl_801653D8[5] = {
+FloatUvUvCorners g_textBanner4RectsJp[5] = {
     { 0x0000, 0x0000, 0x1200, 0x1E50 },
     { 0x1200, 0x0000, 0x2400, 0x1E50 },
     { 0x2400, 0x0000, 0x3600, 0x1E50 },
@@ -444,7 +444,7 @@ FloatUvUvCorners lbl_801653D8[5] = {
     { 0x1200, 0x1E50, 0x2400, 0x3CA1 },
 };
 
-FloatUvUvCorners lbl_80165400[6] = {
+FloatUvUvCorners g_textBanner4RectsEn[6] = {
     { 0x0000, 0x0000, 0x1200, 0x1E50 },
     { 0x1200, 0x0000, 0x2400, 0x1E50 },
     { 0x2400, 0x0000, 0x3600, 0x1E50 },
@@ -453,7 +453,7 @@ FloatUvUvCorners lbl_80165400[6] = {
     { 0x2400, 0x1E50, 0x3600, 0x3CA1 },
 };
 
-FloatUvUvCorners lbl_80165430[8] = {
+FloatUvUvCorners g_textBanner4RectsEs[8] = {
     { 0x0000, 0x0000, 0x1200, 0x1E50 },
     { 0x1200, 0x0000, 0x2400, 0x1E50 },
     { 0x2400, 0x0000, 0x3600, 0x1E50 },
@@ -464,7 +464,7 @@ FloatUvUvCorners lbl_80165430[8] = {
     { 0x1200, 0x0000, 0x2400, 0x1E50 },
 };
 
-FloatUvUvCorners lbl_80165470[10] = {
+FloatUvUvCorners g_textBanner4RectsFr[10] = {
     { 0x0000, 0x0000, 0x1000, 0x1E50 },
     { 0x1000, 0x0000, 0x2000, 0x1E50 },
     { 0x0000, 0x0000, 0x1000, 0x1E50 },
@@ -477,7 +477,7 @@ FloatUvUvCorners lbl_80165470[10] = {
     { 0x2000, 0x1E50, 0x3000, 0x3CA1 },
 };
 
-FloatUvUvCorners lbl_801654C0[8] = {
+FloatUvUvCorners g_textBanner4RectsDe[8] = {
     { 0x0000, 0x0000, 0x1000, 0x1E50 },
     { 0x1000, 0x0000, 0x2000, 0x1E50 },
     { 0x2000, 0x0000, 0x3000, 0x1E50 },
@@ -488,7 +488,7 @@ FloatUvUvCorners lbl_801654C0[8] = {
     { 0x2000, 0x1E50, 0x3000, 0x3CA1 },
 };
 
-FloatUvUvCorners lbl_80165500[8] = {
+FloatUvUvCorners g_textBanner4RectsIt[8] = {
     { 0x0000, 0x0000, 0x1280, 0x1F28 },
     { 0x1280, 0x0000, 0x2500, 0x1F28 },
     { 0x2500, 0x0000, 0x3780, 0x1F28 },
@@ -499,23 +499,23 @@ FloatUvUvCorners lbl_80165500[8] = {
     { 0x2500, 0x1F28, 0x3780, 0x3E50 },
 };
 
-UvRectList lbl_80165540[6] = {
-    { lbl_801653D8, 5 },
-    { lbl_80165400, 6 },
-    { lbl_80165430, 8 },
-    { lbl_80165470, 10 },
-    { lbl_801654C0, 8 },
-    { lbl_80165500, 8 },
+UvRectList g_textBanner4Rects[6] = {
+    { g_textBanner4RectsJp, 5 },
+    { g_textBanner4RectsEn, 6 },
+    { g_textBanner4RectsEs, 8 },
+    { g_textBanner4RectsFr, 10 },
+    { g_textBanner4RectsDe, 8 },
+    { g_textBanner4RectsIt, 8 },
 };
 
-FloatUvUvCorners lbl_80165570[4] = {
+FloatUvUvCorners g_courseNumberBannerRectsJp[4] = {
     { 0x0000, 0x1000, 0x1000, 0x2000 },
     { 0x1000, 0x1000, 0x2000, 0x2000 },
     { 0x2000, 0x1000, 0x3000, 0x2000 },
     { 0x0000, 0x0000, 0x1000, 0x1000 },
 };
 
-FloatUvUvCorners lbl_80165590[7] = {
+FloatUvUvCorners g_courseNumberBannerRectsEn[7] = {
     { 0x3000, 0x0000, 0x3C00, 0x0C00 },
     { 0x0000, 0x0C00, 0x0C00, 0x1800 },
     { 0x0C00, 0x0C00, 0x1800, 0x1800 },
@@ -525,7 +525,7 @@ FloatUvUvCorners lbl_80165590[7] = {
     { 0x0000, 0x0000, 0x0C00, 0x0C00 },
 };
 
-FloatUvUvCorners lbl_801655C8[8] = {
+FloatUvUvCorners g_courseNumberBannerRectsEs[8] = {
     { 0x3000, 0x0000, 0x3C00, 0x0C00 },
     { 0x0000, 0x0C00, 0x0C00, 0x1800 },
     { 0x0C00, 0x0C00, 0x1800, 0x1800 },
@@ -536,7 +536,7 @@ FloatUvUvCorners lbl_801655C8[8] = {
     { 0x0000, 0x0000, 0x0C00, 0x0C00 },
 };
 
-FloatUvUvCorners lbl_80165608[9] = {
+FloatUvUvCorners g_courseNumberBannerRectsFr[9] = {
     { 0x3000, 0x0000, 0x3C00, 0x0C00 },
     { 0x0000, 0x0C00, 0x0C00, 0x1800 },
     { 0x0C00, 0x0C00, 0x1800, 0x1800 },
@@ -548,7 +548,7 @@ FloatUvUvCorners lbl_80165608[9] = {
     { 0x0000, 0x0000, 0x0C00, 0x0C00 },
 };
 
-FloatUvUvCorners lbl_80165650[6] = {
+FloatUvUvCorners g_courseNumberBannerRectsDe[6] = {
     { 0x3000, 0x0000, 0x3C00, 0x0C00 },
     { 0x0000, 0x0C00, 0x0C00, 0x1800 },
     { 0x0C00, 0x0C00, 0x1800, 0x1800 },
@@ -557,7 +557,7 @@ FloatUvUvCorners lbl_80165650[6] = {
     { 0x0000, 0x0000, 0x0C00, 0x0C00 },
 };
 
-FloatUvUvCorners lbl_80165680[6] = {
+FloatUvUvCorners g_courseNumberBannerRectsIt[6] = {
     { 0x3000, 0x0000, 0x3C00, 0x0C00 },
     { 0x0000, 0x0C00, 0x0C00, 0x1800 },
     { 0x0C00, 0x0C00, 0x1800, 0x1800 },
@@ -566,23 +566,23 @@ FloatUvUvCorners lbl_80165680[6] = {
     { 0x0000, 0x0000, 0x0C00, 0x0C00 },
 };
 
-UvRectList lbl_801656B0[6] = {
-    { lbl_80165570, 4 },
-    { lbl_80165590, 7 },
-    { lbl_801655C8, 8 },
-    { lbl_80165608, 9 },
-    { lbl_80165650, 6 },
-    { lbl_80165680, 6 },
+UvRectList g_courseNumberBannerRects[6] = {
+    { g_courseNumberBannerRectsJp, 4 },
+    { g_courseNumberBannerRectsEn, 7 },
+    { g_courseNumberBannerRectsEs, 8 },
+    { g_courseNumberBannerRectsFr, 9 },
+    { g_courseNumberBannerRectsDe, 6 },
+    { g_courseNumberBannerRectsIt, 6 },
 };
 
-FloatUvUvCorners lbl_801656E0[4] = {
+FloatUvUvCorners g_courseNumberBannerRectsVsJp[4] = {
     { 0x3000, 0x1000, 0x4000, 0x2000 },
     { 0x0000, 0x2000, 0x1000, 0x3000 },
     { 0x2000, 0x1000, 0x3000, 0x2000 },
     { 0x0000, 0x0000, 0x1000, 0x1000 },
 };
 
-FloatUvUvCorners lbl_80165700[5] = {
+FloatUvUvCorners g_courseNumberBannerRectsVsEn[5] = {
     { 0x3000, 0x0C00, 0x3C00, 0x1800 },
     { 0x0000, 0x1880, 0x0C00, 0x2480 },
     { 0x1800, 0x0C00, 0x2400, 0x1800 },
@@ -590,7 +590,7 @@ FloatUvUvCorners lbl_80165700[5] = {
     { 0x0000, 0x0000, 0x0C00, 0x0C00 },
 };
 
-FloatUvUvCorners lbl_80165728[5] = {
+FloatUvUvCorners g_courseNumberBannerRectsVsEs[5] = {
     { 0x2400, 0x0C00, 0x3000, 0x1800 },
     { 0x3000, 0x0C00, 0x3C00, 0x1800 },
     { 0x0000, 0x1800, 0x0C00, 0x2400 },
@@ -598,7 +598,7 @@ FloatUvUvCorners lbl_80165728[5] = {
     { 0x0000, 0x0000, 0x0C00, 0x0C00 },
 };
 
-FloatUvUvCorners lbl_80165750[5] = {
+FloatUvUvCorners g_courseNumberBannerRectsVsFr[5] = {
     { 0x0C00, 0x0C00, 0x1800, 0x1800 },
     { 0x0000, 0x1800, 0x0C00, 0x2400 },
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
@@ -606,7 +606,7 @@ FloatUvUvCorners lbl_80165750[5] = {
     { 0x0000, 0x0000, 0x0C00, 0x0C00 },
 };
 
-FloatUvUvCorners lbl_80165778[5] = {
+FloatUvUvCorners g_courseNumberBannerRectsVsDe[5] = {
     { 0x3000, 0x0C00, 0x3C00, 0x1800 },
     { 0x0000, 0x1800, 0x0C00, 0x2400 },
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
@@ -614,7 +614,7 @@ FloatUvUvCorners lbl_80165778[5] = {
     { 0x0000, 0x0000, 0x0C00, 0x0C00 },
 };
 
-FloatUvUvCorners lbl_801657A0[5] = {
+FloatUvUvCorners g_courseNumberBannerRectsVsIt[5] = {
     { 0x2400, 0x0C00, 0x3000, 0x1800 },
     { 0x3000, 0x0C00, 0x3C00, 0x1800 },
     { 0x0000, 0x1800, 0x0C00, 0x2400 },
@@ -622,16 +622,16 @@ FloatUvUvCorners lbl_801657A0[5] = {
     { 0x0000, 0x0000, 0x0C00, 0x0C00 },
 };
 
-UvRectList lbl_801657C8[6] = {
-    { lbl_801656E0, 4 },
-    { lbl_80165700, 5 },
-    { lbl_80165728, 5 },
-    { lbl_80165750, 5 },
-    { lbl_80165778, 5 },
-    { lbl_801657A0, 5 },
+UvRectList g_courseNumberBannerRectsVs[6] = {
+    { g_courseNumberBannerRectsVsJp, 4 },
+    { g_courseNumberBannerRectsVsEn, 5 },
+    { g_courseNumberBannerRectsVsEs, 5 },
+    { g_courseNumberBannerRectsVsFr, 5 },
+    { g_courseNumberBannerRectsVsDe, 5 },
+    { g_courseNumberBannerRectsVsIt, 5 },
 };
 
-FloatUvUvCorners lbl_801657F8[5] = {
+FloatUvUvCorners g_nameBannerUvRects_00[5] = {
     { 0x1000, 0x2000, 0x2000, 0x3000 },
     { 0x2000, 0x2000, 0x3000, 0x3000 },
     { 0x3000, 0x2000, 0x4000, 0x3000 },
@@ -639,7 +639,7 @@ FloatUvUvCorners lbl_801657F8[5] = {
     { 0x1000, 0x3000, 0x2000, 0x4000 },
 };
 
-FloatUvUvCorners lbl_80165820[10] = {
+FloatUvUvCorners g_nameBannerUvRects_05[10] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -652,7 +652,7 @@ FloatUvUvCorners lbl_80165820[10] = {
     { 0x2400, 0x2400, 0x3000, 0x3000 },
 };
 
-FloatUvUvCorners lbl_80165870[10] = {
+FloatUvUvCorners g_nameBannerUvRects_15[10] = {
     { 0x2400, 0x1800, 0x3000, 0x2400 },
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
     { 0x0000, 0x2400, 0x0C00, 0x3000 },
@@ -665,7 +665,7 @@ FloatUvUvCorners lbl_80165870[10] = {
     { 0x0000, 0x3000, 0x0C00, 0x3C00 },
 };
 
-FloatUvUvCorners lbl_801658C0[5] = {
+FloatUvUvCorners g_nameBannerUvRects_01[5] = {
     { 0x1000, 0x2000, 0x2000, 0x3000 },
     { 0x2000, 0x2000, 0x3000, 0x3000 },
     { 0x3000, 0x2000, 0x4000, 0x3000 },
@@ -673,7 +673,7 @@ FloatUvUvCorners lbl_801658C0[5] = {
     { 0x1000, 0x3000, 0x2000, 0x4000 },
 };
 
-FloatUvUvCorners lbl_801658E8[14] = {
+FloatUvUvCorners g_nameBannerUvRects_06[14] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -690,7 +690,7 @@ FloatUvUvCorners lbl_801658E8[14] = {
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
 };
 
-FloatUvUvCorners lbl_80165958[15] = {
+FloatUvUvCorners g_nameBannerUvRects_11[15] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -708,7 +708,7 @@ FloatUvUvCorners lbl_80165958[15] = {
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
 };
 
-FloatUvUvCorners lbl_801659D0[8] = {
+FloatUvUvCorners g_nameBannerUvRects_16[8] = {
     { 0x2400, 0x1800, 0x3000, 0x2400 },
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
     { 0x0000, 0x2400, 0x0C00, 0x3000 },
@@ -719,7 +719,7 @@ FloatUvUvCorners lbl_801659D0[8] = {
     { 0x3000, 0x2400, 0x3C00, 0x3000 },
 };
 
-FloatUvUvCorners lbl_80165A10[14] = {
+FloatUvUvCorners g_nameBannerUvRects_21[14] = {
     { 0x2400, 0x1800, 0x3000, 0x2400 },
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
     { 0x0000, 0x2400, 0x0C00, 0x3000 },
@@ -736,7 +736,7 @@ FloatUvUvCorners lbl_80165A10[14] = {
     { 0x0C00, 0x2400, 0x1800, 0x3000 },
 };
 
-FloatUvUvCorners lbl_80165A80[15] = {
+FloatUvUvCorners g_nameBannerUvRects_26[15] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -754,7 +754,7 @@ FloatUvUvCorners lbl_80165A80[15] = {
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
 };
 
-FloatUvUvCorners lbl_80165AF8[6] = {
+FloatUvUvCorners g_nameBannerUvRects_03[6] = {
     { 0x1000, 0x2000, 0x2000, 0x3000 },
     { 0x2000, 0x2000, 0x3000, 0x3000 },
     { 0x3000, 0x2000, 0x4000, 0x3000 },
@@ -763,7 +763,7 @@ FloatUvUvCorners lbl_80165AF8[6] = {
     { 0x2000, 0x3000, 0x3000, 0x4000 },
 };
 
-FloatUvUvCorners lbl_80165B28[15] = {
+FloatUvUvCorners g_nameBannerUvRects_08[15] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -781,7 +781,7 @@ FloatUvUvCorners lbl_80165B28[15] = {
     { 0x0000, 0x2400, 0x0C00, 0x3000 },
 };
 
-FloatUvUvCorners lbl_80165BA0[16] = {
+FloatUvUvCorners g_nameBannerUvRects_13[16] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -800,7 +800,7 @@ FloatUvUvCorners lbl_80165BA0[16] = {
     { 0x0000, 0x2400, 0x0C00, 0x3000 },
 };
 
-FloatUvUvCorners lbl_80165C20[9] = {
+FloatUvUvCorners g_nameBannerUvRects_18[9] = {
     { 0x2400, 0x1800, 0x3000, 0x2400 },
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
     { 0x0000, 0x2400, 0x0C00, 0x3000 },
@@ -812,7 +812,7 @@ FloatUvUvCorners lbl_80165C20[9] = {
     { 0x0C00, 0x3000, 0x1800, 0x3C00 },
 };
 
-FloatUvUvCorners lbl_80165C68[15] = {
+FloatUvUvCorners g_nameBannerUvRects_23[15] = {
     { 0x2400, 0x1800, 0x3000, 0x2400 },
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
     { 0x0000, 0x2400, 0x0C00, 0x3000 },
@@ -830,7 +830,7 @@ FloatUvUvCorners lbl_80165C68[15] = {
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
 };
 
-FloatUvUvCorners lbl_80165CE0[19] = {
+FloatUvUvCorners g_nameBannerUvRects_28[19] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -852,7 +852,7 @@ FloatUvUvCorners lbl_80165CE0[19] = {
     { 0x3000, 0x2400, 0x3C00, 0x3000 },
 };
 
-FloatUvUvCorners lbl_80165D78[8] = {
+FloatUvUvCorners g_nameBannerUvRects_02[8] = {
     { 0x1000, 0x2000, 0x2000, 0x3000 },
     { 0x2000, 0x2000, 0x3000, 0x3000 },
     { 0x3000, 0x2000, 0x4000, 0x3000 },
@@ -863,7 +863,7 @@ FloatUvUvCorners lbl_80165D78[8] = {
     { 0x0000, 0x3000, 0x1000, 0x4000 },
 };
 
-FloatUvUvCorners lbl_80165DB8[14] = {
+FloatUvUvCorners g_nameBannerUvRects_07[14] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -880,7 +880,7 @@ FloatUvUvCorners lbl_80165DB8[14] = {
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
 };
 
-FloatUvUvCorners lbl_80165E28[15] = {
+FloatUvUvCorners g_nameBannerUvRects_12[15] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -898,7 +898,7 @@ FloatUvUvCorners lbl_80165E28[15] = {
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
 };
 
-FloatUvUvCorners lbl_80165EA0[8] = {
+FloatUvUvCorners g_nameBannerUvRects_17[8] = {
     { 0x2400, 0x1800, 0x3000, 0x2400 },
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
     { 0x0000, 0x2400, 0x0C00, 0x3000 },
@@ -909,7 +909,7 @@ FloatUvUvCorners lbl_80165EA0[8] = {
     { 0x3000, 0x2400, 0x3C00, 0x3000 },
 };
 
-FloatUvUvCorners lbl_80165EE0[14] = {
+FloatUvUvCorners g_nameBannerUvRects_22[14] = {
     { 0x2400, 0x1800, 0x3000, 0x2400 },
     { 0x3100, 0x1800, 0x3D00, 0x2400 },
     { 0x0000, 0x2400, 0x0C00, 0x3000 },
@@ -926,7 +926,7 @@ FloatUvUvCorners lbl_80165EE0[14] = {
     { 0x0C00, 0x2400, 0x1800, 0x3000 },
 };
 
-FloatUvUvCorners lbl_80165F50[15] = {
+FloatUvUvCorners g_nameBannerUvRects_27[15] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -944,7 +944,7 @@ FloatUvUvCorners lbl_80165F50[15] = {
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
 };
 
-FloatUvUvCorners lbl_80165FC8[9] = {
+FloatUvUvCorners g_nameBannerUvRects_04[9] = {
     { 0x1000, 0x2000, 0x2000, 0x3000 },
     { 0x2000, 0x2000, 0x3000, 0x3000 },
     { 0x3000, 0x2000, 0x4000, 0x3000 },
@@ -956,7 +956,7 @@ FloatUvUvCorners lbl_80165FC8[9] = {
     { 0x1000, 0x4000, 0x2000, 0x5000 },
 };
 
-FloatUvUvCorners lbl_80166010[9] = {
+FloatUvUvCorners g_nameBannerUvRects_09[9] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -968,7 +968,7 @@ FloatUvUvCorners lbl_80166010[9] = {
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
 };
 
-FloatUvUvCorners lbl_80166058[9] = {
+FloatUvUvCorners g_nameBannerUvRects_19[9] = {
     { 0x2400, 0x1800, 0x3000, 0x2400 },
     { 0x3000, 0x1800, 0x3C00, 0x2400 },
     { 0x0000, 0x2400, 0x0C00, 0x3000 },
@@ -980,7 +980,7 @@ FloatUvUvCorners lbl_80166058[9] = {
     { 0x0C00, 0x2400, 0x1800, 0x3000 },
 };
 
-FloatUvUvCorners lbl_801660A0[8] = {
+FloatUvUvCorners g_nameBannerUvRects_29[8] = {
     { 0x0C00, 0x1800, 0x1800, 0x2400 },
     { 0x1800, 0x1800, 0x2400, 0x2400 },
     { 0x2400, 0x1800, 0x3000, 0x2400 },
@@ -995,46 +995,46 @@ FloatUvUvCorners lbl_801660A0[8] = {
  * by language and course group. */
 UvRectList lbl_801660E0[6][5] = {
     {
-        { lbl_801657F8, 5 },
-        { lbl_801658C0, 5 },
-        { lbl_80165D78, 8 },
-        { lbl_80165AF8, 6 },
-        { lbl_80165FC8, 9 },
+        { g_nameBannerUvRects_00, 5 },
+        { g_nameBannerUvRects_01, 5 },
+        { g_nameBannerUvRects_02, 8 },
+        { g_nameBannerUvRects_03, 6 },
+        { g_nameBannerUvRects_04, 9 },
     },
     {
-        { lbl_80165820, 10 },
-        { lbl_801658E8, 14 },
-        { lbl_80165DB8, 14 },
-        { lbl_80165B28, 15 },
-        { lbl_80166010, 9 },
+        { g_nameBannerUvRects_05, 10 },
+        { g_nameBannerUvRects_06, 14 },
+        { g_nameBannerUvRects_07, 14 },
+        { g_nameBannerUvRects_08, 15 },
+        { g_nameBannerUvRects_09, 9 },
     },
     {
-        { lbl_80165820, 10 },
-        { lbl_80165958, 15 },
-        { lbl_80165E28, 15 },
-        { lbl_80165BA0, 16 },
-        { lbl_80166010, 9 },
+        { g_nameBannerUvRects_05, 10 },
+        { g_nameBannerUvRects_11, 15 },
+        { g_nameBannerUvRects_12, 15 },
+        { g_nameBannerUvRects_13, 16 },
+        { g_nameBannerUvRects_09, 9 },
     },
     {
-        { lbl_80165870, 10 },
-        { lbl_801659D0, 14 },
-        { lbl_80165EA0, 8 },
-        { lbl_80165C20, 9 },
-        { lbl_80166058, 9 },
+        { g_nameBannerUvRects_15, 10 },
+        { g_nameBannerUvRects_16, 14 },
+        { g_nameBannerUvRects_17, 8 },
+        { g_nameBannerUvRects_18, 9 },
+        { g_nameBannerUvRects_19, 9 },
     },
     {
-        { lbl_80165870, 10 },
-        { lbl_80165A10, 14 },
-        { lbl_80165EE0, 14 },
-        { lbl_80165C68, 15 },
-        { lbl_80166058, 9 },
+        { g_nameBannerUvRects_15, 10 },
+        { g_nameBannerUvRects_21, 14 },
+        { g_nameBannerUvRects_22, 14 },
+        { g_nameBannerUvRects_23, 15 },
+        { g_nameBannerUvRects_19, 9 },
     },
     {
-        { lbl_80165820, 10 },
-        { lbl_80165A80, 15 },
-        { lbl_80165F50, 15 },
-        { lbl_80165CE0, 19 },
-        { lbl_801660A0, 8 },
+        { g_nameBannerUvRects_05, 10 },
+        { g_nameBannerUvRects_26, 15 },
+        { g_nameBannerUvRects_27, 15 },
+        { g_nameBannerUvRects_28, 19 },
+        { g_nameBannerUvRects_29, 8 },
     },
 };
 
@@ -1044,36 +1044,36 @@ UvRectList lbl_801660E0[6][5] = {
  * DrawScaleRecordBanner (header-only, not decompiled) is landed - it is the one
  * function that consumes the pointed-to records. */
 void *g_nameBannerUvRects[30] = {
-    (void*)lbl_801657F8,
-    (void*)lbl_801658C0,
-    (void*)lbl_80165D78,
-    (void*)lbl_80165AF8,
-    (void*)lbl_80165FC8,
-    (void*)lbl_80165820,
-    (void*)lbl_801658E8,
-    (void*)lbl_80165DB8,
-    (void*)lbl_80165B28,
-    (void*)lbl_80166010,
-    (void*)lbl_80165820,
-    (void*)lbl_80165958,
-    (void*)lbl_80165E28,
-    (void*)lbl_80165BA0,
-    (void*)lbl_80166010,
-    (void*)lbl_80165870,
-    (void*)lbl_801659D0,
-    (void*)lbl_80165EA0,
-    (void*)lbl_80165C20,
-    (void*)lbl_80166058,
-    (void*)lbl_80165870,
-    (void*)lbl_80165A10,
-    (void*)lbl_80165EE0,
-    (void*)lbl_80165C68,
-    (void*)lbl_80166058,
-    (void*)lbl_80165820,
-    (void*)lbl_80165A80,
-    (void*)lbl_80165F50,
-    (void*)lbl_80165CE0,
-    (void*)lbl_801660A0,
+    (void*)g_nameBannerUvRects_00,
+    (void*)g_nameBannerUvRects_01,
+    (void*)g_nameBannerUvRects_02,
+    (void*)g_nameBannerUvRects_03,
+    (void*)g_nameBannerUvRects_04,
+    (void*)g_nameBannerUvRects_05,
+    (void*)g_nameBannerUvRects_06,
+    (void*)g_nameBannerUvRects_07,
+    (void*)g_nameBannerUvRects_08,
+    (void*)g_nameBannerUvRects_09,
+    (void*)g_nameBannerUvRects_05,
+    (void*)g_nameBannerUvRects_11,
+    (void*)g_nameBannerUvRects_12,
+    (void*)g_nameBannerUvRects_13,
+    (void*)g_nameBannerUvRects_09,
+    (void*)g_nameBannerUvRects_15,
+    (void*)g_nameBannerUvRects_16,
+    (void*)g_nameBannerUvRects_17,
+    (void*)g_nameBannerUvRects_18,
+    (void*)g_nameBannerUvRects_19,
+    (void*)g_nameBannerUvRects_15,
+    (void*)g_nameBannerUvRects_21,
+    (void*)g_nameBannerUvRects_22,
+    (void*)g_nameBannerUvRects_23,
+    (void*)g_nameBannerUvRects_19,
+    (void*)g_nameBannerUvRects_05,
+    (void*)g_nameBannerUvRects_26,
+    (void*)g_nameBannerUvRects_27,
+    (void*)g_nameBannerUvRects_28,
+    (void*)g_nameBannerUvRects_29,
 };
 
 /* [6 languages][5-byte row] byte table (the DrawScrollingNameBannerPair
@@ -1868,22 +1868,22 @@ void DrawChampionOverlay(LevelData *level) {
         if (GetScaleRecordType(level->scaleRecord) != 1) {
             SetScaleRecordType(level->scaleRecord, 1, 0);
         }
-        DrawScaleRecordBanner(level->scaleRecord, &level->textures[6], lbl_80165148[GetLanguage()].rects, lbl_80165148[GetLanguage()].count, 1.0f);
+        DrawScaleRecordBanner(level->scaleRecord, &level->textures[6], g_textBanner1Rects[GetLanguage()].rects, g_textBanner1Rects[GetLanguage()].count, 1.0f);
         break;
     case 3:
         if (GetScaleRecordType(level->scaleRecord) != 3) {
             SetScaleRecordType(level->scaleRecord, 3, 0);
         }
-        DrawScaleRecordBanner(level->scaleRecord, &level->textures[8], lbl_80164FC8[GetLanguage()].rects, lbl_80164FC8[GetLanguage()].count, 1.0f);
+        DrawScaleRecordBanner(level->scaleRecord, &level->textures[8], g_textBanner3Rects[GetLanguage()].rects, g_textBanner3Rects[GetLanguage()].count, 1.0f);
         break;
     case 2:
         if (GetScaleRecordType(level->scaleRecord) != 2) {
             SetScaleRecordType(level->scaleRecord, 2, 0);
         }
-        DrawScaleRecordBanner(level->scaleRecord, &level->textures[6], lbl_801653A8[GetLanguage()].rects, lbl_801653A8[GetLanguage()].count, 1.0f);
+        DrawScaleRecordBanner(level->scaleRecord, &level->textures[6], g_textBanner2Rects[GetLanguage()].rects, g_textBanner2Rects[GetLanguage()].count, 1.0f);
         break;
     case 4:
-        DrawScaleRecordBanner(level->scaleRecord, &level->textures[7], lbl_80165540[GetLanguage()].rects, lbl_80165540[GetLanguage()].count, 1.0f);
+        DrawScaleRecordBanner(level->scaleRecord, &level->textures[7], g_textBanner4Rects[GetLanguage()].rects, g_textBanner4Rects[GetLanguage()].count, 1.0f);
         break;
     case 10: {
         s32 lang = GetLanguage();
@@ -1899,16 +1899,16 @@ void DrawChampionOverlay(LevelData *level) {
 
             SetScaleRecordType(level->scaleRecord, number + 10, level->playMode == 1);
             if (level->playMode == 1) {
-                list = &lbl_801656B0[GetLanguage()];
+                list = &g_courseNumberBannerRects[GetLanguage()];
             } else {
-                list = &lbl_801657C8[GetLanguage()];
+                list = &g_courseNumberBannerRectsVs[GetLanguage()];
             }
             list->rects[list->count - 1].u0 = ATLAS_U(g_currentSaveSlot->courseHole * 48);
             list->rects[list->count - 1].u1 = ATLAS_U(g_currentSaveSlot->courseHole * 48 + 48);
         }
         DrawScaleRecordQuadRuns(level, texture,
-                                level->playMode == 1 ? lbl_801656B0[lang].rects : lbl_801657C8[lang].rects,
-                                level->playMode == 1 ? lbl_801656B0[lang].count : lbl_801657C8[lang].count,
+                                level->playMode == 1 ? g_courseNumberBannerRects[lang].rects : g_courseNumberBannerRectsVs[lang].rects,
+                                level->playMode == 1 ? g_courseNumberBannerRects[lang].count : g_courseNumberBannerRectsVs[lang].count,
                                 lbl_801660E0[lang][number].rects, lbl_801660E0[lang][number].count, 1.0f);
         break;
     }

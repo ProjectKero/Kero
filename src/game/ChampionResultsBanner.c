@@ -86,7 +86,7 @@ FloatUvRect lbl_80173200[2] = {
     { 223.0f, 288.0f, 383.0f, 432.0f, { { 0x1400, 0x0000, 0x2800, 0x4000 } } },
 };
 
-CurveKey lbl_80173230[6] = {
+CurveKey g_championBannerCurve_01[6] = {
     { { 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f }, 0, 0, 0.0f, 0.0f, 0.0f },
     { { 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f }, 20, 0, 0.0f, 0.0f, 0.0f },
     { { 2.0f, 2.0f, 1.0f, 0.0f, 0.0f, 0.0f }, 24, 0, 0.0f, 0.0f, 0.0f },
@@ -117,7 +117,7 @@ s16 lbl_80173338[18][2] = {
 };
 
 /* The banner's scale bounce. */
-CurveChannel g_championBannerCurve = { 6, 33, lbl_80173230 };
+CurveChannel g_championBannerCurve = { 6, 33, g_championBannerCurve_01 };
 
 /* Where DrawBoundTextureQuad draws the bound texture (the whole texture). */
 TexturedRect g_boundTextureRect = { 64, 176, 576, 304, 0, 0, 16384, 16384 };
@@ -190,7 +190,7 @@ void DrawBoundTextureQuad(void *ctx) {
  * basis internally) before drawing it, or draws it unblended once the
  * ease finishes. A 3rd phase (+0x60 progress) drives the actual 2 scrolling
  * name-banner draws described above, reading a 2-half (whole+fraction)
- * s16 pair from `lbl_80173230+0x108` (a real separate neighboring .data
+ * s16 pair from `g_championBannerCurve_01+0x108` (a real separate neighboring .data
  * object, not part of `g_nameBannerBackRect` itself - see this file's own extern
  * comment) per rank index and converting it with a plain int-to-float cast (retail's own
  * "magic double" bit-trick reproduction of the same conversion, same

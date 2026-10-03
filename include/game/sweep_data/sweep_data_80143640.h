@@ -1564,11 +1564,11 @@ extern char lbl_8014A8B0[];
 
 extern char lbl_8014A8C0[];
 
-extern char lbl_8014A8D0[];
+extern char g_jpTitleMenuTexts_00[];
 
-extern char lbl_8014A908[];
+extern char g_jpTitleMenuTexts_01[];
 
-extern char lbl_8014A944[];
+extern char g_jpTitleMenuTexts_02[];
 
 
 extern char lbl_8014C800[];

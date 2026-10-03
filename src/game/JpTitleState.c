@@ -70,9 +70,9 @@ JpTitlePhaseFunc g_jpTitlePhaseHandlers[6] = {
 
 /* The three menu lines' text. */
 char *g_jpTitleMenuTexts[3] = {
-    lbl_8014A8D0,
-    lbl_8014A908,
-    lbl_8014A944,
+    g_jpTitleMenuTexts_00,
+    g_jpTitleMenuTexts_01,
+    g_jpTitleMenuTexts_02,
 };
 
 /* The title menu's quads, and the options screen's. */

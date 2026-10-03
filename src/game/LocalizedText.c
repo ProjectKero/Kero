@@ -245,7 +245,7 @@ u8 g_holeModePairs[6][2] = {
     {0, 1}, {0, 2}, {1, 0}, {1, 2}, {2, 0}, {2, 1},
 };
 
-char lbl_8016956C[64] =
+char g_saveFileCommentsJp[64] =
     "\x83\x50\x83\x8D\x83\x50\x83\x8D\x83\x4C\x83\x93"
     "\x83\x4F\x82\x63\x82\x77\x81\x40\x81\x40\x81\x40"
     "\x81\x40\x81\x40\x81\x40\x81\x40\x83\x4A\x83\x47"
@@ -256,7 +256,7 @@ char lbl_8016956C[64] =
 char kStrRibbitKingDidYouFrolfToday[64] =
     "Ribbit King                     Did you Frolf today?            ";
 
-char lbl_801695EC[64] =
+char g_saveFileCommentsEs[64] =
     "Ribbit King                     \xbfHas jugado hoy al Frolf?       ";
 
 char kStrRibbitKingShotAFrogToFrogIn[64] =
@@ -269,15 +269,15 @@ char kStrRibbitKingShotAFrogToFrogIn3[64] =
     "Ribbit King                     Shot a frog to Frog-In!         ";
 
 void *g_saveFileComments[6] = {
-    (void*)lbl_8016956C,
+    (void*)g_saveFileCommentsJp,
     (void*)kStrRibbitKingDidYouFrolfToday,
-    (void*)lbl_801695EC,
+    (void*)g_saveFileCommentsEs,
     (void*)kStrRibbitKingShotAFrogToFrogIn,
     (void*)kStrRibbitKingShotAFrogToFrogIn2,
     (void*)kStrRibbitKingShotAFrogToFrogIn3,
 };
 
-char *lbl_80169704[5] = {
+char *g_selectionDescriptionsJp[5] = {
     "\x83\x50\x83\x8B\x83\x50\x83\x8D\x83\x93\x0D\x0D\x83\x84\x83\x56\x82\xCC\x82\xB5\x82\xB0\x82\xC1\x82\xBD\x81\x40\x82\xE0\x82\xE8\x82\xCC\x82\xD9\x82\xB5\x0D\x82\xA2\x82\xEB\x82\xF1\x82\xC8\x82\xC7\x82\xA4\x82\xD4\x82\xC2\x82\xAD\x82\xE7\x82\xB5\x82\xC4\x82\xE9" /* ケルケロン  ヤシのしげった　もりのほし いろんなどうぶつくらしてる */,
     "\x83\x4B\x83\x7D\x83\x68\x83\x89\x83\x68\x0D\x0D\x82\xE6\x82\xA4\x82\xAA\x82\xF1\x83\x68\x83\x8D\x83\x68\x83\x8D\x82\xA2\x82\xED\x82\xCC\x82\xD9\x82\xB5\x0D\x82\xA8\x82\xCE\x82\xAF\x82\xC5\x82\xE9\x82\xA9\x82\xE0\x81\x40\x82\xB1\x82\xED\x82\xA2\x82\xA9\x82\xE0" /* ガマドラド  ようがんドロドロいわのほし おばけでるかも　こわいかも */,
     "\x83\x70\x83\x62\x83\x73\x83\x93\x83\x79\x83\x62\x83\x67\x83\x93\x0D\x0D\x83\x72\x83\x8B\x82\xE2\x82\xB1\x82\xA4\x82\xB6\x82\xE5\x82\xA4\x82\xC8\x82\xE7\x82\xF1\x82\xC5\x82\xE9\x0D\x82\xAB\x82\xA9\x82\xA2\x82\xB6\x82\xA9\x82\xAF\x82\xCC\x81\x40\x83\x81\x83\x4A\x82\xCC\x82\xD9\x82\xB5" /* パッピンペットン  ビルやこうじょうならんでる きかいじかけの　メカのほし */,
@@ -285,7 +285,7 @@ char *lbl_80169704[5] = {
     "\x83\x71\x83\x76\x83\x6D\x83\x82\x83\x58\x82\xB9\x82\xA2\x82\xBE\x82\xF1\x0D\x0D\x82\xA2\x82\xEB\x82\xF1\x82\xC8\x82\xD9\x82\xB5\x82\xAA\x81\x40\x82\xA0\x82\xC2\x82\xDC\x82\xC1\x82\xC4\x0D\x82\xD3\x82\xB5\x82\xAC\x82\xC8\x82\xB1\x82\xC6\x82\xAA\x81\x40\x82\xA8\x82\xAB\x82\xE9\x82\xA9\x82\xE0" /* ヒプノモスせいだん  いろんなほしが　あつまって ふしぎなことが　おきるかも */,
 };
 
-char *lbl_80169718[5] = {
+char *g_selectionDescriptionsEn[5] = {
     "Ribbetopia\015\015A planet covered with \015a forest of palms. Home\015to many animal species.",
     "Planet Lavatron\015\015A rocky planet with lots of\015hot lava. It can be scary. \015You might run into a ghost.",
     "Planet Techtron\015\015A planet run by machines.\015It's full of buildings and\015factories.",
@@ -293,7 +293,7 @@ char *lbl_80169718[5] = {
     "Hypnotron\015\015A galaxy of stars. You may\015encounter something\015amazing here.",
 };
 
-char *lbl_8016972C[5] = {
+char *g_selectionDescriptionsEs[5] = {
     "Ribbetopia\015\015Planeta cubierto de \015palmeras y habitado por \015muchos animales.",
     "Planeta Lavatron\015\015Planeta rocoso, lleno de\015lava caliente. Da un poco\015de miedo por sus fantasmas.",
     "Planeta Techtron\015\015Gobernado por m\341quinas.\015Lleno de edificios y\015f\341bricas.",
@@ -301,7 +301,7 @@ char *lbl_8016972C[5] = {
     "Hypnotron\015\015Galaxia de estrellas. Te\015encontrar\341s cosas\015alucinantes por aqu\355.",
 };
 
-char *lbl_80169740[5] = {
+char *g_selectionDescriptionsFr[5] = {
     "Ribbetopia\015\015Une plan\350te recouverte de\015palmiers. Elle abrite de\015nombreuses esp\350ces animales.",
     "Lavatron\015\015Une plan\350te rocheuse pleine\015de lave br\373lante. On peut y\015rencontrer des fant\364mes.",
     "Techtron\015\015Une plan\350te dirig\351e par les\015machines. Elle est remplie\015d'immeubles et d'usines.",
@@ -309,7 +309,7 @@ char *lbl_80169740[5] = {
     "Hypnotron\015\015Une galaxie d'\351toiles. Tu y\015rencontreras peut-\352tre\015quelque chose d'incroyable.",
 };
 
-char *lbl_80169754[5] = {
+char *g_selectionDescriptionsDe[5] = {
     "Ribbetopia\015\015Ein Planet, der von einem\015Palmenwald bedeckt ist.\015Heimat vieler Tierarten. ",
     "Planet Lavatron\015\015Ein steiniger Planet voller\015hei\337er Lava. Hier kann man\015gruselige Geister treffen.",
     "Planet Techtron\015\015Ein Planet der Maschinen.\015Er ist voller Geb\344ude\015und Fabriken.",
@@ -317,7 +317,7 @@ char *lbl_80169754[5] = {
     "Hypnotron\015\015Eine Galaxie voller Sterne.\015Hier kannst du vielleicht\015etwas Besonderes entdecken.",
 };
 
-char *lbl_80169768[5] = {
+char *g_selectionDescriptionsIt[5] = {
     "Ribbetopia\015\015Un pianeta ricoperto da\015foreste di palme, con\015molte specie animali.",
     "Planeta Lavatron\015\015Un pianeta roccioso ricco\015di lava fusa. Pu\362 far paura.\015Puoi incontrare un fantasma.",
     "Planeta Techtron\015\015Un pianeta governato da\015macchine e ricco di\015edifici e fabbriche.",
@@ -326,12 +326,12 @@ char *lbl_80169768[5] = {
 };
 
 char **g_selectionDescriptions[6] = {
-    lbl_80169704,
-    lbl_80169718,
-    lbl_8016972C,
-    lbl_80169740,
-    lbl_80169754,
-    lbl_80169768,
+    g_selectionDescriptionsJp,
+    g_selectionDescriptionsEn,
+    g_selectionDescriptionsEs,
+    g_selectionDescriptionsFr,
+    g_selectionDescriptionsDe,
+    g_selectionDescriptionsIt,
 };
 
 void *g_characterNameTableJapanese[20] = {
@@ -485,7 +485,7 @@ u32 g_characterPartAnims[6] = {
     0x00000600, 0x00060607, 0x07050508, 0x00070704, 0x00050506, 0x0505ff00,
 };
 
-char *lbl_801699A4[17] = {
+char *g_saveMessageTextsJp[17] = {
     "\x83\x58\x83\x8D\x83\x62\x83\x67\x41\x82\xC9\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xAA\x82\xB3\x82\xB3\x82\xC1\x82\xC4\x82\xA2\x82\xDC\x82\xB9\x82\xF1\x81\x42\x90\xB3\x82\xB5\x82\xAD\x82\xB3\x82\xB3\x82\xEA\x82\xC4\x82\xA2\x82\xE9\x82\xA9\x8A\x6D\x94\x46\x82\xB5\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81\x42" /* スロットAにメモリーカードがささっていません。正しくさされているか確認してください。 */,
     "\x83\x58\x83\x8D\x83\x62\x83\x67\x41\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCD\x83\x66\x81\x5B\x83\x5E\x82\xAA\x82\xB1\x82\xED\x82\xEA\x82\xC4\x82\xA2\x82\xE9\x82\xCC\x82\xC5\x8F\x89\x8A\xFA\x89\xBB\x82\xAA\x95\x4B\x97\x76\x82\xC5\x82\xB7\x81\x42\x8F\x89\x8A\xFA\x89\xBB\x82\xB5\x82\xC4\x82\xE0\x82\xE6\x82\xEB\x82\xB5\x82\xA2\x82\xC5\x82\xB7\x82\xA9\x81\x48" /* スロットAのメモリーカードはデータがこわれているので初期化が必要です。初期化してもよろしいですか？ */,
     "\x83\x58\x83\x8D\x83\x62\x83\x67\x41\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC\x83\x50\x83\x8D\x83\x50\x83\x8D\x83\x4C\x83\x93\x83\x4F\x82\x63\x82\x77\x82\xCC\x83\x5A\x81\x5B\x83\x75\x83\x66\x81\x5B\x83\x5E\x82\xCD\x82\xB1\x82\xED\x82\xEA\x82\xC4\x82\xA2\x82\xDC\x82\xB7\x81\x42\x8D\xED\x8F\x9C\x82\xB5\x82\xC4\x82\xE0\x82\xE6\x82\xEB\x82\xB5\x82\xA2\x82\xC5\x82\xB7\x82\xA9\x81\x48" /* スロットAのメモリーカードのケロケロキングＤＸのセーブデータはこわれています。削除してもよろしいですか？ */,
@@ -505,7 +505,7 @@ char *lbl_801699A4[17] = {
     "\x83\x58\x83\x8D\x83\x62\x83\x67\x41\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xC9\x83\x50\x83\x8D\x83\x50\x83\x8D\x83\x4C\x83\x93\x83\x4F\x82\x63\x82\x77\x82\xCC\x83\x66\x81\x5B\x83\x5E\x82\xF0\x83\x5A\x81\x5B\x83\x75\x82\xB5\x82\xDC\x82\xB7\x81\x42\x82\xE6\x82\xEB\x82\xB5\x82\xA2\x82\xC5\x82\xB7\x82\xA9\x81\x48" /* スロットAのメモリーカードにケロケロキングＤＸのデータをセーブします。よろしいですか？ */,
 };
 
-char *lbl_801699E8[19] = {
+char *g_saveMessageTextsEn[19] = {
     "There is no Memory Card in Slot A.\015Cannot save game data.",
     "The Memory Card in Slot A\015contains corrupted data and\015needs to be formatted.\015Do you want to format\?",
     "The Ribbit King save file on the\015Memory Card in Slot A is corrupted.\015All previously saved data will be\015deleted. Do you want to delete\?",
@@ -527,7 +527,7 @@ char *lbl_801699E8[19] = {
     "Erasing Ribbit King game data.\015Do not touch the Memory Card\015or the POWER Button.",
 };
 
-char *lbl_80169A34[19] = {
+char *g_saveMessageTextsEs[19] = {
     "No hay ninguna Memory Card (tarjeta de\015memoria) en la Ranura A. No se pueden\015guardar los datos del juego.",
     "La Memory Card (tarjeta de memoria) de\015la Ranura A contiene datos da\361ados y hay\015que formatearla.\015\277Quieres formatear\?",
     "El fichero de partida de Ribbit King\015de la Memory Card (tarjeta de memoria)\015de la Ranura A est\341 da\361ada.\015\277Quieres borrarla\?",
@@ -549,7 +549,7 @@ char *lbl_80169A34[19] = {
     "Guardando datos de partida de Ribbit\015King.No toques ni la Memory Card \015(tarjeta de memoria) ni el Bot\363n POWER.",
 };
 
-char *lbl_80169A80[17] = {
+char *g_saveMessageTextsFr[17] = {
     "Aucune Memory Carte (carte m\351moire)\015dans le Slot A.\015Sauvegarde des donn\351es impossible.",
     "La Memory Card (carte m\351moire)\015dans le Slot A contient des donn\351es\015corrompues et a besoin d'\352tre format\351e.\015Voulez-vous formater \?",
     "Le fichier Ribbit King sur la Memory\015Card (carte m\351moire) dans le Slot A\015est corrompu. Voulez-vous\015l'effacer \?",
@@ -569,7 +569,7 @@ char *lbl_80169A80[17] = {
     "Voulez-vous sauvegarder le fichier\015Ribbit King sur la Memory Card (carte\015m\351moire) dans le Slot A \?",
 };
 
-char *lbl_80169AC4[17] = {
+char *g_saveMessageTextsDe[17] = {
     "Es befindet sich keine Memory Card\015(Speicherkarte) in Steckplatz A.\015Spiel kann nicht gespeichert werden.",
     "Die Memory Card (Speicherkarte) in\015Steckplatz A ist fehlerhaft und muss\015formatiert werden.\015Formatieren\?",
     "Die Ribbit King-Spielstand auf der\015Memory Card (Speicherkarte) in\015Steckplatz A ist fehlerhaft.\015Die Datei muss gel\366scht werden.\015M\366chten Sie l\366schen\?",
@@ -589,7 +589,7 @@ char *lbl_80169AC4[17] = {
     "Soll der Ribbit King-Spielstand auf der\015Memory Card (Speicherkarte) in\015Steckplatz A gespeichert werden\?",
 };
 
-char *lbl_80169B08[17] = {
+char *g_saveMessageTextsIt[17] = {
     "Nello Slot A non \350 inserita alcuna\015Memory Card (Scheda Memoria).",
     "La Memory Card (Scheda Memoria) nello\015Slot A contiene dati danneggiati e deve\015essere formattata. Vuoi formattarla\?",
     "I dati di gioco di Ribbit King\015che vuoi caricare dalla Memory Card\015(Scheda Memoria) nello Slot A sono\015danneggiati e devono essere\015cancellati.",
@@ -610,27 +610,27 @@ char *lbl_80169B08[17] = {
 };
 
 char **g_saveMessageTexts[6] = {
-    lbl_801699A4,
-    lbl_801699E8,
-    lbl_80169A34,
-    lbl_80169A80,
-    lbl_80169AC4,
-    lbl_80169B08,
+    g_saveMessageTextsJp,
+    g_saveMessageTextsEn,
+    g_saveMessageTextsEs,
+    g_saveMessageTextsFr,
+    g_saveMessageTextsDe,
+    g_saveMessageTextsIt,
 };
 
-char *lbl_80169B64[3] = {
+char *g_helpPopupTexts0Jp[3] = {
     "\x82\xB9\x82\xF1\x82\xBD\x82\xAD" /* せんたく */,
     "\x82\xAF\x82\xC1\x82\xC4\x82\xA2" /* けってい */,
     "\x82\xE0\x82\xC7\x82\xE9" /* もどる */,
 };
 
-char *lbl_80169B70[3] = {
+char *g_helpPopupTexts1Jp[3] = {
     "\x82\xB9\x82\xF1\x82\xBD\x82\xAD" /* せんたく */,
     "\x82\xCD\x82\xB6\x82\xDF\x82\xE9" /* はじめる */,
     "\x82\xE0\x82\xC7\x82\xE9" /* もどる */,
 };
 
-char *lbl_80169B7C[3] = {
+char *g_helpPopupTexts2Jp[3] = {
     "\x82\xB9\x82\xF1\x82\xBD\x82\xAD" /* せんたく */,
     "\x82\xAF\x82\xB7" /* けす */,
     "\x82\xE0\x82\xC7\x82\xE9" /* もどる */,
@@ -638,13 +638,13 @@ char *lbl_80169B7C[3] = {
 
 char *g_windPromptJp[2] = { "\x82\xB9\x82\xF1\x82\xBD\x82\xAD\x81\x5E\x82\xA9\x82\xBA\x82\xCC\x82\xA0\x82\xE8\x81\x45\x82\xC8\x82\xB5" /* せんたく／かぜのあり・なし */, "\x82\xAF\x82\xC1\x82\xC4\x82\xA2" /* けってい */ };
 
-char *lbl_80169B88[3] = {
+char *g_helpPopupTexts4Jp[3] = {
     "\x82\xD6\x82\xF1\x82\xB1\x82\xA4" /* へんこう */,
     "\x82\xB1\x82\xEA\x82\xC5\x82\x6E\x82\x6A\x81\x49" /* これでＯＫ！ */,
     "\x82\xE0\x82\xC7\x82\xE9" /* もどる */,
 };
 
-char *lbl_80169B94[5] = {
+char *g_helpPopupTexts5Jp[5] = {
     "\x83\x6F\x83\x58\x83\x50\x83\x62\x83\x67\x82\xF0\x82\xD0\x82\xE7\x82\xAD" /* バスケットをひらく */,
     "\x82\xA8\x82\xA4\x82\xB3\x82\xDC\x82\xC9\x82\xEA\x82\xF1\x82\xE7\x82\xAD\x81\x69\x83\x5A\x81\x5B\x83\x75\x81\x6A" /* おうさまにれんらく（セーブ） */,
     "\x83\x4D\x83\x83\x83\x89\x83\x8A\x81\x5B\x82\xF0\x82\xDD\x82\xE9" /* ギャラリーをみる */,
@@ -652,31 +652,31 @@ char *lbl_80169B94[5] = {
     "\x83\x56\x83\x87\x83\x62\x83\x73\x83\x93\x83\x4F\x81\x45\x83\x4F\x83\x62\x83\x59" /* ショッピング・グッズ */,
 };
 
-char *lbl_80169BA8[3] = {
+char *g_helpPopupTexts6Jp[3] = {
     "\x83\x5A\x81\x5B\x83\x75\x82\xB5\x82\xC4\x82\xA8\x82\xED\x82\xE9" /* セーブしておわる */,
     "\x83\x5A\x81\x5B\x83\x75\x82\xB5\x82\xC8\x82\xA2\x82\xC5\x82\xA8\x82\xED\x82\xE9" /* セーブしないでおわる */,
     "\x82\xE0\x82\xC7\x82\xE9" /* もどる */,
 };
 
-char *lbl_80169BB4[3] = {
+char *g_helpPopupTexts0En[3] = {
     "Select",
     "OK",
     "Return",
 };
 
-char *lbl_80169BC0[3] = {
+char *g_helpPopupTexts1En[3] = {
     "Select",
     "Start",
     "Return",
 };
 
-char *lbl_80169BCC[3] = {
+char *g_helpPopupTexts2En[3] = {
     "Select",
     "Delete",
     "Return",
 };
 
-char *lbl_80169BD8[3] = {
+char *g_helpPopupTexts4En[3] = {
     "Select",
     "Done!",
     "Return",
@@ -684,38 +684,38 @@ char *lbl_80169BD8[3] = {
 
 char *g_windPromptEn[2] = { "Select - Wind / No wind", "OK" };
 
-char *lbl_80169BE4[4] = {
+char *g_helpPopupTexts5En[4] = {
     "Open Picwick's Menu",
     "Contact the King (Save Game)",
     "View Gallery",
     "Quit Game",
 };
 
-char *lbl_80169BF4[3] = {
+char *g_helpPopupTexts6En[3] = {
     "Save and Quit",
     "Quit without saving",
     "Return",
 };
 
-char *lbl_80169C00[3] = {
+char *g_helpPopupTexts0Es[3] = {
     "Selecc.",
     "Aceptar",
     "Volver",
 };
 
-char *lbl_80169C0C[3] = {
+char *g_helpPopupTexts1Es[3] = {
     "Selecc.",
     "Comenzar",
     "Volver",
 };
 
-char *lbl_80169C18[3] = {
+char *g_helpPopupTexts2Es[3] = {
     "Selecc.",
     "Borrar",
     "Volver",
 };
 
-char *lbl_80169C24[3] = {
+char *g_helpPopupTexts4Es[3] = {
     "Selecc.",
     "\241Hecho!",
     "Volver",
@@ -723,32 +723,32 @@ char *lbl_80169C24[3] = {
 
 char *g_windPromptEs[2] = { "Selecc. / Viento \267 Sin vie.", "Aceptar" };
 
-char *lbl_80169C30[4] = {
+char *g_helpPopupTexts5Es[4] = {
     "Abre el men\372 de Picwick",
     "Ver al rey (Guardar)",
     "Ver galer\355a",
     "Abandonar",
 };
 
-char *lbl_80169C40[3] = {
+char *g_helpPopupTexts6Es[3] = {
     "Guardar y salir",
     "Salir sin guardar",
     "Volver",
 };
 
-char *lbl_80169C4C[3] = {
+char *g_helpPopupTexts0Fr[3] = {
     "Choisir",
     "OK",
     "Retour",
 };
 
-char *lbl_80169C58[3] = {
+char *g_helpPopupTexts1Fr[3] = {
     "Choisir",
     "D\351marrer",
     "Retour",
 };
 
-char *lbl_80169C64[3] = {
+char *g_helpPopupTexts2Fr[3] = {
     "Choisir",
     "SUPPR",
     "Retour",
@@ -756,44 +756,44 @@ char *lbl_80169C64[3] = {
 
 char *g_windPromptFr[2] = { "Choisir / Vent \267 0 vent", "OK" };
 
-char *lbl_80169C70[3] = {
+char *g_helpPopupTexts4Fr[3] = {
     "Choisir",
     "Termin\351 !",
     "Retour",
 };
 
-char *lbl_80169C7C[4] = {
+char *g_helpPopupTexts5Fr[4] = {
     "Ouvrir le menu de Picwick",
     "Contacter le Roi (svg)",
     "Galerie",
     "Quitter le jeu",
 };
 
-char *lbl_80169C8C[3] = {
+char *g_helpPopupTexts6Fr[3] = {
     "Svg et quitter",
     "Quitter sans svg",
     "Retour",
 };
 
-char *lbl_80169C98[3] = {
+char *g_helpPopupTexts0De[3] = {
     "W\344hlen",
     "OK",
     "Zur\374ck",
 };
 
-char *lbl_80169CA4[3] = {
+char *g_helpPopupTexts1De[3] = {
     "W\344hlen",
     "Start",
     "Zur\374ck",
 };
 
-char *lbl_80169CB0[3] = {
+char *g_helpPopupTexts2De[3] = {
     "W\344hlen",
     "L\366schen",
     "Zur\374ck",
 };
 
-char *lbl_80169CBC[3] = {
+char *g_helpPopupTexts4De[3] = {
     "W\344hlen",
     "Fertig!",
     "Zur\374ck",
@@ -801,38 +801,38 @@ char *lbl_80169CBC[3] = {
 
 char *g_windPromptDe[2] = { "W\344hlen / Wind \267 Kein Wind", "OK" };
 
-char *lbl_80169CC8[4] = {
+char *g_helpPopupTexts5De[4] = {
     "Picwicks Men\374 \366ffnen",
     "Den K\366nig kontaktieren (speichern)",
     "Galerie ansehen",
     "Spiel beenden",
 };
 
-char *lbl_80169CD8[3] = {
+char *g_helpPopupTexts6De[3] = {
     "Speichern, beenden",
     "Ohne, beenden",
     "Zur\374ck",
 };
 
-char *lbl_80169CE4[3] = {
+char *g_helpPopupTexts0It[3] = {
     "Scegli",
     "OK",
     "Indietro",
 };
 
-char *lbl_80169CF0[3] = {
+char *g_helpPopupTexts1It[3] = {
     "Scegli",
     "Inizia",
     "Indietro",
 };
 
-char *lbl_80169CFC[3] = {
+char *g_helpPopupTexts2It[3] = {
     "Scegli",
     "Elimina",
     "Indietro",
 };
 
-char *lbl_80169D08[3] = {
+char *g_helpPopupTexts4It[3] = {
     "Scegli",
     "Fatto!",
     "Indietro",
@@ -840,14 +840,14 @@ char *lbl_80169D08[3] = {
 
 char *g_windPromptIt[2] = { "Scegli / Vento \267 No vento", "OK" };
 
-char *lbl_80169D14[4] = {
+char *g_helpPopupTexts5It[4] = {
     "Apri il menu di Picwick",
     "Contatta il Re (salva)",
     "Galleria",
     "Esci",
 };
 
-char *lbl_80169D24[3] = {
+char *g_helpPopupTexts6It[3] = {
     "Salva ed esci",
     "Esci senza salvare",
     "Indietro",
@@ -907,30 +907,30 @@ char *g_hintItems26[8] = {
 };
 
 char **g_helpPopupTexts0[6] = {
-    (void*)lbl_80169B64,
-    (void*)lbl_80169BB4,
-    (void*)lbl_80169C00,
-    (void*)lbl_80169C4C,
-    (void*)lbl_80169C98,
-    (void*)lbl_80169CE4,
+    (void*)g_helpPopupTexts0Jp,
+    (void*)g_helpPopupTexts0En,
+    (void*)g_helpPopupTexts0Es,
+    (void*)g_helpPopupTexts0Fr,
+    (void*)g_helpPopupTexts0De,
+    (void*)g_helpPopupTexts0It,
 };
 
 char **g_helpPopupTexts1[6] = {
-    (void*)lbl_80169B70,
-    (void*)lbl_80169BC0,
-    (void*)lbl_80169C0C,
-    (void*)lbl_80169C58,
-    (void*)lbl_80169CA4,
-    (void*)lbl_80169CF0,
+    (void*)g_helpPopupTexts1Jp,
+    (void*)g_helpPopupTexts1En,
+    (void*)g_helpPopupTexts1Es,
+    (void*)g_helpPopupTexts1Fr,
+    (void*)g_helpPopupTexts1De,
+    (void*)g_helpPopupTexts1It,
 };
 
 char **g_helpPopupTexts2[6] = {
-    (void*)lbl_80169B7C,
-    (void*)lbl_80169BCC,
-    (void*)lbl_80169C18,
-    (void*)lbl_80169C64,
-    (void*)lbl_80169CB0,
-    (void*)lbl_80169CFC,
+    (void*)g_helpPopupTexts2Jp,
+    (void*)g_helpPopupTexts2En,
+    (void*)g_helpPopupTexts2Es,
+    (void*)g_helpPopupTexts2Fr,
+    (void*)g_helpPopupTexts2De,
+    (void*)g_helpPopupTexts2It,
 };
 
 char **g_helpPopupTexts3[6] = {
@@ -943,30 +943,30 @@ char **g_helpPopupTexts3[6] = {
 };
 
 char **g_helpPopupTexts4[6] = {
-    (void*)lbl_80169B88,
-    (void*)lbl_80169BD8,
-    (void*)lbl_80169C24,
-    (void*)lbl_80169C70,
-    (void*)lbl_80169CBC,
-    (void*)lbl_80169D08,
+    (void*)g_helpPopupTexts4Jp,
+    (void*)g_helpPopupTexts4En,
+    (void*)g_helpPopupTexts4Es,
+    (void*)g_helpPopupTexts4Fr,
+    (void*)g_helpPopupTexts4De,
+    (void*)g_helpPopupTexts4It,
 };
 
 char **g_helpPopupTexts5[6] = {
-    (void*)lbl_80169B94,
-    (void*)lbl_80169BE4,
-    (void*)lbl_80169C30,
-    (void*)lbl_80169C7C,
-    (void*)lbl_80169CC8,
-    (void*)lbl_80169D14,
+    (void*)g_helpPopupTexts5Jp,
+    (void*)g_helpPopupTexts5En,
+    (void*)g_helpPopupTexts5Es,
+    (void*)g_helpPopupTexts5Fr,
+    (void*)g_helpPopupTexts5De,
+    (void*)g_helpPopupTexts5It,
 };
 
 char **g_helpPopupTexts6[6] = {
-    (void*)lbl_80169BA8,
-    (void*)lbl_80169BF4,
-    (void*)lbl_80169C40,
-    (void*)lbl_80169C8C,
-    (void*)lbl_80169CD8,
-    (void*)lbl_80169D24,
+    (void*)g_helpPopupTexts6Jp,
+    (void*)g_helpPopupTexts6En,
+    (void*)g_helpPopupTexts6Es,
+    (void*)g_helpPopupTexts6Fr,
+    (void*)g_helpPopupTexts6De,
+    (void*)g_helpPopupTexts6It,
 };
 
 /* The Japanese options help. Nothing references it, so the compiler drops the
