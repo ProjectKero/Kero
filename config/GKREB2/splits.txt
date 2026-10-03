@@ -646,58 +646,13 @@ game/LoadResultsDemoArchive.c:
 game/DrawResultsPromptPopup.c:
 	.text       start:0x8006EF64 end:0x8006F0D4
 
-game/DrawResultsScreen.c:
-	.text       start:0x8006F0D4 end:0x8006F550
-
-game/fn_8006F5A4.c:
-	.text       start:0x8006F550 end:0x8006F650
-
-game/fn_8006F650.c:
-	.text       start:0x8006F650 end:0x8006F690
-
-game/fn_8006F690.c:
-	.text       start:0x8006F690 end:0x8006F76C
-
-game/ForwardActorResultFromGameStateResults.c:
-	.text       start:0x8006F76C end:0x8006F794
-
-game/AwardRandomBonus.c:
-	.text       start:0x8006F794 end:0x8006FA00
-
-game/FindBestTimePlayer.c:
-	.text       start:0x8006FA00 end:0x8006FB68
-
-game/GetResultsValue.c:
-	.text       start:0x8006FB68 end:0x8006FC38
+game/Results.c:
+	.text       start:0x8006F0D4 end:0x80071B94
 	.data       start:0x8016C608 end:0x8016C628
+	.sdata2     start:0x8029DFC8 end:0x8029E020
 
 game/sweep_data/sweep_data_8016C628.c:
 	.data       start:0x8016C628 end:0x8016C908
-
-game/AssignResultsPlaceScaleRecords.c:
-	.text       start:0x8006FC38 end:0x8006FEE4
-
-game/SetResultsMessageText.c:
-	.text       start:0x8006FEE4 end:0x8006FF98
-	.sdata2     start:0x8029DFD8 end:0x8029DFE8
-
-game/ShiftAndStoreHistoryByte.c:
-	.text       start:0x8006FF98 end:0x8006FFB4
-
-game/sweep/sweep_8006FFB4.c:
-	.text       start:0x8006FFB4 end:0x80070068
-
-game/ResultsPhases.c:
-	.text       start:0x80070068 end:0x80070E3C
-
-game/sweep/sweep_80070E3C.c:
-	.text       start:0x80070E3C end:0x80070E44
-
-game/SpawnCharacterActor.c:
-	.text       start:0x80070E44 end:0x800710A4
-
-game/ResultsStateCluster.c:
-	.text       start:0x800710A4 end:0x80071B94
 
 game/Gashapon.c:
 	.text       start:0x80071B94 end:0x80073530
