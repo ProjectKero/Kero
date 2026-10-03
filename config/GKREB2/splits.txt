@@ -818,9 +818,6 @@ game/TickActorCode0C.c:
 	.text       start:0x8004ADBC end:0x8004B898
 	.data       start:0x80168840 end:0x80168888
 
-game/sweep_data/sweep_data_80168888.c:
-	.data       start:0x80168888 end:0x80168968
-
 game/TickPieceBurstWait.c:
 	.text       start:0x8004B898 end:0x8004BEE4
 
@@ -835,6 +832,10 @@ game/InitActorCode0C.c:
 
 game/TickAimCurve.c:
 	.text       start:0x8004C3F4 end:0x8004CC7C
+	.data       start:0x80168888 end:0x801688C8
+
+game/sweep_data/sweep_data_801688C8.c:
+	.data       start:0x801688C8 end:0x80168968
 
 game/TrailDecalPrimitiveHook.c:
 	.text       start:0x8004CC7C end:0x8004CF58

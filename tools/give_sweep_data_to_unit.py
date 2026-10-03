@@ -128,9 +128,32 @@ for d in defs:
     if a is None:
         die('%s has no .data address in symbols.txt' % d[2])
     (head if a < start else mid if a < end else tail).append((a, d))
-for a, d in mid:
-    if not (d[2].startswith('jumptable_') or d[2].startswith('gap_')):
-        die('%s at 0x%08X is not a jump table or gap; move it by hand' % (d[2], a))
+# jump tables and dtk's gap padding are dropped (the unit's compile emits
+# them); any other definition moves into the unit's source
+moved = [(a, d) for a, d in mid if not (d[2].startswith('jumptable_') or d[2].startswith('gap_'))]
+if moved:
+    upath = 'src/%s.c' % unit
+    uraw = read(upath)
+    unl = '\r\n' if '\r\n' in uraw else '\n'
+    utext = uraw.replace('\r\n', '\n')
+    # a unit that already defines the object (typed) keeps its own definition
+    moved = [(a, d) for a, d in moved
+             if not re.search(r'^(?!extern\b)[^\n;(]*\b%s\s*(?:\[[^\]]*\])*\s*=' % re.escape(d[2]), utext, re.M)]
+    for a, d in moved:
+        utext = re.sub(r'^extern [^;\n]*\b%s\b[^;\n]*;[^\n]*\n' % re.escape(d[2]), '', utext, flags=re.M)
+    # before the first function (and its doc comment): MWCC emits data
+    # defined ahead of the code first, as retail laid it out
+    fm = re.search(r'^\w[^;\n]*\)\s*\{', utext, re.M)
+    if not fm:
+        die('%s has no function to put the data before' % upath)
+    at = fm.start()
+    doc = utext.rfind('/**', 0, at)
+    if doc != -1 and '*/' in utext[doc:at] and not utext[utext.index('*/', doc) + 2:at].strip():
+        at = doc
+    block = '\n\n'.join('\n'.join(lines[f:l + 1]) for a, (f, l, n) in moved) + '\n\n'
+    utext = utext[:at] + block + utext[at:]
+    print('moves %s into %s' % (', '.join(d[2] for a, d in moved), upath))
+    write(upath, utext.replace('\n', unl))
 if tail and tail[0][0] != end:
     die('end 0x%08X is not where the next object starts (0x%08X)' % (end, tail[0][0]))
 print('%s: keeps %d definitions, gives %s %s, new tail %d definitions' % (

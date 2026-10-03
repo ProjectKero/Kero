@@ -378,23 +378,6 @@ extern u8 lbl_8029D7E8[];
 extern u8 lbl_8029D7F0[];
 extern u8 lbl_8029D7F8[];
 
-u32 lbl_80168888[7] = {
-    0x3dccccce, 0x3e4cccce, 0x3e99999a, 0x3f19999a, 0x40800000, 0x40822223,
-    0x4099999a,
-};
-
-void *jumptable_801688A4[9] = {
-    (void*)((u8*)TickAimCurve + 0x114),
-    (void*)((u8*)TickAimCurve + 0x3a0),
-    (void*)((u8*)TickAimCurve + 0x3d4),
-    (void*)((u8*)TickAimCurve + 0x45c),
-    (void*)((u8*)TickAimCurve + 0x51c),
-    (void*)((u8*)TickAimCurve + 0x68c),
-    (void*)((u8*)TickAimCurve + 0x6c4),
-    (void*)((u8*)TickAimCurve + 0x5c),
-    (void*)((u8*)TickAimCurve + 0xe4),
-};
-
 u32 lbl_801688C8[4] = {
     0x00010203, 0x04050607, 0x07060504, 0x03020100,
 };
