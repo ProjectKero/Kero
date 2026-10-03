@@ -10,7 +10,7 @@
 #include "game/GetReflectionAngle.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/SetupAimTrailMarker.h"
+#include "game/StartSceneViewOverhead.h"
 #include "game/SharedConstants.h"
 #include "game/sweep_data/fn_80094BFC.h"
 #include "game/ComputeNormalizedXZDelta.h"
@@ -226,8 +226,8 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         Vec dir;
 
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
-        SubVec(&dir, (Vec *) (ctx + 0x2DC), (Vec *) (ctx + 0x2D0));
-        SetupAimTrailMarker(actor, ctx + 0x2D0, &dir, lbl_8029E9E0);
+        SubVec(&dir, &lv->aimTarget, &lv->startPos);
+        StartSceneViewOverhead(actor, &lv->startPos, &dir, lbl_8029E9E0);
         ctx[0x778] = 0xA;
         lv->phaseFrames = 1;
         break;
@@ -1303,7 +1303,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                 }
                 view = ActivateSceneView(scene, 1);
-                SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, level->field8600);
+                StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->field8600);
                 lv->flags &= 0x7FFFFFFF;
             } else {
                 view = ActivateSceneView(scene, 2);

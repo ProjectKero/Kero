@@ -13,7 +13,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
-#include "game/SetupAimTrailMarker.h"
+#include "game/StartSceneViewOverhead.h"
 #include "game/SharedConstants.h"
 #include "game/UpdateStrokePlayTransitionPhase.h"
 #include "game/ActivateSceneView.h"
@@ -417,6 +417,7 @@ extern u8 lbl_8029C141;
 /**
  * @note Address: 0x8008FE64
  * @note Size: 0x36C
+ * @note Match: 99.27% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[9]`, stroke play's twin of attract mode's
  * UpdateAttractModeTransitionPhase: sets the background tint for the
@@ -461,8 +462,8 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             break;
         }
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
-        SubVec(&dir, (Vec *) (ctx + 0x2DC), (Vec *) (ctx + 0x2D0));
-        SetupAimTrailMarker(actor, ctx + 0x2D0, &dir, 25.0f);
+        SubVec(&dir, &level->aimTarget, &level->startPos);
+        StartSceneViewOverhead(actor, &level->startPos, &dir, 25.0f);
         level->field778 = 0xA;
         lv->phaseFrames = 1;
         break;
@@ -1594,7 +1595,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                 }
                 view = ActivateSceneView(scene, 1);
-                SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, level->field8600);
+                StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->field8600);
                 lv->flags &= 0x7FFFFFFF;
             }
             g_strokePlayThrowKind = 0;
@@ -1753,7 +1754,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                         StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                     }
                     view = ActivateSceneView(scene, 1);
-                    SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, level->field8600);
+                    StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->field8600);
                     PlayUISound(0x185);
                     lv->flags &= 0x7FFFFFFF;
                 } else {

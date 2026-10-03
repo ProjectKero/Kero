@@ -102,7 +102,7 @@
 #include "game/UpdateChampionCompletionPhase.h"
 #include "game/CurveKey.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/SetupAimTrailMarker.h"
+#include "game/StartSceneViewOverhead.h"
 #include "game/UpdateChampionResultsTransitionPhase.h"
 
 #if defined(__MWERKS__)
@@ -175,12 +175,12 @@
 #include "game/StartThrowResultScreen.h"
 #include "game/GetSkyDomePosition.h"
 
-/* SetupAimTrailMarker's real 4-arg (marker, refPos, dirVec, height) shape was
+/* StartSceneViewOverhead's real 4-arg (marker, refPos, dirVec, height) shape was
  * first independently re-derived at THIS call site (ground-truth disasm
  * showed a live r3 - the marker actor just returned by
  * `ActivateSceneView(scene, 1)` immediately above - as a genuine
- * leading argument), later fully confirmed once SetupAimTrailMarker itself was
- * decompiled (game/SetupAimTrailMarker.c) - that file's own top comment has the
+ * leading argument), later fully confirmed once StartSceneViewOverhead itself was
+ * decompiled (game/StartSceneViewOverhead.c) - that file's own top comment has the
  * complete register-role writeup. game/SetupAimTurnState.c's own sibling
  * call site was missing this same leading argument (an uncorrected
  * first-pass transcription, not a genuine shape difference) and has
@@ -2032,22 +2032,9 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
  *    its sibling `GetCoursePlanetIndex` (a real, separately-named helper there -
  *    here the identical logic is duplicated inline instead of called,
  *    the same per-TU-duplicate class as this cluster's other siblings).
- *    Clears the active actor's own `+0x2F0` flag (the SAME field
- *    game/SetupLevelStateTurn.c sets to 1 when it spawns a fresh aim-preview
- *    actor - cleared here to hide/deactivate it), computes a paired-
- *    single position-delta vector into a stack Vec3 (hand-transcribed
- *    from disasm, m2c can't decode `ps_sub`/`psq_l`), then calls
- *    `SetupAimTrailMarker(marker, refPos, dirVec, height)` (game/SetupAimTrailMarker.c's
- *    own real 4-argument signature, confirmed via that function's own
- *    ground-truth disasm), passing the active actor as `marker`,
- *    `ctx+0x2D0` as `refPos`, the just-computed stack delta as `dirVec`,
- *    and `25.0f` as `height`. UPDATE: this stack delta vector is
- *    NOT dead - a prior pass here mischaracterized it as a "leftover
- *    register, not a real argument" (this cluster's own
- *    `InitPadTriggerPopupRecord`/`BindActorEventRecord` pattern) before `SetupAimTrailMarker` itself
- *    had been decompiled; its real body forwards this exact vector into
- *    `NormalizeVec3Into` as a genuine normalize input, producing a live result
- *    written into the actor's own struct.
+ *    Clears the active view's status, then points it straight down
+ *    from 25 units above the start position, the screen's up toward the
+ *    aim target (StartSceneViewOverhead).
  *    Sets `ctx->778 = 0xA` (a "phase" byte shared with SetupLevelStateTurn/
  *    UpdateChampionCameraPhase's own use of the same field) and advances to state 1.
  *  - 1: accumulates `ctx->70C` by `dt`; once it exceeds `2.0f`,
@@ -2137,22 +2124,22 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
 
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
 
-        /* Real 4th argument to SetupAimTrailMarker below (its own `dirVec`
-         * param, r5) - NOT dead: SetupAimTrailMarker forwards this exact stack
+        /* Real 4th argument to StartSceneViewOverhead below (its own `dirVec`
+         * param, r5) - NOT dead: StartSceneViewOverhead forwards this exact stack
          * vector whole into NormalizeVec3Into as a real normalize input,
          * writing a live result into `actor+0x18` that later feeds its
          * own perpendicular-vector computation at `actor+0xc` - see
-         * game/SetupAimTrailMarker.c's own top comment for the full ground-truth
+         * game/StartSceneViewOverhead.c's own top comment for the full ground-truth
          * disasm writeup. (This file's own top comment previously
          * mischaracterized this as a dead "leftover register" value -
-         * corrected here once SetupAimTrailMarker itself was decompiled and its
+         * corrected here once StartSceneViewOverhead itself was decompiled and its
          * real body confirmed the 3rd GPR argument IS read.) Hand-
          * transcribed from disasm, m2c can't decode ps_sub/psq_l. */
         {
-            Vec sp10;
+            Vec dir;
 
-            SubVec(&sp10, (Vec *) (ctx + 0x2DC), (Vec *) (ctx + 0x2D0));
-            SetupAimTrailMarker(actor, ctx + 0x2D0, &sp10.x, 25.0f);
+            SubVec(&dir, &level->aimTarget, &level->startPos);
+            StartSceneViewOverhead(actor, &level->startPos, &dir, 25.0f);
         }
 
         ctx[0x778] = 0xA;
@@ -3581,7 +3568,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * reticle back to the "hover" marker (the shot HUD sliding out) and returns
  * to state 0, or (if already hovering) falls into the same "release"
  * block 0x100 uses; 0x800 shifts the aim marker forward one waypoint
- * (`SetupAimTrailMarker`, UI sound 0x185); 0x100 either releases the reticle
+ * (`StartSceneViewOverhead`, UI sound 0x185); 0x100 either releases the reticle
  * back to hover (same block as above) or, if already hovering, THE
  * REAL "CONFIRM AIM" PRESS - advances to state 2; 0x400 is the
  * "message pending" check this cluster's siblings all share
@@ -3621,7 +3608,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * m2c's own raw output dropped or undercounted (`SetActorReactionKindAndSwitchAnim`'s real
  * first `s32` argument at all 3 call sites, `SetupVec3AddPairedSingle`'s real
  * leading actor-pointer argument, `SetThrowKindTexture`'s real 2nd argument,
- * and `SetupAimTrailMarker`'s real leading marker-pointer argument - the last
+ * and `StartSceneViewOverhead`'s real leading marker-pointer argument - the last
  * cross-checked directly against this call site's own register
  * liveness, not copied from a sibling file's own possibly-incomplete
  * guess), and hand-transcribed all 4 real paired-single blocks
@@ -3748,7 +3735,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                 }
                 marker = ActivateSceneView(scene, 1);
-                SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, level->field8600);
+                StartSceneViewOverhead(marker, &level->sweep.landing, &level->aimDir, level->field8600);
                 PlayUISound(0x185);
                 level->flags &= 0x7FFFFFFF;
             } else {
