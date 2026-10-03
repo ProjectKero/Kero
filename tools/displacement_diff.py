@@ -122,7 +122,10 @@ def pair_shifts(retail_only, ours_only):
     if not deltas:
         return None, set(), set()
     delta, n = deltas.most_common(1)[0]
-    if n < 2:
+    # one pair is enough for the PlayerState +0x14 base (the per-player
+    # records start 0x14 into LevelData, and a pointer to the record folds
+    # that into the displacement differently from retail's indexing)
+    if n < 2 and abs(delta) != 0x14:
         return None, set(), set()
     pr, po = set(), set()
     for (kr, dr) in retail_only:
