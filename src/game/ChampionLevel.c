@@ -549,7 +549,7 @@ void DismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
  */
 s32 IsLevelMessageHoldingDispatch(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
-    PlayerRecord *player = (PlayerRecord *) (ctx + ctx[0xE] * 0xA0);
+    PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0xE]];
     s8 activeSlot = player->padSlotIndex;
 
     if (activeSlot == -1) {
@@ -640,7 +640,7 @@ calc:
  * g_levelData documentation).
  */
 void SetCurrentSlotFlag0x92(void) {
-    g_levelData->players[g_levelData->activePlayer].field0x92 = 1;
+    g_levelData->playerStates[g_levelData->activePlayer].field7E = 1;
 }
 
 /**
@@ -2787,7 +2787,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
 
     view->unk2F1 &= ~2;
 
-    switch (((PlayerRecord *) ctx)[ctx[0xE]].controlScheme) {
+    switch (((LevelData *) ctx)->playerStates[ctx[0xE]].controlScheme) {
     case 0:
         if (buttons & 0x40) {
             if (held & 0x100000) {
@@ -2931,7 +2931,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 limit = ((PlayerRecord *) ctx)[ctx[0xE]].field0x3C;
+            f32 limit = ((LevelData *) ctx)->playerStates[ctx[0xE]].aimCap;
             s32 pendingEvent;
             f32 curve;
             f32 newCurve;
@@ -3964,7 +3964,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
 tilt_check : {
     f32 tiltX, tiltY;
 
-    if (((PlayerRecord *) ctx)[M2C_FIELD(ctx, u8 *, 0xE)].controlScheme == 1) {
+    if (((LevelData *) ctx)->playerStates[M2C_FIELD(ctx, u8 *, 0xE)].controlScheme == 1) {
         tiltX = pad->prevStickX;
         tiltY = pad->prevStickY;
     } else {
@@ -4355,7 +4355,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             M2C_FIELD(arg0, s8 *, 0x778) = 6;
             M2C_FIELD(arg0, f32 *, 0x8604) = (f32) 0.0f;
             if (M2C_FIELD(arg0, s32 *, 4) & 0x20) {
-                Actor *dst = lv->players[lv->activePlayer].field0x24;
+                Actor *dst = lv->playerStates[lv->activePlayer].actor;
 
                 dst->pos = M2C_FIELD(arg0, Vec *, 0x780);
                 dst->rot[0] = M2C_FIELD(arg0, Vec *, 0x78C);
