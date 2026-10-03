@@ -683,7 +683,7 @@ void ExitJpTitleState(void) {
 /**
  * @note Address: 0x80082D30
  * @note Size: 0x19C
- * @note Match: 90.63% (fuzzy)
+ * @note Match: 90.68% (fuzzy)
  *
  * Init handler for game state 12 (the JP title screen) - allocates+zeroes a
  * 0x38-byte context (Z_Malloc, stored to g_jpTitleState, freed by
@@ -736,7 +736,7 @@ void InitJpTitleState(void) {
     }
     blob->asset = asset;
 
-    SetIndirectWord(&g_padRumbleChannels->enabled, g_currentSaveSlot->flags >> 1 & 1);
+    SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
 
     {
         AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};

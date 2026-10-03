@@ -25,7 +25,7 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 85.20% (fuzzy)
+ * @note Match: 86.98% (fuzzy)
  *
  * Per-frame state machine for the actor kind game/InitActorCode29.c's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/
@@ -158,7 +158,7 @@ void TickActorCode26(void *a, Actor *self) {
         u8 *ownerExtra = (u8 *) owner->extraData;
 
         *(s32 *) (ownerExtra + 0xc0) = 0;
-        *(u32 *) ownerExtra &= ~3U;
+        *(u32 *) ownerExtra &= ~0x40000000;
         owner->flags |= 4;
         *(u16 *) (extra + 0x26) = 0;
         *(f32 *) (extra + 0x20) = 0.0f;
@@ -175,7 +175,7 @@ void TickActorCode26(void *a, Actor *self) {
                 if ((*(Actor **) (extra + 0x50))->flags & 0x800000) {
                     StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 2);
                 }
-                *(u32 *) ownerExtra &= ~3U;
+                *(u32 *) ownerExtra &= ~0x40000000;
                 *(s32 *) (ownerExtra + 0xc0) = 5;
                 extra[0x24] = 3;
             }
@@ -190,8 +190,8 @@ void TickActorCode26(void *a, Actor *self) {
             Actor *owner = *(Actor **) (extra + 0x50);
             u8 *ownerExtra = (u8 *) owner->extraData;
 
-            *(s32 *) (ownerExtra + 0xc0) = 1;
-            *(u32 *) ownerExtra &= ~3U;
+            *(s32 *) (ownerExtra + 0xc0) = 0;
+            *(u32 *) ownerExtra &= ~0x40000000;
             extra[0x24] = 1;
         }
         break;
@@ -207,7 +207,7 @@ void TickActorCode26(void *a, Actor *self) {
 
         if (msb != 0) {
             *(f32 *) (extra + 0x20) = 0.0f;
-            *(u32 *) ownerExtra &= ~3U;
+            *(u32 *) ownerExtra &= ~0x40000000;
             *(s32 *) (ownerExtra + 0xc0) = 0;
             extra[0x24] = 0;
         } else if (g_levelData->player == NULL) {
@@ -215,7 +215,7 @@ void TickActorCode26(void *a, Actor *self) {
         } else {
             SwitchAnimChannel(owner, 0);
             *(f32 *) (extra + 0x20) = 0.0f;
-            *(u32 *) ownerExtra &= ~3U;
+            *(u32 *) ownerExtra &= ~0x40000000;
             extra[0x24] = 0;
         }
         break;
@@ -230,7 +230,7 @@ void TickActorCode26(void *a, Actor *self) {
 /**
  * @note Address: 0x800672D8
  * @note Size: 0x23C
- * @note Match: 81.45% (fuzzy)
+ * @note Match: 82.19% (fuzzy)
  *
  * Only caller is this file's own `TickActorCode26`'s state-3 case (tail
  * call, `TickActorCode26Charge(a, self, extra)`); `a`/`self` (the first 2 params)
@@ -259,8 +259,8 @@ void TickActorCode26(void *a, Actor *self) {
  * `0x20000000` is clear, then forwards event 5 (flags-bit-`0x100`
  * gated), plays SFX `0x160`, sets `extra->0x26` bit `0x4`, plays SFX
  * `0xeb`; at `>=1000` (bit `0x1`) - forwards event 3, sets the bit; at
- * `>=2000` (bit `0x2`) - forwards event 4, sets the bit. Returns 0 in
- * every path (return value unused by the only caller).
+ * `>=2000` (bit `0x2`) - forwards event 4, sets the bit. Returns 1 when
+ * it launched the target and 0 otherwise (the only caller ignores it).
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
@@ -268,7 +268,7 @@ void TickActorCode26(void *a, Actor *self) {
  * beyond the confirmed `Actor.extraData` field are unconfirmed - kept
  * as raw offsets, same bar as this file's own sibling `TickActorCode26`.
  */
-void TickActorCode26Charge(void *a, Actor *self, void *extra) {
+s32 TickActorCode26Charge(void *a, Actor *self, void *extra) {
     u8 *rec = (u8 *) extra;
     Actor *target = *(Actor **) (rec + 0x1c);
     Actor *owner = *(Actor **) (rec + 0x50);
@@ -292,7 +292,7 @@ void TickActorCode26Charge(void *a, Actor *self, void *extra) {
         owner->flags &= ~4;
         rec[0x24] = 4;
         g_levelData->flags &= ~0xCU;
-        return;
+        return 1;
     }
 
     if (*(u32 *) (ownerExtra + 0xb8) >= 3000 && !(*(u16 *) (rec + 0x26) & 0x4)) {
@@ -328,4 +328,5 @@ void TickActorCode26Charge(void *a, Actor *self, void *extra) {
         }
         *(u16 *) (rec + 0x26) |= 0x2;
     }
+    return 0;
 }

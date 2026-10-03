@@ -517,7 +517,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 98.34% (fuzzy)
+ * @note Match: 98.72% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */
@@ -606,7 +606,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
         FlushChannelState();
 
-        tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFF0000;
+        tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFFFF00;
         if (!(g_levelTransitionParams.flags & 1)) {
             DrawColoredQuad(&g_characterSelectRects[0], 1, (u32) -1);
             DrawColoredQuad(&g_characterSelectRects[3], 1, tint);
