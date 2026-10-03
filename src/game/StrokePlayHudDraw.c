@@ -346,8 +346,8 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
         EnableBlendingB();
         BindTextTexture(textureId);
-        top = y - 6.5f;
         left = pos.x - 55.0f;
+        top = y - 6.5f;
         SetTevPresetB(1);
         if (highlighted) {
             s32 topInt = (s32) top;

@@ -1536,694 +1536,195 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     return result;
 }
 
-/* Deferred code generation emits this file's functions in reverse
- * definition order: PrepareSaveCardFile is inlined into
- * BuildOrRepairSaveRecord and its out-of-line copy follows it. */
+/* Deferred code generation emits the functions below in reverse definition
+ * order, so they are defined from the highest address down (and their
+ * literals pool in that emitted order). PrepareSaveCardFile is the one
+ * exception: it is inlined into BuildOrRepairSaveRecord, so it is defined
+ * first, and its out-of-line copy follows it. */
 #pragma defer_codegen on
 #pragma inline_depth(5)
 
 /**
- * @note Address: 0x8009E6C8
- * @note Size: 0x1A0
+ * @note Address: 0x8009F668
+ * @note Size: 0x2E8
+ * @note Match: 99.57% (fuzzy)
  *
- * Builds the Memory Card save file: fills `state->cardStat` (file name
- * "RibbitKing", length, comment at file offset 0, RGB5A3 banner and a
- * 4-frame RGB5A3 icon looping at middle speed), stamps the active language
- * and a fresh CRC-32 into g_saveDataBuffer, then assembles the file image
- * in `state->cardFile`: this language's comment, the banner/icon images, and
- * the save data. Called by SaveSlotPhaseWriteSaveFile, and inlined into
- * BuildOrRepairSaveRecord, before each writes the file.
+ * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
+ * game/GameStates.c's own dispatch table. Allocates the state's own
+ * 0x2E39E0-byte blob via `Z_Malloc`, zeroes its first 0x2DF9E0
+ * bytes via `memset` (leaving the trailing ~0x4A00 bytes, including the
+ * save-record scratch area `BuildOrRepairSaveRecord.c`/`ValidateSaveRecordMagicChecksum.c` already
+ * established, uninitialized on purpose), and stores it into the
+ * shared `g_saveSlotSelectState` pointer. Runs the cluster's shared per-screen
+ * setup (`ResetScene`/`ResetFontAtlases`/2 confirmed-0-arg
+ * calls `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
+ * game/ExitSaveScreenState.c), creates a typewriter message box into
+ * `state->typewriter` via `CreateTypewriterText(0x100)` (same allocator
+ * game/WaitAndFadeSaveScreenTransition.c's cluster siblings use elsewhere), then
+ * synchronously streams `savetex.cat` (`g_stateAssetTable[7]`'s own
+ * neighboring `.sdata:0x8029BC50`-family texture-catalog slot, NOT
+ * `g_stateAssetTable` itself - see kero_save_screen_bathroom_easter_egg
+ * memory for the full trace of why `g_stateAssetTable[7]`'s own
+ * `save.db` slot is computed here but passed to `LoadStateScene` which
+ * provably never reads it) via `LoadDvdAssetEntry`, binding each of the
+ * loaded sub-asset's own `[start,end)` byte ranges into a
+ * `state->textures[i]` via
+ * `FlushTextureCacheEntry` (4-arg local shape, same
+ * convention as game/FrontEndEntry.c/game/ResultsState.c) and
+ * stashing the raw loaded buffer into `state->dvdAssetList`.
+ *
+ * Allocates the shared hint/message widget via `AllocWidgetRecord(0x20, 0xE0,
+ * 0x14, 8)` into `state->widget`, and if that succeeds, sets up its
+ * flags, text offsets and color, flushes it via `SetWidgetRecordCellSize`, widens
+ * `boxWidth` by 0xA, and sets flags bit 0x4 (the "message hidden" flag
+ * every sibling dispatch handler in this cluster toggles).
+ *
+ * Sets `state->fileLength` to `0x4000`, starts the card worker thread on
+ * `state->workerStack`, builds the save code's CRC-32 table in
+ * `state->crcTable` with `MakeCrc32Table`, sets `state->newSaveFile`, and
+ * allocates the save screen's movie (`state->movie`) via `CreateMovie`. If that
+ * succeeds, sizes it full screen, then opens movie 22 from g_moviePaths
+ * (from memory, looping) and plays it. Finally clears `scene->unk44->unk14` (the
+ * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState.c` already
+ * established) back to 0.
+ *
+ * Starts the fade-IN (opposite direction of `WaitAndFadeSaveScreenTransition.c`'s own
+ * fade-OUT): `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1,
+ * {0,0,0,1.0f}, {0,0,0,0}, ...)`, sets `g_screenFadeOverlay.flags |= 1`, flushes it via
+ * `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1)`, clears `g_fadeState[0]`,
+ * and calls `SetAmbientSoundChannel(0, 6)` (the save screen's own
+ * ambient loop channel - same helper game/ExitSaveScreenState.c's
+ * own `SetAmbientSoundChannel(0, 0)` mutes on exit). Sets
+ * `g_frameTimeNeedsReset` to 1.
+ *
+ * NonMatching: register numbering only (`scene` and `state` swap r30/r31,
+ * and the sub-asset copy loop's cursors are numbered differently).
  */
-void PrepareSaveCardFile(SaveSlotSelectState *state) {
-    memset(&state->cardStat, 0, sizeof(CARDStat));
-    strcpy(state->cardStat.fileName, "RibbitKing");
-    state->cardStat.length = state->fileLength;
-    CARDSetCommentAddress(&state->cardStat, 0);
-    CARDSetIconAddress(&state->cardStat, SAVE_CARD_FILE_ICON_ADDR);
-    CARDSetBannerFormat(&state->cardStat, CARD_STAT_BANNER_RGB5A3);
-    CARDSetIconFormat(&state->cardStat, 0, CARD_STAT_ICON_RGB5A3);
-    CARDSetIconFormat(&state->cardStat, 1, CARD_STAT_ICON_RGB5A3);
-    CARDSetIconFormat(&state->cardStat, 2, CARD_STAT_ICON_RGB5A3);
-    CARDSetIconFormat(&state->cardStat, 3, CARD_STAT_ICON_RGB5A3);
-    CARDSetIconSpeed(&state->cardStat, 0, CARD_STAT_SPEED_MIDDLE);
-    CARDSetIconSpeed(&state->cardStat, 1, CARD_STAT_SPEED_MIDDLE);
-    CARDSetIconSpeed(&state->cardStat, 2, CARD_STAT_SPEED_MIDDLE);
-    CARDSetIconSpeed(&state->cardStat, 3, CARD_STAT_SPEED_MIDDLE);
-    CARDSetIconSpeed(&state->cardStat, 4, CARD_STAT_SPEED_END);
-    CARDSetIconAnim(&state->cardStat, CARD_STAT_ANIM_LOOP);
+void InitSaveScreenState(void) {
+    SaveSlotSelectState *state;
+    Scene *scene = g_scene;
+    void *buffer;
+    s32 sizeOut;
 
-    g_saveDataBuffer.language = g_gameSettings.language;
-    g_saveDataBuffer.crc = Crc32(state->crcTable, 0, (u8 *) &g_saveDataBuffer.saveId, sizeof(SaveDataBuffer) - 4);
+    g_resetHandled = FALSE;
+    state = Z_Malloc(0x2E39E0);
+    g_saveSlotSelectState = state;
+    if (state != NULL) {
+        void *actor;
 
-    memset(&state->cardFile, 0, state->fileLength);
-    memcpy(state->cardFile.comment, g_saveFileComments[GetLanguage()], 0x40);
-    memcpy((u8 *) &state->cardFile + offsetof(SaveCardFile, bannerIcons), g_saveBannerIcons, sizeof(state->cardFile.bannerIcons));
-    memcpy(state->cardFile.saveData, &g_saveDataBuffer, sizeof(SaveDataBuffer));
-}
+        memset(state, 0, 0x2DF9E0);
+        ResetScene(scene);
+        ResetFontAtlases();
+        FreeAllWidgetRecords();
+        ReleaseAllPadTriggerPopupRecords();
+        state->typewriter = CreateTypewriterText(0x100);
 
-/**
- * @note Address: 0x8009E46C
- * @note Size: 0x25C
- *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
- * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 11 of its own
- * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
- * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
- * signature consistency with sibling entries per
- * kero_dispatch_table_signature_consistency).
- *
- * One-time init (guarded by `subStep`): clears `prevMessageKind`, sets
- * `messageKind` to 0x10, builds the save file with PrepareSaveCardFile (inlined here; the
- * checksummed g_saveDataBuffer snapshot it writes into the file is what
- * game/ValidateSaveRecordMagicChecksum.c later verifies), sets
- * `g_resetHandled` and starts the card write with SubmitCardWriteByNameJob.
- *
- * Every tick: dispatches on `GetCardWorkerResult()`'s result. Result 0
- * clears `messageKind` and `g_resetHandled`, sets `saveResult` to 1 and
- * returns 0. Result -3 clears `g_resetHandled`, sets `messageKind` to 1,
- * returns 0xC. Result -1 returns -1 unchanged. Anything else clears
- * `g_resetHandled`, sets `saveResult` to 2 and `messageKind` to 0xB,
- * returns 0xC.
- */
-s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 result;
+        SetDvdReadMode(1);
+        LoadStateScene(scene, &g_stateAssetTable[7], FALSE, NULL);
 
-    if (state->subStep == 0) {
-        state->prevMessageKind = 0;
-        state->messageKind = 0x10;
-        PrepareSaveCardFile(state);
+        buffer = LoadDvdAssetEntry(&g_saveTexCatPath, &sizeOut);
+        if (buffer != NULL) {
+            s32 count = *(s32 *) buffer;
+            s32 i;
 
-        g_resetHandled = TRUE;
-        SubmitCardWriteByNameJob(0, &state->cardStat, &state->cardFile);
-        state->subStep = 1;
-    }
+            for (i = 0; i < count; i++) {
+                u32 start = *(u32 *) ((u8 *) buffer + 4 + i * 4);
+                u32 end = *(u32 *) ((u8 *) buffer + 8 + i * 4);
 
-    result = GetCardWorkerResult();
-    switch (result) {
-    case 0:
-        state->messageKind = 0;
-        g_resetHandled = FALSE;
-        state->saveResult = 1;
-        return 0;
-
-    case -3:
-        g_resetHandled = FALSE;
-        state->messageKind = 1;
-        return 0xC;
-
-    default:
-        g_resetHandled = FALSE;
-        state->saveResult = 2;
-        state->messageKind = 0xB;
-        return 0xC;
-
-    case -1:
-        return -1;
-    }
-}
-
-/**
- * @note Address: 0x8009E868
- * @note Size: 0x104
- * @note Match: 100% (fuzzy)
- *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
- * entry 8 of its own 15-entry `g_saveScreenStateHandlers`
- * function-pointer dispatch table (indexed by `state->phase`, called
- * `(state, pad, dt)` - `pad`/`dt` unused here).
- *
- * One-time init (guarded by the byte flag at `state->subStep`): calls
- * `ShowSaveScreenMessage(state, 0x11)`, opens/starts something via
- * `OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0)` caching its handle into `state->popup`.
- *
- * Every tick: polls `ProbeCardStatus(state, 0)` - result 3 also sets
- * `state->messageKind` to 1; results 2/3/anything>=4/negative all set the
- * return value to 1, results 0/1 leave it at -1. If still -1,
- * additionally polls `GetPadTriggerPopupResult(state->popup, &result)`: a nonzero
- * poll result with a zero `result` sets the return value to 0xB, a
- * nonzero `result` sets it to 0 and clears `state->saveResult`. Once the
- * return value is no longer -1, sets bit 0x4 on `state->widget`'s
- * flags, closes the handle via `ReleasePadTriggerPopupRecord(state->popup)`,
- * and clears `state->popup`.
- */
-s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 result;
-    s32 pollResult;
-
-    result = -1;
-
-    if (state->subStep == 0) {
-        ShowSaveScreenMessage(state, 0x11);
-        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0);
-        state->subStep = 1;
-    }
-
-    switch (ProbeCardStatus(state, 0)) {
-    case 0:
-    case 1:
-        break;
-
-    case 3:
-        state->messageKind = 1;
-        /* fallthrough */
-    default:
-        result = 1;
-        break;
-    }
-
-    if (result == -1 && GetPadTriggerPopupResult(state->popup, &pollResult) != 0) {
-        if (pollResult == 0) {
-            result = 0xB;
-        } else {
-            result = 0;
-            state->saveResult = 0;
-        }
-    }
-
-    if (result != -1) {
-        state->widget->flags |= 4;
-        ReleasePadTriggerPopupRecord(state->popup);
-        state->popup = NULL;
-    }
-
-    return result;
-}
-
-/**
- * @note Address: 0x8009E96C
- * @note Size: 0x248
- * @note Match: 100.00% (fuzzy)
- *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
- * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 7 of its own
- * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
- * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
- * signature consistency with sibling entries per
- * kero_dispatch_table_signature_consistency).
- *
- * One-time init (guarded by the byte flag at `state->subStep`): scans up to
- * `state->recordCount` entries of `state->records` looking for one whose
- * file name equals "RibbitKing" via
- * strcmp; if none match (loop runs out), returns 8 immediately without
- * setting the init flag (so the NEXT tick retries the same scan - the flag
- * is only latched once a match is found). On a match, calls
- * `SubmitCardReadByIdJob(0, record->fileNo, &state->cardFile)` for the matched
- * record and latches `state->subStep`.
- *
- * Every tick: dispatches on `GetCardWorkerResult()`'s result to pick the
- * next sub-state (`state->messageKind`) and a return status code, the same table
- * shape every sibling handler in this cluster uses - EXCEPT case 0, which
- * here does real extra work instead of just falling through: compares
- * `state->fileLength` against `GetConfigField0x44()`, and if they match,
- * runs a checksum check (`Crc32(state->crcTable, 0, saveData + 4, 0x414)`
- * against the checksum word stored at the start of the read file's
- * `cardFile.saveData`) gated behind
- * `GetConfigField0x38()`/`GetConfigFieldRatio0x34Over0x3C()`
- * threshold checks, then cross-checks the read save data's +4 word and +8
- * u64 against `g_saveDataBuffer`'s same header fields (return 0xE on
- * mismatch, 8 on match). If `state->fileLength` does NOT match
- * `GetConfigField0x44()`, returns a real branchless
- * `(g_saveDataBuffer[0x13] != 0) ? 8 : 9` (the exact `neg|or,srawi,+9` bit
- * trick retail uses, reproduced verbatim to match its real codegen).
- *
- * The buffer's +8..+0xF header is one u64, compared whole. The save data
- * is raw bytes (g_saveDataBuffer's image), so its header words are read
- * through casts, as g_saveDataBuffer's are.
- */
-s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 result;
-    s32 index;
-
-    if (state->subStep == 0) {
-        index = 0;
-        while (index < state->recordCount) {
-            if (strcmp(state->records[index].stat.fileName, "RibbitKing") == 0) {
-                break;
+                FlushTextureCacheEntry(
+                    &state->textures[i],
+                    (u8 *) buffer + start,
+                    end - start,
+                    0x530);
             }
-            index += 1;
+        }
+        state->dvdAssetList = buffer;
+        SetSyncDvdRead();
+
+        state->widget = AllocWidgetRecord(0x20, 0xE0, 0x14, 8);
+        if (state->widget != NULL) {
+            state->widget->flags &= ~0x2000;
+            state->widget->flags |= 0x8400;
+            SetWidgetTextOrigin(state->widget, 0x14, 0x10);
+            state->widget->color = 0xC8FF;
+            SetWidgetRecordCellSize(state->widget, 0xA, 0x16);
+            state->widget->boxWidth += 0xA;
+            state->widget->flags |= 4;
         }
 
-        if (index >= state->recordCount) {
-            return 8;
-        }
-
-        SubmitCardReadByIdJob(0, state->records[index].fileNo, &state->cardFile);
-        state->subStep = 1;
-    }
-
-    result = GetCardWorkerResult();
-    switch (result) {
-    case 0:
-        if (state->fileLength == GetConfigField0x44()) {
-            u8 *saveData = state->cardFile.saveData;
-
-            if (*(u32 *) saveData == Crc32(state->crcTable, 0, saveData + 4, 0x414)) {
-                if (GetConfigField0x38() < 1) {
-                    state->messageKind = 6;
-                    return 0xC;
-                }
-                if (GetConfigFieldRatio0x34Over0x3C() < 2) {
-                    state->messageKind = 7;
-                    return 0xC;
-                }
-                if (g_saveDataBuffer.saveId != *(u32 *) (saveData + 4) ||
-                    g_saveDataBuffer.createdTime != *(u64 *) (saveData + 8)) {
-                    return 0xE;
-                }
-                return 8;
-            }
-            state->messageKind = 3;
-            return 9;
-        }
-        return ((s32) (-(s32) g_saveDataBuffer.isNewFile | g_saveDataBuffer.isNewFile) >> 0x1F) + 9;
-
-    case -4:
-        return 8;
-
-    case -13:
-    case -6:
-        return 0xA;
-
-    case -3:
-        state->messageKind = 1;
-        return 1;
-
-    case -2:
-        state->messageKind = 5;
-        return 0xC;
-
-    case -5:
-    case -128:
-        state->messageKind = 4;
-        return 0xC;
-
-    default:
-        return 1;
-
-    case -1:
-        return -1;
-    }
-}
-
-/**
- * @note Address: 0x8009EBB4
- * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
- *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
- * entry 6 of its own 15-entry `g_saveScreenStateHandlers`
- * function-pointer dispatch table (indexed by `state->phase`, called
- * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
- * by the byte flag at `state->subStep`) calls
- * `SubmitCardScanRecordsJob(0, state+0x520)`, then every tick
- * dispatches on `GetCardWorkerResult()`'s result to pick the next
- * sub-state (`state->messageKind`) and a return status code.
- */
-s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 result;
-    s32 cfg64;
-
-    if (state->subStep == 0) {
-        SubmitCardScanRecordsJob(0, state->records);
-        state->subStep = 1;
-    }
-
-    result = GetCardWorkerResult();
-    switch (result) {
-    case -3:
-        state->messageKind = 1;
-    default:
-        return 1;
-
-    case 0:
-        cfg64 = GetConfigField0x64();
-        if (cfg64 > 0) {
-            state->recordCount = cfg64;
-            return 7;
-        }
-        if (GetConfigField0x38() >= 2) {
-            if (GetConfigFieldRatio0x34Over0x3C() >= 4) {
-                return 8;
-            }
-            state->messageKind = 7;
-            return 0xC;
-        }
-        state->messageKind = 6;
-        return 0xC;
-
-    case -1:
-        return -1;
-    }
-}
-
-/**
- * @note Address: 0x8009EC90
- * @note Size: 0xF8
- * @note Match: 100% (fuzzy)
- *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
- * entry 5 of its own 15-entry `g_saveScreenStateHandlers`
- * function-pointer dispatch table (indexed by `state->phase`, called
- * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
- * by the byte flag at `state->subStep`) calls
- * `SubmitCardMountJob(0, state+0x2D49E0)` to mount the memory card
- * into a work area embedded in this save-screen state, then every tick
- * dispatches on `GetCardWorkerResult()`'s result (the mount job's
- * own cached CARD_RESULT_* completion code) to pick the next sub-state
- * (`state->messageKind`, or `state->cardMounted` for the 0 case) and a return
- * status code.
- */
-s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 result;
-
-    if (state->subStep == 0) {
-        SubmitCardMountJob(0, state->workArea);
-        state->subStep = 1;
-    }
-
-    result = GetCardWorkerResult();
-    switch (result) {
-    case 0:
-        state->cardMounted = 1;
-        return 6;
-
-    case -13:
-    case -6:
-        state->messageKind = 2;
-        return 0xA;
-
-    case -3:
-        state->messageKind = 1;
-        return 0xC;
-
-    case -2:
-        state->messageKind = 5;
-        return 0xC;
-
-    case -5:
-    case -128:
-        state->messageKind = 4;
-        return 0xC;
-
-    default:
-        return -1;
-    }
-}
-
-/**
- * @note Address: 0x8009ED88
- * @note Size: 0xE4
- * @note Match: 100% (fuzzy)
- *
- * One-time-init clears `recordCount`, `unk69` and `cardStatus` (guarded
- * by `subStep`). If `pad->trg` has
- * bit 0x200 set, plays UI sound 0x17B, clears `saveResult`, and
- * returns 0 early. Otherwise calls ProbeCardStatus(state, 0); if the result
- * differs from the cached `cardStatus`, updates it and (for result
- * 1/2/3 only) sets `messageKind` to 0/5/1 respectively, returning
- * 5 only for the result==1 case (else -1). `result` must stay
- * declared/initialized before `b` to match retail's register assignment.
- */
-s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 result = -1;
-    s32 newState;
-
-    if (state->subStep == 0) {
-        state->recordCount = 0;
-        state->unk69 = 0;
-        state->cardStatus = 0;
-        state->subStep = 1;
-    }
-    if (pad->trg & PAD_BUTTON_B) {
-        PlayUISound(0x17b);
-        state->saveResult = 0;
-        return 0;
-    }
-    newState = ProbeCardStatus(state, 0);
-    if (state->cardStatus != newState) {
-        state->cardStatus = (u8) newState;
-        switch (newState) {
-        case 1:
-            result = 5;
-            state->messageKind = 0;
-            break;
-        case 3:
-            state->messageKind = 1;
-            break;
-        case 2:
-            state->messageKind = 5;
-            break;
-        }
-    }
-    return result;
-}
-
-/**
- * @note Address: 0x8009EE6C
- * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
- *
- * First-time init of a state block (`subStep` guard): resets
- * several flag/counter bytes and clears bits 16..19 of `flags`, then
- * (if `cardMounted` is set) calls SubmitCardUnmountJob(0). Afterward,
- * if `cardMounted` is still set, reads GetCardWorkerResult() and
- * either clears `cardMounted` (result in [-1,1)) or calls
- * SubmitCardUnmountJob(0) again (result outside that range, or
- * == -3) - result == -1 does neither. Returns -1 if `cardMounted` is set,
- * else 2.
- */
-s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 temp_r3;
-    s32 var_r3;
-
-    if (state->subStep == 0) {
-        state->flags &= 0xFFF0FFFF;
-        state->recordCount = 0;
-        state->unk69 = 0;
-        state->cardStatus = 0;
-        state->cursor = 0;
+        state->fileLength = 0x4000;
+        StartCardWorkerThread(state->workerStack + sizeof(state->workerStack), sizeof(state->workerStack), 0x12);
+        MakeCrc32Table(state->crcTable);
         state->newSaveFile = 1;
-        state->unk6E = 1;
-        state->savedSlotCount = 0;
-        state->messageKind = 0;
-        if (state->cardMounted != 0) {
-            SubmitCardUnmountJob(0);
-        }
-        state->subStep = 1;
-    }
-    if (state->cardMounted != 0) {
-        temp_r3 = GetCardWorkerResult();
-        if (temp_r3 != -1) {
-            if (temp_r3 < -1) {
-                if (temp_r3 == -3) {
-                    goto block_10;
-                }
-                goto block_11;
+
+        state->movie = CreateMovie();
+        if (state->movie != NULL) {
+            SetMovieDrawRect(state->movie, 0, 0, 0x280, 0x1E0);
+            SetDvdReadMode(1);
+            if (OpenMovie(state->movie, &g_moviePaths[22], TRUE, TRUE)) {
+                PlayMovie(state->movie);
             }
-            if (temp_r3 < 1) {
-block_10:
-                state->cardMounted = 0;
-            } else {
-block_11:
-                SubmitCardUnmountJob(0);
-            }
+            SetSyncDvdRead();
         }
+
+        actor = scene->eventRecords;
+        *(s32 *) ((u8 *) actor + 0x14) = 0;
     }
-    var_r3 = 2;
-    if (state->cardMounted != 0) {
-        var_r3 = -1;
-    }
-    return var_r3;
-}
 
-/* SubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
- * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
- * full card-worker-thread cluster): unmount channel 0's memory card and
- * tell the background card-job worker thread to exit. Reused verbatim
- * at every other g_screenFadeOverlay-completion site in the project
- * (game/GameBoot.c, game/InitConfigDependentState.c,
- * game/SaveSlotPhaseInit.c, game/ReprobeCardAfterUnmount.c) - a generic shared "leaving
- * a card-using screen" cleanup pair, not something specific to Movie
- * state. */
-
-/**
- * @note Address: 0x8009EF48
- * @note Size: 0x1A4
- *
- * Save screen phases 3 and 4: fades to black (alpha 0 to 1), unmounting the memory card if it is
- * mounted (otherwise just stopping the card worker) and waiting for that
- * job. Once the fade is done and the card worker is idle it leaves the
- * save screen: to state 0 if the scripts' dialogue answer was yes, else
- * back to the previous state. `pad` and `dt` are unused.
- */
-s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    ActorEventRecordManager *events = g_scene->eventRecords;
-
-    if (state->subStep == 0) {
+    {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = kSaveScreenFadeColorStart;
-        colorEnd.c = kSaveScreenFadeColorEnd;
+        colorStart.c = kSaveScreenFadeInColorStart;
+        colorEnd.c = kSaveScreenFadeInColorEnd;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
-        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-
-        if (state->cardMounted != 0) {
-            SubmitCardUnmountJob(0);
-        } else {
-            StopCardWorkerThread(0);
-        }
-
-        state->subStep = 1;
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
-
-    if (state->cardMounted != 0) {
-        if (GetCardWorkerResult() == 0) {
-            state->cardMounted = 0;
-            StopCardWorkerThread(0);
-        } else {
-            return -1;
-        }
-    }
-
-    if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration && GetCardWorkerResult() == 0) {
-        if (events->dialogChoice != 1) {
-            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-            g_nextGameStateIndex = g_prevGameStateIndex;
-        } else {
-            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-            g_nextGameStateIndex = 0;
-        }
-    }
-
-    return -1;
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+    g_fadeState.phase = 0;
+    SetAmbientSoundChannel(0, 6);
+    g_frameTimeNeedsReset = 1;
 }
 
 /**
- * @note Address: 0x8009F0EC
- * @note Size: 0x240
+ * @note Address: 0x8009F5CC
+ * @note Size: 0x9C
+ * @note Match: 100% (fuzzy)
  *
- * Save screen phase 0: runs the save dialogue with the event scripts.
- * The first frame hides the widget, drops any popup, starts the dialogue
- * at step 10 with the save result (after another phase) or at step 0,
- * and unmounts the memory card if mounted; the unmount is retried until
- * the card worker reports done (0) or no card (-3).
- *
- * By dialogStep: 0 and 2 put the cursor on yes and no; 1 and 3 ask yes
- * or no (up/down moves, A answers with the cursor, B cancels with -1)
- * and advance the step; 5 and 6 go to phases 3 and 4; 10 shows the save
- * result; 20 counts the save (the 50th unlocks King Hippity-Hop,
- * UnlockBottleCap 0x29) and returns phase 1.
- *
- * NonMatching: the code matches, but its jump table belongs to the save
- * screen TU's .data (0x80172BC0 onward, with g_saveScreenStateHandlers),
- * which a unit on its own can't reach at the 4-aligned 0x80172CCC.
+ * GAME_STATE_SAVE_SCREEN (10)'s real exit handler: mutes the ambient
+ * sound channel; conditionally releases the state's widget
+ * via FreeRecordHeapBuffers and its movie via DestroyMovie;
+ * conditionally frees its dvdAssetList via Z_Free
+ * (clearing it); calls DestroyTypewriterText(state->typewriter) then
+ * FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg); resets the scene;
+ * frees the whole state blob via Z_Free; clears the state
+ * pointer.
  */
-s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    ActorEventRecordManager *events = g_scene->eventRecords;
-    u32 bits;
-
-    if (state->subStep == 0) {
-        state->widget->flags |= 4;
-
-        if (state->popup != NULL) {
-            ReleasePadTriggerPopupRecord(state->popup);
-            state->popup = NULL;
-        }
-
-        if (state->prevPhase != 0) {
-            events->dialogStep = 0xA;
-            events->dialogChoice = state->saveResult;
-        } else {
-            events->dialogStep = 0;
-        }
-
-        if (state->cardMounted != 0) {
-            SubmitCardUnmountJob(0);
-        }
-
-        state->subStep += 1;
+void ExitSaveScreenState(void) {
+    SetAmbientSoundChannel(0, 0);
+    if (g_saveSlotSelectState->widget != NULL) {
+        FreeRecordHeapBuffers(g_saveSlotSelectState->widget);
     }
-
-    if (state->cardMounted != 0) {
-        switch (GetCardWorkerResult()) {
-        case -1:
-            break;
-        case -3:
-        case 0:
-            state->cardMounted = 0;
-            break;
-        default:
-            SubmitCardUnmountJob(0);
-            break;
-        }
+    if (g_saveSlotSelectState->movie != NULL) {
+        DestroyMovie(g_saveSlotSelectState->movie);
     }
-
-    switch (events->dialogStep) {
-    case 0:
-        state->cursor = 0;
-        break;
-
-    case 1:
-    case 3:
-        state->flags |= 1;
-
-        if ((pad->trg & (PAD_BUTTON_DOWN | PAD_BUTTON_UP | PAD_SYNTH_SUBSTICK_UP |
-                PAD_SYNTH_SUBSTICK_DOWN | PAD_SYNTH_STICK_UP | PAD_SYNTH_STICK_DOWN)) != 0) {
-            state->cursor ^= 1;
-            PlayUISound(0x177);
-        }
-
-        bits = pad->trg;
-        if (bits & (PAD_BUTTON_B | PAD_BUTTON_A)) {
-            if (bits & PAD_BUTTON_B) {
-                PlayUISound(0x17B);
-                events->dialogChoice = -1;
-            } else if (bits & PAD_BUTTON_A) {
-                events->dialogChoice = (state->cursor == 0);
-                PlayUISound(0x178);
-            }
-            events->dialogStep += 1;
-            state->flags &= ~1;
-        }
-        break;
-
-    case 2:
-        state->cursor = 1;
-        break;
-
-    case 5:
-        return 3;
-
-    case 6:
-        return 4;
-
-    case 10:
-        state->cursor = (state->saveResult == 1);
-        break;
-
-    case 20:
-        if (g_currentSaveSlot->saveCount < 50 && ++g_currentSaveSlot->saveCount >= 50) {
-            UnlockBottleCap(0x29);
-        }
-        state->saveResult = 0;
-        return 1;
-
-    default:
-        break;
+    if (g_saveSlotSelectState->dvdAssetList != NULL) {
+        Z_Free(g_saveSlotSelectState->dvdAssetList);
+        g_saveSlotSelectState->dvdAssetList = NULL;
     }
-
-    return -1;
+    DestroyTypewriterText(g_saveSlotSelectState->typewriter);
+    FreeAllWidgetRecords();
+    ReleaseAllPadTriggerPopupRecords();
+    ResetScene(g_scene);
+    Z_Free(g_saveSlotSelectState);
+    g_saveSlotSelectState = NULL;
 }
 
-/* Real 1-arg signature confirmed via this call site (called once per
- * elapsed-frame loop iteration with just `state`, return value unused) -
- * not yet independently landed; size 0x2C4 suggests real per-frame movie
- * UI/text-crawl work, not confirmed further. */
+/* Real .data object, size 0x80 (32 pointers) - see game/GetGlobalStateField.c's
+ * own extern comment for the real definition (game/sweep_data/sweep_data_80167448.c's
+ * `void *g_moviePaths[32] = {...}`), the movie file names. Index 22 is
+ * the save screen's movie. */
 
 /**
  * @note Address: 0x8009F32C
@@ -2398,183 +1899,684 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
  * the identical reason; that file needs the same correction. */
 
 /**
- * @note Address: 0x8009F5CC
- * @note Size: 0x9C
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x8009F0EC
+ * @note Size: 0x240
  *
- * GAME_STATE_SAVE_SCREEN (10)'s real exit handler: mutes the ambient
- * sound channel; conditionally releases the state's widget
- * via FreeRecordHeapBuffers and its movie via DestroyMovie;
- * conditionally frees its dvdAssetList via Z_Free
- * (clearing it); calls DestroyTypewriterText(state->typewriter) then
- * FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg); resets the scene;
- * frees the whole state blob via Z_Free; clears the state
- * pointer.
+ * Save screen phase 0: runs the save dialogue with the event scripts.
+ * The first frame hides the widget, drops any popup, starts the dialogue
+ * at step 10 with the save result (after another phase) or at step 0,
+ * and unmounts the memory card if mounted; the unmount is retried until
+ * the card worker reports done (0) or no card (-3).
+ *
+ * By dialogStep: 0 and 2 put the cursor on yes and no; 1 and 3 ask yes
+ * or no (up/down moves, A answers with the cursor, B cancels with -1)
+ * and advance the step; 5 and 6 go to phases 3 and 4; 10 shows the save
+ * result; 20 counts the save (the 50th unlocks King Hippity-Hop,
+ * UnlockBottleCap 0x29) and returns phase 1.
+ *
+ * NonMatching: the code matches, but its jump table belongs to the save
+ * screen TU's .data (0x80172BC0 onward, with g_saveScreenStateHandlers),
+ * which a unit on its own can't reach at the 4-aligned 0x80172CCC.
  */
-void ExitSaveScreenState(void) {
-    SetAmbientSoundChannel(0, 0);
-    if (g_saveSlotSelectState->widget != NULL) {
-        FreeRecordHeapBuffers(g_saveSlotSelectState->widget);
+s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    ActorEventRecordManager *events = g_scene->eventRecords;
+    u32 bits;
+
+    if (state->subStep == 0) {
+        state->widget->flags |= 4;
+
+        if (state->popup != NULL) {
+            ReleasePadTriggerPopupRecord(state->popup);
+            state->popup = NULL;
+        }
+
+        if (state->prevPhase != 0) {
+            events->dialogStep = 0xA;
+            events->dialogChoice = state->saveResult;
+        } else {
+            events->dialogStep = 0;
+        }
+
+        if (state->cardMounted != 0) {
+            SubmitCardUnmountJob(0);
+        }
+
+        state->subStep += 1;
     }
-    if (g_saveSlotSelectState->movie != NULL) {
-        DestroyMovie(g_saveSlotSelectState->movie);
+
+    if (state->cardMounted != 0) {
+        switch (GetCardWorkerResult()) {
+        case -1:
+            break;
+        case -3:
+        case 0:
+            state->cardMounted = 0;
+            break;
+        default:
+            SubmitCardUnmountJob(0);
+            break;
+        }
     }
-    if (g_saveSlotSelectState->dvdAssetList != NULL) {
-        Z_Free(g_saveSlotSelectState->dvdAssetList);
-        g_saveSlotSelectState->dvdAssetList = NULL;
+
+    switch (events->dialogStep) {
+    case 0:
+        state->cursor = 0;
+        break;
+
+    case 1:
+    case 3:
+        state->flags |= 1;
+
+        if ((pad->trg & (PAD_BUTTON_DOWN | PAD_BUTTON_UP | PAD_SYNTH_SUBSTICK_UP |
+                PAD_SYNTH_SUBSTICK_DOWN | PAD_SYNTH_STICK_UP | PAD_SYNTH_STICK_DOWN)) != 0) {
+            state->cursor ^= 1;
+            PlayUISound(0x177);
+        }
+
+        bits = pad->trg;
+        if (bits & (PAD_BUTTON_B | PAD_BUTTON_A)) {
+            if (bits & PAD_BUTTON_B) {
+                PlayUISound(0x17B);
+                events->dialogChoice = -1;
+            } else if (bits & PAD_BUTTON_A) {
+                events->dialogChoice = (state->cursor == 0);
+                PlayUISound(0x178);
+            }
+            events->dialogStep += 1;
+            state->flags &= ~1;
+        }
+        break;
+
+    case 2:
+        state->cursor = 1;
+        break;
+
+    case 5:
+        return 3;
+
+    case 6:
+        return 4;
+
+    case 10:
+        state->cursor = (state->saveResult == 1);
+        break;
+
+    case 20:
+        if (g_currentSaveSlot->saveCount < 50 && ++g_currentSaveSlot->saveCount >= 50) {
+            UnlockBottleCap(0x29);
+        }
+        state->saveResult = 0;
+        return 1;
+
+    default:
+        break;
     }
-    DestroyTypewriterText(g_saveSlotSelectState->typewriter);
-    FreeAllWidgetRecords();
-    ReleaseAllPadTriggerPopupRecords();
-    ResetScene(g_scene);
-    Z_Free(g_saveSlotSelectState);
-    g_saveSlotSelectState = NULL;
+
+    return -1;
 }
 
-/* Real .data object, size 0x80 (32 pointers) - see game/GetGlobalStateField.c's
- * own extern comment for the real definition (game/sweep_data/sweep_data_80167448.c's
- * `void *g_moviePaths[32] = {...}`), the movie file names. Index 22 is
- * the save screen's movie. */
+/* Real 1-arg signature confirmed via this call site (called once per
+ * elapsed-frame loop iteration with just `state`, return value unused) -
+ * not yet independently landed; size 0x2C4 suggests real per-frame movie
+ * UI/text-crawl work, not confirmed further. */
 
 /**
- * @note Address: 0x8009F668
- * @note Size: 0x2E8
- * @note Match: 99.57% (fuzzy)
+ * @note Address: 0x8009EF48
+ * @note Size: 0x1A4
  *
- * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
- * game/GameStates.c's own dispatch table. Allocates the state's own
- * 0x2E39E0-byte blob via `Z_Malloc`, zeroes its first 0x2DF9E0
- * bytes via `memset` (leaving the trailing ~0x4A00 bytes, including the
- * save-record scratch area `BuildOrRepairSaveRecord.c`/`ValidateSaveRecordMagicChecksum.c` already
- * established, uninitialized on purpose), and stores it into the
- * shared `g_saveSlotSelectState` pointer. Runs the cluster's shared per-screen
- * setup (`ResetScene`/`ResetFontAtlases`/2 confirmed-0-arg
- * calls `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
- * game/ExitSaveScreenState.c), creates a typewriter message box into
- * `state->typewriter` via `CreateTypewriterText(0x100)` (same allocator
- * game/WaitAndFadeSaveScreenTransition.c's cluster siblings use elsewhere), then
- * synchronously streams `savetex.cat` (`g_stateAssetTable[7]`'s own
- * neighboring `.sdata:0x8029BC50`-family texture-catalog slot, NOT
- * `g_stateAssetTable` itself - see kero_save_screen_bathroom_easter_egg
- * memory for the full trace of why `g_stateAssetTable[7]`'s own
- * `save.db` slot is computed here but passed to `LoadStateScene` which
- * provably never reads it) via `LoadDvdAssetEntry`, binding each of the
- * loaded sub-asset's own `[start,end)` byte ranges into a
- * `state->textures[i]` via
- * `FlushTextureCacheEntry` (4-arg local shape, same
- * convention as game/FrontEndEntry.c/game/ResultsState.c) and
- * stashing the raw loaded buffer into `state->dvdAssetList`.
- *
- * Allocates the shared hint/message widget via `AllocWidgetRecord(0x20, 0xE0,
- * 0x14, 8)` into `state->widget`, and if that succeeds, sets up its
- * flags, text offsets and color, flushes it via `SetWidgetRecordCellSize`, widens
- * `boxWidth` by 0xA, and sets flags bit 0x4 (the "message hidden" flag
- * every sibling dispatch handler in this cluster toggles).
- *
- * Sets `state->fileLength` to `0x4000`, starts the card worker thread on
- * `state->workerStack`, builds the save code's CRC-32 table in
- * `state->crcTable` with `MakeCrc32Table`, sets `state->newSaveFile`, and
- * allocates the save screen's movie (`state->movie`) via `CreateMovie`. If that
- * succeeds, sizes it full screen, then opens movie 22 from g_moviePaths
- * (from memory, looping) and plays it. Finally clears `scene->unk44->unk14` (the
- * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState.c` already
- * established) back to 0.
- *
- * Starts the fade-IN (opposite direction of `WaitAndFadeSaveScreenTransition.c`'s own
- * fade-OUT): `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1,
- * {0,0,0,1.0f}, {0,0,0,0}, ...)`, sets `g_screenFadeOverlay.flags |= 1`, flushes it via
- * `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1)`, clears `g_fadeState[0]`,
- * and calls `SetAmbientSoundChannel(0, 6)` (the save screen's own
- * ambient loop channel - same helper game/ExitSaveScreenState.c's
- * own `SetAmbientSoundChannel(0, 0)` mutes on exit). Sets
- * `g_frameTimeNeedsReset` to 1.
- *
- * NonMatching: register numbering only (`scene` and `state` swap r30/r31,
- * and the sub-asset copy loop's cursors are numbered differently).
+ * Save screen phases 3 and 4: fades to black (alpha 0 to 1), unmounting the memory card if it is
+ * mounted (otherwise just stopping the card worker) and waiting for that
+ * job. Once the fade is done and the card worker is idle it leaves the
+ * save screen: to state 0 if the scripts' dialogue answer was yes, else
+ * back to the previous state. `pad` and `dt` are unused.
  */
-void InitSaveScreenState(void) {
-    SaveSlotSelectState *state;
-    Scene *scene = g_scene;
-    void *buffer;
-    s32 sizeOut;
+s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    ActorEventRecordManager *events = g_scene->eventRecords;
 
-    g_resetHandled = FALSE;
-    state = Z_Malloc(0x2E39E0);
-    g_saveSlotSelectState = state;
-    if (state != NULL) {
-        void *actor;
-
-        memset(state, 0, 0x2DF9E0);
-        ResetScene(scene);
-        ResetFontAtlases();
-        FreeAllWidgetRecords();
-        ReleaseAllPadTriggerPopupRecords();
-        state->typewriter = CreateTypewriterText(0x100);
-
-        SetDvdReadMode(1);
-        LoadStateScene(scene, &g_stateAssetTable[7], FALSE, NULL);
-
-        buffer = LoadDvdAssetEntry(&g_saveTexCatPath, &sizeOut);
-        if (buffer != NULL) {
-            s32 count = *(s32 *) buffer;
-            s32 i;
-
-            for (i = 0; i < count; i++) {
-                u32 start = *(u32 *) ((u8 *) buffer + 4 + i * 4);
-                u32 end = *(u32 *) ((u8 *) buffer + 8 + i * 4);
-
-                FlushTextureCacheEntry(
-                    &state->textures[i],
-                    (u8 *) buffer + start,
-                    end - start,
-                    0x530);
-            }
-        }
-        state->dvdAssetList = buffer;
-        SetSyncDvdRead();
-
-        state->widget = AllocWidgetRecord(0x20, 0xE0, 0x14, 8);
-        if (state->widget != NULL) {
-            state->widget->flags &= ~0x2000;
-            state->widget->flags |= 0x8400;
-            SetWidgetTextOrigin(state->widget, 0x14, 0x10);
-            state->widget->color = 0xC8FF;
-            SetWidgetRecordCellSize(state->widget, 0xA, 0x16);
-            state->widget->boxWidth += 0xA;
-            state->widget->flags |= 4;
-        }
-
-        state->fileLength = 0x4000;
-        StartCardWorkerThread(state->workerStack + sizeof(state->workerStack), sizeof(state->workerStack), 0x12);
-        MakeCrc32Table(state->crcTable);
-        state->newSaveFile = 1;
-
-        state->movie = CreateMovie();
-        if (state->movie != NULL) {
-            SetMovieDrawRect(state->movie, 0, 0, 0x280, 0x1E0);
-            SetDvdReadMode(1);
-            if (OpenMovie(state->movie, &g_moviePaths[22], TRUE, TRUE)) {
-                PlayMovie(state->movie);
-            }
-            SetSyncDvdRead();
-        }
-
-        actor = scene->eventRecords;
-        *(s32 *) ((u8 *) actor + 0x14) = 0;
-    }
-
-    {
+    if (state->subStep == 0) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = kSaveScreenFadeInColorStart;
-        colorEnd.c = kSaveScreenFadeInColorEnd;
+        colorStart.c = kSaveScreenFadeColorStart;
+        colorEnd.c = kSaveScreenFadeColorEnd;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
+        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+
+        if (state->cardMounted != 0) {
+            SubmitCardUnmountJob(0);
+        } else {
+            StopCardWorkerThread(0);
+        }
+
+        state->subStep = 1;
     }
-    g_screenFadeOverlay.flags |= 1;
-    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState.phase = 0;
-    SetAmbientSoundChannel(0, 6);
-    g_frameTimeNeedsReset = 1;
+
+    if (state->cardMounted != 0) {
+        if (GetCardWorkerResult() == 0) {
+            state->cardMounted = 0;
+            StopCardWorkerThread(0);
+        } else {
+            return -1;
+        }
+    }
+
+    if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration && GetCardWorkerResult() == 0) {
+        if (events->dialogChoice != 1) {
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = g_prevGameStateIndex;
+        } else {
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = 0;
+        }
+    }
+
+    return -1;
+}
+
+/**
+ * @note Address: 0x8009EE6C
+ * @note Size: 0xDC
+ * @note Match: 100% (fuzzy)
+ *
+ * First-time init of a state block (`subStep` guard): resets
+ * several flag/counter bytes and clears bits 16..19 of `flags`, then
+ * (if `cardMounted` is set) calls SubmitCardUnmountJob(0). Afterward,
+ * if `cardMounted` is still set, reads GetCardWorkerResult() and
+ * either clears `cardMounted` (result in [-1,1)) or calls
+ * SubmitCardUnmountJob(0) again (result outside that range, or
+ * == -3) - result == -1 does neither. Returns -1 if `cardMounted` is set,
+ * else 2.
+ */
+s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 temp_r3;
+    s32 var_r3;
+
+    if (state->subStep == 0) {
+        state->flags &= 0xFFF0FFFF;
+        state->recordCount = 0;
+        state->unk69 = 0;
+        state->cardStatus = 0;
+        state->cursor = 0;
+        state->newSaveFile = 1;
+        state->unk6E = 1;
+        state->savedSlotCount = 0;
+        state->messageKind = 0;
+        if (state->cardMounted != 0) {
+            SubmitCardUnmountJob(0);
+        }
+        state->subStep = 1;
+    }
+    if (state->cardMounted != 0) {
+        temp_r3 = GetCardWorkerResult();
+        if (temp_r3 != -1) {
+            if (temp_r3 < -1) {
+                if (temp_r3 == -3) {
+                    goto block_10;
+                }
+                goto block_11;
+            }
+            if (temp_r3 < 1) {
+block_10:
+                state->cardMounted = 0;
+            } else {
+block_11:
+                SubmitCardUnmountJob(0);
+            }
+        }
+    }
+    var_r3 = 2;
+    if (state->cardMounted != 0) {
+        var_r3 = -1;
+    }
+    return var_r3;
+}
+
+/* SubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
+ * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
+ * full card-worker-thread cluster): unmount channel 0's memory card and
+ * tell the background card-job worker thread to exit. Reused verbatim
+ * at every other g_screenFadeOverlay-completion site in the project
+ * (game/GameBoot.c, game/InitConfigDependentState.c,
+ * game/SaveSlotPhaseInit.c, game/ReprobeCardAfterUnmount.c) - a generic shared "leaving
+ * a card-using screen" cleanup pair, not something specific to Movie
+ * state. */
+
+/**
+ * @note Address: 0x8009ED88
+ * @note Size: 0xE4
+ * @note Match: 100% (fuzzy)
+ *
+ * One-time-init clears `recordCount`, `unk69` and `cardStatus` (guarded
+ * by `subStep`). If `pad->trg` has
+ * bit 0x200 set, plays UI sound 0x17B, clears `saveResult`, and
+ * returns 0 early. Otherwise calls ProbeCardStatus(state, 0); if the result
+ * differs from the cached `cardStatus`, updates it and (for result
+ * 1/2/3 only) sets `messageKind` to 0/5/1 respectively, returning
+ * 5 only for the result==1 case (else -1). `result` must stay
+ * declared/initialized before `b` to match retail's register assignment.
+ */
+s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 result = -1;
+    s32 newState;
+
+    if (state->subStep == 0) {
+        state->recordCount = 0;
+        state->unk69 = 0;
+        state->cardStatus = 0;
+        state->subStep = 1;
+    }
+    if (pad->trg & PAD_BUTTON_B) {
+        PlayUISound(0x17b);
+        state->saveResult = 0;
+        return 0;
+    }
+    newState = ProbeCardStatus(state, 0);
+    if (state->cardStatus != newState) {
+        state->cardStatus = (u8) newState;
+        switch (newState) {
+        case 1:
+            result = 5;
+            state->messageKind = 0;
+            break;
+        case 3:
+            state->messageKind = 1;
+            break;
+        case 2:
+            state->messageKind = 5;
+            break;
+        }
+    }
+    return result;
+}
+
+/**
+ * @note Address: 0x8009EC90
+ * @note Size: 0xF8
+ * @note Match: 100% (fuzzy)
+ *
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
+ * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
+ * entry 5 of its own 15-entry `g_saveScreenStateHandlers`
+ * function-pointer dispatch table (indexed by `state->phase`, called
+ * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
+ * by the byte flag at `state->subStep`) calls
+ * `SubmitCardMountJob(0, state+0x2D49E0)` to mount the memory card
+ * into a work area embedded in this save-screen state, then every tick
+ * dispatches on `GetCardWorkerResult()`'s result (the mount job's
+ * own cached CARD_RESULT_* completion code) to pick the next sub-state
+ * (`state->messageKind`, or `state->cardMounted` for the 0 case) and a return
+ * status code.
+ */
+s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 result;
+
+    if (state->subStep == 0) {
+        SubmitCardMountJob(0, state->workArea);
+        state->subStep = 1;
+    }
+
+    result = GetCardWorkerResult();
+    switch (result) {
+    case 0:
+        state->cardMounted = 1;
+        return 6;
+
+    case -13:
+    case -6:
+        state->messageKind = 2;
+        return 0xA;
+
+    case -3:
+        state->messageKind = 1;
+        return 0xC;
+
+    case -2:
+        state->messageKind = 5;
+        return 0xC;
+
+    case -5:
+    case -128:
+        state->messageKind = 4;
+        return 0xC;
+
+    default:
+        return -1;
+    }
+}
+
+/**
+ * @note Address: 0x8009EBB4
+ * @note Size: 0xDC
+ * @note Match: 100% (fuzzy)
+ *
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
+ * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
+ * entry 6 of its own 15-entry `g_saveScreenStateHandlers`
+ * function-pointer dispatch table (indexed by `state->phase`, called
+ * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
+ * by the byte flag at `state->subStep`) calls
+ * `SubmitCardScanRecordsJob(0, state+0x520)`, then every tick
+ * dispatches on `GetCardWorkerResult()`'s result to pick the next
+ * sub-state (`state->messageKind`) and a return status code.
+ */
+s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 result;
+    s32 cfg64;
+
+    if (state->subStep == 0) {
+        SubmitCardScanRecordsJob(0, state->records);
+        state->subStep = 1;
+    }
+
+    result = GetCardWorkerResult();
+    switch (result) {
+    case -3:
+        state->messageKind = 1;
+    default:
+        return 1;
+
+    case 0:
+        cfg64 = GetConfigField0x64();
+        if (cfg64 > 0) {
+            state->recordCount = cfg64;
+            return 7;
+        }
+        if (GetConfigField0x38() >= 2) {
+            if (GetConfigFieldRatio0x34Over0x3C() >= 4) {
+                return 8;
+            }
+            state->messageKind = 7;
+            return 0xC;
+        }
+        state->messageKind = 6;
+        return 0xC;
+
+    case -1:
+        return -1;
+    }
+}
+
+/**
+ * @note Address: 0x8009E96C
+ * @note Size: 0x248
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
+ * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 7 of its own
+ * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
+ * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
+ * signature consistency with sibling entries per
+ * kero_dispatch_table_signature_consistency).
+ *
+ * One-time init (guarded by the byte flag at `state->subStep`): scans up to
+ * `state->recordCount` entries of `state->records` looking for one whose
+ * file name equals "RibbitKing" via
+ * strcmp; if none match (loop runs out), returns 8 immediately without
+ * setting the init flag (so the NEXT tick retries the same scan - the flag
+ * is only latched once a match is found). On a match, calls
+ * `SubmitCardReadByIdJob(0, record->fileNo, &state->cardFile)` for the matched
+ * record and latches `state->subStep`.
+ *
+ * Every tick: dispatches on `GetCardWorkerResult()`'s result to pick the
+ * next sub-state (`state->messageKind`) and a return status code, the same table
+ * shape every sibling handler in this cluster uses - EXCEPT case 0, which
+ * here does real extra work instead of just falling through: compares
+ * `state->fileLength` against `GetConfigField0x44()`, and if they match,
+ * runs a checksum check (`Crc32(state->crcTable, 0, saveData + 4, 0x414)`
+ * against the checksum word stored at the start of the read file's
+ * `cardFile.saveData`) gated behind
+ * `GetConfigField0x38()`/`GetConfigFieldRatio0x34Over0x3C()`
+ * threshold checks, then cross-checks the read save data's +4 word and +8
+ * u64 against `g_saveDataBuffer`'s same header fields (return 0xE on
+ * mismatch, 8 on match). If `state->fileLength` does NOT match
+ * `GetConfigField0x44()`, returns a real branchless
+ * `(g_saveDataBuffer[0x13] != 0) ? 8 : 9` (the exact `neg|or,srawi,+9` bit
+ * trick retail uses, reproduced verbatim to match its real codegen).
+ *
+ * The buffer's +8..+0xF header is one u64, compared whole. The save data
+ * is raw bytes (g_saveDataBuffer's image), so its header words are read
+ * through casts, as g_saveDataBuffer's are.
+ */
+s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 result;
+    s32 index;
+
+    if (state->subStep == 0) {
+        index = 0;
+        while (index < state->recordCount) {
+            if (strcmp(state->records[index].stat.fileName, "RibbitKing") == 0) {
+                break;
+            }
+            index += 1;
+        }
+
+        if (index >= state->recordCount) {
+            return 8;
+        }
+
+        SubmitCardReadByIdJob(0, state->records[index].fileNo, &state->cardFile);
+        state->subStep = 1;
+    }
+
+    result = GetCardWorkerResult();
+    switch (result) {
+    case 0:
+        if (state->fileLength == GetConfigField0x44()) {
+            u8 *saveData = state->cardFile.saveData;
+
+            if (*(u32 *) saveData == Crc32(state->crcTable, 0, saveData + 4, 0x414)) {
+                if (GetConfigField0x38() < 1) {
+                    state->messageKind = 6;
+                    return 0xC;
+                }
+                if (GetConfigFieldRatio0x34Over0x3C() < 2) {
+                    state->messageKind = 7;
+                    return 0xC;
+                }
+                if (g_saveDataBuffer.saveId != *(u32 *) (saveData + 4) ||
+                    g_saveDataBuffer.createdTime != *(u64 *) (saveData + 8)) {
+                    return 0xE;
+                }
+                return 8;
+            }
+            state->messageKind = 3;
+            return 9;
+        }
+        return ((s32) (-(s32) g_saveDataBuffer.isNewFile | g_saveDataBuffer.isNewFile) >> 0x1F) + 9;
+
+    case -4:
+        return 8;
+
+    case -13:
+    case -6:
+        return 0xA;
+
+    case -3:
+        state->messageKind = 1;
+        return 1;
+
+    case -2:
+        state->messageKind = 5;
+        return 0xC;
+
+    case -5:
+    case -128:
+        state->messageKind = 4;
+        return 0xC;
+
+    default:
+        return 1;
+
+    case -1:
+        return -1;
+    }
+}
+
+/**
+ * @note Address: 0x8009E868
+ * @note Size: 0x104
+ * @note Match: 100% (fuzzy)
+ *
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
+ * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
+ * entry 8 of its own 15-entry `g_saveScreenStateHandlers`
+ * function-pointer dispatch table (indexed by `state->phase`, called
+ * `(state, pad, dt)` - `pad`/`dt` unused here).
+ *
+ * One-time init (guarded by the byte flag at `state->subStep`): calls
+ * `ShowSaveScreenMessage(state, 0x11)`, opens/starts something via
+ * `OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0)` caching its handle into `state->popup`.
+ *
+ * Every tick: polls `ProbeCardStatus(state, 0)` - result 3 also sets
+ * `state->messageKind` to 1; results 2/3/anything>=4/negative all set the
+ * return value to 1, results 0/1 leave it at -1. If still -1,
+ * additionally polls `GetPadTriggerPopupResult(state->popup, &result)`: a nonzero
+ * poll result with a zero `result` sets the return value to 0xB, a
+ * nonzero `result` sets it to 0 and clears `state->saveResult`. Once the
+ * return value is no longer -1, sets bit 0x4 on `state->widget`'s
+ * flags, closes the handle via `ReleasePadTriggerPopupRecord(state->popup)`,
+ * and clears `state->popup`.
+ */
+s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 result;
+    s32 pollResult;
+
+    result = -1;
+
+    if (state->subStep == 0) {
+        ShowSaveScreenMessage(state, 0x11);
+        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0);
+        state->subStep = 1;
+    }
+
+    switch (ProbeCardStatus(state, 0)) {
+    case 0:
+    case 1:
+        break;
+
+    case 3:
+        state->messageKind = 1;
+        /* fallthrough */
+    default:
+        result = 1;
+        break;
+    }
+
+    if (result == -1 && GetPadTriggerPopupResult(state->popup, &pollResult) != 0) {
+        if (pollResult == 0) {
+            result = 0xB;
+        } else {
+            result = 0;
+            state->saveResult = 0;
+        }
+    }
+
+    if (result != -1) {
+        state->widget->flags |= 4;
+        ReleasePadTriggerPopupRecord(state->popup);
+        state->popup = NULL;
+    }
+
+    return result;
+}
+
+/**
+ * @note Address: 0x8009E6C8
+ * @note Size: 0x1A0
+ *
+ * Builds the Memory Card save file: fills `state->cardStat` (file name
+ * "RibbitKing", length, comment at file offset 0, RGB5A3 banner and a
+ * 4-frame RGB5A3 icon looping at middle speed), stamps the active language
+ * and a fresh CRC-32 into g_saveDataBuffer, then assembles the file image
+ * in `state->cardFile`: this language's comment, the banner/icon images, and
+ * the save data. Called by SaveSlotPhaseWriteSaveFile, and inlined into
+ * BuildOrRepairSaveRecord, before each writes the file.
+ */
+void PrepareSaveCardFile(SaveSlotSelectState *state) {
+    memset(&state->cardStat, 0, sizeof(CARDStat));
+    strcpy(state->cardStat.fileName, "RibbitKing");
+    state->cardStat.length = state->fileLength;
+    CARDSetCommentAddress(&state->cardStat, 0);
+    CARDSetIconAddress(&state->cardStat, SAVE_CARD_FILE_ICON_ADDR);
+    CARDSetBannerFormat(&state->cardStat, CARD_STAT_BANNER_RGB5A3);
+    CARDSetIconFormat(&state->cardStat, 0, CARD_STAT_ICON_RGB5A3);
+    CARDSetIconFormat(&state->cardStat, 1, CARD_STAT_ICON_RGB5A3);
+    CARDSetIconFormat(&state->cardStat, 2, CARD_STAT_ICON_RGB5A3);
+    CARDSetIconFormat(&state->cardStat, 3, CARD_STAT_ICON_RGB5A3);
+    CARDSetIconSpeed(&state->cardStat, 0, CARD_STAT_SPEED_MIDDLE);
+    CARDSetIconSpeed(&state->cardStat, 1, CARD_STAT_SPEED_MIDDLE);
+    CARDSetIconSpeed(&state->cardStat, 2, CARD_STAT_SPEED_MIDDLE);
+    CARDSetIconSpeed(&state->cardStat, 3, CARD_STAT_SPEED_MIDDLE);
+    CARDSetIconSpeed(&state->cardStat, 4, CARD_STAT_SPEED_END);
+    CARDSetIconAnim(&state->cardStat, CARD_STAT_ANIM_LOOP);
+
+    g_saveDataBuffer.language = g_gameSettings.language;
+    g_saveDataBuffer.crc = Crc32(state->crcTable, 0, (u8 *) &g_saveDataBuffer.saveId, sizeof(SaveDataBuffer) - 4);
+
+    memset(&state->cardFile, 0, state->fileLength);
+    memcpy(state->cardFile.comment, g_saveFileComments[GetLanguage()], 0x40);
+    memcpy((u8 *) &state->cardFile + offsetof(SaveCardFile, bannerIcons), g_saveBannerIcons, sizeof(state->cardFile.bannerIcons));
+    memcpy(state->cardFile.saveData, &g_saveDataBuffer, sizeof(SaveDataBuffer));
+}
+
+/**
+ * @note Address: 0x8009E46C
+ * @note Size: 0x25C
+ *
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
+ * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 11 of its own
+ * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
+ * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
+ * signature consistency with sibling entries per
+ * kero_dispatch_table_signature_consistency).
+ *
+ * One-time init (guarded by `subStep`): clears `prevMessageKind`, sets
+ * `messageKind` to 0x10, builds the save file with PrepareSaveCardFile (inlined here; the
+ * checksummed g_saveDataBuffer snapshot it writes into the file is what
+ * game/ValidateSaveRecordMagicChecksum.c later verifies), sets
+ * `g_resetHandled` and starts the card write with SubmitCardWriteByNameJob.
+ *
+ * Every tick: dispatches on `GetCardWorkerResult()`'s result. Result 0
+ * clears `messageKind` and `g_resetHandled`, sets `saveResult` to 1 and
+ * returns 0. Result -3 clears `g_resetHandled`, sets `messageKind` to 1,
+ * returns 0xC. Result -1 returns -1 unchanged. Anything else clears
+ * `g_resetHandled`, sets `saveResult` to 2 and `messageKind` to 0xB,
+ * returns 0xC.
+ */
+s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 result;
+
+    if (state->subStep == 0) {
+        state->prevMessageKind = 0;
+        state->messageKind = 0x10;
+        PrepareSaveCardFile(state);
+
+        g_resetHandled = TRUE;
+        SubmitCardWriteByNameJob(0, &state->cardStat, &state->cardFile);
+        state->subStep = 1;
+    }
+
+    result = GetCardWorkerResult();
+    switch (result) {
+    case 0:
+        state->messageKind = 0;
+        g_resetHandled = FALSE;
+        state->saveResult = 1;
+        return 0;
+
+    case -3:
+        g_resetHandled = FALSE;
+        state->messageKind = 1;
+        return 0xC;
+
+    default:
+        g_resetHandled = FALSE;
+        state->saveResult = 2;
+        state->messageKind = 0xB;
+        return 0xC;
+
+    case -1:
+        return -1;
+    }
 }
