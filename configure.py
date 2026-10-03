@@ -669,7 +669,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_80168990.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MtxTranspose44.c"),
-            Object(NonMatching, "game/Vec3Math.c"),  # Vec3Math: fused from ComputeTriangleNormal.c, ComputeTriangleCross.c, ComputeNormalizedXZDelta.c, ComputeNormalizedDelta.c, Vec3MathUtils.c (address-contiguous 0x80140B4C-0x80141024). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/Vec3Math.c"),
             Object(Matching, "game/TransposeMtx44InPlace.c"),
             Object(Matching, "game/MtxRowConcat.c"),
             Object(Matching, "game/TransformPoints.c"),
@@ -798,23 +798,23 @@ config.libs = [
             Object(NonMatching, "game/TickActorCode0A.c"),
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),
             Object(Matching, "game/SpawnActorCopy.c"),
-            Object(NonMatching, "game/DecalDraws.c"),  # DecalDraws: fused from DrawOctreeDecal.c, DrawChampionTrailMarkerDecal.c (address-contiguous 0x8004E2DC-0x8004EA90). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
-            Object(NonMatching, "game/ActorCode11.c"),  # ActorCode11: fused from fn_8004EA90.c, HitActorCode16.c, HitActorCode11.c, BindTextureFromNestedActorExtraDataField0x32.c, TickActorCode11.c, LinkActorPair.c (address-contiguous 0x8004EA90-0x8004F678). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/DecalDraws.c"),
+            Object(NonMatching, "game/ActorCode11.c"),
             Object(NonMatching, "game/SparkParticles.c"),
             Object(NonMatching, "game/LilyPad.c"),
             Object(NonMatching, "game/NumberPopup.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
             Object(Matching, "game/SetActorField0x17AndExtraDataShortField0x56.c"),
-            Object(NonMatching, "game/ActorCode04.c"),  # ActorCode04: fused from HitActorCode04.c, TickActorType4Swing.c, fn_80053D78.c, TickActorType4SwingOut.c (address-contiguous 0x80053664-0x8005426C). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/ActorCode04.c"),
             Object(Matching, "game/RenderSlotMotion.c"),
-            Object(NonMatching, "game/SpinMotion.c"),  # SpinMotion: fused from UpdateMatrixSpinMotion.c, fn_8005517C.c (address-contiguous 0x80055010-0x80055290). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/SpinMotion.c"),
             Object(NonMatching, "game/ParticleQuads.c"),
             Object(NonMatching, "game/DrawWeightBlendedActor.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 render-slot pattern as game/RenderSlotMotion.c. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTextTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.
             Object(NonMatching, "game/ActorCode18.c"),
             Object(Matching, "game/BuildAndFlushActorChildren.c"),
             Object(Matching, "game/RenderSlotItems.c"),
-            Object(NonMatching, "game/BlizzardMonster.c"),  # BlizzardMonster: fused from SetActorSubStateAnglesAt0x80.c, fn_80058320.c, SetPositionVelocityRotateCallbackField.c, RotatePositionVelocityByFixedAngle.c, ResetActorCounterByte0x1E_2.c, TickActorCode1C.c, UpdateWobbleSpring.c, TickActorCode1CIdle.c, ActorCounterByte0x1D_5.c, ActorCode1C.c (address-contiguous 0x80058300-0x80059F54). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
-            Object(NonMatching, "game/PicwickScreen.c"),  # PicwickScreen: fused from UpdatePicwickScreenFrame.c, PicwickMenuGrid.c, DrawPicwickScreenFrame.c, DrawPicwickScreenBackdrop.c, DrawPicwickItemsTab.c, DrawPicwickFrogsTab.c, DrawPicwickOptionsTab.c, DrawPicwickSelectionWindow.c, PicwickState.c (address-contiguous 0x8005B4A8-0x8005FBEC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/BlizzardMonster.c"),
+            Object(NonMatching, "game/PicwickScreen.c"),
             Object(Matching, "game/fn_8005FBEC.c"),
             Object(NonMatching, "game/GadgetActorCode20.c"),
             Object(Matching, "game/ActorEventHandlerCluster_8002F1E8.c"),
@@ -823,7 +823,7 @@ config.libs = [
             Object(Matching, "game/AppendTimedEventLogEntry.c"),
             Object(Matching, "game/ResetTimedEventLogSet.c"),
             Object(NonMatching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the code 0x1F billboard actor share one .sdata2 pool (0x8029DC38-0x8029DC68)
-            Object(NonMatching, "game/ActorCode21.c"),  # ActorCode21: fused from GadgetState.c, SetActorExtraDataByteField0x25.c, InitActorCode21.c (address-contiguous 0x800628AC-0x80063330). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/ActorCode21.c"),
             Object(NonMatching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/FreeType3ActorExtraDataResources.c"),
             Object(Matching, "game/LayoutGlyphCells.c"),
@@ -846,7 +846,7 @@ config.libs = [
             Object(Matching, "game/SetCurrentActorContext.c"),
             Object(Matching, "game/ResetSpawnParamRecordCluster.c"),
             Object(NonMatching, "game/AppendSquaredValueCluster_800748C0.c"),  # fn_800748C0/fn_800748F0/fn_80074920 (0x800748C0-0x8007494C): first-time decompile of a previously fully-unclaimed gap. fn_800748C0 appends into a 2-array record (lbl_80263DC8); fn_800748F0/fn_80074920 are 2 alternate "append b^2" categories in lbl_80263DEC, selected by a caller-side mode switch. fn_80074920 TRUE 100%; fn_800748C0/fn_800748F0 NonMatching, both pure register/addressing-mode ties - see file's own top comment.
-            Object(NonMatching, "game/Gashapon.c"),  # Gashapon: fused from UpdateGashaponState.c, RunGashaponFrames.c, DrawGashaponPanelAndCoins.c, DrawGashaponPrizePopup.c, ExitGashaponState.c, InitGashaponState.c (address-contiguous 0x80071B94-0x80073070). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/Gashapon.c"),
             Object(NonMatching, "game/ProximityGadget.c"),
             Object(Matching, "game/RingBufferEntryHelpers.c"),
             Object(Matching, "game/InitActorCode29.c"),
@@ -862,7 +862,7 @@ config.libs = [
             Object(Matching, "game/GetLevelEffectActor.c"),
             Object(Matching, "game/TypewriterText.c"),
             Object(Matching, "game/BottleCapState_2.c"),
-            Object(NonMatching, "game/BottleCapGallery.c"),  # BottleCapGallery: fused from StepBottleCapGallery.c, UpdateBottleCapGallery.c, DrawBottleCapGalleryPanel.c, BottleCapState.c, InitBottleCapState.c (address-contiguous 0x8008AF9C-0x8008C654). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/BottleCapGallery.c"),
             Object(Matching, "game/BindActorEventRecord.c"),
             Object(Matching, "game/StartActorEvent.c"),
             Object(Matching, "game/sweep/sweep_8008C654.c"),
@@ -967,7 +967,7 @@ config.libs = [
             Object(NonMatching, "game/DrawScoreboardMessageText.c"),  # fn_800BF0FC: first-time decompile (zero M2C_ERROR spots, no paired-single content). Message/scoreboard text-and-quad draw helper, dispatches on a "screen kind" selector to pick per-kind caption text/glyph tables and draw each player-name entry via DrawTextGlyphs, plus a highlight-quad row gated by a save-slot bitmask. NonMatching first pass, not chased to byte parity - see file's own comment.
             Object(NonMatching, "game/SetupHelpPopupWidget.c"),  # SetupHelpPopupWidget: hint-list loop registers
             Object(Matching, "game/DrawNineSliceFrame.c"),
-            Object(NonMatching, "game/VsArena.c"),  # VsArena: fused from VsArenaStateCluster.c, GetNextPadSlot.c, DrawVsArenaRulesetSelect.c, DrawVsArenaPlayerRows.c, DrawVsArenaPlayerSlots.c, DrawVsArenaCharacterAndFrogSelect.c, DrawVsArenaItemShop.c, DrawVsArenaPromptBar.c, ExitVsArenaState.c, InitVsArenaState.c (address-contiguous 0x800C07FC-0x800C5A2C). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/VsArena.c"),
             Object(NonMatching, "game/SoundTestStateCluster.c"),
             Object(NonMatching, "game/SpawnMarkerDecalSlot.c"),  # fn_800C6F68 (0x800C6F68, size 0x1B4): landed from the previously-unclaimed gap before game/OctreeCollision.c - but, unlike that unit (the mesh octree's clip and ray queries), this one is its own thing: appends a new marker-decal slot to a fixed 0x40-capacity array, lazily allocating a vertex-record list via fn_8012F588 (real 3-arg signature, already confirmed via game/FlushActorMarkerQueue.c's identical call), computing 5 corner-delta values via a real paired-single dot-product asm island (hand-transcribed, not hand-derived as scalar C, to avoid silently miscomputing), then handing them to fn_800C98C0 (real 4-arg signature already confirmed via game/fn_8004E574.c/game/DrawActorMarkerGeometry.c's own landed calls - m2c guessed a bogus 14-argument call here from live-but-unused registers, a real instance of the over-guessing bug class this project's playbook warns about). Only commits the new slot if fn_800C98C0 produced any vertex-record words. NonMatching - control flow/fields/callees confirmed correct via disasm.
             Object(NonMatching, "game/OctreeCollision.c"),  # ClipPolygonAgainstPlane (GQR6 normal lerp) and register allocation
@@ -978,7 +978,7 @@ config.libs = [
             Object(Matching, "game/LoadAndPlayAmbientTrackFromDvd.c"),
             Object(Matching, "game/StopAmbientTrack.c"),
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
-            Object(NonMatching, "game/SfxEmitters.c"),  # SfxEmitters: fused from SpawnPositionedSfxActor.c, SpawnSfxActor.c, SpawnPositionedSfxEmitterActor.c, SpawnSfxEmitterActor.c, InvokeMarkerCallbackA.c, TickPositionedSoundEmitter.c (address-contiguous 0x800CBDD4-0x800CC418). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/SfxEmitters.c"),
             Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),
             Object(Matching, "game/InvokeMarkerCallbackD.c"),
             Object(NonMatching, "game/InvokeMarkerCallbackE.c"),  # same reason as InvokeMarkerCallbackD.c above.
@@ -1001,12 +1001,12 @@ config.libs = [
             Object(Matching, "game/NopCluster_80135218.c"),
             Object(Matching, "game/QuatExpLog.c"),
             Object(NonMatching, "game/QuatInvert.c"),  # fn_80142950 (0x80142950, size 0x7C): given a 4-component vector a, scales a[0..2] by -1/sumSquares and a[3] by +1/sumSquares (a real sign asymmetry, no sqrt - normalizes by squared magnitude not magnitude). Was previously unclaimed, 2 real call sites confirmed (0x80138c28 and a sibling) both themselves still fully unclaimed.
-            Object(NonMatching, "game/CameraMatrices.c"),  # CameraMatrices: fused from BuildReflectionMtx.c, SetDirectionBasisLookAt.c, BuildLookAtMtx44.c, BuildRotationMatrices.c (address-contiguous 0x801419A8-0x80142768). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/CameraMatrices.c"),
             Object(Matching, "game/NormalizeQuat.c"),
             Object(Matching, "game/QuatSlerp.c"),
             Object(NonMatching, "game/QuatMath.c"),
             Object(NonMatching, "game/QuatToMtx44.c"),  # register numbering only
-            Object(NonMatching, "game/CatmullRomSpline.c"),  # CatmullRomSpline: fused from EvaluateLoopingCatmullRomSpline.c, HermiteBasis.c (address-contiguous 0x801433B4-0x801435AC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/CatmullRomSpline.c"),
             Object(Matching, "amcstubs/AmcExi2Stubs.c"),
         ],
     },
@@ -1065,7 +1065,7 @@ config.libs = [
             Object(Matching, "game/MotionNodeOps.c"),
             Object(Matching, "game/CountActorChainLength.c"),
             Object(Matching, "game/sweep/sweep_80039CD0.c"),
-            Object(NonMatching, "game/MeshParticleBurst.c"),  # MeshParticleBurst: fused from TickMeshParticleBurst.c, SpawnMeshParticleBurstActor.c (address-contiguous 0x80039CD8-0x8003B5FC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/MeshParticleBurst.c"),
             Object(Matching, "game/fn_8003B5FC.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
@@ -1080,11 +1080,11 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "game/ActorCode0D.c"),
-            Object(NonMatching, "game/ActorCode0F.c"),  # ActorCode0F: fused from TickActorCode0F.c, SpawnActorCode0F.c (address-contiguous 0x8004A284-0x8004A698). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/ActorCode0F.c"),
             Object(Matching, "game/GetActorExtraDataIntField0x24.c"),
             Object(Matching, "game/DrawQuadBatchNode.c"),
             Object(Matching, "game/SetActorExtraDataVec3Field0x54.c"),
-            Object(NonMatching, "game/ActorCode13.c"),  # ActorCode13: fused from HitActorCode13.c, TickAttachedProjectile.c, fn_80053310.c (address-contiguous 0x80052F14-0x80053624). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/ActorCode13.c"),
             Object(Matching, "game/Nop_80059F54.c"),
             Object(NonMatching, "game/DrawShapePrimitiveListed.c"),
             Object(NonMatching, "game/InvokeOptionalFieldCallback.c"),  # fn_8005A32C: invokes b+0x10's own +0x24 function pointer (if set) with *a. 12/56 raw diffs, all one MWCC constant-offset-folding artifact - see file's own comment.
@@ -1145,12 +1145,12 @@ config.libs = [
             Object(Matching, "game/WeightedRollTable.c"),
             Object(Matching, "game/VsSetupState.c"),
             Object(NonMatching, "game/VsSetupWizard.c"),  # one retail TU: the Vs setup wizard functions share one .sdata2 pool
-            Object(NonMatching, "game/JpTitleState.c"),  # JpTitleState: fused from DrawJpTitleState.c, JpTitlePhases.c, UpdateJpTitleState.c, ExitJpTitleState.c, InitJpTitleState.c (address-contiguous 0x80081D94-0x80082ECC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/JpTitleState.c"),
             Object(Matching, "game/UpdateSceneViewCornerShot.c"),
             Object(NonMatching, "game/SetSharedBlobFieldTriple.c"),  # fn_800830A8 (0x800830A8, size 0x24): first-time decompile of a previously fully-unclaimed gap. Copies 3 fields into the shared lbl_8016D8C8 blob (same blob game/SetSharedFloatField0x8.c's own setters touch). real logic 100% confirmed, a genuine register-allocation tie on which of 2 hoisted loads gets which register - see file's own top comment.
             Object(Matching, "game/SetCornerShotCorner.c"),
             Object(Matching, "game/SetSharedFloatField0x8.c"),
-            Object(NonMatching, "game/SceneViewModes.c"),  # SceneViewModes: fused from UpdateSceneViewDuel.c, StartSceneViewDuel.c, UpdateSceneViewBlendOrbit.c, StartCameraBlendBetweenEyes.c, Nop_80083CBC.c, UpdateSceneViewShake.c, fn_80083E58.c (address-contiguous 0x800831D0-0x80083E94). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/SceneViewModes.c"),
             Object(NonMatching, "game/CharacterSelect.c"),
             Object(NonMatching, "game/SortLevelTransitionPlayers.c"),  # 14/31 real word diffs, add-then-displacement vs offset-then-indexed register-tiebreak - see file's own doc comment for what was tried.
             Object(NonMatching, "game/CompareLevelTransitionParamRecords.c"),
@@ -1257,7 +1257,7 @@ config.libs = [
             Object(Matching, "game/AllocCountedWordArray.c"),
             Object(NonMatching, "game/AnimSkeleton.c"),  # keyframe sampling registers; inline depth in SampleAnimBoneTree
             Object(NonMatching, "game/BlendVertexSkinningWeights.c"),  # fn_8012B604 - real body now landed: a weighted multi-bone vertex-skinning blend (per-point `sum(weight * (boneMtx * localPos))` over a variable-length blend-weight stream, `boneMtx` from the not-independently-retyped `lbl_802975C0` bone-matrix table) that also folds each skinned point into a running AABB. CONFIRMS `lbl_80268D40`'s real type is `Vec[0x100]` (game/DolphinRuntimeState.c), not the opaque `u8[0xC00]` blob or "shared lookup table" game/fn_800B2928.c/game/fn_800B2DB8.c previously guessed - it's this function's own OUTPUT array. Dense Gekko paired-single SIMD (m2c can't decode ps_*/ps_sel math) reproduced as equivalent plain scalar C, same tradeoff as game/fn_800B2AEC.c - no byte-match attempted. Real algorithm/field-offsets/loop-bounds fully confirmed via full instruction cross-check against ground-truth disasm (build/GKREB2/asm/auto_01_8012B5C0_text.s). Confirmed callers: game/fn_800B2928.c, game/fn_800B2DB8.c.
-            Object(NonMatching, "game/ShapeSkinning.c"),  # ShapeSkinning: fused from GetAttachPointPositions.c, SkinShapePrimitive.c, RenderSlotAnim.c (address-contiguous 0x8012B7E4-0x8012C390). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/ShapeSkinning.c"),
             Object(Matching, "game/SetAnimChannelNodeFlag.c"),
             Object(Matching, "game/FreeActorVertexBuffer.c"),
             Object(Matching, "game/AllocShapeVertexBuffer.c"),
