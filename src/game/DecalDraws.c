@@ -19,6 +19,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/AlignedVec4.h"
+#include "game/MarkerVertex.h"
 
 
 /* Sends one decal vertex: its position, its normal, and a texture
@@ -101,7 +102,7 @@ void DrawOctreeDecal(OctreeDecal *decal) {
 /**
  * @note Address: 0x8004E574
  * @note Size: 0x51C
- * @note Match: 54.25% (fuzzy)
+ * @note Match: 73.80% (fuzzy)
  *
  * Champion mode's per-frame "trail marker" decal draw helper - the OTHER
  * paired-single GX callee of game/LevelStateUpdate.c's own UpdateLevelState
@@ -123,30 +124,16 @@ void DrawOctreeDecal(OctreeDecal *decal) {
  * disasm - every other m2c-guessed "argument" here was a dead leftover
  * register, not a real one).
  *
- * If `widget->8` (a point count) is > 0: sets up a render state (identity
- * channel matrix, a message-texture-cache slot bound from `packed` via
- * `GetTextureCacheSlot(g_renderState+0x1168, g_levelData->0x520)`, a
- * fixed slot-7 additive TEV preset), then walks `widget->0x14`'s own
- * variable-length record list: each record starts with a `kind` word (3 or
- * 4, anything else silently stops the whole walk - no `default` case, real
- * retail has no fallback here) followed by `kind` vertices of a real 0x14-
- * byte-stride `{Vec pos; s16 u,v,w;}` shape, GXBegin'ing a
- * `GX_TRIANGLES`/`GX_QUADS` primitive and, per vertex, forwarding `pos`
- * raw, then `u,v,w` raw as s16, then 2 MORE floats: `0.5f - 0.5f/scale *
- * dot(pos - b, right)` and the same with `up` - a real texture-decal UV
- * projection using the SAME `right`/`up` basis just computed (the compiler
- * happens to keep these resident in the same stack slots the earlier
- * Gram-Schmidt/cross-product math used, confirmed via disasm - not two
- * independent computations). Finishes with `SetRenderOption
- * (RENDER_OPTION_DEPTH_BIAS, 0)`.
+ * If that produced any faces: sets up the render state (identity channel
+ * matrix, the trail texture's cache slot tinted with `packed`, vertex format
+ * 7) and streams the faces exactly as DrawActorMarkerGeometry does: each
+ * record is a vertex count (3 or 4; anything else is skipped) and that many
+ * ClipVertex records, sent with SendMarkerVertex, here centred on `b` with
+ * `right`/`up` as the texture axes. Finishes with
+ * SetRenderOption(RENDER_OPTION_DEPTH_BIAS, 0).
  *
- * Confirmed via full ground-truth disasm - m2c fails outright on this
- * function's own dynamic stack-realignment prologue (same class as
- * game/DrawPlayerMarkerBillboard.c/game/DrawChampionAimRibbon.c). NonMatching, first cut - every
- * field/global/call and asm block verified against disasm instruction-by-
- * instruction; not yet raw_bytes_match-verified given the size, and (same
- * as DrawChampionAimRibbon.c) the register/stack-slot allocation around the many
- * spill/reload round-trips is not expected to land exact on a first pass.
+ * NonMatching: the basis set-up is still hand-transcribed paired-single asm,
+ * and the float register allocation around it differs.
  */
 void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, Vec *c, s32 packed, f32 scale) {
     AlignedVec rightVec; /* Gram-Schmidt "right" axis, normalized in place below */
@@ -310,12 +297,13 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, V
 
     count = widget->count;
     if (count > 0) {
-        u8 *list = widget->data;
+        s32 *cursor = (s32 *) widget->data;
         Mtx44 mtx;
         s32 texCacheIndex;
-        f32 uvScale; /* 0.5f / scale, persistent for the whole vertex walk below */
-        f32 uvHalf; /* 0.5f, persistent (loop-invariant) for the whole vertex walk below */
+        f32 step;
+        s32 kind;
         s32 i;
+        s32 j;
 
         Mtx44Identity(mtx);
         SetChannelMtx(0, mtx);
@@ -330,85 +318,27 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, V
         SetVtxAttr(GX_VTXFMT7, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
         FlushChannelState();
 
-        uvScale = 0.5f / scale;
-        uvHalf = 0.5f;
-        i = 0;
-        while (i < count) {
-            s32 kind = *(s32 *) list;
-            list += 4;
-
-            /* No default case - retail's own switch has none either; any
-             * kind other than 3/4 silently stops the whole record walk
-             * below (the loop's own `i` never advances past this point). */
-            if (kind == 3 || kind == 4) {
-                u8 *vert = list;
-                s32 n = kind;
-
-                GXBegin(kind == 3 ? GX_TRIANGLES : GX_QUADS, GX_VTXFMT7, kind);
-
-                do {
-                    /* raw position + s16 uvw, real retail FIFO writes -
-                     * no established GXPosition/GXTexCoord helper matches
-                     * this exact 3f32+3s16 shape, so written directly via
-                     * the shared WGPIPE address like this project's other
-                     * "no matching helper" call sites. */
-                    *(f32 *) 0xCC008000 = *(f32 *) (vert + 0);
-                    *(f32 *) 0xCC008000 = *(f32 *) (vert + 4);
-                    *(f32 *) 0xCC008000 = *(f32 *) (vert + 8);
-                    *(s16 *) 0xCC008000 = *(s16 *) (vert + 0xC);
-                    *(s16 *) 0xCC008000 = *(s16 *) (vert + 0xE);
-                    *(s16 *) 0xCC008000 = *(s16 *) (vert + 0x10);
-
-                    /* decal UV: 0.5f - 0.5f/scale * dot(vert-b, right/up) -
-                     * real Gekko paired-single dot-product math, hand-
-                     * transcribed from disasm; `right`/`up` are the SAME
-                     * basis vectors computed above (retail keeps them
-                     * resident in the same stack slots, confirmed via
-                     * disasm - not recomputed). */
-                    {
-                        register u8 *vp = vert;
-                        register void *bP = b;
-                        register f32 *rv = &rightVec.x;
-                        register f32 *uv2 = upVec;
-                        register f32 uvS = uvScale;
-                        register f32 halfC = uvHalf;
-                        register u8 *wg = (u8 *) 0xCC008000;
-                        register f32 ps0, ps1, ps2, ps3, ps4, ps5, ps6, ps7;
-                        asm {
-                            psq_l ps3, 0(vp), 0, 0
-                            psq_l ps0, 0(bP), 0, 0
-                            psq_l ps1, 8(vp), 1, 0
-                            ps_sub ps3, ps3, ps0
-                            psq_l ps0, 8(bP), 1, 0
-                            psq_l ps6, 0(rv), 0, 0
-                            ps_sub ps1, ps1, ps0
-                            psq_l ps0, 8(rv), 1, 0
-                            ps_mul ps7, ps3, ps6
-                            psq_l ps5, 0(uv2), 0, 0
-                            ps_mul ps6, ps3, ps5
-                            ps_madd ps3, ps1, ps0, ps7
-                            psq_l ps4, 8(uv2), 1, 0
-                            ps_madd ps0, ps1, ps4, ps6
-                            ps_sum0 ps7, ps3, ps7, ps7
-                            ps_sum0 ps6, ps0, ps6, ps6
-                            fneg ps1, ps7
-                            fneg ps0, ps6
-                            fmadds ps1, uvS, ps1, halfC
-                            fmadds ps0, uvS, ps0, halfC
-                            stfs ps1, 0(wg)
-                            stfs ps0, 0(wg)
-                        }
-                    }
-
-                    vert += 0x14;
-                    n--;
-                } while (n != 0);
+        step = 0.5f / scale;
+        for (i = 0; i < count; i += kind * sizeof(ClipVertex) / sizeof(s32) + 1) {
+            kind = *cursor++;
+            switch (kind) {
+            case 3:
+                GXBegin(GX_TRIANGLES, GX_VTXFMT7, 3);
+                for (j = 0; j < 3; j++) {
+                    SendMarkerVertex((ClipVertex *) cursor, b, (Vec *) &rightVec, (Vec *) upVec, step);
+                    cursor += sizeof(ClipVertex) / sizeof(s32);
+                }
                 GXEnd();
-
-                list = vert;
+                break;
+            case 4:
+                GXBegin(GX_QUADS, GX_VTXFMT7, 4);
+                for (j = 0; j < 4; j++) {
+                    SendMarkerVertex((ClipVertex *) cursor, b, (Vec *) &rightVec, (Vec *) upVec, step);
+                    cursor += sizeof(ClipVertex) / sizeof(s32);
+                }
+                GXEnd();
+                break;
             }
-
-            i += (kind * 0x14) / 4 + 1;
         }
 
         SetRenderOption(RENDER_OPTION_DEPTH_BIAS, 0U);

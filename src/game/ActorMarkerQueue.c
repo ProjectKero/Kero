@@ -17,23 +17,8 @@
 #include "game/DrawActorMarkerGeometry.h"
 #include "game/ResourceSlotTable.h"
 #include "game/macros.h"
+#include "game/MarkerVertex.h"
 
-
-/* Sends one clipped vertex: position, normal, and as its texture coordinate
- * the offset from `center` along `side` and `across`, mapped from
- * [-scale, scale] to [1, 0] (`step` is 0.5 / scale). */
-static inline void SendMarkerVertex(ClipVertex *v, Vec *center, Vec *side, Vec *across, f32 step) {
-    Vec rel;
-    f32 s;
-    f32 t;
-
-    GXPosition3f32(v->pos.x, v->pos.y, v->pos.z);
-    GXNormal3s16(v->normal.x, v->normal.y, v->normal.z);
-    SubVec(&rel, &v->pos, center);
-    t = DotVec(&rel, across);
-    s = DotVec(&rel, side);
-    GXTexCoord2f32(step * -s + 0.5f, step * -t + 0.5f);
-}
 
 /**
  * @note Address: 0x800ADB64
