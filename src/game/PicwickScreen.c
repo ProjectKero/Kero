@@ -1675,9 +1675,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 switch (row) {
                 case 0: /* Sound (stereo/mono) */
                     if (inputBits & PAD_BUTTON_LEFT) {
-                        u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
+                        u16 flags = saveSlot->flags;
                         if (!(flags & 1)) {
-                            M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags | 1);
+                            saveSlot->flags = (u16) (flags | 1);
                             ForwardOneArgToSetSoundModeByte(0);
                             PlayUISound(0x184);
                         } else {
@@ -1685,9 +1685,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
-                        u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
+                        u16 flags = saveSlot->flags;
                         if (flags & 1) {
-                            M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags & ~1);
+                            saveSlot->flags = (u16) (flags & ~1);
                             ForwardOneArgToSetSoundModeByte(1);
                             PlayUISound(0x184);
                             return;
@@ -1708,32 +1708,32 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                      * confirmed repeatedly elsewhere. `volume` is kept only
                      * for the initial 0/3-bound guard and the +-1 math. */
                     if (inputBits & PAD_BUTTON_LEFT) {
-                        u8 volume = M2C_FIELD(saveSlot, u8 *, 0xB6);
+                        u8 volume = saveSlot->bgmVolume;
                         if (volume != 0) {
                             volume -= 1;
-                            M2C_FIELD(saveSlot, u8 *, 0xB6) = volume;
-                            if (M2C_FIELD(saveSlot, u8 *, 0xB6) != 0) {
-                                M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) | 2);
+                            saveSlot->bgmVolume = volume;
+                            if (saveSlot->bgmVolume != 0) {
+                                saveSlot->flags = (u16) (saveSlot->flags | 2);
                             } else {
-                                M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) & ~2);
+                                saveSlot->flags = (u16) (saveSlot->flags & ~2);
                             }
-                            SetBgmVolume(M2C_FIELD(saveSlot, u8 *, 0xB6));
+                            SetBgmVolume(saveSlot->bgmVolume);
                             PlayUISound(0x184);
                         } else {
                             PlayUISound(0x17C);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
-                        u8 volume = M2C_FIELD(saveSlot, u8 *, 0xB6);
+                        u8 volume = saveSlot->bgmVolume;
                         if (volume < 3) {
                             volume += 1;
-                            M2C_FIELD(saveSlot, u8 *, 0xB6) = volume;
-                            if (M2C_FIELD(saveSlot, u8 *, 0xB6) != 0) {
-                                M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) | 2);
+                            saveSlot->bgmVolume = volume;
+                            if (saveSlot->bgmVolume != 0) {
+                                saveSlot->flags = (u16) (saveSlot->flags | 2);
                             } else {
-                                M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) & ~2);
+                                saveSlot->flags = (u16) (saveSlot->flags & ~2);
                             }
-                            SetBgmVolume(M2C_FIELD(saveSlot, u8 *, 0xB6));
+                            SetBgmVolume(saveSlot->bgmVolume);
                             PlayUISound(0x184);
                             return;
                         }
@@ -1747,22 +1747,22 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                      * own argument is a fresh `lbz saveSlot+0xB7` rather
                      * than the already-computed `volume` local. */
                     if (inputBits & PAD_BUTTON_LEFT) {
-                        u8 volume = M2C_FIELD(saveSlot, u8 *, 0xB7);
+                        u8 volume = saveSlot->seVolume;
                         if (volume != 0) {
                             volume -= 1;
-                            M2C_FIELD(saveSlot, u8 *, 0xB7) = volume;
-                            SetSeVolume(M2C_FIELD(saveSlot, u8 *, 0xB7));
+                            saveSlot->seVolume = volume;
+                            SetSeVolume(saveSlot->seVolume);
                             PlayUISound(0x184);
                         } else {
                             PlayUISound(0x17C);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
-                        u8 volume = M2C_FIELD(saveSlot, u8 *, 0xB7);
+                        u8 volume = saveSlot->seVolume;
                         if (volume < 3) {
                             volume += 1;
-                            M2C_FIELD(saveSlot, u8 *, 0xB7) = volume;
-                            SetSeVolume(M2C_FIELD(saveSlot, u8 *, 0xB7));
+                            saveSlot->seVolume = volume;
+                            SetSeVolume(saveSlot->seVolume);
                             PlayUISound(0x184);
                             return;
                         }
@@ -1772,18 +1772,18 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     break;
                 case 3: /* 2nd on/off toggle - likely Vibration, see include/game/GameSettings.h */
                     if (inputBits & PAD_BUTTON_LEFT) {
-                        u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
+                        u16 flags = saveSlot->flags;
                         if (!(flags & 4)) {
-                            M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags | 4);
+                            saveSlot->flags = (u16) (flags | 4);
                             PlayUISound(0x184);
                         } else {
                             PlayUISound(0x17C);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
-                        u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
+                        u16 flags = saveSlot->flags;
                         if (flags & 4) {
-                            M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags & ~4);
+                            saveSlot->flags = (u16) (flags & ~4);
                             PlayUISound(0x184);
                             return;
                         }
@@ -1793,20 +1793,20 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     break;
                 case 4: /* Controller Type */
                     if (inputBits & PAD_BUTTON_LEFT) {
-                        u8 controllerType = M2C_FIELD(saveSlot, u8 *, 0xC8);
+                        u8 controllerType = saveSlot->controllerType;
                         if (controllerType != 0) {
                             controllerType -= 1;
-                            M2C_FIELD(saveSlot, u8 *, 0xC8) = controllerType;
+                            saveSlot->controllerType = controllerType;
                             PlayUISound(0x184);
                         } else {
                             PlayUISound(0x17C);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
-                        u8 controllerType = M2C_FIELD(saveSlot, u8 *, 0xC8);
+                        u8 controllerType = saveSlot->controllerType;
                         if (controllerType < 2) {
                             controllerType += 1;
-                            M2C_FIELD(saveSlot, u8 *, 0xC8) = controllerType;
+                            saveSlot->controllerType = controllerType;
                             PlayUISound(0x184);
                             return;
                         }
@@ -2583,15 +2583,15 @@ void InitPicwickState(void) {
     state->mode = 1;
 
     courseVariant = 0;
-    if (M2C_FIELD(saveSlot, u8 *, 0x19) != 0) {
+    if (saveSlot->stockedItems[0] != 0) {
         courseVariant = 1;
-        if (M2C_FIELD(saveSlot, u8 *, 0x1A) != 0) {
+        if (saveSlot->stockedItems[1] != 0) {
             courseVariant = 2;
-            if (M2C_FIELD(saveSlot, u8 *, 0x1B) != 0) {
+            if (saveSlot->stockedItems[2] != 0) {
                 courseVariant = 3;
-                if (M2C_FIELD(saveSlot, u8 *, 0x1C) != 0) {
+                if (saveSlot->stockedItems[3] != 0) {
                     courseVariant = 4;
-                    if (M2C_FIELD(saveSlot, u8 *, 0x1D) != 0) {
+                    if (saveSlot->stockedItems[4] != 0) {
                         courseVariant = 5;
                     }
                 }
@@ -2601,11 +2601,11 @@ void InitPicwickState(void) {
     state->stockCount = courseVariant;
 
     subVariant = 0;
-    if (M2C_FIELD(saveSlot, u8 *, 6) != 0) {
+    if (saveSlot->partyFrogs[0] != 0) {
         subVariant = 1;
-        if (M2C_FIELD(saveSlot, u8 *, 7) != 0) {
+        if (saveSlot->partyFrogs[1] != 0) {
             subVariant = 2;
-            if (M2C_FIELD(saveSlot, u8 *, 8) != 0) {
+            if (saveSlot->partyFrogs[2] != 0) {
                 subVariant = 3;
             }
         }
