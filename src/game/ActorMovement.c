@@ -3978,10 +3978,10 @@ void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0)
         AddVec(&sp3C, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
         if (FindNodeHitBySweep((Actor *) arg0, &swept, &sp3C, &sp30, *(f32 *) (obj + 0x80)) != 0) {
-            switch (*(u8 *) ((u8 *) swept + 0x16)) {
+            switch (swept->treeState) {
             case 12: {
                 s32 r = DispatchActorHit((Actor *) swept, self, &pos);
-                u8 sub = *(u8 *) ((u8 *) swept + 0x17);
+                u8 sub = swept->subtype;
 
                 if ((sub == 2 || sub == 0x13) && r == 2) {
                     hitNode = NULL;

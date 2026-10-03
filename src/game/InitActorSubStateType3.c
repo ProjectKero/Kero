@@ -19,7 +19,7 @@
  * the two hardcoded zeros to r4/r5).
  */
 void InitActorSubStateType3(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear) {
-    void *sub = *(void **) ((u8 *) ctx + 0x74);
+    void *sub = ctx->extraData;
 
     *(s8 *) ((u8 *) sub + 0x10) = 3;
     *(f32 *) ((u8 *) sub + 0x14) = 0.0f;

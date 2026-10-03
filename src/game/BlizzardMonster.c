@@ -507,40 +507,40 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
     void *level294;
 
     speed = M2C_FIELD(arg0, f32 *, 4);
-    oldPhase1 = M2C_FIELD(arg2, f32 *, 0xBC);
+    oldPhase1 = arg2->unkBC;
     decay = speed * oldPhase1;
     level294 = g_levelData->player;
-    angleMul = speed * M2C_FIELD(arg2, f32 *, 0xC0);
-    M2C_FIELD(arg2, f32 *, 0xBC) = (f32) ((11.0f * speed) + oldPhase1);
-    M2C_FIELD(arg2, f32 *, 0xC0) = (f32) ((15.5f * speed) + M2C_FIELD(arg2, f32 *, 0xC0));
-    oldPhase2 = M2C_FIELD(arg2, f32 *, 0xAC);
+    angleMul = speed * arg2->unkC0;
+    arg2->unkBC = (f32) ((11.0f * speed) + oldPhase1);
+    arg2->unkC0 = (f32) ((15.5f * speed) + arg2->unkC0);
+    oldPhase2 = arg2->dist;
     if (oldPhase2 > decay) {
-        M2C_FIELD(arg2, f32 *, 0xAC) = (f32) (oldPhase2 - decay);
-        countdown = M2C_FIELD(arg2, f32 *, 0xAC);
-        wobbleA = M2C_FIELD(arg2, f32 *, 0xA4);
-        wobbleB = M2C_FIELD(arg2, f32 *, 0xA8);
+        arg2->dist = (f32) (oldPhase2 - decay);
+        countdown = arg2->dist;
+        wobbleA = arg2->dirX;
+        wobbleB = arg2->dirZ;
         SinCosPoly(&sp8, &spC, speed * angleMul);
-        M2C_FIELD(arg2, f32 *, 0xA4) = (f32) ((wobbleA * spC) + (wobbleB * sp8));
-        M2C_FIELD(arg2, f32 *, 0xA8) = (f32) ((wobbleB * spC) - (wobbleA * sp8));
-        M2C_FIELD(level294, f32 *, 0x38) = (f32) ((M2C_FIELD(arg2, f32 *, 0xA4) * countdown) + M2C_FIELD(arg1, f32 *, 0x38));
-        M2C_FIELD(level294, f32 *, 0x40) = (f32) ((M2C_FIELD(arg2, f32 *, 0xA8) * countdown) + M2C_FIELD(arg1, f32 *, 0x40));
+        arg2->dirX = (f32) ((wobbleA * spC) + (wobbleB * sp8));
+        arg2->dirZ = (f32) ((wobbleB * spC) - (wobbleA * sp8));
+        M2C_FIELD(level294, f32 *, 0x38) = (f32) ((arg2->dirX * countdown) + M2C_FIELD(arg1, f32 *, 0x38));
+        M2C_FIELD(level294, f32 *, 0x40) = (f32) ((arg2->dirZ * countdown) + M2C_FIELD(arg1, f32 *, 0x40));
         {
-            f32 angleScale = 14.0f * M2C_FIELD(arg2, f32 *, 0xB0);
-            M2C_FIELD(level294, f32 *, 0x3C) = (f32) ((M2C_FIELD(arg2, f32 *, 0xB4) * (angleScale * countdown)) + M2C_FIELD(arg1, f32 *, 0x3C));
+            f32 angleScale = 14.0f * arg2->riseRate;
+            M2C_FIELD(level294, f32 *, 0x3C) = (f32) ((arg2->invDist * (angleScale * countdown)) + M2C_FIELD(arg1, f32 *, 0x3C));
         }
         return;
     }
-    M2C_FIELD(arg2, f32 *, 0xB8) = 0.0f;
-    M2C_FIELD(arg2, f32 *, 0xAC) = 0.0f;
-    M2C_FIELD(arg2, f32 *, 0xC8) = 0.0f;
+    arg2->unkB8 = 0.0f;
+    arg2->dist = 0.0f;
+    arg2->unkC8 = 0.0f;
     M2C_FIELD(arg2, s8 *, 0) = 2;
     M2C_FIELD(arg2, s8 *, 3) = 2;
     M2C_FIELD(arg2, s16 *, 0x7E) = 0;
     M2C_FIELD(arg2, s16 *, 0x8E) = 0;
     M2C_FIELD(arg2, s16 *, 0x9E) = 0;
-    M2C_FIELD(arg2, f32 *, 0xA4) = (f32) M2C_FIELD(arg2, f32 *, 0x54);
-    M2C_FIELD(arg2, f32 *, 0xA8) = (f32) M2C_FIELD(arg2, f32 *, 0x58);
-    BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(arg2, s32 *, 0xF8), arg1, (void *) 2);
+    arg2->dirX = (f32) arg2->unk54;
+    arg2->dirZ = (f32) arg2->unk58;
+    BindActorEventRecord(g_scene->eventRecords, arg2->param, arg1, (void *) 2);
 }
 
 /**

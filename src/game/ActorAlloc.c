@@ -452,8 +452,8 @@ void ReleaseActorPoolNode(void **nodeRef) {
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     Actor *actor = AllocActor(8, (u32) arg, -1);
-    u8 kind = *(u8 *) ((u8 *) arg + 0x16);
-    ActorType8Kind12Data *newExtra = (ActorType8Kind12Data *) *(void **) ((u8 *) actor + 0x74);
+    u8 kind = arg->treeState;
+    ActorType8Kind12Data *newExtra = (ActorType8Kind12Data *) actor->extraData;
     ShapeRecord *shape;
     ShapePrimitive *prim;
     u16 count;
@@ -461,18 +461,18 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     s32 orMask;
 
     if (kind == 0xC) {
-        u16 idx = *(u16 *) ((u8 *) arg + 0x14);
-        u8 *ctxExtra = *(void **) ((u8 *) arg + 0x74);
+        u16 idx = arg->shapeIndex;
+        u8 *ctxExtra = arg->extraData;
         *(void **) (ctxExtra + 0x18) = actor;
         *(u16 *) (ctxExtra + 2) = idx;
         *(u16 *) (ctxExtra + 0) = idx;
         *(f32 *) (ctxExtra + 4) = lbl_8029D010;
         *(s32 *) (ctxExtra + 0xc) = 0;
         *(s32 *) (ctxExtra + 0x10) = 0;
-        *(u32 *) ((u8 *) arg + 0x10) |= 0x04000000;
+        arg->flags |= 0x04000000;
     } else {
-        *(void **) ((u8 *) arg + 0x74) = (u8 *) newExtra + 0x10;
-        *(u32 *) ((u8 *) arg + 0x10) |= 0x84000000;
+        arg->extraData = (u8 *) newExtra + 0x10;
+        arg->flags |= 0x84000000;
     }
 
     sum = 0;
@@ -490,14 +490,14 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         u16 idx2;
 
         newExtra->unkC4 = constA;
-        idx2 = *(u16 *) ((u8 *) arg + 0x14);
+        idx2 = arg->shapeIndex;
         newExtra->unk12 = idx2;
         newExtra->unk10 = idx2;
         newExtra->unk1C = 0;
         newExtra->unk20 = 0;
 
         {
-            ActorType8Kind12Data *newExtra2 = (ActorType8Kind12Data *) *(void **) ((u8 *) actor + 0x74);
+            ActorType8Kind12Data *newExtra2 = (ActorType8Kind12Data *) actor->extraData;
             newExtra2->unk5 = 0;
             newExtra2->unk8 = constA;
             newExtra2->unkC = lbl_8029D014;
@@ -509,7 +509,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         }
     }
 
-    shape = g_scene->shapeTable->entries[*(u16 *) ((u8 *) arg + 0x14)].shape;
+    shape = g_scene->shapeTable->entries[arg->shapeIndex].shape;
     count = shape->primitiveCount;
     prim = &shape->firstPrimitive;
 
@@ -525,7 +525,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     if (sum > 0) {
         s32 elemSize = (orMask & 2) ? 0x18 : 0x14;
         void *buf = Z_Malloc(sum * elemSize);
-        u8 *dstExtra = *(void **) ((u8 *) arg + 0x74);
+        u8 *dstExtra = arg->extraData;
         *(void **) (dstExtra + 0xc) = buf;
         if (buf != NULL) {
             *(s32 *) (dstExtra + 0x10) = elemSize;

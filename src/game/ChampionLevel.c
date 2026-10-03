@@ -4279,13 +4279,13 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
     u8 *ctx = (u8 *) arg0;
     LevelData *lv = (LevelData *) arg0;
 
-    if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
+    if ((u8) arg0->phaseFrames == 0) {
         void *tmp = M2C_FIELD(arg0, void **, 0x7B0);
         if (tmp != NULL) {
             Z_Free(tmp);
             M2C_FIELD(arg0, void **, 0x7B0) = NULL;
         }
-        if ((u8) M2C_FIELD(arg0, u8 *, 0xD) == (u8) M2C_FIELD(arg0, u8 *, 0xC)) {
+        if ((u8) arg0->finishedCount == (u8) arg0->playerCount) {
             g_nextGameStateIndex = 9;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             return -1;
@@ -4305,14 +4305,14 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 dst->rot[1] = M2C_FIELD(arg0, Vec *, 0x798);
                 dst->rot[2] = M2C_FIELD(arg0, Vec *, 0x7A4);
             }
-            AimPlayerAtTarget(arg0, M2C_FIELD(arg0, u8 *, 0xE));
+            AimPlayerAtTarget(arg0, arg0->activePlayer);
             if (!(M2C_FIELD(arg0, s32 *, 4) & 0x400000)) {
                 M2C_FIELD(arg0, u8 *, 0xF) = (u8) (M2C_FIELD(arg0, u8 *, 0xF) + 1);
                 lv->activePlayer = PickNextUnfinishedPlayer(ctx);
             }
             M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xED9FC11F);
             if ((u8) M2C_FIELD(arg0, u8 *, 0x77A) != 0) {
-                if ((u8) M2C_FIELD(arg0, u8 *, 0xD) == 0) {
+                if ((u8) arg0->finishedCount == 0) {
                     M2C_FIELD(arg0, u16 *, 0x2CC) = 0x3E8U;
                 } else {
                     u16 t = M2C_FIELD(arg0, u16 *, 0x2CC);
@@ -4343,14 +4343,14 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
             if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->field88 != -1)) {
-                BindActorEventRecord(scene->eventRecords, 0, (void *) (s32) M2C_FIELD(arg0, u8 *, 0xE), (void *) (s32) slotRec->character);
+                BindActorEventRecord(scene->eventRecords, 0, (void *) (s32) arg0->activePlayer, (void *) (s32) slotRec->character);
             }
             if ((u16) M2C_FIELD(slotRec->frog, void **, 0x74) != 0 &&
                 (u16) M2C_FIELD(M2C_FIELD(slotRec->frog, void **, 0x74), u16 *, 0x78) == 0xC) {
                 slotRec->preset.unk27 = 3;
             }
         } else {
-            AimPlayerAtTarget(arg0, M2C_FIELD(arg0, u8 *, 0xE));
+            AimPlayerAtTarget(arg0, arg0->activePlayer);
         }
 
         var_r3 = (u8 *) arg0 + 0x14;
@@ -4457,7 +4457,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     }
                 }
 
-                M2C_FIELD(arg0, Vec *, 0x318) = anim->pos;
+                arg0->aimFrom = anim->pos;
                 M2C_FIELD(arg0, f32 *, 0x324) = anim->rot[2].x;
                 M2C_FIELD(arg0, f32 *, 0x328) = 0.0f;
                 M2C_FIELD(arg0, f32 *, 0x32C) = anim->rot[2].z;
@@ -4489,7 +4489,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         M2C_FIELD(arg0, f32 *, 0x300) = CalcProjectileSpeed(20.0f * rec2->field24, M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
                         M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * g_throwSpeedScales[rec2->preset.unk27]);
                         {
-                            s32 mode = M2C_FIELD(arg0, s32 *, 0x29C);
+                            s32 mode = arg0->pendingEvent;
                             if ((mode == 0xC) || (mode == 4) || (M2C_FIELD(arg0, s32 *, 4) & 0x200000)) {
                                 M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * 1.3f);
                             }
@@ -4573,7 +4573,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         M2C_FIELD(arg0, s32 *, 0x294) = 0;
                         M2C_FIELD(arg0, s8 *, 0x85F2) = 0;
                         StepSceneViewFrames(newActor, 0x3C, (u8 *) arg0 + 0x10000, M2C_FIELD(arg0, f32 *, 0x2E0));
-                        M2C_FIELD(arg0, u8 *, 2) = (u8) (M2C_FIELD(arg0, u8 *, 2) + 1);
+                        arg0->phaseFrames = (u8) (arg0->phaseFrames + 1);
                     }
                 }
             }

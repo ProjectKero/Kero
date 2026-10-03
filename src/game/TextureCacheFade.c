@@ -143,7 +143,7 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
 
     *(void **) entry = image;
     LoadTextureCacheEntry(entry, a, b);
-    slot = GetTextureCacheSlot(g_renderState.texBindingCache, *(s32 *) ((u8 *) entry + 8));
+    slot = GetTextureCacheSlot(g_renderState.texBindingCache, entry->boundIndex);
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 byteVal;
         f32 delta;

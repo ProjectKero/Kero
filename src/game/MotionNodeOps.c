@@ -386,7 +386,7 @@ void AddTextureKeyframe(Actor *arg0) {
 
 
 
-    temp_r3 = M2C_FIELD(arg0, void **, 0x74);
+    temp_r3 = arg0->extraData;
 
     M2C_FIELD(temp_r3, f32 *, 0x10) = (f32) 0.0f;
 
@@ -479,7 +479,7 @@ void AppendColorKeyframe(Actor *arg0, u32 color, f32 duration) {
  * genuine retail redundancy, not an artifact), and +0x54 s16.
  */
 void ResetActorSubStateAt0x10(Actor *ctx) {
-    void *sub = *(void **) ((u8 *) ctx + 0x74);
+    void *sub = ctx->extraData;
 
     *(s8 *) ((u8 *) sub + 0x51) = 0;
     *(f32 *) ((u8 *) sub + 0x10) = 0.0f;

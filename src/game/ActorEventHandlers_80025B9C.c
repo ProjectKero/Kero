@@ -433,7 +433,7 @@ void OpApplyUnlockMask(ActorEventRecord *ctx, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     if (g_currentSaveSlot != NULL) {
         g_currentSaveSlot->unlockMask |= *(s32 *) (end - 4);
-        *(s32 *) ((u8 *) ctx + 0x10) = g_currentSaveSlot->unlockMask;
+        ctx->result = g_currentSaveSlot->unlockMask;
         if (*(s32 *) (end - 4) & 0x10) {
             SetUnlockFlag(8);
         }
@@ -441,7 +441,7 @@ void OpApplyUnlockMask(ActorEventRecord *ctx, void *endRaw) {
             SetUnlockFlag(7);
         }
     } else {
-        *(s32 *) ((u8 *) ctx + 0x10) = 0;
+        ctx->result = 0;
     }
 }
 

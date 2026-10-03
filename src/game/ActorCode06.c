@@ -596,7 +596,7 @@ s32 fn_80033380(Actor *node, void *item) {
     u8 *var_r29;
     u8 *var_r30;
 
-    temp_r5 = M2C_FIELD(node, void **, 0x74);
+    temp_r5 = node->extraData;
     temp_f31 = M2C_FIELD(temp_r5, f32 *, 0x60);
     temp_f30 = M2C_FIELD(temp_r5, f32 *, 0x48);
     temp_f29 = M2C_FIELD(temp_r5, f32 *, 0x4C);
@@ -1267,7 +1267,7 @@ s32 fn_800343F8(Actor *node, void *item) {
     u8 *var_r29;
     u8 *var_r30;
 
-    temp_r5 = M2C_FIELD(node, void **, 0x74);
+    temp_r5 = node->extraData;
     temp_f29 = M2C_FIELD(temp_r5, f32 *, 0x60);
     temp_f30 = M2C_FIELD(temp_r5, f32 *, 0x48);
     temp_f31 = M2C_FIELD(temp_r5, f32 *, 0x4C);

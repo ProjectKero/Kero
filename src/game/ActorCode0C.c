@@ -332,7 +332,7 @@ s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
  * to byte parity given this function's size.
  */
 s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
-    void *sub = M2C_FIELD(arg1, void **, 0x74);
+    void *sub = arg1->extraData;
     void *st = (u8 *) sub + 0x1C; /* == &sub[0x1C], real name unconfirmed */
 
     if ((u8) M2C_FIELD(sub, u8 *, 0x1D) == 0) {

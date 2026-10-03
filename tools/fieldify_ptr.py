@@ -1,0 +1,108 @@
+"""Find raw byte-offset accesses through struct pointers that name the field.
+
+python tools/fieldify_ptr.py [--apply] [files...]
+
+For every `StructType *name` parameter or local in src/ (or the given
+files), looks at accesses like
+
+    *(T *) ((u8 *) name + 0xOFF)     M2C_FIELD(name, T *, 0xOFF)
+    ((u8 *) name)[0xOFF]             *((u8 *) name + 0xOFF)
+
+and asks the real compiler for StructType's field offsets (see
+fieldify_offsets.py). An access that starts exactly at a named field is
+listed as SAME (the access type is the field's type) or DIFF (another
+type). --apply rewrites the SAME ones as `name->field`; DIFF ones are
+left for a person, since the type difference may be the real bug or the
+struct's. Always rebuild and compare report.json afterwards.
+"""
+import glob
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from fieldify_offsets import field_offsets, norm, struct_fields  # noqa: E402
+
+NUM = r'(0x[0-9A-Fa-f]+|\d+)'
+
+
+def struct_headers():
+    out = {}
+    for p in glob.glob('include/**/*.h', recursive=True):
+        if not os.path.isfile(p):
+            continue
+        s = open(p, encoding='latin-1').read()
+        for m in re.finditer(r'^\}\s*(\w+)\s*;', s, re.M):
+            out.setdefault(m.group(1), p.replace(os.sep, '/'))
+    return out
+
+
+def functions(s):
+    for m in re.finditer(r'\n[A-Za-z][^;{}\n]*\(([^;{}]*)\)\s*\{\n', s):
+        e = s.find('\n}\n', m.end())
+        if e > 0:
+            yield m.start(), e, m.group(1), s[m.end():e]
+
+
+def accesses(name, body):
+    n = re.escape(name)
+    pats = [
+        (r'\*\(([\w ]+? ?\*+)\) ?\(\(u8 \*\) ?%s ?\+ ?%s\)' % (n, NUM), lambda m: (norm(m.group(1))[:-1].strip(), int(m.group(2), 0))),
+        (r'M2C_FIELD\(%s, ([\w ]+? ?\*+), %s\)' % (n, NUM), lambda m: (norm(m.group(1))[:-1].strip(), int(m.group(2), 0))),
+        (r'\(\(u8 \*\) ?%s\)\[%s\]' % (n, NUM), lambda m: ('u8', int(m.group(1), 0))),
+        (r'\*\(\(u8 \*\) ?%s ?\+ ?%s\)' % (n, NUM), lambda m: ('u8', int(m.group(1), 0))),
+    ]
+    for pat, get in pats:
+        for m in re.finditer(pat, body):
+            t, off = get(m)
+            yield m, t, off
+
+
+def main():
+    apply = '--apply' in sys.argv
+    files = [a for a in sys.argv[1:] if a != '--apply'] or glob.glob('src/game/**/*.c', recursive=True)
+    headers = struct_headers()
+    cache = {}
+    total = {'SAME': 0, 'DIFF': 0}
+    for p in files:
+        raw = open(p, 'rb').read().decode('latin-1')
+        crlf = '\r\n' in raw
+        s = raw.replace('\r\n', '\n')
+        edits = []
+        for start, end, params, body in functions(s):
+            decls = re.findall(r'\b(\w+)\s*\*\s*(\w+)\s*[,;=)]', params + ',' + body)
+            # a name declared twice (block-scoped locals) may have two types
+            counts = {}
+            for typ, name in decls:
+                counts[name] = counts.get(name, 0) + 1
+            seen = set()
+            for typ, name in decls:
+                if typ not in headers or name in seen or counts[name] > 1:
+                    continue
+                seen.add(name)
+                if typ not in cache:
+                    try:
+                        cache[typ] = field_offsets(headers[typ], typ, struct_fields(headers[typ], typ))
+                    except SystemExit:
+                        cache[typ] = {}
+                by_off = cache[typ]
+                body_start = s.index(body, start)
+                for m, t, off in accesses(name, body):
+                    f = by_off.get(off)
+                    if not f or f[2]:
+                        continue
+                    kind = 'SAME' if norm(f[1]) == t or (norm(f[1]).endswith('*') and t.endswith('*') and t == 'void *') else 'DIFF'
+                    total[kind] += 1
+                    line = s.count('\n', 0, body_start + m.start()) + 1
+                    print('%s:%d %s %s->%s (%s) via %s' % (p, line, kind, name, f[0], f[1], t))
+                    if apply and kind == 'SAME':
+                        edits.append((body_start + m.start(), body_start + m.end(), '%s->%s' % (name, f[0])))
+        if edits:
+            for a, b, r in sorted(edits, reverse=True):
+                s = s[:a] + r + s[b:]
+            open(p, 'wb').write((s.replace('\n', '\r\n') if crlf else s).encode('latin-1'))
+    print(total)
+
+
+if __name__ == '__main__':
+    main()

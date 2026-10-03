@@ -905,9 +905,9 @@ void OpPushResult(ActorEventRecord *dest) {
  * to get retail's real immediate-offset (not lwzx) addressing.
  */
 void CopyIndexedField0x2C(ActorEventRecord *self) {
-    s32 idx = *(s32 *) ((u8 *) self + 8);
+    s32 idx = self->argSlotIndex;
     s32 *elems = (s32 *) self;
-    *(s32 *) ((u8 *) self + 0x10) = elems[idx + 11];
+    self->result = elems[idx + 11];
 }
 
 /**

@@ -88,7 +88,7 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
             targetExtra->spoke = (u16) result;
             targetExtra->mass = *(f32 *) ((u8 *) mover->extraData + 0x18);
             targetExtra->depth = -0.5f;
-            *(u16 *) ((u8 *) target + 0x14) = lbl_8029BD64;
+            target->shapeIndex = lbl_8029BD64;
             targetExtra->timer = 0.0f;
             targetExtra->state = 1;
             targetExtra->holder = mover;
@@ -102,20 +102,20 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
 
             if (distSq < radiusSq) {
                 targetExtra->sides |= 1;
-                if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
-                    StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) target + 0x18), (void *) target, 1);
+                if (target->flags & 0x800000) {
+                    StartActorEvent(g_scene->eventRecords, target->eventIndex, (void *) target, 1);
                 }
                 PlaySfxAtPositionB(0x105, &target->pos.x, 20.0f);
             } else {
                 targetExtra->sides |= 2;
-                if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
-                    StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) target + 0x18), (void *) target, 2);
+                if (target->flags & 0x800000) {
+                    StartActorEvent(g_scene->eventRecords, target->eventIndex, (void *) target, 2);
                 }
                 PlaySfxAtPositionB(0x106, &target->pos.x, 20.0f);
             }
 
-            *(u16 *) ((u8 *) target + 0x14) = lbl_8029BD64;
-            *(u32 *) ((u8 *) target + 0x10) &= ~0x4;
+            target->shapeIndex = lbl_8029BD64;
+            target->flags &= ~0x4;
 
             return 1;
         }
@@ -194,7 +194,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
             sub->amplitude = sub->depth;
             sub->state = 3;
             if (b->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 3);
+                StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 3);
             }
         }
         break;
@@ -204,9 +204,9 @@ void TickAttachedProjectile(void *a, Actor *b) {
         break;
     case 4:
         sub->timer = 0.0f;
-        *(u16 *) ((u8 *) b + 0x14) = lbl_8029BD60;
+        b->shapeIndex = lbl_8029BD60;
         sub->state = 0;
-        *(u16 *) ((u8 *) b + 0x14) = lbl_8029BD60;
+        b->shapeIndex = lbl_8029BD60;
         break;
     }
 
@@ -273,7 +273,7 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
         sub->timer = 0.0f;
         sub->amplitude = 0.0f;
         if (b->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 6);
+            StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 6);
         }
         sub->state = 4;
         return 1;
@@ -297,10 +297,10 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
             blended = b->scale.y * blended + b->pos.y;
             attached->pos.y = blended;
             sub->holderPos.y = attached->pos.y;
-        } else if (!(*(u32 *) ((u8 *) b + 0x10) & 4)) {
+        } else if (!(b->flags & 4)) {
             sub->idleTimer += *(f32 *) ((u8 *) a + 0x4);
             if (sub->idleTimer >= 0.5f) {
-                *(u32 *) ((u8 *) b + 0x10) |= 4;
+                b->flags |= 4;
             }
         }
 
@@ -334,9 +334,9 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
 
             if (b->flags & 0x800000) {
                 if (sub->sides & 1) {
-                    StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 4);
+                    StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 4);
                 } else if (sub->sides & 2) {
-                    StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 5);
+                    StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 5);
                 }
             }
             sub->sides &= ~3;

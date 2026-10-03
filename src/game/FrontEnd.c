@@ -558,7 +558,7 @@ void ResetLanguageToDefault(void) {
  * flag, not this phase's return value.
  */
 s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
-    if (M2C_FIELD(item, u8 *, 2) == 0) {
+    if (item->initialized == 0) {
         Color4f colorEnd;
         Color4f colorStart;
 
@@ -567,11 +567,11 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart, &colorEnd, 0.5f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-        M2C_FIELD(item, u8 *, 2) = 1;
+        item->initialized = 1;
     }
 
     if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
-        switch (M2C_FIELD(item, u8 *, 3)) {
+        switch (item->cursor) {
         case 0:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;

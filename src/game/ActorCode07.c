@@ -458,6 +458,6 @@ Actor *InitActorCode07(Actor *actor, Actor *link, s32 event, s32 childKind, s32 
     SetActorExtraDataShortField0x28(child, -1);
     childExtra->callbackArg = actor;
     childExtra->unkC4 = 0.0f;
-    ((u8 *) childExtra)[0x24] = (u8) childKind;
+    childExtra->unk24 = (u8) childKind;
     return actor;
 }
