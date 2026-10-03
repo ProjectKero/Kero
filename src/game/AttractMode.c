@@ -413,7 +413,7 @@ s32 UpdateAttractModeCameraPhase(void *ctx_, void *pad, f32 dt) {
     }
 
     case 1: {
-        Actor *frog = lv->players[lv->activePlayer].field0x24;
+        Actor *frog = lv->playerStates[lv->activePlayer].actor;
 
         if (((u8 *) frog->extraData)[0x7A] == 8) {
             lv->phaseFrames = state + 1;
@@ -704,8 +704,8 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             delta += 0.2f * dt;
         }
         if (kRoundDataField0x3CZero != delta) {
-            PlayerRecord *player = (PlayerRecord *) (ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0));
-            f32 cap = player->field0x3C;
+            PlayerState *player = &((LevelData *) ctx)->playerStates[M2C_FIELD(ctx, u8 *, 0xE)];
+            f32 cap = player->aimCap;
             s32 pendingEventId;
             f32 cur = M2C_FIELD(ctx, f32 *, 0x38C);
             f32 next;
@@ -943,7 +943,7 @@ s32 DispatchAttractModeAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
     }
 
     SubVec(&distDelta, (Vec *) (ctx + 0x2DC), &anim->pos);
-    lv->players[lv->activePlayer].targetDistance = ComputeDistance3D(&distDelta.x);
+    lv->playerStates[lv->activePlayer].targetDistance = ComputeDistance3D(&distDelta.x);
 
     if (lv->flags & 0x20) {
         if (ctx[0x778] != 3) {
@@ -1274,7 +1274,7 @@ s32 SetupAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
         *(f32 *) (ctx + 0x468) = kRoundDataField0x3CZero;
         SetSlotModeFlag(ctx + 0x460, 1);
         aimView = ActivateSceneView(scene, 0);
-        SetupVec3AddPairedSingle(aimView, lv->players[lv->activePlayer].field0x24, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
+        SetupVec3AddPairedSingle(aimView, lv->playerStates[lv->activePlayer].actor, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
         OrbitSceneViewCamera(aimView, (Vec *) (ctx + 0x324), 0);
         CopySceneSlotView(scene, 2, 0);
         if (*(void **) (ctx + 0x378) == NULL) {
@@ -1382,7 +1382,7 @@ s32 SetupAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
     {
         Vec delta;
 
-        SubVec(&delta, (Vec *) (ctx + 0x354), &lv->players[lv->activePlayer].field0x24->pos);
+        SubVec(&delta, (Vec *) (ctx + 0x354), &lv->playerStates[lv->activePlayer].actor->pos);
         *(f32 *) (ctx + 0x484) = ComputeDistance3D(&delta.x);
     }
     UpdateAimTargetLock(ctx, 4.0f, lbl_8029E9E4);
@@ -1675,7 +1675,7 @@ s32 SetupBallisticPowerTurnState(void *ctx_, PadSlot *pad) {
             magX = 0;
             magY = 0;
         }
-        SteerActorWithStick(lv->players[lv->activePlayer].field0x18[0], magX, magY, g_scene->activeView);
+        SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, g_scene->activeView);
     }
     return -1;
 }
@@ -1901,7 +1901,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
         *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
 
-        activeSlot = ((PlayerRecord *) ctx)[ctx[0xE]].padSlotIndex;
+        activeSlot = ((LevelData *) ctx)->playerStates[ctx[0xE]].padSlotIndex;
 
         {
             PadSlot *activePad = (activeSlot == -1) ? NULL
@@ -2002,8 +2002,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
-        PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
-        g_scene->focusNode = player->field0x24;
+        PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+        g_scene->focusNode = player->actor;
     } else {
         g_scene->focusNode = NULL;
     }

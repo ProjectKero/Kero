@@ -43,7 +43,7 @@ void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, void *ctx) {
 
     cfg->flags += b;
 
-    activeSlot = ((PlayerRecord *) ctx)[((u8 *) ctx)[0xE]].padSlotIndex;
+    activeSlot = ((LevelData *) ctx)->playerStates[((u8 *) ctx)[0xE]].padSlotIndex;
     if (activeSlot < 0) {
         if (g_gameStateIndex != 0x10) {
             return;

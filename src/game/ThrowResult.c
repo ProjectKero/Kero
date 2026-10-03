@@ -166,7 +166,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
- * @note Match: 85.59% (fuzzy)
+ * @note Match: 85.86% (fuzzy)
  *
  * Attract Mode's slot-7 per-"kind" sub-state handler (an entry of
  * the `lbl_8016E77C` table) - by far the largest of the 10 entries. Runs while the active
@@ -686,7 +686,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                      * costing a real callee-saved register it doesn't
                      * need (confirmed via ground-truth disasm - retail
                      * only needs 4 callee-saved GPRs total here). */
-                    remaining = ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->thrownCount - 1;
+                    remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
                     thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
                     if (thisOne < 0) {
                         kind2 = 4;
@@ -795,7 +795,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                      * costing a real callee-saved register it doesn't
                      * need (confirmed via ground-truth disasm - retail
                      * only needs 4 callee-saved GPRs total here). */
-                    remaining = ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->thrownCount - 1;
+                    remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
                     thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
                     if (thisOne < 0) {
                         kind = 4;
@@ -843,7 +843,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                      * costing a real callee-saved register it doesn't
                      * need (confirmed via ground-truth disasm - retail
                      * only needs 4 callee-saved GPRs total here). */
-                    remaining = ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->thrownCount - 1;
+                    remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
                     thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
                     if (thisOne < 0) {
                         kind = 4;
@@ -967,7 +967,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 SwapActivePlayerActor(field78 - 1, *(void **) (rec + (slot * 4) + 0x18));
                 *(f32 *) (sub + 0x8CC) = (f32) ((slot * 0x43) + 9);
                 *(f32 *) (sub + 0x8D0) = 0.4f;
-                if (slot == ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->highlightedThrowSlot) {
+                if (slot == g_levelData->playerStates[g_levelData->activePlayer].highlightedThrowSlot) {
                     *(f32 *) (sub + 0x950) = 1.0f;
                     *(f32 *) (sub + 0x954) = 0.4f;
                 } else {
@@ -989,7 +989,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     e0 = sub + (sub[0xD] * 0x50);
                     *(f32 *) (e0 + 0x710) = 0.3f;
                     *(f32 *) (sub + 0x7DC) = 282.0f + (f32) (sub[0xD] * 0x43);
-                    if (sub[0xD] == ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->highlightedThrowSlot) {
+                    if (sub[0xD] == g_levelData->playerStates[g_levelData->activePlayer].highlightedThrowSlot) {
                         *(f32 *) (sub + 0x950) = 1.0f;
                         *(f32 *) (sub + 0x954) = 0.4f;
                     } else {
@@ -1012,7 +1012,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                     e0 = sub + (sub[0xD] * 0x50);
                     *(f32 *) (e0 + 0x710) = 0.3f;
                     *(f32 *) (sub + 0x7DC) = 282.0f + (f32) (sub[0xD] * 0x43);
-                    if (sub[0xD] == ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->highlightedThrowSlot) {
+                    if (sub[0xD] == g_levelData->playerStates[g_levelData->activePlayer].highlightedThrowSlot) {
                         *(f32 *) (sub + 0x950) = 1.0f;
                         *(f32 *) (sub + 0x954) = 0.4f;
                     } else {
@@ -1032,7 +1032,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 91.97% (fuzzy)
+ * @note Match: 92.58% (fuzzy)
  *
  * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
  * while the active player's sub-state is 7 (the throw-result caption that
@@ -1295,7 +1295,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         /* Same SetFontAtlas(0)-called-first fix as case 1 above. */
         SetFontAtlas(0);
         slot = *(u8 *) (c + 0xD);
-        par1 = ((PlayerRecord *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0)))->highlightedThrowSlot;
+        par1 = g_levelData->playerStates[g_levelData->activePlayer].highlightedThrowSlot;
         /* Whether this frog slot is the one currently highlighted/in-use -
          * drives frogActionPrompt[dir+1] below: -1 -> [0] "In use", 0 ->
          * [1] "Swap frogs". 3 equivalent forms tried, compared via
@@ -1978,7 +1978,7 @@ void ResetThrowResultLayoutPhase2(void *sub) {
     {
         u8 *ctx = (u8 *) g_levelData;
 
-        if (*(u8 *) (s + 0xD) == ((PlayerRecord *) (ctx + (*(u8 *) (ctx + 0xE) * 0xA0)))->highlightedThrowSlot) {
+        if (*(u8 *) (s + 0xD) == ((LevelData *) ctx)->playerStates[ctx[0xE]].highlightedThrowSlot) {
             *(f32 *) (s + 0x950) = 1.0f;
             *(f32 *) (s + 0x954) = 0.4f;
         } else {
@@ -1989,7 +1989,7 @@ void ResetThrowResultLayoutPhase2(void *sub) {
 
     {
         u8 *ctx = (u8 *) g_levelData;
-        f32 v = (f32) ((((PlayerRecord *) (ctx + (*(u8 *) (ctx + 0xE) * 0xA0)))->highlightedThrowSlot * 0x43) + 9);
+        f32 v = (f32) ((((LevelData *) ctx)->playerStates[ctx[0xE]].highlightedThrowSlot * 0x43) + 9);
         *(f32 *) (s + 0x8CC) = v;
         *(f32 *) (s + 0x8C8) = v;
     }

@@ -943,10 +943,10 @@ void OpForwardVec3(ActorEventRecord *record, void *stack) {
  * g_levelData's per-player array.
  */
 void ForwardArraySlotField0x9C(ActorEventRecord *owner, void *stack) {
-    PlayerRecord *records = (PlayerRecord *) g_levelData;
+    PlayerState *records = g_levelData->playerStates;
     s32 index = *(s32 *) ((u8 *) stack - 8);
     s32 value = *(s32 *) ((u8 *) stack - 4);
-    records[index].field0x9C = value;
+    records[index].field88 = value;
 }
 
 
