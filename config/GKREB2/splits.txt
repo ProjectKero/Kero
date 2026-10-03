@@ -2108,7 +2108,7 @@ game/PoolNodeReleaseHook.c:
 	.data       start:0x8024FD6C end:0x8024FD98
 
 game/sweep_data/sweep_data_8024B138_2.c:
-	.data       start:0x8024FD98 end:0x8024FFF0
+	.data       start:0x8024FD98 end:0x8024FE30
 
 game/InitActorFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B2058
@@ -2172,6 +2172,10 @@ game/ResolveActorSweepCollision.c:
 
 game/CollectAabbNodesAlongClippedSegment.c:
 	.text       start:0x800B5674 end:0x800B5A94
+	.data       start:0x8024FE30 end:0x8024FE70
+
+game/sweep_data/sweep_data_8024FE70.c:
+	.data       start:0x8024FE70 end:0x8024FFF0
 
 game/SegmentHitsPlane.c:
 	.text       start:0x800B5A94 end:0x800B5B54

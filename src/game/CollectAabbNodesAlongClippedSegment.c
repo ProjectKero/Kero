@@ -18,6 +18,8 @@
 extern f32 lbl_8024FE30[16];
 
 
+
+
 /**
  * @note Address: 0x800B5674
  * @note Size: 0x420
