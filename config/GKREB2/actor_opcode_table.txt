@@ -310,7 +310,7 @@
 295 OpSetSharedFloatField0x4
 296 OpSetSharedFloatField0x8
 297 OpSetCornerShotCorner
-298 OpSetSharedBlobFieldTriple
+298 OpSetCornerShotBase
 299 OpForwardActorInitValue9
 300 OpForwardTwoValues22
 301 OpResetConfigStateByte2

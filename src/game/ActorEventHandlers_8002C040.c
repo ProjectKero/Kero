@@ -175,10 +175,10 @@ typedef struct {
 #include "game/fn_80067514.h"
 #include "game/fn_800675CC.h"
 #include "game/OrbitRing.h"
-#include "game/AppendSquaredValueToRecord.h"
+#include "game/AppendActorCode2ABox.h"
 #include "game/AppendSquaredValueToSecondList.h"
 #include "game/AppendSquaredValueToFirstList.h"
-#include "game/SetSharedBlobFieldTriple.h"
+#include "game/SetCornerShotBase.h"
 #include "game/SetCornerShotCorner.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/sweep_80060BAC.h"
@@ -189,7 +189,7 @@ typedef struct {
 #include "game/OpSetSharedFloatField0x8.h"
 #include "game/OpSetSharedFloatField0x4.h"
 #include "game/OpAppendTimedEventLogEntry.h"
-#include "game/OpSetSharedBlobFieldTriple.h"
+#include "game/OpSetCornerShotBase.h"
 #include "game/OpSetCornerShotCorner.h"
 #include "game/OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete.h"
 #include "game/OpForwardIntEvent4.h"
@@ -1706,7 +1706,7 @@ void ForwardVoidCallToFn800869F8(ActorEventRecord *record, void *stack) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpInitActorCode35(ActorEventRecord *unused, void *ctx) {
-    InitActorCode35(*(s32 *) ((u8 *) ctx - 4));
+    InitActorCode35(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -2341,7 +2341,7 @@ typedef struct {
  */
 void OpForwardSpawnParams8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendSquaredValueToRecord(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    AppendActorCode2ABox(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2386,11 +2386,11 @@ void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * `dest` is a real argument at the call site but never read here;
- * forwards `stack`'s own field -4 to SetSharedBlobFieldTriple.
+ * forwards `stack`'s own field -4 to SetCornerShotBase.
  */
-void OpSetSharedBlobFieldTriple(ActorEventRecord *dest, void *stackRaw) {
+void OpSetCornerShotBase(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetSharedBlobFieldTriple(stack[-1]);
+    SetCornerShotBase((Actor *) stack[-1]);
 }
 
 /**
@@ -2411,7 +2411,7 @@ void OpSetCornerShotCorner(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Same shape as OpSetSharedBlobFieldTriple above, but the forwarded field is a
+ * Same shape as OpSetCornerShotBase above, but the forwarded field is a
  * float and the target is SetSharedFloatField0x8.
  */
 void OpSetSharedFloatField0x8(ActorEventRecord *dest, void *stackRaw) {

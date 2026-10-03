@@ -1,37 +1,26 @@
 #include <dolphin/types.h>
-#include "game/AppendSquaredValueToRecord.h"
+#include "game/ActorCode2AExtraData.h"
+#include "game/AppendActorCode2ABox.h"
 #include "game/AppendSquaredValueToSecondList.h"
 #include "game/AppendSquaredValueToFirstList.h"
 
-extern u8 lbl_80263DC8[0x24]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 lbl_80263DC8[0x24]` - a single record (counter + 2 parallel f32[4] arrays) for AppendSquaredValueToRecord below. */
-extern u8 lbl_80263DEC[0x2C]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 lbl_80263DEC[0x2C]` - address-contiguous right after lbl_80263DC8, but a SEPARATE, independently-declared symbol (dtk's own boundary detection draws the line here) - holds 2 independent counter+f32[4] mini-structures, one each for AppendSquaredValueToFirstList/AppendSquaredValueToSecondList below. game/ActorEventHandlerCluster_8002DC24.c's own OpForwardTwoValuesSwitch1 picks between those 2 functions (passing the SAME 2 arguments to whichever one) based on a caller-side mode switch - confirming they're alternate categories of the same "append b^2" operation, not 2 fields of one shared struct. */
+extern u8 lbl_80263DEC[0x2C]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 lbl_80263DEC[0x2C]` - address-contiguous right after g_actorCode2ABoxes, but a SEPARATE, independently-declared symbol (dtk's own boundary detection draws the line here) - holds 2 independent counter+f32[4] mini-structures, one each for AppendSquaredValueToFirstList/AppendSquaredValueToSecondList below. game/ActorEventHandlerCluster_8002DC24.c's own OpForwardTwoValuesSwitch1 picks between those 2 functions (passing the SAME 2 arguments to whichever one) based on a caller-side mode switch - confirming they're alternate categories of the same "append b^2" operation, not 2 fields of one shared struct. */
 
 /**
  * @note Address: 0x800748C0
  * @note Size: 0x30
- * @note Match: 96.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Confirmed via ground-truth disasm. `a` selects a record (real range
- * unconfirmed - only ever called with argSlot-derived values; `a*0x24`
- * addressing implies a real multi-record table, but only enough of
- * lbl_80263DC8 (one record's worth, 0x24 bytes) is claimed here since
- * no other caller/evidence confirms further records exist). `b` indexes
- * 2 parallel float arrays within that record (`+0x4`, `+0x14`, each
- * stride 4) - writes `c` into the first, `d` into the second, then
- * increments the record's own `+0x0` counter. Sole caller game/
- * ActorEventHandlerCluster_8002DC24.c's own OpForwardSpawnParams8.
- *
- * NonMatching: register numbering only (the record and slot pointers swap
- * registers); writing the slot as `b * 4 + record` got rid of the other
- * differences.
+ * Adds a box of half extents `halfX`/`halfZ` as entry `index` of box set
+ * `table` (g_actorCode2ABoxes) and counts it. Called by the
+ * OpForwardSpawnParams8 script op.
  */
-void AppendSquaredValueToRecord(s32 a, s32 b, f32 c, f32 d) {
-    u8 *record = lbl_80263DC8 + a * 0x24;
-    u8 *slot = b * 4 + record;
+void AppendActorCode2ABox(s32 table, s32 index, f32 halfX, f32 halfZ) {
+    ActorCode2ABoxes *boxes = &g_actorCode2ABoxes[table];
 
-    *(f32 *) (slot + 0x4) = c;
-    *(f32 *) (slot + 0x14) = d;
-    *(s32 *) record = *(s32 *) record + 1;
+    boxes->halfX[index] = halfX;
+    boxes->halfZ[index] = halfZ;
+    boxes->count++;
 }
 
 /**

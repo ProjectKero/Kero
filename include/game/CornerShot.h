@@ -11,7 +11,7 @@ typedef struct CornerShot {
     u8 pad1[3];
     f32 field4;   /* set by SetSharedFloatField0x4; starts at 8.0f */
     f32 spread;   /* set by SetSharedFloatField0x8; starts at 6.0f */
-    Vec base;     /* set by SetSharedBlobFieldTriple */
+    Vec base;     /* set by SetCornerShotBase */
 } CornerShot;
 
 extern CornerShot g_cornerShot;

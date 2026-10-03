@@ -844,7 +844,7 @@ config.libs = [
             Object(NonMatching, "game/ActorCode2A.c"),
             Object(Matching, "game/SetCurrentActorContext.c"),
             Object(Matching, "game/ResetSpawnParamRecordCluster.c"),
-            Object(NonMatching, "game/AppendSquaredValueCluster_800748C0.c"),  # fn_800748C0/fn_800748F0/fn_80074920 (0x800748C0-0x8007494C): first-time decompile of a previously fully-unclaimed gap. fn_800748C0 appends into a 2-array record (lbl_80263DC8); fn_800748F0/fn_80074920 are 2 alternate "append b^2" categories in lbl_80263DEC, selected by a caller-side mode switch. fn_80074920 TRUE 100%; fn_800748C0/fn_800748F0 NonMatching, both pure register/addressing-mode ties - see file's own top comment.
+            Object(Matching, "game/AppendSquaredValueCluster_800748C0.c"),
             Object(NonMatching, "game/Gashapon.c"),
             Object(NonMatching, "game/ProximityGadget.c"),
             Object(Matching, "game/RingBufferEntryHelpers.c"),
@@ -854,7 +854,7 @@ config.libs = [
             Object(NonMatching, "game/SwitchActors.c"),
             Object(NonMatching, "game/PickedActors.c"),
             Object(Matching, "game/HitActorCode35.c"),
-            Object(NonMatching, "game/fn_800869F8.c"),  # Also lands fn_8008699C (0x8008699C, size 0x5C, address-contiguous right before) - previously unclaimed: calls InitCtxSubtypeAndAllocExtraData(ctx, 0x35), sets extraData->0x20=3, appends ctx into the SAME lbl_802641C0 registry this file's own fn_800869F8 resets. Exact size match, 8/0x5c instructions differ (register tiebreak) - flipped this whole file to NonMatching for that one function; fn_800869F8 itself individually re-verified TRUE 0 diff, unaffected.
+            Object(Matching, "game/fn_800869F8.c"),
             Object(Matching, "game/ParticleEffectPresets.c"),
             Object(Matching, "game/DrawPlayerParticleItems.c"),
             Object(Matching, "game/CallPerEligiblePlayerSlot.c"),
@@ -998,7 +998,7 @@ config.libs = [
             Object(Matching, "game/DvdReadMode.c"),
             Object(Matching, "game/NopCluster_80135218.c"),
             Object(Matching, "game/QuatExpLog.c"),
-            Object(NonMatching, "game/QuatInvert.c"),  # fn_80142950 (0x80142950, size 0x7C): given a 4-component vector a, scales a[0..2] by -1/sumSquares and a[3] by +1/sumSquares (a real sign asymmetry, no sqrt - normalizes by squared magnitude not magnitude). Was previously unclaimed, 2 real call sites confirmed (0x80138c28 and a sibling) both themselves still fully unclaimed.
+            Object(Matching, "game/QuatInvert.c"),
             Object(NonMatching, "game/CameraMatrices.c"),
             Object(Matching, "game/NormalizeQuat.c"),
             Object(Matching, "game/QuatSlerp.c"),
@@ -1145,7 +1145,7 @@ config.libs = [
             Object(NonMatching, "game/VsSetupWizard.c"),  # one retail TU: the Vs setup wizard functions share one .sdata2 pool
             Object(NonMatching, "game/JpTitleState.c"),
             Object(Matching, "game/UpdateSceneViewCornerShot.c"),
-            Object(NonMatching, "game/SetSharedBlobFieldTriple.c"),  # fn_800830A8 (0x800830A8, size 0x24): first-time decompile of a previously fully-unclaimed gap. Copies 3 fields into the shared lbl_8016D8C8 blob (same blob game/SetSharedFloatField0x8.c's own setters touch). real logic 100% confirmed, a genuine register-allocation tie on which of 2 hoisted loads gets which register - see file's own top comment.
+            Object(Matching, "game/SetCornerShotBase.c"),
             Object(Matching, "game/SetCornerShotCorner.c"),
             Object(Matching, "game/SetSharedFloatField0x8.c"),
             Object(NonMatching, "game/SceneViewModes.c"),

@@ -1,4 +1,7 @@
 #include <dolphin/types.h>
+#include "game/GetLevelTickDelta.h"
+#include "game/InitActorCode35.h"
+#include "game/ActorCode2AExtraData.h"
 #include "game/ProximityGadgetContext.h"
 #include "game/SaveSlotState.h"
 #include "game/WorldHubCourse.h"
@@ -71,16 +74,16 @@ CardWorkerState g_cardWorkerState; /* was lbl_802689C0[0x68] - real type include
 u32 g_maybeDvdDriverState[0x10CA];
 SaveDataBuffer g_saveDataBuffer;
 LinkedActorList g_linkedActorList;
-u8 lbl_802641C0[0x18];
+ActorCode35Set g_actorCode35Set;
 Actor *g_candidateActors[30];
 WeightedRollTables g_weightedRollTables;
 Actor *g_gimmickModelActors[18];
 ScratchDrawItemList g_scratchDrawItemList;
 PairedTimedEventLogs g_pairedTimedEventLogs;
 u8 lbl_80263DEC[0x2C];
-u8 lbl_80263DC8[0x24];
+ActorCode2ABoxes g_actorCode2ABoxes[1];
 f32 g_proximityTierRadii[4];  /* real type per symbols.txt's own data:float detection - see game/StoreIndexedRingEntryAndField.c's own top comment */
-u8 lbl_80263DA8[0x10];
+LevelTickState g_levelTickState;
 ConfigState lbl_80263D90; /* was u8 lbl_80263D90[0x18] - see include/game/ConfigState.h */
 u8 lbl_80263D50[0x40];
 TimedEventLogSet g_timedEventLogSet;
