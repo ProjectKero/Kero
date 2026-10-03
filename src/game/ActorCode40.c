@@ -9,7 +9,7 @@
 #include "game/PsVec.h"
 #include "game/TransformPoint.h"
 #include "game/TickTimedSequence.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/StartTimedSequence.h"
@@ -160,8 +160,8 @@ void StartTimedSequence(Actor *actor, Actor *parent, Vec *offset) {
     fn_8002F588(extra->sequence);
     scale = 0.033333335f;
     for (i = 0; i < extra->count; i++) {
-        AppendActorHistoryEntry(extra->sequence, extra->items[i]->param2, 0,
-                                scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i]);
+        AppendMotionFrame(extra->sequence, extra->items[i]->param2, scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i],
+                                0);
     }
     SetActorExtraDataShortField0x28(extra->sequence, 1);
 }

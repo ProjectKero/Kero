@@ -20,7 +20,7 @@
 #include "game/fn_8004281C.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/Scene.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/MotionTrailBuffer.h"
 #include "game/AimCurveExtraData.h"
 #include "game/ResetWalkerForLaunch.h"
@@ -131,7 +131,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             fn_8002F588(mark->trailA);
             for (i = 0; i < (s32) g_motionTrailBuffer.ptrCount; i++) {
                 Actor *entry = g_motionTrailBuffer.actorEntries[i];
-                AppendActorHistoryEntry(mark->trailA, entry->param2, 0, g_motionTrailBuffer.floatEntries[i]);
+                AppendMotionFrame(mark->trailA, entry->param2, g_motionTrailBuffer.floatEntries[i], 0);
             }
             SetActorExtraDataShortField0x28(mark->trailA, -1);
             mark->phase = 8U;
@@ -213,12 +213,12 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             {
                 s32 i;
                 for (i = 0; i < (s32) g_motionTrailBuffer.entryCount; i++) {
-                    AppendActorHistoryEntry(mark->trailA, g_motionTrailBuffer.entryKinds[i], 0, g_motionTrailBuffer.entryTimes[i]);
+                    AppendMotionFrame(mark->trailA, g_motionTrailBuffer.entryKinds[i], g_motionTrailBuffer.entryTimes[i], 0);
                 }
             }
-            AppendActorHistoryEntry(mark->trailB, g_motionTrailBuffer.pairKindA, 0, 0.5f);
-            AppendActorHistoryEntry(mark->trailB, g_motionTrailBuffer.pairKindB, 0, 0.5f);
-            AppendActorHistoryEntry(mark->trailB, g_motionTrailBuffer.pairKindADup, 0, 0.0f);
+            AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindA, 0.5f, 0);
+            AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindB, 0.5f, 0);
+            AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindADup, 0.0f, 0);
             SetActorExtraDataShortField0x28(mark->trailA, 1);
             SetActorExtraDataShortField0x28(mark->trailB, 1);
 

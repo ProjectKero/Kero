@@ -101,7 +101,7 @@
 #include "game/OpForwardFourIntsAndSevenShortFields1.h"
 #include "game/OpInitSwitch.h"
 #include "game/OpResetLinkedActorList.h"
-#include "game/OpAppendActorHistoryEntry.h"
+#include "game/OpAppendMotionFrame.h"
 #include "game/OpForwardIntVec3Float1.h"
 #include "game/OpForwardIntVec3Float2.h"
 #include "game/OpForwardIntVec3Float3.h"
@@ -643,7 +643,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetActorFieldsIfType2, /* 0x161 */
     OpForwardValueToDestField0x10_1, /* 0x162 */
     OpReleaseActorPoolNode, /* 0x163 */
-    OpAppendActorHistoryEntry, /* 0x164 */
+    OpAppendMotionFrame, /* 0x164 */
     OpSetActorExtraDataShortField0x28, /* 0x165 */
     OpForwardValueToDestField0x10_2, /* 0x166 */
     OpReleasePoolNodeFromScene, /* 0x167 */

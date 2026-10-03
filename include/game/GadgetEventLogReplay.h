@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ActorCode32ExtraData.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
 
 /* Plays back the entries of one of the timed event logs onto the actor that
@@ -14,7 +14,7 @@ static inline void ReplayTimedEventLog(ActorCode32ExtraData *extra, Actor **ids,
 
     fn_8002F588(extra->child);
     for (i = 0; i < *count; i++) {
-        AppendActorHistoryEntry(extra->child, ids[i]->param2, 0, values[i]);
+        AppendMotionFrame(extra->child, ids[i]->param2, values[i], 0);
     }
 }
 

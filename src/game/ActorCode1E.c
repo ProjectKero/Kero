@@ -7,7 +7,7 @@
 #include "game/ActorStateContext.h"
 #include "game/ActorTick.h"
 #include "game/PlainMtx44.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/CarryExtraData.h"
 #include "game/CalcProjectileRange.h"
@@ -95,8 +95,8 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                     }
                     fn_8002F588(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++) {
-                        AppendActorHistoryEntry(extra->child, g_timedEventPhaseLogs.ids0[i]->param2, 0,
-                                                g_timedEventPhaseLogs.times0[i]);
+                        AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->param2, g_timedEventPhaseLogs.times0[i],
+                                                0);
                     }
                     SetActorExtraDataShortField0x28(extra->child, 1);
                     PlaySfxAtPositionB(0xF5, &actor->pos, 100.0f);
@@ -116,8 +116,8 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                 extra->state = 2;
                 fn_8002F588(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
-                    AppendActorHistoryEntry(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, 0,
-                                            g_timedEventPhaseLogs.times1[i]);
+                    AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, g_timedEventPhaseLogs.times1[i],
+                                            0);
                 }
                 SetActorExtraDataShortField0x28(extra->child, 1);
                 StartStepTracker(&g_timedEventPhaseLog, 0);
@@ -137,8 +137,8 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                     extra->timer = 0.0f;
                     fn_8002F588(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
-                        AppendActorHistoryEntry(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, 0,
-                                                g_timedEventPhaseLogs.times1[i]);
+                        AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, g_timedEventPhaseLogs.times1[i],
+                                                0);
                     }
                     SetActorExtraDataShortField0x28(extra->child, 1);
                     goto trackTracker;
@@ -148,8 +148,8 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
 
                     fn_8002F588(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[2]; i++) {
-                        AppendActorHistoryEntry(extra->child, g_timedEventPhaseLogs.ids2[i]->param2, 0,
-                                                g_timedEventPhaseLogs.times2[i]);
+                        AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids2[i]->param2, g_timedEventPhaseLogs.times2[i],
+                                                0);
                     }
                     SetActorExtraDataShortField0x28(extra->child, 1);
                     id = GetTimedEventLogId(&g_timedEventPhaseLog, GetTrackerStep(&g_timedEventPhaseLog));
@@ -196,8 +196,8 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                 extra->startY = actor->pos.y;
                 fn_8002F588(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
-                    AppendActorHistoryEntry(extra->child, g_timedEventPhaseLogs.ids3[i]->param2, 0,
-                                            g_timedEventPhaseLogs.times3[i]);
+                    AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->param2, g_timedEventPhaseLogs.times3[i],
+                                            0);
                 }
                 SetActorExtraDataShortField0x28(extra->child, -1);
                 extra->state = 4;
@@ -252,8 +252,8 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
 
             fn_8002F588(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
-                AppendActorHistoryEntry(extra->child, g_timedEventPhaseLogs.ids3[i]->param2, 0,
-                                        g_timedEventPhaseLogs.times3[i]);
+                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->param2, g_timedEventPhaseLogs.times3[i],
+                                        0);
             }
             SetActorExtraDataShortField0x28(extra->child, -1);
             extra->timer = 0.0f;

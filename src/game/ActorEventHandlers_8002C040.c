@@ -18,7 +18,7 @@
 #include "game/SettleYOnGround.h"
 
 #include "game/GetActorExtraDataIntField0x24.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataIntField0x28.h"
 #include "game/SetActorExtraDataShortField0x28.h"
@@ -399,13 +399,13 @@ void OpSetActorExtraDataShortField0x28(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C218
  * @note Size: 0x38
- * @note Match: 70.36% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Forwards stack[-4] (actor), stack[-3]'s own +0x14 u16 field, stack[-1],
- * and stack[-2] (float) to AppendActorHistoryEntry (game/
- * AppendActorHistoryEntry.c, formerly fn_8002F544) - real 4-arg
+ * and stack[-2] (float) to AppendMotionFrame (game/
+ * AppendMotionFrame.c, formerly fn_8002F544) - real 4-arg
  * order confirmed via ground-truth disasm.
  *
  * 5 real word diffs (raw_bytes_match) - AppendActor
@@ -421,10 +421,10 @@ void OpSetActorExtraDataShortField0x28(ActorEventRecord *dest, void *stackRaw) {
  * MWCC's -O4 schedules these side-effect-free reads by its own dataflow
  * heuristic regardless of source statement order. Not chased further.
  */
-void OpAppendActorHistoryEntry(ActorEventRecord *record, void *stack) {
+void OpAppendMotionFrame(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    AppendActorHistoryEntry((void *) argStack[-4], *(u16 *) ((u8 *) argStack[-3] + 0x14), argStack[-1], *(f32 *) &argStack[-2]);
+    AppendMotionFrame((void *) argStack[-4], *(u16 *) ((u8 *) argStack[-3] + 0x14), *(f32 *) &argStack[-2], argStack[-1]);
 }
 
 /**

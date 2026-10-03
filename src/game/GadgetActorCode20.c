@@ -4,7 +4,7 @@
 #include "game/ActorEventRecord.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/ActorTick.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/ConfigureActorSubStateEffect.h"
 #include "game/EvaluateEasingCurve.h"

@@ -56,7 +56,7 @@ typedef struct MotionFrames {
     u8 armed;        /* 0x16: set when an entry starts, cleared once onFrame has been called */
     u8 pad17;
     s16 repeatsLeft; /* 0x18: runs of the sequence left after entry 0 comes round again */
-    u8 pad1A[0x16];
+    s8 modes[22];    /* 0x1A: each entry's mode, set by AppendMotionFrame (0 or 3) */
     u16 frames[22];  /* 0x30 */
     f32 durations[22]; /* 0x5C: seconds each entry is held */
     f32 pause;       /* 0xB4: seconds to wait before the next entry starts */

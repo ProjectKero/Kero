@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpAppendActorHistoryEntry(ActorEventRecord *record, void *stack);
+void OpAppendMotionFrame(ActorEventRecord *record, void *stack);
 
 #endif

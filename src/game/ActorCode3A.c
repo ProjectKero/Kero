@@ -253,7 +253,7 @@ void TickActorCode3A(ActorTick *tick, Actor *actor) {
  * @note Match: 100% (TRUE)
  *
  * Appends `pos` to the ring of positions in `actor`'s extra data and counts
- * it. Same class as AppendActorHistoryEntry (a different counter and ring).
+ * it. Same class as AppendMotionFrame (a different counter and ring).
  */
 void AppendPositionHistory(Actor *actor, Vec *pos) {
     PositionHistoryExtraData *extra = actor->extraData;

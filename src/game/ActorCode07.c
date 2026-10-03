@@ -26,7 +26,7 @@
 #include "game/BindActorEventRecord.h"
 #include "game/ActorCode.h"
 #include "game/ActorType8ExtraData.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/FlagAncestorGroups.h"
 #include "game/InitActorCode07.h"
@@ -447,13 +447,13 @@ Actor *InitActorCode07(Actor *actor, Actor *link, s32 event, s32 childKind, s32 
     body->event = event;
     body->unk28 = 120.0f * MTRandomFloat();
     fn_8002F588(child);
-    AppendActorHistoryEntry(child, shapeA, 3, 0.23333333f);
-    AppendActorHistoryEntry(child, shapeB, 3, 0.3f);
-    AppendActorHistoryEntry(child, shapeC, 3, 0.2f);
-    AppendActorHistoryEntry(child, shapeD, 3, 0.2f);
-    AppendActorHistoryEntry(child, shapeE, 3, 0.23333333f);
-    AppendActorHistoryEntry(child, shapeF, 3, 0.36666667f);
-    AppendActorHistoryEntry(child, shapeG, 3, 0.23333333f);
+    AppendMotionFrame(child, shapeA, 0.23333333f, 3);
+    AppendMotionFrame(child, shapeB, 0.3f, 3);
+    AppendMotionFrame(child, shapeC, 0.2f, 3);
+    AppendMotionFrame(child, shapeD, 0.2f, 3);
+    AppendMotionFrame(child, shapeE, 0.23333333f, 3);
+    AppendMotionFrame(child, shapeF, 0.36666667f, 3);
+    AppendMotionFrame(child, shapeG, 0.23333333f, 3);
     SetActorExtraDataShortField0x28(child, -1);
     childExtra->callbackArg = actor;
     childExtra->unkC4 = 0.0f;
