@@ -13,7 +13,11 @@
  * register, and a constant index into an array is added to that array's
  * own address (`addi rX, base, array; addi rX, rX, 0x10`) where a struct
  * field's offset would fold into one addi. */
-extern void *g_frontEndPhaseHandlers[10];       /* FrontEndPhase order */
+/* A front-end phase, called each frame with the front-end state, the pad
+ * and the frame time; returns the phase to switch to, or -1 to stay. */
+typedef s32 (*FrontEndPhaseHandler)(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
+
+extern FrontEndPhaseHandler g_frontEndPhaseHandlers[10]; /* FrontEndPhase order */
 extern TexturedRect g_frontEndBackgroundRect;    /* the shared background's left 512 px */
 extern TexturedRect g_frontEndMenuRects[10];     /* [0] the background's right strip, [1] the menu frame,
                                                   * [2]/[3] an item's icon (not selected/selected),
@@ -39,14 +43,13 @@ extern char *g_optionsHelpTextFr[4][2];
 extern char *g_optionsHelpTextDe[4][2];
 extern char *g_optionsHelpTextIt[4][2];
 
-/* The phase handlers in g_frontEndPhaseHandlers (their signatures still
- * differ; the dispatcher passes (item, pad, elapsedSeconds)). */
-s32 FrontEndForwardToTitleScreen(void);
-s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds);
-s32 FrontEndAwaitSaveSlotSelectLoad(void *item);
-s32 FrontEndFirstBoot(void);
-s32 FrontEndEntry(FrontEndState *item);
+/* The phase handlers in g_frontEndPhaseHandlers. */
+s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
+s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
+s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
+s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
+s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
-s32 FrontEndIdle(void);
+s32 FrontEndIdle(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
 #endif

@@ -39,7 +39,7 @@
 #include "game/ResetResourceRecordManager.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/MainMenuState.h"
+#include "game/FrontEndState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/NewGameSetup.h"
 #include "game/RunFrontEndLoadSequence.h"
@@ -72,17 +72,17 @@
 #include "game/InitSoundEngineState.h"
 #include "game/MathConstants.h"
 
-void *g_frontEndPhaseHandlers[10] = {
-    (void *) RunFrontEndLoadSequence, /* FRONT_END_PHASE_LOAD_SEQUENCE */
-    (void *) FrontEndForwardToTitleScreen, /* FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN */
-    (void *) UpdateTitleScreenState, /* FRONT_END_PHASE_TITLE_SCREEN */
-    (void *) UpdateMainMenuState, /* FRONT_END_PHASE_MAIN_MENU */
-    (void *) UpdateSoundOptionsMenu, /* FRONT_END_PHASE_OPTIONS_MENU */
-    (void *) FrontEndAwaitSaveSlotSelectLoad, /* FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
-    (void *) FrontEndFirstBoot, /* FRONT_END_PHASE_FIRST_BOOT */
-    (void *) FrontEndEntry, /* FRONT_END_PHASE_ENTRY */
-    (void *) UpdateLanguageSettingScreen, /* FRONT_END_PHASE_LANGUAGE_SETTING */
-    (void *) FrontEndIdle, /* FRONT_END_PHASE_IDLE */
+FrontEndPhaseHandler g_frontEndPhaseHandlers[10] = {
+    RunFrontEndLoadSequence, /* FRONT_END_PHASE_LOAD_SEQUENCE */
+    FrontEndForwardToTitleScreen, /* FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN */
+    UpdateTitleScreenState, /* FRONT_END_PHASE_TITLE_SCREEN */
+    UpdateMainMenuState, /* FRONT_END_PHASE_MAIN_MENU */
+    UpdateSoundOptionsMenu, /* FRONT_END_PHASE_OPTIONS_MENU */
+    FrontEndAwaitSaveSlotSelectLoad, /* FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
+    FrontEndFirstBoot, /* FRONT_END_PHASE_FIRST_BOOT */
+    FrontEndEntry, /* FRONT_END_PHASE_ENTRY */
+    UpdateLanguageSettingScreen, /* FRONT_END_PHASE_LANGUAGE_SETTING */
+    FrontEndIdle, /* FRONT_END_PHASE_IDLE */
 };
 
 TexturedRect g_frontEndBackgroundRect = {0, 0, 512, 480, 0, 0, 16384, 15360};
@@ -219,14 +219,14 @@ s16 g_controllerIconPositions[6][2] = {
  * type's six button icons (cursor on row 4) or the row's help text in
  * the current language.
  */
-void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
+void DrawSoundOptionsMenu(FrontEndState *menuState) {
     s32 i;
     s32 offset;
     char *helpLine0;
     char *helpLine1;
 
     DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
-    BindTextTexture(menuState->bgTextureCacheIndex);
+    BindTextTexture(menuState->entries[4].boundIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
@@ -544,7 +544,7 @@ void ResetLanguageToDefault(void) {
  * entry point found yet"): game/FrontEnd.c's own exhaustive
  * return-value enumeration across all 10 g_frontEndPhaseHandlers entries
  * found `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
- * (game/MainMenuState.c, TRUE 100% match) is the sole real producer of
+ * (UpdateMainMenuState) is the sole real producer of
  * this phase. Arms g_screenFadeOverlay as a non-visual timer
  * (SCREEN_FADE_OVERLAY_KIND_TIMER), the same setup as
  * game/OptionsLanguageSetting.c's phase 8, then waits for that elapsed/duration timer to complete before
@@ -557,7 +557,7 @@ void ResetLanguageToDefault(void) {
  * the actual state change happens via MainLoop's own pending-transition
  * flag, not this phase's return value.
  */
-s32 FrontEndAwaitSaveSlotSelectLoad(void *item) {
+s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     if (M2C_FIELD(item, u8 *, 2) == 0) {
         Color4f colorEnd;
         Color4f colorStart;
@@ -662,7 +662,8 @@ static inline void StepHighlight(f32 *scale, BOOL on, f32 step) {
  * NonMatching: register numbering only (the highlight loop's index and
  * row pointer swap r3/r4).
  */
-s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapsedSeconds) {
+s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds) {
+
     s32 rowDelta;
     s32 playSound;
     s32 i;
@@ -1019,12 +1020,13 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * The main menu: B jumps straight to the title screen, A picks the
  * highlighted item (the first two load a save slot, the third opens the
  * options), up and down move the cursor, and each item's highlight eases
- * toward the cursor. See game/MainMenuState.h for how it is reached.
+ * toward the cursor. See game/FrontEndState.h for how it is reached.
  *
  * NonMatching: register numbering only (the highlight loop's index and
  * item pointer swap r3/r4).
  */
-s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSeconds) {
+s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds) {
+
     s32 cursorDelta;
     s32 newCursor;
     f32 step;
@@ -1127,7 +1129,7 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
  * (see kero_mainloop_exoskeleton memory for the full prior trail).
  *
  * Reuses the exact same front-end state as UpdateMainMenuState
- * (`MainMenuState`, game/MainMenuState.h) - byte 2 (`initialized`) is reset
+ * (FrontEndState) - byte 2 (`initialized`) is reset
  * to 0 by this state machine's own outer dispatcher (UpdateFrontEndState,
  * .text:0x80024D28, not yet ported) every time the current phase changes,
  * so it doubles here as "just entered this phase" exactly like it does for
@@ -1184,12 +1186,12 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
  * unmotivated-random-shots "DEMO"-watermarked attract loop - see
  * include/game/GameState.h's own updated enum comment for the full
  * writeup). PAD_BUTTON_A on the main menu's "Start a game"/"Delete a saved
- * game" items never reaches this branch at all (see game/MainMenuState.h's
+ * game" items never reaches this branch at all (see game/FrontEndState.h's
  * own writeup) - so THIS 30-second idle timeout, and the PAD_BUTTON_B
  * quick-start shortcut that funnels into it, are the only 2 ways attract
  * mode is ever entered.
  */
-s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds) {
+s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     if (item->initialized == 0) {
         SetAmbientSoundChannel(0, 1);
         item->promptScale = 0.0f;
@@ -1223,7 +1225,7 @@ s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds
  * FRONT_END_PHASE_TITLE_SCREEN (UpdateTitleScreenState's post-confirm delay). No
  * confirmed entry point into this phase has been found yet.
  */
-s32 FrontEndForwardToTitleScreen(void) {
+s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     return FRONT_END_PHASE_TITLE_SCREEN;
 }
 
@@ -1377,7 +1379,6 @@ void StartBootSplashExitFade(void) {
 
 
 
-typedef s32 (*FrontEndPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
  /* not yet independently landed */
 
@@ -1387,13 +1388,6 @@ typedef s32 (*FrontEndPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds
  * writes, nowhere near the u/v writes; it's a Y POSITION offset, not a
  * texture-coordinate one. Also the 2nd argument is a GX depth-sort value
  * (matches every sibling call in that file), not a "scale". */
-/* Real, already-landed Options-menu draw routine (game/SoundOptionsMenuDraw.c) -
- * declared here with a generic `void *` (rather than its own OptionsMenuState*)
- * since this file treats the front-end state generically; same locally-
- * shadowed-declaration convention as game/FlushMessageTextureCacheEntry.c's
- * own note. */
-/* Real, already-landed language-select draw routine (game/LanguageSelectMenuDraw.c),
- * declared the same generic way as DrawSoundOptionsMenu above. */
 
 
 /**
@@ -1426,7 +1420,7 @@ static inline void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
 }
 
 /**
- * THE real "Press Start" pulse: `promptScale` (MainMenuState.promptScale,
+ * THE real "Press Start" pulse: `promptScale` (FrontEndState.promptScale,
  * grown every frame by game/TitleScreenState.c's own UpdateTitleScreenState
  * while phase 2 is showing) drives a continuous
  * `0.05*sin(2*promptScale)+1.0f` scale, applied to `box`
@@ -1524,7 +1518,7 @@ static inline void DrawMenuItemList(FrontEndState *item) {
  * sub-images (+0x60/+0x6c, i.e. their bound-index sub-fields at +0x68/+0x74 -
  * disjoint from the +0x78/+0x84 pair every later phase's background uses)
  * keyed by the SAME 0-14 step counter phase 0's own update handler
- * advances (MainMenuState.initialized, offset 0x2 - reused here as the
+ * advances (FrontEndState.initialized, offset 0x2 - reused here as the
  * loading sequence's own internal step, not an "initialized" flag). */
 static inline void DrawLoadingScreenBackground(FrontEndState *item) {
     /* Real disasm re-reads `item->initialized` (the step counter) FRESH
@@ -1570,7 +1564,7 @@ static inline void DrawTitleScreenBackground(FrontEndState *item) {
     DrawPulsingTitleBox(item, &g_frontEndTitleBox);
 }
 
-/* Phase 3 (UpdateMainMenuState, game/MainMenuState.c) draw case - the
+/* Phase 3 (UpdateMainMenuState) draw case - the
  * interactive 3-item cursor menu. On the very first frame after entering
  * (`initialized==0`, reset by the outer dispatcher on every phase change),
  * draws ONE final pose of the SAME pulsing box using whatever `promptScale`
@@ -1612,7 +1606,7 @@ static inline void DrawOptionsBackground(FrontEndState *item) {
         DrawFrontEndBackground(item);
         DrawMenuItemList(item);
     } else {
-        DrawSoundOptionsMenu((OptionsMenuState *) item);
+        DrawSoundOptionsMenu(item);
     }
 }
 
@@ -1629,11 +1623,11 @@ static inline void DrawOptionsBackground(FrontEndState *item) {
  * for the real save-slot-select screen's own draw routines, called only
  * once this gate's timer completes and the state transition actually
  * happens). The `prevPhase == 0xa` (10) early-out below is
- * CONFIRMED DEAD CODE, not an unidentified byte use: `MainMenuState.prevPhase`
+ * CONFIRMED DEAD CODE, not an unidentified byte use: `FrontEndState.prevPhase`
  * has exactly one write site anywhere in the game (this same file's
  * UpdateFrontEndState, `item->prevPhase = (u8) phase` immediately
  * before every real phase transition), and only ever copies a PRIOR value of
- * `MainMenuState.phase`. `phase` itself has exactly one other write site
+ * `FrontEndState.phase`. `phase` itself has exactly one other write site
  * (`item->phase = (u8) result`, same function, gated on `result != phase`),
  * where `result` is one of the 10 real g_frontEndPhaseHandlers entries'
  * return value. Every one of those 10 handlers' literal return values was
@@ -1651,7 +1645,7 @@ static inline void DrawOptionsBackground(FrontEndState *item) {
  *
  * The `prevPhase == 2` split right below is ALSO dead in practice, for the
  * same reason: the only confirmed edge INTO phase 5 anywhere in the 10
- * handlers is phase 3's own `(cursor < 2) ? 5 : 4` (MainMenuState.c, TRUE
+ * handlers is phase 3's own `(cursor < 2) ? 5 : 4` (UpdateMainMenuState, TRUE
  * 100%) - no handler, including phase 2/UpdateTitleScreenState, ever
  * returns 5 - so `prevPhase` is always 3 (never 2) whenever this function
  * runs. Despite this file's own now-corrected "from the title screen"
@@ -1736,7 +1730,7 @@ void UpdateFrontEndState(s32 tickCount) {
         }
 
         phase = item->phase;
-        result = ((FrontEndPhaseHandler) g_frontEndPhaseHandlers[phase])(item, g_padStatus, delta);
+        result = g_frontEndPhaseHandlers[phase](item, g_padStatus, delta);
 
         /* Real disasm re-reads `item->phase` fresh for both the comparison
          * AND the prevPhase store below, rather than reusing the `phase`
@@ -1880,7 +1874,7 @@ void UpdateFrontEndState(s32 tickCount) {
  * struct, including this array's own real 0xC-byte stride and its individual
  * consumers: entries[0]/[1] feed game/FrontEnd.c's own
  * loading-screen crossfade, entries[2]/[3] feed the shared title/menu/options
- * background pair, and entries[4] IS OptionsMenuState.bgTextureCacheIndex).
+ * background pair, and entries[4] IS entries[4].boundIndex).
  * The raw decompressed buffer pointer is stashed at `item->titleCatBuffer`
  * either way (even on a failed load, where it's just NULL) - not read back by
  * any currently-decompiled code, but confirmed (via the front end's own
@@ -1900,7 +1894,7 @@ void UpdateFrontEndState(s32 tickCount) {
  * Options...), loaded once here rather than per-phase - which still explains
  * why no separate title-screen state/phase was ever found (its background is
  * just one particular use of this shared, already-loaded pool), but does NOT
- * independently confirm a still-unfound MainMenuState.c draw routine uses
+ * independently confirm a still-unfound main-menu draw routine uses
  * these SPECIFIC slots for a "PRESS START"/Help-overlay graphic - that
  * remains unconfirmed. The real title-screen DRAW routine (whatever shows the
  * background the user remembers, live behind UpdateMainMenuState's cursor) is
@@ -1913,7 +1907,7 @@ void UpdateFrontEndState(s32 tickCount) {
  * cross-confirmed reachability note), anything else -> starts ambient channel
  * 0 and enters phase 3 (the main menu).
  */
-s32 FrontEndEntry(FrontEndState *item) {
+s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     s32 size;
     void *buf;
 

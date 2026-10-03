@@ -572,7 +572,7 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
  * matching include/game/GameSettings.h's own "likely Vibration" note; 4 =
  * a 0-2 setting at `saveSlot+0xC8`, i.e. Controller Type) - this function
  * edits the live save-slot fields directly rather than going through
- * UpdateSoundOptionsMenu's own buffered `OptionsMenuState`, so it's a
+ * UpdateSoundOptionsMenu's own buffered copies in FrontEndState, so it's a
  * separate, simpler settings editor embedded in Picwick's own OPTIONS tab
  * rather than a literal call into that other menu.
  *

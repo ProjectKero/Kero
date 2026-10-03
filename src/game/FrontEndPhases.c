@@ -2,6 +2,7 @@
 #include "game/GameSettings.h"
 #include "game/LanguageMenu.h"
 #include "game/FrontEndPhase.h"
+#include "game/FrontEndLayout.h"
 
 /* `g_frontEndPhaseHandlers` (.data:0x80166658, a 10-entry function-pointer
  * table found via a raw pointer scan of .data - NOT the language menu
@@ -177,7 +178,7 @@
  * exhaustive return-value enumeration across all 10 g_frontEndPhaseHandlers
  * entries found phase 5 IS real - reached exclusively via
  * `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
- * (game/MainMenuState.c, TRUE 100% match) - so this phase is confirmed
+ * (UpdateMainMenuState) - so this phase is confirmed
  * reachable, unlike phase 1 (see include/game/FrontEndPhase.h's FrontEndPhase
  * enum for the current status of every phase). */
 
@@ -189,7 +190,7 @@
  * Phase 9 of g_frontEndPhaseHandlers: an always-idle placeholder ("stay in
  * place", never used as an entry phase by anything found so far).
  */
-s32 FrontEndIdle(void) {
+s32 FrontEndIdle(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     return -1;
 }
 
@@ -205,7 +206,7 @@ s32 FrontEndIdle(void) {
  * "waiting" entry state) - a one-time default-language bootstrap, not a
  * menu selection itself.
  */
-s32 FrontEndFirstBoot(void) {
+s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
 
     SetLanguageStringTables(GAME_LANGUAGE_ENGLISH);

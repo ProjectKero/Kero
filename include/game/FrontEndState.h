@@ -33,7 +33,7 @@
  * REAL SHAPE - one linear struct, NOT a tagged union: every offset checked
  * below was cross-referenced against every file that touches the shared
  * `item` pointer (game/FrontEnd.c, game/FrontEndEntry.c,
- * game/OptionsLanguageSetting.c, plus game/MainMenuState.h/game/OptionsMenu.h's
+ * game/OptionsLanguageSetting.c, plus game/FrontEndState.h/game/OptionsMenu.h's
  * own already-confirmed per-phase private fields) and NO byte range was
  * found where two different phases assign genuinely INCOMPATIBLE meanings
  * to the same offset. What looked like "reinterpreted 20 different ways"
@@ -42,10 +42,10 @@
  *       scrollPhase at 0x2A) that the outer dispatcher itself
  *       (UpdateFrontEndState) reads/writes on behalf of EVERY
  *       phase, with genuinely consistent meaning everywhere it's touched -
- *       this is exactly what game/MainMenuState.h already modeled as
+ *       this is exactly what game/FrontEndState.h already modeled as
  *       phase/prevPhase/initialized/cursor/promptScale/xHeld, just
  *       incomplete (it stopped at 0x24 and never named the dispatcher-only
- *       fields at 0x08/0x0C/0x2A/0xA4 because nothing in MainMenuState.c
+ *       fields at 0x08/0x0C/0x2A/0xA4 because nothing in UpdateMainMenuState
  *       ITSELF touches them - they're real, just not phase-3-owned);
  *   (2) a ONE-TIME-loaded shared resource pool (0x54-0x9C, the 6
  *       TextureCacheEntry title%s.cat sub-images, populated once by
@@ -55,21 +55,15 @@
  *       shared bytes);
  *   (3) a per-item highlight-scale scratch array (0x10-0x23) reused with
  *       CONSISTENT meaning ("this row/item's highlight scale") but
- *       different live counts per phase (3 for MainMenuState.cursorScale,
- *       5 for OptionsMenuState.rowScale) - compatible reuse of a
+ *       different live counts per phase (3 for FrontEndState.cursorScale,
+ *       5 for FrontEndState.rowScale) - compatible reuse of a
  *       generically-sized array, not a real conflict;
- *   (4) genuinely phase-PRIVATE trailing regions (OptionsMenuState's own
- *       0x25-0x53/0x98 fields, LanguageMenuState's own state at 0x4D8) that
- *       simply don't overlap any other phase's own claimed fields.
- * See game/MainMenuState.h and game/OptionsMenu.h for each phase's own
- * private view of this same block - they're kept as separate, smaller
- * per-phase struct typedefs (not merged into this one) since their own
- * functions (UpdateMainMenuState/UpdateSoundOptionsMenu) are already
- * landed against those exact types; THIS struct exists specifically for
- * the cross-phase/dispatcher-level code (FrontEnd.c's own
- * UpdateFrontEndState + draw dispatch, FrontEndEntry.c,
- * OptionsLanguageSetting.c) that previously reached every one of these
- * fields via raw `(u8 *) item + 0xNN` casts instead of a named type.
+ *   (4) genuinely phase-PRIVATE regions (the options menu's 0x25-0x53
+ *       fields, LanguageMenuState's own state at 0x4D8) that simply don't
+ *       overlap any other phase's own claimed fields.
+ * Every phase handler takes this one type (FrontEndPhaseHandler); the main
+ * and options menus' own fields are named here rather than in per-phase
+ * views of the block.
  *
  * prevPhase==0xa MYSTERY, resolved in light of this shape: CONFIRMED dead
  * code (see game/FrontEnd.c's own DrawMovieWaitBackground
@@ -81,14 +75,14 @@
  * union.
  */
 typedef struct FrontEndState {
-    u8 phase;             /* 0x00 - a FrontEndPhase value (game/FrontEndPhase.h); see game/MainMenuState.h */
-    u8 prevPhase;         /* 0x01 - a FrontEndPhase value (game/FrontEndPhase.h); see game/MainMenuState.h */
-    u8 initialized;       /* 0x02 - see game/MainMenuState.h; also reused by
+    u8 phase;             /* 0x00 - a FrontEndPhase value (game/FrontEndPhase.h); see game/FrontEndState.h */
+    u8 prevPhase;         /* 0x01 - a FrontEndPhase value (game/FrontEndPhase.h); see game/FrontEndState.h */
+    u8 initialized;       /* 0x02 - see game/FrontEndState.h; also reused by
                             * game/OptionsLanguageSetting.c's own phase 8 as
                             * a 0/1/2 sub-step counter, same "own byte 2"
                             * convention every phase reuses. */
-    u8 cursor;            /* 0x03 - see game/MainMenuState.h */
-    f32 promptScale;      /* 0x04 - see game/MainMenuState.h; ALSO written
+    u8 cursor;            /* 0x03 - see game/FrontEndState.h */
+    f32 promptScale;      /* 0x04 - see game/FrontEndState.h; ALSO written
                             * (to g_menuCursorScaleMin, never read back) by
                             * game/OptionsLanguageSetting.c's own phase 8 on
                             * entry - i.e. this is really a generic
@@ -99,13 +93,11 @@ typedef struct FrontEndState {
     Movie *movie;         /* 0x08 - the video playing behind the menus, if any;
                             * drawn and released by UpdateFrontEndState */
     TextWindowState *textWindow; /* 0x0C - the movie's subtitles, drawn while it plays */
-    u8 pad10[0x14];       /* 0x10-0x23 - per-phase highlight-scale scratch;
-                            * see MainMenuState.cursorScale[3] (phase 3) /
-                            * OptionsMenuState.rowScale[5] (phase 4) - same
-                            * generic array reused at different live sizes,
-                            * not modeled here since no cross-phase code
-                            * touches it directly. */
-    u8 xHeld;             /* 0x24 - see game/MainMenuState.h/game/OptionsMenu.h;
+    union {                /* 0x10-0x23 - each menu's per-item highlight scales */
+        f32 cursorScale[3]; /* the main menu's three items */
+        f32 rowScale[5];    /* the options menu's five rows */
+    };
+    u8 xHeld;             /* 0x24 - see game/FrontEndState.h/game/OptionsMenu.h;
                             * ALSO read/reset generically by the dispatcher
                             * itself (UpdateFrontEndState) to gate
                             * the helpOverlayHandle grow-widget below, and
@@ -113,13 +105,18 @@ typedef struct FrontEndState {
                             * own phase 8 on entry - genuinely one shared
                             * "X held" byte with the same meaning everywhere,
                             * not a conflict. */
-    u8 pad25[5];          /* 0x25-0x29 - phase 4/Options-private (stereoMono..controllerType, see OptionsMenuState) */
+    /* 0x25-0x29: the options menu's copies of the GameSettings it edits */
+    u8 stereoMono;        /* 0x25 - GameSettings.soundModeOffset bit 0: 0/1 */
+    u8 bgmVolume;         /* 0x26 - 0-3 */
+    u8 seVolume;          /* 0x27 - 0-3 */
+    u8 toggle28;          /* 0x28 - GameSettings.soundModeOffset bit 2: 0/1 */
+    u8 controllerType;    /* 0x29 - 0-2 */
     u16 scrollPhase;      /* 0x2A - dispatcher-advanced generic scroll/animation
                             * counter: UpdateFrontEndState increments
                             * this every real tick UNCONDITIONALLY (regardless
                             * of which phase is active) and wraps it to 0 at
                             * 0x780 - the EXACT SAME offset and wrap-at-0x780
-                            * shape as OptionsMenuState.scrollPhase, which
+                            * shape as FrontEndState.scrollPhase, which
                             * feeds it into DrawTiledScrollBackground's
                             * `span` parameter. Confirms these are the SAME
                             * field: a shared, dispatcher-driven scroll-phase
@@ -128,7 +125,15 @@ typedef struct FrontEndState {
                             * confirmed to actually use it, but the counter
                             * itself is advanced for every phase, not just
                             * when phase 4 is active). */
-    u8 pad2C[0x28];       /* 0x2C-0x53 - phase 4/Options-private (blinkPhase..controllerTypeScale, see OptionsMenuState) */
+    /* 0x2C-0x53: the options menu's animation state */
+    u8 blinkPhase;        /* 0x2C - 0-2, advances every time blinkTimer wraps */
+    u8 blinkTimer;        /* 0x2D - countdown: 20 when first armed, 15 after every wrap */
+    u8 pad2E[2];
+    f32 stereoMonoScale[2]; /* 0x30 - highlight scale of each Stereo/Mono button */
+    u8 pad38[4];
+    f32 toggle28Scale[2]; /* 0x3C - highlight scale of row 3's two buttons */
+    u8 pad44[4];
+    f32 controllerTypeScale[3]; /* 0x48 - highlight scale of each Controller Type button */
     TextureCacheEntry languageBgEntry; /* 0x54-0x5F - a 6th
                             * TextureCacheEntry-shaped slot, passed as
                             * `renderCtx` to DrawLanguageSelectMenu by
@@ -153,7 +158,7 @@ typedef struct FrontEndState {
                             * entries[0]/[1].boundIndex, DrawFrontEndBackground
                             * (phases 2/3/4/5's shared background) reads
                             * entries[2]/[3].boundIndex, and
-                            * OptionsMenuState.bgTextureCacheIndex (0x98) IS
+                            * entries[4].boundIndex (0x98) IS
                             * entries[4].boundIndex - the exact same field,
                             * named twice from 2 different phases' own
                             * vantage points, with fully consistent meaning
