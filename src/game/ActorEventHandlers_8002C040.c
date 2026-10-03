@@ -75,8 +75,8 @@
 #include "game/OpForwardValueToDestField0x10_2.h"
 #include "game/OpInstallEasedValueInterpolator.h"
 #include "game/OpSetChannelBitField0x102.h"
-#include "game/OpSetChannelFloatField0x50Conditional.h"
-#include "game/OpSetChannelShortField0xC.h"
+#include "game/OpSetTaskCone.h"
+#include "game/OpSetTaskField0C.h"
 #include "game/OpToggleGameSystemFlag0x400.h"
 #include "game/SetResultToCurrentLanguage.h"
 #include "game/AlignedMtx44.h"
@@ -329,9 +329,9 @@ void OpForwardFourIntsAndSevenShortFields1(ActorEventRecord *record, void *stack
  * @note Size: 0x88
  * @note Match: 100.00% (fuzzy)
  *
- * Sets the selected tasks' unk0C to argSlots[-1] (index -1: all four).
+ * Sets the selected tasks' field0C to argSlots[-1] (index -1: all four).
  */
-void OpSetChannelShortField0xC(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskField0C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -340,11 +340,11 @@ void OpSetChannelShortField0xC(ActorEventRecord *dest, void *stackRaw) {
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->unk0C = stack[-1];
+                owner->tasks[i]->field0C = stack[-1];
             }
         }
     } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->unk0C = stack[-1];
+        owner->tasks[index]->field0C = stack[-1];
     }
 }
 
@@ -815,10 +815,10 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *st
  * @note Size: 0xC0
  * @note Match: 100.00% (fuzzy)
  *
- * Unless argSlots[-4] is set, sets the selected tasks' unk50[0] to
+ * Unless argSlots[-4] is set, sets the selected tasks' cone to
  * argSlots[-1] (index -1: all four).
  */
-void OpSetChannelFloatField0x50Conditional(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskCone(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -830,7 +830,7 @@ void OpSetChannelFloatField0x50Conditional(ActorEventRecord *dest, void *stackRa
             if (owner->tasks[i] != NULL) {
                 switch (stack[-4]) {
                 case 0:
-                    owner->tasks[i]->unk50[0] = value;
+                    owner->tasks[i]->cone = value;
                     break;
                 }
             }
@@ -838,7 +838,7 @@ void OpSetChannelFloatField0x50Conditional(ActorEventRecord *dest, void *stackRa
     } else if (owner->tasks[index] != NULL) {
         switch (stack[-4]) {
         case 0:
-            owner->tasks[index]->unk50[0] = value;
+            owner->tasks[index]->cone = value;
             break;
         }
     }
@@ -1129,21 +1129,21 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
     u8 *actor = (u8 *) argStack[-1];
 
     if (actor != NULL) {
-        Task *task = AllocTask(argStack[-3], base + 0x38, NULL, 0, 0x70);
+        ParticleTask *task = AllocTask(argStack[-3], base + 0x38, NULL, 0, 0x70);
 
         *(void **) (base + 0x68 + index * 4) = task;
 
         if (task != NULL) {
             ApplySpawnTemplateToTask(task, ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]));
-            task->owner = base;
+            task->bounds = (Actor *) base;
 
-            if (task->unk0A == 0) {
+            if (task->vertexArray == 0) {
                 u16 idx = *(u16 *) (actor + 0x14);
                 ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-                task->unk08 = shape->firstPrimitive.textureId;
+                task->textureName = shape->firstPrimitive.textureId;
             }
-            task->unk0C = 0xF;
+            task->field0C = 0xF;
         }
     }
 }

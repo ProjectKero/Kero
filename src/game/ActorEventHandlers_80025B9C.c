@@ -114,20 +114,20 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/GetLevelDataValue.h"
 #include "game/StepTrailPool.h"
 #include "game/fn_80055B60.h"
-#include "game/OpClearChannelBitField0x18.h"
-#include "game/OpClearChannelFlagAndResetFloat0x48.h"
-#include "game/OpSetChannelBitField0x18.h"
+#include "game/OpClearTaskFlags.h"
+#include "game/OpResumeTaskEmission.h"
+#include "game/OpSetTaskFlags.h"
 #include "game/OpAddStatePositionOffsetToTarget.h"
 #include "game/OpForwardExtraDataField0x4WithFallback.h"
 #include "game/OpForwardThreeValues1.h"
 #include "game/OpGetLevelDataValue.h"
-#include "game/OpSetChannelFloatField0x40.h"
-#include "game/OpSetChannelFloatField0x4C.h"
-#include "game/OpSetChannelFloatField0x58.h"
-#include "game/OpSetChannelFloatField0x60.h"
-#include "game/OpSetChannelFloatField0x6C.h"
-#include "game/OpSetChannelFourFloatField0xF0.h"
-#include "game/OpSetIndexedChannelFloatField0x4C.h"
+#include "game/OpSetTaskSpeedSpread.h"
+#include "game/OpSetTaskRadius.h"
+#include "game/OpSetTaskLifeSpread.h"
+#include "game/OpSetTaskGravitySpread.h"
+#include "game/OpSetTaskSizeSpread.h"
+#include "game/OpSetTaskColorSpread.h"
+#include "game/OpSetIndexedTaskRadius.h"
 #include "m2c_macros.h"
 #include "game/OpForwardFloatToIntCast.h"
 #include "game/SetSlotScaleFromIndex.h"
@@ -2268,14 +2268,14 @@ void OpGetLevelDataValue(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * `stack[-3]`'s own `+0x68` is treated as the base of a flat pointer
- * array (same "channels" shape as OpSetChannelFloatField0x58/etc.
+ * array (same "channels" shape as OpSetTaskLifeSpread/etc.
  * below), indexed by `stack[-2]` with no NULL check on the selected
  * channel before writing `stack[-1]` (as f32) into its `+0x4C` field -
  * retail trusts the caller to pass a valid index/non-NULL channel here
  * (unlike the checked siblings, which also support a `-1`
  * broadcast-to-all-4 mode this one lacks). `dest` is never read.
  */
-void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
+void OpSetIndexedTaskRadius(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void **channels = (void **) ((u8 *) stack[-3] + 0x68);
     void *target = channels[stack[-2]];
@@ -2318,9 +2318,9 @@ void OpStepTrailPool(ActorEventRecord *record, void *stack) {
  * @note Address: 0x8002788C
  * @note Size: 0x78
  *
- * Sets the selected tasks' unk50[2] (+0x58) to argSlots[-1].
+ * Sets the selected tasks' lifeSpread to argSlots[-1].
  */
-void OpSetChannelFloatField0x58(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskLifeSpread(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -2330,11 +2330,11 @@ void OpSetChannelFloatField0x58(ActorEventRecord *dest, void *stackRaw) {
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->unk50[2] = value;
+                owner->tasks[i]->lifeSpread = value;
             }
         }
     } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->unk50[2] = value;
+        owner->tasks[index]->lifeSpread = value;
     }
 }
 
@@ -2342,9 +2342,9 @@ void OpSetChannelFloatField0x58(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x80027904
  * @note Size: 0x78
  *
- * Sets the selected tasks' unk40 to argSlots[-1].
+ * Sets the selected tasks' speedSpread to argSlots[-1].
  */
-void OpSetChannelFloatField0x40(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskSpeedSpread(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -2354,11 +2354,11 @@ void OpSetChannelFloatField0x40(ActorEventRecord *dest, void *stackRaw) {
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->unk40 = value;
+                owner->tasks[i]->speedSpread = value;
             }
         }
     } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->unk40 = value;
+        owner->tasks[index]->speedSpread = value;
     }
 }
 
@@ -2366,9 +2366,9 @@ void OpSetChannelFloatField0x40(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002797C
  * @note Size: 0x78
  *
- * Sets the selected tasks' unk6C to argSlots[-1].
+ * Sets the selected tasks' sizeSpread to argSlots[-1].
  */
-void OpSetChannelFloatField0x6C(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskSizeSpread(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -2378,11 +2378,11 @@ void OpSetChannelFloatField0x6C(ActorEventRecord *dest, void *stackRaw) {
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->unk6C = value;
+                owner->tasks[i]->sizeSpread = value;
             }
         }
     } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->unk6C = value;
+        owner->tasks[index]->sizeSpread = value;
     }
 }
 
@@ -2390,32 +2390,32 @@ void OpSetChannelFloatField0x6C(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x800279F4
  * @note Size: 0x100
  *
- * Sets the selected tasks' unkF0[0..3] to argSlots[-4..-1].
+ * Sets the selected tasks' colorSpread to argSlots[-4..-1].
  */
-void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskColorSpread(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-6];
     s32 index = stack[-5];
-    Task *task;
+    ParticleTask *task;
     s32 i;
 
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             task = owner->tasks[i];
             if (task != NULL) {
-                task->unkF0[0] = *(f32 *) &stack[-4];
-                task->unkF0[1] = *(f32 *) &stack[-3];
-                task->unkF0[2] = *(f32 *) &stack[-2];
-                task->unkF0[3] = *(f32 *) &stack[-1];
+                task->colorSpread[0] = *(f32 *) &stack[-4];
+                task->colorSpread[1] = *(f32 *) &stack[-3];
+                task->colorSpread[2] = *(f32 *) &stack[-2];
+                task->colorSpread[3] = *(f32 *) &stack[-1];
             }
         }
     } else {
         task = owner->tasks[index];
         if (task != NULL) {
-            task->unkF0[0] = *(f32 *) &stack[-4];
-            task->unkF0[1] = *(f32 *) &stack[-3];
-            task->unkF0[2] = *(f32 *) &stack[-2];
-            task->unkF0[3] = *(f32 *) &stack[-1];
+            task->colorSpread[0] = *(f32 *) &stack[-4];
+            task->colorSpread[1] = *(f32 *) &stack[-3];
+            task->colorSpread[2] = *(f32 *) &stack[-2];
+            task->colorSpread[3] = *(f32 *) &stack[-1];
         }
     }
 }
@@ -2424,9 +2424,9 @@ void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x80027AF4
  * @note Size: 0x78
  *
- * Sets the selected tasks' unk60 to argSlots[-1].
+ * Sets the selected tasks' gravitySpread to argSlots[-1].
  */
-void OpSetChannelFloatField0x60(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskGravitySpread(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -2436,11 +2436,11 @@ void OpSetChannelFloatField0x60(ActorEventRecord *dest, void *stackRaw) {
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->unk60 = value;
+                owner->tasks[i]->gravitySpread = value;
             }
         }
     } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->unk60 = value;
+        owner->tasks[index]->gravitySpread = value;
     }
 }
 
@@ -2448,9 +2448,9 @@ void OpSetChannelFloatField0x60(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x80027B6C
  * @note Size: 0x78
  *
- * Sets the selected tasks' unk4C to argSlots[-1].
+ * Sets the selected tasks' radius to argSlots[-1].
  */
-void OpSetChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskRadius(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -2460,11 +2460,11 @@ void OpSetChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->unk4C = value;
+                owner->tasks[i]->radius = value;
             }
         }
     } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->unk4C = value;
+        owner->tasks[index]->radius = value;
     }
 }
 
@@ -2472,13 +2472,13 @@ void OpSetChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x80027BE4
  * @note Size: 0xB8
  *
- * Clears flag 0x4 on the selected tasks and zeroes their unk48.
+ * Clears PARTICLE_TASK_PAUSED on the selected tasks and zeroes their emitAccum.
  */
-void OpClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw) {
+void OpResumeTaskEmission(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
-    Task *task;
+    ParticleTask *task;
     s32 i;
 
     if (index == -1) {
@@ -2487,15 +2487,15 @@ void OpClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw)
         for (i = 0; i < 4; i++) {
             task = owner->tasks[i];
             if (task != NULL) {
-                task->flags &= ~4;
-                task->unk48 = zero;
+                task->flags &= ~PARTICLE_TASK_PAUSED;
+                task->emitAccum = zero;
             }
         }
     } else {
         task = owner->tasks[index];
         if (task != NULL) {
-            task->flags &= ~4;
-            task->unk48 = 0.0f;
+            task->flags &= ~PARTICLE_TASK_PAUSED;
+            task->emitAccum = 0.0f;
         }
     }
 }
@@ -2506,7 +2506,7 @@ void OpClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw)
  *
  * Clears flag bits argSlots[-1] on the selected tasks.
  */
-void OpClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
+void OpClearTaskFlags(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -2529,7 +2529,7 @@ void OpClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
  *
  * Sets flag bits argSlots[-1] on the selected tasks.
  */
-void OpSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskFlags(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -2737,44 +2737,25 @@ void OpAllocTaskAndApplySpawnTemplateInline1(ActorEventRecord *record, void *sta
  * which was already a byte-exact auto-integrated match; this rename is a
  * pure identification, not a re-derivation).
  */
-void ApplySpawnTemplateToTask(Task *task, void *tmpl) {
-
-    task->unk34 = (s32) M2C_FIELD(tmpl, s32 *, 4);
-
-    task->unk50[1] = (f32) M2C_FIELD(tmpl, f32 *, 8);
-
-    task->unk50[2] = (f32) M2C_FIELD(tmpl, f32 *, 0xC);
-
-    task->unk50[0] = (f32) M2C_FIELD(tmpl, f32 *, 0x10);
-
-    task->unk3C = (f32) M2C_FIELD(tmpl, f32 *, 0x14);
-
-    task->unk50[3] = (f32) M2C_FIELD(tmpl, f32 *, 0x18);
-
-    task->unk64 = (f32) M2C_FIELD(tmpl, f32 *, 0x1C);
-
-    task->unk68 = (f32) M2C_FIELD(tmpl, f32 *, 0x20);
-
-    task->unk70 = (f32) M2C_FIELD(tmpl, f32 *, 0x24);
-
-    task->unkE0[0] = (f32) M2C_FIELD(tmpl, f32 *, 0x28);
-
-    task->unkE0[1] = (f32) M2C_FIELD(tmpl, f32 *, 0x2C);
-
-    task->unkE0[2] = (f32) M2C_FIELD(tmpl, f32 *, 0x30);
-
-    task->unkE0[3] = (f32) M2C_FIELD(tmpl, f32 *, 0x34);
-
-    task->unk100[0] = (f32) M2C_FIELD(tmpl, f32 *, 0x38);
-
-    task->unk100[1] = (f32) M2C_FIELD(tmpl, f32 *, 0x3C);
-
-    task->unk100[2] = (f32) M2C_FIELD(tmpl, f32 *, 0x40);
-
-    task->unk100[3] = (f32) M2C_FIELD(tmpl, f32 *, 0x44);
-
-    task->unk0A = (u16) M2C_FIELD(tmpl, s32 *, 0x48);
-
+void ApplySpawnTemplateToTask(ParticleTask *task, ParticleTemplate *tmpl) {
+    task->emitRate = tmpl->emitRate;
+    task->life = tmpl->life;
+    task->lifeSpread = tmpl->lifeSpread;
+    task->cone = tmpl->cone;
+    task->speed = tmpl->speed;
+    task->gravity = tmpl->gravity;
+    task->gravityEnd = tmpl->gravityEnd;
+    task->size = tmpl->size;
+    task->sizeEnd = tmpl->sizeEnd;
+    task->colorStart[0] = tmpl->colorStart[0];
+    task->colorStart[1] = tmpl->colorStart[1];
+    task->colorStart[2] = tmpl->colorStart[2];
+    task->colorStart[3] = tmpl->colorStart[3];
+    task->colorEnd[0] = tmpl->colorEnd[0];
+    task->colorEnd[1] = tmpl->colorEnd[1];
+    task->colorEnd[2] = tmpl->colorEnd[2];
+    task->colorEnd[3] = tmpl->colorEnd[3];
+    task->vertexArray = tmpl->vertexArray;
 }
 
 /**

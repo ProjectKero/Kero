@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw);
+void OpSetIndexedTaskRadius(ActorEventRecord *dest, void *stackRaw);
 
 #endif

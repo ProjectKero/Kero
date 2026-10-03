@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskFlags(ActorEventRecord *dest, void *stackRaw);
 
 #endif

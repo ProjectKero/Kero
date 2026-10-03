@@ -33,7 +33,7 @@ typedef struct ParticleTask {
     u32 texture;            /* 0x04: -1 until ResolveTaskManagerTexture finds the task's texture */
     u16 textureName;        /* 0x08 */
     u16 vertexArray;        /* 0x0A: which texture-coordinate row the quad draws use */
-    u8 pad0C[2];
+    u16 field0C;            /* 0x0C: set by the event script ops that spawn the task */
     s16 count;              /* 0x0E */
     s32 (*tick)(void *task, f32 dt); /* 0x10 */
     s32 (*hook)(struct ParticleTask *task, TaskParticle *particle, f32 dt); /* 0x14: returns 0 to retire the particle */

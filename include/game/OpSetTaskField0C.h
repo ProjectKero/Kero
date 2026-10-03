@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetChannelShortField0xC(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskField0C(ActorEventRecord *dest, void *stackRaw);
 
 #endif

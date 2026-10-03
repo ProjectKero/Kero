@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskColorSpread(ActorEventRecord *dest, void *stackRaw);
 
 #endif

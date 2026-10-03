@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetChannelFloatField0x60(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskGravitySpread(ActorEventRecord *dest, void *stackRaw);
 
 #endif

@@ -192,8 +192,8 @@
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/ForwardArraySlotField0x9C.h"
-#include "game/OpClearChannelBitField0x18.h"
-#include "game/OpClearChannelFlagAndResetFloat0x48.h"
+#include "game/OpClearTaskFlags.h"
+#include "game/OpResumeTaskEmission.h"
 #include "game/OpForwardTableLookupScaledFloat2.h"
 #include "game/OpForwardTableLookupScaledFloat3.h"
 #include "game/OpForwardTableLookupScaledFloat4.h"
@@ -202,7 +202,7 @@
 #include "game/OpForwardTableLookupScaledFloat7.h"
 #include "game/OpForwardTableLookupScaledFloat8.h"
 #include "game/OpAppendMotionTrailActor.h"
-#include "game/OpSetChannelBitField0x18.h"
+#include "game/OpSetTaskFlags.h"
 #include "game/SetSlotScaleFromIndex.h"
 #include "game/Nop_8002B98C.h"
 #include "game/Nop_8002B990.h"
@@ -485,18 +485,18 @@
 #include "game/OpSetBitFlagInRecordArray1.h"
 #include "game/OpSetBitFlagOnIndirectPtr1.h"
 #include "game/OpSetChannelBitField0x102.h"
-#include "game/OpSetChannelFloatField0x40.h"
-#include "game/OpSetChannelFloatField0x4C.h"
-#include "game/OpSetChannelFloatField0x50Conditional.h"
-#include "game/OpSetChannelFloatField0x58.h"
-#include "game/OpSetChannelFloatField0x60.h"
-#include "game/OpSetChannelFloatField0x6C.h"
-#include "game/OpSetChannelFourFloatField0xF0.h"
-#include "game/OpSetChannelShortField0xC.h"
+#include "game/OpSetTaskSpeedSpread.h"
+#include "game/OpSetTaskRadius.h"
+#include "game/OpSetTaskCone.h"
+#include "game/OpSetTaskLifeSpread.h"
+#include "game/OpSetTaskGravitySpread.h"
+#include "game/OpSetTaskSizeSpread.h"
+#include "game/OpSetTaskColorSpread.h"
+#include "game/OpSetTaskField0C.h"
 #include "game/OpSetGameContextByte0x2F0.h"
 #include "game/OpSetGameContextByte0x38D.h"
 #include "game/OpSetGlobalStateFlagByte.h"
-#include "game/OpSetIndexedChannelFloatField0x4C.h"
+#include "game/OpSetIndexedTaskRadius.h"
 #include "game/OpSetLevelDataField0x85F8.h"
 #include "game/OpSetLevelDataFlagByte.h"
 #include "game/OpSetLevelDataFloatField0x8600.h"
@@ -631,15 +631,15 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpGetIndirectU16ArrayField0x46, /* 0x155 */
     OpStepTrailPool, /* 0x156 */
     OpAllocTaskAndApplySpawnTemplateInline1, /* 0x157 */
-    OpSetChannelBitField0x18, /* 0x158 */
-    OpClearChannelBitField0x18, /* 0x159 */
-    OpClearChannelFlagAndResetFloat0x48, /* 0x15A */
-    OpSetChannelFloatField0x4C, /* 0x15B */
-    OpSetChannelFloatField0x60, /* 0x15C */
-    OpSetChannelFourFloatField0xF0, /* 0x15D */
-    OpSetChannelFloatField0x6C, /* 0x15E */
-    OpSetChannelFloatField0x40, /* 0x15F */
-    OpSetChannelFloatField0x58, /* 0x160 */
+    OpSetTaskFlags, /* 0x158 */
+    OpClearTaskFlags, /* 0x159 */
+    OpResumeTaskEmission, /* 0x15A */
+    OpSetTaskRadius, /* 0x15B */
+    OpSetTaskGravitySpread, /* 0x15C */
+    OpSetTaskColorSpread, /* 0x15D */
+    OpSetTaskSizeSpread, /* 0x15E */
+    OpSetTaskSpeedSpread, /* 0x15F */
+    OpSetTaskLifeSpread, /* 0x160 */
     OpSetActorFieldsIfType2, /* 0x161 */
     OpForwardValueToDestField0x10_1, /* 0x162 */
     OpReleaseActorPoolNode, /* 0x163 */
@@ -647,7 +647,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetActorExtraDataShortField0x28, /* 0x165 */
     OpForwardValueToDestField0x10_2, /* 0x166 */
     OpReleasePoolNodeFromScene, /* 0x167 */
-    OpSetChannelShortField0xC, /* 0x168 */
+    OpSetTaskField0C, /* 0x168 */
     OpForwardFourIntsAndSevenShortFields1, /* 0x169 */
     OpForwardResolvedOffsetCall1, /* 0x16A */
     OpInitActorCode6, /* 0x16B */
@@ -718,7 +718,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAllocTaskAndApplyExtendedSpawnFields1, /* 0x1AC */
     OpSetChannelBitField0x102, /* 0x1AD */
     OpAddToLevelTally, /* 0x1AE */
-    OpSetChannelFloatField0x50Conditional, /* 0x1AF */
+    OpSetTaskCone, /* 0x1AF */
     OpSetActorExtraDataIntField0x74, /* 0x1B0 */
     OpSetGameContextByte0x2F0, /* 0x1B1 */
     OpForwardAxisAngleToSceneRotation, /* 0x1B2 */
@@ -748,7 +748,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAllocTaskAndApplySpawnTemplateInlineQuantized1, /* 0x1CA */
     OpSpawnTaskWithResolvedOffset, /* 0x1CB */
     OpForwardThreeValues1, /* 0x1CC */
-    OpSetIndexedChannelFloatField0x4C, /* 0x1CD */
+    OpSetIndexedTaskRadius, /* 0x1CD */
     OpSetActorExtraDataVec3AndAngleField0x1C, /* 0x1CE */
     OpSetCollisionTreeFlags, /* 0x1CF */
     OpClearCollisionTreeFlags, /* 0x1D0 */

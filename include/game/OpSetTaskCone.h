@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetChannelFloatField0x50Conditional(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskCone(ActorEventRecord *dest, void *stackRaw);
 
 #endif
