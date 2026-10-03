@@ -1549,72 +1549,16 @@ game/InitSoundBankAndAmbientChannels.c:
 game/ForwardVoidCallToGetSoundModeByte.c:
 	.text       start:0x800CD004 end:0x800CD028
 
-game/SoundListener.c:
-	.text       start:0x800CD028 end:0x800CD200
-
-game/AddEmitterWithParams.c:
-	.text       start:0x800CD200 end:0x800CD290
-
-game/fn_800CD290.c:
-	.text       start:0x800CD290 end:0x800CD31C
-
-game/InvokeMarker.c:
-	.text       start:0x800CD31C end:0x800CD3A8
-
-game/ForwardToSndFXKeyOff.c:
-	.text       start:0x800CD3A8 end:0x800CD3C8
-
-game/LevelExitSoundCategoryThunks.c:
-	.text       start:0x800CD3C8 end:0x800CD52C
-
-game/ForwardVoidCallToGetMarkerStateBit.c:
-	.text       start:0x800CD52C end:0x800CD54C
-
-game/fn_800CD54C.c:
-	.text       start:0x800CD54C end:0x800CD5B4
-
-game/sweep/sweep_800CD5B4.c:
-	.text       start:0x800CD5B4 end:0x800CD5D4
-
-game/SoundGroupStack.c:
-	.text       start:0x800CD5D4 end:0x800CD71C
-
-game/AcquireSoundChannel.c:
-	.text       start:0x800CD71C end:0x800CD860
-
-game/SongBankTable.c:
-	.text       start:0x800CD860 end:0x800CD9C0
-
-game/SetMusicStreamVolumeRamp.c:
-	.text       start:0x800CD9C0 end:0x800CDA28
-
-game/Nop_800CDA28.c:
-	.text       start:0x800CDA28 end:0x800CDA2C
-
-game/RequestMusicStreamStart.c:
-	.text       start:0x800CDA2C end:0x800CDA60
-
-game/SetDebugFlagByte0x4.c:
-	.text       start:0x800CDA60 end:0x800CDA74
-
-game/UpdateMusicStreamState.c:
-	.text       start:0x800CDA74 end:0x800CDD08
+game/SoundSystem.c:
+	.text       start:0x800CD028 end:0x800CE0F0
 	.data       start:0x80251110 end:0x80251130
+	.sdata2     start:0x8029F150 end:0x8029F170
 
 game/sweep_data/sweep_data_8024B138_3.c:
 	.data       start:0x80251130 end:0x802530E8
 
 game/sweep_data/sweep_data_802530E8.c:
 	.data       start:0x802530E8 end:0x80257520
-
-game/HandleDvdCancelStreamCallback.c:
-	.text       start:0x800CDD08 end:0x800CDD30
-
-game/OnMusicStreamPrepared.c:
-	.text       start:0x800CDD30 end:0x800CDDA4
-
-game/SoundBankState.c:
-	.text       start:0x800CDDA4 end:0x800CE0F0
 
 game/SetLanguageStringTables.c:
 	.text       start:0x800CE0F0 end:0x800CE25C
