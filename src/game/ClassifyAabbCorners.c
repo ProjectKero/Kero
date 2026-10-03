@@ -102,67 +102,45 @@ void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
  * @note Size: 0x1BC
  * @note Match: 100% (fuzzy)
  *
- * Resolves a spatial-tree node's own local-space AABB
- * (`node+0x20/+0x24/+0x28` = max x/y/z, `node+0x2c/+0x30/+0x34` = min x/y/z -
- * same layout game/MergeAabbTreeRecursive.c's own comment documents) into
- * world space and folds it into a running min/max accumulator: builds a
- * rotation/transform matrix from `node` via the still-undecompiled
- * BuildNodeLocalToWorldMtx(mtx, node), builds the node AABB's own 8 corners
- * directly into a local scratch buffer (same combinatoric shape as
- * game/BuildAabbCorners.c, but written inline here rather than calling it),
- * transforms all 8 corners in place via game/TransformPoints.c, then reduces
- * all 8 transformed corners' min into `*outMin` and max into `*outMax` (each
- * pre-seeded with the caller's own running accumulator, so this can be called
- * repeatedly across a whole node chain - see game/MergeAabbTreeRecursive.c's
- * own caller loop) via the standard Gekko paired-single `ps_sub`+`ps_sel`
- * min/max idiom, processing the 24 corner floats as 12 overlapping paired
- * reads (odd 3-float-per-corner stride against a 2-wide SIMD width - harmless
- * since min/max reduction is idempotent on a value visited twice). Real Gekko
- * paired-single SIMD, hand-transcribed directly from disasm matching this
- * project's existing asm-block idiom.
- *
- * 3-arg (node, outMin, outMax) signature. Not independently called from any
- * already-landed file - its 3 real callers (game/FindNearestSteppableNodeY.c,
- * game/QueryCollisionTreeRange.c, its TestActorAabbOverlap) and
- * its own sibling game/MergeAabbTreeRecursive.c all live in the
- * not-yet-decompiled 3D collision/octree cluster (0x800B2928-0x800B7B4C) this
- * pass doesn't touch - kept under its original `fn_` name here specifically
- * so none of those files need editing (they already declare/call it as
- * `ResolveNodeAabb`). Real name/field names beyond the confirmed offsets are
- * unconfirmed.
+ * Grows the running bounds (*outMin, *outMax) by `node`'s local box in
+ * world space: builds the node's local-to-world matrix
+ * (BuildNodeLocalToWorldMtx), lists the box's eight corners from
+ * extentMin/extentMax, transforms them (TransformPoints) and folds them in
+ * with the paired-single min/max idiom (AccumulateCornerExtents).
+ * MergeAabbTreeRecursive calls it across a node chain, so the bounds
+ * arrive pre-seeded.
  */
-void ResolveNodeAabb(void *node, void *outMin, void *outMax) {
+void ResolveNodeAabb(Actor *node, Vec *outMin, Vec *outMax) {
 
     AlignedMtx44 mtx;
     f32 corners[24];
-    u8 *n = (u8 *) node;
 
     BuildNodeLocalToWorldMtx(mtx.m, node);
 
-    corners[0] = *(f32 *) (n + 0x20);
-    corners[1] = *(f32 *) (n + 0x30);
-    corners[2] = *(f32 *) (n + 0x34);
-    corners[3] = *(f32 *) (n + 0x2c);
-    corners[4] = *(f32 *) (n + 0x30);
-    corners[5] = *(f32 *) (n + 0x34);
-    corners[6] = *(f32 *) (n + 0x2c);
-    corners[7] = *(f32 *) (n + 0x30);
-    corners[8] = *(f32 *) (n + 0x28);
-    corners[9] = *(f32 *) (n + 0x20);
-    corners[10] = *(f32 *) (n + 0x30);
-    corners[11] = *(f32 *) (n + 0x28);
-    corners[12] = *(f32 *) (n + 0x20);
-    corners[13] = *(f32 *) (n + 0x24);
-    corners[14] = *(f32 *) (n + 0x34);
-    corners[15] = *(f32 *) (n + 0x2c);
-    corners[16] = *(f32 *) (n + 0x24);
-    corners[17] = *(f32 *) (n + 0x34);
-    corners[18] = *(f32 *) (n + 0x2c);
-    corners[19] = *(f32 *) (n + 0x24);
-    corners[20] = *(f32 *) (n + 0x28);
-    corners[21] = *(f32 *) (n + 0x20);
-    corners[22] = *(f32 *) (n + 0x24);
-    corners[23] = *(f32 *) (n + 0x28);
+    corners[0] = node->extentMin.x;
+    corners[1] = node->extentMax.y;
+    corners[2] = node->extentMax.z;
+    corners[3] = node->extentMax.x;
+    corners[4] = node->extentMax.y;
+    corners[5] = node->extentMax.z;
+    corners[6] = node->extentMax.x;
+    corners[7] = node->extentMax.y;
+    corners[8] = node->extentMin.z;
+    corners[9] = node->extentMin.x;
+    corners[10] = node->extentMax.y;
+    corners[11] = node->extentMin.z;
+    corners[12] = node->extentMin.x;
+    corners[13] = node->extentMin.y;
+    corners[14] = node->extentMax.z;
+    corners[15] = node->extentMax.x;
+    corners[16] = node->extentMin.y;
+    corners[17] = node->extentMax.z;
+    corners[18] = node->extentMax.x;
+    corners[19] = node->extentMin.y;
+    corners[20] = node->extentMin.z;
+    corners[21] = node->extentMin.x;
+    corners[22] = node->extentMin.y;
+    corners[23] = node->extentMin.z;
 
     TransformPoints(mtx.m, corners, corners, 8);
 

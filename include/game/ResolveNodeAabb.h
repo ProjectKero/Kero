@@ -2,7 +2,10 @@
 #define _GAME_FN_8012C5C4
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
-void ResolveNodeAabb(void *node, void *outMin, void *outMax);
+struct Actor;
+
+void ResolveNodeAabb(struct Actor *node, Vec *outMin, Vec *outMax);
 
 #endif
