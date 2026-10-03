@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8002A9B4
  * @note Size: 0x140
- * @note Match: 78.67% (fuzzy)
+ * @note Match: 99.19% (fuzzy)
  *
  * Entry 351 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Decompiled via m2c
@@ -85,28 +85,24 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
     } else {
         PlayerRecord *player = &((PlayerRecord *) g_levelData)[argStack[-2]];
         u8 *state = (u8 *) g_currentSaveSlot;
+        s32 i;
+        s32 count;
         u8 *sub = (u8 *) player + 0x14; /* real disasm computes this partial offset once
                                           * and reuses it for both field0x17 (sub+3) and
                                           * field0x85 (sub+0x71) below. */
-        u8 *slots = sub + 0x71;
-        s32 count = 0;
-        s32 i = 0;
 
-        do {
+        for (i = count = 0; i < 5; i++) {
             if (state[i + 0x1E] == itemId) {
                 count++;
             }
-            i++;
-        } while (i < 5);
+        }
 
         for (i = 0; i < 5; i++) {
-            if (slots[i] == 0) {
-                s32 remaining = 0x63 - count;
-
-                if (GetItemPurchaseCount(state, itemId - 1) > remaining) {
-                    state[itemId + 0x1D] = (u8) remaining;
+            if (sub[i + 0x71] == 0) {
+                if (GetItemPurchaseCount(state, itemId - 1) > 0x63 - count) {
+                    state[itemId + 0x1D] = 0x63 - count;
                 }
-                slots[i] = (u8) itemId;
+                sub[i + 0x71] = (u8) itemId;
                 return;
             }
         }
