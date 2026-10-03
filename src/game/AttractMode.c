@@ -2274,7 +2274,7 @@ extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 82.89% (fuzzy)
+ * @note Match: 91.00% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME
@@ -2342,6 +2342,7 @@ extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
  */
 void InitLevelStateAttractMode(void) {
     LevelData *level;
+    CourseTemplateEntry *tmpl;
     u8 *ctx;
     s32 i;
     Scene *scene;
@@ -2371,38 +2372,20 @@ void InitLevelStateAttractMode(void) {
     memset(ctx, 0, 0x86B0);
 
     ctx[0] = 0;
-    ctx[0x85F0] = g_levelTransitionParams.courseIndex;
-    ctx[0x85F1] = g_levelTransitionParams.exitReason;
+    level->courseIndex = g_levelTransitionParams.courseIndex;
+    level->playMode = g_levelTransitionParams.exitReason;
 
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickAttractModeKinds);
-    InitCatalogDisplay(scene, &((LevelData *) ctx)->catalog, 0);
+    InitCatalogDisplay(scene, &level->catalog, 0);
 
-    {
-        /* 2 environment "zone" descriptor copies (3 words each) picked by
-         * `ctx+0x2CE`/`ctx+0x2CF` from `g_resolvedCourseHandle.zones` - real
-         * per-word meaning not confirmed. */
-        u8 *table = (u8 *) g_resolvedCourseHandle.zones;
-        s32 *zoneA = (s32 *) (table + ctx[0x2CE] * 0xC);
-        s32 *zoneB = (s32 *) (table + ctx[0x2CF] * 0xC);
+    level->startPos = g_resolvedCourseHandle.zones[level->startZone];
+    level->aimTarget = g_resolvedCourseHandle.zones[level->aimZone];
 
-        *(s32 *) (ctx + 0x2D0) = zoneA[0];
-        *(s32 *) (ctx + 0x2D4) = zoneA[1];
-        *(s32 *) (ctx + 0x2D8) = zoneA[2];
-        *(s32 *) (ctx + 0x2DC) = zoneB[0];
-        *(s32 *) (ctx + 0x2E0) = zoneB[1];
-        *(s32 *) (ctx + 0x2E4) = zoneB[2];
-    }
-
-    ctx[0xC] = 0;
-    {
-        LevelTransitionPlayerRecord *player = g_levelTransitionParams.players;
-
-        for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-            SpawnLevelPlayer(ctx, i, player);
-            player++;
-            ctx[0xC] = (u8) (ctx[0xC] + 1);
-        }
+    level->playerCount = 0;
+    for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
+        SpawnLevelPlayer(level, i, &g_levelTransitionParams.players[i]);
+        level->playerCount++;
     }
 
     /* Optional "already-shuffled" round-data feed from NewGameSetup.c's
@@ -2410,91 +2393,59 @@ void InitLevelStateAttractMode(void) {
      * level was entered via that exact flow. */
     if ((s8) lbl_8029BD80 >= 0 && (s8) lbl_8029BD80 < 4) {
         u8 *entry = g_levelTable + lbl_8029C15C[(s8) lbl_8029BD80] * 0x2C;
-        void *actorObj = *(void **) (ctx + 0x24);
+        Actor *frog = level->playerStates[0].frog;
 
-        if (actorObj != NULL) {
-            f32 heightTarget = *(f32 *) &entry[8];
+        if (frog != NULL) {
             f32 adjusted;
 
-            *(f32 *) ((u8 *) actorObj + 0x38) = *(f32 *) &entry[4];
-            *(f32 *) ((u8 *) actorObj + 0x40) = heightTarget;
-            *(f32 *) ((u8 *) actorObj + 0x3C) = kRoundDataField0x3CZero;
-            FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) actorObj + 0x38, &adjusted);
-            *(f32 *) ((u8 *) actorObj + 0x3C) = adjusted;
+            frog->pos.x = *(f32 *) &entry[4];
+            frog->pos.z = *(f32 *) &entry[8];
+            frog->pos.y = kRoundDataField0x3CZero;
+            FindNearestNodeAndStoreResult(g_scene->field0x1C, &frog->pos, &adjusted);
+            frog->pos.y = adjusted;
         }
     }
 
-    /* Populate this state's own scene-entity list from
-     * g_resolvedCourseHandle's own `templates` array (bounded by its own
-     * `courseCount` field) via the shared render-slot allocator - real
-     * per-entity template/spawn-record field shapes not independently
-     * confirmed, kept as raw offset casts. */
-    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
-        u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
-        u8 kind = tmpl[0];
-        void *obj = SpawnSceneModel(scene, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
+    /* One model per course entity, placed on the ground with its template's
+     * rotation, flags, event and render slot, and kept in sceneActors. */
+    tmpl = g_resolvedCourseHandle.templates;
+    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++, tmpl++) {
+        Actor *model = SpawnSceneModel(scene, &g_courseEntityModels[tmpl->kind - 1].msfPath, g_courseEntityModels[tmpl->kind - 1].name);
 
-        if (obj != NULL) {
-            void *sub = *(void **) ((u8 *) obj + 0x74);
-            s32 flags;
-            u16 field2 = *(u16 *) (tmpl + 2);
+        if (model != NULL) {
+            RenderSlotExtraData *extra;
             Mtx44 rotMtx;
 
-            *(u8 *) ((u8 *) obj + 0x17) = tmpl[1];
-            flags = *(s32 *) ((u8 *) obj + 0x10) | *(s32 *) (tmpl + 4);
-            *(s32 *) ((u8 *) obj + 0x10) = flags;
-            *(u16 *) ((u8 *) obj + 0x18) = *(u16 *) (tmpl + 6);
-            if ((s16) *(u16 *) ((u8 *) obj + 0x18) >= 0) {
-                *(s32 *) ((u8 *) obj + 0x10) |= 0x800000;
+            model->subtype = tmpl->actorField0x17;
+            model->flags |= tmpl->actorFlags;
+            model->eventIndex = tmpl->actorField0x18;
+            if (model->eventIndex >= 0) {
+                model->flags |= ACTOR_FLAG_HAS_EVENT;
             }
-            if (field2 != 0) {
-                u16 v = *(u16 *) ((u8 *) obj + 0x1A);
-                *(u16 *) ((u8 *) obj + 0x1A) = (u16) ((v & ~0xFFC0) | ((field2 << 6) & 0xFFC0));
-                if (field2 <= 0x280) {
-                    g_actorTable[(field2 * 4 & 0x3FFFC) / 4] = obj;
+            if (tmpl->packedSlot != 0) {
+                model->renderSlot = tmpl->packedSlot;
+                if (tmpl->packedSlot <= 0x280) {
+                    g_actorTable[tmpl->packedSlot - 1] = model;
                 }
             }
-
-            *(f32 *) ((u8 *) sub + 0x18) = 1.0f;
-            *(s16 *) ((u8 *) sub + 0x78) = (s16) tmpl[0];
-
-            /* BUG FIX (identical to game/LevelStateStrokePlay.c's own fix):
-             * this was previously calling RotYToMtx44 with a bogus 3-arg m2c
-             * guess (`RotYToMtx44(spawn, sub, *(s32*)(tmpl+0x14))`) and then
-             * memcpy'ing 8 floats straight out of the template record
-             * (tmpl+0x18) into obj's own rotation field - reading
-             * uninitialized/wrong template bytes instead of a real rotation
-             * matrix. RotYToMtx44's real, confirmed signature is `void *
-             * RotYToMtx44(Mtx44 dst, f32 farg0)` (see
-             * game/BuildRotationMatrices.h). The real call builds a LOCAL
-             * Mtx44 from the per-course carousel angle at tmpl+0x14, then
-             * copies its 3x3 upper-left submatrix into obj's own +0x44
-             * field - matches the confirmed sibling spawn loop in
-             * game/WorldHubStateInit.c exactly. `sub` is NOT one of
-             * RotYToMtx44's arguments - the 2 sub-> stores just above are
-             * unrelated, separate field writes. */
-            RotYToMtx44(rotMtx, *(f32 *) (tmpl + 0x14));
-            *(f32 *) ((u8 *) obj + 0x44) = rotMtx[0][0];
-            *(f32 *) ((u8 *) obj + 0x48) = rotMtx[0][1];
-            *(f32 *) ((u8 *) obj + 0x4C) = rotMtx[0][2];
-            *(f32 *) ((u8 *) obj + 0x50) = rotMtx[1][0];
-            *(f32 *) ((u8 *) obj + 0x54) = rotMtx[1][1];
-            *(f32 *) ((u8 *) obj + 0x58) = rotMtx[1][2];
-            *(f32 *) ((u8 *) obj + 0x5C) = rotMtx[2][0];
-            *(f32 *) ((u8 *) obj + 0x60) = rotMtx[2][1];
-            *(f32 *) ((u8 *) obj + 0x64) = rotMtx[2][2];
-
-            *(f32 *) ((u8 *) obj + 0x38) = *(f32 *) (tmpl + 8);
-            *(f32 *) ((u8 *) obj + 0x3C) = *(f32 *) (tmpl + 0xC);
-            *(f32 *) ((u8 *) obj + 0x40) = *(f32 *) (tmpl + 0x10);
-
-            SnapActorToGroundHeight(obj);
-
-            {
-                s32 slotIndex = *(s32 *) (ctx + 0x714);
-                *(void **) (ctx + 0x718 + slotIndex * 4) = obj;
-                *(s32 *) (ctx + 0x714) = slotIndex + 1;
-            }
+            extra = model->extraData;
+            extra->scale = 1.0f;
+            extra->modelKind = tmpl->kind;
+            RotYToMtx44(rotMtx, tmpl->yRotation);
+            model->rot[0].x = rotMtx[0][0];
+            model->rot[0].y = rotMtx[0][1];
+            model->rot[0].z = rotMtx[0][2];
+            model->rot[1].x = rotMtx[1][0];
+            model->rot[1].y = rotMtx[1][1];
+            model->rot[1].z = rotMtx[1][2];
+            model->rot[2].x = rotMtx[2][0];
+            model->rot[2].y = rotMtx[2][1];
+            model->rot[2].z = rotMtx[2][2];
+            model->pos.x = tmpl->x;
+            model->pos.y = tmpl->y;
+            model->pos.z = tmpl->z;
+            SnapActorToGroundHeight(model);
+            level->sceneActors[level->sceneActorCount++] = model;
         }
     }
 
