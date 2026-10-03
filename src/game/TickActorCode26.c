@@ -107,7 +107,7 @@ void TickActorCode26(void *a, Actor *self) {
 
         *(f32 *) (extra + 0x20) += *(f32 *) ((u8 *) a + 0x4);
         if (*(f32 *) (extra + 0x20) > 1.0f) {
-            owner->flags |= 4;
+            owner->flags |= ACTOR_FLAG_SOLID;
         }
 
         target = g_levelData->player;
@@ -159,7 +159,7 @@ void TickActorCode26(void *a, Actor *self) {
 
         *(s32 *) (ownerExtra + 0xc0) = 0;
         *(u32 *) ownerExtra &= ~0x40000000;
-        owner->flags |= 4;
+        owner->flags |= ACTOR_FLAG_SOLID;
         *(u16 *) (extra + 0x26) = 0;
         *(f32 *) (extra + 0x20) = 0.0f;
         extra[0x24] = 0;
@@ -289,7 +289,7 @@ s32 TickActorCode26Charge(void *a, Actor *self, void *extra) {
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
             StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 7);
         }
-        owner->flags &= ~4;
+        owner->flags &= ~ACTOR_FLAG_SOLID;
         rec[0x24] = 4;
         g_levelData->flags &= ~0xCU;
         return 1;

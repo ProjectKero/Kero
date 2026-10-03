@@ -117,7 +117,7 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
             }
 
             target->shapeIndex = g_ringTargetShapeIndex;
-            target->flags &= ~0x4;
+            target->flags &= ~ACTOR_FLAG_SOLID;
 
             return 1;
         }
@@ -292,10 +292,10 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
             blended = b->scale.y * blended + b->pos.y;
             attached->pos.y = blended;
             sub->holderPos.y = attached->pos.y;
-        } else if (!(b->flags & 4)) {
+        } else if (!(b->flags & ACTOR_FLAG_SOLID)) {
             sub->idleTimer += *(f32 *) ((u8 *) a + 0x4);
             if (sub->idleTimer >= 0.5f) {
-                b->flags |= 4;
+                b->flags |= ACTOR_FLAG_SOLID;
             }
         }
 

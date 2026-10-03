@@ -1931,7 +1931,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     skip = 1;
                 }
 
-                if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
+                if (!skip && ACTOR_IS_WALL(*(u32 *) ((u8 *) hitNode + 0x10))) {
                     arg1->supportNode = (Actor *) hitNode;
 
                     EnsureProbeOffset(arg0, arg1);
@@ -3746,7 +3746,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
             skip = 1;
         }
 
-        if (!skip && ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200004) == 4)) {
+        if (!skip && ACTOR_IS_PROBED_SOLID(*(u32 *) ((u8 *) hitNode + 0x10))) {
             arg1->supportNode = (Actor *) hitNode;
             FireActorMovementEvent(arg0, 0x17);
         }
@@ -3772,7 +3772,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
             EnsureProbeOffset(arg0, arg1);
             AddVec(&point, &arg1->probeOffset, (Vec *) candidate);
             for (list = track->touchedNodes; list != NULL; list = list->resultNext) {
-                if ((list->flags & 4) && TestPointVsActor(arg0, list, &point, arg1->modelScale) != 0) {
+                if ((list->flags & ACTOR_FLAG_SOLID) && TestPointVsActor(arg0, list, &point, arg1->modelScale) != 0) {
                     found = list;
                     break;
                 }
@@ -4320,7 +4320,7 @@ tail:
                             return;
                         }
                     }
-                } else if ((flags & 0x200104) == 4) {
+                } else if (ACTOR_IS_WALL(flags)) {
                     arg1->supportNode = (Actor *) hitNode;
                     FireActorMovementEvent(arg0, 0x17);
                     return;
@@ -4566,7 +4566,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                 skip = 1;
             }
 
-            if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
+            if (!skip && ACTOR_IS_WALL(*(u32 *) ((u8 *) hitNode + 0x10))) {
                 arg1->supportNode = (Actor *) hitNode;
 
                 EnsureProbeOffset(arg0, arg1);
@@ -4800,7 +4800,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         skip = 1;
                     }
 
-                    if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
+                    if (!skip && ACTOR_IS_WALL(*(u32 *) ((u8 *) hitNode + 0x10))) {
                         arg1->supportNode = (Actor *) hitNode;
 
                         EnsureProbeOffset(arg0, arg1);
@@ -5195,7 +5195,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                         skip = 1;
                     }
 
-                    if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
+                    if (!skip && ACTOR_IS_WALL(*(u32 *) ((u8 *) hitNode + 0x10))) {
                         arg1->supportNode = (Actor *) hitNode;
 
                         EnsureProbeOffset(arg0, arg1);
@@ -5312,7 +5312,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 92.23% (fuzzy)
+ * @note Match: 92.40% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -5615,7 +5615,7 @@ collision_tail:
                     skip = 1;
                 }
 
-                if (!skip && ((*(s32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4)) {
+                if (!skip && ACTOR_IS_WALL(*(u32 *) ((u8 *) hitNode + 0x10))) {
                     arg1->supportNode = (Actor *) hitNode;
 
                     {
@@ -5644,7 +5644,7 @@ collision_tail:
                     skip = 1;
                 }
 
-                if (!skip && ((*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) == 4)) {
+                if (!skip && ACTOR_IS_PROBED_SOLID(*(u32 *) ((u8 *) hitNode + 0x10))) {
                     RefineActorGroundY(arg0, arg1, &arg0->pos.x, arg1->rootPos.z);
                     FireActorMovementEvent(arg0, 6);
                 }
@@ -5811,7 +5811,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                                     arg1->contact = hitNode;
                                 }
                             }
-                        } else if ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4) {
+                        } else if (ACTOR_IS_WALL(*(u32 *) ((u8 *) hitNode + 0x10))) {
                             arg1->supportNode = (Actor *) hitNode;
                             FireActorMovementEvent(arg0, 0x17);
                             return;
@@ -6222,7 +6222,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 }
 
                 if (!skip) {
-                    if ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4) {
+                    if (ACTOR_IS_WALL(*(u32 *) ((u8 *) hitNode + 0x10))) {
                         arg1->supportNode = (Actor *) hitNode;
 
                         {
@@ -6286,7 +6286,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
             if (hitNode != NULL) {
                 arg1->supportNode = (Actor *) hitNode;
 
-                if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x100) {
+                if (*(s32 *) ((u8 *) hitNode + 0x10) & ACTOR_FLAG_STEPPABLE) {
                     MotionSweep *track = arg1->sweep;
                     u16 cursor = track->pathCursor;
                     u16 count = track->pathCount;
@@ -6337,7 +6337,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                     }
                 }
 
-                if ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200004) == 4) {
+                if (ACTOR_IS_PROBED_SOLID(*(u32 *) ((u8 *) hitNode + 0x10))) {
                     switch (ProbePathGroundAhead(arg0, arg1, 0x18, &sp64, 0)) {
                     case 1:
                         FireActorMovementEvent(arg0, 0xE);
@@ -7233,7 +7233,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
                 skip = 1;
             }
 
-            if (!skip && ((hitNode->flags & 0x200104) == 4)) {
+            if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
                 arg1->supportNode = hitNode;
 
                 EnsureProbeOffset(arg0, arg1);

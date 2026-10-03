@@ -70,7 +70,7 @@ static inline void ActorProbeTail(Actor *actor, RenderSlotExtraData *obj) {
             skip = 1;
         }
 
-        if (!skip && ((hitNode->flags & 0x200104) == 4)) {
+        if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
             obj->supportNode = hitNode;
 
             EnsureProbeOffset(actor, obj);

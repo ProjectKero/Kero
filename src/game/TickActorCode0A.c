@@ -219,7 +219,7 @@ void TickActorCode0A(void *a, Actor *self) {
         sub[0x1c] = 0;
         *(f32 *) (sub + 0x34) = 0.0f;
         sub[0x20] = 0;
-        *(u32 *) ((u8 *) owner + 0x10) &= ~0x4;
+        owner->flags &= ~ACTOR_FLAG_SOLID;
         break;
     }
     case 9: {

@@ -106,7 +106,7 @@ void TickGadget(Scene *scene, Actor *actor) {
             if (trigger->flags & 0x800000) {
                 extra->event = StartActorEvent(g_scene->eventRecords, trigger->unk18, trigger, 0xC);
             }
-            actor->flags |= 4;
+            actor->flags |= ACTOR_FLAG_SOLID;
             AbandonGroundMovement(extra->carried, extra->carried->extraData);
             extra->carried = NULL;
             extra->flags |= 4;

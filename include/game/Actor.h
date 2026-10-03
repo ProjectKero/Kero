@@ -151,6 +151,8 @@ typedef struct Actor {
 
 /* Flag bits of Actor.flags (grep-confirmed; see each bearer function's own doc comment for the confirming disasm) */
 #define ACTOR_FLAG_SHAPE_KIND_MASK 0x00000003 /* 0/1=box, 2=sphere, 3=capsule (TestVerticalProbeVsActor etc.) */
+#define ACTOR_FLAG_SOLID 0x00000004 /* walkers collide with it: TestPointVsActor candidates, pushed out of by
+                                   * PushSweepEndOutOfNode; gadgets clear it while they hold or launch the player */
 #define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* has an array-table entry chain (ResolveActorSweepCollision) */
 #define ACTOR_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (TestPointVsActor) */
 #define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsActor) */
@@ -159,7 +161,14 @@ typedef struct Actor {
 #define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
 #define ACTOR_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
                                                   * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
+#define ACTOR_FLAG_NOT_WALL 0x00200000 /* from the level data (no code sets it): a solid node the walker's
+                                      * wall handling skips - no push-out, no side probe */
 #define ACTOR_FLAG_HAS_EVENT 0x00800000 /* eventIndex is valid (LoadPoolNodeTree); gates the event dispatch in FinishHitReaction */
 #define ACTOR_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
+
+/* A solid node the walker treats as a wall: not steppable, not flagged NOT_WALL. */
+#define ACTOR_IS_WALL(flags)     (((flags) & (ACTOR_FLAG_SOLID | ACTOR_FLAG_STEPPABLE | ACTOR_FLAG_NOT_WALL)) == ACTOR_FLAG_SOLID)
+/* A solid node the walker side-probes: not flagged NOT_WALL (steppable or not). */
+#define ACTOR_IS_PROBED_SOLID(flags) (((flags) & (ACTOR_FLAG_SOLID | ACTOR_FLAG_NOT_WALL)) == ACTOR_FLAG_SOLID)
 
 #endif

@@ -248,7 +248,7 @@ s32 TickActorCode07(Scene *scene, Actor *actor) {
             ResetWalkerForLaunch(player, 0, body->unk34 + spreadA, body->unk38 + spreadB);
             body->state = 3;
             body->unk20 = 1.0f;
-            actor->flags &= ~4;
+            actor->flags &= ~ACTOR_FLAG_SOLID;
             if (g_actorCode07Sfx != NULL) {
                 ReleasePoolNode(g_scene->actorPool, g_actorCode07Sfx);
                 g_actorCode07Sfx = NULL;
@@ -269,12 +269,12 @@ s32 TickActorCode07(Scene *scene, Actor *actor) {
 
             if (player == NULL) {
                 body->armed = 0;
-                actor->flags |= 4;
+                actor->flags |= ACTOR_FLAG_SOLID;
                 body->state = 0;
             }
             if (!IsNearActorCode7(player, actor, 1.0f)) {
                 body->armed = 0;
-                actor->flags |= 4;
+                actor->flags |= ACTOR_FLAG_SOLID;
                 body->state = 0;
             }
             break;

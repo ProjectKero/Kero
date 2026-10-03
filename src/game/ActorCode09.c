@@ -489,10 +489,10 @@ Actor *InitActorCode09(Actor *actor, s32 b, s32 order, u16 first, u16 second, u1
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_09);
     actor->flags &= 0x9FFFFFBF;
     actor->flags |= 0x100000;
-    actor->flags &= ~4;
+    actor->flags &= ~ACTOR_FLAG_SOLID;
     actor->unk1B_lo = 0;
     child = AllocChildActorWithShapeRecordBuffer(actor);
-    child->flags &= ~4;
+    child->flags &= ~ACTOR_FLAG_SOLID;
     extra = (ActorCode9ExtraData *) actor->extraData;
     extra->phase = 0;
     extra->actor = actor;
