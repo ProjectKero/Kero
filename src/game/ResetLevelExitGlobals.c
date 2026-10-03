@@ -82,17 +82,14 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
  * previously unclaimed; 2 real call sites confirmed (game/
  * TickAimCurve.c).
  */
-void *CopyMtx34ToVecRows(void *dst, void *src) {
-    u8 *d = (u8 *) dst;
-    u8 *s = (u8 *) src;
+Vec *CopyMtx34ToVecRows(Vec *dst, Mtx44 src) {
+    dst[0] = *(Vec *) src[0];
+    dst[1] = *(Vec *) src[1];
+    dst[2] = *(Vec *) src[2];
 
-    *(Vec *) (d + 0x0) = *(Vec *) (s + 0x0);
-    *(Vec *) (d + 0xc) = *(Vec *) (s + 0x10);
-    *(Vec *) (d + 0x18) = *(Vec *) (s + 0x20);
-
-    NormalizeVec3(d);
-    NormalizeVec3(d + 0xc);
-    NormalizeVec3(d + 0x18);
+    NormalizeVec3(&dst[0]);
+    NormalizeVec3(&dst[1]);
+    NormalizeVec3(&dst[2]);
 
     return dst;
 }
@@ -118,15 +115,15 @@ void *CopyMtx34ToVecRows(void *dst, void *src) {
  * m[4..7] store groups (9->23) - all regressed. Confirmed permuter
  * territory, not chased further this pass.
  */
-void *BuildBasisFromDirection(void *dir, void *out) {
-    f32 *m = (f32 *) out;
+MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out) {
+    f32 *m = &out[0][0];
     Vec side;
     Vec up;
     Vec forward;
 
-    forward.x = ((Vec *) dir)->x;
-    forward.y = ((Vec *) dir)->y;
-    forward.z = ((Vec *) dir)->z;
+    forward.x = dir->x;
+    forward.y = dir->y;
+    forward.z = dir->z;
     NormalizeVec3(&forward);
     m[8] = forward.x;
     m[9] = forward.y;

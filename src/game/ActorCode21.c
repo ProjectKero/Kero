@@ -24,7 +24,6 @@
 #include "game/UnitAxes.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/SetActorExtraDataByteField0x25.h"
-#include "game/ActorCode33ExtraData.h"
 #include "game/AllocActor.h"
 #include "game/RenderSlotFlags.h"
 #include "game/Vec3NormalizeH.h"
@@ -303,8 +302,8 @@ s32 TickGadgetWaitForPlayer(Scene *scene, Actor *actor, GadgetStateExtraData *ex
  * reached only through g_actorEventOpcodeTable.
  */
 void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {
-    void *extraData = actor->extraData;
-    *(s8 *) ((u8 *) extraData + 0x25) = value;
+    GadgetStateExtraData *extra = actor->extraData;
+    extra->field25 = value;
 }
 
 /**
@@ -317,8 +316,8 @@ void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {
  * actor-extra-data-setter shape, storing a s32 at +0xA4 instead.
  */
 void SetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused) {
-    void *extraData = actor->extraData;
-    *(s32 *) ((u8 *) extraData + 0xA4) = value;
+    GadgetStateExtraData *extra = actor->extraData;
+    extra->unkA4 = value;
 }
 
 /**
@@ -335,32 +334,32 @@ void SetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused) {
  */
 Actor *InitActorCode21(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
     Actor *actor = AllocActor(3, (u32) source, -1);
-    ActorCode33ExtraData *extra;
+    GadgetStateExtraData *extra;
     Vec dir;
     Vec delta;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_21);
-    extra = (ActorCode33ExtraData *) actor->extraData;
-    extra->source = source;
-    extra->to = *to;
-    extra->from = *from;
-    extra->toEnd = *toEnd;
-    extra->unk26 = 0;
+    extra = actor->extraData;
+    extra->trigger = source;
+    extra->home = *to;
+    extra->endB = *from;
+    extra->endA = *toEnd;
+    extra->flags = 0;
     extra->unk20 = 0.0f;
-    extra->unk24 = 5;
-    SubVec(&delta, &extra->toEnd, &extra->from);
+    extra->state = 5;
+    SubVec(&delta, &extra->endA, &extra->endB);
     CrossVec(&delta, &g_unitAxes[1], &dir);
     NormalizeVec3(&dir);
-    BuildBasisFromDirection(&dir, &extra->basis);
-    extra->toCopy.x = extra->to.x;
-    extra->toCopy.y = extra->to.y;
-    extra->toCopy.z = extra->to.z;
+    BuildBasisFromDirection(&dir, extra->basis.m);
+    extra->basis.m[3][0] = extra->home.x;
+    extra->basis.m[3][1] = extra->home.y;
+    extra->basis.m[3][2] = extra->home.z;
     source->rot[0] = dir;
     source->rot[1] = g_unitAxes[1];
     CrossVec(&source->rot[1], &source->rot[0], &source->rot[2]);
     NormalizeVec3(&source->rot[2]);
-    *(s32 *) &extra->zero.x = 0;
-    *(s32 *) &extra->zero.y = 0;
-    *(s32 *) &extra->zero.z = 0;
+    extra->unkA0 = 0;
+    extra->unkA4 = 0;
+    extra->unkA8 = 0;
     return actor;
 }
