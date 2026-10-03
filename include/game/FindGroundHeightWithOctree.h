@@ -11,6 +11,6 @@ struct RenderSlotExtraData;
 s32 FindGroundHeightWithOctree(struct Actor *actor, struct RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut);
 
 /* The hit position FindGroundHeightWithOctree found when it returns 5. */
-extern Vec *lbl_8029C088;
+extern Vec *g_groundHitPosition;
 
 #endif

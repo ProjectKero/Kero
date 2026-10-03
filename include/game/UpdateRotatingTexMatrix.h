@@ -5,6 +5,6 @@
 
 void UpdateRotatingTexMatrix(void);
 
-extern f32 lbl_8029C0C8;
+extern f32 g_texMtxRotateTime;
 
 #endif

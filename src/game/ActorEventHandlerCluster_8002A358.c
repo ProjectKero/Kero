@@ -63,14 +63,14 @@ void OpSetStrokePlayThrowKind(ActorEventRecord *unused, void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
- * use). Forwards the global byte lbl_8029C156 into dest->result; it
+ * use). Forwards the global byte g_strokePlaySelected into dest->result; it
  * sits address-adjacent to the unlock-flag cluster
  * (game/ApplyUnlockMask.c, game/SetUnlockRecordFlag3.c).
  */
 void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
-    extern u8 lbl_8029C156;
+    extern u8 g_strokePlaySelected;
 
-    dest->result = lbl_8029C156;
+    dest->result = g_strokePlaySelected;
 }
 
 /**
@@ -93,7 +93,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * (g_stateAssetTable, game/sweep_data/sweep_data_80167448.c) to
  * `"tutorial%s.db"` - the game's one and only tutorial DVD asset. Since
  * this function ALWAYS writes 29 into both `g_pendingStageIndex` and
- * `g_levelTransitionParams[1]` regardless of the caller's `lbl_8029C156`
+ * `g_levelTransitionParams[1]` regardless of the caller's `g_strokePlaySelected`
  * preset id (0-10 only pick Champion-vs-Stroke-Play and a couple of
  * per-player defaults - the course index itself never varies), THIS is
  * the game's real "start the tutorial" entry point: whatever actor
@@ -112,15 +112,15 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * pipeline, not a distinct `g_gameStates` entry - confirmed dead end:
  * `g_pendingStageIndex` values 1-6 (LogoState.c's own router) are unrelated,
  * this path only ever produces 29. Stores
- * `((s32 *) stack)[-1]` (byte) into `lbl_8029C156`, sets `g_levelTransitionParams`'s
+ * `((s32 *) stack)[-1]` (byte) into `g_strokePlaySelected`, sets `g_levelTransitionParams`'s
  * own +0x96 flag bit / +0x2 ring-buffer cursor, zeroes its own +0x4..+0x93
- * block via `memset`, then sets `g_pendingPlayMode = (lbl_8029C156 != 0) ? 2 :
+ * block via `memset`, then sets `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 :
  * 0` (LogoState.c's own Attract-Mode/Stroke-Play/Champion selector - 2 =
- * Stroke Play). If `lbl_8029C156 <= 10`, switches (0..10) to
+ * Stroke Play). If `g_strokePlaySelected <= 10`, switches (0..10) to
  * pick +0x94's value (0 or 1) and a local `flag` (1 for cases 0-7, 0
  * for cases 8-10) - +0x95 is always 2 regardless of case. `flag` is left
  * genuinely uninitialized (a stale caller-saved r31) when
- * `lbl_8029C156 > 10` - a real retail quirk, not an m2c artifact, kept
+ * `g_strokePlaySelected > 10` - a real retail quirk, not an m2c artifact, kept
  * faithfully. The shared tail then inits 2 of `g_levelTransitionParams`'
  * own 0x24-strided per-player sub-records (see game/LevelStateExit.c's own
  * +0..+0x24 array, whose +0x10/+0x18.."+0x24 fields are independently
@@ -174,19 +174,19 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * kero_permuter_playbook memory for the run-length bar this clears).
  */
 void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
-    extern u8 lbl_8029C156;
+    extern u8 g_strokePlaySelected;
     s32 flag;
     u8 soundByte;
 
-    lbl_8029C156 = (u8) ((s32 *) stack)[-1];
+    g_strokePlaySelected = (u8) ((s32 *) stack)[-1];
     g_levelTransitionParams.flags = 1;
     g_levelTransitionParams.playerCount = 2;
     memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
 
-    g_pendingPlayMode = (lbl_8029C156 != 0) ? 2 : 0;
+    g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0;
 
-    if (lbl_8029C156 <= 10) {
-        switch (lbl_8029C156) {
+    if (g_strokePlaySelected <= 10) {
+        switch (g_strokePlaySelected) {
         case 0:
             flag = 1;
             g_levelTransitionParams.mode1 = 2;

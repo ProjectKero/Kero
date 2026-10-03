@@ -130,7 +130,7 @@ f32 NormalizeVec3Into(Vec *dest, Vec *src) {
  * Scales the 3-float vector at `dir` to unit length and returns its
  * original length. The length is a paired-single rsqrte plus one
  * Newton-Raphson step (skipped when the squared length equals the 0.0f in
- * lbl_8029C898); vectors shorter than 1e-07f (1e-7) are left
+ * g_zeroFloat); vectors shorter than 1e-07f (1e-7) are left
  * as they are.
  */
 f32 NormalizeVec3(Vec *v) {
@@ -164,7 +164,7 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
         fmadds   ps_1, ps_0, ps_0, ps_1
     }
     {
-        register const f32 *pZero = &lbl_8029C898;
+        register const f32 *pZero = &g_zeroFloat;
         ASM {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
@@ -180,7 +180,7 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
 #else // clang-format on
     f32 sq = delta[0] * delta[0] + delta[2] * delta[2];
 
-    return sq == lbl_8029C898 ? sq : 1.0f / sqrtf(sq);
+    return sq == g_zeroFloat ? sq : 1.0f / sqrtf(sq);
 #endif
 }
 
@@ -193,7 +193,7 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
  * (`delta[1]`/y is never read). Computed via the same
  * `x * rsqrte(x)`-refined-by-one-Newton-Raphson-step idiom as
  * game/Vec3NormalizeH.c (same `kRsqrtNRCoeffs` coefficients, same
- * `lbl_8029C898` skip-if-already-zero gate returning the exact input
+ * `g_zeroFloat` skip-if-already-zero gate returning the exact input
  * unchanged), just returning the length itself rather than normalizing
  * a vector in place. Real Gekko paired-single SIMD, m2c can't decode it -
  * hand-transcribed directly from disasm.
@@ -224,7 +224,7 @@ f32 ComputeXZDistance(register f32 *delta) {
         fmadds   ps_1, ps_0, ps_0, ps_1
     }
     {
-        register const f32 *pZero = &lbl_8029C898;
+        register const f32 *pZero = &g_zeroFloat;
         ASM {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
@@ -241,7 +241,7 @@ f32 ComputeXZDistance(register f32 *delta) {
 #else // clang-format on
     f32 sq = delta[0] * delta[0] + delta[2] * delta[2];
 
-    return sq == lbl_8029C898 ? sq : sqrtf(sq);
+    return sq == g_zeroFloat ? sq : sqrtf(sq);
 #endif
 }
 
@@ -276,7 +276,7 @@ f32 ComputeDistance3D(register f32 *delta) {
         ps_sum0. ps_1, ps_0, ps_1, ps_1
     }
     {
-        register const f32 *pZero = &lbl_8029C898;
+        register const f32 *pZero = &g_zeroFloat;
         ASM {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
@@ -293,7 +293,7 @@ f32 ComputeDistance3D(register f32 *delta) {
 #else // clang-format on
     f32 sq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2];
 
-    return sq == lbl_8029C898 ? sq : sqrtf(sq);
+    return sq == g_zeroFloat ? sq : sqrtf(sq);
 #endif
 }
 

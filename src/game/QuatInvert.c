@@ -18,7 +18,7 @@ Quaternion *QuatInvert(Quaternion *q) {
     f32 norm = q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w;
     f32 scale;
 
-    if (norm == lbl_8029C898) {
+    if (norm == g_zeroFloat) {
         norm = kFloatOne;
     }
     scale = -kFloatOne / norm;

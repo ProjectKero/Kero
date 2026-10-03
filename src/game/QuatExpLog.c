@@ -48,12 +48,12 @@ Quaternion *QuatLog(Quaternion *dst, Quaternion *q) {
     f32 len = FastSqrt(q->x * q->x + q->y * q->y + q->z * q->z);
     f32 angle = Atan2Poly(len, q->w);
 
-    if (len > lbl_8029C898) {
+    if (len > g_zeroFloat) {
         len = angle / len;
     }
     dst->x = q->x * len;
     dst->y = q->y * len;
     dst->z = q->z * len;
-    dst->w = lbl_8029C898;
+    dst->w = g_zeroFloat;
     return dst;
 }

@@ -16,11 +16,11 @@
 void NormalizeQuat(Quaternion *dst, Quaternion *src) {
     f32 length = FastSqrt(src->x * src->x + src->y * src->y + src->z * src->z + src->w * src->w);
 
-    if (length == lbl_8029C898) {
+    if (length == g_zeroFloat) {
         dst->w = kFloatOne;
-        dst->x = lbl_8029C898;
-        dst->z = lbl_8029C898;
-        dst->y = lbl_8029C898;
+        dst->x = g_zeroFloat;
+        dst->z = g_zeroFloat;
+        dst->y = g_zeroFloat;
     } else {
         f32 inverse = kFloatOne / length;
 

@@ -522,7 +522,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
     void *next;
 
     BindTextTexture(prim->textureId);
-    SetChannelMtx(6, lbl_80263D50);
+    SetChannelMtx(6, g_rotatingTexMtx);
     g_renderState.unk6EB |= 1;
     SetTexCoordGenValue(0, 0x1E);
     vertices = (u8 *) prim->vertices;
@@ -664,7 +664,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
  * @note Size: 0x50
  * @note Match: 100.00% (fuzzy)
  *
- * Calls SetChannelMtx(6, lbl_80263D50) (whatever that shared matrix
+ * Calls SetChannelMtx(6, g_rotatingTexMtx) (whatever that shared matrix
  * currently holds), marks bit 0 of the shared render-state global's
  * own `unk6EB` per-slot pending-copy bitmask (include/game/
  * RenderPipelineState.h's own documented field), and calls
@@ -675,7 +675,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
  * occupies the gap between them.
  */
 BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
-    SetChannelMtx(6, lbl_80263D50);
+    SetChannelMtx(6, g_rotatingTexMtx);
 
     g_renderState.unk6EB |= 1;
 
@@ -762,23 +762,23 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x80
  * @note Match: 100% (fuzzy)
  *
- * Called once per frame from UpdateLevelState: rebuilds lbl_80263D50 as a
+ * Called once per frame from UpdateLevelState: rebuilds g_rotatingTexMtx as a
  * Z rotation by 0.2 * g_scene->elapsedTime.
  */
 void UpdateRotatingTexMatrix(void) {
     f32 sinV;
     f32 cosV;
 
-    Mtx44Identity(lbl_80263D50);
+    Mtx44Identity(g_rotatingTexMtx);
     SinCosPoly(&sinV, &cosV, 0.2f * g_scene->elapsedTime);
 
-    lbl_80263D50[0][0] = cosV;
-    lbl_80263D50[0][1] = sinV;
-    lbl_80263D50[1][0] = -sinV;
-    lbl_80263D50[1][1] = cosV;
-    lbl_80263D50[2][1] = (lbl_80263D50[2][0] = 0.5f);
+    g_rotatingTexMtx[0][0] = cosV;
+    g_rotatingTexMtx[0][1] = sinV;
+    g_rotatingTexMtx[1][0] = -sinV;
+    g_rotatingTexMtx[1][1] = cosV;
+    g_rotatingTexMtx[2][1] = (g_rotatingTexMtx[2][0] = 0.5f);
 
-    lbl_8029C0C8 = g_scene->elapsedTime;
+    g_texMtxRotateTime = g_scene->elapsedTime;
 }
 
 /**

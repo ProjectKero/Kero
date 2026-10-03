@@ -223,7 +223,7 @@
  * UpdateLevelStateStrokePlay. */
 
 
-extern u8 lbl_8029C155;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
+extern u8 g_strokePlayAngleVariant;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
 
 
 
@@ -243,7 +243,7 @@ extern u8 lbl_8029C155;  /* rotating sub-index (0-3) selecting the case 4/10/11/
 
 
 
-extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the g_strokePlayRamp ramp direction below */
+extern u8 g_strokePlayRampUp; /* a 2nd, unrelated gate byte selecting the g_strokePlayRamp ramp direction below */
 
 
 
@@ -407,7 +407,7 @@ void ExitLevelStateStrokePlay(void) {
 
 
 
-extern u8 lbl_8029C141;
+extern u8 g_scriptCounter;
 
 /**
  * @note Address: 0x8008FE64
@@ -581,7 +581,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         Actor *target;
 
         lv->flags |= 0x10000000 | 0x800;
-        lbl_8029C154 = 1;
+        g_strokePlayCameraStarted = 1;
         CopySceneSlotView(scene, 1, 0);
         obj = ActivateSceneView(scene, 1);
         target = g_actorTable[6];
@@ -1600,7 +1600,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             if (lv->playerStates[lv->activePlayer].controlScheme == 1) {
-                switch (lbl_8029C155) {
+                switch (g_strokePlayAngleVariant) {
                 case 0:
                     buf.prevSubstickX = 0x1E;
                     break;
@@ -1618,7 +1618,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     break;
                 }
             } else {
-                switch (lbl_8029C155) {
+                switch (g_strokePlayAngleVariant) {
                 case 0:
                     buf.prevStickX = 0x1E;
                     break;
@@ -1639,7 +1639,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
             if (g_strokePlayPhaseTime >= 1.3f) {
                 g_strokePlayPhaseTime = g_strokePlayPhaseTime - 1.3f;
-                lbl_8029C155 += 1;
+                g_strokePlayAngleVariant += 1;
             }
             break;
 
@@ -2257,7 +2257,7 @@ done:
  *    function) - unlike Attract Mode, this state does NOT auto-bail to the
  *    loading screen on input.
  *
- * 4) `g_useEventTick`/`lbl_8029C148`/`g_strokePlayRamp` are 3 more of this
+ * 4) `g_useEventTick`/`g_strokePlayRampUp`/`g_strokePlayRamp` are 3 more of this
  *    state's own byte/float globals (parallel to Attract Mode's own
  *    `g_attractModeTime` accumulator): when `g_useEventTick` is clear,
  *    `TickChampionSceneFrame` ticks the scene normally; when set, the SAME
@@ -2266,7 +2266,7 @@ done:
  *    `g_scene->eventRecords != NULL`, the SAME per-scene
  *    sub-struct `StartActorEvent`/`WriteS16RecordFields` reference elsewhere in this
  *    mode) - a real, confirmed alternate actor-tick path not present in
- *    Attract Mode's or Champion's own update at all. `lbl_8029C148` gates
+ *    Attract Mode's or Champion's own update at all. `g_strokePlayRampUp` gates
  *    which direction `g_strokePlayRamp` ramps (toward `1.0f`=1.0 via
  *    `0.1f`, or toward 0 via `0.05f`) - real purpose
  *    unconfirmed (kept as a raw ramp, no guessed semantic name).
@@ -2401,7 +2401,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         TickLevelEffectActorTrails(ctx, g_scene);
         AdvanceRumbleWaveforms(g_padRumbleChannels, 0.033333335f);
 
-        if (lbl_8029C148 != 0) {
+        if (g_strokePlayRampUp != 0) {
             f32 t = g_strokePlayRamp + 0.1f;
             g_strokePlayRamp = t;
             if (t > 1.0f) {
@@ -2568,7 +2568,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * `g_nextGameStateIndex`, and `game/ActorEventHandlerCluster_8002A358.c`'s
  * own `fn_8002A3EC` (a real, already-decompiled entry of the
  * `g_actorEventOpcodeTable` 508-entry table) explicitly sets
- * `g_pendingPlayMode = (lbl_8029C156 != 0) ? 2 : 0` - i.e. some real, scripted
+ * `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0` - i.e. some real, scripted
  * in-game trigger (an actor-event record, not yet traced to a specific
  * NPC/menu) deliberately chooses between starting a Champion run or a
  * Stroke Play run via a single parameter. This is the strongest evidence in
@@ -2850,9 +2850,9 @@ void InitLevelStateStrokePlay(void) {
  *
  * Picks a result code 0 to 3 for the case `kind` (0 to 2, else 0), each
  * falling through to "1 unless g_strokePlayFrozenPower is below 0.25": kind 0 gives 2
- * when g_strokePlayFrozenPower has reached 1.0; kind 1 gives 3 when lbl_8029C154 is
+ * when g_strokePlayFrozenPower has reached 1.0; kind 1 gives 3 when g_strokePlayCameraStarted is
  * set and 2 when the active player's float at +0x80 is below 4.0; kind 2
- * gives 3 when lbl_8029C141 is above 1 and 2 when it is 1.
+ * gives 3 when g_scriptCounter is above 1 and 2 when it is 1.
  */
 s32 GetStrokePlayGrade(s32 kind) {
     switch (kind) {
@@ -2862,7 +2862,7 @@ s32 GetStrokePlayGrade(s32 kind) {
         }
         return !(g_strokePlayFrozenPower < 0.25f);
     case 1:
-        if (lbl_8029C154 != 0) {
+        if (g_strokePlayCameraStarted != 0) {
             return 3;
         }
         if (*(f32 *) ((u8 (*)[0xA0]) ((u8 *) g_levelData + 0x80))[*((u8 *) g_levelData + 0xE)] < 4.0f) {
@@ -2870,10 +2870,10 @@ s32 GetStrokePlayGrade(s32 kind) {
         }
         return !(g_strokePlayFrozenPower < 0.25f);
     case 2:
-        if (lbl_8029C141 > 1) {
+        if (g_scriptCounter > 1) {
             return 3;
         }
-        if (lbl_8029C141 == 1) {
+        if (g_scriptCounter == 1) {
             return 2;
         }
         return !(g_strokePlayFrozenPower < 0.25f);
@@ -2900,13 +2900,13 @@ s32 GetStrokePlayThrowKind(void) {
  * @note Match: 100% (fuzzy)
  *
  * Sets the pending stroke-play throw kind and resets the neighbouring
- * lbl_8029C154/lbl_8029C155 flags and the g_strokePlayPhaseTime timer.
+ * g_strokePlayCameraStarted/g_strokePlayAngleVariant flags and the g_strokePlayPhaseTime timer.
  */
 void SetStrokePlayThrowKind(s32 arg0) {
 
     g_strokePlayThrowKind = arg0;
-    lbl_8029C155 = 0;
-    lbl_8029C154 = 0;
+    g_strokePlayAngleVariant = 0;
+    g_strokePlayCameraStarted = 0;
     g_strokePlayPhaseTime = 0.0f;
 }
 
@@ -2919,5 +2919,5 @@ void SetStrokePlayThrowKind(s32 arg0) {
  * StrokePlayLevelState (unrelated to the throw kind).
  */
 void SetStrokePlayRampGate(s32 arg0) {
-    lbl_8029C148 = arg0;
+    g_strokePlayRampUp = arg0;
 }

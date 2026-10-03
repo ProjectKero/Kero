@@ -334,7 +334,7 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
  *
  * `g_attractModePhaseHandlers[6]`, attract mode's scene view camera phase: the same code
  * as stroke play's UpdateStrokePlayCameraPhase (game/UpdateStrokePlayCameraPhase.c)
- * without the lbl_8029C154 flag. State 0 claims scene view 1, marks the
+ * without the g_strokePlayCameraStarted flag. State 0 claims scene view 1, marks the
  * active player's actors and takes them off their parents, points the view
  * at the player from the side of `g_actorTable[6]` and moves on to state 2,
  * picking the phase code at `ctx+0x778` by whether round data byte 0xF has
@@ -1110,7 +1110,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 /* The attract-mode course sequence: the step StartNewGameSetup is on
  * (-1 before the first) and the g_levelTable indices it plays. */
 extern s8 lbl_8029BD80;
-extern u16 lbl_8029C15C[6];
+extern u16 g_attractCourseOrder[6];
 /* The 40-entry course table, 0x2C bytes per course. */
 extern u8 g_levelTable[40 * 0x2C];
 
@@ -1122,7 +1122,7 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
     if (step >= 4) {
         return NULL;
     }
-    return &g_levelTable[lbl_8029C15C[step] * 0x2C];
+    return &g_levelTable[g_attractCourseOrder[step] * 0x2C];
 }
 
 
@@ -1134,7 +1134,7 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
  * play's UpdateStrokePlayPowerPhase (game/UpdateStrokePlayPowerPhase.c): the
  * first call arms the oscillating power meter (LevelData.shot). With no pad
  * the meter stops by itself once it passes the selected course's target
- * (`g_levelTable[lbl_8029C15C[lbl_8029BD80]]+0x28`, read through a NULL
+ * (`g_levelTable[g_attractCourseOrder[lbl_8029BD80]]+0x28`, read through a NULL
  * record when the new-game step is outside 0 to 3, as retail does) minus
  * 0.02, and the phase ends with 3. With a pad it ends with 1 on the cancel
  * bit and with 3 on the confirm bit, snapping the meter to 1.0 first when
@@ -1167,7 +1167,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if ((s8) lbl_8029BD80 < 0 || (s8) lbl_8029BD80 >= 4) {
             entry = NULL;
         } else {
-            entry = g_levelTable + lbl_8029C15C[(s8) lbl_8029BD80] * 0x2C;
+            entry = g_levelTable + g_attractCourseOrder[(s8) lbl_8029BD80] * 0x2C;
         }
 
         target = *(f32 *) (entry + 0x28);
@@ -1362,7 +1362,7 @@ extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
  * scripted throw kinds: the launch comes from the selected course's record
  * in `g_levelTable` (found through the shuffled course list at
- * `lbl_8029C15C`, when the new-game step `lbl_8029BD80` is in 0 to 3), which
+ * `g_attractCourseOrder`, when the new-game step `lbl_8029BD80` is in 0 to 3), which
  * can override the tee spot, facing, launch angle and speed. It also ends by
  * seeding the camera dispatch loop (StepSceneViewFrames) and has no
  * game-state change when everyone has finished.
@@ -1382,7 +1382,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         } else if ((s8) lbl_8029BD80 >= 4) {
             cfg = NULL;
         } else {
-            cfg = g_levelTable + (lbl_8029C15C[(s8) lbl_8029BD80] * 0x2C);
+            cfg = g_levelTable + (g_attractCourseOrder[(s8) lbl_8029BD80] * 0x2C);
         }
 
         if (level->snapshots != NULL) {
@@ -2347,7 +2347,7 @@ void InitLevelStateAttractMode(void) {
      * own multi-tick "start a new game" sequence - only live when this
      * level was entered via that exact flow. */
     if ((s8) lbl_8029BD80 >= 0 && (s8) lbl_8029BD80 < 4) {
-        u8 *entry = g_levelTable + lbl_8029C15C[(s8) lbl_8029BD80] * 0x2C;
+        u8 *entry = g_levelTable + g_attractCourseOrder[(s8) lbl_8029BD80] * 0x2C;
         Actor *frog = level->playerStates[0].frog;
 
         if (frog != NULL) {
@@ -2507,7 +2507,7 @@ extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C
  * 5 worlds of 8 courses), stirs the generator by discarding a
  * time-derived number of draws (the 64-bit OSGetTime value rotated right
  * by 5, masked to 6 bits), resets the step to -1, and fills
- * lbl_8029C15C with four distinct courses of that world.
+ * g_attractCourseOrder with four distinct courses of that world.
  */
 void SeedNewGameRandomOrder(void) {
     u16 seed;
@@ -2536,7 +2536,7 @@ void SeedNewGameRandomOrder(void) {
             i--;
         } else {
             used[slot] = 1;
-            lbl_8029C15C[i] = (u16) (worldOffset + slot);
+            g_attractCourseOrder[i] = (u16) (worldOffset + slot);
         }
     }
 }
@@ -2591,7 +2591,7 @@ s32 StartNewGameSetup(void) {
         u8 startHole;
         u32 randomValue;
 
-        entry = &g_levelTable[lbl_8029C15C[step] * 0x2C];
+        entry = &g_levelTable[g_attractCourseOrder[step] * 0x2C];
 
         g_levelTransitionParams.flags = 1;
         g_levelTransitionParams.mode1 = entry[1];

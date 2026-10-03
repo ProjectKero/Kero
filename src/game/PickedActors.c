@@ -864,7 +864,7 @@ void PushCandidateActor(Actor *actor) {
  *
  * Empties the candidate pool of PushCandidateActor and loads g_pickedActors with the
  * actors of the `count` render slot handles that start at 1-based slot
- * `firstSlot`, then remembers `count` in lbl_8029C130.
+ * `firstSlot`, then remembers `count` in g_pickedLoadCount.
  *
  * NonMatching: retail zeroes the pool without a trip-count guard and shares
  * its zero register with the count; this compile keeps the guard.
@@ -881,7 +881,7 @@ void LoadPickedActors(s32 firstSlot, s32 count) {
 
         g_pickedActors[i] = g_actorTable[index];
     }
-    lbl_8029C130[0] = count;
+    g_pickedLoadCount[0] = count;
 }
 
 /**
@@ -890,7 +890,7 @@ void LoadPickedActors(s32 firstSlot, s32 count) {
  * @note Match: 100% (fuzzy)
  *
  * Resets 6 s32 globals: lbl_8029BD60/lbl_8029BD64 to -1,
- * g_pickedActorsSettled/g_currentSpiderweb/g_pickedCount/lbl_8029C130 to 0. Confirmed
+ * g_pickedActorsSettled/g_currentSpiderweb/g_pickedCount/g_pickedLoadCount to 0. Confirmed
  * caller is ResetLevelExitState (game/ResetLevelExitGlobals.c), called
  * unconditionally as the first step of ExitLevelState
  * (game/LevelStateExit.c). Real per-global meaning unconfirmed. True
@@ -900,7 +900,7 @@ void ResetPickedActorGlobals(void) {
     lbl_8029BD60 = -1;
     lbl_8029BD64 = -1;
     g_currentSpiderweb = NULL;
-    lbl_8029C130[0] = 0;
+    g_pickedLoadCount[0] = 0;
     g_pickedCount = 0;
     g_pickedActorsSettled = 0;
 }

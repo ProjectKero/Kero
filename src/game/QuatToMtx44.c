@@ -36,7 +36,7 @@ void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
     f32 wx = w * x, wy = w * y, wz = w * z;
     f32 one = kFloatOne;
     f32 two = kMathTwo;
-    f32 zero = lbl_8029C898;
+    f32 zero = g_zeroFloat;
 
     dst[0][0] = one - two * (yy + zz);
     dst[0][1] = two * (xy + wz);

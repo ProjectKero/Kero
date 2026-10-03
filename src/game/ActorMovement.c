@@ -741,7 +741,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
  * Ground lookup for `actor` that also reports a hit on the octree's own
  * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
  * the starting height (or -1 when it holds nothing there), and the surface
- * hit under `actor` is recorded in lbl_8029C088 when it is within obj+0x80
+ * hit under `actor` is recorded in g_groundHitPosition when it is within obj+0x80
  * and below lbl_8029CAEC. Steppable nodes near `actor` (code 3), then the
  * ground probe's floor and ceiling (code 1) and platform (code 2) surfaces
  * replace it when higher and below the reach in obj+0xF0. Fails (-1) unless
@@ -776,7 +776,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
     if (leaves != NULL) {
         surface = FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
         if (surface != NULL && fabsf(dist) < obj->modelScale && surface->y < lbl_8029CAEC) {
-            lbl_8029C088 = surface;
+            g_groundHitPosition = surface;
             code = 5;
         }
         if (SegmentHitsLeafFaces(root, leaves, (Vec *) ((u8 *) obj + 0xEC), &probe.pos, &hitPos) != 0) {
@@ -6909,7 +6909,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
             s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
 
             if (result == 5) {
-                arg1->unk60 = *lbl_8029C088;
+                arg1->unk60 = *g_groundHitPosition;
                 *(s32 *) (obj + 4) = 0;
                 FireActorMovementEvent(arg0, 0x17);
             } else if (result >= 0) {
@@ -7140,7 +7140,7 @@ fallback:
  * `obj->0xb8 >= 0x580` (a THIRD threshold above the `>= 0x50c` one
  * already handled), calls `FireActorMovementEvent(self, 0xc)` then
  * `FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, &localVec, 0)` - if it returns 5, copies
- * the hit position `*lbl_8029C088` into `obj->0x60`, clears
+ * the hit position `*g_groundHitPosition` into `obj->0x60`, clears
  * `obj->0x4`, and dispatches event 0x17; if it returns >=0 (but not
  * 5), sets `self->0x3c = localVec[0] + obj->0x9c`. Retail falls
  * through from this block straight into the SAME blend code the
@@ -7204,7 +7204,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
             result = FindGroundHeightWithOctree(arg0, arg1, hit, NULL);
 
             if (result == 5) {
-                arg1->unk60 = *lbl_8029C088;
+                arg1->unk60 = *g_groundHitPosition;
                 arg1->supportNode = 0;
                 FireActorMovementEvent(arg0, 0x17);
             } else if (result >= 0) {
@@ -7389,7 +7389,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
             s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
 
             if (result == 5) {
-                arg1->unk60 = *lbl_8029C088;
+                arg1->unk60 = *g_groundHitPosition;
                 *(s32 *) (obj + 4) = 0;
                 FireActorMovementEvent(arg0, 0x17);
             } else if (result >= 0) {

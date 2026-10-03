@@ -1,3 +1,4 @@
+#include "game/PicwickState.h"
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include <game/GameState.h>
@@ -25,9 +26,8 @@
  * point (its Shop sibling shows the same zero-caller pattern).
  */
 void RequestPicwickTransition(ActorEventRecord *record, void *stack) {
-    extern s8 lbl_8029C0C4;
 
-    lbl_8029C0C4 = 0;
+    g_picwickFromShop = 0;
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     g_nextGameStateIndex = GAME_STATE_PICWICK;
 }

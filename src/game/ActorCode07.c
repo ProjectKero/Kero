@@ -217,8 +217,8 @@ void TickActorCode07State1(Scene *scene, Actor *actor, ActorCode7Body *body) {
             nextBody->state = 1;
             nextBody->armed = 1;
             BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 2);
-            if (lbl_8029C0A4 == NULL) {
-                lbl_8029C0A4 = SpawnSfxEmitterActor(0x124, player, 20.0f);
+            if (g_actorCode07Sfx == NULL) {
+                g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
             }
         } else if (((u8 *) body->child->extraData)[0x24] != 3) {
             player->pos.x = dt * (6.0f * (actor->pos.x - player->pos.x)) + player->pos.x;
@@ -277,7 +277,7 @@ s32 TickActorCode07(Scene *scene, Actor *actor) {
                         playerExtra[0x7A] = 7;
                         body->used = 1;
                         PlaySfxAtPositionB(0x123, &actor->pos, 20.0f);
-                        lbl_8029C0A0 = body;
+                        g_actorCode07ActiveBody = body;
                         body->unk1C = 0.0f;
                         BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 1);
                     }
@@ -309,11 +309,11 @@ s32 TickActorCode07(Scene *scene, Actor *actor) {
             body->state = 3;
             body->unk20 = 1.0f;
             actor->flags &= ~4;
-            if (lbl_8029C0A4 != NULL) {
-                ReleasePoolNode(g_scene->actorPool, lbl_8029C0A4);
-                lbl_8029C0A4 = NULL;
+            if (g_actorCode07Sfx != NULL) {
+                ReleasePoolNode(g_scene->actorPool, g_actorCode07Sfx);
+                g_actorCode07Sfx = NULL;
             }
-            lbl_8029C0A0 = NULL;
+            g_actorCode07ActiveBody = NULL;
             BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 3);
             break;
         }
@@ -341,7 +341,7 @@ s32 TickActorCode07(Scene *scene, Actor *actor) {
         }
         }
     }
-    if (body == lbl_8029C0A0) {
+    if (body == g_actorCode07ActiveBody) {
         body->unk1C = body->unk1C + scene->frameDt;
         if (body->unk1C >= 1.0f) {
             body->unk1C = body->unk1C - 1.0f;

@@ -5,6 +5,6 @@
 
 /* The shared texture matrix (channel 6) game/UpdateRotatingTexMatrix.c
  * rebuilds every frame; defined as u8[0x40] in game/DolphinRuntimeState.c. */
-extern Mtx44 lbl_80263D50;
+extern Mtx44 g_rotatingTexMtx;
 
 #endif

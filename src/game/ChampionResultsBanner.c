@@ -127,11 +127,11 @@ TexturedRect lbl_80173380 = { 64, 176, 576, 304, 0, 0, 16384, 16384 };
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Returns lbl_8029C170's own +1 byte field if non-NULL, else 0.
+ * Returns g_endingState's own +1 byte field if non-NULL, else 0.
  */
 s32 GetEndingStateByte(void) {
-    if (lbl_8029C170 != NULL) {
-        return *((u8 *) lbl_8029C170 + 1);
+    if (g_endingState != NULL) {
+        return *((u8 *) g_endingState + 1);
     }
     return 0;
 }

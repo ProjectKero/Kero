@@ -56,7 +56,6 @@
 /* set by game/ShopMenuGrid.c when leaving the Shop into Picwick via
  * PAD_BUTTON_X - gates which state PAD_BUTTON_B returns to below (back to
  * the Shop vs back to the course/hub screen). */
-extern u8 lbl_8029C0C4;
 
 /* Real 0xC4-byte table (u16[0x62]) - see game/PicwickState.c's own
  * InitPicwickState, which already independently confirmed this
@@ -558,7 +557,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  *
  * Every mode shares the same PAD_BUTTON_B handling: play sound 0x188, set
  * mode 0 (idle), and request a transition back to whichever screen we
- * came from - GAME_STATE_SHOP if `lbl_8029C0C4` (set by
+ * came from - GAME_STATE_SHOP if `g_picwickFromShop` (set by
  * game/ShopMenuGrid.c when it sent us here) is non-zero, else
  * GAME_STATE_WORLD_HUB. Every mode also gates ALL of its own input
  * handling behind `xHeld` (+0x7DC, recomputed fresh every mode from
@@ -827,7 +826,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
-                if (lbl_8029C0C4 != 0) {
+                if (g_picwickFromShop != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
@@ -929,7 +928,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
-                if (lbl_8029C0C4 != 0) {
+                if (g_picwickFromShop != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
@@ -1077,7 +1076,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
-                if (lbl_8029C0C4 != 0) {
+                if (g_picwickFromShop != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
@@ -1290,7 +1289,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
-                if (lbl_8029C0C4 != 0) {
+                if (g_picwickFromShop != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
@@ -1436,7 +1435,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
-                if (lbl_8029C0C4 != 0) {
+                if (g_picwickFromShop != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
@@ -1584,7 +1583,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
-                if (lbl_8029C0C4 != 0) {
+                if (g_picwickFromShop != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {

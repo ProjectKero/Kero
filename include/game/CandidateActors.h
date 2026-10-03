@@ -16,6 +16,6 @@ extern Actor *g_pickedActors[2];
 extern s32 g_pickedCount;
 
 /* [0]: how many actors LoadPickedActors loaded into g_pickedActors (cleared with them on level exit). */
-extern s32 lbl_8029C130[2];
+extern s32 g_pickedLoadCount[2];
 
 #endif

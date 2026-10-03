@@ -5,8 +5,8 @@
 
 /* Two .sbss bytes beside g_frameTimeNeedsReset that boot zeroes; nothing else
  * is known to read or write them. */
-extern u8 lbl_8029C07C;
-extern u8 lbl_8029C07D;
+extern u8 g_unusedBootFlag0;
+extern u8 g_unusedBootFlag1;
 #include "game/LanguageMenu.h"
 #include "game/CardFileRecordScan.h"
 

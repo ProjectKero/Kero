@@ -20,7 +20,7 @@ Quaternion *QuatSlerp(Quaternion *outQuat, Quaternion *fromQuat, Quaternion *toQ
     s32 negate = 0;
     f32 coeffFrom;
 
-    if (dot < lbl_8029C898) {
+    if (dot < g_zeroFloat) {
         dot = -dot;
         negate = 1;
     }

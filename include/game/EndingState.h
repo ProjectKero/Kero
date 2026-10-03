@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/DrawQuad.h"
 
-/* The ending (credits) screen's state, lbl_8029C170: the name banners scroll up
+/* The ending (credits) screen's state, g_endingState: the name banners scroll up
  * the screen as the time passes, and two overlays fade in and out. */
 typedef struct EndingState {
     u8 variant;        /* 0x00: which of the two banner sets is on show (0: 14 banners, else 17) */

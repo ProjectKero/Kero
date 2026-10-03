@@ -607,7 +607,7 @@ typedef enum GameStateIndex {
                                        * game/ActorEventHandlerCluster_8002A358.c's own already-decompiled
                                        * `fn_8002A3EC` (a real `g_actorEventOpcodeTable` entry, i.e. genuine
                                        * scripted in-game trigger content, not test/debug code) explicitly sets
-                                       * `g_pendingPlayMode = (lbl_8029C156 != 0) ? 2 : 0` - choosing between starting a
+                                       * `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0` - choosing between starting a
                                        * Champion run or a Stroke Play run via one parameter. This is a single
                                        * binary mode selector (Champion vs Stroke Play), not anything requiring a
                                        * 2-player-only comparison - which is one real piece of evidence against

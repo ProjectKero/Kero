@@ -2385,7 +2385,7 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
  * OpForwardAxisAngleToSceneRotation's `Mtx44`/`color[16]`
  * locals elsewhere in this project), closed SetTextRenderState from
  * 53 raw diffs to TRUE 100%. */
-static u8 lbl_8029C881;
+static u8 sSkipFrameCopy;
 /* one-shot "screen un-black is pending" flag - real setter is
  * RenderEngine_init (src/game/RenderEngine.c), which sets it to 1 at boot
  * alongside g_videoInitialized (a separate, permanent init-done guard byte).
@@ -2921,7 +2921,7 @@ void SetTextRenderState(void) {
 void FinishFrameCopy(void) {
     BoxDims* box;
 
-    if ((s8) lbl_8029C881 != 0) {
+    if ((s8) sSkipFrameCopy != 0) {
         return;
     }
 
@@ -2971,7 +2971,7 @@ s32 ResetRenderState(void) {
     RenderState *rs = &g_renderState;
     s32 i;
 
-    if ((s8) lbl_8029C881 != 0) {
+    if ((s8) sSkipFrameCopy != 0) {
         GXSetDrawSync(0xFEEB);
         GXClearGPMetric();
     }

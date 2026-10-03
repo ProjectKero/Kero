@@ -147,7 +147,7 @@ u16 g_endingSizes1[18][2] = {
  * restores the render state.
  */
 void UpdateEndingState(s32 elapsedFrames) {
-    EndingState *blob = (EndingState *) lbl_8029C170;
+    EndingState *blob = (EndingState *) g_endingState;
     s32 i;
 
     AdvanceEnding(blob, elapsedFrames);
@@ -310,7 +310,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
  * @note Match: 89.82% (fuzzy)
  *
  * Init handler for game state 18 (ending) - allocates+zeroes a 0x70-byte
- * context (Z_Malloc, stored to lbl_8029C170, freed by
+ * context (Z_Malloc, stored to g_endingState, freed by
  * ExitEndingState below), fills most of it with a fixed 480.0f
  * default value (offsets 0x10-0x6c) plus 2 exceptions (offset 4 = -2.0f,
  * offsets 8/0xc = 0.0f) and a variant-selector byte (from g_endingVariant)
@@ -337,7 +337,7 @@ void InitEndingState(void) {
     SceneView *view;
 
     memset(blob, 0, 0x70);
-    lbl_8029C170 = blob;
+    g_endingState = blob;
 
     *(u8 *) blob = g_endingVariant;
     *((u8 *) blob + 1) = 0;
@@ -412,7 +412,7 @@ void InitEndingState(void) {
  *
  * Exit handler for game state 18 (ending): resets the ambient sound
  * channel and scene, then frees and clears the state blob
- * InitEndingState above allocated (lbl_8029C170).
+ * InitEndingState above allocated (g_endingState).
  */
 void ExitEndingState(void) {
 
@@ -420,8 +420,8 @@ void ExitEndingState(void) {
 
     ResetScene(g_scene);
 
-    Z_Free(lbl_8029C170);
+    Z_Free(g_endingState);
 
-    lbl_8029C170 = 0;
+    g_endingState = 0;
 
 }

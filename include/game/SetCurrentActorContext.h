@@ -21,7 +21,7 @@ void SetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value);
 void SetCurrentActorExtraDataShortField0x1C(s32 value);
 
 /* The actor set by SetCurrentActorContext, and its extraData. */
-extern Actor *lbl_8029C0EC;
-extern void *lbl_8029C0E8;
+extern Actor *g_currentActor;
+extern void *g_currentActorExtra;
 
 #endif

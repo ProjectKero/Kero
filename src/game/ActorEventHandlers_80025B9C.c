@@ -5156,7 +5156,7 @@ void OpCloseEventMessageWidget(ActorEventRecord *record, void *stack) {
     CloseEventMessageWidget(record->ownerPtr, 0);
 }
 
-extern u8 lbl_8029C141;
+extern u8 g_scriptCounter;
 
 /**
  * @note Address: 0x80029FFC
@@ -5388,14 +5388,14 @@ void OpSetStrokePlayRampGate(ActorEventRecord *unused, void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * A cohesive, retail-contiguous trio operating on the same global byte
- * counter lbl_8029C141, all reached only through g_actorEventOpcodeTable
+ * counter g_scriptCounter, all reached only through g_actorEventOpcodeTable
  * and 0-arg (no `stack` use): a getter forwarding the counter into
  * dest->result, an incrementer, and a reset-to-0. All 3 confirmed TRUE
  * 100%. Graduated out of the sweep pile as one unit - real meaning of the
  * counter unconfirmed.
  */
 void OpForwardCounterByte0x141(ActorEventRecord *dest, void *stack) {
-    dest->result = lbl_8029C141;
+    dest->result = g_scriptCounter;
 }
 
 /**
@@ -5403,10 +5403,10 @@ void OpForwardCounterByte0x141(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Increments lbl_8029C141 by 1.
+ * Increments g_scriptCounter by 1.
  */
 void OpIncrementCounterByte0x141(ActorEventRecord *record, void *stack) {
-    lbl_8029C141 += 1;
+    g_scriptCounter += 1;
 }
 
 /**
@@ -5414,10 +5414,10 @@ void OpIncrementCounterByte0x141(ActorEventRecord *record, void *stack) {
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Resets lbl_8029C141 to 0.
+ * Resets g_scriptCounter to 0.
  */
 void OpResetCounterByte0x141(ActorEventRecord *record, void *stack) {
-    lbl_8029C141 = 0;
+    g_scriptCounter = 0;
 }
 
 /* This unit owns the pool 0x8029CF98-0x8029CFD8; its constants are defined after their users, which load them as retail does. */

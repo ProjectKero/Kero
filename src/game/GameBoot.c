@@ -380,8 +380,8 @@ void MainLoop(void) {
     accumTicks = 0;
     g_frameTimeNeedsReset = 1;
     g_textClearColor = 0;
-    lbl_8029C07C = 0;
-    lbl_8029C07D = 0;
+    g_unusedBootFlag0 = 0;
+    g_unusedBootFlag1 = 0;
     g_prevGameStateIndex = -1;
     g_gameStates[g_gameStateIndex = GAME_STATE_FRONT_END].init();
     g_resetComboHoldCounter = 0;

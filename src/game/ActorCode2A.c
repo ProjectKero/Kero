@@ -49,14 +49,14 @@ void TickActorCode2A(Scene *scene, Actor *actor) {
             extra->state = 2;
             break;
         }
-        lbl_8029C0EC->flags &= ~0x40;
+        g_currentActor->flags &= ~0x40;
         ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
-        height = lbl_8029C0EC->vecB.y;
-        lift = height * lbl_8029C0EC->scale.y;
+        height = g_currentActor->vecB.y;
+        lift = height * g_currentActor->scale.y;
         point = actor->pos;
         point.y = point.y - lift;
         point.y = (2.0f * height + 0.3f) * ease + point.y;
-        *(Vec *) ((u8 *) lbl_8029C0E8 + 0x20) = point;
+        *(Vec *) ((u8 *) g_currentActorExtra + 0x20) = point;
         break;
     }
     case 2: {
@@ -67,7 +67,7 @@ void TickActorCode2A(Scene *scene, Actor *actor) {
         caughtExtra->velocity.y = 0.0f;
         caughtExtra->velocity.x = 0.0f;
         if (extra->flags & 2) {
-            HitComboTarget(lbl_8029C0EC, extra->caught, &extra->caught->pos);
+            HitComboTarget(g_currentActor, extra->caught, &extra->caught->pos);
         }
         AbandonGroundMovement(caught, caughtExtra);
         extra->caught = NULL;
@@ -93,8 +93,8 @@ void TickActorCode2A(Scene *scene, Actor *actor) {
         break;
     case 4:
         extra->timer = 0.0f;
-        ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(lbl_8029C0EC);
-        lbl_8029C0EC->flags |= 0x40;
+        ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(g_currentActor);
+        g_currentActor->flags |= 0x40;
         extra->state = 0;
         break;
     }
@@ -170,13 +170,13 @@ s32 TickActorCode2AIdle(Scene *scene, Actor *actor, ActorCode2AExtraData *extra)
                     StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
                     StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, found + 1);
                 }
-                lift = lbl_8029C0EC->vecB.y * lbl_8029C0EC->scale.y;
+                lift = g_currentActor->vecB.y * g_currentActor->scale.y;
                 point = actor->pos;
                 point.y = point.y - lift;
-                ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(lbl_8029C0EC);
-                lbl_8029C0EC->pos = point;
-                lbl_8029C0EC->flags |= 0x40;
-                *(Vec *) ((u8 *) lbl_8029C0E8 + 0x20) = point;
+                ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(g_currentActor);
+                g_currentActor->pos = point;
+                g_currentActor->flags |= 0x40;
+                *(Vec *) ((u8 *) g_currentActorExtra + 0x20) = point;
                 FireActorMovementEvent(player, 8);
                 extra->caught = player;
                 extra->zoneIndex = found;

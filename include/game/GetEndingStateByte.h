@@ -8,6 +8,6 @@ s32 GetEndingStateByte(void);
 
 /* The ending-state blob pointer: a 0x70-byte Z_Malloc'd blob zeroed
  * by InitEndingState, freed and NULLed by ExitEndingState. */
-extern void *lbl_8029C170;
+extern void *g_endingState;
 
 #endif

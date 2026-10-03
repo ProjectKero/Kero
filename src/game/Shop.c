@@ -1,3 +1,4 @@
+#include "game/PicwickState.h"
 #include <dolphin/types.h>
 #include "main.h"
 #include "game/Scene.h"
@@ -564,7 +565,6 @@ void UpdateShopState(s32 arg) {
  * tie-breaks, not chased further.
  */
 void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
-    extern s8 lbl_8029C0C4;
     /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes total) -
      * the SAME array ActorEventHandlerCluster_*.c already established as
      * `extern s32 g_actorTable[]` (see e.g. game/ActorEventHandlerCluster_8002DC24.c's
@@ -680,7 +680,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             } else if (inputBits & PAD_BUTTON_X) {
                 PlayUISound(0x187);
-                lbl_8029C0C4 = 1;
+                g_picwickFromShop = 1;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_PICWICK;
             } else if (inputBits & PAD_BUTTON_A) {

@@ -32,7 +32,7 @@ typedef struct ActorCode7Body {
     f32 unk44;                    /* 0x44 */
 } ActorCode7Body;
 
-extern ActorCode7Body *lbl_8029C0A0;
-extern Actor *lbl_8029C0A4;
+extern ActorCode7Body *g_actorCode07ActiveBody;
+extern Actor *g_actorCode07Sfx;
 
 #endif

@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-extern s32 lbl_8029C0B4;
-extern s32 lbl_8029C0B0;
+extern s32 g_actorCode03KindOneCount;
+extern s32 g_actorCode03KindTwoCount;
 #include "game/Actor.h"
 
 void ResetLevelExitFlags(void);

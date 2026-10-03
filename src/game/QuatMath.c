@@ -13,7 +13,7 @@
 static inline void Mtx44ToQuatInline(Quaternion *dst, Mtx44 m) {
     f32 trace = m[0][0] + m[1][1] + m[2][2];
 
-    if (trace > lbl_8029C898) {
+    if (trace > g_zeroFloat) {
         f32 t = m[3][3] + trace;
         f32 s = kHalf * FastInvSqrt(t);
 
@@ -38,7 +38,7 @@ static inline void Mtx44ToQuatInline(Quaternion *dst, Mtx44 m) {
         k = kQuatNextAxis[j];
         s = FastSqrt(kFloatOne + (e[i * 4 + i] - (e[j * 4 + j] + e[k * 4 + k])));
         q[i] = s * kHalf;
-        if (s != lbl_8029C898) {
+        if (s != g_zeroFloat) {
             s = kHalf / s;
         }
         q[3] = s * (e[j * 4 + k] - e[k * 4 + j]);
@@ -89,22 +89,22 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     full.m[0][0] = m[0][0];
     full.m[0][1] = m[0][1];
     full.m[0][2] = m[0][2];
-    full.m[0][3] = lbl_8029C898;
+    full.m[0][3] = g_zeroFloat;
     full.m[1][0] = m[1][0];
     full.m[1][1] = m[1][1];
     full.m[1][2] = m[1][2];
-    full.m[1][3] = lbl_8029C898;
+    full.m[1][3] = g_zeroFloat;
     full.m[2][0] = m[2][0];
     full.m[2][1] = m[2][1];
     full.m[2][2] = m[2][2];
-    full.m[2][3] = lbl_8029C898;
-    full.m[3][0] = lbl_8029C898;
-    full.m[3][1] = lbl_8029C898;
-    full.m[3][2] = lbl_8029C898;
+    full.m[2][3] = g_zeroFloat;
+    full.m[3][0] = g_zeroFloat;
+    full.m[3][1] = g_zeroFloat;
+    full.m[3][2] = g_zeroFloat;
     full.m[3][3] = kFloatOne;
 
     trace = full.m[0][0] + full.m[1][1] + full.m[2][2];
-    if (trace > lbl_8029C898) {
+    if (trace > g_zeroFloat) {
         f32 t = full.m[3][3] + trace;
         f32 s = kHalf * FastInvSqrt(t);
 
@@ -128,7 +128,7 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
         k = kQuatNextAxis[j];
         s = FastSqrt(kFloatOne + (full.e[i * 4 + i] - (full.e[j * 4 + j] + full.e[k * 4 + k])));
         q[i] = s * kHalf;
-        s = (s != lbl_8029C898) ? kHalf / s : s;
+        s = (s != g_zeroFloat) ? kHalf / s : s;
         q[3] = s * (full.e[j * 4 + k] - full.e[k * 4 + j]);
         q[j] = s * (full.e[i * 4 + j] + full.e[j * 4 + i]);
         q[k] = s * (full.e[i * 4 + k] + full.e[k * 4 + i]);

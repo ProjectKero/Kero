@@ -366,7 +366,7 @@ s32 GetActorExtraDataShortField0x20(Actor *actor) {
  *
  * Sets up an actor with extra data code 3: flags 0x20020 set, the low six
  * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2,
- * 1-2 give 1 (and count one more in lbl_8029C0B4), 3-9 give 0, and either
+ * 1-2 give 1 (and count one more in g_actorCode03KindOneCount), 3-9 give 0, and either
  * counter above 8 forces 3-9. Stores the kind, `c` and a random 0-3, resets
  * the actor's vectors, snaps it to the ground (lifting it a little if that
  * found any) and keeps its position as its home.
@@ -385,17 +385,17 @@ void InitActorCode03(Actor *actor, s32 kind, s32 c) {
     extra = (ActorCode3ExtraData *) actor->extraData;
     if (kind == 3) {
         pick = MTRandomSmall() % 10;
-        if (lbl_8029C0B4 > 8) {
+        if (g_actorCode03KindOneCount > 8) {
             pick = 3;
         }
-        if (lbl_8029C0B0 > 8) {
+        if (g_actorCode03KindTwoCount > 8) {
             pick = 3;
         }
         if (pick == 0) {
             kind = 2;
         } else if (pick >= 1 && pick < 3) {
             kind = 1;
-            lbl_8029C0B4 += 1;
+            g_actorCode03KindOneCount += 1;
         } else if (pick >= 3 && pick < 10) {
             kind = 0;
         }
