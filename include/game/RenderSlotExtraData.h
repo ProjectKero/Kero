@@ -25,10 +25,19 @@ typedef struct RenderSlotExtraData {
     u8 pad14[4];
     f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */
     struct Actor *groundNode; /* 0x1C: the node the actor was last found standing on (a scrolling surface's, for the scroll-surface movement state) */
-    u8 pad20[0x44 - 0x20];
+    u8 pad20[0x2C - 0x20];
+    Vec moveVelocity; /* 0x2C: the walker's integrated velocity; copied to `velocity` after each step */
+    u8 pad38[0x44 - 0x38];
     u8 poseRepeats;  /* 0x44: idle poses: loops left of the current idle animation */
-    u8 pad45[0x74 - 0x45];
-    f32 walkRequest; /* 0x74: UpdateHubCharacterWalkPose's walker walks while this is nonzero; SetHubCharacterPose clears it */
+    u8 pad45[0x60 - 0x45];
+    Vec unk60;       /* 0x60 */
+    union {
+        Vec moveAccel;   /* 0x6C: a walker's: added into moveVelocity each step, then cleared */
+        struct {
+            u8 pad6C[0x74 - 0x6C];
+            f32 walkRequest; /* 0x74: UpdateHubCharacterWalkPose's walker walks while this is nonzero; SetHubCharacterPose clears it */
+        };
+    };
     u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from */
     u8 pose;         /* 0x7A: SetActorPose's pose */
     u8 pad7B[0x7E - 0x7B];
