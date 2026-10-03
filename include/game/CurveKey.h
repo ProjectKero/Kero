@@ -55,16 +55,25 @@ typedef struct VecKey1 {
 
 typedef struct VecKey2 {
     s32 frame;
-    u8 pad4[4];
-    Vec value;
-    u8 pad14[0x18];
+    s32 flags;      /* 0x04 */
+    Vec value;      /* 0x08 */
+    f32 spline[6];  /* 0x14 */
 } VecKey2; /* size 0x2C */
+
+/* VecKey2 as a curve file stores it (fn_80138024 expands it): the flags
+ * come last. */
+typedef struct VecKey2File {
+    s32 frame;
+    Vec value;      /* 0x04 */
+    f32 spline[6];  /* 0x10 */
+    s32 flags;      /* 0x28 */
+} VecKey2File; /* size 0x2C */
 
 typedef struct VecKey3 {
     s32 frame;
-    u8 pad4[0xC];
-    Vec value;
-    u8 pad1C[8];
+    f32 tangent[3]; /* 0x04 */
+    Vec value;      /* 0x10 */
+    f32 spline[2];  /* 0x1C */
 } VecKey3; /* size 0x24 */
 
 /* A track of rotation keys. `type` selects the key layout (4-6 below); each

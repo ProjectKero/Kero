@@ -22,7 +22,7 @@
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 79.05% (fuzzy)
+ * @note Match: 93.48% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * struct-repacking allocator: given a source array `arg2` of `arg0`
@@ -54,9 +54,11 @@
  * prev/self/next" list-building step, still-undecompiled callee so its
  * own real field writes aren't confirmed past argument order.
  *
- * NonMatching, 70.8% fuzzy match - not further optimized given the
- * function's size (6 near-fully-duplicated cases); every field offset/
- * loop trip count verified against ground-truth disasm.
+ * The cases are in retail's order (1, 4, 2, 5, 3, 6: position and
+ * rotation layouts alternating); MWCC lays the switch out in source order.
+ *
+ * NonMatching: register numbering, and cases 1/3/4/5 still copy through a
+ * raw `d` pointer where retail keeps dst in r3.
  */
 void *fn_80138024(s32 count, s32 kind, void *src) {
     switch (kind) {
@@ -99,6 +101,29 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
         return dst;
     }
 
+    case 2: {
+        VecKey2 *dst = Z_Malloc(count * sizeof(VecKey2));
+        VecKey2File *keys = src;
+        s32 i;
+
+        if (dst != NULL) {
+            for (i = 0; i < count; i++) {
+                dst[i].frame = keys[i].frame;
+                dst[i].value.x = keys[i].value.x;
+                dst[i].value.y = keys[i].value.y;
+                dst[i].value.z = keys[i].value.z;
+                dst[i].spline[0] = keys[i].spline[0];
+                dst[i].spline[1] = keys[i].spline[1];
+                dst[i].spline[2] = keys[i].spline[2];
+                dst[i].spline[3] = keys[i].spline[3];
+                dst[i].spline[4] = keys[i].spline[4];
+                dst[i].spline[5] = keys[i].spline[5];
+                dst[i].flags = keys[i].flags;
+            }
+        }
+        return dst;
+    }
+
     case 5: {
         void *dst = Z_Malloc(count * 0x14);
         u8 *d = dst;
@@ -115,68 +140,6 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
             M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0x10);
             src = (u8 *) src + 0x14;
             d += 0x14;
-        }
-        return dst;
-    }
-
-    case 2: {
-        void *dst = Z_Malloc(count * 0x2C);
-        if (dst != NULL) {
-            u8 *d = dst;
-            s32 remCount = count;
-            if (count > 0) {
-                u32 half = (u32) count >> 1;
-                if (half != 0) {
-                    u32 iters = half;
-                    do {
-                        M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
-                        M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x4);
-                        M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0x8);
-                        M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0xC);
-                        M2C_FIELD(d, f32 *, 0x14) = M2C_FIELD(src, f32 *, 0x10);
-                        M2C_FIELD(d, f32 *, 0x18) = M2C_FIELD(src, f32 *, 0x14);
-                        M2C_FIELD(d, f32 *, 0x1C) = M2C_FIELD(src, f32 *, 0x18);
-                        M2C_FIELD(d, f32 *, 0x20) = M2C_FIELD(src, f32 *, 0x1C);
-                        M2C_FIELD(d, f32 *, 0x24) = M2C_FIELD(src, f32 *, 0x20);
-                        M2C_FIELD(d, f32 *, 0x28) = M2C_FIELD(src, f32 *, 0x24);
-                        M2C_FIELD(d, s32 *, 0x4) = M2C_FIELD(src, s32 *, 0x28);
-                        M2C_FIELD(d, s32 *, 0x2C) = M2C_FIELD(src, s32 *, 0x2C);
-                        M2C_FIELD(d, f32 *, 0x34) = M2C_FIELD(src, f32 *, 0x30);
-                        M2C_FIELD(d, f32 *, 0x38) = M2C_FIELD(src, f32 *, 0x34);
-                        M2C_FIELD(d, f32 *, 0x3C) = M2C_FIELD(src, f32 *, 0x38);
-                        M2C_FIELD(d, f32 *, 0x40) = M2C_FIELD(src, f32 *, 0x3C);
-                        M2C_FIELD(d, f32 *, 0x44) = M2C_FIELD(src, f32 *, 0x40);
-                        M2C_FIELD(d, f32 *, 0x48) = M2C_FIELD(src, f32 *, 0x44);
-                        M2C_FIELD(d, f32 *, 0x4C) = M2C_FIELD(src, f32 *, 0x48);
-                        M2C_FIELD(d, f32 *, 0x50) = M2C_FIELD(src, f32 *, 0x4C);
-                        M2C_FIELD(d, f32 *, 0x54) = M2C_FIELD(src, f32 *, 0x50);
-                        M2C_FIELD(d, s32 *, 0x30) = M2C_FIELD(src, s32 *, 0x54);
-                        src = (u8 *) src + 0x58;
-                        d += 0x58;
-                        iters--;
-                    } while (iters != 0);
-                    remCount &= 1;
-                }
-                {
-                    u32 iters = remCount;
-                    do {
-                        M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
-                        M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x4);
-                        M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0x8);
-                        M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0xC);
-                        M2C_FIELD(d, f32 *, 0x14) = M2C_FIELD(src, f32 *, 0x10);
-                        M2C_FIELD(d, f32 *, 0x18) = M2C_FIELD(src, f32 *, 0x14);
-                        M2C_FIELD(d, f32 *, 0x1C) = M2C_FIELD(src, f32 *, 0x18);
-                        M2C_FIELD(d, f32 *, 0x20) = M2C_FIELD(src, f32 *, 0x1C);
-                        M2C_FIELD(d, f32 *, 0x24) = M2C_FIELD(src, f32 *, 0x20);
-                        M2C_FIELD(d, f32 *, 0x28) = M2C_FIELD(src, f32 *, 0x24);
-                        M2C_FIELD(d, s32 *, 0x4) = M2C_FIELD(src, s32 *, 0x28);
-                        src = (u8 *) src + 0x2C;
-                        d += 0x2C;
-                        iters--;
-                    } while (iters != 0);
-                }
-            }
         }
         return dst;
     }
