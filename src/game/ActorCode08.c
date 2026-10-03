@@ -37,6 +37,7 @@
 #include "game/ActorCounterByte0x1D_2.h"
 #include "game/SetActorSubStateAnglesAt0x44.h"
 #include "game/SetProjectileVelocity.h"
+#include "game/DepthSortedDrawList.h"
 
 
 
@@ -155,28 +156,26 @@ s32 AreEmitterTasksIdle(void *arg0) {
 /**
  * @note Address: 0x80041C88
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Reads arg0+0x8's own 2 sibling fields (+0x68 and +0x6C) and sets bit 0x4 of
  * each one's own +0x18 u16 field when non-NULL. Real struct/field names
  * unconfirmed.
  */
-s32 PauseEmitterTasks(void *arg0) {
-    void *temp_r3;
-    void *temp_r3_2;
-    void *temp_r4;
+s32 PauseEmitterTasks(void *ctx) {
+    Actor *emitter = ((Actor *) ctx)->child;
+    ParticleItem *item;
 
-    temp_r3 = M2C_FIELD(arg0, void **, 8);
-    if (temp_r3 == NULL) {
+    if (emitter == NULL) {
         return 0;
     }
-    temp_r4 = M2C_FIELD(temp_r3, void **, 0x68);
-    if (temp_r4 != NULL) {
-        M2C_FIELD(temp_r4, u16 *, 0x18) = (u16) (M2C_FIELD(temp_r4, u16 *, 0x18) | 4);
+    item = emitter->particleItems[0];
+    if (item != NULL) {
+        item->drawFlags |= PARTICLE_ITEM_STOPPED;
     }
-    temp_r3_2 = M2C_FIELD(temp_r3, void **, 0x6C);
-    if (temp_r3_2 != NULL) {
-        M2C_FIELD(temp_r3_2, u16 *, 0x18) = (u16) (M2C_FIELD(temp_r3_2, u16 *, 0x18) | 4);
+    item = emitter->particleItems[1];
+    if (item != NULL) {
+        item->drawFlags |= PARTICLE_ITEM_STOPPED;
     }
     return 0;
 }

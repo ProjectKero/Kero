@@ -379,10 +379,10 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
             SpawnPieceBurst(arg0, arg1, st);
             break;
         case 2: {
-            s32 *flags = M2C_FIELD(st->target, s32 **, 0x74);
-            if (*flags & 0x80000000) {
+            RenderSlotExtraData *obj = st->target->extraData;
+            if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 SwitchAnimChannel(NULL, 0);
-                *flags &= 0xBFFFFFFF;
+                obj->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 st->state = 3U;
                 BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 2);
             }
@@ -460,7 +460,7 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
         case 4: {
             Actor *rec = st->target;
             Actor *actor = g_levelData->player;
-            if ((u32) M2C_FIELD(rec->extraData, u32 *, 0xB8) >= 0x258U) {
+            if (((RenderSlotExtraData *) rec->extraData)->animTime >= 0x258U) {
                 register f32 dxN, dzN;
 
                 /* Same 3-iteration rsqrt idiom as case 3 above, computing
@@ -556,19 +556,19 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
             Actor *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
-            s32 *flags;
+            RenderSlotExtraData *obj;
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             actor->pos.x = pos.x;
             actor->pos.y = pos.y;
             actor->pos.z = pos.z;
-            flags = (s32 *) rec->extraData;
+            obj = rec->extraData;
             if ((u8) st->field02 == 0) {
-                s32 tblIdx = M2C_FIELD(flags, s32 *, 0xB8);
+                s32 tblIdx = obj->animTime;
                 u8 slot = st->counter;
                 s32 wordIdx = slot * 2;
                 SetConfigStateWord((s8) g_configStateIndex, wordIdx + ((u32) tblIdx < 750U));
             }
-            if (M2C_FIELD(flags, s32 *, 0) & 0x80000000) {
+            if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 if ((u8) st->field02 == 0) {
                     st->field02 = (u8) CompareConfigStateWords((s8) g_configStateIndex);
                 }
@@ -596,7 +596,7 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
             actor->pos.x = pos.x;
             actor->pos.y = pos.y;
             actor->pos.z = pos.z;
-            if ((u32) M2C_FIELD(rec->extraData, u32 *, 0xB8) >= 0xFAU) {
+            if (((RenderSlotExtraData *) rec->extraData)->animTime >= 0xFAU) {
                 MotionSweep *dst = ((RenderSlotExtraData *) actor->extraData)->sweep;
                 register f32 dxN, dzN;
 

@@ -2527,22 +2527,22 @@ s32 StartNewGameSetup(void) {
 
     if (step != 0) {
         LevelData *levelData = g_levelData;
-        void *roundData;
+        Actor *frog;
 
         entry = GetAttractCourseEntry(step);
         if (entry != NULL) {
-            roundData = levelData->playerStates[0].frog;
-            if (roundData != NULL) {
+            frog = levelData->playerStates[0].frog;
+            if (frog != NULL) {
                 f32 heightTarget;
 
-                M2C_FIELD(roundData, f32 *, 0x38) = *(f32 *) &entry[4];
+                frog->pos.x = *(f32 *) &entry[4];
                 heightTarget = *(f32 *) &entry[8];
-                M2C_FIELD(roundData, f32 *, 0x40) = heightTarget;
-                M2C_FIELD(roundData, f32 *, 0x3C) = 0.0f;
+                frog->pos.z = heightTarget;
+                frog->pos.y = 0.0f;
                 {
                     f32 adjusted;
-                    FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) roundData + 0x38, &adjusted);
-                    M2C_FIELD(roundData, f32 *, 0x3C) = adjusted;
+                    FindNearestNodeAndStoreResult(g_scene->field0x1C, &frog->pos, &adjusted);
+                    frog->pos.y = adjusted;
                 }
             }
         }

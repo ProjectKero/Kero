@@ -1,24 +1,21 @@
 #include <dolphin/types.h>
 #include "doom/z_zone.h"
-#include "m2c_macros.h"
+#include "game/RenderSlotExtraData.h"
 #include "game/FreeActorVertexBuffer.h"
 
 /**
  * @note Address: 0x8012C3E0
  * @note Size: 0x48
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * arg0+0x74 is a nested struct pointer whose own +0xD0 is always
- * cleared; its +0xDC is a "maybe absent" heap pointer - freed via
- * Z_Free and cleared if non-NULL.
+ * Drops a render slot's model and frees its vertex buffer, if it has one.
  */
-void FreeActorVertexBuffer(void *arg0) {
-    void *temp_r31;
+void FreeActorVertexBuffer(Actor *actor) {
+    RenderSlotExtraData *obj = actor->extraData;
 
-    temp_r31 = M2C_FIELD(arg0, void **, 0x74);
-    M2C_FIELD(temp_r31, s32 *, 0xD0) = 0;
-    if (M2C_FIELD(temp_r31, u32 *, 0xDC) != 0U) {
-        Z_Free((void *) M2C_FIELD(temp_r31, u32 *, 0xDC));
-        M2C_FIELD(temp_r31, u32 *, 0xDC) = 0U;
+    obj->link = NULL;
+    if (obj->vertexBuffer != NULL) {
+        Z_Free(obj->vertexBuffer);
+        obj->vertexBuffer = NULL;
     }
 }

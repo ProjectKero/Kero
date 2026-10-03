@@ -18,7 +18,7 @@ void InitRumbleChannelPattern(PadRumbleTable *table, s32 index, f32 rateUp, f32 
         return;
     }
     channel = &table->channels[index];
-    channel->flags.reserved = 1;
+    channel->flags.kind = 1;
     channel->flags.active = 0;
     channel->direction = 0;
     channel->rateUp = rateUp;

@@ -470,7 +470,7 @@ void PoolNodeReleaseHook(u8 *node) {
             Z_Free(model->skeletonData[1]);
             FreeAnimSkeleton(&model->skeletons[1]);
         }
-        FreeActorVertexBuffer(node);
+        FreeActorVertexBuffer((Actor *) node);
         break;
     }
     case 7:

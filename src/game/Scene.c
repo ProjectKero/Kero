@@ -698,8 +698,8 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
  */
 void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void)) {
     s32 i;
-    void *nextNode;
-    void *node;
+    Actor *nextNode;
+    Actor *node;
     OctreeRoot *owner;
 
     scene->spawnQueueAHead = NULL;
@@ -741,18 +741,18 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
 
     if (mergeStaticNodes) {
         owner = NULL;
-        node = M2C_FIELD(scene->poolNodeListHead, void **, 8);
+        node = scene->poolNodeListHead->child;
 
         while (node != NULL) {
-            nextNode = M2C_FIELD(node, void **, 4);
+            nextNode = node->next;
 
-            if (M2C_FIELD(node, u8 *, 0x16) == 3 && !(M2C_FIELD(node, u32 *, 0x10) & 0x20000000)) {
+            if (node->treeState == 3 && !(node->flags & ACTOR_FLAG_DISABLED)) {
                 if (owner == NULL) {
                     owner = AllocOctreeRoot();
-                    M2C_FIELD(node, void **, 0x74) = owner;
+                    node->extraData = owner;
                     owner->shapeTable = scene->shapeTable;
-                    M2C_FIELD(node, u32 *, 0x10) |= 0x80000000;
-                    M2C_FIELD(node, u8 *, 0x16) = 7;
+                    node->flags |= 0x80000000;
+                    node->treeState = 7;
                     AddShapeToOctreeMesh(owner, node);
                 } else {
                     AddShapeToOctreeMesh(owner, node);

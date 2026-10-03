@@ -2,7 +2,8 @@
 #define GAME_FREEACTORVERTEXBUFFER_H
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void FreeActorVertexBuffer(void *arg0);
+void FreeActorVertexBuffer(Actor *actor);
 
 #endif

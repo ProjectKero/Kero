@@ -230,7 +230,7 @@ typedef struct Scene {
      * SetPoolNodeListHead), and every LinkPoolNode(g_scene->
      * poolNodeListHead, actor) call site (e.g.
      * game/AllocActorFromKey.c). */
-    void *poolNodeListHead;
+    struct Actor *poolNodeListHead;
     /* +0x14: head of a THIRD, DISTINCT `Actor *` linked list (own
      * `next`/`flags`/`shapeIndex`/`extentMin`/`extentMax`/`pos` fields all
      * confirmed via full instruction cross-check), separate from field0x18

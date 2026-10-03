@@ -21,7 +21,7 @@ void DriveRumbleMotor(PadRumbleTable *rumble, s32 vibration) {
         i = 0;
         do {
             command = -1;
-            if (rumble->channels[i].flags.reserved) {
+            if (rumble->channels[i].flags.kind) {
                 if (rumble->channels[i].output != 0) {
                     if (!rumble->channels[i].flags.active) {
                         rumble->channels[i].flags.active = 1;

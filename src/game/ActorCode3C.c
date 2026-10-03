@@ -33,6 +33,7 @@
 #include "game/SpawnPositionedEmitter.h"
 #include "game/AllocParticleTask.h"
 #include "game/IsActorCode3CEmitterIdle.h"
+#include "game/DepthSortedDrawList.h"
 
 
 
@@ -230,47 +231,45 @@ void SetActorCode3CParticleFade(void *owner, void *dst, f32 scale) {
 /**
  * @note Address: 0x8008F994
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Guard chain: arg0+0x8 and (that)+0x68 are both treated as "maybe absent"
  * pointers (returns 1 if either is NULL), otherwise returns whether
  * (that)+0x38 is zero. Real struct/field names unconfirmed.
  */
-s32 IsActorCode3CEmitterIdle(void *arg0) {
-    void *temp_r3;
-    void *temp_r3_2;
+s32 IsActorCode3CEmitterIdle(void *ctx) {
+    Actor *emitter = ((Actor *) ctx)->child;
+    ParticleItem *item;
 
-    temp_r3_2 = M2C_FIELD(arg0, void **, 8);
-    if (temp_r3_2 == NULL) {
+    if (emitter == NULL) {
         return 1;
     }
-    temp_r3 = M2C_FIELD(temp_r3_2, void **, 0x68);
-    if (temp_r3 == NULL) {
+    item = emitter->particleItems[0];
+    if (item == NULL) {
         return 1;
     }
-    return M2C_FIELD(temp_r3, s32 *, 0x38) == 0;
+    return item->unk38 == 0;
 }
 
 /**
  * @note Address: 0x8008F9CC
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Same arg0+0x8 -> (that)+0x68 nested-pointer chain as IsActorCode3CEmitterIdle
  * above: sets bit 0x4 of (that)+0x68's own +0x18 u16 field when the
  * chain is non-NULL, then always returns 0.
  */
-s32 PauseActorCode3CEmitter(void *arg0) {
-    void *temp_r3;
-    void *temp_r3_2;
+s32 PauseActorCode3CEmitter(void *ctx) {
+    Actor *emitter = ((Actor *) ctx)->child;
+    ParticleItem *item;
 
-    temp_r3 = M2C_FIELD(arg0, void **, 8);
-    if (temp_r3 == NULL) {
+    if (emitter == NULL) {
         return 0;
     }
-    temp_r3_2 = M2C_FIELD(temp_r3, void **, 0x68);
-    if (temp_r3_2 != NULL) {
-        M2C_FIELD(temp_r3_2, u16 *, 0x18) = (u16) (M2C_FIELD(temp_r3_2, u16 *, 0x18) | 4);
+    item = emitter->particleItems[0];
+    if (item != NULL) {
+        item->drawFlags |= PARTICLE_ITEM_STOPPED;
     }
     return 0;
 }

@@ -43,7 +43,8 @@ typedef struct ActorType8Kind1DData {
 typedef struct ActorType8DecalData {
     u8 pad00[0x52];
     u16 textureId;       /* 0x52: the texture a kind 0x10 decal binds */
-    u8 pad54[4];
+    u8 pad54[2];
+    u16 flags;           /* 0x56 */
     struct Actor *next;  /* 0x58: the decal it hands over to */
 } ActorType8DecalData;
 

@@ -376,23 +376,13 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
 #include "game/SetActorModelFlags.h"
 
 void AddTextureKeyframe(Actor *arg0) {
+    MotionKeyframes *keys = &((MotionNodeState *) arg0->extraData)->u.keys;
 
-    void *temp_r3;
-
-
-
-    temp_r3 = arg0->extraData;
-
-    M2C_FIELD(temp_r3, f32 *, 0x10) = (f32) 0.0f;
-
-    M2C_FIELD(temp_r3, s8 *, 0x2C) = 0;
-
-    M2C_FIELD(temp_r3, s16 *, 0x32) = 0;
-
-    M2C_FIELD(temp_r3, s16 *, 0x36) = 0;
-
-    M2C_FIELD(temp_r3, s16 *, 0x38) = 0;
-
+    keys->timer = 0.0f;
+    keys->keyCount = 0;
+    keys->out0 = 0;
+    keys->index = 0;
+    keys->changed = 0;
 }
 
 /**

@@ -433,15 +433,15 @@ s32 SetActorTexturedBlendState(void *ctx) {
     return tmp;
 }
 
-void GetInverseViewRotation(void *arg0, void *arg1, void *arg2) {
+void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx) {
     f32 val;
 
-    Mtx44Identity(arg2);
-    SetChannelMtx(0, arg2);
-    GetChannelMtx(1, arg2);
+    Mtx44Identity(mtx);
+    SetChannelMtx(0, mtx);
+    GetChannelMtx(1, mtx);
     val = 0.0f;
-    M2C_FIELD(arg2, f32 *, 0x30) = val;
-    M2C_FIELD(arg2, f32 *, 0x34) = val;
-    M2C_FIELD(arg2, f32 *, 0x38) = val;
-    TransposeMtx44InPlace(arg2);
+    mtx[3][0] = val;
+    mtx[3][1] = val;
+    mtx[3][2] = val;
+    TransposeMtx44InPlace(mtx);
 }

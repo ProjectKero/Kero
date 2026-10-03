@@ -195,7 +195,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             Vec *dst = &mark->toLanding;
             Mtx44 basis;
             Actor *dst2;
-            void *actorLink;
+            ActorType8DecalData *actorLink;
             MotionNodeState *actorLink2;
             Actor *slot44;
 
@@ -223,7 +223,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             mark->flightTime = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
             FireActorMovementEvent(actor, 8);
             actorLink = mark->rainbow->extraData;
-            M2C_FIELD(actorLink, u16 *, 0x56) = (u16) (M2C_FIELD(actorLink, u16 *, 0x56) & 0xFFFE);
+            actorLink->flags &= ~1;
             actorLink2 = mark->targetDecal->extraData;
             actorLink2->u.keys.flags &= ~1;
             dst2 = mark->curve;

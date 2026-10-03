@@ -502,12 +502,12 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
     f32 countdown;
     f32 decay;
     f32 angleMul;
-    void *level294;
+    Actor *player;
 
     speed = arg0->frameDt;
     oldPhase1 = arg2->unkBC;
     decay = speed * oldPhase1;
-    level294 = g_levelData->player;
+    player = g_levelData->player;
     angleMul = speed * arg2->unkC0;
     arg2->unkBC = (f32) ((11.0f * speed) + oldPhase1);
     arg2->unkC0 = (f32) ((15.5f * speed) + arg2->unkC0);
@@ -520,11 +520,11 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
         SinCosPoly(&sp8, &spC, speed * angleMul);
         arg2->dirX = (f32) ((wobbleA * spC) + (wobbleB * sp8));
         arg2->dirZ = (f32) ((wobbleB * spC) - (wobbleA * sp8));
-        M2C_FIELD(level294, f32 *, 0x38) = (f32) ((arg2->dirX * countdown) + arg1->pos.x);
-        M2C_FIELD(level294, f32 *, 0x40) = (f32) ((arg2->dirZ * countdown) + arg1->pos.z);
+        player->pos.x = (f32) ((arg2->dirX * countdown) + arg1->pos.x);
+        player->pos.z = (f32) ((arg2->dirZ * countdown) + arg1->pos.z);
         {
             f32 angleScale = 14.0f * arg2->riseRate;
-            M2C_FIELD(level294, f32 *, 0x3C) = (f32) ((arg2->invDist * (angleScale * countdown)) + arg1->pos.y);
+            player->pos.y = (f32) ((arg2->invDist * (angleScale * countdown)) + arg1->pos.y);
         }
         return;
     }

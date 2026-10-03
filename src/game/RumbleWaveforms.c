@@ -31,7 +31,7 @@ void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
     arg0->level = arg0->level + arg0->rateUp * farg0;
     arg0->value = arg0->value - arg0->rateDown * farg0;
     if (arg0->value <= 0.0f) {
-        arg0->flags.reserved = 0;
+        arg0->flags.kind = 0;
     } else {
         result = 0.5f * SinPoly(arg0->level) + 0.5f;
         if (result < arg0->bound) {
@@ -68,7 +68,7 @@ void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
     temp_f0 = arg0->level - farg0;
     arg0->level = temp_f0;
     if (temp_f0 <= 0.0f) {
-        arg0->flags.reserved = 0;
+        arg0->flags.kind = 0;
         arg0->value = 0.0f;
     } else if (arg0->direction == 0) {
         arg0->value = arg0->rateUp * farg0 + arg0->value;
@@ -120,7 +120,7 @@ void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0) {
     arg0->value = temp_f0;
     if (temp_f0 <= 0.0f) {
         arg0->value = 0.0f;
-        arg0->flags.reserved = 0;
+        arg0->flags.kind = 0;
         arg0->rateUp = 0.0f;
     } else {
         temp_f0_2 = arg0->level - farg0;
@@ -160,7 +160,7 @@ void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0) {
     } else {
         arg0->value = arg0->value - arg0->rateDown * farg0;
         if (arg0->value <= arg0->bound) {
-            arg0->flags.reserved = 0;
+            arg0->flags.kind = 0;
             arg0->value = 0.0f;
         }
     }

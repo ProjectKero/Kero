@@ -4081,7 +4081,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 91.81% (fuzzy)
+ * @note Match: 92.13% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -4155,7 +4155,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             return -1;
         }
-        M2C_FIELD(arg0, s32 *, 8) = 0;
+        arg0->aimKeysHeld = 0;
         if (arg0->flags & 0x10400000) {
             PlayerState *slotRec;
 
@@ -4210,8 +4210,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->field88 != -1)) {
                 BindActorEventRecord(scene->eventRecords, 0, (void *) (s32) arg0->activePlayer, (void *) (s32) slotRec->character);
             }
-            if ((u16) M2C_FIELD(slotRec->frog, void **, 0x74) != 0 &&
-                (u16) M2C_FIELD(M2C_FIELD(slotRec->frog, void **, 0x74), u16 *, 0x78) == 0xC) {
+            if (((RenderSlotExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
                 slotRec->preset.unk27 = 3;
             }
         } else {
@@ -4259,7 +4258,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 
             rec->field00 = rec->active;
             anim = rec->frog;
-            if ((u16) M2C_FIELD(anim->extraData, u16 *, 0x78) == 0xB) {
+            if (((RenderSlotExtraData *) anim->extraData)->modelKind == 0xB) {
                 rec->preset.unk27 = rec->field00;
                 rec->field70 = rec->preset.unk27;
             } else {
@@ -4268,9 +4267,9 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
             var_r5_2 = arg0->field803;
-            if (M2C_FIELD(g_actorTable, void **, 0x18) != NULL) {
-                void *entry = M2C_FIELD(g_actorTable, void **, 0x18);
-                ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) entry)->param2].shape;
+            if (g_actorTable[6] != NULL) {
+                Actor *entry = g_actorTable[6];
+                ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
                 s32 slot5 = var_r5_2;
 
                 prim = &shape->firstPrimitive;
@@ -4281,11 +4280,11 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 {
                     u8 *src = (u8 *) g_championSlotColors + (slot5 * 4);
                     while (var_r28 < (s32) shape->primitiveCount) {
-                        void *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
+                        DrawItemList *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
                         var_r28 += 1;
-                        M2C_FIELD(slotTex, u8 *, 0) = src[0];
-                        M2C_FIELD(slotTex, u8 *, 1) = src[1];
-                        M2C_FIELD(slotTex, u8 *, 2) = src[2];
+                        slotTex->defaultChanColor.rgba.r = src[0];
+                        slotTex->defaultChanColor.rgba.g = src[1];
+                        slotTex->defaultChanColor.rgba.b = src[2];
                         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                     }
                 }
@@ -4346,10 +4345,10 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     OrbitSceneViewCamera(newActor, &arg0->aimDir, TRUE);
 
                     {
-                        void *animLink = anim->extraData;
+                        RenderSlotExtraData *animLink = anim->extraData;
                         register f32 dist;
 
-                        arg0->sweep.gravityScale = (f32) M2C_FIELD(animLink, f32 *, 0x18);
+                        arg0->sweep.gravityScale = animLink->scale;
                         arg0->sweep.angle = (f32) -0.7853982f;
                         arg0->sweep.speed = CalcProjectileSpeed(20.0f * rec2->field24, arg0->sweep.angle, arg0->sweep.gravityScale);
                         arg0->sweep.speed = (f32) (arg0->sweep.speed * g_throwSpeedScales[rec2->preset.unk27]);

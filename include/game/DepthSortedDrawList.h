@@ -50,6 +50,7 @@ typedef struct ParticleItem {
 
 /* ParticleItem.drawFlags: draw the item at the depth of the node's
  * world-bounds min z, max z, or both (without either, at its centre). */
+#define PARTICLE_ITEM_STOPPED 0x4 /* the emitter is stopped (pause hooks set it) */
 #define PARTICLE_ITEM_AT_MIN_Z 0x80
 #define PARTICLE_ITEM_AT_MAX_Z 0x100
 

@@ -327,23 +327,20 @@ s32 StartSparkleGlow(void *actor, f32 farg0) {
 /**
  * @note Address: 0x8004F858
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Same shape as game/StopSparkleBurst.c but reads the sub-pointer from
- * +0x70 instead of +0x74 (same +0x70 field game/IsSparkleGlowActive.c checks):
- * if the level's sparkNode is non-NULL, sets bit 0x4 of that pointer's
- * own +0x70's +0x18 field, unless it is already set. Real struct/field
- * names unconfirmed.
+ * Stops the level spark node's glow (its third particle item), unless it is
+ * already stopped.
  */
 void StopSparkleGlow(void) {
     Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
-        u8 *inner = (u8 *) temp->particleItems[2];
-        u16 flags = *(u16 *) (inner + 0x18);
+        ParticleItem *glow = temp->particleItems[2];
+        u16 flags = glow->drawFlags;
 
-        if (!(flags & 4)) {
-            *(u16 *) (inner + 0x18) = flags | 4;
+        if (!(flags & PARTICLE_ITEM_STOPPED)) {
+            glow->drawFlags = flags | PARTICLE_ITEM_STOPPED;
         }
     }
 }
@@ -351,18 +348,16 @@ void StopSparkleGlow(void) {
 /**
  * @note Address: 0x8004F884
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * the level's sparkNode is treated as a "maybe absent" pointer: if
- * non-NULL and bit 0x4 of its own +0x70's +0x18 field is clear,
- * returns 1; otherwise 0. Real struct/field names unconfirmed, no
- * caller found yet.
+ * Whether the level spark node's glow (its third particle item) is still
+ * running.
  */
 s32 IsSparkleGlowActive(void) {
     Actor *node;
 
     node = g_levelData->sparkNode;
-    if ((node != NULL) && !(M2C_FIELD(node->particleItems[2], u16 *, 0x18) & 4)) {
+    if ((node != NULL) && !(node->particleItems[2]->drawFlags & PARTICLE_ITEM_STOPPED)) {
         return 1;
     }
     return 0;

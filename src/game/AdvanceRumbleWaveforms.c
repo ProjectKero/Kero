@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 #include "game/AdvanceRumbleWaveforms.h"
 
 /* 4-entry "vibration waveform" callback table, hard-confirmed against
@@ -12,12 +11,12 @@
  * byte-offset addressing below (m2c's original guess, later confirmed
  * correct via the DOL read). game/InitRumbleChannelPattern.c hardcodes index 1
  * (table[0] = RumbleWaveformRamp) as its one fixed startup pattern. */
-extern void (*g_rumbleWaveformSteps[4])(void *, f32);
+extern void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *, f32);
 
 /**
  * @note Address: 0x8013F894
  * @note Size: 0x90
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Per-frame "advance the vibration waveform" driver: for each of the 4
  * channels in `a` (game/InitRumbleChannelPattern.c's own array), if a
@@ -33,21 +32,20 @@ extern void (*g_rumbleWaveformSteps[4])(void *, f32);
  * retail's real `clrlslwi` (clear-then-shift) instead of a plain `slwi` when
  * the local is declared byte-width.
  */
-void AdvanceRumbleWaveforms(void *a, f32 dt) {
-    void *elem;
+void AdvanceRumbleWaveforms(PadRumbleTable *table, f32 dt) {
     s32 i;
-    u8 idx;
+    u8 kind;
 
-    if (a) {
-        elem = a;
+    if (table) {
         i = 0;
         do {
-            idx = (M2C_FIELD(elem, u8 *, 4) >> 1U) & 0x7F;
-            if (idx != 0) {
-                M2C_FIELD((u8 *) g_rumbleWaveformSteps + idx * 4, void (**)(void *, f32), -4)((u8 *) elem + 4, dt);
+            VibrationWaveformChannel *channel = &table->channels[i];
+
+            kind = channel->flags.kind;
+            if (kind != 0) {
+                g_rumbleWaveformSteps[kind - 1](channel, dt);
             }
             i += 1;
-            elem = (u8 *) elem + 0x24;
         } while (i < 4);
     }
 }
