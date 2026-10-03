@@ -1253,21 +1253,10 @@ game/SetActorExtraDataByteField0x27.c:
 game/ScorecardStateUpdate.c:
 	.text       start:0x800749B0 end:0x80074C78
 
-game/DrawScorecardRanking.c:
-	.text       start:0x80074C78 end:0x80075208
-
-game/DrawScorecardHeadToHead.c:
-	.text       start:0x80075208 end:0x80075838
-
-game/TickScorecardState.c:
-	.text       start:0x80075838 end:0x80075F70
+game/Scorecard.c:
+	.text       start:0x80074C78 end:0x800767B8
 	.data       start:0x8016CCD0 end:0x8016CCF0
-
-game/ScorecardState.c:
-	.text       start:0x80075F70 end:0x80075FB0
-
-game/ScorecardStateInit.c:
-	.text       start:0x80075FB0 end:0x800767B8
+	.sdata2     start:0x8029E140 end:0x8029E258
 
 game/SeedPreviewTransitionParams.c:
 	.text       start:0x800767B8 end:0x80076994
