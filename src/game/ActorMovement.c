@@ -4667,7 +4667,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 89.92% (fuzzy)
+ * @note Match: 89.76% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -4756,9 +4756,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                 arg1->unkF8.y = -delta.y;
                 arg1->unkF8.z = -delta.z;
             } else {
-                *(s32 *) (obj + 0xF8) = *(s32 *) &delta.x;
-                *(s32 *) (obj + 0xFC) = *(s32 *) &delta.y;
-                *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
+                arg1->unkF8 = delta;
             }
         }
     }
@@ -4907,7 +4905,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 94.18% (fuzzy)
+ * @note Match: 95.44% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -4951,9 +4949,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         NormalizeVec3Into(self + 0x5c, (f32 *) (obj + 0xf8));
 
         CrossVec(&g_unitAxes[1], (Vec *) (self + 0x5c), (Vec *) (self + 0x44));
-        *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
-        *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
-        *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
+        arg0->basisRow1 = g_unitAxes[1];
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
@@ -5008,17 +5004,15 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                 FireActorMovementEvent(arg0, 0xE);
             } else {
-                s32 vecOut[3];
+                Vec stickDir;
 
                 PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
                 PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
                 g_levelData->flags |= 0x04000000;
                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
-                if (GetStickWorldDirection((Vec *) vecOut) != 0) {
-                    *(s32 *) (obj + 0xf8) = vecOut[0];
-                    *(s32 *) (obj + 0xfc) = vecOut[1];
-                    *(s32 *) (obj + 0x100) = vecOut[2];
+                if (GetStickWorldDirection(&stickDir) != 0) {
+                    arg1->unkF8 = stickDir;
                 } else {
                     RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
                     RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
@@ -5072,9 +5066,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     arg1->unkF8.y = -delta.y;
                     arg1->unkF8.z = -delta.z;
                 } else {
-                    *(s32 *) (obj + 0xF8) = *(s32 *) &delta.x;
-                    *(s32 *) (obj + 0xFC) = *(s32 *) &delta.y;
-                    *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
+                    arg1->unkF8 = delta;
                 }
             }
 
@@ -5165,7 +5157,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 94.22% (fuzzy)
+ * @note Match: 95.24% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -5230,9 +5222,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         NormalizeVec3Into(self + 0x5c, (f32 *) (obj + 0xf8));
 
         CrossVec(&g_unitAxes[1], (Vec *) (self + 0x5c), (Vec *) (self + 0x44));
-        *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
-        *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
-        *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
+        arg0->basisRow1 = g_unitAxes[1];
 
         if (FindGroundReachFraction(arg0, arg1, (f32 *) (obj + 0x10), lbl_80168EE0[arg1->modelKind].unk00) != 0 ||
             FindSteppableNodeAhead(arg0, lbl_80168EE0[arg1->modelKind].unk00) != 0) {
@@ -5330,17 +5320,15 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                                 FireActorMovementEvent(arg0, 0xE);
                             } else {
-                                s32 vecOut[3];
+                                Vec stickDir;
 
                                 PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
                                 PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
                                 g_levelData->flags |= 0x04000000;
                                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
-                                if (GetStickWorldDirection((Vec *) vecOut) != 0) {
-                                    *(s32 *) (obj + 0xf8) = vecOut[0];
-                                    *(s32 *) (obj + 0xfc) = vecOut[1];
-                                    *(s32 *) (obj + 0x100) = vecOut[2];
+                                if (GetStickWorldDirection(&stickDir) != 0) {
+                                    arg1->unkF8 = stickDir;
                                 } else {
                                     RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
                                     RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
@@ -5436,9 +5424,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                         arg1->unkF8.y = -delta.y;
                         arg1->unkF8.z = -delta.z;
                     } else {
-                        *(s32 *) (obj + 0xF8) = *(s32 *) &delta.x;
-                        *(s32 *) (obj + 0xFC) = *(s32 *) &delta.y;
-                        *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
+                        arg1->unkF8 = delta;
                     }
                 }
 
@@ -6021,7 +6007,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 91.19% (fuzzy)
+ * @note Match: 91.41% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -6094,9 +6080,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                     Vec delta;
                     SubVecXZ(&delta, (Vec *) node, (Vec *) (obj + 0xEC));
                     if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                        *(s32 *) (obj + 0xF8) = *(s32 *) &delta.x;
-                        *(s32 *) (obj + 0xFC) = *(s32 *) &delta.y;
-                        *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
+                        arg1->unkF8 = delta;
                     }
                 }
                 SubScaleVec((Vec *) (obj + 0xAC), (Vec *) node, (Vec *) (obj + 0xEC), lbl_8029CAE4 / farg0);
@@ -6359,7 +6343,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 92.61% (fuzzy)
+ * @note Match: 94.31% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -6456,9 +6440,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 Vec delta;
                 SubVecXZ(&delta, (Vec *) node, (Vec *) (obj + 0xEC));
                 if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                    *(s32 *) (obj + 0xF8) = *(s32 *) &delta.x;
-                    *(s32 *) (obj + 0xFC) = *(s32 *) &delta.y;
-                    *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
+                    arg1->unkF8 = delta;
                 }
             }
             SubScaleVec((Vec *) (obj + 0xAC), (Vec *) node, (Vec *) (obj + 0xEC), lbl_8029CAE4 / farg0);
@@ -6481,9 +6463,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
             arg0->basisRow2 = arg0->basisRow1;
         }
 
-        *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
-        *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
-        *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
+        arg0->basisRow1 = g_unitAxes[1];
 
         CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
         NormalizeVec3(self + 0x44);
@@ -6686,9 +6666,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                         } else if (dot2 < lbl_8029CB20) {
                             arg0->basisRow2 = arg0->basisRow1;
                         }
-                        *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
-                        *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
-                        *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
+                        arg0->basisRow1 = g_unitAxes[1];
                         CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
                         NormalizeVec3(self + 0x44);
                         CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
@@ -6773,9 +6751,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 } else if (dot3 < lbl_8029CB20) {
                     arg0->basisRow2 = arg0->basisRow1;
                 }
-                *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
-                *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
-                *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
+                arg0->basisRow1 = g_unitAxes[1];
                 CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
                 NormalizeVec3(self + 0x44);
                 CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
@@ -6791,7 +6767,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 92.13% (fuzzy)
+ * @note Match: 93.14% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -7035,9 +7011,7 @@ finish_hit_reaction:
                             } else if (dot < lbl_8029CB20) {
                                 *(Vec *) (self + 0x5C) = *(Vec *) (self + 0x50);
                             }
-                            *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
-                            *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
-                            *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
+                            arg0->basisRow1 = g_unitAxes[1];
                             CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
                             NormalizeVec3(self + 0x44);
                             CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
@@ -7104,9 +7078,7 @@ finish_hit_reaction:
                     Vec delta;
                     SubVecXZ(&delta, (Vec *) node, (Vec *) (obj + 0xEC));
                     if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                        *(s32 *) (obj + 0xF8) = *(s32 *) &delta.x;
-                        *(s32 *) (obj + 0xFC) = *(s32 *) &delta.y;
-                        *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
+                        arg1->unkF8 = delta;
                     }
                 }
                 SubScaleVec((Vec *) (obj + 0xAC), (Vec *) node, (Vec *) (obj + 0xEC), lbl_8029CAE4 / farg0);
@@ -7268,7 +7240,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 93.98% (fuzzy)
+ * @note Match: 94.42% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -7364,17 +7336,15 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                 FireActorMovementEvent(arg0, 0xE);
             } else {
-                s32 vecOut[3];
+                Vec stickDir;
 
                 PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
                 PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
                 g_levelData->flags |= 0x04000000;
                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
-                if (GetStickWorldDirection((Vec *) vecOut) != 0) {
-                    *(s32 *) (obj + 0xf8) = vecOut[0];
-                    *(s32 *) (obj + 0xfc) = vecOut[1];
-                    *(s32 *) (obj + 0x100) = vecOut[2];
+                if (GetStickWorldDirection(&stickDir) != 0) {
+                    arg1->unkF8 = stickDir;
                 } else {
                     RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
                     RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
