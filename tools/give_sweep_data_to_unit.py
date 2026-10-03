@@ -140,7 +140,9 @@ if moved:
     moved = [(a, d) for a, d in moved
              if not re.search(r'^(?!extern\b)[^\n;(]*\b%s\s*(?:\[[^\]]*\])*\s*=' % re.escape(d[2]), utext, re.M)]
     for a, d in moved:
-        utext = re.sub(r'^extern [^;\n]*\b%s\b[^;\n]*;[^\n]*\n' % re.escape(d[2]), '', utext, flags=re.M)
+        # the declaration, plus a trailing comment that wraps onto more lines
+        utext = re.sub(r'^extern [^;\n]*\b%s\b[^;\n]*;(?:[ \t]*/\*.*?\*/)?[^\n]*\n' % re.escape(d[2]), '', utext,
+                       flags=re.M | re.S)
     # before the first function (and its doc comment): MWCC emits data
     # defined ahead of the code first, as retail laid it out
     fm = re.search(r'^\w[^;\n]*\)\s*\{', utext, re.M)
