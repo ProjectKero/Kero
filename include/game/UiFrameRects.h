@@ -16,6 +16,6 @@ extern TexturedRect g_frameIconsUnlessOne[2];
 extern TexturedRect g_wideFrameRects[3];
 extern TexturedRect lbl_8016BF88[2];
 extern TexturedRect g_splitFrameRects[6];
-extern TexturedRect lbl_8016C008[2];
+extern TexturedRect lbl_8016C008[10];
 
 #endif

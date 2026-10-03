@@ -456,15 +456,12 @@ game/PicwickScreen.c:
 	.data       start:0x8016A868 end:0x8016B398
 	.sdata2     start:0x8029DB88 end:0x8029DBF0
 
-game/sweep_data/sweep_data_8016B398.c:
-	.data       start:0x8016B398 end:0x8016B3A8
-
 game/fn_8005FBEC.c:
 	.text       start:0x8005FBEC end:0x8005FCD8
 
 game/GadgetActorCode20.c:
 	.text       start:0x8005FCD8 end:0x80060DE8
-	.data       start:0x8016B3A8 end:0x8016B3E0
+	.data       start:0x8016B398 end:0x8016B3E0
 	.sdata2     start:0x8029DBF0 end:0x8029DC38
 
 game/AppendTimedEventCluster_80060DE8.c:
@@ -550,9 +547,6 @@ game/GlowRings.c:
 	.data       start:0x8016BC58 end:0x8016BE78
 	.sdata2     start:0x8029DE60 end:0x8029DE80
 
-game/sweep_data/sweep_data_8016BE78.c:
-	.data       start:0x8016BE78 end:0x8016C2D8
-
 game/CreateFadeTask.c:
 	.text       start:0x800698DC end:0x80069974
 
@@ -574,7 +568,7 @@ game/Nop_80069BDC.c:
 
 game/ThrowResult.c:
 	.text       start:0x80069BE0 end:0x8006DC00
-	.data       start:0x8016C2D8 end:0x8016C348
+	.data       start:0x8016BE78 end:0x8016C348
 	.sdata2     start:0x8029DE88 end:0x8029DF88
 
 game/ActorExtraDataGroup.c:
@@ -632,12 +626,9 @@ game/Results.c:
 	.data       start:0x8016C608 end:0x8016C628
 	.sdata2     start:0x8029DFC8 end:0x8029E020
 
-game/sweep_data/sweep_data_8016C628.c:
-	.data       start:0x8016C628 end:0x8016C908
-
 game/Gashapon.c:
 	.text       start:0x80071B94 end:0x80073530
-	.data       start:0x8016C908 end:0x8016C938
+	.data       start:0x8016C628 end:0x8016C938
 	.sdata2     start:0x8029E020 end:0x8029E0E0
 
 game/sweep_data/sweep_data_8016C938.c:
@@ -726,16 +717,10 @@ thp/THPPlayer.c:
 	.data       start:0x8016CD78 end:0x8016CE78
 	.sdata2     start:0x8029E360 end:0x8029E378
 
-game/sweep_data/sweep_data_8016CE78.c:
-	.data       start:0x8016CE78 end:0x8016CF50
-
 game/LandingBonusBalloon.c:
 	.text       start:0x8007C4D4 end:0x8007D2A0
-	.data       start:0x8016CF50 end:0x8016CF90
+	.data       start:0x8016CE78 end:0x8016CF90
 	.sdata2     start:0x8029E378 end:0x8029E3C0
-
-game/sweep_data/sweep_data_8016CF90.c:
-	.data       start:0x8016CF90 end:0x8016D660
 
 game/GetActorExtraDataFloatField0x2C.c:
 	.text       start:0x8007D2A0 end:0x8007D300
@@ -761,7 +746,7 @@ game/VsSetupState.c:
 
 game/VsSetupWizard.c:
 	.text       start:0x8007D718 end:0x80081D94
-	.data       start:0x8016D660 end:0x8016D680
+	.data       start:0x8016CF90 end:0x8016D680
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 
 game/JpTitleState.c:
@@ -894,9 +879,6 @@ game/ActorCode3A.c:
 	.data       start:0x8016E480 end:0x8016E4A8
 	.sdata2     start:0x8029E848 end:0x8029E878
 
-game/sweep_data/sweep_data_8016E4A8.c:
-	.data       start:0x8016E4A8 end:0x8016E510
-
 game/ActorCode3C.c:
 	.text       start:0x8008F4C8 end:0x8008FDF4
 	.sdata2     start:0x8029E878 end:0x8029E898
@@ -906,7 +888,7 @@ game/InitTargetLockState.c:
 
 game/StrokePlay.c:
 	.text       start:0x8008FE64 end:0x80094BFC
-	.data       start:0x8016E510 end:0x8016E728
+	.data       start:0x8016E4A8 end:0x8016E728
 	.sdata2     start:0x8029E898 end:0x8029E9D8
 
 game/sweep_data/sweep_data_8016E728.c:
@@ -1208,15 +1190,12 @@ game/ActorTreeOps.c:
 	.data       start:0x8024FD40 end:0x8024FD98
 	.sdata2     start:0x8029ED48 end:0x8029ED58
 
-game/sweep_data/sweep_data_8024B138_2.c:
-	.data       start:0x8024FD98 end:0x8024FE30
-
 game/MergeAabbTreeRecursive.c:
 	.text       start:0x800B21B4 end:0x800B27CC
 
 game/SweepCollision.c:
 	.text       start:0x800B27CC end:0x800B7C14
-	.data       start:0x8024FE30 end:0x8024FE70
+	.data       start:0x8024FD98 end:0x8024FE70
 
 game/sweep_data/sweep_data_8024FE70.c:
 	.data       start:0x8024FE70 end:0x8024FFF0
@@ -1423,9 +1402,6 @@ game/SceneViewCameras.c:
 	.data       start:0x802500C0 end:0x80250130
 	.sdata2     start:0x8029EE60 end:0x8029EE70
 
-game/sweep_data/sweep_data_80250130.c:
-	.data       start:0x80250130 end:0x80250238
-
 game/Nop_800BEB88.c:
 	.text       start:0x800BEB88 end:0x800BEB8C
 
@@ -1440,7 +1416,7 @@ game/HelpPopupCallback.c:
 
 game/DrawScoreboardMessageText.c:
 	.text       start:0x800BF0FC end:0x800BFC14
-	.data       start:0x80250238 end:0x80250268
+	.data       start:0x80250130 end:0x80250268
 	.sdata2     start:0x8029EE88 end:0x8029EEB0
 
 game/SetupHelpPopupWidget.c:

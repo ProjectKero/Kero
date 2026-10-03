@@ -92,6 +92,11 @@
 
 
 
+s16 kGadgetPointTable[2][4] = {
+    { 150, 100, 70, 50 },
+    { 200, 150, 100, 70 },
+};
+
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0

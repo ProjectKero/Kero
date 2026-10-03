@@ -277,13 +277,16 @@ if moved:
         # the declaration, plus a trailing comment that wraps onto more lines
         utext = re.sub(r'^extern [^;\n]*\b%s\b[^;\n]*;(?:[ \t]*/\*.*?\*/)?[^\n]*\n' % re.escape(d[2]), '', utext,
                        flags=re.M | re.S)
+        # an anonymous-struct declaration: extern struct { ... } name[N];
+        utext = re.sub(r'^extern struct\s*\{[^{}]*\}\s*%s\b[^;\n]*;[^\n]*\n' % re.escape(d[2]), '', utext, flags=re.M)
     # before the first function (and its doc comment): MWCC emits data
     # defined ahead of the code first, as retail laid it out
     fm = re.search(r'^\w[^;\n]*\)\s*\{', utext, re.M)
     if not fm:
         die('%s has no function to put the data before' % upath)
     at = fm.start()
-    doc = utext.rfind('/**', 0, at)
+    starts = [m.start() for m in re.finditer(r'^/\*', utext[:at], re.M)]
+    doc = starts[-1] if starts else -1
     if doc != -1 and '*/' in utext[doc:at] and not utext[utext.index('*/', doc) + 2:at].strip():
         at = doc
     block = '\n\n'.join(typed.get(n) or '\n'.join(lines[f:l + 1]) for a, (f, l, n) in moved) + '\n\n'

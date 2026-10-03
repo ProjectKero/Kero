@@ -215,7 +215,6 @@
 
 
 
-extern u8 lbl_8016E4E4[][3];
 
 
 /* stroke play's own copies of the aim constants */
@@ -257,7 +256,6 @@ extern u8 lbl_8029C155;  /* rotating sub-index (0-3) selecting the case 4/10/11/
 
 
 
-extern u8 lbl_8016E4F0[0x20];
 
 
 extern f32 lbl_8016900C[8];
@@ -276,7 +274,6 @@ extern f32 lbl_8029C144; /* a ramp value, incremented toward 1.0 or decremented 
 
 
 
-extern u8 lbl_8016E4BC[]; /* the SAME shared "per-kind claim/aim/resolve" 10-entry dispatch table game/LevelStateUpdateAttractMode.c's own lbl_8016E77C is a sibling of - see this function's own top comment */
 
 
 
@@ -304,6 +301,48 @@ extern u8 lbl_8016E4BC[]; /* the SAME shared "per-kind claim/aim/resolve" 10-ent
 typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
 
 
+
+u8 lbl_8016E4A8[20] = {
+    0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E,
+    0x0E, 0x0C, 0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F,
+    0x0F, 0x12, 0x16, 0x17,
+};
+
+u8 lbl_8016E4BC[40] = {
+    0x80, 0x09, 0x2E, 0xF0, 0x80, 0x09, 0x20, 0x00,
+    0x80, 0x09, 0x1E, 0x3C, 0x80, 0x09, 0x14, 0x60,
+    0x80, 0x09, 0x10, 0x80, 0x80, 0x09, 0x04, 0x20,
+    0x80, 0x09, 0x01, 0xFC, 0x80, 0x09, 0x3C, 0x88,
+    0x80, 0x09, 0x01, 0xD0, 0x80, 0x08, 0xFE, 0x64,
+};
+
+/* u8[4][3]: row/column shape RECOVERED via a fresh full-.text accessor
+ * search on top of the existing ResolveRelOffsetEntry finding below -
+ * UpdateStrokePlayTransitionPhase materializes this object's address into r4
+ * (0x8008ffd8-0x8008ffe0), computes `mulli r5,r0,3` (a real 3-byte ROW
+ * stride, from a "row" byte field at struct offset 0x2ce) to get
+ * `r4 = base + row*3`, then `lbzx r0,r4,r0` reads the byte at
+ * `row_base + col` (col from a second byte field at offset 0x2cf) - 0xC/3
+ * = 4 rows exactly. That looked-up byte is then shifted left 2 and used to
+ * index yet another table before being forwarded into
+ * game/ResolveRelOffsetEntry.c's `ResolveRelOffsetEntry(s32 a, s32 b)` -
+ * this project's confirmed real relative-offset-table resolver (see
+ * kero_resolvereloffsetentry memory), consistent with the pre-existing
+ * finding here. lbl_8016E7A4 later in this file is the SAME code shape
+ * (shared cluster, different kind's own row contents). */
+u8 lbl_8016E4E4[4][3] = {
+    { 0x00, 0x00, 0x01 },
+    { 0x02, 0x00, 0x03 },
+    { 0x04, 0x05, 0x00 },
+    { 0x00, 0x00, 0x00 },
+};
+
+u8 lbl_8016E4F0[32] = {
+    0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0xFF,
+    0xFF, 0x00, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF,
+    0xFA, 0x66, 0x40, 0xFF, 0x80, 0xE6, 0xF5, 0xFF,
+    0xF0, 0xF0, 0x80, 0xFF, 0xE8, 0x80, 0xF0, 0xFF,
+};
 
 /**
  * @note Address: 0x800943F0
@@ -459,7 +498,6 @@ void ExitLevelStateStrokePlay(void) {
     g_levelData = NULL;
 }
 
-extern u8 lbl_8016E4A8[0x14];
 
 
 extern u8 lbl_8029C141;
@@ -1459,9 +1497,6 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
  * meter to the full 1.0 first. Pads whose player uses control scheme 2
  * confirm and cancel with the 0x40 and 0x20 buttons. Throw kind 6 has no
  * meter and leaves the phase running (-1).
- *
- * NonMatching only because the switch's jump table (jumptable_8016E58C) is
- * still part of sweep_data_8016C628.c's data, so the table reloc names differ.
  */
 s32 UpdateStrokePlayPowerPhase(void *ctx_, PadSlot *pad) {
     u8 *ctx = (u8 *) ctx_;
