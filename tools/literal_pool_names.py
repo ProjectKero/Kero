@@ -31,6 +31,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 from elfutil import list_symbols, read_elf_sections, get_str  # noqa: E402
 
 SYMBOLS = 'config/GKREB2/symbols.txt'
+# Names that only stand in for a compiler-generated object: address labels
+# and dtk's switch-table labels.
+ANON = r'lbl_[0-9A-F]{8}|jumptable_\w+'
 
 
 def unit_ranges(section):
@@ -61,11 +64,18 @@ def main():
     section = args[args.index('--section') + 1] if '--section' in args else '.sdata2'
     apply = '--apply' in args
     by_value = '--by-value' in args
-    mentioned = set(subprocess.run(['git', 'grep', '-ohwE', r'lbl_[0-9A-F]{8}', '--', 'src', 'include'],
-                                   capture_output=True, text=True).stdout.split())
+    # Names src/include use in code; a mention inside a comment doesn't count.
+    grep = subprocess.run(['git', 'grep', '-hwE', ANON, '--', 'src', 'include'],
+                          capture_output=True, text=True).stdout.splitlines()
+    mentioned = set()
+    for line in grep:
+        code = line.strip()
+        if code.startswith(('*', '/*', '//')):
+            continue
+        mentioned.update(re.findall(ANON, code.split('/*')[0].split('//')[0]))
     lbls = {}
     for line in open(SYMBOLS):
-        m = re.match(r'(lbl_[0-9A-F]{8}) = (\.\w+):0x([0-9A-F]+);.*?size:0x([0-9A-F]+)', line)
+        m = re.match(r'(%s) = (\.\w+):0x([0-9A-F]+);.*?size:0x([0-9A-F]+)' % ANON, line)
         if m and m.group(2) == section:
             lbls[int(m.group(3), 16)] = (m.group(1), int(m.group(4), 16))
     renames = {}
@@ -120,7 +130,7 @@ def main():
     if apply and renames:
         out = []
         for line in open(SYMBOLS):
-            m = re.match(r'(lbl_[0-9A-F]{8})( = .*)$', line.rstrip('\n'))
+            m = re.match(r'(%s)( = .*)$' % ANON, line.rstrip('\n'))
             if m and m.group(1) in renames:
                 rest = m.group(2)
                 if 'scope:' not in rest:

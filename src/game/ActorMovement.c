@@ -7939,7 +7939,7 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
 /**
  * @note Address: 0x800224DC
  * @note Size: 0x23C
- * @note Match: 90.70% (fuzzy)
+ * @note Match: 92.80% (fuzzy)
  *
  * The movement-state cluster's shared "fire event `b` on `actor`"
  * dispatcher - reached from 70+ call sites project-wide. Shifts
@@ -8074,6 +8074,10 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
     case 1:
         flags |= 0x40000000;
         newPhase = 3;
+        break;
+    case 0x21:
+        flags |= 0x40000000;
+        newPhase = 0x18;
         break;
     }
 

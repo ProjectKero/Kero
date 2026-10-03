@@ -176,7 +176,6 @@ extern CurveKey lbl_8024B088[];
 #include "game/DrawAltShapePrimitive.h"
 #include "game/DrawShapePrimitiveWithVerticesBlended.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/SetScaleRecordType.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/UpdateVsArenaSetupState.h"
 
@@ -1182,64 +1181,4 @@ struct {
         { lbl_8024F764.header.inlineEntries, 0x0004, 0x002F }, /* 4th variant: this table's own inline records */
     },
     lbl_8024F6B4,
-};
-
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-    void* p21;
-    void* p22;
-    void* p23;
-    void* p24;
-    void* p25;
-    void* p26;
-} jumptable_SetScaleRecordType = {
-    (void*)((u8*)SetScaleRecordType + 0x2984),
-    (void*)((u8*)SetScaleRecordType + 0xE8),
-    (void*)((u8*)SetScaleRecordType + 0x37C),
-    (void*)((u8*)SetScaleRecordType + 0xAC4),
-    (void*)((u8*)SetScaleRecordType + 0x760),
-    (void*)((u8*)SetScaleRecordType + 0x2984),
-    (void*)((u8*)SetScaleRecordType + 0x2984),
-    (void*)((u8*)SetScaleRecordType + 0x2984),
-    (void*)((u8*)SetScaleRecordType + 0x2984),
-    (void*)((u8*)SetScaleRecordType + 0x2984),
-    (void*)((u8*)SetScaleRecordType + 0xB98),
-    (void*)((u8*)SetScaleRecordType + 0xB98),
-    (void*)((u8*)SetScaleRecordType + 0xB98),
-    (void*)((u8*)SetScaleRecordType + 0xB98),
-    (void*)((u8*)SetScaleRecordType + 0xB98),
-    (void*)((u8*)SetScaleRecordType + 0x1B28),
-    (void*)((u8*)SetScaleRecordType + 0x1B78),
-    (void*)((u8*)SetScaleRecordType + 0x1BC8),
-    (void*)((u8*)SetScaleRecordType + 0x1C18),
-    (void*)((u8*)SetScaleRecordType + 0x1C68),
-    (void*)((u8*)SetScaleRecordType + 0x1CB8),
-    (void*)((u8*)SetScaleRecordType + 0x1D08),
-    (void*)((u8*)SetScaleRecordType + 0x1D08),
-    (void*)((u8*)SetScaleRecordType + 0x1D08),
-    (void*)((u8*)SetScaleRecordType + 0x1D08),
-    (void*)((u8*)SetScaleRecordType + 0x1D08)
-};
-
-u8 gap_05_8024F9BC_data[0x4] = {
-    0x00,0x00,0x00,0x00,
 };

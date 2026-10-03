@@ -1007,7 +1007,7 @@ game/sweep_data/sweep_data_8023B1C8.c:
 	.data       start:0x8023B1C8 end:0x8024B138
 
 game/sweep_data/sweep_data_8024B138.c:
-	.data       start:0x8024B138 end:0x8024F9C0
+	.data       start:0x8024B138 end:0x8024F954
 
 game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC
@@ -1039,6 +1039,7 @@ game/LoadPoolNodeTree.c:
 
 game/ScaleRecord.c:
 	.text       start:0x800A1BE0 end:0x800A4B30
+	.data       start:0x8024F954 end:0x8024F9C0
 	.sdata2     start:0x8029EC60 end:0x8029ECA0
 
 game/EvaluatePackedCurve.c:
