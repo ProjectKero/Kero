@@ -924,7 +924,7 @@ game/AttractMode.c:
 	.sdata2     start:0x8029E9D8 end:0x8029EA90
 
 game/sweep_data/sweep_data_8016E850.c:
-	.data       start:0x8016E850 end:0x8016EFF0
+	.data       start:0x8016E850 end:0x8016EF30
 
 game/sweep/sweep_8009888C.c:
 	.text       start:0x8009888C end:0x800988C4
@@ -940,6 +940,7 @@ game/GetActiveWidgetRecordMask.c:
 
 game/StrokePlayHudDraw.c:
 	.text       start:0x80098A78 end:0x80099744
+	.data       start:0x8016EF30 end:0x8016EFF0
 	.sdata      start:0x8029BD90 end:0x8029BD98
 	.sdata2     start:0x8029EA90 end:0x8029EAD8
 

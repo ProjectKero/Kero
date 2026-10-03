@@ -41,6 +41,21 @@ static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cu
 
 /* The texture of the HUD shape in render slot 0x126, which every piece of
  * the Stroke Play HUD is drawn from. */
+TexturedRect g_strokePlayHudRects[12] = {
+    { 41, 20, 169, 148, 0, 10752, 4096, 14848 },
+    { 169, 28, 225, 140, 4096, 10752, 5888, 14336 },
+    { 561, 28, 593, 140, 6144, 10752, 7168, 14336 },
+    { 0, 0, 8, 112, 5888, 10752, 6144, 14336 },
+    { 555, 100, 579, 124, 10240, 10752, 11008, 11520 },
+    { 80, 72, 560, 408, 0, 0, 15360, 10752 },
+    { 0, 0, 64, 48, 7168, 10752, 9216, 12288 },
+    { 0, 0, 24, 48, 9472, 10752, 10240, 12288 },
+    { 0, 0, 8, 48, 9216, 10752, 9472, 12288 },
+    { 0, 0, 64, 48, 7168, 12288, 9216, 13824 },
+    { 0, 0, 24, 48, 9472, 12288, 10240, 13824 },
+    { 0, 0, 8, 48, 9216, 12288, 9472, 13824 },
+};
+
 static inline s32 GetStrokePlayHudTextureId(void) {
     ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[0x126])->param2].shape;
 
