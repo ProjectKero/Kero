@@ -671,7 +671,7 @@ s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
  * pos[1], gives the node the result came from to `hitOut` (if not NULL) and
  * returns the kind of surface found.
  */
-s32 FindGroundHeightForActor(void *actor, void *obj, f32 *pos, Actor **hitOut) {
+s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, f32 *pos, Actor **hitOut) {
     s32 code;
     Actor *node;
     Actor *hit;
@@ -687,11 +687,11 @@ s32 FindGroundHeightForActor(void *actor, void *obj, f32 *pos, Actor **hitOut) {
         code = -1;
         best = lbl_8029CAE0;
     }
-    node = fn_800B6FE0(actor, &probe.pos, *(f32 *) ((u8 *) obj + 0x80));
+    node = fn_800B6FE0(actor, &probe.pos, obj->modelScale);
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0 &&
-            best < out[1] && out[1] < *(f32 *) ((u8 *) obj + 0xF0)) {
+            best < out[1] && out[1] < obj->unkEC.y) {
             best = out[1];
             hit = node;
             code = 3;
@@ -726,7 +726,7 @@ s32 FindGroundHeightForActor(void *actor, void *obj, f32 *pos, Actor **hitOut) {
  * the height found in `heightOut`, gives the node it came from to `hitOut`
  * (if not NULL) and returns the kind of surface found.
  */
-s32 FindGroundHeightFromActorPos(void *actor, void *obj, f32 *heightOut, Actor **hitOut) {
+s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
     s32 code;
     Actor *node;
     Actor *hit;
@@ -742,11 +742,11 @@ s32 FindGroundHeightFromActorPos(void *actor, void *obj, f32 *heightOut, Actor *
         code = -1;
         best = lbl_8029CAE0;
     }
-    node = fn_800B6FE0(actor, &probe.pos, *(f32 *) ((u8 *) obj + 0x80));
+    node = fn_800B6FE0(actor, &probe.pos, obj->modelScale);
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0 &&
-            best < out[1] && out[1] < *(f32 *) ((u8 *) obj + 0xF0)) {
+            best < out[1] && out[1] < obj->unkEC.y) {
             best = out[1];
             hit = node;
             code = 3;
@@ -758,12 +758,12 @@ s32 FindGroundHeightFromActorPos(void *actor, void *obj, f32 *heightOut, Actor *
         code = 1;
         hit = probe.floorNode;
     }
-    if ((bits & 2) && probe.ceilY < *(f32 *) ((u8 *) obj + 0xF0) && best < probe.ceilY) {
+    if ((bits & 2) && probe.ceilY < obj->unkEC.y && best < probe.ceilY) {
         best = probe.ceilY;
         code = 1;
         hit = probe.ceilNode;
     }
-    if ((bits & 4) && probe.platformY < *(f32 *) ((u8 *) obj + 0xF0) && best < probe.platformY) {
+    if ((bits & 4) && probe.platformY < obj->unkEC.y && best < probe.platformY) {
         best = probe.platformY;
         code = 2;
     }
@@ -795,7 +795,7 @@ s32 FindGroundHeightFromActorPos(void *actor, void *obj, f32 *heightOut, Actor *
  * holds obj+0xEC in one; and retail's absolute value is a paired-single
  * ps_abs where fabsf compiles to an fabs.
  */
-s32 FindGroundHeightWithOctree(void *actor, void *obj, f32 *heightOut, Actor **hitOut) {
+s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
     s32 code;
     OctreeNode *leaves;
     OctreeRoot *root;
@@ -816,7 +816,7 @@ s32 FindGroundHeightWithOctree(void *actor, void *obj, f32 *heightOut, Actor **h
     leaves = CollectLeavesInBox(root, (Vec *) ((u8 *) obj + 0xEC), &probe.pos);
     if (leaves != NULL) {
         surface = FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
-        if (surface != NULL && fabsf(dist) < *(f32 *) ((u8 *) obj + 0x80) && surface->y < lbl_8029CAEC) {
+        if (surface != NULL && fabsf(dist) < obj->modelScale && surface->y < lbl_8029CAEC) {
             lbl_8029C088 = surface;
             code = 5;
         }
@@ -829,11 +829,11 @@ s32 FindGroundHeightWithOctree(void *actor, void *obj, f32 *heightOut, Actor **h
         code = -1;
         best = lbl_8029CAE0;
     }
-    node = fn_800B6FE0(actor, &probe.pos, *(f32 *) ((u8 *) obj + 0x80));
+    node = fn_800B6FE0(actor, &probe.pos, obj->modelScale);
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0 &&
-            best < out[1] && out[1] < *(f32 *) ((u8 *) obj + 0xF0)) {
+            best < out[1] && out[1] < obj->unkEC.y) {
             best = out[1];
             hit = node;
             code = 3;
@@ -845,12 +845,12 @@ s32 FindGroundHeightWithOctree(void *actor, void *obj, f32 *heightOut, Actor **h
         code = 1;
         hit = probe.floorNode;
     }
-    if ((bits & 2) && probe.ceilY < *(f32 *) ((u8 *) obj + 0xF0) && best < probe.ceilY) {
+    if ((bits & 2) && probe.ceilY < obj->unkEC.y && best < probe.ceilY) {
         best = probe.ceilY;
         code = 1;
         hit = probe.ceilNode;
     }
-    if ((bits & 4) && probe.platformY < *(f32 *) ((u8 *) obj + 0xF0) && best < probe.platformY) {
+    if ((bits & 4) && probe.platformY < obj->unkEC.y && best < probe.platformY) {
         best = probe.platformY;
         code = 2;
     }
@@ -890,7 +890,7 @@ s32 FindGroundHeightWithOctree(void *actor, void *obj, f32 *heightOut, Actor **h
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/game/FindGroundHeight.s / the retail DOL directly).
  */
-s32 FindGroundHeight(void *actor, void *obj, void **hitOut) {
+s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
     Actor *self = actor;
     GroundProbe probe;
     f32 best = lbl_8029CAE0;
@@ -925,7 +925,7 @@ s32 FindGroundHeight(void *actor, void *obj, void **hitOut) {
         }
     }
 
-    node = fn_800B6FE0(actor, &probe.pos, *(f32 *) ((u8 *) obj + 0x80));
+    node = fn_800B6FE0(actor, &probe.pos, obj->modelScale);
 
     for (; node != NULL; node = node->resultNext) {
         if (node->flags & ACTOR_FLAG_STEPPABLE) {
@@ -952,7 +952,7 @@ s32 FindGroundHeight(void *actor, void *obj, void **hitOut) {
     }
 
     if (bits & 2) {
-        if (*(f32 *) ((u8 *) obj + 0xf0) >= probe.ceilY) {
+        if (obj->unkEC.y >= probe.ceilY) {
             return 1;
         }
     }
@@ -1228,7 +1228,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/game/fn_8001267C.s / the retail DOL directly).
  */
-s32 fn_8001267C(void *actor, void *obj, s32 kind, Vec *pos, void **hitOut) {
+s32 fn_8001267C(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
     u8 *track = *(u8 **) ((u8 *) obj + 0x110);
     u16 cursor = *(u16 *) (track + 0x7e);
     u16 count = *(u16 *) (track + 0x80);
@@ -1298,10 +1298,10 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, Vec *pos, void **hitOut) {
                 }
 
                 pos->x = probe.pos.x;
-                pos->y = probe.floorY - *(f32 *) ((u8 *) obj + 0x80);
+                pos->y = probe.floorY - obj->modelScale;
                 pos->z = probe.pos.z;
 
-                if (!(vec.y - probe.floorY <= *(f32 *) ((u8 *) obj + 0x80))) {
+                if (!(vec.y - probe.floorY <= obj->modelScale)) {
                     continue;
                 }
 
@@ -1313,7 +1313,7 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, Vec *pos, void **hitOut) {
                 }
 
                 pos->x = probe.pos.x;
-                pos->y = probe.ceilY - *(f32 *) ((u8 *) obj + 0x80);
+                pos->y = probe.ceilY - obj->modelScale;
                 pos->z = probe.pos.z;
 
                 if (probe.node->flags & 0x800) {
@@ -1390,7 +1390,7 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, Vec *pos, void **hitOut) {
  * game/Actor.h's own `Actor`, whose own layout has no
  * `+0x74` field).
  */
-void AbandonGroundMovement(Actor *actor, void *obj) {
+void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
     u8 *objb = (u8 *) obj;
 
     g_levelData->flags &= ~0x04000000;
@@ -1423,13 +1423,13 @@ void AbandonGroundMovement(Actor *actor, void *obj) {
             return;
         }
 
-        if (*(u32 *) (objb + 0x8) != 0) {
+        if ((u32) obj->unk08 != 0) {
             FireActorMovementEvent(actor, 6);
             return;
         }
 
         {
-            u16 sel2 = *(u16 *) (objb + 0x114) & 0xFF00;
+            u16 sel2 = obj->markerSfx & 0xFF00;
             s32 idx;
 
             switch (sel2) {
@@ -1448,7 +1448,7 @@ void AbandonGroundMovement(Actor *actor, void *obj) {
                 goto sel2_unrecognized;
             }
 
-            if (idx == *(u8 *) (objb + 0x7A)) {
+            if (idx == obj->pose) {
                 FireActorMovementEvent(actor, 6);
                 return;
             }
@@ -1503,7 +1503,7 @@ void AbandonGroundMovement(Actor *actor, void *obj) {
 
                     *(f32 *) (objb + 0x6C) = zero;
                     *(f32 *) (objb + 0x70) = zero;
-                    *(f32 *) (objb + 0x74) = zero;
+                    obj->walkRequest = zero;
                 }
 
                 FireActorMovementEvent(actor, idx);
@@ -1543,7 +1543,7 @@ sel2_unrecognized: {
                 }
 
                 {
-                    f32 weight = lbl_8029CB14 * *(f32 *) (objb + 0x18);
+                    f32 weight = lbl_8029CB14 * obj->scale;
                     register f32 *pa2 = &actor->rot[1].x;
                     register f32 *dst6C = (f32 *) (objb + 0x6C);
                     register f32 *dst74 = (f32 *) (objb + 0x74);
@@ -1626,7 +1626,7 @@ sel2_unrecognized: {
  * tests for 1 first, this compile for 2), plus retail's absolute value is a
  * paired-single ps_abs where fabsf here compiles to an fabs.
  */
-void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal) {
+void *fn_80012BD4(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
     u8 *state = (u8 *) obj;
     Actor *tracked = *(Actor **) (state + 8);
     u8 *entries = *(u8 **) (state + 0x110);
@@ -1641,7 +1641,7 @@ void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal) {
     if (tracked != NULL) {
         if (TestVerticalProbeVsActor(tracked, actor, &pos->x, out, lbl_8029CAE4) != 0) {
             *outNormal = actor->rot[1];
-            pos->y = out[1] + *(f32 *) (state + 0x9C);
+            pos->y = out[1] + obj->rootPos.z;
             return tracked;
         }
         *(Actor **) (state + 8) = NULL;
@@ -1665,7 +1665,7 @@ void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal) {
             }
             break;
         case 2:
-            if (probe.ceilY <= *(f32 *) (state + 0xF0) || probe.ceilY - pos->y < fabsf(best - pos->y)) {
+            if (probe.ceilY <= obj->unkEC.y || probe.ceilY - pos->y < fabsf(best - pos->y)) {
                 best = probe.ceilY;
                 *outNormal = probe.normal;
                 found = probe.node;
@@ -1675,12 +1675,12 @@ void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal) {
         entry += 0x14;
     }
     if (found != NULL) {
-        *(u16 *) (state + 0x114) = 0;
+        obj->markerSfx = 0;
     } else {
-        *(u16 *) (state + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
+        obj->markerSfx = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
     }
     if (best > lbl_8029CAE0) {
-        pos->y = best + *(f32 *) (state + 0x9C);
+        pos->y = best + obj->rootPos.z;
     }
     return found;
 }
@@ -1721,7 +1721,7 @@ void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal) {
  * resulting distance and returns a masked combination of the
  * search-found flag and FindSurfacesAboveAndBelow's own status bits.
  */
-s32 RefineActorGroundY(void *actor, void *obj, f32 *pos, f32 weight) {
+s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 weight) {
     u8 *a = (u8 *) actor;
     u8 *objb = (u8 *) obj;
     void *node = *(void **) (objb + 0x8);
@@ -1770,7 +1770,7 @@ s32 RefineActorGroundY(void *actor, void *obj, f32 *pos, f32 weight) {
         doCode1:
             if (probe.floorY > outDist) {
                 outDist = probe.floorY + weight;
-                *(Actor **) (objb + 0x1C) = probe.floorNode;
+                obj->groundNode = probe.floorNode;
             } else {
                 outDist += weight;
                 flags &= ~3;
@@ -1779,11 +1779,11 @@ s32 RefineActorGroundY(void *actor, void *obj, f32 *pos, f32 weight) {
         case 2:
         doThreshold:
             {
-                f32 threshold = pos[1] + *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
+                f32 threshold = pos[1] + actor->extentMax.y - actor->extentMin.y;
 
                 if (probe.ceilY <= threshold) {
                     outDist = probe.ceilY + weight;
-                    *(Actor **) (objb + 0x1C) = probe.ceilNode;
+                    obj->groundNode = probe.ceilNode;
                 }
             }
             break;
@@ -7184,7 +7184,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
 
         {
             f32 hit[3];
-            s32 result = FindGroundHeightWithOctree(self, obj, hit, NULL);
+            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
 
             if (result == 5) {
                 *(Vec *) (obj + 0x60) = *lbl_8029C088;
@@ -7422,7 +7422,7 @@ fallback:
  * Was missing a whole branch (found via disasm re-check): once
  * `obj->0xb8 >= 0x580` (a THIRD threshold above the `>= 0x50c` one
  * already handled), calls `FireActorMovementEvent(self, 0xc)` then
- * `FindGroundHeightWithOctree(self, obj, &localVec, 0)` - if it returns 5, copies
+ * `FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, &localVec, 0)` - if it returns 5, copies
  * the hit position `*lbl_8029C088` into `obj->0x60`, clears
  * `obj->0x4`, and dispatches event 0x17; if it returns >=0 (but not
  * 5), sets `self->0x3c = localVec[0] + obj->0x9c`. Retail falls
@@ -7486,7 +7486,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
             s32 result;
 
             FireActorMovementEvent((Actor *) self, 0xc);
-            result = FindGroundHeightWithOctree(self, obj, hit, NULL);
+            result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
 
             if (result == 5) {
                 *(Vec *) (obj + 0x60) = *lbl_8029C088;
@@ -7668,7 +7668,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
 
         {
             f32 hit[3];
-            s32 result = FindGroundHeightWithOctree(self, obj, hit, NULL);
+            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
 
             if (result == 5) {
                 *(Vec *) (obj + 0x60) = *lbl_8029C088;
@@ -7716,7 +7716,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 69.07% (fuzzy)
+ * @note Match: 70.26% (fuzzy)
  *
  * Called from game/UpdateCorridorGroundNormalMovementState.c as
  * `fn_80021620(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
@@ -7762,8 +7762,8 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/game/fn_80021620.s / the retail DOL directly).
  */
-s32 fn_80021620(void *actor, void *obj, u16 state114) {
-    MotionSweep *track = *(MotionSweep **) ((u8 *) obj + 0x110);
+s32 fn_80021620(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
+    MotionSweep *track = obj->sweep;
 
     {
         u8 *lvl = (u8 *) g_levelData + (g_levelData->activePlayer) * 0xa0 + 0x14;
@@ -7772,7 +7772,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
             *(u8 *) (lvl + 0x67) = 3;
 
             if (*(void **) ((u8 *) obj + 0x118) != NULL) {
-                void *ctx = *(void **) ((u8 *) obj + 0xd0);
+                void *ctx = obj->link;
                 void *chain = *(void **) ((u8 *) ctx + 4);
                 void *entry = *(void **) ((u8 *) chain + 8);
                 u16 texId = *(u16 *) ((u8 *) entry + 0x2e);
@@ -7780,7 +7780,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
 
                 if (slot != NULL && *(u8 *) ((u8 *) slot + 0x1e) != 0) {
                     void *field = *(void **) ((u8 *) obj + 0x118);
-                    u16 sum = *(u8 *) ((u8 *) field + 0x27) + *(u16 *) ((u8 *) obj + 0xe0);
+                    u16 sum = *(u8 *) ((u8 *) field + 0x27) + obj->unkE0;
                     void *dst = *(void **) ((u8 *) slot + 0x20);
                     *(u16 *) ((u8 *) dst + 8) = sum;
                 }
@@ -7799,8 +7799,8 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         }
     }
 
-    (*(u8 *) ((u8 *) obj + 0x44))++;
-    if (*(u8 *) ((u8 *) obj + 0x44) >= *(u8 *) ((u8 *) obj + 0x45)) {
+    (obj->poseRepeats)++;
+    if (obj->poseRepeats >= *(u8 *) ((u8 *) obj + 0x45)) {
         return 0;
     }
 
@@ -7816,8 +7816,8 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
     case 0x200:
         return 0;
     case 0x100:
-        (*(u8 *) ((u8 *) obj + 0x44))++;
-        if (*(u8 *) ((u8 *) obj + 0x44) >= *(u8 *) ((u8 *) obj + 0x45)) {
+        (obj->poseRepeats)++;
+        if (obj->poseRepeats >= *(u8 *) ((u8 *) obj + 0x45)) {
             return 0;
         }
         break;
@@ -7827,7 +7827,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         return 0;
     case 0xa00:
     case 0x800:
-        if (*(u8 *) ((u8 *) obj + 0x44) != 1) {
+        if (obj->poseRepeats != 1) {
             return 0;
         }
         break;
@@ -7838,7 +7838,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         break;
     }
 
-    track->origin = *(Vec *) ((u8 *) actor + 0x38);
+    track->origin = actor->pos;
 
     if (g_levelData->flags & 1) {
         track->speed = track->speed * lbl_8029CB1C;
@@ -7853,7 +7853,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
 
     track->unk7E = 0;
     track->sideAccel = lbl_8029CAD4;
-    track->anchor = *(Vec *) ((u8 *) obj + 0xf8);
+    track->anchor = obj->unkF8;
 
     if (SimulateProjectileLanding(track, &track->landing, 0) != 0) {
         u16 count = track->pathCount;
@@ -7871,7 +7871,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         delta[2] = last[2] - first[2];
         dist = ComputeXZDistance(delta);
 
-        seg = &lbl_80168EE0[*(u16 *) ((u8 *) obj + 0x78)];
+        seg = &lbl_80168EE0[obj->modelKind];
         if (dist <= seg->unk08) {
             return 0;
         }
@@ -7893,7 +7893,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
                     delta[2] = elemPos[2] - first[2];
                     dist = ComputeXZDistance(delta);
 
-                    seg = &lbl_80168EE0[*(u16 *) ((u8 *) obj + 0x78)];
+                    seg = &lbl_80168EE0[obj->modelKind];
                     if (dist <= seg->unk08) {
                         return 0;
                     }
@@ -7903,7 +7903,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
     }
 
     {
-        s32 code = (*(u16 *) ((u8 *) obj + 0x78) == 7) ? 0x14b : 0x14a;
+        s32 code = (obj->modelKind == 7) ? 0x14b : 0x14a;
         PlaySfxAtPositionB(code, (u8 *) actor + 0x38, lbl_8029CB0C);
     }
 

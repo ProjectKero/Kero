@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80021620(void *actor, void *obj, u16 state114);
+struct Actor;
+struct RenderSlotExtraData;
+
+s32 fn_80021620(struct Actor *actor, struct RenderSlotExtraData *obj, u16 state114);
 
 #endif

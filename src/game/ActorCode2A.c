@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/RenderSlotExtraData.h"
 #include "game/Actor.h"
 #include "game/ActorCode2AExtraData.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
@@ -60,11 +61,11 @@ void TickActorCode2A(Scene *scene, Actor *actor) {
     }
     case 2: {
         Actor *caught = extra->caught;
-        u8 *caughtExtra = (u8 *) caught->extraData;
+        RenderSlotExtraData *caughtExtra = caught->extraData;
 
-        *(f32 *) (caughtExtra + 0xB4) = 0.0f;
-        *(f32 *) (caughtExtra + 0xB0) = 0.0f;
-        *(f32 *) (caughtExtra + 0xAC) = 0.0f;
+        caughtExtra->velocity.z = 0.0f;
+        caughtExtra->velocity.y = 0.0f;
+        caughtExtra->velocity.x = 0.0f;
         if (extra->flags & 2) {
             HitComboTarget(lbl_8029C0EC, extra->caught, &extra->caught->pos);
         }

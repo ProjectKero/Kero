@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
+struct Actor;
+struct RenderSlotExtraData;
+
 /* Confirmed 4-arg via the function's own ground-truth disasm prologue
  * (only r3/r4/r5/f1 ever read): (actor, obj, pos, weight). `pos` is a
  * real 3-float Vec forwarded verbatim into TestVerticalProbeVsActor
@@ -18,6 +21,6 @@
  * never actually disasm-verified against this function's real prologue -
  * left untouched, out of this pass's scope (their own call sites, not
  * this function, would need re-deriving to fix). */
-s32 RefineActorGroundY(void *actor, void *obj, f32 *pos, f32 weight);
+s32 RefineActorGroundY(struct Actor *actor, struct RenderSlotExtraData *obj, f32 *pos, f32 weight);
 
 #endif
