@@ -86,6 +86,14 @@
 #include "game/StereoMonoModeThunk.h"
 #include "game/MathConstants.h"
 
+/* The save picker's fades: in from black (InitSaveSlotSelectState) and out
+ * to black (WaitAndFadeSaveSlotSelectTransition). File-scope constants:
+ * retail pools them ahead of the unit's strings, in this order. */
+const Color4f kSaveSlotSelectFadeInColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
+const Color4f kSaveSlotSelectFadeInColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
+const Color4f kSaveSlotSelectFadeOutColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
+const Color4f kSaveSlotSelectFadeOutColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
+
 
 extern FontAtlasContext *g_activeFontAtlas;
 
@@ -1631,8 +1639,11 @@ s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad
     s32 nextState;
 
     if (state->subStep == 0) {
-        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 0.0f}};
-        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
+
+        colorStart.c = kSaveSlotSelectFadeOutColorStart;
+        colorEnd.c = kSaveSlotSelectFadeOutColorEnd;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
@@ -2096,8 +2107,11 @@ void InitSaveSlotSelectState(void) {
     }
 
     {
-        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
-        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
+
+        colorStart.c = kSaveSlotSelectFadeInColorStart;
+        colorEnd.c = kSaveSlotSelectFadeInColorEnd;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }

@@ -113,6 +113,14 @@ typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, 
 #include "main.h"
 #include "game/SaveScreen.h"
 
+/* The save screen's fades: in from black on entry and out to black on exit.
+ * File-scope constants: retail pools them ahead of the unit's strings, in
+ * this order. */
+const Color4f kSaveScreenFadeInColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
+const Color4f kSaveScreenFadeInColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
+const Color4f kSaveScreenFadeColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
+const Color4f kSaveScreenFadeColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
+
 
 /* The banner and icon images InitSaveScreenState copies into the save file. */
 u8 g_saveBannerIcons[0x3800] = {
@@ -2055,8 +2063,11 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
     ActorEventRecordManager *events = g_scene->eventRecords;
 
     if (state->subStep == 0) {
-        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 0.0f}};
-        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
+
+        colorStart.c = kSaveScreenFadeColorStart;
+        colorEnd.c = kSaveScreenFadeColorEnd;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
@@ -2553,8 +2564,11 @@ void InitSaveScreenState(void) {
     }
 
     {
-        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
-        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
+
+        colorStart.c = kSaveScreenFadeInColorStart;
+        colorEnd.c = kSaveScreenFadeInColorEnd;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
