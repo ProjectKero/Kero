@@ -56,7 +56,6 @@
 
 
 /* An all-zero direction: the emitter faces nowhere. */
-extern const SND_FVECTOR lbl_8014CC20;
 
 
 /* The header of an ambient track's sound data: the byte offsets of the
@@ -156,7 +155,7 @@ SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 m
     SND_FVECTOR position;
     SND_FVECTOR direction;
 
-    direction = lbl_8014CC20;
+    direction = g_paraEmitterSfxDir;
     position.x = pos->x;
     position.y = -pos->y;
     position.z = pos->z;

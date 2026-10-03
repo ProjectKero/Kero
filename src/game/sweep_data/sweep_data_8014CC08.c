@@ -11,8 +11,9 @@ SND_FVECTOR g_positionSfxDir = {0.0f, 0.0f, 0.0f};
 
 SND_FVECTOR g_emitterSfxDir = {0.0f, 0.0f, 0.0f};
 
-char lbl_8014CC20[16] = 
-    "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+SND_FVECTOR g_paraEmitterSfxDir = {0.0f, 0.0f, 0.0f};
+
+u32 lbl_8014CC2C = 0;
 
 char kScooterBcNameIt[12] = 
     "#1  Scooter\000";
