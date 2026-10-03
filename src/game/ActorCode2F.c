@@ -70,7 +70,7 @@
  * @note Match: 100% (TRUE)
  */
 s32 HitActorCode2F(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *targetExtra = *(u8 **) ((u8 *) target + 0x74);
+    u8 *targetExtra = target->extraData;
     void *linkedNode = *(void **) (targetExtra + 0x1c);
     u8 *linkedExtra = *(u8 **) ((u8 *) linkedNode + 0x74);
 
@@ -79,7 +79,7 @@ s32 HitActorCode2F(Actor *target, Actor *mover, Vec *moverPos) {
     }
 
     if (linkedExtra[0x25] == 0) {
-        u8 *moverExtra = *(u8 **) ((u8 *) mover + 0x74);
+        u8 *moverExtra = mover->extraData;
 
         if (!(*(u32 *) moverExtra & 0x80)) {
             Actor *other;

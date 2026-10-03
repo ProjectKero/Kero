@@ -4216,7 +4216,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 89.85% (fuzzy)
+ * @note Match: 89.89% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -4291,13 +4291,13 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             return -1;
         }
         M2C_FIELD(arg0, s32 *, 8) = 0;
-        if (M2C_FIELD(arg0, s32 *, 4) & 0x10400000) {
+        if (arg0->flags & 0x10400000) {
             PlayerState *slotRec;
 
             SetScaleRecordType(M2C_FIELD(arg0, ScaleRecord **, 0x85F4), 0, 0);
             M2C_FIELD(arg0, s8 *, 0x778) = 6;
             M2C_FIELD(arg0, f32 *, 0x8604) = (f32) 0.0f;
-            if (M2C_FIELD(arg0, s32 *, 4) & 0x20) {
+            if (arg0->flags & 0x20) {
                 Actor *dst = lv->playerStates[lv->activePlayer].frog;
 
                 dst->pos = M2C_FIELD(arg0, Vec *, 0x780);
@@ -4306,11 +4306,11 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 dst->rot[2] = M2C_FIELD(arg0, Vec *, 0x7A4);
             }
             AimPlayerAtTarget(arg0, arg0->activePlayer);
-            if (!(M2C_FIELD(arg0, s32 *, 4) & 0x400000)) {
+            if (!(arg0->flags & 0x400000)) {
                 M2C_FIELD(arg0, u8 *, 0xF) = (u8) (M2C_FIELD(arg0, u8 *, 0xF) + 1);
                 lv->activePlayer = PickNextUnfinishedPlayer(ctx);
             }
-            M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xED9FC11F);
+            arg0->flags &= 0xED9FC11F;
             if ((u8) M2C_FIELD(arg0, u8 *, 0x77A) != 0) {
                 if ((u8) arg0->finishedCount == 0) {
                     M2C_FIELD(arg0, u16 *, 0x2CC) = 0x3E8U;
@@ -4336,7 +4336,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 }
             }
             if ((u8) slotRec->field7E != 0) {
-                M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0x200000);
+                arg0->flags |= 0x200000;
                 slotRec->field7E = 0U;
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
@@ -4427,8 +4427,8 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             }
 
             {
-                s32 flags = M2C_FIELD(arg0, s32 *, 4);
-                M2C_FIELD(arg0, s32 *, 4) = (s32) (flags & 0xBFFFFFFC);
+                s32 flags = (s32) arg0->flags;
+                arg0->flags = (s32) (flags & 0xBFFFFFFC);
                 SetCharacterReaction(rec, 1);
             }
 
@@ -4437,7 +4437,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 Actor *childA = rec2->frog;
                 void *childB = rec2->catapult;
 
-                if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
+                if (!(arg0->flags & 1)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                     SetTargetIdAndFlag(childB, 0);
@@ -4458,10 +4458,10 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 }
 
                 arg0->aimFrom = anim->pos;
-                M2C_FIELD(arg0, f32 *, 0x324) = anim->rot[2].x;
-                M2C_FIELD(arg0, f32 *, 0x328) = 0.0f;
-                M2C_FIELD(arg0, f32 *, 0x32C) = anim->rot[2].z;
-                NormalizeVec3(&M2C_FIELD(arg0, f32 *, 0x324));
+                arg0->aimDir.x = anim->rot[2].x;
+                arg0->aimDir.y = 0.0f;
+                arg0->aimDir.z = anim->rot[2].z;
+                NormalizeVec3(&arg0->aimDir.x);
 
                 /* Real Gekko paired-single scale of 2 Vec2-shaped fields
                  * (0x2E8/0x2EC, 0x2F0/0x2F4) by a scalar derived from
@@ -4490,7 +4490,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * g_throwSpeedScales[rec2->preset.unk27]);
                         {
                             s32 mode = arg0->pendingEvent;
-                            if ((mode == 0xC) || (mode == 4) || (M2C_FIELD(arg0, s32 *, 4) & 0x200000)) {
+                            if ((mode == 0xC) || (mode == 4) || (arg0->flags & 0x200000)) {
                                 M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * 1.3f);
                             }
                         }
@@ -4503,16 +4503,16 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                          * ComputeXZDistance (game/ComputeDistanceHelpers.c) -
                          * hand-transcribed paired-single subtract (m2c
                          * cannot decode ps_sub). */
-                        sp10[0] = M2C_FIELD(arg0, f32 *, 0x318) - M2C_FIELD(arg0, f32 *, 0x2DC);
-                        sp10[1] = M2C_FIELD(arg0, f32 *, 0x31C) - M2C_FIELD(arg0, f32 *, 0x2E0);
-                        sp10[2] = M2C_FIELD(arg0, f32 *, 0x320) - M2C_FIELD(arg0, f32 *, 0x2E4);
-                        sp10[3] = M2C_FIELD(arg0, f32 *, 0x324) - M2C_FIELD(arg0, f32 *, 0x2E8);
+                        sp10[0] = arg0->aimFrom.x - arg0->aimTarget.x;
+                        sp10[1] = arg0->aimFrom.y - arg0->aimTarget.y;
+                        sp10[2] = arg0->aimFrom.z - arg0->aimTarget.z;
+                        sp10[3] = arg0->aimDir.x - M2C_FIELD(arg0, f32 *, 0x2E8);
                         dist = ComputeXZDistance(sp10);
 
                         if (dist < 2.0f) {
-                            M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 1);
+                            arg0->flags |= 1;
                         } else {
-                            M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xFFFFFFFE);
+                            arg0->flags &= 0xFFFFFFFE;
                         }
 
                         for (;;) {
@@ -4521,7 +4521,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                                 f32 dz, cosVal, sinVal, gate;
 
                                 SinCosPoly(&sp8, &spC, -M2C_FIELD(arg0, f32 *, 0x30C));
-                                dz = M2C_FIELD(arg0, f32 *, 0x2E0) - M2C_FIELD(arg0, f32 *, 0x31C);
+                                dz = arg0->aimTarget.y - arg0->aimFrom.y;
                                 cosVal = spC;
                                 sinVal = sp8;
                                 gate = 2.0f * ((cosVal * (dist * sinVal)) - (cosVal * (dz * cosVal)));
@@ -4532,7 +4532,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 
                                     M2C_FIELD(arg0, f32 *, 0x300) = dz2;
 
-                                    if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
+                                    if (!(arg0->flags & 1)) {
                                         if (M2C_FIELD(arg0, f32 *, 0x300) > M2C_FIELD(arg0, f32 *, 0x304)) {
                                             M2C_FIELD(arg0, f32 *, 0x300) = M2C_FIELD(arg0, f32 *, 0x304);
                                         } else {
@@ -4567,12 +4567,12 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                             FreeIndexedElementArray((void *) M2C_FIELD(arg0, u32 *, 0x378));
                             M2C_FIELD(arg0, u32 *, 0x378) = 0U;
                         }
-                        M2C_FIELD(arg0, f32 *, 0x36C) = (f32) M2C_FIELD(arg0, f32 *, 0x2DC);
-                        M2C_FIELD(arg0, f32 *, 0x370) = (f32) (M2C_FIELD(arg0, f32 *, 0x2E0) - 1.0f);
-                        M2C_FIELD(arg0, f32 *, 0x374) = (f32) M2C_FIELD(arg0, f32 *, 0x2E4);
+                        arg0->aimPoint.x = (f32) arg0->aimTarget.x;
+                        arg0->aimPoint.y = (f32) (arg0->aimTarget.y - 1.0f);
+                        arg0->aimPoint.z = (f32) arg0->aimTarget.z;
                         M2C_FIELD(arg0, s32 *, 0x294) = 0;
                         M2C_FIELD(arg0, s8 *, 0x85F2) = 0;
-                        StepSceneViewFrames(newActor, 0x3C, (u8 *) arg0 + 0x10000, M2C_FIELD(arg0, f32 *, 0x2E0));
+                        StepSceneViewFrames(newActor, 0x3C, (u8 *) arg0 + 0x10000, arg0->aimTarget.y);
                         arg0->phaseFrames = (u8) (arg0->phaseFrames + 1);
                     }
                 }
@@ -4580,7 +4580,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
         }
     }
 
-    if ((arg1 == NULL) || ((u8) M2C_FIELD(arg0, u8 *, 1) != 1) || (M2C_FIELD(arg1, s32 *, 8) & 0x100)) {
+    if ((arg1 == NULL) || ((u8) M2C_FIELD(arg0, u8 *, 1) != 1) || ((s32) arg1->trg & 0x100)) {
         return 1;
     }
     return 1;
@@ -5264,15 +5264,15 @@ void FinishChampionLevelLoad(void *ctx_) {
     slot = g_actorTable[7];
     if (slot != NULL) {
         slot->flags |= 0x20000000 | 0x40;
-        *(f32 *) ((u8 *) slot + 0x44) = rotation[0][0];
-        *(f32 *) ((u8 *) slot + 0x48) = rotation[0][1];
-        *(f32 *) ((u8 *) slot + 0x4C) = rotation[0][2];
-        *(f32 *) ((u8 *) slot + 0x50) = rotation[1][0];
-        *(f32 *) ((u8 *) slot + 0x54) = rotation[1][1];
-        *(f32 *) ((u8 *) slot + 0x58) = rotation[1][2];
-        *(f32 *) ((u8 *) slot + 0x5C) = rotation[2][0];
-        *(f32 *) ((u8 *) slot + 0x60) = rotation[2][1];
-        *(f32 *) ((u8 *) slot + 0x64) = rotation[2][2];
+        slot->basisRow0.x = rotation[0][0];
+        slot->basisRow0.y = rotation[0][1];
+        slot->basisRow0.z = rotation[0][2];
+        slot->basisRow1.x = rotation[1][0];
+        slot->basisRow1.y = rotation[1][1];
+        slot->basisRow1.z = rotation[1][2];
+        slot->basisRow2.x = rotation[2][0];
+        slot->basisRow2.y = rotation[2][1];
+        slot->basisRow2.z = rotation[2][2];
         FlagParentGroup(slot);
         *(void **) ((u8 *) slot + 0x78) = (void *) InstallChannel6ScrollMtx;
     }

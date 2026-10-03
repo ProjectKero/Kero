@@ -135,7 +135,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             }
             SetActorExtraDataShortField0x28(mark->trailA, -1);
             mark->phase = 8U;
-            M2C_FIELD(arg1, s32 *, 0x10) = (s32) (M2C_FIELD(arg1, s32 *, 0x10) | 4);
+            arg1->flags |= 4;
             return;
         }
         mark->phase = 0U;
@@ -385,7 +385,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             Vec xzBuf;
             f32 dirNorm;
 
-            M2C_FIELD(arg1, s32 *, 0x10) = (s32) (M2C_FIELD(arg1, s32 *, 0x10) & 0xFFFFFFFB);
+            arg1->flags &= 0xFFFFFFFB;
 
             /* Real delta-into-normalize idiom, same class as the case-0
              * block above: subtract 2 records' 0x38/0x3C/0x40/0x44

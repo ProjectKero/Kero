@@ -454,7 +454,7 @@ void StepTextureKeyframeMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
 }
 
 void AppendColorKeyframe(Actor *arg0, u32 color, f32 duration) {
-    u8 *sub = *(u8 **) ((u8 *) arg0 + 0x74);
+    u8 *sub = arg0->extraData;
     fn_80032D40_Sub *subS = (fn_80032D40_Sub *) sub;
     u8 count;
 
@@ -498,7 +498,7 @@ void ResetActorSubStateAt0x10(Actor *ctx) {
  * clears a byte at +0x50.
  */
 void SetActorModelFlags(Actor *ctx, s32 flags) {
-    u8 *slot = *(u8 **) ((u8 *) ctx + 0x74);
+    u8 *slot = ctx->extraData;
 
     *(u16 *) (slot + 0x56) |= flags;
     if (flags & 1) {

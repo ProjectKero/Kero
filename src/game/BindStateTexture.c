@@ -12,7 +12,7 @@
  * BindTextTexture. Always returns 1.
  */
 BOOL BindStateTexture(Actor *ctx, void *item) {
-    u8 *slot = *(u8 **) ((u8 *) ctx + 0x74);
+    u8 *slot = ctx->extraData;
 
     if (slot[0x28] == 0) {
         BindTextTexture(*(s16 *) (slot + 0xA8));

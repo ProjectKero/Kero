@@ -522,19 +522,19 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
         SinCosPoly(&sp8, &spC, speed * angleMul);
         arg2->dirX = (f32) ((wobbleA * spC) + (wobbleB * sp8));
         arg2->dirZ = (f32) ((wobbleB * spC) - (wobbleA * sp8));
-        M2C_FIELD(level294, f32 *, 0x38) = (f32) ((arg2->dirX * countdown) + M2C_FIELD(arg1, f32 *, 0x38));
-        M2C_FIELD(level294, f32 *, 0x40) = (f32) ((arg2->dirZ * countdown) + M2C_FIELD(arg1, f32 *, 0x40));
+        M2C_FIELD(level294, f32 *, 0x38) = (f32) ((arg2->dirX * countdown) + arg1->pos.x);
+        M2C_FIELD(level294, f32 *, 0x40) = (f32) ((arg2->dirZ * countdown) + arg1->pos.z);
         {
             f32 angleScale = 14.0f * arg2->riseRate;
-            M2C_FIELD(level294, f32 *, 0x3C) = (f32) ((arg2->invDist * (angleScale * countdown)) + M2C_FIELD(arg1, f32 *, 0x3C));
+            M2C_FIELD(level294, f32 *, 0x3C) = (f32) ((arg2->invDist * (angleScale * countdown)) + arg1->pos.y);
         }
         return;
     }
     arg2->unkB8 = 0.0f;
     arg2->dist = 0.0f;
     arg2->unkC8 = 0.0f;
-    M2C_FIELD(arg2, s8 *, 0) = 2;
-    M2C_FIELD(arg2, s8 *, 3) = 2;
+    arg2->state = 2;
+    arg2->mode = 2;
     M2C_FIELD(arg2, s16 *, 0x7E) = 0;
     M2C_FIELD(arg2, s16 *, 0x8E) = 0;
     M2C_FIELD(arg2, s16 *, 0x9E) = 0;

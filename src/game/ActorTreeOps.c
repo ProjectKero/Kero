@@ -535,8 +535,8 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
     RenderSlotExtraData *extraData;
     f32 scale;
 
-    *(s16 *) ((u8 *) ctx + 0x14) = 0;
-    *(s8 *) ((u8 *) ctx + 0x16) = 4;
+    ctx->shapeIndex = 0;
+    ctx->treeState = 4;
     LinkPoolNode(g_scene->poolNodeListHead, ctx);
 
     extraData = (RenderSlotExtraData *) AllocExtraBuffer(ctx, 0x180, 0);

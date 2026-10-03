@@ -58,12 +58,41 @@ def accesses(name, body):
             yield m, t, off
 
 
+INTS = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'int': 4}
+
+
+def replacement(name, by_off, off, t, write):
+    """(text or None, kind, field) for an access of type `t` at `off`.
+
+    SAME: the field's own type. SIGN: a same-size integer (a load keeps a
+    cast, a store needs none). PTR: a pointer access of a void * field.
+    VEC: an f32 access of a Vec field's component. DIFF: anything else,
+    left alone."""
+    f = by_off.get(off)
+    if f and not f[2]:
+        ft = norm(f[1])
+        if ft == t:
+            return '%s->%s' % (name, f[0]), 'SAME', f
+        if ft in INTS and t in INTS and INTS[ft] == INTS[t]:
+            return ('%s->%s' % (name, f[0]) if write else '(%s) %s->%s' % (t, name, f[0])), 'SIGN', f
+        if ft == 'void *' and t.endswith('*'):
+            return '%s->%s' % (name, f[0]), 'PTR', f
+        if ft == 'Vec' and t == 'f32':
+            return '%s->%s.x' % (name, f[0]), 'VEC', f
+        return None, 'DIFF', f
+    for k in (4, 8):
+        g = by_off.get(off - k)
+        if g and not g[2] and norm(g[1]) == 'Vec' and t == 'f32':
+            return '%s->%s.%s' % (name, g[0], 'y' if k == 4 else 'z'), 'VEC', g
+    return None, None, None
+
+
 def main():
     apply = '--apply' in sys.argv
     files = [a for a in sys.argv[1:] if a != '--apply'] or glob.glob('src/game/**/*.c', recursive=True)
     headers = struct_headers()
     cache = {}
-    total = {'SAME': 0, 'DIFF': 0}
+    total = {'SAME': 0, 'SIGN': 0, 'PTR': 0, 'VEC': 0, 'DIFF': 0}
     for p in files:
         raw = open(p, 'rb').read().decode('latin-1')
         crlf = '\r\n' in raw
@@ -88,15 +117,15 @@ def main():
                 by_off = cache[typ]
                 body_start = s.index(body, start)
                 for m, t, off in accesses(name, body):
-                    f = by_off.get(off)
-                    if not f or f[2]:
+                    write = re.match(r'\s*([-+*/|&^]?=(?!=)|\+\+|--)', body[m.end():]) is not None
+                    new, kind, f = replacement(name, by_off, off, t, write)
+                    if not f:
                         continue
-                    kind = 'SAME' if norm(f[1]) == t or (norm(f[1]).endswith('*') and t.endswith('*') and t == 'void *') else 'DIFF'
                     total[kind] += 1
                     line = s.count('\n', 0, body_start + m.start()) + 1
                     print('%s:%d %s %s->%s (%s) via %s' % (p, line, kind, name, f[0], f[1], t))
-                    if apply and kind == 'SAME':
-                        edits.append((body_start + m.start(), body_start + m.end(), '%s->%s' % (name, f[0])))
+                    if apply and new:
+                        edits.append((body_start + m.start(), body_start + m.end(), new))
         if edits:
             for a, b, r in sorted(edits, reverse=True):
                 s = s[:a] + r + s[b:]

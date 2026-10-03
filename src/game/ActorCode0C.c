@@ -340,9 +340,9 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
         case 0: {
             void *rec = M2C_FIELD(st, void **, 8);
             if (g_levelData->player == NULL) {
-                M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(arg1, f32 *, 0x38);
-                M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(arg1, f32 *, 0x3C);
-                M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(arg1, f32 *, 0x40);
+                M2C_FIELD(rec, f32 *, 0x38) = (f32) arg1->pos.x;
+                M2C_FIELD(rec, f32 *, 0x3C) = (f32) arg1->pos.y;
+                M2C_FIELD(rec, f32 *, 0x40) = (f32) arg1->pos.z;
                 {
                     f32 adjusted;
                     if (FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, &adjusted) != 0) {
