@@ -791,6 +791,7 @@ game/CompareLevelTransitionParamRecords.c:
 
 game/PickedActors.c:
 	.text       start:0x800851B8 end:0x800867B0
+	.sdata2     start:0x8029E578 end:0x8029E5D8
 
 game/HitActorCode35.c:
 	.text       start:0x800867B0 end:0x8008699C

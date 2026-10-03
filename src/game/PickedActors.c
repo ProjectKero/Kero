@@ -53,21 +53,6 @@
 #include "game/RenderSlotFlags.h"
 #include "game/FlagParentGroup.h"
 
-extern const f32 lbl_8029E578;
-extern const f32 lbl_8029E580;
-extern const f32 lbl_8029E584;
-extern const f32 lbl_8029E588;
-extern const f32 lbl_8029E594;
-extern const f32 lbl_8029E5A0;
-extern const f32 lbl_8029E5A4;
-extern const f32 lbl_8029E5A8;
-extern const f32 lbl_8029E5AC;
-extern const f32 lbl_8029E5B0;
-extern const f32 lbl_8029E5B4;
-extern const f32 lbl_8029E5B8;
-extern const f32 lbl_8029E5BC;
-extern const f32 lbl_8029E5C0;
-extern const f32 lbl_8029E5C4;
 
 
 /* Real names/values confirmed via direct retail .sdata2 byte reads (same
@@ -76,13 +61,10 @@ extern const f32 lbl_8029E5C4;
  * closes the relocation-name gap against retail's own real symbols with
  * no byte/instruction change - see kero-register-tiebreak's
  * anonymous-vs-named pooled constant note. */
-extern const f32 lbl_8029E57C; /* 4.0f */
 
 
-extern const f32 lbl_8029E58C; /* pi/4 (0.7853981853f) */
 
 
-extern const f32 lbl_8029E590; /* 1024.0f */
 
 
 
@@ -122,16 +104,12 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * note: referencing these instead of literal 1.0f/0.0f/etc. closes the
  * relocation-name gap against retail's own real .sdata2 symbols with no
  * byte/instruction change. */
-extern const f32 lbl_8029E5C8; /* -1.0f */
 
 
-extern const f32 lbl_8029E5CC; /* -0.1f */
 
 
-extern const f32 lbl_8029E5D0; /* pi */
 
 
-extern const f32 lbl_8029E5D4; /* 0.125f */
 
 /**
  * @note Address: 0x800851B8
@@ -248,61 +226,13 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
     DCFlushRange(vertices, shape->firstPrimitive.vertexCount * sizeof(ShapeVertex));
 }
 
-/* Computes 4.0f / sqrtf(2.0f) (a fixed constant, independent of both of
- * this file's own arguments) using the real Gekko paired-single
- * `ps_rsqrte` + 3-round Newton-Raphson refinement idiom - the exact same
- * hardware sequence include/math.h's own `sqrtf()` uses, but inlined
- * directly here (retail's own disasm shows straight-line code with no
- * `x > 0.0f` guard branch at all, i.e. the guard was compile-time-folded
- * away because `x` is a literal constant at this specific call site -
- * `sqrtf()` itself can't reproduce that fold when handed a non-literal
- * extern operand, so this is hand-transcribed directly from disasm
- * instead, same convention as game/Vec3NormalizeH.c/
- * game/ComputeXZInverseDistance.c - m2c can't decode any of this real
- * Gekko paired-single SIMD). */
-static f32 ComputeBoxDiag(void) {
-    register f32 ps_x, ps_guess, ps_coef, ps_num, ps_t;
-    register const f32 *pX = &lbl_8029E578;
-    register const f32 *pCoef = &kRsqrtNRCoeffs;
-    register const f32 *pNum = &lbl_8029E57C;
-    f32 diag;
-    register f32 *pDiag = &diag;
-
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        lfs       ps_x, 0(pX)
-        psq_l     ps_coef, 0(pCoef), 0, 0
-        ps_rsqrte ps_guess, ps_x
-        lfs       ps_num, 0(pNum)
-
-        fmuls     ps_t, ps_guess, ps_guess
-        ps_muls1  ps_guess, ps_guess, ps_coef
-        fnmsubs   ps_t, ps_t, ps_x, ps_coef
-        fmuls     ps_guess, ps_t, ps_guess
-
-        fmuls     ps_t, ps_guess, ps_guess
-        ps_muls1  ps_guess, ps_guess, ps_coef
-        fnmsubs   ps_t, ps_t, ps_x, ps_coef
-        fmuls     ps_guess, ps_t, ps_guess
-
-        fmuls     ps_t, ps_guess, ps_guess
-        ps_muls1  ps_guess, ps_guess, ps_coef
-        fnmsubs   ps_t, ps_t, ps_x, ps_coef
-        fmuls     ps_t, ps_t, ps_guess
-        fmuls     ps_t, ps_t, ps_x
-        fdivs     ps_guess, ps_num, ps_t
-        stfs      ps_guess, 0(pDiag)
-    }
-#endif // clang-format on
-    return diag;
-}
 
  /* 0x10 bytes */
 
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 79.54% (fuzzy)
+ * @note Match: 82.00% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature confirmed via both real argument registers (r3=texId, f1=
@@ -345,24 +275,8 @@ static f32 ComputeBoxDiag(void) {
  *    game/InitActorCollisionShapeAndLevelExitCallback.c caches into
  *    g_ringShapeIndex/g_ringTargetShapeIndex and writes back into `actor->shapeIndex`.
  *
- * NonMatching, 79.54% fuzzy - every struct write/loop bound/constant
- * confirmed via full disasm cross-check (see
- * build/GKREB2/asm/auto_01_800850E0_text.s). The fixed-box sqrt
- * computation is hand-transcribed real Gekko paired-single asm
- * (`ComputeBoxDiag`, m2c can't decode it - see kero_ps_math_asm_blocks
- * memory); getting that block byte-close (plus moving the `fan`/`quad`/
- * `vtx` pointer setup to match retail's own interleaved -O4 scheduling
- * point) already took this from 65.88% to the current 79.54% and closed
- * a real SIZE mismatch (was 1260 bytes, now the exact real 0x4D0/1232).
- * Real residual: retail saves only 7 callee-saved GPRs (r25-r31) where
- * this compile needs 9 (r23-r31) - a genuine register-allocation-
- * pressure tie-break across a function this size, not chased further
- * (the task's own size warranted an honest partial rather than an
- * indefinite chase); one anonymous-vs-named pooled-constant-shaped hit
- * on a `lfd f28, ...@sda21` load is actually MWCC's own synthesized
- * int-to-double bias constant (0x4330000080000000, from the `(f32)(ring
- * + 1)` cast) - not a real fixable C-level literal, see
- * kero-register-tiebreak's own note on this exact byte pattern.
+ * The box half-extent is 4.0f / FastSqrt(2.0f). Residual: retail saves
+ * only 7 callee-saved GPRs (r25-r31) where this compile needs 9 (r23-r31).
  */
 s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     void *raw = Z_Malloc(0x45C);
@@ -384,18 +298,18 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     fan = (FanIndexEntry *) (entry + 0x36c);
     quad = (QuadIndexPair *) (entry + 0x39c);
 
-    diag = ComputeBoxDiag();
+    diag = 4.0f / FastSqrt(2.0f);
 
     *(u8 *) (entry + 0xc) = 0x40;
     *(u8 *) (entry + 0xd) = 1;
     *(u16 *) (entry + 0xe) = 1;
 
     extentMax->x = diag;
-    extentMax->y = lbl_8029E580;
+    extentMax->y = 0.0f;
     extentMax->z = diag;
 
     extentMin->x = -diag;
-    extentMin->y = -diag * lbl_8029E584;
+    extentMin->y = -diag * 0.5f;
     extentMin->z = -diag;
 
     *(f32 *) (entry + 0x1c) = scale;
@@ -418,9 +332,9 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     *(u16 *) (entry + 0x368) = 8;
     *(u16 *) (entry + 0x36a) = 0x18;
 
-    zeroVec->x = lbl_8029E580;
-    zeroVec->y = lbl_8029E580;
-    zeroVec->z = lbl_8029E580;
+    zeroVec->x = 0.0f;
+    zeroVec->y = 0.0f;
+    zeroVec->z = 0.0f;
 
     *(u16 *) (entry + 0x66) = 0x200;
     *(u16 *) (entry + 0x64) = 0x200;
@@ -432,23 +346,23 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     vtx = (ShapeVertex *) (entry + 0x68);
 
     for (ring = 0; ring < 4; ring++) {
-        f32 ringFactor = lbl_8029E588 * (f32) (ring + 1);
+        f32 ringFactor = 0.25f * (f32) (ring + 1);
         f32 radius = ringFactor * scale;
 
         for (i = 0; i < 8; i++) {
             f32 s, c;
 
-            SinCosPoly(&s, &c, (f32) i * lbl_8029E58C);
+            SinCosPoly(&s, &c, (f32) i * 0.7853982f);
 
             vtx->pos.x = c * radius;
-            vtx->pos.y = lbl_8029E580;
+            vtx->pos.y = 0.0f;
             vtx->pos.z = s * radius;
             vtx->normal.x = 0;
             vtx->normal.y = 0x4000;
             vtx->normal.z = 0;
             vtx->pad12 = 0;
-            vtx->u = (s16) (lbl_8029E590 * ((c * ringFactor) + lbl_8029E594) * lbl_8029E584);
-            vtx->v = (s16) (lbl_8029E590 * ((s * ringFactor) + lbl_8029E594) * lbl_8029E584);
+            vtx->u = (s16) (1024.0f * ((c * ringFactor) + 1.0f) * 0.5f);
+            vtx->v = (s16) (1024.0f * ((s * ringFactor) + 1.0f) * 0.5f);
             vtx++;
         }
     }
@@ -529,21 +443,21 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
     ShapeVertex *points = shape->firstPrimitive.vertices;
     ShapeVertex *vertex;
     SpiderwebExtraData *extra = actor->extraData;
-    f32 bestDist = lbl_8029E5A0;
+    f32 bestDist = 3.4028235e+38f;
     Vec delta;
     Vec point;
     f32 dist;
     s32 i;
 
     SubVec(&delta, pos, &actor->pos);
-    delta.y = lbl_8029E580;
+    delta.y = 0.0f;
     if (extra->radius < ComputeDistance3D(&delta.x)) {
         return -1;
     }
     vertex = points;
     for (i = 0; i < shape->firstPrimitive.vertexCount - 8; vertex++, i++) {
         point.x = vertex->pos.x;
-        point.y = lbl_8029E580;
+        point.y = 0.0f;
         point.z = vertex->pos.z;
         ScaleVec(&point, &point, extra->radius);
         dist = SquareDistVec(&point, &delta);
@@ -582,25 +496,25 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     spoke = FindNearestShapePoint(target, moverPos);
     if (spoke >= 0) {
         web = target->extraData;
-        web->idleTimer = lbl_8029E580;
+        web->idleTimer = 0.0f;
         FireActorMovementEvent(mover, 8);
         web->holder = mover;
         moverExtra->markerTime = 0;
-        web->timer = lbl_8029E580;
+        web->timer = 0.0f;
         web->spoke = spoke;
         web->mass = moverExtra->scale;
-        web->depth = lbl_8029E5A4;
+        web->depth = -0.5f;
         web->state = SPIDERWEB_PRESSING;
         SubVec(&delta, &moverExtra->unkEC, &web->holder->pos);
-        web->holderDistance = lbl_8029E5A8 * ComputeDistance3D(&delta.x);
+        web->holderDistance = 30.0f * ComputeDistance3D(&delta.x);
         if (target->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, target->eventIndex, target, 1);
         }
         course = g_levelData->courseIndex;
         if (course == 0x14 || (u32) (course - 0x15) <= 1 || course == 0x17) {
-            PlaySfxAtPositionB(0xE4, &mover->pos, lbl_8029E5AC);
+            PlaySfxAtPositionB(0xE4, &mover->pos, 20.0f);
         } else {
-            PlaySfxAtPositionB(0x16D, &mover->pos, lbl_8029E5AC);
+            PlaySfxAtPositionB(0x16D, &mover->pos, 20.0f);
         }
         if (g_currentSpiderweb != NULL) {
             SpiderwebExtraData *previous = g_currentSpiderweb->extraData;
@@ -621,7 +535,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80085D84
  * @note Size: 0x29C
- * @note Match: 99.22% (fuzzy)
+ * @note Match: 99.46% (fuzzy)
  *
  * Per-frame update of a spiderweb: while pressing, the frog sinks along a
  * cosine until the press time is up, then the web rebounds
@@ -640,8 +554,8 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
         Actor *holder = web->holder;
 
         web->timer = web->timer + scene->frameDt;
-        if (web->timer >= lbl_8029E5B0) {
-            web->timer = lbl_8029E580;
+        if (web->timer >= 0.8f) {
+            web->timer = 0.0f;
             web->amplitude = web->depth;
             web->state = SPIDERWEB_REBOUND;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -649,7 +563,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
             }
         } else {
             SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->param2].shape, web->spoke,
-                                   web->depth * CosPoly(web->timer / lbl_8029E5B0));
+                                   web->depth * CosPoly(web->timer / 0.8f));
             holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
         }
         break;
@@ -672,7 +586,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
             RenderSlotExtraData *pickedExtra = picked->extraData;
 
             AdvanceAnimTimerAndEvaluate(picked, scene->frameDt);
-            if (fabsf(pickedExtra->rootDelta.y) > lbl_8029E5B4) {
+            if (fabsf(pickedExtra->rootDelta.y) > 1e-07f) {
                 Vec moved;
 
                 ScaleAddVec(&moved, &picked->rot[2], pickedExtra->rootDelta.y, &picked->pos);
@@ -716,10 +630,10 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
 
     web->timer = web->timer + scene->frameDt;
     holder = web->holder;
-    remaining = lbl_8029E5B8 - web->timer;
-    if (remaining <= lbl_8029E580) {
-        web->timer = lbl_8029E580;
-        web->amplitude = lbl_8029E580;
+    remaining = 6.0f - web->timer;
+    if (remaining <= 0.0f) {
+        web->timer = 0.0f;
+        web->amplitude = 0.0f;
         web->state = SPIDERWEB_DONE;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
@@ -734,47 +648,47 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
         }
         return 1;
     }
-    remaining = remaining / lbl_8029E5B8;
-    amplitude = web->amplitude * CosPoly(web->timer * FastSqrt(lbl_8029E5AC / web->mass)) * remaining;
+    remaining = remaining / 6.0f;
+    amplitude = web->amplitude * CosPoly(web->timer * FastSqrt(20.0f / web->mass)) * remaining;
     SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->param2].shape, web->spoke, amplitude);
     if (holder != NULL) {
         holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
     } else if (!(actor->flags & 4)) {
         web->idleTimer = web->idleTimer + scene->frameDt;
-        if (web->idleTimer >= lbl_8029E584) {
+        if (web->idleTimer >= 0.5f) {
             actor->flags |= 4;
         }
     }
-    if (amplitude > lbl_8029E580 && holder != NULL) {
+    if (amplitude > 0.0f && holder != NULL) {
         RenderSlotExtraData *holderExtra = holder->extraData;
         MotionSweep *part = holderExtra->sweep;
         f32 angle;
         f32 speed;
 
-        part->sideAccel = lbl_8029E580;
+        part->sideAccel = 0.0f;
         part->anchor = holderExtra->unkF8;
         NormalizeVec3(&part->anchor);
         angle = part->angle;
-        if (angle >= lbl_8029E5BC) {
-            angle = lbl_8029E5C0;
-            speed = CalcProjectileSpeed(lbl_8029E578 * web->radius, angle, web->mass);
+        if (angle >= -1e-07f) {
+            angle = -1.0471976f;
+            speed = CalcProjectileSpeed(2.0f * web->radius, angle, web->mass);
         } else {
             f32 projected;
 
-            if (angle < lbl_8029E5C4) {
-                angle = lbl_8029E5C4;
+            if (angle < -1.308997f) {
+                angle = -1.308997f;
             }
             speed = web->launchPower * g_levelData->shot.power;
-            projected = CalcProjectileSpeed(lbl_8029E578 * web->radius, angle, web->mass);
+            projected = CalcProjectileSpeed(2.0f * web->radius, angle, web->mass);
             if (speed < projected) {
                 speed = projected;
             }
         }
         course = g_levelData->courseIndex;
         if (course == 0x14 || (u32) (course - 0x15) <= 1 || course == 0x17) {
-            PlaySfxAtPositionB(0xE5, &actor->pos, lbl_8029E5AC);
+            PlaySfxAtPositionB(0xE5, &actor->pos, 20.0f);
         } else {
-            PlaySfxAtPositionB(0x16E, &actor->pos, lbl_8029E5AC);
+            PlaySfxAtPositionB(0x16E, &actor->pos, 20.0f);
         }
         ResetWalkerForLaunch(holder, 0, speed, angle);
         web->holder = NULL;
@@ -921,7 +835,7 @@ s32 ResetPickedActorsSettled(void) {
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 99.30% (fuzzy)
  *
  * Real signature (see
  * include/game/InitActorCollisionShapeAndLevelExitCallback.h and the
@@ -975,15 +889,11 @@ s32 ResetPickedActorsSettled(void) {
  * confirmed independently here via its 2 real argument registers (r3/f1) and
  * its result register (r3), matches exactly.
  *
- * Every named pooled float constant (lbl_8029E594/580/5C8/5CC/588/5D0/5D4) is
- * a real `.sdata2` global (extern const, per the register-tiebreak skill's
- * anonymous-vs-named pooled constant note) rather than a bare literal. A
- * `cached` local reloads g_ringShapeIndex only on the recompute path (retail's
- * own skip-branch reuses the pre-comparison register instead of re-loading),
- * and a separate named `piStoredB` temp computes `pi * storedB` with `pi` as
- * the LEFT multiply operand - both the temp's existence and its exact operand
- * order are necessary for retail's register choice/operand-order in the
- * fmuls/fmadds chain.
+ * A `cached` local reloads g_ringShapeIndex only on the recompute path
+ * (retail's skip-branch reuses the pre-comparison register). The last store
+ * scales `pi * storedB` by 0.125f in its own statement: retail pools pi
+ * ahead of 0.125f, which a single expression doesn't reproduce. Residual:
+ * register numbering in that fmuls/fmadds chain.
  */
 void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     Actor *node = (Actor *) actor;
@@ -1005,22 +915,22 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
         s32 cached = g_ringShapeIndex;
 
         if (cached == -1) {
-            g_ringShapeIndex = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, lbl_8029E594);
-            g_ringTargetShapeIndex = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, lbl_8029E594);
+            g_ringShapeIndex = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, 1.0f);
+            g_ringTargetShapeIndex = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, 1.0f);
             cached = g_ringShapeIndex;
         }
 
         node->shapeIndex = cached;
     }
 
-    node->extentMax.x = lbl_8029E594;
-    node->extentMax.y = lbl_8029E580;
-    node->extentMax.z = lbl_8029E594;
-    node->extentMin.x = lbl_8029E5C8;
-    node->extentMin.y = lbl_8029E5CC;
-    node->extentMin.z = lbl_8029E5C8;
+    node->extentMax.x = 1.0f;
+    node->extentMax.y = 0.0f;
+    node->extentMax.z = 1.0f;
+    node->extentMin.x = -1.0f;
+    node->extentMin.y = -0.1f;
+    node->extentMin.z = -1.0f;
 
-    if (lbl_8029E594 != b) {
+    if (1.0f != b) {
         node->scale.x = b;
         node->scale.y = b;
         node->scale.z = b;
@@ -1032,7 +942,9 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
 
     {
         f32 storedB = *(f32 *) ((u8 *) extra + 0x28);
-        f32 piStoredB = lbl_8029E5D0 * storedB;
-        *(f32 *) ((u8 *) extra + 0x38) = storedB * lbl_8029E588 + piStoredB * lbl_8029E5D4;
+        f32 eighthTurn = 3.1415927f * storedB;
+
+        eighthTurn *= 0.125f;
+        *(f32 *) ((u8 *) extra + 0x38) = storedB * 0.25f + eighthTurn;
     }
 }
