@@ -507,7 +507,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
- * @note Match: 84.68% (fuzzy)
+ * @note Match: 87.23% (fuzzy)
  *
  * The Picwick screen's (game state 4, see GAME_STATE_PICWICK in
  * include/game/GameState.h - the hub-world companion character
@@ -992,10 +992,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 rate = 0.4f;
                     saveSlot->stockedItems[cursor] = next;
                     cursor += 1;
-                    x->target = (f32) g_picwickLayout.stock[cursor + 1].x;
-                    x->current = (f32) g_picwickLayout.stock[cursor + 1].x;
-                    y->target = (f32) g_picwickLayout.stock[cursor + 1].y;
-                    y->current = (f32) g_picwickLayout.stock[cursor + 1].y;
+                    x->current = x->target = (f32) g_picwickLayout.stock[cursor + 1].x;
+                    y->current = y->target = (f32) g_picwickLayout.stock[cursor + 1].y;
                     x->target = (f32) g_picwickLayout.stock[cursor].x;
                     x->rate = rate;
                     y->target = (f32) g_picwickLayout.stock[cursor].y;
@@ -1005,10 +1003,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (saveSlot->itemCounts[pickedIdx] != 0) {
                     f32 rate = 0.4f;
                     state->stockMarkers[cursor] = (s8) (pickedIdx + 1);
-                    state->stockX[cursor].target = (f32) g_picwickLayout.stock[cursor].x;
-                    state->stockX[cursor].current = (f32) g_picwickLayout.stock[cursor].x;
-                    state->stockY[cursor].target = (f32) g_picwickLayout.stock[cursor].y;
-                    state->stockY[cursor].current = (f32) g_picwickLayout.stock[cursor].y;
+                    state->stockX[cursor].current = state->stockX[cursor].target = (f32) g_picwickLayout.stock[cursor].x;
+                    state->stockY[cursor].current = state->stockY[cursor].target = (f32) g_picwickLayout.stock[cursor].y;
                     state->stockX[cursor].target = (f32) g_picwickLayout.items[pickedIdx].x;
                     state->stockX[cursor].rate = rate;
                     state->stockY[cursor].target = (f32) g_picwickLayout.items[pickedIdx].y;
@@ -1016,10 +1012,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 } else {
                     f32 rate = 0.4f;
                     state->stockMarkers[cursor] = 0;
-                    state->itemX[pickedIdx].target = (f32) g_picwickLayout.stock[cursor].x;
-                    state->itemX[pickedIdx].current = (f32) g_picwickLayout.stock[cursor].x;
-                    state->itemY[pickedIdx].target = (f32) g_picwickLayout.stock[cursor].y;
-                    state->itemY[pickedIdx].current = (f32) g_picwickLayout.stock[cursor].y;
+                    state->itemX[pickedIdx].current = state->itemX[pickedIdx].target = (f32) g_picwickLayout.stock[cursor].x;
+                    state->itemY[pickedIdx].current = state->itemY[pickedIdx].target = (f32) g_picwickLayout.stock[cursor].y;
                     state->itemX[pickedIdx].target = (f32) g_picwickLayout.items[pickedIdx].x;
                     state->itemX[pickedIdx].rate = rate;
                     state->itemY[pickedIdx].target = (f32) g_picwickLayout.items[pickedIdx].y;
@@ -1180,10 +1174,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 rate = 0.4f;
                     saveSlot->stockedItems[state->stockCount] = idx + 1;
                     saveSlot->itemCounts[idx] = (u8) (saveSlot->itemCounts[idx] - 1);
-                    state->stockX[state->stockCount].target = (f32) x;
-                    state->stockX[state->stockCount].current = (f32) x;
-                    state->stockY[state->stockCount].target = (f32) y;
-                    state->stockY[state->stockCount].current = (f32) y;
+                    state->stockX[state->stockCount].current = state->stockX[state->stockCount].target = (f32) x;
+                    state->stockY[state->stockCount].current = state->stockY[state->stockCount].target = (f32) y;
                     state->stockX[state->stockCount].target = (f32) g_picwickLayout.items[state->stockCount].x;
                     state->stockX[state->stockCount].rate = rate;
                     state->stockY[state->stockCount].target = (f32) g_picwickLayout.items[state->stockCount].y;
@@ -1335,10 +1327,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         f32 rate = 0.4f;
                         saveSlot->partyFrogs[anchor] = next;
                         anchor += 1;
-                        x->target = (f32) g_picwickLayout.party[anchor + 1].x;
-                        x->current = (f32) g_picwickLayout.party[anchor + 1].x;
-                        y->target = (f32) g_picwickLayout.party[anchor + 1].y;
-                        y->current = (f32) g_picwickLayout.party[anchor + 1].y;
+                        x->current = x->target = (f32) g_picwickLayout.party[anchor + 1].x;
+                        y->current = y->target = (f32) g_picwickLayout.party[anchor + 1].y;
                         x->target = (f32) g_picwickLayout.party[anchor].x;
                         x->rate = rate;
                         y->target = (f32) g_picwickLayout.party[anchor].y;
@@ -1366,10 +1356,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         u8 cursor = state->partyCursor;
                         f32 rate = 0.4f;
 
-                        state->frogX[last].target = (f32) g_picwickLayout.party[cursor].x;
-                        state->frogX[last].current = (f32) g_picwickLayout.party[cursor].x;
-                        state->frogY[last].target = (f32) g_picwickLayout.party[cursor].y;
-                        state->frogY[last].current = (f32) g_picwickLayout.party[cursor].y;
+                        state->frogX[last].current = state->frogX[last].target = (f32) g_picwickLayout.party[cursor].x;
+                        state->frogY[last].current = state->frogY[last].target = (f32) g_picwickLayout.party[cursor].y;
                         state->frogX[last].target = (f32) g_picwickLayout.frogs[last].x;
                         state->frogX[last].rate = rate;
                         state->frogY[last].target = (f32) g_picwickLayout.frogs[last].y;
@@ -1505,10 +1493,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
                         saveSlot->partyFrogs[count] = (s8) (idx + 1);
                         saveSlot->frogGrowth[idx] = 0;
-                        state->partyX[count].target = (f32) x;
-                        state->partyX[count].current = (f32) x;
-                        state->partyY[count].target = (f32) y;
-                        state->partyY[count].current = (f32) y;
+                        state->partyX[count].current = state->partyX[count].target = (f32) x;
+                        state->partyY[count].current = state->partyY[count].target = (f32) y;
                         state->partyX[count].target = (f32) g_picwickLayout.party[count].x;
                         state->partyX[count].rate = rate;
                         state->partyY[count].target = (f32) g_picwickLayout.party[count].y;
