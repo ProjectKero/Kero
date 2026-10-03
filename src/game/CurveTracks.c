@@ -57,8 +57,8 @@
  * The cases are in retail's order (1, 4, 2, 5, 3, 6: position and
  * rotation layouts alternating); MWCC lays the switch out in source order.
  *
- * NonMatching: register numbering, and cases 1/3/4/5 still copy through a
- * raw `d` pointer where retail keeps dst in r3.
+ * NonMatching: register numbering, and cases 1/3/4/5 copy through a
+ * separate `d` pointer where retail keeps dst in r3.
  */
 void *fn_80138024(s32 count, s32 kind, void *src) {
     switch (kind) {
