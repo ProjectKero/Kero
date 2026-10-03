@@ -91,7 +91,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 89.68% (fuzzy)
+ * @note Match: 89.81% (fuzzy)
  *
  * The aiming curve's per-frame update (Champion mode's rainbow spline that
  * ends in a target decal where the frog will land): advances the phase
@@ -214,28 +214,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             SetActorExtraDataShortField0x28(mark->trailA, 1);
             SetActorExtraDataShortField0x28(mark->trailB, 1);
 
-            /* Real Gekko paired-single delta subtract into `dst` (m2c
-             * cannot decode ps_sub) - subtracts the 2 source records'
-             * own 0x38/0x3C/0x40/0x44 position fields, hand-transcribed
-             * directly from disasm. */
-            {
-                register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-                register f32 *pA = (f32 *) ((u8 *) actor + 0x38);
-                register f32 *pB = (f32 *) ((u8 *) src2 + 0x38);
-                register f32 *pDst = (f32 *) dst;
-#ifdef __MWERKS__ // clang-format off
-                ASM {
-                    psq_l    ps_a0, 0(pA), 0, 0
-                    psq_l    ps_b0, 0(pB), 0, 0
-                    psq_l    ps_a1, 8(pA), 0, 0
-                    psq_l    ps_b1, 8(pB), 0, 0
-                    ps_sub   ps_a0, ps_a0, ps_b0
-                    ps_sub   ps_a1, ps_a1, ps_b1
-                    psq_st   ps_a0, 0(pDst), 0, 0
-                    psq_st   ps_a1, 8(pDst), 0, 0
-                }
-#endif // clang-format on
-            }
+            SubVec(dst, &actor->pos, &src2->pos);
 
             BuildBasisFromDirection(dst, basis);
             CopyMtx34ToVecRows(src2->rot, basis);

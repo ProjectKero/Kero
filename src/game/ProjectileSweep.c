@@ -84,7 +84,7 @@
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 89.38% (fuzzy)
+ * @note Match: 89.87% (fuzzy)
  *
  * User-confirmed real visual identity (2026-09-06): this draws the rainbow
  * shot-AIMING preview ribbon - visible only while actively aiming a shot,
@@ -178,6 +178,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             register f32 alphaScale; /* 255.0f */
             register f32 tStep; /* 0.005f */
             register f32 zero; /* 0.0f */
+            register Vec *axes = g_unitAxes; /* the cross product below picks axes[1] (Y) by displacement */
 
             /* Real retail statement order (confirmed via disasm/objdiff):
              * the point-array pointer is computed FIRST, then this whole
@@ -273,7 +274,6 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                      * decode it. */
                     Vec delta_scratch; /* real retail spill/reload-broadcast slot for delta.z */
                     register Vec *curv = cur;
-                    register Vec *axisY = &g_unitAxes[1];
                     register Vec *scratch = &delta_scratch;
                     register Vec *perpOut = &perp;
                     register f32 ps0, ps1, ps2, ps3, ps4, ps5;
@@ -283,9 +283,9 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                         psq_l ps3, -0xc(curv), 0, 0
                         psq_l ps1, 0(curv), 0, 0
                         ps_sub ps2, ps2, ps0
-                        lfs ps4, 0x14(axisY)
+                        lfs ps4, 0x14(axes)
                         ps_sub ps3, ps3, ps1
-                        psq_l ps5, 0xc(axisY), 0, 0
+                        psq_l ps5, 0xc(axes), 0, 0
                         psq_st ps2, 8(scratch), 1, 0
                         ps_merge10 ps0, ps3, ps3
                         lfs ps2, 8(scratch)
