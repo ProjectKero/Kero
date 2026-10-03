@@ -1777,7 +1777,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 91.10% (fuzzy)
+ * @note Match: 90.49% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -1916,7 +1916,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 {
                     Mtx44 rotMtx;
                     AxisAngleToMtx44(rotMtx, &axis, angle);
-                    TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
+                    TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
                 }
             }
         }
@@ -1933,7 +1933,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     FireActorMovementEvent(arg0, 0x11);
                 }
 
-                NormalizeVec3Into(self + 0x5c, obj + 0xf8);
+                NormalizeVec3Into(&arg0->rot[2], obj + 0xf8);
                 CrossVec(&g_unitAxes[1], &arg1->unkF8, &arg0->rot[0]);
                 arg0->basisRow1.x = *(f32 *) (&g_unitAxes[1]);
                 arg0->basisRow1.y = g_unitAxes[1].y;
@@ -1964,7 +1964,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
 
     case 1:
-        *(u16 *) (obj + 0x7e) = 0;
+        arg1->markerTime = 0;
         RefineActorGroundY(arg0, arg1, &arg0->pos.x, arg1->rootPos.z);
         break;
 
@@ -1976,7 +1976,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         MotionSweep *track = arg1->sweep;
         u16 cursor = track->pathCursor;
 
-        if (cursor >= *(u32 *) (obj + 0x2c)) {
+        if (cursor >= arg1->moveVelocity.x) {
             arg0->pos = *(Vec *) (obj + 0x20);
             arg1->pose = 8;
             break;
@@ -2004,7 +2004,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 {
                     Mtx44 rotMtx;
                     AxisAngleToMtx44(rotMtx, &axis, angle);
-                    TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
+                    TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
                 }
             }
         }
@@ -2297,7 +2297,6 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  */
 void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
     Vec velAccum;
     f32 scale;
 
@@ -2462,7 +2461,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
                 Mtx44 mtx;
                 RotYToMtx44(mtx, lbl_8029CAD0 * (MTRandomFloat() - lbl_8029CAE8));
-                RotatePoint(obj + 0xf8, obj + 0xf8, mtx);
+                RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
             }
             {
                 MotionSweep *marker = arg1->sweep;
@@ -2609,7 +2608,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         /* Retail tests the absolute value of a constant here, so this jitter never fires. */
         if (fabsf(lbl_8029CB48) > lbl_8029CB08) {
             RotYToMtx44(mtx, lbl_8029CB48 * (MTRandomFloat() - lbl_8029CAE8));
-            RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
+            RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
         }
         if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE4)) {
             AbandonGroundMovement(arg0, arg1);
@@ -2744,7 +2743,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
         /* Retail tests the absolute value of a constant here, so this jitter never fires. */
         if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
             RotYToMtx44(mtx, lbl_8029CAD4 * (MTRandomFloat() - lbl_8029CAE8));
-            RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
+            RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
         }
         if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE4)) {
             AbandonGroundMovement(arg0, arg1);
@@ -2761,7 +2760,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
             }
             if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
                 RotYToMtx44(mtx, lbl_8029CAD4 * (MTRandomFloat() - lbl_8029CAE8));
-                RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
+                RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
             }
             if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAD0 * speed, lbl_8029CAE4)) {
                 AbandonGroundMovement(arg0, arg1);
@@ -2992,8 +2991,6 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
  * while the next node is closer. Both paths end in the shared probe sweep.
  */
 void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
@@ -3037,7 +3034,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
                     sfx = 0x147;
                 }
             }
-            PlaySfxAtPositionB(sfx, self + 0x38, lbl_8029CB0C);
+            PlaySfxAtPositionB(sfx, &arg0->pos, lbl_8029CB0C);
         }
 
         {
@@ -3226,7 +3223,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             arg1->markerSfx = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
             if (arg1->markerSfx == 0x8000) {
                 if (!(g_levelData->flags & 0x20)) {
-                    PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
+                    PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
                     g_levelData->flags |= 0x20;
                 }
                 FireActorMovementEvent(arg0, 6);
@@ -3274,7 +3271,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             {
                 s16 markerIdx = lbl_80169554[GetCoursePlanetIndex()];
                 if (markerIdx >= 0) {
-                    PlaySfxAtPositionB((u16) markerIdx, self + 0x38, 100.0f);
+                    PlaySfxAtPositionB((u16) markerIdx, &arg0->pos, 100.0f);
                 }
             }
 
@@ -3367,7 +3364,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     {
                         s16 markerIdx = lbl_80169554[GetCoursePlanetIndex()];
                         if (markerIdx >= 0) {
-                            PlaySfxAtPositionB((u16) markerIdx, self + 0x38, 100.0f);
+                            PlaySfxAtPositionB((u16) markerIdx, &arg0->pos, 100.0f);
                         }
                     }
 
@@ -3944,7 +3941,6 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
  */
 void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
     u32 flags = arg1->flags;
     s32 atEnd;
     Vec *node;
@@ -4102,7 +4098,7 @@ static inline void ApplyMovementTextureFrame(u8 *obj, u8 *owner) {
 /**
  * @note Address: 0x80018EF0
  * @note Size: 0x2E4
- * @note Match: 95.13% (fuzzy)
+ * @note Match: 95.16% (fuzzy)
  *
  * The ball's state while it rolls along a surface that carries a texture
  * animation. On entry (flag 0x800) it settles onto the node it touches,
@@ -4155,7 +4151,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
             u8 *owner;
 
             slot->preset.unk27 = slot->field70;
-            PlaySfxAtPositionB(0x131 + ((u32) slot->field70 > 3U), self + 0x38, lbl_8029CB0C);
+            PlaySfxAtPositionB(0x131 + ((u32) slot->field70 > 3U), &arg0->pos, lbl_8029CB0C);
             owner = *(u8 **) (obj + 0x118);
             if (owner != NULL) {
                 ApplyMovementTextureFrame(obj, owner);
@@ -4199,7 +4195,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 92.97% (fuzzy)
+ * @note Match: 92.98% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -4382,12 +4378,12 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                                 {
                                     Mtx44 rotMtx;
                                     AxisAngleToMtx44(rotMtx, &axis, angle);
-                                    TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
+                                    TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
                                 }
                             }
                         }
 
-                        PlaySfxAtPositionB(0x14C, self + 0x38, 100.0f);
+                        PlaySfxAtPositionB(0x14C, &arg0->pos, 100.0f);
                     }
                 }
             }
@@ -4617,7 +4613,7 @@ tail:
                 {
                     Mtx44 rotMtx;
                     AxisAngleToMtx44(rotMtx, &axis, angle);
-                    TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
+                    TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
                 }
             }
 
@@ -4680,7 +4676,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             return;
         }
         FireActorMovementEvent(arg0, 0x13);
-        PlaySfxAtPositionB((arg1->modelKind == 4) + 0x152, self + 0x38, 100.0f);
+        PlaySfxAtPositionB((arg1->modelKind == 4) + 0x152, &arg0->pos, 100.0f);
     }
 
     if ((s32) arg1->flags & 0x800) {
@@ -4799,7 +4795,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                 Mtx44 rotMtx;
                 f32 angle = -GetReflectionAngle(dot) * lbl_8029CAF0;
                 AxisAngleToMtx44(rotMtx, &axis, angle);
-                TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
+                TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
             }
         }
     }
@@ -4910,11 +4906,10 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
  */
 void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
 
     if ((s32) arg1->flags & 0x800) {
         arg1->flags &= ~0x800;
-        NormalizeVec3Into(self + 0x5c, &arg1->unkF8.x);
+        NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8.x);
 
         CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
         arg0->basisRow1 = g_unitAxes[1];
@@ -4969,21 +4964,21 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             if (counter > 4U) {
                 g_levelData->flags &= 0xFBFFFFFF;
                 g_levelData->flags |= 0x20;
-                PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
                 FireActorMovementEvent(arg0, 0xE);
             } else {
                 Vec stickDir;
 
-                PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
-                PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
+                PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
+                fn_8004F6A4(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     arg1->unkF8 = stickDir;
                 } else {
                     RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
-                    RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
+                    RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
                 }
             }
 
@@ -5049,7 +5044,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         Mtx44 rotMtx;
                         f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;
                         AxisAngleToMtx44(rotMtx, &axis, angle);
-                        TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
+                        TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
                     }
                 }
             }
@@ -5187,7 +5182,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
     if ((s32) arg1->flags & 0x800) {
         arg1->flags &= ~0x811;
-        NormalizeVec3Into(self + 0x5c, &arg1->unkF8.x);
+        NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8.x);
 
         CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
         arg0->basisRow1 = g_unitAxes[1];
@@ -5201,7 +5196,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         if (!((s32) arg1->flags & 0x10)) {
             arg1->flags |= 0x10;
             fn_8004FA08(arg0);
-            PlaySfxAtPositionB(0x150, self + 0x38, 100.0f);
+            PlaySfxAtPositionB(0x150, &arg0->pos, 100.0f);
         }
     }
 
@@ -5285,21 +5280,21 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                             if (counter > 4U) {
                                 g_levelData->flags &= 0xFBFFFFFF;
                                 g_levelData->flags |= 0x20;
-                                PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
+                                PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
                                 FireActorMovementEvent(arg0, 0xE);
                             } else {
                                 Vec stickDir;
 
-                                PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
-                                PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
+                                PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
+                                PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                                 g_levelData->flags |= 0x04000000;
-                                fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
+                                fn_8004F6A4(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
 
                                 if (GetStickWorldDirection(&stickDir) != 0) {
                                     arg1->unkF8 = stickDir;
                                 } else {
                                     RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
-                                    RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
+                                    RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
                                 }
                             }
 
@@ -5448,7 +5443,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                             Mtx44 rotMtx;
                             f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;
                             AxisAngleToMtx44(rotMtx, &axis, angle);
-                            TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
+                            TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
                         }
                     }
                 }
@@ -5759,7 +5754,7 @@ ledge_search:
                         OctreeNode *boxList = CollectLeavesInBox(actorNode, &sp64, &sp70);
                         if (boxList != NULL) {
                             f32 spC;
-                            u8 *ledge = FindNearestFaceInLeaves(actorNode, boxList, self + 0x38, &spC);
+                            u8 *ledge = FindNearestFaceInLeaves(actorNode, boxList, &arg0->pos, &spC);
                             if (ledge != NULL
                                 && *(f32 *) (ledge + 4) <= lbl_8029CB98
                                 && spC < lbl_8029CAE8) {
@@ -5781,7 +5776,7 @@ ledge_search:
                         Mtx44 mtx;
 
                         RotYToMtx44(mtx, lbl_8029CAD0 * (MTRandomFloat() - lbl_8029CAE8));
-                        RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
+                        RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
                     }
 
                     if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE8)) {
@@ -5975,7 +5970,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 91.14% (fuzzy)
+ * @note Match: 91.64% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -6179,7 +6174,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                 s32 flags3 = (s32) arg1->flags;
                 if (!(flags3 & 0x10)) {
                     arg1->flags = flags3 | 0x10;
-                    PlaySfxAtPositionB((arg1->modelKind == 7) ? 0x149 : 0x148, self + 0x38, 100.0f);
+                    PlaySfxAtPositionB((arg1->modelKind == 7) ? 0x149 : 0x148, &arg0->pos, 100.0f);
                 }
             }
         }
@@ -6235,7 +6230,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             case 0xA00:
             case 0x800:
             case 0x200:
-                PlaySfxAtPositionB(0x14E, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x14E, &arg0->pos, 100.0f);
                 code = -1;
                 break;
             case 0x700:
@@ -6251,11 +6246,11 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             }
 
             if (code == 0 && g_levelData->courseIndex == 0x11) {
-                PlaySfxAtPositionB(0x102, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x102, &arg0->pos, 100.0f);
             } else if (code >= 0) {
                 s16 table = lbl_80169534[code * 5 + GetCoursePlanetIndex()];
                 if (table >= 0) {
-                    PlaySfxAtPositionB((u16) table, self + 0x38, 100.0f);
+                    PlaySfxAtPositionB((u16) table, &arg0->pos, 100.0f);
                 }
             }
 
@@ -6298,9 +6293,9 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 
                 if (sel2 == 0x200 || sel2 == 0x800) {
                     if (arg1->pose == 0x19) {
-                        fn_8004F8B4(self + 0x38, arg0, lbl_8029CB78);
+                        fn_8004F8B4(&arg0->pos, arg0, lbl_8029CB78);
                     } else {
-                        fn_8004F8B4(self + 0x38, arg0, lbl_8029CAE8);
+                        fn_8004F8B4(&arg0->pos, arg0, lbl_8029CAE8);
                     }
                 }
             }
@@ -6473,7 +6468,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 f32 angle = GetReflectionAngle(dot);
                 AxisAngleToMtx44(mtx, &sp170, angle);
             }
-            TransformAndNormalizeVectors(mtx, self + 0x44, self + 0x44, 3);
+            TransformAndNormalizeVectors(mtx, &arg0->rot[0], &arg0->rot[0], 3);
         }
     }
 
@@ -7141,7 +7136,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
             }
             track->pathCursor = (u16) idx;
 
-            PlaySfxAtPositionB((arg1->modelKind == 7) + 0x14A, self + 0x38, lbl_8029CB0C);
+            PlaySfxAtPositionB((arg1->modelKind == 7) + 0x14A, &arg0->pos, lbl_8029CB0C);
         }
 
         {
@@ -7252,8 +7247,6 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
  * (build/GKREB2/asm/auto_01_800114F4_text.s).
  */
 void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
     u8 st[0x40];
     GroundProbe probe;
     GroundProbe floorProbe;
@@ -7299,21 +7292,21 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             if (counter > 4U) {
                 g_levelData->flags &= 0xFBFFFFFF;
                 g_levelData->flags |= 0x20;
-                PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
                 FireActorMovementEvent(arg0, 0xE);
             } else {
                 Vec stickDir;
 
-                PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
-                PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
+                PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
+                fn_8004F6A4(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     arg1->unkF8 = stickDir;
                 } else {
                     RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
-                    RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
+                    RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
                 }
             }
 
