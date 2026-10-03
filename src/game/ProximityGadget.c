@@ -40,6 +40,10 @@
 #include "game/SetActorStateAndForward.h"
 #include "game/UnitAxes.h"
 
+/* The gadget's three attach points {0, 1, 2}: where the carried player is
+ * held, the up reference and the far end. */
+extern u16 g_actorCode29AttachPoints[3];
+
 
 
 
@@ -202,7 +206,7 @@ void TickActorCode29(Scene *scene, Actor *actor) {
             Vec points[3];
             Vec along;
 
-            GetAttachPointPositions(extra->owner, 3, g_trackSegmentPoints, points, 0);
+            GetAttachPointPositions(extra->owner, 3, g_actorCode29AttachPoints, points, 0);
             SubVec(&along, &points[2], &points[0]);
             ScaleAddVec(&player->pos, &along, 0.5f, &points[0]);
             SubVec(&player->rot[2], &points[2], &points[0]);
