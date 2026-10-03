@@ -333,7 +333,7 @@ u16 GetScaleRecordType(ScaleRecord *record) {
 extern f32 lbl_8014C9A0[12];
 
 
-void SetScaleRecordType(ScaleRecord *arg0, u16 arg1, s32 arg2) {
+void SetScaleRecordType(ScaleRecord *arg0, s32 arg1, s32 arg2) {
     /* real ground-truth disasm: one lis/addi pair materializes row0's
      * address once, then 13 more `addis` off that SAME register reach
      * row1..row13 (each exactly 0x10000 further than the last) - genuine

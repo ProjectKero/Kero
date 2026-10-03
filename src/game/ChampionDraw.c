@@ -1429,7 +1429,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 66.88% (fuzzy)
+ * @note Match: 66.51% (fuzzy)
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
  * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`UpdateLevelStateAttractMode`

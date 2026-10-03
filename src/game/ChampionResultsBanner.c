@@ -436,7 +436,7 @@ s32 TeardownChampionTexBindingCache(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800A0870
  * @note Size: 0x2D4
- * @note Match: 72.56% (fuzzy)
+ * @note Match: 95.58% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 8 - Champion mode's real "results
  * banner" sequencer (called `(ctx, dt)`), dispatched via its own internal
@@ -488,32 +488,25 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
 
     switch (level->phaseFrames) {
     case 0: {
+        ChampionBanner *created;
         u8 *rec = level->bannerTexData;
 
         level->activePlayer = 0;
         GetCoursePlanetIndex();
 
         level->bannerTexCache = Z_Malloc(0x68);
-        if (level->bannerTexCache == NULL) {
+        created = level->bannerTexCache;
+        if (created == NULL) {
             Z_Free(level->bannerTexData);
             level->bannerTexData = NULL;
             return 0xA;
         }
 
-        memset(level->bannerTexCache, 0, 0x68);
-        {
-            ChampionBanner *newRec = level->bannerTexCache;
-            s32 a = *(s32 *) (rec + 4);
-            s32 b = *(s32 *) (rec + 8);
-            s32 c = *(s32 *) (rec + 0xC);
-            s32 d = *(s32 *) (rec + 0x10);
-            s32 e = *(s32 *) (rec + 0x14);
-
-            FlushTextureCacheEntry(&newRec->textures[0], rec + a, b - a, 0);
-            FlushTextureCacheEntry(&newRec->textures[2], rec + b, c - b, 0x430);
-            FlushTextureCacheEntry(&newRec->textures[1], rec + c, d - c, 0x430);
-            FlushTextureCacheEntry(&newRec->textures[3], rec + d, e - d, 0x430);
-        }
+        memset(created, 0, 0x68);
+        FlushTextureCacheEntry(&created->textures[0], rec + *(s32 *) (rec + 4), *(s32 *) (rec + 8) - *(s32 *) (rec + 4), 0);
+        FlushTextureCacheEntry(&created->textures[2], rec + *(s32 *) (rec + 8), *(s32 *) (rec + 0xC) - *(s32 *) (rec + 8), 0x430);
+        FlushTextureCacheEntry(&created->textures[1], rec + *(s32 *) (rec + 0xC), *(s32 *) (rec + 0x10) - *(s32 *) (rec + 0xC), 0x430);
+        FlushTextureCacheEntry(&created->textures[3], rec + *(s32 *) (rec + 0x10), *(s32 *) (rec + 0x14) - *(s32 *) (rec + 0x10), 0x430);
 
         level->phaseFrames = 1;
         SetAmbientSoundChannel(0, 0x10);
@@ -521,28 +514,26 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
     }
 
     case 1:
-        if (level->phaseTime >= 0.5f) {
-            f32 v = (banner->slideTime + dt) * 30.0f;
-            banner->slideTime = v;
-            if (v >= 5.0f) {
+        if (level->phaseTime < 0.5f) {
+            level->phaseTime = level->phaseTime + dt;
+        } else {
+            banner->slideTime = (banner->slideTime + dt) * 30.0f;
+            if (banner->slideTime >= 5.0f) {
                 level->phaseFrames = 2;
             }
-        } else {
-            level->phaseTime = level->phaseTime + dt;
         }
         break;
 
     case 2: {
-        f32 v = (banner->bounceTime + dt) * 30.0f;
-        banner->bounceTime = v;
-        if (v >= 33.0f) {
+        banner->bounceTime = (banner->bounceTime + dt) * 30.0f;
+        if (banner->bounceTime >= 33.0f) {
             level->phaseFrames = 3;
         }
         break;
     }
 
     case 3:
-        SetScaleRecordType(level->scaleRecord, (u16) (GetCoursePlanetIndex() + 0x15), 0);
+        SetScaleRecordType(level->scaleRecord, GetCoursePlanetIndex() + 0x15, 0);
         level->phaseFrames = (u8) (level->phaseFrames + 1);
         break;
 
@@ -553,9 +544,8 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
         break;
 
     case 5: {
-        f32 v = (banner->field60 + dt) * 30.0f;
-        banner->field60 = v;
-        if (v >= 33.0f) {
+        banner->field60 = (banner->field60 + dt) * 30.0f;
+        if (banner->field60 >= 33.0f) {
             level->phaseFrames = 6;
             level->phaseTime = 0.0f;
         }

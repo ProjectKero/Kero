@@ -751,7 +751,7 @@ s32 GetResultsValue(s32 arg) {
 /**
  * @note Address: 0x8006FC38
  * @note Size: 0x2AC
- * @note Match: 83.40% (fuzzy)
+ * @note Match: 84.60% (fuzzy)
  *
  * Sets the four per-player banner records for the results screen. With `show`
  * clear every record goes back to type 0. Otherwise the players are ranked by
