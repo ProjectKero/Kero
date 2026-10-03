@@ -852,14 +852,8 @@ config.libs = [
             Object(NonMatching, "game/SpawnSpark.c"),
             Object(Matching, "game/StepSparkPoolParticles.c"),
             Object(NonMatching, "game/SpawnSparkleNode.c"),
-            Object(NonMatching, "game/DrawParticleColorQuads.c"),
-            Object(Matching, "game/fn_80050F5C.c"),
-            Object(Matching, "game/fn_80050F90.c"),
+            Object(NonMatching, "game/LilyPad.c"),
             Object(NonMatching, "game/NumberPopup.c"),
-            Object(NonMatching, "game/TickLilyPad.c"),
-            Object(NonMatching, "game/TickLilyPadSpiral.c"),
-            Object(Matching, "game/ActorCounterByte0x1E_2.c"),
-            Object(NonMatching, "game/InitLilyPad.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
             Object(Matching, "game/SetActorField0x17AndExtraDataShortField0x56.c"),
             Object(NonMatching, "game/ActorCode04.c"),  # ActorCode04: fused from HitActorCode04.c, TickActorType4Swing.c, fn_80053D78.c, TickActorType4SwingOut.c (address-contiguous 0x80053664-0x8005426C). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
@@ -1293,11 +1287,6 @@ config.libs = [
             Object(Matching, "game/fn_8004D4B8.c"),
             Object(NonMatching, "game/TickActorCode03.c"),
             Object(Matching, "game/FinishHitReaction.c"),
-            Object(Matching, "game/IsChainedFieldClear.c"),
-            Object(Matching, "game/fn_800511C8.c"),
-            Object(Matching, "game/SetActorExtraDataFloatField0x68.c"),
-            Object(Matching, "game/fn_8005128C.c"),
-            Object(NonMatching, "game/HitLilyPad.c"),  # fn_800512A8 (0x800512A8, size 0x28): first-time decompile of a previously fully-unclaimed gap. Same ctx/g_levelData substruct shape as CheckAndMarkSlotFlag - sets a level-slot state byte to 7 and a ctx flag byte. NonMatching: pure -O4 register-allocation tie (ctxSub in r6 vs retail's r3) - see file's own top comment.
             Object(NonMatching, "game/ActorCode13.c"),  # ActorCode13: fused from HitActorCode13.c, TickAttachedProjectile.c, fn_80053310.c (address-contiguous 0x80052F14-0x80053624). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/Nop_80059F54.c"),
             Object(NonMatching, "game/DrawShapePrimitiveListed.c"),

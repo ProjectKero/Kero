@@ -807,41 +807,9 @@ game/StepSparkPoolParticles.c:
 game/SpawnSparkleNode.c:
 	.text       start:0x80050788 end:0x80050B00
 
-game/DrawParticleColorQuads.c:
-	.text       start:0x80050B00 end:0x80050F5C
-
-game/fn_80050F5C.c:
-	.text       start:0x80050F5C end:0x80050F90
-
-game/fn_80050F90.c:
-	.text       start:0x80050F90 end:0x80051084
-
-game/IsChainedFieldClear.c:
-	.text       start:0x80051084 end:0x800511C8
-
-game/fn_800511C8.c:
-	.text       start:0x800511C8 end:0x80051260
-
-game/SetActorExtraDataFloatField0x68.c:
-	.text       start:0x80051260 end:0x8005128C
-
-game/fn_8005128C.c:
-	.text       start:0x8005128C end:0x800512A8
-
-game/HitLilyPad.c:
-	.text       start:0x800512A8 end:0x800512D0
-
-game/TickLilyPad.c:
-	.text       start:0x800512D0 end:0x80051B8C
-
-game/TickLilyPadSpiral.c:
-	.text       start:0x80051B8C end:0x80051DCC
-
-game/ActorCounterByte0x1E_2.c:
-	.text       start:0x80051DCC end:0x80051DF4
-
-game/InitLilyPad.c:
-	.text       start:0x80051DF4 end:0x80051F3C
+game/LilyPad.c:
+	.text       start:0x80050B00 end:0x80051F3C
+	.sdata2     start:0x8029D8F8 end:0x8029D960
 
 game/QueueCallbackNodeDraw.c:
 	.text       start:0x80051F3C end:0x80052168
