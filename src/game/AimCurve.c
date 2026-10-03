@@ -91,7 +91,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 89.65% (fuzzy)
+ * @note Match: 89.68% (fuzzy)
  *
  * The aiming curve's per-frame update (Champion mode's rainbow spline that
  * ends in a target decal where the frog will land): advances the phase
@@ -192,8 +192,8 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
 
         if (doTransition) {
             Actor *src2 = mark->landing;
-            void *dst = &mark->toLanding;
-            f32 outMtx[3];
+            Vec *dst = &mark->toLanding;
+            Mtx44 basis;
             Actor *dst2;
             void *actorLink;
             MotionNodeState *actorLink2;
@@ -237,8 +237,8 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
 #endif // clang-format on
             }
 
-            BuildBasisFromDirection(dst, outMtx);
-            CopyMtx34ToVecRows((u8 *) src2 + 0x44, outMtx);
+            BuildBasisFromDirection(dst, basis);
+            CopyMtx34ToVecRows(src2->rot, basis);
             slot44 = src2;
             slot44->flags |= ACTOR_FLAG_ROTATED;
             mark->flightTime = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
@@ -375,6 +375,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             Actor *dst2;
             Vec dirBuf;
             Vec xzBuf;
+            Mtx44 basis;
             f32 dirNorm;
 
             arg1->flags &= 0xFFFFFFFB;
@@ -384,18 +385,18 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
              * fields into a local buffer, hand-transcribed via
              * paired-single ps_sub (m2c cannot decode it), then
              * normalize the first 3 floats in place via NormalizeVec3. */
-            SubVec(&dirBuf, &mark->aimPoint, (Vec *) ((u8 *) slot48 + 0x38));
+            SubVec(&dirBuf, &mark->aimPoint, &slot48->pos);
             NormalizeVec3(&dirBuf.x);
             dirNorm = dirBuf.x;
             markerRec->anchor.x = dirNorm;
             markerRec->anchor.y = 0.0f;
             markerRec->anchor.z = dirBuf.z;
-            BuildBasisFromDirection((u8 *) markerRec + 0x24, &xzBuf.x);
-            CopyMtx34ToVecRows((u8 *) slot1C + 0x44, &xzBuf.x);
+            BuildBasisFromDirection(&markerRec->anchor, basis);
+            CopyMtx34ToVecRows(slot1C->rot, basis);
 
             /* Same delta pattern feeding ComputeXZDistance instead of
              * NormalizeVec3. */
-            SubVecXZ(&xzBuf, &mark->aimPoint, (Vec *) ((u8 *) slot48 + 0x38));
+            SubVecXZ(&xzBuf, &mark->aimPoint, &slot48->pos);
             {
                 f32 dist = ComputeXZDistance(&xzBuf.x);
                 /* Real disasm only sets f2/f3 for this call (no f1
