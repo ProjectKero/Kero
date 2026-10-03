@@ -45,7 +45,7 @@ typedef struct fn_80032D40_Sub {
  * `arg1` and reads via `ctx = arg1+0x10`, and that
  * ResetActorSubStateAt0x10 resets before this function is first
  * called for a given actor. Unlike the geographically adjacent
- * fn_80032AC0/StepTextureKeyframeMotion/fn_80032DE4, this is not itself a case handler
+ * UpdateYawSpinMotion/StepTextureKeyframeMotion/StepKeyframeTimerMotion, this is not itself a case handler
  * of the UpdateMotionNode opcode dispatcher - its sole caller is a loop in
  * InitAimCurve that runs once per newly-spawned actor, walking a
  * `g_motionTrailBuffer` global table and calling
@@ -66,7 +66,7 @@ typedef struct fn_80032D40_Sub {
  * @note Size: 0x114
  * @note Match: 100% (fuzzy)
  *
- * Sibling of game/fn_80032AC0.c's/game/StepTextureKeyframeMotion.c's own opcode-dispatch
+ * Sibling of UpdateYawSpinMotion's/game/StepTextureKeyframeMotion.c's own opcode-dispatch
  * case-body family (UpdateMotionNode, still unclaimed) - `arg1` is that shared
  * context, `farg0` is a per-case operand float from the dispatcher's own
  * case data. Shares StepTextureKeyframeMotion's own `ctx = arg1+0x10` sub-object (same
@@ -291,25 +291,16 @@ void SetActorFlag0x20000000AndClearExtraDataByte0x12(void *actor) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Sole real caller (UpdateMotionNode, still unclaimed - a large
- * opcode-dispatch-shaped function) sits in a run of near-identical
- * 3-instruction case bodies (each: `lfs f1, 4(caseData)`; `bl` one of
- * fn_80032DE4/StepTextureKeyframeMotion/ this function, passing a fixed actor pointer and a
- * fixed shared context pointer) - `arg1` here is that shared context, `farg0`
- * is a per-case operand float read from the dispatcher's own case data.
- * Builds a rotation matrix from `arg1`'s own +0x14 float times `farg0` via
- * RotYToMtx44, then transforms+re-normalizes 3 vectors in place at `(*(void
- * **) arg0) + 0x44` using that matrix (TransformAndNormalizeVectors,
- * previously uncalled from any landed function). Real struct/field names,
- * function name, and the opcode this belongs to are unconfirmed.
+ * Motion kind 20: turns the node's parent about Y by its rate for this
+ * frame's `dt`, re-normalizing the parent's basis rows.
  */
-void fn_80032AC0(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
+void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
     AlignedMtx44 mtx;
-    void *vectors;
+    Vec *rows;
 
-    RotYToMtx44(mtx.m, *(f32 *) ((u8 *) arg1 + 0x14) * farg0);
-    vectors = *(u8 **) arg0 + 0x44;
-    TransformAndNormalizeVectors(mtx.m, vectors, vectors, 3);
+    RotYToMtx44(mtx.m, state->u.yawSpin.rate * dt);
+    rows = node->parent->rot;
+    TransformAndNormalizeVectors(mtx.m, rows, rows, 3);
 }
 
 /**
@@ -431,7 +422,7 @@ void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
  * key 0 with the timer reset once the last key is passed. Either way the
  * current key's item texture and texture id are copied out and the changed
  * flag cleared. One of the case bodies UpdateMotionNode dispatches to (see
- * game/fn_80032AC0.c); `arg0` is unused.
+ * UpdateYawSpinMotion); `arg0` is unused.
  */
 void StepTextureKeyframeMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
     MotionKeyframes *keys = &arg1->u.keys;
@@ -510,7 +501,7 @@ void SetActorModelFlags(Actor *ctx, s32 flags) {
     }
 }
 
-void fn_80032DE4(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
+void StepKeyframeTimerMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
     EntryWalkTimer *ctx = (EntryWalkTimer *) ((u8 *) arg1 + 0x10);
     u8 index;
 

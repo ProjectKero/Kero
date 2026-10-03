@@ -156,14 +156,13 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/PoolNodeList.h"
 #include "game/AllocSpawnRangesFromTemplate.h"
 #include "game/ScatterTreeTextureOffsets.h"
-#include "game/fn_80032148.h"
 #include "game/CurveKey.h"
 #include "game/NormalizeVec3Into.h"
 #include "game/FloatSplitUtil.h"
 #include "game/OpForwardActorExtraDataPtrEvent.h"
 #include "game/OpForwardExtraDataField0x6Bit.h"
 #include "game/OpScatterTreeTextureOffsets.h"
-#include "game/OpForwardIntTwoFloats4.h"
+#include "game/OpInitScrollMotion.h"
 #include "game/OpQueueActorSpawnA.h"
 #include "game/OpQueueActorSpawnB.h"
 #include "game/OpSetActorExtraDataFloatField0xC.h"
@@ -3560,12 +3559,11 @@ void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, void *stackRaw)
  * @note Size: 0x2C
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to fn_80032148 (same shape as
- * game/ActorEventHandlerCluster_8002B608.c/2.c/3.c).
+ * Script op: InitScrollMotion(stack[-3], speed u stack[-2], speed v stack[-1]).
  */
-void OpForwardIntTwoFloats4(ActorEventRecord *dest, void *stackRaw) {
+void OpInitScrollMotion(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80032148(stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    InitScrollMotion((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

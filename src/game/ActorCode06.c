@@ -140,7 +140,7 @@ extern const f32 lbl_8029D140;
  * entry in a 20-slot function-pointer table (`g_particleItemDrawFns`, index 14,
  * .data), i.e. this is a per-"kind" callback invoked through an indirect
  * call whose owning dispatch site isn't yet located. Unlike its
- * geographic siblings game/fn_80032AC0.c/StepTextureKeyframeMotion.c/fn_80032DE4.c
+ * geographic siblings game/UpdateYawSpinMotion.c/StepTextureKeyframeMotion.c/StepKeyframeTimerMotion.c
  * (all `void fn(void *actor, void *sharedContext, f32 operand)` case
  * handlers of the still-unclaimed UpdateMotionNode opcode dispatcher), this
  * function takes 3 POINTER arguments and its own first argument (`r3`)
@@ -168,7 +168,7 @@ extern const f32 lbl_8029D140;
  * whether to restore `RENDER_OPTION_FOG_ENABLE_ALIAS`) is
  * `*(*(node+0)+0)+0x74` - a 3-level pointer walk off `node` landing on the
  * SAME "sub" object the sibling cluster's own `arg0->+0x74` idiom reaches
- * (see game/fn_80032DE4.c's own comment), just reached through one extra
+ * (see game/StepKeyframeTimerMotion.c's own comment), just reached through one extra
  * level of indirection here. `BindTextTexture(sub->+0xa4)` follows.
  *
  * Then a standard alpha-blend/no-z-write/alpha-test render-state setup

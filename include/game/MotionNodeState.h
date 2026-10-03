@@ -147,6 +147,10 @@ typedef struct MotionNodeState {
             u8 pad50[0x10];
             Quaternion last; /* 0x60: where the last step left it */
         } turn;
+        struct {             /* kind 20 */
+            u8 pad10[4];
+            f32 rate;        /* 0x14: radians per second about Y */
+        } yawSpin;
         struct {             /* kind 22 */
             Vec axis;        /* 0x10 */
             f32 angle;       /* 0x1C: the full turn, radians */
@@ -189,9 +193,9 @@ typedef struct MotionNodeState {
         struct {             /* kinds 15 and 23 */
             f32 speedU;      /* 0x10: texture units per second, times 1024 */
             f32 speedV;      /* 0x14 */
-            u8 pad18[2];
+            s16 unk18;       /* 0x18: cleared by InitScrollMotion */
             s16 minU;        /* 0x1A: the smallest u after the last step */
-            u8 pad1C[2];
+            s16 unk1C;       /* 0x1C: cleared by InitScrollMotion */
             s16 minV;        /* 0x1E */
             ShapeRecord *target; /* 0x20 */
         } scroll;
@@ -215,10 +219,11 @@ f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt);
 /* The updaters of the kinds UpdateMotionNode forwards. */
 void UpdateTransitionMotion(Actor *node, MotionNodeState *state, f32 dt);
 void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt);
+void InitScrollMotion(Actor *node, f32 speedU, f32 speedV);
 void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt);
-void fn_80032DE4(Actor *node, MotionNodeState *state, f32 dt);
+void StepKeyframeTimerMotion(Actor *node, MotionNodeState *state, f32 dt);
 void StepTextureKeyframeMotion(Actor *node, MotionNodeState *state, f32 dt);
-void fn_80032AC0(Actor *node, MotionNodeState *state, f32 dt);
+void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt);
 void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt);
 void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt);
 void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt);

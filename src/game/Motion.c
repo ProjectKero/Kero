@@ -42,7 +42,6 @@
 #include <dolphin/os.h>
 #include "game/MTRandomFloat.h"
 #include "game/ScatterTreeTextureOffsets.h"
-#include "game/fn_80032148.h"
 
 
 
@@ -449,13 +448,13 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     case 16:
-        fn_80032DE4(node, state, scene->frameDt);
+        StepKeyframeTimerMotion(node, state, scene->frameDt);
         break;
     case 17:
         StepTextureKeyframeMotion(node, state, scene->frameDt);
         break;
     case 20:
-        fn_80032AC0(node, state, scene->frameDt);
+        UpdateYawSpinMotion(node, state, scene->frameDt);
         break;
     case 21:
         UpdateMatrixSpinMotion(node, state, scene->frameDt);
@@ -951,37 +950,30 @@ void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * @note Size: 0x68
  * @note Match: 100.00% (fuzzy)
  *
- * No-op if `a->0` (a Actor*) is NULL. Otherwise stores `b`/`c`
- * into `a`'s own +0x74 extraData substruct's own +0x10/+0x14 float
- * fields, clears its own +0x18/+0x1a/+0x1c/+0x1e u16 fields, then
- * looks up the node's shape record - if that record's unkD byte is
- * 0 or 1, stores the shape pointer into extraData->0x20, otherwise
- * clears extraData->0x20 to 0. Was previously unclaimed; confirmed 1
- * real caller (game/ActorEventHandlerCluster_80028B24.c's
- * OpForwardIntTwoFloats4). The extraData's real struct is unconfirmed -
- * kept as raw offsets.
+ * Starts the motion node `node` scrolling its parent's texture coordinates
+ * at `speedU`/`speedV`. Only a parent shape whose unkD is 0 or 1 is
+ * scrolled; for any other the target is left NULL.
  */
-void fn_80032148(s32 a, f32 b, f32 c) {
-    u8 *ctx = (u8 *) a;
-    Actor *node = *(Actor **) ctx;
+void InitScrollMotion(Actor *node, f32 speedU, f32 speedV) {
+    Actor *parent = node->parent;
 
-    if (node != NULL) {
-        u8 *extraData = *(void **) (ctx + 0x74);
+    if (parent != NULL) {
+        MotionNodeState *state = node->extraData;
         ShapeRecord *shape;
 
-        *(f32 *) (extraData + 0x10) = b;
-        *(f32 *) (extraData + 0x14) = c;
-        *(u16 *) (extraData + 0x1c) = 0;
-        *(u16 *) (extraData + 0x1e) = 0;
-        *(u16 *) (extraData + 0x18) = 0;
-        *(u16 *) (extraData + 0x1a) = 0;
+        state->u.scroll.speedU = speedU;
+        state->u.scroll.speedV = speedV;
+        state->u.scroll.unk1C = 0;
+        state->u.scroll.minV = 0;
+        state->u.scroll.unk18 = 0;
+        state->u.scroll.minU = 0;
 
-        shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+        shape = g_scene->shapeTable->entries[parent->shapeIndex].shape;
 
         if (shape->unkD == 0 || shape->unkD == 1) {
-            *(void **) (extraData + 0x20) = shape;
+            state->u.scroll.target = shape;
         } else {
-            *(void **) (extraData + 0x20) = NULL;
+            state->u.scroll.target = NULL;
         }
     }
 }

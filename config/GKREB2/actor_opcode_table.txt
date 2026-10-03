@@ -232,7 +232,7 @@
 217 OpPlaySfxAtActorA
 218 OpSpawnSfxEmitterActor
 219 OpSpawnActorWithColor2
-220 OpForwardIntTwoFloats4
+220 OpInitScrollMotion
 221 OpSetActorSubStateVec2AndClearFlags
 222 OpScatterTreeTextureOffsets
 223 OpSetActorExtraDataNegatedXYAndWord0x10

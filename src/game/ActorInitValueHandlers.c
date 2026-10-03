@@ -327,7 +327,7 @@
 #include "game/OpSetLilyPadLaunch.h"
 #include "game/OpSetProjectileVelocity.h"
 #include "game/OpScatterTreeTextureOffsets.h"
-#include "game/OpForwardIntTwoFloats4.h"
+#include "game/OpInitScrollMotion.h"
 #include "game/OpStartTableSearch.h"
 #include "game/OpForwardLevelDataParams2.h"
 #include "game/OpForwardLevelDataParams3.h"
@@ -761,7 +761,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpPlaySfxAtActorA, /* 0x1D9 */
     OpSpawnSfxEmitterActor, /* 0x1DA */
     OpSpawnActorWithColor2, /* 0x1DB */
-    OpForwardIntTwoFloats4, /* 0x1DC */
+    OpInitScrollMotion, /* 0x1DC */
     OpSetActorSubStateVec2AndClearFlags, /* 0x1DD */
     OpScatterTreeTextureOffsets, /* 0x1DE */
     OpSetActorExtraDataNegatedXYAndWord0x10, /* 0x1DF */

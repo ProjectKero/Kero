@@ -26,7 +26,7 @@
  * paired-single SIMD (m2c can't decode it), hand-transcribed directly
  * from disasm matching this project's existing asm-block idiom.
  *
- * Real caller confirmed: game/fn_80032AC0.c calls this with `count`=3
+ * Real caller confirmed: UpdateYawSpinMotion calls this with `count`=3
  * to re-normalize 3 in-place vectors after building a rotation matrix.
  * Real name/param types otherwise unconfirmed beyond the disasm-
  * confirmed (mtx, dst, src, count) shape.
