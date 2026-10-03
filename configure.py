@@ -981,7 +981,7 @@ config.libs = [
             Object(NonMatching, "game/SfxEmitters.c"),
             Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),
             Object(Matching, "game/InvokeMarkerCallbackD.c"),
-            Object(NonMatching, "game/InvokeMarkerCallbackE.c"),  # same reason as InvokeMarkerCallbackD.c above.
+            Object(Matching, "game/InvokeMarkerCallbackE.c"),
             Object(Matching, "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c"),
             Object(Matching, "game/ForwardVoidCallToGetSoundModeByte.c"),
             Object(NonMatching, "game/SoundSystem.c"),
