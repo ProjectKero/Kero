@@ -2159,7 +2159,7 @@ void ExitVsArenaState(void) {
             dest->field2 = state->frogCursor[i];
 
             v = state->playerPadSlot[i];
-            dest->field8 = (v > 4) ? 0 : v;
+            dest->padSlot = (v > 4) ? 0 : v;
 
             slot->partyFrogs[0] = dest->field2 + 1;
             slot->partyFrogs[1] = 0;

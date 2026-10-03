@@ -56,11 +56,9 @@ typedef struct {
                          * item + 1 (0 for none): from SaveSlotData.stockedItems,
                          * the VS wizard's picks, or FillVsPickList for a COM
                          * player; copied back from the PlayerRecord on exit */
-    s8 field8; /* +0x8 - a small (0-5) per-player value: `-1`(active)/`0`
-                * (cleared) in OpStartChampionOrStrokePlayPreset's own 2-slot
-                * setup; a clamped 0-4 "outcome count" in
-                * ExitVsArenaState.c. Real unified meaning unconfirmed. */
-    u8 unk9;   /* +0x9 - zeroed alongside `field8` at the same reset sites;
+    s8 padSlot; /* +0x8 - the pad the player uses, -1 for a computer player;
+                 * copied to PlayerState.padSlotIndex when the level starts */
+    u8 unk9;   /* +0x9 - zeroed alongside `padSlot` at the same reset sites;
                 * no confirmed reader. */
     u8 fieldA; /* +0xA - CONFIRMED written (`holeInfo[0x74]`) by
                 * game/ExitVsArenaState.c; no confirmed reader found. */

@@ -2696,7 +2696,7 @@ s32 StartNewGameSetup(void) {
         randomValue = MTRandomSmall();
         startHole = lbl_8016E73C[randomValue % 0x1B];
 
-        g_levelTransitionParams.players[0].field8 = -1;
+        g_levelTransitionParams.players[0].padSlot = -1;
         g_levelTransitionParams.players[0].unk1 = 0;
         g_levelTransitionParams.players[0].unk9 = 0;
         g_levelTransitionParams.players[0].id = startHole;

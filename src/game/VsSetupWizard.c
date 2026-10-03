@@ -1366,7 +1366,7 @@ loop_146:
                     if (temp_r3_14 <= 3U) {
                         var_r0 = temp_r3_14;
                     }
-                    var_r24_2->field8 = var_r0;
+                    var_r24_2->padSlot = var_r0;
                     var_r24_2++;
                     var_r23_2 += 1;
                     goto loop_146;

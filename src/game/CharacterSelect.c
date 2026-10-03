@@ -593,7 +593,7 @@ void InitCharacterSelectState(void) {
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 62.32% (fuzzy)
+ * @note Match: 98.34% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */
@@ -612,7 +612,6 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         s32 input;
         s32 heldOr;
         s32 i;
-        u8 *rec;
 
         if (tick > 0) {
             state->pads[0] = UpdatePadSystem(0);
@@ -623,32 +622,20 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         state->pads[2] = UpdatePadSystem(2);
         state->pads[3] = UpdatePadSystem(3);
 
-        /* OR together every active player's own `trg` (and, separately,
-         * `held`) bits - real per-record shape of g_levelTransitionParams'
-         * own stride-0x24 player array not independently confirmed, raw
-         * offset casts flagged honestly (same as
-         * game/UpdateVsArenaSetupState.c's own per-player record
-         * accesses). */
+        /* OR together the `trg` (and, separately, `held`) bits of every
+         * human player's pad. */
         input = 0;
         heldOr = 0;
-        rec = (u8 *) &g_levelTransitionParams;
         for (i = 0; i < (s8) g_levelTransitionParams.playerCount; i++) {
-            s8 padSlot = (s8) rec[0xC];
+            s8 padSlot = g_levelTransitionParams.players[i].padSlot;
             if (padSlot >= 0) {
                 input |= state->pads[(u32) padSlot]->trg;
                 heldOr |= state->pads[(u32) padSlot]->held;
             }
-            rec += 0x24;
         }
 
-        /* The 3rd argument here is `heldOr` - CONFIRMED (2026-09-05, after
-         * decompiling both phase handlers) to be a real, meaningfully-
-         * consumed argument, NOT a coincidentally-live register as this
-         * comment originally speculated before either target was
-         * decompiled: CharacterSelectPickPhase (phase 0) tests it
-         * directly for PAD_BUTTON_X (help overlay) and the synthesized-
-         * stick-or-dpad left/right move bits. CharacterSelectConfirmPhase
-         * (phase 1) ignores both trg and held entirely. */
+        /* CharacterSelectPickPhase reads `heldOr` for the help button and
+         * the stick/d-pad moves; CharacterSelectConfirmPhase reads neither. */
         newPhase = g_characterSelectPhaseHandlers[state->phase](state, input, heldOr, (1.0f / 30.0f));
         if (newPhase >= 0 && newPhase != state->phase) {
             state->prevPhase = state->phase;
@@ -683,7 +670,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
     {
         f32 blend = (0.5f * SinPoly(8.0f * state->highlightPulsePhase)) + 0.5f;
-        u32 tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFF0000;
+        u32 tint;
 
         BindTextTexture((s32) state->texCacheEntry16C.boundIndex);
         ClearVtxDesc(0);
@@ -695,6 +682,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
         FlushChannelState();
 
+        tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFF0000;
         if (!(g_levelTransitionParams.flags & 1)) {
             DrawColoredQuad(&lbl_8016D8E0[0], 1, (u32) -1);
             DrawColoredQuad(&lbl_8016D8E0[3], 1, tint);

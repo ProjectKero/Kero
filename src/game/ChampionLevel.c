@@ -1879,7 +1879,7 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
     rec->stats = lbl_80168BE8[entry->id];
     rec->preset = lbl_80168990[entry->field2];
     rec->preset.unk27 = 3;
-    rec->padSlotIndex = entry->field8;
+    rec->padSlotIndex = entry->padSlot;
     rec->score = entry->score;
     rec->controlScheme = entry->fieldA;
     if (rec->padSlotIndex == -1) {
