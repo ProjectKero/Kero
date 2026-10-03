@@ -1437,15 +1437,10 @@ game/SetSlotVec3Field.c:
 game/BuildSideBasisFromDirection.c:
 	.text       start:0x8008DE7C end:0x8008DF74
 
-game/TickActorCode3B.c:
-	.text       start:0x8008DF74 end:0x8008E9C0
+game/ActorCode3B.c:
+	.text       start:0x8008DF74 end:0x8008EBAC
 	.data       start:0x8016E460 end:0x8016E480
-
-game/fn_8008E9C0.c:
-	.text       start:0x8008E9C0 end:0x8008EA6C
-
-game/InitActorCode3B.c:
-	.text       start:0x8008EA6C end:0x8008EBAC
+	.sdata2     start:0x8029E7F8 end:0x8029E848
 
 game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
