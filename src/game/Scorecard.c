@@ -627,7 +627,7 @@ void ExitScorecardState(void) {
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 88.66% (fuzzy)
+ * @note Match: 95.58% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `game/ScorecardState.c`'s
@@ -815,21 +815,16 @@ void InitScorecardState(void) {
     ctx->holeCount = (u8) (*((u8 *) g_currentSaveSlot + 0x41) + 1);
 
     if (ctx->viewMode != 0) {
-        u8 *rec = (u8 *) &g_levelTransitionParams;
-        s32 p0Total = 0;
-        s32 p1Total = 0;
-
+        g_levelTransitionParams.players[0].score = g_levelTransitionParams.players[1].score = 0;
         for (i = 0; i < 4; i++) {
-            ctx->playerId[i] = *(s16 *) (rec + i * 0x24 + 4);
+            ctx->playerId[i] = g_levelTransitionParams.players[i].id;
             if (ctx->holeIcons[0][i] == 2) {
-                p0Total += 1;
+                g_levelTransitionParams.players[0].score++;
             }
             if (ctx->holeIcons[1][i] == 2) {
-                p1Total += 1;
+                g_levelTransitionParams.players[1].score++;
             }
         }
-        g_levelTransitionParams.players[0].score = p0Total;
-        g_levelTransitionParams.players[1].score = p1Total;
     } else {
         u8 used[4];
         s32 playerCount = g_levelTransitionParams.playerCount;
