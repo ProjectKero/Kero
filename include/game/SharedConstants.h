@@ -9,13 +9,8 @@ extern f32 kMathTwo; /* 2.0f, in the .sdata math table after kFloatOne */
 extern const f32 kRsqrtNRCoeffs;   /* {3.0f, 0.5f}: one Newton-Raphson rsqrt step */
 extern const f32 lbl_8029C898; /* 0.0f (.sbss, never written): a squared length of exactly this skips the rsqrt */
 extern const f32 kHalf;
-extern const f32 kGravityMagnitude; /* 9.81f */
-extern const f32 lbl_8029EE40; /* 0.625f */
-extern const f32 lbl_8029EE44; /* 1/120: a second copy of kArcStepFine in the camera code's pool */
-extern const f32 lbl_8029EE48; /* 1.2f */
 extern f32 kQuarter;
 extern const f32 kHitReactionTimerZero;
-extern const f32 kZeroInitDefault; /* 0.0f: the camera and effect setup code's zero */
 extern const f32 lbl_8029CAD4;
 extern const f32 lbl_8029CAE4;
 extern const f32 lbl_8029CB0C;
@@ -57,9 +52,7 @@ extern const f32 kMinGapValue;
 extern const f32 kPointEight;
 extern const f32 kPointTwo;
 extern const f32 kRenderSlotDefaultScale;
-extern const f32 kTwoPointFive;
 extern const f32 kWobbleResetZero; /* 0.0f */
-extern const f32 kZeroPointFiveInitDefault;
 extern const f32 lbl_8029CA84;
 extern const f32 lbl_8029CA88;
 extern const f32 lbl_8029CAD0;

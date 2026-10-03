@@ -767,9 +767,7 @@ config.libs = [
         "objects": [
             Object(NonMatching, "game/ChampionLevel.c"),
             Object(NonMatching, "game/DrawShapePrimitiveIndexed.c"),  # DrawIndexedTriangles: register numbering
-            Object(NonMatching, "game/UpdateSceneViewSideOrbit.c"),
-            Object(NonMatching, "game/UpdateSceneViewFacingUp.c"),
-            Object(NonMatching, "game/UpdateFollowSceneViewCamera.c"),
+            Object(NonMatching, "game/SceneViewCameras.c"),
             Object(NonMatching, "game/SaveSlotSelect.c"),
             Object(Matching, "game/LogoState.c"),
             Object(NonMatching, "game/FrontEnd.c"),  # one retail TU: the front-end menus and hub transition share one .sdata2 pool
@@ -1033,16 +1031,6 @@ config.libs = [
             Object(Matching, "game/NopCluster_800B9C20.c"),
             Object(NonMatching, "game/WidgetRecords.c"),  # one retail TU: the widget-record functions share one .sdata2 pool
             Object(NonMatching, "game/PadTriggerPopup.c"),  # DrawPadTriggerPopup: argument-load order of its DrawTextCenteredInBox call
-            Object(Matching, "game/StartSceneViewFollow.c"),
-            Object(Matching, "game/InitActorVec6AndAngleFields.c"),
-            Object(Matching, "game/fn_800BCBF8.c"),
-            Object(Matching, "game/StartSceneViewRebound.c"),
-            Object(NonMatching, "game/StartSceneViewReactionShot.c"),
-            Object(NonMatching, "game/PlaceFollowViewEye.c"),
-            Object(Matching, "game/fn_800BD6A8.c"),
-            Object(NonMatching, "game/StartArcChaseCamera.c"),
-            Object(Matching, "game/AimTrailMarkerSetup.c"),
-            Object(Matching, "game/ViewOrbitHelpers.c"),
             Object(Matching, "game/CopySceneViewCamera.c"),
             Object(Matching, "game/Movie.c"),
             Object(Matching, "game/HelpPopupCallback.c"),
@@ -1443,14 +1431,6 @@ config.libs = [
             Object(Matching, "game/TextureCacheFade.c"),
             Object(Matching, "game/ResourceSlotTable.c"),
             Object(Matching, "game/Nop_800BB8B4.c"),
-            Object(Matching, "game/UpdateSceneViewTransition.c"),
-            Object(Matching, "game/UpdateSceneViewSideLook.c"),
-            Object(Matching, "game/UpdateSceneViewLookAtTarget.c"),
-            Object(Matching, "game/RunPerPlayerTypeDispatchLoop.c"),
-            Object(Matching, "game/UpdateSceneViewChaseTarget.c"),
-            Object(Matching, "game/UpdateSceneViewSpringFollow.c"),
-            Object(Matching, "game/Nop_800BE6B8.c"),
-            Object(NonMatching, "game/UpdateSceneViewOrbitFollow.c"),
             Object(Matching, "game/Nop_800BEB88.c"),
             Object(Matching, "game/FadeUpPicwickOverlay.c"),
             Object(NonMatching, "game/HolePreviewStateCluster.c"),
