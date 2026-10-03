@@ -16,10 +16,6 @@ extern const f32 lbl_8029EE48; /* 1.2f */
 extern f32 kQuarter;
 extern const f32 kHitReactionTimerZero;
 extern const f32 kZeroInitDefault; /* 0.0f: the camera and effect setup code's zero */
-extern const f32 lbl_8029C8C8;
-extern const f32 lbl_8029C8CC;
-extern const f32 lbl_8029C8D0;
-extern const f32 lbl_8029C8D8;
 extern const f32 lbl_8029C9AC;
 extern const f32 lbl_8029C9D8;
 extern const f32 lbl_8029CA20;
@@ -37,23 +33,6 @@ extern const f32 lbl_8029D85C;
 /* stroke play power meter: the random target scale 0.05f * rand + 0.93f, the 0.02f stop margin and the
  * per-throw-kind level the meter auto-stops at when no pad is steering (UpdateStrokePlayPowerPhase) */
 /* Champion mode's own constants (ChampionLevelState and its phases, ApplyChampionAimInput) */
-extern const f32 lbl_8029C8C0; /* 0.2f */
-extern const f32 lbl_8029C8D4; /* 74.0f: stick deflection for full input */
-extern const f32 lbl_8029C8DC; /* 1.0f */
-extern const f32 lbl_8029C900; /* 2.0f */
-extern const f32 lbl_8029C924; /* -85 degrees: lowest pitch */
-extern const f32 lbl_8029C92C; /* 0.25f */
-extern const f32 lbl_8029C930; /* 0.125f */
-extern const f32 lbl_8029C908; /* pi */
-extern const f32 lbl_8029C90C; /* 2.5f */
-extern const f32 lbl_8029C918; /* 25.0f */
-extern const f32 lbl_8029C934; /* 4 degrees per second of pitch */
-extern const f32 lbl_8029C938; /* -10 degrees: highest pitch */
-extern const f32 lbl_8029C93C; /* 1.5f */
-extern const f32 lbl_8029C8F0; /* -0.5f */
-extern const f32 lbl_8029C8F4; /* 8.0f: the camera-target billboard's depth in camera space */
-extern const f32 lbl_8029C8F8; /* 524.0f: its corner viewport's x */
-extern const f32 lbl_8029C8FC; /* 96.0f: and its width and height */
 extern const f32 lbl_8029ED58;
 /* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,
  * TestSphereVsOrientedBoxNode) */
@@ -90,13 +69,6 @@ extern const f32 kSpawnChildTimerZero;
 extern const f32 kTwoPointFive;
 extern const f32 kWobbleResetZero; /* 0.0f */
 extern const f32 kZeroPointFiveInitDefault;
-extern const f32 lbl_8029C8C4;
-extern const f32 lbl_8029C8E0;
-extern const f32 lbl_8029C91C;
-extern const f32 lbl_8029C948;
-extern const f32 lbl_8029C94C;
-extern const f32 lbl_8029C950;
-extern const f32 lbl_8029C96C;
 extern const f32 lbl_8029CA1C;
 extern const f32 lbl_8029CA5C;
 extern const f32 lbl_8029CA84;

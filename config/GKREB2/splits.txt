@@ -37,127 +37,13 @@ game/GameStates_3.c:
 game/NopGameStateSentinel.c:
 	.text       start:0x80006238 end:0x8000623C
 
-game/DismissLevelMessageOnStart.c:
-	.text       start:0x8000623C end:0x80006360
-
-game/GetCoursePlanetIndex.c:
-	.text       start:0x80006360 end:0x800063F8
-
-game/SetCurrentSlotFlag0x92.c:
-	.text       start:0x800063F8 end:0x80006414
-
-game/SwapActivePlayerActor.c:
-	.text       start:0x80006414 end:0x800065CC
-
-game/PointAimAt.c:
-	.text       start:0x800065CC end:0x8000684C
-
-game/IncrementStickyErrorCounter.c:
-	.text       start:0x8000684C end:0x80006888
-
-game/GetLevelDataValue.c:
-	.text       start:0x80006888 end:0x800069F4
-	.data       start:0x80164870 end:0x801648C0
-
-game/AddPlayerSlotFloatDelta.c:
-	.text       start:0x800069F4 end:0x80006AA4
-
-game/AdvanceThrowResultOutcome.c:
-	.text       start:0x80006AA4 end:0x80006F3C
-	.data       start:0x801648C0 end:0x80164908
+game/ChampionLevel.c:
+	.text       start:0x8000623C end:0x8000D4C4
+	.data       start:0x80164870 end:0x80164908
+	.sdata2     start:0x8029C8C0 end:0x8029C9A8
 
 game/GameStates_3_2.c:
 	.data       start:0x80164908 end:0x80166478
-
-game/GetStickWorldDirection.c:
-	.text       start:0x80006F3C end:0x8000716C
-
-game/AllocSnapshotRingSlot.c:
-	.text       start:0x8000716C end:0x800071FC
-
-game/ActorSnapshot.c:
-	.text       start:0x800071FC end:0x80007420
-
-game/PushActorSnapshot.c:
-	.text       start:0x80007420 end:0x80007564
-
-game/RecordPlayerTurn.c:
-	.text       start:0x80007564 end:0x8000759C
-
-game/DrawCameraTargetBillboard.c:
-	.text       start:0x8000759C end:0x80007700
-
-game/InstallChannel6ScrollMtx.c:
-	.text       start:0x80007700 end:0x80007774
-
-game/DrawDebugHighlightRect.c:
-	.text       start:0x80007774 end:0x80007C20
-
-game/TurnSlot7ToRandomHeading.c:
-	.text       start:0x80007C20 end:0x80007D50
-
-game/SpawnAttachedGimmickModels.c:
-	.text       start:0x80007D50 end:0x80008058
-
-game/SpawnLevelPlayer.c:
-	.text       start:0x80008058 end:0x800085AC
-
-game/SetLevelSubState.c:
-	.text       start:0x800085AC end:0x800085E0
-
-game/UpdateChampionCompletionPhase.c:
-	.text       start:0x800085E0 end:0x800086E4
-
-game/UpdateChampionResultsTransitionPhase.c:
-	.text       start:0x800086E4 end:0x80008A8C
-
-game/fn_80008A8C.c:
-	.text       start:0x80008A8C end:0x80008C5C
-
-game/UpdateChampionDialogPhase.c:
-	.text       start:0x80008C5C end:0x80008E08
-
-game/PopupItemListCallback.c:
-	.text       start:0x80008E08 end:0x80008FAC
-
-game/AimPlayerAtTarget.c:
-	.text       start:0x80008FAC end:0x8000922C
-
-game/PickCourseKinds.c:
-	.text       start:0x8000922C end:0x8000942C
-
-game/AimLevelPlayerAlongDirection.c:
-	.text       start:0x8000942C end:0x80009664
-
-game/ApplyChampionAimInput.c:
-	.text       start:0x80009664 end:0x80009F24
-
-game/AdvanceChampionTurn.c:
-	.text       start:0x80009F24 end:0x8000A10C
-
-game/UpdateChampionSwingPhase.c:
-	.text       start:0x8000A10C end:0x8000AB0C
-
-game/UpdateChampionPowerPhase.c:
-	.text       start:0x8000AB0C end:0x8000AC44
-
-game/UpdateChampionAimPhase.c:
-	.text       start:0x8000AC44 end:0x8000B678
-
-game/NopCluster_8000B678.c:
-	.text       start:0x8000B678 end:0x8000B680
-
-game/PlaceAimTurnChildActors.c:
-	.text       start:0x8000B680 end:0x8000BAFC
-
-game/ChampionLevelState.c:
-	.text       start:0x8000BAFC end:0x8000D050
-
-game/FinishChampionLevelLoad.c:
-	.text       start:0x8000D050 end:0x8000D284
-
-game/LevelState.c:
-	.text       start:0x8000D284 end:0x8000D4C4
 
 game/DrawPlayerColorRings.c:
 	.text       start:0x8000D4C4 end:0x8000D988

@@ -16,9 +16,16 @@ import os, re, struct, sys
 
 def load_symbols():
     out = {}
+    seen = set()
     for line in open('config/GKREB2/symbols.txt', encoding='utf-8'):
         m = re.match(r'(\S+) = (\.\w+):0x([0-9A-Fa-f]+); // .*?size:0x([0-9A-Fa-f]+)', line)
         if m:
+            if m.group(1) in seen:
+                # local names (@27) repeat across units: a name can't say
+                # which one a relocation means, so it resolves to nothing
+                out.pop(m.group(1), None)
+                continue
+            seen.add(m.group(1))
             out[m.group(1)] = (m.group(2), int(m.group(3), 16), int(m.group(4), 16))
     return out
 
