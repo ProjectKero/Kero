@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/sweep_data/sweep_data_80143640.h"
 #include "game/fn_8006E440.h"
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"
@@ -17,9 +18,6 @@
 #include "game/MathConstants.h"
 
 
-extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its first 3 words
-                                    * are copied to a stack scratch buffer that's never
-                                    * read again (genuinely dead in retail's own body too). */
 
 /**
  * @note Address: 0x8006E440
@@ -95,13 +93,11 @@ extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its fir
 void fn_8006E440(void *node, s32 mode) {
     u8 *ctx = (u8 *) node;
     u8 *a = (u8 *) g_scene + 0xb50;
-    s32 unused[3];
+    Vec unused;
     Mtx44 rotate;
     s32 i;
 
-    unused[0] = lbl_8014A2B0[0];
-    unused[1] = lbl_8014A2B0[1];
-    unused[2] = lbl_8014A2B0[2];
+    unused = lbl_8014A2B0;
     SetVec3((f32 *) (a + 0), 0.0f, 0.5f, -1.4f);
     *(f32 *) (a + 0xc) = 1.0f;
     *(f32 *) (a + 0x10) = 0.0f;

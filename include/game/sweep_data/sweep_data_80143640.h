@@ -2,6 +2,7 @@
 #define _GAME_SWEEP_DATA_SWEEP_DATA_80143640
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
 extern char lbl_801436D0[];
 extern char lbl_801436DC[];
@@ -2170,7 +2171,7 @@ extern char lbl_80149EA0[];
 
 extern char lbl_80149EBC[];
 
-extern char lbl_8014A2B0[];
+extern Vec lbl_8014A2B0; /* fn_8006E440 copies it into a local it never reads */
 
 extern char lbl_8014A8B0[];
 
