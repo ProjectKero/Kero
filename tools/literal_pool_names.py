@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Give address-named literal-pool symbols the compiler's own `@N` names.
 
-    python tools/literal_pool_names.py [--section .sdata2] [--by-value] [--apply]
+    python tools/literal_pool_names.py [--section .sdata2] [--by-value] [--list] [--apply]
 
 MWCC names a unit's anonymous constants (float literals, string literals,
 switch tables) `@N`, local to the object. Where symbols.txt still calls one
@@ -65,6 +65,8 @@ def main():
     section = args[args.index('--section') + 1] if '--section' in args else '.sdata2'
     apply = '--apply' in args
     by_value = '--by-value' in args
+    listing = '--list' in args
+    skipped = []
     # Names src/include use in code; a mention inside a comment doesn't count.
     grep = subprocess.run(['git', 'grep', '-hwE', ANON, '--', 'src', 'include'],
                           capture_output=True, text=True).stdout.splitlines()
@@ -122,13 +124,18 @@ def main():
                 hit = cands[0] if len(cands) == 1 and theirs_count[key] == 1 else None
             if name in mentioned:
                 stats['named in src'] += 1
+                skipped.append((unit, name, 'named in src'))
             elif hit and (hit[1] == size or (same and hit[1] <= size)):
                 renames[name] = hit[0]
                 stats['renamed'] += 1
             else:
                 stats['no @N at slot'] += 1
+                skipped.append((unit, name, 'no @N at slot'))
     for k, v in stats.most_common():
         print('%6d  %s' % (v, k))
+    if listing:
+        for unit, name, why in skipped:
+            print('  %s: %s (%s)' % (unit, name, why))
     for unit, n in sorted(differ, key=lambda x: -x[1])[:25]:
         print('  pool differs: %s (%d)' % (unit, n))
     if apply and renames:

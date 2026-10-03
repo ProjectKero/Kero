@@ -8,14 +8,6 @@
 #include "game/RenderSlotFlags.h"
 #include "game/SnapActorToGroundHeight.h"
 
-__declspec(section ".sdata2")
-const f32 lbl_8029DDF0[2] = {2.0f, 0.0f}; /* only [0]=2.0f is read anywhere;
-                                            * [1] is unused padding within
-                                            * this symbol's own declared
-                                            * 0x8-byte size (confirmed via
-                                            * tools/elfutil.py dolval - no
-                                            * other caller found). */
-
 /**
  * @note Address: 0x80067514
  * @note Size: 0xB8
@@ -99,7 +91,7 @@ Actor *SpawnActorCode26(Actor *a) {
     *(Actor **) (extra + 0x50) = a;
 
     owner = *(u8 **) (extra + 0x50);
-    ScaleAddVec((Vec *) (extra + 0x54), (Vec *) (owner + 0x5C), lbl_8029DDF0[0], (Vec *) (owner + 0x38));
+    ScaleAddVec((Vec *) (extra + 0x54), (Vec *) (owner + 0x5C), 2.0f, (Vec *) (owner + 0x38));
     owner = *(u8 **) (extra + 0x50);
 
     SnapActorToGroundHeight(owner);

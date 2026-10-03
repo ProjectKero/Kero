@@ -10,7 +10,6 @@ extern const f32 kRsqrtNRCoeffs;   /* {3.0f, 0.5f}: one Newton-Raphson rsqrt ste
 extern const f32 g_zeroFloat; /* 0.0f (.sbss, never written): a squared length of exactly this skips the rsqrt */
 extern const f32 kHalf;
 extern f32 kQuarter;
-extern const f32 lbl_8029CFE0;
 /* stroke play's copies of attract mode's 0.5f and 0.1f (StrokePlayLevelState,
  * UpdateStrokePlayDialogPhase) */
 /* stroke play's own 0.0f and 1.0f (StrokePlayLevelState, ApplyStrokePlayAimInput) */
@@ -22,14 +21,11 @@ extern const f32 lbl_8029CFE0;
 extern const f32 kSegmentIntersectEpsilon;
 extern const f32 kSegmentIntersectZero;
 extern const f32 kSegmentIntersectOne;
-extern const f32 lbl_8029EF20; /* 10.0f */
-extern const f32 lbl_8029FD90;
 
 /* Pool constants (.sdata2) declared by two or more files, hoisted from their local externs. */
 extern const f32 kHalfPi;
 extern const f32 kWobbleResetZero; /* 0.0f */
 extern f32 g_launcherGrabRadius; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
-extern const f32 lbl_8029DC6C;
 
 
 
