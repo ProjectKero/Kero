@@ -1,27 +1,80 @@
-"""python tools/try_body.py FILE UNIT FUNC VARIANTFILE: try each body (separated by lines '====')
-for FUNC, print mismatch counts, keep the best (or original if none better)."""
-import re, subprocess, sys
-path, unit, func, vf = sys.argv[1:5]
+"""Try alternative bodies for one function and keep the best by mismatch count.
+
+python tools/try_body.py FILE UNIT FUNC VARIANTFILE
+    VARIANTFILE holds whole bodies separated by lines '===='.
+python tools/try_body.py FILE UNIT FUNC --decl-orders [--max N]
+    Tries every order of the function's leading declarations (the lines
+    before its first blank line) in which each declaration still follows
+    the ones its initializer names; at most N orders (default 720).
+
+UNIT is the object path under build/GKREB2/src without .o (game/Foo). A
+variant that does not compile scores 999. FILE is left holding the best
+body (the original unless one scored fewer mismatches)."""
+import itertools
+import re
+import subprocess
+import sys
+
+path, unit, func = sys.argv[1:4]
+
+
 def rd():
-    raw = open(path, 'rb').read().decode('latin-1'); return raw.replace('\r\n', '\n'), '\r\n' in raw
-def wr(s, crlf): open(path, 'wb').write((s.replace('\n', '\r\n') if crlf else s).encode('latin-1'))
+    raw = open(path, 'rb').read().decode('latin-1')
+    return raw.replace('\r\n', '\n'), '\r\n' in raw
+
+
+def wr(s, crlf):
+    open(path, 'wb').write((s.replace('\n', '\r\n') if crlf else s).encode('latin-1'))
+
+
 def score():
     if subprocess.run('ninja build/GKREB2/src/%s.o' % unit, shell=True, capture_output=True).returncode:
         return (999, 0)
-    out = subprocess.run('python tools/elfutil.py diff build/GKREB2/obj/%s.o build/GKREB2/src/%s.o %s' % (unit, unit, func), shell=True, capture_output=True, text=True).stdout
+    out = subprocess.run('python tools/elfutil.py diff build/GKREB2/obj/%s.o build/GKREB2/src/%s.o %s' % (unit, unit, func),
+                         shell=True, capture_output=True, text=True).stdout
     m = re.search(r'(\d+) mismatches of (\d+)', out)
     return (int(m.group(1)), int(m.group(2))) if m else (999, 0)
+
+
+def decl_orders(body, limit):
+    lines = body.split('\n')
+    n = lines.index('') if '' in lines else 0
+    decls, rest = lines[:n], lines[n:]
+    if len(decls) < 2 or any(not re.match(r'\s+[\w\s\*]+?[\s\*](\w+)\s*(?:\[[^\]]*\])*\s*(?:=.*)?;$', d) for d in decls):
+        sys.exit('no single-line declaration block at the top of %s' % func)
+    names = [re.match(r'\s+[\w\s\*]+?[\s\*](\w+)\s*(?:\[[^\]]*\])*\s*(?:=.*)?;$', d).group(1) for d in decls]
+    needs = [{j for j, m in enumerate(names) if j != i and '=' in d and re.search(r'\b%s\b' % m, d.split('=', 1)[1])}
+             for i, d in enumerate(decls)]
+    out = []
+    for p in itertools.permutations(range(len(decls))):
+        pos = {k: i for i, k in enumerate(p)}
+        if list(p) != list(range(len(decls))) and all(pos[j] < pos[i] for i in p for j in needs[i]):
+            out.append('\n'.join([decls[k] for k in p] + rest))
+            if len(out) >= limit:
+                break
+    return out
+
+
 s, crlf = rd()
 m = re.search(r'(\n[^\n]*\b%s\([^)]*\) \{\n)(.*?)(\n\}\n)' % re.escape(func), s, re.S)
+if not m:
+    sys.exit('%s not found in %s' % (func, path))
 orig = m.group(2)
+if sys.argv[4] == '--decl-orders':
+    limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
+    variants = decl_orders(orig, limit)
+else:
+    variants = [b.strip('\n') for b in open(sys.argv[4]).read().split('\n====\n')]
 best = (score(), orig)
 print('orig', best[0])
-for i, body in enumerate(open(vf).read().split('\n====\n')):
-    body = body.strip('\n')
+for i, body in enumerate(variants):
     wr(s[:m.start(2)] + body + s[m.end(2):], crlf)
     sc = score()
-    print(i, sc)
-    if sc[0] < best[0][0]: best = (sc, body)
+    print(i, sc, flush=True)
+    if sc[0] < best[0][0]:
+        best = (sc, body)
+        if sc[0] == 0:
+            break
 wr(s[:m.start(2)] + best[1] + s[m.end(2):], crlf)
 score()
 print('kept', best[0])
