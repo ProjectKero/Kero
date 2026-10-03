@@ -7232,7 +7232,7 @@ void UpdateCorridorFollowQuickSoundMovementState(void *arg0, void *arg1, f32 far
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 93.75% (fuzzy)
+ * @note Match: 93.98% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -7297,7 +7297,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 
     bound = FloorBoundAt(&floorProbe, (Vec *) (self + 0x38));
 
-    if (bound < *(f32 *) (self + 0x3c)) {
+    if (!(bound >= *(f32 *) (self + 0x3c))) {
         goto fallback;
     }
 
