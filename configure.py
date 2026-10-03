@@ -666,7 +666,6 @@ config.libs = [
             Object(NonMatching, "game/UpdateModelActor.c"),
             Object(Matching, "game/ActorInitValueHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/sweep_data/sweep_data_80167448_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80168768.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MtxTranspose44.c"),
