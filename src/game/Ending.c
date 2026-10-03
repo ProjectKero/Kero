@@ -77,7 +77,6 @@ u8 lbl_80172D58[0x2E8] = {
     0x01,0x00,0x00,0x73,0x02,0x00,0x01,0x31,
 };
 
-extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds InitEndingState's own g_stateAssetTable index computation */
 
 /**
  * @note Address: 0x8009FC0C
@@ -177,7 +176,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
  * context (Z_Malloc, stored to lbl_8029C170, freed by
  * ExitEndingState below), fills most of it with a fixed 480.0f
  * default value (offsets 0x10-0x6c) plus 2 exceptions (offset 4 = -2.0f,
- * offsets 8/0xc = 0.0f) and a variant-selector byte (from lbl_8029C174)
+ * offsets 8/0xc = 0.0f) and a variant-selector byte (from g_endingVariant)
  * at offset 0, resets scene/font atlases, forces synchronous DVD
  * reads while loading a per-variant g_stateAssetTable entry (index
  * `(blob[0]+0x26)*4`), sets up a g_scene+0xc substructure (same
@@ -203,7 +202,7 @@ void InitEndingState(void) {
     memset(blob, 0, 0x70);
     lbl_8029C170 = blob;
 
-    *(u8 *) blob = lbl_8029C174;
+    *(u8 *) blob = g_endingVariant;
     *((u8 *) blob + 1) = 0;
     *(f32 *) ((u8 *) blob + 4) = -2.0f;
     *(f32 *) ((u8 *) blob + 8) = 0.0f;

@@ -91,7 +91,6 @@
 extern FontAtlasContext *g_activeFontAtlas;
 extern const char lbl_8029EB18[4]; /* "%6d", defined at the end of the file */
 extern char lbl_8014C880[9];
-extern SaveSlotData *lbl_8029C03C;
 extern char lbl_8014C88C[0xB];
 
 
@@ -505,7 +504,7 @@ void BindTextRenderState(void) {
  */
 void InitSoundEngineState(void) {
     memset(&g_saveDataBuffer, 0, sizeof(SaveDataBuffer));
-    lbl_8029C03C = 0;
+    g_playTimeSaveSlot = 0;
     g_currentSaveSlot = &g_saveDataBuffer.slots[0];
     g_currentSaveSlot->flags = g_gameSettings.soundModeOffset;
 
@@ -1424,7 +1423,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         g_saveDataBuffer.usedSlotMask = g_saveDataBuffer.usedSlotMask | (1 << temp_r29);
         g_saveDataBuffer.selectedSlot = temp_r29;
         g_saveDataBuffer.language = g_gameSettings.language;
-        lbl_8029C03C = g_currentSaveSlot;
+        g_playTimeSaveSlot = g_currentSaveSlot;
         temp_r5_2 = arg0->newSaveFile;
         if ((temp_r5_2 == 0) && (arg0->cardStatus == 1)) {
             g_saveDataBuffer.isNewFile = 0U;

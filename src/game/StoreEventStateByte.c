@@ -2,8 +2,6 @@
 #include "game/ActorEventRecord.h"
 #include "game/OpStoreEventStateByte.h"
 
-extern s8 lbl_8029C140;
-
 /**
  * @note Address: 0x8002A34C
  * @note Size: 0xC
@@ -11,9 +9,9 @@ extern s8 lbl_8029C140;
  *
  * Real first arg (r3) is dead - stores the s32 at `end`-4 (a stack- relative
  * request block field like OpAddActorCode1CLaunch' own trailing-field
- * pattern) into lbl_8029C140, truncated to a byte.
+ * pattern) into g_useEventTick, truncated to a byte.
  */
 void OpStoreEventStateByte(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    lbl_8029C140 = (s8) *(s32 *) (end - 4);
+    g_useEventTick = (u8) *(s32 *) (end - 4);
 }

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/OpStoreEventStateByte.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/CurveKey.h"
@@ -262,7 +263,6 @@ extern f32 lbl_8016900C[8];
 
 
 
-extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionSceneFrame" gate byte, see this function's own comment */
 
 
 extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144 ramp direction below */
@@ -2353,9 +2353,9 @@ done:
  *    function) - unlike Attract Mode, this state does NOT auto-bail to the
  *    loading screen on input.
  *
- * 4) `lbl_8029C140`/`lbl_8029C148`/`lbl_8029C144` are 3 more of this
+ * 4) `g_useEventTick`/`lbl_8029C148`/`lbl_8029C144` are 3 more of this
  *    state's own byte/float globals (parallel to Attract Mode's own
- *    `lbl_8029C158` accumulator): when `lbl_8029C140` is clear,
+ *    `lbl_8029C158` accumulator): when `g_useEventTick` is clear,
  *    `TickChampionSceneFrame` ticks the scene normally; when set, the SAME
  *    per-frame tick instead runs through
  *    `UpdateActorEventRecords(g_scene->eventRecords)` (gated on
@@ -2475,7 +2475,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             Nop_8000B678(*(PadSlot **) (ctx + 0x2C4));
             Nop_8000B678(*(PadSlot **) (ctx + 0x2C8));
 
-            if (lbl_8029C140 == 0) {
+            if (g_useEventTick == 0) {
                 TickChampionSceneFrame(g_scene, 0.033333335f);
             } else if (g_scene->eventRecords != NULL) {
                 UpdateActorEventRecords(g_scene->eventRecords);

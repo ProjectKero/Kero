@@ -294,7 +294,6 @@ void RunBootSequence(void) {
     Z_Free(cardState);
 }
 
-extern SaveSlotData* lbl_8029C03C;
 extern s8 lbl_8029C07C; /* purpose unconfirmed - adjacent .sbss field to g_resetComboHoldCounter/g_frameTimeNeedsReset, zeroed alongside them at boot here, but never read or written anywhere else in decompiled code found so far */
 extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment; same situation */
 
@@ -369,7 +368,7 @@ void MainLoop(void) {
     g_useAsyncDvdRead = 0;
     g_frameUpdateSuspended = 0;
     g_use60HzUpdate = 0;
-    lbl_8029C03C = NULL;
+    g_playTimeSaveSlot = NULL;
     g_currentSaveSlot = 0;
     memset(&g_levelTransitionParams, 0, 0xAC);
     SeedRandomState(0x12B9B0A1);
@@ -409,11 +408,11 @@ void MainLoop(void) {
 
         elapsed = g_retraceCount - g_frameStartRetraceCount;
 
-        if (lbl_8029C03C != NULL) {
+        if (g_playTimeSaveSlot != NULL) {
             accumTicks += elapsed;
             while (accumTicks >= 60) {
                 accumTicks -= 60;
-                lbl_8029C03C->playSeconds++;
+                g_playTimeSaveSlot->playSeconds++;
             }
         }
 

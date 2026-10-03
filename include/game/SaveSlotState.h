@@ -203,7 +203,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     comment; seeded to 0x7D0 (2000) at fresh-slot creation.
  *   +0x78 (now a named field, `playSeconds` below): s32 "seconds played"
  *     counter, ticked once per real second while a second global alias
- *     (lbl_8029C03C, see game/MainLoop.c's own extern comment) is non-NULL.
+ *     (g_playTimeSaveSlot, see game/MainLoop.c's own extern comment) is non-NULL.
  *     CONFIRMED as the real source of the save-slot-select screen's own
  *     "Play Time" HH:MM readout by game/SaveSlotSelectDraw.c's
  *     DrawSaveSlotBox (`playSeconds/3600` hours : `(playSeconds/60)%60`
@@ -282,5 +282,8 @@ extern SaveDataBuffer g_saveDataBuffer;
  * despite the identical bit-test/set shape.
  */
 extern SaveSlotData *g_currentSaveSlot;
+
+/* The save slot whose play time the main loop counts; NULL outside a game. */
+extern SaveSlotData *g_playTimeSaveSlot;
 
 #endif

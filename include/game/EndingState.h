@@ -15,6 +15,10 @@ typedef struct EndingState {
     f32 itemY[17];     /* 0x10: the current screen Y of each banner */
 } EndingState;
 
+/* The variant the next ending shows (OpRequestEndingTransition sets it,
+ * InitEndingState copies it into EndingState.variant). */
+extern u8 g_endingVariant;
+
 /* When each banner of the first variant starts to scroll (seconds). */
 extern f32 lbl_80172D20[14];
 /* The second variant's 17 banner start times, then the ending screen's banner uv

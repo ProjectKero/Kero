@@ -1,6 +1,7 @@
 #include "game/MotionNodeState.h"
 #include "game/ActorCode.h"
 #include <dolphin/types.h>
+#include "game/EndingState.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include <dolphin/mtx.h>
@@ -5394,7 +5395,6 @@ void ForwardOwnerPtrToFn80134AE8(ActorEventRecord *record, void *stack) {
     TearDownOwnerEventRecord(record->ownerPtr, 0);
 }
 
-extern u8 lbl_8029C174[1];
 extern u8 lbl_8029C141;
 
 /**
@@ -5554,7 +5554,7 @@ void OpForwardEndingStateByte(ActorEventRecord *dest, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * `record` is dead. Stores `stack[-1]` (truncated to a byte) into
- * `lbl_8029C174`, sets `g_gameStateFlags`'s pending-transition bit, and
+ * `g_endingVariant`, sets `g_gameStateFlags`'s pending-transition bit, and
  * requests a transition to `GAME_STATE_ENDING` (18) - the same idiom as
  * FrontEndAwaitSaveSlotSelectLoad.c's `g_nextGameStateIndex =...;
  * g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`.
@@ -5562,7 +5562,7 @@ void OpForwardEndingStateByte(ActorEventRecord *dest, void *stack) {
 void OpRequestEndingTransition(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    lbl_8029C174[0] = (u8) argStack[-1];
+    g_endingVariant = (u8) argStack[-1];
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     g_nextGameStateIndex = GAME_STATE_ENDING;
 }
