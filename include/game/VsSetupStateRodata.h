@@ -3,7 +3,7 @@
 
 #include "game/Color4f.h"
 
-/* The VS-setup wizard's .rodata constant block (lbl_8014A740, defined in
+/* The VS-setup wizard's .rodata constant block (kVsSetupStateRodata, defined in
  * game/sweep_data/sweep_data_80143640.c). Retail addresses the whole block
  * off one base register, so it's one object here rather than separate
  * symbols. The 3 texts are Shift-JIS, each NUL-padded to a 4-byte
@@ -17,6 +17,6 @@ typedef struct VsSetupStateRodata {
     char noHumanPlayerText[0x64];  /* +0x10C - "ＣＯＭキャラクターだけでは　あそべません。／プレーヤ－を　ひとりいじょう　わりあてて／ください。" */
 } VsSetupStateRodata;
 
-extern VsSetupStateRodata lbl_8014A740;
+extern VsSetupStateRodata kVsSetupStateRodata;
 
 #endif

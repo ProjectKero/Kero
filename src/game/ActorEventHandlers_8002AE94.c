@@ -74,10 +74,10 @@
 
 
 
-extern Vec lbl_80144574;
+extern Vec kOpPlaySfxAtActorAOrigin;
 
 
-extern Vec lbl_80144568;
+extern Vec kOpPlaySfxAtActorBOrigin;
 
 /**
  * @note Address: 0x8002AE94
@@ -359,7 +359,7 @@ void OpPlaySfxAtActorOffsetB(ActorEventRecord *record, void *stack) {
 void OpPlaySfxAtActorA(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-3];
-    Vec pos = lbl_80144574;
+    Vec pos = kOpPlaySfxAtActorAOrigin;
 
     while (actor != NULL) {
         AddVecInPlace(&pos, &actor->pos);
@@ -381,7 +381,7 @@ void OpPlaySfxAtActorA(ActorEventRecord *record, void *stack) {
 void OpPlaySfxAtActorB(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-2];
-    Vec pos = lbl_80144568;
+    Vec pos = kOpPlaySfxAtActorBOrigin;
 
     while (actor != NULL) {
         AddVecInPlace(&pos, &actor->pos);

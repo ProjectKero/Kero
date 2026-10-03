@@ -45,9 +45,9 @@
        and count already declared elsewhere - given real typed values here,
        not opaque bytes:
          * kFadeColorBlackOpaque/kFadeColorBlackTransparent (s32[4] RGBA colors, game/LevelState.c)
-         * lbl_801436A0/lbl_801436B0 (u32[4]/u32[8] threshold blocks,
+         * kFrontEndFadeColorStart/kFrontEndFadeColorEndAndWaits (u32[4]/u32[8] threshold blocks,
            game/FrontEndAwaitSaveSlotSelectLoad.c, game/OptionsLanguageSetting.c)
-         * lbl_80149EE0/lbl_80149EF0/lbl_8014A290/lbl_8014A2A0 (s32[4]
+         * kPicwickFadeColorStart/kPicwickFadeColorEnd/kShopFadeColorStart/kShopFadeColorEnd (s32[4]
            rects, same {0,0,0,0x3f800000}-shaped family as the pair above -
            more instances of the same shared screen-fade-overlay
            threshold-color idiom used by other, not-yet-identified call
@@ -57,7 +57,7 @@
            the same literal also happens to be pooled separately at this
            span's very start, offset 0x0)
          * g_positionSfxDir (game/InvokeMarker.c)
-         * lbl_80144568/lbl_80144574 (Vec, game/ActorEventHandlerCluster_8002AE94.c)
+         * kOpPlaySfxAtActorBOrigin/kOpPlaySfxAtActorAOrigin (Vec, game/ActorEventHandlerCluster_8002AE94.c)
            - CONFIRMED via direct DOL byte read to both be the zero vector
              {0,0,0}
          * g_sceneViewUp/g_sceneViewTarget (Vec, game/InitScene.c,
@@ -317,9 +317,9 @@ Color4f kFadeColorOpaqueBlack = {0.0f, 0.0f, 0.0f, 1.0f};
 
 Color4f kFadeColorTransparentBlack = {0.0f, 0.0f, 0.0f, 0.0f};
 
-Color4f lbl_801436A0 = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f kFrontEndFadeColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
-FrontEndFadeColorAndWaits lbl_801436B0 = {
+FrontEndFadeColorAndWaits kFrontEndFadeColorEndAndWaits = {
     {0.0f, 0.0f, 0.0f, 1.0f},
     {5.0f, 5.0f, 5.0f},
     {0},
@@ -1744,6 +1744,6 @@ char kStrDemo22Cat[11] =
 char lbl_80144563[5] = 
     "\000\000\000\000\000";
 
-Vec lbl_80144568 = {0.0f, 0.0f, 0.0f};
+Vec kOpPlaySfxAtActorBOrigin = {0.0f, 0.0f, 0.0f};
 
-Vec lbl_80144574 = {0.0f, 0.0f, 0.0f};
+Vec kOpPlaySfxAtActorAOrigin = {0.0f, 0.0f, 0.0f};

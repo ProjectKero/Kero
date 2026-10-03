@@ -12,7 +12,7 @@
    always identical (a per-language scalar default, not independently-
    varying data). Retyped from an opaque `char[48]` - every literal below
    round-trips (Python struct.pack) to the exact original big-endian bits. */
-f32 lbl_8014C9A0[12] = {
+f32 kTextBannerLanguageScales[12] = {
     72.0f, 72.0f,
     57.60000228881836f, 57.60000228881836f,
     50.39999771118164f, 50.39999771118164f,

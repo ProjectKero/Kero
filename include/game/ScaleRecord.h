@@ -65,7 +65,7 @@
  *    `kScaleOne` (1.0f); `SetScaleRecordType` does the same at the top of every
  *    recognized case, then frequently overwrites them again afterward with
  *    a per-(type,language) constant or fallback pair (`lbl_8029EC70`/
- *    `lbl_8029EC74`/`lbl_8029EC78`/`lbl_8029EC80`/.../`lbl_8014C9A0`-derived
+ *    `lbl_8029EC74`/`lbl_8029EC78`/`lbl_8029EC80`/.../`kTextBannerLanguageScales`-derived
  *    values, or left at 1.0f for several types). No confirmed reader
  *    anywhere in the project - only ever written.
  *  - unk10/unk14: a further f32 pair, ALWAYS written together right after

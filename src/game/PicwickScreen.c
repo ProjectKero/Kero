@@ -2768,8 +2768,8 @@ void InitPicwickState(void) {
     }
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    colorStart.c = lbl_80149EE0;
-    colorEnd.c = lbl_80149EF0;
+    colorStart.c = kPicwickFadeColorStart;
+    colorEnd.c = kPicwickFadeColorEnd;
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

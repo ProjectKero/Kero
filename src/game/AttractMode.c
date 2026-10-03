@@ -438,7 +438,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * On the first call for this sub-state (`ctx->2 == 0`): allocates a UI
  * widget via `AllocWidgetRecord(0, 0, 0x1E, 4)` (stored at `ctx->704`),
  * positions/sizes it (`SetWidgetRecordPivot`/`SetWidgetRecordPosition`), gives it the Japanese
- * "Quit?" text `lbl_8014C830` via `SetWidgetRecordText`, then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
+ * "Quit?" text `kStrJpYamemasuka2` via `SetWidgetRecordText`, then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
  * `ctx->708`) and - if that succeeded - feeds it 2 fields (offsets +0/+4)
  * out of a per-language table (`g_confirmPrompts`, indexed by
  * `GetLanguage() * 8`) via 2 `AddPadTriggerPopupItem` calls. Finishes the
@@ -478,7 +478,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->messageWidget = AllocWidgetRecord(0, 0, 0x1E, 4);
         SetWidgetRecordPivot(level->messageWidget, lbl_8029E9F8, 0.1f);
         SetWidgetRecordPosition(level->messageWidget, 0x140, 0x140);
-        SetWidgetRecordText(level->messageWidget, lbl_8014C830);
+        SetWidgetRecordText(level->messageWidget, kStrJpYamemasuka2);
 
         level->popup = AllocPadTriggerPopupRecord();
 

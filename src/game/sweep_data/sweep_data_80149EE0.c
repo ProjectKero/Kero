@@ -8,9 +8,9 @@
 #include "game/GashaponStateRodata.h"
 #include "game/VsSetupStateRodata.h"
 
-Color4f lbl_80149EE0 = {0.0f, 0.0f, 0.0f, 1.0f};
+Color4f kPicwickFadeColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
 
-Color4f lbl_80149EF0 = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f kPicwickFadeColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
 /* カエルがげんきに\rなって、\nひきょり\rがふえる */
 char kFrogFuelItemDescJp[44] = 
@@ -152,15 +152,15 @@ char kSluggerItemNameJp[12] =
 char kSluggerItemDescJp[24] = 
     "\x82\xCA\x82\xE9\x82\xDB\x82\xF1\x82\xCC\x0D\x83\x4A\x83\x47\x83\x8B\000\000\000\000\000\000\000";
 
-Color4f lbl_8014A290 = {0.0f, 0.0f, 0.0f, 1.0f};
+Color4f kShopFadeColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
 
-Color4f lbl_8014A2A0 = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f kShopFadeColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
-Vec lbl_8014A2B0 = {1.0f, 1.0f, 1.0f};
+Vec kCatalogItemScale = {1.0f, 1.0f, 1.0f};
 
-u32 lbl_8014A2BC = 0;
+u32 kCatalogItemScalePad = 0;
 
-GashaponStateRodata lbl_8014A2C0 = {
+GashaponStateRodata kGashaponStateRodata = {
     {0},
     {0.0f, 0.0f, 0.0f, 1.0f},
     {0.0f, 0.0f, 0.0f, 0.0f},
@@ -340,7 +340,7 @@ Color4f kFadeColorBlackOpaqueScorecard = {0.0f, 0.0f, 0.0f, 1.0f};
 
 Color4f kFadeColorBlackTransparentScorecard = {0.0f, 0.0f, 0.0f, 0.0f};
 
-VsSetupStateRodata lbl_8014A740 = {
+VsSetupStateRodata kVsSetupStateRodata = {
     {0},
     {0.0f, 0.0f, 0.0f, 1.0f},
     {0.0f, 0.0f, 0.0f, 0.0f},
@@ -349,10 +349,10 @@ VsSetupStateRodata lbl_8014A740 = {
     "\202b\202n\202l\203L\203\203\203\211\203N\203^\201[\202\276\202\257\202\305\202\315\201@\202\240\202\273\202\327\202\334\202\271\202\361\201B\012\203v\203\214\201[\203\204\201|\202\360\201@\202\320\202\306\202\350\202\242\202\266\202\345\202\244\201@\202\355\202\350\202\240\202\304\202\304\012\202\255\202\276\202\263\202\242\201B\000\000\000\000\000\000"
 };
 
-char lbl_8014A8B0[16] = 
+char kJpTitleFadeColorStart[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
-char lbl_8014A8C0[16] = 
+char kJpTitleFadeColorEnd[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
 /* ケロフチャンピオンをめざすモードです。\r（ひとりよう） */
@@ -383,13 +383,13 @@ Color4f kJpTitleVsFadeStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
 Color4f kJpTitleVsFadeEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
-Color4f lbl_8014A9A0 = {0.0f, 0.0f, 0.0f, 1.0f};
+Color4f kCharacterSelectGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
 
-Color4f lbl_8014A9B0 = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f kCharacterSelectGroupAColor = {0.0f, 0.0f, 0.0f, 0.0f};
 
-Color4f lbl_8014A9C0 = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f kCharacterSelectFadeColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
-Color4f lbl_8014A9D0 = {0.0f, 0.0f, 0.0f, 1.0f};
+Color4f kCharacterSelectFadeColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
 Color4f kBottleCapFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 
@@ -1400,7 +1400,7 @@ Color4f kFadeColorBlackOpaqueStrokePlay = {0.0f, 0.0f, 0.0f, 1.0f};
 Color4f kFadeColorBlackTransparentStrokePlay = {0.0f, 0.0f, 0.0f, 0.0f};
 
 /* やめますか？ */
-char lbl_8014C800[16] = 
+char kStrJpYamemasuka[16] = 
     "\x82\xE2\x82\xDF\x82\xDC\x82\xB7\x82\xA9\x81\x48\000\000\000\000";
 
 Color4f kFadeColorBlackOpaqueAttractMode = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -1408,5 +1408,5 @@ Color4f kFadeColorBlackOpaqueAttractMode = {0.0f, 0.0f, 0.0f, 1.0f};
 Color4f kFadeColorBlackTransparentAttractMode = {0.0f, 0.0f, 0.0f, 0.0f};
 
 /* やめますか？ */
-char lbl_8014C830[16] = 
+char kStrJpYamemasuka2[16] = 
     "\x82\xE2\x82\xDF\x82\xDC\x82\xB7\x82\xA9\x81\x48\000\000\000\000";

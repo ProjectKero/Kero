@@ -282,7 +282,7 @@ s32 GetScaleRecordType(ScaleRecord *record) {
  *
  * Rebuilds a ScaleRecord for animation `arg1` (0-25):
  * for each recognized type it zero-fills the record, seeds its scale and
- * offset pairs (per type, some per language via lbl_8014C9A0), and appends
+ * offset pairs (per type, some per language via kTextBannerLanguageScales), and appends
  * a fixed per-(type, language[, arg2]) list of channel sets (5 CurveChannels
  * each) with AppendCurveSampleRef; DrawScaleRecordBanner evaluates them.
  *
@@ -293,7 +293,7 @@ s32 GetScaleRecordType(ScaleRecord *record) {
  * function references were defined in its own original source file; until
  * they are, the rows below reproduce the addressing.
  *
- * lbl_8014C9A0 (declared `f32[12]` in game/sweep_data/sweep_data_80143640.c)
+ * kTextBannerLanguageScales (declared `f32[12]` in game/sweep_data/sweep_data_80143640.c)
  * is a flat array of 6 (x,y) f32 pairs - one per GetLanguage() value
  * 0-5 - always copied onto the stack unconditionally at the top of this
  * function (matching retail's own 12 individual lwz/stw pairs, not a
@@ -308,7 +308,7 @@ s32 GetScaleRecordType(ScaleRecord *record) {
  * m2c's raw per-call `g_textBannerCurveBase + literal` expressions with 14 explicit
  * `row0`..`row13` locals (one per real `addis`/register in the ground-truth
  * disasm - row9/row10 are computed later than the rest, right around the
- * lbl_8014C9A0 copy below, matching retail's own real reuse of r26/r27
+ * kTextBannerLanguageScales copy below, matching retail's own real reuse of r26/r27
  * right after their first job finishes) - this let MWCC rediscover the
  * same per-64KB-region shared-base-register addressing retail uses,
  * instead of recomputing a fresh address for all 687 calls independently
@@ -321,7 +321,7 @@ s32 GetScaleRecordType(ScaleRecord *record) {
  * effect, so this is a real register-allocator tie-break for a live-range
  * pattern this large, not a logic gap (see kero_register_tiebreak_playbook
  * memory) - not chased further. A handful of real DIFF_REPLACE spots
- * remain too: retail copies lbl_8014C9A0's 12 words via integer lwz/stw
+ * remain too: retail copies kTextBannerLanguageScales's 12 words via integer lwz/stw
  * into a real stack buffer, then reads them back as floats later (the
  * memory round-trip IS the int->float bit-reinterpretation); our
  * equivalent `f32 local[12]` copy is faithful in VALUE but -O4 keeps it
@@ -331,7 +331,7 @@ s32 GetScaleRecordType(ScaleRecord *record) {
  * separate, smaller function - landed TRUE 100%, see game/fn_800A20D8.c's
  * own header for the full writeup. */
 
-extern f32 lbl_8014C9A0[12];
+extern f32 kTextBannerLanguageScales[12];
 
 
 void SetScaleRecordType(ScaleRecord *arg0, s32 arg1, s32 arg2) {
@@ -362,8 +362,8 @@ void SetScaleRecordType(ScaleRecord *arg0, s32 arg1, s32 arg2) {
     s32 language;
 
     /* retail computes row0..row8 and row11..row13 first, then does the
-     * 12-word lbl_8014C9A0 copy below, then row9/row10 last - reusing the
-     * same 2 registers that briefly held lbl_8014C9A0's own address and
+     * 12-word kTextBannerLanguageScales copy below, then row9/row10 last - reusing the
+     * same 2 registers that briefly held kTextBannerLanguageScales's own address and
      * the first loaded word, right after their last use. */
     row0 = (u8 *) g_textBannerCurveBase;
     row1 = (u8 *) g_textBannerCurveBase + 0x10000;
@@ -377,18 +377,18 @@ void SetScaleRecordType(ScaleRecord *arg0, s32 arg1, s32 arg2) {
     row11 = (u8 *) g_textBannerCurveBase + 0xB0000;
     row12 = (u8 *) g_textBannerCurveBase + 0xC0000;
     row13 = (u8 *) g_textBannerCurveBase + 0xD0000;
-    local[0] = lbl_8014C9A0[0];
-    local[1] = lbl_8014C9A0[1];
-    local[2] = lbl_8014C9A0[2];
-    local[3] = lbl_8014C9A0[3];
-    local[4] = lbl_8014C9A0[4];
-    local[5] = lbl_8014C9A0[5];
-    local[6] = lbl_8014C9A0[6];
-    local[7] = lbl_8014C9A0[7];
-    local[8] = lbl_8014C9A0[8];
-    local[9] = lbl_8014C9A0[9];
-    local[10] = lbl_8014C9A0[10];
-    local[11] = lbl_8014C9A0[11];
+    local[0] = kTextBannerLanguageScales[0];
+    local[1] = kTextBannerLanguageScales[1];
+    local[2] = kTextBannerLanguageScales[2];
+    local[3] = kTextBannerLanguageScales[3];
+    local[4] = kTextBannerLanguageScales[4];
+    local[5] = kTextBannerLanguageScales[5];
+    local[6] = kTextBannerLanguageScales[6];
+    local[7] = kTextBannerLanguageScales[7];
+    local[8] = kTextBannerLanguageScales[8];
+    local[9] = kTextBannerLanguageScales[9];
+    local[10] = kTextBannerLanguageScales[10];
+    local[11] = kTextBannerLanguageScales[11];
     row9 = (u8 *) g_textBannerCurveBase + 0x90000;
     row10 = (u8 *) g_textBannerCurveBase + 0xA0000;
     language = GetLanguage();

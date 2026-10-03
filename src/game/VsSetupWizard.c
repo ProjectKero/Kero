@@ -1975,7 +1975,7 @@ void ExitVsSetupState(void) {
 
 /* Still-unclaimed sibling function living in the same auto blob as this
  * one - real confirmed 5-arg signature and 3 real call sites (each
- * copying one of lbl_8014A740's 3 sub-tables into one of this wizard's
+ * copying one of kVsSetupStateRodata's 3 sub-tables into one of this wizard's
  * own 0x300-byte text-panel buffers) only, out of this function's own
  * scope. Return value is a single confirmed byte (stored to the
  * wizard's own +0x81/+0x82/+0x83), real meaning not determined. */
@@ -2039,7 +2039,7 @@ void ExitVsSetupState(void) {
  * 6) Same shape for +0xB20 (base 0xF OR'd with 7 more two-bit-OR'd
  *    conditions - 11 bits total, matching that same file's "11 = the
  *    real frog count").
- * 7) 3 calls to LayoutGlyphCellsLfLines copying lbl_8014A740's own +0x2C/+0x9C/
+ * 7) 3 calls to LayoutGlyphCellsLfLines copying kVsSetupStateRodata's own +0x2C/+0x9C/
  *    +0x10C sub-tables into 3 0x300-byte text-panel buffers at the
  *    wizard's own +0x84/+0x384/+0x684, each storing its own return byte
  *    at +0x81/+0x82/+0x83.
@@ -2070,7 +2070,7 @@ void ExitVsSetupState(void) {
  *     +0xB24 + i*0x30.
  * 11) ConfigurePadRepeatState(1, 0xF, 8, 4), SetSyncDvdRead(), then a
  *     fade from opaque to transparent black on g_screenFadeOverlay, with
- *     the colors from lbl_8014A740 (see game/VsSetupStateRodata.h).
+ *     the colors from kVsSetupStateRodata (see game/VsSetupStateRodata.h).
  * 12) Clears g_fadeState's own fade timer, and - only when the
  *     previous game state wasn't 0xC (GAME_STATE_JP_TITLE) - cycles
  *     the ambient sound channel through SetAmbientSoundChannel/
@@ -2099,7 +2099,7 @@ void ExitVsSetupState(void) {
  * together, or a permuter run scoped to just this block.
  */
 void InitVsSetupState(void) {
-    VsSetupStateRodata *table = &lbl_8014A740;
+    VsSetupStateRodata *table = &kVsSetupStateRodata;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     Scene *scene = g_scene;
     VsSetupWizard *w;

@@ -207,9 +207,9 @@ void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt)
 
 /* Real per-call-site 4-word rodata source pair for
  * CharacterSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED
- * via direct DOL byte read: lbl_8014A9C0 = {0,0,0,0}, lbl_8014A9D0 =
+ * via direct DOL byte read: kCharacterSelectFadeColorStart = {0,0,0,0}, kCharacterSelectFadeColorEnd =
  * {0,0,0,0x3F800000(1.0f)} - the exact same shape as
- * game/FrontEndAwaitSaveSlotSelectLoad.c's own lbl_801436A0/lbl_801436B0 pair
+ * game/FrontEndAwaitSaveSlotSelectLoad.c's own kFrontEndFadeColorStart/kFrontEndFadeColorEndAndWaits pair
  * for the SAME SetScreenFadeOverlayThresholds(overlay, 2, ...) "kind 2 = non-visual completion
  * gate" call. */
 
@@ -242,8 +242,8 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = lbl_8014A9C0;
-        colorEnd.c = lbl_8014A9D0;
+        colorStart.c = kCharacterSelectFadeColorStart;
+        colorEnd.c = kCharacterSelectFadeColorEnd;
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         state->unk2 = 1;
@@ -574,10 +574,10 @@ void InitCharacterSelectState(void) {
     g_levelTransitionParams.flags = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
 
     {
-        AlignedColor4f groupB; /* real source: lbl_8014A9A0 */
-        AlignedColor4f groupA; /* real source: lbl_8014A9B0 */
-        groupB.c = lbl_8014A9A0;
-        groupA.c = lbl_8014A9B0;
+        AlignedColor4f groupB; /* real source: kCharacterSelectGroupBColor */
+        AlignedColor4f groupA; /* real source: kCharacterSelectGroupAColor */
+        groupB.c = kCharacterSelectGroupBColor;
+        groupA.c = kCharacterSelectGroupAColor;
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB.c, &groupA.c, 1.0f, 0.5f);
     }
 

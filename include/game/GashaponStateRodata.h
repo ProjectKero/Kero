@@ -3,7 +3,7 @@
 
 #include "game/Color4f.h"
 
-/* InitGashaponState's .rodata constant block (lbl_8014A2C0, defined in
+/* InitGashaponState's .rodata constant block (kGashaponStateRodata, defined in
  * game/sweep_data/sweep_data_80143640.c). Retail addresses the whole block
  * off one base register, so it's one object here rather than separate
  * symbols. */
@@ -14,6 +14,6 @@ typedef struct GashaponStateRodata {
     char name[0xC];          /* +0x2C - "gashapong", passed to SpawnSceneModel */
 } GashaponStateRodata;
 
-extern GashaponStateRodata lbl_8014A2C0;
+extern GashaponStateRodata kGashaponStateRodata;
 
 #endif

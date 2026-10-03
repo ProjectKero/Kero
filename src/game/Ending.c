@@ -30,6 +30,10 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/UpdateEndingState.h"
 
+/* The ending's fade in from black (InitEndingState). */
+const Color4f kEndingFadeColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
+const Color4f kEndingFadeColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
+
 /* When each banner of the first variant starts to scroll (seconds). */
 f32 g_endingStartTimes0[14] = {
     0.0f, 3.3666668f, 5.3333335f, 7.4666667f,
@@ -393,8 +397,11 @@ void InitEndingState(void) {
     view->camera.forward.z = 1.0f;
 
     {
-        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
-        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
+
+        colorStart.c = kEndingFadeColorStart;
+        colorEnd.c = kEndingFadeColorEnd;
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 

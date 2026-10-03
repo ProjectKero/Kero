@@ -1558,11 +1558,11 @@ extern char lbl_80144563[];
 
 
 
-extern Vec lbl_8014A2B0; /* (1, 1, 1): LayoutCatalogDisplay scales the item rotations by it */
+extern Vec kCatalogItemScale; /* (1, 1, 1): LayoutCatalogDisplay scales the item rotations by it */
 
-extern char lbl_8014A8B0[];
+extern char kJpTitleFadeColorStart[];
 
-extern char lbl_8014A8C0[];
+extern char kJpTitleFadeColorEnd[];
 
 extern char g_jpTitleMenuTexts_00[];
 
@@ -1571,9 +1571,9 @@ extern char g_jpTitleMenuTexts_01[];
 extern char g_jpTitleMenuTexts_02[];
 
 
-extern char lbl_8014C800[];
+extern char kStrJpYamemasuka[];
 
-extern char lbl_8014C830[];
+extern char kStrJpYamemasuka2[];
 
 
 extern char lbl_8014C889[];
@@ -1584,18 +1584,18 @@ extern char lbl_8014C897[];
 extern char lbl_8014C8E3[];
 
 
-extern char lbl_8014C8F8[];
+extern char kEndingFadeColorEnd[];
 
-extern char lbl_8014C908[];
+extern char kLoadLevelThreadRodata[];
 
 
 extern char kStrEndOfKeroKeroKingDX[];
 
 extern char lbl_8014C9FE[];
 
-extern char lbl_8014CA20[];
+extern char kHolePreviewFadeColorStart[];
 
-extern char lbl_8014CA30[];
+extern char kHolePreviewFadeColorEnd[];
 
 
 extern char lbl_8014CA4E[];

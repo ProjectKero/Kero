@@ -11,8 +11,8 @@ Color4f kFadeColorBlackOpaqueVsArena = {0.0f, 0.0f, 0.0f, 1.0f};
 
 Color4f kFadeColorBlackTransparentVsArena = {0.0f, 0.0f, 0.0f, 0.0f};
 
-char lbl_8014CA20[16] = 
+char kHolePreviewFadeColorStart[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
-char lbl_8014CA30[16] = 
+char kHolePreviewFadeColorEnd[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";

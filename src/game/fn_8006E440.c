@@ -48,7 +48,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     AlignedMtx44 rotate;
     s32 i;
 
-    unitScale = lbl_8014A2B0;
+    unitScale = kCatalogItemScale;
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
     view->camera.right.x = 1.0f;
     view->camera.right.y = 0.0f;

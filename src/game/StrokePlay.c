@@ -661,7 +661,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->messageWidget = AllocWidgetRecord(0, 0, 0x1E, 4);
         SetWidgetRecordPivot(level->messageWidget, 0.5f, 0.1f);
         SetWidgetRecordPosition(level->messageWidget, 0x140, 0x140);
-        SetWidgetRecordText(level->messageWidget, lbl_8014C800);
+        SetWidgetRecordText(level->messageWidget, kStrJpYamemasuka);
 
         level->popup = AllocPadTriggerPopupRecord();
 

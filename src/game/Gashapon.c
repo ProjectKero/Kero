@@ -822,7 +822,7 @@ void ExitGashaponState(void) {
  *
  * `state->0x14` ("child", same field/name ExitGashaponState.c's own
  * top comment already documents) is set from `SpawnSceneModel(g_scene,
- * &g_gashpongMsfPath, &lbl_8014A2C0[0x2C])`'s return; when non-NULL, a real
+ * &g_gashpongMsfPath, &kGashaponStateRodata[0x2C])`'s return; when non-NULL, a real
  * child-init block runs: clears bits 0x68000040 of `child->0x10`, writes
  * 6 real float fields (+0x38/+0x40/+0x44/+0x4C/+0x5C/+0x64 - from a fixed
  * set of .sdata2 constants, `-0.25f` reused for both +0x44 and
@@ -871,13 +871,13 @@ void ExitGashaponState(void) {
  * and a final `UpdateSceneViewProjection(gameContext)` call.
  *
  * Finishes with `SetSyncDvdRead()`, a fade from opaque to transparent
- * black on g_screenFadeOverlay (colors from `lbl_8014A2C0`, see
+ * black on g_screenFadeOverlay (colors from `kGashaponStateRodata`, see
  * game/GashaponStateRodata.h),
  * clears `g_fadeState[0]`, and finally
  * `SetAmbientSoundChannel(0, 5)` (game/ExitGashaponState.c's
  * own already-confirmed 2-arg signature).
  *
- * Remaining gap: MWCC re-materializes `&lbl_8014A2C0` with a fresh
+ * Remaining gap: MWCC re-materializes `&kGashaponStateRodata` with a fresh
  * lis/addi at the first SpawnSceneModel call instead of keeping `tbl` live in
  * one saved register for the whole body as retail does, and the
  * message-tex-cache lookup uses indexed instead of immediate-offset
@@ -885,7 +885,7 @@ void ExitGashaponState(void) {
  * "entry+8").
  */
 void InitGashaponState(void) {
-    GashaponStateRodata *tbl = &lbl_8014A2C0;
+    GashaponStateRodata *tbl = &kGashaponStateRodata;
     Scene *scene = g_scene;
     GashaponState *state;
     Actor *child;

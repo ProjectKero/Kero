@@ -1894,8 +1894,8 @@ void InitShopState(void) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = lbl_8014A290;
-        colorEnd.c = lbl_8014A2A0;
+        colorStart.c = kShopFadeColorStart;
+        colorEnd.c = kShopFadeColorEnd;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }

@@ -561,8 +561,8 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
         Color4f colorEnd;
         Color4f colorStart;
 
-        colorStart = lbl_801436A0;
-        colorEnd = lbl_801436B0.color;
+        colorStart = kFrontEndFadeColorStart;
+        colorEnd = kFrontEndFadeColorEndAndWaits.color;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart, &colorEnd, 0.5f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
@@ -913,8 +913,8 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
                 Color4f colorEnd;
                 Color4f colorStart;
 
-                colorStart = lbl_801436A0;
-                colorEnd = lbl_801436B0.color;
+                colorStart = kFrontEndFadeColorStart;
+                colorEnd = kFrontEndFadeColorEndAndWaits.color;
 
                 SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart, &colorEnd, 0.5f, 0.1f);
             }
@@ -1338,8 +1338,8 @@ void StartBootFinalLoadFade(void) {
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    colorStart.c = lbl_801436A0;
-    colorEnd.c = lbl_801436B0.color;
+    colorStart.c = kFrontEndFadeColorStart;
+    colorEnd.c = kFrontEndFadeColorEndAndWaits.color;
 
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, 0.5f, 0.1f);
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
