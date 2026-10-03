@@ -12,6 +12,9 @@
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/GetInverseViewRotation.h"
+#include "game/sweep_data/DrawParticleTexturedQuads.h"
+#include "game/BurstPool.h"
+#include "game/AlignedMtx44.h"
 
 
 /* Not yet decompiled elsewhere (real address 0x800ABD74, size 0x60). Real
@@ -85,29 +88,22 @@
 #include "game/RenderSlotFlags.h"
 #include "game/InitActorCode06.h"
 
-/* 0.0f and 1.0f head this unit's .sdata2 pool. They are named only
- * because DrawParticleTexturedQuads is still a naked asm function that
- * loads them by name. */
-const f32 kActorCode06Zero = 0.0f;
-const f32 kActorCode06One = 1.0f;
 
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 95.81% (fuzzy)
  *
- * Not called via any `bl`/`b` in the retail .text (confirmed via a full
- * scan) - its only reference in the whole retail DOL is a raw `.long`
- * entry in a 20-slot function-pointer table (`g_particleItemDrawFns`, index 14,
- * .data), i.e. this is a per-"kind" callback invoked through an indirect
- * call whose owning dispatch site isn't yet located. Unlike its
- * geographic siblings game/UpdateYawSpinMotion.c/StepTextureKeyframeMotion.c/StepKeyframeTimerMotion.c
- * (all `void fn(void *actor, void *sharedContext, f32 operand)` case
- * handlers of the still-unclaimed UpdateMotionNode opcode dispatcher), this
- * function takes 3 POINTER arguments and its own first argument (`r3`)
- * is entirely dead - never read anywhere in the body (confirmed via
- * disasm: every `bl` site sets `r3` itself beforehand). Real signature:
- * `void DrawParticleTexturedQuads(void *unused, void *node, void *state)`.
+ * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
+ * one per live particle (age >= 0), in the particle's own color (quantized
+ * through GQR2) and `size` either side of its position, turned by its
+ * angle when that is nonzero. The quads are laid out by
+ * GetInverseViewRotation's matrix, in the node's space when the pool's
+ * `flags` has bit 0x20. The texture is the one at +0xA4 of the extra data
+ * of the node's grandparent. Fog is switched off while drawing and back on
+ * afterwards if it was on.
+ */
+void DrawParticleTexturedQuads(void *unused, void *node, void *state)`.
  *
  * `state` (3rd arg) owns a small entries table, read the same way the
  * sibling cluster's own `EntryWalkTimer`/`fn_80032D40_Sub` do: an s16
@@ -181,323 +177,121 @@ const f32 kActorCode06One = 1.0f;
  * (Gekko paired-single corner-offset math + raw WGPIPE vertex writes),
  * not translatable to plain C.
  */
-ASM void DrawParticleTexturedQuads(void *unused, void *node, void *state)
-{
-#ifdef __MWERKS__ // clang-format off
-    nofralloc
+void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
+    BurstPool *pool = item;
+    AlignedMtx44 viewMtx;
+    AlignedMtx44 worldMtx;
+    f32 quad[4][3];
+    f32 corners[4][3];
+    GXColor color;
+    f32 cosA;
+    f32 sinA;
+    s32 fogWasOn;
+    u8 quantized[4];
+    s32 i;
+    BurstParticle *p;
+    void *owner;
 
-    clrlwi   r11, r1, 0x1c
-    mr       r12, r1
-    subfic   r11, r11, -0x140
-    stwux    r1, r1, r11
-    mflr     r0
-    stw      r0, 0x4(r12)
-    stfd     f31, -0x10(r12)
-    psq_st   f31, -0x8(r12), 0, 0
-    stmw     r27, -0x24(r12)
-    mr       r31, r5
-    mr       r27, r4
-    lwz      r0, 0x38(r5)
-    cmpwi    r0, 0x0
-    ble      done
+    if (pool->filled > 0) {
+        GetInverseViewRotation(item, node, viewMtx.m);
+        owner = node->parent->parent->extraData;
+        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
+        if (fogWasOn != 0) {
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+        }
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+        BindTextTexture(*(u16 *) ((u8 *) owner + 0xA4));
+        SetChannelParams(0, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, 0xF, 0, 0, 0, 1);
+        DisableTexCoordGen(0, 0, 4, 0x3C);
+        SetTevOrder(0, 0, 0, 4);
+        SetTexCoordGenCount(1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (pool->flags >> 0xD) & 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        if (pool->flags & 0x20) {
+            BuildNodeLocalToWorldMtx(worldMtx.m, node);
+        }
+        ClearVtxDesc(GX_VTXFMT0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
+        FlushChannelState();
+        p = pool->particles;
+        for (i = 0; i < pool->count; i++, p++) {
+            if (p->age >= 0.0f) {
+                QuantizeColor4f(quantized, p->values);
+                color = *(GXColor *) quantized;
+                if (p->random != 0.0f) {
+                    f32 a;
+                    f32 b;
 
-    mr       r3, r31
-    addi     r5, r1, 0xd0
-    bl       GetInverseViewRotation
-    lwz      r5, 0x0(r27)
-    addi     r4, r1, 0x14
-    li       r3, 0x1c
-    lwz      r5, 0x0(r5)
-    lwz      r30, 0x74(r5)
-    bl       GetRenderOption
-    lwz      r0, 0x14(r1)
-    cmpwi    r0, 0x0
-    beq      after_default_reset
-    li       r3, 0x1c
-    li       r4, 0x0
-    bl       SetRenderOption
+                    SinCosPoly(&sinA, &cosA, p->random);
+                    a = p->unk8 * (cosA + sinA);
+                    b = p->unk8 * (cosA - sinA);
+                    quad[0][0] = -a;
+                    quad[0][1] = b;
+                    quad[0][2] = 0.0f;
+                    quad[1][0] = b;
+                    quad[1][1] = a;
+                    quad[1][2] = 0.0f;
+                    quad[2][0] = a;
+                    quad[2][1] = -b;
+                    quad[2][2] = 0.0f;
+                    quad[3][0] = -b;
+                    quad[3][1] = -a;
+                    quad[3][2] = 0.0f;
+                } else {
+                    f32 size = p->unk8;
 
-after_default_reset:
-    li       r3, 0x89
-    li       r4, 0x0
-    bl       SetRenderOption
-    lhz      r3, 0xa4(r30)
-    bl       BindTextTexture
-    li       r3, 0x0
-    li       r4, 0xf
-    li       r5, 0x0
-    li       r6, 0x0
-    li       r7, 0x0
-    li       r8, 0x1
-    crclr    6
-    bl       SetChannelParams
-    li       r3, 0x2
-    li       r4, 0xf
-    li       r5, 0x0
-    li       r6, 0x0
-    li       r7, 0x0
-    li       r8, 0x1
-    crclr    6
-    bl       SetChannelParams
-    li       r3, 0x0
-    li       r4, 0x0
-    li       r5, 0x4
-    li       r6, 0x3c
-    bl       DisableTexCoordGen
-    li       r3, 0x0
-    li       r4, 0x0
-    li       r5, 0x0
-    li       r6, 0x4
-    bl       SetTevOrder
-    li       r3, 0x1
-    bl       SetTexCoordGenCount
-    li       r3, 0x1b
-    li       r4, 0x1
-    bl       SetRenderOption
-    li       r3, 0x13
-    li       r4, 0x4
-    bl       SetRenderOption
-    li       r3, 0x14
-    li       r4, 0x5
-    bl       SetRenderOption
-    lhz      r0, 0x18(r31)
-    li       r3, 0xe
-    rlwinm   r4, r0, 0x13, 0x1f, 0x1f
-    bl       SetRenderOption
-    li       r3, 0xf
-    li       r4, 0x1
-    bl       SetRenderOption
-    li       r3, 0x19
-    li       r4, 0x4
-    bl       SetRenderOption
-    li       r3, 0x18
-    li       r4, 0x1
-    bl       SetRenderOption
-    lhz      r0, 0x18(r31)
-    lwz      r30, 0x14(r1)
-    rlwinm.  r0, r0, 0x0, 0x1a, 0x1a
-    beq      after_matrix_setup
-    mr       r4, r27
-    addi     r3, r1, 0x90
-    bl       BuildNodeLocalToWorldMtx
-
-after_matrix_setup:
-    li       r3, 0x0
-    bl       ClearVtxDesc
-    li       r3, 0x0
-    li       r4, 0x9
-    li       r5, 0x1
-    li       r6, 0x1
-    li       r7, 0x4
-    li       r8, 0x0
-    bl       SetVtxAttr
-    li       r3, 0x0
-    li       r4, 0xb
-    li       r5, 0x1
-    li       r6, 0x1
-    li       r7, 0x5
-    li       r8, 0x0
-    bl       SetVtxAttr
-    li       r3, 0x0
-    li       r4, 0xd
-    li       r5, 0x1
-    li       r6, 0x1
-    li       r7, 0x4
-    li       r8, 0x0
-    bl       SetVtxAttr
-    bl       FlushChannelState
-    lfs      f31, kActorCode06Zero(r0)
-    addi     r27, r31, 0x110
-    addi     r29, r1, 0x100
-    li       r28, 0x0
-    b        loop_check
-
-loop_top:
-    lfs      f0, 0x0(r27)
-    fcmpo    cr0, f0, f31
-    cror     2, 1, 2
-    bne      loop_advance
-    la       r3, g_colorQuantizeScale255(r0)
-    psq_l    f2, 0x40(r27), 0, 0
-    psq_l    f0, 0x0(r3), 0, 0
-    psq_l    f1, 0x48(r27), 0, 0
-    ps_mul   f2, f2, f0
-    ps_mul   f1, f1, f0
-    psq_st   f2, 0x10(r1), 0, 2
-    psq_st   f1, 0x12(r1), 0, 2
-    lfs      f1, 0x68(r27)
-    lwz      r0, 0x10(r1)
-    fcmpu    cr0, f1, f31
-    stw      r0, 0x20(r1)
-    beq      default_corners
-    addi     r3, r1, 0x1c
-    addi     r4, r1, 0x18
-    bl       SinCosPoly
-    lfs      f3, 0x18(r1)
-    lfs      f1, 0x1c(r1)
-    lfs      f4, 0x8(r27)
-    fadds    f2, f3, f1
-    lfs      f0, kActorCode06Zero(r0)
-    fsubs    f1, f3, f1
-    stfs     f0, 0x5c(r1)
-    fmuls    f3, f4, f2
-    fmuls    f4, f4, f1
-    stfs     f0, 0x68(r1)
-    fneg     f2, f3
-    stfs     f3, 0x64(r1)
-    fneg     f1, f4
-    stfs     f4, 0x58(r1)
-    stfs     f2, 0x54(r1)
-    stfs     f4, 0x60(r1)
-    stfs     f3, 0x6c(r1)
-    stfs     f1, 0x70(r1)
-    stfs     f0, 0x74(r1)
-    stfs     f1, 0x78(r1)
-    stfs     f2, 0x7c(r1)
-    stfs     f0, 0x80(r1)
-    b        after_corners
-
-default_corners:
-    lfs      f1, 0x8(r27)
-    fneg     f0, f1
-    stfs     f1, 0x58(r1)
-    stfs     f31, 0x5c(r1)
-    stfs     f0, 0x54(r1)
-    stfs     f1, 0x60(r1)
-    stfs     f1, 0x64(r1)
-    stfs     f31, 0x68(r1)
-    stfs     f1, 0x6c(r1)
-    stfs     f0, 0x70(r1)
-    stfs     f31, 0x74(r1)
-    stfs     f0, 0x78(r1)
-    stfs     f0, 0x7c(r1)
-    stfs     f31, 0x80(r1)
-
-after_corners:
-    lhz      r0, 0x18(r31)
-    rlwinm.  r0, r0, 0x0, 0x1a, 0x1a
-    beq      direct_copy_position
-    mr       r3, r29
-    addi     r4, r27, 0x1c
-    addi     r5, r1, 0x90
-    bl       TransformPoint
-    b        after_position
-
-direct_copy_position:
-    lfs      f0, 0x1c(r27)
-    stfs     f0, 0x100(r1)
-    lfs      f0, 0x20(r27)
-    stfs     f0, 0x104(r1)
-    lfs      f0, 0x24(r27)
-    stfs     f0, 0x108(r1)
-
-after_position:
-    addi     r3, r1, 0xd0
-    addi     r4, r1, 0x24
-    addi     r5, r1, 0x54
-    li       r6, 0x4
-    bl       TransformPoints
-    li       r3, 0x80
-    li       r4, 0x0
-    li       r5, 0x4
-    bl       GXBegin
-    lfs      f0, 0x24(r1)
-    lis      r6, 0xcc01
-    lbz      r5, 0x20(r1)
-    stfs     f0, -0x8000(r6)
-    lbz      r4, 0x21(r1)
-    lfs      f0, 0x28(r1)
-    lbz      r3, 0x22(r1)
-    stfs     f0, -0x8000(r6)
-    lbz      r0, 0x23(r1)
-    lfs      f0, 0x2c(r1)
-    stfs     f0, -0x8000(r6)
-    stb      r5, -0x8000(r6)
-    stb      r4, -0x8000(r6)
-    stb      r3, -0x8000(r6)
-    stb      r0, -0x8000(r6)
-    lfs      f0, kActorCode06Zero(r0)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, kActorCode06Zero(r0)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, 0x30(r1)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, 0x34(r1)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, 0x38(r1)
-    stfs     f0, -0x8000(r6)
-    stb      r5, -0x8000(r6)
-    stb      r4, -0x8000(r6)
-    stb      r3, -0x8000(r6)
-    stb      r0, -0x8000(r6)
-    lfs      f0, kActorCode06One(r0)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, kActorCode06Zero(r0)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, 0x3c(r1)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, 0x40(r1)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, 0x44(r1)
-    stfs     f0, -0x8000(r6)
-    stb      r5, -0x8000(r6)
-    stb      r4, -0x8000(r6)
-    stb      r3, -0x8000(r6)
-    stb      r0, -0x8000(r6)
-    lfs      f0, kActorCode06One(r0)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, kActorCode06One(r0)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, 0x48(r1)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, 0x4c(r1)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, 0x50(r1)
-    stfs     f0, -0x8000(r6)
-    stb      r5, -0x8000(r6)
-    stb      r4, -0x8000(r6)
-    stb      r3, -0x8000(r6)
-    stb      r0, -0x8000(r6)
-    lfs      f0, kActorCode06Zero(r0)
-    stfs     f0, -0x8000(r6)
-    lfs      f0, kActorCode06One(r0)
-    stfs     f0, -0x8000(r6)
-
-loop_advance:
-    addi     r28, r28, 0x1
-    addi     r27, r27, 0x70
-
-loop_check:
-    lha      r0, 0xe(r31)
-    cmpw     r28, r0
-    blt      loop_top
-    cmpwi    r30, 0x0
-    beq      skip_fog_alias
-    li       r3, 0x1c
-    li       r4, 0x1
-    bl       SetRenderOption
-
-skip_fog_alias:
-    li       r3, 0xe
-    li       r4, 0x1
-    bl       SetRenderOption
-    li       r3, 0x1b
-    li       r4, 0x0
-    bl       SetRenderOption
-    li       r3, 0x89
-    li       r4, 0x1
-    bl       SetRenderOption
-
-done:
-    lwz      r10, 0x0(r1)
-    psq_l    f31, -0x8(r10), 0, 0
-    lfd      f31, -0x10(r10)
-    lmw      r27, -0x24(r10)
-    lwz      r0, 0x4(r10)
-    mtlr     r0
-    mr       r1, r10
-    blr
-#endif // clang-format on
+                    quad[0][0] = -size;
+                    quad[0][1] = size;
+                    quad[0][2] = 0.0f;
+                    quad[1][0] = size;
+                    quad[1][1] = size;
+                    quad[1][2] = 0.0f;
+                    quad[2][0] = size;
+                    quad[2][1] = -size;
+                    quad[2][2] = 0.0f;
+                    quad[3][0] = -size;
+                    quad[3][1] = -size;
+                    quad[3][2] = 0.0f;
+                }
+                if (pool->flags & 0x20) {
+                    TransformPoint(&viewMtx.m[3][0], &p->pos, worldMtx.m);
+                } else {
+                    viewMtx.m[3][0] = p->pos.x;
+                    viewMtx.m[3][1] = p->pos.y;
+                    viewMtx.m[3][2] = p->pos.z;
+                }
+                TransformPoints(viewMtx.m, corners, quad, 4);
+                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+                GXPosition3f32(corners[0][0], corners[0][1], corners[0][2]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
+                GXTexCoord2f32(0.0f, 0.0f);
+                GXPosition3f32(corners[1][0], corners[1][1], corners[1][2]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
+                GXTexCoord2f32(1.0f, 0.0f);
+                GXPosition3f32(corners[2][0], corners[2][1], corners[2][2]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
+                GXTexCoord2f32(1.0f, 1.0f);
+                GXPosition3f32(corners[3][0], corners[3][1], corners[3][2]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
+                GXTexCoord2f32(0.0f, 1.0f);
+                GXEnd();
+            }
+        }
+        if (fogWasOn != 0) {
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+        }
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+    }
 }
 
 s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
@@ -937,6 +731,10 @@ void SetActorExtraDataFloatField0x78(Actor *actor, f32 value) {
     *(f32 *) ((u8 *) extraData + 0x78) = value;
 }
 
+static f32 DecayRelease(f32 t, f32 dt) {
+    return t - 0.4f * dt;
+}
+
 /* Confirmed empirically (not just by convention): compiling an
  * equivalent plain-C Newton-Raphson refinement, and separately 2
  * independent scalar fmuls, with this project's real cflags
@@ -1066,7 +864,7 @@ void AnimateActorCode06ToFirstPose(Actor *actor) {
         ResetMotionPlayback(other);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8C), 0.16666667f, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8A), 0.33333334f, 3);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x88), kActorCode06Zero, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x88), 0.0f, 3);
         *(void **) (otherExtra + 0xC8) = OnActorCode06FirstPoseReached;
         *(Actor **) (otherExtra + 0xCC) = actor;
         SetActorExtraDataShortField0x28(other, 1);
@@ -1099,7 +897,7 @@ void AnimateActorCode06ToSecondPose(Actor *actor) {
         ResetMotionPlayback(other);
         AppendMotionFrame(other, *(u16 *) (extra + 0x88), 0.33333334f, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8A), 0.16666667f, 3);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x8C), kActorCode06Zero, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x8C), 0.0f, 3);
         *(void **) (otherExtra + 0xC8) = OnActorCode06SecondPoseReached;
         *(Actor **) (otherExtra + 0xCC) = actor;
         SetActorExtraDataShortField0x28(other, 1);
@@ -1433,7 +1231,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 body->state = 7U;
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x14);
             } else {
-                body->unk40 = (f32) -((0.4f * scene->frameDt) - body->unk40);
+                body->unk40 = DecayRelease(body->unk40, scene->frameDt);
                 body->pull = (f32) ((temp_r31_5->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
                 if (body->unk40 <= 0.0f) {
                     body->unk40 = 0.0f;
@@ -1921,7 +1719,7 @@ void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg) {
     AppendMotionFrame(second, *(u16 *) (extra + 0xA2), 0.13333334f, 3);
     AppendMotionFrame(second, *(u16 *) (extra + 0xA0), 0.23333333f, 3);
     AppendMotionFrame(second, *(u16 *) (extra + 0xA0), 0.4f, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0x8C), kActorCode06Zero, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0x8C), 0.0f, 3);
     *(s32 *) (secondExtra + 0xC8) = 0;
     SetActorExtraDataShortField0x28(second, 1);
 }
@@ -2080,13 +1878,13 @@ Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param) {
     body->param = param;
     owner->unk1B_lo = 2;
     owner->param2 = body->frames[0][0];
-    body->pull = kActorCode06Zero;
+    body->pull = 0.0f;
     body->unk03 = 0;
     body->unk0C = 1.5f;
     body->unk10 = -1.0f;
-    body->unk18 = kActorCode06Zero;
-    body->unk14 = kActorCode06Zero;
-    body->unk1C = kActorCode06Zero;
-    body->unk5C = 2048.0;
+    body->unk18 = 0.0f;
+    body->unk14 = 0.0f;
+    body->unk1C = 0.0f;
+    body->unk5C = 5.0f;
     return owner;
 }
