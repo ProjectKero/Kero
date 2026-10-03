@@ -4,7 +4,9 @@
 #include "game/DrawQuad.h"
 #include "game/GetEndingStateByte.h"
 
-extern TexturedRect lbl_80173380;
+
+/* Where DrawBoundTextureQuad draws the bound texture (the whole texture). */
+TexturedRect lbl_80173380 = { 64, 176, 576, 304, 0, 0, 16384, 16384 };
 
 /**
  * @note Address: 0x800A0280
