@@ -86,8 +86,31 @@ def main():
             reapply = _icacls(d, "/deny", f"{user}:(OI)(CI)(DE,DC)")
             status = "reapplied" if reapply.returncode == 0 else f"FAILED: {reapply.stderr.strip()}"
             print(f"ACL on {d}: {status}")
+            _allow_pycache(d, user)
 
     sys.exit(return_code)
+
+
+def _allow_pycache(root: str, user: str):
+    """Exempt every __pycache__ under a protected dir from the deny-delete ACE.
+
+    Python writes bytecode to `<name>.pyc.<id>` and renames it into place; a
+    rename needs DELETE on the source, which the inherited deny forbids. The
+    .pyc is then never created, so EVERY import recompiles and strands its
+    temp file - this leaked ~1.9M files / 85 GB under tools/m2c, tools/permuter
+    and worktree copies of them before it was caught. An allow ACE on the
+    __pycache__ dir itself is nearer than the inherited deny and wins. The dirs
+    are created up front because a __pycache__ Python makes later would
+    inherit only the deny."""
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [n for n in dirnames if n != "__pycache__"]
+        if not any(f.endswith(".py") for f in filenames):
+            continue
+        cache = os.path.join(dirpath, "__pycache__")
+        os.makedirs(cache, exist_ok=True)
+        result = _icacls(cache, "/grant", f"{user}:(OI)(CI)(DE,DC)")
+        if result.returncode != 0:
+            print(f"warning: could not exempt {cache}: {result.stderr.strip()}")
 
 
 if __name__ == "__main__":
