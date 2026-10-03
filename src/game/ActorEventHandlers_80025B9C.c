@@ -229,7 +229,6 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/HistoryRingBuffer.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/fn_80134B2C.h"
 #include "game/sweep_800BA7E8.h"
 #include "game/OpCheckOwnerArrayElementFieldZero.h"
 #include "game/OpClearBitFlagOnIndirectPtr1.h"
@@ -240,7 +239,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpForwardThreeValuesWithSelf.h"
 #include "game/OpSetBitFlagOnIndirectPtr1.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x38.h"
-#include "game/TearDownOwnerEventRecord.h"
+#include "game/EventMessageWidget.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/ResourceSlotTable.h"
 #include "game/FadeState.h"
@@ -5101,7 +5100,7 @@ void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *stack) {
  * `i` in `[0,n)` into the fixed scratch table `lbl_80262678` (so the
  * table ends up holding `n-1` reversed pushed values followed by `n`
  * itself as the last slot). If `n >= 1`: calls
- * `fn_80134B2C(record->ownerPtr, 0)`; if that returns non-NULL, resolves
+ * `OpenEventMessageWidget(record->ownerPtr, 0)`; if that returns non-NULL, resolves
  * `ResolveRelOffsetEntry(record->ownerPtr, stack[-n])`, sets bit 0x10 of
  * `record->flags1`, bit 0xC0 of `record->flags2`, bit 0x8000 of the
  * returned object's own `+0x20` field, then calls `fn_800BA7E8(obj,
@@ -5114,7 +5113,7 @@ void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *stack) {
  * `n` vs `n-1` off-by-one in the unroll-boundary comparison) - tried
  * ascending/descending/do-while loop-shape variants, none reproduced
  * retail's exact threshold; not chased further given batch size. Tail
- * (fn_80134B2C/ResolveRelOffsetEntry/fn_800BA7E8 calls) is otherwise
+ * (OpenEventMessageWidget/ResolveRelOffsetEntry/fn_800BA7E8 calls) is otherwise
  * byte-identical once reached.
  */
 void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *stack) {
@@ -5129,7 +5128,7 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *stack) {
             lbl_80262678[i - 1] = argStack[i - n];
         }
 
-        obj = fn_80134B2C(record->ownerPtr, 0);
+        obj = OpenEventMessageWidget(record->ownerPtr, 0);
         if (obj != NULL) {
             void *resolved = ResolveRelOffsetEntry(record->ownerPtr, argStack[-n]);
 
@@ -5388,11 +5387,11 @@ void OpNewWidgetTextLine(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry 9 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * record->ownerPtr (+0x28) and a literal 0 to TearDownOwnerEventRecord - `stack` is
+ * record->ownerPtr (+0x28) and a literal 0 to CloseEventMessageWidget - `stack` is
  * dead.
  */
 void ForwardOwnerPtrToFn80134AE8(ActorEventRecord *record, void *stack) {
-    TearDownOwnerEventRecord(record->ownerPtr, 0);
+    CloseEventMessageWidget(record->ownerPtr, 0);
 }
 
 extern u8 lbl_8029C141;

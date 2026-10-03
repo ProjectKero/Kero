@@ -6,6 +6,7 @@
 /**
  * @note Address: 0x80135088
  * @note Size: 0xFC
+ * @note Match: 100.00% (fuzzy)
  *
  * Frees the record set's heap block, drops its handles, clears every
  * record's code list and restores the header's defaults.
@@ -20,7 +21,7 @@ void ResetActorEventRecords(ActorEventRecordManager *manager) {
     if (manager->scripts != NULL) {
         Z_Free(manager->scripts);
     }
-    manager->unk4D4 = 0;
+    manager->widgetActive = 0;
     manager->scripts = NULL;
     manager->codes = NULL;
     manager->stringTable = NULL;
@@ -28,14 +29,9 @@ void ResetActorEventRecords(ActorEventRecordManager *manager) {
     manager->entryCount = 0;
 
     {
-        ActorEventHandlePair *pair = manager->handles;
-
-        for (i = 0; i < 2; i++, pair++) {
-            if (pair->a != NULL) {
-                pair->a = NULL;
-            }
-            if (pair->b != NULL) {
-                pair->b = NULL;
+        for (i = 0; i < 4; i++) {
+            if (manager->widgets[i] != NULL) {
+                manager->widgets[i] = NULL;
             }
         }
     }
@@ -44,11 +40,11 @@ void ResetActorEventRecords(ActorEventRecordManager *manager) {
         manager->records[i].codes = NULL;
     }
 
-    memset(&manager->unk4EC, 0, 0x40);
-    manager->unk52C = 0;
-    manager->unk4EC = 0x40;
-    manager->unk4EE = 0x140;
-    manager->unk4F0 = 0x1A;
-    manager->unk4F2 = 4;
-    manager->unk4E8 = 0;
+    memset(manager->widgetRects, 0, sizeof(manager->widgetRects));
+    manager->widgetRectIndex = 0;
+    manager->widgetRects[0].x = 0x40;
+    manager->widgetRects[0].y = 0x140;
+    manager->widgetRects[0].cols = 0x1A;
+    manager->widgetRects[0].rows = 4;
+    manager->onWidgetOpen = NULL;
 }

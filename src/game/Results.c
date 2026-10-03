@@ -1465,7 +1465,7 @@ void *SpawnCharacterActor(Character character) {
  * set (which it clears), the press is ignored for this frame.
  */
 s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
-    if (*(s32 *) ((u8 *) g_scene->eventRecords + 0x4d4) != 0 ||
+    if (g_scene->eventRecords->widgetActive != 0 ||
         (ctx->flags & 0x10) != 0) {
         ctx->flags &= ~0x10;
         return -1;

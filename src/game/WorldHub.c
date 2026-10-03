@@ -844,7 +844,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
 
     view = scene->activeView;
-    if (*(s32 *) ((u8 *) scene->eventRecords + 0x4D4) != 0) {
+    if (scene->eventRecords->widgetActive != 0) {
         SteerActorWithStick(state->models[0], 0, 0, view);
         return -1;
     }

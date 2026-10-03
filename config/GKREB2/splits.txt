@@ -2498,7 +2498,7 @@ game/RenderPipeline.c:
 game/WriteS16RecordFields.c:
 	.text       start:0x80134AC8 end:0x80134AE8
 
-game/TearDownOwnerEventRecord.c:
+game/EventMessageWidget.c:
 	.text       start:0x80134AE8 end:0x80134BC4
 
 game/LoadActorEventScripts.c:

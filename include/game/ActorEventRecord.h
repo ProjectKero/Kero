@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
 #include "game/ActorEventOpcode.h"
+#include "game/WidgetRecord.h"
 
 /* Real struct confirmed via ground-truth disasm of the dispatch function
  * UpdateActorEventRecords (0x80134E70, now landed as real C - see
@@ -166,10 +167,13 @@ typedef void (*ActorEventInstruction)(ActorEventRecord *record);
 extern ActorEventInstruction g_actorEventLowOpcodeTable[56];      /* codes below ACTOR_OP_BASE */
 extern ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT]; /* code - ACTOR_OP_BASE */
 
-typedef struct ActorEventHandlePair {
-    void *a;
-    void *b;
-} ActorEventHandlePair;
+/* Where AllocWidgetRecord puts a script's message widget. */
+typedef struct EventWidgetRect {
+    u16 x;
+    u16 y;
+    u16 cols;
+    u16 rows;
+} EventWidgetRect;
 
 /* The scene's event record set (Scene.eventRecords): a header, then
  * `recordCount` records. Only the fields ResetActorEventRecords and
@@ -184,15 +188,12 @@ typedef struct ActorEventRecordManager {
                                 * screen asks yes/no at steps 1 and 3 and advances it */
     s32 dialogChoice;          /* 0x018: the answer: 1 yes, 0 no, -1 cancelled (B), or the save result */
     u8 pad1C[0x4D4 - 0x1C];
-    s32 unk4D4;                /* 0x4D4 */
-    ActorEventHandlePair handles[2]; /* 0x4D8 */
-    s32 unk4E8;                /* 0x4E8 */
-    s16 unk4EC;                /* 0x4EC - 0x40 after reset */
-    s16 unk4EE;                /* 0x4EE - 0x140 after reset */
-    s16 unk4F0;                /* 0x4F0 - 0x1A after reset */
-    s16 unk4F2;                /* 0x4F2 - 4 after reset */
-    u8 pad4F4[0x52C - 0x4F4];
-    s16 unk52C;                /* 0x52C */
+    s32 widgetActive;          /* 0x4D4: set once a script opens its message widget; input
+                                * waits while it is (Results, WorldHub) */
+    WidgetRecord *widgets[4];  /* 0x4D8 */
+    void (*onWidgetOpen)(WidgetRecord *widget); /* 0x4E8: called with each widget the scripts open */
+    EventWidgetRect widgetRects[8]; /* 0x4EC: rect 0 is {0x40, 0x140, 0x1A, 4} after reset */
+    u16 widgetRectIndex;       /* 0x52C: which rect the next widget uses */
     u16 recordCount;           /* 0x52E */
     ActorEventRecord records[1]; /* 0x530 - really `recordCount` records */
 } ActorEventRecordManager;

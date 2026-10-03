@@ -160,35 +160,29 @@ void OpPushImmediate32(ActorEventRecord *dest) {
  * of setting it - the inverse polarity of the high-table sibling.
  */
 void OpInitOwnerHandleClearFlagAndForwardResolvedOffset(ActorEventRecord *dest) {
-    u8 *owner = (u8 *) dest->ownerPtr;
-    u32 *slot = (u32 *) (owner + 0x4D8);
+    ActorEventRecordManager *owner = dest->ownerPtr;
 
-    if (*slot == 0) {
-        u16 idx = *(u16 *) (owner + 0x52C);
-        u16 *entry = (u16 *) (owner + 0x4EC + idx * 8);
-        u32 result = (u32) AllocWidgetRecord(entry[0], entry[1], entry[2], entry[3]);
+    if (owner->widgets[0] == NULL) {
+        EventWidgetRect *rect = &owner->widgetRects[owner->widgetRectIndex];
+        WidgetRecord *widget = AllocWidgetRecord(rect->x, rect->y, rect->cols, rect->rows);
 
-        *slot = result;
-        if (result != 0) {
-            void (*cb)(s32) = *(void (**)(s32)) (owner + 0x4E8);
-
-            if (cb != NULL) {
-                cb(*slot);
-            }
+        owner->widgets[0] = widget;
+        if (widget != NULL && owner->onWidgetOpen != NULL) {
+            owner->onWidgetOpen(owner->widgets[0]);
         }
     }
 
-    *(s32 *) (owner + 0x4D4) = 1;
+    owner->widgetActive = 1;
 
-    if (*slot != 0) {
-        u8 *table = *(u8 **) (owner + 8);
+    if (owner->widgets[0] != NULL) {
+        u8 *table = owner->stringTable;
         void *resolved = table + *(s32 *) (table + dest->argSlots[dest->argSlotIndex] * 4);
-        void *slotObj = (void *) *slot;
+        WidgetRecord *widget = owner->widgets[0];
 
         dest->flags1 |= 0x10;
         dest->flags2 |= 0xC0;
-        *(u16 *) ((u8 *) slotObj + 0x20) &= ~0x8000;
-        fn_800BA7E8(slotObj, (u32) resolved, 0);
+        widget->flags &= ~0x8000;
+        fn_800BA7E8(widget, (u32) resolved, 0);
     }
 
     dest->argSlotIndex -= 1;
