@@ -1379,7 +1379,7 @@ game/Gashapon.c:
 	.sdata2     start:0x8029E020 end:0x8029E0E0
 
 game/sweep_data/sweep_data_8016C938.c:
-	.data       start:0x8016C938 end:0x8016CD18
+	.data       start:0x8016C938 end:0x8016CCD0
 
 game/ActorCode29.c:
 	.text       start:0x80073530 end:0x80073AFC
@@ -1422,6 +1422,10 @@ game/DrawScorecardHeadToHead.c:
 
 game/TickScorecardState.c:
 	.text       start:0x80075838 end:0x80075F70
+	.data       start:0x8016CCD0 end:0x8016CCF0
+
+game/sweep_data/sweep_data_8016CCF0.c:
+	.data       start:0x8016CCF0 end:0x8016CD18
 
 game/ScorecardState.c:
 	.text       start:0x80075F70 end:0x80075FB0
