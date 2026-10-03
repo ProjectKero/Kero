@@ -61,7 +61,7 @@ static BOOL IsAboveRingTop(ActorCode22ExtraData *extra, Actor *player) {
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 85.18% (fuzzy)
+ * @note Match: 85.54% (fuzzy)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * ActorCode22ExtraData.h): `target` is the hub, a ring member or the top
@@ -580,7 +580,7 @@ s32 StepOrbitRingTurn(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
 /**
  * @note Address: 0x80068A20
  * @note Size: 0x384
- * @note Match: 99.82% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Turns the orbit ring of `extra` by `angle`. The hub and the spare take the
  * centre position raised by lbl_8029DDFC (the spare by lbl_8029DE10 more) and
@@ -588,9 +588,6 @@ s32 StepOrbitRingTurn(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
  * centre, a sixth of a turn after the one before, and faced along `angle`; its
  * spark, unless it is flagged 0x20000000, goes to the same spot (raised by
  * lbl_8029DE10) with a tilt of its own.
- *
- * NonMatching: float register numbering in the tilt angle, and the int-to-double
- * bias constant of the unit's .sdata2 pool.
  */
 void TurnOrbitRing(ActorCode22ExtraData *extra, f32 angle) {
     AlignedMtx44 orbit;

@@ -692,7 +692,7 @@ s32 TickLilyPad(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80051824
  * @note Size: 0x368
- * @note Match: 90.12% (fuzzy)
+ * @note Match: 98.33% (fuzzy)
  *
  * The launch step of the pad: puts the frog on the pad (a little above it) and
  * flings it toward the target. The throw direction is the flat direction to

@@ -4447,7 +4447,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 88.89% (fuzzy)
+ * @note Match: 89.32% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in

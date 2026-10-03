@@ -76,7 +76,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002A3EC
  * @note Size: 0x284
- * @note Match: 96.66% (fuzzy)
+ * @note Match: 97.80% (fuzzy)
  *
  * Entry 459 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw

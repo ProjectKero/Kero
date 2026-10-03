@@ -714,7 +714,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
 /**
  * @note Address: 0x80011944
  * @note Size: 0x264
- * @note Match: 95.9% (fuzzy)
+ * @note Match: 96.09% (fuzzy)
  *
  * Ground lookup for `actor` that also reports a hit on the octree's own
  * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
@@ -804,7 +804,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
 /**
  * @note Address: 0x80011BA8
  * @note Size: 0x228
- * @note Match: 93.73% (fuzzy)
+ * @note Match: 93.99% (fuzzy)
  *
  * Real signature derived from its own richest caller
  * (game/UpdateHoleCompletionMovementState.c) - see include/game/FindGroundHeight.h's own comment.
@@ -915,7 +915,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
 /**
  * @note Address: 0x80011DD0
  * @note Size: 0x34C
- * @note Match: 96.08% (fuzzy)
+ * @note Match: 96.20% (fuzzy)
  *
  * How far along the actor's facing (rot[2]) the ground stays under it, as a
  * fraction of `reach`: the distance runs from its movement kind's distance
@@ -1027,7 +1027,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
 /**
  * @note Address: 0x8001211C
  * @note Size: 0x560
- * @note Match: 99.38% (fuzzy)
+ * @note Match: 99.79% (fuzzy)
  *
  * Looks for a steppable collision node ahead of `actor`: the box of its extents
  * grown `reach` along its facing (rot[2]) is made the frame of a SweepQuery
@@ -1129,7 +1129,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 /**
  * @note Address: 0x8001267C
  * @note Size: 0x27C
- * @note Match: 97.28% (fuzzy)
+ * @note Match: 97.91% (fuzzy)
  *
  * Ground/ledge-probe search helper - see include/game/ProbePathGroundAhead.h's own
  * comment for the real signature derivation. `obj->0x110` owns the same
@@ -1243,7 +1243,7 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
 /**
  * @note Address: 0x800128F8
  * @note Size: 0x2DC
- * @note Match: 99.62% (fuzzy)
+ * @note Match: 99.54% (fuzzy)
  *
  * The movement states' shared fallback when the actor loses its footing:
  * clears the level's 0x04000000 bit and calls StopSparkleBurst; with level flag
@@ -1619,7 +1619,7 @@ static void StandUpright(Actor *actor) {
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 90.62% (fuzzy)
+ * @note Match: 91.84% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -2070,7 +2070,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 91.51% (fuzzy)
+ * @note Match: 91.87% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -2329,7 +2329,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 95.78% (fuzzy)
+ * @note Match: 95.77% (fuzzy)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -2460,7 +2460,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 96.71% (fuzzy)
+ * @note Match: 95.84% (fuzzy)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -2639,7 +2639,7 @@ static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f
 /**
  * @note Address: 0x80015C70
  * @note Size: 0x7F8
- * @note Match: 99.24% (fuzzy)
+ * @note Match: 98.47% (fuzzy)
  *
  * A movement state for an actor standing on a texture-scrolling surface (a
  * conveyor): the surface carries it. The node it stands on (`groundNode`, found
@@ -2808,7 +2808,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 92.78% (fuzzy)
+ * @note Match: 93.85% (fuzzy)
  *
  * The movement state that follows the corridor while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateCorridorFollowVariantMovementState.
@@ -3496,7 +3496,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 92.75% (fuzzy)
+ * @note Match: 93.05% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -3674,7 +3674,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 93.78% (fuzzy)
+ * @note Match: 94.48% (fuzzy)
  *
  * The movement state that walks the corridor towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3928,7 +3928,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 92.99% (fuzzy)
+ * @note Match: 93.26% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -4364,7 +4364,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 89.33% (fuzzy)
+ * @note Match: 89.92% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -4590,7 +4590,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 95.32% (fuzzy)
+ * @note Match: 96.05% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -4826,7 +4826,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 95.16% (fuzzy)
+ * @note Match: 95.33% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -5221,7 +5221,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 /**
  * @note Address: 0x8001C3B8
  * @note Size: 0x410
- * @note Match: 99.08% (fuzzy)
+ * @note Match: 99.02% (fuzzy)
  *
  * Moves an actor along its facing by the forward distance its animation's root
  * bone covered this frame (`rootDelta.y` scaled by `unk10`) and settles it on
@@ -5313,7 +5313,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 92.40% (fuzzy)
+ * @note Match: 92.67% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -5663,7 +5663,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 91.68% (fuzzy)
+ * @note Match: 92.00% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -5999,7 +5999,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 93.96% (fuzzy)
+ * @note Match: 94.53% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -6422,7 +6422,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 92.29% (fuzzy)
+ * @note Match: 92.53% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -6779,7 +6779,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 92.75% (fuzzy)
+ * @note Match: 93.76% (fuzzy)
  *
  * The corridor-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateCorridorFollowQuickMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -6893,7 +6893,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 94.91% (fuzzy)
+ * @note Match: 95.56% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -7044,7 +7044,7 @@ fallback:
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 89.62% (fuzzy)
+ * @note Match: 90.59% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -7262,7 +7262,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 93.10% (fuzzy)
+ * @note Match: 94.12% (fuzzy)
  *
  * The corridor-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateCorridorFollowDelayedMovementState without the entry sound. Past the threshold it
@@ -7803,7 +7803,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
         CollectSweepHits(sweep);
     }
     sweep->pathCursor = 0;
-    sweep->speed = sweep->speed * 0.1f;
+    sweep->speed *= 0.1f;
 }
 
 /**

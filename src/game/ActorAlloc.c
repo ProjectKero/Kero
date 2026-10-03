@@ -232,25 +232,10 @@ void ReleasePoolNodeFromScene(s32 arg0) {
 /**
  * @note Address: 0x8002F4D0
  * @note Size: 0x68
- * @note Match: 98.46% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Same AllocActor(8, initData, -1) shape as the already-landed
- * game/AllocActorWithBytes.c, but hardcoding a fixed
- * `ActorType8Kind12Data` (kind=0x12) into the new actor's own extraData
- * instead of taking the fields as parameters. No `actor != NULL` guard
- * in the real disasm (matches AllocActorWithBytes.c's own re-fetch
- * idiom otherwise: `actor->extraData` is read twice, not cached across
- * all 8 stores). No caller found yet; function name and the meaning of
- * kind 0x12 are unconfirmed.
- *
- * NonMatching: real logic/control-flow/offsets confirmed via disasm
- * cross-check (branch-free, matches instruction-for-instruction in
- * shape). 8/26 words differ, a register-allocation tie: retail
- * keeps `actor` (r3) live across both +0x74 re-fetches and reuses the
- * SAME register (r5) for both fetches; this compile clobbers `actor`'s
- * own register for the second. Hoisting the 2 float constants into named
- * locals closed a separate early-vs-late-load ordering gap, but the
- * fetch-register tie itself persisted. Not chased further.
+ * Allocates a type 8 actor from `initData` and fills its extra data as
+ * kind 0x12; returns the actor (its script op stores it as the result).
  */
 Actor *AllocActorType8Kind12(s32 initData) {
     Actor *actor = AllocActor(8, initData, -1);

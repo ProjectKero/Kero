@@ -614,7 +614,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80086020
  * @note Size: 0x358
- * @note Match: 99.42% (fuzzy)
+ * @note Match: 99.56% (fuzzy)
  *
  * The spring-back after a press: the pressed spoke rings at a period set by
  * the holder's weight, its swing dying away over six seconds, the holder

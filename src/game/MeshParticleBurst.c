@@ -165,7 +165,7 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 88.53% (fuzzy)
+ * @note Match: 89.61% (fuzzy)
  *
  * Shatters `source`'s shape: allocates a type-3 actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
