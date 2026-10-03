@@ -1806,7 +1806,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             break;
         }
 
-        arg0->pos = *(Vec *) (*(u8 **) (track->path + 0x14) + cursor * 0xC);
+        arg0->pos = ((Vec *) track->path->data)[cursor];
         track->pathCursor = cursor + 2;
 
         {
@@ -2878,7 +2878,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
             MotionSweep *track = arg1->sweep;
             u16 cursor = track->pathCursor;
             u16 count = track->pathCount;
-            u8 *cand = *(u8 **) (track->path + 0x14);
+            u8 *cand = track->path->data;
             s32 idx;
             f32 best = lbl_8029CB04;
 
@@ -6934,7 +6934,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
             MotionSweep *track = arg1->sweep;
             u16 cursor = track->pathCursor;
             u16 count = track->pathCount;
-            u8 *cand = *(u8 **) (track->path + 0x14);
+            u8 *cand = track->path->data;
             s32 idx;
             f32 best = lbl_8029CB04;
 
@@ -7240,7 +7240,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
         MotionSweep *track = arg1->sweep;
         u16 cursor = track->pathCursor;
         u16 count = track->pathCount;
-        u8 *cand = *(u8 **) (track->path + 0x14);
+        u8 *cand = track->path->data;
         s32 idx;
         f32 best = lbl_8029CB04;
 
@@ -7414,7 +7414,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
             MotionSweep *track = arg1->sweep;
             u16 cursor = track->pathCursor;
             u16 count = track->pathCount;
-            u8 *cand = *(u8 **) (track->path + 0x14);
+            u8 *cand = track->path->data;
             s32 idx;
             f32 best = lbl_8029CB04;
 
