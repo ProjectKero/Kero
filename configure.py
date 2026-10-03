@@ -1183,9 +1183,7 @@ config.libs = [
             Object(NonMatching, "game/ResultsStateCluster.c"),  # Fused from ResultsStateUpdate.c + ResultsStateExit.c + ResultsState.c: address-contiguous (0x800710A4-0x80071B94), the real update/exit/init lifecycle for GAME_STATE_RESULTS (7) - each function's own doc comment already cross-references the others (UpdateResultsState/ExitResultsState/InitResultsState all read or write the same lbl_8029C0D8 context blob InitResultsState allocates). A 4th contiguous file, UpdateGashaponState.c, was deliberately excluded - confirmed a different subsystem, not part of this lifecycle. All 3 functions still NonMatching individually - see each function's own doc comment for its real residual.
             Object(Matching, "game/SetActorExtraDataByteField0x27.c"),
             Object(NonMatching, "game/SeedPreviewTransitionParams.c"),
-            Object(Matching, "game/HitActorCode2F.c"),
-            Object(Matching, "game/sweep/sweep_80076B48.c"),
-            Object(NonMatching, "game/UpdateGadgetHandoffState.c"),
+            Object(NonMatching, "game/ActorCode2F.c"),
             Object(Matching, "game/AppendPairedTimedEventCluster_8007764C.c"),
             Object(Matching, "game/ResetTimedEventLog.c"),
             Object(Matching, "game/sweep/sweep_800776DC.c"),

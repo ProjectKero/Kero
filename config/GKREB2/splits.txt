@@ -815,15 +815,10 @@ game/Scorecard.c:
 game/SeedPreviewTransitionParams.c:
 	.text       start:0x800767B8 end:0x80076994
 
-game/HitActorCode2F.c:
-	.text       start:0x80076994 end:0x80076B48
-
-game/sweep/sweep_80076B48.c:
-	.text       start:0x80076B48 end:0x80076B50
-
-game/UpdateGadgetHandoffState.c:
-	.text       start:0x80076B50 end:0x8007764C
+game/ActorCode2F.c:
+	.text       start:0x80076994 end:0x8007764C
 	.data       start:0x8016CCF0 end:0x8016CD18
+	.sdata2     start:0x8029E258 end:0x8029E288
 
 game/AppendPairedTimedEventCluster_8007764C.c:
 	.text       start:0x8007764C end:0x800776AC
