@@ -21,7 +21,7 @@
 6 OpClearBitFlagInRecordArray1
 7 OpSetActorFlagsAndField0x18
 8 OpSetScreenFadeOverlayColors
-9 ForwardOwnerPtrToFn80134AE8
+9 OpCloseEventMessageWidget
 10 OpNewWidgetTextLine
 11 OpForwardSetActorFlag0x40Field0x16
 12 OpForwardClearActorFlag0xC0Field0x16
@@ -158,7 +158,7 @@
 143 OpForwardSpawnParams5
 144 OpIncrementActorCounterByte0x1E_2
 145 OpDecrementActorCounterByte0x1E_2
-146 ForwardVoidCallToFn800CD028
+146 OpRemoveSoundListener
 147 OpForwardIntVec3Float3
 148 OpSetAndAppendActorExtraDataByte0x25And0x28
 149 OpStartSceneLightFade
@@ -209,7 +209,7 @@
 194 OpForwardSpawnParams6
 195 OpInitActorCode3A
 196 OpAppendPositionHistory
-197 ForwardVoidCallToFn800869F8
+197 OpClearActorCode35Set
 198 OpFindNthActorByTypeField0x16
 199 OpHitLilyPad
 200 OpCheckAndMarkSlotFlag
@@ -258,7 +258,7 @@
 243 OpAddActorCode1CLaunch
 244 OpSetParticleRotateHook
 245 OpForwardIntFloatPair1
-246 ForwardVoidCallToFn8005ADB8
+246 OpResetTimedEventPhaseLogs
 247 OpForwardTableLookupScaledFloat8
 248 OpForwardTableLookupScaledFloat7
 249 OpInitActorExtraDataDefaults
@@ -269,7 +269,7 @@
 254 RequestPicwickTransition
 255 OpQueueActorSpawnB
 256 OpSetActorExtraDataField0x1CPacked
-257 ForwardVoidCallToFn80060EFC
+257 OpResetTimedEventLogSet
 258 OpForwardTableLookupScaledFloat4
 259 OpForwardTableLookupScaledFloat3
 260 OpForwardTableLookupScaledFloat2
@@ -364,7 +364,7 @@
 349 OpRollWeightedTable
 350 OpForwardValueToDestField0x10_13
 351 OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter
-352 ForwardToFn8007D358
+352 OpSpawnGimmickModels
 353 OpForwardTableLookupByCode
 354 OpLookupAndStoreFieldPair
 355 OpSetActorExtraDataByteField0x25

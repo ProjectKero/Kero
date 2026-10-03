@@ -846,7 +846,7 @@ config.libs = [
             Object(NonMatching, "game/SwitchActors.c"),
             Object(NonMatching, "game/PickedActors.c"),
             Object(Matching, "game/HitActorCode35.c"),
-            Object(Matching, "game/fn_800869F8.c"),
+            Object(Matching, "game/ClearActorCode35Set.c"),
             Object(Matching, "game/ParticleEffectPresets.c"),
             Object(Matching, "game/LevelEffectActors.c"),
             Object(Matching, "game/TypewriterText.c"),

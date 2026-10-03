@@ -792,7 +792,7 @@ game/HitActorCode35.c:
 	.text       start:0x800867B0 end:0x8008699C
 	.sdata2     start:0x8029E5D8 end:0x8029E5E8
 
-game/fn_800869F8.c:
+game/ClearActorCode35Set.c:
 	.text       start:0x8008699C end:0x80086A24
 
 game/ActorCode36.c:
