@@ -279,7 +279,6 @@ TexturedRect g_shopGlowPanelRects[0x12] = {
 void UpdateShopState(s32 arg) {
     extern TexturedRect g_shopRects[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/DrawShopGlowPanelsAndReadouts.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
-
     ShopState *ctx = g_shopState;
     f32 angleScale;
     f32 sumA, sumB;
@@ -576,7 +575,6 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
      * [itemId+10]'s value is itself a render-slot handle/pointer (cast to
      * `void *` below), later dereferenced for ITS OWN +0x3C field - see
      * `anchor` below. */
-
 
     s32 playerIndex;
     void *ctx;
@@ -1596,6 +1594,25 @@ void DrawShopGridBadges(ShopState *ctx) {
 }
 
 /**
+ * @note Address: 0x800664E8
+ * @note Size: 0x58
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Exit handler for game state 5 (shop). Tears down the same pool node
+ * (`ctx+0x334`) InitShopState's own InitCatalogDisplay call
+ * sets up, resets the scene, and frees the shared state block.
+ */
+void ExitShopState(void) {
+
+    SetAmbientSoundChannel(0, 0);
+    ClearPadSlotFlags(1U);
+    ReleaseCatalogDisplay(g_scene, &g_shopState->catalog);
+    ResetScene(g_scene);
+    Z_Free(g_shopState);
+    g_shopState = NULL;
+}
+
+/**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
  * @note Match: 80.17% (fuzzy)
@@ -1689,7 +1706,6 @@ void InitShopState(void) {
     /* real signature: game/StoreFontAtlasFieldGlobal.h */
 /* still-unclaimed (0x1D8 bytes) - out of scope this pass */
 /* TRUE 100% elsewhere, see game/SetScreenFadeOverlayEasingType.c */
-
 
     Scene *scene = g_scene;
     SaveSlotData *saveSlot = g_currentSaveSlot;
@@ -1903,23 +1919,4 @@ void InitShopState(void) {
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
     SetAmbientSoundChannel(0, 5);
-}
-
-/**
- * @note Address: 0x800664E8
- * @note Size: 0x58
- * @note Match: 100.00% (fuzzy)
- *
- * Exit handler for game state 5 (shop). Tears down the same pool node
- * (`ctx+0x334`) InitShopState's own InitCatalogDisplay call
- * sets up, resets the scene, and frees the shared state block.
- */
-void ExitShopState(void) {
-
-    SetAmbientSoundChannel(0, 0);
-    ClearPadSlotFlags(1U);
-    ReleaseCatalogDisplay(g_scene, &g_shopState->catalog);
-    ResetScene(g_scene);
-    Z_Free(g_shopState);
-    g_shopState = NULL;
 }

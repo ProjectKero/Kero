@@ -49,9 +49,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/Color4f.h"
 
-
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
-
 
 /* The 32 movie file names ("movie/01_en.thp", ...), defined in
  * game/sweep_data/sweep_data_80167448.c. game/GetGlobalStateField.c's
@@ -63,6 +61,9 @@
 #include "game/StereoMonoModeThunk.h"
 #include "game/DolphinRuntimeState.h"
 
+/* The fade-in pair InitHolePreviewState copies: opaque black to clear. */
+const Color4f kHolePreviewFadeColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
+const Color4f kHolePreviewFadeColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
 /* The course select panels: scrolling background and the two mode panels. */
 TexturedRect g_holePreviewPanelRects[12] = {
@@ -556,13 +557,33 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
 }
 
 /**
+ * @note Address: 0x800C66CC
+ * @note Size: 0x3C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
+ * flags, resets the scene, then frees and clears this state's own
+ * context (g_holePreviewState, allocated by InitHolePreviewState below).
+ */
+void ExitHolePreviewState(void) {
+    ClearPadSlotFlags(0x1FU);
+
+    ResetScene(g_scene);
+
+    Z_Free(g_holePreviewState);
+
+    g_holePreviewState = 0;
+
+}
+
+/**
  * @note Address: 0x800C6708
  * @note Size: 0x180
  * @note Match: 89.11% (fuzzy)
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
  * state's own 0x40-byte context (Z_Malloc, stored to g_holePreviewState,
- * freed by ExitHolePreviewState below), resets scene/font
+ * freed by ExitHolePreviewState above), resets scene/font
  * atlases, sets a computed float into its own +0x1c field, forces
  * synchronous DVD reads (SetDvdReadMode(1)/LoadStateScene(g_scene,
  * g_stateAssetTable+0xC8, 0, 0)/SetSyncDvdRead - same shared
@@ -588,7 +609,7 @@ void InitHolePreviewState(void) {
 
     memset(ctx, 0, 0x40);
     g_holePreviewState = ctx;
-    *(f32 *) ((u8 *) ctx + 0x1c) = 4.0f;
+    *(f32 *) ((u8 *) ctx + 0x1c) = 20.0f;
 
     ResetScene(g_scene);
     ResetFontAtlases();
@@ -598,9 +619,12 @@ void InitHolePreviewState(void) {
     SetSyncDvdRead();
 
     {
-        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
-        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, -1.4f);
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
+
+        colorStart.c = kHolePreviewFadeColorStart;
+        colorEnd.c = kHolePreviewFadeColorEnd;
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 
     g_screenFadeOverlay.flags |= 1;
@@ -614,24 +638,4 @@ void InitHolePreviewState(void) {
 
     SetAmbientSoundChannel(0, 3);
     ConfigurePadRepeatState(0x1f, 0xf, 8, 4);
-}
-
-/**
- * @note Address: 0x800C66CC
- * @note Size: 0x3C
- * @note Match: 100.00% (fuzzy)
- *
- * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
- * flags, resets the scene, then frees and clears this state's own
- * context (g_holePreviewState, allocated by InitHolePreviewState above).
- */
-void ExitHolePreviewState(void) {
-    ClearPadSlotFlags(0x1FU);
-
-    ResetScene(g_scene);
-
-    Z_Free(g_holePreviewState);
-
-    g_holePreviewState = 0;
-
 }

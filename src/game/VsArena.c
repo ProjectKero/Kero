@@ -57,6 +57,10 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 
+/* The fade-in pair InitVsArenaState copies: opaque black to clear. */
+const Color4f kFadeColorBlackOpaqueVsArena = {0.0f, 0.0f, 0.0f, 1.0f};
+const Color4f kFadeColorBlackTransparentVsArena = {0.0f, 0.0f, 0.0f, 0.0f};
+
 
 /* The frog a character starts on: seeds a player's frog cursor when they
  * confirm a character. */

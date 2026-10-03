@@ -1592,9 +1592,7 @@ extern char kStrEndOfKeroKeroKingDX[];
 
 extern char lbl_8014C9FE[];
 
-extern char kHolePreviewFadeColorStart[];
 
-extern char kHolePreviewFadeColorEnd[];
 
 
 extern char lbl_8014CA4E[];

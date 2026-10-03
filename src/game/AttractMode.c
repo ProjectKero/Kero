@@ -2498,50 +2498,6 @@ extern u8 g_attractStartHoles[0x1C];   /* 28-entry byte lookup, indexed by MTRan
 extern u8 g_attractRivalByHole[0x14];   /* 20-entry byte lookup, indexed by g_attractStartHoles's result */
 
 /**
- * @note Address: 0x800987B8
- * @note Size: 0xD4
- * @note Match: 100% (fuzzy)
- *
- * Prepares the attract-mode demo that StartNewGameSetup then plays: picks
- * one of the five worlds at random (`(seed % 5) * 8`, g_levelTable holding
- * 5 worlds of 8 courses), stirs the generator by discarding a
- * time-derived number of draws (the 64-bit OSGetTime value rotated right
- * by 5, masked to 6 bits), resets the step to -1, and fills
- * g_attractCourseOrder with four distinct courses of that world.
- */
-void SeedNewGameRandomOrder(void) {
-    u16 seed;
-    s64 time;
-    u8 used[0x28];
-    s32 i;
-    s32 discard;
-    s32 slot;
-    s32 worldOffset;
-
-    seed = MTRandom();
-    worldOffset = ((u32) seed % 5) * 8;
-
-    time = OSGetTime();
-    discard = (s32) ((((u64) time >> 5) | ((u64) time << (64 - 5))) & 0x3F);
-    for (; discard != 0; discard--) {
-        MTRandom();
-    }
-
-    g_attractCourseStep = -1;
-    memset(used, 0, 0x28);
-
-    for (i = 0; i < 4; i++) {
-        slot = MTRandom() & 7;
-        if (used[slot] != 0) {
-            i--;
-        } else {
-            used[slot] = 1;
-            g_attractCourseOrder[i] = (u16) (worldOffset + slot);
-        }
-    }
-}
-
-/**
  * @note Address: 0x800985CC
  * @note Size: 0x1EC
  * @note Match: 99.27% (fuzzy)
@@ -2622,3 +2578,46 @@ s32 StartNewGameSetup(void) {
     return 1;
 }
 
+/**
+ * @note Address: 0x800987B8
+ * @note Size: 0xD4
+ * @note Match: 100% (fuzzy)
+ *
+ * Prepares the attract-mode demo that StartNewGameSetup then plays: picks
+ * one of the five worlds at random (`(seed % 5) * 8`, g_levelTable holding
+ * 5 worlds of 8 courses), stirs the generator by discarding a
+ * time-derived number of draws (the 64-bit OSGetTime value rotated right
+ * by 5, masked to 6 bits), resets the step to -1, and fills
+ * g_attractCourseOrder with four distinct courses of that world.
+ */
+void SeedNewGameRandomOrder(void) {
+    u16 seed;
+    s64 time;
+    u8 used[0x28];
+    s32 i;
+    s32 discard;
+    s32 slot;
+    s32 worldOffset;
+
+    seed = MTRandom();
+    worldOffset = ((u32) seed % 5) * 8;
+
+    time = OSGetTime();
+    discard = (s32) ((((u64) time >> 5) | ((u64) time << (64 - 5))) & 0x3F);
+    for (; discard != 0; discard--) {
+        MTRandom();
+    }
+
+    g_attractCourseStep = -1;
+    memset(used, 0, 0x28);
+
+    for (i = 0; i < 4; i++) {
+        slot = MTRandom() & 7;
+        if (used[slot] != 0) {
+            i--;
+        } else {
+            used[slot] = 1;
+            g_attractCourseOrder[i] = (u16) (worldOffset + slot);
+        }
+    }
+}

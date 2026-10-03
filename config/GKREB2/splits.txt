@@ -1147,9 +1147,6 @@ game/main.c:
 game/OSInternalStateGap1a.c:
 	.sbss       start:0x8029C060 end:0x8029C1C0
 
-game/sweep_data/sweep_data_8014CA00.c:
-	.rodata     start:0x8014CA00 end:0x8014CA40
-
 game/StartDvdDriveStatusThread.c:
 	.text       start:0x800AE6E0 end:0x800AE754
 
@@ -1423,6 +1420,7 @@ game/DrawNineSliceFrame.c:
 
 game/VsArena.c:
 	.text       start:0x800C07FC end:0x800C5A2C
+	.rodata     start:0x8014CA00 end:0x8014CA20
 	.data       start:0x802502B0 end:0x80250DA8
 	.sdata2     start:0x8029EEB0 end:0x8029EF60
 
@@ -1432,6 +1430,7 @@ game/OverlayFade.c:
 
 game/HolePreviewStateCluster.c:
 	.text       start:0x800C5ABC end:0x800C6888
+	.rodata     start:0x8014CA20 end:0x8014CA40
 	.data       start:0x80250DA8 end:0x80250F88
 	.sdata2     start:0x8029EF70 end:0x8029EFA0
 

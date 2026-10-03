@@ -53,8 +53,6 @@ extern Color4f kFadeColorBlackOpaqueStrokePlay;
 extern Color4f kFadeColorBlackTransparentStrokePlay;
 extern Color4f kFadeColorBlackOpaqueAttractMode;
 extern Color4f kFadeColorBlackTransparentAttractMode;
-extern Color4f kFadeColorBlackOpaqueVsArena;
-extern Color4f kFadeColorBlackTransparentVsArena;
 
 /* Champion mode's fade colors (.data, game/ChampionLevel.c):
  * {0,0,0,0.3} fading to transparent black. */

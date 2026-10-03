@@ -658,7 +658,6 @@ config.libs = [
             Object(NonMatching, "game/sweep_data/sweep_data_80143640.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/sweep_data/sweep_data_80149EE0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/sweep_data/sweep_data_8014C9A0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(NonMatching, "game/sweep_data/sweep_data_8014CA00.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/sweep_data/sweep_data_8014CC08.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),

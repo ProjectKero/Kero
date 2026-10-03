@@ -305,6 +305,27 @@ void AdvanceEnding(EndingState *state, s32 frames) {
 }
 
 /**
+ * @note Address: 0x800A0004
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
+ *
+ * Exit handler for game state 18 (ending): resets the ambient sound
+ * channel and scene, then frees and clears the state blob
+ * InitEndingState below allocated (g_endingState).
+ */
+void ExitEndingState(void) {
+
+    SetAmbientSoundChannel(0, 0);
+
+    ResetScene(g_scene);
+
+    Z_Free(g_endingState);
+
+    g_endingState = 0;
+
+}
+
+/**
  * @note Address: 0x800A0044
  * @note Size: 0x23C
  * @note Match: 89.82% (fuzzy)
@@ -403,25 +424,4 @@ void InitEndingState(void) {
     g_fadeState.phase = 0;
 
     SetAmbientSoundChannel(0, *(u8 *) blob != 0 ? 2 : 0xd);
-}
-
-/**
- * @note Address: 0x800A0004
- * @note Size: 0x40
- * @note Match: 100% (fuzzy)
- *
- * Exit handler for game state 18 (ending): resets the ambient sound
- * channel and scene, then frees and clears the state blob
- * InitEndingState above allocated (g_endingState).
- */
-void ExitEndingState(void) {
-
-    SetAmbientSoundChannel(0, 0);
-
-    ResetScene(g_scene);
-
-    Z_Free(g_endingState);
-
-    g_endingState = 0;
-
 }

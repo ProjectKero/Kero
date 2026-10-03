@@ -70,13 +70,9 @@
 
 extern Actor *g_actorTable[];
 
-
 extern f32 g_worldHubPlanetTilts[5];
 
-
-
 typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
-
 
 /* Defined after its user, which loads it as retail does. */
 CharacterSelectPhaseFn g_characterSelectPhaseHandlers[2] = {
@@ -519,74 +515,6 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 }
 
 /**
- * @note Address: 0x80084E30
- * @note Size: 0x224
- * @note Match: 97.73% (fuzzy)
- *
- * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
- * and the CharacterSelectState struct's own field-by-field evidence.
- */
-void InitCharacterSelectState(void) {
-    Scene *scene = g_scene;
-    s32 sizeOut;
-    u8 *asset;
-
-    g_selectScreenState.characterSelect = Z_Malloc(sizeof(CharacterSelectState));
-    memset(g_selectScreenState.characterSelect, 0, sizeof(CharacterSelectState));
-    g_selectScreenState.characterSelect->phase = 0;
-
-    ResetScene(scene);
-    ResetFontAtlases();
-    FreeAllWidgetRecords();
-    ReleaseAllPadTriggerPopupRecords();
-    SetDvdReadMode(1);
-    LoadStateScene(scene, g_stateAssetTable, FALSE, NULL);
-
-    asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
-    if (asset != NULL) {
-        FlushTextureCacheEntry(&g_selectScreenState.characterSelect->texCacheEntry16C, asset + *(s32 *) (asset + 8),
-                               *(s32 *) (asset + 0xC) - *(s32 *) (asset + 8), 0x530);
-        FlushTextureCacheEntry(&g_selectScreenState.characterSelect->texCacheEntry178, asset + *(s32 *) (asset + 0xC),
-                               *(s32 *) (asset + 0x10) - *(s32 *) (asset + 0xC), 0x530);
-    }
-    g_selectScreenState.characterSelect->dvdAssetEntry = asset;
-
-    scene->activeView->status = 0;
-    {
-        Actor *slot0 = g_actorTable[0];
-        Actor *slot2 = g_actorTable[2];
-        slot0->flags |= 0x20000000 | 0x40;
-        slot2->rot[0].x = -1.0f;
-        slot2->rot[0].y = 0.0f;
-        slot2->rot[0].z = 0.0f;
-        slot2->rot[1].x = 0.0f;
-        slot2->rot[1].y = 1.0f;
-        slot2->rot[1].z = 0.0f;
-        slot2->rot[2].x = 0.0f;
-        slot2->rot[2].y = 0.0f;
-        slot2->rot[2].z = -1.0f;
-        SetupWorldHubScene(g_selectScreenState.courseSelect, scene);
-    }
-
-    SetSyncDvdRead();
-    g_levelTransitionParams.mode0 = -1;
-    g_levelTransitionParams.mode1 = -1;
-    g_levelTransitionParams.flags = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
-
-    {
-        AlignedColor4f groupB; /* real source: kCharacterSelectGroupBColor */
-        AlignedColor4f groupA; /* real source: kCharacterSelectGroupAColor */
-        groupB.c = kCharacterSelectGroupBColor;
-        groupA.c = kCharacterSelectGroupAColor;
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB.c, &groupA.c, 1.0f, 0.5f);
-    }
-
-    g_frameTimeNeedsReset = 1;
-    g_screenFadeOverlay.flags |= 1;
-    g_fadeState.phase = 0;
-}
-
-/**
  * @note Address: 0x80084990
  * @note Size: 0x424
  * @note Match: 98.34% (fuzzy)
@@ -744,4 +672,72 @@ void ExitCharacterSelectState(void) {
 
     Z_Free(g_selectScreenState.characterSelect);
     g_selectScreenState.characterSelect = NULL;
+}
+
+/**
+ * @note Address: 0x80084E30
+ * @note Size: 0x224
+ * @note Match: 97.73% (fuzzy)
+ *
+ * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
+ * and the CharacterSelectState struct's own field-by-field evidence.
+ */
+void InitCharacterSelectState(void) {
+    Scene *scene = g_scene;
+    s32 sizeOut;
+    u8 *asset;
+
+    g_selectScreenState.characterSelect = Z_Malloc(sizeof(CharacterSelectState));
+    memset(g_selectScreenState.characterSelect, 0, sizeof(CharacterSelectState));
+    g_selectScreenState.characterSelect->phase = 0;
+
+    ResetScene(scene);
+    ResetFontAtlases();
+    FreeAllWidgetRecords();
+    ReleaseAllPadTriggerPopupRecords();
+    SetDvdReadMode(1);
+    LoadStateScene(scene, g_stateAssetTable, FALSE, NULL);
+
+    asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
+    if (asset != NULL) {
+        FlushTextureCacheEntry(&g_selectScreenState.characterSelect->texCacheEntry16C, asset + *(s32 *) (asset + 8),
+                               *(s32 *) (asset + 0xC) - *(s32 *) (asset + 8), 0x530);
+        FlushTextureCacheEntry(&g_selectScreenState.characterSelect->texCacheEntry178, asset + *(s32 *) (asset + 0xC),
+                               *(s32 *) (asset + 0x10) - *(s32 *) (asset + 0xC), 0x530);
+    }
+    g_selectScreenState.characterSelect->dvdAssetEntry = asset;
+
+    scene->activeView->status = 0;
+    {
+        Actor *slot0 = g_actorTable[0];
+        Actor *slot2 = g_actorTable[2];
+        slot0->flags |= 0x20000000 | 0x40;
+        slot2->rot[0].x = -1.0f;
+        slot2->rot[0].y = 0.0f;
+        slot2->rot[0].z = 0.0f;
+        slot2->rot[1].x = 0.0f;
+        slot2->rot[1].y = 1.0f;
+        slot2->rot[1].z = 0.0f;
+        slot2->rot[2].x = 0.0f;
+        slot2->rot[2].y = 0.0f;
+        slot2->rot[2].z = -1.0f;
+        SetupWorldHubScene(g_selectScreenState.courseSelect, scene);
+    }
+
+    SetSyncDvdRead();
+    g_levelTransitionParams.mode0 = -1;
+    g_levelTransitionParams.mode1 = -1;
+    g_levelTransitionParams.flags = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
+
+    {
+        AlignedColor4f groupB; /* real source: kCharacterSelectGroupBColor */
+        AlignedColor4f groupA; /* real source: kCharacterSelectGroupAColor */
+        groupB.c = kCharacterSelectGroupBColor;
+        groupA.c = kCharacterSelectGroupAColor;
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB.c, &groupA.c, 1.0f, 0.5f);
+    }
+
+    g_frameTimeNeedsReset = 1;
+    g_screenFadeOverlay.flags |= 1;
+    g_fadeState.phase = 0;
 }
