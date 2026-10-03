@@ -117,6 +117,7 @@ typedef struct EntryWalkTimer {
 /**
  * @note Address: 0x8003268C
  * @note Size: 0x1B4
+ * @note Match: 100.00% (fuzzy)
  *
  * The draw callback a fade installs on its target node. It finds the
  * fade node under `root` (the first child of treeState 8 whose kind is 27),
@@ -125,9 +126,6 @@ typedef struct EntryWalkTimer {
  * alpha scaled by the fade's `remaining`: a list with no items has its
  * channel color's alpha scaled and is installed, a list with items has its
  * TEV color alpha (0 to 255) set. Always returns 1.
- *
- * NonMatching: the two color repacks load and convert the alpha byte in a
- * different order than retail.
  */
 s32 FadeTargetDrawCallback(Actor *root, void *arg) {
     MotionNodeState *state;
@@ -165,13 +163,15 @@ s32 FadeTargetDrawCallback(Actor *root, void *arg) {
     copy = (DrawItemList *) lbl_802634D8;
 
     if (copy->itemCount == 0) {
-        copy->defaultChanColor.packed = (copy->defaultChanColor.rgba.r << 24) | (copy->defaultChanColor.rgba.g << 16)
-            | (copy->defaultChanColor.rgba.b << 8) | (u8) ((f32) copy->defaultChanColor.rgba.a * state->u.fade.remaining);
+        u8 alpha = (f32) copy->defaultChanColor.rgba.a * state->u.fade.remaining;
+
+        copy->defaultChanColor.packed = (copy->defaultChanColor.rgba.r << 24) | ((copy->defaultChanColor.rgba.g & 0xFF) << 16)
+            | (copy->defaultChanColor.rgba.b << 8) | alpha;
         SetDrawItemList(copy);
     } else {
         u8 *bytes = (u8 *) &copy->unk18;
 
-        copy->unk18 = (bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | (u8) (255.0f * state->u.fade.remaining);
+        copy->unk18 = (bytes[0] << 24) | ((bytes[1] & 0xFF) << 16) | (bytes[2] << 8) | (u8) (255.0f * state->u.fade.remaining);
         SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, copy->unk18);
     }
     return 1;
@@ -341,21 +341,20 @@ void SetActorExtraDataAngle0x14FromDegrees(Actor *actor, f32 degrees) {
 /**
  * @note Address: 0x80032B50
  * @note Size: 0xE4
+ * @note Match: 100.00% (fuzzy)
  *
  * Adds a key to the texture keyframes (kind 17) of the motion node `node`:
  * the texture id of primitive `primitiveIndex` of shape `shapeIndex`, and
  * its first draw item's texture, held for `duration` seconds. If the shape
  * has no such primitive only the duration is added and the returned id is
  * whatever the register held.
- *
- * NonMatching: register numbering only (and the shared .sdata2 pool).
  */
 u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primitiveIndex) {
     s32 i = 0;
     MotionKeyframes *keys = &((MotionNodeState *) node->extraData)->u.keys;
+    u16 textureId;
     ShapeRecord *shape = g_scene->shapeTable->entries[shapeIndex].shape;
     ShapePrimitive *primitive = &shape->firstPrimitive;
-    u16 textureId;
 
     while (i < shape->primitiveCount) {
         DrawItemList *list = GetTextureCacheSlot(g_renderState.texBindingCache, primitive->textureId);

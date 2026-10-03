@@ -1062,7 +1062,7 @@ config.libs = [
             Object(NonMatching, "game/ActorAlloc.c"),
             Object(NonMatching, "game/Motion.c"),
             Object(Matching, "game/GameStates_5.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(NonMatching, "game/MotionNodeOps.c"),
+            Object(Matching, "game/MotionNodeOps.c"),
             Object(Matching, "game/CountActorChainLength.c"),
             Object(Matching, "game/sweep/sweep_80039CD0.c"),
             Object(NonMatching, "game/MeshParticleBurst.c"),  # MeshParticleBurst: fused from TickMeshParticleBurst.c, SpawnMeshParticleBurstActor.c (address-contiguous 0x80039CD8-0x8003B5FC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
