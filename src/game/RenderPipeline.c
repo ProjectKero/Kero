@@ -1455,14 +1455,14 @@ void SetLight(s32 index, LightDesc *desc) {
         if (desc->flags & 1) {
             rec->unk1C = desc->unk0C;
         }
-        NormalizeVec3Into(&rec->dir, (f32 *) &desc->dir);
+        NormalizeVec3Into(&rec->dir, &desc->dir);
         GXInitLightAttnA(&rec->obj, 0.0f, 0.0f, 1.0f);
         GXInitLightDistAttn(&rec->obj, desc->range / 2.0f, 0.25f, GX_DA_STEEP);
         rec->type = 1;
         break;
     case 2:
         rec->pos = desc->pos;
-        NormalizeVec3Into(&rec->dir, (f32 *) &desc->dir);
+        NormalizeVec3Into(&rec->dir, &desc->dir);
         if (desc->flags & 1) {
             rec->unk1C = desc->unk0C;
         }
@@ -1472,7 +1472,7 @@ void SetLight(s32 index, LightDesc *desc) {
         rec->type = 2;
         break;
     case 3:
-        NormalizeVec3Into(&rec->dir, (f32 *) &desc->dir);
+        NormalizeVec3Into(&rec->dir, &desc->dir);
         if (desc->flags & 1) {
             rec->unk1C = desc->unk0C;
         }

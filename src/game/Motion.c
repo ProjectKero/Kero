@@ -296,15 +296,15 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
     case 22: {
         f32 dt = scene->frameDt;
         f32 progress = StepMotionProgress(state, dt);
-        f32 axisAngle[4];
+        AxisAngle axisAngle;
         Quaternion quat;
         Mtx44 mtx;
 
-        axisAngle[0] = state->u.spin.axis.x;
-        axisAngle[1] = state->u.spin.axis.y;
-        axisAngle[2] = state->u.spin.axis.z;
-        axisAngle[3] = state->u.spin.angle * progress;
-        AxisAngleToQuat(&quat, axisAngle);
+        axisAngle.axis.x = state->u.spin.axis.x;
+        axisAngle.axis.y = state->u.spin.axis.y;
+        axisAngle.axis.z = state->u.spin.axis.z;
+        axisAngle.angle = state->u.spin.angle * progress;
+        AxisAngleToQuat(&quat, &axisAngle);
         QuatToMtx44(mtx, (f32 *) &quat);
         if (state->flags & MOTION_FLAG_LOCAL) {
             Vec *direction = &((LocalMotionTarget *) state->target)->direction;

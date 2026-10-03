@@ -8,8 +8,16 @@
  * see game/QuatToMtx44.c for the real formula. */
 void QuatToMtx44(Mtx44 dst, f32 *quat);
 
-/* dst = the rotation by axisAngle[3] radians about the unit axis
- * axisAngle[0..2]. */
-Quaternion *AxisAngleToQuat(Quaternion *dst, f32 *axisAngle);
+/* A rotation as a unit axis and an angle in radians about it. */
+typedef struct AxisAngle {
+    Vec axis;
+    f32 angle;
+} AxisAngle;
+
+/* An AxisAngle the game keeps 16-byte aligned. */
+typedef AxisAngle AlignedAxisAngle __attribute__((aligned(16)));
+
+/* dst = the rotation `axisAngle` describes. */
+Quaternion *AxisAngleToQuat(Quaternion *dst, AxisAngle *axisAngle);
 
 #endif

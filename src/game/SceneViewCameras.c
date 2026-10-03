@@ -648,7 +648,7 @@ void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
     Vec target;
     AlignedMtx44 rot;
 
-    NormalizeVec3Into(&dir, &direction->x);
+    NormalizeVec3Into(&dir, direction);
     CrossVec(&g_unitAxes[1], &dir, &target);
     AxisAngleToMtx44(rot.m, &target, -view->goalPitch);
     RotatePoint(&dir, &dir, rot.m);

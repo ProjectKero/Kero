@@ -3281,7 +3281,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
         if (!(arg1->flags & 8)) {
             if (arg1->supportNode == NULL || (arg1->flags & 0x10)) {
                 f32 dot;
-                f32 nudge[3];
+                Vec nudge;
                 MotionSweep *marker;
 
                 {
@@ -3293,19 +3293,19 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     dot = DotVec(&arg1->unkF8, tangent);
                 }
                 if (dot < lbl_8029CAD4) {
-                    nudge[0] = arg1->unkF8.x;
-                    nudge[1] = lbl_8029CAD4;
-                    nudge[2] = arg1->unkF8.z;
+                    nudge.x = arg1->unkF8.x;
+                    nudge.y = lbl_8029CAD4;
+                    nudge.z = arg1->unkF8.z;
                 } else {
-                    nudge[0] = -arg1->unkF8.x;
-                    nudge[1] = lbl_8029CAD4;
-                    nudge[2] = -arg1->unkF8.z;
+                    nudge.x = -arg1->unkF8.x;
+                    nudge.y = lbl_8029CAD4;
+                    nudge.z = -arg1->unkF8.z;
                 }
 
                 marker = arg1->sweep;
                 marker->angle = lbl_8029CAD4;
                 marker->sideAccel = lbl_8029CAD4;
-                NormalizeVec3Into(&marker->anchor, nudge);
+                NormalizeVec3Into(&marker->anchor, &nudge);
                 marker->origin = arg0->pos;
                 marker->speed = lbl_8029CAE4;
                 arg1->unkF8 = marker->anchor;
@@ -4675,7 +4675,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
     if ((s32) arg1->flags & 0x800) {
         arg1->flags &= ~0x800;
-        NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8.x);
+        NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
 
         CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
         arg0->basisRow1 = g_unitAxes[1];
@@ -4947,7 +4947,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
     if ((s32) arg1->flags & 0x800) {
         arg1->flags &= ~0x811;
-        NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8.x);
+        NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
 
         CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
         arg0->basisRow1 = g_unitAxes[1];

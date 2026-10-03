@@ -90,10 +90,10 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
         }
         for (i = 0; i < count; i++) {
             d->frame = ((QuatKey4 *) src)->frame;
-            d->quat[0] = ((QuatKey4 *) src)->quat[0];
-            d->quat[1] = ((QuatKey4 *) src)->quat[1];
-            d->quat[2] = ((QuatKey4 *) src)->quat[2];
-            d->quat[3] = ((QuatKey4 *) src)->quat[3];
+            d->rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
+            d->rot.axis.y = ((QuatKey4 *) src)->rot.axis.y;
+            d->rot.axis.z = ((QuatKey4 *) src)->rot.axis.z;
+            d->rot.angle = ((QuatKey4 *) src)->rot.angle;
             src = (QuatKey4 *) src + 1;
             d++;
         }
@@ -133,10 +133,10 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
         }
         for (i = 0; i < count; i++) {
             d->frame = ((QuatKey4 *) src)->frame;
-            d->quat[0] = ((QuatKey4 *) src)->quat[0];
-            d->quat[1] = ((QuatKey4 *) src)->quat[1];
-            d->quat[2] = ((QuatKey4 *) src)->quat[2];
-            d->quat[3] = ((QuatKey4 *) src)->quat[3];
+            d->rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
+            d->rot.axis.y = ((QuatKey4 *) src)->rot.axis.y;
+            d->rot.axis.z = ((QuatKey4 *) src)->rot.axis.z;
+            d->rot.angle = ((QuatKey4 *) src)->rot.angle;
             src = (QuatKey4 *) src + 1;
             d++;
         }
@@ -192,7 +192,7 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
                 f32 angle = dst[0].angle;
                 QuatSplineKey *cur;
                 s32 i;
-                f32 axisAngle[4];
+                AxisAngle axisAngle;
 
                 if (angle < 0.0f) {
                     dst[0].angle = -angle;
@@ -200,15 +200,15 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
                     dst[0].axis.y = -dst[0].axis.y;
                     dst[0].axis.z = -dst[0].axis.z;
                 }
-                NormalizeVec3Into(axisAngle, &dst[0].axis);
-                axisAngle[3] = dst[0].angle;
-                AxisAngleToQuat(&dst[0].rotation, axisAngle);
+                NormalizeVec3Into(&axisAngle.axis, &dst[0].axis);
+                axisAngle.angle = dst[0].angle;
+                AxisAngleToQuat(&dst[0].rotation, &axisAngle);
 
                 cur = &dst[1];
                 for (i = 1; i < count; i++) {
                     f32 curAngle = cur->angle;
                     QuatSplineKey *prev = &dst[i - 1];
-                    f32 curAxisAngle[4];
+                    AxisAngle curAxisAngle;
 
                     if (curAngle < 0.0f) {
                         cur->angle = -curAngle;
@@ -216,9 +216,9 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
                         cur->axis.y = -cur->axis.y;
                         cur->axis.z = -cur->axis.z;
                     }
-                    NormalizeVec3Into(curAxisAngle, &cur->axis);
-                    curAxisAngle[3] = cur->angle;
-                    AxisAngleToQuat(&cur->rotation, curAxisAngle);
+                    NormalizeVec3Into(&curAxisAngle.axis, &cur->axis);
+                    curAxisAngle.angle = cur->angle;
+                    AxisAngleToQuat(&cur->rotation, &curAxisAngle);
                     if (prev != NULL) {
                         QuatMultiply(&cur->rotation, &prev->rotation, &cur->rotation);
                     }
@@ -415,8 +415,8 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
             out->w = 1.0f;
             return;
         }
-        AxisAngleToQuat(&from, fromKey->quat);
-        AxisAngleToQuat(&to, toKey->quat);
+        AxisAngleToQuat(&from, &fromKey->rot);
+        AxisAngleToQuat(&to, &toKey->rot);
         QuatSlerp((f32 *) out, (f32 *) &from, (f32 *) &to, t);
         NormalizeQuat(out, out);
         return;
@@ -460,8 +460,8 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
             out->w = 1.0f;
             return;
         }
-        AxisAngleToQuat(&from, prev->quat);
-        AxisAngleToQuat(&to, next->quat);
+        AxisAngleToQuat(&from, &prev->rot);
+        AxisAngleToQuat(&to, &next->rot);
         QuatSlerp((f32 *) out, (f32 *) &from, (f32 *) &to, t);
         NormalizeQuat(out, out);
         return;

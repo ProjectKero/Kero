@@ -3587,12 +3587,12 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *st
     s32 *argStack = (s32 *) stack;
     void *outer = (void *) argStack[-5];
     u8 *inner = (u8 *) *(void **) ((u8 *) outer + 0x74);
-    f32 vec3[3];
+    Vec vec3;
 
-    vec3[0] = *(f32 *) &argStack[-4];
-    vec3[1] = *(f32 *) &argStack[-3];
-    vec3[2] = *(f32 *) &argStack[-2];
-    NormalizeVec3Into(inner + 0x10, vec3);
+    vec3.x = *(f32 *) &argStack[-4];
+    vec3.y = *(f32 *) &argStack[-3];
+    vec3.z = *(f32 *) &argStack[-2];
+    NormalizeVec3Into((Vec *) (inner + 0x10), &vec3);
 
     *(f32 *) (inner + 0x1c) = (3.1415927f * *(f32 *) &argStack[-1]) / 180.0f;
 }
@@ -4006,17 +4006,19 @@ void OpSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *
     u8 *inner = (u8 *) *(void **) ((u8 *) base + 0x74);
 
     if (hdr != NULL) {
-        f32 vec[3] __attribute__((aligned(16)));
+        /* Only the axis is set: the angle AxisAngleToQuat reads is whatever
+         * the stack held. */
+        AlignedAxisAngle vec;
 
         Mtx33ToQuat((Quaternion *) (inner + 0x30), *(Mtx33 *) ((u8 *) hdr + 0x44));
 
         *(Pair8 *) (inner + 0x60) = *(Pair8 *) (inner + 0x30);
         *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
 
-        vec[0] = *(f32 *) &argStack[-4];
-        vec[1] = *(f32 *) &argStack[-3];
-        vec[2] = *(f32 *) &argStack[-2];
-        AxisAngleToQuat((Quaternion *) (inner + 0x40), vec);
+        vec.axis.x = *(f32 *) &argStack[-4];
+        vec.axis.y = *(f32 *) &argStack[-3];
+        vec.axis.z = *(f32 *) &argStack[-2];
+        AxisAngleToQuat((Quaternion *) (inner + 0x40), &vec);
 
         {
             f32 v5 = *(f32 *) &argStack[-5];

@@ -59,16 +59,16 @@ void QuatToMtx44(Mtx44 dst, f32 *quat) {
  * @note Address: 0x80143340
  * @note Size: 0x74
  *
- * dst = the rotation by axisAngle[3] radians about the unit axis
- * axisAngle[0..2]: {axis * sin(angle / 2), cos(angle / 2)}. Returns dst.
+ * dst = the rotation `axisAngle` describes: {axis * sin(angle / 2),
+ * cos(angle / 2)}. Returns dst.
  * The paired-single tail is hand-written: as a PsVec inline, MWCC keeps
  * the sine and cosine in saved registers.
  */
-Quaternion *AxisAngleToQuat(register Quaternion *dst, register f32 *axisAngle) {
+Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAngle) {
     f32 sinHalf;
     f32 cosHalf;
 
-    SinCosPoly(&sinHalf, &cosHalf, axisAngle[3] * kHalf);
+    SinCosPoly(&sinHalf, &cosHalf, axisAngle->angle * kHalf);
 #ifdef __MWERKS__ // clang-format off
     ASM {
         lfs     f0, sinHalf
@@ -82,9 +82,9 @@ Quaternion *AxisAngleToQuat(register Quaternion *dst, register f32 *axisAngle) {
         psq_st  f2, 8(dst), 0, 0
     }
 #else // clang-format on
-    dst->x = axisAngle[0] * sinHalf;
-    dst->y = axisAngle[1] * sinHalf;
-    dst->z = axisAngle[2] * sinHalf;
+    dst->x = axisAngle->axis.x * sinHalf;
+    dst->y = axisAngle->axis.y * sinHalf;
+    dst->z = axisAngle->axis.z * sinHalf;
     dst->w = cosHalf;
 #endif
     return dst;

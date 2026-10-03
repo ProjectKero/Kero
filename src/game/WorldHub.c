@@ -1296,7 +1296,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     SceneView *view = &g_scene->views[0];
     s32 newPhase = -1;
     AlignedQuaternion quat;
-    AlignedVec4 axisAngle;
+    AlignedAxisAngle axisAngle;
 
     if (state->phase == 5) {
         Actor *planet = g_actorTable[2];
@@ -1304,18 +1304,18 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         switch (state->phaseEntered) {
         case 0:
             Mtx33ToQuat(&state->cameraFrom, *(Mtx33 *) &view->camera.right);
-            axisAngle.v[0] = 0.0f;
-            axisAngle.v[1] = 1.0f;
-            axisAngle.v[2] = 0.0f;
-            axisAngle.v[3] = DEG_TO_RAD(50.0f);
-            AxisAngleToQuat(&state->cameraTo, axisAngle.v);
+            axisAngle.axis.x = 0.0f;
+            axisAngle.axis.y = 1.0f;
+            axisAngle.axis.z = 0.0f;
+            axisAngle.angle = DEG_TO_RAD(50.0f);
+            AxisAngleToQuat(&state->cameraTo, &axisAngle);
             view->status = 0;
             Mtx33ToQuat(&state->planetFrom, *(Mtx33 *) &planet->basisRow0);
-            axisAngle.v[0] = 0.0f;
-            axisAngle.v[1] = 1.0f;
-            axisAngle.v[2] = 0.0f;
-            axisAngle.v[3] = PI_F;
-            AxisAngleToQuat(&state->planetTo, axisAngle.v);
+            axisAngle.axis.x = 0.0f;
+            axisAngle.axis.y = 1.0f;
+            axisAngle.axis.z = 0.0f;
+            axisAngle.angle = PI_F;
+            AxisAngleToQuat(&state->planetTo, &axisAngle);
             state->currentWorldIndex = 0;
             state->targetWorldIndex = 0;
             state->cursorCourseIndex = 0;

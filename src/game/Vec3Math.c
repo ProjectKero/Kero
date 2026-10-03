@@ -108,7 +108,7 @@ f32 ComputeNormalizedDelta(Vec *dir, Vec *a, Vec *b) {
  * The threshold is a bit-pattern test on the length (0x3089705F, about
  * 1e-9); shorter vectors leave `dest` untouched.
  */
-f32 NormalizeVec3Into(void *dest, void *src) {
+f32 NormalizeVec3Into(Vec *dest, Vec *src) {
     f32 mag = MagVec(src);
     union {
         f32 f;

@@ -54,7 +54,7 @@ static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 84.78% (fuzzy)
+ * @note Match: 85.18% (fuzzy)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * ActorCode22ExtraData.h): `target` is the hub, a ring member or the top
@@ -137,8 +137,8 @@ s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
             ring->flags |= 1;
             ring->unkDA = 2;
             mover->pos.y = lbl_8029DE10 + ring->hub->pos.y;
-            mover->rot[2].z = lbl_8029DE0C;
-            NormalizeVec3Into(&mover->rot[2], ring->hub);
+            mover->rot[2].y = lbl_8029DE0C;
+            NormalizeVec3(&mover->rot[2]);
             mover->rot[1] = g_unitAxes[1];
             CrossVec(&mover->rot[1], &mover->rot[2], &mover->rot[0]);
             NormalizeVec3(&mover->rot[0]);
