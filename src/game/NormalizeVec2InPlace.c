@@ -5,7 +5,7 @@
 
 
 
-extern const f32 lbl_802A0048; /* real .sdata2 constant, size 0x8 - a per-use-case
+extern const f32 kNormalizeVec2Epsilon; /* real .sdata2 constant, size 0x8 - a per-use-case
                           * "too small to normalize" threshold, distinct
                           * from kNormalizeEpsilon (a different .sdata2
                           * address) despite the identical compare/branch
@@ -26,7 +26,7 @@ extern const f32 lbl_802A0048; /* real .sdata2 constant, size 0x8 - a per-use-ca
  * same homogeneous fast-inverse-sqrt routine as game/
  * ComputeNormalizedDelta.c/game/Vec3NormalizeH.c (`kRsqrtNRCoeffs`),
  * but for only 2 components (both packed in one `psq_l`/`psq_st`
- * pair) and a distinct "too small" threshold (`lbl_802A0048`, not
+ * pair) and a distinct "too small" threshold (`kNormalizeVec2Epsilon`, not
  * `kNormalizeEpsilon`). Does nothing if the computed length is below
  * that threshold. Was previously unclaimed, address-contiguous right
  * before this file's own LerpVec3; sole real caller at 0x80137648,
@@ -36,7 +36,7 @@ extern const f32 lbl_802A0048; /* real .sdata2 constant, size 0x8 - a per-use-ca
 void NormalizeVec2InPlace(register f32 *v) {
     register f32 ps0, ps1, ps2, ps3, ps4, ps5;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
-    register const f32 *pThresh = &lbl_802A0048;
+    register const f32 *pThresh = &kNormalizeVec2Epsilon;
     register const f32 *pOne = &kFloatOne;
 
     ASM {

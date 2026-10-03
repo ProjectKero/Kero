@@ -3,8 +3,8 @@
 
 
 
-extern const f32 lbl_802A003C; /* .sdata2 float, real value 1.0f - domain-edge |x|>=1 threshold */
-extern const f32 lbl_802A0040; /* .sdata2 float, real value 0.0f - sign-of-x compare at the domain edge */
+extern const f32 kArcSinDomainEdge; /* .sdata2 float, real value 1.0f - domain-edge |x|>=1 threshold */
+extern const f32 kArcSinZero; /* .sdata2 float, real value 0.0f - sign-of-x compare at the domain edge */
 __declspec(section ".sdata2") extern const f32 g_arcSinPolyCoeffs[9]; /* the minimax
                                  * polynomial coefficient table for the non-edge path: indices
                                  * 0-6 are c0..c6 (Estrin-scheme, 2-lane paired-single chain),
@@ -43,7 +43,7 @@ __declspec(section ".sdata2") extern const f32 g_arcSinPolyCoeffs[9]; /* the min
  *
  * Hand-transcribed as a full raw `asm` function (not the usual embedded
  * `ASM { ... }`-block-inside-a-C-function idiom this project otherwise
- * prefers) - the single-use `lbl_802A0040`/`kHalfPi` sda21 constants are
+ * prefers) - the single-use `kArcSinZero`/`kHalfPi` sda21 constants are
  * each read directly via retail's own real `lfs fN, symbol(r0)` zero-
  * register addressing (same technique as dolphin/mtx/mtx44.c's own
  * `BuildOrthoMtx44`), which the embedded-`ASM{}`-block form cannot reach: an
@@ -72,13 +72,13 @@ asm f32 ArcSinPoly(register f32 x) {
     // clang-format off
     nofralloc
     fmr        f9, f1
-    lfs        f0, lbl_802A003C(r0)
+    lfs        f0, kArcSinDomainEdge(r0)
     stwu       r1, -0x10(r1)
     ps_abs     f2, f9
     fcmpo      cr0, f2, f0
     cror       2, 1, 2
     bne        poly_path
-    lfs        f0, lbl_802A0040(r0)
+    lfs        f0, kArcSinZero(r0)
     fcmpo      cr0, f9, f0
     bge        positive_domain
     lfs        f0, kHalfPi(r0)
