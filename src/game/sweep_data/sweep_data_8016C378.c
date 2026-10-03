@@ -95,9 +95,7 @@ struct {
  * 0x8006fe40-0x8006fe88), both computing `index*8` (`slwi r0,r0,3`) then
  * `lfs f1,0(r4)` / `lfs f2,4(r4)` and forwarding both floats as args to the
  * same still-undecompiled callee (0x800a20cc). */
-struct {
-    f32 a, b;
-} g_resultsPlacePositions[9] = {
+ResultsPlacePosition g_resultsPlacePositions[9] = {
     { 148.0f, 118.0f },
     { 480.0f, 118.0f },
     { 88.0f, 118.0f },
@@ -123,24 +121,17 @@ u8 lbl_8016C458[0x14] = {
     0x0F,0x12,0x16,0x17,
 };
 
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-} g_resultsPhaseHandlers = {
-    (void*)((u8*)fn_80071020),
-    (void*)((u8*)fn_80070E3C),
-    (void*)((u8*)UpdateResultsFadeOutPhase),
-    (void*)((u8*)UpdateResultsDigitRevealPhase),
-    (void*)((u8*)UpdateResultsDigitRollPhase),
-    (void*)((u8*)UpdateResultsTallyPhase),
-    (void*)((u8*)UpdateResultsPopupPhase),
-    (void*)((u8*)fn_8006FFB4)
+/* The results screen's phases, indexed by ResultsScreenContext.phase
+ * (UpdateResultsState). */
+ResultsPhaseHandler g_resultsPhaseHandlers[8] = {
+    UpdateResultsLeavePhase,
+    ResultsIdlePhase,
+    UpdateResultsFadeOutPhase,
+    UpdateResultsDigitRevealPhase,
+    UpdateResultsDigitRollPhase,
+    UpdateResultsTallyPhase,
+    UpdateResultsPopupPhase,
+    UpdateResultsMoneyCountPhase,
 };
 
 /* Accessor search done: real callers found (disasm) - Z_Malloc,

@@ -49,8 +49,8 @@
  * it.
  *
  * Slot 8 (last entry) of the 8-entry function-pointer table `g_resultsPhaseHandlers`
- * in game/sweep_data/sweep_data_8016A5F8.c, alongside fn_80071020/
- * fn_80070E3C (game/sweep/sweep_80070E3C.c, already landed as a real
+ * in game/sweep_data/sweep_data_8016A5F8.c, alongside UpdateResultsLeavePhase/
+ * ResultsIdlePhase (game/sweep/sweep_80070E3C.c, already landed as a real
  * no-op stub)/fn_80070D68/fn_80070978/fn_80070740/fn_80070340/
  * fn_80070068 - a per-state dispatch table, real signature here is
  * (void *state, f32 deltaTime): an accumulator at state+0x8 advances by
@@ -209,13 +209,6 @@ extern u32 lbl_8016998C[6]; /* see game/sweep_data/sweep_data_801696EC.c - reall
  * Champion/Attract Mode/Stroke Play's own per-mode dispatch tables
  * (`g_championStateHandlers`/`g_strokePlayPhaseHandlers`/`g_attractModePhaseHandlers`), but scoped to the
  * results/ranking screen's own substates (not identified per entry yet). */
-typedef s32 (*ResultsSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
-
-
-extern void *g_resultsPhaseHandlers[8]; /* real definition is a struct of 8 void* in
-                                  game/sweep_data/sweep_data_8016A5F8.c - same
-                                  memory layout, declared here as an array so
-                                  it can be indexed by ctx->phase */
 
 
 extern struct { f32 a, b; } lbl_8016C3C0[0xA];
@@ -865,23 +858,30 @@ void ShiftAndStoreHistoryByte(s32 value) {
     ctx->phaseEntered = 0;
 }
 
-s32 fn_8006FFB4(void *arg0, f32 farg0) {
-    f32 temp_f2;
-    s32 temp_r5;
+/**
+ * @note Address: 0x8006FFB4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * g_resultsPhaseHandlers[7]: counts moneyCounter up from moneyStart to
+ * moneyClamped over two seconds, then holds it there.
+ */
+s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
+    f32 t;
+    s32 start;
 
-    if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
-        M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 8);
-        M2C_FIELD(arg0, f32 *, 8) = 0.0f;
-        M2C_FIELD(arg0, u8 *, 2) = (u8) (M2C_FIELD(arg0, u8 *, 2) + 1);
+    if (ctx->phaseEntered == 0) {
+        ctx->flags |= 8;
+        ctx->timer = 0.0f;
+        ctx->phaseEntered++;
     }
-    M2C_FIELD(arg0, f32 *, 8) = (f32) (M2C_FIELD(arg0, f32 *, 8) + farg0);
-    temp_f2 = M2C_FIELD(arg0, f32 *, 8);
-    if (temp_f2 >= 2.0f) {
-        M2C_FIELD(arg0, f32 *, 8) = 2.0f;
-        M2C_FIELD(arg0, s32 *, 0x13D8) = (s32) M2C_FIELD(arg0, s32 *, 0x13E0);
+    ctx->timer += dt;
+    t = ctx->timer;
+    if (t >= 2.0f) {
+        ctx->timer = 2.0f;
+        ctx->moneyCounter = ctx->moneyClamped;
     } else {
-        temp_r5 = M2C_FIELD(arg0, s32 *, 0x13DC);
-        M2C_FIELD(arg0, s32 *, 0x13D8) = (s32) (temp_r5 + (s32) (temp_f2 / 2.0f * (f32) (M2C_FIELD(arg0, s32 *, 0x13E0) - temp_r5)));
+        start = ctx->moneyStart;
+        ctx->moneyCounter = start + (s32) (t / 2.0f * (f32) (ctx->moneyClamped - start));
     }
     return -1;
 }
@@ -914,7 +914,7 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  * and store the answered item in `winner` before moving to step 6. Once past
  * step 2 with a winner chosen, it flags the screen as finished (flags bit 8).
  */
-s32 UpdateResultsPopupPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
     s32 i; /* the loop index below, and where the popup answer lands */
     s32 step = ctx->phaseEntered;
@@ -1005,7 +1005,7 @@ s32 UpdateResultsPopupPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * seconds, a blank target (0xFF) rolling to 0xA first, and the sound stops
  * when they settle.
  */
-s32 UpdateResultsTallyPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
     s32 p;
     f32 progress;
@@ -1122,7 +1122,7 @@ s32 UpdateResultsTallyPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * 1.5f seconds. Step 0 loads the targets and starts the tally sound;
  * the sound stops when the roll finishes.
  */
-s32 UpdateResultsDigitRollPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
     s32 p;
     f32 progress;
@@ -1200,7 +1200,7 @@ s32 UpdateResultsDigitRollPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * not bit 1); bit 1 is set again once the last column is shown, when the
  * sound stops.
  */
-s32 UpdateResultsDigitRevealPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
     s32 p;
 
@@ -1292,7 +1292,7 @@ s32 UpdateResultsDigitRevealPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * Results phase 2: fades the screen out and leaves the results state: back to
  * the front end after exit reasons 2, 4 and 5, to the world hub otherwise.
  */
-s32 UpdateResultsFadeOutPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
 
     if (ctx->phaseEntered == 0) {
@@ -1317,7 +1317,13 @@ s32 UpdateResultsFadeOutPhase(void *ctx_, PadSlot *pad, f32 dt) {
     return -1;
 }
 
-s32 fn_80070E3C(void) {
+/**
+ * @note Address: 0x80070E3C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * g_resultsPhaseHandlers[1]: stays put.
+ */
+s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 
     return -1;
 
@@ -1451,34 +1457,21 @@ void *SpawnCharacterActor(Character character) {
 /**
  * @note Address: 0x80071020
  * @note Size: 0x84
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
- * If `g_scene->eventRecords`'s own +0x4d4 word is nonzero, OR
- * `a`'s own +4 word has bit 0x10 set: clears that same bit 0x10 on
- * `a`'s own +4 word and returns -1 (no-op path). Otherwise, if `b`'s
- * own +8 word does NOT have bit 0x100 set, also returns -1 without
- * acting. Otherwise (bit 0x100 IS set), queues a game-state
- * transition: if `g_levelTransitionParams.exitReason` is 2, sets
- * `g_nextGameStateIndex` to 0, else to 3; either way ORs bit 0x1000
- * into `g_gameStateFlags` (retail repeats that in both branches). Always returns -1. Was previously
- * unclaimed, address-contiguous right after this file's own
- * SpawnCharacterActor; the pre-existing header stub's `void(void)`
- * signature was stale/wrong (fixed to its real 2-arg shape here) -
- * only stored as a function-pointer table entry (game/sweep_data/
- * sweep_data_8016A5F8.c's own table), so no other file needed
- * updating. Real struct/field names past the confirmed globals
- * unconfirmed - kept as raw offsets.
+ * g_resultsPhaseHandlers[0]: waits for A, then leaves the results screen
+ * for the front end (exitReason 2) or the world hub. While an actor event
+ * is running (the event records' +0x4D4 word), or when flags bit 0x10 is
+ * set (which it clears), the press is ignored for this frame.
  */
-s32 fn_80071020(void *a, void *b) {
-    u8 *aB = (u8 *) a;
-
+s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     if (*(s32 *) ((u8 *) g_scene->eventRecords + 0x4d4) != 0 ||
-        (*(s32 *) (aB + 4) & 0x10) != 0) {
-        *(s32 *) (aB + 4) &= ~0x10;
+        (ctx->flags & 0x10) != 0) {
+        ctx->flags &= ~0x10;
         return -1;
     }
 
-    if (*(s32 *) ((u8 *) b + 8) & 0x100) {
+    if (pad->trg & 0x100) {
         if (g_levelTransitionParams.exitReason == 2) {
             g_gameStateFlags |= 0x1000;
             g_nextGameStateIndex = 0;
@@ -1569,7 +1562,7 @@ void UpdateResultsState(s32 elapsedFrames) {
         ctx->pads[2] = UpdatePadSystem(2);
         ctx->pads[3] = UpdatePadSystem(3);
 
-        newState = ((ResultsSubStateFn) g_resultsPhaseHandlers[ctx->phase])(ctx, ctx->pads[0], (1.0f / 30.0f));
+        newState = g_resultsPhaseHandlers[ctx->phase](ctx, ctx->pads[0], (1.0f / 30.0f));
         if (newState >= 0) {
             oldState = ctx->phase;
             if (newState != (s32) oldState) {

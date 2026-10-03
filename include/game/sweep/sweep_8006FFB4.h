@@ -2,7 +2,9 @@
 #define _GAME_SWEEP_SWEEP_8006FFB4
 
 #include <dolphin/types.h>
+#include "game/GameSystem.h"
+#include "game/ResultsScreenContext.h"
 
-s32 fn_8006FFB4(void *arg0, f32 farg0);
+s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
 
 #endif
