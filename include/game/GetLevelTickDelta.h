@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Level tick bookkeeping: a running tick count, and the tick at which the
- * active player was marked (fn_8006E1CC), measured against refTicks by
+ * active player was marked (LatchPlayerPressTick), measured against refTicks by
  * GetLevelTickDelta. Cleared by ClearLevelTickBlob. */
 typedef struct LevelTickState {
     u8 enabled;     /* 0x00: ticks only count while set (ResetConfigStateByte2 clears it) */

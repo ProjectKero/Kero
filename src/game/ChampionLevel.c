@@ -33,7 +33,7 @@
 #include "game/AdvanceThrowResultOutcome.h"
 #include "game/CalcProjectileRange.h"
 #include "game/SetThrowKindTexture.h"
-#include "game/RebuildCourseBasis.h"
+#include "game/SnapActorToAttachPoints.h"
 #include "game/PoolNodeList.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/AlignedMtx44.h"
@@ -113,7 +113,7 @@
 #include "game/CopySceneSlotView.h"
 #include "game/ActivateSceneView.h"
 #include "game/SetUnlockFlag.h"
-#include "game/fn_80008A8C.h"
+#include "game/UpdateChampionCameraPhase.h"
 #include "game/TextLinePair.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
@@ -214,7 +214,7 @@
 #include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/fn_8006CB7C.h"
 #include "game/fn_8006DEA4.h"
-#include "game/fn_8006E1CC.h"
+#include "game/LatchPlayerPressTick.h"
 #include "game/LevelEffectActors.h"
 #include "game/DrawScrollingNameBannerPair.h"
 #include "game/DrawChampionSceneFrame.h"
@@ -436,7 +436,7 @@ LevelPhaseHandler g_championStateHandlers[12] = {
     UpdateChampionSwingPhase,
     AdvanceChampionTurn,
     UpdateChampionDialogPhase,
-    fn_80008A8C,
+    UpdateChampionCameraPhase,
     UpdateSuddenDeathThrowResult,
     UpdateChampionResultsBannerSequencer,
     TeardownChampionTexBindingCache,
@@ -857,16 +857,11 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * If `index` is outside `[0, 2)`, returns without effect. Otherwise
- * finds the current player's own slot (`g_levelData + playerIdx*0xA0
- * + 0x14`) and adds `delta` to a 2-element float array at slot+0x90,
- * selected by `index`.
+ * Adds `delta` to the active player's distances[index]; an index outside
+ * [0, 2) does nothing.
  */
 void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
-    u8 *level = (u8 *) g_levelData;
-    s32 mul = *(u8 *) (level + 0xE) * 0xA0;
-    u8 *slot = level + mul + 0x14;
-    u8 *p;
+    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
 
     if (index >= 2) {
         return;
@@ -875,8 +870,7 @@ void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
         return;
     }
 
-    p = slot + index * 4;
-    *(f32 *) (p + 0x90) = *(f32 *) (p + 0x90) + delta;
+    player->distances[index] = player->distances[index] + delta;
 }
 
 /**
@@ -884,17 +878,11 @@ void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
  * @note Size: 0x4C
  * @note Match: 100% (fuzzy)
  *
- * If `index` is outside `[0, 3)`, returns without effect. Otherwise
- * finds the current player's own slot (`g_levelData + playerIdx*0xA0
- * + 0x14`) and adds `delta` to a 3-element s16 array at slot+0x98,
- * selected by `index` - but only if the sum wouldn't exceed 65535
- * (silently drops the add otherwise, no clamping).
+ * Adds `delta` to the active player's counts[index], unless the sum
+ * would pass 0xFFFF; an index outside [0, 3) does nothing.
  */
 void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
-    u8 *level = (u8 *) g_levelData;
-    s32 mul = *(u8 *) (level + 0xE) * 0xA0;
-    u8 *slot = level + mul + 0x14;
-    u8 *p;
+    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
     s32 sum;
 
     if (index >= 3) {
@@ -904,12 +892,11 @@ void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
         return;
     }
 
-    p = slot + index * 2;
-    sum = *(s16 *) (p + 0x98) + delta;
+    sum = player->counts[index] + delta;
     if (sum > 0xFFFF) {
         return;
     }
-    *(s16 *) (p + 0x98) = (s16) sum;
+    player->counts[index] = (s16) sum;
 }
 
 /**
@@ -1139,7 +1126,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
     case 16:
     case 17:
     case4_12:
-        if (RebuildCourseBasis(rec->frog, level->partner) != 0) {
+        if (SnapActorToAttachPoints(rec->frog, level->partner) != 0) {
             /* Same "always re-read fresh" pattern as above - retail
              * reloads `*(ctx+0x298)` independently for each of these
              * uses (confirmed: separate `lwz` at every site, even
@@ -1843,11 +1830,11 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->stockedItems[4] = entry->stockedItems[4];
     rec->field76 = 0;
     rec->thrownCount = 0;
-    rec->field94 = 0.0f;
-    rec->field90 = 0.0f;
-    rec->field9C = 0;
-    rec->field9A = 0;
-    rec->field98 = 0;
+    rec->distances[1] = 0.0f;
+    rec->distances[0] = 0.0f;
+    rec->counts[2] = 0;
+    rec->counts[1] = 0;
+    rec->counts[0] = 0;
     rec->field88 = -1;
     rec->field8C = -1;
     rec->field7F = 100;
@@ -2064,7 +2051,7 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
  *    `NormalizeVec3Into` as a genuine normalize input, producing a live result
  *    written into the actor's own struct.
  *    Sets `ctx->778 = 0xA` (a "phase" byte shared with SetupLevelStateTurn/
- *    fn_80008A8C's own use of the same field) and advances to state 1.
+ *    UpdateChampionCameraPhase's own use of the same field) and advances to state 1.
  *  - 1: accumulates `ctx->70C` by `dt`; once it exceeds `2.0f`,
  *    resolves a per-course keyframe-table entry via
  *    `ResolveRelOffsetEntry` (indexed through a small fixed 12-byte
@@ -2105,10 +2092,10 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
     u32 mask = 0;
     u8 *ctx = (u8 *) level;
     s32 count = level->playerCount;
-    u8 *player = ctx;
+    s32 i;
 
-    for (; count > 0; count--) {
-        s8 slot = *(s8 *) (player + 0x91);
+    for (i = 0; i < count; i++) {
+        s8 slot = level->playerStates[i].padSlotIndex;
         if (slot != -1) {
             /* BUG FIX: unlike the structurally-identical loop in
              * game/AdvanceChampionTurn.c (which ORs `->trg`, confirmed via that
@@ -2117,9 +2104,8 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
              * tools/elfutil.py diff (`lwz r0, 0x4(r3)` vs the sibling's
              * `lwz r0, 0x8(r3)`). A real, function-specific field choice,
              * not a transcription slip. */
-            mask |= (*(PadSlot **) (ctx + 0x2BC + slot * 4))->held;
+            mask |= level->pads[slot]->held;
         }
-        player += 0xA0;
     }
 
     switch (level->phaseFrames) {
@@ -2283,21 +2269,9 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
  * it reaches 10, fires a real unlock (`SetUnlockFlag(3)`) - a genuine
  * "do this N times" achievement gate.
  *
- * `rec`'s own sub-struct shape (case 0) and `player`'s own sub-struct shape
- * (case 1) are kept as raw offset casts - real field layout not independently
- * confirmed, matching this cluster's convention.
- *
- * The `playerBase = ctx; playerBase = playerBase + (...)` split (instead of a
- * single-statement `u8 *player = ctx + (...)`) is an artificial
- * register-allocator perturbation with no confirmed basis in retail's real
- * source - found, it forces MWCC to materialize the pointer with a real `add`
- * instead of folding the `+0x24` field offset into an indexed `lwzx` load,
- * matching retail's instruction shape exactly.
  */
-s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
+s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
-    u8 *playerBase;
 
     switch (level->phaseFrames) {
     case 0:
@@ -2307,16 +2281,16 @@ s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (*(void **) &g_actorTable[6] != NULL) {
             PlayerState *rec = &level->playerStates[level->activePlayer];
-            void *childA = rec->parts[0];
+            Actor *childA = rec->parts[0];
             Actor *childB = rec->catapult;
 
-            *(s32 *) ((u8 *) childA + 0x10) |= 0x20000000 | 0x40;
-            *(s32 *) ((u8 *) childB + 0x10) |= 0x20000000 | 0x40;
+            childA->flags |= 0x20000000 | 0x40;
+            childB->flags |= 0x20000000 | 0x40;
             if (rec->parts[1] != NULL) {
-                *(s32 *) ((u8 *) rec->parts[1] + 0x10) |= 0x20000000 | 0x40;
+                rec->parts[1]->flags |= 0x20000000 | 0x40;
             }
             if (rec->parts[2] != NULL) {
-                *(s32 *) ((u8 *) rec->parts[2] + 0x10) |= 0x20000000 | 0x40;
+                rec->parts[2]->flags |= 0x20000000 | 0x40;
             }
         }
 
@@ -2340,14 +2314,10 @@ s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
         break;
 
     case 1:
-        playerBase = ctx;
-        playerBase = playerBase + (level->activePlayer * 0xA0);
         {
-            u8 *player = playerBase;
-            void *sub = *(void **) (player + 0x24);
-            void *sub2 = *(void **) ((u8 *) sub + 0x74);
+            RenderSlotExtraData *frogExtra = level->playerStates[level->activePlayer].frog->extraData;
 
-            if (*(u8 *) ((u8 *) sub2 + 0x7A) == 8) {
+            if (frogExtra->pose == 8) {
                 f32 tmp;
                 level->phaseFrames = (u8) (level->phaseFrames + 1);
                 tmp = 0.0f;
@@ -2953,7 +2923,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
 /**
  * @note Address: 0x80009F24
  * @note Size: 0x1E8
- * @note Match: 97.99% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 4 - Champion mode's per-turn "advance
  * to next turn" gate (called `(ctx, pad)`, no `dt`).
@@ -3003,15 +2973,13 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if (pad == NULL) {
-        s32 count = level->playerCount;
-        u8 *player = ctx;
+        s32 i;
 
-        for (; count > 0; count--) {
-            s8 slot = *(s8 *) (player + 0x91);
+        for (i = 0; i < level->playerCount; i++) {
+            s8 slot = level->playerStates[i].padSlotIndex;
             if (slot >= 0) {
-                mask |= (*(PadSlot **) (ctx + 0x2BC + slot * 4))->trg;
+                mask |= level->pads[slot]->trg;
             }
-            player += 0xA0;
         }
     } else {
         mask = pad->trg;
@@ -3316,9 +3284,9 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                                      * (1, 1)` call - a genuine per-mode
                                      * difference. */
                                     PlayerState *slot = &g_levelData->playerStates[g_levelData->activePlayer];
-                                    s32 hitCount = (s32) slot->field9A + 1;
+                                    s32 hitCount = (s32) slot->counts[1] + 1;
                                     if (hitCount <= 0xFFFF) {
-                                        slot->field9A = (u16) hitCount;
+                                        slot->counts[1] = (u16) hitCount;
                                     }
                                 }
                                 PlayUISound(0x13C);
@@ -3479,7 +3447,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000AB0C
  * @note Size: 0x138
- * @note Match: 98.40% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 2 - Champion mode's real "POWER" phase:
  * this is the state that arms the throw-power meter the user described
@@ -3546,7 +3514,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.path = NULL;
         }
 
-        level->shot.field10 = *(f32 *) (ctx + (level->activePlayer * 0xA0) + 0x58);
+        level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
 
         StartShotMeterCharge(&level->shot, &level->sweep);
         level->phaseFrames = (u8) (level->phaseFrames + 1);
@@ -4509,7 +4477,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
  * poll - every subsequent catch-up iteration re-polls via
  * `UpdatePadSystem(0)`); if a "message pending" flag
  * (`g_levelData+0x8618`) is clear, also ticks 2 still-unnamed subsystems
- * (`AccumulateLevelTickAndCStickDelta`/`fn_8006E1CC`, both called with `(0, 1, g_levelData)`).
+ * (`AccumulateLevelTickAndCStickDelta`/`LatchPlayerPressTick`, both called with `(0, 1, g_levelData)`).
  *
  * Reads the active player's padSlotIndex and, when no
  * message is pending, checks that player's pad for the reset combo
@@ -4650,8 +4618,8 @@ void UpdateLevelState(s32 elapsedFrames) {
         level->pads[1] = UpdatePadSystem(1);
 
         if (level->messageShown == 0) {
-            AccumulateLevelTickAndCStickDelta(0, 1, ctx);
-            fn_8006E1CC(0, 1, ctx);
+            AccumulateLevelTickAndCStickDelta(0, 1, level);
+            LatchPlayerPressTick(0, 1, level);
         }
 
         level->pads[2] = UpdatePadSystem(2);
@@ -4938,7 +4906,7 @@ void UpdateLevelState(s32 elapsedFrames) {
  * the level ended:
  *  - Unconditionally (before the reason check): a per-player 0x24-byte
  *    record array starting at `g_levelTransitionParams+0`, copying each
- *    player's score, field90/field94, field98/field9A/field9C and
+ *    player's score, distances, counts and
  *    stockedItems.
  *  - If the exit-reason byte (`g_levelTransitionParams[0]`) is 7: walks
  *    players in slot order, writing each one's character/score into
@@ -5016,11 +4984,11 @@ void ExitLevelState(void) {
         LevelTransitionPlayerRecord *out = &g_levelTransitionParams.players[j];
 
         out->score = player->score;
-        out->floatA = player->field90;
-        out->floatB = player->field94;
-        out->shortA = player->field98;
-        out->shortB = player->field9A;
-        out->shortC = player->field9C;
+        out->floatA = player->distances[0];
+        out->floatB = player->distances[1];
+        out->shortA = player->counts[0];
+        out->shortB = player->counts[1];
+        out->shortC = player->counts[2];
         out->stockedItems[0] = player->stockedItems[0];
         out->stockedItems[1] = player->stockedItems[1];
         out->stockedItems[2] = player->stockedItems[2];

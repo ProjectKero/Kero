@@ -120,7 +120,7 @@
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/fn_8006DEA4.h"
-#include "game/fn_8006E1CC.h"
+#include "game/LatchPlayerPressTick.h"
 #include "game/LevelEffectActors.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/TickChampionSceneFrame.h"
@@ -1327,7 +1327,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 return 2;
             }
         } else if (mask & 0x400) {
-            if (ctx[(level->activePlayer * 0xA0) + 0x8B] > 5) {
+            if (level->playerStates[level->activePlayer].thrownCount > 5) {
                 PlayUISound(0x17C);
             } else {
                 StartThrowResultScreen(&level->throwResult);
@@ -1767,7 +1767,7 @@ typedef enum AttractSubstate {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 85.18% (fuzzy)
+ * @note Match: 89.52% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
@@ -1776,7 +1776,7 @@ typedef enum AttractSubstate {
  * confirmed ways:
  *
  * 1) No "message pending" branch at all (no `g_levelData+0x8618` check
- *    anywhere in this function) - `AccumulateLevelTickAndCStickDelta`/`fn_8006E1CC` run
+ *    anywhere in this function) - `AccumulateLevelTickAndCStickDelta`/`LatchPlayerPressTick` run
  *    unconditionally every elapsed frame, and the per-state dispatch
  *    always uses the "full" path Champion mode only takes when no
  *    message is pending.
@@ -1871,7 +1871,7 @@ typedef enum AttractSubstate {
  */
 void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     LevelData *level = g_levelData;
-    u8 *ctx = (u8 *) level;
+    LevelData *ctx = level;
     LevelPhaseHandler *table = g_attractModePhaseHandlers;
     s32 i;
     f32 accumStep = 0.1f;
@@ -1888,7 +1888,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
         level->pads[1] = UpdatePadSystem(1);
         AccumulateLevelTickAndCStickDelta(0, 1, ctx);
-        fn_8006E1CC(0, 1, ctx);
+        LatchPlayerPressTick(0, 1, ctx);
         level->pads[2] = UpdatePadSystem(2);
         level->pads[3] = UpdatePadSystem(3);
 
@@ -1897,7 +1897,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             PadSlot *activePad = (activeSlot == -1) ? NULL
                 : level->pads[activeSlot];
-            s32 newState = table[level->subState]((LevelData *) ctx, activePad, (1.0f / 30.0f));
+            s32 newState = table[level->subState](ctx, activePad, (1.0f / 30.0f));
 
             if (newState >= 0 && newState != level->subState) {
                 level->prevSubState = level->subState;
@@ -1938,7 +1938,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
         AccumulateOptionalFloat((f32 *) level->scaleRecord, (1.0f / 30.0f));
-        TickLevelEffectActorTrails((LevelData *) ctx, g_scene);
+        TickLevelEffectActorTrails(ctx, g_scene);
         AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
 
         g_attractModeTime = g_attractModeTime + accumStep;
@@ -1978,10 +1978,9 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
              * see this function's own top comment. Runs for all 4 pad
              * slots every elapsed frame, independent of the dispatch
              * table's own return value above. */
-            s32 slotOffsets[4] = { 0x2BC, 0x2C0, 0x2C4, 0x2C8 };
             s32 k;
             for (k = 0; k < 4; k++) {
-                PadSlot *pad = *(PadSlot **) (ctx + slotOffsets[k]);
+                PadSlot *pad = ctx->pads[k];
                 if (pad != NULL && (pad->trg & 0x1F70)) {
                     g_nextGameStateIndex = GAME_STATE_FRONT_END;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -2002,7 +2001,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     UpdateRotatingTexMatrix();
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
-    DrawLevelEffectActors((LevelData *) ctx, g_scene);
+    DrawLevelEffectActors(ctx, g_scene);
     DrawLevelSlotHighlights(ctx, (s32) g_scene);
 
     if (level->flags & 0x40000000) {
@@ -2073,7 +2072,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     DrawCameraTargetBillboard(ctx, g_scene);
     SetTextRenderState();
-    DrawChampionOverlay((LevelData *) ctx);
+    DrawChampionOverlay(ctx);
     DrawLevelTickQuad();
     fn_8006DEA4();
 
@@ -2189,11 +2188,11 @@ void ExitLevelStateAttractMode(void) {
         PlayerState *player = &((LevelData *) ctx)->playerStates[j];
 
         g_levelTransitionParams.players[j].score = player->score;
-        g_levelTransitionParams.players[j].floatA = player->field90;
-        g_levelTransitionParams.players[j].floatB = player->field94;
-        g_levelTransitionParams.players[j].shortA = player->field98;
-        g_levelTransitionParams.players[j].shortB = player->field9A;
-        g_levelTransitionParams.players[j].shortC = player->field9C;
+        g_levelTransitionParams.players[j].floatA = player->distances[0];
+        g_levelTransitionParams.players[j].floatB = player->distances[1];
+        g_levelTransitionParams.players[j].shortA = player->counts[0];
+        g_levelTransitionParams.players[j].shortB = player->counts[1];
+        g_levelTransitionParams.players[j].shortC = player->counts[2];
     }
 
     {

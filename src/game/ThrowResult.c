@@ -166,7 +166,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
- * @note Match: 87.00% (fuzzy)
+ * @note Match: 87.51% (fuzzy)
  *
  * Attract Mode's slot-7 per-"kind" sub-state handler (an entry of
  * the `g_attractModePhaseHandlers` table) - by far the largest of the 10 entries. Runs while the active
@@ -363,11 +363,10 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
     case 0:
         if (mask & PAD_BUTTON_B) {
-            u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
             s32 i;
             u8 *e;
 
-            if ((rec[0x14] != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
+            if ((g_levelData->playerStates[g_levelData->activePlayer].field00 != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
                 /* Retail caches each 2+-use constant here into a local
                  * (5 of them - kDE90/kDEB0/kDEB4/kDEB8, plus the
                  * implicit MTRandom-conversion magic-double bias - stay
@@ -496,9 +495,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
     case 1:
         if (mask & PAD_BUTTON_B) {
-            u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
-
-            if ((rec[0x14] != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
+            if ((g_levelData->playerStates[g_levelData->activePlayer].field00 != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
                 /* Byte-identical block to case 0's own B-button
                  * if-branch above - same constant-caching fix applies
                  * (confirmed via ground-truth disasm, identical
@@ -685,7 +682,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                      * need (confirmed via ground-truth disasm - retail
                      * only needs 4 callee-saved GPRs total here). */
                     remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
-                    thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
+                    thisOne = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[curSlot] - 1;
                     if (thisOne < 0) {
                         kind2 = 4;
                     } else if (thisOne < 3) {
@@ -794,7 +791,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                      * need (confirmed via ground-truth disasm - retail
                      * only needs 4 callee-saved GPRs total here). */
                     remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
-                    thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
+                    thisOne = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[curSlot] - 1;
                     if (thisOne < 0) {
                         kind = 4;
                     } else if (thisOne < 3) {
@@ -842,7 +839,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                      * need (confirmed via ground-truth disasm - retail
                      * only needs 4 callee-saved GPRs total here). */
                     remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
-                    thisOne = ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0) + curSlot)[0x85] - 1;
+                    thisOne = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[curSlot] - 1;
                     if (thisOne < 0) {
                         kind = 4;
                     } else if (thisOne < 3) {
@@ -956,7 +953,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             if (board->field00D != player->frogInPlay) {
                 PlayUISound(0x178);
                 player->frogInPlay = board->field00D;
-                SwapActivePlayerActor(player->frogKinds[board->field00D] - 1, player->frogs[board->field00D]);
+                SwapActivePlayerActor(player->frogIds[board->field00D] - 1, player->frogs[board->field00D]);
                 board->pairs[5][0].target = (f32) ((board->field00D * 0x43) + 9);
                 board->pairs[5][0].rate = 0.4f;
                 if (board->field00D == g_levelData->playerStates[g_levelData->activePlayer].frogInPlay) {
@@ -994,7 +991,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             }
             if (mask & PAD_BUTTON_RIGHT) {
                 u8 curIdx = board->field00D;
-                if ((curIdx < 2U) && (player->frogKinds[curIdx + 1] != 0)) {
+                if ((curIdx < 2U) && (player->frogIds[curIdx + 1] != 0)) {
                     u8 *e0 = sub + (board->field00D * 0x50);
 
                     PlayUISound(0x184);
@@ -1024,7 +1021,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 93.35% (fuzzy)
+ * @note Match: 93.66% (fuzzy)
  *
  * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
  * while the active player's sub-state is 7 (the throw-result caption that
@@ -1055,7 +1052,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     f32 boardW = (f32) *(u16 *) (actor + 0x158);
     f32 boardH = (f32) *(u16 *) (actor + 0x15A);
     ThrowMarkerEntry *table;
-    u8 *player;
+    PlayerState *player;
     TextureCacheEntry *entry;
     s32 i;
 
@@ -1170,10 +1167,10 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
             LoadTextureCacheEntry(slot6, 1, 0x430);
         }
 
-        /* Active player's own primary throw-outcome array (+0x71..+0x75). */
-        player = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0) + 0x14;
+        /* The active player's stocked items. */
+        player = &g_levelData->playerStates[g_levelData->activePlayer];
         for (i = 0; i < 5; i++) {
-            u8 code = player[i + 0x71];
+            u8 code = player->stockedItems[i];
             if (code != 0) {
                 s32 x, y;
 
@@ -1218,9 +1215,9 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
          * carried across the intervening SetChannelParams/
          * SetTevOrder/etc. calls). */
         {
-            u8 *player2 = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0) + 0x14;
+            PlayerState *player2 = &g_levelData->playerStates[g_levelData->activePlayer];
             for (i = 5; i < 8; i++) {
-                u8 code2 = player2[i + 0x73];
+                u8 code2 = player2->frogIds[i - 5];
                 if (code2 != 0) {
                     s32 dx = (i - 4) * 0x43;
                     TextureCacheEntry *texSlot = &g_levelData->textures[code2 + 0xC];
@@ -1305,7 +1302,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
             0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
-        frogId = *(u8 *) ((u8 *) g_levelData + (g_levelData->activePlayer * 0xA0) + slot + 0x8C) - 1;
+        frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[slot] - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {
             FrogRosterEntry *e = &g_activeFrogRosterTable[frogId];
             DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
@@ -2259,7 +2256,7 @@ void InitThrowResultScreen(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 93.72% (fuzzy)
+ * @note Match: 94.15% (fuzzy)
  *
  * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
@@ -2281,7 +2278,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
     s32 i;
     f32 x;
 
-    if ((((u8 *) g_levelData) + ((u8 *) g_levelData)[0xE] * 0xA0)[0x14] != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
+    if (g_levelData->playerStates[g_levelData->activePlayer].field00 != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
         sub->layoutKind = 1;
         x = 211.0f + (f32) (sub->field00C * 0x43);
         sub->slots[8][0].target = x;

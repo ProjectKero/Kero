@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x80066D40
  * @note Size: 0xD8
- * @note Match: 97.69% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Called once per frame from `UpdateLevelState` as `AccumulateLevelTickAndCStickDelta(0, 1,
  * g_levelData)` whenever no message is pending. `a` (r3) is dead - real
@@ -21,8 +21,7 @@
  * (-1): only when `g_gameStateIndex == 0x10` does it also bump
  * `lbl_80263D90`'s own `+4` field by a fixed `0x49`.
  *
- * Otherwise, fetches that slot's real `PadSlot*` (`ctx+0x2BC` array,
- * same expression `UpdateLevelState` uses) and - only when
+ * Otherwise, fetches that slot's PadSlot from level->pads and - only when
  * `lbl_80263D90`'s own offset-0 flag is set - accumulates the
  * frame-to-frame absolute delta of the C-stick position
  * (`PadSlot::prevSubstickX/Y`) into that same `+4` field: a running
@@ -30,18 +29,18 @@
  * `prevSubstickX/Y` into `lbl_80263D90`'s own `+2`/`+3` bytes for the
  * next frame's delta, regardless of whether the flag was set.
  */
-void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, void *ctx) {
+void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, LevelData *level) {
     ConfigState *cfg = &lbl_80263D90;
     s32 activeSlot;
     PadSlot *pad;
 
-    if (ctx == NULL) {
+    if (level == NULL) {
         return;
     }
 
     cfg->flags += b;
 
-    activeSlot = ((LevelData *) ctx)->playerStates[((u8 *) ctx)[0xE]].padSlotIndex;
+    activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
     if (activeSlot < 0) {
         if (g_gameStateIndex != 0x10) {
             return;
@@ -50,7 +49,7 @@ void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, void *ctx) {
         return;
     }
 
-    /* Real retail re-reads the global here rather than reusing `ctx`
+    /* Real retail re-reads the global here rather than reusing `level`
      * (both hold the same value at every real call site, but this is
      * confirmed via disasm, not a guess). */
     pad = g_levelData->pads[activeSlot];

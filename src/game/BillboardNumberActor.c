@@ -829,17 +829,17 @@ void TickActorCode1F(Scene *scene, Actor *actor) {
             extra->bits &= ~1;
             extra->flickerTime = 0.0f;
         }
-        if (actor->subtype == 0x42 && player != NULL && ((u8 *) player->extraData)[0x7A] == 0x13) {
-            u8 *level = (u8 *) g_levelData;
-            s32 subState;
+        if (actor->subtype == 0x42 && player != NULL && ((RenderSlotExtraData *) player->extraData)->pose == 0x13) {
+            LevelData *level = g_levelData;
+            s32 event;
 
-            if (!(level[level[0xE] * 0xA0 + 0x7A] & 1)) {
-                if (*(s32 *) (level + 4) & 0x08000000) {
-                    subState = -1;
+            if (!(level->playerStates[level->activePlayer].preset.unk26 & 1)) {
+                if (level->flags & 0x08000000) {
+                    event = -1;
                 } else {
-                    subState = *(s32 *) (level + 0x29C);
+                    event = level->pendingEvent;
                 }
-                if (subState != 0xD) {
+                if (event != 0xD) {
                     break;
                 }
             }

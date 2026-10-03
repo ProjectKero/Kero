@@ -585,7 +585,7 @@ game/fn_8006DEA4.c:
 game/sweep_data/sweep_data_8016C378.c:
 	.data       start:0x8016C378 end:0x8016C4D8
 
-game/fn_8006E1CC.c:
+game/LatchPlayerPressTick.c:
 	.text       start:0x8006E1CC end:0x8006E288
 
 game/GetLevelTickDelta.c:

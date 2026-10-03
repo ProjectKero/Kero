@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, void *ctx);
+struct LevelData;
+
+void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, struct LevelData *level);
 
 #endif

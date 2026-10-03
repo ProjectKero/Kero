@@ -2119,16 +2119,11 @@ void OpSetLevelSubState6(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Entry 174 of the 508-entry g_actorEventOpcodeTable dispatch table.
- * `delta` (`stack[-1]`) is normally added to a per-level-index tally
- * at g_levelData's own +0xE-indexed (stride 0xA0) sub-struct's own
- * +0x7C field, clamped to [0, 999999]. If `delta` is negative: when
- * g_levelData's own +0x4 bit 0x08000000 is set, `delta` is left as-is
- * (decrement allowed). When that bit is clear, `delta` is zeroed
- * (blocking the decrement) unless g_levelData's own +0x29C field
- * equals 0xF, in which case `delta` is also left as-is. Every
- * `g_levelData + offset` computation is routed through the shared
- * `LevelDataPlus` helper rather than inlined at each site - required
- * to reproduce retail's real register allocation, not just style.
+ * Adds `stack[-1]` to the active player's score, clamped to [0, 999999],
+ * and returns the new score. A negative amount is dropped while the
+ * pending event is 0xF. The g_levelData offsets go through LevelDataPlus:
+ * retail keeps the record base (g_levelData + activePlayer * 0xA0) across the
+ * clamp, which no LevelData-typed form tried reproduces.
  */
 static inline u8 *LevelDataPlus(s32 offset) {
     return (u8 *) g_levelData + offset;

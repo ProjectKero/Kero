@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
-#include "game/RefreshCourseBasis.h"
-#include "game/RebuildCourseBasis.h"
+#include "game/SnapToAttachPoints.h"
+#include "game/SnapActorToAttachPoints.h"
 #include "game/SetThrowKindTexture.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
@@ -483,14 +483,13 @@ extern const f32 lbl_8029CBBC; /* 10 degrees, in radians */
 /**
  * @note Address: 0x800112CC
  * @note Size: 0x14C
- * @note Match: 91.27% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * The out-of-line copy of RefreshCourseBasis: rebuilds the course state's
- * frame from the actor's first three node points. Returns whether the
- * points were available.
+ * The out-of-line copy of SnapToAttachPoints. Returns whether host's
+ * attach points were available.
  */
-s32 RebuildCourseBasis(void *actor, void *courseState) {
-    return RefreshCourseBasis((Actor *) actor, (u8 *) courseState);
+s32 SnapActorToAttachPoints(Actor *host, Actor *actor) {
+    return SnapToAttachPoints(host, actor);
 }
 
 /**
@@ -1761,7 +1760,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 90.49% (fuzzy)
+ * @note Match: 90.62% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -1818,10 +1817,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         }
 
         {
-            u8 *courseState = *(u8 **) ((u8 *) g_levelData + 0x298);
+            Actor *partner = g_levelData->partner;
 
-            if (!(*(u32 *) (courseState + 0x10) & 0x20000000)) {
-                RefreshCourseBasis((Actor *) arg0, courseState);
+            if (!(partner->flags & 0x20000000)) {
+                SnapToAttachPoints(arg0, partner);
             }
         }
         return;
@@ -2142,15 +2141,13 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     }
 
     {
-        u8 *activeSlot = (u8 *) g_levelData + g_levelData->activePlayer * 0xA0;
-
-        if (*(void **) (activeSlot + 0x24) == arg0) {
-            u8 *courseState = *(u8 **) ((u8 *) g_levelData + 0x298);
+        if (g_levelData->playerStates[g_levelData->activePlayer].frog == arg0) {
+            Actor *partner = g_levelData->partner;
             s32 nudge = 0;
             u8 diff;
 
-            if (!(*(u32 *) (courseState + 0x10) & 0x20000000)) {
-                RefreshCourseBasis((Actor *) arg0, courseState);
+            if (!(partner->flags & 0x20000000)) {
+                SnapToAttachPoints(arg0, partner);
             }
 
             diff = g_levelData->courseIndex;
@@ -3066,7 +3063,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 85.29% (fuzzy)
+ * @note Match: 85.49% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -3260,8 +3257,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             }
 
             {
-                u8 *slot = (u8 *) g_levelData + g_levelData->activePlayer * 0xA0;
-                s8 idx = (s8) *(u8 *) (slot + 0x91);
+                s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                 if (idx >= 0) {
                     InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
                 }
@@ -3383,8 +3379,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     }
 
                     {
-                        u8 *slot = (u8 *) g_levelData + g_levelData->activePlayer * 0xA0;
-                        s8 idx = (s8) *(u8 *) (slot + 0x91);
+                        s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
                         }
@@ -4853,7 +4848,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 95.05% (fuzzy)
+ * @note Match: 95.32% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -4994,8 +4989,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
-                        u8 *slot = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0);
-                        s8 idx = *(s8 *) (slot + 0x91);
+                        s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
                         }
@@ -5104,7 +5098,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 94.99% (fuzzy)
+ * @note Match: 95.16% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -5309,8 +5303,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                                         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                                     }
                                     {
-                                        u8 *slot = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0);
-                                        s8 idx = *(s8 *) (slot + 0x91);
+                                        s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                                         if (idx >= 0) {
                                             InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
                                         }
@@ -7185,7 +7178,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 94.62% (fuzzy)
+ * @note Match: 94.91% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -7316,8 +7309,7 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
                 {
-                    u8 *slot = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0);
-                    s8 idx = *(s8 *) (slot + 0x91);
+                    s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                     if (idx >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
                     }

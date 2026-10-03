@@ -390,7 +390,7 @@ typedef enum GameStateIndex {
                                        *    further this pass.
                                        *  - Quicker shot-to-shot pacing: this state's `update` already runs a
                                        *    structurally simpler per-frame path than Champion's (no "message
-                                       *    pending" gate at all - `AccumulateLevelTickAndCStickDelta`/`fn_8006E1CC` and the per-state
+                                       *    pending" gate at all - `AccumulateLevelTickAndCStickDelta`/`LatchPlayerPressTick` and the per-state
                                        *    dispatch always take Champion's "no message pending" fast path, see
                                        *    game/LevelStateUpdateAttractMode.c's own top comment) - a real,
                                        *    already-documented mechanism that plausibly contributes to the
@@ -812,7 +812,7 @@ typedef struct PlayerState {
     u8 stockedItems[5];  /* 0x71 */
     u8 field76;              /* 0x76 */
     u8 thrownCount;          /* 0x77 */
-    u8 frogKinds[3];         /* 0x78: each of frogs[]'s kind + 1 (its lbl_80168990 preset), 0 for none */
+    u8 frogIds[3];           /* 0x78: each of frogs[]'s roster id + 1 (g_activeFrogRosterTable, its lbl_80168990 preset), 0 for none */
     u8 pad7B;
     u8 frogInPlay;           /* 0x7C: which of frogs[] is in play (SwapActivePlayerActor) */
     s8 padSlotIndex;         /* 0x7D: index into LevelData's pad slots, -1 for none */
@@ -824,11 +824,10 @@ typedef struct PlayerState {
     u8 pad85[3];
     s32 field88;             /* 0x88 */
     s32 field8C;             /* 0x8C: -1 at spawn */
-    f32 field90;             /* 0x90 */
-    f32 field94;             /* 0x94 */
-    s16 field98;             /* 0x98 */
-    s16 field9A;             /* 0x9A */
-    s16 field9C;             /* 0x9C */
+    f32 distances[2];        /* 0x90: AddPlayerSlotFloatDelta: [0] how far the frog has moved over the
+                              * ground, [1] the part of that in pose 0x13 */
+    s16 counts[3];           /* 0x98: AddPlayerSlotCounterDelta: [1] one per aim reaction (and Champion
+                              * swing hit), [2] one per fall off the course (the hazard sound) */
     u8 pad9E[2];
 } PlayerState; /* 0xA0 */
 

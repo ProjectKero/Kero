@@ -90,22 +90,22 @@ typedef struct {
                * (Match Play is 2-player-only); players 2/3's own copies of
                * this field have no confirmed reader. */
     f32 floatA; /* +0x14 (record-relative) - CONFIRMED copied from the live
-               * PlayerState field90 by the three level-exit functions
+               * PlayerState distances[0] by the three level-exit functions
                * (ExitLevelState and its Attract Mode/Stroke Play twins);
                * no confirmed reader. Real meaning unconfirmed. */
     f32 floatB; /* +0x18 (record-relative) - CONFIRMED copied from the live
-               * PlayerState field94 at level-exit; also written
+               * PlayerState distances[1] at level-exit; also written
                * by OpSelectLevelTransitionCandidates from an unrelated
                * "candidate" source float. No confirmed reader. */
     u16 shortA; /* +0x1C (record-relative) - CONFIRMED copied from the live
-               * PlayerState field98 at level-exit; also written
+               * PlayerState counts[0] at level-exit; also written
                * by OpSelectLevelTransitionCandidates from an unrelated
                * "candidate" source. No confirmed reader. */
     u16 shortB; /* +0x1E (record-relative) - CONFIRMED copied from the live
-               * PlayerState field9A at level-exit; also written
+               * PlayerState counts[1] at level-exit; also written
                * by OpSelectLevelTransitionCandidates. No confirmed reader. */
     u16 shortC; /* +0x20 (record-relative) - CONFIRMED copied from the live
-               * PlayerState field9C at level-exit; also written
+               * PlayerState counts[2] at level-exit; also written
                * (truncated from a source s32) by
                * OpSelectLevelTransitionCandidates. No confirmed reader. */
     u8 pad22[2]; /* +0x22..+0x23 - unconfirmed; no consuming file anywhere in
@@ -137,7 +137,7 @@ typedef struct {
  *    also doubles as a plain "mode" byte copied into g_levelData+0x85F1 by
  *    every InitLevelState* variant (game/LevelState.c/LevelStateAttractMode.c/
  *    LevelStateStrokePlay.c). Confirmed literal values: 1 (Champion, via
- *    fn_80008A8C.c), 6 (Attract Mode auto-start, NewGameSetup.c), 7
+ *    UpdateChampionCameraPhase.c), 6 (Attract Mode auto-start, NewGameSetup.c), 7
  *    (tutorial preset / "use the simplified exit path",
  *    ActorEventHandlerCluster_8002A358.c), plus 0/4/5 handled by
  *    ResultsStateExit.c/ScorecardStateInit.c whose own writers are not

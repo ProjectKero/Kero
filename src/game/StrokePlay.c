@@ -158,7 +158,7 @@
 #include "game/DrawFormattedLevelMessage.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
-#include "game/fn_8006E1CC.h"
+#include "game/LatchPlayerPressTick.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/StrokePlayHud.h"
 #include "game/FadeColors.h"
@@ -308,7 +308,7 @@ u8 lbl_8016E4F0[32] = {
  * @note Match: 96.20% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit`. Copies each
- * player's score and result fields (PlayerState score/field90..field9C)
+ * player's score and result fields (PlayerState score, distances and counts)
  * into g_levelTransitionParams.players, then tears the level down and
  * clears g_levelData with the same sequence as ExitLevelState (Champion)
  * and ExitLevelStateAttractMode.
@@ -338,11 +338,11 @@ void ExitLevelStateStrokePlay(void) {
         PlayerState *player = &((LevelData *) ctx)->playerStates[j];
 
         params->players[j].score = player->score;
-        params->players[j].floatA = player->field90;
-        params->players[j].floatB = player->field94;
-        params->players[j].shortA = player->field98;
-        params->players[j].shortB = player->field9A;
-        params->players[j].shortC = player->field9C;
+        params->players[j].floatA = player->distances[0];
+        params->players[j].floatB = player->distances[1];
+        params->players[j].shortA = player->counts[0];
+        params->players[j].shortB = player->counts[1];
+        params->players[j].shortC = player->counts[2];
     }
 
     /* the unfinished-player fallback, re-testing player 0 every pass */
@@ -1087,11 +1087,11 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
 
         {
             if ((u8) (rec->active = rec->active + 1) >= 8 && rec->finished == 0) {
-                u8 *level = (u8 *) g_levelData;
+                LevelData *level = g_levelData;
 
-                level[0x10 + level[0xD]] = level[0xE];
-                level[level[0xE] * 0xA0 + 0x16] = 1;
-                level[0xD]++;
+                level->finishOrder[level->finishedCount] = level->activePlayer;
+                level->playerStates[level->activePlayer].finished = TRUE;
+                level->finishedCount++;
             }
         }
 
@@ -2309,7 +2309,7 @@ done:
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     LevelData *level = g_levelData;
-    u8 *ctx = (u8 *) level;
+    LevelData *ctx = level;
     LevelPhaseHandler *table = g_strokePlayPhaseHandlers;
     s32 i;
 
@@ -2323,7 +2323,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         level->pads[0] = g_padStatus;
         level->pads[1] = UpdatePadSystem(1);
         AccumulateLevelTickAndCStickDelta(0, 1, ctx);
-        fn_8006E1CC(0, 1, ctx);
+        LatchPlayerPressTick(0, 1, ctx);
         Nop_8000B67C(level->pads[0]);
         Nop_8000B67C(level->pads[1]);
         level->pads[2] = UpdatePadSystem(2);
@@ -2335,11 +2335,11 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         activePad = (activeSlot == -1) ? NULL : level->pads[activeSlot];
 
         if (level->messageShown == 0) {
-            if (IsLevelMessageHoldingDispatch((LevelData *) ctx, activePad, 0.033333335f) == 0) {
+            if (IsLevelMessageHoldingDispatch(ctx, activePad, 0.033333335f) == 0) {
                 s32 newState;
 
                 if (activeSlot == -1) {
-                    newState = table[level->subState]((LevelData *) ctx, NULL, 0.033333335f);
+                    newState = table[level->subState](ctx, NULL, 0.033333335f);
                 } else if (GetActiveWidgetRecordMask() != 0) {
                     /* Temporarily zero the active pad's own held/trg fields
                      * for the duration of this ONE call only (saved before,
@@ -2351,12 +2351,12 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
                     activePad->trg = 0;
                     activePad->held = 0;
-                    newState = table[level->subState]((LevelData *) ctx, activePad, 0.033333335f);
+                    newState = table[level->subState](ctx, activePad, 0.033333335f);
 
                     activePad->held = savedHeld;
                     activePad->trg = savedTrg;
                 } else {
-                    newState = table[level->subState]((LevelData *) ctx, activePad, 0.033333335f);
+                    newState = table[level->subState](ctx, activePad, 0.033333335f);
                 }
 
                 if (newState >= 0 && newState != level->subState) {
@@ -2402,12 +2402,12 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateActivePadTriggerPopupRecords(trg0, 0.033333335f);
             }
         } else {
-            DismissLevelMessageOnStart((LevelData *) ctx, level->pads[activeSlot]);
+            DismissLevelMessageOnStart(ctx, level->pads[activeSlot]);
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
         AccumulateOptionalFloat((f32 *) level->scaleRecord, 0.033333335f);
-        TickLevelEffectActorTrails((LevelData *) ctx, g_scene);
+        TickLevelEffectActorTrails(ctx, g_scene);
         AdvanceRumbleWaveforms(g_padRumbleChannels, 0.033333335f);
 
         if (lbl_8029C148 != 0) {
@@ -2443,7 +2443,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     UpdateRotatingTexMatrix();
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
-    DrawLevelEffectActors((LevelData *) ctx, g_scene);
+    DrawLevelEffectActors(ctx, g_scene);
     DrawLevelSlotHighlights(ctx, (s32) g_scene);
 
     if (level->flags & 0x40000000) {
@@ -2514,7 +2514,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     DrawCameraTargetBillboard(ctx, g_scene);
     SetTextRenderState();
-    DrawChampionOverlay((LevelData *) ctx);
+    DrawChampionOverlay(ctx);
     DrawLevelTickQuad();
     fn_8006DEA4();
 

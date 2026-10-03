@@ -128,7 +128,7 @@ typedef struct SaveSlotData {
     u8 padF1[0xF4 - 0xF1];
     u16 winStreak;      /* +0xF4 - Champion holes won in a row, up to 10 (reset by a loss);
                          * 5 and 10 set unlock flags 2 and 5 */
-    u16 unlock3Progress; /* +0xF6 - bumped (up to 10) by fn_80008A8C when a Champion
+    u16 unlock3Progress; /* +0xF6 - bumped (up to 10) by UpdateChampionCameraPhase when a Champion
                           * hole ends with exit reason 1 short of the last hole;
                           * reaching 10 sets unlock flag 3 */
     u16 bottleCapMilestoneCount; /* +0xF8 - "how many Bottle Caps unlocked
