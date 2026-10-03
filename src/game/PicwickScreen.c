@@ -507,7 +507,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
- * @note Match: 84.32% (fuzzy)
+ * @note Match: 84.68% (fuzzy)
  *
  * The Picwick screen's (game state 4, see GAME_STATE_PICWICK in
  * include/game/GameState.h - the hub-world companion character
@@ -982,18 +982,16 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 u8 count = (u8) (state->stockCount - 1);
                 u8 cursor = state->stockCursor;
                 u8 pickedIdx = (u8) (saveSlot->stockedItems[cursor] - 1);
-                u8 *pickedRecord;
                 u8 stock;
 
                 state->stockCount = count;
                 while (cursor < count) {
-                    u8 *item = (u8 *) saveSlot + cursor;
                     ApproachValue *x = &state->stockX[cursor];
                     ApproachValue *y = &state->stockY[cursor];
-                    u8 next = M2C_FIELD(item, u8 *, 0x1A);
+                    u8 next = saveSlot->stockedItems[cursor + 1];
                     f32 rate = 0.4f;
+                    saveSlot->stockedItems[cursor] = next;
                     cursor += 1;
-                    M2C_FIELD(item, u8 *, 0x19) = next;
                     x->target = (f32) g_picwickLayout.stock[cursor + 1].x;
                     x->current = (f32) g_picwickLayout.stock[cursor + 1].x;
                     y->target = (f32) g_picwickLayout.stock[cursor + 1].y;
@@ -1004,8 +1002,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     y->rate = rate;
                 }
 
-                pickedRecord = (u8 *) saveSlot + pickedIdx;
-                if (M2C_FIELD(pickedRecord, u8 *, 0x1E) != 0) {
+                if (saveSlot->itemCounts[pickedIdx] != 0) {
                     f32 rate = 0.4f;
                     state->stockMarkers[cursor] = (s8) (pickedIdx + 1);
                     state->stockX[cursor].target = (f32) g_picwickLayout.stock[cursor].x;
@@ -1029,10 +1026,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->itemY[pickedIdx].rate = rate;
                 }
 
-                M2C_FIELD((u8 *) saveSlot + state->stockCount, s8 *, 0x19) = 0;
-                stock = M2C_FIELD(pickedRecord, u8 *, 0x1E);
-                if (stock < 0x63) {
-                    M2C_FIELD(pickedRecord, u8 *, 0x1E) = (u8) (stock + 1);
+                saveSlot->stockedItems[state->stockCount] = 0;
+                stock = saveSlot->itemCounts[pickedIdx];
+                if (stock < 99) {
+                    saveSlot->itemCounts[pickedIdx] = stock + 1;
                 }
 
                 if (state->stockCount == 0) {
@@ -1181,7 +1178,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     u16 x = (u16) g_picwickLayout.items[idx].x;
                     u16 y = g_picwickLayout.items[idx].y;
                     f32 rate = 0.4f;
-                    M2C_FIELD((u8 *) saveSlot + state->stockCount, s8 *, 0x19) = (s8) (idx + 1);
+                    saveSlot->stockedItems[state->stockCount] = idx + 1;
                     saveSlot->itemCounts[idx] = (u8) (saveSlot->itemCounts[idx] - 1);
                     state->stockX[state->stockCount].target = (f32) x;
                     state->stockX[state->stockCount].current = (f32) x;
@@ -1327,18 +1324,17 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     u8 last = (u8) (saveSlot->partyFrogs[anchor] - 1);
                     u8 count;
 
-                    saveSlot->keyProgress[last] = 3;
+                    saveSlot->frogGrowth[last] = 3;
                     state->partyCount = (u8) (state->partyCount - 1);
                     count = state->partyCount;
 
                     while (anchor < count) {
-                        u8 *item = (u8 *) saveSlot + anchor;
                         ApproachValue *x = &state->partyX[anchor];
                         ApproachValue *y = &state->partyY[anchor];
-                        u8 next = M2C_FIELD(item, u8 *, 7);
+                        u8 next = saveSlot->partyFrogs[anchor + 1];
                         f32 rate = 0.4f;
+                        saveSlot->partyFrogs[anchor] = next;
                         anchor += 1;
-                        M2C_FIELD(item, u8 *, 6) = next;
                         x->target = (f32) g_picwickLayout.party[anchor + 1].x;
                         x->current = (f32) g_picwickLayout.party[anchor + 1].x;
                         y->target = (f32) g_picwickLayout.party[anchor + 1].y;
@@ -1502,14 +1498,13 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 u8 count = state->partyCount;
                 if (count < 3) {
                     u8 idx = state->frogCursor;
-                    if (saveSlot->keyProgress[idx] > 2) {
-                        u8 *item = (u8 *) saveSlot + idx;
+                    if (saveSlot->frogGrowth[idx] > 2) {
                         u16 x = g_picwickLayout.items[idx].x;
                         u16 y = g_picwickLayout.items[idx].y;
                         f32 rate = 0.4f;
 
                         saveSlot->partyFrogs[count] = (s8) (idx + 1);
-                        M2C_FIELD(item, s8 *, 9) = 0;
+                        saveSlot->frogGrowth[idx] = 0;
                         state->partyX[count].target = (f32) x;
                         state->partyX[count].current = (f32) x;
                         state->partyY[count].target = (f32) y;
@@ -1826,7 +1821,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 97.01% (fuzzy)
+ * @note Match: 98.11% (fuzzy)
  *
  * Picwick's own (game state 4) real top-level per-frame DRAW dispatcher -
  * called once per frame from game/PicwickState_2.c's UpdatePicwickState
@@ -1953,7 +1948,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
         SetTevPresetA(1);
     }
     for (i = 0; i < 3; i++) {
-        u32 color = ((u8) (s32) (255.0f * M2C_FIELD(state, f32 *, 0x34 + i * 8))) | 0xFFFF0000 | 0xFF00;
+        u32 color = ((u8) (s32) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
 
         DrawColoredQuadOffset(&g_picwickTabRects[41], 1, color, 0x17 + i * 0xC4, 0x18);
     }
@@ -2301,7 +2296,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
     }
 
     for (i = 0; i < 0xD; i++) {
-        u8 count = saveSlot->keyProgress[i];
+        u8 count = saveSlot->frogGrowth[i];
 
         if (count != 0) {
             f32 rate = state->frogScale[i].current;
@@ -2344,7 +2339,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
     if (state->mode == 5) {
         u8 idx5 = state->frogCursor;
 
-        if (saveSlot->keyProgress[idx5] != 0) {
+        if (saveSlot->frogGrowth[idx5] != 0) {
             u8 fadeByte = state->tabPanels[0].alpha;
             const char *namePtr = g_activeFrogRosterTable[idx5].name;
 

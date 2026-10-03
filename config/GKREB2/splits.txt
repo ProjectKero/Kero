@@ -118,10 +118,10 @@ game/OpRequestScorecardTransition.c:
 game/RequestScorecardTransition.c:
 	.text       start:0x8002A838 end:0x8002A850
 
-game/OpAdvanceKeyProgress.c:
+game/OpGrowFrogs.c:
 	.text       start:0x8002A850 end:0x8002A984
 
-game/SetUnlockRecordFlag3.c:
+game/OpSetFrogGrowth.c:
 	.text       start:0x8002A984 end:0x8002A9B4
 
 game/ActorEventHandlerCluster_8002A9B4.c:

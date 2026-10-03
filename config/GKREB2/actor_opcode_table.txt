@@ -467,9 +467,9 @@
 452 OpAccumulateVec3Field0x38
 453 OpCheckMusicEnabled
 454 OpInitTargetLockState
-455 OpSetUnlockRecordFlag1
-456 OpSetUnlockRecordFlag3
-457 OpAdvanceKeyProgress
+455 OpSetFrogGrowth1
+456 OpSetFrogGrowth3
+457 OpGrowFrogs
 458 OpForwardStartNewGameSetupWithSeed
 459 OpStartChampionOrStrokePlayPreset
 460 OpForwardStartNewGameSetup

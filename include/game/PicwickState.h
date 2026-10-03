@@ -13,7 +13,7 @@ struct PadSlot;
  * cursor or an icon should be; UpdatePicwickScreenFrame ticks all 113 of
  * them through `tweens`. The icon groups follow g_picwickLayout's
  * entries: the 18 inventory items (saveSlot's item counts), the 5 stocked
- * items (look), the 13 frogs (keyProgress) and the 3 party frogs (unk6 and
+ * items (look), the 13 frogs (frogGrowth) and the 3 party frogs (unk6 and
  * companionPresets). */
 typedef struct PicwickScreen {
     struct PadSlot *pads[4];       /* 0x000: refreshed every frame */

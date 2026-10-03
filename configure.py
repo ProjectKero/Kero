@@ -741,7 +741,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_802530E8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/ActorEventHandlers_80025B9C.c"),  # one retail TU: these actor-event handlers share one .sdata2 pool
             Object(Matching, "game/OpRequestScorecardTransition.c"),
-            Object(NonMatching, "game/OpAdvanceKeyProgress.c"),  # Entry 457 of g_actorEventOpcodeTable: counts+advances g_currentSaveSlot's unk6..unk23 state bytes, calls fn_80026D7C(0x2D) if count>=12. IMPROVED 2026-09-10: was 376 bytes vs retail's 308 (the old "indexed_load_store_plateau" characterization understated a real structural gap - retail hand-unrolls the 15-element loop into 5 groups of 3, not a single 15-trip loop) - now 300 bytes, remaining gap is a real cmpwi-flag-reuse codegen tie-break, see file's own comment.
+            Object(NonMatching, "game/OpGrowFrogs.c"),
             Object(Matching, "game/OpDispatchOneArgByFlag1.c"),
         ],
     },
@@ -1015,7 +1015,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/RequestBottleCapTransition.c"),
             Object(Matching, "game/RequestScorecardTransition.c"),
-            Object(Matching, "game/SetUnlockRecordFlag3.c"),
+            Object(Matching, "game/OpSetFrogGrowth.c"),
             Object(NonMatching, "game/ActorEventHandlerCluster_8002A9B4.c"),  # 3 functions merged from 3 address-contiguous single-handler files (0x8002A9B4-0x8002AB8C, all g_actorEventOpcodeTable members or batch-mined siblings): fn_8002AAF4, OpGetSlotByteField0x84 (both TRUE 100%); OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter (was fn_8002A9B4, renamed 2026-09-05) decompiled via m2c against retail disasm (no unknown instructions) - real logic confirmed using the established PlayerRecord array + g_currentSaveSlot+0x1D..0x22 counter mechanism (see each header's own comment). 85.54% fuzzy (was 78.58%) - duplicating OpIncrementSoundCategoryCounter's own body inline at both the NULL branch and the field0x17==0 fallback (matching retail's real redundant itemId-check/state-reload), and expressing the field0x17/field0x85 accesses via a shared `player+0x14` intermediate pointer, closed most of the gap. Remaining: the item-count loop over g_currentSaveSlot+0x1E..0x22 is a real MWCC auto-unroller trip-count-heuristic plateau (retail keeps a real mtctr/bdnz loop; every for/do-while phrasing tried here either fully unrolls or uses a plain compare-branch loop instead of mtctr) - same documented class as OpCopyArgsAndInvokeHandler's own residual elsewhere in this table, not chased further. Logic/values believed correct.
             Object(Matching, "game/ForwardArraySlotField0x94.c"),
             Object(Matching, "game/ActorEventHandlerCluster_8002ABA8.c"),

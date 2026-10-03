@@ -66,7 +66,7 @@
 #include "game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1.h"
 #include "game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2.h"
 #include "game/OpAccumulateVec3Field0x38.h"
-#include "game/OpAdvanceKeyProgress.h"
+#include "game/FrogGrowth.h"
 #include "game/OpAdvanceStateByteAndStorePayload0x150.h"
 #include "game/OpAllocTaskAndApplyExtendedSpawnFields1.h"
 #include "game/OpAllocTaskAndApplyExtendedSpawnFields2.h"
@@ -503,8 +503,6 @@
 #include "game/OpSetLevelSubState4.h"
 #include "game/OpSetLevelSubState6.h"
 #include "game/OpSetSlotByteField0x70.h"
-#include "game/OpSetUnlockRecordFlag1.h"
-#include "game/OpSetUnlockRecordFlag3.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x10.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x1C.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
@@ -998,9 +996,9 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAccumulateVec3Field0x38, /* 0x2C4 */
     OpCheckMusicEnabled, /* 0x2C5 */
     OpInitTargetLockState, /* 0x2C6 */
-    OpSetUnlockRecordFlag1, /* 0x2C7 */
-    OpSetUnlockRecordFlag3, /* 0x2C8 */
-    OpAdvanceKeyProgress, /* 0x2C9 */
+    OpSetFrogGrowth1, /* 0x2C7 */
+    OpSetFrogGrowth3, /* 0x2C8 */
+    OpGrowFrogs, /* 0x2C9 */
     OpForwardStartNewGameSetupWithSeed, /* 0x2CA */
     OpStartChampionOrStrokePlayPreset, /* 0x2CB */
     OpForwardStartNewGameSetup, /* 0x2CC */

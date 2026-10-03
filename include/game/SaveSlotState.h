@@ -37,9 +37,10 @@ typedef struct SaveSlotData {
                        * one more than its lbl_80168990 index (0 = none): [0] the
                        * player's own (LevelTransitionPlayer.field2 in Champion mode),
                        * [1]/[2] the companions SpawnLevelPlayer spawns beside it */
-    u8 keyProgress[0xF]; /* +0x09 - a per-key byte table, set to 1/3 by
-                          * OpSetUnlockRecordFlag1/3 and counted past 2 by
-                          * OpAdvanceKeyProgress */
+    u8 frogGrowth[0xF]; /* +0x09 - per frog: its growth stage 1-3 (the Picwick roster
+                         * draws one sprite per stage and lists it from stage 3),
+                         * 0 while it is not owned or is in the party. Set by
+                         * OpSetFrogGrowth1/3, advanced by OpGrowFrogs */
     u8 pad18;
     u8 stockedItems[5]; /* +0x19 - the items taken into a level, item + 1 (0 for an
                          * empty slot); copied back from the LevelTransitionPlayer
@@ -192,12 +193,12 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     decremented/read back in game/PicwickState.c's exit handler - real
  *     meaning unconfirmed.
  *   +0x6/+0x7/+0x8 (game/ActorEventHandlerCluster_8002A9B4.c's
- *     OpAdvanceKeyProgress /
+ *     OpGrowFrogs /
  *     OpCheckSoundEngineKeyCache): a 3-slot "recently used key" cache.
  *   +0x9..+0x17 (15 bytes, same file, plus game/SetUnlockRecordFlag3.c's
- *     OpSetUnlockRecordFlag3/OpSetUnlockRecordFlag1): a per-key
+ *     OpSetFrogGrowth3/OpSetFrogGrowth1): a per-key
  *     byte table, dynamically indexed - likely bumped 1->2->3 as some
- *     per-key state advances (OpAdvanceKeyProgress
+ *     per-key state advances (OpGrowFrogs
  *     counts how many of these exceed 2 and fires UnlockBottleCap(0x2D) at
  *     12).
  *   +0x3B/+0x3C/+0x3D (game/ActorEventHandlerCluster_80026630.c's
