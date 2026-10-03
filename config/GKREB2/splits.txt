@@ -1254,32 +1254,9 @@ game/LinkMirroredActorPair.c:
 	.text       start:0x800776E8 end:0x80077818
 	.sdata2     start:0x8029E288 end:0x8029E290
 
-game/DrawActorCode33.c:
-	.text       start:0x80077818 end:0x800779CC
-
-game/PreDrawActorCode33.c:
-	.text       start:0x800779CC end:0x80077AB8
-
-game/ApplyOwnerAlphaToDrawList.c:
-	.text       start:0x80077AB8 end:0x80077B4C
-
-game/TickActorCode33.c:
-	.text       start:0x80077B4C end:0x80077EBC
-
-game/LinkAlphaFollower.c:
-	.text       start:0x80077EBC end:0x80077F6C
-
-game/InitActorCode33.c:
-	.text       start:0x80077F6C end:0x80078114
-
-game/TickActorCode2D.c:
-	.text       start:0x80078114 end:0x800785E4
-
-game/ClassifySlotHeight.c:
-	.text       start:0x800785E4 end:0x80078628
-
-game/InitActorCode2D.c:
-	.text       start:0x80078628 end:0x800786C8
+game/ActorCode33.c:
+	.text       start:0x80077818 end:0x800786C8
+	.sdata2     start:0x8029E290 end:0x8029E2D8
 
 game/SwitchActors.c:
 	.text       start:0x800786C8 end:0x80079AA4
