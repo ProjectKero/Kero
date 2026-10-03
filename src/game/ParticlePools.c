@@ -58,7 +58,7 @@
 /**
  * @note Address: 0x8003B620
  * @note Size: 0x1CC
- * @note Match: 94.03% (fuzzy)
+ * @note Match: 96.34% (fuzzy)
  *
  * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
  * mode 0 runs BuildNoisePool, 2 BuildRibbonPool and 4 BuildWavePool on it with
@@ -657,7 +657,7 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
 /**
  * @note Address: 0x8003CC90
  * @note Size: 0x214
- * @note Match: 85.6% (fuzzy)
+ * @note Match: 90.49% (fuzzy)
  *
  * Builds the ribbon pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (UpdateRibbonPool is the callback), links it to

@@ -21,6 +21,18 @@
  * math is. Elsewhere they call the SDK's portable C_VEC* functions (e.g.
  * libPorpoise's), or plain C where the SDK has no equivalent. */
 
+/* A pair of floats in one paired-single register (ps0, ps1). */
+#ifdef __MWERKS__
+typedef f32 PsPair;
+#define PS_PAIR_FIRST(v) (v)
+#else
+typedef struct PsPair {
+    f32 ps0;
+    f32 ps1;
+} PsPair;
+#define PS_PAIR_FIRST(v) ((v).ps0)
+#endif
+
 /* 0x800B19D8: TranslateCollisionTree (game/ActorTree.c) needs the out-of-line
  * copy, which MWCC emits right after it. */
 PSVEC_INLINE void AddVecInPlace(register Vec *a, register Vec *b) {
@@ -652,27 +664,60 @@ PSVEC_INLINE void LerpColor(register GXColor *dst, register GXColor *a, register
 extern f32 lbl_8029BFFC[2];
 
 /* dst[0..3] = the four bytes at `src` as floats times `scale` (a pair), through
- * GQR2 (u8 loads). */
-PSVEC_INLINE void UnpackColor4f(register f32 *dst, register u8 *src, register f32 *scale) {
+ * GQR2 (u8 loads). Returns the scale pair it loaded, for UnpackColor4fK. */
+PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register u8 *src, f32 *scale) {
 #ifdef __MWERKS__ // clang-format off
     register f32 rg;
     register f32 ba;
-    register f32 k;
+    register PsPair k;
+    register f32 *kp;
 
     asm {
         psq_l    rg, 0(src), 0, 2
         psq_l    ba, 2(src), 0, 2
-        psq_l    k, 0(scale), 0, 0
+    }
+    kp = scale;
+    asm {
+        psq_l    k, 0(kp), 0, 0
+        ps_mul   rg, rg, k
+        ps_mul   ba, ba, k
+        psq_st   rg, 0(dst), 0, 0
+        psq_st   ba, 8(dst), 0, 0
+    }
+    return k;
+#else // clang-format on
+    PsPair k;
+
+    k.ps0 = scale[0];
+    k.ps1 = scale[1];
+    dst[0] = src[0] * scale[0];
+    dst[1] = src[1] * scale[1];
+    dst[2] = src[2] * scale[0];
+    dst[3] = src[3] * scale[1];
+    return k;
+#endif
+}
+
+/* UnpackColor4f with the scale pair already loaded (the one an earlier
+ * UnpackColor4f returned). */
+PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register u8 *src, register PsPair k) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 rg;
+    register f32 ba;
+
+    asm {
+        psq_l    rg, 0(src), 0, 2
+        psq_l    ba, 2(src), 0, 2
         ps_mul   rg, rg, k
         ps_mul   ba, ba, k
         psq_st   rg, 0(dst), 0, 0
         psq_st   ba, 8(dst), 0, 0
     }
 #else // clang-format on
-    dst[0] = src[0] * scale[0];
-    dst[1] = src[1] * scale[1];
-    dst[2] = src[2] * scale[0];
-    dst[3] = src[3] * scale[1];
+    dst[0] = src[0] * k.ps0;
+    dst[1] = src[1] * k.ps1;
+    dst[2] = src[2] * k.ps0;
+    dst[3] = src[3] * k.ps1;
 #endif
 }
 
@@ -914,18 +959,6 @@ PSVEC_INLINE void SetGQR7(register u32 value) {
     }
 #endif // clang-format on
 }
-
-/* A pair of floats in one paired-single register (ps0, ps1). */
-#ifdef __MWERKS__
-typedef f32 PsPair;
-#define PS_PAIR_FIRST(v) (v)
-#else
-typedef struct PsPair {
-    f32 ps0;
-    f32 ps1;
-} PsPair;
-#define PS_PAIR_FIRST(v) ((v).ps0)
-#endif
 
 /* {src[0], src[1]} */
 PSVEC_INLINE PsPair PsLoadPair(register f32 *src) {

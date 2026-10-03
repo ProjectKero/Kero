@@ -16,12 +16,6 @@
 #include "game/ActivateSceneView.h"
 #include "game/AlignedMtx44.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
 #include "game/Vec3NormalizeH.h"
 #include "game/UnitAxes.h"
 #include "game/SetAnimChannelNodeFlag.h"
@@ -515,12 +509,6 @@ void OpStartTableSearch(ActorEventRecord *dest, void *stackRaw) {
         (PI_F * *(f32 *) &stack[-2]) / 180.0f,
         *(f32 *) &stack[-1]);
 }
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 
 /* ComputeXZDistance/ComputeDistance3D (game/ComputeDistanceHelpers.c,
@@ -2149,12 +2137,6 @@ void ForwardVoidCallToRecordPlayerTurn(ActorEventRecord *record, void *stack) {
     RecordPlayerTurn();
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
 
 /* The "channel" ops act on the four Tasks an event-script owner keeps at
  * +0x68 (TaskOwner.tasks): index -1 means all four, any other index one.
@@ -2512,7 +2494,7 @@ void OpSetTaskFlags(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027DFC
  * @note Size: 0x158
- * @note Match: 95.35% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 202 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same AllocTask +
@@ -2521,7 +2503,8 @@ void OpSetTaskFlags(ActorEventRecord *dest, void *stackRaw) {
  * `stack[-4]`-indexed +0x68 table slot; template resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, stack[-2])), but with a
  * DIFFERENT destination field mapping, and the template's three packed
- * colors are unpacked into the task's float colors (UnpackColor4f).
+ * colors are unpacked into the task's float colors (UnpackColor4f, then
+ * UnpackColor4fK with the scale pair it loaded).
  * Finally stores the template's vertexArray, the owner back-pointer and
  * `stack[-1]` (u16) into the task.
  *
@@ -2560,12 +2543,14 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, 
             GXColor spread;
             GXColor end;
 
+            PsPair scale;
+
             start = tmpl->colorStart;
-            UnpackColor4f(task->colorStart, &start.r, lbl_8029BFFC);
+            scale = UnpackColor4f(task->colorStart, &start.r, lbl_8029BFFC);
             spread = tmpl->colorSpread;
-            UnpackColor4f(task->colorSpread, &spread.r, lbl_8029BFFC);
+            UnpackColor4fK(task->colorSpread, &spread.r, scale);
             end = tmpl->colorEnd;
-            UnpackColor4f(task->colorEnd, &end.r, lbl_8029BFFC);
+            UnpackColor4fK(task->colorEnd, &end.r, scale);
         }
 
         task->vertexArray = (u16) tmpl->vertexArray;
@@ -5248,21 +5233,14 @@ void OpInitSecondGrowState(ActorEventRecord *record, void *stack) {
 }
 
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
 /**
  * @note Address: 0x8002A110
  * @note Size: 0xB4
  * @note Match: 100% (fuzzy)
  *
  * Unpacks 2 packed RGBA8 words (`stack[-3]`, `stack[-2]`) into the fade's
- * start/end Color4f via Gekko `psq_l ..., 0, qr2` byte dequantize loads
- * scaled by `lbl_8029BFFC` (GQR2 is configured for byte dequantize
- * project-wide), arms g_screenFadeOverlay with kind `stack[-4]` and duration
+ * start/end colors (UnpackColor4f, then UnpackColor4fK with the same
+ * scale), arms g_screenFadeOverlay with kind `stack[-4]` and duration
  * `stack[-1]` (a float), and sets its active-flag bit if the kind is
  * VISUAL. `record` is unused.
  */
@@ -5270,42 +5248,13 @@ void OpSetScreenFadeOverlayColors(ActorEventRecord *record, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
-    register f32 *dst1 = &colorStart.c.r;
-    s32 word1 = stack[-3];
-    register f32 ps0, ps1, ps2, ps3;
+    s32 startWord = stack[-3];
+    PsPair scale = UnpackColor4f(&colorStart.c.r, (u8 *) &startWord, lbl_8029BFFC);
 
     {
-        register u8 *src1 = (u8 *) &word1;
-        ASM {
-            psq_l ps2, 0(src1), 0, 2
-            psq_l ps1, 2(src1), 0, 2
-        }
-    }
+        s32 endWord = stack[-2];
 
-    {
-        register f32 *scalep = lbl_8029BFFC;
-        register f32 *dst2 = &colorEnd.c.r;
-
-        ASM {
-            psq_l ps0, 0(scalep), 0, 0
-            ps_mul ps2, ps2, ps0
-            ps_mul ps1, ps1, ps0
-            psq_st ps2, 0(dst1), 0, 0
-            psq_st ps1, 8(dst1), 0, 0
-        }
-
-        {
-            s32 word2 = stack[-2];
-            register u8 *src2 = (u8 *) &word2;
-            ASM {
-                psq_l ps3, 0(src2), 0, 2
-                psq_l ps1, 2(src2), 0, 2
-                ps_mul ps3, ps3, ps0
-                ps_mul ps1, ps1, ps0
-                psq_st ps3, 0(dst2), 0, 0
-                psq_st ps1, 8(dst2), 0, 0
-            }
-        }
+        UnpackColor4fK(&colorEnd.c.r, (u8 *) &endWord, scale);
     }
 
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4], &colorStart.c, &colorEnd.c, *(f32 *) &stack[-1], 0.5f);

@@ -102,11 +102,6 @@
 #include "game/SetupStrokePlayAimTurnState.h"
 
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 #include <stdlib.h>
 #include "game/AdvanceThrowResultOutcome.h"
 #include "game/CalcProjectileRange.h"

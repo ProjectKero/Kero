@@ -105,11 +105,6 @@
 #include "game/StartSceneViewOverhead.h"
 #include "game/UpdateChampionResultsTransitionPhase.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 #include "game/CopySceneSlotView.h"
 #include "game/ActivateSceneView.h"
 #include "game/SetUnlockFlag.h"

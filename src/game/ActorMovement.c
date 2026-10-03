@@ -45,11 +45,6 @@
 #include "game/RotatePoint.h"
 #include "game/ProbeNodeGroundHeight.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 #include "game/AbandonGroundMovement.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/InvokeMarkerCallbackA.h"

@@ -91,12 +91,6 @@ void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
     TransformPoints(mtx, dest, dest, 8);
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
 /**
  * @note Address: 0x8012C5C4
  * @note Size: 0x1BC

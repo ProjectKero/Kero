@@ -5,11 +5,6 @@
 #include "game/ParticleTask.h"
 #include "game/MathConstants.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 #include "game/SetParticleRotateHook.h"
 #include "game/RotateParticleAboutEmitter.h"
 #include "m2c_macros.h"

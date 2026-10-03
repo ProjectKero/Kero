@@ -11,12 +11,6 @@
 #include "game/LerpVec3.h"
 
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
 
 #include "game/fn_8004F99C.h"
 #include "game/fn_8004FA08.h"

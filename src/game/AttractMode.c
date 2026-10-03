@@ -327,12 +327,6 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
     return -1;
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
 
 
 /**
@@ -568,12 +562,6 @@ void PickAttractModeKinds(void) {
         }
     }
 }
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 
 
@@ -839,12 +827,6 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     return 0;
 }
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 
 
@@ -1211,12 +1193,6 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
     return -1;
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
 
 /**
  * @note Address: 0x800966BC
@@ -1374,12 +1350,6 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     SettleAimParts(rec);
     return -1;
 }
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 
 extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
