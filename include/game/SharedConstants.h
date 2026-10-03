@@ -34,7 +34,6 @@ extern const f32 lbl_8029CAE0;
 extern const f32 kFloatHalf;
 extern const f32 kFloatZero;
 extern const f32 kHalfPi;
-extern const f32 kMinGapValue;
 extern const f32 kRenderSlotDefaultScale;
 extern const f32 kWobbleResetZero; /* 0.0f */
 extern const f32 lbl_8029CA84;
@@ -44,19 +43,7 @@ extern const f32 lbl_8029CB08;
 extern const f32 lbl_8029D088;
 extern const f32 lbl_8029D0A4;
 extern const f32 lbl_8029D0A8;
-extern const f32 lbl_8029DBF8;
-extern const f32 lbl_8029DC04;
 extern f32 lbl_8029BD18; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
-extern const f32 kGapEpsilon;
-extern const f32 lbl_8029DBF4; /* 4.0f: a gadget's grab range squared */
-extern const f32 lbl_8029DBFC; /* 40.0f */
-extern const f32 lbl_8029DC00; /* 1.0f */
-extern const f32 lbl_8029DC08; /* 2.4f: the gadget launch's range */
-extern const f32 lbl_8029DC0C; /* -0.874f: and angle */
-extern const f32 lbl_8029DC10; /* pi */
-extern const f32 lbl_8029DC14; /* 180.0f */
-extern const f32 lbl_8029DC1C; /* 10.0f */
-extern const f32 lbl_8029DC20; /* pi / 2 */
 extern const f32 lbl_8029DC6C;
 extern const f32 lbl_8029ED48;
 extern const f32 lbl_8029DFD0;
