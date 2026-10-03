@@ -30,7 +30,7 @@ static inline BOOL IsNearCompareActor(u8 *sub, Actor *target) {
 /**
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
- * @note Match: 86.15% (fuzzy)
+ * @note Match: 87.38% (fuzzy)
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `self`'s
  * own `extraData->0x1c` state byte (0-9, via `jumptable_80168968` -
@@ -195,10 +195,8 @@ void TickActorCode0A(void *a, Actor *self) {
         break;
     }
     case 7: {
-        f32 remaining = *(f32 *) (sub + 0x24) - delta;
-
-        *(f32 *) (sub + 0x24) = remaining;
-        if (remaining <= 0.0f) {
+        *(f32 *) (sub + 0x24) = *(f32 *) (sub + 0x24) - delta;
+        if (!(*(f32 *) (sub + 0x24) > 0.0f)) {
             sub[0x1c] = 8;
             BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 8);
         }

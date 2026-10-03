@@ -91,7 +91,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 88.74% (fuzzy)
+ * @note Match: 89.65% (fuzzy)
  *
  * The aiming curve's per-frame update (Champion mode's rainbow spline that ends in a target decal where the frog will land), a sub-state dispatcher (`temp_r30 =
  * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte
@@ -338,7 +338,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
         }
 
         flags40 = mark->flags;
-        if (!(flags40 & 0x100) && (t == 1.0f)) {
+        if (!(flags40 & 0x100) && (t >= 1.0f)) {
             mark->flags = (u16) (flags40 | 0x100);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
@@ -347,7 +347,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             }
             return;
         }
-        if (!(flags40 & 0x80) && (t == 2.0f)) {
+        if (!(flags40 & 0x80) && (t >= 2.0f)) {
             mark->flags = (u16) (mark->flags | 0x80);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
@@ -356,7 +356,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             }
             return;
         }
-        if (!(flags40 & 0x40) && (t == 3.0f)) {
+        if (!(flags40 & 0x40) && (t >= 3.0f)) {
             mark->flags = (u16) (mark->flags | 0x40);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
