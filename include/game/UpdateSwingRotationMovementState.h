@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-void UpdateSwingRotationMovementState(void *actor, void *obj, f32 dt);
+struct Actor;
+struct RenderSlotExtraData;
+
+void UpdateSwingRotationMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 dt);
 
 #endif

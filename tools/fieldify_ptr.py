@@ -43,7 +43,9 @@ def struct_headers():
 # pointer stay live), measured; they keep their byte reads.
 SKIP = {'UpdateChampionResultsTransitionPhase', 'UpdateChampionSwingPhase',
         'UpdateAttractModeTransitionPhase', 'ExitLevelState', 'ExitLevelStateStrokePlay',
-        'ExitLevelStateAttractMode', 'TeardownChampionTexBindingCache'}
+        'ExitLevelStateAttractMode', 'TeardownChampionTexBindingCache',
+        'CommitSwingHitReaction', 'UpdateHitReactionMovementState',
+        'UpdateCorridorFollowVariantMovementState'}
 
 
 def functions(s):

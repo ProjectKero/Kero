@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-s32 CommitSwingHitReaction(void *actor, void *obj, f32 farg0);
+struct Actor;
+struct RenderSlotExtraData;
+
+s32 CommitSwingHitReaction(struct Actor *actor, struct RenderSlotExtraData *obj, f32 farg0);
 
 #endif

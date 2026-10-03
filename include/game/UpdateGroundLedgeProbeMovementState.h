@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-void UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0);
+struct Actor;
+struct RenderSlotExtraData;
+
+void UpdateGroundLedgeProbeMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
 
 #endif

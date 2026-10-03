@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0);
+struct Actor;
+struct RenderSlotExtraData;
+
+void UpdateYBlendMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
 
 #endif

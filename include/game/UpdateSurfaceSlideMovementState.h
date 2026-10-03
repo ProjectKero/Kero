@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-void UpdateSurfaceSlideMovementState(void *arg0, void *arg1, f32 dt);
+struct Actor;
+struct RenderSlotExtraData;
+
+void UpdateSurfaceSlideMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 dt);
 
 #endif

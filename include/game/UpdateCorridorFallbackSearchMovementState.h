@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0);
+struct Actor;
+struct RenderSlotExtraData;
+
+void UpdateCorridorFallbackSearchMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
 
 #endif
