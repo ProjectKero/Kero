@@ -138,27 +138,27 @@ void TickActorCode26(void *a, Actor *self) {
                 *(f32 *) (extra + 0x20) = 0.0f;
             }
         } else if (*(f32 *) (extra + 0x20) > 8.0f) {
-            u8 *ownerExtra = (u8 *) owner->extraData;
+            RenderSlotExtraData *ownerExtra = owner->extraData;
 
             /* Retail stores the masked flags back, clearing every bit but
              * 0x80000000. */
-            if (*(u32 *) ownerExtra &= 0x80000000U) {
+            if (ownerExtra->flags &= RENDER_SLOT_ANIM_DONE) {
                 u32 r = MTRandomSmall() % 3;
 
-                *(s32 *) (ownerExtra + 0xc0) = g_actorCode26Picks[r];
+                ownerExtra->pendingAnim = g_actorCode26Picks[r];
                 extra[0x24] = 5;
             } else {
-                *(u32 *) ownerExtra |= 0x40000000;
+                ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             }
         }
         break;
     }
     case 1: {
         Actor *owner = *(Actor **) (extra + 0x50);
-        u8 *ownerExtra = (u8 *) owner->extraData;
+        RenderSlotExtraData *ownerExtra = owner->extraData;
 
-        *(s32 *) (ownerExtra + 0xc0) = 0;
-        *(u32 *) ownerExtra &= ~0x40000000;
+        ownerExtra->pendingAnim = 0;
+        ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
         owner->flags |= ACTOR_FLAG_SOLID;
         *(u16 *) (extra + 0x26) = 0;
         *(f32 *) (extra + 0x20) = 0.0f;
@@ -167,16 +167,16 @@ void TickActorCode26(void *a, Actor *self) {
     }
     case 2: {
         Actor *owner = *(Actor **) (extra + 0x50);
-        u8 *ownerExtra = (u8 *) owner->extraData;
+        RenderSlotExtraData *ownerExtra = owner->extraData;
 
-        if (*(s32 *) (ownerExtra + 0xbc) == 4) {
-            *(u32 *) ownerExtra |= 0x40000000;
-            if (*(u32 *) ownerExtra & 0x80000000U) {
+        if (ownerExtra->animIndex == 4) {
+            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+            if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
                 if ((*(Actor **) (extra + 0x50))->flags & 0x800000) {
                     StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 2);
                 }
-                *(u32 *) ownerExtra &= ~0x40000000;
-                *(s32 *) (ownerExtra + 0xc0) = 5;
+                ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+                ownerExtra->pendingAnim = 5;
                 extra[0x24] = 3;
             }
         }
@@ -188,34 +188,34 @@ void TickActorCode26(void *a, Actor *self) {
     case 4: {
         if (g_levelData->player == NULL) {
             Actor *owner = *(Actor **) (extra + 0x50);
-            u8 *ownerExtra = (u8 *) owner->extraData;
+            RenderSlotExtraData *ownerExtra = owner->extraData;
 
-            *(s32 *) (ownerExtra + 0xc0) = 0;
-            *(u32 *) ownerExtra &= ~0x40000000;
+            ownerExtra->pendingAnim = 0;
+            ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
             extra[0x24] = 1;
         }
         break;
     }
     case 5: {
         Actor *owner = *(Actor **) (extra + 0x50);
-        u8 *ownerExtra = (u8 *) owner->extraData;
-        u32 msb = *(u32 *) ownerExtra & 0x80000000U;
+        RenderSlotExtraData *ownerExtra = owner->extraData;
+        u32 msb = ownerExtra->flags & RENDER_SLOT_ANIM_DONE;
 
         /* Real disasm destructively clobbers ownerExtra->0x0 down to just
          * the tested MSB (or 0) - reproduced literally, not a mistake. */
-        *(u32 *) ownerExtra = msb;
+        ownerExtra->flags = msb;
 
         if (msb != 0) {
             *(f32 *) (extra + 0x20) = 0.0f;
-            *(u32 *) ownerExtra &= ~0x40000000;
-            *(s32 *) (ownerExtra + 0xc0) = 0;
+            ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+            ownerExtra->pendingAnim = 0;
             extra[0x24] = 0;
         } else if (g_levelData->player == NULL) {
-            *(u32 *) ownerExtra |= 0x40000000;
+            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
         } else {
             SwitchAnimChannel(owner, 0);
             *(f32 *) (extra + 0x20) = 0.0f;
-            *(u32 *) ownerExtra &= ~0x40000000;
+            ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
             extra[0x24] = 0;
         }
         break;
@@ -272,12 +272,12 @@ s32 TickActorCode26Charge(void *a, Actor *self, void *extra) {
     u8 *rec = (u8 *) extra;
     Actor *target = *(Actor **) (rec + 0x1c);
     Actor *owner = *(Actor **) (rec + 0x50);
-    u8 *ownerExtra = (u8 *) owner->extraData;
+    RenderSlotExtraData *ownerExtra = owner->extraData;
 
-    *(u32 *) ownerExtra |= 0x40000000;
+    ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
 
-    if (*(u32 *) ownerExtra & 0x80000000U) {
-        MotionSweep *sweep = ((RenderSlotExtraData *) ownerExtra)->sweep;
+    if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
+        MotionSweep *sweep = ownerExtra->sweep;
         f32 speed;
 
         SubVecXZ(&sweep->anchor, &target->pos, &owner->pos);
@@ -295,7 +295,7 @@ s32 TickActorCode26Charge(void *a, Actor *self, void *extra) {
         return 1;
     }
 
-    if (*(u32 *) (ownerExtra + 0xb8) >= 3000 && !(*(u16 *) (rec + 0x26) & 0x4)) {
+    if (ownerExtra->animTime >= 3000 && !(*(u16 *) (rec + 0x26) & 0x4)) {
         s32 i;
         u8 *p = rec;
 
@@ -315,14 +315,14 @@ s32 TickActorCode26Charge(void *a, Actor *self, void *extra) {
         PlayUISound(0xeb);
     }
 
-    if (*(u32 *) (ownerExtra + 0xb8) >= 1000 && !(*(u16 *) (rec + 0x26) & 0x1)) {
+    if (ownerExtra->animTime >= 1000 && !(*(u16 *) (rec + 0x26) & 0x1)) {
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
             StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 3);
         }
         *(u16 *) (rec + 0x26) |= 0x1;
     }
 
-    if (*(u32 *) (ownerExtra + 0xb8) >= 2000 && !(*(u16 *) (rec + 0x26) & 0x2)) {
+    if (ownerExtra->animTime >= 2000 && !(*(u16 *) (rec + 0x26) & 0x2)) {
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
             StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 4);
         }
