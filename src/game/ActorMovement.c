@@ -7372,7 +7372,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 69.37% (fuzzy)
+ * @note Match: 84.44% (fuzzy)
  *
  * Called from game/UpdateCorridorGroundNormalMovementState.c as
  * `TryCorridorJump(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
@@ -7460,6 +7460,23 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     }
 
     switch (state114 & 0xff00) {
+    case 0x100:
+        (obj->poseRepeats)++;
+        if (obj->poseRepeats >= obj->unk45) {
+            return 0;
+        }
+        break;
+    case 0x8000:
+        g_levelData->flags |= 0x20;
+        return 0;
+    case 0xa00:
+    case 0x800:
+        if (obj->poseRepeats != 1) {
+            return 0;
+        }
+        break;
+    case 0x200:
+        return 0;
     case 0x700:
     case 0x300: {
         s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
@@ -7468,26 +7485,9 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         }
         break;
     }
-    case 0x200:
-        return 0;
-    case 0x100:
-        (obj->poseRepeats)++;
-        if (obj->poseRepeats >= obj->unk45) {
-            return 0;
-        }
-        break;
     case 0x500:
     case 0x400:
     case 0x900:
-        return 0;
-    case 0xa00:
-    case 0x800:
-        if (obj->poseRepeats != 1) {
-            return 0;
-        }
-        break;
-    case 0x8000:
-        g_levelData->flags |= 0x20;
         return 0;
     default:
         break;
@@ -7515,16 +7515,15 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         void *arrBase;
         f32 *first;
         f32 *last;
-        f32 delta[3];
+        Vec delta;
         f32 dist;
         MovementKindParams *seg;
 
         arrBase = track->path->data;
         first = (f32 *) arrBase;
         last = (f32 *) ((u8 *) arrBase + (count - 1) * 0xc);
-        delta[0] = last[0] - first[0];
-        delta[2] = last[2] - first[2];
-        dist = ComputeXZDistance(delta);
+        SubVecXZ(&delta, (Vec *) last, (Vec *) first);
+        dist = ComputeXZDistance(&delta.x);
 
         seg = &g_frogKindMovementParams[obj->modelKind];
         if (dist <= seg->unk08) {
@@ -7544,9 +7543,8 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
                     s32 idx = contact->key;
                     f32 *elemPos = (f32 *) ((u8 *) arrBase + (idx - 1) * 0xc);
 
-                    delta[0] = elemPos[0] - first[0];
-                    delta[2] = elemPos[2] - first[2];
-                    dist = ComputeXZDistance(delta);
+                    SubVecXZ(&delta, (Vec *) elemPos, (Vec *) first);
+                    dist = ComputeXZDistance(&delta.x);
 
                     seg = &g_frogKindMovementParams[obj->modelKind];
                     if (dist <= seg->unk08) {
