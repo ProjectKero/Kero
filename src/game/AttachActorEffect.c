@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include "game/fn_8005A3CC.h"
+#include "game/AttachActorEffect.h"
 #include "game/Actor.h"
 #include "game/AllocActor.h"
 #include "game/ActorType8ExtraData.h"
@@ -20,7 +20,7 @@
  * Real kind-0x1A data layout beyond the confirmed +0x24 field unconfirmed -
  * kept as a raw offset.
  */
-Actor *fn_8005A3CC(Actor *a, void *callback) {
+Actor *AttachActorEffect(Actor *a, void *callback) {
     Actor *obj = AllocActor(8, (u32) a, -1);
     ActorType8ExtraData *sub = (ActorType8ExtraData *) obj->extraData;
     u8 *extra = (u8 *) sub + 0x10;

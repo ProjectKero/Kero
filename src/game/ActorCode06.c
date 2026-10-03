@@ -604,8 +604,8 @@ s32 fn_80033380(Actor *node, void *item) {
     temp_f28 = M2C_FIELD(temp_r5, f32 *, 0x58);
     BindTextTexture((s32) M2C_FIELD(item, u16 *, 0xE));
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1U, 1U, 4U, 0U);
-    SetVtxAttr(0, 0xA, 3U, 0U, 3U, 0U);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     temp_r3 = M2C_FIELD(item, u16 *, 0xC);
     if (!(temp_r3 & 1) || (temp_r3 & 0x80)) {
         temp_r28 = (u8 *) item + 0x30;
@@ -1007,7 +1007,7 @@ s32 fn_80033380(Actor *node, void *item) {
     } else {
         temp_r28 = (u8 *) item + 0x30;
         temp_r30_3 = temp_r28 + (M2C_FIELD(item, u16 *, 0x1C) * 0x18);
-        SetVtxAttr(0, 0xD, 3U, 1U, 3U, 0xAU);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
         FlushChannelState();
         GXSetArray(GX_VA_POS, temp_r28, 0x14U);
         GXSetArray(GX_VA_NRM, temp_r28 + 0xC, 0x14U);
@@ -1274,8 +1274,8 @@ s32 fn_800343F8(Actor *node, void *item) {
     temp_f31 = M2C_FIELD(temp_r5, f32 *, 0x4C);
     BindTextTexture((s32) M2C_FIELD(item, u16 *, 0xE));
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1U, 1U, 4U, 0U);
-    SetVtxAttr(0, 0xA, 3U, 0U, 3U, 0U);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     temp_r3 = M2C_FIELD(item, u16 *, 0xC);
     if (!(temp_r3 & 1) || (temp_r3 & 0x80)) {
         temp_r28 = (u8 *) item + 0x30;
@@ -1701,7 +1701,7 @@ s32 fn_800343F8(Actor *node, void *item) {
     } else {
         temp_r28 = (u8 *) item + 0x30;
         temp_r30 = temp_r28 + (M2C_FIELD(item, u16 *, 0x1C) * 0x18);
-        SetVtxAttr(0, 0xD, 3U, 1U, 3U, 0xAU);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
         FlushChannelState();
         GXSetArray(GX_VA_NRM, temp_r28 + 0xC, 0x14U);
         GXSetArray(GX_VA_TEX0, temp_r28 + 0x14, 0x14U);

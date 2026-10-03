@@ -27,8 +27,8 @@ void DrawQuadBatchNode(Actor *node, void *item) {
 
     BindTextTexture(((ShapePrimitive *) item)->textureId);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xA, 1, 0, 4, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_F32, 0);
     SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, batch->tint);
     FlushChannelState();
     GXBegin(GX_TRIANGLES, GX_VTXFMT0, 0x180);

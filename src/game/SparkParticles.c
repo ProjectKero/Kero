@@ -690,9 +690,9 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
         }
         SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
         ClearVtxDesc(0);
-        SetVtxAttr(0, 9, 1, 1, 4, 0);
-        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         u = row[0];
         angle = 0.0f;
@@ -824,8 +824,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX1, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX1, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         p = ((GlintTask *) item)->particles;
         for (i = 0; i < ((GlintTask *) item)->count; i++, p++) {

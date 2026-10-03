@@ -421,8 +421,8 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
         BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(0x18, 1);
         ClearVtxDesc(0);
-        SetVtxAttr(0, 9, 1, 1, 3, 0);
-        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         DrawQuad(&g_resultsRects[5], 1);
         break;

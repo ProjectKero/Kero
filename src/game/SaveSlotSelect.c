@@ -271,8 +271,8 @@ s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 ar
             rowY = y + i * 0x28;
             BindTextTexture(GetResourceSlotBinding(8));
             ClearVtxDesc(0);
-            SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-            SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
             if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
                 DrawQuadOffsetXY(&kConfirmPopupRowRects[0], 1, x, rowY);
@@ -482,9 +482,9 @@ void BindTextRenderState(void) {
 
     *slot = -1;
 
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-    SetVtxAttr(0, 0xB, 1, 0, 1, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGB8, 0);
 
     BindTextTexture((s32) ctx->textureId);
 
@@ -569,8 +569,8 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     SetTexCoordGenCount(0);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 3, 0);
-    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -590,8 +590,8 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 3, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
     phase = state->bgScrollPhase;
@@ -618,8 +618,8 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
 
     BindTextTexture(state->textures[0].boundIndex);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 3, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
     DrawQuad(&kSaveSlotSelectDecor[11], 0x708);
@@ -695,9 +695,9 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
 
     PlaceFloatUvRect(&backdrop, &kSaveSlotRects.backdrop, frame->x0, frame->y0);
@@ -726,9 +726,9 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
         f32 labelY;
 
         GetFontTextureSlot(font)->defaultChanColor.packed = 0xFFFFFFFF;
-        SetVtxAttr(0, 9, 1, 1, 4, 0);
-        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-        SetVtxAttr(0, 0xB, 1, 0, 1, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGB8, 0);
         BindTextTexture(font->textureId);
         SetChannelParams(0, 9, 0, 1);
         SetChannelParams(2, 9, 0, 1);

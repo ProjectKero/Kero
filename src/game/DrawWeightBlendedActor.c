@@ -100,8 +100,8 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
         }
 
         ClearVtxDesc(0);
-        SetVtxAttr(0, 9, 3, 1, 4, 0);
-        SetVtxAttr(0, 0xA, 3, 0, 3, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
 
         weightCount = *(u8 *) (w + 0x2D);
         if (weightCount > 0 && (*(u16 *) (w + 0xC) & 0x80)) {
@@ -114,7 +114,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             GXSetArray(9, arrays, 0x14);
             GXSetArray(0xA, arrays + 0xC, 0x14);
             for (i = 0; i < weightCount; i++) {
-                SetVtxAttr(0, i + 0xD, 3, 1, 3, 0xA);
+                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
                 GXSetArray(i + 0xD, arrays + i * 4, (u8) (weightCount * 4));
             }
 
@@ -156,7 +156,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             GXSetArray(9, arrays, stride);
             GXSetArray(0xA, arrays + 0xC, stride);
             for (i = 0; i < weightCount; i++) {
-                SetVtxAttr(0, i + 0xD, 3, 1, 3, 0xA);
+                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
                 GXSetArray(i + 0xD, arrays + 0x14 + i * 4, stride);
             }
 

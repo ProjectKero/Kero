@@ -1129,8 +1129,8 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
     BindTextTexture(g_saveSlotSelectState->textures[0].boundIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 3, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
     DrawQuad((TexturedRect *) (lbl_80172BFC + 0x00), 1);

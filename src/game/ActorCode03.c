@@ -145,9 +145,9 @@ void DrawSpriteNode(Actor *node, void *item) {
     top = frame + row->uv[0][1];
     bottom = frame + row->uv[1][1];
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 3, 1, 4, 0);
-    SetVtxAttr(0, 0xA, 3, 0, 3, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xA);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
     FlushChannelState();
     GXSetArray(GX_VA_POS, vertices, 0x18);
     GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, 0x18);

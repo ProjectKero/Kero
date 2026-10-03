@@ -229,8 +229,8 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
     BindTextTexture(menuState->bgTextureCacheIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 3, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
     DrawTiledScrollBackground(&g_soundOptionsRects[0], 1, menuState->scrollPhase, 0x80, 0x40);
@@ -252,7 +252,7 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
     DrawQuad(&g_soundOptionsRects[menuState->stereoMono != 0 ? 0xD : 0xE], 0x640);
     DrawQuad(&g_soundOptionsRects[menuState->stereoMono == 0 ? 0xF : 0x10], 0x640);
 
-    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     FlushChannelState();
 
     DrawQuad(&g_soundOptionsRects[menuState->cursor == 1 ? 0x9 : 0xA], 0x708);
@@ -323,9 +323,9 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
     }
 
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
 
     if (helpLine0 != NULL) {
         DrawTextGlyphs(0x1E6173FF, helpLine0, 0x12, 90.0f, 358.0f, 1.0f);
@@ -422,9 +422,9 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 3, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
 
     bgRects = g_languageSelectBgRects;
@@ -483,8 +483,8 @@ void DrawBootSplashBackground(TextureCacheEntry *cache) {
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 3, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
     DrawQuad(&g_bootSplashRect, 0x64);
 }
@@ -1448,8 +1448,8 @@ static inline void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc)
     f32 scale = 0.05f * SinPoly(angle) + 1.0f;
 
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0); /* blend mode 4 - alpha-blended, unlike the opaque backgrounds below (always mode 3) */
-    SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0); /* blend mode 4 - alpha-blended, unlike the opaque backgrounds below (always mode 3) */
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
     ScaleBoxAboutCenterAndDraw(&box, scale);
 }
@@ -1466,8 +1466,8 @@ static inline void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc)
 static inline void DrawFrontEndBackground(FrontEndState *item) {
     BindTextTexture(item->entries[2].boundIndex);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 3, 0);
-    SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
     DrawQuad(&g_frontEndBackgroundRect, 0x64);
 
@@ -1549,8 +1549,8 @@ static inline void DrawLoadingScreenBackground(FrontEndState *item) {
     }
 
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 3, 0);
-    SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
     if (item->initialized < 5) {
