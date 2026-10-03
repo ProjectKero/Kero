@@ -177,21 +177,6 @@ extern const f32 lbl_8029DC20; /* pi / 2 */
 extern const f32 lbl_8029DC6C;
 extern const f32 lbl_8029DEE8;
 extern const f32 lbl_8029E290;
-extern const f32 lbl_8029E578;
-extern const f32 lbl_8029E580;
-extern const f32 lbl_8029E584;
-extern const f32 lbl_8029E588;
-extern const f32 lbl_8029E594;
-extern const f32 lbl_8029E5A0;
-extern const f32 lbl_8029E5A4;
-extern const f32 lbl_8029E5A8;
-extern const f32 lbl_8029E5AC;
-extern const f32 lbl_8029E5B0;
-extern const f32 lbl_8029E5B4;
-extern const f32 lbl_8029E5B8;
-extern const f32 lbl_8029E5BC;
-extern const f32 lbl_8029E5C0;
-extern const f32 lbl_8029E5C4;
 extern const f32 lbl_8029E7A0;
 extern const f32 lbl_8029ED48;
 extern const f32 kCapBandSlack; /* 0.0001f: how far inside a capsule's top cap the Y band reaches */

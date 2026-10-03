@@ -37,6 +37,102 @@
 #include "game/fabsf.h"
 #include "game/CreateActorRingShapeRecord.h"
 
+
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+#include "game/MTRandom.h"
+#include "game/PlaceActorsAtRandomCandidates.h"
+#include "game/SnapActorToGroundHeight.h"
+#include "game/DolphinRuntimeState.h"
+#include "game/LoadPickedActors.h"
+#include "game/ResetPickedActorsSettled.h"
+#include "game/ActorCode.h"
+#include "game/RenderSlotFlags.h"
+#include "game/FlagParentGroup.h"
+
+extern const f32 lbl_8029E578;
+extern const f32 lbl_8029E580;
+extern const f32 lbl_8029E584;
+extern const f32 lbl_8029E588;
+extern const f32 lbl_8029E594;
+extern const f32 lbl_8029E5A0;
+extern const f32 lbl_8029E5A4;
+extern const f32 lbl_8029E5A8;
+extern const f32 lbl_8029E5AC;
+extern const f32 lbl_8029E5B0;
+extern const f32 lbl_8029E5B4;
+extern const f32 lbl_8029E5B8;
+extern const f32 lbl_8029E5BC;
+extern const f32 lbl_8029E5C0;
+extern const f32 lbl_8029E5C4;
+
+
+/* Real names/values confirmed via direct retail .sdata2 byte reads (same
+ * method as game/InitActorCollisionShapeAndLevelExitCallback.c's own
+ * pooled-constant block). Referencing these instead of bare literals
+ * closes the relocation-name gap against retail's own real symbols with
+ * no byte/instruction change - see kero-register-tiebreak's
+ * anonymous-vs-named pooled constant note. */
+extern const f32 lbl_8029E57C; /* 4.0f */
+
+
+extern const f32 lbl_8029E58C; /* pi/4 (0.7853981853f) */
+
+
+extern const f32 lbl_8029E590; /* 1024.0f */
+
+
+
+/* A per-point "fan" index triple - unconfirmed real purpose beyond the
+ * write pattern itself (see this file's own top comment). */
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u16 unk4;
+} FanIndexEntry;
+
+ /* 6 bytes */
+
+/* A 4-short "quad" index group, written 2-per-iteration by the trailing
+ * ring-to-ring connectivity table below - unconfirmed real purpose. */
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u16 unk4;
+    u16 unk6;
+} QuadIndexEntry;
+
+ /* 8 bytes */
+
+typedef struct {
+    QuadIndexEntry a;
+    QuadIndexEntry b;
+} QuadIndexPair;
+
+
+
+static s32 StepSpiderwebRebound(ActorTick *tick, Actor *actor, SpiderwebExtraData *web);
+
+
+/* Real named pooled-constant globals (not bare literals) - see
+ * kero-register-tiebreak skill's "anonymous-vs-named pooled constant"
+ * note: referencing these instead of literal 1.0f/0.0f/etc. closes the
+ * relocation-name gap against retail's own real .sdata2 symbols with no
+ * byte/instruction change. */
+extern const f32 lbl_8029E5C8; /* -1.0f */
+
+
+extern const f32 lbl_8029E5CC; /* -0.1f */
+
+
+extern const f32 lbl_8029E5D0; /* pi */
+
+
+extern const f32 lbl_8029E5D4; /* 0.125f */
+
 /**
  * @note Address: 0x800851B8
  * @note Size: 0x28
@@ -152,22 +248,6 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
     DCFlushRange(vertices, shape->firstPrimitive.vertexCount * sizeof(ShapeVertex));
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
-/* Real names/values confirmed via direct retail .sdata2 byte reads (same
- * method as game/InitActorCollisionShapeAndLevelExitCallback.c's own
- * pooled-constant block). Referencing these instead of bare literals
- * closes the relocation-name gap against retail's own real symbols with
- * no byte/instruction change - see kero-register-tiebreak's
- * anonymous-vs-named pooled constant note. */
-extern const f32 lbl_8029E57C; /* 4.0f */
-extern const f32 lbl_8029E58C; /* pi/4 (0.7853981853f) */
-extern const f32 lbl_8029E590; /* 1024.0f */
-
 /* Computes 4.0f / sqrtf(2.0f) (a fixed constant, independent of both of
  * this file's own arguments) using the real Gekko paired-single
  * `ps_rsqrte` + 3-round Newton-Raphson refinement idiom - the exact same
@@ -217,27 +297,7 @@ static f32 ComputeBoxDiag(void) {
     return diag;
 }
 
-/* A per-point "fan" index triple - unconfirmed real purpose beyond the
- * write pattern itself (see this file's own top comment). */
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-} FanIndexEntry; /* 6 bytes */
-
-/* A 4-short "quad" index group, written 2-per-iteration by the trailing
- * ring-to-ring connectivity table below - unconfirmed real purpose. */
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-} QuadIndexEntry; /* 8 bytes */
-
-typedef struct {
-    QuadIndexEntry a;
-    QuadIndexEntry b;
-} QuadIndexPair; /* 0x10 bytes */
+ /* 0x10 bytes */
 
 /**
  * @note Address: 0x800854B0
@@ -558,8 +618,6 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     return 2;
 }
 
-static s32 StepSpiderwebRebound(ActorTick *tick, Actor *actor, SpiderwebExtraData *web);
-
 /**
  * @note Address: 0x80085D84
  * @note Size: 0x29C
@@ -725,4 +783,256 @@ static s32 StepSpiderwebRebound(ActorTick *tick, Actor *actor, SpiderwebExtraDat
         }
     }
     return 0;
+}
+
+/**
+ * @note Address: 0x80086378
+ * @note Size: 0xC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Reads a u16 from the actor's own extra-data buffer at +0x2E. Confirmed
+ * caller is OpForwardValueToDestField0x10_15
+ * (game/ActorEventHandlerCluster_8002E934.c), reached only through
+ * g_actorEventOpcodeTable.
+ */
+s32 GetActorExtraDataShortField0x2E(Actor *actor) {
+    void *extraData = actor->extraData;
+    return *(u16 *) ((u8 *) extraData + 0x2E);
+}
+
+/**
+ * @note Address: 0x80086384
+ * @note Size: 0xD8
+ * @note Match: 100% (fuzzy)
+ *
+ * Draws `count` distinct random candidates from g_candidateActors (one
+ * whose short flag at extraData+0x2E is not yet 1), records the drawn index
+ * and marks the candidate, moves the next picked actor onto the candidate's
+ * position with its 0x40 flag cleared, snaps it to the ground and restarts
+ * its animation 0. Real struct names past the offsets used here are
+ * unconfirmed - kept as raw offset casts.
+ */
+void PlaceActorsAtRandomCandidates(s32 count) {
+    s32 i;
+
+    g_pickedCount = 0;
+    for (i = 0; i < count; i++) {
+        Actor *candidate;
+        s32 pick;
+        u8 *candidateExtra;
+        Actor *placed;
+        s32 n;
+
+        do {
+            pick = MTRandomSmall() % g_candidateCount;
+            candidate = g_candidateActors[pick];
+            candidateExtra = (u8 *) candidate->extraData;
+        } while (*(u16 *) (candidateExtra + 0x2E) == 1);
+        n = g_pickedCount;
+        g_pickedIndex[n] = pick;
+        placed = g_pickedActors[n];
+        g_pickedCount = n + 1;
+        placed->pos = candidate->pos;
+        placed->flags &= ~0x40;
+        SnapActorToGroundHeight(placed);
+        SwitchAnimChannel(placed, 0);
+        *(u16 *) (candidateExtra + 0x2E) = 1;
+    }
+}
+
+/**
+ * @note Address: 0x8008645C
+ * @note Size: 0x20
+ * @note Match: 100% (fuzzy)
+ *
+ * Pushes arg0 onto the end of g_candidateActors's pool and bumps its count
+ * (g_candidateCount). Retail-contiguous with PlaceActorsAtRandomCandidates above and
+ * LoadPickedActors below (both still unclaimed) - all 3 clearly share this
+ * same pool (LoadPickedActors resets it to empty, PlaceActorsAtRandomCandidates randomly draws
+ * from it, reading each entry's own extra-data +0x2E field the same way
+ * game/GetActorExtraDataShortField0x2E.c does). No confirmed caller found
+ * yet.
+ */
+void PushCandidateActor(Actor *actor) {
+    g_candidateActors[g_candidateCount++] = actor;
+}
+
+/**
+ * @note Address: 0x8008647C
+ * @note Size: 0x1A8
+ * @note Match: 86.82% (fuzzy)
+ *
+ * Empties the candidate pool of PushCandidateActor and loads g_pickedActors with the
+ * actors of the `count` render slot handles that start at 1-based slot
+ * `firstSlot`, then remembers `count` in lbl_8029C130.
+ *
+ * NonMatching: retail zeroes the pool without a trip-count guard and shares
+ * its zero register with the count; this compile keeps the guard.
+ */
+void LoadPickedActors(s32 firstSlot, s32 count) {
+    s32 i;
+
+    for (i = 0; i < 30; i++) {
+        g_candidateActors[i] = NULL;
+    }
+    g_candidateCount = 0;
+    for (i = 0; i < count; i++) {
+        s32 index = firstSlot + i - 1;
+
+        g_pickedActors[i] = g_actorTable[index];
+    }
+    lbl_8029C130[0] = count;
+}
+
+/**
+ * @note Address: 0x80086624
+ * @note Size: 0x54
+ * @note Match: 100% (fuzzy)
+ *
+ * Resets 6 s32 globals: lbl_8029BD60/lbl_8029BD64 to -1,
+ * g_pickedActorsSettled/g_currentSpiderweb/g_pickedCount/lbl_8029C130 to 0. Confirmed
+ * caller is ResetLevelExitState (game/ResetLevelExitGlobals.c), called
+ * unconditionally as the first step of ExitLevelState
+ * (game/LevelStateExit.c). Real per-global meaning unconfirmed. True
+ * 100%. Graduated out of the sweep pile.
+ */
+void ResetPickedActorGlobals(void) {
+    lbl_8029BD60 = -1;
+    lbl_8029BD64 = -1;
+    g_currentSpiderweb = NULL;
+    lbl_8029C130[0] = 0;
+    g_pickedCount = 0;
+    g_pickedActorsSettled = 0;
+}
+
+/**
+ * @note Address: 0x80086648
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Retail-contiguous sibling of ResetPickedActorGlobals above: resets just
+ * g_pickedActorsSettled (one of the 6 globals above) to 0 and returns 1.
+ */
+s32 ResetPickedActorsSettled(void) {
+    g_pickedActorsSettled = 0;
+    return 1;
+}
+
+/**
+ * @note Address: 0x80086658
+ * @note Size: 0x158
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Real signature (see
+ * include/game/InitActorCollisionShapeAndLevelExitCallback.h and the
+ * arity-discrepancy note below): `actor` (r3), `b` (f1), `c` (f2). `actor` is
+ * treated as a `Actor *` for its own
+ * `flags`/`shapeIndex`/`extentMin`/`extentMax` fields (same convention as
+ * game/ResolveActorSweepCollision.c's own `self`), and separately as a
+ * generic actor for its `+0x74` extraData pointer / `+0x78` callback slot
+ * (same convention as game/SetActorField0x17AndExtraDataShortField0x56.c).
+ *
+ * Arity discrepancy resolution: game/ActorEventHandlerCluster_8002F1E8.c's
+ * OpInitActorCollisionShapeAndLevelExitCallback (0x8002F210) passes all 3 real args
+ * explicitly. game/SetActorField0x17AndExtraDataShortField0x56.c (0x80053624)
+ * calls it with 0 C-level args, but its own real disasm shows this is a
+ * genuine dead-argument-setup pass-through, NOT a bug: that caller's own
+ * single `actor` parameter is already sitting in r3 with no intervening float
+ * op, so all 3 real args (actor via r3 reuse, b/c via whatever floats happen
+ * to already be live in f1/f2) arrive "for free" with zero explicit setup
+ * instructions - declaring real params at that call site would insert fmr/mr
+ * instructions retail's own compiled bytes never have and regress that
+ * caller's own verified match.
+ *
+ * Installs ResetPickedActorsSettled (game/ResetLevelExitGlobalsGroupA.c's own sibling,
+ * which resets g_pickedActorsSettled and returns 1) as `actor`'s own `+0x78` callback,
+ * then dispatches `InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE)`. Re-fetches the actor's `+0x74`
+ * extraData pointer afterward and sets its own `+0x28`/`+0x44` floats to
+ * `b`/`c`, `+0x2e` u16 to 0, `+0x56` u16 to 3.
+ *
+ * Lazily computes and caches 2 values (lbl_8029BD60/lbl_8029BD64, reset to -1
+ * by ResetPickedActorGlobals/ResetLevelExitGlobalsGroupA) from
+ * `CreateActorRingShapeRecord(shape's first texture id, 1.0f)` - `shape` being
+ * `g_scene->shapeTable->entries[actor's own original shapeIndex].shape`. The cached
+ * lbl_8029BD60 is then written back into `actor->shapeIndex` itself,
+ * repurposing that field (same dual-role ambiguity game/Actor.h's own
+ * top comment already documents for this struct).
+ *
+ * Resets `actor`'s own collision extents to a fixed box
+ * (extentMin=(-1,-0.1,-1), extentMax=(1,0,1)); if `b` isn't exactly 1.0f,
+ * also sets `scale` to a uniform `b` and ORs flag bit 0x10000000. Always ORs
+ * flag bit 0x20, then calls FlagParentGroup(actor) (real `void**` cast
+ * confirmed - see that file's own comment). Finally writes extraData->0x38 =
+ * extraData->0x28 * 0.25 + (pi * extraData->0x28) * 0.125 (re-reads the field
+ * from memory rather than reusing `b`, matching retail's own `lfs` after the
+ * call). No return value used at either real call site.
+ *
+ * CreateActorRingShapeRecord (0x800854B0, size 0x4D0) is now landed - see
+ * game/CreateActorRingShapeRecord.c for its own full writeup (a 0x45C-byte
+ * "shape" record holding a 4-ring/32-point circular fan + a fixed AABB-ish
+ * box + this file's own `texId`/`scale` args, appended to
+ * g_scene->shapeTable). Its (s32, f32) -> s32 calling convention,
+ * confirmed independently here via its 2 real argument registers (r3/f1) and
+ * its result register (r3), matches exactly.
+ *
+ * Every named pooled float constant (lbl_8029E594/580/5C8/5CC/588/5D0/5D4) is
+ * a real `.sdata2` global (extern const, per the register-tiebreak skill's
+ * anonymous-vs-named pooled constant note) rather than a bare literal. A
+ * `cached` local reloads lbl_8029BD60 only on the recompute path (retail's
+ * own skip-branch reuses the pre-comparison register instead of re-loading),
+ * and a separate named `piStoredB` temp computes `pi * storedB` with `pi` as
+ * the LEFT multiply operand - both the temp's existence and its exact operand
+ * order are necessary for retail's register choice/operand-order in the
+ * fmuls/fmadds chain.
+ */
+void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
+    Actor *node = (Actor *) actor;
+    ShapeTable *table = g_scene->shapeTable;
+    u16 shapeIdx = node->shapeIndex;
+    void *extra;
+    ShapeRecord *shape = table->entries[shapeIdx].shape;
+
+    *(void **) ((u8 *) actor + 0x78) = (void *) ResetPickedActorsSettled;
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE);
+
+    extra = *(void **) ((u8 *) actor + 0x74);
+    *(f32 *) ((u8 *) extra + 0x28) = b;
+    *(f32 *) ((u8 *) extra + 0x44) = c;
+    *(u16 *) ((u8 *) extra + 0x2e) = 0;
+    *(u16 *) ((u8 *) extra + 0x56) = 3;
+
+    {
+        s32 cached = lbl_8029BD60;
+
+        if (cached == -1) {
+            lbl_8029BD60 = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, lbl_8029E594);
+            lbl_8029BD64 = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, lbl_8029E594);
+            cached = lbl_8029BD60;
+        }
+
+        node->shapeIndex = cached;
+    }
+
+    node->extentMax.x = lbl_8029E594;
+    node->extentMax.y = lbl_8029E580;
+    node->extentMax.z = lbl_8029E594;
+    node->extentMin.x = lbl_8029E5C8;
+    node->extentMin.y = lbl_8029E5CC;
+    node->extentMin.z = lbl_8029E5C8;
+
+    if (lbl_8029E594 != b) {
+        node->scale.x = b;
+        node->scale.y = b;
+        node->scale.z = b;
+        node->flags |= 0x10000000;
+    }
+
+    node->flags |= 0x20;
+    FlagParentGroup(actor);
+
+    {
+        f32 storedB = *(f32 *) ((u8 *) extra + 0x28);
+        f32 piStoredB = lbl_8029E5D0 * storedB;
+        *(f32 *) ((u8 *) extra + 0x38) = storedB * lbl_8029E588 + piStoredB * lbl_8029E5D4;
+    }
 }

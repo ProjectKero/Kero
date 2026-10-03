@@ -917,9 +917,7 @@ config.libs = [
             Object(Matching, "game/ScorecardState.c"),
             Object(NonMatching, "game/ScorecardStateInit.c"),
             Object(NonMatching, "game/SwitchActors.c"),
-            Object(NonMatching, "game/LoadPickedActors.c"),
-            Object(Matching, "game/ResetLevelExitGlobalsGroupA.c"),
-            Object(Matching, "game/InitActorCollisionShapeAndLevelExitCallback.c"),
+            Object(NonMatching, "game/PickedActors.c"),
             Object(Matching, "game/HitActorCode35.c"),
             Object(NonMatching, "game/fn_800869F8.c"),  # Also lands fn_8008699C (0x8008699C, size 0x5C, address-contiguous right before) - previously unclaimed: calls InitCtxSubtypeAndAllocExtraData(ctx, 0x35), sets extraData->0x20=3, appends ctx into the SAME lbl_802641C0 registry this file's own fn_800869F8 resets. Exact size match, 8/0x5c instructions differ (register tiebreak) - flipped this whole file to NonMatching for that one function; fn_800869F8 itself individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/ParticleEffectPresets.c"),
@@ -1405,10 +1403,6 @@ config.libs = [
             Object(NonMatching, "game/CharacterSelect.c"),
             Object(NonMatching, "game/SortLevelTransitionPlayers.c"),  # 14/31 real word diffs, add-then-displacement vs offset-then-indexed register-tiebreak - see file's own doc comment for what was tried.
             Object(NonMatching, "game/CompareLevelTransitionParamRecords.c"),
-            Object(NonMatching, "game/SpiderwebTrampoline.c"),
-            Object(Matching, "game/GetActorExtraDataShortField0x2E.c"),
-            Object(Matching, "game/PlaceActorsAtRandomCandidates.c"),
-            Object(Matching, "game/PushCandidateActor.c"),
             Object(NonMatching, "game/ActorCode36.c"),
             Object(Matching, "game/UpdateFollowMotion.c"),
             Object(Matching, "game/InitActorSubStateType3.c"),
