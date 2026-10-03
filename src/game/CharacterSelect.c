@@ -521,21 +521,19 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 80.11% (fuzzy)
+ * @note Match: 97.73% (fuzzy)
  *
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.
  */
 void InitCharacterSelectState(void) {
     Scene *scene = g_scene;
-    CharacterSelectState *state;
     s32 sizeOut;
-    void *asset;
+    u8 *asset;
 
-    state = (CharacterSelectState *) Z_Malloc(sizeof(CharacterSelectState));
-    g_selectScreenState.characterSelect = state;
-    memset(state, 0, sizeof(CharacterSelectState));
-    state->phase = 0;
+    g_selectScreenState.characterSelect = Z_Malloc(sizeof(CharacterSelectState));
+    memset(g_selectScreenState.characterSelect, 0, sizeof(CharacterSelectState));
+    g_selectScreenState.characterSelect->phase = 0;
 
     ResetScene(scene);
     ResetFontAtlases();
@@ -546,16 +544,14 @@ void InitCharacterSelectState(void) {
 
     asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
     if (asset != NULL) {
-        u8 *base = (u8 *) asset;
-        s32 off0 = *(s32 *) (base + 8);
-        s32 off1 = *(s32 *) (base + 0xC);
-        s32 off2 = *(s32 *) (base + 0x10);
-        FlushTextureCacheEntry(&state->texCacheEntry16C, base + off0, off1 - off0, 0x530);
-        FlushTextureCacheEntry(&state->texCacheEntry178, base + off1, off2 - off1, 0x530);
+        FlushTextureCacheEntry(&g_selectScreenState.characterSelect->texCacheEntry16C, asset + *(s32 *) (asset + 8),
+                               *(s32 *) (asset + 0xC) - *(s32 *) (asset + 8), 0x530);
+        FlushTextureCacheEntry(&g_selectScreenState.characterSelect->texCacheEntry178, asset + *(s32 *) (asset + 0xC),
+                               *(s32 *) (asset + 0x10) - *(s32 *) (asset + 0xC), 0x530);
     }
-    state->dvdAssetEntry = asset;
+    g_selectScreenState.characterSelect->dvdAssetEntry = asset;
 
-    *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 0;
+    scene->activeView->status = 0;
     {
         Actor *slot0 = g_actorTable[0];
         Actor *slot2 = g_actorTable[2];
