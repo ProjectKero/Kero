@@ -905,7 +905,7 @@ void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
  * resets the extra-data +0x1E byte counter to 0, sets its own +0x2C
  * float to a shared default constant, and updates the actor's own
  * flags word with the exact same clear-mask (0xDFFFFFBF, clearing bits
- * 0x20000000/0x40) game/CreateFadeTask.c is confirmed to use, then sets
+ * 0x20000000/0x40) game/SpawnGlowRingNode.c is confirmed to use, then sets
  * bit 4.
  */
 void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor) {

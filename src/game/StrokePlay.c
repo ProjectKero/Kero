@@ -144,12 +144,11 @@
 #include "game/TickChampionSceneFrame.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/UpdateActiveWidgetRecords.h"
-#include "game/CallPerEligiblePlayerSlot.h"
+#include "game/LevelEffectActors.h"
 #include "game/AdvanceRumbleWaveforms.h"
 #include "game/DriveRumbleMotor.h"
 #include "game/UpdateRotatingTexMatrix.h"
 #include "game/DrawChampionSceneFrame.h"
-#include "game/DrawPlayerParticleItems.h"
 #include "game/DrawLevelSlotHighlights.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
@@ -174,7 +173,6 @@
 #include "game/ResetScene.h"
 #include "game/FreeLevelTextureSets.h"
 #include "game/CopyPlayerCustomization.h"
-#include "game/ReleasePlayerParticleItems.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/StepPadRumbleChannels.h"
 #include "game/StopAmbientTrack.h"
@@ -186,7 +184,7 @@
 #include "game/ResourceSlotTable.h"
 #include "game/WorkerThread.h"
 #include "game/AllocScaleRecord.h"
-#include "game/CreateFadeTask.h"
+#include "game/SpawnGlowRingNode.h"
 #include "game/SpawnSceneModel.h"
 #include "game/TurnSlot7ToRandomHeading.h"
 #include "game/SpawnLevelPlayer.h"
@@ -337,7 +335,7 @@ void ExitLevelStateStrokePlay(void) {
     s32 j;
 
     ResetLevelExitState();
-    ReleasePlayerParticleItems((u8 *) g_levelData, (s32) g_scene);
+    ReleaseLevelEffectActors(g_levelData, g_scene);
 
     params = &g_levelTransitionParams;
     for (j = 0; j < (s32) level->playerCount; j++) {
@@ -2294,7 +2292,7 @@ done:
  * structurally identical to Champion's/Attract Mode's own equivalent block.
  *
  * The draw path is Champion's OWN full draw path, not Attract Mode's
- * reduced one: `DrawChampionSceneFrame`/`DrawPlayerParticleItems`/`DrawLevelSlotHighlights`, the same trail-
+ * reduced one: `DrawChampionSceneFrame`/`DrawLevelEffectActors`/`DrawLevelSlotHighlights`, the same trail-
  * quantization block (hand-transcribed `ps_mul` asm island, see
  * `kero_ps_math_asm_blocks` memory), `SetRenderOption`
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
@@ -2413,7 +2411,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
         AccumulateOptionalFloat((f32 *) level->scaleRecord, 0.033333335f);
-        CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
+        TickLevelEffectActorTrails((LevelData *) ctx, g_scene);
         AdvanceRumbleWaveforms(g_padRumbleChannels, 0.033333335f);
 
         if (lbl_8029C148 != 0) {
@@ -2449,7 +2447,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     UpdateRotatingTexMatrix();
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
-    DrawPlayerParticleItems(ctx, g_scene);
+    DrawLevelEffectActors((LevelData *) ctx, g_scene);
     DrawLevelSlotHighlights(ctx, (s32) g_scene);
 
     if (level->flags & 0x40000000) {
@@ -2633,11 +2631,6 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * 5) Also zeroes a field at `ctx+0x11C` (real semantic unconfirmed, kept as
  *    a raw offset store), alongside the usual `ctx+0x7C` clear at the very
  *    end - Attract Mode's own init has no equivalent `ctx+0x11C` store.
- *    CORRECTED 2026-09-06: this bullet used to also claim
- *    `CreateFadeTask()`/`ctx+0x2A4` was StrokePlay-exclusive - it is
- *    NOT; that was a real bug in game/LevelStateAttractMode.c (a whole
- *    missing call, now fixed there too, see that file's own top comment) -
- *    both states genuinely call it.
  *
  * Also confirmed IDENTICAL to Attract Mode's init: the `StartActorEvent`
  * dispatch call shape (`StartActorEvent(g_scene->0x44,
@@ -2867,10 +2860,8 @@ void InitLevelStateStrokePlay(void) {
         }
     }
 
-    /* BUG FIX: was a truncating `ctx[0x2A0] = (u8) ...` byte store - real
-     * disasm shows `stw r3, 0x2a0(r27)`, a full 32-bit word store. */
-    *(Actor **) (ctx + 0x2A0) = SpawnSparkleNode();
-    *(void **) (ctx + 0x2A4) = CreateFadeTask();
+    level->sparkNode = SpawnSparkleNode();
+    level->glowRingNode = SpawnGlowRingNode();
 
     {
         void *actorObj;

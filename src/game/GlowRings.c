@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/SharedConstants.h"
-#include "game/fn_80069084.h"
+#include "game/GlowRings.h"
+#include "game/ParticleTask.h"
 #include <dolphin/gx.h>
 #include "game/AlignedMtx44.h"
 #include "game/DrawEngineFlush.h"
@@ -11,7 +12,6 @@
 #include "game/SetActorTexturedBlendState.h"
 #include "game/SetChannelMtx.h"
 #include "game/SinCosPoly.h"
-#include "game/DrawGlowRings.h"
 #include "game/ParticleTexCoords.h"
 
 
@@ -55,19 +55,17 @@ RingEffectData g_glowRings = {
  * @note Size: 0x3C
  * @note Match: 100.00% (fuzzy)
  *
- * If `g_levelData->0x2A4` (a sibling "maybe absent" pointer of the
- * `g_levelData->0x2A0`/`0x2A8` family, see fn_8004F678) is set, copies
- * `pos` to +0x88 of its +0x68 sub-object and sets that object's +0x44 to
- * 2.0f. Always returns 0. Called by UpdateActorWalker.
+ * If the level has a glow-ring node, moves its task to `pos` and gives it
+ * two seconds to show. Always returns 0. Called by UpdateActorWalker.
  */
-s32 fn_80069084(Vec *pos, f32 unused) {
-    u8 *outer = *(u8 **) ((u8 *) g_levelData + 0x2A4);
+s32 ShowGlowRingsAt(Vec *pos, f32 unused) {
+    Actor *node = g_levelData->glowRingNode;
 
-    if (outer != NULL) {
-        u8 *sub = *(u8 **) (outer + 0x68);
+    if (node != NULL) {
+        ParticleTask *task = (ParticleTask *) node->particleItems[0];
 
-        *(Vec *) (sub + 0x88) = *pos;
-        *(f32 *) (sub + 0x44) = 2.0f;
+        task->pos = *pos;
+        task->timer = 2.0f;
     }
 
     return 0;
@@ -79,8 +77,7 @@ s32 fn_80069084(Vec *pos, f32 unused) {
  * @note Match: 100% (fuzzy)
  *
  * Task tick callback for the fade-out countdown task
- * (game/CreateFadeTask.c's CreateFadeTask). While `self`'s own
- * +0x44 float is above the floor value 0.0f,
+ * (game/SpawnGlowRingNode.c's SpawnGlowRingNode). While `self`'s timer is above the floor value 0.0f,
  * subtracts `delta` from it, clamping back up to the floor if it
  * undershoots. Always returns 0. The trailing `current++; current--;`
  * is a semantically-empty perturbation needed to reproduce retail's

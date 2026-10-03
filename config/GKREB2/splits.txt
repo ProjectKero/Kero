@@ -547,7 +547,7 @@ game/GlowRings.c:
 	.data       start:0x8016BC58 end:0x8016BE78
 	.sdata2     start:0x8029DE60 end:0x8029DE80
 
-game/CreateFadeTask.c:
+game/SpawnGlowRingNode.c:
 	.text       start:0x800698DC end:0x80069974
 
 game/FindChildActorByType.c:
@@ -831,14 +831,8 @@ game/ParticleEffectPresets.c:
 	.text       start:0x80088388 end:0x8008A5BC
 	.sdata2     start:0x8029E630 end:0x8029E6D8
 
-game/DrawPlayerParticleItems.c:
-	.text       start:0x8008A5BC end:0x8008A758
-
-game/CallPerEligiblePlayerSlot.c:
-	.text       start:0x8008A758 end:0x8008A7D0
-
-game/GetLevelEffectActor.c:
-	.text       start:0x8008A7D0 end:0x8008A840
+game/LevelEffectActors.c:
+	.text       start:0x8008A5BC end:0x8008A840
 
 game/TypewriterText.c:
 	.text       start:0x8008A840 end:0x8008AF50

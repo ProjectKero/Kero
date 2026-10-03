@@ -44,7 +44,7 @@ typedef struct ParticleTask {
     s32 liveCount;          /* 0x38: how many the last step kept alive */
     f32 speed;              /* 0x3C */
     f32 speedSpread;        /* 0x40 */
-    u8 pad44[4];
+    f32 timer;              /* 0x44: the glow rings' countdown (TickFadeOutCountdown); DrawGlowRings draws while it is above 0 */
     f32 emitAccum;          /* 0x48: the fraction of a particle not yet emitted */
     f32 radius;             /* 0x4C: spawn jitter radius; the repel radius */
     f32 cone;               /* 0x50: half-angle of the spawn cone in degrees; negative flips it */

@@ -388,7 +388,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
  * Phase 0 allocates a zeroed 0x68-byte cache entry at ctx+0x5EC and
  * flushes the texture data the ctx+0x5F0 block describes into it (on a
  * failed allocation it frees that block and returns 0xA). Phase 1 waits for
- * the worker thread at ctx+0x2B8, then destroys it, finishes the level
+ * the level's loader thread, then destroys it, finishes the level
  * load, frees both blocks, asks for a frame-time reset and returns 0xA.
  * Otherwise it returns -1 (stay).
  */
@@ -419,8 +419,8 @@ s32 TeardownChampionTexBindingCache(LevelData *level, PadSlot *pad, f32 dt) {
         break;
 
     case 1:
-        if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
-            DestroyWorkerThread(ctx);
+        if (IsWorkerThreadRunning(level->workerThread) == 0) {
+            DestroyWorkerThread(level);
             FinishChampionLevelLoad(level);
             Z_Free(*(void **) (ctx + 0x5EC));
             Z_Free(*(void **) (ctx + 0x5F0));
@@ -560,8 +560,8 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
         break;
 
     case 7:
-        if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
-            DestroyWorkerThread(ctx);
+        if (IsWorkerThreadRunning(level->workerThread) == 0) {
+            DestroyWorkerThread(level);
             FinishChampionLevelLoad(level);
             SetScaleRecordType(level->scaleRecord, 0, 0);
             Z_Free(level->bannerTexCache);

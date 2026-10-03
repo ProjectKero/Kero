@@ -232,7 +232,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
  * default 3 floats (+0x68/+0x6C/+0x70) to 0.0f and OR in flag
  * bit 0x80000000; type 8 just clears a byte at +0x17; every other
  * reachable type leaves the pool allocation's own zeroed/prior contents
- * untouched past that point. Called from game/CreateFadeTask.c
+ * untouched past that point. Called from game/SpawnGlowRingNode.c
  * (type 5), game/AllocRenderSlotEntry.c (type 8), and
  * game/sweep/sweep_800299D0.c (type from caller).
  */

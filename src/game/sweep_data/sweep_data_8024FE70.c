@@ -167,7 +167,7 @@
 #include "game/fn_8005FBEC.h"
 #include "game/DrawBillboardNumber.h"
 #include "game/sweep_data/fn_80062008.h"
-#include "game/DrawGlowRings.h"
+#include "game/GlowRings.h"
 #include "game/sweep_data/DrawActorCode33.h"
 #include "game/sweep_data/fn_800786C8.h"
 #include "game/DrawBalloonString.h"

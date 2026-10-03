@@ -275,7 +275,7 @@ s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) 
  *
  * Zeroes the actor's own extraData byte at +0x12, then ORs 0x20000000
  * into the actor's own flags word - the same flags word and bit
- * 0x20000000 that game/CreateFadeTask.c clears
+ * 0x20000000 that game/SpawnGlowRingNode.c clears
  * (`*(s32*)((u8*)obj+0x10) &= 0xDFFFFFBF`), confirming this is a real
  * actor-level flag bit, not per-extra-data.
  */

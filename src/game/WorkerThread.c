@@ -4,38 +4,31 @@
 #include "doom/z_zone.h"
 #include "game/LoadLevelThread.h"
 #include "game/WorkerThread.h"
-#include "m2c_macros.h"
+#include "game/GameState.h"
 
 /**
  * @note Address: 0x800A0B44
  * @note Size: 0x70
  * @note Match: 100% (fuzzy)
  *
- * Confirmed (objdiff-cli's side-by-side display shows 4 branch-offset
- * "mismatches" that are display artifacts only, since this.o isn't linked
- * yet). Sits right before the confirmed
- * IsWorkerThreadRunning/ResumeWorkerThread/CreateWorkerThread
- * cluster (game/*.c, all ctx+0x2B8 handle-based) - busy-spins on
- * OSIsThreadTerminated(&block->thread) until the worker thread has actually
- * terminated, then frees the combined stack+OSThread block via Z_Free
- * and clears ctx+0x2B8. Only runs the wait/free at all if ctx+0x2B8 is
- * already non-NULL (a live handle to destroy).
+ * Waits for the level's loader thread to finish, then frees its block and
+ * clears LevelData.workerThread. Does nothing if there is none.
  */
-void DestroyWorkerThread(void *ctx) {
+void DestroyWorkerThread(LevelData *level) {
     BOOL notTerminated;
     WorkerThreadBlock *block;
 
-    if (M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8) != NULL) {
+    if (level->workerThread != NULL) {
         do {
-            block = M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8);
+            block = level->workerThread;
             if (block != NULL) {
                 notTerminated = OSIsThreadTerminated(&block->thread) == 0;
             } else {
                 notTerminated = 0;
             }
         } while (notTerminated != 0);
-        Z_Free(M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8));
-        M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8) = NULL;
+        Z_Free(level->workerThread);
+        level->workerThread = NULL;
     }
 }
 
@@ -44,13 +37,8 @@ void DestroyWorkerThread(void *ctx) {
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Takes the raw heap block base already fetched from ctx's +0x2B8 field (see
- * CreateWorkerThread / ResumeWorkerThread below); both callers
- * (0x800A080C, 0x800A0ACC) branch past a completion step only while this
- * returns TRUE, i.e. it gates "wait for the worker thread to finish".
- * Implements `return OSIsThreadTerminated(block+0x4000) == 0;` - TRUE while
- * the thread is still running, FALSE once it has terminated or if the block
- * pointer itself is NULL.
+ * Whether the loader thread in `block` is still running (FALSE for no
+ * block). ChampionResultsBanner polls it before finishing the level load.
  */
 BOOL IsWorkerThreadRunning(WorkerThreadBlock *block) {
     if (block != NULL) {
@@ -64,15 +52,13 @@ BOOL IsWorkerThreadRunning(WorkerThreadBlock *block) {
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Recovers the OSThread created by CreateWorkerThread from ctx's +0x2B8
- * field (the heap block base) by re-adding 0x4000, and resumes it if the
- * field is non-NULL. Sole caller is at 0x8000D410, right after
- * CreateWorkerThread's own result is stored into the same field.
+ * Starts the level's loader thread, if it has one; InitLevelState calls it
+ * right after CreateWorkerThread. Returns whether there was one.
  */
-s32 ResumeWorkerThread(void *ctx) {
+s32 ResumeWorkerThread(LevelData *level) {
     WorkerThreadBlock *block;
 
-    block = *(WorkerThreadBlock **) ((u8 *) ctx + 0x2B8);
+    block = level->workerThread;
     if (block != NULL) {
         OSResumeThread(&block->thread);
         return 1;
@@ -88,18 +74,17 @@ s32 ResumeWorkerThread(void *ctx) {
  * Allocates a single WorkerThreadBlock (see game/WorkerThread.h) used as both
  * the new OSThread's 0x4000-byte stack (growing down from &block->thread) and
  * the OSThread struct itself; zeroes the whole block, then creates a thread
- * running LoadLevelThread(arg) at priority 0x11. Frees and returns 0 if
- * OSCreateThread fails. Returns the block pointer (later stored into a
- * context struct's +0x2B8 field by the sole caller at 0x8000D404) so
- * ResumeWorkerThread / IsWorkerThreadRunning can recover it.
+ * running LoadLevelThread(level) at priority 0x11, suspended. Frees it and
+ * returns NULL if OSCreateThread fails. InitLevelState keeps the block in
+ * LevelData.workerThread.
  */
-WorkerThreadBlock *CreateWorkerThread(s32 arg) {
+WorkerThreadBlock *CreateWorkerThread(LevelData *level) {
     WorkerThreadBlock *block;
 
     block = (WorkerThreadBlock *) Z_Malloc(sizeof(WorkerThreadBlock));
     if (block != NULL) {
         memset(block, 0, sizeof(WorkerThreadBlock));
-        if (OSCreateThread(&block->thread, LoadLevelThread, (void *) arg, &block->thread, sizeof(block->stack), 0x11, 1) != 0) {
+        if (OSCreateThread(&block->thread, LoadLevelThread, level, &block->thread, sizeof(block->stack), 0x11, 1) != 0) {
             return block;
         }
         Z_Free(block);

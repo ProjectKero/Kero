@@ -124,8 +124,7 @@
 #include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/fn_8006DEA4.h"
 #include "game/fn_8006E1CC.h"
-#include "game/DrawPlayerParticleItems.h"
-#include "game/CallPerEligiblePlayerSlot.h"
+#include "game/LevelEffectActors.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
@@ -142,7 +141,6 @@
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/FreeLevelTextureSets.h"
 #include "game/CopyPlayerCustomization.h"
-#include "game/ReleasePlayerParticleItems.h"
 #include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/StepPadRumbleChannels.h"
@@ -160,7 +158,7 @@
 #include "game/WorkerThread.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/AllocScaleRecord.h"
-#include "game/CreateFadeTask.h"
+#include "game/SpawnGlowRingNode.h"
 #include "game/GetCoursePlanetIndex.h"
 #include "game/SpawnSceneModel.h"
 #include "game/SpawnLevelPlayer.h"
@@ -1943,7 +1941,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
         AccumulateOptionalFloat((f32 *) level->scaleRecord, (1.0f / 30.0f));
-        CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
+        TickLevelEffectActorTrails((LevelData *) ctx, g_scene);
         AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
 
         g_attractModeTime = g_attractModeTime + accumStep;
@@ -2007,7 +2005,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     UpdateRotatingTexMatrix();
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
-    DrawPlayerParticleItems(ctx, g_scene);
+    DrawLevelEffectActors((LevelData *) ctx, g_scene);
     DrawLevelSlotHighlights(ctx, (s32) g_scene);
 
     if (level->flags & 0x40000000) {
@@ -2185,7 +2183,7 @@ void ExitLevelStateAttractMode(void) {
     s32 j;
 
     ResetLevelExitState();
-    ReleasePlayerParticleItems((u8 *) g_levelData, (s32) g_scene);
+    ReleaseLevelEffectActors(g_levelData, g_scene);
 
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAA) = -1;
@@ -2345,6 +2343,7 @@ extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
  * of the declarations had no effect.
  */
 void InitLevelStateAttractMode(void) {
+    LevelData *level;
     u8 *ctx;
     s32 i;
     Scene *scene;
@@ -2368,8 +2367,9 @@ void InitLevelStateAttractMode(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    ctx = (u8 *) Z_Malloc(0x86B0);
-    g_levelData = (LevelData *) ctx;
+    ctx = Z_Malloc(0x86B0);
+    level = (LevelData *) ctx;
+    g_levelData = level;
     memset(ctx, 0, 0x86B0);
 
     ctx[0] = 0;
@@ -2511,19 +2511,8 @@ void InitLevelStateAttractMode(void) {
         }
     }
 
-    *(Actor **) (ctx + 0x2A0) = SpawnSparkleNode();
-    /* SpawnSparkleNode's real return type/shape is unconfirmed - kept as a
-     * plain call here, matching m2c's own reconstruction; not
-     * independently decompiled. */
-
-    /* BUG FIX: this call was previously MISSING entirely - ground-truth
-     * disasm confirms retail genuinely calls CreateFadeTask() here
-     * (immediately after ctx+0x2A0, storing into ctx+0x2A4), the exact same
-     * fade-out-countdown-task registration game/LevelStateStrokePlay.c's own
-     * init already does - contradicts this file's own former top-comment
-     * claim that StrokePlay's CreateFadeTask call was "not present in
-     * Attract Mode's init at all". */
-    *(void **) (ctx + 0x2A4) = CreateFadeTask();
+    level->sparkNode = SpawnSparkleNode();
+    level->glowRingNode = SpawnGlowRingNode();
 
     {
         void *actorObj;

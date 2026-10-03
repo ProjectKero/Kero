@@ -39,7 +39,7 @@
  * `(s8)(255.0f * (1.0f - progress))` and stores it at
  * both slot+0x3 and slot+0xF, and sets slot+0x4 = -1 (an "active"
  * sentinel, matching the fade-lerp shape seen in
- * game/CreateFadeTask.c's own countdown - looks like this starts a
+ * game/SpawnGlowRingNode.c's own countdown - looks like this starts a
  * texture fade-out transition for the cache slot). Regardless of the
  * first lookup's outcome, re-looks-up the SAME slot again and (if
  * found) sets 4 bytes in its +0x20 sub-struct (offsets 0/1/4/5) to the

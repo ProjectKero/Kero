@@ -21,13 +21,12 @@ typedef struct WorkerThreadBlock {
     u8 pad[0x28];
 } WorkerThreadBlock;
 
-/* The worker-thread lifecycle cluster (game/WorkerThread.c, all 4
- * functions address-contiguous in retail, all real ctx+0x2B8
- * handle-based): create the thread, resume it, poll whether it's still
- * running, and tear it down. */
-WorkerThreadBlock *CreateWorkerThread(s32 arg);
-s32 ResumeWorkerThread(void *ctx);
+/* The level loader thread (LoadLevelThread, kept in LevelData.workerThread):
+ * create it, resume it, poll whether it's still running, and tear it down. */
+struct LevelData;
+WorkerThreadBlock *CreateWorkerThread(struct LevelData *level);
+s32 ResumeWorkerThread(struct LevelData *level);
 BOOL IsWorkerThreadRunning(WorkerThreadBlock *block);
-void DestroyWorkerThread(void *ctx);
+void DestroyWorkerThread(struct LevelData *level);
 
 #endif

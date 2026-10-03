@@ -145,17 +145,17 @@ u8 lbl_8016A5F8[0x130] = {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * If `g_levelData->0x2A0` (a "maybe absent" pointer, same idiom as
+ * If the level's sparkNode (a "maybe absent" pointer, same idiom as
  * game/fn_8004F884.c) is non-NULL, sets bit 0x4 of that pointer's own
  * +0x74's +0x18 field, unless it is already set. Real struct/field
  * names unconfirmed. Address-contiguous with fn_8004F6A4 below, fused
  * into this file.
  */
 void fn_8004F678(void) {
-    void *temp = *(void **) ((u8 *) g_levelData + 0x2A0);
+    Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
-        u8 *inner = *(void **) ((u8 *) temp + 0x74);
+        u8 *inner = (u8 *) temp->particleItems[3];
         u16 flags = *(u16 *) (inner + 0x18);
 
         if (!(flags & 4)) {
@@ -170,7 +170,7 @@ void fn_8004F678(void) {
  * @note Match: 100% (fuzzy)
  *
  * Address-contiguous with the already-landed fn_8004F678.c/
- * fn_8004F858.c/fn_8004F884.c cluster (same `g_levelData->0x2A0`
+ * fn_8004F858.c/fn_8004F884.c cluster (same the level's sparkNode
  * "maybe absent" pointer, same +0x74 sub-object fn_8004F678.c already
  * operates on). If that sub-object exists, copies `arg0`'s own 3
  * leading words into its own +0x88/+0x8C/+0x90 fields, stores
@@ -190,16 +190,16 @@ static inline volatile u32 PermReadS32(void *arg0) {
 }
 
 s32 fn_8004F6A4(void *arg0, s32 arg1, f32 farg0) {
-    void *outer;
+    Actor *outer;
     u8 *inner;
     s32 w0, w1, w2;
     u16 *flagsPtr;
     f32 b;
     f32 a;
 
-    outer = *(void **) ((u8 *) g_levelData + 0x2A0);
+    outer = g_levelData->sparkNode;
     if (outer != NULL) {
-        inner = *(void **) ((u8 *) outer + 0x74);
+        inner = (u8 *) outer->particleItems[3];
         w0 = PermReadS32(arg0);
         w1 = PermReadS32((u8 *) arg0 + 4);
         w0 = *(s32 *) arg0;
@@ -297,7 +297,7 @@ s32 fn_8004F73C(void *a, f32 b) {
  * @note Size: 0x74
  * @note Match: 100.00% (fuzzy)
  *
- * Same `g_levelData->0x2A0` "maybe absent" pointer idiom as the
+ * Same the level's sparkNode "maybe absent" pointer idiom as the
  * fn_8004F678/fn_8004F6A4/fn_8004F858/fn_8004F884 cluster
  * (game/fn_8004F6A4.c, game/fn_8004F858.c), reading its sub-object from
  * +0x70 (same sub-object fn_8004F858.c operates on). If present, copies
@@ -311,13 +311,13 @@ s32 fn_8004F73C(void *a, f32 b) {
  * unconfirmed.
  */
 s32 fn_8004F7E4(void *actor, f32 farg0) {
-    void *outer = *(void **) ((u8 *) g_levelData + 0x2A0);
+    Actor *outer = g_levelData->sparkNode;
     void *inner;
     u16 flags;
     f32 d, c, b, a;
 
     if (outer != NULL) {
-        inner = *(void **) ((u8 *) outer + 0x70);
+        inner = (u8 *) outer->particleItems[2];
 
         *(Vec *) ((u8 *) inner + 0x88) = *(Vec *) ((u8 *) actor + 0x38);
         a = 0.0f;
@@ -349,15 +349,15 @@ s32 fn_8004F7E4(void *actor, f32 farg0) {
  *
  * Same shape as game/fn_8004F678.c but reads the sub-pointer from
  * +0x70 instead of +0x74 (same +0x70 field game/fn_8004F884.c checks):
- * if `g_levelData->0x2A0` is non-NULL, sets bit 0x4 of that pointer's
+ * if the level's sparkNode is non-NULL, sets bit 0x4 of that pointer's
  * own +0x70's +0x18 field, unless it is already set. Real struct/field
  * names unconfirmed.
  */
 void fn_8004F858(void) {
-    void *temp = *(void **) ((u8 *) g_levelData + 0x2A0);
+    Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
-        u8 *inner = *(void **) ((u8 *) temp + 0x70);
+        u8 *inner = (u8 *) temp->particleItems[2];
         u16 flags = *(u16 *) (inner + 0x18);
 
         if (!(flags & 4)) {
@@ -371,16 +371,16 @@ void fn_8004F858(void) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * g_levelData+0x2A0 is treated as a "maybe absent" pointer: if
+ * the level's sparkNode is treated as a "maybe absent" pointer: if
  * non-NULL and bit 0x4 of its own +0x70's +0x18 field is clear,
  * returns 1; otherwise 0. Real struct/field names unconfirmed, no
  * caller found yet.
  */
 s32 fn_8004F884(void) {
-    void *temp_r3;
+    Actor *node;
 
-    temp_r3 = M2C_FIELD(g_levelData, void **, 0x2A0);
-    if ((temp_r3 != NULL) && !(M2C_FIELD(M2C_FIELD(temp_r3, void **, 0x70), u16 *, 0x18) & 4)) {
+    node = g_levelData->sparkNode;
+    if ((node != NULL) && !(M2C_FIELD(node->particleItems[2], u16 *, 0x18) & 4)) {
         return 1;
     }
     return 0;
@@ -415,7 +415,7 @@ static inline s32 ReadS32At(void *base, s32 offset) {
  *   candidates) - consistent with fn_8004F7E4's own confirmed-plateau
  *   story on the identical residual shape; not chased further.
  *
- * Same `g_levelData->0x2A0` "maybe absent" pointer idiom and same +0x70
+ * Same the level's sparkNode "maybe absent" pointer idiom and same +0x70
  * sub-object as game/fn_8004F7E4.c. If present, copies `pos`'s own 3
  * leading words into the sub-object's +0x88/+0x8C/+0x90 fields, stores
  * `farg0` and 2 pooled float constants into its own
@@ -431,14 +431,14 @@ static inline s32 ReadS32At(void *base, s32 offset) {
  * field names and function name unconfirmed.
  */
 s32 fn_8004F8B4(void *pos, void *actor, f32 farg0) {
-    void *outer = *(void **) ((u8 *) g_levelData + 0x2A0);
+    Actor *outer = g_levelData->sparkNode;
     void *inner;
     u16 flags;
     s32 w0, w1, w2;
     f32 c, b, a;
 
     if (outer != NULL) {
-        inner = *(void **) ((u8 *) outer + 0x70);
+        inner = (u8 *) outer->particleItems[2];
 
         w0 = ReadS32At(pos, 0x0);
         w1 = ReadS32At(pos, 0x4);
@@ -549,17 +549,17 @@ s32 fn_8004F99C(void *a, f32 b) {
  * @note Size: 0x58
  * @note Match: 100.00% (fuzzy)
  *
- * If `g_levelData->0x2A0` (the "maybe absent" pointer fn_8004F678
+ * If the level's sparkNode (the "maybe absent" pointer fn_8004F678
  * documents) is set, copies `actor`'s position to +0x88 of its +0x6C
  * sub-object, sets that object's +0x44 to 0.75f and +0x48 to 0.0f, clears
  * bit 0x4 of its +0x18 flags and returns 1; otherwise returns 0. Called by
  * SwingAndYAxisMovementStates.
  */
 s32 fn_8004FA08(Actor *actor) {
-    u8 *outer = *(u8 **) ((u8 *) g_levelData + 0x2A0);
+    Actor *outer = g_levelData->sparkNode;
 
     if (outer != NULL) {
-        u8 *inner = *(u8 **) (outer + 0x6C);
+        u8 *inner = (u8 *) outer->particleItems[1];
 
         *(Vec *) (inner + 0x88) = actor->pos;
         *(f32 *) (inner + 0x44) = 0.75f;
@@ -867,14 +867,14 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
  * NonMatching: a swapped register pair in the age test.
  */
 BOOL SpawnSpark(f32 *v) {
-    SparkSystem *system = *(SparkSystem **) ((u8 *) g_levelData + 0x2A0);
+    Actor *node = g_levelData->sparkNode;
     SparkPool *pool;
     SparkParticle *p;
     f32 rate;
     s32 i;
 
-    if (system != NULL) {
-        pool = system->pool;
+    if (node != NULL) {
+        pool = (SparkPool *) node->particleItems[0];
         p = pool->particles;
         for (i = pool->count; i > 0; i--, p++) {
             if (p->age >= 0.0f) {

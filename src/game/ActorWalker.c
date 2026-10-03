@@ -19,7 +19,7 @@
 #include "game/Scene.h"
 #include "game/SceneLight.h"
 #include "game/UpdateActorWalker.h"
-#include "game/fn_80069084.h"
+#include "game/GlowRings.h"
 #include "game/IsModelAnimPastMarker.h"
 #include "game/FindNearestSteppableNodeY.h"
 #include "game/GroundProbe.h"
@@ -221,7 +221,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         }
         if (!(extra->flags & 0x20) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[4]) {
             if (actor->subtype != 14) {
-                fn_80069084(&actor->pos, 1.5f);
+                ShowGlowRingsAt(&actor->pos, 1.5f);
                 PlaySfxAtPositionB(0x16A, &actor->pos, 100.0f);
             }
             extra->flags |= 0x20;

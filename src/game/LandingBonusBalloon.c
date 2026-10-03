@@ -35,7 +35,7 @@
 #include "game/StartActorEvent.h"
 #include "game/TickLandingBonusBalloon.h"
 #include "game/AbandonGroundMovement.h"
-#include "game/GetLevelEffectActor.h"
+#include "game/LevelEffectActors.h"
 #include "perlin/noise.h"
 
 

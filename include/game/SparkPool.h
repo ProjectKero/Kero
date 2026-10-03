@@ -26,7 +26,7 @@ typedef struct SparkParticle {
     u8 pad44[0x50 - 0x44];
 } SparkParticle;
 
-/* The particle pool at (level data +0x2A0)->0x68: spawn ranges and the slots.
+/* The particle pool that is LevelData.sparkNode's first item: spawn ranges and the slots.
  * Only the fields SpawnSpark reads are named. */
 typedef struct SparkPool {
     Actor *bounds; /* 0x00: its extents grow to hold every live particle */
@@ -46,10 +46,5 @@ typedef struct SparkPool {
     SparkParticle particles[1]; /* 0x110: really `count` */
 } SparkPool;
 
-/* The system at level data +0x2A0. */
-typedef struct SparkSystem {
-    u8 pad00[0x68];
-    SparkPool *pool;     /* 0x68 */
-} SparkSystem;
 
 #endif

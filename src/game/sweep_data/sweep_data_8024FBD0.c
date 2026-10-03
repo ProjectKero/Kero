@@ -111,7 +111,7 @@
 #include "game/fn_8005FBEC.h"
 #include "game/DrawBillboardNumber.h"
 #include "game/sweep_data/fn_80062008.h"
-#include "game/DrawGlowRings.h"
+#include "game/GlowRings.h"
 #include "game/sweep_data/DrawActorCode33.h"
 #include "game/sweep_data/fn_800786C8.h"
 #include "game/DrawBalloonString.h"
@@ -186,7 +186,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
 };
 
 /* Per-item-kind draw handlers for particle node items (DrawParticleNode,
- * DrawDepthSortedDraws, DrawPlayerParticleItems). */
+ * DrawDepthSortedDraws, DrawLevelEffectActors). */
 ParticleItemDrawFn lbl_8024FC50[20] = {
     DrawParticleChannelQuads,
     DrawParticleLines,

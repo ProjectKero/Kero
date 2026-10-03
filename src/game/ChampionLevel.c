@@ -218,8 +218,7 @@
 #include "game/fn_8006CB7C.h"
 #include "game/fn_8006DEA4.h"
 #include "game/fn_8006E1CC.h"
-#include "game/DrawPlayerParticleItems.h"
-#include "game/CallPerEligiblePlayerSlot.h"
+#include "game/LevelEffectActors.h"
 #include "game/DrawScrollingNameBannerPair.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/TickChampionSceneFrame.h"
@@ -233,7 +232,6 @@
 #include "game/ResetLevelExitGlobals.h"
 #include "game/FreeLevelTextureSets.h"
 #include "game/CopyPlayerCustomization.h"
-#include "game/ReleasePlayerParticleItems.h"
 #include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/StepPadRumbleChannels.h"
@@ -255,7 +253,7 @@
 #include "game/FastSqrt.h"
 #include "game/ChampionLevelState.h"
 #include "game/AllocActor.h"
-#include "game/CreateFadeTask.h"
+#include "game/SpawnGlowRingNode.h"
 #include "game/FinishChampionLevelLoad.h"
 #include "game/SetIndirectWord.h"
 #include "game/SpawnSparkleNode.h"
@@ -4624,7 +4622,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
  * (`ctx+0x384`, decremented by `0.02f` with a `>= 0` floor-then-
  * "add back a tick" idiom when a 0x40000000 flag is set), a "state 6"
  * countdown at `ctx+0x778`/`ctx+0x8604` capped by `2.5f`,
- * `TickChampionSceneFrame`/`TickChannelApproachValues`/`CallPerEligiblePlayerSlot` (scene per-frame
+ * `TickChampionSceneFrame`/`TickChannelApproachValues`/`TickLevelEffectActorTrails` (scene per-frame
  * ticks), a shadow-length-style computation via
  * `SplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
  * 3rd argument was a live-but-unused register from the preceding float
@@ -4813,7 +4811,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                     TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
                     TickChannelApproachValues(&level->throwResult, (1.0f / 30.0f));
-                    CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
+                    TickLevelEffectActorTrails((LevelData *) ctx, g_scene);
 
                     {
                         s32 intPart;
@@ -4914,7 +4912,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             s32 j;
 
             DrawChampionSceneFrame(g_scene);
-            DrawPlayerParticleItems(ctx, g_scene);
+            DrawLevelEffectActors((LevelData *) ctx, g_scene);
 
             player = (PlayerRecord *) ctx;
             for (j = 0; j < (s32) level->playerCount; j++) {
@@ -5091,7 +5089,7 @@ void UpdateLevelState(s32 elapsedFrames) {
  * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
  * src/ ours): 148 real word-level differences out of 168 words (0x2A0
  * bytes compiled vs retail's real 0x2A8) as of 2026-09-03 - one genuine
- * bug found and fixed this pass (the `ReleasePlayerParticleItems` call was reusing the
+ * bug found and fixed this pass (the `ReleaseLevelEffectActors` call was reusing the
  * cached `ctx` pointer for its 1st argument instead of re-reading
  * `g_levelData` fresh, the same "don't cache a pointer field" pattern
  * documented elsewhere in this project - fixing it closed the first 0x40
@@ -5117,7 +5115,7 @@ void ExitLevelState(void) {
     s32 j;
 
     ResetLevelExitState();
-    ReleasePlayerParticleItems((u8 *) g_levelData, (s32) g_scene);
+    ReleaseLevelEffectActors(g_levelData, g_scene);
 
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAA) = -1;
@@ -5244,27 +5242,27 @@ void ExitLevelState(void) {
  * bound when the course has one and the rumble channels take the save slot's
  * rumble bit.
  */
-void FinishChampionLevelLoad(LevelData *ctx_) {
-    u8 *ctx = (u8 *) ctx_;
+void FinishChampionLevelLoad(LevelData *level) {
+    u8 *ctx = (u8 *) level;
     Scene *scene = g_scene;
     Mtx44 rotation;
     Actor *slot;
 
-    *(Actor **) (ctx + 0x2A0) = SpawnSparkleNode();
-    *(void **) (ctx + 0x2A4) = CreateFadeTask();
-    ctx_->partner = AllocActor(3, 0, -1);
-    (ctx_->partner)->flags |= 0x20000000 | 0x60;
-    ctx_->pendingEvent = -1;
-    ctx_->finishedCount = 0;
-    ctx_->activePlayer = 0;
+    level->sparkNode = SpawnSparkleNode();
+    level->glowRingNode = SpawnGlowRingNode();
+    level->partner = AllocActor(3, 0, -1);
+    (level->partner)->flags |= 0x20000000 | 0x60;
+    level->pendingEvent = -1;
+    level->finishedCount = 0;
+    level->activePlayer = 0;
     RotYToMtx44(rotation, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
     *(f32 *) (ctx + 0x2E8) = rotation[2][0];
     *(f32 *) (ctx + 0x2EC) = rotation[2][1];
     *(f32 *) (ctx + 0x2F0) = rotation[2][2];
     if ((g_levelTransitionParams.flags & 1) || ctx[0x85F1] == 1) {
-        ctx_->field2F4 = 0.0f;
+        level->field2F4 = 0.0f;
     } else {
-        ctx_->field2F4 = 2.5f * MTRandomFloat();
+        level->field2F4 = 2.5f * MTRandomFloat();
     }
 
     slot = g_actorTable[7];
@@ -5283,21 +5281,21 @@ void FinishChampionLevelLoad(LevelData *ctx_) {
         *(void **) ((u8 *) slot + 0x78) = (void *) InstallChannel6ScrollMtx;
     }
 
-    ctx_->field2CC = 0x5DC;
+    level->field2CC = 0x5DC;
     InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
     ClearConfigStateHead();
     ClearLevelTickBlob();
     *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 1;
-    SetupVec3AddPairedSingle(scene->activeView, ctx_->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
-    ctx_->field8600 = 25.0f;
+    SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
+    level->field8600 = 25.0f;
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx_->turnsTaken);
+        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }
     if (ctx[0x85F1] == 4 || ctx[0x85F1] == 5) {
-        ctx_->playerStates[1].score = 0;
-        ctx_->playerStates[0].score = 0;
+        level->playerStates[1].score = 0;
+        level->playerStates[0].score = 0;
     }
-    ctx_->flags |= 0x400000;
+    level->flags |= 0x400000;
     SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
 }
 
@@ -5337,6 +5335,7 @@ void FinishChampionLevelLoad(LevelData *ctx_) {
  * black on g_screenFadeOverlay.
  */
 void InitLevelState(void) {
+    LevelData *level;
     u8 *ctx;
     s32 courseIndex;
     s32 tableIndex;
@@ -5350,8 +5349,9 @@ void InitLevelState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    ctx = (u8 *) Z_Malloc(0x86B0);
-    g_levelData = (LevelData *) ctx;
+    ctx = Z_Malloc(0x86B0);
+    level = (LevelData *) ctx;
+    g_levelData = level;
     memset(ctx, 0, 0x86B0);
 
     ctx[0] = 0;
@@ -5397,8 +5397,8 @@ void InitLevelState(void) {
     }
 
     SetSyncDvdRead();
-    *(s32 *) (ctx + 0x2B8) = (s32) CreateWorkerThread((s32) ctx);
-    ResumeWorkerThread(ctx);
+    level->workerThread = CreateWorkerThread(level);
+    ResumeWorkerThread(level);
 
     colorStart.c = kFadeColorBlackOpaque;
     colorEnd.c = kFadeColorBlackTransparent;

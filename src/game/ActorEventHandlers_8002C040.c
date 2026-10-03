@@ -33,7 +33,7 @@
 #include "game/TryPickUpItem.h"
 #include "game/InitActorCode37Link.h"
 #include "game/ResetLinkedActorList.h"
-#include "game/GetLevelEffectActor.h"
+#include "game/LevelEffectActors.h"
 #include "game/AccumulateCosineEasedRate.h"
 #include "game/StartTimedSequence.h"
 #include "game/AppendActorCode40Record.h"

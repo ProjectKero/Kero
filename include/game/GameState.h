@@ -618,7 +618,7 @@ typedef enum GameStateIndex {
                                        * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
                                        * at INIT time, not just exit; a `g_currentSaveSlot->0xC8` propagation into
                                        * 2 `g_levelTransitionParams` fields; no
-                                       * "already-shuffled round-data" special case; and a `CreateFadeTask()`
+                                       * "already-shuffled round-data" special case; and a `SpawnGlowRingNode()`
                                        * registration) - see that file's own top comment for the full writeup.
                                        *
                                        * `update` (game/LevelStateUpdateStrokePlay.c) is structurally the CLOSEST
@@ -1195,7 +1195,10 @@ typedef struct LevelData {
     struct Actor *player;       /* 0x294: the level player (the frog everything chases); NULL between turns */
     struct Actor *partner;      /* 0x298: the second player's actor (valid while pendingEvent is not -1) */
     s32 pendingEvent;           /* 0x29C: the pending event id, -1 for none */
-    u8 pad2A0[0x2BC - 0x2A0];
+    struct Actor *sparkNode;    /* 0x2A0: SpawnSparkleNode's particle node; its first item is the SparkPool */
+    struct Actor *glowRingNode; /* 0x2A4: SpawnGlowRingNode's particle node (DrawGlowRings) */
+    struct Actor *effectActors[4]; /* 0x2A8: GetLevelEffectActor's lazily allocated actors */
+    struct WorkerThreadBlock *workerThread; /* 0x2B8: the loader thread (CreateWorkerThread) */
     struct PadSlot *pads[4];    /* 0x2BC: by PlayerState.padSlotIndex */
     u16 field2CC;               /* 0x2CC: GetLevelDataValue kind 0; set to 1000 by SetupLevelStateTurn */
     u8 startZone;               /* 0x2CE: which CourseZone the level starts at */
