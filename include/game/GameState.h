@@ -356,7 +356,7 @@ typedef enum GameStateIndex {
                                        *    user independently described watching in-game, BEFORE being told this
                                        *    formula. `SinPoly` itself isn't decompiled yet, but its 2-float
                                        *    "phase, delta" signature and monotonically-accumulating 1st argument
-                                       *    (`lbl_8029C158`, ticked every elapsed frame) are consistent with a
+                                       *    (`g_attractModeTime`, ticked every elapsed frame) are consistent with a
                                        *    sine-style oscillator. The quad's own real screen position, worked out
                                        *    from the 4 real retail float constants read directly from orig/
                                        *    GKREB2's DOL (`lbl_8029EA88`=150.0/`lbl_8029EA8C`=370.0 center,

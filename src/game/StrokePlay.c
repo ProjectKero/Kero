@@ -241,7 +241,6 @@
  * game/StateByte8029C142Cluster.c - independent of `ctx[0]`, the outer
  * per-frame `lbl_8016E4BC`-table dispatch selector read by
  * UpdateLevelStateStrokePlay. */
-extern f32 lbl_8029C150; /* running per-substate timer, reset to 0.0f on every substate entry */
 
 
 extern u8 lbl_8029C155;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
@@ -265,10 +264,9 @@ extern f32 lbl_8016900C[8];
 
 
 
-extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144 ramp direction below */
+extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the g_strokePlayRamp ramp direction below */
 
 
-extern f32 lbl_8029C144; /* a ramp value, incremented toward 1.0 or decremented toward 0.0 depending on lbl_8029C148 */
 
 
 
@@ -1493,7 +1491,7 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
  * current throw kind (`g_strokePlayThrowKind`), which is a little under 1.0 for most
  * kinds, and the phase ends with 3. With a pad it ends with 1 on the cancel
  * bit and with 3 on the confirm bit, which freezes the meter and records its
- * value in `lbl_8029C14C`; holding the 0x40 button while confirming snaps the
+ * value in `g_strokePlayFrozenPower`; holding the 0x40 button while confirming snaps the
  * meter to the full 1.0 first. Pads whose player uses control scheme 2
  * confirm and cancel with the 0x40 and 0x20 buttons. Throw kind 6 has no
  * meter and leaves the phase running (-1).
@@ -1565,7 +1563,7 @@ s32 UpdateStrokePlayPowerPhase(void *ctx_, PadSlot *pad) {
                 if (pad->held & 0x40) {
                     *(f32 *) (ctx + 0x468) = 1.0f;
                 }
-                lbl_8029C14C = *(f32 *) (ctx + 0x468);
+                g_strokePlayFrozenPower = *(f32 *) (ctx + 0x468);
                 return 3;
             }
         }
@@ -1733,9 +1731,9 @@ s32 SetupStrokePlayAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
                     break;
                 }
             }
-            lbl_8029C150 = lbl_8029C150 + dt;
-            if (lbl_8029C150 >= 1.3f) {
-                lbl_8029C150 = lbl_8029C150 - 1.3f;
+            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            if (g_strokePlayPhaseTime >= 1.3f) {
+                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 1.3f;
                 lbl_8029C155 += 1;
             }
             break;
@@ -1751,50 +1749,50 @@ s32 SetupStrokePlayAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             buf.held = 8;
-            lbl_8029C150 = lbl_8029C150 + dt;
-            if (lbl_8029C150 >= 2.5f) {
+            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            if (g_strokePlayPhaseTime >= 2.5f) {
                 g_strokePlayThrowKind = 0;
-                lbl_8029C150 = lbl_8029C150 - 2.5f;
+                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 2.5f;
             }
             break;
         case 11:
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             buf.held = 4;
-            lbl_8029C150 = lbl_8029C150 + dt;
-            if (lbl_8029C150 >= 2.5f) {
+            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            if (g_strokePlayPhaseTime >= 2.5f) {
                 g_strokePlayThrowKind = 0;
-                lbl_8029C150 = lbl_8029C150 - 2.5f;
+                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 2.5f;
             }
             break;
         case 12:
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             buf.held = 2;
-            lbl_8029C150 = lbl_8029C150 + dt;
-            if (lbl_8029C150 >= 2.5f) {
+            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            if (g_strokePlayPhaseTime >= 2.5f) {
                 g_strokePlayThrowKind = 0;
-                lbl_8029C150 = lbl_8029C150 - 2.5f;
+                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 2.5f;
             }
             break;
         case 18:
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             buf.held = 2;
-            lbl_8029C150 = lbl_8029C150 + dt;
-            if (lbl_8029C150 >= 8.0f) {
+            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            if (g_strokePlayPhaseTime >= 8.0f) {
                 g_strokePlayThrowKind = 0;
-                lbl_8029C150 = lbl_8029C150 - 8.0f;
+                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 8.0f;
             }
             break;
         case 13:
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             buf.held = 1;
-            lbl_8029C150 = lbl_8029C150 + dt;
-            if (lbl_8029C150 >= 8.0f) {
+            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            if (g_strokePlayPhaseTime >= 8.0f) {
                 g_strokePlayThrowKind = 0;
-                lbl_8029C150 = lbl_8029C150 - 8.0f;
+                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 8.0f;
             }
             break;
         }
@@ -2353,9 +2351,9 @@ done:
  *    function) - unlike Attract Mode, this state does NOT auto-bail to the
  *    loading screen on input.
  *
- * 4) `g_useEventTick`/`lbl_8029C148`/`lbl_8029C144` are 3 more of this
+ * 4) `g_useEventTick`/`lbl_8029C148`/`g_strokePlayRamp` are 3 more of this
  *    state's own byte/float globals (parallel to Attract Mode's own
- *    `lbl_8029C158` accumulator): when `g_useEventTick` is clear,
+ *    `g_attractModeTime` accumulator): when `g_useEventTick` is clear,
  *    `TickChampionSceneFrame` ticks the scene normally; when set, the SAME
  *    per-frame tick instead runs through
  *    `UpdateActorEventRecords(g_scene->eventRecords)` (gated on
@@ -2363,7 +2361,7 @@ done:
  *    sub-struct `StartActorEvent`/`WriteS16RecordFields` reference elsewhere in this
  *    mode) - a real, confirmed alternate actor-tick path not present in
  *    Attract Mode's or Champion's own update at all. `lbl_8029C148` gates
- *    which direction `lbl_8029C144` ramps (toward `1.0f`=1.0 via
+ *    which direction `g_strokePlayRamp` ramps (toward `1.0f`=1.0 via
  *    `0.1f`, or toward 0 via `0.05f`) - real purpose
  *    unconfirmed (kept as a raw ramp, no guessed semantic name).
  *
@@ -2379,7 +2377,7 @@ done:
  * quantization block (hand-transcribed `ps_mul` asm island, see
  * `kero_ps_math_asm_blocks` memory), `SetRenderOption`
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
- * draw, exactly bracketing `DrawActiveWidgetRecords`/the `lbl_8029C144`-gated
+ * draw, exactly bracketing `DrawActiveWidgetRecords`/the `g_strokePlayRamp`-gated
  * `DrawStrokePlayOverlayPanel` call - NOT present in Champion's own update at this exact
  * position, a real StrokePlay-specific bracket), `DrawCameraTargetBillboard`,
  * `DrawChampionOverlay`, `DrawLevelTickQuad`, `fn_8006DEA4`, and the same
@@ -2497,16 +2495,16 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         AdvanceRumbleWaveforms(g_padRumbleChannels, 0.033333335f);
 
         if (lbl_8029C148 != 0) {
-            f32 t = lbl_8029C144 + 0.1f;
-            lbl_8029C144 = t;
+            f32 t = g_strokePlayRamp + 0.1f;
+            g_strokePlayRamp = t;
             if (t > 1.0f) {
-                lbl_8029C144 = 1.0f;
+                g_strokePlayRamp = 1.0f;
             }
         } else {
-            f32 t = lbl_8029C144 - 0.05f;
-            lbl_8029C144 = t;
+            f32 t = g_strokePlayRamp - 0.05f;
+            g_strokePlayRamp = t;
             if (t < 0.0f) {
-                lbl_8029C144 = 0.0f;
+                g_strokePlayRamp = 0.0f;
             }
         }
 
@@ -2614,8 +2612,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     DrawActiveWidgetRecords();
     DrawStrokePlayPopupRecords();
-    if (lbl_8029C144 > 0.0f) {
-        DrawStrokePlayOverlayPanel(lbl_8029C144);
+    if (g_strokePlayRamp > 0.0f) {
+        DrawStrokePlayOverlayPanel(g_strokePlayRamp);
     }
 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
@@ -2996,18 +2994,18 @@ void InitLevelStateStrokePlay(void) {
  * @note Match: 100% (fuzzy)
  *
  * Picks a result code 0 to 3 for the case `kind` (0 to 2, else 0), each
- * falling through to "1 unless lbl_8029C14C is below 0.25": kind 0 gives 2
- * when lbl_8029C14C has reached 1.0; kind 1 gives 3 when lbl_8029C154 is
+ * falling through to "1 unless g_strokePlayFrozenPower is below 0.25": kind 0 gives 2
+ * when g_strokePlayFrozenPower has reached 1.0; kind 1 gives 3 when lbl_8029C154 is
  * set and 2 when the active player's float at +0x80 is below 4.0; kind 2
  * gives 3 when lbl_8029C141 is above 1 and 2 when it is 1.
  */
 s32 fn_80094AD0(s32 kind) {
     switch (kind) {
     case 0:
-        if (lbl_8029C14C >= 1.0f) {
+        if (g_strokePlayFrozenPower >= 1.0f) {
             return 2;
         }
-        return !(lbl_8029C14C < 0.25f);
+        return !(g_strokePlayFrozenPower < 0.25f);
     case 1:
         if (lbl_8029C154 != 0) {
             return 3;
@@ -3015,7 +3013,7 @@ s32 fn_80094AD0(s32 kind) {
         if (*(f32 *) ((u8 (*)[0xA0]) ((u8 *) g_levelData + 0x80))[*((u8 *) g_levelData + 0xE)] < 4.0f) {
             return 2;
         }
-        return !(lbl_8029C14C < 0.25f);
+        return !(g_strokePlayFrozenPower < 0.25f);
     case 2:
         if (lbl_8029C141 > 1) {
             return 3;
@@ -3023,7 +3021,7 @@ s32 fn_80094AD0(s32 kind) {
         if (lbl_8029C141 == 1) {
             return 2;
         }
-        return !(lbl_8029C14C < 0.25f);
+        return !(g_strokePlayFrozenPower < 0.25f);
     default:
         return 0;
     }
@@ -3047,14 +3045,14 @@ s32 GetStrokePlayThrowKind(void) {
  * @note Match: 100% (fuzzy)
  *
  * Sets the pending stroke-play throw kind and resets the neighbouring
- * lbl_8029C154/lbl_8029C155 flags and the lbl_8029C150 timer.
+ * lbl_8029C154/lbl_8029C155 flags and the g_strokePlayPhaseTime timer.
  */
 void SetStrokePlayThrowKind(s32 arg0) {
 
     g_strokePlayThrowKind = arg0;
     lbl_8029C155 = 0;
     lbl_8029C154 = 0;
-    lbl_8029C150 = 0.0f;
+    g_strokePlayPhaseTime = 0.0f;
 }
 
 /**
@@ -3062,7 +3060,7 @@ void SetStrokePlayThrowKind(s32 arg0) {
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Sets the gate byte that picks the direction of the lbl_8029C144 ramp in
+ * Sets the gate byte that picks the direction of the g_strokePlayRamp ramp in
  * StrokePlayLevelState (unrelated to the throw kind).
  */
 void SetStrokePlayRampGate(s32 arg0) {

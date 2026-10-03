@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/UpdateLevelStateAttractMode.h"
 #include "game/FloatEpsilon.h"
 #include <dolphin/mtx.h>
 #include "game/CurveKey.h"
@@ -1688,7 +1689,6 @@ extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch 
  * - confirmed via ground-truth disasm at this exact call site: only r3-r8
  * (6 GPRs) are set up before the `bl`. */
 
-extern f32 lbl_8029C158;   /* running elapsed-time accumulator, fed to SinPoly every elapsed frame */
 extern f32 lbl_8029BD84;   /* a 2nd copy of the same value stored into lbl_8029BD88 below - real purpose (2 mirrored globals) unconfirmed */
 extern f32 lbl_8029BD88;
 
@@ -1950,7 +1950,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
         AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
 
-        lbl_8029C158 = lbl_8029C158 + accumStep;
+        g_attractModeTime = g_attractModeTime + accumStep;
 
         /* The SinPoly result feeds a real
          * scalar "shake" computation (`kOne - shakeScale *
@@ -1970,7 +1970,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
          * screen-shake effect elsewhere) rather than renaming to a
          * DEMO-specific name pending texture-content confirmation. */
         {
-            f32 result = SinPoly(lbl_8029C158);
+            f32 result = SinPoly(g_attractModeTime);
             f32 shake = kOne - shakeScale * fabsf(result);
             lbl_8029BD88 = shake;
             lbl_8029BD84 = shake;
@@ -2282,7 +2282,6 @@ void ExitLevelStateAttractMode(void) {
 }
 
 extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
-extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStateUpdateAttractMode.c's own use */
 
 /**
  * @note Address: 0x80098018
@@ -2371,7 +2370,7 @@ void InitLevelStateAttractMode(void) {
     scene = g_scene;
 
     ResetScene(scene);
-    lbl_8029C158 = kRoundDataField0x3CZero;
+    g_attractModeTime = kRoundDataField0x3CZero;
     SetTaskManagerSlot(0, GetResourceSlot(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
