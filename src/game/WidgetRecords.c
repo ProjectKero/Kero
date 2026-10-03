@@ -14,7 +14,6 @@
 #include "game/SharedConstants.h"
 #include <string.h>
 #include <stddef.h>
-#include "m2c_macros.h"
 #include <stdio.h>
 #include "game/PlayUISound.h"
 #include "game/ResolveRelOffsetEntry.h"

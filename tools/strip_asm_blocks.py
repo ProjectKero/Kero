@@ -5,7 +5,7 @@ preprocessed C context file so m2c's context parser (which cannot handle
 inline asm syntax) can consume it.
 
 m2c's `--context` flag requires an already-preprocessed file (see
-tools/m2c_sweep.py / the m2c playbook memory for the full pipeline). MWCC
+the kero-m2c-pipeline skill). MWCC
 headers like os.h define register-intrinsic functions (e.g.
 `OSInitFastCast`) with a real `asm { ... }` body; m2c throws
 "Syntax error ... before: { ... asm {" on these. This does a brace-matching

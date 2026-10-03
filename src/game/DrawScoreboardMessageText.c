@@ -3,7 +3,6 @@
 #include "game/SetupHelpPopupWidget.h"
 #include "game/SelectScreenState.h"
 #include <dolphin/mtx.h>
-#include "m2c_macros.h"
 #include "game/Message.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawOffsetQuad.h"

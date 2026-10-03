@@ -32,10 +32,6 @@
 #include "game/PsVec.h"
 #include "game/OnGadgetPartnerEffectFaded.h"
 #include "game/sweep_80060BAC.h"
-/* Auto-integrated by tools/m2c_sweep.py: every function below is a
- * byte-exact match confirmed by objdiff against the retail DOL. Names,
- * types, and locals are m2c's raw guesses, not verified - treat every
- * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 /* INVESTIGATED, not graduated (2026-09 address-taken-scan pass): both
  * functions here are event/state CALLBACKS, never `bl`-called directly
  * - found via a whole-.text `lis`/`addi` pair scan for each function's

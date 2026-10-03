@@ -1,7 +1,3 @@
-/* Auto-integrated by tools/m2c_sweep.py: every function below is a
- * byte-exact match confirmed by objdiff against the retail DOL. Names,
- * types, and locals are m2c's raw guesses, not verified - treat every
- * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 /* INVESTIGATED, not graduated (2026-09 address-taken-scan pass): a
  * trivial `return 0` no-op stub, never `bl`-called - found instead via a
  * whole-.text `lis`/`addi` (non-adjacent, MWCC scheduled 2 independent

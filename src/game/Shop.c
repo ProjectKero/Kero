@@ -2,7 +2,6 @@
 #include <dolphin/types.h>
 #include "main.h"
 #include "game/Scene.h"
-#include "m2c_macros.h"
 #include "game/ShopMenuGrid.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
@@ -244,7 +243,7 @@ TexturedRect g_shopGlowPanelRects[0x12] = {
  * `g_activeStockedItemTable` is a real `StockedItemEntry *` (see
  * [[kero_exploded_struct_to_array_pattern]]), indexed as
  * `g_activeStockedItemTable[itemTabByte].name/.desc` rather than a raw
- * `M2C_FIELD((u8*)table + itemTabByte*8, void**, 0/4)` cast - real
+ * byte-offset cast - real
  * struct-field indexing reproduces retail's `lwz table@sda21; lwzx`
  * shape better than raw offset math did, not just a cosmetic cleanup.
  *
@@ -470,7 +469,7 @@ void UpdateShopState(s32 arg) {
  * `g_actorTable` is the SAME 640-entry `s32[]` render-slot-
  * handle array the `ActorEventHandlerCluster_*.c` files already
  * established (not a separate single-pointer "per-item render-slot
- * table"), no `M2C_FIELD`/`+0x28` cast is needed. Declaring the extern
+ * table"), no `+0x28` cast is needed. Declaring the extern
  * as `s32[]` instead of `void *` also fixed MWCC wrongly treating the
  * old 4-byte declaration as small-data-eligible - `&g_actorTable`
  * is far outside SDA/SDA2's +-32KB reach, so it needs a real `lis`/
@@ -1808,7 +1807,7 @@ void InitShopState(void) {
     {
         /* retail loads 0.5f ONCE here and reuses the same register
          * for all 10 stores (confirmed via disasm - only 1 lfs, not 10);
-         * a plain repeated `M2C_FIELD(...) = 0.5f;` per field
+         * a plain repeated `= 0.5f;` per field
          * compiles as 10 independent reloads instead. */
         f32 zero = 0.5f;
 

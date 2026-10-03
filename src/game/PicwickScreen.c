@@ -2,7 +2,6 @@
 #include "game/SharedConstants.h"
 #include "game/PicwickState.h"
 #include <dolphin/pad.h>
-#include "m2c_macros.h"
 #include "game/GameSystem.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
@@ -677,7 +676,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * an f64 in .sdata2 holding the classic signed-int-to-double magic-bias
  * constant 0x4330000080000000, plus 7x a sibling `@677` holding
  * the unsigned variant 0x4330000000000000) appears throughout every mode
- * including OPTIONS - this file's own (f32)(M2C_FIELD(...u16...)) casts
+ * including OPTIONS - this file's own (f32) casts of u16 fields
  * DO already compile to the identical bias-trick instruction sequence
  * (`lis 0x4330`/`xoris ...,0x8000`/`stw`/`lfd`/`fsubs`), just referencing
  * an MWCC-internal ANONYMOUS pool constant (`@512`-style) instead of this
@@ -715,7 +714,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * UP/DOWN navigation handler and the mode-1 tab-bar DOWN dispatch). Fixing
  * this - removing the cached `idx`/`count`/`cursor`/`row` local from each
  * handler and replacing every subsequent use (especially after a writeback
- * to the SAME field) with a fresh `M2C_FIELD(state, u8*, offset)` read -
+ * to the SAME field) with a fresh field read -
  * closed the object's own real size gap from ~740 bytes short of retail's
  * true 9372 bytes down to 4 bytes short, and raised this function's fuzzy
  * match from 61.89% to 73.04% (raw word-diff count 2142 -> 2293... in an

@@ -14,7 +14,6 @@
 #include "game/CheckAndMarkSlotFlag.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/Actor.h"
-#include "m2c_macros.h"
 #include "game/RenderSlotAnim.h"
 #include "game/UnlockBottleCap.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -326,10 +325,6 @@ s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
  * Confirmed via m2c (build/GKREB2/asm/auto_01_8004ADBC_text.s +
  * game/sweep_data/sweep_data_80167448.c's own jump-table data) plus
  * ground-truth disasm of the 3 paired-single blocks m2c can't decode.
- * NonMatching first pass - real struct shapes for `sub`/`arg0`/the
- * per-actor player record kept as raw M2C_FIELD offset casts (same
- * convention as game/UpdateSuddenDeathThrowResult.c), not chased
- * to byte parity given this function's size.
  */
 s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
     ActorCode0CExtraData *sub = arg1->extraData;

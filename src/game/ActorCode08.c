@@ -7,7 +7,6 @@
 #include "game/AreEmitterTasksIdle.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/AllocParticleTask.h"
-#include "m2c_macros.h"
 #include <dolphin/mtx.h>
 #include "game/ActorCode08ExtraData.h"
 #include "game/ActorStateContext.h"

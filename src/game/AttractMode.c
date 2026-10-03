@@ -41,7 +41,6 @@
 #include "game/MTRandom.h"
 #include "game/PickAttractModeKinds.h"
 #include <string.h>
-#include "m2c_macros.h"
 #include "game/RotatePoint.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/CollectSweepHits.h"
@@ -1966,7 +1965,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
     DrawLevelEffectActors(ctx, g_scene);
-    DrawLevelSlotHighlights(ctx, (s32) g_scene);
+    DrawLevelSlotHighlights(ctx, g_scene);
 
     if (level->flags & 0x40000000) {
         void *trail = level->aimTrail;

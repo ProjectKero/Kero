@@ -136,7 +136,6 @@
 #include "game/AimReactionTable.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include <math.h>
-#include "m2c_macros.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "doom/z_zone.h"
 #include "game/FireActorMovementEvent.h"
@@ -1441,7 +1440,7 @@ void RecordPlayerTurn(void) {
 /**
  * @note Address: 0x8000759C
  * @note Size: 0x164
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draws the camera-target actor (render slot 8) as a small billboard in the
  * corner of the screen once `ctx->0x2F4` has reached 0.1. It places the actor
@@ -1449,11 +1448,10 @@ void RecordPlayerTurn(void) {
  * actor through a 96x96 corner viewport and restores the full one. The
  * champion mode's level draw (UpdateLevelState) calls it, inlined.
  */
-void DrawCameraTargetBillboard(void *ctx_, Scene *scene) {
-    u8 *ctx = (u8 *) ctx_;
+void DrawCameraTargetBillboard(LevelData *level, Scene *scene) {
     Actor *target = g_actorTable[7];
 
-    if (target != NULL && *(f32 *) (ctx + 0x2F4) >= 0.1f) {
+    if (target != NULL && level->windSpeed >= 0.1f) {
         ViewportRect savedViewport;
         AlignedMtx44 cameraMtx;
         AlignedMtx44 invCameraMtx;
@@ -1639,40 +1637,29 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
  * @note Size: 0x98
  * @note Match: 100.00% (fuzzy)
  *
- * `scene` is dead (never read - retail's own body only ever
- * reads `ctx`). For each of `ctx`'s own `+0xc` count slots (0xA0-byte
- * stride, entry = ctx + i*0xA0): skips the slot if `ctx`'s own `+0xe`
- * byte equals `i` (the local player's own slot), if `entry->0x15` is
- * 0, if `entry->0x16` is nonzero, or if `entry->0x24->0x10`'s bit
- * 0x40 is clear; otherwise calls `DrawPlayerMarkerBillboard(ctx, entry->0x24, i)`.
- * Real caller confirmed (game/LevelStateUpdateAttractMode.c,
- * game/StrokePlayLevelState.c) - real signature per the pre-existing
- * header's own confirmed disasm at those call sites.
+ * Draws a marker billboard over every other player still in play (active,
+ * not finished, frog flag 0x40 set). `scene` is not read.
  */
-void DrawLevelSlotHighlights(void *ctx, s32 scene) {
+void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
     s32 i;
-    u8 *base = (u8 *) ctx;
 
-    for (i = 0; i < base[0xc]; i++) {
-        u8 *entry = base + i * 0xa0;
+    for (i = 0; i < level->playerCount; i++) {
+        PlayerState *player = &level->playerStates[i];
 
-        if (base[0xe] == i) {
+        if (level->activePlayer == i) {
             continue;
         }
-        if (entry[0x15] == 0) {
+        if (player->active == 0) {
             continue;
         }
-        if (entry[0x16] != 0) {
+        if (player->finished != 0) {
             continue;
         }
-        {
-            u8 *sub = *(void **) (entry + 0x24);
-            if ((*(s32 *) (sub + 0x10) & 0x40) == 0) {
-                continue;
-            }
+        if ((player->frog->flags & 0x40) == 0) {
+            continue;
         }
 
-        DrawPlayerMarkerBillboard(ctx, *(void **) (entry + 0x24), i);
+        DrawPlayerMarkerBillboard(level, player->frog, i);
     }
 }
 
@@ -4051,10 +4038,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  * `PlaceAimTurnChildActors` (the function physically preceding this one in the same
  * dtk auto blob) is a separate, still-undecompiled function - not
  * touched by this pass. `arg1` is only used for the final always-1
- * return path; real struct shapes for `arg0`/the per-slot player record
- * kept as raw M2C_FIELD offset casts, not independently confirmed.
- * NonMatching first pass - not chased to byte parity given this
- * function's size. See game/UpdateCourseSelectHintSubmenu.c for
+ * return path. See game/UpdateCourseSelectHintSubmenu.c for
  * the `g_resolvedCourseHandle` extern-type bug this file shares with several
  * siblings (a stray `void *` instead of the real `u8[0x3C0]` array).
  */
@@ -4373,7 +4357,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 89.32% (fuzzy)
+ * @note Match: 93.37% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in
@@ -4507,18 +4491,11 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
  * callees remain as `fn_` extern placeholders (see the list above).
  */
 void UpdateLevelState(s32 elapsedFrames) {
-    /* Real cross-TU type mismatch (see this file's own top comment on
-     * g_actorTable): this function's own retail TU views the
-     * global as s32[], the same array ActorEventHandlerCluster_*.c/
-     * game/ShopMenuGrid.c already established - kept function-local rather
-     * than mismatching SetupLevelStateTurn's own void* view above. */
-    LevelData *level = g_levelData;
-    u8 *ctx = (u8 *) level;
-    LevelPhaseHandler *table = g_championStateHandlers;
+    s32 activeSlot;
     s32 i;
+    LevelData *level = g_levelData;
 
     for (i = 0; i < elapsedFrames; i++) {
-        s8 activeSlot;
         s32 flags;
 
         if (i > 0) {
@@ -4554,9 +4531,13 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
 
             if (!skipDispatch) {
-                PadSlot *activePad = (activeSlot == -1) ? NULL
-                    : level->pads[activeSlot];
-                s32 newState = table[level->subState]((LevelData *) ctx, activePad, (1.0f / 30.0f));
+                s32 newState;
+
+                if (activeSlot == -1) {
+                    newState = g_championStateHandlers[level->subState](level, NULL, (1.0f / 30.0f));
+                } else {
+                    newState = g_championStateHandlers[level->subState](level, level->pads[activeSlot], (1.0f / 30.0f));
+                }
 
                 if (newState >= 0 && newState != level->subState) {
                     level->prevSubState = level->subState;
@@ -4574,7 +4555,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         f32 t = level->field384 - 0.02f;
                         level->field384 = t;
                         if (t < 0.0f) {
-                            level->field384 = t + 1.0f;
+                            level->field384 = level->field384 + 1.0f;
                         }
                     }
 
@@ -4587,12 +4568,12 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                     TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
                     TickChannelApproachValues(&level->throwResult, (1.0f / 30.0f));
-                    TickLevelEffectActorTrails((LevelData *) ctx, g_scene);
+                    TickLevelEffectActorTrails(level, g_scene);
 
                     {
                         s32 intPart;
                         f32 shadow = g_scene->elapsedTime * level->windSpeed;
-                        level->windPhase = -SplitFloatToInt(&intPart, shadow);
+                        g_levelData->windPhase = -SplitFloatToInt(&intPart, shadow);
                     }
 
                     flags = 0;
@@ -4676,10 +4657,10 @@ void UpdateLevelState(s32 elapsedFrames) {
 
         if (level->subState == 8) {
             SetTextRenderState();
-            DrawScrollingNameBannerPair(ctx);
+            DrawScrollingNameBannerPair(level);
         } else if (level->subState == 9) {
             SetTextRenderState();
-            DrawBoundTextureQuad(ctx);
+            DrawBoundTextureQuad(level);
         } else {
             s32 j;
 
@@ -4689,7 +4670,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             for (j = 0; j < (s32) level->playerCount; j++) {
                 if ((s32) level->activePlayer != j && level->playerStates[j].active != 0
                         && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
-                    DrawPlayerMarkerBillboard(ctx, level->playerStates[j].frog, j);
+                    DrawPlayerMarkerBillboard(level, level->playerStates[j].frog, j);
                 }
             }
 
@@ -4759,10 +4740,10 @@ void UpdateLevelState(s32 elapsedFrames) {
                 DrawChampionAimRibbon(&level->sweep, (level->flags >> 1) & 1);
             }
 
-            DrawCameraTargetBillboard(ctx, g_scene);
+            DrawCameraTargetBillboard(level, g_scene);
 
             SetTextRenderState();
-            DrawChampionOverlay((LevelData *) ctx);
+            DrawChampionOverlay(level);
             DrawLevelTickQuad();
             DrawLevelTickMeter();
 

@@ -22,7 +22,6 @@
 
 
 #include "game/SetActorCode3CParticleFade.h"
-#include "m2c_macros.h"
 #include "game/ActorCode3CExtraData.h"
 #include "game/AllocActor.h"
 #include "game/LevelPlayerProximity.h"

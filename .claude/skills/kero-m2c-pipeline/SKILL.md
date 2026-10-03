@@ -1,6 +1,6 @@
 ---
 name: kero-m2c-pipeline
-description: Use to run m2c (matt-kempster/m2c) against Kero's dtk-based PowerPC/MWCC build to get a first-pass decompiled-C reading of any undecompiled function, to run the automated tools/m2c_sweep.py scan/integrate pipeline, or when hunting for the next cluster of unclaimed real OS/SDK functions to port.
+description: Use to run m2c (matt-kempster/m2c) against Kero's dtk-based PowerPC/MWCC build to get a first-pass decompiled-C reading of any undecompiled function, or when hunting for the next cluster of unclaimed real OS/SDK functions to port.
 ---
 
 # m2c pipeline (Kero decomp)
@@ -49,37 +49,6 @@ Reading the output:
 - m2c names parameters by register but emits them from the first C
   parameter: if the only register used is r4, the real function has an
   unused leading parameter. Check the disasm's actual registers.
-
-## Automated sweep: `tools/m2c_sweep.py`
-
-```
-python tools/m2c_sweep.py scan [--workers N] [--limit N] [--force] [--only SYM]
-python tools/m2c_sweep.py status
-python tools/m2c_sweep.py show <symbol>
-python tools/m2c_sweep.py integrate [--min-count N] [--min-size N] [--limit N] [--commit]
-```
-
-- `scan` runs every still-unclaimed function in dtk's auto blobs through
-  `m2c --valid-syntax`, compiles, and diffs. It is read-only (never touches
-  `src/`, `splits.txt` or `configure.py`), parallel, and resumable: results
-  append to `build/m2c_sweep/results.jsonl`, and 100% matches are saved to
-  `build/m2c_sweep/matches/<symbol>.c`.
-- `integrate` clusters confirmed matches into byte-contiguous runs and
-  wires them into `src/game/sweep/sweep_<ADDR>.c`. It is a dry-run report
-  unless `--commit`, which verifies with a bounded `ninja` build and rolls
-  back on failure.
-- **`results.jsonl` is never pruned** when a symbol is later landed or
-  renamed. Don't mine it directly; cross-reference against a fresh
-  `find_candidates()`.
-- **Wipe and rebuild before every candidate-mining pass**:
-  `rm -rf build/GKREB2/obj build/GKREB2/asm build/GKREB2/config.json && ninja build/GKREB2/main.dol`.
-  A plain rebuild adds new auto blobs but never prunes old ones, so
-  already-claimed symbols otherwise reappear as candidates.
-- `compile_fail` entries carry MWCC's real diagnostic (a message such as
-  "User break, cancelled" is MWCC's `-maxerrors 1` abort after a genuine
-  error). They are real m2c mistranslations, not retryable flakes.
-- The sweep auto-includes other asm files that define a jump table's data,
-  so cross-object jump tables need no manual splicing.
 
 ## Self-relative jump-table patch
 

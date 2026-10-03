@@ -363,13 +363,8 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
     return textureId;
 }
 
-/* Auto-integrated by tools/m2c_sweep.py: every function below is a
- * byte-exact match confirmed by objdiff against the retail DOL. Names,
- * types, and locals are m2c's raw guesses, not verified - treat every
- * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
-#include "m2c_macros.h"
 #include "game/AddTextureKeyframe.h"
 #include "game/AppendColorKeyframe.h"
 #include "game/ResetActorSubStateAt0x10.h"

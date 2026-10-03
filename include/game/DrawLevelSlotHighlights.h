@@ -3,9 +3,10 @@
 
 #include <dolphin/types.h>
 
-/* Real 2-arg (ctx, scene) signature confirmed via ground-truth
- * disasm at its sole known call site (game/LevelStateUpdateAttractMode.c),
- * same shape as the address-neighboring DrawLevelEffectActors/DrawCameraTargetBillboard. */
-void DrawLevelSlotHighlights(void *ctx, s32 scene);
+struct LevelData;
+struct Scene;
+
+/* `scene` is not read. */
+void DrawLevelSlotHighlights(struct LevelData *level, struct Scene *scene);
 
 #endif

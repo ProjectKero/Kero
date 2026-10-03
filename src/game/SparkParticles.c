@@ -5,7 +5,6 @@
 #include "game/TickSparkleBurst.h"
 #include "game/MTRandomFloat.h"
 #include <dolphin/mtx.h>
-#include "m2c_macros.h"
 #include "game/PsVec.h"
 #include "game/PullSparkleGlowParticles.h"
 #include "game/LerpVec3.h"

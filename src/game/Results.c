@@ -16,7 +16,6 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawScaleRecordBanner.h"
 #include "game/sweep/IsScaleRecordActive.h"
-#include "m2c_macros.h"
 #include "game/SetResultsWidgetText.h"
 #include "game/WidgetRecord.h"
 #include "game/FreeRecordHeapBuffers.h"
@@ -95,10 +94,6 @@
 #include "game/GetLanguage.h"
 #include "game/PoolNodeList.h"
 #include "game/DrawResultsPromptPopup.h"
-/* Auto-integrated by tools/m2c_sweep.py: every function below is a
- * byte-exact match confirmed by objdiff against the retail DOL. Names,
- * types, and locals are m2c's raw guesses, not verified - treat every
- * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "game/sweep/sweep_80070E3C.h"
 #include "game/SpawnCharacterActor.h"
@@ -573,7 +568,7 @@ void FreeResultsWidget(void) {
  * loaded pointer in r3 (shared between the null-check and the call
  * argument); our stale no-arg call forced the null-check into r0
  * instead, a real 2-word diff. Passing the pointer through
- * (`FreeRecordHeapBuffers(M2C_FIELD(temp_r31, void **, 0xC))`) closed
+ * closed
  * it exactly, confirmed via rawdiff (6 -> 4 word diffs).
  *
  * Residual: retail interleaves the ptr-reload for the `|= 0x400` flags

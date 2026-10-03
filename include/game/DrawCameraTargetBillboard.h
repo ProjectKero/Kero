@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 
-void DrawCameraTargetBillboard(void *ctx, Scene *scene);
+struct LevelData;
+
+void DrawCameraTargetBillboard(struct LevelData *level, Scene *scene);
 
 #endif

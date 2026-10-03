@@ -15,7 +15,6 @@
 #include "game/SharedConstants.h"
 #include "game/SinCosPoly.h"
 #include "game/TickChampionSceneFrame.h"
-#include "m2c_macros.h"
 #include "game/UpdateBottleCapGallery.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawQuad.h"

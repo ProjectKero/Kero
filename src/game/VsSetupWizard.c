@@ -29,7 +29,6 @@
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
 #include "game/UpdateVsSetupWizard.h"
-#include "m2c_macros.h"
 #include "game/UpdateVsWizardCursorWidgetPos.h"
 #include "game/BuildVsPlayerOrder.h"
 #include "game/FillVsPickList.h"
@@ -1991,11 +1990,6 @@ void ExitVsSetupState(void) {
  * function initializes (+0x30 state byte, +0xB1C/+0xB20 exclusion
  * bitmasks, +0xB24 generic widget array) matching offsets that function's
  * own switch/bit-test code already reads.
- *
- * Same struct convention as that sibling file: the true wizard-record
- * type is deliberately not modeled here either (see that file's own
- * comment for why) - every field access below is a raw confirmed byte
- * offset via M2C_FIELD, not yet promoted to named struct fields.
  *
  * Real logic, in order:
  * 1) Z_Malloc(0x9170), stored into g_vsSetupState, zeroed, plus a

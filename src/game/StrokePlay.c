@@ -2329,7 +2329,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
     DrawLevelEffectActors(ctx, g_scene);
-    DrawLevelSlotHighlights(ctx, (s32) g_scene);
+    DrawLevelSlotHighlights(ctx, g_scene);
 
     if (level->flags & 0x40000000) {
         void *trail = level->aimTrail;

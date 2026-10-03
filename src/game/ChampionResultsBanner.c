@@ -139,7 +139,7 @@ s32 GetEndingStateByte(void) {
 /**
  * @note Address: 0x800A029C
  * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Binds the texture ID stored 8 bytes into a nested struct at ctx+0x5EC, sets
  * up 2 Tev stages (attrs 9 and 0xD, both comp-type 3), flushes the channel
@@ -150,8 +150,8 @@ s32 GetEndingStateByte(void) {
  * unconfirmed, but InitEndingState (0x800A0044) sits immediately before
  * this in the binary, suggesting an ending-screen context.
  */
-void DrawBoundTextureQuad(void *ctx) {
-    ChampionBanner *banner = ((LevelData *) ctx)->bannerTexCache;
+void DrawBoundTextureQuad(LevelData *level) {
+    ChampionBanner *banner = level->bannerTexCache;
 
     BindTextTexture(banner->textures[0].boundIndex);
     ClearVtxDesc(0);
@@ -232,9 +232,8 @@ void DrawBoundTextureQuad(void *ctx) {
  * genuine candidate for a dedicated future pass, not chased further
  * here given the function's size.
  */
-void DrawScrollingNameBannerPair(void *ctx) {
-    u8 *c = (u8 *) ctx;
-    ChampionBanner *widget = ((LevelData *) c)->bannerTexCache;
+void DrawScrollingNameBannerPair(LevelData *level) {
+    ChampionBanner *widget = level->bannerTexCache;
     f32 progress;
     f32 ratio;
     u8 rank2;
@@ -352,7 +351,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
                     1.2f * weights[0], (f32) aHalf, 418.0f, 18.0f);
     }
 
-    if (IsScaleRecordActive(*(ScaleRecord **) (c + 0x85F4)) != 0) {
+    if (IsScaleRecordActive(level->scaleRecord) != 0) {
         s32 idx = GetCoursePlanetIndex();
         s32 lang1 = GetLanguage();
         /* g_nameBannerQuadCounts is a [6 languages][5-byte row] byte table read as
@@ -364,7 +363,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
          * live in the separate u32 g_bonusCounterRects table (not read here). */
         u8 byteVal = g_nameBannerQuadCounts[lang1 * 5 + idx];
         s32 lang2 = GetLanguage();
-        DrawScaleRecordBanner(*(ScaleRecord **) (c + 0x85F4), &widget->textures[3],
+        DrawScaleRecordBanner(level->scaleRecord, &widget->textures[3],
                     g_nameBannerUvRects[lang2 * 5 + idx], byteVal, 1.0f);
     }
 }

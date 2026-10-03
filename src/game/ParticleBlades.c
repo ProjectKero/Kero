@@ -28,7 +28,6 @@
 #include "game/ParticleTask.h"
 #include "game/SinCosPoly.h"
 #include "game/TransformPoint.h"
-#include "m2c_macros.h"
 #include "game/game.h"
 #include "game/GetInverseViewRotation.h"
 #include "game/SetActorTexturedBlendState.h"

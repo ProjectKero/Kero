@@ -7,7 +7,6 @@
 
 #include "game/SetParticleRotateHook.h"
 #include "game/RotateParticleAboutEmitter.h"
-#include "m2c_macros.h"
 #include "game/ActorCounterByte0x1E_2.h"
 #include "game/ActorCode1CExtraData.h"
 #include "game/CompareConfigStateWords.h"
@@ -466,10 +465,7 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
  * SinCosPoly call to fix a register-allocation tie-break (m2c's own naming
  * didn't match which physical register MWCC picked for which loaded value -
  * swapping the two local variables' names, with no change in program meaning,
- * fixed it byte-for-byte). Kept the M2C_FIELD-style raw offset math (rather
- * than named-field struct access) - an equivalent-looking hand-written
- * rewrite using local temporaries changed MWCC's register scheduling enough
- * to regress the match.
+ * fixed it byte-for-byte).
  *
  * Advances a decaying spring/wobble oscillator: arg2->0xBC/0xC0 are a pair of
  * linearly-growing phase accumulators (+11*speed and +15.5*speed per call,

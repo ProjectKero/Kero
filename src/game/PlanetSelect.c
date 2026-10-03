@@ -60,7 +60,6 @@
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/SaveSlotState.h"
-#include "m2c_macros.h"
 #include "game/LanguageStringTables.h"
 #include "game/WidgetRecord.h"
 #include "game/SetWidgetRecordCellSize.h"

@@ -3,7 +3,9 @@
 
 #include <dolphin/types.h>
 
-void DrawBoundTextureQuad(void *ctx);
+struct LevelData;
+
+void DrawBoundTextureQuad(struct LevelData *level);
 s32 GetEndingStateByte(void);
 
 /* The ending-state blob pointer: a 0x70-byte Z_Malloc'd blob zeroed

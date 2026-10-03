@@ -6,9 +6,8 @@ patches on top of upstream master for bugs that matter to Kero but aren't
 merged upstream yet. Because the clone is gitignored, those patches vanish
 any time tools/m2c gets wiped and re-cloned - this script reapplies them.
 
-Run this any time tools/m2c is freshly cloned (or if `m2c_sweep.py` starts
-producing worse results than expected - that's usually a sign a patch got
-lost). Safe to re-run: each patch is skipped if its commit message is
+Run this any time tools/m2c is freshly cloned (or if m2c starts producing
+worse results than expected - that's usually a sign a patch got lost). Safe to re-run: each patch is skipped if its commit message is
 already present in `git log`.
 
 Usage: python tools/apply_m2c_patches.py

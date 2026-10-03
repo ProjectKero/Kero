@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/DrawPlayerMarkerBillboard.h"
+#include "game/GameState.h"
+#include "game/Actor.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/SetChannelMtx.h"
 #include "game/game.h"
@@ -66,7 +68,7 @@ ParticleTaskKind g_particleTaskKinds[10] = {
 /**
  * @note Address: 0x80088198
  * @note Size: 0x168
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Called from LevelStateUpdate.c's own per-other-player visibility loop
  * as `DrawPlayerMarkerBillboard(ctx, player->field0x24, j)` - once per OTHER
@@ -89,21 +91,20 @@ ParticleTaskKind g_particleTaskKinds[10] = {
  * record" is the leading guess, not confirmed, so the fn_ name is
  * kept.
  */
-void DrawPlayerMarkerBillboard(void *ctx, void *actorObj, s32 playerIndex) {
+void DrawPlayerMarkerBillboard(LevelData *level, Actor *actor, s32 playerIndex) {
     AlignedMtx44 mtx;
-    u8 *a = (u8 *) actorObj;
 
     GetChannelMtx(1, mtx.m);
     mtx.m[3][0] = 0.0f;
     mtx.m[3][1] = 0.0f;
     mtx.m[3][2] = 0.0f;
     TransposeMtx44InPlace(mtx.m);
-    mtx.m[3][0] = *(f32 *) (a + 0x38);
-    mtx.m[3][1] = *(f32 *) (a + 0x3C);
-    mtx.m[3][2] = *(f32 *) (a + 0x40);
+    mtx.m[3][0] = actor->pos.x;
+    mtx.m[3][1] = actor->pos.y;
+    mtx.m[3][2] = actor->pos.z;
     SetChannelMtx(0, mtx.m);
 
-    BindTextTexture(*(s32 *) ((u8 *) ctx + 0x4CC));
+    BindTextTexture(level->textures[5].boundIndex);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);

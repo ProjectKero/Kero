@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void DrawScrollingNameBannerPair(void *ctx);
+struct LevelData;
+
+void DrawScrollingNameBannerPair(struct LevelData *level);
 
 #endif

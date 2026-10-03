@@ -2,7 +2,6 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include <dolphin/mtx.h>
-#include "m2c_macros.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
