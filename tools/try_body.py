@@ -40,11 +40,17 @@ def decl_orders(body, limit):
     lines = body.split('\n')
     n = lines.index('') if '' in lines else 0
     decls, rest = lines[:n], lines[n:]
-    if len(decls) < 2 or any(not re.match(r'\s+[\w\s\*]+?[\s\*](\w+)\s*(?:\[[^\]]*\])*\s*(?:=.*)?;$', d) for d in decls):
+    decl_re = r'\s+(?:const\s+)?\w+[\s\*]+\w+\s*(?:\[[^\]]*\])*(?:\s*=[^;]*)?(?:\s*,\s*\**\s*\w+\s*(?:\[[^\]]*\])*(?:\s*=[^;,]*)?)*;$'
+    if len(decls) < 2 or any(not re.match(decl_re, d) for d in decls):
         sys.exit('no single-line declaration block at the top of %s' % func)
-    names = [re.match(r'\s+[\w\s\*]+?[\s\*](\w+)\s*(?:\[[^\]]*\])*\s*(?:=.*)?;$', d).group(1) for d in decls]
-    needs = [{j for j, m in enumerate(names) if j != i and '=' in d and re.search(r'\b%s\b' % m, d.split('=', 1)[1])}
-             for i, d in enumerate(decls)]
+
+    def declared(d):
+        # every name a declaration line introduces (`u16 a, *b = x, c;`)
+        rest = re.sub(r'^\s+(?:const\s+)?\w+', '', d.rstrip(';'))
+        return [re.search(r'(\w+)\s*(?:\[[^\]]*\])*\s*$', part.split('=', 1)[0]).group(1) for part in rest.split(',')]
+    names = [declared(d) for d in decls]
+    needs = [{j for j, ns in enumerate(names) if j != i and '=' in d
+              and any(re.search(r'\b%s\b' % n, d.split('=', 1)[1]) for n in ns)} for i, d in enumerate(decls)]
     out = []
     for p in itertools.permutations(range(len(decls))):
         pos = {k: i for i, k in enumerate(p)}

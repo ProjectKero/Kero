@@ -768,7 +768,7 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
 /**
  * @note Address: 0x800B2F74
  * @note Size: 0x12C
- * @note Match: 94.44% (fuzzy)
+ * @note Match: 94.91% (fuzzy)
  *
  * Sweeps `actor` from its position to `target` against the faces of
  * `node`'s collision face mesh (ShapeFaceMesh: face normals follow the
@@ -780,12 +780,12 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
 s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target, Vec *hitPosOut, f32 threshold) {
     Scene *mgr = g_scene;
     SweepQueryContext record;
-    s32 found = 0;
     s32 i;
     u16 idx, vertexCount, normalCount;
-    ShapeRecord *shape;
     Vec *vertices, *normal;
     u16 *face;
+    ShapeRecord *shape;
+    s32 found = 0;
 
     record.self = actor;
     record.threshold = threshold;
