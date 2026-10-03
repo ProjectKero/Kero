@@ -1312,7 +1312,7 @@ config.libs = [
             Object(Matching, "game/InitRumbleChannelPattern.c"),
             Object(Matching, "game/DriveRumbleMotor.c"),
             Object(Matching, "game/AdvanceRumbleWaveforms.c"),
-            Object(NonMatching, "game/RumbleWaveforms.c"),  # one retail TU: the controller-rumble waveforms share one .sdata2 pool
+            Object(Matching, "game/RumbleWaveforms.c"),
             Object(Matching, "game/SetIndirectWord.c"),
             Object(Matching, "game/StepPadRumbleChannels.c"),
             Object(Matching, "game/InitPadRumbleChannelTable.c"),

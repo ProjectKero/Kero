@@ -15,7 +15,7 @@
 /**
  * @note Address: 0x8013F924
  * @note Size: 0xC4
- * @note Match: 97.55% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Vibration-waveform table entry 3 of 4 (lbl_80261AE8[3]). Advances the
  * channel's own smoothed level (+0x4, rate +0x14) and a 2nd tracked
@@ -24,14 +24,10 @@
  * `SinPoly(level)`, scales/clamps the result against the
  * min/max bounds (+0x1C/+0x20), and combines it with the +0x10 value
  * via a fixed 255.0f scale to produce the final quantized output byte
- * (+0x3).
- *
- * NonMatching: register numbering only (the 0.0f and 0.5f constants and the
- * level take other float registers). The sine is taken of the stored level,
- * `SinPoly(arg0->level)`.
+ * (+0x3). A finished waveform outputs 0.
  */
 void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
-    f32 result;
+    f32 result = 0.0f;
 
     arg0->level = arg0->level + arg0->rateUp * farg0;
     arg0->value = arg0->value - arg0->rateDown * farg0;
