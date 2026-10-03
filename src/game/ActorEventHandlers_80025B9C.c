@@ -552,102 +552,23 @@ static inline void SetResultF32(ActorEventRecord *record, f32 value) {
 /**
  * @note Address: 0x80025F50
  * @note Size: 0x640
- * @note Match: 91.64% (fuzzy)
+ * @note Match: 93.06% (fuzzy)
  *
  * Entry 472 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. A 33-case (`((u32 *) stack)[-2]` in 0-0x20,
- * jump table at .data:0x80167C90) dispatcher writing various fields of the
- * current level/actor state (`g_levelData`, a still-mostly-untyped blob -
- * see game/GameState.h) - float-ratio conversions, simple field forwarding,
- * and several real 3D-vector "distance/angle between two points"
- * computations feeding a still-unclaimed cluster of small math helpers in
- * the 0x80140000-0x80142000 range (several already independently landed
- * and named: CalcProjectileRange, Vec3NormalizeH, GetReflectionAngle - the
- * rest are declared `extern` above with call-shape-inferred signatures
- * only, their own bodies not yet reversed).
+ * (.data:0x80166C58, see game/ActorEventRecord.h). The script's shot
+ * opcode: `((u32 *) stack)[-2]` (0-0x20) picks an operation on the level's
+ * shot (LevelData.sweep) and the current player, `((f32 *) stack)[-1]` is
+ * its argument, and float results go to record->result as their bits.
+ * It reads and sets the launch speed and angle (in degrees), turns the
+ * heading, measures the distances (XZ or 3D) between the origin, landing,
+ * aim point, aim target and the player's frog, the angle between the
+ * landing and aim directions (case 0) and the aim point's elevation
+ * (case 23), and runs the landing simulation (case 21).
  *
- * Decompiled via m2c after fixing a real m2c bug (github.com/matt-kempster/
- * m2c/pull/360, not yet merged upstream - re-applied locally in this
- * session's tools/m2c clone, see flow_graph.py's "Kero-local patch"
- * comments; note tools/m2c/ is gitignored/machine-local, so this patch
- * needs re-applying again whenever that clone gets wiped/recreated, same
- * as it did between sessions this time): this jump table's own .rodata
- * range was auto-bucketed by dtk into a DIFFERENT generated object than
- * this function, so every entry serializes as `fn_80025F50+offset` (a
- * self-relative symbol+addend) instead of a bare label - m2c's jtbl-
- * parsing loop treated the first such entry as end-of-table padding and
- * silently emptied the whole case list. Fixed by synthesizing real labels
- * for these offsets before block-splitting.
- *
- * NonMatching. UPDATED - a systematic sweep of this dispatcher's real
- * callees (ground-truth disasm at every individual call site, not m2c's
- * own symbolication) found and fixed 4 separate genuinely-wrong-callee
- * bugs left by an earlier m2c-based pass (real logic bugs, not cosmetic
- * register tie-breaks - each compiled fine and "looked plausible" since
- * every guessed callee was itself a real, existing address, just the
- * WRONG one for these call sites):
- *   - case 0's delta computation was calling the raw, non-normalizing
- *     `fn_80140df8`-style helper instead of the real
- *     game/ComputeNormalizedXZDelta.c (a NEW decompile this pass, TRUE
- *     100%) - retail normalizes both delta vectors before the dot/
- *     cross-product angle test, this file's earlier version did not.
- *   - cases 0 and 23's "angle from dot" call was `fn_801406e8` (an
- *     address with no other real caller anywhere in the project - a pure
- *     m2c misattribution) instead of the real arccos helper
- *     (`GetReflectionAngle`/`ArcSinPoly`, `kHalfPi - ArcSinPoly(x)` - see
- *     game/QuatSlerp.c's own confirmed writeup of this exact function).
- *   - case 23's whole delta/dot construction was rebuilt from scratch:
- *     retail computes a full 3D delta AND its own horizontal (XZ-plane,
- *     y=0) projection, normalizes BOTH via the already-landed
- *     game/Vec3NormalizeH.c (NormalizeVec3 - NOT the earlier guess of
- *     `fn_80140fb0`), then dots them to get the elevation angle between
- *     two points - not a "repack, purpose unknown" as previously flagged.
- *   - cases 9/10/12/13/15/16/27/28's "delta + distance helper" cluster
- *     was calling `fn_80141060`/`fn_801410a0` (again, addresses with no
- *     other real caller project-wide) instead of the real sibling pair
- *     `ComputeXZDistance` (horizontal/XZ distance) and `ComputeDistance3D` (full 3D
- *     distance) - see the extern comment above for the disasm detail.
- *   - case 3/6 was calling `fn_8014223c`/`fn_80140670`/`fn_80140fb0`
- *     (none ever really called here) instead of the real sequence: build
- *     a Y-axis rotation matrix (already-landed game/BuildRotationMatrices.c,
- *     RotYToMtx44), apply it in place via the already-landed
- *     game/RotatePoint.c, then re-normalize via NormalizeVec3.
- *
- * Two of the above (cases 0 and 23) are still real, multi-step Gekko
- * paired-single vector-angle computations that this file reproduces with
- * ordinary scalar C float math instead of hand-transcribed paired-single
- * asm - now calling the CORRECT real callees with the CORRECT real
- * control flow (cross-checked instruction-by-instruction against the raw
- * disasm), but not attempting to reproduce retail's exact instruction
- * scheduling/selection there, so still NonMatching at the byte level.
- * The repeated "delta vector + call a distance helper" cases use one of
- * 2 real small asm helpers below, transcribed directly from disasm -
- * CORRECTED from an earlier pass's single shared shape (which matched
- * only the ComputeDistance3D-feeding sites): the 4 sites feeding
- * ComputeXZDistance (cases 9/12/15/27) use a real, DIFFERENT instruction
- * sequence that never loads or stores a real y component at all (both
- * x and z are loaded via a W=1 single-element `psq_l`, and `ps_sub`ing
- * two such W=1 loads cancels their 1.0 fillers to a real, if unused,
- * 0.0 in the delta's y slot) - since ComputeXZDistance itself never
- * reads delta[1]/y, retail's real source apparently used a genuinely
- * different, y-skipping helper for these 4 sites rather than paying for
- * a real y subtraction it would just discard. The 4 sites feeding
- * ComputeDistance3D (cases 10/13/16/28) keep the original W=0-paired-xy
- * + W=1-single-z shape below (real y needed, real y computed).
- *
- * The dispatcher had a duplicate bounds check: a separate `if (code >
- * 0x20) return;` guard sat right before the switch, but the switch's own
- * jump-table dispatch (no `default` case, all 33 values 0-0x20 covered)
- * already emits the identical `cmplwi`/`bgt` bounds check on its own -
- * confirmed via disasm retail has exactly ONE such branch, this file had
- * two. Removed the redundant guard (falling off the switch with no match
- * already returns void, same behavior). Residual past that: a real,
- * separate size gap (retail 0x640 bytes vs this file's 0x578, and retail
- * saves a second callee-saved float register f30 this file's compile
- * never uses) - not a register-tiebreak, likely a real missing/incomplete
- * piece of logic in one of the float-heavy cases; not chased further this
- * pass. */
+ * The distance cases build their delta with the two paired-single helpers
+ * below: the XZ form loads x and z as single elements and never computes a
+ * real y, which ComputeXZDistance ignores anyway.
+ */
 static void ComputeVec4Delta(register f32 *dst, register void *a, register void *b) {
     ASM {
         psq_l f3, 0(a), 0, 0
@@ -676,30 +597,31 @@ static void ComputeVec4DeltaXZ(register f32 *dst, register void *a, register voi
 
 void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
     u32 code = ((u32 *) stack)[-2];
-    u8 *level = (u8 *) g_levelData;
-    u8 *ctx = level + 0x300;
-    u8 *slot = level + (*(u8 *) (level + 0xE) * 0xA0 + 0x14);
+    LevelData *level = g_levelData;
+    MotionSweep *sweep = &level->sweep;
+    PlayerState *player = &level->playerStates[level->activePlayer];
 
     switch (code) {
     case 4:
-        *(f32 *) (ctx + 0xC) = (3.1415927f * ((f32 *) stack)[-1]) / 180.0f;
+        sweep->angle = (PI_F * ((f32 *) stack)[-1]) / 180.0f;
         return;
     case 7:
-        *(f32 *) (ctx + 0xC) += (3.1415927f * ((f32 *) stack)[-1]) / 180.0f;
+        sweep->angle += (PI_F * ((f32 *) stack)[-1]) / 180.0f;
         /* fallthrough */
     case 1:
-        SetResultF32(record, (180.0f * *(f32 *) (ctx + 0xC)) / 3.1415927f);
+        SetResultF32(record, (180.0f * sweep->angle) / PI_F);
         return;
     case 0: {
-        /* The signed angle between the XZ directions from ctx+0x18 to
-         * ctx+0x54 and to ctx+0x6C; the cross product's y picks the side. */
+        /* The signed angle between the XZ directions from the origin to
+         * the landing and to the aim point; the cross product's y picks
+         * the side. */
         Vec delta1;
         Vec delta2;
         f32 dot, mag;
         s32 sign = 1;
 
-        ComputeNormalizedXZDelta(&delta1, (Vec *) (ctx + 0x18), (Vec *) (ctx + 0x54));
-        ComputeNormalizedXZDelta(&delta2, (Vec *) (ctx + 0x18), (Vec *) (ctx + 0x6C));
+        ComputeNormalizedXZDelta(&delta1, &sweep->origin, &sweep->landing);
+        ComputeNormalizedXZDelta(&delta2, &sweep->origin, &sweep->aimPoint);
         dot = DotVec(&delta1, &delta2);
         if (dot < lbl_8029CFB4) {
             Vec cross;
@@ -710,138 +632,107 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
             }
         }
         mag = GetReflectionAngle(dot);
-        SetResultF32(record, (f32) sign * ((180.0f * mag) / 3.1415927f));
+        SetResultF32(record, (f32) sign * ((180.0f * mag) / PI_F));
         return;
     }
     case 3:
     case 6: {
-        /* CORRECTED (was calling 3 wrong callees - fn_8014223c/fn_80140670/
-         * fn_80140fb0 - none of which retail actually calls here, a real
-         * bug not a tie-break, confirmed via ground-truth disasm): builds
-         * a real Y-axis rotation matrix via the already-landed
-         * game/BuildRotationMatrices.c (RotYToMtx44) for the converted
-         * angle, applies it to `ctx+0x24` in place via the already-landed
-         * game/RotatePoint.c, then re-normalizes it via
-         * game/Vec3NormalizeH.c (NormalizeVec3) - the same "rotate then
-         * re-normalize a direction vector" idiom used all over this
-         * codebase's course/actor-facing code. */
+        /* Turns the heading about Y by the argument (degrees). */
         Mtx44 rotMtx;
         RotYToMtx44(rotMtx, (PI_F * ((f32 *) stack)[-1]) / 180.0f);
-        RotatePoint(ctx + 0x24, ctx + 0x24, rotMtx);
-        NormalizeVec3(ctx + 0x24);
-        AimLevelPlayerAlongDirection(level, ctx);
+        RotatePoint(&sweep->anchor, &sweep->anchor, rotMtx);
+        NormalizeVec3(&sweep->anchor);
+        AimLevelPlayerAlongDirection(level, sweep);
         return;
     }
     case 5:
-        *(f32 *) (level + 0x300) = ((f32 *) stack)[-1];
+        sweep->speed = ((f32 *) stack)[-1];
         return;
     case 8:
-        *(f32 *) (level + 0x300) += ((f32 *) stack)[-1];
-        if (*(f32 *) (level + 0x300) > *(f32 *) (ctx + 4)) {
-            *(f32 *) (level + 0x300) = *(f32 *) (ctx + 4);
+        sweep->speed += ((f32 *) stack)[-1];
+        if (sweep->speed > sweep->maxSpeed) {
+            sweep->speed = sweep->maxSpeed;
             record->result = 0.0f;
             return;
         }
         /* fallthrough */
     case 2:
-        SetResultF32(record, *(f32 *) (level + 0x300));
+        SetResultF32(record, sweep->speed);
         return;
     case 9: {
         AlignedVec4 delta;
-        ComputeVec4DeltaXZ(delta.v, ctx + 0x18, ctx + 0x6C);
+        ComputeVec4DeltaXZ(delta.v, &sweep->origin, &sweep->aimPoint);
         SetResultF32(record, ComputeXZDistance(delta.v));
         return;
     }
     case 10: {
         AlignedVec4 delta;
-        void *p = *(void **) (slot + 0x10);
-        ComputeVec4Delta(delta.v, ctx + 0x6C, (u8 *) p + 0x38);
+        ComputeVec4Delta(delta.v, &sweep->aimPoint, &player->frog->pos);
         SetResultF32(record, ComputeDistance3D(delta.v));
         return;
     }
     case 11:
-        SetResultF32(record, *(f32 *) (ctx + 0x70) - *(f32 *) (ctx + 0x1C));
+        SetResultF32(record, sweep->aimPoint.y - sweep->origin.y);
         return;
     case 12: {
         AlignedVec4 delta;
-        ComputeVec4DeltaXZ(delta.v, ctx + 0x54, ctx + 0x18);
+        ComputeVec4DeltaXZ(delta.v, &sweep->landing, &sweep->origin);
         SetResultF32(record, ComputeXZDistance(delta.v));
         return;
     }
     case 13: {
         AlignedVec4 delta;
-        ComputeVec4Delta(delta.v, ctx + 0x54, ctx + 0x18);
+        ComputeVec4Delta(delta.v, &sweep->landing, &sweep->origin);
         SetResultF32(record, ComputeDistance3D(delta.v));
         return;
     }
     case 14:
-        SetResultF32(record, *(f32 *) (ctx + 0x58) - *(f32 *) (ctx + 0x1C));
+        SetResultF32(record, sweep->landing.y - sweep->origin.y);
         return;
     case 15: {
         AlignedVec4 delta;
-        ComputeVec4DeltaXZ(delta.v, level + 0x2DC, ctx + 0x18);
+        ComputeVec4DeltaXZ(delta.v, &level->aimTarget, &sweep->origin);
         SetResultF32(record, ComputeXZDistance(delta.v));
         return;
     }
     case 16: {
         AlignedVec4 delta;
-        ComputeVec4Delta(delta.v, level + 0x2DC, ctx + 0x18);
+        ComputeVec4Delta(delta.v, &level->aimTarget, &sweep->origin);
         SetResultF32(record, ComputeDistance3D(delta.v));
         return;
     }
     case 17:
-        SetResultF32(record, *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x1C));
+        SetResultF32(record, level->aimTarget.y - sweep->origin.y);
         return;
     case 18:
-        SetResultF32(record, CalcProjectileRange(*(f32 *) (level + 0x300), *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10)));
+        SetResultF32(record, CalcProjectileRange(sweep->speed, sweep->angle, sweep->gravityScale));
         return;
     case 19:
-        *(s32 *) (level + 4) |= 0x1000;
+        level->flags |= 0x1000;
         return;
     case 20:
-        *(s32 *) (level + 4) &= ~0x1000;
+        level->flags &= ~0x1000;
         return;
     case 21:
-        /* CORRECTED - a real wrong-callee bug (fn_8012f6cc has no other
-         * real caller anywhere in the project, the same misattribution
-         * class this file's earlier pass already fixed elsewhere; the
-         * real callee, CreateIndexedElementArray, is a genuinely-used function with
-         * real callers in game/LevelStateUpdate.c and siblings, confirmed
-         * via ground-truth disasm at this exact call site). */
-        if (*(u32 *) (level + 0x378) == 0) {
-            *(void **) (level + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
+        if (sweep->path == NULL) {
+            sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
-        if (SimulateProjectileLanding((MotionSweep *) (level + 0x300), (Vec *) (level + 0x354), 1) != 0) {
-            CollectSweepHits((MotionSweep *) (level + 0x300));
+        if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
+            CollectSweepHits(sweep);
         }
         return;
     case 22:
-        *(f32 *) (ctx + 0) = CalcProjectileSpeed(((f32 *) stack)[-1], *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10));
+        sweep->speed = CalcProjectileSpeed(((f32 *) stack)[-1], sweep->angle, sweep->gravityScale);
         return;
     case 23: {
-        /* Real elevation-angle computation - CORRECTED (an earlier pass's
-         * "repack + fn_80140fb0 x2, purpose not understood" guess was
-         * wrong on 2 counts, confirmed via ground-truth disasm): retail
-         * computes `delta.v = b - a` (full xyz, `b`=ctx+0x6C, `a`=ctx+0x18),
-         * builds a SECOND vector by reusing delta.v's own x/z components
-         * with y forced to 0 (delta.v's horizontal/XZ-plane projection, not
-         * a repacked call - the "pooled constant" was correctly guessed
-         * as the 0.0 fill, just not its real source), normalizes BOTH
-         * vectors in place via game/Vec3NormalizeH.c (NormalizeVec3) - NOT
-         * fn_80140fb0 - then dots them (`deltaHat . deltaHatXZ`) to get
-         * cos(elevation), feeds that through the real arccos
-         * (GetReflectionAngle/ArcSinPoly, see this file's own top-of-file
-         * comment) to get the elevation angle in radians, and negates the
-         * final degrees-scaled ratio when delta.v.y > 0 (b sits above a -
-         * normalizing by a positive scale preserves y's sign, so testing
-         * the un-normalized delta.v.y first is equivalent to retail's own
-         * post-normalize test and lets this reuse a single `delta.v` local
-         * ((f32 *) stack)[-1] is NOT used here - an earlier pass's guess). */
+        /* The aim point's elevation from the origin in degrees: the angle
+         * between the delta and its XZ projection, negative when the aim
+         * point is above. */
         AlignedVec4 delta;
         AlignedVec4 deltaXZ;
         f32 dot, angle, ratio, rawDeltaY;
 
-        ComputeVec4Delta(delta.v, ctx + 0x6C, ctx + 0x18);
+        ComputeVec4Delta(delta.v, &sweep->aimPoint, &sweep->origin);
         rawDeltaY = delta.v[1];
         deltaXZ.v[0] = delta.v[0];
         deltaXZ.v[1] = 0.0f;
@@ -858,42 +749,37 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         return;
     }
     case 24:
-        *(f32 *) (slot + 0x8C) = ((f32 *) stack)[-1];
+        *(f32 *) &player->field8C = ((f32 *) stack)[-1];
         return;
     case 25:
-        SetResultF32(record, *(f32 *) (level + ((s32 *) stack)[-1] * 0xA0 + 0xA0));
+        SetResultF32(record, *(f32 *) &level->playerStates[((s32 *) stack)[-1]].field8C);
         return;
     case 26:
-        SetResultF32(record, *(f32 *) (slot + 0x8C));
+        SetResultF32(record, *(f32 *) &player->field8C);
         return;
     case 27: {
         AlignedVec4 delta;
-        ComputeVec4DeltaXZ(delta.v, level + 0x2DC, ctx + 0x6C);
+        ComputeVec4DeltaXZ(delta.v, &level->aimTarget, &sweep->aimPoint);
         SetResultF32(record, ComputeXZDistance(delta.v));
         return;
     }
     case 28: {
         AlignedVec4 delta;
-        ComputeVec4Delta(delta.v, level + 0x2DC, ctx + 0x6C);
+        ComputeVec4Delta(delta.v, &level->aimTarget, &sweep->aimPoint);
         SetResultF32(record, ComputeDistance3D(delta.v));
         return;
     }
     case 29:
-        SetResultF32(record, *(f32 *) (level + 0x2E0) - *(f32 *) (ctx + 0x70));
+        SetResultF32(record, level->aimTarget.y - sweep->aimPoint.y);
         return;
     case 30:
-        *(f32 *) (level + 0x710) = ((f32 *) stack)[-1];
+        level->field710 = ((f32 *) stack)[-1];
         return;
     case 31:
-        /* CORRECTED - another wrong-callee bug, same misattribution class
-         * as case 21 above: fn_80141188 has no other real caller anywhere
-         * in the project, while MTRandomFloat (zero-arg, f32-returning,
-         * same signature) has 4 genuine real callers elsewhere - confirmed
-         * via ground-truth disasm at this exact call site. */
         SetResultF32(record, MTRandomFloat());
         return;
     case 32:
-        *(s8 *) (slot + 0x7F) = ((s8 *) stack)[-1];
+        player->field7F = ((s8 *) stack)[-1];
         return;
     }
 }

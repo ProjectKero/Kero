@@ -26,7 +26,7 @@ typedef struct MotionSweep {
     u8 pad3C[0x54 - 0x3C];
     Vec landing;               /* +0x54: where the arc came down */
     Vec landingNormal;         /* +0x60: the ground's normal there */
-    u8 pad6C[0x78 - 0x6C];
+    Vec aimPoint;              /* +0x6C: the point the shot is aimed at */
     IndexedElementArray *path; /* +0x78: Vec points of the path */
     s16 apexStep;              /* +0x7C: the step at which the arc started to fall; -1 until it does */
     s16 unk7E;                 /* +0x7E */

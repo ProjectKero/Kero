@@ -2680,7 +2680,7 @@ void PickCourseKinds(void) {
  * @note Size: 0x238
  * @note Match: 98.75% (fuzzy)
  *
- * Aims the actor of the level's current player along the direction at ctx+0x24: it becomes its
+ * Aims the actor of the level's current player along the sweep's heading: it becomes its
  * third basis row, the first is that crossed with the second and the second
  * the third crossed with the first (both normalized). Places the aim's child
  * actors (with the player's own value unless flag 1 of the level's flags is
@@ -2692,21 +2692,21 @@ void PickCourseKinds(void) {
  * NonMatching: register numbering only (retail uses f29-f31 for the cross
  * product temporaries and the eye distance in a different order).
  */
-void AimLevelPlayerAlongDirection(void *level, void *ctx) {
+void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
     SceneView *view = g_scene->activeView;
-    PlayerState *player = &((LevelData *) level)->playerStates[((LevelData *) level)->activePlayer];
+    PlayerState *player = &level->playerStates[level->activePlayer];
     Actor *actor = player->frog;
     Vec deltaEye;
     Vec deltaGoal;
     f32 savedY;
     f32 distance;
 
-    actor->rot[2] = *(Vec *) ((u8 *) ctx + 0x24);
+    actor->rot[2] = sweep->anchor;
     CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
     NormalizeVec3(&actor->rot[0]);
     CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
     NormalizeVec3(&actor->rot[1]);
-    if (!(*(u32 *) ((u8 *) level + 4) & 1)) {
+    if (!(level->flags & 1)) {
         PlaceAimTurnChildActors(player, actor, player->catapult);
     } else {
         PlaceAimTurnChildActors(player, actor, NULL);
