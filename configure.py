@@ -751,6 +751,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_80250130.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_802502B0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8024B138_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_80252860.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_802530E8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/ActorEventHandlers_80025B9C.c"),  # one retail TU: these actor-event handlers share one .sdata2 pool
             Object(Matching, "game/OpRequestScorecardTransition.c"),

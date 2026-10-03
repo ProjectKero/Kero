@@ -1569,10 +1569,7 @@ game/SoundSystem.c:
 	.sdata2     start:0x8029F150 end:0x8029F170
 
 game/sweep_data/sweep_data_8024B138_3.c:
-	.data       start:0x80251130 end:0x802530E8
-
-game/sweep_data/sweep_data_802530E8.c:
-	.data       start:0x802530E8 end:0x80257520
+	.data       start:0x80251130 end:0x80252260
 
 game/SetLanguageStringTables.c:
 	.text       start:0x800CE0F0 end:0x800CE25C
@@ -1583,6 +1580,13 @@ game/Message.c:
 
 game/InitTextStringData.c:
 	.text       start:0x800CE7A8 end:0x800CE8A0
+	.data       start:0x80252260 end:0x80252860
+
+game/sweep_data/sweep_data_80252860.c:
+	.data       start:0x80252860 end:0x802530E8
+
+game/sweep_data/sweep_data_802530E8.c:
+	.data       start:0x802530E8 end:0x80257520
 
 game/InitTextRenderState.c:
 	.text       start:0x800CE8A0 end:0x800CEBF4
