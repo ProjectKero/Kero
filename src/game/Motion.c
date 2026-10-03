@@ -594,6 +594,11 @@ static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *u
  * `link->scrollU` plus the v one times `link->scrollV`. In the first
  * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
  * the edge from 2 to 3 in place of its edge to 2.
+ *
+ * NonMatching: this compile runs out of floating-point registers and keeps
+ * many values on the stack (frame 0x240 against retail's 0x1A0). Retail
+ * reuses the same registers for each edge's 1/dt in both triangles, so its
+ * edge helpers are shaped differently from these.
  */
 s32 GetScrollSurfaceVelocity(Actor *node, ActorPairEffectExtraData *link, Vec *pos, s32 quadIndex, Vec *out) {
     Actor *model = g_actorTable[node->renderSlot + link->slotOffset - 1];
