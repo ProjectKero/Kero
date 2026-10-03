@@ -250,7 +250,7 @@ void TickActorCode0D(Scene *scene, Actor *actor) {
 
         for (i = 0; i < ctx->partCount; i++) {
             Actor *part = ctx->parts[i];
-            f32 radius = part->vecA.y * part->scale.x;
+            f32 radius = part->extentMax.z * part->scale.x;
 
             SubVec(&diff, &ctx->rider->pos, &part->pos);
             if (ComputeDistance3D(&diff.x) < reach + radius) {
