@@ -64,7 +64,7 @@
  * scale/unk30. Called by OpForwardFiveLookupsTwoFloats1 with five
  * g_actorTable entries.
  */
-void fn_8004EA90(Actor *a, Actor *b, Actor *c, Actor *d, Actor *e, f32 f, f32 g) {
+void fn_8004EA90(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g) {
     lbl_80263AF0.unk00[3] = 1.2f;
     lbl_80263AF0.unk10 = 1.0f;
     lbl_80263AF0.unk14 = 0.2f;

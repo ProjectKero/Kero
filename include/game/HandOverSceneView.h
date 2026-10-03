@@ -2,7 +2,9 @@
 #define _GAME_FN_800ABE98
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/Scene.h"
 
-void *HandOverSceneView(void *a, s32 b, s32 c, s32 d);
+SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera);
 
 #endif

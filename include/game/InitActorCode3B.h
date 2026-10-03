@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *InitActorCode3B(Actor *actor, f32 value, s16 yaw, s16 pitch);
+Actor *InitActorCode3B(Actor *actor, f32 value, s32 yaw, s32 pitch);
 
 #endif

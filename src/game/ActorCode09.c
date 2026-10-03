@@ -41,7 +41,7 @@
 #include "game/BindActorEventRecord.h"
 #include "game/ActorCode.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataShortField0x28.h"
@@ -502,23 +502,23 @@ Actor *InitActorCode09(Actor *actor, s32 b, s32 order, u16 first, u16 second, u1
     switch (order) {
     case 0:
         fn_8002F588(child);
-        AppendActorHistoryEntry(child, first, 3, 0.5f);
-        AppendActorHistoryEntry(child, second, 3, 0.5f);
-        AppendActorHistoryEntry(child, third, 3, 0.5f);
+        AppendMotionFrame(child, first, 0.5f, 3);
+        AppendMotionFrame(child, second, 0.5f, 3);
+        AppendMotionFrame(child, third, 0.5f, 3);
         SetActorExtraDataShortField0x28(child, -1);
         break;
     case 1:
         fn_8002F588(child);
-        AppendActorHistoryEntry(child, first, 3, 0.5f);
-        AppendActorHistoryEntry(child, third, 3, 0.5f);
-        AppendActorHistoryEntry(child, second, 3, 0.5f);
+        AppendMotionFrame(child, first, 0.5f, 3);
+        AppendMotionFrame(child, third, 0.5f, 3);
+        AppendMotionFrame(child, second, 0.5f, 3);
         SetActorExtraDataShortField0x28(child, -1);
         break;
     case 2:
         fn_8002F588(child);
-        AppendActorHistoryEntry(child, first, 3, 0.5f);
-        AppendActorHistoryEntry(child, second, 3, 0.23333333f);
-        AppendActorHistoryEntry(child, third, 3, 0.43333334f);
+        AppendMotionFrame(child, first, 0.5f, 3);
+        AppendMotionFrame(child, second, 0.23333333f, 3);
+        AppendMotionFrame(child, third, 0.43333334f, 3);
         SetActorExtraDataShortField0x28(child, -1);
         break;
     }

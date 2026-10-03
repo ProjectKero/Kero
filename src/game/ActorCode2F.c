@@ -24,7 +24,7 @@
 #include "game/ReleaseActorPoolNode.h"
 #include "game/PlainMtx44.h"
 #include "game/PairedTimedEventLogs.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/ActorStateContext.h"
@@ -220,8 +220,8 @@ void TickActorCode2E(ActorTick *tick, Actor *actor) {
         fn_8002F588(ctx->logA);
         fn_8002F588(ctx->logB);
         for (i = 0; i < logs->counts[0]; i++) {
-            AppendActorHistoryEntry(ctx->logA, log->idsA[0]->param2, 0, log->times[0]);
-            AppendActorHistoryEntry(ctx->logB, log->idsB[0]->param2, 0, log->times[0]);
+            AppendMotionFrame(ctx->logA, log->idsA[0]->param2, log->times[0], 0);
+            AppendMotionFrame(ctx->logB, log->idsB[0]->param2, log->times[0], 0);
             log = (PairedTimedEventLog *) ((u8 *) log + 4);
         }
         SetActorExtraDataShortField0x28(ctx->logA, -1);

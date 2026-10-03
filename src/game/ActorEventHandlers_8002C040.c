@@ -18,7 +18,7 @@
 #include "game/SettleYOnGround.h"
 
 #include "game/GetActorExtraDataIntField0x24.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataIntField0x28.h"
 #include "game/SetActorExtraDataShortField0x28.h"
@@ -399,13 +399,13 @@ void OpSetActorExtraDataShortField0x28(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C218
  * @note Size: 0x38
- * @note Match: 70.36% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Forwards stack[-4] (actor), stack[-3]'s own +0x14 u16 field, stack[-1],
- * and stack[-2] (float) to AppendActorHistoryEntry (game/
- * AppendActorHistoryEntry.c, formerly fn_8002F544) - real 4-arg
+ * and stack[-2] (float) to AppendMotionFrame (game/
+ * AppendMotionFrame.c, formerly fn_8002F544) - real 4-arg
  * order confirmed via ground-truth disasm.
  *
  * 5 real word diffs (raw_bytes_match) - AppendActor
@@ -421,10 +421,10 @@ void OpSetActorExtraDataShortField0x28(ActorEventRecord *dest, void *stackRaw) {
  * MWCC's -O4 schedules these side-effect-free reads by its own dataflow
  * heuristic regardless of source statement order. Not chased further.
  */
-void OpAppendActorHistoryEntry(ActorEventRecord *record, void *stack) {
+void OpAppendMotionFrame(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    AppendActorHistoryEntry((void *) argStack[-4], *(u16 *) ((u8 *) argStack[-3] + 0x14), argStack[-1], *(f32 *) &argStack[-2]);
+    AppendMotionFrame((void *) argStack[-4], *(u16 *) ((u8 *) argStack[-3] + 0x14), *(f32 *) &argStack[-2], argStack[-1]);
 }
 
 /**
@@ -1276,13 +1276,10 @@ void OpForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CDD0
  * @note Size: 0x44
- * @note Match: 72.29% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * stack[-4] (int), stack[-3] (float), stack[-2] and stack[-1] (int) to
- * InitActorCode3B (target not independently landed - signature a working
- * guess from this call site) and stores the returned value into
+ * Forwards the stack[-4] actor, stack[-3] as a float and the stack[-2]/[-1]
+ * angles to InitActorCode3B, storing the actor it returns into
  * record->result.
  */
 void OpInitActorCode3B(ActorEventRecord *record, void *stack) {
@@ -1331,7 +1328,7 @@ void OpForwardValueToDestField0x10_19(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpHandOverSceneView(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    HandOverSceneView(g_scene, stack[-3], stack[-2], stack[-1]);
+    HandOverSceneView(g_scene, (Actor *) stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -1410,7 +1407,7 @@ void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CFA8
  * @note Size: 0x4C
- * @note Match: 87.63% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1420,8 +1417,8 @@ void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
 void OpStartSceneViewDuel(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    StartSceneViewDuel(g_scene->activeView, (Actor *) argStack[-8], (Actor *) argStack[-7], argStack[-1],
-                *(f32 *) &argStack[-6], *(f32 *) &argStack[-5], *(f32 *) &argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2]);
+    StartSceneViewDuel(g_scene->activeView, (Actor *) argStack[-8], (Actor *) argStack[-7], *(f32 *) &argStack[-6],
+                *(f32 *) &argStack[-5], *(f32 *) &argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2], argStack[-1]);
 }
 
 /**
@@ -3208,7 +3205,7 @@ void OpSetActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, voi
 /**
  * @note Address: 0x8002E974
  * @note Size: 0x74
- * @note Match: 92.90% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards g_actorTable[stack[-N]-1] for N=7,6,4,3,2 plus stack[-5] and
  * stack[-1] (both reinterpreted as floats) to fn_8004EA90. No result
@@ -3230,8 +3227,9 @@ void OpSetActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, voi
 void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8004EA90(g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1], g_actorTable[argStack[-4] - 1],
-                g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], *(f32 *) &argStack[-5], *(f32 *) &argStack[-1]);
+    fn_8004EA90(g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1], *(f32 *) &argStack[-5],
+                g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1],
+                *(f32 *) &argStack[-1]);
 }
 
 /**

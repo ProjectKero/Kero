@@ -145,5 +145,5 @@ u32 g_resetComboHoldCounter;  /* size 0x4 */
 Scene *g_scene;
 u16 g_pendingStageIndex;
 BOOL g_use60HzUpdate;  /* size 0x4 */
-void *g_padRumbleChannels;
+PadRumbleTable *g_padRumbleChannels;
 GameSettings g_gameSettings;  /* was lbl_8029C060, real: {soundModeOffset, soundConfigByte0/1/2, language, pad6[2]} - see include/game/GameSettings.h */

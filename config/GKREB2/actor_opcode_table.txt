@@ -112,7 +112,7 @@
 97 OpSetActorFieldsIfType2
 98 OpForwardValueToDestField0x10_1
 99 OpReleaseActorPoolNode
-100 OpAppendActorHistoryEntry
+100 OpAppendMotionFrame
 101 OpSetActorExtraDataShortField0x28
 102 OpForwardValueToDestField0x10_2
 103 OpReleasePoolNodeFromScene

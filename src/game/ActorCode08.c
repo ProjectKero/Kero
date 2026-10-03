@@ -13,7 +13,7 @@
 #include "game/ActorStateContext.h"
 #include "game/FastSqrt.h"
 #include "game/ActorTick.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -224,13 +224,13 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
             Actor *log = sub->log;
 
             fn_8002F588(log);
-            AppendActorHistoryEntry(log, sub->ids[0], 0, 2.0f);
-            AppendActorHistoryEntry(log, sub->ids[1], 0, 0.46666667f);
-            AppendActorHistoryEntry(log, sub->ids[1], 0, 0.06666667f);
-            AppendActorHistoryEntry(log, sub->ids[3], 0, 0.06666667f);
-            AppendActorHistoryEntry(log, sub->ids[2], 0, 0.26666668f);
-            AppendActorHistoryEntry(log, sub->ids[2], 0, 0.13333334f);
-            AppendActorHistoryEntry(log, sub->ids[1], 0, 0.0f);
+            AppendMotionFrame(log, sub->ids[0], 2.0f, 0);
+            AppendMotionFrame(log, sub->ids[1], 0.46666667f, 0);
+            AppendMotionFrame(log, sub->ids[1], 0.06666667f, 0);
+            AppendMotionFrame(log, sub->ids[3], 0.06666667f, 0);
+            AppendMotionFrame(log, sub->ids[2], 0.26666668f, 0);
+            AppendMotionFrame(log, sub->ids[2], 0.13333334f, 0);
+            AppendMotionFrame(log, sub->ids[1], 0.0f, 0);
             SetActorExtraDataShortField0x28(log, 1);
             sub->timer = 3.0f;
             sub->phase = 2;
@@ -268,9 +268,9 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
             sub->timer = sub->timer - tick->dt;
             if (!(sub->timer > 0.0f)) {
                 fn_8002F588(log);
-                AppendActorHistoryEntry(log, sub->ids[0], 0, 0.5f);
-                AppendActorHistoryEntry(log, sub->ids[4], 0, 0.8333333f);
-                AppendActorHistoryEntry(log, sub->ids[5], 0, 0.6666667f);
+                AppendMotionFrame(log, sub->ids[0], 0.5f, 0);
+                AppendMotionFrame(log, sub->ids[4], 0.8333333f, 0);
+                AppendMotionFrame(log, sub->ids[5], 0.6666667f, 0);
                 SetActorExtraDataShortField0x28(log, -1);
                 sub->phase = 7;
             }
@@ -334,11 +334,11 @@ static void ThrowPlayerFromGadget(ActorTick *tick, Actor *actor, ActorCode08Stat
     sub->phase = 6;
     sub->timer = 0.46666667f;
     fn_8002F588(log);
-    AppendActorHistoryEntry(log, sub->ids[1], 0, 0.06666667f);
-    AppendActorHistoryEntry(log, sub->ids[0], 0, 0.06666667f);
-    AppendActorHistoryEntry(log, sub->ids[3], 0, 0.13333334f);
-    AppendActorHistoryEntry(log, sub->ids[1], 0, 0.2f);
-    AppendActorHistoryEntry(log, sub->ids[0], 0, 0.0f);
+    AppendMotionFrame(log, sub->ids[1], 0.06666667f, 0);
+    AppendMotionFrame(log, sub->ids[0], 0.06666667f, 0);
+    AppendMotionFrame(log, sub->ids[3], 0.13333334f, 0);
+    AppendMotionFrame(log, sub->ids[1], 0.2f, 0);
+    AppendMotionFrame(log, sub->ids[0], 0.0f, 0);
     SetActorExtraDataShortField0x28(log, 1);
     PlaySfxAtPositionB(0xF9, &actor->pos, 20.0f);
     dx = player->pos.x - actor->pos.x;
@@ -432,9 +432,9 @@ Actor *InitActorCode08(Actor *actor, s32 *slotIds, s32 c) {
     extra->unk48 = 0.0f;
     extra->unk4C = 0.0f;
     fn_8002F588(child);
-    AppendActorHistoryEntry(child, extra->slots[0], 0, 0.5f);
-    AppendActorHistoryEntry(child, extra->slots[4], 0, 0.8333333f);
-    AppendActorHistoryEntry(child, extra->slots[5], 0, 0.6666667f);
+    AppendMotionFrame(child, extra->slots[0], 0.5f, 0);
+    AppendMotionFrame(child, extra->slots[4], 0.8333333f, 0);
+    AppendMotionFrame(child, extra->slots[5], 0.6666667f, 0);
     SetActorExtraDataShortField0x28(child, -1);
     return actor;
 }

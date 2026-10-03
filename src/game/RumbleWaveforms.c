@@ -46,7 +46,7 @@ void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
         }
         result = 255.0f * (result * arg0->value);
     }
-    arg0->output = (s8) result;
+    arg0->output = (u8) result;
 }
 
  /* 0.0f */
@@ -93,7 +93,7 @@ void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
         arg0->output = 0;
         return;
     }
-    arg0->output = (s8) temp_f1;
+    arg0->output = (u8) temp_f1;
 }
 
  /* 0.0f */
@@ -138,7 +138,7 @@ void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0) {
             arg0->rateUp = ((f32 *) ((u8 *) arg0 + 0x1C))[arg0->direction];
         }
     }
-    arg0->output = (s8) arg0->rateUp;
+    arg0->output = (u8) arg0->rateUp;
 }
 
  /* 0.0f */
@@ -169,5 +169,5 @@ void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0) {
             arg0->value = 0.0f;
         }
     }
-    arg0->output = (s8) arg0->value;
+    arg0->output = (u8) arg0->value;
 }

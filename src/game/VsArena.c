@@ -392,7 +392,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 84.28% (fuzzy)
+ * @note Match: 84.62% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a
@@ -477,7 +477,6 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     s32 playerIndex;
     s32 slotIndex;
     s32 readyCount;
-    s32 remaining;
     u32 playerInput[5];
     u32 playerHeld[5];
     u32 anyHeld;
@@ -759,19 +758,10 @@ loop_316:
                 }
             }
             state->unk41 = 1;
-            remaining = state->joinedPlayerCount + 1;
-            slotIndex = 0;
-            if ((s32) state->joinedPlayerCount >= 0) {
-                for (;;) {
-                    if (state->playerPadSlot[slotIndex] < 5) {
-                        state->unk41 = 0;
-                        break;
-                    }
-                    slotIndex += 1;
-                    remaining -= 1;
-                    if (remaining == 0) {
-                        break;
-                    }
+            for (slotIndex = 0; slotIndex <= (s32) state->joinedPlayerCount; slotIndex++) {
+                if (state->playerPadSlot[slotIndex] < 5) {
+                    state->unk41 = 0;
+                    break;
                 }
             }
             state->menuInputLocked = (u8) ((anyHeld >> 0xA) & 1);

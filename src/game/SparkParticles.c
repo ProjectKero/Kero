@@ -245,7 +245,7 @@ s32 fn_8004F704(void *self, void *data) {
 /**
  * @note Address: 0x8004F73C
  * @note Size: 0xA8
- * @note Match: 89.36% (fuzzy)
+ * @note Match: 94.83% (fuzzy)
  *
  * NonMatching: same +0xA0 copy register/load-grouping tiebreak
  * documented in game/fn_8004F99C.c (retail keeps `other` in r4;
@@ -283,9 +283,7 @@ s32 fn_8004F73C(void *a, f32 b) {
 
     other = *(void **) (aB + 0xa0);
     if (other != NULL) {
-        *(s32 *) (aB + 0x88) = *(s32 *) (other + 0x38);
-        *(s32 *) (aB + 0x8c) = *(s32 *) (other + 0x3c);
-        *(s32 *) (aB + 0x90) = *(s32 *) (other + 0x40);
+        *(Vec *) (aB + 0x88) = ((Actor *) other)->pos;
     }
 
     *(f32 *) (aB + 0x74) = 2.0f * (3.1415927f * MTRandomFloat());
@@ -505,7 +503,7 @@ s32 fn_8004F950(void *unused, void *a, f32 t) {
 /**
  * @note Address: 0x8004F99C
  * @note Size: 0x6C
- * @note Match: 91.30% (fuzzy)
+ * @note Match: 99.81% (fuzzy)
  *
  * NonMatching: same MWCC independent-scalar-load scheduling tiebreak
  * (a->0x44 vs the pooled threshold constant) documented in game/
@@ -538,9 +536,7 @@ s32 fn_8004F99C(void *a, f32 b) {
 
     other = *(void **) (aB + 0xa0);
     if (other != NULL) {
-        *(s32 *) (aB + 0x88) = *(s32 *) (other + 0x38);
-        *(s32 *) (aB + 0x8c) = *(s32 *) (other + 0x3c);
-        *(s32 *) (aB + 0x90) = *(s32 *) (other + 0x40);
+        *(Vec *) (aB + 0x88) = ((Actor *) other)->pos;
     }
 
     *(f32 *) (aB + 0x78) = -*(f32 *) (aB + 0x78);
@@ -551,36 +547,24 @@ s32 fn_8004F99C(void *a, f32 b) {
 /**
  * @note Address: 0x8004FA08
  * @note Size: 0x58
- * @note Match: 88.64% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * If `g_levelData->0x2A0` (the same "maybe absent" pointer game/
- * fn_8004F678.c's own doc comment documents) is NULL, returns 0.
- * Otherwise, into that pointer's own +0x6c sub-object (a sibling of
- * game/fn_8004F6A4.c's own +0x74 sub-object, same outer struct):
- * copies `actor`'s own +0x38/+0x3c/+0x40 position fields into the
- * sub-object's own +0x88/+0x8c/+0x90 fields, stores fixed constants
- * into its own +0x44/+0x48 float fields, clears bit 0x4 of its own
- * +0x18 flags word, and returns 1. Was previously unclaimed; confirmed
- * 1 real caller (game/SwingAndYAxisMovementStates.c). Real struct/
- * field names beyond the confirmed g_levelData->0x2A0 outer offset
- * unconfirmed - kept as raw offsets.
+ * If `g_levelData->0x2A0` (the "maybe absent" pointer fn_8004F678
+ * documents) is set, copies `actor`'s position to +0x88 of its +0x6C
+ * sub-object, sets that object's +0x44 to 0.75f and +0x48 to 0.0f, clears
+ * bit 0x4 of its +0x18 flags and returns 1; otherwise returns 0. Called by
+ * SwingAndYAxisMovementStates.
  */
-s32 fn_8004FA08(void *actor) {
-    u8 *outer = *(void **) ((u8 *) g_levelData + 0x2A0);
+s32 fn_8004FA08(Actor *actor) {
+    u8 *outer = *(u8 **) ((u8 *) g_levelData + 0x2A0);
 
     if (outer != NULL) {
-        u8 *inner = *(void **) (outer + 0x6c);
-        u8 *a = (u8 *) actor;
-        f32 constA = 0.75f;
-        f32 constB = 0.0f;
+        u8 *inner = *(u8 **) (outer + 0x6C);
 
-        *(s32 *) (inner + 0x88) = *(s32 *) (a + 0x38);
-        *(s32 *) (inner + 0x8c) = *(s32 *) (a + 0x3c);
-        *(s32 *) (inner + 0x90) = *(s32 *) (a + 0x40);
-        *(f32 *) (inner + 0x44) = constA;
+        *(Vec *) (inner + 0x88) = actor->pos;
+        *(f32 *) (inner + 0x44) = 0.75f;
         *(u16 *) (inner + 0x18) &= ~0x4;
-        *(f32 *) (inner + 0x48) = constB;
-
+        *(f32 *) (inner + 0x48) = 0.0f;
         return 1;
     }
 

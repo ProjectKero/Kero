@@ -111,7 +111,7 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
  * look target to the point `blend` of the way from the target to the
  * partner.
  */
-void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, s32 keepView, f32 radius, f32 angle, f32 height, f32 lift, f32 blend) {
+void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radius, f32 angle, f32 height, f32 lift, f32 blend, s32 keepView) {
     AlignedMtx44 rot;
     Vec side;
     Vec axis;

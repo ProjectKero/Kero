@@ -24,12 +24,11 @@
 #include "game/UpdateChampionResultsBannerSequencer.h"
 #include "game/IsScaleRecordFinished.h"
 #include "game/SetScaleRecordType.h"
+#include "game/GetEndingStateByte.h"
 
 
-extern u8 lbl_80173040[0x1F0]; /* real declaration, game/sweep_data/sweep_data_8016F3C0.c */
 
 
-extern u8 lbl_80173230[0x150]; /* real neighbor .data object immediately after lbl_80173040 (game/sweep_data/sweep_data_8016F3C0.c) - this function's own per-rank s16 whole/fraction pair lives at this object's own +0x108, see this file's own top comment */
 
 
 extern void *lbl_801661D0[30]; /* game/ChampionDraw.c, 5 entries per language x 6 languages */
@@ -37,7 +36,6 @@ extern void *lbl_801661D0[30]; /* game/ChampionDraw.c, 5 entries per language x 
 
 
 
-extern CurveChannel lbl_8029BDA0;
 
 
 
@@ -58,10 +56,114 @@ extern CurveChannel lbl_8029BDA0;
 /* CONFLICT: '0.5f' has differing extern prototypes - in DrawScrollingNameBannerPair: 'extern f32 20.0f, 33.0f, 1e-07f, 0.5f;' vs in UpdateChampionResultsBannerSequencer: 'extern f32 0.5f;'. Resolve by hand (this project's convention: demote both to function-local scope). */
 
 
+
+TexturedRect lbl_80173040 = { 0, 165, 640, 405, 0, 0, 10240, 16384 };
+
+FloatUvRect lbl_80173050[18] = {
+    { 50.0f, 198.0f, 234.0f, 406.0f, { { 0x0F80, 0x2D00, 0x1B00, 0x3A00 } } },
+    { 386.0f, 221.0f, 618.0f, 405.0f, { { 0x2800, 0x2D00, 0x3680, 0x3880 } } },
+    { 386.0f, 221.0f, 618.0f, 405.0f, { { 0x2800, 0x2D00, 0x3680, 0x3880 } } },
+    { 403.0f, 181.0f, 563.0f, 405.0f, { { 0x2000, 0x1E00, 0x2A00, 0x2C00 } } },
+    { 403.0f, 181.0f, 563.0f, 405.0f, { { 0x2A00, 0x1E00, 0x3400, 0x2C00 } } },
+    { 399.0f, 166.0f, 615.0f, 406.0f, { { 0x0000, 0x0000, 0x0D80, 0x0F00 } } },
+    { 399.0f, 166.0f, 615.0f, 406.0f, { { 0x0D80, 0x0000, 0x1B00, 0x0F00 } } },
+    { 353.0f, 165.0f, 641.0f, 405.0f, { { 0x1B00, 0x0000, 0x2D00, 0x0F00 } } },
+    { 353.0f, 165.0f, 641.0f, 405.0f, { { 0x2D00, 0x0000, 0x3F00, 0x0F00 } } },
+    { 396.0f, 268.0f, 572.0f, 404.0f, { { 0x3400, 0x1E00, 0x3F00, 0x2680 } } },
+    { 383.0f, 188.0f, 631.0f, 404.0f, { { 0x0000, 0x2D00, 0x0F80, 0x3A80 } } },
+    { 3.6e+02f, 166.0f, 6.4e+02f, 406.0f, { { 0x1F00, 0x0F00, 0x3080, 0x1E00 } } },
+    { 3.6e+02f, 166.0f, 6.4e+02f, 406.0f, { { 0x0000, 0x1E00, 0x1180, 0x2D00 } } },
+    { 392.0f, 166.0f, 624.0f, 406.0f, { { 0x1180, 0x1E00, 0x2000, 0x2D00 } } },
+    { 392.0f, 166.0f, 624.0f, 406.0f, { { 0x3080, 0x0F00, 0x3F00, 0x1E00 } } },
+    { 3.8e+02f, 167.0f, 628.0f, 407.0f, { { 0x0000, 0x0F00, 0x0F80, 0x1E00 } } },
+    { 3.8e+02f, 167.0f, 628.0f, 407.0f, { { 0x0F80, 0x0F00, 0x1F00, 0x1E00 } } },
+    { 396.0f, 197.0f, 604.0f, 405.0f, { { 0x1B00, 0x2D00, 0x2800, 0x3A00 } } },
+};
+
+FloatUvRect lbl_80173200[2] = {
+    { 223.0f, 288.0f, 383.0f, 432.0f, { { 0x0000, 0x0000, 0x1400, 0x4000 } } },
+    { 223.0f, 288.0f, 383.0f, 432.0f, { { 0x1400, 0x0000, 0x2800, 0x4000 } } },
+};
+
+CurveKey lbl_80173230[6] = {
+    { { 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f }, 0, 0, 0.0f, 0.0f, 0.0f },
+    { { 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f }, 20, 0, 0.0f, 0.0f, 0.0f },
+    { { 2.0f, 2.0f, 1.0f, 0.0f, 0.0f, 0.0f }, 24, 0, 0.0f, 0.0f, 0.0f },
+    { { 0.8f, 0.8f, 1.0f, 0.0f, 0.0f, 0.0f }, 27, 0, 0.0f, 0.0f, 0.0f },
+    { { 1.1f, 1.1f, 1.0f, 0.0f, 0.0f, 0.0f }, 30, 0, 0.0f, 0.0f, 0.0f },
+    { { 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f }, 33, 0, 0.0f, 0.0f, 0.0f },
+};
+
+s16 lbl_80173338[18][2] = {
+    { 104, 36 },
+    { 490, 63 },
+    { 470, 36 },
+    { 446, 36 },
+    { 446, 45 },
+    { 438, 36 },
+    { 438, 45 },
+    { 500, 54 },
+    { 500, 63 },
+    { 488, 27 },
+    { 413, 81 },
+    { 438, 54 },
+    { 438, 63 },
+    { 434, 45 },
+    { 434, 54 },
+    { 464, 45 },
+    { 464, 54 },
+    { 428, 81 },
+};
+
+/* The banner's scale bounce. */
+CurveChannel lbl_8029BDA0 = { 6, 33, lbl_80173230 };
+
+/* Where DrawBoundTextureQuad draws the bound texture (the whole texture). */
+TexturedRect lbl_80173380 = { 64, 176, 576, 304, 0, 0, 16384, 16384 };
+
+/**
+ * @note Address: 0x800A0280
+ * @note Size: 0x1C
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns lbl_8029C170's own +1 byte field if non-NULL, else 0.
+ */
+s32 GetEndingStateByte(void) {
+    if (lbl_8029C170 != NULL) {
+        return *((u8 *) lbl_8029C170 + 1);
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x800A029C
+ * @note Size: 0x7C
+ * @note Match: 100% (fuzzy)
+ *
+ * Binds the texture ID stored 8 bytes into a nested struct at ctx+0x5EC, sets
+ * up 2 Tev stages (attrs 9 and 0xD, both comp-type 3), flushes the channel
+ * state, and draws a fixed quad (lbl_80173380) at depth 1. Only one direct
+ * `bl` caller found (0x8000C9C0), reached from a per-substate dispatch (a
+ * byte at ctx+0 compared against 8/9/... selecting between several draw
+ * paths) inside an unidentified larger function - `ctx`'s real type is
+ * unconfirmed, but InitEndingState (0x800A0044) sits immediately before
+ * this in the binary, suggesting an ending-screen context.
+ */
+void DrawBoundTextureQuad(void *ctx) {
+    void *sub = *(void **) ((u8 *) ctx + 0x5EC);
+
+    BindTextTexture(*(s32 *) ((u8 *) sub + 8));
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    FlushChannelState();
+    DrawQuad(&lbl_80173380, 1);
+}
+
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 69.27% (fuzzy)
+ * @note Match: 80.49% (fuzzy)
  *
  * Called from LevelStateUpdate.c's own `ctx[0] == 8` draw case. Per the
  * data-side investigation already recorded in game/sweep_data/
@@ -136,6 +238,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
     f32 ratio;
     u8 rank2;
     u8 rank1;
+    LevelTransitionParams *params;
 
     if (widget == NULL) {
         return;
@@ -146,7 +249,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
-    DrawQuad((TexturedRect *) lbl_80173040, 1);
+    DrawQuad(&lbl_80173040, 1);
 
     BindTextTexture(*(s32 *) (widget + 0x14));
     ClearVtxDesc(0);
@@ -159,33 +262,24 @@ void DrawScrollingNameBannerPair(void *ctx) {
      * quad blocks above, not at function entry) - kept live in a callee-
      * saved register (r25) for the rest of the function from this point
      * on, not read at the top before the null check. */
-    rank2 = g_levelTransitionParams.players[1].id;
+    params = &g_levelTransitionParams;
+    rank2 = params->players[1].id;
 
     progress = 30.0f * *(f32 *) (widget + 0x40);
     if (progress < 5.0f) {
         ratio = 1.0f - (progress / 5.0f);
-        DrawFloatUvRectQuadOffsetX((FloatUvRect *) (lbl_80173040 + 0x10 + (g_levelTransitionParams.players[0].id * 0x18)), 1.0f, -225.0f * ratio);
-        DrawFloatUvRectQuadOffsetX((FloatUvRect *) (lbl_80173040 + 0x10 + (rank2 * 0x18)), 1.0f, 225.0f * ratio);
+        DrawFloatUvRectQuadOffsetX(&lbl_80173050[params->players[0].id], 1.0f, -225.0f * ratio);
+        DrawFloatUvRectQuadOffsetX(&lbl_80173050[rank2], 1.0f, 225.0f * ratio);
     } else {
-        DrawFloatUvRectQuad((FloatUvRect *) (lbl_80173040 + 0x10) + g_levelTransitionParams.players[0].id, 1.0f);
-        DrawFloatUvRectQuad((FloatUvRect *) (lbl_80173040 + 0x10) + rank2, 1.0f);
+        DrawFloatUvRectQuad(&lbl_80173050[params->players[0].id], 1.0f);
+        DrawFloatUvRectQuad(&lbl_80173050[rank2], 1.0f);
     }
 
     progress = 30.0f * *(f32 *) (widget + 0x50);
     if (progress > 20.0f) {
-        /* real local 24-byte copy (4 floats + 2 more words, all 6 read
-         * unconditionally) - NOT written back to lbl_80173040, only ever
-         * used from this local buffer, matching retail's own sp40-sp54
-         * stack layout (confirmed via disasm: DrawFloatUvRectQuad below is always
-         * called with `&sp40`, never `&lbl_80173040`). */
-        u32 box[6];
+        /* A local copy, scaled about its center by the bounce. */
+        FloatUvRect box = lbl_80173200[0];
         BOOL skip = FALSE;
-        box[0] = *(u32 *) (lbl_80173040 + 0x1C0);
-        box[1] = *(u32 *) (lbl_80173040 + 0x1C4);
-        box[2] = *(u32 *) (lbl_80173040 + 0x1C8);
-        box[3] = *(u32 *) (lbl_80173040 + 0x1CC);
-        box[4] = *(u32 *) (lbl_80173040 + 0x1D0);
-        box[5] = *(u32 *) (lbl_80173040 + 0x1D4);
 
         if (progress < 33.0f) {
             f32 weights[2];
@@ -197,22 +291,22 @@ void DrawScrollingNameBannerPair(void *ctx) {
                  * control-flow bug in the first m2c-derived draft, fixed. */
                 skip = TRUE;
             } else {
-                f32 x0 = *(f32 *) &box[0];
-                f32 y0 = *(f32 *) &box[1];
-                f32 x1 = *(f32 *) &box[2];
-                f32 y1 = *(f32 *) &box[3];
+                f32 x0 = box.x0;
+                f32 y0 = box.y0;
+                f32 x1 = box.x1;
+                f32 y1 = box.y1;
                 f32 midX = 0.5f * (x0 + x1);
                 f32 midY = 0.5f * (y0 + y1);
-                *(f32 *) &box[0] = (weights[0] * (x0 - midX)) + midX;
-                *(f32 *) &box[2] = (weights[0] * (x1 - midX)) + midX;
-                *(f32 *) &box[1] = (weights[1] * (y0 - midY)) + midY;
-                *(f32 *) &box[3] = (weights[1] * (y1 - midY)) + midY;
+                box.x0 = (weights[0] * (x0 - midX)) + midX;
+                box.x1 = (weights[0] * (x1 - midX)) + midX;
+                box.y0 = (weights[1] * (y0 - midY)) + midY;
+                box.y1 = (weights[1] * (y1 - midY)) + midY;
             }
         }
         if (!skip) {
             BindTextTexture(*(s32 *) (widget + 0x20));
             FlushChannelState();
-            DrawFloatUvRectQuad((FloatUvRect *) box, 1.0f);
+            DrawFloatUvRectQuad(&box, 1.0f);
         }
     }
 
@@ -231,28 +325,28 @@ void DrawScrollingNameBannerPair(void *ctx) {
         s32 aHalf, bHalf, sum;
         s32 lang;
 
-        rank1 = g_levelTransitionParams.players[0].id;
+        rank1 = params->players[0].id;
         SetFontAtlas(0);
         BindTextRenderState();
         EvaluateCurveChannel(&lbl_8029BDA0, 6, weights, progress);
 
-        aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank1 * 4);
-        bHalf = *(s16 *) (lbl_80173230 + 0x10A + rank1 * 4);
+        aHalf = lbl_80173338[rank1][0];
+        bHalf = lbl_80173338[rank1][1];
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = 428.0f;
         lang = GetLanguage();
-        aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank1 * 4);
+        aHalf = lbl_80173338[rank1][0];
         DrawTextScaledAbout(pair, (char *) *(s32 *) ((u8 *) g_characterNameTable[lang] + rank1 * 4), -1,
                     1.2f * weights[0], (f32) aHalf, 418.0f, 18.0f);
 
-        aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank2 * 4);
-        bHalf = *(s16 *) (lbl_80173230 + 0x10A + rank2 * 4);
+        aHalf = lbl_80173338[rank2][0];
+        bHalf = lbl_80173338[rank2][1];
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = 428.0f;
         lang = GetLanguage();
-        aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank2 * 4);
+        aHalf = lbl_80173338[rank2][0];
         DrawTextScaledAbout(pair, (char *) *(s32 *) ((u8 *) g_characterNameTable[lang] + rank2 * 4), -1,
                     1.2f * weights[0], (f32) aHalf, 418.0f, 18.0f);
     }

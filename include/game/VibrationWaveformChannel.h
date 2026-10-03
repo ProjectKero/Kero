@@ -13,7 +13,7 @@ typedef struct VibrationWaveformChannel {
     VibrationWaveformFlags flags; /* +0x00 - active bit + reserved */
     u8 pad01;                     /* +0x01 */
     u8 direction;                 /* +0x02 - 0 = ramp up, 1 = ramp down */
-    s8 output;                    /* +0x03 - quantized from value */
+    u8 output;                    /* +0x03 - quantized from value */
     f32 level;                    /* +0x04 - channel's own level, decremented by dt */
     u8 pad08[8];                  /* +0x08 */
     f32 value;                    /* +0x10 - the ramped value */
@@ -22,5 +22,11 @@ typedef struct VibrationWaveformChannel {
     f32 bound;                    /* +0x1C - zero short-circuit bound */
     f32 max;                      /* +0x20 - ramp-up target */
 } VibrationWaveformChannel;
+
+/* The pad rumble table (g_padRumbleChannels): one channel per pad. */
+typedef struct PadRumbleTable {
+    s32 enabled;                          /* +0x00: the vibration option (SetIndirectWord); motors only start while set */
+    VibrationWaveformChannel channels[4]; /* +0x04 */
+} PadRumbleTable;
 
 #endif

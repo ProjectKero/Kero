@@ -430,7 +430,7 @@ void fn_8008EA04(register s32 a, register s32 b, register f32 c) {
  * (negated) and then the yaw about Y. Returns `actor`. Real struct names
  * past the offsets used here are unconfirmed - kept as raw offset casts.
  */
-Actor *InitActorCode3B(Actor *actor, f32 value, s16 yaw, s16 pitch) {
+Actor *InitActorCode3B(Actor *actor, f32 value, s32 yaw, s32 pitch) {
     Mtx44 yawMtx;
     Mtx44 pitchMtx;
     Mtx44 combined;

@@ -239,7 +239,7 @@ typedef struct Scene {
     Actor *field0x14;
     /* +0x18: head of a second `Actor *` list: DetachFlaggedSceneNodes
      * (game/Scene.c) moves flag-0x8 nodes here and flag-0x800 nodes onto
-     * field0x14. Read by ScanMaxActorHeight and FindSurfacesAboveAndBelow; zeroed by
+     * field0x14. Read by FindLowestNodeBottom and FindSurfacesAboveAndBelow; zeroed by
      * game/LoadStateScene.c at course load. */
     Actor *field0x18;
     /* +0x1C: pointer to a collision/ground-probe context object, DISTINCT

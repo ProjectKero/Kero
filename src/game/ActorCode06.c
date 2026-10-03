@@ -45,7 +45,7 @@
 #else
 #define ASM
 #endif
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/fn_80035498.h"
@@ -2058,9 +2058,9 @@ void fn_80035498(Actor *actor) {
         first->flags &= ~0x40;
         actor->flags |= 0x40;
         fn_8002F588(other);
-        AppendActorHistoryEntry(other, *(u16 *) (extra + 0x8C), 3, lbl_8029D0A4);
-        AppendActorHistoryEntry(other, *(u16 *) (extra + 0x8A), 3, lbl_8029D0A8);
-        AppendActorHistoryEntry(other, *(u16 *) (extra + 0x88), 3, lbl_8029D088);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x8C), lbl_8029D0A4, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x8A), lbl_8029D0A8, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x88), lbl_8029D088, 3);
         *(void **) (otherExtra + 0xC8) = fn_80036DFC;
         *(Actor **) (otherExtra + 0xCC) = actor;
         SetActorExtraDataShortField0x28(other, 1);
@@ -2091,9 +2091,9 @@ void fn_80035574(Actor *actor) {
         first->flags &= ~0x40;
         actor->flags |= 0x40;
         fn_8002F588(other);
-        AppendActorHistoryEntry(other, *(u16 *) (extra + 0x88), 3, lbl_8029D0A8);
-        AppendActorHistoryEntry(other, *(u16 *) (extra + 0x8A), 3, lbl_8029D0A4);
-        AppendActorHistoryEntry(other, *(u16 *) (extra + 0x8C), 3, lbl_8029D088);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x88), lbl_8029D0A8, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x8A), lbl_8029D0A4, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x8C), lbl_8029D088, 3);
         *(void **) (otherExtra + 0xC8) = fn_80036E50;
         *(Actor **) (otherExtra + 0xCC) = actor;
         SetActorExtraDataShortField0x28(other, 1);
@@ -2156,7 +2156,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * thinks code 6 is the ice stage's tornado gimmick (it picks the player up
  * and carries it); not confirmed yet.
  *
- * ResetWalkerForLaunch/AppendActorHistoryEntry/fn_8002F588/FindNearestNodeAndStoreResult/BindActorEventRecord/
+ * ResetWalkerForLaunch/AppendMotionFrame/fn_8002F588/FindNearestNodeAndStoreResult/BindActorEventRecord/
  * PlaySfxAtPositionB/SetActorExtraDataShortField0x28 are
  * likely animation/motion-blend and marker-callback helpers going by
  * their established call shapes elsewhere in the project; ResetWalkerForLaunch's
@@ -2282,10 +2282,10 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4, s32 *, 0x10) & 0xFFFFFFBF);
                 actor->flags = (s32) (actor->flags | 0x40);
                 fn_8002F588(temp_r31_2);
-                AppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 3, 0.2f);
-                AppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x74), 3, 0.1f);
-                AppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x72), 3, 0.2f);
-                AppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 3, 0.0f);
+                AppendMotionFrame(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 0.2f, 3);
+                AppendMotionFrame(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x74), 0.1f, 3);
+                AppendMotionFrame(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x72), 0.2f, 3);
+                AppendMotionFrame(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 0.0f, 3);
                 SetActorExtraDataShortField0x28((Actor *) temp_r31_2, 1);
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 2U;
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
@@ -2419,8 +2419,8 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
             M2C_FIELD(temp_r4_6, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_6, s32 *, 0x10) & 0xFFFFFFBF);
             actor->flags = (s32) (actor->flags | 0x40);
             fn_8002F588(temp_r28);
-            AppendActorHistoryEntry(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 3, (1.0f / 30.0f));
-            AppendActorHistoryEntry(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 3, 0.0f);
+            AppendMotionFrame(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), (1.0f / 30.0f), 3);
+            AppendMotionFrame(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 0.0f, 3);
             M2C_FIELD(temp_r31_4, void (**)(s32, Actor *), 0xC8) = fn_80036C98;
             M2C_FIELD(temp_r31_4, void **, 0xCC) = actor;
             SetActorExtraDataShortField0x28((Actor *) temp_r28, 1);
@@ -2909,14 +2909,14 @@ void fn_80036C98(s32 unused, Actor *actor) {
     first->flags &= ~0x40;
     actor->flags |= 0x40;
     fn_8002F588(second);
-    AppendActorHistoryEntry(second, *(u16 *) (extra + 0x8C), 3, lbl_8029D130);
-    AppendActorHistoryEntry(second, *(u16 *) (extra + 0x9E), 3, lbl_8029D0A4);
-    AppendActorHistoryEntry(second, *(u16 *) (extra + 0x9E), 3, lbl_8029D134);
-    AppendActorHistoryEntry(second, *(u16 *) (extra + 0xA0), 3, lbl_8029D0A4);
-    AppendActorHistoryEntry(second, *(u16 *) (extra + 0xA2), 3, lbl_8029D138);
-    AppendActorHistoryEntry(second, *(u16 *) (extra + 0xA0), 3, lbl_8029D13C);
-    AppendActorHistoryEntry(second, *(u16 *) (extra + 0xA0), 3, lbl_8029D09C);
-    AppendActorHistoryEntry(second, *(u16 *) (extra + 0x8C), 3, lbl_8029D088);
+    AppendMotionFrame(second, *(u16 *) (extra + 0x8C), lbl_8029D130, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0x9E), lbl_8029D0A4, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0x9E), lbl_8029D134, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), lbl_8029D0A4, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0xA2), lbl_8029D138, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), lbl_8029D13C, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), lbl_8029D09C, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0x8C), lbl_8029D088, 3);
     *(s32 *) (secondExtra + 0xC8) = 0;
     SetActorExtraDataShortField0x28(second, 1);
 }

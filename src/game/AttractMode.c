@@ -2138,7 +2138,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80097E0C
  * @note Size: 0x20C
- * @note Match: 91.28% (fuzzy)
+ * @note Match: 92.85% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `exit` - a near-verbatim
  * sibling of game/LevelStateExit.c's ExitLevelState, confirmed via
@@ -2235,9 +2235,9 @@ void ExitLevelStateAttractMode(void) {
              * inner loop re-reads PlayerRecord[0]'s own +0x16/+0x17/+0x7C
              * on every retry rather than advancing to the next player. */
             PlayerRecord *player0 = (PlayerRecord *) ctx;
-            s32 remaining;
+            s32 k;
 
-            for (remaining = ctx[0xC]; remaining > 0; remaining--) {
+            for (k = 0; k < (s32) ctx[0xC]; k++) {
                 if (player0->field0x16 == 0) {
                     rankOut[0xA8] = player0->field0x17;
                     *(s32 *) ((u8 *) timeOut + 0x98) = player0->field0x7C;

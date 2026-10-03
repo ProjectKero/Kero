@@ -347,7 +347,7 @@ u8 lbl_8016E4F0[32] = {
 /**
  * @note Address: 0x800943F0
  * @note Size: 0x1CC
- * @note Match: 94.42% (fuzzy)
+ * @note Match: 96.20% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit` - confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_800901FC_text.s,
@@ -440,9 +440,9 @@ void ExitLevelStateStrokePlay(void) {
 
         for (count = 0; count < (s32) ctx[0xC]; count++) {
             PlayerRecord *player0 = (PlayerRecord *) ctx;
-            s32 remaining;
+            s32 k;
 
-            for (remaining = ctx[0xC]; remaining > 0; remaining--) {
+            for (k = 0; k < (s32) ctx[0xC]; k++) {
                 if (player0->field0x16 == 0) {
                     rankOut[0] = player0->field0x17;
                     *timeOut = player0->field0x7C;

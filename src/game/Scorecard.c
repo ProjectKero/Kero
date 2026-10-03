@@ -627,7 +627,7 @@ void ExitScorecardState(void) {
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 88.66% (fuzzy)
+ * @note Match: 95.96% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `game/ScorecardState.c`'s
@@ -815,25 +815,20 @@ void InitScorecardState(void) {
     ctx->holeCount = (u8) (*((u8 *) g_currentSaveSlot + 0x41) + 1);
 
     if (ctx->viewMode != 0) {
-        u8 *rec = (u8 *) &g_levelTransitionParams;
-        s32 p0Total = 0;
-        s32 p1Total = 0;
-
+        g_levelTransitionParams.players[0].score = g_levelTransitionParams.players[1].score = 0;
         for (i = 0; i < 4; i++) {
-            ctx->playerId[i] = *(s16 *) (rec + i * 0x24 + 4);
+            ctx->playerId[i] = g_levelTransitionParams.players[i].id;
             if (ctx->holeIcons[0][i] == 2) {
-                p0Total += 1;
+                g_levelTransitionParams.players[0].score++;
             }
             if (ctx->holeIcons[1][i] == 2) {
-                p1Total += 1;
+                g_levelTransitionParams.players[1].score++;
             }
         }
-        g_levelTransitionParams.players[0].score = p0Total;
-        g_levelTransitionParams.players[1].score = p1Total;
     } else {
         u8 used[4];
         s32 playerCount = g_levelTransitionParams.playerCount;
-        s32 prevBest = 0;
+        u32 prevBest = 0;
         s32 rank = 0;
         s32 pos;
 
@@ -852,8 +847,7 @@ void InitScorecardState(void) {
             u32 bestVal = 0;
             s32 p;
             u32 clamped;
-            s32 digitCount;
-            u8 *digits;
+            u32 digitCount;
 
             for (p = 0; p < playerCount; p++) {
                 if (!used[p]) {
@@ -867,24 +861,23 @@ void InitScorecardState(void) {
             }
             used[bestIdx] = 1;
 
-            ctx->playerId[pos] = *(s16 *) ((u8 *) &g_levelTransitionParams + bestIdx * 0x24 + 4);
-            if (prevBest != (s32) bestVal) {
+            ctx->playerId[pos] = g_levelTransitionParams.players[bestIdx].id;
+            if (prevBest != bestVal) {
                 rank = pos;
             }
             ctx->rank[pos] = (u8) rank;
-            prevBest = (s32) bestVal;
+            prevBest = bestVal;
 
             clamped = bestVal > 99999 ? 99999 : bestVal;
-            digits = ctx->digits[pos];
             digitCount = 0;
             while (clamped != 0) {
-                digits[digitCount] = (u8) (clamped % 10);
+                ctx->digits[pos][digitCount] = (u8) (clamped % 10);
                 clamped /= 10;
                 digitCount += 1;
             }
             if (digitCount == 0) {
-                digits[0] = 0;
-                digitCount = 1;
+                ctx->digits[pos][0] = 0;
+                digitCount++;
             }
             ctx->digitCount[pos] = (u8) digitCount;
             ctx->digitTotal = (u8) (ctx->digitTotal + digitCount);

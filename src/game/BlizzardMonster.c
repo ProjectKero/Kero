@@ -36,7 +36,7 @@
 #include "game/ActorType8ExtraData.h"
 #include "game/AllocActor.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
-#include "game/AppendActorHistoryEntry.h"
+#include "game/AppendMotionFrame.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/InitActorCode1C.h"
 #include "game/ReleaseActorPoolNode.h"
@@ -754,8 +754,8 @@ static inline void ShowActorCode1CShape(ActorCode1CPart *part, u16 oldShape, u16
     Actor *child = part->child;
 
     fn_8002F588(child);
-    AppendActorHistoryEntry(child, oldShape, 0, hold);
-    AppendActorHistoryEntry(child, shape, 0, 0.0f);
+    AppendMotionFrame(child, oldShape, hold, 0);
+    AppendMotionFrame(child, shape, 0.0f, 0);
     SetActorExtraDataShortField0x28(child, 1);
     part->shape = shape;
 }

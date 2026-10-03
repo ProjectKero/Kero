@@ -1988,7 +1988,7 @@ typedef struct VsSetupWizardPads {
 /**
  * @note Address: 0x800810F0
  * @note Size: 0xD8
- * @note Match: 84.44% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Builds the Vs setup wizard's player order at `wizard+0x3C`: the index of
  * every pad slot (`wizard+0`, 4 PadSlot pointers) with a controller
@@ -1997,10 +1997,10 @@ typedef struct VsSetupWizardPads {
  */
 void BuildVsPlayerOrder(void *wizard) {
     VsSetupWizardPads *w = (VsSetupWizardPads *) wizard;
-    s32 count = 0;
-    s8 i;
+    s32 i;
+    s32 count;
 
-    for (i = 0; i < 4; i++) {
+    for (i = count = 0; i < 4; i++) {
         if (w != NULL && *(s8 *) ((u8 *) w->pads[i] + 0x22) != PAD_ERR_NO_CONTROLLER) {
             w->playerOrder[count++] = i;
         }

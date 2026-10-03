@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/Scene.h"
-#include "game/ScanMaxActorHeight.h"
+#include "game/FindLowestNodeBottom.h"
 #include <string.h>
 #include "game/CopySceneSlotView.h"
 #include "game/HandOverSceneView.h"
@@ -85,45 +85,32 @@
 /**
  * @note Address: 0x800ABE0C
  * @note Size: 0x4C
- * @note Match: 88.95% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * First-time decompile of a previously fully-unclaimed gap. Walks the
- * linked list at `g_scene->field0x18` (each node's own +4 is
- * "next", terminated by NULL), taking the running max of each node's
- * own `+0x3C + +0x24` sum against a starting floor (`3.4028235e+38f`),
- * then folds in one more sample from `g_scene->poolNodeListHead`'s
- * own +0x24 field (see include/game/Scene.h). Real per-field
- * semantics (a Y-extent/height bound, going by the "sum with a local
- * offset, take the max" shape) not independently confirmed.
- *
- * Residual: an extra `cror eq,lt,eq` this compile emits before each of
- * the 2 `<=` branches that retail's own `ble` doesn't need, growing the
- * function by 8 bytes. No C-level rewrite of the 2 comparisons found
- * that removes it.
+ * The lowest bottom (pos.y + extentMin.y) of the actors on the
+ * `g_scene->field0x18` list and of the collision tree root
+ * (poolNodeListHead's extentMin.y, which has no position), starting from
+ * FLT_MAX. ProjectileSweep lowers the world's floor to it.
  */
-f32 ScanMaxActorHeight(void) {
-    void *node = g_scene->field0x18;
-    f32 maxVal = FLT_MAX;
-    void *treeRoot;
+f32 FindLowestNodeBottom(void) {
+    Actor *node = g_scene->field0x18;
+    f32 lowest = FLT_MAX;
+    Actor *root;
 
     while (node != NULL) {
-        f32 v = M2C_FIELD(node, f32 *, 0x3C) + M2C_FIELD(node, f32 *, 0x24);
+        f32 bottom = node->pos.y + node->extentMin.y;
 
-        if (maxVal <= v) {
-            maxVal = v;
+        if (lowest > bottom) {
+            lowest = bottom;
         }
-        node = M2C_FIELD(node, void **, 4);
+        node = node->next;
     }
 
-    treeRoot = g_scene->poolNodeListHead;
-    {
-        f32 v = M2C_FIELD(treeRoot, f32 *, 0x24);
-
-        if (maxVal <= v) {
-            maxVal = v;
-        }
+    root = g_scene->poolNodeListHead;
+    if (lowest > root->extentMin.y) {
+        lowest = root->extentMin.y;
     }
-    return maxVal;
+    return lowest;
 }
 
 /**
@@ -131,13 +118,10 @@ f32 ScanMaxActorHeight(void) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Copies one player slot's per-scene widget sub-struct
- * (`pool + slot*0x3A0 + 0x70`, the same 0x3A0-byte-stride, 4-slot layout
- * game/InitScene.c's own top comment establishes) from `srcSlot`
- * into `destSlot`.
+ * Copies scene view `srcSlot` over scene view `destSlot`.
  */
-void CopySceneSlotView(void *pool, s32 destSlot, s32 srcSlot) {
-    memcpy((u8 *) pool + destSlot * 0x3A0 + 0x70, (u8 *) pool + srcSlot * 0x3A0 + 0x70, 0x3A0);
+void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot) {
+    memcpy(&scene->views[destSlot], &scene->views[srcSlot], sizeof(SceneView));
 }
 
 /**
@@ -145,64 +129,42 @@ void CopySceneSlotView(void *pool, s32 destSlot, s32 srcSlot) {
  * @note Size: 0x84
  * @note Match: 100.00% (fuzzy)
  *
- * `a` is `g_scene` (a pool of the same 0x3A0-byte-stride, 4-slot
- * widget layout this file's own CopySceneSlotView uses). `a`'s
- * own +0xc field caches a "current widget" pointer; this function
- * conditionally refreshes it. If `a->0xc`'s own +0x2f2 halfword is
- * 0xFFFF, or that value doesn't match `(b->renderSlotBits & 0xF) << 6`
- * (a bit-rearrangement of `b`'s own `renderSlotBits` halfword,
- * re-derived directly from the real `rlwinm` bit-rotate/mask via
- * ground-truth disasm), does nothing (returns the CURRENT `a->0xc`
- * unchanged). Otherwise, if `d`
- * is nonzero, calls CopySceneViewCamera(a, a->0xc)
- * first; either way, refreshes `a->0xc` to `a + c*0x3A0 + 0x70` (the
- * `c`th slot's own widget sub-struct) and returns it. Was previously
- * unclaimed; sole real caller (game/ActorEventHandlerCluster_8002C040.c)
- * discards the return value - widened the pre-existing header's stale
- * `void` signature to `void*` since retail's own body always loads
- * a->0xc into r3 right before returning. Real struct/field names past
- * the confirmed Actor field unconfirmed - kept as raw offsets.
+ * If the active view belongs to `actor` (its remembered render slot is the
+ * actor's), hands it over to view `index`, copying the camera across first
+ * when `copyCamera` is set. Returns the active view either way.
  */
-void *HandOverSceneView(void *a, s32 b, s32 c, s32 d) {
-    u8 *aB = (u8 *) a;
-    u8 *cur = *(void **) (aB + 0xc);
-    Actor *actor = (Actor *) b;
+SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera) {
+    SceneView *cur = scene->activeView;
 
-    if (*(u16 *) (cur + 0x2f2) != 0xFFFF &&
-        *(u16 *) (cur + 0x2f2) == (u16) ((actor->renderSlotBits >> 6) & 0x3FF)) {
-        if (d != 0) {
-            CopySceneViewCamera((SceneView *) (aB + c * 0x3A0 + 0x70), (SceneView *) cur);
+    if (cur->field0x2F2 != 0xFFFF && cur->field0x2F2 == actor->renderSlot) {
+        if (copyCamera != 0) {
+            CopySceneViewCamera(&scene->views[index], cur);
         }
 
-        *(void **) (aB + 0xc) = aB + c * 0x3A0 + 0x70;
+        scene->activeView = &scene->views[index];
     }
 
-    return *(void **) (aB + 0xc);
+    return scene->activeView;
 }
 
 /**
  * @note Address: 0x800ABF1C
  * @note Size: 0x70
- * @note Match: 80.86% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Starts scene view `index` for the actor `owner`: the view remembers the
  * actor's render slot, takes a copy of the active view's camera (or, when
  * `copyCamera` is 0, drops the active song-bank sound listener) and becomes
- * the active view.
- *
- * NonMatching: retail keeps the view's byte offset (index * 0x3A0) in a saved
- * register and adds the scene base and 0x70 at each use.
+ * the active view, which it returns.
  */
-void StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera) {
-    SceneView *view = &scene->views[index];
-
-    view->field0x2F2 = owner->renderSlot;
+SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera) {
+    scene->views[index].field0x2F2 = owner->renderSlot;
     if (copyCamera != 0) {
-        CopySceneViewCamera(view, scene->activeView);
+        CopySceneViewCamera(&scene->views[index], scene->activeView);
     } else {
         ForwardToFn800CD028();
     }
-    scene->activeView = view;
+    return scene->activeView = &scene->views[index];
 }
 
 /**
