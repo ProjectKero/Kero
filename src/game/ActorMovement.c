@@ -430,6 +430,40 @@ s32 SnapActorToAttachPoints(Actor *host, Actor *actor) {
     return SnapToAttachPoints(host, actor);
 }
 
+/* Stroke play (level mode 3): puts scene view 2 behind the frog sinking into
+ * the hole - two units back along its approach - looking at it. */
+static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1) {
+    u8 *obj = (u8 *) arg1;
+    u8 *other = *(u8 **) (obj + 4);
+    Vec delta;
+    SceneView *fx;
+
+    if (other == NULL) {
+        ScaleAddVec(&delta, &arg1->unk60, 2.0f, &arg0->pos);
+    } else {
+        ComputeNormalizedXZDelta(&delta, (Vec *) (other + 0x38), &arg0->pos);
+        ScaleAddVec(&delta, &delta, 2.0f, &arg0->pos);
+    }
+
+    {
+        Scene *scene = g_scene;
+
+        CopySceneSlotView(scene, 2, 0);
+        fx = ActivateSceneView(scene, 2);
+    }
+    /* Real bug fixed via ground-truth disasm at 0x80016c50: retail
+     * passes (fx, arg0, ...) - r3 is ActivateSceneView's just-returned
+     * value (fx), NOT the original arg0, and r4 (arg0, still live
+     * in the callee-saved r30 from this function's own prologue)
+     * is a real 2nd `srcVec` pointer argument that was missing
+     * entirely - matches SetupVec3AddPairedSingle's real 5-arg header, used
+     * identically at every OTHER call site in the project. */
+    SetupVec3AddPairedSingle(fx, arg0, 0.0f, 0.4f, 0.0f);
+    SetVec3(&fx->camera.eye, delta.x, 0.8f + delta.y, delta.z);
+    SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, &arg0->pos, &g_unitAxes[1]);
+    fx->status = 4;
+}
+
 /**
  * @note Address: 0x80011418
  * @note Size: 0x84
@@ -1539,6 +1573,46 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
 
         return flags & 0x14;
     }
+}
+
+/* Turns `actor` a quarter of the way back toward upright when it leans
+ * more than five degrees off the world's up axis. */
+static void TiltTowardUpright(Actor *actor) {
+    f32 dot = DotVec(&g_unitAxes[1], &actor->rot[1]);
+
+    if (dot < 0.9961947f) {
+        Vec axis;
+
+        CrossVec(&g_unitAxes[1], &actor->rot[1], &axis);
+        NormalizeVec3(&axis);
+        if (axis.y > 1e-07f) {
+            Mtx44 rotMtx;
+            f32 angle = -GetReflectionAngle(dot) * 0.25f;
+
+            AxisAngleToMtx44(rotMtx, &axis, angle);
+            TransformAndNormalizeVectors(rotMtx, &actor->rot[0], &actor->rot[0], 3);
+        }
+    }
+}
+
+/* Stands `actor` upright: its up row becomes the world's up axis, and a
+ * forward row that was (nearly) vertical takes the old up row's place
+ * first, then the basis is made orthonormal again. */
+static void StandUpright(Actor *actor) {
+    f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
+
+    if (dot > 0.9f) {
+        actor->basisRow2.x = -actor->basisRow1.x;
+        actor->basisRow2.y = -actor->basisRow1.y;
+        actor->basisRow2.z = -actor->basisRow1.z;
+    } else if (dot < -0.9f) {
+        actor->basisRow2 = actor->basisRow1;
+    }
+    actor->basisRow1 = g_unitAxes[1];
+    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+    NormalizeVec3(&actor->rot[0]);
+    CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
+    NormalizeVec3(&actor->rot[2]);
 }
 
 /**
@@ -2918,34 +2992,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
         arg1->moveVelocity.z = 0.0f;
 
         if (*(s8 *) g_levelData == 3) {
-            u8 *other = *(u8 **) (obj + 4);
-            Vec delta;
-            SceneView *fx;
-
-            if (other == NULL) {
-                ScaleAddVec(&delta, &arg1->unk60, 2.0f, &arg0->pos);
-            } else {
-                ComputeNormalizedXZDelta(&delta, (Vec *) (other + 0x38), &arg0->pos);
-                ScaleAddVec(&delta, &delta, 2.0f, &arg0->pos);
-            }
-
-            {
-                Scene *scene = g_scene;
-
-                CopySceneSlotView(scene, 2, 0);
-                fx = ActivateSceneView(scene, 2);
-            }
-            /* Real bug fixed via ground-truth disasm at 0x80016c50: retail
-             * passes (fx, arg0, ...) - r3 is ActivateSceneView's just-returned
-             * value (fx), NOT the original arg0, and r4 (arg0, still live
-             * in the callee-saved r30 from this function's own prologue)
-             * is a real 2nd `srcVec` pointer argument that was missing
-             * entirely - matches SetupVec3AddPairedSingle's real 5-arg header, used
-             * identically at every OTHER call site in the project. */
-            SetupVec3AddPairedSingle(fx, arg0, 0.0f, 0.4f, 0.0f);
-            SetVec3(&fx->camera.eye, delta.x, 0.8f + delta.y, delta.z);
-            SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, &arg0->pos, &g_unitAxes[1]);
-            fx->status = 4;
+            StartHoleCompletionCamera(arg0, arg1);
         }
     }
 
@@ -3747,23 +3794,9 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
                 AddVec(&point, &arg1->probeOffset, (Vec *) candidate);
 
                 if (TestVerticalProbeVsActor(found, arg0, &point.x, &out.x, 1.0f) != 0) {
-                    f32 dot;
-
                     arg1->supportNode = (Actor *) found;
                     arg1->contact = NULL;
-                    dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-                    if (dot > 0.9f) {
-                        arg0->basisRow2.x = -arg0->basisRow1.x;
-                        arg0->basisRow2.y = -arg0->basisRow1.y;
-                        arg0->basisRow2.z = -arg0->basisRow1.z;
-                    } else if (dot < -0.9f) {
-                        arg0->basisRow2 = arg0->basisRow1;
-                    }
-                    arg0->basisRow1 = g_unitAxes[1];
-                    CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                    NormalizeVec3(&arg0->rot[0]);
-                    CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                    NormalizeVec3(&arg0->rot[2]);
+                    StandUpright(arg0);
                     FireActorMovementEvent(arg0, 0xE);
                 }
             }
@@ -4484,19 +4517,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
     }
 
     if (noRotate) {
-        f32 dot = DotVec(&g_unitAxes[1], &arg0->rot[1]);
-        if (dot < 0.9961947f) {
-            Vec axis;
-
-            CrossVec(&g_unitAxes[1], &arg0->rot[1], &axis);
-            NormalizeVec3(&axis);
-            if (axis.y > 1e-07f) {
-                Mtx44 rotMtx;
-                f32 angle = -GetReflectionAngle(dot) * 0.25f;
-                AxisAngleToMtx44(rotMtx, &axis, angle);
-                TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
-            }
-        }
+        TiltTowardUpright(arg0);
     }
 
     EnsureProbeOffset(arg0, arg1);
@@ -4731,21 +4752,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 }
             }
 
-            {
-                f32 rowDot = DotVec(&g_unitAxes[1], &arg0->rot[1]);
-                if (rowDot < 0.9961947f) {
-                    Vec axis;
-
-                    CrossVec(&g_unitAxes[1], &arg0->rot[1], &axis);
-                    NormalizeVec3(&axis);
-                    if (axis.y > 1e-07f) {
-                        Mtx44 rotMtx;
-                        f32 angle = -GetReflectionAngle(rowDot) * 0.25f;
-                        AxisAngleToMtx44(rotMtx, &axis, angle);
-                        TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
-                    }
-                }
-            }
+            TiltTowardUpright(arg0);
 
             EnsureProbeOffset(arg0, arg1);
 
@@ -5130,19 +5137,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 }
 
                 if (noRotate) {
-                    f32 rowDot = DotVec(&g_unitAxes[1], &arg0->rot[1]);
-                    if (rowDot < 0.9961947f) {
-                        Vec axis;
-
-                        CrossVec(&g_unitAxes[1], &arg0->rot[1], &axis);
-                        NormalizeVec3(&axis);
-                        if (axis.y > 1e-07f) {
-                            Mtx44 rotMtx;
-                            f32 angle = -GetReflectionAngle(rowDot) * 0.25f;
-                            AxisAngleToMtx44(rotMtx, &axis, angle);
-                            TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
-                        }
-                    }
+                    TiltTowardUpright(arg0);
                 }
             }
 
@@ -7685,8 +7680,8 @@ void StartJumpToward(Actor *actor, Actor *target) {
         if (flat > 1e-07f) {
             part->angle = -Atan2Poly(vy, flat);
         } else {
-            flat = 0.017455066f * vy;
             part->angle = -1.553343f;
+            flat = 0.017455066f * vy;
         }
         part->speed = FastSqrt(vy * vy + flat * flat);
         if (part->speed < 1e-07f) {
@@ -7720,14 +7715,12 @@ void StartJumpToward(Actor *actor, Actor *target) {
 void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     RenderSlotExtraData *extra = actor->extraData;
     AlignedMtx44 rot;
-    f32 turn;
 
     extra->poseRepeats = 0;
     extra->unk45 = 0;
     extra->sweep = sweep;
     extra->unkEC = actor->pos;
-    turn = 45.0f * (MTRandomFloat() - 0.5f);
-    RotYToMtx44(rot.m, 3.1415927f * turn / 180.0f);
+    RotYToMtx44(rot.m, 3.1415927f * (45.0f * (MTRandomFloat() - 0.5f)) / 180.0f);
     RotatePoint(&extra->unkF8, &sweep->anchor, rot.m);
     sweep->angle = -(0.17453294f * MTRandomFloat() + 1.2217306f);
     sweep->speed = CalcProjectileSpeed(1.5f + MTRandomFloat(), sweep->angle, extra->scale);
