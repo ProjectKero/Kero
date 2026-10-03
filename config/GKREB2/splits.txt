@@ -1833,7 +1833,33 @@ game/SaveSlotSelect.c:
 	.sdata2     start:0x8029EAF0 end:0x8029EB28
 
 game/sweep_data/sweep_data_8016F3C0.c:
-	.data       start:0x8016F3C0 end:0x801733B0
+	.data       start:0x8016F3C0 end:0x80173390
+
+game/ForwardActorResultFromGameStateSaveScreen.c:
+	.text       start:0x8009DB04 end:0x8009DBB0
+	.sdata2     start:0x8029EB28 end:0x8029EB38
+
+game/SaveScreen.c:
+	.text       start:0x8009DBB0 end:0x8009F950
+	.sdata2     start:0x8029EB38 end:0x8029EB68
+
+game/UpdateEndingState.c:
+	.text       start:0x8009F950 end:0x8009FC0C
+	.sdata2     start:0x8029EB68 end:0x8029EB78
+
+game/AdvanceEnding.c:
+	.text       start:0x8009FC0C end:0x800A0004
+
+game/EndingState.c:
+	.text       start:0x800A0004 end:0x800A0280
+
+game/GetEndingStateByte.c:
+	.text       start:0x800A0280 end:0x800A0318
+
+game/ChampionResultsBanner.c:
+	.text       start:0x800A0318 end:0x800A0B44
+	.data       start:0x80173390 end:0x801733B0
+	.sdata2     start:0x8029EC08 end:0x8029EC40
 
 game/sweep_data/sweep_data_801733B0.c:
 	.data       start:0x801733B0 end:0x80183BB8
@@ -1885,31 +1911,6 @@ game/sweep_data/sweep_data_8023B1C8.c:
 
 game/sweep_data/sweep_data_8024B138.c:
 	.data       start:0x8024B138 end:0x8024FCB8
-
-game/ForwardActorResultFromGameStateSaveScreen.c:
-	.text       start:0x8009DB04 end:0x8009DBB0
-	.sdata2     start:0x8029EB28 end:0x8029EB38
-
-game/SaveScreen.c:
-	.text       start:0x8009DBB0 end:0x8009F950
-	.sdata2     start:0x8029EB38 end:0x8029EB68
-
-game/UpdateEndingState.c:
-	.text       start:0x8009F950 end:0x8009FC0C
-	.sdata2     start:0x8029EB68 end:0x8029EB78
-
-game/AdvanceEnding.c:
-	.text       start:0x8009FC0C end:0x800A0004
-
-game/EndingState.c:
-	.text       start:0x800A0004 end:0x800A0280
-
-game/GetEndingStateByte.c:
-	.text       start:0x800A0280 end:0x800A0318
-
-game/ChampionResultsBanner.c:
-	.text       start:0x800A0318 end:0x800A0B44
-	.sdata2     start:0x8029EC08 end:0x8029EC40
 
 game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC

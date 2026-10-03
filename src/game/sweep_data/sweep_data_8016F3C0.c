@@ -65,7 +65,6 @@
 
 #pragma force_active on
 
-
 struct {
     u8 b1[6724];
     struct {
@@ -335,24 +334,4 @@ u8 lbl_80173230[0x150] = {
 
 u8 lbl_80173380[0x10] = {
     0x00,0x40,0x00,0xB0,0x02,0x40,0x01,0x30,0x00,0x00,0x00,0x00,0x40,0x00,0x40,0x00,
-};
-
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-} jumptable_80173390 = {
-    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x44),
-    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x11C),
-    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x16C),
-    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x1A0),
-    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x1CC),
-    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x1F0),
-    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x22C),
-    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x258)
 };
