@@ -1493,7 +1493,7 @@ void RecordPlayerTurn(void) {
  * corner of the screen once `ctx->0x2F4` has reached 0.1. It places the actor
  * in camera space, highlights its rect in the full viewport, then draws the
  * actor through a 96x96 corner viewport and restores the full one. The
- * champion mode's level draw has the same block inline.
+ * champion mode's level draw (UpdateLevelState) calls it, inlined.
  */
 void DrawCameraTargetBillboard(void *ctx_, Scene *scene) {
     u8 *ctx = (u8 *) ctx_;
@@ -4601,7 +4601,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 85.88% (fuzzy)
+ * @note Match: 88.62% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in
@@ -5007,74 +5007,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 DrawChampionAimRibbon(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
             }
 
-            {
-                void *cameraTarget = g_actorTable[7];
-
-                if (cameraTarget != NULL && *(f32 *) (ctx + 0x2F4) >= 0.1f) {
-                    /* savedViewport/billboardViewport are real 6-float rects
-                     * {x, y, width, height, nearZ, farZ} - the same field
-                     * order GetViewportRect/SetViewportRect
-                     * themselves use (confirmed in game/RenderEngine.c: they
-                     * mirror a RenderState's own viewportX/Y/Width/Height/
-                     * Near/Far fields 1:1 and pass them straight through to
-                     * GXSetViewport in that same order).
-                     *
-                     * cameraMtx/invCameraMtx are NOT rects, despite an
-                     * earlier pass here assuming the whole cluster was
-                     * rect-shaped: the real retail `bl` at this exact call
-                     * site (confirmed directly against orig/GKREB2's DOL
-                     * bytes, independent of any symbol name) targets
-                     * 0x8014257C - the SAME address as the already-landed,
-                     * byte-identical (TRUE 100%) Mtx44 affine-invert in
-                     * game/AxisAngleToMtx44.c. This is genuinely the same
-                     * function, not a name collision - that file's "sole
-                     * real caller" note was simply incomplete. Two more
-                     * facts confirm it: the stack gap between GetChannelMtx's
-                     * output buffer and this call's dst buffer is exactly
-                     * 0x40 bytes (sizeof(Mtx44), not a 6-float/0x18-byte
-                     * rect), and the very next call (TransformPoint, see
-                     * that file's own comment - this file's stale 5-arg
-                     * extern for the same symbol was never independently
-                     * re-verified until now) reads this dst buffer as its
-                     * `mtx` argument. So: GetChannelMtx writes some kind of
-                     * camera Mtx44 (mode 1, itself still unnamed/unclaimed),
-                     * InverseAffineMtx44 inverts it, and TransformPoint uses the
-                     * inverse to move cameraOffset into camera space. */
-                    ViewportRect savedViewport;      /* full-screen viewport, saved here and restored at the end */
-                    Mtx44 cameraMtx;            /* GetChannelMtx's raw output camera matrix */
-                    Mtx44 invCameraMtx;         /* cameraMtx after InverseAffineMtx44's affine invert */
-                    f32 cameraOffset[3];        /* billboard position offset applied to cameraTarget's +0x38/+0x3C/+0x40 (x/y/z) */
-                    ViewportRect billboardViewport;   /* a small corner sub-viewport for the billboard, reusing savedViewport's own near/far */
-                    void *actorObj;
-
-                    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-                    GetViewportRect(&savedViewport);
-                    GetChannelMtx(1, cameraMtx);
-                    InverseAffineMtx44(invCameraMtx, cameraMtx);
-
-                    cameraOffset[0] = 0.0f;
-                    cameraOffset[1] = -0.5f;
-                    cameraOffset[2] = 8.0f;
-                    TransformPoint(cameraOffset, cameraOffset, invCameraMtx);
-                    *(f32 *) ((u8 *) cameraTarget + 0x38) = cameraOffset[0];
-                    *(f32 *) ((u8 *) cameraTarget + 0x3C) = cameraOffset[1];
-                    *(f32 *) ((u8 *) cameraTarget + 0x40) = cameraOffset[2];
-
-                    billboardViewport = savedViewport;
-                    billboardViewport.x = 524.0f;
-                    billboardViewport.y = 0.0f;
-                    billboardViewport.width = 96.0f;
-                    billboardViewport.height = 96.0f;
-
-                    actorObj = g_scene->activeView;
-                    DrawDebugHighlightRect(&savedViewport, actorObj, billboardViewport.x, billboardViewport.y,
-                        billboardViewport.x + billboardViewport.width, billboardViewport.y + billboardViewport.height,
-                        *(f32 *) ((u8 *) actorObj + 0x16C));
-                    SetViewportRect(&billboardViewport, 0);
-                    DrawShapeNodeUnculled(g_scene->activeView, cameraTarget, g_scene->shapeTable, NULL);
-                    SetViewportRect(&savedViewport, 0);
-                }
-            }
+            DrawCameraTargetBillboard(ctx, g_scene);
 
             SetTextRenderState();
             DrawChampionOverlay(ctx);
