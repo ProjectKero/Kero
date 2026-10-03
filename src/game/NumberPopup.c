@@ -28,11 +28,42 @@
 
 
 /* The glyph atlas the popup's digits, plus and minus come from. */
-extern TexturedRect lbl_8016A728[0xC];
 
 /* Places glyph `glyph` in `column` of the popup at `cursor` (the left edge
  * of its quad), colours it opaque white and grows the popup's bounds to
  * take it in. */
+/* TexturedRect[0xC]: RE-DERIVED after a fresh accessor search (the original
+ * "no accessor found" verdict above this comment was wrong - a narrower
+ * tools/elfutil.py find_address_taken_refs window missed it; a full-window
+ * re-run finds a real hit at fn_80052168, disasm 0x80052408-0x80052428).
+ * Two independent pieces of evidence:
+ *   1. Byte pattern: every one of the 12 records reads as s16 octets
+ *      {x0=0,y0=0,x1=64,y1=72, u0,v0,u1,v1} - x0/y0/x1/y1 are IDENTICAL
+ *      across all 12 records (a fixed 64x72 cell) while u/v step through
+ *      {0,4096,8192,12288,16384} x {0,5266,10532,15798} - textbook 4-column
+ *      sprite-atlas UV grid, exactly the shape already established for
+ *      every other TexturedRect table in this file.
+ *   2. Disasm confirms it: fn_80052168 materializes this object's address
+ *      into r29 (`lis r3,.. / addi r29,r3,..` at 0x800523EC/0x80052400),
+ *      then indexes it with `r22 = r29 + (byte<<4)` (0x10-byte stride) at
+ *      0x80052428, and reads `lha r0,8(r22)` / `lha r3,0xa(r22)` at
+ *      0x8005259c - s16 loads at offsets 8/0xa, exactly TexturedRect's own
+ *      u0/v0 field offsets. */
+TexturedRect lbl_8016A728[0xC] = {
+    { 0, 0, 64, 72, 4096, 10532, 8192, 15798 },
+    { 0, 0, 64, 72, 0, 0, 4096, 5266 },
+    { 0, 0, 64, 72, 4096, 0, 8192, 5266 },
+    { 0, 0, 64, 72, 8192, 0, 12288, 5266 },
+    { 0, 0, 64, 72, 12288, 0, 16384, 5266 },
+    { 0, 0, 64, 72, 0, 5266, 4096, 10532 },
+    { 0, 0, 64, 72, 4096, 5266, 8192, 10532 },
+    { 0, 0, 64, 72, 8192, 5266, 12288, 10532 },
+    { 0, 0, 64, 72, 12288, 5266, 16384, 10532 },
+    { 0, 0, 64, 72, 0, 10532, 4096, 15798 },
+    { 0, 0, 64, 72, 12288, 10532, 16384, 15798 },
+    { 0, 0, 64, 72, 8192, 10532, 12288, 15798 },
+};
+
 static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *popup, FadeSequenceEntry *entry, s32 sizeKind, s32 column, s32 glyph, f32 cursor) {
     f32 width;
     f32 halfHeight;

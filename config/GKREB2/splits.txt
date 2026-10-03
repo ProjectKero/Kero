@@ -912,9 +912,6 @@ game/DrawFadingParticleItem.c:
 	.text       start:0x8004FA60 end:0x8004FC60
 	.data       start:0x8016A5F8 end:0x8016A728
 
-game/sweep_data/sweep_data_8016A728.c:
-	.data       start:0x8016A728 end:0x8016A7E8
-
 game/DrawRingStrip.c:
 	.text       start:0x8004FC60 end:0x8004FE78
 
@@ -974,6 +971,7 @@ game/QueueCallbackNodeDraw.c:
 
 game/NumberPopup.c:
 	.text       start:0x80052168 end:0x80052F14
+	.data       start:0x8016A728 end:0x8016A7E8
 	.sdata2     start:0x8029D960 end:0x8029D990
 
 game/ActorCode13.c:
