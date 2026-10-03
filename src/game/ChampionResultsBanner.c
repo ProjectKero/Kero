@@ -163,7 +163,7 @@ void DrawBoundTextureQuad(void *ctx) {
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 79.33% (fuzzy)
+ * @note Match: 80.49% (fuzzy)
  *
  * Called from LevelStateUpdate.c's own `ctx[0] == 8` draw case. Per the
  * data-side investigation already recorded in game/sweep_data/
@@ -238,6 +238,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
     f32 ratio;
     u8 rank2;
     u8 rank1;
+    LevelTransitionParams *params;
 
     if (widget == NULL) {
         return;
@@ -261,15 +262,16 @@ void DrawScrollingNameBannerPair(void *ctx) {
      * quad blocks above, not at function entry) - kept live in a callee-
      * saved register (r25) for the rest of the function from this point
      * on, not read at the top before the null check. */
-    rank2 = g_levelTransitionParams.players[1].id;
+    params = &g_levelTransitionParams;
+    rank2 = params->players[1].id;
 
     progress = 30.0f * *(f32 *) (widget + 0x40);
     if (progress < 5.0f) {
         ratio = 1.0f - (progress / 5.0f);
-        DrawFloatUvRectQuadOffsetX(&lbl_80173050[g_levelTransitionParams.players[0].id], 1.0f, -225.0f * ratio);
+        DrawFloatUvRectQuadOffsetX(&lbl_80173050[params->players[0].id], 1.0f, -225.0f * ratio);
         DrawFloatUvRectQuadOffsetX(&lbl_80173050[rank2], 1.0f, 225.0f * ratio);
     } else {
-        DrawFloatUvRectQuad(&lbl_80173050[g_levelTransitionParams.players[0].id], 1.0f);
+        DrawFloatUvRectQuad(&lbl_80173050[params->players[0].id], 1.0f);
         DrawFloatUvRectQuad(&lbl_80173050[rank2], 1.0f);
     }
 
@@ -323,7 +325,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
         s32 aHalf, bHalf, sum;
         s32 lang;
 
-        rank1 = g_levelTransitionParams.players[0].id;
+        rank1 = params->players[0].id;
         SetFontAtlas(0);
         BindTextRenderState();
         EvaluateCurveChannel(&lbl_8029BDA0, 6, weights, progress);
