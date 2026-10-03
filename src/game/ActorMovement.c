@@ -5132,7 +5132,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 93.83% (fuzzy)
+ * @note Match: 94.22% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -5480,32 +5480,35 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
             {
                 u8 *hitNode = NULL;
                 f32 vecB[3];
-                u8 st[0x30];
+                Actor *hit;
+                Vec sweepEnd;
+                Vec sweepStart;
+                Vec pushEnd;
 
-                AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-                AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                vecB[0] = *(f32 *) (st + 0x1c);
-                vecB[1] = *(f32 *) (st + 0x20);
-                vecB[2] = *(f32 *) (st + 0x24);
+                AddVec(&sweepEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                AddVec(&sweepStart, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                vecB[0] = sweepStart.x;
+                vecB[1] = sweepStart.y;
+                vecB[2] = sweepStart.z;
 
-                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), arg1->modelScale) != 0) {
-                    u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
+                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                    u8 kind = hit->type;
 
                     switch (kind) {
                     case 12: {
-                        s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
-                        u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
+                        s32 r = DispatchActorHit(hit, self, self + 0x38);
+                        u8 sub = hit->subtype;
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = *(u8 **) (st + 0x8);
+                            hitNode = (u8 *) hit;
                         }
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
-                        hitNode = *(u8 **) (st + 0x8);
+                        fn_8003E3D4(hit, self, self + 0x38);
+                        hitNode = (u8 *) hit;
                         break;
                     default:
-                        hitNode = *(u8 **) (st + 0x8);
+                        hitNode = (u8 *) hit;
                         break;
                     }
                 }
@@ -5523,12 +5526,12 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
                         EnsureProbeOffset((Actor *) arg0, obj);
 
-                        AddVec((Vec *) (st + 0x28), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                        AddVec(&pushEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                         {
                             Vec vecC;
                             AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                            if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, (Vec *) (st + 0x28), arg1->modelScale) != 0) {
-                                SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x28), (Vec *) (obj + 0x104));
+                            if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
+                                SubVec((Vec *) (self + 0x38), &pushEnd, (Vec *) (obj + 0x104));
                             }
                         }
 
