@@ -1424,9 +1424,6 @@ game/TickScorecardState.c:
 	.text       start:0x80075838 end:0x80075F70
 	.data       start:0x8016CCD0 end:0x8016CCF0
 
-game/sweep_data/sweep_data_8016CCF0.c:
-	.data       start:0x8016CCF0 end:0x8016CD18
-
 game/ScorecardState.c:
 	.text       start:0x80075F70 end:0x80075FB0
 
@@ -1444,6 +1441,7 @@ game/sweep/sweep_80076B48.c:
 
 game/UpdateGadgetHandoffState.c:
 	.text       start:0x80076B50 end:0x8007764C
+	.data       start:0x8016CCF0 end:0x8016CD18
 
 game/AppendPairedTimedEventCluster_8007764C.c:
 	.text       start:0x8007764C end:0x800776AC
