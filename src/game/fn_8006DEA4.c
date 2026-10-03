@@ -47,7 +47,7 @@ TexturedRect lbl_8016C348[0x3] = {
  * quads from the 3-entry `lbl_8016C348` TexturedRect table (index 0 always,
  * index 2 repeated up to 3 more times, then index 1 once more) via
  * `DrawQuadAtPoints` - the quad count is
- * `5 - g_levelTickState.used`, i.e. more of `g_levelTickState`'s own state means
+ * `5 - g_levelTickState.remaining`, i.e. more of `g_levelTickState`'s own state means
  * FEWER quads drawn. Real semantic of `g_levelTickState`/what this HUD element
  * represents (a streak/combo meter is the leading guess, given the sibling
  * `GetLevelTickDelta`'s own "clamped distance between 2 s32 fields" reading of
@@ -92,7 +92,7 @@ void fn_8006DEA4(void) {
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0U);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0U);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0U);
-        quadCount = 5 - state->used;
+        quadCount = 5 - state->remaining;
         SetTevPresetB(1);
 
         DrawQuadAtPoints(&lbl_8016C348[0], 1, 0x248, 0xC8, 0x248, 0x150, 0x208, 0xC8, 0x208, 0x150);
