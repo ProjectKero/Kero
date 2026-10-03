@@ -21,8 +21,8 @@ a string stands for never change.
 
 Every Shift-JIS string also needs its text in a UTF-8 comment (the files
 themselves are UTF-8; Japanese only ever appears in comments). One that has
-no comment carrying its text within a couple of lines gets ` /* text */`
-after it.
+no comment with the same text (ignoring spacing, quotes and written \r/\n)
+up to five lines above or on its own line gets ` /* text */` after it.
 
 --check lists the strings that would change and exits 1 if there are any.
 Without FILES it covers src/ and include/.
@@ -132,6 +132,11 @@ def is_sjis(data):
     return kana * 2 >= len(wide)
 
 
+def norm_comment(t):
+    t = t.replace('\\r', '').replace('\\n', '').replace('"', '')
+    return re.sub(r'\s+', '', t)
+
+
 def trail_left_plain(toks):
     i = 0
     while i < len(toks):
@@ -179,10 +184,16 @@ def main():
             # the text, as UTF-8 held in this latin-1 view of the file
             text = data.split(b'\0')[0].decode('cp932').replace('\r', ' ').replace('\n', ' ').replace('*/', '* /').strip()
             text_l1 = text.encode('utf-8').decode('latin-1')
-            line_start = s.rfind('\n', 0, s.rfind('\n', 0, m.start()) - 1)
+            # an existing comment with the same text (ignoring spacing, quotes
+            # and written \r/\n) up to five lines above or on the same line
+            start = m.start()
+            for _ in range(5):
+                start = s.rfind('\n', 0, start - 1) if start > 0 else 0
             line_end = s.find('\n', m.end())
-            near = s[max(line_start, 0):line_end if line_end >= 0 else len(s)]
-            if text_l1 not in near:
+            near = s[max(start, 0):line_end if line_end >= 0 else len(s)]
+            comments = [norm_comment(c.encode('latin-1').decode('utf-8', 'replace'))
+                        for c in re.findall(r'/\*(.*?)\*/', near, re.S)]
+            if norm_comment(text) not in comments:
                 out += ' /* %s */' % text_l1
             if out != run:
                 changed += 1
