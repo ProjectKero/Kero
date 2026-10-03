@@ -50,7 +50,7 @@
 #include "game/NormalizeVec3Into.h"
 #include "game/OctreeCollision.h"
 #include "game/RotatePoint.h"
-#include "game/ScanMaxActorHeight.h"
+#include "game/FindLowestNodeBottom.h"
 #include "game/SegmentHitsPlane.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/FindProjectileGroundHits.h"
@@ -1209,7 +1209,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
         }
     }
     world = g_scene->field0x1C;
-    floorHeight = ScanMaxActorHeight();
+    floorHeight = FindLowestNodeBottom();
     height = floorHeight;
     if (world->node.min.y > height) {
         world->node.min.y = height;
@@ -1383,7 +1383,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     accel.y = -9.81f * sweep->gravityScale;
     accel.z = side.z;
     world = g_scene->field0x1C;
-    floorHeight = ScanMaxActorHeight();
+    floorHeight = FindLowestNodeBottom();
     height = floorHeight;
     if (world->node.min.y > height) {
         world->node.min.y = height;

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/Scene.h"
-#include "game/ScanMaxActorHeight.h"
+#include "game/FindLowestNodeBottom.h"
 #include <string.h>
 #include "game/CopySceneSlotView.h"
 #include "game/HandOverSceneView.h"
@@ -85,45 +85,32 @@
 /**
  * @note Address: 0x800ABE0C
  * @note Size: 0x4C
- * @note Match: 88.95% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * First-time decompile of a previously fully-unclaimed gap. Walks the
- * linked list at `g_scene->field0x18` (each node's own +4 is
- * "next", terminated by NULL), taking the running max of each node's
- * own `+0x3C + +0x24` sum against a starting floor (`3.4028235e+38f`),
- * then folds in one more sample from `g_scene->poolNodeListHead`'s
- * own +0x24 field (see include/game/Scene.h). Real per-field
- * semantics (a Y-extent/height bound, going by the "sum with a local
- * offset, take the max" shape) not independently confirmed.
- *
- * Residual: an extra `cror eq,lt,eq` this compile emits before each of
- * the 2 `<=` branches that retail's own `ble` doesn't need, growing the
- * function by 8 bytes. No C-level rewrite of the 2 comparisons found
- * that removes it.
+ * The lowest bottom (pos.y + extentMin.y) of the actors on the
+ * `g_scene->field0x18` list and of the collision tree root
+ * (poolNodeListHead's extentMin.y, which has no position), starting from
+ * FLT_MAX. ProjectileSweep lowers the world's floor to it.
  */
-f32 ScanMaxActorHeight(void) {
-    void *node = g_scene->field0x18;
-    f32 maxVal = FLT_MAX;
-    void *treeRoot;
+f32 FindLowestNodeBottom(void) {
+    Actor *node = g_scene->field0x18;
+    f32 lowest = FLT_MAX;
+    Actor *root;
 
     while (node != NULL) {
-        f32 v = M2C_FIELD(node, f32 *, 0x3C) + M2C_FIELD(node, f32 *, 0x24);
+        f32 bottom = node->pos.y + node->extentMin.y;
 
-        if (maxVal <= v) {
-            maxVal = v;
+        if (lowest > bottom) {
+            lowest = bottom;
         }
-        node = M2C_FIELD(node, void **, 4);
+        node = node->next;
     }
 
-    treeRoot = g_scene->poolNodeListHead;
-    {
-        f32 v = M2C_FIELD(treeRoot, f32 *, 0x24);
-
-        if (maxVal <= v) {
-            maxVal = v;
-        }
+    root = g_scene->poolNodeListHead;
+    if (lowest > root->extentMin.y) {
+        lowest = root->extentMin.y;
     }
-    return maxVal;
+    return lowest;
 }
 
 /**
