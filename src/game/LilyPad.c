@@ -717,12 +717,12 @@ void LaunchFromLilyPad(Scene *scene, Actor *actor, LilyPadState *state) {
     inv = FastInvSqrt(dz * dz + dx * dx);
     dx = dx * inv;
     dz = dz * inv;
-    SinCosPoly(&sine, &cosine, (state->aimSpread / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
+    SinCosPoly(&sine, &cosine, (state->aimSpread / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000));
     part->anchor.x = dx * cosine - dz * sine;
     part->anchor.y = 0.0f;
     part->anchor.z = dz * cosine + dx * sine;
-    speedExtra = (state->speedSpread / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
-    angleRandom = (f32) ((MTRandom() & 0x7FFF) - 0x4000);
+    speedExtra = (state->speedSpread / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
+    angleRandom = (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
     ResetWalkerForLaunch(player, 0, state->launchSpeed + speedExtra, state->launchAngle + state->angleSpread / 16384.0f * angleRandom);
     state->launched = 0;
     switch ((s32) state->courseGroup) {

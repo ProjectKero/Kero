@@ -85,50 +85,11 @@
 #include "game/RenderSlotFlags.h"
 #include "game/InitActorCode06.h"
 
-extern const f32 lbl_8029D088;
-extern const f32 lbl_8029D0A4;
-extern const f32 lbl_8029D0A8;
-
-
-
-/* This TU's own literal-pool copies of shared constant VALUES (see
- * game/DrawChampionAimRibbon.c's own top comment for why retail keeps a
- * SEPARATE per-translation-unit .sdata2 slot per real MWCC literal-pooling
- * behavior even for an identically-valued constant declared elsewhere). */
-extern const f32 lbl_8029D08C; /* 1.0f */
-
-
-extern const f32 lbl_8029D09C;
-
-
-extern const f32 lbl_8029D128;
-
-
-extern const f32 lbl_8029D12C;
-
-
-extern const f32 lbl_8029D130;
-
-
-extern const f32 lbl_8029D134;
-
-
-extern const f32 lbl_8029D138;
-
-
-extern const f32 lbl_8029D13C;
-
-
-extern const f32 lbl_8029D088;
-
-
-extern const f32 lbl_8029D0B0;
-
-
-extern const f32 lbl_8029D110;
-
-
-extern const f32 lbl_8029D140;
+/* 0.0f and 1.0f head this unit's .sdata2 pool. They are named only
+ * because DrawParticleTexturedQuads is still a naked asm function that
+ * loads them by name. */
+const f32 kActorCode06Zero = 0.0f;
+const f32 kActorCode06One = 1.0f;
 
 /**
  * @note Address: 0x80032EF8
@@ -345,7 +306,7 @@ after_matrix_setup:
     li       r8, 0x0
     bl       SetVtxAttr
     bl       FlushChannelState
-    lfs      f31, lbl_8029D088(r0)
+    lfs      f31, kActorCode06Zero(r0)
     addi     r27, r31, 0x110
     addi     r29, r1, 0x100
     li       r28, 0x0
@@ -376,7 +337,7 @@ loop_top:
     lfs      f1, 0x1c(r1)
     lfs      f4, 0x8(r27)
     fadds    f2, f3, f1
-    lfs      f0, lbl_8029D088(r0)
+    lfs      f0, kActorCode06Zero(r0)
     fsubs    f1, f3, f1
     stfs     f0, 0x5c(r1)
     fmuls    f3, f4, f2
@@ -455,9 +416,9 @@ after_position:
     stb      r4, -0x8000(r6)
     stb      r3, -0x8000(r6)
     stb      r0, -0x8000(r6)
-    lfs      f0, lbl_8029D088(r0)
+    lfs      f0, kActorCode06Zero(r0)
     stfs     f0, -0x8000(r6)
-    lfs      f0, lbl_8029D088(r0)
+    lfs      f0, kActorCode06Zero(r0)
     stfs     f0, -0x8000(r6)
     lfs      f0, 0x30(r1)
     stfs     f0, -0x8000(r6)
@@ -469,9 +430,9 @@ after_position:
     stb      r4, -0x8000(r6)
     stb      r3, -0x8000(r6)
     stb      r0, -0x8000(r6)
-    lfs      f0, lbl_8029D08C(r0)
+    lfs      f0, kActorCode06One(r0)
     stfs     f0, -0x8000(r6)
-    lfs      f0, lbl_8029D088(r0)
+    lfs      f0, kActorCode06Zero(r0)
     stfs     f0, -0x8000(r6)
     lfs      f0, 0x3c(r1)
     stfs     f0, -0x8000(r6)
@@ -483,9 +444,9 @@ after_position:
     stb      r4, -0x8000(r6)
     stb      r3, -0x8000(r6)
     stb      r0, -0x8000(r6)
-    lfs      f0, lbl_8029D08C(r0)
+    lfs      f0, kActorCode06One(r0)
     stfs     f0, -0x8000(r6)
-    lfs      f0, lbl_8029D08C(r0)
+    lfs      f0, kActorCode06One(r0)
     stfs     f0, -0x8000(r6)
     lfs      f0, 0x48(r1)
     stfs     f0, -0x8000(r6)
@@ -497,9 +458,9 @@ after_position:
     stb      r4, -0x8000(r6)
     stb      r3, -0x8000(r6)
     stb      r0, -0x8000(r6)
-    lfs      f0, lbl_8029D088(r0)
+    lfs      f0, kActorCode06Zero(r0)
     stfs     f0, -0x8000(r6)
-    lfs      f0, lbl_8029D08C(r0)
+    lfs      f0, kActorCode06One(r0)
     stfs     f0, -0x8000(r6)
 
 loop_advance:
@@ -1103,9 +1064,9 @@ void AnimateActorCode06ToFirstPose(Actor *actor) {
         first->flags &= ~0x40;
         actor->flags |= 0x40;
         ResetMotionPlayback(other);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x8C), lbl_8029D0A4, 3);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x8A), lbl_8029D0A8, 3);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x88), lbl_8029D088, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x8C), 0.16666667f, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x8A), 0.33333334f, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x88), kActorCode06Zero, 3);
         *(void **) (otherExtra + 0xC8) = OnActorCode06FirstPoseReached;
         *(Actor **) (otherExtra + 0xCC) = actor;
         SetActorExtraDataShortField0x28(other, 1);
@@ -1136,9 +1097,9 @@ void AnimateActorCode06ToSecondPose(Actor *actor) {
         first->flags &= ~0x40;
         actor->flags |= 0x40;
         ResetMotionPlayback(other);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x88), lbl_8029D0A8, 3);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x8A), lbl_8029D0A4, 3);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x8C), lbl_8029D088, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x88), 0.33333334f, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x8A), 0.16666667f, 3);
+        AppendMotionFrame(other, *(u16 *) (extra + 0x8C), kActorCode06Zero, 3);
         *(void **) (otherExtra + 0xC8) = OnActorCode06SecondPoseReached;
         *(Actor **) (otherExtra + 0xCC) = actor;
         SetActorExtraDataShortField0x28(other, 1);
@@ -1611,15 +1572,15 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             if ((u8) body->unk03 != 0) {
                 temp_r3_7 = temp_r31_7->extraData;
                 temp_r29 = temp_r3_7->sweep;
-                SinCosPoly(&spC, &sp8, (body->unk14 / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
+                SinCosPoly(&spC, &sp8, (body->unk14 / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000));
                 temp_f3_6 = body->launchDirZ;
                 temp_f4_3 = body->launchDirX;
                 temp_r29->anchor.x = (f32) ((temp_f4_3 * sp8) - (temp_f3_6 * spC));
                 temp_r29->anchor.y = 0.0f;
                 temp_r29->anchor.z = (f32) ((temp_f3_6 * sp8) + (temp_f4_3 * spC));
-                temp_f1_9 = (f32) ((MTRandom() & 0x7FFF) - 0x4000);
+                temp_f1_9 = (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
                 var_f31 += (body->unk18 / 16384.0f) * temp_f1_9;
-                var_f30 += (body->unk1C / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
+                var_f30 += (body->unk1C / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
             }
             ResetWalkerForLaunch(temp_r31_7, 0, var_f31, var_f30);
             body->unk02 = 0U;
@@ -1943,9 +1904,9 @@ void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg) {
     extra = (u8 *) actor->extraData;
 
     player = g_levelData->player;
-    player->pos.y = lbl_8029D128 + actor->pos.y;
+    player->pos.y = 4.0f + actor->pos.y;
     extra[0x1C] = 0x10;
-    *(f32 *) (extra + 0x3C) = lbl_8029D12C;
+    *(f32 *) (extra + 0x3C) = 3.0f;
     BindActorEventRecord(g_scene->eventRecords, *(s32 *) (extra + 0xA8), actor, (void *) 0xD);
     first = *(Actor **) (extra + 0x80);
     second = *(Actor **) (extra + 0x84);
@@ -1953,14 +1914,14 @@ void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg) {
     first->flags &= ~0x40;
     actor->flags |= 0x40;
     ResetMotionPlayback(second);
-    AppendMotionFrame(second, *(u16 *) (extra + 0x8C), lbl_8029D130, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0x9E), lbl_8029D0A4, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0x9E), lbl_8029D134, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), lbl_8029D0A4, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0xA2), lbl_8029D138, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), lbl_8029D13C, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), lbl_8029D09C, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0x8C), lbl_8029D088, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0x8C), 2.8333333f, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0x9E), 0.16666667f, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0x9E), 0.06666667f, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), 0.16666667f, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0xA2), 0.13333334f, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), 0.23333333f, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), 0.4f, 3);
+    AppendMotionFrame(second, *(u16 *) (extra + 0x8C), kActorCode06Zero, 3);
     *(s32 *) (secondExtra + 0xC8) = 0;
     SetActorExtraDataShortField0x28(second, 1);
 }
@@ -2119,13 +2080,13 @@ Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param) {
     body->param = param;
     owner->unk1B_lo = 2;
     owner->param2 = body->frames[0][0];
-    body->pull = lbl_8029D088;
+    body->pull = kActorCode06Zero;
     body->unk03 = 0;
-    body->unk0C = lbl_8029D110;
-    body->unk10 = lbl_8029D0B0;
-    body->unk18 = lbl_8029D088;
-    body->unk14 = lbl_8029D088;
-    body->unk1C = lbl_8029D088;
-    body->unk5C = lbl_8029D140;
+    body->unk0C = 1.5f;
+    body->unk10 = -1.0f;
+    body->unk18 = kActorCode06Zero;
+    body->unk14 = kActorCode06Zero;
+    body->unk1C = kActorCode06Zero;
+    body->unk5C = 2048.0;
     return owner;
 }

@@ -35,8 +35,6 @@
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 
-extern const f32 kDegToRadAngle0x58;
-
 /**
  * @note Address: 0x80037164
  * @note Size: 0x20
@@ -49,18 +47,18 @@ extern const f32 kDegToRadAngle0x58;
 void SetActorSubStateAnglesAt0x58(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     void *sub = ctx->extraData;
 
-    *(f32 *) ((u8 *) sub + 0x58) = kDegToRadAngle0x58 * pitchDeg;
+    *(f32 *) ((u8 *) sub + 0x58) = 0.017453292f * pitchDeg;
     *(f32 *) ((u8 *) sub + 0x5C) = value;
-    *(f32 *) ((u8 *) sub + 0x60) = kDegToRadAngle0x58 * yawDeg;
+    *(f32 *) ((u8 *) sub + 0x60) = 0.017453292f * yawDeg;
 }
 
 /**
  * @note Address: 0x80037184
  * @note Size: 0x80
- * @note Match: 75% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Address-contiguous with the already-landed game/SetActorSubStateAnglesAt0x58.c
- * (same `kDegToRadAngle0x58` constant, same +0x74 "sub" sub-object
+ * Address-contiguous with SetActorSubStateAnglesAt0x58 (same degrees to
+ * radians constant, same +0x74 "sub" sub-object
  * pattern). Called by game/ForwardSpawnEffectParams2.c's own
  * `OpSetActorSubStateDirAndAngleAt0x48` (actor-event opcode 264), which unpacks
  * `ctx`/`targetX`/`targetZ`/`value`/`angleDeg` from its own bytecode
@@ -71,7 +69,7 @@ void SetActorSubStateAnglesAt0x58(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDe
  * once - a genuine, confirmed-via-disasm higher-precision variant, not
  * a mistake), and stores the normalized `(dx,dz)` into the sub-
  * object's own +0x48/+0x4C fields, `value` unchanged into +0x50, and
- * `kDegToRadAngle0x58 * -angleDeg` into +0x54. Real Gekko paired-single
+ * `angleDeg` turned to radians and negated into +0x54. Real Gekko paired-single
  * SIMD (m2c can't decode it), hand-transcribed directly from disasm
  * matching this project's existing asm-block idiom. `ctx`'s real type
  * is a pointer despite the `s32`-typed bytecode word it's unpacked
@@ -80,17 +78,14 @@ void SetActorSubStateAnglesAt0x58(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDe
  * names beyond the offsets this function itself touches are
  * unconfirmed.
  *
- * NonMatching, 5/32 real word diffs (correct 128-byte length) - a pure
- * instruction-scheduling tie: retail materializes `pNRCoef`'s own
- * small-data address very early (2nd instruction overall), this
- * compile schedules it lazily right before its first real use. Tried
- * reordering the register-local declarations (moving `sub` before the
- * 2 pointer locals) - no effect on the schedule. Not chased further.
+ * The degrees-to-radians factor is a C register variable holding the
+ * literal, so it shares SetActorSubStateAnglesAt0x58's pool slot and the
+ * compiler schedules its load (and the coefficient address) as retail did.
  */
 void SetActorSubStateDirAndAngleAt0x48(register void *ctx, register f32 targetX, register f32 targetZ, register f32 value, register f32 angleDeg) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
-    register const f32 *pDegToRad = &kDegToRadAngle0x58;
+    register f32 degToRad = 0.017453292f;
     register void *sub;
 
 #ifdef __MWERKS__ // clang-format off
@@ -99,12 +94,11 @@ void SetActorSubStateDirAndAngleAt0x48(register void *ctx, register f32 targetX,
         lfs        ps_6, 0x38(ctx)
         fneg       ps_0, angleDeg
         fsubs      ps_5, targetZ, ps_5
-        lfs        ps_2, 0(pDegToRad)
         fsubs      ps_6, targetX, ps_6
         psq_l      ps_4, 0(pNRCoef), 0, 0
         lwz        sub, 0x74(ctx)
         fmuls      ps_1, ps_5, ps_5
-        fmuls      ps_0, ps_2, ps_0
+        fmuls      ps_0, degToRad, ps_0
         fmadds     ps_7, ps_6, ps_6, ps_1
         ps_rsqrte  ps_1, ps_7
         fmuls      ps_2, ps_1, ps_1
@@ -191,60 +185,6 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *b
 }
 
 /**
- * @note Address: 0x80037710
- * @note Size: 0x38C
- * @note Match: 96.41% (fuzzy)
- *
- * State 1 of a code 7 actor: the player is held (its state 7) and eased
- * towards the actor (or, while the actor's child is in its state 3, towards
- * the next actor of the list). When it gets near the next actor the actor
- * hands it on (state 4, the next actor goes to its state 1). With no next
- * actor the player is eased in until it is within a tenth of a unit and the
- * actor goes to state 2.
- */
-void TickActorCode07State1(Scene *scene, Actor *actor, ActorCode7Body *body) {
-    Actor *player = g_levelData->player;
-    Actor *next = body->next;
-    f32 dt = scene->frameDt;
-
-    ((u8 *) player->extraData)[0x7A] = 7;
-    SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
-    if (next != NULL) {
-        ActorCode7Body *nextBody = (ActorCode7Body *) ((u8 *) next->extraData + 0x1C);
-
-        if (IsNearActorCode7(player, next, 0.09f)) {
-            body->state = 4;
-            nextBody->state = 1;
-            nextBody->armed = 1;
-            BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 2);
-            if (g_actorCode07Sfx == NULL) {
-                g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
-            }
-        } else if (((u8 *) body->child->extraData)[0x24] != 3) {
-            player->pos.x = dt * (6.0f * (actor->pos.x - player->pos.x)) + player->pos.x;
-            player->pos.z = dt * (6.0f * (actor->pos.z - player->pos.z)) + player->pos.z;
-            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
-        } else {
-            player->pos.x = dt * (6.0f * (next->pos.x - player->pos.x)) + player->pos.x;
-            player->pos.z = dt * (6.0f * (next->pos.z - player->pos.z)) + player->pos.z;
-            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
-        }
-        AdvanceAnimTimerAndEvaluate(player, scene->frameDt);
-    } else {
-        f32 dz = actor->pos.z - player->pos.z;
-        f32 dx = actor->pos.x - player->pos.x;
-
-        if (FastSqrt(dx * dx + dz * dz) > 0.1f) {
-            player->pos.x = dt * (6.0f * dx) + player->pos.x;
-            player->pos.z = dt * (6.0f * (actor->pos.z - player->pos.z)) + player->pos.z;
-            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
-            return;
-        }
-        body->state = 2;
-    }
-}
-
-/**
  * @note Address: 0x80037240
  * @note Size: 0x4D0
  *
@@ -299,12 +239,12 @@ s32 TickActorCode07(Scene *scene, Actor *actor) {
             if (0.0f != body->unk24) {
                 body->unk24 = body->unk24 - 2.0f * scene->frameDt;
             }
-            SinCosPoly(&sinV, &cosV, (body->unk3C / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
+            SinCosPoly(&sinV, &cosV, (body->unk3C / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000));
             sweep->anchor.x = body->dirX * cosV - body->dirZ * sinV;
             sweep->anchor.y = 0.0f;
             sweep->anchor.z = body->dirZ * cosV + body->dirX * sinV;
-            spreadA = (body->unk40 / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
-            spreadB = (body->unk44 / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
+            spreadA = (body->unk40 / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
+            spreadB = (body->unk44 / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
             ResetWalkerForLaunch(player, 0, body->unk34 + spreadA, body->unk38 + spreadB);
             body->state = 3;
             body->unk20 = 1.0f;
@@ -349,6 +289,60 @@ s32 TickActorCode07(Scene *scene, Actor *actor) {
         }
     }
     return 0;
+}
+
+/**
+ * @note Address: 0x80037710
+ * @note Size: 0x38C
+ * @note Match: 96.41% (fuzzy)
+ *
+ * State 1 of a code 7 actor: the player is held (its state 7) and eased
+ * towards the actor (or, while the actor's child is in its state 3, towards
+ * the next actor of the list). When it gets near the next actor the actor
+ * hands it on (state 4, the next actor goes to its state 1). With no next
+ * actor the player is eased in until it is within a tenth of a unit and the
+ * actor goes to state 2.
+ */
+void TickActorCode07State1(Scene *scene, Actor *actor, ActorCode7Body *body) {
+    Actor *player = g_levelData->player;
+    Actor *next = body->next;
+    f32 dt = scene->frameDt;
+
+    ((u8 *) player->extraData)[0x7A] = 7;
+    SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
+    if (next != NULL) {
+        ActorCode7Body *nextBody = (ActorCode7Body *) ((u8 *) next->extraData + 0x1C);
+
+        if (IsNearActorCode7(player, next, 0.09f)) {
+            body->state = 4;
+            nextBody->state = 1;
+            nextBody->armed = 1;
+            BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 2);
+            if (g_actorCode07Sfx == NULL) {
+                g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
+            }
+        } else if (((u8 *) body->child->extraData)[0x24] != 3) {
+            player->pos.x = dt * (6.0f * (actor->pos.x - player->pos.x)) + player->pos.x;
+            player->pos.z = dt * (6.0f * (actor->pos.z - player->pos.z)) + player->pos.z;
+            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
+        } else {
+            player->pos.x = dt * (6.0f * (next->pos.x - player->pos.x)) + player->pos.x;
+            player->pos.z = dt * (6.0f * (next->pos.z - player->pos.z)) + player->pos.z;
+            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
+        }
+        AdvanceAnimTimerAndEvaluate(player, scene->frameDt);
+    } else {
+        f32 dz = actor->pos.z - player->pos.z;
+        f32 dx = actor->pos.x - player->pos.x;
+
+        if (FastSqrt(dx * dx + dz * dz) > 0.1f) {
+            player->pos.x = dt * (6.0f * dx) + player->pos.x;
+            player->pos.z = dt * (6.0f * (actor->pos.z - player->pos.z)) + player->pos.z;
+            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
+            return;
+        }
+        body->state = 2;
+    }
 }
 
 /**

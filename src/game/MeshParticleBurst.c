@@ -106,7 +106,7 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
 
 /* A factor within 10% of 1. */
 static inline f32 MeshBurstJitter(void) {
-    return 6.1035157e-06f * (f32) ((MTRandom() & 0x7FFF) - 0x4000) + 1.0f;
+    return 6.1035157e-06f * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000) + 1.0f;
 }
 
 /* Launches `p` along the average of its corners' normals at `speed`, each
