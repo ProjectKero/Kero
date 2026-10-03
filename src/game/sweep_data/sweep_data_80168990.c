@@ -37,6 +37,7 @@
 
 #include "game/ModelAnimMarkerTimes.h"
 #include <dolphin/types.h>
+#include "game/ThrowSpeedScales.h"
 #include "game/SongBank.h"
 #include "game/WorldHubCourse.h"
 #include "game/DrawQuad.h"
@@ -357,9 +358,8 @@ MovementKindParams lbl_80168EE0[15] = {
     {1.278f, 1.252f, 0.709f, 0x0320, 0xFFFF, 0x0258, 0x0279},
 };
 
-u32 lbl_8016900C[8] = {
-    0x3f99999a, 0x3f8ccccd, 0x3f866666, 0x3f800000, 0x3f666666, 0x3f4ccccd,
-    0x3f400000, 0x3f333333,
+f32 g_throwSpeedScales[8] = {
+    1.2f, 1.1f, 1.05f, 1.0f, 0.9f, 0.8f, 0.75f, 0.7f,
 };
 
 ComboScoreEntry g_comboScoreTable[48] = {

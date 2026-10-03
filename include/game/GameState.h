@@ -773,7 +773,7 @@ typedef struct PlayerKindPreset {
     u8 unk26;
     /* 0x27: 0 in the table; SwapActivePlayerActor sets the player's copy to 3 (kind
      * 0xB keeps a byte from the record instead) and AdvanceThrowResultOutcome counts it
-     * down, indexing the 8-entry lbl_8016900C scale table with it. */
+     * down, indexing the 8-entry g_throwSpeedScales scale table with it. */
     u8 unk27;
 } PlayerKindPreset;
 
@@ -876,7 +876,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * not a channel/audio record. The cache's own last byte (+0x7B) is
  * subsequently read/written completely independently of the rest of the
  * copied preset by game/AdvanceThrowResultOutcome.c's own case 1/2/3 (decremented as a
- * "countdown", also used to index an 8-entry `lbl_8016900C` fade-scale
+ * "countdown", also used to index an 8-entry `g_throwSpeedScales` fade-scale
  * table) - real enough to split out as its own field. +0x2C..+0x37 (12
  * bytes) and +0x40..+0x53 (20 bytes) still have no confirmed reader/writer
  * found and are left as padding.
@@ -893,7 +893,7 @@ extern PlayerKindPreset lbl_80168990[15];
  *    `lbl_8029C8CC * *(f32*)(rec+0x24)` and feed it as the first
  *    (`target`) argument to `CalcProjectileSpeed(target, durationA, durationB)`
  *    (not yet decompiled), whose result is then scaled by the
- *    `lbl_8016900C[field0x7B]` fade-table and stored into
+ *    `g_throwSpeedScales[field0x7B]` fade-table and stored into
  *    `g_levelData+0x300` (SetupLevelStateTurn's own top comment independently
  *    identifies `g_levelData+0x300` as a ballistic "power" value elsewhere
  *    in that same function). Left as a raw offset cast at all 5 call

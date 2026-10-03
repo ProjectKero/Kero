@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ThrowSpeedScales.h"
 #include "game/OpStoreEventStateByte.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
@@ -258,7 +259,6 @@ extern u8 lbl_8029C155;  /* rotating sub-index (0-3) selecting the case 4/10/11/
 
 
 
-extern f32 lbl_8016900C[8];
 
 
 
@@ -2162,7 +2162,7 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
             *(f32 *) (ctx + 0x310) = *(f32 *) ((u8 *) anim->extraData + 0x18);
             *(f32 *) (ctx + 0x30C) = -0.7853982f;
             *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x300) * lbl_8016900C[rec[0x67]];
+            *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x300) * g_throwSpeedScales[rec[0x67]];
             if (*(s32 *) (ctx + 0x29C) == 0xC) {
                 *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x300) * 1.3f;
             }

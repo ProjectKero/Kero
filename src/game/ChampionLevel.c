@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ThrowSpeedScales.h"
 #include "game/SharedConstants.h"
 #include <dolphin/pad.h>
 #include "main.h"
@@ -296,7 +297,6 @@ typedef struct { u32 a, b; } WordPair;
 typedef struct { u32 a, b, c; } WordTriple;
 
 
-extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style scale table */
 
 
 /* writes a camera Mtx44 */
@@ -1019,7 +1019,7 @@ s32 CancelPendingLevelEventId(s32 id) {
  * i.e. an earlier call installed a value there that hasn't been
  * "confirmed" yet) and `kind` isn't 1/2/3, this finalizes it first: kind
  * 5 restores a saved value, kinds 4/12 recompute a fade-speed value via
- * `CalcProjectileSpeed` scaled by `lbl_8016900C[unk67]` (and again by
+ * `CalcProjectileSpeed` scaled by `g_throwSpeedScales[unk67]` (and again by
  * `1.3f` under a couple of extra conditions), then always resets
  * the pending flag and un/re-links the caption actor's pool node.
  *
@@ -1072,7 +1072,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
             case 12:
             case 4:
                 *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-                *(f32 *) (ctx + 0x300) *= lbl_8016900C[*(u8 *) (rec + 0x67)];
+                *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[*(u8 *) (rec + 0x67)];
                 /* Re-read `*(ctx+0x29C)` fresh here rather than reusing
                  * `pending` - r0 (which holds `pending` across the
                  * switch dispatch above) is caller-saved and doesn't
@@ -1127,7 +1127,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
                 *(u8 *) (rec + 0x67) -= 1;
             }
             *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) *= lbl_8016900C[*(u8 *) (rec + 0x67)];
+            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[*(u8 *) (rec + 0x67)];
             if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= 1.3f;
             }
@@ -1152,7 +1152,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
                 }
             }
             *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) *= lbl_8016900C[*(u8 *) (rec + 0x67)];
+            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[*(u8 *) (rec + 0x67)];
             if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= 1.3f;
             }
@@ -1168,7 +1168,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
         if (*(u8 *) (rec + 0x67) >= 4U) {
             *(u8 *) (rec + 0x67) = 3;
             *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) *= lbl_8016900C[*(u8 *) (rec + 0x67)];
+            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[*(u8 *) (rec + 0x67)];
             if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= 1.3f;
             }
@@ -4560,7 +4560,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                         M2C_FIELD(arg0, f32 *, 0x310) = (f32) M2C_FIELD(animLink, f32 *, 0x18);
                         M2C_FIELD(arg0, f32 *, 0x30C) = (f32) -0.7853982f;
                         M2C_FIELD(arg0, f32 *, 0x300) = CalcProjectileSpeed(20.0f * M2C_FIELD(rec2, f32 *, 0x24), M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
-                        M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * lbl_8016900C[M2C_FIELD(rec2, u8 *, 0x67)]);
+                        M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * g_throwSpeedScales[M2C_FIELD(rec2, u8 *, 0x67)]);
                         {
                             s32 mode = M2C_FIELD(arg0, s32 *, 0x29C);
                             if ((mode == 0xC) || (mode == 4) || (M2C_FIELD(arg0, s32 *, 4) & 0x200000)) {
