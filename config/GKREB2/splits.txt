@@ -2498,11 +2498,12 @@ game/DrawScoreboardMessageText.c:
 	.data       start:0x80250238 end:0x80250268
 	.sdata2     start:0x8029EE88 end:0x8029EEB0
 
-game/sweep_data/sweep_data_80250268.c:
-	.data       start:0x80250268 end:0x80251110
-
 game/SetupHelpPopupWidget.c:
 	.text       start:0x800BFC14 end:0x800C0294
+	.data       start:0x80250268 end:0x802502B0
+
+game/sweep_data/sweep_data_802502B0.c:
+	.data       start:0x802502B0 end:0x80251110
 
 game/DrawNineSliceFrame.c:
 	.text       start:0x800C0294 end:0x800C07FC

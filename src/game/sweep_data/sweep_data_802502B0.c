@@ -1401,48 +1401,6 @@ extern u8 lbl_8029F49C[];
 #include "game/DrawWeightBlendedActor.h"
 #include "game/fn_8008C654.h"
 
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-} jumptable_80250268 = {
-    (void*)((u8*)SetupHelpPopupWidget + 0x50),
-    (void*)((u8*)SetupHelpPopupWidget + 0x7C),
-    (void*)((u8*)SetupHelpPopupWidget + 0x94),
-    (void*)((u8*)SetupHelpPopupWidget + 0xC0),
-    (void*)((u8*)SetupHelpPopupWidget + 0xD8),
-    (void*)((u8*)SetupHelpPopupWidget + 0x50),
-    (void*)((u8*)SetupHelpPopupWidget + 0x104),
-    (void*)((u8*)SetupHelpPopupWidget + 0x11C),
-    (void*)((u8*)SetupHelpPopupWidget + 0x17C),
-    (void*)((u8*)SetupHelpPopupWidget + 0x1AC),
-    (void*)((u8*)SetupHelpPopupWidget + 0x288),
-    (void*)((u8*)SetupHelpPopupWidget + 0x31C),
-    (void*)((u8*)SetupHelpPopupWidget + 0x3B4),
-    (void*)((u8*)SetupHelpPopupWidget + 0x44C),
-    (void*)((u8*)SetupHelpPopupWidget + 0x4E4),
-    (void*)((u8*)SetupHelpPopupWidget + 0x514),
-    (void*)((u8*)SetupHelpPopupWidget + 0x53C)
-};
-
-u8 gap_05_802502AC_data[0x4] = {
-    0x00,0x00,0x00,0x00,
-};
-
 u8 lbl_802502B0[0x50] = {
     0x00,0x01,0x02,0x03,0x03,0x04,0x04,0x05,0x05,0x06,0x06,0x07,0x07,0x08,0x08,0x09,
     0x09,0x0A,0x0D,0x0E,0x01,0x02,0x03,0x05,0x05,0x07,0x07,0x09,0x09,0x0B,0x0B,0x0D,
