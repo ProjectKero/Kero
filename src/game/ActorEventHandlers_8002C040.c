@@ -1706,7 +1706,7 @@ void ForwardVoidCallToFn800869F8(ActorEventRecord *record, void *stack) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpInitActorCode35(ActorEventRecord *unused, void *ctx) {
-    InitActorCode35(*(s32 *) ((u8 *) ctx - 4));
+    InitActorCode35(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**

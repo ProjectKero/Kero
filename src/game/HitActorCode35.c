@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitActorCode35.h"
 #include "game/HitActorCode35.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
@@ -6,13 +7,6 @@
 #include "game/StartActorEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 
-extern u8 lbl_802641C0[0x18];  /* shared record, see game/fn_800869F8.c's own
-                                 * doc comment for its other fields ([1]=count,
-                                 * [4..0x17]=5 s32 slots); this function only
-                                 * touches byte [0], a simple alternating
-                                 * toggle (increment then mask to its own low
-                                 * bit - the exact retail idiom, not a plain
-                                 * XOR, kept literal). */
 
 /**
  * @note Address: 0x800867B0
@@ -67,7 +61,7 @@ s32 HitActorCode35(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * State 1: if `self->flags` bit `0x800000` is set, forwards event 0 via
  * `StartActorEvent`; either way, toggles the shared alternating byte at
- * `lbl_802641C0[0]` (increment then mask to bit 0, not a plain XOR -
+ * `g_actorCode35Set.toggle` (increment then mask to bit 0, not a plain XOR -
  * kept literal); if the SAME flags bit is (re-read, not cached) still
  * set, forwards event 1 or 2 depending on the toggle's new value;
  * resets `extraData->0x24` to 0.0f and advances to state 2.
@@ -109,9 +103,9 @@ void TickActorCode35(void *a, Actor *self) {
             StartActorEvent(g_scene->eventRecords, self->unk18, self, 0);
         }
 
-        lbl_802641C0[0] = (u8) (lbl_802641C0[0] + 1);
-        toggle = lbl_802641C0[0] & 1;
-        lbl_802641C0[0] = toggle;
+        g_actorCode35Set.toggle = (u8) (g_actorCode35Set.toggle + 1);
+        toggle = g_actorCode35Set.toggle & 1;
+        g_actorCode35Set.toggle = toggle;
 
         if (self->flags & 0x800000) {
             if (toggle != 0) {

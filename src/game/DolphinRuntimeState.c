@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitActorCode35.h"
 #include "game/ActorCode2AExtraData.h"
 #include "game/ProximityGadgetContext.h"
 #include "game/SaveSlotState.h"
@@ -72,7 +73,7 @@ CardWorkerState g_cardWorkerState; /* was lbl_802689C0[0x68] - real type include
 u32 g_maybeDvdDriverState[0x10CA];
 SaveDataBuffer g_saveDataBuffer;
 LinkedActorList g_linkedActorList;
-u8 lbl_802641C0[0x18];
+ActorCode35Set g_actorCode35Set;
 Actor *g_candidateActors[30];
 WeightedRollTables g_weightedRollTables;
 Actor *g_gimmickModelActors[18];

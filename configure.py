@@ -854,7 +854,7 @@ config.libs = [
             Object(NonMatching, "game/SwitchActors.c"),
             Object(NonMatching, "game/PickedActors.c"),
             Object(Matching, "game/HitActorCode35.c"),
-            Object(NonMatching, "game/fn_800869F8.c"),  # Also lands fn_8008699C (0x8008699C, size 0x5C, address-contiguous right before) - previously unclaimed: calls InitCtxSubtypeAndAllocExtraData(ctx, 0x35), sets extraData->0x20=3, appends ctx into the SAME lbl_802641C0 registry this file's own fn_800869F8 resets. Exact size match, 8/0x5c instructions differ (register tiebreak) - flipped this whole file to NonMatching for that one function; fn_800869F8 itself individually re-verified TRUE 0 diff, unaffected.
+            Object(Matching, "game/fn_800869F8.c"),
             Object(Matching, "game/ParticleEffectPresets.c"),
             Object(Matching, "game/DrawPlayerParticleItems.c"),
             Object(Matching, "game/CallPerEligiblePlayerSlot.c"),
