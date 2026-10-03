@@ -3904,7 +3904,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 PlayUISound(0x17C);
                 goto tilt_check;
             }
-            StartThrowResultScreen(ctx + 0x808);
+            StartThrowResultScreen(&level->throwResult);
             return 7;
         }
     }
@@ -4812,7 +4812,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     }
 
                     TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
-                    TickChannelApproachValues(ctx + 0x808, (1.0f / 30.0f));
+                    TickChannelApproachValues(&level->throwResult, (1.0f / 30.0f));
                     CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
 
                     {
@@ -4999,7 +4999,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             fn_8006DEA4();
 
             if (level->subState == 7) {
-                DrawAttractModeThrowMarkerBoard(ctx + 0x808);
+                DrawAttractModeThrowMarkerBoard(&level->throwResult);
             }
 
             SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
@@ -5284,7 +5284,7 @@ void FinishChampionLevelLoad(void *ctx_) {
     }
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
-    InitThrowResultScreen(ctx + 0x808);
+    InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
     ClearConfigStateHead();
     ClearLevelTickBlob();
     *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 1;

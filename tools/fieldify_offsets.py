@@ -43,12 +43,13 @@ def struct_fields(header, struct):
     m = M()
     body = re.sub(r'/\*.*?\*/|//[^\n]*', '', m.group(1), flags=re.S)
     fields = []
-    for fm in re.finditer(r'^\s*([A-Za-z_][\w ]*?[\w\*])\s*(\**)\s*(\w+)\s*(\[[^\]]*\])?\s*;', body, re.M):
+    for fm in re.finditer(r'^\s*([A-Za-z_][\w ]*?[\w\*])\s*(\**)\s*(\w+)\s*((?:\[[^\]]*\])*)\s*;', body, re.M):
         typ = re.sub(r'\s+', ' ', (fm.group(1) + ' ' + fm.group(2)).replace('*', ' *')).strip()
         # padding (pad10, pad_a8, padEnd), not real fields named pad...
         # (pads, padSlotIndex)
         if not re.match(r'pad(_|[0-9A-F]|End$|$)', fm.group(3)):
-            fields.append((fm.group(3), typ, bool(fm.group(4))))
+            # the number of array dimensions, 0 for a plain field
+            fields.append((fm.group(3), typ, fm.group(4).count('[')))
     return fields
 
 

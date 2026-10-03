@@ -1585,7 +1585,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         return -1;
 
     case 14:
-        StartThrowResultScreen(ctx + 0x808);
+        StartThrowResultScreen(&level->throwResult);
         return 7;
 
     case 17:
@@ -2400,7 +2400,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateActorEventRecords(g_scene->eventRecords);
             }
 
-            TickChannelApproachValues(ctx + 0x808, 0.033333335f);
+            TickChannelApproachValues(&level->throwResult, 0.033333335f);
             {
                 s32 trg0 = (level->pads[0])->trg;
                 UpdateActiveWidgetRecords(trg0, 0.033333335f);
@@ -2527,7 +2527,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
 
     if (level->subState == 7) {
-        DrawAttractModeThrowMarkerBoard(ctx + 0x808);
+        DrawAttractModeThrowMarkerBoard(&level->throwResult);
         SetTextRenderState();
     }
 
@@ -2886,7 +2886,7 @@ void InitLevelStateStrokePlay(void) {
     }
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
-    InitThrowResultScreen(ctx + 0x808);
+    InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
     *(s32 *) ((u8 *) scene->activeView + 0x2F0) = 1;
     SetupVec3AddPairedSingle(scene->activeView, ctx + 0x18, 0.0f,
         1.0f, 0.0f);

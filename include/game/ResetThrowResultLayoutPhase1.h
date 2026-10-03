@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void ResetThrowResultLayoutPhase1(void *sub);
+struct ThrowResultScreen;
+
+void ResetThrowResultLayoutPhase1(struct ThrowResultScreen *board);
 
 #endif

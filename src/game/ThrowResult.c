@@ -214,10 +214,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * mechanism and why the literal caption strings could not be
  * independently recovered from static analysis alone.
  *
- * Real struct shape of the `sub` working record (`g_levelData+0x808`)
- * and the active player's own throw-record array are NOT independently
- * confirmed - kept as raw offset casts, same convention as
- * game/LevelStateUpdateAttractMode.c's own top comment. Confirmed via
+ * `sub` is the level's ThrowResultScreen (LevelData+0x808). Confirmed via
  * m2c (build/GKREB2/asm/auto_01_80069BE0_text.s) + ground-truth disasm
  * of both internal jump tables (`jumptable_8016C2D8`/`jumptable_8016C310`); NonMatching, first cut - not
  * chased to byte-exact given the size of this function.
@@ -308,60 +305,61 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * `fuzzy_match_percent` moved as expected.
  */
 s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
-    u8 *sub = (u8 *) ctx + 0x808;
+    ThrowResultScreen *board = &ctx->throwResult;
+    u8 *sub = (u8 *) board;
     PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
     u32 mask = pad->trg;
     s8 stickX = pad->prevStickX;
     s8 stickY = pad->prevStickY;
 
     if (stickX < -0x1E) {
-        if (*(s32 *) (sub + 0) == 0) {
+        if (board->field000 == 0) {
             mask |= PAD_BUTTON_LEFT;
         }
-        *(s32 *) (sub + 0) = stickX + *(s32 *) (sub + 0) + 0x1E;
+        board->field000 = stickX + board->field000 + 0x1E;
     } else if (stickX > 0x1E) {
-        if (*(s32 *) (sub + 0) == 0) {
+        if (board->field000 == 0) {
             mask |= PAD_BUTTON_RIGHT;
         }
-        *(s32 *) (sub + 0) = (stickX + *(s32 *) (sub + 0)) - 0x1E;
+        board->field000 = (stickX + board->field000) - 0x1E;
     } else {
-        *(s32 *) (sub + 0) = 0;
+        board->field000 = 0;
     }
 
     if (stickY < -0x1E) {
-        if (*(s32 *) (sub + 4) == 0) {
+        if (board->field004 == 0) {
             mask |= PAD_BUTTON_DOWN;
         }
-        *(s32 *) (sub + 4) = stickY + *(s32 *) (sub + 4) + 0x1E;
+        board->field004 = stickY + board->field004 + 0x1E;
     } else if (stickY > 0x1E) {
-        if (*(s32 *) (sub + 4) == 0) {
+        if (board->field004 == 0) {
             mask |= PAD_BUTTON_UP;
         }
-        *(s32 *) (sub + 4) = (stickY + *(s32 *) (sub + 4)) - 0x1E;
+        board->field004 = (stickY + board->field004) - 0x1E;
     } else {
-        *(s32 *) (sub + 4) = 0;
+        board->field004 = 0;
     }
 
-    if (*(s32 *) (sub + 0) < -0x1F4) {
+    if (board->field000 < -0x1F4) {
         mask |= PAD_BUTTON_LEFT;
-        *(s32 *) (sub + 0) += 0xC8;
-    } else if (*(s32 *) (sub + 0) > 0x1F4) {
+        board->field000 += 0xC8;
+    } else if (board->field000 > 0x1F4) {
         mask |= PAD_BUTTON_RIGHT;
-        *(s32 *) (sub + 0) -= 0xC8;
+        board->field000 -= 0xC8;
     }
-    if (*(s32 *) (sub + 4) < -0x1F4) {
+    if (board->field004 < -0x1F4) {
         mask |= PAD_BUTTON_DOWN;
-        *(s32 *) (sub + 4) += 0xC8;
-    } else if (*(s32 *) (sub + 4) > 0x1F4) {
+        board->field004 += 0xC8;
+    } else if (board->field004 > 0x1F4) {
         mask |= PAD_BUTTON_UP;
-        *(s32 *) (sub + 4) -= 0xC8;
+        board->field004 -= 0xC8;
     }
 
-    switch (sub[9]) {
+    switch (board->phase) {
     default:
         return -1;
     case 3:
-        return (*(u8 *) (sub + 0x928) == 0) ? 0 : -1;
+        return (board->fadeAlpha[0] == 0) ? 0 : -1;
 
     case 0:
         if (mask & PAD_BUTTON_B) {
@@ -384,11 +382,11 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 f32 kDEB8;
 
                 e = sub + 0x558;
-                *(f32 *) (sub + 0x82C) = -250.0f;
-                *(f32 *) (sub + 0x83C) = 106.0f;
+                board->pairs[0][0].target = -250.0f;
+                board->pairs[0][1].target = 106.0f;
                 kDE90 = 0.1f;
-                *(f32 *) (sub + 0x840) = kDE90;
-                *(f32 *) (sub + 0x830) = kDE90;
+                board->pairs[0][1].rate = kDE90;
+                board->pairs[0][0].rate = kDE90;
                 /* kDE94/kDE9C/kDEAC are only referenced in this pre-loop
                  * setup section (never inside the loop below) - scoping
                  * them to their own nested block that closes before the
@@ -402,18 +400,18 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     f32 kDE9C = 0.3f;
                     f32 kDEAC = 0.2f;
 
-                    *(f32 *) (sub + 0x84C) = kDE94;
-                    *(f32 *) (sub + 0x85C) = 126.0f;
-                    *(f32 *) (sub + 0x860) = kDE9C;
-                    *(f32 *) (sub + 0x850) = kDE9C;
-                    *(f32 *) (sub + 0x88C) = -400.0f;
-                    *(f32 *) (sub + 0x89C) = 207.0f;
-                    *(f32 *) (sub + 0x8A0) = kDE9C;
-                    *(f32 *) (sub + 0x890) = kDE9C;
-                    *(f32 *) (sub + 0x8EC) = kDE94;
-                    *(f32 *) (sub + 0x8FC) = 298.0f;
-                    *(f32 *) (sub + 0x900) = kDEAC;
-                    *(f32 *) (sub + 0x8F0) = kDEAC;
+                    board->pairs[1][0].target = kDE94;
+                    board->pairs[1][1].target = 126.0f;
+                    board->pairs[1][1].rate = kDE9C;
+                    board->pairs[1][0].rate = kDE9C;
+                    board->pairs[3][0].target = -400.0f;
+                    board->pairs[3][1].target = 207.0f;
+                    board->pairs[3][1].rate = kDE9C;
+                    board->pairs[3][0].rate = kDE9C;
+                    board->pairs[6][0].target = kDE94;
+                    board->pairs[6][1].target = 298.0f;
+                    board->pairs[6][1].rate = kDEAC;
+                    board->pairs[6][0].rate = kDEAC;
                 }
                 kDEB0 = 460.0f;
                 kDEB4 = 0.0f;
@@ -430,9 +428,9 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                  * of reusing the still-live kDEB4/kDE9C values above -
                  * matching the project's usual "don't cache across a
                  * scope boundary" default. */
-                *(f32 *) (sub + 0x7FC) = 0.0f;
-                *(f32 *) (sub + 0x800) = 0.3f;
-                *(f32 *) (sub + 0x81C) = 0.0f;
+                board->slots[8][2].target = 0.0f;
+                board->slots[8][2].rate = 0.3f;
+                board->slots[8][4].target = 0.0f;
             } else {
                 /* Same constant-caching pattern - here retail keeps
                  * ALL 5 reused constants (kDE9C/kDEC4/kDEC8/kDECC/
@@ -445,50 +443,50 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 f32 kDECC = 0.5f;
                 f32 kDEB4 = 0.0f;
 
-                *(f32 *) (sub + 0x82C) = 206.0f;
-                *(f32 *) (sub + 0x83C) = -150.0f;
-                *(f32 *) (sub + 0x840) = kDE9C;
-                *(f32 *) (sub + 0x830) = kDE9C;
-                *(f32 *) (sub + 0x84C) = kDEC4;
-                *(f32 *) (sub + 0x85C) = kDEC8;
-                *(f32 *) (sub + 0x860) = kDECC;
-                *(f32 *) (sub + 0x850) = kDECC;
-                *(f32 *) (sub + 0x86C) = kDEC4;
-                *(f32 *) (sub + 0x87C) = kDEC8;
-                *(f32 *) (sub + 0x880) = kDECC;
-                *(f32 *) (sub + 0x870) = kDECC;
-                *(f32 *) (sub + 0x7FC) = kDEB4;
-                *(f32 *) (sub + 0x800) = kDE9C;
-                *(f32 *) (sub + 0x81C) = kDEB4;
+                board->pairs[0][0].target = 206.0f;
+                board->pairs[0][1].target = -150.0f;
+                board->pairs[0][1].rate = kDE9C;
+                board->pairs[0][0].rate = kDE9C;
+                board->pairs[1][0].target = kDEC4;
+                board->pairs[1][1].target = kDEC8;
+                board->pairs[1][1].rate = kDECC;
+                board->pairs[1][0].rate = kDECC;
+                board->pairs[2][0].target = kDEC4;
+                board->pairs[2][1].target = kDEC8;
+                board->pairs[2][1].rate = kDECC;
+                board->pairs[2][0].rate = kDECC;
+                board->slots[8][2].target = kDEB4;
+                board->slots[8][2].rate = kDE9C;
+                board->slots[8][4].target = kDEB4;
             }
-            sub[9] = 3;
+            board->phase = 3;
             ClearPadSlotFlags(1);
-            sub[8] = 0;
-            *(f32 *) (sub + 0x930) = 0.0f;
-            *(f32 *) (sub + 0x934) = 0.4f;
+            board->started = 0;
+            board->fades[0].target = 0.0f;
+            board->fades[0].rate = 0.4f;
             PlayUISound(0x188);
         } else if (mask & PAD_BUTTON_A) {
             PlayUISound(0x178);
-            if (sub[0xB] != 0) {
-                ResetThrowResultLayoutPhase2(sub);
+            if (board->field00B != 0) {
+                ResetThrowResultLayoutPhase2(board);
             } else {
-                ResetThrowResultLayoutPhase1(sub);
+                ResetThrowResultLayoutPhase1(board);
             }
         } else {
             if (mask & PAD_BUTTON_UP) {
-                if (sub[0xB] != 0) {
+                if (board->field00B != 0) {
                     PlayUISound(0x184);
-                    sub[0xB] = 0;
-                    *(f32 *) (sub + 0x7EC) = 271.0f + (f32) (sub[0xB] * 0x35);
+                    board->field00B = 0;
+                    board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
                 } else {
                     PlayUISound(0x17C);
                 }
             }
             if (mask & PAD_BUTTON_DOWN) {
-                if (sub[0xB] == 0) {
+                if (board->field00B == 0) {
                     PlayUISound(0x184);
-                    sub[0xB] = 1;
-                    *(f32 *) (sub + 0x7EC) = 271.0f + (f32) (sub[0xB] * 0x35);
+                    board->field00B = 1;
+                    board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
                 } else {
                     PlayUISound(0x17C);
                 }
@@ -512,10 +510,10 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 f32 kDEB4 = 0.0f;
                 f32 kDEB8 = 9.155553e-06f;
 
-                *(f32 *) (sub + 0x82C) = -250.0f;
-                *(f32 *) (sub + 0x83C) = 106.0f;
-                *(f32 *) (sub + 0x840) = kDE90;
-                *(f32 *) (sub + 0x830) = kDE90;
+                board->pairs[0][0].target = -250.0f;
+                board->pairs[0][1].target = 106.0f;
+                board->pairs[0][1].rate = kDE90;
+                board->pairs[0][0].rate = kDE90;
                 /* kDE94/kDE9C/kDEAC are only referenced in this pre-loop
                  * setup section, same real gap (and same fix) as case 0's
                  * own if-branch above. */
@@ -524,18 +522,18 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     f32 kDE9C = 0.3f;
                     f32 kDEAC = 0.2f;
 
-                    *(f32 *) (sub + 0x84C) = kDE94;
-                    *(f32 *) (sub + 0x85C) = 126.0f;
-                    *(f32 *) (sub + 0x860) = kDE9C;
-                    *(f32 *) (sub + 0x850) = kDE9C;
-                    *(f32 *) (sub + 0x88C) = -400.0f;
-                    *(f32 *) (sub + 0x89C) = 207.0f;
-                    *(f32 *) (sub + 0x8A0) = kDE9C;
-                    *(f32 *) (sub + 0x890) = kDE9C;
-                    *(f32 *) (sub + 0x8EC) = kDE94;
-                    *(f32 *) (sub + 0x8FC) = 298.0f;
-                    *(f32 *) (sub + 0x900) = kDEAC;
-                    *(f32 *) (sub + 0x8F0) = kDEAC;
+                    board->pairs[1][0].target = kDE94;
+                    board->pairs[1][1].target = 126.0f;
+                    board->pairs[1][1].rate = kDE9C;
+                    board->pairs[1][0].rate = kDE9C;
+                    board->pairs[3][0].target = -400.0f;
+                    board->pairs[3][1].target = 207.0f;
+                    board->pairs[3][1].rate = kDE9C;
+                    board->pairs[3][0].rate = kDE9C;
+                    board->pairs[6][0].target = kDE94;
+                    board->pairs[6][1].target = 298.0f;
+                    board->pairs[6][1].rate = kDEAC;
+                    board->pairs[6][0].rate = kDEAC;
                 }
                 for (i = 0; i < 5; i++) {
                     *(f32 *) (e + 0x14) = kDEB0;
@@ -545,14 +543,14 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     *(f32 *) (e + 0x44) = kDEB4;
                     e += 0x50;
                 }
-                *(f32 *) (sub + 0x7FC) = 0.0f;
-                *(f32 *) (sub + 0x800) = 0.3f;
-                *(f32 *) (sub + 0x81C) = 0.0f;
-                sub[9] = 3;
+                board->slots[8][2].target = 0.0f;
+                board->slots[8][2].rate = 0.3f;
+                board->slots[8][4].target = 0.0f;
+                board->phase = 3;
                 ClearPadSlotFlags(1);
-                sub[8] = 0;
-                *(f32 *) (sub + 0x930) = 0.0f;
-                *(f32 *) (sub + 0x934) = 0.4f;
+                board->started = 0;
+                board->fades[0].target = 0.0f;
+                board->fades[0].rate = 0.4f;
                 PlayUISound(0x188);
             } else {
                 u8 *e = sub + 0x558;
@@ -574,35 +572,35 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 f32 kDEB8 = 9.155553e-06f;
 
                 PlayUISound(0x17B);
-                sub[9] = 0;
-                *(f32 *) (sub + 0x82C) = 206.0f;
-                *(f32 *) (sub + 0x83C) = 125.0f;
-                *(f32 *) (sub + 0x840) = kDE90;
-                *(f32 *) (sub + 0x830) = kDE90;
+                board->phase = 0;
+                board->pairs[0][0].target = 206.0f;
+                board->pairs[0][1].target = 125.0f;
+                board->pairs[0][1].rate = kDE90;
+                board->pairs[0][0].rate = kDE90;
                 {
                     f32 kDE9C = 0.3f;
                     f32 kDEC4 = 244.0f;
                     f32 kDEAC = 0.2f;
 
-                    *(f32 *) (sub + 0x84C) = kDEC4;
-                    *(f32 *) (sub + 0x85C) = 223.0f;
-                    *(f32 *) (sub + 0x860) = kDE9C;
-                    *(f32 *) (sub + 0x850) = kDE9C;
-                    *(f32 *) (sub + 0x86C) = kDEC4;
-                    *(f32 *) (sub + 0x87C) = 276.0f;
-                    *(f32 *) (sub + 0x880) = kDEAC;
-                    *(f32 *) (sub + 0x870) = kDEAC;
-                    *(f32 *) (sub + 0x7DC) = 371.0f;
-                    *(f32 *) (sub + 0x7EC) = 271.0f + (f32) (sub[0xB] * 0x35);
-                    *(f32 *) (sub + 0x81C) = 255.0f;
-                    *(f32 *) (sub + 0x88C) = -400.0f;
-                    *(f32 *) (sub + 0x89C) = 207.0f;
-                    *(f32 *) (sub + 0x8A0) = kDE9C;
-                    *(f32 *) (sub + 0x890) = kDE9C;
-                    *(f32 *) (sub + 0x8EC) = 650.0f;
-                    *(f32 *) (sub + 0x8FC) = 298.0f;
-                    *(f32 *) (sub + 0x900) = kDEAC;
-                    *(f32 *) (sub + 0x8F0) = kDEAC;
+                    board->pairs[1][0].target = kDEC4;
+                    board->pairs[1][1].target = 223.0f;
+                    board->pairs[1][1].rate = kDE9C;
+                    board->pairs[1][0].rate = kDE9C;
+                    board->pairs[2][0].target = kDEC4;
+                    board->pairs[2][1].target = 276.0f;
+                    board->pairs[2][1].rate = kDEAC;
+                    board->pairs[2][0].rate = kDEAC;
+                    board->slots[8][0].target = 371.0f;
+                    board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
+                    board->slots[8][4].target = 255.0f;
+                    board->pairs[3][0].target = -400.0f;
+                    board->pairs[3][1].target = 207.0f;
+                    board->pairs[3][1].rate = kDE9C;
+                    board->pairs[3][0].rate = kDE9C;
+                    board->pairs[6][0].target = 650.0f;
+                    board->pairs[6][1].target = 298.0f;
+                    board->pairs[6][1].rate = kDEAC;
+                    board->pairs[6][0].rate = kDEAC;
                 }
                 for (i = 0; i < 5; i++) {
                     *(f32 *) (e + 0x14) = kDEB0;
@@ -614,7 +612,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 }
             }
         } else if (mask & PAD_BUTTON_A) {
-            u8 slot = sub[0xC];
+            u8 slot = board->field00C;
             u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
             s32 remaining = ((PlayerRecord *) rec)->thrownCount - 1;
             s32 thisOne = (rec + slot)[0x85] - 1;
@@ -634,7 +632,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
             switch (kind) {
             case 0: {
-                u8 idx = sub[0xC];
+                u8 idx = board->field00C;
                 s32 pos;
                 u8 *e;
                 s32 i;
@@ -643,8 +641,8 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 AdvanceThrowResultOutcome(player->throwOutcomeCode[idx]);
                 if (player->thrownCount > idx) {
                     player->thrownCount -= 1;
-                    *(f32 *) (sub + 0x90C) = (f32) (((player->thrownCount - 1) * 0x43) + 9);
-                    *(f32 *) (sub + 0x910) = 0.4f;
+                    board->pairs[7][0].target = (f32) (((player->thrownCount - 1) * 0x43) + 9);
+                    board->pairs[7][0].rate = 0.4f;
                 }
 
                 /* pos/e are only read/written inside the loop below - not
@@ -665,20 +663,20 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 }
 
                 player->throwOutcomeCode[4] = 0;
-                if (((u8 *) player)[sub[0xC] + 0x71] == 0) {
+                if (((u8 *) player)[board->field00C + 0x71] == 0) {
                     u8 curSlot;
                     s32 kind2;
-                    u8 *slotRec = sub + (sub[0xC] * 0x50);
+                    u8 *slotRec = sub + (board->field00C * 0x50);
 
                     *(f32 *) (slotRec + 0x57C) = 1.0f;
                     *(f32 *) (slotRec + 0x580) = 0.3f;
-                    if (sub[0xC] != 0) {
-                        sub[0xC] -= 1;
+                    if (board->field00C != 0) {
+                        board->field00C -= 1;
                     }
-                    slotRec = sub + (sub[0xC] * 0x50);
+                    slotRec = sub + (board->field00C * 0x50);
                     *(f32 *) (slotRec + 0x580) = 0.3f;
 
-                    curSlot = sub[0xC];
+                    curSlot = board->field00C;
                     /* Re-reads g_levelData fresh here instead of reusing
                      * the outer `rec` - same "don't cache across a scope
                      * boundary" default as the rest of this file: `rec`
@@ -700,13 +698,13 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                         kind2 = 3;
                     }
                     if (kind2 == 4) {
-                        *(f32 *) (sub + 0x950) = 1.0f;
-                        *(f32 *) (sub + 0x954) = 0.4f;
+                        board->fades[2].target = 1.0f;
+                        board->fades[2].rate = 0.4f;
                     } else {
-                        *(f32 *) (sub + 0x950) = 0.0f;
-                        *(f32 *) (sub + 0x954) = 0.3f;
+                        board->fades[2].target = 0.0f;
+                        board->fades[2].rate = 0.3f;
                     }
-                    *(f32 *) (sub + 0x7DC) = 211.0f + (f32) (sub[0xC] * 0x43);
+                    board->slots[8][0].target = 211.0f + (f32) (board->field00C * 0x43);
                 }
                 break;
             }
@@ -714,14 +712,14 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 f32 pos;
 
                 AdvanceThrowResultOutcome(player->throwOutcomeCode[slot]);
-                player->thrownCount = sub[0xC] + 1;
-                pos = (f32) ((sub[0xC] * 0x43) + 9);
-                *(f32 *) (sub + 0x90C) = pos;
-                *(f32 *) (sub + 0x908) = pos;
-                *(f32 *) (sub + 0x940) = 1.0f;
-                *(f32 *) (sub + 0x944) = 0.3f;
+                player->thrownCount = board->field00C + 1;
+                pos = (f32) ((board->field00C * 0x43) + 9);
+                board->pairs[7][0].target = pos;
+                board->pairs[7][0].current = pos;
+                board->fades[1].target = 1.0f;
+                board->fades[1].rate = 0.3f;
 
-                switch (((u8 *) player)[sub[0xC] + 0x71]) {
+                switch (((u8 *) player)[board->field00C + 0x71]) {
                 case 7: case 9: case 12: case 13: case 16:
                     PlayUISound(0x155);
                     break;
@@ -741,18 +739,18 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 PlayUISound(0x178);
                 AdvanceThrowResultOutcome(0);
                 player->thrownCount = 0;
-                *(f32 *) (sub + 0x940) = 0.0f;
-                *(f32 *) (sub + 0x944) = 0.4f;
+                board->fades[1].target = 0.0f;
+                board->fades[1].rate = 0.4f;
                 break;
             case 3:
                 PlayUISound(0x178);
                 AdvanceThrowResultOutcome(0);
-                AdvanceThrowResultOutcome(((u8 *) player)[sub[0xC] + 0x71]);
-                player->thrownCount = sub[0xC] + 1;
-                *(f32 *) (sub + 0x90C) = (f32) ((sub[0xC] * 0x43) + 9);
-                *(f32 *) (sub + 0x910) = 0.4f;
+                AdvanceThrowResultOutcome(((u8 *) player)[board->field00C + 0x71]);
+                player->thrownCount = board->field00C + 1;
+                board->pairs[7][0].target = (f32) ((board->field00C * 0x43) + 9);
+                board->pairs[7][0].rate = 0.4f;
 
-                switch (((u8 *) player)[sub[0xC] + 0x71]) {
+                switch (((u8 *) player)[board->field00C + 0x71]) {
                 case 7: case 9: case 12: case 13: case 16:
                     PlayUISound(0x155);
                     break;
@@ -773,21 +771,21 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             }
         } else {
             if (mask & PAD_BUTTON_LEFT) {
-                if (sub[0xC] != 0) {
+                if (board->field00C != 0) {
                     s32 kind;
                     u8 curSlot;
                     s32 remaining, thisOne;
-                    u8 *e0 = sub + (sub[0xC] * 0x50);
+                    u8 *e0 = sub + (board->field00C * 0x50);
 
                     PlayUISound(0x184);
                     *(f32 *) (e0 + 0x57C) = 1.0f;
                     *(f32 *) (e0 + 0x580) = 0.3f;
-                    sub[0xC] -= 1;
-                    e0 = sub + (sub[0xC] * 0x50);
+                    board->field00C -= 1;
+                    e0 = sub + (board->field00C * 0x50);
                     *(f32 *) (e0 + 0x580) = 0.3f;
-                    *(f32 *) (sub + 0x7DC) = 211.0f + (f32) (sub[0xC] * 0x43);
+                    board->slots[8][0].target = 211.0f + (f32) (board->field00C * 0x43);
 
-                    curSlot = sub[0xC];
+                    curSlot = board->field00C;
                     /* Re-reads g_levelData fresh here instead of reusing
                      * the outer `rec` - same "don't cache across a scope
                      * boundary" default as the rest of this file: `rec`
@@ -809,33 +807,33 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                         kind = 3;
                     }
                     if (kind == 4) {
-                        *(f32 *) (sub + 0x950) = 1.0f;
-                        *(f32 *) (sub + 0x954) = 0.4f;
+                        board->fades[2].target = 1.0f;
+                        board->fades[2].rate = 0.4f;
                     } else {
-                        *(f32 *) (sub + 0x950) = 0.0f;
-                        *(f32 *) (sub + 0x954) = 0.3f;
+                        board->fades[2].target = 0.0f;
+                        board->fades[2].rate = 0.3f;
                     }
                 } else {
                     PlayUISound(0x17C);
                 }
             }
             if (mask & PAD_BUTTON_RIGHT) {
-                u8 curIdx = sub[0xC];
+                u8 curIdx = board->field00C;
                 if ((curIdx < 4U) && (player->throwOutcomeCode[curIdx + 1] != 0)) {
                     s32 kind;
                     u8 curSlot;
                     s32 remaining, thisOne;
-                    u8 *e0 = sub + (sub[0xC] * 0x50);
+                    u8 *e0 = sub + (board->field00C * 0x50);
 
                     PlayUISound(0x184);
                     *(f32 *) (e0 + 0x57C) = 1.0f;
                     *(f32 *) (e0 + 0x580) = 0.3f;
-                    sub[0xC] += 1;
-                    e0 = sub + (sub[0xC] * 0x50);
+                    board->field00C += 1;
+                    e0 = sub + (board->field00C * 0x50);
                     *(f32 *) (e0 + 0x580) = 0.3f;
-                    *(f32 *) (sub + 0x7DC) = 211.0f + (f32) (sub[0xC] * 0x43);
+                    board->slots[8][0].target = 211.0f + (f32) (board->field00C * 0x43);
 
-                    curSlot = sub[0xC];
+                    curSlot = board->field00C;
                     /* Re-reads g_levelData fresh here instead of reusing
                      * the outer `rec` - same "don't cache across a scope
                      * boundary" default as the rest of this file: `rec`
@@ -857,11 +855,11 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                         kind = 3;
                     }
                     if (kind == 4) {
-                        *(f32 *) (sub + 0x950) = 1.0f;
-                        *(f32 *) (sub + 0x954) = 0.4f;
+                        board->fades[2].target = 1.0f;
+                        board->fades[2].rate = 0.4f;
                     } else {
-                        *(f32 *) (sub + 0x950) = 0.0f;
-                        *(f32 *) (sub + 0x954) = 0.3f;
+                        board->fades[2].target = 0.0f;
+                        board->fades[2].rate = 0.3f;
                     }
                 } else {
                     PlayUISound(0x17C);
@@ -890,73 +888,73 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             f32 kDEF8;
 
             PlayUISound(0x17B);
-            sub[9] = 0;
-            *(f32 *) (sub + 0x82C) = 206.0f;
-            *(f32 *) (sub + 0x83C) = 125.0f;
+            board->phase = 0;
+            board->pairs[0][0].target = 206.0f;
+            board->pairs[0][1].target = 125.0f;
             kDE90 = 0.1f;
-            *(f32 *) (sub + 0x840) = kDE90;
-            *(f32 *) (sub + 0x830) = kDE90;
+            board->pairs[0][1].rate = kDE90;
+            board->pairs[0][0].rate = kDE90;
             {
                 f32 kDE9C = 0.3f;
                 f32 kDEC4 = 244.0f;
                 f32 kDEAC = 0.2f;
 
-                *(f32 *) (sub + 0x84C) = kDEC4;
-                *(f32 *) (sub + 0x85C) = 223.0f;
-                *(f32 *) (sub + 0x860) = kDE9C;
-                *(f32 *) (sub + 0x850) = kDE9C;
-                *(f32 *) (sub + 0x86C) = kDEC4;
-                *(f32 *) (sub + 0x87C) = 276.0f;
-                *(f32 *) (sub + 0x880) = kDEAC;
-                *(f32 *) (sub + 0x870) = kDEAC;
-                *(f32 *) (sub + 0x7DC) = 371.0f;
-                *(f32 *) (sub + 0x7EC) = 271.0f + (f32) (sub[0xB] * 0x35);
-                *(f32 *) (sub + 0x81C) = 255.0f;
-                *(f32 *) (sub + 0x8AC) = -300.0f;
-                *(f32 *) (sub + 0x8BC) = 207.0f;
-                *(f32 *) (sub + 0x8C0) = kDE9C;
-                *(f32 *) (sub + 0x8B0) = kDE9C;
-                *(f32 *) (sub + 0x8EC) = 650.0f;
-                *(f32 *) (sub + 0x8FC) = 298.0f;
-                *(f32 *) (sub + 0x900) = kDEAC;
-                *(f32 *) (sub + 0x8F0) = kDEAC;
+                board->pairs[1][0].target = kDEC4;
+                board->pairs[1][1].target = 223.0f;
+                board->pairs[1][1].rate = kDE9C;
+                board->pairs[1][0].rate = kDE9C;
+                board->pairs[2][0].target = kDEC4;
+                board->pairs[2][1].target = 276.0f;
+                board->pairs[2][1].rate = kDEAC;
+                board->pairs[2][0].rate = kDEAC;
+                board->slots[8][0].target = 371.0f;
+                board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
+                board->slots[8][4].target = 255.0f;
+                board->pairs[4][0].target = -300.0f;
+                board->pairs[4][1].target = 207.0f;
+                board->pairs[4][1].rate = kDE9C;
+                board->pairs[4][0].rate = kDE9C;
+                board->pairs[6][0].target = 650.0f;
+                board->pairs[6][1].target = 298.0f;
+                board->pairs[6][1].rate = kDEAC;
+                board->pairs[6][0].rate = kDEAC;
             }
             kDEB4 = 0.0f;
             kDEB8 = 9.155553e-06f;
             kDEF8 = 400.0f;
-            *(f32 *) (sub + 0x6FC) = kDEF8;
-            *(f32 *) (sub + 0x70C) = kDEB4;
+            board->slots[5][1].target = kDEF8;
+            board->slots[5][2].target = kDEB4;
 
             r = MTRandom() & 0x7FFF;
             f2 = (f32) r;
-            *(f32 *) (sub + 0x700) = (kDEB8 * f2) + kDE90;
+            board->slots[5][1].rate = (kDEB8 * f2) + kDE90;
             r = MTRandom() & 0x7FFF;
             f4 = (f32) r;
             f2 = (kDEB8 * f4) + kDE90;
-            *(f32 *) (sub + 0x710) = f2;
-            *(f32 *) (sub + 0x72C) = kDEB4;
-            *(f32 *) (sub + 0x74C) = kDEF8;
-            *(f32 *) (sub + 0x75C) = kDEB4;
+            board->slots[5][2].rate = f2;
+            board->slots[5][4].target = kDEB4;
+            board->slots[6][1].target = kDEF8;
+            board->slots[6][2].target = kDEB4;
 
             r = MTRandom() & 0x7FFF;
             f2 = (f32) r;
-            *(f32 *) (sub + 0x750) = (kDEB8 * f2) + kDE90;
+            board->slots[6][1].rate = (kDEB8 * f2) + kDE90;
             r = MTRandom() & 0x7FFF;
             f4 = (f32) r;
             f2 = (kDEB8 * f4) + kDE90;
-            *(f32 *) (sub + 0x760) = f2;
-            *(f32 *) (sub + 0x77C) = kDEB4;
-            *(f32 *) (sub + 0x79C) = kDEF8;
-            *(f32 *) (sub + 0x7AC) = kDEB4;
+            board->slots[6][2].rate = f2;
+            board->slots[6][4].target = kDEB4;
+            board->slots[7][1].target = kDEF8;
+            board->slots[7][2].target = kDEB4;
 
             r = MTRandom() & 0x7FFF;
             f2 = (f32) r;
-            *(f32 *) (sub + 0x7A0) = (kDEB8 * f2) + kDE90;
-            *(f32 *) (sub + 0x7B0) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-            *(f32 *) (sub + 0x7CC) = kDEB4;
+            board->slots[7][1].rate = (kDEB8 * f2) + kDE90;
+            board->slots[7][2].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+            board->slots[7][4].target = kDEB4;
         } else if (mask & PAD_BUTTON_A) {
             u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
-            u8 slot = sub[0xD];
+            u8 slot = board->field00D;
 
             if (slot != rec[0x7C]) {
                 u8 field78;
@@ -965,59 +963,59 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 rec[0x7C] = slot;
                 field78 = (rec + slot)[0x78];
                 SwapActivePlayerActor(field78 - 1, *(void **) (rec + (slot * 4) + 0x18));
-                *(f32 *) (sub + 0x8CC) = (f32) ((slot * 0x43) + 9);
-                *(f32 *) (sub + 0x8D0) = 0.4f;
+                board->pairs[5][0].target = (f32) ((slot * 0x43) + 9);
+                board->pairs[5][0].rate = 0.4f;
                 if (slot == g_levelData->playerStates[g_levelData->activePlayer].highlightedThrowSlot) {
-                    *(f32 *) (sub + 0x950) = 1.0f;
-                    *(f32 *) (sub + 0x954) = 0.4f;
+                    board->fades[2].target = 1.0f;
+                    board->fades[2].rate = 0.4f;
                 } else {
-                    *(f32 *) (sub + 0x950) = 0.0f;
-                    *(f32 *) (sub + 0x954) = 0.3f;
+                    board->fades[2].target = 0.0f;
+                    board->fades[2].rate = 0.3f;
                 }
             } else {
                 PlayUISound(0x17C);
             }
         } else {
             if (mask & PAD_BUTTON_LEFT) {
-                if (sub[0xD] != 0) {
-                    u8 *e0 = sub + (sub[0xD] * 0x50);
+                if (board->field00D != 0) {
+                    u8 *e0 = sub + (board->field00D * 0x50);
 
                     PlayUISound(0x184);
                     *(f32 *) (e0 + 0x70C) = 1.0f;
                     *(f32 *) (e0 + 0x710) = 0.3f;
-                    sub[0xD] -= 1;
-                    e0 = sub + (sub[0xD] * 0x50);
+                    board->field00D -= 1;
+                    e0 = sub + (board->field00D * 0x50);
                     *(f32 *) (e0 + 0x710) = 0.3f;
-                    *(f32 *) (sub + 0x7DC) = 282.0f + (f32) (sub[0xD] * 0x43);
-                    if (sub[0xD] == g_levelData->playerStates[g_levelData->activePlayer].highlightedThrowSlot) {
-                        *(f32 *) (sub + 0x950) = 1.0f;
-                        *(f32 *) (sub + 0x954) = 0.4f;
+                    board->slots[8][0].target = 282.0f + (f32) (board->field00D * 0x43);
+                    if (board->field00D == g_levelData->playerStates[g_levelData->activePlayer].highlightedThrowSlot) {
+                        board->fades[2].target = 1.0f;
+                        board->fades[2].rate = 0.4f;
                     } else {
-                        *(f32 *) (sub + 0x950) = 0.0f;
-                        *(f32 *) (sub + 0x954) = 0.3f;
+                        board->fades[2].target = 0.0f;
+                        board->fades[2].rate = 0.3f;
                     }
                 } else {
                     PlayUISound(0x17C);
                 }
             }
             if (mask & PAD_BUTTON_RIGHT) {
-                u8 curIdx = sub[0xD];
+                u8 curIdx = board->field00D;
                 if ((curIdx < 2U) && (player->field78[curIdx + 1] != 0)) {
-                    u8 *e0 = sub + (sub[0xD] * 0x50);
+                    u8 *e0 = sub + (board->field00D * 0x50);
 
                     PlayUISound(0x184);
                     *(f32 *) (e0 + 0x70C) = 1.0f;
                     *(f32 *) (e0 + 0x710) = 0.3f;
-                    sub[0xD] += 1;
-                    e0 = sub + (sub[0xD] * 0x50);
+                    board->field00D += 1;
+                    e0 = sub + (board->field00D * 0x50);
                     *(f32 *) (e0 + 0x710) = 0.3f;
-                    *(f32 *) (sub + 0x7DC) = 282.0f + (f32) (sub[0xD] * 0x43);
-                    if (sub[0xD] == g_levelData->playerStates[g_levelData->activePlayer].highlightedThrowSlot) {
-                        *(f32 *) (sub + 0x950) = 1.0f;
-                        *(f32 *) (sub + 0x954) = 0.4f;
+                    board->slots[8][0].target = 282.0f + (f32) (board->field00D * 0x43);
+                    if (board->field00D == g_levelData->playerStates[g_levelData->activePlayer].highlightedThrowSlot) {
+                        board->fades[2].target = 1.0f;
+                        board->fades[2].rate = 0.4f;
                     } else {
-                        *(f32 *) (sub + 0x950) = 0.0f;
-                        *(f32 *) (sub + 0x954) = 0.3f;
+                        board->fades[2].target = 0.0f;
+                        board->fades[2].rate = 0.3f;
                     }
                 } else {
                     PlayUISound(0x17C);
@@ -1032,7 +1030,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 92.58% (fuzzy)
+ * @note Match: 92.65% (fuzzy)
  *
  * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
  * while the active player's sub-state is 7 (the throw-result caption that
@@ -1058,8 +1056,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
  * `lbz` off a separately materialized pointer, and an f0/f1 swap in the
  * first loop's x/y conversion.
  */
-void DrawAttractModeThrowMarkerBoard(void *ctx) {
-    u8 *c = (u8 *) ctx;
+void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     u8 *actor = (u8 *) g_scene->activeView;
     f32 boardW = (f32) *(u16 *) (actor + 0x158);
     f32 boardH = (f32) *(u16 *) (actor + 0x15A);
@@ -1094,7 +1091,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetTevPresetA(1);
-    DrawColoredQuad(&lbl_8016BE78, 1, ((u32) (s32) (255.0f * (0.5f * *(f32 *) (c + 0x92C))) & 0xFF) | 0x6400);
+    DrawColoredQuad(&lbl_8016BE78, 1, ((u32) (s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
@@ -1138,7 +1135,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     for (i = 0; i < 8; i++) {
         ThrowMarkerDrawFn f = table[i].drawBackground;
         if (f != NULL) {
-            f(c, (f32 *) (c + i * 0x20 + 0x828), boardW, boardH, 9999.0f);
+            f(ctx, &ctx->pairs[i][0].current, boardW, boardH, 9999.0f);
         }
     }
 
@@ -1165,7 +1162,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     for (i = 0; i < 8; i++) {
         ThrowMarkerDrawFn f = table[i].drawForeground;
         if (f != NULL) {
-            f(c, (f32 *) (c + i * 0x20 + 0x828), boardW, boardH, 9999.0f);
+            f(ctx, &ctx->pairs[i][0].current, boardW, boardH, 9999.0f);
         }
     }
 
@@ -1188,8 +1185,8 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
 
                 EnableBlendingA();
                 BindTextTexture(slot6->boundIndex);
-                x = (s32) *(f32 *) (c + 0x898) + i * 0x43;
-                y = (s32) *(f32 *) (c + 0x888);
+                x = (s32) ctx->pairs[3][1].current + i * 0x43;
+                y = (s32) ctx->pairs[3][0].current;
                 SetTevPresetB(1);
                 DrawQuadAtCorners(&g_throwMarkerIcons[code - 1], 1,
                     x + 0x17, y + 0x10, x + 0x47, y + 0x40);
@@ -1233,8 +1230,8 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
                 if (code2 != 0) {
                     s32 dx = (i - 4) * 0x43;
                     u8 *texSlot = (u8 *) g_levelData + ((code2 + 0xC) * 0xC) + 0x488;
-                    s32 x = (s32) *(f32 *) (c + 0x8A8) + dx;
-                    s32 y = (s32) *(f32 *) (c + 0x8B8);
+                    s32 x = (s32) ctx->pairs[4][0].current + dx;
+                    s32 y = (s32) ctx->pairs[4][1].current;
 
                     EnableBlendingA();
                     BindTextTexture(level->textures[2].boundIndex);
@@ -1247,7 +1244,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         }
     }
 
-    switch (*(u8 *) (c + 0xA)) {
+    switch (ctx->layoutKind) {
     case 1: {
         u8 slot;
         u8 *p2;
@@ -1259,7 +1256,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         /* Retail calls SetFontAtlas(0) FIRST, before deriving p2/a/b -
          * confirmed via ground-truth disasm. */
         SetFontAtlas(0);
-        slot = *(u8 *) (c + 0xC);
+        slot = ctx->field00C;
         p2 = (u8 *) g_levelData + (g_levelData->activePlayer * 0xA0);
         a = ((PlayerRecord *) p2)->thrownCount - 1;
         b = *(u8 *) (p2 + slot + 0x85) - 1;
@@ -1274,15 +1271,15 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         } else {
             kind = 3;
         }
-        DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
+        DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
             0x12, 0x14, 0, g_activeVsSetupStringTable->itemActionPrompt[kind], 0xFFFF);
         /* item ID (0-16) into the language-selected STOCKED item table. */
         itemId = *(u8 *) (p2 + slot + 0x85) - 1;
         if ((itemId >= 0) && (itemId <= 0x10)) {
             StockedItemEntry *e = &g_activeStockedItemTable[itemId];
-            DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
+            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
                 0x12, 0x15, 0, e->name, 0xF8588FFF);
-            DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,
+            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x4B,
                 0x12, 0x15, 1, e->desc, 0xBEA0FF);
         }
         break;
@@ -1295,7 +1292,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
 
         /* Same SetFontAtlas(0)-called-first fix as case 1 above. */
         SetFontAtlas(0);
-        slot = *(u8 *) (c + 0xD);
+        slot = ctx->field00D;
         par1 = g_levelData->playerStates[g_levelData->activePlayer].highlightedThrowSlot;
         /* Whether this frog slot is the one currently highlighted/in-use -
          * drives frogActionPrompt[dir+1] below: -1 -> [0] "In use", 0 ->
@@ -1311,15 +1308,15 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
          * out a 4th form doing better. A permuter run is the honest next
          * step to actually close this, not further hand-guessing. */
         dir = (s32) ~((slot - par1) | (par1 - slot)) >> 0x1F;
-        DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
+        DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
             0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
         frogId = *(u8 *) ((u8 *) g_levelData + (g_levelData->activePlayer * 0xA0) + slot + 0x8C) - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {
             FrogRosterEntry *e = &g_activeFrogRosterTable[frogId];
-            DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
+            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
                 0x12, 0x15, 0, e->name, 0xF8588FFF);
-            DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,
+            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x4B,
                 0x12, 0x15, 2, e->bio, 0xBEA0FF);
         }
         break;
@@ -1344,10 +1341,10 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
 
     {
         f32 fc;
-        f32 fx = *(f32 *) (c + 0x7E8) - 25.0f;
+        f32 fx = ctx->slots[8][1].current - 25.0f;
         f32 fy;
-        fc = *(f32 *) (c + 0x7F8);
-        fy = *(f32 *) (c + 0x7D8) - 15.0f;
+        fc = ctx->slots[8][2].current;
+        fy = ctx->slots[8][0].current - 15.0f;
 
         DrawQuadAtCorners(&lbl_8016C288, 1,
             (s32) -((7.0f * fc) - fy), (s32) -((6.0f * fc) - fx),
@@ -1730,7 +1727,7 @@ void fn_8006CAF4(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * pair - both are load-bearing register-allocation constraints, not
  * style choices.
  */
-void TickChannelApproachValues(void *ctx, f32 dt) {
+void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
     u8 *base = (u8 *) ctx;
     f32 threshold;
     f32 step;
@@ -1798,9 +1795,7 @@ void TickChannelApproachValues(void *ctx, f32 dt) {
  * ResetThrowResultLayoutPhase1 (when the active player's record has byte
  * +0x14 set, or the level was left for reason 2, 4 or 5) or lays out the
  * caption board at its resting positions. Finally sets up the pad's repeat
- * state, marks the screen started (+8 = 1) and plays UI sound 0x187. Real
- * struct shape of `sub` not confirmed - kept as raw offset casts like its
- * siblings in game/ResetThrowResultLayoutPhases.c.
+ * state, marks the screen started and plays UI sound 0x187.
  *
  * The active player's sub-record (the 0xA0-byte records start at
  * g_levelData+0x14 in this view) is indexed as an array of 0xA0-byte rows:
@@ -1808,38 +1803,38 @@ void TickChannelApproachValues(void *ctx, f32 dt) {
  * only for the int-to-float bias double, which lives in the pool shared
  * with the neighbouring throw-result functions.
  */
-void StartThrowResultScreen(void *sub) {
+void StartThrowResultScreen(ThrowResultScreen *sub) {
     u8 *s = (u8 *) sub;
     u8 *rec;
 
-    s[0xD] = 0;
-    s[0xC] = 0;
-    s[0xB] = 0;
+    sub->field00D = 0;
+    sub->field00C = 0;
+    sub->field00B = 0;
     ResetThrowResultBoardLayout(sub);
     rec = ((u8 (*)[0xA0]) ((u8 *) g_levelData + 0x14))[*((u8 *) g_levelData + 0xE)];
     if (rec[0] != 0 ||
         (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
         ResetThrowResultLayoutPhase1(sub);
     } else {
-        s[9] = 0;
-        *(f32 *) (s + 0x82C) = 206.0f;
-        *(f32 *) (s + 0x83C) = 125.0f;
-        *(f32 *) (s + 0x840) = 0.1f;
-        *(f32 *) (s + 0x830) = 0.1f;
-        *(f32 *) (s + 0x84C) = 244.0f;
-        *(f32 *) (s + 0x85C) = 223.0f;
-        *(f32 *) (s + 0x860) = 0.3f;
-        *(f32 *) (s + 0x850) = 0.3f;
-        *(f32 *) (s + 0x86C) = 244.0f;
-        *(f32 *) (s + 0x87C) = 276.0f;
-        *(f32 *) (s + 0x880) = 0.2f;
-        *(f32 *) (s + 0x870) = 0.2f;
-        *(f32 *) (s + 0x7DC) = 371.0f;
-        *(f32 *) (s + 0x7EC) = 271.0f + (f32) (s[0xB] * 0x35);
-        *(f32 *) (s + 0x81C) = 255.0f;
+        sub->phase = 0;
+        sub->pairs[0][0].target = 206.0f;
+        sub->pairs[0][1].target = 125.0f;
+        sub->pairs[0][1].rate = 0.1f;
+        sub->pairs[0][0].rate = 0.1f;
+        sub->pairs[1][0].target = 244.0f;
+        sub->pairs[1][1].target = 223.0f;
+        sub->pairs[1][1].rate = 0.3f;
+        sub->pairs[1][0].rate = 0.3f;
+        sub->pairs[2][0].target = 244.0f;
+        sub->pairs[2][1].target = 276.0f;
+        sub->pairs[2][1].rate = 0.2f;
+        sub->pairs[2][0].rate = 0.2f;
+        sub->slots[8][0].target = 371.0f;
+        sub->slots[8][1].target = 271.0f + (f32) (sub->field00B * 0x35);
+        sub->slots[8][4].target = 255.0f;
     }
     ConfigurePadRepeatState(1, 0xF, 8, 4);
-    s[8] = 1;
+    sub->started = 1;
     PlayUISound(0x187);
 }
 
@@ -1863,12 +1858,9 @@ void StartThrowResultScreen(void *sub) {
  * pairs of `MTRandom()`-based random offsets (masked to 0x7FFF, scaled by
  * `9.155553e-06f`) for what looks like 3 independently-jittered visual
  * elements (score/streak/combo readouts, exact real-world label
- * unconfirmed). Sets `sub->unk9 = 2` / `sub->unkA = 2` (the "current
- * throw-result sub-state"/"caption kind" pair fn_80069BE0's own switch on
- * `sub->unk9` and DrawAttractModeThrowMarkerBoard's own switch on `ctx->unkA` both read).
- * Real struct shape of `sub` not independently confirmed - kept as raw
- * offset casts, same convention as game/LevelStateUpdateAttractMode.c's
- * own top comment. Confirmed via m2c (build/GKREB2/asm/auto_01_8006CCF0_text.s).
+ * unconfirmed). Sets `phase` and `layoutKind` to 2 (the pair
+ * UpdateSuddenDeathThrowResult and DrawAttractModeThrowMarkerBoard switch
+ * on). Confirmed via m2c (build/GKREB2/asm/auto_01_8006CCF0_text.s).
  *
  * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, same session as
  * the sibling ResetThrowResultLayoutPhase1): 2 real structural gaps found and fixed here
@@ -1891,7 +1883,7 @@ void StartThrowResultScreen(void *sub) {
  * closed one more gap. Remaining raw word diffs are pure register/
  * scheduling residuals. NonMatching.
  */
-void ResetThrowResultLayoutPhase2(void *sub) {
+void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
     u8 *s = (u8 *) sub;
     u32 r0, r1;
     f32 kA;
@@ -1903,96 +1895,96 @@ void ResetThrowResultLayoutPhase2(void *sub) {
     f32 kM;
     f32 kN;
 
-    *(u8 *) (s + 9) = 2;
-    *(u8 *) (s + 0xA) = 2;
+    sub->phase = 2;
+    sub->layoutKind = 2;
     kA = 126.0f;
-    *(f32 *) (s + 0x82C) = kA;
-    *(f32 *) (s + 0x83C) = 106.0f;
+    sub->pairs[0][0].target = kA;
+    sub->pairs[0][1].target = 106.0f;
     kC = 0.4f;
-    *(f32 *) (s + 0x840) = kC;
-    *(f32 *) (s + 0x830) = kC;
-    *(f32 *) (s + 0x86C) = 345.0f;
-    *(f32 *) (s + 0x87C) = kA;
+    sub->pairs[0][1].rate = kC;
+    sub->pairs[0][0].rate = kC;
+    sub->pairs[2][0].target = 345.0f;
+    sub->pairs[2][1].target = kA;
     kE = 0.3f;
-    *(f32 *) (s + 0x880) = kE;
-    *(f32 *) (s + 0x870) = kE;
-    *(f32 *) (s + 0x84C) = 244.0f;
-    *(f32 *) (s + 0x85C) = 500.0f;
+    sub->pairs[2][1].rate = kE;
+    sub->pairs[2][0].rate = kE;
+    sub->pairs[1][0].target = 244.0f;
+    sub->pairs[1][1].target = 500.0f;
     kH = 0.5f;
-    *(f32 *) (s + 0x860) = kH;
-    *(f32 *) (s + 0x850) = kH;
-    *(f32 *) (s + 0x8A8) = 650.0f;
+    sub->pairs[1][1].rate = kH;
+    sub->pairs[1][0].rate = kH;
+    sub->pairs[4][0].current = 650.0f;
     kJ = 207.0f;
-    *(f32 *) (s + 0x8B8) = kJ;
-    *(f32 *) (s + 0x8AC) = kJ;
-    *(f32 *) (s + 0x8BC) = kJ;
+    sub->pairs[4][1].current = kJ;
+    sub->pairs[4][0].target = kJ;
+    sub->pairs[4][1].target = kJ;
     kK = 298.0f;
-    *(f32 *) (s + 0x8C0) = kE;
-    *(f32 *) (s + 0x8B0) = kE;
-    *(f32 *) (s + 0x8E8) = -450.0f;
-    *(f32 *) (s + 0x8F8) = kK;
-    *(f32 *) (s + 0x8EC) = 136.0f;
-    *(f32 *) (s + 0x8FC) = kK;
+    sub->pairs[4][1].rate = kE;
+    sub->pairs[4][0].rate = kE;
+    sub->pairs[6][0].current = -450.0f;
+    sub->pairs[6][1].current = kK;
+    sub->pairs[6][0].target = 136.0f;
+    sub->pairs[6][1].target = kK;
     kM = 0.2f;
-    *(f32 *) (s + 0x900) = kM;
-    *(f32 *) (s + 0x8F0) = kM;
+    sub->pairs[6][1].rate = kM;
+    sub->pairs[6][0].rate = kM;
     kN = 251.0f;
-    *(f32 *) (s + 0x6EC) = kN;
-    *(f32 *) (s + 0x6E8) = kN;
-    *(f32 *) (s + 0x6F8) = 20.0f;
-    *(f32 *) (s + 0x6FC) = 247.0f;
-    *(f32 *) (s + 0x70C) = 1.0f;
+    sub->slots[5][0].target = kN;
+    sub->slots[5][0].current = kN;
+    sub->slots[5][1].current = 20.0f;
+    sub->slots[5][1].target = 247.0f;
+    sub->slots[5][2].target = 1.0f;
 
     r0 = MTRandom() & 0x7FFF;
-    *(f32 *) (s + 0x700) = (9.155553e-06f * (f32) r0) + 0.2f;
+    sub->slots[5][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
     r1 = MTRandom() & 0x7FFF;
-    *(f32 *) (s + 0x710) = (9.155553e-06f * (f32) r1) + 0.2f;
+    sub->slots[5][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
 
-    *(f32 *) (s + 0x72C) = 255.0f;
-    *(f32 *) (s + 0x73C) = 318.0f;
-    *(f32 *) (s + 0x738) = 318.0f;
-    *(f32 *) (s + 0x748) = 20.0f;
-    *(f32 *) (s + 0x74C) = 247.0f;
-    *(f32 *) (s + 0x75C) = 1.0f;
+    sub->slots[5][4].target = 255.0f;
+    sub->slots[6][0].target = 318.0f;
+    sub->slots[6][0].current = 318.0f;
+    sub->slots[6][1].current = 20.0f;
+    sub->slots[6][1].target = 247.0f;
+    sub->slots[6][2].target = 1.0f;
 
     r0 = MTRandom() & 0x7FFF;
-    *(f32 *) (s + 0x750) = (9.155553e-06f * (f32) r0) + 0.2f;
+    sub->slots[6][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
     r1 = MTRandom() & 0x7FFF;
-    *(f32 *) (s + 0x760) = (9.155553e-06f * (f32) r1) + 0.2f;
+    sub->slots[6][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
 
-    *(f32 *) (s + 0x77C) = 255.0f;
-    *(f32 *) (s + 0x78C) = 385.0f;
-    *(f32 *) (s + 0x788) = 385.0f;
-    *(f32 *) (s + 0x798) = 20.0f;
-    *(f32 *) (s + 0x79C) = 247.0f;
-    *(f32 *) (s + 0x7AC) = 1.0f;
+    sub->slots[6][4].target = 255.0f;
+    sub->slots[7][0].target = 385.0f;
+    sub->slots[7][0].current = 385.0f;
+    sub->slots[7][1].current = 20.0f;
+    sub->slots[7][1].target = 247.0f;
+    sub->slots[7][2].target = 1.0f;
 
     r0 = MTRandom() & 0x7FFF;
-    *(f32 *) (s + 0x7A0) = (9.155553e-06f * (f32) r0) + 0.2f;
+    sub->slots[7][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
     r1 = MTRandom() & 0x7FFF;
-    *(f32 *) (s + 0x7B0) = (9.155553e-06f * (f32) r1) + 0.2f;
+    sub->slots[7][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
 
-    *(f32 *) (s + 0x7CC) = 255.0f;
-    *(f32 *) (s + 0x7DC) = 282.0f + (f32) (*(u8 *) (s + 0xD) * 0x43);
-    *(f32 *) (s + 0x7EC) = 281.0f;
+    sub->slots[7][4].target = 255.0f;
+    sub->slots[8][0].target = 282.0f + (f32) (sub->field00D * 0x43);
+    sub->slots[8][1].target = 281.0f;
 
     {
         u8 *ctx = (u8 *) g_levelData;
 
-        if (*(u8 *) (s + 0xD) == ((LevelData *) ctx)->playerStates[ctx[0xE]].highlightedThrowSlot) {
-            *(f32 *) (s + 0x950) = 1.0f;
-            *(f32 *) (s + 0x954) = 0.4f;
+        if (sub->field00D == ((LevelData *) ctx)->playerStates[ctx[0xE]].highlightedThrowSlot) {
+            sub->fades[2].target = 1.0f;
+            sub->fades[2].rate = 0.4f;
         } else {
-            *(f32 *) (s + 0x950) = 0.0f;
-            *(f32 *) (s + 0x954) = 0.3f;
+            sub->fades[2].target = 0.0f;
+            sub->fades[2].rate = 0.3f;
         }
     }
 
     {
         u8 *ctx = (u8 *) g_levelData;
         f32 v = (f32) ((((LevelData *) ctx)->playerStates[ctx[0xE]].highlightedThrowSlot * 0x43) + 9);
-        *(f32 *) (s + 0x8CC) = v;
-        *(f32 *) (s + 0x8C8) = v;
+        sub->pairs[5][0].target = v;
+        sub->pairs[5][0].current = v;
     }
 }
 
@@ -2015,9 +2007,7 @@ void ResetThrowResultLayoutPhase2(void *sub) {
  * `sub+0x558` (the same array shape fn_80069BE0's own sub-state-0
  * initializer fills) with a `0xB4 + i*0x43` ramp position and 2
  * `MTRandom()`-jittered offsets per entry - a 5-item "recent throws"
- * board reset. Real struct shape of `sub` not independently confirmed -
- * kept as raw offset casts, same convention as
- * game/LevelStateUpdateAttractMode.c's own top comment. Confirmed via m2c
+ * board reset. Confirmed via m2c
  * (build/GKREB2/asm/auto_01_8006CCF0_text.s).
  *
  * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, not just
@@ -2050,7 +2040,7 @@ void ResetThrowResultLayoutPhase2(void *sub) {
  * of the loop's stores - a genuine runtime bug, not a real fix, so
  * rejected). NonMatching.
  */
-void ResetThrowResultLayoutPhase1(void *sub) {
+void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
     u8 *s = (u8 *) sub;
     s32 pos;
     u8 *entry;
@@ -2068,39 +2058,39 @@ void ResetThrowResultLayoutPhase1(void *sub) {
     f32 kMul;
     f32 kA44;
 
-    *(u8 *) (s + 9) = 1;
-    *(u8 *) (s + 0xA) = 1;
+    sub->phase = 1;
+    sub->layoutKind = 1;
     kBoardEnd = 126.0f;
-    *(f32 *) (s + 0x82C) = kBoardEnd;
-    *(f32 *) (s + 0x83C) = 106.0f;
+    sub->pairs[0][0].target = kBoardEnd;
+    sub->pairs[0][1].target = 106.0f;
     kBoardRestY = 0.4f;
-    *(f32 *) (s + 0x840) = kBoardRestY;
-    *(f32 *) (s + 0x830) = kBoardRestY;
-    *(f32 *) (s + 0x84C) = 345.0f;
-    *(f32 *) (s + 0x85C) = kBoardEnd;
+    sub->pairs[0][1].rate = kBoardRestY;
+    sub->pairs[0][0].rate = kBoardRestY;
+    sub->pairs[1][0].target = 345.0f;
+    sub->pairs[1][1].target = kBoardEnd;
     kZero = 0.3f;
-    *(f32 *) (s + 0x860) = kZero;
-    *(f32 *) (s + 0x850) = kZero;
-    *(f32 *) (s + 0x86C) = 244.0f;
-    *(f32 *) (s + 0x87C) = 500.0f;
+    sub->pairs[1][1].rate = kZero;
+    sub->pairs[1][0].rate = kZero;
+    sub->pairs[2][0].target = 244.0f;
+    sub->pairs[2][1].target = 500.0f;
     kCaptionOff = 0.5f;
-    *(f32 *) (s + 0x880) = kCaptionOff;
-    *(f32 *) (s + 0x870) = kCaptionOff;
-    *(f32 *) (s + 0x888) = 650.0f;
+    sub->pairs[2][1].rate = kCaptionOff;
+    sub->pairs[2][0].rate = kCaptionOff;
+    sub->pairs[3][0].current = 650.0f;
     kBoardOffX = 207.0f;
-    *(f32 *) (s + 0x898) = kBoardOffX;
-    *(f32 *) (s + 0x88C) = 136.0f;
-    *(f32 *) (s + 0x89C) = kBoardOffX;
-    *(f32 *) (s + 0x8A0) = kZero;
-    *(f32 *) (s + 0x890) = kZero;
-    *(f32 *) (s + 0x8E8) = -450.0f;
+    sub->pairs[3][1].current = kBoardOffX;
+    sub->pairs[3][0].target = 136.0f;
+    sub->pairs[3][1].target = kBoardOffX;
+    sub->pairs[3][1].rate = kZero;
+    sub->pairs[3][0].rate = kZero;
+    sub->pairs[6][0].current = -450.0f;
     kBoardOffY = 298.0f;
-    *(f32 *) (s + 0x8F8) = kBoardOffY;
-    *(f32 *) (s + 0x8EC) = 96.0f;
-    *(f32 *) (s + 0x8FC) = kBoardOffY;
+    sub->pairs[6][1].current = kBoardOffY;
+    sub->pairs[6][0].target = 96.0f;
+    sub->pairs[6][1].target = kBoardOffY;
     kJitterAdd = 0.2f;
-    *(f32 *) (s + 0x900) = kJitterAdd;
-    *(f32 *) (s + 0x8F0) = kJitterAdd;
+    sub->pairs[6][1].rate = kJitterAdd;
+    sub->pairs[6][0].rate = kJitterAdd;
 
     entry = s + 0x558;
     pos = 0xB4;
@@ -2123,13 +2113,13 @@ void ResetThrowResultLayoutPhase1(void *sub) {
         entry += 0x50;
     }
 
-    *(f32 *) (s + 0x7DC) = 211.0f + (f32) (*(u8 *) (s + 0xC) * 0x43);
-    *(f32 *) (s + 0x7EC) = 281.0f;
-    *(f32 *) (s + 0x81C) = 255.0f;
+    sub->slots[8][0].target = 211.0f + (f32) (sub->field00C * 0x43);
+    sub->slots[8][1].target = 281.0f;
+    sub->slots[8][4].target = 255.0f;
 
     {
         u8 *ctx = (u8 *) g_levelData;
-        u8 slot = *(u8 *) (s + 0xC);
+        u8 slot = sub->field00C;
         u8 *rec = ctx + (*(u8 *) (ctx + 0xE) * 0xA0);
         u8 *recSlot = rec + slot;
         s32 remaining = ((PlayerRecord *) rec)->thrownCount - 1;
@@ -2149,11 +2139,11 @@ void ResetThrowResultLayoutPhase1(void *sub) {
         }
 
         if (kind == 4) {
-            *(f32 *) (s + 0x950) = 1.0f;
-            *(f32 *) (s + 0x954) = 0.4f;
+            sub->fades[2].target = 1.0f;
+            sub->fades[2].rate = 0.4f;
         } else {
-            *(f32 *) (s + 0x950) = 0.0f;
-            *(f32 *) (s + 0x954) = 0.3f;
+            sub->fades[2].target = 0.0f;
+            sub->fades[2].rate = 0.3f;
         }
     }
 
@@ -2164,13 +2154,13 @@ void ResetThrowResultLayoutPhase1(void *sub) {
 
         if (thrownCount != 0) {
             f32 v = (f32) (((thrownCount - 1) * 0x43) + 9);
-            *(f32 *) (s + 0x940) = 1.0f;
-            *(f32 *) (s + 0x944) = 0.4f;
-            *(f32 *) (s + 0x90C) = v;
-            *(f32 *) (s + 0x908) = v;
+            sub->fades[1].target = 1.0f;
+            sub->fades[1].rate = 0.4f;
+            sub->pairs[7][0].target = v;
+            sub->pairs[7][0].current = v;
         } else {
-            *(f32 *) (s + 0x940) = 0.0f;
-            *(f32 *) (s + 0x944) = 0.3f;
+            sub->fades[1].target = 0.0f;
+            sub->fades[1].rate = 0.3f;
         }
     }
 }
@@ -2231,11 +2221,11 @@ void CopyPlayerCustomization(void *ctx) {
  * NonMatching: two independent register moves (the label cursor and the free
  * record's zero) come in the opposite order; nothing else differs.
  */
-void InitThrowResultScreen(void *sub) {
+void InitThrowResultScreen(ThrowResultScreen *sub) {
     u8 *record;
     u8 *freeRecord = NULL;
     SaveSlotData *slot = g_currentSaveSlot;
-    u8 *board = sub;
+    u8 *board = (u8 *) sub;
     u8 *label = board;
     s32 i;
 
@@ -2286,117 +2276,117 @@ void InitThrowResultScreen(void *sub) {
  * 0x118 apart from x = 40). Board layout kind (+0xA) is 1 when the active
  * player's record is in use or the level was left for reason 2, 4 or 5, and
  * 0 otherwise; the two kinds differ in the position and size of the top
- * widgets. Real field names are unconfirmed - kept as raw offsets.
+ * widgets.
  *
  * NonMatching: scheduling - retail loads a batch of the layout constants
  * ahead of the stores where this compile interleaves them - and the int to
  * float bias constant is this compile's own copy (the pool is shared with
  * ResetThrowResultLayoutPhases).
  */
-void ResetThrowResultBoardLayout(void *sub) {
-    u8 *s = sub;
+void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
+    u8 *s = (u8 *) sub;
     u8 *slot;
     s32 i;
     f32 x;
 
     if ((((u8 *) g_levelData) + ((u8 *) g_levelData)[0xE] * 0xA0)[0x14] != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
-        s[0xA] = 1;
-        x = 211.0f + (f32) (s[0xC] * 0x43);
-        *(f32 *) (s + 0x7DC) = x;
-        *(f32 *) (s + 0x7D8) = x;
-        *(f32 *) (s + 0x7EC) = 281.0f;
-        *(f32 *) (s + 0x7E8) = 281.0f;
-        *(f32 *) (s + 0x82C) = -250.0f;
-        *(f32 *) (s + 0x828) = -250.0f;
-        *(f32 *) (s + 0x83C) = 106.0f;
-        *(f32 *) (s + 0x838) = 106.0f;
-        *(f32 *) (s + 0x844) = 1.0f;
-        *(f32 *) (s + 0x834) = 1.0f;
-        *(f32 *) (s + 0x84C) = 650.0f;
-        *(f32 *) (s + 0x848) = 650.0f;
-        *(f32 *) (s + 0x85C) = 126.0f;
-        *(f32 *) (s + 0x858) = 126.0f;
-        *(f32 *) (s + 0x864) = 1.0f;
-        *(f32 *) (s + 0x854) = 1.0f;
-        *(f32 *) (s + 0x868) = 650.0f;
-        *(f32 *) (s + 0x868) = 650.0f;
-        *(f32 *) (s + 0x878) = 500.0f;
-        *(f32 *) (s + 0x878) = 500.0f;
-        *(f32 *) (s + 0x884) = 1.0f;
-        *(f32 *) (s + 0x874) = 1.0f;
+        sub->layoutKind = 1;
+        x = 211.0f + (f32) (sub->field00C * 0x43);
+        sub->slots[8][0].target = x;
+        sub->slots[8][0].current = x;
+        sub->slots[8][1].target = 281.0f;
+        sub->slots[8][1].current = 281.0f;
+        sub->pairs[0][0].target = -250.0f;
+        sub->pairs[0][0].current = -250.0f;
+        sub->pairs[0][1].target = 106.0f;
+        sub->pairs[0][1].current = 106.0f;
+        sub->pairs[0][1].threshold = 1.0f;
+        sub->pairs[0][0].threshold = 1.0f;
+        sub->pairs[1][0].target = 650.0f;
+        sub->pairs[1][0].current = 650.0f;
+        sub->pairs[1][1].target = 126.0f;
+        sub->pairs[1][1].current = 126.0f;
+        sub->pairs[1][1].threshold = 1.0f;
+        sub->pairs[1][0].threshold = 1.0f;
+        sub->pairs[2][0].current = 650.0f;
+        sub->pairs[2][0].current = 650.0f;
+        sub->pairs[2][1].current = 500.0f;
+        sub->pairs[2][1].current = 500.0f;
+        sub->pairs[2][1].threshold = 1.0f;
+        sub->pairs[2][0].threshold = 1.0f;
     } else {
-        s[0xA] = 0;
-        x = 271.0f + (f32) (s[0xB] * 0x35);
-        *(f32 *) (s + 0x7DC) = 371.0f;
-        *(f32 *) (s + 0x7D8) = 371.0f;
-        *(f32 *) (s + 0x7EC) = x;
-        *(f32 *) (s + 0x7E8) = x;
-        *(f32 *) (s + 0x82C) = 206.0f;
-        *(f32 *) (s + 0x828) = 206.0f;
-        *(f32 *) (s + 0x83C) = -150.0f;
-        *(f32 *) (s + 0x838) = -150.0f;
-        *(f32 *) (s + 0x844) = 1.0f;
-        *(f32 *) (s + 0x834) = 1.0f;
-        *(f32 *) (s + 0x84C) = 244.0f;
-        *(f32 *) (s + 0x848) = 244.0f;
-        *(f32 *) (s + 0x85C) = 500.0f;
-        *(f32 *) (s + 0x858) = 500.0f;
-        *(f32 *) (s + 0x864) = 1.0f;
-        *(f32 *) (s + 0x854) = 1.0f;
-        *(f32 *) (s + 0x86C) = 244.0f;
-        *(f32 *) (s + 0x868) = 244.0f;
-        *(f32 *) (s + 0x87C) = 500.0f;
-        *(f32 *) (s + 0x878) = 500.0f;
-        *(f32 *) (s + 0x884) = 1.0f;
-        *(f32 *) (s + 0x874) = 1.0f;
+        sub->layoutKind = 0;
+        x = 271.0f + (f32) (sub->field00B * 0x35);
+        sub->slots[8][0].target = 371.0f;
+        sub->slots[8][0].current = 371.0f;
+        sub->slots[8][1].target = x;
+        sub->slots[8][1].current = x;
+        sub->pairs[0][0].target = 206.0f;
+        sub->pairs[0][0].current = 206.0f;
+        sub->pairs[0][1].target = -150.0f;
+        sub->pairs[0][1].current = -150.0f;
+        sub->pairs[0][1].threshold = 1.0f;
+        sub->pairs[0][0].threshold = 1.0f;
+        sub->pairs[1][0].target = 244.0f;
+        sub->pairs[1][0].current = 244.0f;
+        sub->pairs[1][1].target = 500.0f;
+        sub->pairs[1][1].current = 500.0f;
+        sub->pairs[1][1].threshold = 1.0f;
+        sub->pairs[1][0].threshold = 1.0f;
+        sub->pairs[2][0].target = 244.0f;
+        sub->pairs[2][0].current = 244.0f;
+        sub->pairs[2][1].target = 500.0f;
+        sub->pairs[2][1].current = 500.0f;
+        sub->pairs[2][1].threshold = 1.0f;
+        sub->pairs[2][0].threshold = 1.0f;
     }
-    *(f32 *) (s + 0x88C) = 650.0f;
-    *(f32 *) (s + 0x888) = 650.0f;
-    *(f32 *) (s + 0x89C) = 207.0f;
-    *(f32 *) (s + 0x898) = 207.0f;
-    *(f32 *) (s + 0x8A4) = 1.0f;
-    *(f32 *) (s + 0x894) = 1.0f;
-    *(f32 *) (s + 0x8EC) = -450.0f;
-    *(f32 *) (s + 0x8E8) = -450.0f;
-    *(f32 *) (s + 0x8FC) = 298.0f;
-    *(f32 *) (s + 0x8F8) = 298.0f;
-    *(f32 *) (s + 0x904) = 1.0f;
-    *(f32 *) (s + 0x8F4) = 1.0f;
-    *(f32 *) (s + 0x90C) = 9.0f;
-    *(f32 *) (s + 0x908) = 9.0f;
-    *(f32 *) (s + 0x91C) = -20.0f;
-    *(f32 *) (s + 0x918) = -20.0f;
-    *(f32 *) (s + 0x924) = 1.0f;
-    *(f32 *) (s + 0x914) = 1.0f;
-    *(f32 *) (s + 0x8CC) = 9.0f;
-    *(f32 *) (s + 0x8C8) = 9.0f;
-    *(f32 *) (s + 0x8DC) = -20.0f;
-    *(f32 *) (s + 0x8D8) = -20.0f;
-    *(f32 *) (s + 0x8E4) = 1.0f;
-    *(f32 *) (s + 0x8D4) = 1.0f;
-    *(f32 *) (s + 0x8AC) = 650.0f;
-    *(f32 *) (s + 0x8A8) = 650.0f;
-    *(f32 *) (s + 0x8BC) = 207.0f;
-    *(f32 *) (s + 0x8B8) = 207.0f;
-    *(f32 *) (s + 0x8C4) = 1.0f;
-    *(f32 *) (s + 0x8B4) = 1.0f;
-    *(f32 *) (s + 0x934) = 0.0f;
-    *(f32 *) (s + 0x930) = 0.0f;
-    *(f32 *) (s + 0x92C) = 0.0f;
-    *(f32 *) (s + 0x938) = 0.003921569f;
-    s[0x928] = 0;
-    *(f32 *) (s + 0x944) = 0.0f;
-    *(f32 *) (s + 0x940) = 0.0f;
-    *(f32 *) (s + 0x93C) = 0.0f;
-    *(f32 *) (s + 0x948) = 0.003921569f;
-    s[0x929] = 0;
-    *(f32 *) (s + 0x954) = 0.0f;
-    *(f32 *) (s + 0x950) = 0.0f;
-    *(f32 *) (s + 0x94C) = 0.0f;
-    *(f32 *) (s + 0x958) = 0.003921569f;
-    s[0x92A] = 0;
-    *(f32 *) (s + 0x930) = 0.5f;
-    *(f32 *) (s + 0x934) = 0.3f;
+    sub->pairs[3][0].target = 650.0f;
+    sub->pairs[3][0].current = 650.0f;
+    sub->pairs[3][1].target = 207.0f;
+    sub->pairs[3][1].current = 207.0f;
+    sub->pairs[3][1].threshold = 1.0f;
+    sub->pairs[3][0].threshold = 1.0f;
+    sub->pairs[6][0].target = -450.0f;
+    sub->pairs[6][0].current = -450.0f;
+    sub->pairs[6][1].target = 298.0f;
+    sub->pairs[6][1].current = 298.0f;
+    sub->pairs[6][1].threshold = 1.0f;
+    sub->pairs[6][0].threshold = 1.0f;
+    sub->pairs[7][0].target = 9.0f;
+    sub->pairs[7][0].current = 9.0f;
+    sub->pairs[7][1].target = -20.0f;
+    sub->pairs[7][1].current = -20.0f;
+    sub->pairs[7][1].threshold = 1.0f;
+    sub->pairs[7][0].threshold = 1.0f;
+    sub->pairs[5][0].target = 9.0f;
+    sub->pairs[5][0].current = 9.0f;
+    sub->pairs[5][1].target = -20.0f;
+    sub->pairs[5][1].current = -20.0f;
+    sub->pairs[5][1].threshold = 1.0f;
+    sub->pairs[5][0].threshold = 1.0f;
+    sub->pairs[4][0].target = 650.0f;
+    sub->pairs[4][0].current = 650.0f;
+    sub->pairs[4][1].target = 207.0f;
+    sub->pairs[4][1].current = 207.0f;
+    sub->pairs[4][1].threshold = 1.0f;
+    sub->pairs[4][0].threshold = 1.0f;
+    sub->fades[0].rate = 0.0f;
+    sub->fades[0].target = 0.0f;
+    sub->fades[0].current = 0.0f;
+    sub->fades[0].threshold = 0.003921569f;
+    sub->fadeAlpha[0] = 0;
+    sub->fades[1].rate = 0.0f;
+    sub->fades[1].target = 0.0f;
+    sub->fades[1].current = 0.0f;
+    sub->fades[1].threshold = 0.003921569f;
+    sub->fadeAlpha[1] = 0;
+    sub->fades[2].rate = 0.0f;
+    sub->fades[2].target = 0.0f;
+    sub->fades[2].current = 0.0f;
+    sub->fades[2].threshold = 0.003921569f;
+    sub->fadeAlpha[2] = 0;
+    sub->fades[0].target = 0.5f;
+    sub->fades[0].rate = 0.3f;
     slot = s + 0x558;
     for (i = 0; i < 5; i++, slot += 0x50) {
         x = (f32) (0x14 + i * 0x96);

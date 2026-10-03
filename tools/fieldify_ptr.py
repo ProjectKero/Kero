@@ -97,14 +97,18 @@ LOCAL_NAMES = {'LevelData': 'level', 'SaveSlotData': 'slot'}
 INTS = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'int': 4}
 
 
-def sizes(header, struct, names):
-    """{field: (sizeof field, sizeof element)} for array fields, from the compiler."""
+def sizes(header, struct, names, names2=()):
+    """{field: (sizeof field, sizeof element[, sizeof inner element])} for
+    array fields, from the compiler; the inner size is for the 2-D arrays in
+    `names2`."""
     if not names:
         return {}
     src = '#include <dolphin/types.h>\n#include <stddef.h>\n#include "%s"\n' % header.replace('include/', '', 1)
     for n in names:
         src += 'char sz_%s[sizeof(((%s *) 0)->%s)];\n' % (n, struct, n)
         src += 'char el_%s[sizeof(((%s *) 0)->%s[0])];\n' % (n, struct, n)
+        if n in names2:
+            src += 'char e2_%s[sizeof(((%s *) 0)->%s[0][0])];\n' % (n, struct, n)
     d = tempfile.mkdtemp()
     c, o = os.path.join(d, 'sz.c'), os.path.join(d, 'sz.o')
     open(c, 'w').write(src)
@@ -116,9 +120,10 @@ def sizes(header, struct, names):
     out = {}
     for line in subprocess.run([NM, '-S', o], capture_output=True, text=True).stdout.splitlines():
         p = line.split()
-        if len(p) == 4 and p[3][:3] in ('sz_', 'el_'):
+        if len(p) == 4 and p[3][:3] in ('sz_', 'el_', 'e2_'):
             out.setdefault(p[3][3:], {})[p[3][:2]] = int(p[1], 16)
-    return {n: (v['sz'], v['el']) for n, v in out.items() if 'sz' in v and 'el' in v}
+    return {n: (v['sz'], v['el']) + ((v['e2'],) if 'e2' in v else ())
+            for n, v in out.items() if 'sz' in v and 'el' in v}
 
 
 def layout(typ, headers, cache, depth=0):
@@ -134,20 +139,26 @@ def layout(typ, headers, cache, depth=0):
         by_off = field_offsets(headers[typ], typ, fields)
     except SystemExit:
         return cache[typ]
-    arr = sizes(headers[typ], typ, [n for n, t, a in fields if a])
+    arr = sizes(headers[typ], typ, [n for n, t, a in fields if a], [n for n, t, a in fields if a == 2])
     out = {}
     for off, (n, t, a) in by_off.items():
         t = re.sub(r'^struct ', '', norm(t))
         if a:
-            if n not in arr:
+            if n not in arr or a > 2:
                 continue
-            total, el = arr[n]
-            for k in range(total // el):
-                out.setdefault(off + k * el, []).append(('%s[%d]' % (n, k), t))
+            total, el = arr[n][:2]
+            # each element of a 1-D array, each inner element of a 2-D one
+            elems = [('[%d]' % k, k * el) for k in range(total // el)]
+            if a == 2:
+                el2 = arr[n][2]
+                elems = [('[%d][%d]' % (k, j), k * el + j * el2)
+                         for k in range(total // el) for j in range(el // el2)]
+            for idx, eo in elems:
+                out.setdefault(off + eo, []).append((n + idx, t))
                 if not t.endswith('*') and t in headers:
                     for so, subs in layout(t, headers, cache, depth + 1).items():
                         for sp, st in subs:
-                            out.setdefault(off + k * el + so, []).append(('%s[%d].%s' % (n, k, sp), st))
+                            out.setdefault(off + eo + so, []).append(('%s%s.%s' % (n, idx, sp), st))
             continue
         out.setdefault(off, []).append((n, t))
         if not t.endswith('*') and t in headers:
@@ -204,7 +215,8 @@ def main():
         s = raw.replace('\r\n', '\n')
         edits = []
         for start, end, params, body in functions(s):
-            decls = re.findall(r'\b(\w+)\s*\*\s*(\w+)\s*[,;=)]', params + ',' + body)
+            # (a cast like `(u8 *) b;` is not a declaration of b)
+            decls = re.findall(r'(?<!\()\b(\w+)\s*\*\s*(\w+)\s*[,;=)]', params + ',' + body)
             # a name declared twice (block-scoped locals) may have two types
             counts = {}
             for typ, name in decls:

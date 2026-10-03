@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void DrawAttractModeThrowMarkerBoard(void *ctx);
+struct ThrowResultScreen;
+
+void DrawAttractModeThrowMarkerBoard(struct ThrowResultScreen *board);
 
 #endif

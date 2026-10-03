@@ -1336,7 +1336,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             if (ctx[(level->activePlayer * 0xA0) + 0x8B] > 5) {
                 PlayUISound(0x17C);
             } else {
-                StartThrowResultScreen(ctx + 0x808);
+                StartThrowResultScreen(&level->throwResult);
             }
             return 7;
         }
@@ -1930,7 +1930,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
-        TickChannelApproachValues(ctx + 0x808, (1.0f / 30.0f));
+        TickChannelApproachValues(&level->throwResult, (1.0f / 30.0f));
 
         {
             /* Real disasm: BOTH calls read pad slot 0's own `trg` field
@@ -2083,7 +2083,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     fn_8006DEA4();
 
     if (level->subState == ATTRACT_SUBSTATE_THROW_RESULT) {
-        DrawAttractModeThrowMarkerBoard(ctx + 0x808);
+        DrawAttractModeThrowMarkerBoard(&level->throwResult);
     }
 
     {
@@ -2540,7 +2540,7 @@ void InitLevelStateAttractMode(void) {
     }
 
     *(s32 *) (ctx + 0x2CC) = 0x5DC;
-    InitThrowResultScreen(ctx + 0x808);
+    InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
     *(s32 *) ((u8 *) scene->activeView + 0x2F0) = 1;
     SetupVec3AddPairedSingle(scene->activeView, ctx + 0x18, kRoundDataField0x3CZero,
         1.0f, kRoundDataField0x3CZero);

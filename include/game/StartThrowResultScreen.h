@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void StartThrowResultScreen(void *ctx);
+struct ThrowResultScreen;
+
+void StartThrowResultScreen(struct ThrowResultScreen *board);
 
 #endif

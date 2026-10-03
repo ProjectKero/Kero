@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void TickChannelApproachValues(void *ctx, f32 dt);
+struct ThrowResultScreen;
+
+void TickChannelApproachValues(struct ThrowResultScreen *board, f32 dt);
 
 #endif
