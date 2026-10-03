@@ -676,7 +676,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
- * @note Match: 96.70% (fuzzy)
+ * @note Match: 97.88% (fuzzy)
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
@@ -702,6 +702,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
     f32 turnDelta = pitchDelta;
     f32 powerDelta = turnDelta;
     BOOL changed = FALSE;
+    LevelData *level = (LevelData *) ctx;
     u32 held = pad->held;
     u32 buttons = held & 0xFF0FFFFF;
     Vec stick;
@@ -709,7 +710,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
 
     view->unk2F1 &= ~2;
 
-    switch (((LevelData *) ctx)->playerStates[ctx_->activePlayer].controlScheme) {
+    switch (level->playerStates[ctx_->activePlayer].controlScheme) {
     case 0:
         if (buttons & 0x40) {
             if (held & 0x100000) {
@@ -853,7 +854,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 limit = ((LevelData *) ctx)->playerStates[ctx_->activePlayer].aimCap;
+            f32 limit = level->playerStates[ctx_->activePlayer].aimCap;
             s32 pendingEvent;
             f32 curve;
             f32 newCurve;
@@ -913,7 +914,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             ctx_->sweep = trial;
             CollectSweepHits(&ctx_->sweep);
             if (fabsf(turnDelta) > kFloatEpsilon) {
-                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
+                PlayerState *rec = &level->playerStates[ctx_->activePlayer];
                 Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
