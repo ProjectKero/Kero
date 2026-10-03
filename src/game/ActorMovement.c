@@ -1156,7 +1156,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 /**
  * @note Address: 0x8001267C
  * @note Size: 0x27C
- * @note Match: 91.01% (fuzzy)
+ * @note Match: 97.25% (fuzzy)
  *
  * Ground/ledge-probe search helper - see include/game/fn_8001267C.h's own
  * comment for the real signature derivation. `obj->0x110` owns the same
@@ -1210,42 +1210,14 @@ s32 fn_8001267C(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void
         *pos = *(Vec *) GetIndexedElement(ctx, (u32) nextIdx);
     }
 
-    if (!(*(u32 *) obj & 0x2000)) {
-        u8 *mid = *(u8 **) (*(u8 **) ((u8 *) obj + 0xd0) + 4);
-        u8 *node = *(u8 **) mid;
-
-        *(u32 *) obj |= 0x2000;
-
-        {
-            register void *p = node;
-            register void *out = (u8 *) obj + 0x104;
-            register const f32 *pHalf = &kHalf;
-            ASM { psq_l f3, 0x0(p), 0, 0 ; psq_l f1, 0x10(p), 0, 0 ; psq_l f2, 0x8(p), 1, 0 ; ps_add f3, f3, f1 ; \
-                  psq_l f0, 0x18(p), 1, 0 ; lfs f1, 0(pHalf) ; ps_add f2, f2, f0 ; \
-                  ps_mul f3, f3, f1 ; ps_mul f2, f2, f1 ; \
-                  psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
-        }
-        {
-            Mtx44 mtx;
-            BuildNodeLocalToWorldMtx(mtx, actor);
-            RotatePoint((u8 *) obj + 0x104, (u8 *) obj + 0x104, mtx);
-        }
-    }
+    EnsureProbeOffset(actor, obj);
 
     {
         Vec vec;
         s32 i;
         GroundProbe probe;
 
-        {
-            register void *a = (u8 *) obj + 0x104;
-            register void *b = pos;
-            register void *out = &vec;
-            ASM { psq_l f3, 0x0(a), 0, 0 ; psq_l f1, 0x0(b), 0, 0 ; psq_l f2, 0x8(a), 1, 0 ; \
-                  psq_l f0, 0x8(b), 1, 0 ; ps_add f3, f3, f1 ; ps_add f2, f2, f0 ; \
-                  psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
-        }
-
+        AddVec(&vec, &obj->probeOffset, pos);
         for (i = 0; i < track->contactCount; i++) {
             probe.node = track->contacts[i].node;
             probe.pos = vec;
@@ -1350,7 +1322,6 @@ s32 fn_8001267C(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void
  * `+0x74` field).
  */
 void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
-    u8 *objb = (u8 *) obj;
 
     g_levelData->flags &= ~0x04000000;
     fn_8004F678();
@@ -1365,15 +1336,15 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
     }
 
     {
-        u8 *hitTrack = *(u8 **) (objb + 0x1C);
+        Actor *ground = obj->groundNode;
 
-        if (hitTrack != NULL) {
-            u8 *node = *(u8 **) (hitTrack + 0x74);
+        if (ground != NULL) {
+            Actor *owner = ground->extraData;
 
-            if (node != NULL && *(u8 *) (node + 0x16) == 8) {
-                u8 *node2 = *(u8 **) (node + 0x74);
+            if (owner != NULL && owner->type == 8) {
+                u8 *ownerExtra = owner->extraData;
 
-                if (*(u8 *) (node2 + 0x4) == 0x18) {
+                if (ownerExtra[4] == 0x18) {
                     FireActorMovementEvent(actor, 0x18);
                 }
             } else {
@@ -1413,57 +1384,17 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
             }
 
             {
-                register f32 *p1 = &actor->rot[2].x;
-                register f32 *p2 = (f32 *) (objb + 0xAC);
-                register f32 *p3 = (f32 *) &actor->rot[2].z;
-                register f32 *p4 = (f32 *) (objb + 0xB4);
-                register f32 ps_0, ps_1, ps_2, ps_3;
-                f32 dot1, dot1abs;
+                f32 dot1 = DotVec(&actor->rot[2], &obj->velocity);
 
-#ifdef __MWERKS__ // clang-format off
-                asm {
-                    psq_l    ps_3, 0x0(p1), 0, 0
-                    psq_l    ps_0, 0x0(p2), 0, 0
-                    psq_l    ps_2, 0x0(p3), 1, 0
-                    ps_mul   ps_3, ps_3, ps_0
-                    psq_l    ps_1, 0x0(p4), 1, 0
-                    PS_DOT_MADD_SUM0(ps_3, ps_2, ps_3, ps_2, ps_1)
-                    ps_abs   ps_1, ps_3
-                }
-#endif // clang-format on
-                dot1 = ps_3;
-                dot1abs = ps_1;
-
-                if (dot1abs < lbl_8029CB08) {
+                if (fabsf(dot1) < lbl_8029CB08) {
                     FireActorMovementEvent(actor, 6);
                     return;
                 }
 
-                {
-                    f32 scale = dot1 * lbl_8029CAE8;
-                    register f32 *pa3 = &actor->rot[2].x;
-                    register f32 *pa4 = (f32 *) &actor->rot[2].z;
-                    register f32 *dst2C = (f32 *) (objb + 0x2C);
-                    register f32 *dst34 = (f32 *) (objb + 0x34);
-                    register f32 sc = scale;
-                    register f32 zero;
-
-#ifdef __MWERKS__ // clang-format off
-                    asm {
-                        psq_l    ps_2, 0x0(pa3), 0, 0
-                        psq_l    ps_1, 0x0(pa4), 1, 0
-                        lfs      zero, lbl_8029CAD4
-                        ps_muls0 ps_2, ps_2, sc
-                        ps_muls0 ps_1, ps_1, sc
-                        psq_st   ps_2, 0x0(dst2C), 0, 0
-                        psq_st   ps_1, 0x0(dst34), 1, 0
-                    }
-#endif // clang-format on
-
-                    obj->moveAccel.x = zero;
-                    obj->moveAccel.y = zero;
-                    obj->walkRequest = zero;
-                }
+                ScaleVec(&obj->moveVelocity, &actor->rot[2], dot1 * lbl_8029CAE8);
+                obj->moveAccel.x = lbl_8029CAD4;
+                obj->moveAccel.y = lbl_8029CAD4;
+                obj->walkRequest = lbl_8029CAD4;
 
                 FireActorMovementEvent(actor, idx);
             }
@@ -1479,22 +1410,8 @@ sel2_no_ground:
 
 sel2_unrecognized: {
                 /* True default: no recognized sel2 value. */
-                register f32 *pa = &actor->rot[1].x;
-                register f32 *ptable = &g_unitAxes[1].x;
-                register f32 ps_0, ps_1, ps_2, ps_3;
-                f32 dot2;
+                f32 dot2 = DotVec(&actor->rot[1], &g_unitAxes[1]);
                 register f32 zero;
-
-#ifdef __MWERKS__ // clang-format off
-                asm {
-                    psq_l    ps_3, 0x0(pa), 0, 0
-                    psq_l    ps_2, 0x8(pa), 1, 0
-                    psq_l    ps_0, 0x0(ptable), 0, 0
-                    psq_l    ps_1, 0x8(ptable), 1, 0
-                    PS_DOT_FOLD3(ps_3, ps_2, ps_3, ps_2, ps_1, ps_3, ps_0)
-                }
-#endif // clang-format on
-                dot2 = ps_3;
 
                 if (dot2 > lbl_8029CB10) {
                     FireActorMovementEvent(actor, 6);
@@ -1504,7 +1421,7 @@ sel2_unrecognized: {
                 {
                     f32 weight = lbl_8029CB14 * obj->scale;
                     register f32 *pa2 = &actor->rot[1].x;
-                    register f32 *dst6C = (f32 *) (objb + 0x6C);
+                    register f32 *dst6C = &obj->moveAccel.x;
                     register f32 *dst74 = &obj->walkRequest;
                     register f32 wr = weight;
                     /* sp+0x08/sp+0x0C: (0.0f, weight). sp+0x10/sp+0x14:
@@ -1677,8 +1594,6 @@ void *fn_80012BD4(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNorm
  * search-found flag and FindSurfacesAboveAndBelow's own status bits.
  */
 s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 weight) {
-    u8 *a = (u8 *) actor;
-    u8 *objb = (u8 *) obj;
     void *node = obj->contact;
 
     if (node != NULL) {
@@ -3674,7 +3589,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 90.63% (fuzzy)
+ * @note Match: 92.75% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -3743,62 +3658,29 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
     }
 
     {
-        f32 delta[3];
-        register void *a = &actor->pos;
-        register void *b = &obj->unkEC;
-        register void *dst = delta;
-        ASM {
-            psq_l f3, 0x0(a), 1, 0
-            psq_l f1, 0x0(b), 1, 0
-            psq_l f2, 0x8(a), 1, 0
-            psq_l f0, 0x8(b), 1, 0
-            ps_sub f3, f3, f1
-            ps_sub f2, f2, f0
-            psq_st f3, 0x0(dst), 0, 0
-            psq_st f2, 0x8(dst), 1, 0
-        }
+        Vec delta;
 
-        if (NormalizeVec3(delta) >= lbl_8029CB08) {
-            actor->rot[2] = *(Vec *) delta;
+        SubVecXZ(&delta, &actor->pos, &obj->unkEC);
+        if (NormalizeVec3(&delta) >= lbl_8029CB08) {
+            actor->rot[2] = delta;
             actor->rot[1] = g_unitAxes[1];
-            {
-                register void *pSelf = &actor->rot[2];
-                register void *pRow = &actor->rot[1];
-                register void *dst2 = &actor->rot[0];
-                ASM {
-                    GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst2, f30, f29)
-                }
-            }
+            CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
             NormalizeVec3(&actor->rot[0]);
         } else {
             if ((obj->pose == 0x17) && (obj->flags & 0x10)) {
                 actor->rot[2].x = -actor->rot[2].x;
                 actor->rot[2].z = -actor->rot[2].z;
             }
-            {
-                register void *pSelf = &actor->rot[2];
-                register void *pRow = &g_unitAxes[1];
-                register void *dst2 = &actor->rot[0];
-                ASM {
-                    GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst2, f29, f30)
-                }
-            }
+            CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
             NormalizeVec3(&actor->rot[0]);
 
             actor->rot[1] = g_unitAxes[1];
-            {
-                register void *pSelf = &g_unitAxes[1];
-                register void *pRow = &actor->rot[0];
-                register void *dst2 = &actor->rot[2];
-                ASM {
-                    GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst2, f28, f27)
-                }
-            }
+            CrossVec(&actor->rot[0], &g_unitAxes[1], &actor->rot[2]);
             NormalizeVec3(&actor->rot[2]);
         }
     }
 
-    if ((*(u32 *) ((u8 *) probe.platformNode + 0x10) & 0x1000) && !(obj->preset->unk26 & 2)) {
+    if ((probe.platformNode->flags & 0x1000) && !(obj->preset->unk26 & 2)) {
         s32 dispatch;
 
         if (g_levelData->flags & 0x08000000) {
@@ -5231,7 +5113,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                         probe.pos = arg0->pos;
                         band2 = FindFirstGroundHit(&probe);
 
-                        if (band2 != 0 && (*(s32 *) ((u8 *) probe.platformNode + 0x10) & 0x1000)) {
+                        if (band2 != 0 && (probe.platformNode->flags & 0x1000)) {
                             /* Both sub-paths below fall through into the
                              * SAME "build and spawn the trail marker" tail
                              * (real disasm: the counter>4 path's
