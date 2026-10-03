@@ -7716,7 +7716,7 @@ void UpdateCorridorFollowQuickMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 68.07% (fuzzy)
+ * @note Match: 69.07% (fuzzy)
  *
  * Called from game/UpdateCorridorGroundNormalMovementState.c as
  * `fn_80021620(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
@@ -7747,12 +7747,13 @@ void UpdateCorridorFollowQuickMovementState(void *arg0, void *arg1, f32 farg0) {
  * 0xfc/0x100` into `track->0x24/0x28/0x2c`, then calls the still-unclaimed
  * `SimulateProjectileLanding(track, track+0x54, 0)`; on success (nonzero), runs an
  * XZ-distance check against `lbl_80168EE0[obj->0x78]`'s own threshold
- * field using `track->0x78`'s indexed array (bails if the distance from
- * the array's first to last element is too big), then `CollectSweepHits(track)`,
+ * field using `track->0x78`'s indexed array (bails if the path from its
+ * first to last point is not longer than it), then `CollectSweepHits(track)`,
  * then walks `track->0x94` fixed-stride (0x14-byte) elements starting at
  * `track` itself looking for one with flag `0x800` set on its own `+0xa8`
  * ->`+0x10` word, re-checking the same distance threshold against that
- * element's own indexed array entry (bails on the first one exceeding it).
+ * element's own indexed array entry (bails on the first one that does not
+ * clear it).
  * Either way (skipped or completed the walk), finally fires
  * `PlaySfxAtPositionB` (event 0x14b if `obj->0x78 == 7`, else
  * 0x14a) at `actor`'s own position and returns 1.
@@ -7871,7 +7872,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         dist = ComputeXZDistance(delta);
 
         seg = &lbl_80168EE0[*(u16 *) ((u8 *) obj + 0x78)];
-        if (dist > seg->unk08) {
+        if (dist <= seg->unk08) {
             return 0;
         }
 
@@ -7893,7 +7894,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
                     dist = ComputeXZDistance(delta);
 
                     seg = &lbl_80168EE0[*(u16 *) ((u8 *) obj + 0x78)];
-                    if (dist > seg->unk08) {
+                    if (dist <= seg->unk08) {
                         return 0;
                     }
                 }
