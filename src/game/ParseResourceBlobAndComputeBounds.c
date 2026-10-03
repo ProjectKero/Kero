@@ -11,9 +11,6 @@
 #include "game/RenderPipelineState.h"
 #include <float.h>
 
-/* This unit's own FLT_MAX / -FLT_MAX: the empty box the shapes fold into. */
-const f32 kBoundsResetPlusFltMax = FLT_MAX;
-const f32 kBoundsResetNegFltMax = -FLT_MAX;
 
 /**
  * @note Address: 0x8013B5C4
@@ -77,8 +74,8 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         Vec *min = (Vec *) outVecA;
         Vec *max = (Vec *) outVecB;
 
-        min->z = min->y = min->x = kBoundsResetPlusFltMax;
-        max->z = max->y = max->x = kBoundsResetNegFltMax;
+        min->z = min->y = min->x = FLT_MAX;
+        max->z = max->y = max->x = -FLT_MAX;
     }
 
     table = (ShapeRecord **) ((u8 *) blob + blob->shapeTableOffset);
