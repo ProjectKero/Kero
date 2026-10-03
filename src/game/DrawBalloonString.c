@@ -19,7 +19,6 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 
-extern s16 kBalloonStringUv[8];
 extern const f32 lbl_8029E378;
 extern const f32 lbl_8029E37C;
 extern const f32 lbl_8029E380;
@@ -37,6 +36,12 @@ typedef struct BalloonStringVertex {
     s16 u;             /* 0x14 */
     s16 v;             /* 0x16 */
 } BalloonStringVertex;
+
+/* The texture coordinates of the corners of a landing bonus balloon's string
+ * (DrawBalloonString); the fourth corner reads the entry of the third twice. */
+s16 kBalloonStringUv[8] = {
+    0x300, 0x000, 0x400, 0x000, 0x400, 0x400, 0x300, 0x400,
+};
 
 /**
  * @note Address: 0x8007C4D4

@@ -261,9 +261,3 @@ Vec kGimmickModelOffsets[18] = {
     { 0.0f, -0.1f, 0.0f },
     { 0.0f, -0.4f, 0.0f },
 };
-
-/* The texture coordinates of the corners of a landing bonus balloon's string
- * (DrawBalloonString); the fourth corner reads the entry of the third twice. */
-s16 kBalloonStringUv[8] = {
-    0x300, 0x000, 0x400, 0x000, 0x400, 0x400, 0x300, 0x400,
-};
