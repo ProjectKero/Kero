@@ -4602,7 +4602,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
 
         if (level->messageShown == 0) {
-            BOOL skipDispatch;
+            BOOL skipDispatch = level->messageShown;
 
             if (activeSlot == -1) {
                 skipDispatch = FALSE;
@@ -4611,12 +4611,9 @@ void UpdateLevelState(s32 elapsedFrames) {
                        == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
                 skipDispatch = FALSE;
                 g_resetButtonPressed = TRUE;
-            } else {
-                if (level->subState == 9 || level->subState == 0xA || level->subState == 5 || level->subState == 7 || level->subState == 8) {
-                    skipDispatch = TRUE;
-                } else {
-                    skipDispatch = FALSE;
-                }
+            } else if (level->subState == 9 || level->subState == 0xA || level->subState == 5 || level->subState == 7
+                       || level->subState == 8) {
+                skipDispatch = FALSE;
             }
 
             if (!skipDispatch) {
