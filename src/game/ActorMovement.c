@@ -1805,7 +1805,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 92.72% (fuzzy)
+ * @note Match: 91.72% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -2078,32 +2078,35 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         {
             u8 *hitNode = NULL;
             f32 vecB[3];
-            u8 st[0x30];
+            Actor *hit;
+            Vec sweepEnd;
+            Vec sweepStart;
+            Vec pushEnd;
 
-            AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-            AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-            vecB[0] = *(f32 *) (st + 0x1c);
-            vecB[1] = *(f32 *) (st + 0x20);
-            vecB[2] = *(f32 *) (st + 0x24);
+            AddVec(&sweepEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+            AddVec(&sweepStart, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+            vecB[0] = sweepStart.x;
+            vecB[1] = sweepStart.y;
+            vecB[2] = sweepStart.z;
 
-            if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), arg1->modelScale) != 0) {
-                u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
+            if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
                 switch (kind) {
                 case 12: {
-                    s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
-                    u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
+                    s32 r = DispatchActorHit(hit, self, self + 0x38);
+                    u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                     if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                        hitNode = *(u8 **) (st + 0x8);
+                        hitNode = (u8 *) hit;
                     }
                     break;
                 }
                 case 4:
-                    fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
-                    hitNode = *(u8 **) (st + 0x8);
+                    fn_8003E3D4(hit, self, self + 0x38);
+                    hitNode = (u8 *) hit;
                     break;
                 default:
-                    hitNode = *(u8 **) (st + 0x8);
+                    hitNode = (u8 *) hit;
                     break;
                 }
             }
@@ -2123,14 +2126,17 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
                     {
                         f32 vecC[3];
-                        u8 st2[0x30];
-                        AddVec((Vec *) (st2 + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-                        AddVec((Vec *) (st2 + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                        vecC[0] = *(f32 *) (st2 + 0x1c);
-                        vecC[1] = *(f32 *) (st2 + 0x20);
-                        vecC[2] = *(f32 *) (st2 + 0x24);
-                        if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, (Vec *) (st2 + 0x28), (Vec *) (st2 + 0x1c), arg1->modelScale) != 0) {
-                            SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x1c), (Vec *) (obj + 0x104));
+                        Actor *hit2;
+                        Vec sweepEnd2;
+                        Vec sweepStart2;
+                        Vec pushEnd2;
+                        AddVec(&sweepEnd2, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                        AddVec(&sweepStart2, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                        vecC[0] = sweepStart2.x;
+                        vecC[1] = sweepStart2.y;
+                        vecC[2] = sweepStart2.z;
+                        if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &pushEnd2, &sweepStart2, arg1->modelScale) != 0) {
+                            SubVec((Vec *) (self + 0x38), &sweepStart2, (Vec *) (obj + 0x104));
                         }
                     }
                 }
@@ -3107,7 +3113,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 86.01% (fuzzy)
+ * @note Match: 85.59% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -3314,19 +3320,22 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             EnsureProbeOffset((Actor *) arg0, obj);
             {
                 f32 vecB[3];
-                u8 st[0x30];
-                AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-                AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                vecB[0] = *(f32 *) (st + 0x1c);
-                vecB[1] = *(f32 *) (st + 0x20);
-                vecB[2] = *(f32 *) (st + 0x24);
+                Actor *hit;
+                Vec sweepEnd;
+                Vec sweepStart;
+                Vec pushEnd;
+                AddVec(&sweepEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                AddVec(&sweepStart, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                vecB[0] = sweepStart.x;
+                vecB[1] = sweepStart.y;
+                vecB[2] = sweepStart.z;
 
-                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), arg1->modelScale) != 0) {
-                    u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
+                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                    u8 hkind = *(u8 *) ((u8 *) hit + 0x16);
                     if (hkind == 12) {
-                        DispatchActorHit(*(void **) (st + 0x8), self, st + 0x10);
+                        DispatchActorHit(hit, self, &sweepEnd);
                     } else if (hkind == 4) {
-                        fn_8003E3D4(*(void **) (st + 0x8), self, st + 0x10);
+                        fn_8003E3D4(hit, self, &sweepEnd);
                     }
                 }
 
@@ -3350,26 +3359,29 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             {
                 u8 *hitNode = NULL;
                 f32 vecB[3];
-                u8 st[0x30];
-                AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-                AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                vecB[0] = *(f32 *) (st + 0x1c);
-                vecB[1] = *(f32 *) (st + 0x20);
-                vecB[2] = *(f32 *) (st + 0x24);
+                Actor *hit;
+                Vec sweepEnd;
+                Vec sweepStart;
+                Vec pushEnd;
+                AddVec(&sweepEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                AddVec(&sweepStart, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                vecB[0] = sweepStart.x;
+                vecB[1] = sweepStart.y;
+                vecB[2] = sweepStart.z;
 
-                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), arg1->modelScale) != 0) {
-                    u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
+                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                    u8 hkind = *(u8 *) ((u8 *) hit + 0x16);
                     if (hkind == 12) {
-                        s32 r = DispatchActorHit(*(void **) (st + 0x8), self, st + 0x10);
-                        u8 sub = *(u8 *) (*(u8 **) (st + 8) + 0x17);
+                        s32 r = DispatchActorHit(hit, self, &sweepEnd);
+                        u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = *(u8 **) (st + 8);
+                            hitNode = (u8 *) hit;
                         }
                     } else if (hkind == 4) {
-                        fn_8003E3D4(*(void **) (st + 0x8), self, st + 0x10);
-                        hitNode = *(u8 **) (st + 8);
+                        fn_8003E3D4(hit, self, &sweepEnd);
+                        hitNode = (u8 *) hit;
                     } else {
-                        hitNode = *(u8 **) (st + 8);
+                        hitNode = (u8 *) hit;
                     }
                 }
 
@@ -3403,14 +3415,17 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
                     {
                         f32 vecC[3];
-                        u8 st2[0x30];
-                        AddVec((Vec *) (st2 + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-                        AddVec((Vec *) (st2 + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                        vecC[0] = *(f32 *) (st2 + 0x1c);
-                        vecC[1] = *(f32 *) (st2 + 0x20);
-                        vecC[2] = *(f32 *) (st2 + 0x24);
-                        if (PushSweepEndOutOfNode(arg1->supportNode, arg0, (Vec *) (st2 + 0x28), (Vec *) (st2 + 0x1c), arg1->modelScale) != 0) {
-                            SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x1c), (Vec *) (obj + 0x104));
+                        Actor *hit2;
+                        Vec sweepEnd2;
+                        Vec sweepStart2;
+                        Vec pushEnd2;
+                        AddVec(&sweepEnd2, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                        AddVec(&sweepStart2, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                        vecC[0] = sweepStart2.x;
+                        vecC[1] = sweepStart2.y;
+                        vecC[2] = sweepStart2.z;
+                        if (PushSweepEndOutOfNode(arg1->supportNode, arg0, &pushEnd2, &sweepStart2, arg1->modelScale) != 0) {
+                            SubVec((Vec *) (self + 0x38), &sweepStart2, (Vec *) (obj + 0x104));
                         }
                     }
 
@@ -3443,24 +3458,27 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
         {
             f32 vecB[3];
-            u8 st[0x30];
-            AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-            AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-            vecB[0] = *(f32 *) (st + 0x1c);
-            vecB[1] = *(f32 *) (st + 0x20);
-            vecB[2] = *(f32 *) (st + 0x24);
+            Actor *hit;
+            Vec sweepEnd;
+            Vec sweepStart;
+            Vec pushEnd;
+            AddVec(&sweepEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+            AddVec(&sweepStart, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+            vecB[0] = sweepStart.x;
+            vecB[1] = sweepStart.y;
+            vecB[2] = sweepStart.z;
 
-            if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), arg1->modelScale) != 0) {
-                u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
+            if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                u8 hkind = *(u8 *) ((u8 *) hit + 0x16);
                 s32 skip = 0;
                 if (hkind == 12) {
-                    s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
-                    u8 sub = *(u8 *) (*(u8 **) (st + 8) + 0x17);
+                    s32 r = DispatchActorHit(hit, self, self + 0x38);
+                    u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                     if ((sub == 2 || sub == 0x13) && r == 2) {
                         skip = 1;
                     }
                 } else if (hkind == 4) {
-                    fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
+                    fn_8003E3D4(hit, self, self + 0x38);
                 }
                 if (!skip) {
                     u8 state = arg1->pose;
@@ -3565,26 +3583,29 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 {
                     u8 *hitNode = NULL;
                     f32 vecB[3];
-                    u8 st[0x30];
-                    AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-                    AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                    vecB[0] = *(f32 *) (st + 0x1c);
-                    vecB[1] = *(f32 *) (st + 0x20);
-                    vecB[2] = *(f32 *) (st + 0x24);
+                    Actor *hit;
+                    Vec sweepEnd;
+                    Vec sweepStart;
+                    Vec pushEnd;
+                    AddVec(&sweepEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                    AddVec(&sweepStart, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                    vecB[0] = sweepStart.x;
+                    vecB[1] = sweepStart.y;
+                    vecB[2] = sweepStart.z;
 
-                    if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), arg1->modelScale) != 0) {
-                        u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
+                    if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                        u8 hkind = *(u8 *) ((u8 *) hit + 0x16);
                         if (hkind == 12) {
-                            s32 r = DispatchActorHit(*(void **) (st + 0x8), self, st + 0x10);
-                            u8 sub = *(u8 *) (*(u8 **) (st + 8) + 0x17);
+                            s32 r = DispatchActorHit(hit, self, &sweepEnd);
+                            u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                             if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                                hitNode = *(u8 **) (st + 8);
+                                hitNode = (u8 *) hit;
                             }
                         } else if (hkind == 4) {
-                            fn_8003E3D4(*(void **) (st + 0x8), self, st + 0x10);
-                            hitNode = *(u8 **) (st + 8);
+                            fn_8003E3D4(hit, self, &sweepEnd);
+                            hitNode = (u8 *) hit;
                         } else {
-                            hitNode = *(u8 **) (st + 8);
+                            hitNode = (u8 *) hit;
                         }
                     }
 
@@ -3600,14 +3621,17 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                         EnsureProbeOffset((Actor *) arg0, obj);
                         {
                             f32 vecC[3];
-                            u8 st2[0x30];
-                            AddVec((Vec *) (st2 + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-                            AddVec((Vec *) (st2 + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                            vecC[0] = *(f32 *) (st2 + 0x1c);
-                            vecC[1] = *(f32 *) (st2 + 0x20);
-                            vecC[2] = *(f32 *) (st2 + 0x24);
-                            if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, (Vec *) (st2 + 0x28), (Vec *) (st2 + 0x1c), arg1->modelScale) != 0) {
-                                SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x1c), (Vec *) (obj + 0x104));
+                            Actor *hit2;
+                            Vec sweepEnd2;
+                            Vec sweepStart2;
+                            Vec pushEnd2;
+                            AddVec(&sweepEnd2, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                            AddVec(&sweepStart2, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                            vecC[0] = sweepStart2.x;
+                            vecC[1] = sweepStart2.y;
+                            vecC[2] = sweepStart2.z;
+                            if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &pushEnd2, &sweepStart2, arg1->modelScale) != 0) {
+                                SubVec((Vec *) (self + 0x38), &sweepStart2, (Vec *) (obj + 0x104));
                             }
                         }
                     }
@@ -4207,7 +4231,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 92.26% (fuzzy)
+ * @note Match: 92.87% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -4531,32 +4555,35 @@ tail:
     {
         u8 *hitNode = NULL;
         f32 vecB[3];
-        u8 st[0x30];
+        Actor *hit;
+        Vec sweepEnd;
+        Vec sweepStart;
+        Vec pushEnd;
 
-        AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-        AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-        vecB[0] = *(f32 *) (st + 0x1c);
-        vecB[1] = *(f32 *) (st + 0x20);
-        vecB[2] = *(f32 *) (st + 0x24);
+        AddVec(&sweepEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+        AddVec(&sweepStart, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+        vecB[0] = sweepStart.x;
+        vecB[1] = sweepStart.y;
+        vecB[2] = sweepStart.z;
 
-        if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), arg1->modelScale) != 0) {
-            u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
+        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+            u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
             switch (kind) {
             case 12: {
-                s32 r = DispatchActorHit(*(void **) (st + 0x8), self, st + 0x10);
-                u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
+                s32 r = DispatchActorHit(hit, self, &sweepEnd);
+                u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                    hitNode = *(u8 **) (st + 0x8);
+                    hitNode = (u8 *) hit;
                 }
                 break;
             }
             case 4:
-                fn_8003E3D4(*(void **) (st + 0x8), self, st + 0x10);
-                hitNode = *(u8 **) (st + 0x8);
+                fn_8003E3D4(hit, self, &sweepEnd);
+                hitNode = (u8 *) hit;
                 break;
             default:
-                hitNode = *(u8 **) (st + 0x8);
+                hitNode = (u8 *) hit;
                 break;
             }
         }
@@ -4640,7 +4667,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 88.88% (fuzzy)
+ * @note Match: 89.92% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -4816,32 +4843,35 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
     {
         u8 *hitNode = NULL;
         f32 vecB[3];
-        u8 st[0x30];
+        Actor *hit;
+        Vec sweepEnd;
+        Vec sweepStart;
+        Vec pushEnd;
 
-        AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-        AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-        vecB[0] = *(f32 *) (st + 0x1c);
-        vecB[1] = *(f32 *) (st + 0x20);
-        vecB[2] = *(f32 *) (st + 0x24);
+        AddVec(&sweepEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+        AddVec(&sweepStart, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+        vecB[0] = sweepStart.x;
+        vecB[1] = sweepStart.y;
+        vecB[2] = sweepStart.z;
 
-        if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), arg1->modelScale) != 0) {
-            u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
+        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+            u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
             switch (kind) {
             case 12: {
-                s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
-                u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
+                s32 r = DispatchActorHit(hit, self, self + 0x38);
+                u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                    hitNode = *(u8 **) (st + 0x8);
+                    hitNode = (u8 *) hit;
                 }
                 break;
             }
             case 4:
-                fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
-                hitNode = *(u8 **) (st + 0x8);
+                fn_8003E3D4(hit, self, self + 0x38);
+                hitNode = (u8 *) hit;
                 break;
             default:
-                hitNode = *(u8 **) (st + 0x8);
+                hitNode = (u8 *) hit;
                 break;
             }
         }
@@ -4859,12 +4889,12 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
                 EnsureProbeOffset((Actor *) arg0, obj);
 
-                AddVec((Vec *) (st + 0x28), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                AddVec(&pushEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 {
                     Vec vecC;
                     AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                    if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, (Vec *) (st + 0x28), arg1->modelScale) != 0) {
-                        SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x28), (Vec *) (obj + 0x104));
+                    if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
+                        SubVec((Vec *) (self + 0x38), &pushEnd, (Vec *) (obj + 0x104));
                     }
                 }
 
@@ -4877,7 +4907,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 93.65% (fuzzy)
+ * @note Match: 94.18% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -5069,32 +5099,35 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             {
                 u8 *hitNode = NULL;
                 f32 vecB[3];
-                u8 st2[0x30];
+                Actor *hit2;
+                Vec sweepEnd2;
+                Vec sweepStart2;
+                Vec pushEnd2;
 
-                AddVec((Vec *) (st2 + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-                AddVec((Vec *) (st2 + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                vecB[0] = *(f32 *) (st2 + 0x1c);
-                vecB[1] = *(f32 *) (st2 + 0x20);
-                vecB[2] = *(f32 *) (st2 + 0x24);
+                AddVec(&sweepEnd2, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                AddVec(&sweepStart2, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                vecB[0] = sweepStart2.x;
+                vecB[1] = sweepStart2.y;
+                vecB[2] = sweepStart2.z;
 
-                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st2 + 0x8), (Vec *) (st2 + 0x1c), (Vec *) (st2 + 0x10), arg1->modelScale) != 0) {
-                    u8 kind = *(u8 *) ((u8 *) *(void **) (st2 + 0x8) + 0x16);
+                if (FindNodeHitBySweep((Actor *) arg0, &hit2, &sweepStart2, &sweepEnd2, arg1->modelScale) != 0) {
+                    u8 kind = *(u8 *) ((u8 *) hit2 + 0x16);
 
                     switch (kind) {
                     case 12: {
-                        s32 r = DispatchActorHit(*(void **) (st2 + 0x8), self, self + 0x38);
-                        u8 sub = *(u8 *) ((u8 *) *(void **) (st2 + 0x8) + 0x17);
+                        s32 r = DispatchActorHit(hit2, self, self + 0x38);
+                        u8 sub = *(u8 *) ((u8 *) hit2 + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = *(u8 **) (st2 + 0x8);
+                            hitNode = (u8 *) hit2;
                         }
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(*(void **) (st2 + 0x8), self, self + 0x38);
-                        hitNode = *(u8 **) (st2 + 0x8);
+                        fn_8003E3D4(hit2, self, self + 0x38);
+                        hitNode = (u8 *) hit2;
                         break;
                     default:
-                        hitNode = *(u8 **) (st2 + 0x8);
+                        hitNode = (u8 *) hit2;
                         break;
                     }
                 }
@@ -5112,12 +5145,12 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
                         EnsureProbeOffset((Actor *) arg0, obj);
 
-                        AddVec((Vec *) (st2 + 0x28), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                        AddVec(&pushEnd2, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                         {
                             Vec vecC;
                             AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                            if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, (Vec *) (st2 + 0x28), arg1->modelScale) != 0) {
-                                SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x28), (Vec *) (obj + 0x104));
+                            if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, &pushEnd2, arg1->modelScale) != 0) {
+                                SubVec((Vec *) (self + 0x38), &pushEnd2, (Vec *) (obj + 0x104));
                             }
                         }
 
@@ -7391,7 +7424,7 @@ fallback:
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 90.40% (fuzzy)
+ * @note Match: 90.94% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -7542,32 +7575,35 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
     {
         u8 *hitNode = NULL;
         f32 vecB[3];
-        u8 st[0x30];
+        Actor *hit;
+        Vec sweepEnd;
+        Vec sweepStart;
+        Vec pushEnd;
 
-        AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-        AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-        vecB[0] = *(f32 *) (st + 0x1c);
-        vecB[1] = *(f32 *) (st + 0x20);
-        vecB[2] = *(f32 *) (st + 0x24);
+        AddVec(&sweepEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+        AddVec(&sweepStart, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+        vecB[0] = sweepStart.x;
+        vecB[1] = sweepStart.y;
+        vecB[2] = sweepStart.z;
 
-        if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
-            u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
+        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, *(f32 *) (obj + 0x80)) != 0) {
+            u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
             switch (kind) {
             case 12: {
-                s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
-                u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
+                s32 r = DispatchActorHit(hit, self, self + 0x38);
+                u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                    hitNode = *(u8 **) (st + 0x8);
+                    hitNode = (u8 *) hit;
                 }
                 break;
             }
             case 4:
-                fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
-                hitNode = *(u8 **) (st + 0x8);
+                fn_8003E3D4(hit, self, self + 0x38);
+                hitNode = (u8 *) hit;
                 break;
             default:
-                hitNode = *(u8 **) (st + 0x8);
+                hitNode = (u8 *) hit;
                 break;
             }
         }
@@ -7585,13 +7621,13 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
 
                 EnsureProbeOffset((Actor *) arg0, obj);
 
-                AddVec((Vec *) (st + 0x28), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                AddVec(&pushEnd, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 {
                     Vec vecC;
 
                     AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                    if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, (Vec *) (st + 0x28), *(f32 *) (obj + 0x80)) != 0) {
-                        SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x28), (Vec *) (obj + 0x104));
+                    if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, &pushEnd, *(f32 *) (obj + 0x80)) != 0) {
+                        SubVec((Vec *) (self + 0x38), &pushEnd, (Vec *) (obj + 0x104));
                     }
                 }
 
