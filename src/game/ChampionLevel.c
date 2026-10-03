@@ -2606,6 +2606,7 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
+ * @note Match: 97.82% (fuzzy)
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2631,6 +2632,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
     f32 turnDelta = pitchDelta;
     f32 powerDelta = turnDelta;
     BOOL changed = FALSE;
+    LevelData *level = (LevelData *) ctx;
     u32 held = pad->held;
     u32 buttons = held & 0xFF0FFFFF;
     Vec stick;
@@ -2638,7 +2640,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
 
     view->unk2F1 &= ~2;
 
-    switch (((LevelData *) ctx)->playerStates[ctx_->activePlayer].controlScheme) {
+    switch (level->playerStates[ctx_->activePlayer].controlScheme) {
     case 0:
         if (buttons & 0x40) {
             if (held & 0x100000) {
@@ -2782,7 +2784,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 limit = ((LevelData *) ctx)->playerStates[ctx_->activePlayer].aimCap;
+            f32 limit = level->playerStates[ctx_->activePlayer].aimCap;
             s32 pendingEvent;
             f32 curve;
             f32 newCurve;
@@ -2842,7 +2844,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             ctx_->sweep = trial;
             CollectSweepHits(&ctx_->sweep);
             if (fabsf(turnDelta) > kFloatEpsilon) {
-                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
+                PlayerState *rec = &level->playerStates[ctx_->activePlayer];
                 Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
