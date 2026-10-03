@@ -43,7 +43,8 @@ typedef struct RenderSlotExtraData {
     };
     u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from */
     u8 pose;         /* 0x7A: SetActorPose's pose */
-    u8 pad7B[0x7E - 0x7B];
+    u8 unk7B;
+    u8 pad7C[0x7E - 0x7C];
     u8 markerTime;   /* 0x7E: the animation time the sound at 0x114 plays at (also cleared when a spiderweb catches the frog) */
     u8 pad7F[1];
     f32 modelScale;  /* 0x80: the spawning model table row's scale */

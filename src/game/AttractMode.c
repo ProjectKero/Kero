@@ -1169,7 +1169,6 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
  */
 s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) level;
-    PlayerRecord *players = (PlayerRecord *) level;
 
     if (level->phaseFrames == 0) {
         OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), (Vec *) (ctx + 0x324), 0);
@@ -1180,7 +1179,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.path = NULL;
         }
 
-        level->shot.field10 = players[level->activePlayer].preset.params[1];
+        level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
         StartShotMeterCharge(&level->shot, &level->sweep);
         level->field710 = (0.05f * MTRandomFloat()) + 0.93f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
@@ -2166,13 +2165,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
  * to `mtctr`/`bdnz` (matching retail) instead of a manual decrement-
  * and-compare double-break shape. Real residuals remain: register-
  * number swaps throughout, a redundant `remaining` GPR shadow-copy same
- * as LevelStateExitStrokePlay.c's own unclosed residual, and one
- * genuine unchased structural gap in the finisher-loop's field access -
- * retail computes `player = ctx + finisherIdx*0xA0 + 0x14` then reads
- * `player[3]` (field0x17) and `player[0x68]` (field0x7C) via that
- * shared +0x14 base, suggesting those 2 fields may belong to a real
- * embedded sub-struct at PlayerRecord+0x14 rather than being
- * independent byte offsets - not investigated.
+ * as LevelStateExitStrokePlay.c's own unclosed residual.
  */
 void ExitLevelStateAttractMode(void) {
     LevelData *level = g_levelData;

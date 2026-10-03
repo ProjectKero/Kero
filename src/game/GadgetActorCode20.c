@@ -98,7 +98,7 @@ s16 kGadgetPointTable[2][4] = {
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 98.32% (fuzzy)
+ * @note Match: 98.31% (fuzzy)
  *
  * Tick of a code 0x20 gadget, one of a pair (InitActorCode20): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
@@ -163,14 +163,14 @@ void TickActorCode20(Scene *scene, Actor *actor) {
         TickGadgetPairState(scene, actor, extra);
         break;
     case 8: {
-        PlayerRecord *record = g_levelData->players;
+        PlayerState *record = g_levelData->playerStates;
         s32 count = g_levelData->playerCount;
         BOOL near = FALSE;
 
         for (i = 0; i < count; i++, record++) {
-            if (record->field0x16 == 0) {
-                f32 dx = record->field0x24->pos.x - actor->pos.x;
-                f32 dz = record->field0x24->pos.z - actor->pos.z;
+            if (record->finished == 0) {
+                f32 dx = record->frog->pos.x - actor->pos.x;
+                f32 dz = record->frog->pos.z - actor->pos.z;
 
                 if (dx * dx + dz * dz < 4.0f) {
                     near = TRUE;

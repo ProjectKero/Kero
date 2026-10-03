@@ -12,14 +12,13 @@
  *
  * First arg (`a`) is dead. Resets the shared `lbl_80263D90`
  * config-state blob to `{ active=1, threshold=0, baseline=b, flags=0,
- * word10=0 }`, then, only if the active player (`g_levelData +
- * g_levelData[0xE]*0xA0`) has no real pad assigned (`padSlotIndex ==
- * -1`, i.e. a CPU/attract-mode player), overwrites `threshold` with
- * `(b * player->field0x93) / 100`.
+ * word10=0 }`, then, only if the active player has no pad assigned
+ * (`padSlotIndex == -1`, i.e. a CPU/attract-mode player), overwrites
+ * `threshold` with `(b * field7F) / 100`.
  */
 void ResetConfigState(s32 a, s32 b) {
     ConfigState *cfg = &lbl_80263D90;
-    PlayerRecord *player;
+    LevelData *level;
 
     cfg->active = 1;
     cfg->threshold = 0;
@@ -27,9 +26,9 @@ void ResetConfigState(s32 a, s32 b) {
     cfg->flags = 0;
     cfg->word10 = 0;
 
-    player = (PlayerRecord *) ((u8 *) g_levelData + ((u8 *) g_levelData)[0xE] * 0xA0);
-    if (player->padSlotIndex != -1) {
+    level = g_levelData;
+    if (level->playerStates[level->activePlayer].padSlotIndex != -1) {
         return;
     }
-    cfg->threshold = (b * player->field0x93) / 100;
+    cfg->threshold = (b * level->playerStates[level->activePlayer].field7F) / 100;
 }

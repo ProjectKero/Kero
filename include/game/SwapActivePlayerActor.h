@@ -1,8 +1,8 @@
-#ifndef _GAME_FN_80006414
-#define _GAME_FN_80006414
+#ifndef _GAME_SWAPACTIVEPLAYERACTOR
+#define _GAME_SWAPACTIVEPLAYERACTOR
 
 #include <dolphin/types.h>
 
-void *SwapActivePlayerActor(s32 kind, void *newChannel);
+struct Actor *SwapActivePlayerActor(s32 kind, struct Actor *newFrog);
 
 #endif

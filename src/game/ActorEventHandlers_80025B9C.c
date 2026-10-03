@@ -2039,20 +2039,16 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * Indexes g_levelData's per-player record
- * array (its own `+0xE` byte selects the player, `+0x14` sub-offset)
- * and stores `stack[-1]` into that player's own `+0x70` byte - unless
- * g_levelData's "mode" (its own `+0x29C` field, or -1 if bit
- * 0x08000000 of its `+4` flags is set) is 0xF AND the existing value
- * is already >= stack[-1] (a min-tracking guard specific to that one
- * mode).
+ * Stores `stack[-1]` into the active player's field70 - unless the
+ * level's pending event (-1 while flag 0x08000000 is set) is 0xF and
+ * the existing value is already below it (a min-tracking guard specific
+ * to that event).
  */
 void OpSetSlotByteField0x70(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    PlayerRecord *records = (PlayerRecord *) g_levelData;
     u8 idx = g_levelData->activePlayer;
     u32 flags = g_levelData->flags;
-    u8 *slot = (u8 *) &records[idx] + 0x14;
+    PlayerState *player = &g_levelData->playerStates[idx];
     s32 mode;
 
     if (flags & 0x08000000) {
@@ -2062,11 +2058,11 @@ void OpSetSlotByteField0x70(ActorEventRecord *dest, void *stackRaw) {
     }
 
     if (mode == 0xF) {
-        if (*(u8 *) (slot + 0x70) < stack[-1]) {
+        if (player->field70 < stack[-1]) {
             return;
         }
     }
-    *(u8 *) (slot + 0x70) = (u8) stack[-1];
+    player->field70 = (u8) stack[-1];
 }
 
 /**

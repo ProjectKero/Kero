@@ -13,31 +13,29 @@
 #include "game/UnitAxes.h"
 
 /* Stroke play's turn of a player's frog and its attached parts toward the aim
- * target at `ctx+0x2DC` (AimPlayerAtTarget makes the same turn). The includers
+ * target (AimPlayerAtTarget makes the same turn). The includers
  * raise the inline limits with `#pragma inline_max_size`. */
-static inline void TurnPlayerTowardTarget(void *ctx_, s32 playerIndex) {
-    u8 *ctx = (u8 *) ctx_;
-    PlayerRecord *players = (PlayerRecord *) ctx_;
-    Actor *frog = players[playerIndex].field0x24;
+static inline void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
+    Actor *frog = level->playerStates[playerIndex].frog;
     Actor *model;
     Mtx44 look;
     Vec toTarget;
     Vec target;
     s32 i;
 
-    target.x = *(f32 *) (ctx + 0x2DC);
+    target.x = level->aimTarget.x;
     target.y = frog->pos.y;
-    target.z = *(f32 *) (ctx + 0x2E4);
+    target.z = level->aimTarget.z;
     BuildLookAtMtx44(look, &frog->pos, &target, &g_unitAxes[1]);
     SetActorRotFromMtxColumns(frog, look);
-    SubVec(&toTarget, (Vec *) (ctx + 0x2DC), &frog->pos);
-    players[playerIndex].targetDistance = ComputeDistance3D(&toTarget.x);
+    SubVec(&toTarget, &level->aimTarget, &frog->pos);
+    level->playerStates[playerIndex].targetDistance = ComputeDistance3D(&toTarget.x);
 
-    model = players[playerIndex].field0x18[0];
+    model = level->playerStates[playerIndex].parts[0];
     SetActorRotFromMtxColumns(model, look);
     ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
     i = 0;
-    while ((model = players[playerIndex].field0x18[i + 1]) != NULL && i < 2) {
+    while ((model = level->playerStates[playerIndex].parts[i + 1]) != NULL && i < 2) {
         i++;
         SetActorRotFromMtxColumns(model, look);
         ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);

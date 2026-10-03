@@ -55,7 +55,7 @@ typedef struct {
     u8 stockedItems[5]; /* +0x3..+0x7 - the items the player carries into the level,
                          * item + 1 (0 for none): from SaveSlotData.stockedItems,
                          * the VS wizard's picks, or FillVsPickList for a COM
-                         * player; copied back from the PlayerRecord on exit */
+                         * player; copied back from the PlayerState on exit */
     s8 padSlot; /* +0x8 - the pad the player uses, -1 for a computer player;
                  * copied to PlayerState.padSlotIndex when the level starts */
     u8 unk9;   /* +0x9 - zeroed alongside `padSlot` at the same reset sites;
@@ -66,7 +66,7 @@ typedef struct {
                 * project accesses this offset. */
     s32 score; /* +0xC (record-relative), absolute +0x10 for player 0 - THE
                * real multi-purpose "score/time" field: ExitLevelState
-               * copies the live PlayerRecord's own `field0x7C` here at
+               * copies the live PlayerState.score here at
                * level-exit; game/ScorecardStateInit.c's own `init` BOTH
                * reads it (Stroke Play: a descending selection-sort ranking
                * by this value; Match Play: compared against player 1's own
@@ -186,7 +186,7 @@ typedef struct {
  *    rank against `players[j].id`).
  *  - rank: per-player placement/rank byte array (`s8`, sentinel -1 = "no
  *    rank"), written by ExitLevelState/ExitLevelStateAttractMode/
- *    LevelStateExitStrokePlay.c (from the live PlayerRecord's own +0x17
+ *    LevelStateExitStrokePlay.c (from the live PlayerState.character
  *    field) and by game/ActorEventHandlerCluster_80026F00.c's own
  *    OpRecordLevelTransitionValueSlot/game/ActorEventHandlerCluster_80026630.c's
  *    own OpSelectLevelTransitionCandidates (pre-level candidate selection -

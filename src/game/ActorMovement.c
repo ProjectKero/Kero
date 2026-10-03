@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/RefreshCourseBasis.h"
 #include "game/RebuildCourseBasis.h"
-#include "game/fn_80011418.h"
+#include "game/SetThrowKindTexture.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameState.h"
@@ -498,34 +498,19 @@ s32 RebuildCourseBasis(void *actor, void *courseState) {
  * @note Size: 0x84
  * @note Match: 100.00% (fuzzy)
  *
- * `a` is dead (retail's own body never reads it). If `b`'s own +0x118
- * pointer is non-NULL: walks `b->0xD0`'s own +4/+8 pointer chain to
- * read a texture id halfword at +0x2E, looks up a texture cache slot
- * via GetTextureCacheSlot(g_renderState->0x1168, texId) (same helper
- * game/ActorEventHandlerCluster_80026A30.c's own OpSetMessageTexCache-
- * SlotField0x8 uses), and if that slot's own +0x1E byte is nonzero,
- * writes `b->0x118`'s own +0x27 byte plus `b`'s own +0xE0 halfword
- * into the slot's own +0x20 pointer's own +0x8 halfword field (same
- * "slot->0x20->0x8" write target as that other function). Was
- * previously unclaimed; no real caller found via static analysis yet -
- * the pre-existing header's real 2-arg signature already correct.
- * Real struct/field names unconfirmed - kept as raw offsets.
+ * Points the texture of the first primitive of `obj`'s model record 2 at
+ * the model's texture for its preset's throw kind (the model's first
+ * texture plus the kind), when it has a preset. `actor` is unused.
  */
-void fn_80011418(void *a, void *b) {
-    u8 *bB = (u8 *) b;
-    u8 *extra = *(void **) (bB + 0x118);
+void SetThrowKindTexture(Actor *actor, RenderSlotExtraData *obj) {
+    PlayerKindPreset *preset = obj->preset;
 
-    if (extra != NULL) {
-        u8 *root = *(void **) (bB + 0xd0);
-        u8 *arrBase = *(void **) (root + 4);
-        u8 *elem = *(void **) (arrBase + 8);
-        s32 texId = *(u16 *) (elem + 0x2e);
-        void *base = g_renderState.texBindingCache;
-        u8 *slot = (u8 *) GetTextureCacheSlot(base, texId);
+    if (preset != NULL) {
+        s32 texId = obj->link->recordTable[2]->firstPrimitive.textureId;
+        DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
-        if (slot != NULL && slot[0x1e] != 0) {
-            u16 val = (u16) (extra[0x27] + *(u16 *) (bB + 0xe0));
-            *(u16 *) ((u8 *) *(void **) (slot + 0x20) + 8) = val;
+        if (slot != NULL && slot->itemCount != 0) {
+            slot->items->unk8 = (u16) (preset->unk27 + obj->unkE0);
         }
     }
 }

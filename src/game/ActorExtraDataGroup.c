@@ -123,7 +123,7 @@ void StartStepTracker(StepTracker *tracker, s32 arg) {
     }
     tracker->step = 0;
     tracker->state = 1;
-    tracker->config = g_levelData->players[g_levelData->activePlayer].padSlotIndex;
+    tracker->config = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
     ResetConfigState(arg, tracker->thresholds[tracker->count - 1]);
 }
 

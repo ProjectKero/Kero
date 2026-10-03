@@ -1095,7 +1095,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
             }
         }
 
-        TurnPlayerTowardTarget(ctx, ctx_->activePlayer);
+        TurnPlayerTowardTarget(ctx_, ctx_->activePlayer);
 
         ctx_->flags |= 0x10000000;
         g_strokePlayThrowKind = 0;
@@ -1412,7 +1412,6 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  */
 s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) level;
-    PlayerRecord *players = (PlayerRecord *) level;
 
     if (level->phaseFrames == 0) {
         OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), (Vec *) (ctx + 0x324), 0);
@@ -1423,7 +1422,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.path = NULL;
         }
 
-        level->shot.field10 = players[level->activePlayer].preset.params[1];
+        level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
         StartShotMeterCharge(&level->shot, &level->sweep);
         level->field710 = (0.05f * MTRandomFloat()) + 0.93f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
@@ -1461,7 +1460,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             u32 mask = pad->trg;
 
-            if (players[level->activePlayer].controlScheme == 2) {
+            if (level->playerStates[level->activePlayer].controlScheme == 2) {
                 if (mask & 0x40) {
                     mask |= 0x100;
                 }
@@ -1931,7 +1930,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 frog->rot[0] = level->swingStartRot[0];
                 frog->rot[1] = level->swingStartRot[1];
                 frog->rot[2] = level->swingStartRot[2];
-                TurnPlayerTowardTarget(ctx, lv->activePlayer);
+                TurnPlayerTowardTarget(lv, lv->activePlayer);
             }
 
             if (!(lv->flags & 0x400000)) {

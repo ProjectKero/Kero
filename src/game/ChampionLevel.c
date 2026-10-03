@@ -32,7 +32,7 @@
 #include "game/AddPlayerSlotFloatDelta.h"
 #include "game/AdvanceThrowResultOutcome.h"
 #include "game/CalcProjectileRange.h"
-#include "game/fn_80011418.h"
+#include "game/SetThrowKindTexture.h"
 #include "game/RebuildCourseBasis.h"
 #include "game/PoolNodeList.h"
 #include "game/DolphinRuntimeState.h"
@@ -622,70 +622,32 @@ void SetCurrentSlotFlag0x92(void) {
  * @note Size: 0x1B8
  * @note Match: 100% (fuzzy)
  *
- * Swaps in a new actor object (`newChannel`) for the active player's own
- * actor object (`PlayerRecord.field0x24` - see that field's own comment
- * in include/game/GameState.h), returning the OLD actor that was
- * previously installed there. Despite the parameter names, this is NOT
- * audio playback-channel machinery - `newChannel`/`oldChannel` are
- * plain actor objects; "channel" is just this project's own informally
- * overloaded term for this kind of lightweight linked game-object
- * pointer. Computed via the active player's own `+0x14` working
- * sub-record (`g_levelData + activePlayer*0xA0 + 0x14`; `rec+0x10` ==
- * `PlayerRecord.field0x24`). Copies 12 words (+0x38..+0x64) from the
- * old actor into the new one (carrying over whatever per-actor state
- * lives there), then copies a 10-word preset entry from
- * `lbl_80168990[kind]` (a small, 0x28-byte-stride table of per-"kind"
- * float parameters) into the record's own +0x40..+0x64 fields.
- * `kind == 0xB` is special-cased to preserve the record's own last
- * preset byte (`field0x7B`) instead of resetting it to a fixed `3`.
- * Finally re-targets both actors' own "target" extra-data sub-object
- * (`+0x74`) so the new actor's target inherits the old one's
- * position/flags/scale, and re-parents it via `SwitchAnimChannel`.
+ * Swaps `newFrog` in as the active player's frog and returns the old one.
+ * The new frog takes the old one's position and orientation, and the
+ * player's preset is reloaded from `lbl_80168990[kind]` (keeping field00 as
+ * the throw kind for kind 0xB, otherwise resetting it to 3). The old frog is
+ * hidden and the new one shown; the new frog's extra data takes the preset's
+ * scale (halved on courses 0x18-0x1C) and the old frog's flags, pose and
+ * animation.
  */
-void *SwapActivePlayerActor(s32 kind, void *newChannel) {
+Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
     /* Retail evaluates this comparison FIRST, before `kind` gets
      * multiplied into a table offset below - the condition-code result
      * stays live in cr0 across the whole function body, letting the
      * register holding `kind` be freed for reuse by the multiply. */
     s32 isKindB = (kind == 0xB);
     LevelData *level = g_levelData;
-    u8 *ctx = (u8 *) level;
     PlayerKindPreset *preset = &lbl_80168990[kind];
     PlayerState *rec = &level->playerStates[level->activePlayer];
-    void *oldChannel = rec->frog;
-    u8 *nc = (u8 *) newChannel;
-    u8 *oc = (u8 *) oldChannel;
+    Actor *oldFrog = rec->frog;
 
-    /* Retail's real field layout here is a repeating {8-byte pair,
-     * 4-byte single} x4 group (confirmed via ground-truth disasm: a
-     * genuine load-load/store-store block-copy for the pair half, then
-     * a separate load-store for the single half) - not 12 independent
-     * word copies. WordPair/WordTriple below are register-tiebreak
-     * struct-copy helpers (see kero_register_tiebreak_playbook), not a
-     * claim about the real field semantics. */
-    {
-        WordTriple *d = (WordTriple *) (nc + 0x38);
-        WordTriple *s = (WordTriple *) (oc + 0x38);
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
-        d[3] = s[3];
-    }
+    newFrog->pos = oldFrog->pos;
+    newFrog->rot[0] = oldFrog->rot[0];
+    newFrog->rot[1] = oldFrog->rot[1];
+    newFrog->rot[2] = oldFrog->rot[2];
 
-    rec->frog = newChannel;
-
-    /* Same block-copy pattern, but a uniform 8-byte (2-word) stride x5
-     * here - retail's disasm shows a consistent load-load/store-store
-     * pair for every one of the 5 groups, no interleaved singles. */
-    {
-        WordPair *d = (WordPair *) (&rec->preset);
-        WordPair *s = (WordPair *) preset;
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
-        d[3] = s[3];
-        d[4] = s[4];
-    }
+    rec->frog = newFrog;
+    rec->preset = *preset;
 
     /* Retail physically duplicates the store to +0x67 in both arms
      * instead of sharing one store after a ternary/merge point (see
@@ -698,26 +660,26 @@ void *SwapActivePlayerActor(s32 kind, void *newChannel) {
         rec->preset.unk27 = 3;
     }
 
-    *(u32 *) (nc + 0x10) &= 0xDFFFFFBF;
-    *(u32 *) (oc + 0x10) |= 0x20000040;
+    newFrog->flags &= ~(0x20000000 | 0x40);
+    oldFrog->flags |= 0x20000000 | 0x40;
 
     {
-        u8 *newTarget = *(u8 **) (nc + 0x74);
-        u8 *oldTarget = *(u8 **) (oc + 0x74);
+        RenderSlotExtraData *newExtra = newFrog->extraData;
+        RenderSlotExtraData *oldExtra = oldFrog->extraData;
 
-        *(f32 *) (newTarget + 0x18) = rec->preset.params[0];
+        newExtra->scale = rec->preset.params[0];
         if ((level->courseIndex >= 0x18) && (level->courseIndex < 0x1D)) {
-            *(f32 *) (newTarget + 0x18) *= 0.5f;
+            newExtra->scale *= 0.5f;
         }
 
-        *(u32 *) (newTarget + 0) = *(u32 *) (oldTarget + 0);
-        newTarget[0x7A] = oldTarget[0x7A];
-        newTarget[0x7B] = oldTarget[0x7B];
-        SwitchAnimChannel(newChannel, *(s32 *) (oldTarget + 0xBC));
-        *(f32 *) (newTarget + 0xC4) = *(f32 *) (oldTarget + 0xC4);
+        newExtra->flags = oldExtra->flags;
+        newExtra->pose = oldExtra->pose;
+        newExtra->unk7B = oldExtra->unk7B;
+        SwitchAnimChannel(newFrog, oldExtra->animIndex);
+        newExtra->animSpeed = oldExtra->animSpeed;
     }
 
-    return oldChannel;
+    return oldFrog;
 }
 
 /**
@@ -818,76 +780,73 @@ void IncrementStickyErrorCounter(void) {
  * @note Match: 100% (fuzzy)
  *
  * A getter over the level data for the event scripts: `kind` picks the
- * value (0-19) and `player` is the player index some of them read. The
- * level data holds 0xA0-byte player records from offset 0, with the current
- * player's index at +0xE. Real struct names are unconfirmed - kept as raw
- * offsets. Returns 0 for a kind out of range.
+ * value (0-19) and `player` is the player index some of them read.
+ * Returns 0 for a kind out of range.
  */
 s32 GetLevelDataValue(s32 kind, s32 player) {
-    u8 *level = (u8 *) g_levelData;
-    PlayerRecord *players = (PlayerRecord *) g_levelData;
+    LevelData *level = g_levelData;
     s32 result = 0;
 
     switch (kind) {
     case 0:
-        result = *(u16 *) (level + 0x2CC);
+        result = level->field2CC;
         break;
     case 1:
-        result = level[0];
+        result = level->subState;
         break;
     case 2:
-        result = level[2];
+        result = level->phaseFrames;
         break;
     case 3:
-        result = level[0xF] + 1;
+        result = level->turnsTaken + 1;
         break;
     case 4:
-        result = (s32) players[level[0xE]].field0x18[0];
+        result = (s32) level->playerStates[level->activePlayer].parts[0];
         break;
     case 17:
-        result = (s32) players[level[0xE]].field0x18[1];
+        result = (s32) level->playerStates[level->activePlayer].parts[1];
         break;
     case 18:
-        result = (s32) players[level[0xE]].field0x18[2];
+        result = (s32) level->playerStates[level->activePlayer].parts[2];
         break;
     case 5:
-        result = (s32) players[level[0xE]].field0x24;
+        result = (s32) level->playerStates[level->activePlayer].frog;
         break;
     case 6:
-        result = *(u16 *) ((u8 *) players[player].field0x18[0]->extraData + 0x78);
+        result = ((RenderSlotExtraData *) level->playerStates[player].parts[0]->extraData)->modelKind;
         break;
     case 7:
-        result = *(u16 *) ((u8 *) players[level[0xE]].field0x24->extraData + 0x78);
+        result = ((RenderSlotExtraData *) level->playerStates[level->activePlayer].frog->extraData)->modelKind;
         break;
     case 8:
-        result = level[0x85F1];
+        result = level->playMode;
         break;
     case 9:
-        result = level[0x2CE] + 1;
+        result = level->startZone + 1;
         break;
     case 10:
-        result = level[0x2CF] + 1;
+        result = level->aimZone + 1;
         break;
     case 11:
-        result = players[level[0xE]].field0x14;
+        result = level->playerStates[level->activePlayer].field00;
         break;
     case 12:
-        result = players[player].field0x16;
+        result = level->playerStates[player].finished;
         break;
     case 13:
-        result = players[player].field0x7C;
+        result = level->playerStates[player].score;
         break;
     case 14:
-        result = level[0xC];
+        result = level->playerCount;
         break;
     case 15:
-        result = level[0xE];
+        result = level->activePlayer;
         break;
     case 16:
-        result = players[player].padSlotIndex == -1;
+        result = level->playerStates[player].padSlotIndex == -1;
         break;
     case 19:
-        result = players[player].controlScheme;
+        result = level->playerStates[player].controlScheme;
         break;
     }
     return result;
@@ -991,7 +950,7 @@ s32 CancelPendingLevelEventId(s32 id) {
  * Kinds 1/2/3 are a 3-level "cancel/rewind" - each decrements the
  * record's own countdown byte (`+0x67`) by 1, 2, or (kind 3) forces it to
  * 3 if it was already >= 4, recomputing the same fade-speed value and
- * forwarding it to the channel's own target via `fn_80011418`.
+ * forwarding it to the channel's own target via `SetThrowKindTexture`.
  *
  * Every other in-range kind (4, 6-17; 5 first restores a saved value,
  * 4/12 first re-scale by `1.3f`) re-links the caption Actor
@@ -1068,9 +1027,9 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
     }
 
     {
-        void *channel = rec->frog;
-        void *target = *(void **) ((u8 *) channel + 0x74);
-        if ((*(u16 *) ((u8 *) target + 0x78) == 0xB) && (((u32) (kind - 1) <= 1U) || (kind == 3))) {
+        Actor *channel = rec->frog;
+        RenderSlotExtraData *target = channel->extraData;
+        if ((target->modelKind == 0xB) && (((u32) (kind - 1) <= 1U) || (kind == 3))) {
             return 1;
         }
     }
@@ -1099,8 +1058,8 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
             }
             level->sweep.maxSpeed = level->sweep.speed;
             {
-                void *channel = rec->frog;
-                fn_80011418(channel, *(void **) ((u8 *) channel + 0x74));
+                Actor *channel = rec->frog;
+                SetThrowKindTexture(channel, channel->extraData);
             }
             return 1;
         }
@@ -1124,8 +1083,8 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
             }
             level->sweep.maxSpeed = level->sweep.speed;
             {
-                void *channel = rec->frog;
-                fn_80011418(channel, *(void **) ((u8 *) channel + 0x74));
+                Actor *channel = rec->frog;
+                SetThrowKindTexture(channel, channel->extraData);
             }
             return 1;
         }
@@ -1140,8 +1099,8 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
             }
             level->sweep.maxSpeed = level->sweep.speed;
             {
-                void *channel = rec->frog;
-                fn_80011418(channel, *(void **) ((u8 *) channel + 0x74));
+                Actor *channel = rec->frog;
+                SetThrowKindTexture(channel, channel->extraData);
             }
             return 1;
         }
@@ -1233,19 +1192,20 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
  */
 s32 GetStickWorldDirection(Vec *out) {
     SceneView *view = g_scene->activeView;
-    PlayerRecord *player = &((PlayerRecord *) g_levelData)[((u8 *) g_levelData)[0xE]];
+    LevelData *level = g_levelData;
+    s8 padSlot = level->playerStates[level->activePlayer].padSlotIndex;
     s32 i;
     PadSlot *pad;
     Vec stick;
     AlignedMtx44 basis;
     f32 zero;
 
-    if (player->padSlotIndex == -1) {
+    if (padSlot == -1) {
         return 0;
     }
     zero = 0.0f;
     i = 0;
-    pad = g_levelData->pads[player->padSlotIndex];
+    pad = g_levelData->pads[padSlot];
     do {
         if (i == 0) {
             stick.x = (f32) pad->prevStickX / 74.0f;
@@ -1488,19 +1448,14 @@ void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Records the current player index (g_levelData+0xE) into a byte log
- * at g_levelData+0x10, indexed by a running counter at g_levelData+0xD
- * (which is then incremented). Also sets the current player's own
- * PlayerRecord+0x16 flag byte to 1 (PlayerRecord array base is
- * g_levelData+0 itself, stride 0xA0 - see include/game/GameState.h).
- * Reads as "log this player's turn / mark them as having played".
+ * Marks the active player finished and appends them to the finish order.
  */
 void RecordPlayerTurn(void) {
-    u8 *level = (u8 *) g_levelData;
+    LevelData *level = g_levelData;
 
-    level[level[0xD] + 0x10] = level[0xE];
-    level[level[0xE] * 0xA0 + 0x16] = 1;
-    level[0xD] = level[0xD] + 1;
+    level->finishOrder[level->finishedCount] = level->activePlayer;
+    level->playerStates[level->activePlayer].finished = TRUE;
+    level->finishedCount = level->finishedCount + 1;
 }
 
 /**
@@ -2010,14 +1965,9 @@ void SetLevelSubState(s32 newState) {
  * Two-phase per-frame body, gated by `ctx+2` (the "phase" scratch byte
  * `SetLevelSubState` zeroes on every sub-state transition):
  *
- * Phase 0 (first frame in this sub-state): records the currently active
- * player (`g_levelData[0xE]`) as the next entry in `g_levelData`'s
- * finisher-order list at `g_levelData+0x10+g_levelData[0xD]`, increments
- * that finisher count (`+0xD`), and marks that player's own
- * `PlayerRecord.field0x16` (the "draw other players" visibility flag -
- * see game/GameState.h) so the per-frame draw loop stops rendering them -
- * a player just finished, taken off the course and logged into finish
- * order. Also writes the literal 4 to `ctx+0x778` (a scratch field
+ * Phase 0 (first frame in this sub-state): appends the active player to
+ * the finish order and marks them finished, so the per-frame draw loop
+ * stops drawing them. Also writes the literal 4 to `ctx+0x778` (a scratch field
  * game/LevelStateUpdate.c separately reads back against the literal 6
  * while sub-state 6 is active). Rebuilds record-type 4's ~0x88-byte
  * curve/range descriptor into this level's already-allocated "resolved
@@ -2042,10 +1992,9 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
 
     if (arg0->phaseFrames == 0) {
         LevelData *level = g_levelData;
-        u8 *ld = (u8 *) level;
 
-        ld[level->finishedCount + 0x10] = level->activePlayer;
-        (ld + level->activePlayer * sizeof(PlayerRecord))[0x16] = 1;
+        level->finishOrder[level->finishedCount] = level->activePlayer;
+        level->playerStates[level->activePlayer].finished = TRUE;
         level->finishedCount = level->finishedCount + 1;
         arg0->field778 = 4;
         SetScaleRecordType(arg0->scaleRecord, 4, 0);
@@ -2359,7 +2308,7 @@ s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
         if (*(void **) &g_actorTable[6] != NULL) {
             PlayerState *rec = &level->playerStates[level->activePlayer];
             void *childA = rec->parts[0];
-            void *childB = rec->catapult;
+            Actor *childB = rec->catapult;
 
             *(s32 *) ((u8 *) childA + 0x10) |= 0x20000000 | 0x40;
             *(s32 *) ((u8 *) childB + 0x10) |= 0x20000000 | 0x40;
@@ -2575,8 +2524,8 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
  * @note Size: 0x280
  *
  * Turns player `playerIndex` to face the level's target (ctx+0x2DC, at the
- * frog's own height): the frog (field0x24) gets the look-at rotation and
- * the player's targetDistance is updated; the character (field0x18[0])
+ * frog's own height): the frog gets the look-at rotation and
+ * the player's targetDistance is updated; the character (parts[0])
  * and its two attached parts, when present, get the same rotation and step
  * half a unit along their own x axis.
  */
@@ -3611,16 +3560,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
     } else {
         u32 mask = pad->trg;
 
-        /* Left as a raw offset cast (not `->controlScheme`, see
-         * include/game/GameState.h's own PlayerRecord.controlScheme
-         * comment): every struct-cast/pointer-local form tried here
-         * compiles to extra `addi`+indexed-load instructions retail
-         * doesn't have (confirmed via rawdiff - the combined-expression
-         * form below is the one that reproduces retail's real single
-         * mulli/add/lbz immediate-offset addressing), same class of
-         * plateau this function's own +0x58 access is already flagged
-         * for above. */
-        if (ctx[(level->activePlayer * 0xA0) + 0x98] == 2) {
+        if (level->playerStates[level->activePlayer].controlScheme == 2) {
             if (mask & 0x40) {
                 mask |= 0x100;
             }
@@ -3644,7 +3584,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 96.02% (fuzzy)
+ * @note Match: 96.49% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -3717,7 +3657,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * full ground-truth disasm cross-check: fixed 4 call-argument chains
  * m2c's own raw output dropped or undercounted (`SetActorReactionKindAndSwitchAnim`'s real
  * first `s32` argument at all 3 call sites, `SetupVec3AddPairedSingle`'s real
- * leading actor-pointer argument, `fn_80011418`'s real 2nd argument,
+ * leading actor-pointer argument, `SetThrowKindTexture`'s real 2nd argument,
  * and `SetupAimTrailMarker`'s real leading marker-pointer argument - the last
  * cross-checked directly against this call site's own register
  * liveness, not copied from a sibling file's own possibly-incomplete
@@ -3739,10 +3679,10 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if ((u8) level->phaseFrames == 0) {
-        void *channel = rec->frog;
+        Actor *channel = rec->frog;
         PlayerState *rec2;
         Actor *childA;
-        void *childB;
+        Actor *childB;
 
         SetCharacterReaction(rec, 1);
 
@@ -3752,7 +3692,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (!(level->flags & 1)) {
             PlaceAimTurnChildActors(rec2, childA, childB);
-            M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
+            childB->flags &= ~(0x20000000 | 0x40);
             SetTargetIdAndFlag(childB, 0);
             FireActorMovementEvent(childA, 1);
             if ((u8) rec2->character == 0xA) {
@@ -3761,7 +3701,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
         } else {
             PlaceAimTurnChildActors(rec2, childA, NULL);
-            M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
+            childB->flags |= 0x20000000 | 0x40;
             FireActorMovementEvent(childA, 1);
             SwitchAnimChannel(childA, 0);
             if ((u8) rec2->character == 0xA) {
@@ -3776,20 +3716,20 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         {
             void *aimSlot = ActivateSceneView(scene, 0);
-            void *fieldPtr = M2C_FIELD(ctx + (level->activePlayer * 0xA0), void **, 0x24);
-            SetupVec3AddPairedSingle(aimSlot, fieldPtr, 0.0f, 1.0f, 0.0f);
-            OrbitSceneViewCamera(aimSlot, (Vec *) (ctx + 0x324), FALSE);
+            Actor *frog = level->playerStates[level->activePlayer].frog;
+            SetupVec3AddPairedSingle(aimSlot, frog, 0.0f, 1.0f, 0.0f);
+            OrbitSceneViewCamera(aimSlot, &level->aimDir, FALSE);
         }
         CopySceneSlotView(scene, 2, 0);
 
-        if ((u32) M2C_FIELD(ctx, u32 *, 0x378) == 0U) {
+        if (level->sweep.path == NULL) {
             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
-        if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
-            CollectSweepHits((MotionSweep *) (ctx + 0x300));
+        if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
+            CollectSweepHits(&level->sweep);
         }
 
-        fn_80011418(channel, M2C_FIELD(channel, void **, 0x74));
+        SetThrowKindTexture(channel, channel->extraData);
         CopySceneSlotView(scene, 1, 0);
 
         level->aimCharge = (f32) 0.0f;
@@ -3822,9 +3762,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     {
         u32 mask = pad->trg;
-        u8 playerOff = level->activePlayer * 0xA0;
-
-        if (((PlayerRecord *) (ctx + playerOff))->controlScheme == 2) {
+        if (level->playerStates[level->activePlayer].controlScheme == 2) {
             if (mask & 0x40) {
                 mask |= 0x100;
             }
@@ -3870,7 +3808,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             return 2;
         }
         if (mask & 0x400) {
-            if ((u8) M2C_FIELD(ctx + playerOff, u8 *, 0x8B) > 5U) {
+            if (level->playerStates[level->activePlayer].thrownCount > 5) {
                 PlayUISound(0x17C);
                 goto tilt_check;
             }
@@ -3949,7 +3887,7 @@ tilt_check : {
 
     {
         Vec delta;
-        Actor *field = M2C_FIELD(ctx + (level->activePlayer * 0xA0), Actor **, 0x24);
+        Actor *field = level->playerStates[level->activePlayer].frog;
 
         SubVec(&delta, &level->sweep.landing, &field->pos);
         level->aimDistance = ComputeDistance3D(&delta.x);
@@ -3967,13 +3905,13 @@ tilt_check : {
             if (level->aimDistance > 4.0f) {
                 PlayerState *rec3 = &level->playerStates[level->activePlayer];
                 Actor *childA2;
-                void *childB2;
+                Actor *childB2;
                 level->flags = (s32) (flags & 0xFFFFFFFE);
                 childA2 = rec3->frog;
                 childB2 = rec3->catapult;
                 if (!(level->flags & 1)) {
                     PlaceAimTurnChildActors(rec3, childA2, childB2);
-                    M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) & 0xDFFFFFBF);
+                    childB2->flags &= ~(0x20000000 | 0x40);
                     SetTargetIdAndFlag(childB2, 0);
                     FireActorMovementEvent(childA2, 1);
                     if ((u8) rec3->character == 0xA) {
@@ -3982,7 +3920,7 @@ tilt_check : {
                     }
                 } else {
                     PlaceAimTurnChildActors(rec3, childA2, NULL);
-                    M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) | 0x20000000 | 0x40);
+                    childB2->flags |= 0x20000000 | 0x40;
                     FireActorMovementEvent(childA2, 1);
                     SwitchAnimChannel(childA2, 0);
                     if ((u8) rec3->character == 0xA) {
@@ -3994,13 +3932,13 @@ tilt_check : {
         } else if (level->aimDistance < 2.0f) {
             PlayerState *rec4 = &level->playerStates[level->activePlayer];
             Actor *childA3;
-            void *childB3;
+            Actor *childB3;
             level->flags = (s32) (flags | 1);
             childA3 = rec4->frog;
             childB3 = rec4->catapult;
             if (!(level->flags & 1)) {
                 PlaceAimTurnChildActors(rec4, childA3, childB3);
-                M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) & 0xDFFFFFBF);
+                childB3->flags &= ~(0x20000000 | 0x40);
                 SetTargetIdAndFlag(childB3, 0);
                 FireActorMovementEvent(childA3, 1);
                 if ((u8) rec4->character == 0xA) {
@@ -4009,7 +3947,7 @@ tilt_check : {
                 }
             } else {
                 PlaceAimTurnChildActors(rec4, childA3, NULL);
-                M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) | 0x20000000 | 0x40);
+                childB3->flags |= 0x20000000 | 0x40;
                 FireActorMovementEvent(childA3, 1);
                 SwitchAnimChannel(childA3, 0);
                 if ((u8) rec4->character == 0xA) {
@@ -4409,11 +4347,11 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             {
                 PlayerState *rec2 = &((LevelData *) arg0)->playerStates[((LevelData *) arg0)->activePlayer];
                 Actor *childA = rec2->frog;
-                void *childB = rec2->catapult;
+                Actor *childB = rec2->catapult;
 
                 if (!(arg0->flags & 1)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
-                    M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
+                    childB->flags &= ~(0x20000000 | 0x40);
                     SetTargetIdAndFlag(childB, 0);
                     FireActorMovementEvent(childA, 1);
                     if ((u8) rec2->character == 0xA) {
@@ -4422,7 +4360,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     }
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
-                    M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
+                    childB->flags |= 0x20000000 | 0x40;
                     FireActorMovementEvent(childA, 1);
                     SwitchAnimChannel(childA, 0);
                     if ((u8) rec2->character == 0xA) {
@@ -4556,7 +4494,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 89.09% (fuzzy)
+ * @note Match: 88.89% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in
@@ -4573,8 +4511,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
  * (`g_levelData+0x8618`) is clear, also ticks 2 still-unnamed subsystems
  * (`AccumulateLevelTickAndCStickDelta`/`fn_8006E1CC`, both called with `(0, 1, g_levelData)`).
  *
- * Reads the active player's slot (`g_levelData[g_levelData[0xE]*0xA0+0x91]`,
- * a per-player field not yet added to `PlayerRecord`) and, when no
+ * Reads the active player's padSlotIndex and, when no
  * message is pending, checks that player's pad for the reset combo
  * (`held & 0x1600 == 0x1600`, i.e. PAD_BUTTON_START | PAD_BUTTON_X |
  * PAD_BUTTON_B - same mask MainLoop's own reset-button check uses) or an
@@ -4689,8 +4626,6 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
  * stack-allocation gap, not a logic error - a genuine future permuter/
  * structural-rewrite candidate, not a quick win. Several still-unnamed
  * callees remain as `fn_` extern placeholders (see the list above).
- * `PlayerRecord`'s `+0x91`/`+0x15`/`+0x16`/`+0x24` fields used above are
- * now added to that struct in `include/game/GameState.h`.
  */
 void UpdateLevelState(s32 elapsedFrames) {
     /* Real cross-TU type mismatch (see this file's own top comment on
@@ -4722,7 +4657,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         level->pads[2] = UpdatePadSystem(2);
         level->pads[3] = UpdatePadSystem(3);
 
-        activeSlot = ((PlayerRecord *) ctx)[level->activePlayer].padSlotIndex;
+        activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
 
         if (level->messageShown == 0) {
             BOOL skipDispatch;
@@ -4786,8 +4721,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                     flags = 0;
                     for (j = 0; j < (s32) level->playerCount; j++) {
-                        PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
-                        s8 slot = player->padSlotIndex;
+                        s8 slot = level->playerStates[j].padSlotIndex;
                         if (slot >= 0) {
                             flags |= level->pads[slot]->trg;
                         }
@@ -4814,8 +4748,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
             flags = 0;
             for (j = 0; j < (s32) level->playerCount; j++) {
-                PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
-                s8 slot = player->padSlotIndex;
+                s8 slot = level->playerStates[j].padSlotIndex;
                 if (slot >= 0) {
                     flags |= level->pads[slot]->trg;
                 }
@@ -4855,8 +4788,7 @@ void UpdateLevelState(s32 elapsedFrames) {
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
     if (level->subState >= 1 && level->subState < 5) {
-        PlayerRecord *player = (PlayerRecord *) (ctx + (s32) level->activePlayer * 0xA0);
-        g_scene->focusNode = player->field0x24;
+        g_scene->focusNode = level->playerStates[level->activePlayer].frog;
     } else {
         g_scene->focusNode = NULL;
     }
@@ -4873,19 +4805,16 @@ void UpdateLevelState(s32 elapsedFrames) {
             SetTextRenderState();
             DrawBoundTextureQuad(ctx);
         } else {
-            PlayerRecord *player;
             s32 j;
 
             DrawChampionSceneFrame(g_scene);
-            DrawLevelEffectActors((LevelData *) ctx, g_scene);
+            DrawLevelEffectActors(level, g_scene);
 
-            player = (PlayerRecord *) ctx;
             for (j = 0; j < (s32) level->playerCount; j++) {
-                if ((s32) level->activePlayer != j && player->field0x15 != 0 && player->field0x16 == 0
-                        && (*(s32 *) ((u8 *) player->field0x24 + 0x10) & 0x40)) {
-                    fn_80088198(ctx, player->field0x24, j);
+                if ((s32) level->activePlayer != j && level->playerStates[j].active != 0
+                        && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
+                    fn_80088198(ctx, level->playerStates[j].frog, j);
                 }
-                player++;
             }
 
             if (level->flags & 0x40000000) {
@@ -5009,19 +4938,17 @@ void UpdateLevelState(s32 elapsedFrames) {
  * the level ended:
  *  - Unconditionally (before the reason check): a per-player 0x24-byte
  *    record array starting at `g_levelTransitionParams+0`, copying each
- *    `PlayerRecord`'s own `+0x7C` (s32), `+0xA4`/`+0xA8` (f32 x2),
- *    `+0xAC`/`+0xAE`/`+0xB0` (s16 x3), and `+0x85..+0x89` (u8 x5) fields -
- *    real field offsets confirmed via disasm, not yet added to
- *    `PlayerRecord` itself.
+ *    player's score, field90/field94, field98/field9A/field9C and
+ *    stockedItems.
  *  - If the exit-reason byte (`g_levelTransitionParams[0]`) is 7: walks
- *    players in slot order, writing each one's `+0x17`/`+0x7C` fields into
+ *    players in slot order, writing each one's character/score into
  *    a 2nd, smaller per-player array at `g_levelTransitionParams+0xA8`
  *    (u8) / `+0x98` (s32).
  *  - Otherwise: first walks an explicit index list at
- *    `g_levelData+0x10..` (one byte per finisher, indexing into the
- *    `PlayerRecord` array to pull `+3`/`+0x68`), THEN - for any players
- *    NOT covered by that list - an inner `ctr`-bounded loop that re-reads
- *    `g_levelData+0x16`/`+0x17`/`+0x7C` (the SAME address every retry, no
+ *    finishOrder (one byte per finisher, pulling that player's
+ *    character/score), THEN - for any players NOT covered by that list - an
+ *    inner `ctr`-bounded loop that re-reads player 0's
+ *    finished/character/score (the SAME address every retry, no
  *    per-player advance inside the inner loop) until it either finds a
  *    match or exhausts the counter - kept exactly as disassembled since
  *    this looks like a genuine retail quirk, not an m2c artifact
@@ -5064,14 +4991,7 @@ void UpdateLevelState(s32 elapsedFrames) {
  * from the preceding `-1`/`0` literal stores) and was not closed further
  * this pass - a real register-scheduling residual, not a logic error
  * (every call/global reference is still present in the same order).
- * `PlayerRecord`'s `+0x15`/`+0x16`/`+0x17`/`+0x24`/`+0x7C`/`+0x85..+0x89`/
- * `+0x91` fields are now added to the shared struct in
- * `include/game/GameState.h` (cross-confirmed against
- * `game/LevelStateUpdate.c`'s own use of several of the same offsets);
- * `+0xA4`/`+0xA8`/`+0xAC`/`+0xAE`/`+0xB0` are deliberately NOT added
- * (they read past the struct's own confirmed 0xA0-byte stride - see the
- * struct's own header comment). Several still-unnamed callees remain as
- * `fn_` extern placeholders.
+ * Several still-unnamed callees remain as `fn_` extern placeholders.
  */
 void ExitLevelState(void) {
     LevelData *level = g_levelData;

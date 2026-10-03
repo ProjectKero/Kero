@@ -17,9 +17,7 @@
  * running tick `DrawLevelTickQuad` later reads bits 3-4 of to pick a rotating
  * render preset).
  *
- * Looks up the active player's pad-slot index
- * (`((PlayerRecord *) ctx)[ctx[0xE]].padSlotIndex`, same expression already
- * used in `UpdateLevelState` itself). If there's no active pad slot
+ * Looks up the active player's padSlotIndex. If there's no active pad slot
  * (-1): only when `g_gameStateIndex == 0x10` does it also bump
  * `lbl_80263D90`'s own `+4` field by a fixed `0x49`.
  *

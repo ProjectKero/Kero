@@ -228,7 +228,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         }
         if (!(extra->flags & 0x10) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[1]) {
             Vec toward;
-            Vec *playerPos = &g_levelData->players[g_levelData->activePlayer].field0x24->pos;
+            Vec *playerPos = &g_levelData->playerStates[g_levelData->activePlayer].frog->pos;
 
             ComputeNormalizedDelta(&toward, playerPos, &g_scene->activeView->camera.eye);
             toward.y = toward.y + 0.5f;

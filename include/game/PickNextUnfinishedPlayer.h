@@ -22,7 +22,7 @@ static inline s32 PickNextUnfinishedPlayer(u8 *ctx) {
                 next -= lv->playerCount;
                 ctx[0x77A] = 1;
             }
-            if (lv->players[next].field0x16 == 0) {
+            if (lv->playerStates[next].finished == 0) {
                 return next;
             }
             next++;

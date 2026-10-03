@@ -12,28 +12,18 @@
  * @note Match: 99.31% (fuzzy)
  *
  * Entry 351 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Decompiled via m2c
- * against the retail disasm (no unknown instructions) - real logic now
- * fully confirmed, using the already-established `PlayerRecord` array
- * (game/GameState.h, confirmed `g_levelData+0` stride 0xA0) and the
- * already-documented `g_currentSaveSlot+0x1D..0x22` per-category
- * counter mechanism (see game/SaveSlotState.h, discovered via this
- * exact function and sibling OpIncrementSoundCategoryCounter).
+ * (.data:0x80166C58, see game/ActorEventRecord.h).
  *
  * `itemId = stack[-1]` (one-based category id, skip entirely if 0). If
  * `g_levelData` is NULL (no level loaded), just bumps the per-category
  * overflow counter exactly like OpIncrementSoundCategoryCounter below. Otherwise: counts how
  * many of the 5 counters at `g_currentSaveSlot+0x1E..0x22` already equal
- * `itemId`, then scans `g_levelData[stack[-2]]` (the player record
- * selected by `stack[-2]`)'s own `field0x85..field0x89` 5-byte slot array
- * for an empty (0) slot. On the first empty slot found: clamps the
+ * `itemId`, then scans player `stack[-2]`'s stockedItems for an
+ * empty (0) slot. On the first empty slot found: clamps the
  * counter to `0x63-count` (a SET, not an increment - only fires if the
  * raw counter read via `GetItemPurchaseCount` would otherwise exceed that cap),
  * records `itemId` into the slot, and returns. If all 5 slots are
- * already occupied, and the player's own `field0x17` byte is 0 (a
- * different reuse of the same physical byte `PlayerRecord`'s own doc
- * comment already names for an unrelated exit-time purpose - real
- * retail byte-level reuse, not a naming conflict), falls back to the
+ * already occupied and the player's character is 0, falls back to the
  * same plain overflow-counter increment as OpIncrementSoundCategoryCounter below/the NULL branch.
  * Real-world reading: "collecting a 6th copy of a category's item once
  * this player's own 5 on-screen slots are full just bumps the overall
@@ -70,7 +60,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
     if (g_levelData == NULL) {
         /* Real disasm re-verifies itemId != 0 here and re-loads
          * g_currentSaveSlot independently of the branch below - same
-         * duplicated-block shape as the field0x17==0 fallback below,
+         * duplicated-block shape as the character == 0 fallback below,
          * both matching OpIncrementSoundCategoryCounter's own body
          * verbatim (kero_branch_duplication_pattern) - an actual call
          * to that function compiles as a real `bl` (not inlined),
@@ -83,13 +73,10 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
             state->itemCounts[itemId - 1]++;
         }
     } else {
-        PlayerRecord *player = &((PlayerRecord *) g_levelData)[argStack[-2]];
         SaveSlotData *state = g_currentSaveSlot;
         s32 i;
         s32 count;
-        u8 *sub = (u8 *) player + 0x14; /* real disasm computes this partial offset once
-                                          * and reuses it for both field0x17 (sub+3) and
-                                          * field0x85 (sub+0x71) below. */
+        PlayerState *player = &g_levelData->playerStates[argStack[-2]];
 
         /* Retail compares the first five item counts here, where the
          * stocked items (stockedItems) would make sense. */
@@ -100,16 +87,16 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
         }
 
         for (i = 0; i < 5; i++) {
-            if (sub[i + 0x71] == 0) {
+            if (player->stockedItems[i] == 0) {
                 if (GetItemPurchaseCount(state, itemId - 1) > 0x63 - count) {
                     state->itemCounts[itemId - 1] = 0x63 - count;
                 }
-                sub[i + 0x71] = (u8) itemId;
+                player->stockedItems[i] = (u8) itemId;
                 return;
             }
         }
 
-        if (sub[3] == 0) {
+        if (player->character == 0) {
             if (itemId == 0) {
                 return;
             }
@@ -158,14 +145,12 @@ void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *stack) {
  */
 void OpGetSlotByteField0x84(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    PlayerRecord *records = (PlayerRecord *) g_levelData;
-    u8 *player = (u8 *) &records[stack[-1]];
-    u8 flag = *(u8 *) (player + 0x8B);
+    LevelData *level = g_levelData;
+    u8 thrownCount = level->playerStates[stack[-1]].thrownCount;
 
-    if ((s32) flag == 0) {
+    if ((s32) thrownCount == 0) {
         dest->result = 0;
     } else {
-        player += flag;
-        dest->result = *(u8 *) (player + 0x84);
+        dest->result = level->playerStates[stack[-1]].stockedItems[thrownCount - 1];
     }
 }
