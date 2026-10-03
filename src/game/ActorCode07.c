@@ -204,8 +204,8 @@ static inline void SwellActorCode7(ActorTick *tick, Actor *actor, ActorCode7Body
  */
 void TickActorCode07State1(ActorTick *tick, Actor *actor, ActorCode7Body *body) {
     Actor *player = g_levelData->player;
-    f32 dt = tick->dt;
     Actor *next = body->next;
+    f32 dt = tick->dt;
 
     ((u8 *) player->extraData)[0x7A] = 7;
     SwellActorCode7(tick, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
@@ -397,9 +397,9 @@ void IncrementActorCounterByte0x32(Actor *actor) {
 Actor *InitActorCode07(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shapeA, s32 shapeB, s32 shapeC,
                        s32 shapeD, s32 shapeE, s32 shapeF, s32 shapeG) {
     f32 groundY;
-    Actor *child;
     ActorCode7Body *body;
     ActorType8Kind12Data *childExtra;
+    Actor *child;
 
     FindNearestNodeAndStoreResult(g_scene->field0x1C, &actor->pos, &groundY);
     actor->pos.y = groundY;

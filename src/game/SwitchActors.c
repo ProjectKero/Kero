@@ -168,8 +168,8 @@ static inline void SetGlowAlpha(GXColor *color, u8 alpha) {
  */
 void TickActorCode3D(ActorTick *tick, Actor *actor) {
     ActorCode3DExtraData *extra = actor->extraData;
-    Actor *anchor;
     Actor *child;
+    Actor *anchor;
 
     actor->scale.x = 1.5f;
     actor->scale.y = 1.0f;
@@ -560,9 +560,9 @@ void TickActorCode28(ActorTick *tick, Actor *actor) {
  * NonMatching: the int-to-float bias constant (see TickActorCode28).
  */
 void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, ActorTick *tick) {
+    AlignedMtx44 turn;
     AlignedMtx44 tiltX;
     AlignedMtx44 tiltZ;
-    AlignedMtx44 turn;
 
     switch (extra->state) {
     case 0:

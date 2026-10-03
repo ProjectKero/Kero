@@ -3102,8 +3102,8 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
  */
 s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
     u8 *ctx = (u8 *) ctx_;
-    u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
     s32 mask = 0;
+    u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
 
     if (pad == NULL) {
         s32 count = ctx[0xC];

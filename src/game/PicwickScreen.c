@@ -2049,8 +2049,8 @@ void DrawPicwickScreenFrame(void *state) {
  * is not read.
  */
 void DrawPicwickScreenBackdrop(void *state) {
-    TexturedRect *quad;
     s32 i;
+    TexturedRect *quad;
 
     {
         Actor *slot = g_actorTable[4];

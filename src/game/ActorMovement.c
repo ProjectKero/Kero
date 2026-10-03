@@ -4683,9 +4683,9 @@ tail:
  * (build/GKREB2/asm/auto_01_800114F4_text.s).
  */
 void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     s32 noRotate;
+    u8 *self = (u8 *) arg0;
 
     if (*(u32 *) (obj + 0) & 0x80000000U) {
         if (*(s32 *) (obj + 0) & 0x1000) {

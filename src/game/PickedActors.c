@@ -568,10 +568,10 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  */
 s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;
-    SpiderwebExtraData *web;
     Vec delta;
     s32 spoke;
     s32 course;
+    SpiderwebExtraData *web;
 
     if (moverExtra->flags & 0x80) {
         return 0;

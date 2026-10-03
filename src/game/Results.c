@@ -1550,8 +1550,8 @@ s32 fn_80071020(void *a, void *b) {
  * `g_resultsPhaseHandlers` substate handlers themselves are still undecompiled.
  */
 void UpdateResultsState(s32 elapsedFrames) {
-    ResultsScreenContext *ctx = g_resultsScreenContext;
     s32 i;
+    ResultsScreenContext *ctx = g_resultsScreenContext;
 
     for (i = 0; i < elapsedFrames; i++) {
         u8 oldState;

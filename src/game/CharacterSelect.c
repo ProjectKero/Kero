@@ -598,9 +598,9 @@ void InitCharacterSelectState(void) {
  * See game/CharacterSelectState.h for the full writeup.
  */
 void UpdateCharacterSelectState(s32 elapsedFrames) {
+    s32 tick;
     CharacterSelectState *state = g_selectScreenState.characterSelect;
     Scene *scene = g_scene;
-    s32 tick;
     s32 newPhase;
 
     state->highlightPulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);

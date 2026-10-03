@@ -110,8 +110,8 @@ void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDe
  */
 void AddActorCode1CLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angleDeg) {
     ActorCode1CBody *body = (ActorCode1CBody *) ((u8 *) monster->extraData + 0x1C);
-    f32 dz = z - monster->pos.z;
     f32 dx = x - monster->pos.x;
+    f32 dz = z - monster->pos.z;
     f32 inv = FastInvSqrt(dx * dx + dz * dz);
     s32 row = body->launchCount;
 
