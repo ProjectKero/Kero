@@ -29,13 +29,13 @@ typedef struct ActorCode6Body {
     f32 unk20;              /* 0x3C: a countdown */
     f32 unk24;              /* 0x40 */
     f32 unk28;              /* 0x44 */
-    f32 unk2C;              /* 0x48 */
-    f32 unk30;              /* 0x4C */
+    f32 pullX;              /* 0x48: the player's pull, across the actor's facing */
+    f32 pullZ;              /* 0x4C: and along it */
     f32 unk34;              /* 0x50 */
     f32 unk38;              /* 0x54 */
-    f32 unk3C;              /* 0x58 */
+    f32 pullHeight;         /* 0x58: how high above the actor the player holds it */
     f32 unk40;              /* 0x5C */
-    f32 unk44;              /* 0x60 */
+    f32 pull;               /* 0x60: how far the model bends, up to unk60 */
     u8 pad48[4];
     f32 unk4C;              /* 0x68 */
     u8 pad50[4];

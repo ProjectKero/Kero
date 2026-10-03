@@ -168,9 +168,9 @@ extern CurveKey lbl_8024AEFC[];
 extern CurveKey lbl_8024AF28[];
 extern CurveKey lbl_8024AFD8[];
 extern CurveKey lbl_8024B088[];
-#include "game/fn_80033380.h"
+#include "game/DrawPulledShapePrimitive.h"
 #include "game/fn_80033378.h"
-#include "game/fn_800343F8.h"
+#include "game/DrawDentedShapePrimitive.h"
 #include "game/fn_800343F0.h"
 #include "game/DrawWeightBlendedActor.h"
 #include "game/Nop_800AA830.h"

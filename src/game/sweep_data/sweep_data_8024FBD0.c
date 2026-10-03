@@ -149,9 +149,9 @@
 
 #pragma force_active on
 
-#include "game/fn_80033380.h"
+#include "game/DrawPulledShapePrimitive.h"
 #include "game/fn_80033378.h"
-#include "game/fn_800343F8.h"
+#include "game/DrawDentedShapePrimitive.h"
 #include "game/fn_800343F0.h"
 #include "game/DrawWeightBlendedActor.h"
 #include "game/Nop_800AA830.h"
@@ -164,12 +164,12 @@
 /* DrawDepthSortedDraws' default handlers for render-kind nodes (kind in
  * the node's drawKind): [kind * 2 + 0] draws an item, [kind * 2 + 1]
  * draws it with item flag bit 3 set; NULL means the kind has no flagged
- * variant. Kinds 1 and 2's handlers return 0 (retail mixed return types
- * in this table), hence their casts. */
+ * variant. The flagged handlers of kinds 1 and 2 return 0 (retail mixed
+ * return types in this table), hence their casts. */
 NodeItemDrawFn lbl_8024FBD0[32] = {
     DrawShapePrimitive, Nop_800AAB18,
-    (NodeItemDrawFn) fn_80033380, (NodeItemDrawFn) fn_80033378,
-    (NodeItemDrawFn) fn_800343F8, (NodeItemDrawFn) fn_800343F0,
+    DrawPulledShapePrimitive, (NodeItemDrawFn) fn_80033378,
+    DrawDentedShapePrimitive, (NodeItemDrawFn) fn_800343F0,
     DrawSpriteNode, NULL,
     DrawWeightBlendedActor, NULL,
     DrawJitteredShapePrimitive, NULL,

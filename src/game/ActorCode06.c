@@ -34,9 +34,9 @@
 #include <dolphin/types.h>
 #include "game/fn_80033378.h"
 #include "m2c_macros.h"
-#include "game/fn_80033380.h"
+#include "game/DrawPulledShapePrimitive.h"
 #include "game/fn_800343F0.h"
-#include "game/fn_800343F8.h"
+#include "game/DrawDentedShapePrimitive.h"
 #include "game/Actor.h"
 #include "game/MathConstants.h"
 
@@ -544,671 +544,214 @@ s32 fn_80033378(Actor *node, void *item) {
 
 }
 
+/* How far a vertex at `height` bends: rising from 0 at the ground to
+ * `amount` at `peak`, then back to 0 at 15 (`fall` is 15 - peak). */
+static inline f32 PullBend(f32 height, f32 peak, f32 fall, f32 amount) {
+    f32 weight;
+    s32 belowTop;
+
+    if (height <= 0.0f) {
+        return 0.0f;
+    }
+    if (height <= peak) {
+        weight = height / peak;
+    } else {
+        belowTop = 0;
+        if (height < 15.0f && peak < 15.0f) {
+            belowTop = 1;
+        }
+        if (belowTop) {
+            weight = (15.0f - height) / fall;
+        } else {
+            weight = 0.0f;
+        }
+    }
+    return amount * weight;
+}
+
+/* Writes `pos` bent along (pullX, pullZ) by PullBend. */
+static inline void WritePulledPosition(Vec *pos, f32 peak, f32 fall, f32 amount, f32 pullX, f32 pullZ) {
+    f32 height = pos->y;
+    f32 bend = PullBend(height, peak, fall, amount);
+
+    GXPosition3f32(pullX * bend + pos->x, height, pullZ * bend + pos->z);
+}
+
 /**
  * @note Address: 0x80033380
  * @note Size: 0x1070
- * @note Match: 87.38% (fuzzy)
+ * @note Match: 94.71% (fuzzy)
  *
- * Binds a text atlas texture and TEV state from `actor`'s extra-data block
- * (offsets 0x48/0x4C/0x58/0x60 - 4 blend-range floats), then draws one of
- * two GX_TRIANGLES meshes read out of `widget` (chosen by widget+0xC's low
- * bit and 0x80 bit), writing vertex position/height/index words straight to
- * the GX FIFO (0xCC008000) rather than through the normal GX vertex API.
- * Each source record's height field (+0x4 of a 0x14- or 0x18-byte stride
- * array starting at widget+0x30) is run through a repeated clamp/lerp: a
- * height <= 0 maps to a blend factor of 0, a height <= the per-actor "lo"
- * bound (extraData+0x58) is divided by that bound, a height within [lo, 15)
- * is inverse-lerped to it, and anything else is 0 - the result scales the
- * per-actor X/Z slope coefficients (extraData+0x48/0x4C) added onto each
- * record's own base X/Z, while the height itself becomes the Y coordinate.
- * Real widget/record field names and the exact visual purpose (a UI meter
- * or terrain-style displacement mesh, going by the shape of the math) are
- * unconfirmed - m2c-derived control flow and field offsets are verified
- * against the real disassembly, but local names are still raw placeholders.
+ * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
+ * primitive of a code-6 actor's model, bent toward the player who is
+ * pulling it. Each vertex moves along the actor-local pull direction by
+ * PullBend of its height: nothing at the ground, `pull` at the height the
+ * player holds it (pullHeight), and nothing again at 15. Normals and
+ * texture coordinates are drawn indexed from the primitive's arrays, with
+ * the same three vertex layouts as DrawShapePrimitive.
  */
-s32 fn_80033380(Actor *node, void *item) {
-    f32 temp_f1;
-    f32 temp_f28;
-    f32 temp_f29;
-    f32 temp_f30;
-    f32 temp_f31;
-    f32 temp_f5;
-    f32 temp_f6;
-    f32 temp_f7;
-    f32 var_f0;
-    f32 var_f2;
-    f32 var_f4;
-    f32 var_f6;
-    s32 var_r0;
-    u16 temp_r0;
-    u16 temp_r29_2;
-    u16 temp_r29_3;
-    u16 temp_r30_2;
-    u16 temp_r31;
-    u16 temp_r3;
-    s32 var_ctr;
-    u8 *temp_r28;
-    u8 *temp_r29;
-    u8 *temp_r30;
-    u8 *temp_r30_3;
-    u8 *temp_r4;
-    u8 *temp_r5;
-    u8 *var_r29;
-    u8 *var_r30;
+void DrawPulledShapePrimitive(Actor *node, void *item) {
+    ShapePrimitive *prim = item;
+    ActorCode6Body *body = &((ActorCode6ExtraData *) node->extraData)->body;
+    f32 amount = body->pull;
+    f32 pullX = body->pullX;
+    f32 pullZ = body->pullZ;
+    f32 peak = body->pullHeight;
+    f32 fall;
+    s32 i;
 
-    temp_r5 = node->extraData;
-    temp_f31 = M2C_FIELD(temp_r5, f32 *, 0x60);
-    temp_f30 = M2C_FIELD(temp_r5, f32 *, 0x48);
-    temp_f29 = M2C_FIELD(temp_r5, f32 *, 0x4C);
-    temp_f28 = M2C_FIELD(temp_r5, f32 *, 0x58);
-    BindTextTexture((s32) M2C_FIELD(item, u16 *, 0xE));
+    BindTextTexture(prim->textureId);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
-    temp_r3 = M2C_FIELD(item, u16 *, 0xC);
-    if (!(temp_r3 & 1) || (temp_r3 & 0x80)) {
-        temp_r28 = (u8 *) item + 0x30;
-        temp_r30 = temp_r28 + (M2C_FIELD(item, u16 *, 0x1C) * 0x14);
+    if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
+        ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
+        u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
+
         FlushChannelState();
-        GXSetArray(GX_VA_NRM, temp_r28 + 0xC, 0x14U);
-        if (M2C_FIELD(item, u16 *, 0xC) & 1) {
-            temp_r29 = temp_r30 + (M2C_FIELD(item, u16 *, 0x28) * 4);
+        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
+        if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
+            s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
+            u16 *stream = (u16 *) (uvs + prim->uvCount);
+            u16 triangleCount;
+            u16 quadCount;
+            u16 *idx;
+
             GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_RGBA4, 0xAU);
-            GXSetArray(GX_VA_TEX0, temp_r30, 4U);
-            temp_r30_2 = M2C_FIELD(temp_r29, u16 *, 0);
-            temp_r31 = M2C_FIELD(temp_r29, u16 *, 2);
-            var_r29 = temp_r29 + 4;
-            if ((s32) temp_r30_2 > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, temp_r30_2 * 3);
-                temp_f5 = 15.0f - temp_f28;
-                for (var_ctr = 0; var_ctr < (s32) temp_r30_2; var_ctr++) {
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 0) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f6 <= 0.0f) {
-                        var_f4 = 0.0f;
-                    } else {
-                        if (temp_f6 <= temp_f28) {
-                            var_f0 = temp_f6 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f6 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f0 = (15.0f - temp_f6) / temp_f5;
-                            } else {
-                                var_f0 = 0.0f;
-                            }
-                        }
-                        var_f4 = temp_f31 * var_f0;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f4) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f4) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 0);
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 2);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 4) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f6 <= 0.0f) {
-                        var_f4 = 0.0f;
-                    } else {
-                        if (temp_f6 <= temp_f28) {
-                            var_f0 = temp_f6 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f6 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f0 = (15.0f - temp_f6) / temp_f5;
-                            } else {
-                                var_f0 = 0.0f;
-                            }
-                        }
-                        var_f4 = temp_f31 * var_f0;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f4) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f4) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 4);
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 6);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 8) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f6 <= 0.0f) {
-                        var_f4 = 0.0f;
-                    } else {
-                        if (temp_f6 <= temp_f28) {
-                            var_f0 = temp_f6 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f6 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f0 = (15.0f - temp_f6) / temp_f5;
-                            } else {
-                                var_f0 = 0.0f;
-                            }
-                        }
-                        var_f4 = temp_f31 * var_f0;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f4) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f4) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 8);
-                    temp_r0 = M2C_FIELD(var_r29, u16 *, 0xA);
-                    var_r29 += 0xC;
-                    *(u16 *)0xCC008000 = temp_r0;
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
+            GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
+            triangleCount = stream[0];
+            quadCount = stream[1];
+            idx = stream + 2;
+            if ((s32) triangleCount > 0) {
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+                fall = 15.0f - peak;
+                for (i = 0; i < (s32) triangleCount; i++) {
+                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[0]);
+                    GXTexCoord1x16(idx[1]);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[2]);
+                    GXTexCoord1x16(idx[3]);
+                    WritePulledPosition(&verts[idx[4]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[4]);
+                    GXTexCoord1x16(idx[5]);
+                    idx += 6;
                 }
                 GXEnd();
             }
-            if ((s32) temp_r31 > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, temp_r31 * 4);
-                temp_f1 = 15.0f - temp_f28;
-                for (var_ctr = 0; var_ctr < (s32) temp_r31; var_ctr++) {
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 0) * 0x14);
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f7 <= 0.0f) {
-                        var_f6 = 0.0f;
-                    } else {
-                        if (temp_f7 <= temp_f28) {
-                            var_f2 = temp_f7 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f2 = (15.0f - temp_f7) / temp_f1;
-                            } else {
-                                var_f2 = 0.0f;
-                            }
-                        }
-                        var_f6 = temp_f31 * var_f2;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 0);
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 2);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 4) * 0x14);
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f7 <= 0.0f) {
-                        var_f6 = 0.0f;
-                    } else {
-                        if (temp_f7 <= temp_f28) {
-                            var_f2 = temp_f7 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f2 = (15.0f - temp_f7) / temp_f1;
-                            } else {
-                                var_f2 = 0.0f;
-                            }
-                        }
-                        var_f6 = temp_f31 * var_f2;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 4);
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 6);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 8) * 0x14);
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f7 <= 0.0f) {
-                        var_f6 = 0.0f;
-                    } else {
-                        if (temp_f7 <= temp_f28) {
-                            var_f2 = temp_f7 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f2 = (15.0f - temp_f7) / temp_f1;
-                            } else {
-                                var_f2 = 0.0f;
-                            }
-                        }
-                        var_f6 = temp_f31 * var_f2;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 8);
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 0xA);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 0xC) * 0x14);
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f7 <= 0.0f) {
-                        var_f6 = 0.0f;
-                    } else {
-                        if (temp_f7 <= temp_f28) {
-                            var_f2 = temp_f7 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f2 = (15.0f - temp_f7) / temp_f1;
-                            } else {
-                                var_f2 = 0.0f;
-                            }
-                        }
-                        var_f6 = temp_f31 * var_f2;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 0xC);
-                    temp_r0 = M2C_FIELD(var_r29, u16 *, 0xE);
-                    var_r29 += 0x10;
-                    *(u16 *)0xCC008000 = temp_r0;
+            if ((s32) quadCount > 0) {
+                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+                fall = 15.0f - peak;
+                for (i = 0; i < (s32) quadCount; i++) {
+                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[0]);
+                    GXTexCoord1x16(idx[1]);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[2]);
+                    GXTexCoord1x16(idx[3]);
+                    WritePulledPosition(&verts[idx[4]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[4]);
+                    GXTexCoord1x16(idx[5]);
+                    WritePulledPosition(&verts[idx[6]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[6]);
+                    GXTexCoord1x16(idx[7]);
+                    idx += 8;
                 }
                 GXEnd();
             }
         } else {
-            temp_r31 = M2C_FIELD(temp_r30, u16 *, 0);
-            temp_r29_2 = M2C_FIELD(temp_r30, u16 *, 2);
-            var_r30 = temp_r30 + 4;
-            if ((s32) temp_r31 > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, temp_r31 * 3);
-                temp_f5 = 15.0f - temp_f28;
-                for (var_ctr = 0; var_ctr < (s32) temp_r31; var_ctr++) {
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 0) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f6 <= 0.0f) {
-                        var_f4 = 0.0f;
-                    } else {
-                        if (temp_f6 <= temp_f28) {
-                            var_f0 = temp_f6 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f6 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f0 = (15.0f - temp_f6) / temp_f5;
-                            } else {
-                                var_f0 = 0.0f;
-                            }
-                        }
-                        var_f4 = temp_f31 * var_f0;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f4) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f4) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 2) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f6 <= 0.0f) {
-                        var_f4 = 0.0f;
-                    } else {
-                        if (temp_f6 <= temp_f28) {
-                            var_f0 = temp_f6 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f6 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f0 = (15.0f - temp_f6) / temp_f5;
-                            } else {
-                                var_f0 = 0.0f;
-                            }
-                        }
-                        var_f4 = temp_f31 * var_f0;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f4) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f4) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 4) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f6 <= 0.0f) {
-                        var_f4 = 0.0f;
-                    } else {
-                        if (temp_f6 <= temp_f28) {
-                            var_f0 = temp_f6 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f6 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f0 = (15.0f - temp_f6) / temp_f5;
-                            } else {
-                                var_f0 = 0.0f;
-                            }
-                        }
-                        var_f4 = temp_f31 * var_f0;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f4) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f4) + M2C_FIELD(temp_r4, f32 *, 8));
-                    temp_r0 = M2C_FIELD(var_r30, u16 *, 4);
-                    var_r30 += 6;
-                    *(u16 *)0xCC008000 = temp_r0;
+            u16 *stream = (u16 *) afterVerts;
+            u16 triangleCount = stream[0];
+            u16 quadCount = stream[1];
+            u16 *idx = stream + 2;
+
+            if ((s32) triangleCount > 0) {
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+                fall = 15.0f - peak;
+                for (i = 0; i < (s32) triangleCount; i++) {
+                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[0]);
+                    WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[1]);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[2]);
+                    idx += 3;
                 }
                 GXEnd();
             }
-            if ((s32) temp_r29_2 > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, temp_r29_2 * 4);
-                temp_f1 = 15.0f - temp_f28;
-                for (var_ctr = 0; var_ctr < (s32) temp_r29_2; var_ctr++) {
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 0) * 0x14);
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f7 <= 0.0f) {
-                        var_f6 = 0.0f;
-                    } else {
-                        if (temp_f7 <= temp_f28) {
-                            var_f2 = temp_f7 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f2 = (15.0f - temp_f7) / temp_f1;
-                            } else {
-                                var_f2 = 0.0f;
-                            }
-                        }
-                        var_f6 = temp_f31 * var_f2;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 2) * 0x14);
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f7 <= 0.0f) {
-                        var_f6 = 0.0f;
-                    } else {
-                        if (temp_f7 <= temp_f28) {
-                            var_f2 = temp_f7 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f2 = (15.0f - temp_f7) / temp_f1;
-                            } else {
-                                var_f2 = 0.0f;
-                            }
-                        }
-                        var_f6 = temp_f31 * var_f2;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 4) * 0x14);
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f7 <= 0.0f) {
-                        var_f6 = 0.0f;
-                    } else {
-                        if (temp_f7 <= temp_f28) {
-                            var_f2 = temp_f7 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f2 = (15.0f - temp_f7) / temp_f1;
-                            } else {
-                                var_f2 = 0.0f;
-                            }
-                        }
-                        var_f6 = temp_f31 * var_f2;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 4);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 6) * 0x14);
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                    if (temp_f7 <= 0.0f) {
-                        var_f6 = 0.0f;
-                    } else {
-                        if (temp_f7 <= temp_f28) {
-                            var_f2 = temp_f7 / temp_f28;
-                        } else {
-                            var_r0 = 0;
-                            if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                                var_r0 = 1;
-                            }
-                            if (var_r0 != 0) {
-                                var_f2 = (15.0f - temp_f7) / temp_f1;
-                            } else {
-                                var_f2 = 0.0f;
-                            }
-                        }
-                        var_f6 = temp_f31 * var_f2;
-                    }
-                    *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                    temp_r0 = M2C_FIELD(var_r30, u16 *, 6);
-                    var_r30 += 8;
-                    *(u16 *)0xCC008000 = temp_r0;
+            if ((s32) quadCount > 0) {
+                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+                fall = 15.0f - peak;
+                for (i = 0; i < (s32) quadCount; i++) {
+                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[0]);
+                    WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[1]);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[2]);
+                    WritePulledPosition(&verts[idx[3]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[3]);
+                    idx += 4;
                 }
                 GXEnd();
             }
         }
     } else {
-        temp_r28 = (u8 *) item + 0x30;
-        temp_r30_3 = temp_r28 + (M2C_FIELD(item, u16 *, 0x1C) * 0x18);
+        /* Texture coordinates in the vertices. Retail sets these arrays
+         * with a 0x14 stride although the vertices are 0x18 bytes. */
+        ShapeVertex *verts = prim->vertices;
+        u16 *stream = (u16 *) (verts + prim->vertexCount);
+        u16 triangleCount;
+        u16 quadCount;
+        u16 *idx;
+
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
         FlushChannelState();
-        GXSetArray(GX_VA_POS, temp_r28, 0x14U);
-        GXSetArray(GX_VA_NRM, temp_r28 + 0xC, 0x14U);
-        GXSetArray(GX_VA_TEX0, temp_r28 + 0x14, 0x14U);
-        temp_r29_3 = M2C_FIELD(temp_r30_3, u16 *, 0);
-        temp_r31 = M2C_FIELD(temp_r30_3, u16 *, 2);
-        var_r30 = temp_r30_3 + 4;
-        if ((s32) temp_r29_3 > 0) {
-            GXBegin(GX_TRIANGLES, GX_VTXFMT0, temp_r29_3 * 3);
-            temp_f5 = 15.0f - temp_f28;
-            for (var_ctr = 0; var_ctr < (s32) temp_r29_3; var_ctr++) {
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 0) * 0x18);
-                temp_f6 = M2C_FIELD(temp_r4, f32 *, 4);
-                if (temp_f6 <= 0.0f) {
-                    var_f4 = 0.0f;
-                } else {
-                    if (temp_f6 <= temp_f28) {
-                        var_f0 = temp_f6 / temp_f28;
-                    } else {
-                        var_r0 = 0;
-                        if ((temp_f6 < 15.0f) && (temp_f28 < 15.0f)) {
-                            var_r0 = 1;
-                        }
-                        if (var_r0 != 0) {
-                            var_f0 = (15.0f - temp_f6) / temp_f5;
-                        } else {
-                            var_f0 = 0.0f;
-                        }
-                    }
-                    var_f4 = temp_f31 * var_f0;
-                }
-                *(f32 *)0xCC008000 = (temp_f30 * var_f4) + M2C_FIELD(temp_r4, f32 *, 0);
-                *(f32 *)0xCC008000 = temp_f6;
-                *(f32 *)0xCC008000 = (temp_f29 * var_f4) + M2C_FIELD(temp_r4, f32 *, 8);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 2) * 0x18);
-                temp_f6 = M2C_FIELD(temp_r4, f32 *, 4);
-                if (temp_f6 <= 0.0f) {
-                    var_f4 = 0.0f;
-                } else {
-                    if (temp_f6 <= temp_f28) {
-                        var_f0 = temp_f6 / temp_f28;
-                    } else {
-                        var_r0 = 0;
-                        if ((temp_f6 < 15.0f) && (temp_f28 < 15.0f)) {
-                            var_r0 = 1;
-                        }
-                        if (var_r0 != 0) {
-                            var_f0 = (15.0f - temp_f6) / temp_f5;
-                        } else {
-                            var_f0 = 0.0f;
-                        }
-                    }
-                    var_f4 = temp_f31 * var_f0;
-                }
-                *(f32 *)0xCC008000 = (temp_f30 * var_f4) + M2C_FIELD(temp_r4, f32 *, 0);
-                *(f32 *)0xCC008000 = temp_f6;
-                *(f32 *)0xCC008000 = (temp_f29 * var_f4) + M2C_FIELD(temp_r4, f32 *, 8);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 4) * 0x18);
-                temp_f6 = M2C_FIELD(temp_r4, f32 *, 4);
-                if (temp_f6 <= 0.0f) {
-                    var_f4 = 0.0f;
-                } else {
-                    if (temp_f6 <= temp_f28) {
-                        var_f0 = temp_f6 / temp_f28;
-                    } else {
-                        var_r0 = 0;
-                        if ((temp_f6 < 15.0f) && (temp_f28 < 15.0f)) {
-                            var_r0 = 1;
-                        }
-                        if (var_r0 != 0) {
-                            var_f0 = (15.0f - temp_f6) / temp_f5;
-                        } else {
-                            var_f0 = 0.0f;
-                        }
-                    }
-                    var_f4 = temp_f31 * var_f0;
-                }
-                *(f32 *)0xCC008000 = (temp_f30 * var_f4) + M2C_FIELD(temp_r4, f32 *, 0);
-                *(f32 *)0xCC008000 = temp_f6;
-                *(f32 *)0xCC008000 = (temp_f29 * var_f4) + M2C_FIELD(temp_r4, f32 *, 8);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 4);
-                temp_r0 = M2C_FIELD(var_r30, u16 *, 4);
-                var_r30 += 6;
-                *(f32 *)0xCC008000 = temp_r0;
+        GXSetArray(GX_VA_POS, verts, sizeof(ShapeSkinVertex));
+        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
+        GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
+        triangleCount = stream[0];
+        quadCount = stream[1];
+        idx = stream + 2;
+        if ((s32) triangleCount > 0) {
+            GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+            fall = 15.0f - peak;
+            for (i = 0; i < (s32) triangleCount; i++) {
+                WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[0]);
+                GXTexCoord1x16(idx[0]);
+                WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[1]);
+                GXTexCoord1x16(idx[1]);
+                WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[2]);
+                GXTexCoord1x16(idx[2]);
+                idx += 3;
             }
             GXEnd();
         }
-        if ((s32) temp_r31 > 0) {
-            GXBegin(GX_QUADS, GX_VTXFMT0, temp_r31 * 4);
-            temp_f1 = 15.0f - temp_f28;
-            for (var_ctr = 0; var_ctr < (s32) temp_r31; var_ctr++) {
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 0) * 0x18);
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                if (temp_f7 <= 0.0f) {
-                    var_f6 = 0.0f;
-                } else {
-                    if (temp_f7 <= temp_f28) {
-                        var_f2 = temp_f7 / temp_f28;
-                    } else {
-                        var_r0 = 0;
-                        if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                            var_r0 = 1;
-                        }
-                        if (var_r0 != 0) {
-                            var_f2 = (15.0f - temp_f7) / temp_f1;
-                        } else {
-                            var_f2 = 0.0f;
-                        }
-                    }
-                    var_f6 = temp_f31 * var_f2;
-                }
-                *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                *(f32 *)0xCC008000 = temp_f7;
-                *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 2) * 0x18);
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                if (temp_f7 <= 0.0f) {
-                    var_f6 = 0.0f;
-                } else {
-                    if (temp_f7 <= temp_f28) {
-                        var_f2 = temp_f7 / temp_f28;
-                    } else {
-                        var_r0 = 0;
-                        if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                            var_r0 = 1;
-                        }
-                        if (var_r0 != 0) {
-                            var_f2 = (15.0f - temp_f7) / temp_f1;
-                        } else {
-                            var_f2 = 0.0f;
-                        }
-                    }
-                    var_f6 = temp_f31 * var_f2;
-                }
-                *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                *(f32 *)0xCC008000 = temp_f7;
-                *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 4) * 0x18);
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                if (temp_f7 <= 0.0f) {
-                    var_f6 = 0.0f;
-                } else {
-                    if (temp_f7 <= temp_f28) {
-                        var_f2 = temp_f7 / temp_f28;
-                    } else {
-                        var_r0 = 0;
-                        if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                            var_r0 = 1;
-                        }
-                        if (var_r0 != 0) {
-                            var_f2 = (15.0f - temp_f7) / temp_f1;
-                        } else {
-                            var_f2 = 0.0f;
-                        }
-                    }
-                    var_f6 = temp_f31 * var_f2;
-                }
-                *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                *(f32 *)0xCC008000 = temp_f7;
-                *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 4);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 4);
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 6) * 0x18);
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 4);
-                if (temp_f7 <= 0.0f) {
-                    var_f6 = 0.0f;
-                } else {
-                    if (temp_f7 <= temp_f28) {
-                        var_f2 = temp_f7 / temp_f28;
-                    } else {
-                        var_r0 = 0;
-                        if ((temp_f7 < 15.0f) && (temp_f28 < 15.0f)) {
-                            var_r0 = 1;
-                        }
-                        if (var_r0 != 0) {
-                            var_f2 = (15.0f - temp_f7) / temp_f1;
-                        } else {
-                            var_f2 = 0.0f;
-                        }
-                    }
-                    var_f6 = temp_f31 * var_f2;
-                }
-                *(f32 *)0xCC008000 = (f32) ((temp_f30 * var_f6) + M2C_FIELD(temp_r4, f32 *, 0));
-                *(f32 *)0xCC008000 = temp_f7;
-                *(f32 *)0xCC008000 = (f32) ((temp_f29 * var_f6) + M2C_FIELD(temp_r4, f32 *, 8));
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 6);
-                temp_r0 = M2C_FIELD(var_r30, u16 *, 6);
-                var_r30 += 8;
-                *(u16 *)0xCC008000 = temp_r0;
+        if ((s32) quadCount > 0) {
+            GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+            fall = 15.0f - peak;
+            for (i = 0; i < (s32) quadCount; i++) {
+                WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[0]);
+                GXTexCoord1x16(idx[0]);
+                WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[1]);
+                GXTexCoord1x16(idx[1]);
+                WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[2]);
+                GXTexCoord1x16(idx[2]);
+                WritePulledPosition(&verts[idx[3]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[3]);
+                GXTexCoord1x16(idx[3]);
+                idx += 4;
             }
             GXEnd();
         }
     }
-    return 0;
 }
 
 s32 fn_800343F0(Actor *node, void *item) {
@@ -1217,703 +760,205 @@ s32 fn_800343F0(Actor *node, void *item) {
 
 }
 
+/* Writes `pos` sunk into the dent around (centerX, centerZ): `depth` at its
+ * middle, shallower toward its edges, and nothing 0.69 or more away on
+ * either axis. */
+static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 depth) {
+    f32 x = pos->x;
+    f32 z;
+    f32 d;
+    f32 dx;
+    f32 dz;
+    f32 dent;
+    s32 outside;
+
+    d = x - centerX;
+    if (d < 0.0f) {
+        d = -d;
+    }
+    z = pos->z;
+    dx = (10.0f / 3.0f) * d;
+    d = z - centerZ;
+    if (d < 0.0f) {
+        d = -d;
+    }
+    dz = (10.0f / 3.0f) * d;
+    outside = 0;
+    if (dx > 2.3f || dz > 2.3f) {
+        outside = 1;
+    }
+    if (outside) {
+        dent = 0.0f;
+    } else {
+        dent = depth * ((2.3f - dx) * (2.3f - dz));
+    }
+    GXPosition3f32(x, pos->y - dent, z);
+}
+
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 80.81% (fuzzy)
+ * @note Match: 88.30% (fuzzy)
  *
- * Binds a text atlas texture and TEV state from `actor`'s extra-data block,
- * then draws one of two GX_TRIANGLES meshes read out of `widget` (same
- * flag-bit selection and array layout as fn_80033380, its immediately
- * preceding sibling). Each source record's (x, z) position (offsets 0x0/
- * 0x8 of the same 0x14- or 0x18-byte stride array) is compared against a
- * fixed center point (extraData+0x48/0x4C) to compute a radial "dimple"
- * falloff: dx = |x - centerX| * 3.3333333, dz = |z - centerZ| * 3.3333333;
- * outside the square dx > 2.3 || dz > 2.3 the displacement is 0, otherwise
- * it is extraData+0x60 * (2.3 - dx) * (2.3 - dz), subtracted from the
- * record's own base Y before the vertex is written straight to the GX FIFO
- * (0xCC008000). Real widget/record field names and the exact visual
- * purpose (going by the shape of the math, a localized dent/impact-crater
- * deformation of an otherwise flat mesh) are unconfirmed - m2c-derived
- * control flow and field offsets are verified against the real
- * disassembly, but local names are still raw placeholders.
+ * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
+ * primitive of a code-6 actor's model, dented where the player stands on
+ * it: each vertex sinks into a dent around the player's actor-local
+ * position (pullX, pullZ), `pull` deep at the middle. Drawn like
+ * DrawPulledShapePrimitive otherwise.
  */
-s32 fn_800343F8(Actor *node, void *item) {
-    f32 temp_f1;
-    f32 temp_f29;
-    f32 temp_f30;
-    f32 temp_f31;
-    f32 temp_f4;
-    f32 temp_f6;
-    f32 temp_f7;
-    f32 temp_f8;
-    f32 var_f0;
-    f32 var_f3;
-    s32 var_r0;
-    u16 temp_r0;
-    u16 temp_r29_2;
-    u16 temp_r29_3;
-    u16 temp_r30_2;
-    u16 temp_r31;
-    u16 temp_r31_2;
-    u16 temp_r31_3;
-    u16 temp_r3;
-    s32 var_ctr;
-    u8 *temp_r28;
-    u8 *temp_r29;
-    u8 *temp_r30;
-    u8 *temp_r4;
-    u8 *temp_r5;
-    u8 *var_r29;
-    u8 *var_r30;
+void DrawDentedShapePrimitive(Actor *node, void *item) {
+    ShapePrimitive *prim = item;
+    ActorCode6Body *body = &((ActorCode6ExtraData *) node->extraData)->body;
+    f32 depth = body->pull;
+    f32 centerX = body->pullX;
+    f32 centerZ = body->pullZ;
+    s32 i;
 
-    temp_r5 = node->extraData;
-    temp_f29 = M2C_FIELD(temp_r5, f32 *, 0x60);
-    temp_f30 = M2C_FIELD(temp_r5, f32 *, 0x48);
-    temp_f31 = M2C_FIELD(temp_r5, f32 *, 0x4C);
-    BindTextTexture((s32) M2C_FIELD(item, u16 *, 0xE));
+    BindTextTexture(prim->textureId);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
-    temp_r3 = M2C_FIELD(item, u16 *, 0xC);
-    if (!(temp_r3 & 1) || (temp_r3 & 0x80)) {
-        temp_r28 = (u8 *) item + 0x30;
-        temp_r30 = temp_r28 + (M2C_FIELD(item, u16 *, 0x1C) * 0x14);
+    if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
+        ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
+        u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
+
         FlushChannelState();
-        GXSetArray(GX_VA_NRM, temp_r28 + 0xC, 0x14U);
-        if (M2C_FIELD(item, u16 *, 0xC) & 1) {
-            temp_r29 = temp_r30 + (M2C_FIELD(item, u16 *, 0x28) * 4);
+        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
+        if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
+            s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
+            u16 *stream = (u16 *) (uvs + prim->uvCount);
+            u16 triangleCount;
+            u16 quadCount;
+            u16 *idx;
+
             GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_RGBA4, 0xAU);
-            GXSetArray(GX_VA_TEX0, temp_r30, 4U);
-            temp_r30_2 = M2C_FIELD(temp_r29, u16 *, 0);
-            temp_r31 = M2C_FIELD(temp_r29, u16 *, 2);
-            var_r29 = temp_r29 + 4;
-            if ((s32) temp_r30_2 > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, temp_r30_2 * 3);
-                for (var_ctr = 0; var_ctr < (s32) temp_r30_2; var_ctr++) {
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 0) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f0 = temp_f6 - temp_f30;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f1 = (10.0f / 3.0f) * var_f0;
-                    var_f0 = temp_f7 - temp_f31;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f0;
-                    var_r0 = 0;
-                    if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f0 = 0.0f;
-                    } else {
-                        var_f0 = temp_f29 * ((2.3f - temp_f1) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f0);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 0);
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 2);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 4) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f0 = temp_f6 - temp_f30;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f1 = (10.0f / 3.0f) * var_f0;
-                    var_f0 = temp_f7 - temp_f31;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f0;
-                    var_r0 = 0;
-                    if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f0 = 0.0f;
-                    } else {
-                        var_f0 = temp_f29 * ((2.3f - temp_f1) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f0);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 4);
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 6);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 8) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f0 = temp_f6 - temp_f30;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f1 = (10.0f / 3.0f) * var_f0;
-                    var_f0 = temp_f7 - temp_f31;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f0;
-                    var_r0 = 0;
-                    if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f0 = 0.0f;
-                    } else {
-                        var_f0 = temp_f29 * ((2.3f - temp_f1) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f0);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 8);
-                    temp_r0 = M2C_FIELD(var_r29, u16 *, 0xA);
-                    var_r29 += 0xC;
-                    *(u16 *)0xCC008000 = temp_r0;
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
+            GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
+            triangleCount = stream[0];
+            quadCount = stream[1];
+            idx = stream + 2;
+            if ((s32) triangleCount > 0) {
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+                for (i = 0; i < (s32) triangleCount; i++) {
+                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[0]);
+                    GXTexCoord1x16(idx[1]);
+                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[2]);
+                    GXTexCoord1x16(idx[3]);
+                    WriteDentedPosition(&verts[idx[4]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[4]);
+                    GXTexCoord1x16(idx[5]);
+                    idx += 6;
                 }
                 GXEnd();
             }
-            if ((s32) temp_r31 > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, temp_r31 * 4);
-                for (var_ctr = 0; var_ctr < (s32) temp_r31; var_ctr++) {
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 0) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f3 = temp_f6 - temp_f30;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = (10.0f / 3.0f) * var_f3;
-                    var_f3 = temp_f7 - temp_f31;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f3;
-                    var_r0 = 0;
-                    if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f3 = 0.0f;
-                    } else {
-                        var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 0);
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 2);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 4) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f3 = temp_f6 - temp_f30;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = (10.0f / 3.0f) * var_f3;
-                    var_f3 = temp_f7 - temp_f31;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f3;
-                    var_r0 = 0;
-                    if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f3 = 0.0f;
-                    } else {
-                        var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 4);
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 6);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 8) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f3 = temp_f6 - temp_f30;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = (10.0f / 3.0f) * var_f3;
-                    var_f3 = temp_f7 - temp_f31;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f3;
-                    var_r0 = 0;
-                    if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f3 = 0.0f;
-                    } else {
-                        var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 8);
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 0xA);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r29, u16 *, 0xC) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f3 = temp_f6 - temp_f30;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = (10.0f / 3.0f) * var_f3;
-                    var_f3 = temp_f7 - temp_f31;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f3;
-                    var_r0 = 0;
-                    if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f3 = 0.0f;
-                    } else {
-                        var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r29, u16 *, 0xC);
-                    temp_r0 = M2C_FIELD(var_r29, u16 *, 0xE);
-                    var_r29 += 0x10;
-                    *(u16 *)0xCC008000 = temp_r0;
+            if ((s32) quadCount > 0) {
+                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+                for (i = 0; i < (s32) quadCount; i++) {
+                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[0]);
+                    GXTexCoord1x16(idx[1]);
+                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[2]);
+                    GXTexCoord1x16(idx[3]);
+                    WriteDentedPosition(&verts[idx[4]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[4]);
+                    GXTexCoord1x16(idx[5]);
+                    WriteDentedPosition(&verts[idx[6]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[6]);
+                    GXTexCoord1x16(idx[7]);
+                    idx += 8;
                 }
                 GXEnd();
             }
         } else {
-            temp_r31_2 = M2C_FIELD(temp_r30, u16 *, 0);
-            temp_r29_2 = M2C_FIELD(temp_r30, u16 *, 2);
-            var_r30 = temp_r30 + 4;
-            if ((s32) temp_r31_2 > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, temp_r31_2 * 3);
-                for (var_ctr = 0; var_ctr < (s32) temp_r31_2; var_ctr++) {
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 0) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f0 = temp_f6 - temp_f30;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f1 = (10.0f / 3.0f) * var_f0;
-                    var_f0 = temp_f7 - temp_f31;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f0;
-                    var_r0 = 0;
-                    if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f0 = 0.0f;
-                    } else {
-                        var_f0 = temp_f29 * ((2.3f - temp_f1) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f0);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 2) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f0 = temp_f6 - temp_f30;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f1 = (10.0f / 3.0f) * var_f0;
-                    var_f0 = temp_f7 - temp_f31;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f0;
-                    var_r0 = 0;
-                    if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f0 = 0.0f;
-                    } else {
-                        var_f0 = temp_f29 * ((2.3f - temp_f1) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f0);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 4) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f0 = temp_f6 - temp_f30;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f1 = (10.0f / 3.0f) * var_f0;
-                    var_f0 = temp_f7 - temp_f31;
-                    if (var_f0 < 0.0f) {
-                        var_f0 = -var_f0;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f0;
-                    var_r0 = 0;
-                    if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f0 = 0.0f;
-                    } else {
-                        var_f0 = temp_f29 * ((2.3f - temp_f1) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f0);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    temp_r0 = M2C_FIELD(var_r30, u16 *, 4);
-                    var_r30 += 6;
-                    *(u16 *)0xCC008000 = temp_r0;
+            u16 *stream = (u16 *) afterVerts;
+            u16 triangleCount = stream[0];
+            u16 quadCount = stream[1];
+            u16 *idx = stream + 2;
+
+            if ((s32) triangleCount > 0) {
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+                for (i = 0; i < (s32) triangleCount; i++) {
+                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[0]);
+                    WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[1]);
+                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[2]);
+                    idx += 3;
                 }
                 GXEnd();
             }
-            if ((s32) temp_r29_2 > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, temp_r29_2 * 4);
-                for (var_ctr = 0; var_ctr < (s32) temp_r29_2; var_ctr++) {
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 0) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f3 = temp_f6 - temp_f30;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = (10.0f / 3.0f) * var_f3;
-                    var_f3 = temp_f7 - temp_f31;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f3;
-                    var_r0 = 0;
-                    if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f3 = 0.0f;
-                    } else {
-                        var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 2) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f3 = temp_f6 - temp_f30;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = (10.0f / 3.0f) * var_f3;
-                    var_f3 = temp_f7 - temp_f31;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f3;
-                    var_r0 = 0;
-                    if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f3 = 0.0f;
-                    } else {
-                        var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 4) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f3 = temp_f6 - temp_f30;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = (10.0f / 3.0f) * var_f3;
-                    var_f3 = temp_f7 - temp_f31;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f3;
-                    var_r0 = 0;
-                    if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f3 = 0.0f;
-                    } else {
-                        var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 4);
-                    temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 6) * 0x14);
-                    temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                    var_f3 = temp_f6 - temp_f30;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = (10.0f / 3.0f) * var_f3;
-                    var_f3 = temp_f7 - temp_f31;
-                    if (var_f3 < 0.0f) {
-                        var_f3 = -var_f3;
-                    }
-                    temp_f8 = (10.0f / 3.0f) * var_f3;
-                    var_r0 = 0;
-                    if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                        var_r0 = 1;
-                    }
-                    if (var_r0 != 0) {
-                        var_f3 = 0.0f;
-                    } else {
-                        var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                    }
-                    *(f32 *)0xCC008000 = temp_f6;
-                    *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                    *(f32 *)0xCC008000 = temp_f7;
-                    temp_r0 = M2C_FIELD(var_r30, u16 *, 6);
-                    var_r30 += 8;
-                    *(u16 *)0xCC008000 = temp_r0;
+            if ((s32) quadCount > 0) {
+                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+                for (i = 0; i < (s32) quadCount; i++) {
+                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[0]);
+                    WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[1]);
+                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[2]);
+                    WriteDentedPosition(&verts[idx[3]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[3]);
+                    idx += 4;
                 }
                 GXEnd();
             }
         }
     } else {
-        temp_r28 = (u8 *) item + 0x30;
-        temp_r30 = temp_r28 + (M2C_FIELD(item, u16 *, 0x1C) * 0x18);
+        /* Texture coordinates in the vertices. Retail sets these arrays
+         * with a 0x14 stride although the vertices are 0x18 bytes. */
+        ShapeVertex *verts = prim->vertices;
+        u16 *stream = (u16 *) (verts + prim->vertexCount);
+        u16 triangleCount;
+        u16 quadCount;
+        u16 *idx;
+
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
         FlushChannelState();
-        GXSetArray(GX_VA_NRM, temp_r28 + 0xC, 0x14U);
-        GXSetArray(GX_VA_TEX0, temp_r28 + 0x14, 0x14U);
-        temp_r29_3 = M2C_FIELD(temp_r30, u16 *, 0);
-        temp_r31_3 = M2C_FIELD(temp_r30, u16 *, 2);
-        var_r30 = temp_r30 + 4;
-        if ((s32) temp_r29_3 > 0) {
-            GXBegin(GX_TRIANGLES, GX_VTXFMT0, temp_r29_3 * 3);
-            for (var_ctr = 0; var_ctr < (s32) temp_r29_3; var_ctr++) {
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 0) * 0x18);
-                temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                var_f0 = temp_f6 - temp_f30;
-                if (var_f0 < 0.0f) {
-                    var_f0 = -var_f0;
-                }
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                temp_f1 = (10.0f / 3.0f) * var_f0;
-                var_f0 = temp_f7 - temp_f31;
-                if (var_f0 < 0.0f) {
-                    var_f0 = -var_f0;
-                }
-                temp_f8 = (10.0f / 3.0f) * var_f0;
-                var_r0 = 0;
-                if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
-                    var_r0 = 1;
-                }
-                if (var_r0 != 0) {
-                    var_f0 = 0.0f;
-                } else {
-                    var_f0 = temp_f29 * ((2.3f - temp_f1) * (2.3f - temp_f8));
-                }
-                *(f32 *)0xCC008000 = temp_f6;
-                *(f32 *)0xCC008000 = M2C_FIELD(temp_r4, f32 *, 4) - var_f0;
-                *(f32 *)0xCC008000 = temp_f7;
-                *(f32 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                *(f32 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 2) * 0x18);
-                temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                var_f0 = temp_f6 - temp_f30;
-                if (var_f0 < 0.0f) {
-                    var_f0 = -var_f0;
-                }
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                temp_f1 = (10.0f / 3.0f) * var_f0;
-                var_f0 = temp_f7 - temp_f31;
-                if (var_f0 < 0.0f) {
-                    var_f0 = -var_f0;
-                }
-                temp_f8 = (10.0f / 3.0f) * var_f0;
-                var_r0 = 0;
-                if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
-                    var_r0 = 1;
-                }
-                if (var_r0 != 0) {
-                    var_f0 = 0.0f;
-                } else {
-                    var_f0 = temp_f29 * ((2.3f - temp_f1) * (2.3f - temp_f8));
-                }
-                *(f32 *)0xCC008000 = temp_f6;
-                *(f32 *)0xCC008000 = M2C_FIELD(temp_r4, f32 *, 4) - var_f0;
-                *(f32 *)0xCC008000 = temp_f7;
-                *(f32 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                *(f32 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 4) * 0x18);
-                temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                var_f0 = temp_f6 - temp_f30;
-                if (var_f0 < 0.0f) {
-                    var_f0 = -var_f0;
-                }
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                temp_f1 = (10.0f / 3.0f) * var_f0;
-                var_f0 = temp_f7 - temp_f31;
-                if (var_f0 < 0.0f) {
-                    var_f0 = -var_f0;
-                }
-                temp_f8 = (10.0f / 3.0f) * var_f0;
-                var_r0 = 0;
-                if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
-                    var_r0 = 1;
-                }
-                if (var_r0 != 0) {
-                    var_f0 = 0.0f;
-                } else {
-                    var_f0 = temp_f29 * ((2.3f - temp_f1) * (2.3f - temp_f8));
-                }
-                *(f32 *)0xCC008000 = temp_f6;
-                *(f32 *)0xCC008000 = M2C_FIELD(temp_r4, f32 *, 4) - var_f0;
-                *(f32 *)0xCC008000 = temp_f7;
-                *(f32 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 4);
-                temp_r0 = M2C_FIELD(var_r30, u16 *, 4);
-                var_r30 += 6;
-                *(f32 *)0xCC008000 = temp_r0;
+        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
+        GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
+        triangleCount = stream[0];
+        quadCount = stream[1];
+        idx = stream + 2;
+        if ((s32) triangleCount > 0) {
+            GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+            for (i = 0; i < (s32) triangleCount; i++) {
+                WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[0]);
+                GXTexCoord1x16(idx[0]);
+                WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[1]);
+                GXTexCoord1x16(idx[1]);
+                WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[2]);
+                GXTexCoord1x16(idx[2]);
+                idx += 3;
             }
             GXEnd();
         }
-        if ((s32) temp_r31_3 > 0) {
-            GXBegin(GX_QUADS, GX_VTXFMT0, temp_r31_3 * 4);
-            for (var_ctr = 0; var_ctr < (s32) temp_r31_3; var_ctr++) {
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 0) * 0x18);
-                temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                var_f3 = temp_f6 - temp_f30;
-                if (var_f3 < 0.0f) {
-                    var_f3 = -var_f3;
-                }
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                temp_f4 = (10.0f / 3.0f) * var_f3;
-                var_f3 = temp_f7 - temp_f31;
-                if (var_f3 < 0.0f) {
-                    var_f3 = -var_f3;
-                }
-                temp_f8 = (10.0f / 3.0f) * var_f3;
-                var_r0 = 0;
-                if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                    var_r0 = 1;
-                }
-                if (var_r0 != 0) {
-                    var_f3 = 0.0f;
-                } else {
-                    var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                }
-                *(f32 *)0xCC008000 = temp_f6;
-                *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                *(f32 *)0xCC008000 = temp_f7;
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 0);
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 2) * 0x18);
-                temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                var_f3 = temp_f6 - temp_f30;
-                if (var_f3 < 0.0f) {
-                    var_f3 = -var_f3;
-                }
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                temp_f4 = (10.0f / 3.0f) * var_f3;
-                var_f3 = temp_f7 - temp_f31;
-                if (var_f3 < 0.0f) {
-                    var_f3 = -var_f3;
-                }
-                temp_f8 = (10.0f / 3.0f) * var_f3;
-                var_r0 = 0;
-                if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                    var_r0 = 1;
-                }
-                if (var_r0 != 0) {
-                    var_f3 = 0.0f;
-                } else {
-                    var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                }
-                *(f32 *)0xCC008000 = temp_f6;
-                *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                *(f32 *)0xCC008000 = temp_f7;
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 2);
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 4) * 0x18);
-                temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                var_f3 = temp_f6 - temp_f30;
-                if (var_f3 < 0.0f) {
-                    var_f3 = -var_f3;
-                }
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                temp_f4 = (10.0f / 3.0f) * var_f3;
-                var_f3 = temp_f7 - temp_f31;
-                if (var_f3 < 0.0f) {
-                    var_f3 = -var_f3;
-                }
-                temp_f8 = (10.0f / 3.0f) * var_f3;
-                var_r0 = 0;
-                if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                    var_r0 = 1;
-                }
-                if (var_r0 != 0) {
-                    var_f3 = 0.0f;
-                } else {
-                    var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                }
-                *(f32 *)0xCC008000 = temp_f6;
-                *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                *(f32 *)0xCC008000 = temp_f7;
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 4);
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 4);
-                temp_r4 = temp_r28 + (M2C_FIELD(var_r30, u16 *, 6) * 0x18);
-                temp_f6 = M2C_FIELD(temp_r4, f32 *, 0);
-                var_f3 = temp_f6 - temp_f30;
-                if (var_f3 < 0.0f) {
-                    var_f3 = -var_f3;
-                }
-                temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                temp_f4 = (10.0f / 3.0f) * var_f3;
-                var_f3 = temp_f7 - temp_f31;
-                if (var_f3 < 0.0f) {
-                    var_f3 = -var_f3;
-                }
-                temp_f8 = (10.0f / 3.0f) * var_f3;
-                var_r0 = 0;
-                if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
-                    var_r0 = 1;
-                }
-                if (var_r0 != 0) {
-                    var_f3 = 0.0f;
-                } else {
-                    var_f3 = temp_f29 * ((2.3f - temp_f4) * (2.3f - temp_f8));
-                }
-                *(f32 *)0xCC008000 = temp_f6;
-                *(f32 *)0xCC008000 = (f32) (M2C_FIELD(temp_r4, f32 *, 4) - var_f3);
-                *(f32 *)0xCC008000 = temp_f7;
-                *(u16 *)0xCC008000 = (u16) M2C_FIELD(var_r30, u16 *, 6);
-                temp_r0 = M2C_FIELD(var_r30, u16 *, 6);
-                var_r30 += 8;
-                *(u16 *)0xCC008000 = temp_r0;
+        if ((s32) quadCount > 0) {
+            GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+            for (i = 0; i < (s32) quadCount; i++) {
+                WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[0]);
+                GXTexCoord1x16(idx[0]);
+                WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[1]);
+                GXTexCoord1x16(idx[1]);
+                WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[2]);
+                GXTexCoord1x16(idx[2]);
+                WriteDentedPosition(&verts[idx[3]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[3]);
+                GXTexCoord1x16(idx[3]);
+                idx += 4;
             }
             GXEnd();
         }
     }
-    return 0;
 }
 
 /**
@@ -2186,7 +1231,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * NonMatching first pass: control flow, field offsets, and the 3
  * RefineSqrt3 call sites verified against the real disassembly; not yet
  * chased to byte parity. Residual gaps are the same 2 accepted classes as
- * fn_80033380/fn_800343F8 (an extra callee-saved GPR cascading into a
+ * DrawPulledShapePrimitive/DrawDentedShapePrimitive (an extra callee-saved GPR cascading into a
  * register rotation) plus one specific to this function: our compile
  * necessarily emits its own fresh switch jump table rather than reusing
  * jumptable_80167DC8's real address, since that table is a separately-
@@ -2690,15 +1735,15 @@ void TickActorCode06TryPull(Scene *scene, Actor *actor, ActorCode6Body *body) {
             ((u8 *) player->extraData)[0x7A] = 8;
             body->unk02 = 1;
             body->state = 0xC;
-            body->unk44 = 0.0f;
+            body->pull = 0.0f;
             body->unk40 = 0.0f;
             body->unk34 = player->pos.x;
             body->unk38 = player->pos.z;
             body->unk24 = player->rot[2].x;
             body->unk28 = player->rot[2].z;
-            body->unk30 = body->unk28 * actor->rot[2].z + body->unk24 * actor->rot[2].x;
-            body->unk2C = body->unk24 * actor->rot[2].z - body->unk28 * actor->rot[2].x;
-            body->unk3C = player->pos.y - actor->pos.y;
+            body->pullZ = body->unk28 * actor->rot[2].z + body->unk24 * actor->rot[2].x;
+            body->pullX = body->unk24 * actor->rot[2].z - body->unk28 * actor->rot[2].x;
+            body->pullHeight = player->pos.y - actor->pos.y;
             childExtra = (ActorType8Kind12Data *) body->child->extraData;
             childExtra->callback = NULL;
             childExtra->callbackArg = NULL;
@@ -2764,9 +1809,9 @@ void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Bo
 
         body->unk24 = player->pos.x - actor->pos.x;
         body->unk28 = player->pos.z - actor->pos.z;
-        body->unk44 = (actor->pos.y + body->unk60) - player->pos.y;
-        if (body->unk44 < 0.0f) {
-            body->unk44 = 0.0f;
+        body->pull = (actor->pos.y + body->unk60) - player->pos.y;
+        if (body->pull < 0.0f) {
+            body->pull = 0.0f;
         }
         {
             f32 ax = body->unk24;
@@ -2774,14 +1819,14 @@ void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Bo
             f32 hx = actor->rot[2].x;
             f32 hz = actor->rot[2].z;
 
-            body->unk30 = az * hz + ax * hx;
-            body->unk2C = ax * hz - az * hx;
+            body->pullZ = az * hz + ax * hx;
+            body->pullX = ax * hz - az * hx;
         }
         if (playerExtra[0x7A] == 6) {
-            if (body->unk44 < 0.0f) {
-                body->unk44 = 0.0f;
-            } else if (body->unk44 > body->unk60) {
-                body->unk44 = body->unk60;
+            if (body->pull < 0.0f) {
+                body->pull = 0.0f;
+            } else if (body->pull > body->unk60) {
+                body->pull = body->unk60;
             }
             playerExtra[0x7A] = 8;
             body->unk02 = 1;
@@ -2837,9 +1882,9 @@ void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
 
             body->unk24 = player->pos.x - actor->pos.x;
             body->unk28 = player->pos.z - actor->pos.z;
-            body->unk44 = (actor->pos.y + body->unk60) - player->pos.y;
-            if (body->unk44 < 0.0f) {
-                body->unk44 = 0.0f;
+            body->pull = (actor->pos.y + body->unk60) - player->pos.y;
+            if (body->pull < 0.0f) {
+                body->pull = 0.0f;
             }
             {
                 f32 ax = body->unk24;
@@ -2847,8 +1892,8 @@ void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
                 f32 hx = actor->rot[2].x;
                 f32 hz = actor->rot[2].z;
 
-                body->unk30 = az * hz + ax * hx;
-                body->unk2C = ax * hz - az * hx;
+                body->pullZ = az * hz + ax * hx;
+                body->pullX = ax * hz - az * hx;
             }
             if (playerExtra[0x44] == 0) {
                 playerExtra[0x7A] = 8;
@@ -2858,10 +1903,10 @@ void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 4);
                 return;
             }
-            if (body->unk44 < 0.0f) {
-                body->unk44 = 0.0f;
-            } else if (body->unk44 > body->unk60) {
-                body->unk44 = body->unk60;
+            if (body->pull < 0.0f) {
+                body->pull = 0.0f;
+            } else if (body->pull > body->unk60) {
+                body->pull = body->unk60;
             }
             playerExtra[0x7A] = 8;
             body->unk02 = 1;
@@ -3077,7 +2122,7 @@ Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param) {
     body->param = param;
     owner->unk1B_lo = 2;
     owner->param2 = body->frames[0][0];
-    body->unk44 = lbl_8029D088;
+    body->pull = lbl_8029D088;
     body->unk03 = 0;
     body->unk0C = lbl_8029D110;
     body->unk10 = lbl_8029D0B0;
