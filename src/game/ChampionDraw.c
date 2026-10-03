@@ -44,7 +44,7 @@
 #include "game/SaveSlotState.h"
 #include "game/MathConstants.h"
 #include "game/JitteredWaves.h"
-#include "game/UpdateSlotModeIntegrator.h"
+#include "game/ShotMeter.h"
 /* Auto-integrated by tools/m2c_sweep.py: every function below is a
  * byte-exact match confirmed by objdiff against the retail DOL. Names,
  * types, and locals are m2c's raw guesses, not verified - treat every
@@ -1628,7 +1628,7 @@ void DrawChampionOverlay(LevelData *level) {
 
     if (level->subState != 10 && level->subState != 8) {
         if (level->flags & 0x80000000) {
-            slide = SinPoly(PI_F * level->hudSlide * 0.5f);
+            slide = SinPoly(PI_F * level->shot.hudSlide * 0.5f);
         } else if (level->flags & 0x200) {
             slide = SinPoly(PI_F * level->field8610 * 0.5f);
         } else {
@@ -1643,17 +1643,17 @@ void DrawChampionOverlay(LevelData *level) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
             DrawSlidingRect(g_shotMeterRects, 0, slide);
-            if (level->shotPower > 0.0f) {
+            if (level->shot.power > 0.0f) {
                 rect = g_shotMeterRects[1];
-                rect.x1 = 464.0f * level->shotPower + rect.x0;
-                rect.uv.corners.u1 = 16384.0f * (464.0f * level->shotPower) / 512.0f + rect.uv.corners.u0;
+                rect.x1 = 464.0f * level->shot.power + rect.x0;
+                rect.uv.corners.u1 = 16384.0f * (464.0f * level->shot.power) / 512.0f + rect.uv.corners.u0;
                 DrawSlidingRect(&rect, 0, slide);
             }
             {
                 f32 cursorX;
 
                 rect = g_shotMeterRects[2];
-                cursorX = 446.0f * level->shotPower;
+                cursorX = 446.0f * level->shot.power;
                 rect.x0 += cursorX;
                 rect.x1 += cursorX;
                 DrawSlidingRect(&rect, 0, slide);
@@ -1794,10 +1794,10 @@ void DrawChampionOverlay(LevelData *level) {
 
                 icon.x0 += 12.0f;
                 icon.x1 += 12.0f;
-                if (i == level->highlightUp) {
-                    DrawScaledColoredQuad(&icon, yShift, 0.2f * level->highlightPulse + 0.8f);
-                } else if (i == level->highlightDown) {
-                    DrawScaledColoredQuad(&icon, yShift, 1.0f - 0.2f * level->highlightPulse);
+                if (i == level->shot.player) {
+                    DrawScaledColoredQuad(&icon, yShift, 0.2f * level->shot.swapTime + 0.8f);
+                } else if (i == level->shot.previousPlayer) {
+                    DrawScaledColoredQuad(&icon, yShift, 1.0f - 0.2f * level->shot.swapTime);
                 } else {
                     DrawScaledColoredQuad(&icon, yShift, 0.8f);
                 }
@@ -1807,10 +1807,10 @@ void DrawChampionOverlay(LevelData *level) {
                 FloatUvRect *icon = &g_characterIconRects[GetModelKind(level->playerStates[i].parts[0])];
                 f32 yShift = 48.0f * i;
 
-                if (i == level->highlightUp) {
-                    DrawScaledColoredQuad(icon, yShift, 0.2f * level->highlightPulse + 0.8f);
-                } else if (i == level->highlightDown) {
-                    DrawScaledColoredQuad(icon, yShift, 1.0f - 0.2f * level->highlightPulse);
+                if (i == level->shot.player) {
+                    DrawScaledColoredQuad(icon, yShift, 0.2f * level->shot.swapTime + 0.8f);
+                } else if (i == level->shot.previousPlayer) {
+                    DrawScaledColoredQuad(icon, yShift, 1.0f - 0.2f * level->shot.swapTime);
                 } else {
                     DrawScaledColoredQuad(icon, yShift, 0.8f);
                 }
@@ -1920,14 +1920,14 @@ void DrawChampionOverlay(LevelData *level) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Sets ctx+0x1D to 1 if `mode` is non-zero, else 2.
+ * Slides the shot HUD in (`show` nonzero) or out.
  */
-void SetSlotModeFlag(void *ctx, s32 mode) {
-    if (mode != 0) {
-        *(s8 *) ((u8 *) ctx + 0x1D) = 1;
+void SlideShotHud(ShotMeter *meter, s32 show) {
+    if (show != 0) {
+        meter->mode = SHOT_METER_SLIDE_IN;
         return;
     }
-    *(s8 *) ((u8 *) ctx + 0x1D) = 2;
+    meter->mode = SHOT_METER_SLIDE_OUT;
 }
 
 /**
@@ -1935,47 +1935,19 @@ void SetSlotModeFlag(void *ctx, s32 mode) {
  * @note Size: 0x210
  * @note Match: 100.00% (fuzzy)
  *
- * Called once per frame from `UpdateLevelState` as `UpdateSlotModeIntegrator(ctx +
- * 0x460, lbl_8029C9A0)` (a fixed per-frame delta-time constant). Runs a
- * small state machine on `ctx`'s own `+0x1D` byte:
- *
- * - state 3: integrates `ctx`'s own `+0x8` value by a per-frame `rate`
- *   read from `ctx`'s own `+0xC` field, scaled up via `SampleJitteredSmoothWave` when
- *   `g_levelData`'s pending-event-id (`+0x29C`, or -1 if its own `+4`
- *   word has bit `0x08000000` set - same expression already established
- *   in game/ActorEventHandlerCluster_80027300.c) is `4` or its `+4` word
- *   has bit `0x00200000` set, or scaled down by a fixed constant when
- *   the pending-event-id is `8`. Integrates upward (clamped to
- *   `1.0f`, resetting `+0x1C`'s direction flag to 0) when
- *   `ctx`'s own `+0x1C` byte is nonzero, else downward (clamped to
- *   `0.0f`, setting the flag to 1).
- * - state 1: integrates `ctx`'s own `+0x14` value upward by a fixed
- *   `2.0f * dt` rate, clamped to `1.0f` (resetting
- *   `+0x1D` to 0, i.e. back to the no-op state).
- * - state 2: same as state 1 but downward, clamped to `0.0f`.
- * - states 0/4 (and any other value): no-op.
- *
- * Independently of the above, integrates `ctx`'s own `+0x18` timer
- * upward by `2.0f * (2.0f * dt)` while it's still below
- * `1.0f`, clamping at that bound. Finally, whenever the active
- * player index changes (`ctx`'s own `+0x1E` mirror vs a fresh read of
- * `g_levelData`'s own `+0xE` field), saves the old index to `+0x1F`,
- * updates the `+0x1E` mirror, and resets the `+0x18` timer to
- * `0.0f` - i.e. a per-player animation timer that restarts on
- * player switch.
- *
- * Every `fcmpo`+`cror(eq,gt,eq)`/`cror(eq,lt,eq)` clamp compare in
- * retail (which m2c can't decode, emitting `M2C_ERROR`) is a plain
- * `>=`/`<=` float comparison - confirmed via ground-truth disasm, not a
- * guess.
+ * Steps the shot meter by `dt`: while charging, bounces the power between
+ * 0 and 1 at fillRate (wavering on pending event 4 or flags bit 21, slower
+ * on event 8); while sliding, moves hudSlide to 1 or 0 at two per second
+ * and then turns the mode off. swapTime runs up to 1 at four per second
+ * and restarts whenever the level's active player changes, remembering
+ * the last one.
  */
-void UpdateSlotModeIntegrator(void *ctx, f32 dt) {
-    u8 *c = (u8 *) ctx;
-    u8 state = c[0x1D];
+void UpdateShotMeter(ShotMeter *meter, f32 dt) {
+    u8 mode = meter->mode;
 
-    switch (state) {
-    case 3: {
-        f32 rate = *(f32 *) (c + 0xC);
+    switch (mode) {
+    case SHOT_METER_CHARGING: {
+        f32 rate = meter->fillRate;
         u32 flags = g_levelData->flags;
         s32 pendingId = (flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
 
@@ -1986,59 +1958,64 @@ void UpdateSlotModeIntegrator(void *ctx, f32 dt) {
             rate *= 0.4f;
         }
 
-        if ((s8) c[0x1C] != 0) {
-            *(f32 *) (c + 8) += rate;
-            if (*(f32 *) (c + 8) >= 1.0f) {
-                *(f32 *) (c + 8) = 1.0f;
-                c[0x1C] = 0;
+        if ((s8) meter->rising != 0) {
+            meter->power += rate;
+            if (meter->power >= 1.0f) {
+                meter->power = 1.0f;
+                meter->rising = 0;
             }
         } else {
-            *(f32 *) (c + 8) -= rate;
-            if (*(f32 *) (c + 8) <= 0.0f) {
-                *(f32 *) (c + 8) = 0.0f;
-                c[0x1C] = 1;
+            meter->power -= rate;
+            if (meter->power <= 0.0f) {
+                meter->power = 0.0f;
+                meter->rising = 1;
             }
         }
         break;
     }
-    case 1:
-        *(f32 *) (c + 0x14) += 2.0f * dt;
-        if (*(f32 *) (c + 0x14) >= 1.0f) {
-            *(f32 *) (c + 0x14) = 1.0f;
-            c[0x1D] = 0;
+    case SHOT_METER_SLIDE_IN:
+        meter->hudSlide += 2.0f * dt;
+        if (meter->hudSlide >= 1.0f) {
+            meter->hudSlide = 1.0f;
+            meter->mode = SHOT_METER_OFF;
         }
         break;
-    case 2:
-        *(f32 *) (c + 0x14) -= 2.0f * dt;
-        if (*(f32 *) (c + 0x14) <= 0.0f) {
-            *(f32 *) (c + 0x14) = 0.0f;
-            c[0x1D] = 0;
+    case SHOT_METER_SLIDE_OUT:
+        meter->hudSlide -= 2.0f * dt;
+        if (meter->hudSlide <= 0.0f) {
+            meter->hudSlide = 0.0f;
+            meter->mode = SHOT_METER_OFF;
         }
         break;
-    case 4:
-    case 0:
+    case SHOT_METER_LOCKED:
+    case SHOT_METER_OFF:
     default:
         break;
     }
 
-    if (*(f32 *) (c + 0x18) < 1.0f) {
-        *(f32 *) (c + 0x18) = 2.0f * (2.0f * dt) + *(f32 *) (c + 0x18);
-        if (*(f32 *) (c + 0x18) >= 1.0f) {
-            *(f32 *) (c + 0x18) = 1.0f;
+    if (meter->swapTime < 1.0f) {
+        meter->swapTime = 2.0f * (2.0f * dt) + meter->swapTime;
+        if (meter->swapTime >= 1.0f) {
+            meter->swapTime = 1.0f;
         }
     }
 
-    if (c[0x1E] != ((u8 *) g_levelData)[0xE]) {
-        c[0x1F] = c[0x1E];
-        c[0x1E] = ((u8 *) g_levelData)[0xE];
-        *(f32 *) (c + 0x18) = 0.0f;
+    if (meter->player != g_levelData->activePlayer) {
+        meter->previousPlayer = meter->player;
+        meter->player = g_levelData->activePlayer;
+        meter->swapTime = 0.0f;
     }
 }
 
-void fn_80010130(s8 *arg0) {
-
-    arg0[29] = 4;
-
+/**
+ * @note Address: 0x80010130
+ * @note Size: 0xC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Stops the power where it is.
+ */
+void LockShotMeterPower(ShotMeter *meter) {
+    meter->mode = SHOT_METER_LOCKED;
 }
 
 /**
@@ -2046,52 +2023,35 @@ void fn_80010130(s8 *arg0) {
  * @note Size: 0xA8
  * @note Match: 84.12%
  *
- * Initializes a struct from a 2-float `src` (width, height): +0x0 =
- * height, +0x4 = width/height (aspect ratio), +0x8 = a shared constant
- * (0.0f). Computes +0xc as 2.0f / (k*diff +
- * 59.999996f), where diff = 1.0f - aspect and k is one of two
- * different constants (90.0f if aspect > 1.0f, else
- * 60.0f) - a piecewise-linear fit, likely deriving some
- * aspect-ratio-dependent scale/FOV factor. Also sets +0x1c=1,
- * +0x14=1.0f, +0x1d=3, then plays UI sound 0x178. Real struct/
- * field/constant names are unconfirmed; no caller found yet.
- *
- * NonMatching, 84.1% fuzzy (29 raw diffs). `d[0x1c] = 1` is hoisted
- * right after `threshold = 1.0f` (instead of after the
- * if/else), and 3 scratch-variable aliases hold the division/if-branch
- * results - both needed to match retail's real scheduling. All 6
- * pooled `.sdata2` float constants are declared `extern const` (not
- * bare externs), per the standing anonymous-vs-named pooled-constant
- * rule. Residual gap not fully closed - still an opening
- * float-register-scheduling class of issue, not chased further.
+ * Starts charging: the power bounces up from 0 at a fill rate that falls as
+ * the sweep's speed passes its maxSpeed (the ratio is kept), with the HUD
+ * fully in. Plays UI sound 0x178.
  */
-void InitAspectRatioStructAndPlaySound(void *dst, void *src) {
-    u8 *d = (u8 *) dst;
-    f32 *s = (f32 *) src;
-    f32 constA20 = 0.0f;
-    f32 aspect;
-    float scratchDiv;
-    f32 threshold;
-    float scratchTerm;
-    f32 *aspectPtr;
+void StartShotMeterCharge(ShotMeter *meter, MotionSweep *sweep) {
+    f32 zero = 0.0f;
+    f32 ratio;
+    f32 speedRatio;
+    f32 one;
+    f32 rate;
+    f32 *ratioPtr;
 
-    *(f32 *) (d + 0x0) = s[1];
-    threshold = 1.0f;
-    d[0x1c] = 1;
-    scratchDiv = s[1];
-    scratchDiv = s[0] / scratchDiv;
-    *(f32 *) (d + 0x4) = scratchDiv;
-    *(f32 *) (d + 0x8) = constA20;
-    aspectPtr = (f32 *) (d + 0x4);
-    aspect = *aspectPtr;
-    if (aspect > threshold) {
-        scratchTerm = 2.0f / (90.0f * (threshold - aspect) + 59.999996f);
-        *(f32 *) (d + 0xc) = scratchTerm;
+    meter->maxSpeed = sweep->maxSpeed;
+    one = 1.0f;
+    meter->rising = 1;
+    speedRatio = sweep->maxSpeed;
+    speedRatio = sweep->speed / speedRatio;
+    meter->speedRatio = speedRatio;
+    meter->power = zero;
+    ratioPtr = &meter->speedRatio;
+    ratio = *ratioPtr;
+    if (ratio > one) {
+        rate = 2.0f / (90.0f * (one - ratio) + 59.999996f);
+        meter->fillRate = rate;
     } else {
-        *(f32 *) (d + 0xc) = 2.0f / (60.0f * (threshold - aspect) + 59.999996f);
+        meter->fillRate = 2.0f / (60.0f * (one - ratio) + 59.999996f);
     }
-    *(f32 *) (d + 0x14) = 1.0f;
-    d[0x1d] = 3;
+    meter->hudSlide = 1.0f;
+    meter->mode = SHOT_METER_CHARGING;
     PlayUISound(0x178);
 }
 
@@ -2189,10 +2149,10 @@ void LoadLevelTextureSets(LevelData *level) {
         UpdateTexBindingCacheFade(LEVEL_TEX(28), (u8 *) variantCatalog + words[1], words[2] - words[1], 1, 0x520, 0, 0, 0.0f);
     }
     level->variantCatalog = variantCatalog;
-    level->hudSlide = 0.0f;
-    level->field47D = 0;
-    level->highlightDown = 0xFF;
-    level->highlightUp = 0xFF;
-    level->highlightPulse = 0.0f;
-    level->field470 = 1.0f;
+    level->shot.hudSlide = 0.0f;
+    level->shot.mode = 0;
+    level->shot.previousPlayer = 0xFF;
+    level->shot.player = 0xFF;
+    level->shot.swapTime = 0.0f;
+    level->shot.field10 = 1.0f;
 }

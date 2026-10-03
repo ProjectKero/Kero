@@ -10,6 +10,7 @@
 #include "game/ThrowResultScreen.h"
 #include "game/TextureCacheEntry.h"
 #include "game/ActorSnapshot.h"
+#include "game/ShotMeter.h"
 
 /* Per-slot function-pointer types for g_gameStates' entries - one per
  * dispatch slot, each matching the real per-slot calling convention
@@ -453,7 +454,7 @@ typedef enum GameStateIndex {
                                        * 1 (`UpdateChampionAimPhase`, landed 2026-09-10, game/UpdateChampionAimPhase.c, 79.6% fuzzy
                                        * match) is the AIM phase - confirmed via full ground-truth disasm: resets
                                        * the meter value (`g_levelData+0x468`) to 0.0 and fades the meter widget
-                                       * in via the already-landed `SetSlotModeFlag`, then lets the active
+                                       * in via the already-landed `SlideShotHud`, then lets the active
                                        * player steer a real paired-single tilt-blended aim reticle (D-pad/stick
                                        * tilt -> a `ps_madds0` blend toward the marker's own waypoint fields,
                                        * clamped so the new position can't cross a real hole/target reference
@@ -463,17 +464,17 @@ typedef enum GameStateIndex {
                                        * advances to state 5) not present in any sibling state. State 2
                                        * (`UpdateChampionPowerPhase`, landed 2026-09-10, game/UpdateChampionPowerPhase.c, 98.4% fuzzy match)
                                        * is the POWER phase - arms the meter's oscillation via the already-landed
-                                       * `InitAspectRatioStructAndPlaySound` (game/InitAspectRatioStructAndPlaySound.c), then either waits for a real confirm
+                                       * `StartShotMeterCharge` (game/StartShotMeterCharge.c), then either waits for a real confirm
                                        * button press or (no active pad - the AI/no-controller path) auto-stops
                                        * once the live meter crosses a per-round threshold (`g_levelData+0x710`).
                                        * The oscillator itself is the already-
-                                       * landed `UpdateSlotModeIntegrator` (game/UpdateSlotModeIntegrator.c), called unconditionally every
+                                       * landed `UpdateShotMeter` (game/UpdateShotMeter.c), called unconditionally every
                                        * frame from `UpdateLevelState` regardless of per-turn state: its own
                                        * `case 3` genuinely ping-pongs `g_levelData+0x468` between confirmed real
                                        * bounds `lbl_8029CA20` (0.0f) and `lbl_8029C9AC` (1.0f), flipping direction
                                        * at each bound - a real bounded bidirectional bar, not a one-shot ramp.
                                        * The stop button freezes it via the already-landed, TRUE-100%-confirmed
-                                       * `fn_80010130` (`src/game/sweep/sweep_80010130.c` - a trivial 3-instruction
+                                       * `LockShotMeterPower` (`src/game/sweep/sweep_80010130.c` - a trivial 3-instruction
                                        * function, `ctx[0x1D] = 4;`, switching the widget out of its oscillating
                                        * sub-state). So the bar's live 0.0-1.0 position lives at `g_levelData+
                                        * 0x468`, matching the user's own description (0.0 = left/"tripping",
@@ -1221,16 +1222,7 @@ typedef struct LevelData {
             f32 fadeTime;       /* 0x450 */
         };
     };
-    u8 pad460[0x468 - 0x460];
-    f32 shotPower;              /* 0x468: the power meter, 0 to 1 */
-    f32 field46C;               /* 0x46C */
-    f32 field470;               /* 0x470: the player preset's params[1] for the turn */
-    f32 hudSlide;               /* 0x474: the shot HUD's slide-in, while flags bit 31 is set */
-    f32 highlightPulse;         /* 0x478: grows highlightUp's icon and shrinks highlightDown's */
-    u8 field47C;                /* 0x47C */
-    u8 field47D;                /* 0x47D */
-    u8 highlightUp;             /* 0x47E: 0xFF for none */
-    u8 highlightDown;           /* 0x47F: 0xFF for none */
+    ShotMeter shot;             /* 0x460 */
     struct IndexedElementArray *aimTrail; /* 0x480: the aim trail's points */
     f32 aimDistance;            /* 0x484: from the aim to the target, which locks below a threshold */
     TextureCacheEntry textures[29]; /* 0x488: the level's HUD textures */

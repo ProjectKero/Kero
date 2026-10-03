@@ -68,7 +68,6 @@
 #include "game/fn_800BCBF8.h"
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
-#include "game/SetSlotModeFlag.h"
 #include "game/fn_8001149C.h"
 #include "game/IsModelAnimPastMarker.h"
 #include "game/RewindActorSnapshot.h"
@@ -85,8 +84,6 @@
 #include "game/ArcSinPoly.h"
 #include "game/MTRandomFloat.h"
 #include "game/IndexedElementArray.h"
-#include "game/sweep/fn_80010130.h"
-#include "game/InitAspectRatioStructAndPlaySound.h"
 #include "game/OrbitSceneViewCamera.h"
 #include "game/SettleYOnGround.h"
 #include "game/ApplyAttractAimInput.h"
@@ -114,7 +111,7 @@
 #include "game/DrawQuadAtCorners.h"
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
-#include "game/UpdateSlotModeIntegrator.h"
+#include "game/ShotMeter.h"
 #include "game/DrawCameraTargetBillboard.h"
 #include "game/DrawLevelSlotHighlights.h"
 #include "game/DrawChampionOverlay.h"
@@ -898,9 +895,9 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         if (lv->flags & 1) {
             SetCharacterReaction(rec, 5);
             kind = 6;
-            StartWalkerSweep(anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
+            StartWalkerSweep(anim, &level->sweep, &level->shot);
             soundEvent = 0x12E;
-        } else if (level->shotPower < 0.25f) {
+        } else if (level->shot.power < 0.25f) {
             lv->flags |= 0x80;
             SetCharacterReaction(rec, 4);
             kind = 4;
@@ -912,8 +909,8 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             if (level->pendingEvent == 8) {
                 threshold = 0.95f;
             }
-            if (level->sweep.speed >= level->sweep.maxSpeed && level->shotPower >= threshold) {
-                level->shotPower = 1.0f;
+            if (level->sweep.speed >= level->sweep.maxSpeed && level->shot.power >= threshold) {
+                level->shot.power = 1.0f;
                 lv->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
@@ -923,7 +920,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 kind = 2;
                 soundEvent = 0x12E;
             }
-            StartWalkerSweepUnscaled(anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
+            StartWalkerSweepUnscaled(anim, &level->sweep, &level->shot);
         }
 
         {
@@ -970,7 +967,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if ((lv->flags & 0x80000000) && (s32) level->field47D == 0) {
+    if ((lv->flags & 0x80000000) && (s32) level->shot.mode == 0) {
         lv->flags &= 0x7FFFFFFF;
     }
 
@@ -1012,7 +1009,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                         }
                     }
                 }
-                SetSlotModeFlag(ctx + 0x460, 0);
+                SlideShotHud(&level->shot, 0);
             }
             break;
 
@@ -1128,7 +1125,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     return -1;
 }
 
-/* Real 2-arg (dst, src) signature confirmed via game/InitAspectRatioStructAndPlaySound.c's own
+/* Real 2-arg (dst, src) signature confirmed via game/StartShotMeterCharge.c's own
  * definition - m2c's own 3-arg guess at this call site wrongly kept a
  * live-but-dead 3rd register (the per-player record pointer, only
  * actually used for the immediately-preceding `->0x58` field read just
@@ -1159,7 +1156,7 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
  *
  * `g_attractModePhaseHandlers[2]`, attract mode's power phase and the twin of stroke
  * play's UpdateStrokePlayPowerPhase (game/UpdateStrokePlayPowerPhase.c): the
- * first call arms the oscillating power meter at `ctx->0x468`. With no pad
+ * first call arms the oscillating power meter (LevelData.shot). With no pad
  * the meter stops by itself once it passes the selected course's target
  * (`g_levelTable[lbl_8029C15C[lbl_8029BD80]]+0x28`, read through a NULL
  * record when the new-game step is outside 0 to 3, as retail does) minus
@@ -1183,8 +1180,8 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.path = NULL;
         }
 
-        level->field470 = players[level->activePlayer].preset.params[1];
-        InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
+        level->shot.field10 = players[level->activePlayer].preset.params[1];
+        StartShotMeterCharge(&level->shot, &level->sweep);
         level->field710 = (0.05f * MTRandomFloat()) + 0.93f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
@@ -1200,9 +1197,9 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         target = *(f32 *) (entry + 0x28);
-        if (level->shotPower > (target - 0.02f)) {
-            level->shotPower = target;
-            fn_80010130((s8 *) (ctx + 0x460));
+        if (level->shot.power > (target - 0.02f)) {
+            level->shot.power = target;
+            LockShotMeterPower(&level->shot);
             return 3;
         }
     } else {
@@ -1210,9 +1207,9 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             return 1;
         }
         if (pad->trg & 0x100) {
-            fn_80010130((s8 *) (ctx + 0x460));
+            LockShotMeterPower(&level->shot);
             if (pad->held & 0x40) {
-                level->shotPower = 1.0f;
+                level->shot.power = 1.0f;
             }
             return 3;
         }
@@ -1266,8 +1263,8 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
         RefreshAimReticle(ctx);
         lv->flags |= 0xC0000000;
-        level->shotPower = kRoundDataField0x3CZero;
-        SetSlotModeFlag(ctx + 0x460, 1);
+        level->shot.power = kRoundDataField0x3CZero;
+        SlideShotHud(&level->shot, 1);
         aimView = ActivateSceneView(scene, 0);
         SetupVec3AddPairedSingle(aimView, lv->playerStates[lv->activePlayer].frog, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
         OrbitSceneViewCamera(aimView, (Vec *) (ctx + 0x324), 0);
@@ -1303,7 +1300,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
         view = scene->activeView;
         if (mask & 0x200) {
-            SetSlotModeFlag(ctx + 0x460, 0);
+            SlideShotHud(&level->shot, 0);
             return 0;
         }
         if (mask & 0x800) {
@@ -1325,7 +1322,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 view = ActivateSceneView(scene, 0);
                 OrbitSceneViewCamera(view, (Vec *) (ctx + 0x324), 0);
                 memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
-                SetSlotModeFlag(ctx + 0x460, 1);
+                SlideShotHud(&level->shot, 1);
                 lv->flags |= 0x80000000;
             } else {
                 return 2;
@@ -1345,7 +1342,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         view = ActivateSceneView(scene, 2);
         StartArcChaseCamera(view, (MotionSweep *) (ctx + 0x300), 0);
         fn_800BD6A8(view, ctx + 0x300);
-        SetSlotModeFlag(ctx + 0x460, 0);
+        SlideShotHud(&level->shot, 0);
     }
 
     if (view->status == 3) {
@@ -1910,7 +1907,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             }
         }
 
-        UpdateSlotModeIntegrator(ctx + 0x460, (1.0f / 30.0f));
+        UpdateShotMeter(&level->shot, (1.0f / 30.0f));
 
         if (level->flags & 0x40000000) {
             f32 t = level->field384 - 0.02f;

@@ -8137,7 +8137,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
  * names past the offsets used here are unconfirmed - kept as raw offset
  * casts like game/ResetWalkerForLaunch.c.
  */
-void StartWalkerSweep(Actor *actor, MotionSweep *sweep, void *power) {
+void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     u8 *extra = (u8 *) actor->extraData;
 
     extra[0x44] = 0;
@@ -8145,7 +8145,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, void *power) {
     *(MotionSweep **) (extra + 0x110) = sweep;
     *(Vec *) (extra + 0xEC) = actor->pos;
     *(Vec *) (extra + 0xF8) = sweep->anchor;
-    sweep->speed = sweep->speed * *(f32 *) ((u8 *) power + 8);
+    sweep->speed = sweep->speed * meter->power;
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
@@ -8164,7 +8164,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, void *power) {
  * StartWalkerSweep without the final speed scaling, and with +0x45 set to the
  * byte at +0x25 of the record at extraData+0x118 plus a random bit.
  */
-void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, void *power) {
+void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     u8 *extra = (u8 *) actor->extraData;
 
     extra[0x44] = 0;
@@ -8172,7 +8172,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, void *power) {
     *(MotionSweep **) (extra + 0x110) = sweep;
     *(Vec *) (extra + 0xEC) = actor->pos;
     *(Vec *) (extra + 0xF8) = sweep->anchor;
-    sweep->speed = sweep->speed * *(f32 *) ((u8 *) power + 8);
+    sweep->speed = sweep->speed * meter->power;
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }

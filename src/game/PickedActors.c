@@ -764,7 +764,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
             if (angle < lbl_8029E5C4) {
                 angle = lbl_8029E5C4;
             }
-            speed = web->launchPower * g_levelData->shotPower;
+            speed = web->launchPower * g_levelData->shot.power;
             projected = CalcProjectileSpeed(lbl_8029E578 * web->radius, angle, web->mass);
             if (speed < projected) {
                 speed = projected;

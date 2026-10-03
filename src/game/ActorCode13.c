@@ -254,7 +254,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
  * projectile speed is computed from it and discarded; otherwise it is
  * clamped to a -1.309 floor), computes a projectile speed
  * (`CalcProjectileSpeed`) from the angle and a second,
- * always-computed `g_levelData->0x468`-scaled variant, takes the
+ * always-computed shot.power-scaled variant, takes the
  * larger of the two (retail computes the angle-based one twice, reproduced
  * literally), forwards it and the angle to `ResetWalkerForLaunch`, clears the
  * attached-actor field, plays SFX 0x107, and dispatches event 4 or 5
@@ -322,7 +322,7 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
                 angle = -1.308997f;
             }
 
-            speed2 = sub->launchPower * g_levelData->shotPower;
+            speed2 = sub->launchPower * g_levelData->shot.power;
             speed1 = CalcProjectileSpeed(2.0f * sub->radius, angle, sub->mass);
             if (speed2 < speed1) {
                 speed2 = speed1;

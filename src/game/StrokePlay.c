@@ -74,7 +74,6 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/ScaleRecord.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
-#include "game/SetSlotModeFlag.h"
 #include "game/SetTargetIdAndFlag.h"
 #include "game/StartActorEvent.h"
 #include "game/StartRandomLob.h"
@@ -89,10 +88,8 @@
 #include "game/StartSceneViewReactionShot.h"
 
 #include "game/IndexedElementArray.h"
-#include "game/InitAspectRatioStructAndPlaySound.h"
 #include "game/MTRandomFloat.h"
 #include "game/OrbitSceneViewCamera.h"
-#include "game/sweep/fn_80010130.h"
 #include "game/UpdateStrokePlayPowerPhase.h"
 #include "game/TryClaimFlaggedSlot.h"
 #include "game/AutoAdvanceStrokePlayThrowResult.h"
@@ -198,7 +195,7 @@
 #include "game/WriteS16RecordFields.h"
 #include "game/Color4f.h"
 #include "game/UpdateActorEventRecords.h"
-#include "game/UpdateSlotModeIntegrator.h"
+#include "game/ShotMeter.h"
 #include "game/GetActiveWidgetRecordMask.h"
 #include "game/NopCluster_8000B678.h"
 #include "game/fn_80094AD0.h"
@@ -1153,9 +1150,9 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         if (lv->flags & 1) {
             SetCharacterReaction(rec, 5);
             kind = 6;
-            StartWalkerSweep(anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
+            StartWalkerSweep(anim, &level->sweep, &level->shot);
             soundEvent = 0x12E;
-        } else if (level->shotPower < 0.25f) {
+        } else if (level->shot.power < 0.25f) {
             lv->flags |= 0x80;
             SetCharacterReaction(rec, 4);
             kind = 4;
@@ -1167,8 +1164,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             if (level->pendingEvent == 8) {
                 threshold = 0.95f;
             }
-            if (level->sweep.speed >= level->sweep.maxSpeed && level->shotPower >= threshold) {
-                level->shotPower = 1.0f;
+            if (level->sweep.speed >= level->sweep.maxSpeed && level->shot.power >= threshold) {
+                level->shot.power = 1.0f;
                 lv->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
@@ -1178,7 +1175,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 kind = 2;
                 soundEvent = 0x12E;
             }
-            StartWalkerSweepUnscaled(anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
+            StartWalkerSweepUnscaled(anim, &level->sweep, &level->shot);
         }
 
         {
@@ -1225,7 +1222,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if ((lv->flags & 0x80000000) && (s32) level->field47D == 0) {
+    if ((lv->flags & 0x80000000) && (s32) level->shot.mode == 0) {
         lv->flags &= 0x7FFFFFFF;
     }
 
@@ -1267,7 +1264,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                         }
                     }
                 }
-                SetSlotModeFlag(ctx + 0x460, 0);
+                SlideShotHud(&level->shot, 0);
             }
             break;
 
@@ -1401,8 +1398,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  *
  * `g_strokePlayPhaseHandlers[2]`, stroke play's POWER phase: the same state as
  * UpdateChampionPowerPhase and attract mode's UpdateAttractModePowerPhase. The first call
- * arms the oscillating power meter at `ctx->0x468` (see
- * InitAspectRatioStructAndPlaySound) and picks the random level the
+ * arms the oscillating power meter (LevelData.shot) (see
+ * StartShotMeterCharge) and picks the random level the
  * steering-less path stops it at.
  *
  * With no pad the meter stops by itself once it passes the level for the
@@ -1427,8 +1424,8 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.path = NULL;
         }
 
-        level->field470 = players[level->activePlayer].preset.params[1];
-        InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
+        level->shot.field10 = players[level->activePlayer].preset.params[1];
+        StartShotMeterCharge(&level->shot, &level->sweep);
         level->field710 = (0.05f * MTRandomFloat()) + 0.93f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
@@ -1457,9 +1454,9 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 target = 0.99f;
                 break;
             }
-            if (level->shotPower > (target - 0.02f)) {
-                level->shotPower = target;
-                fn_80010130((s8 *) (ctx + 0x460));
+            if (level->shot.power > (target - 0.02f)) {
+                level->shot.power = target;
+                LockShotMeterPower(&level->shot);
                 return 3;
             }
         } else {
@@ -1477,11 +1474,11 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 return 1;
             }
             if (mask & 0x100) {
-                fn_80010130((s8 *) (ctx + 0x460));
+                LockShotMeterPower(&level->shot);
                 if (pad->held & 0x40) {
-                    level->shotPower = 1.0f;
+                    level->shot.power = 1.0f;
                 }
-                g_strokePlayFrozenPower = level->shotPower;
+                g_strokePlayFrozenPower = level->shot.power;
                 return 3;
             }
         }
@@ -1537,8 +1534,8 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         RefreshAimReticle(ctx);
 
         lv->flags |= 0xC0000000;
-        level->shotPower = 0.0f;
-        SetSlotModeFlag(ctx + 0x460, 1);
+        level->shot.power = 0.0f;
+        SlideShotHud(&level->shot, 1);
         view = ActivateSceneView(scene, 0);
         SetupVec3AddPairedSingle(view, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
         OrbitSceneViewCamera(view, (Vec *) (ctx + 0x324), 0);
@@ -1775,7 +1772,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     view = ActivateSceneView(scene, 0);
                     OrbitSceneViewCamera(view, (Vec *) (ctx + 0x324), 0);
                     memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
-                    SetSlotModeFlag(ctx + 0x460, 1);
+                    SlideShotHud(&level->shot, 1);
                     lv->flags |= 0x80000000;
                     goto buttonsDone;
                 }
@@ -1790,7 +1787,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 view = ActivateSceneView(scene, 2);
                 StartArcChaseCamera(view, (MotionSweep *) (ctx + 0x300), 0);
                 fn_800BD6A8(view, ctx + 0x300);
-                SetSlotModeFlag(ctx + 0x460, 0);
+                SlideShotHud(&level->shot, 0);
             }
 
             if (view->status == 3) {
@@ -2370,7 +2367,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                     level->phaseTime = 0.0f;
                 }
 
-                UpdateSlotModeIntegrator(ctx + 0x460, 0.033333335f);
+                UpdateShotMeter(&level->shot, 0.033333335f);
 
                 if (level->flags & 0x40000000) {
                     f32 t = level->field384 - 0.02f;

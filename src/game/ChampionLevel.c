@@ -149,7 +149,6 @@
 #include "game/StartActorEvent.h"
 #include "game/fn_800BCBF8.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
-#include "game/SetSlotModeFlag.h"
 #include "game/fn_8001149C.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/IsModelAnimPastMarker.h"
@@ -170,8 +169,6 @@
 #include "game/GetReflectionAngle.h"
 #include "game/UpdateChampionSwingPhase.h"
 #include "game/IndexedElementArray.h"
-#include "game/sweep/fn_80010130.h"
-#include "game/InitAspectRatioStructAndPlaySound.h"
 #include "game/OrbitSceneViewCamera.h"
 #include "game/UpdateChampionPowerPhase.h"
 #include <string.h>
@@ -207,7 +204,7 @@
 #include "game/DrawFormattedLevelMessage.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/DrawChampionOverlay.h"
-#include "game/UpdateSlotModeIntegrator.h"
+#include "game/ShotMeter.h"
 #include "game/DrawChampionAimRibbon.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/UpdateRotatingTexMatrix.h"
@@ -3126,7 +3123,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * re-arming the aim-trail render actor (`SetupVec3AddPairedSingle(actor, anim, 0.0f,
  * 1.0f, 0.0f)`, `actor->2F0 = 4`, plus a new `anim->74->0x114 = 0` reset
  * not present in the sibling slot below), the CAPTURED POWER VALUE
- * (`ctx->468`, the same 0.0-1.0 meter `UpdateChampionPowerPhase`/`UpdateSlotModeIntegrator` arm and
+ * (`ctx->468`, the same 0.0-1.0 meter `UpdateChampionPowerPhase`/`UpdateShotMeter` arm and
  * drive) is resolved into one of 4 outcome "kinds" via real, confirmed
  * disasm-verified thresholds:
  *  - `ctx->4 & 1` set (a full-power/instant-confirm flag from an earlier
@@ -3221,9 +3218,9 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (level->flags & 1) {
             SetCharacterReaction(rec, 5);
             kind = 6;
-            StartWalkerSweep(frog, &level->sweep, (u8 *) level + 0x460);
+            StartWalkerSweep(frog, &level->sweep, &level->shot);
             soundEvent = 0x12E;
-        } else if (level->shotPower < 0.25f) {
+        } else if (level->shot.power < 0.25f) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
             level->flags |= 0x80;
             SetCharacterReaction(rec, 4);
@@ -3241,10 +3238,10 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
              * own raw output mis-renders this combined-bits idiom as
              * `==`. */
             if ((level->sweep.speed >= level->sweep.maxSpeed) &&
-                (level->shotPower >= threshold)) {
+                (level->shot.power >= threshold)) {
                 /* THE REAL "POWERED-UP" POWER THRESHOLD: power >= 0.98
                  * (or >= 0.95 for the ctx->29C == 8 costume variant). */
-                level->shotPower = (f32) 1.0f;
+                level->shot.power = (f32) 1.0f;
                 level->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
@@ -3254,7 +3251,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 kind = 2;
                 soundEvent = 0x12E;
             }
-            StartWalkerSweepUnscaled(frog, &level->sweep, (u8 *) level + 0x460);
+            StartWalkerSweepUnscaled(frog, &level->sweep, &level->shot);
         }
 
         {
@@ -3300,7 +3297,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     {
         s32 flags = (s32) level->flags;
-        if ((flags & 0x80000000) && (level->field47D == 0)) {
+        if ((flags & 0x80000000) && (level->shot.mode == 0)) {
             level->flags = (s32) (flags & 0x7FFFFFFF);
         }
     }
@@ -3351,7 +3348,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                                 }
                             }
                         }
-                        SetSlotModeFlag((u8 *) level + 0x460, 0);
+                        SlideShotHud(&level->shot, 0);
                     }
                     return -1;
 
@@ -3554,16 +3551,16 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * straight through as `OrbitSceneViewCamera`'s 1st arg, never stored), sets a flag
  * bit on `ctx->4`, frees/clears `ctx->378` if allocated, copies the
  * active player's own `+0x58` field into `ctx->470`, and - the real "arm
- * the meter" call - `InitAspectRatioStructAndPlaySound(ctx->460, ctx->300)` (the same already-
+ * the meter" call - `StartShotMeterCharge(ctx->460, ctx->300)` (the same already-
  * landed helper game/UpdateAttractModePowerPhase.c's own first-frame block also calls;
  * see include/game/GameState.h's own `GAME_STATE_ATTRACT_MODE` enum
  * comment for the full writeup on how this arms the real oscillating
- * meter at `g_levelData+0x468`, driven every frame by the already-landed
- * `UpdateSlotModeIntegrator`'s own `case 3`, independent of this state's own logic).
+ * meter (LevelData.shot), driven every frame by the already-landed
+ * `UpdateShotMeter`'s own `case 3`, independent of this state's own logic).
  *
  * With no active pad (`pad == NULL` - the AI/no-controller auto-stop
  * path): once the live meter value (`ctx->468`) reaches a per-round
- * threshold (`ctx->710`), stops it via `fn_80010130` and advances to
+ * threshold (`ctx->710`), stops it via `LockShotMeterPower` and advances to
  * state 3. Otherwise stays (-1).
  *
  * With a real pad: remaps 2 raw trigger bits into the same synthesized
@@ -3571,7 +3568,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * states already use (only when the active player's own `+0x98` control-
  * scheme byte is 2), then: cancel bit -> back to state 1 (aim); confirm
  * bit -> THE REAL STOP-BUTTON PRESS - freezes the meter via
- * `fn_80010130` (whatever `ctx->468` currently holds becomes the final
+ * `LockShotMeterPower` (whatever `ctx->468` currently holds becomes the final
  * captured power) and advances to state 3. Otherwise stays (-1).
  *
  * Confirmed via m2c + full ground-truth disasm cross-check: fixed the 1
@@ -3606,15 +3603,15 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.path = NULL;
         }
 
-        level->field470 = *(f32 *) (ctx + (level->activePlayer * 0xA0) + 0x58);
+        level->shot.field10 = *(f32 *) (ctx + (level->activePlayer * 0xA0) + 0x58);
 
-        InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
+        StartShotMeterCharge(&level->shot, &level->sweep);
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     if (pad == NULL) {
-        if (level->shotPower >= level->field710) {
-            fn_80010130((s8 *) (ctx + 0x460));
+        if (level->shot.power >= level->field710) {
+            LockShotMeterPower(&level->shot);
             return 3;
         }
     } else {
@@ -3642,7 +3639,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             return 1;
         }
         if (mask & 0x100) {
-            fn_80010130((s8 *) (ctx + 0x460));
+            LockShotMeterPower(&level->shot);
             return 3;
         }
     }
@@ -3671,9 +3668,9 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * toggle - and `ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera` for the aim
  * trail, matching game/SetupAimTurnState.c's own shape), THE REAL "RESET THE
  * METER" WRITE - `ctx->468 = 0.0f` (the same live 0.0-1.0 power-bar
- * position `UpdateSlotModeIntegrator`'s own `case 3` oscillates every frame,
+ * position `UpdateShotMeter`'s own `case 3` oscillates every frame,
  * independent of this state's own logic) - and fades the meter widget
- * IN via `SetSlotModeFlag(ctx+0x460, 1)` (the same already-landed
+ * IN via `SlideShotHud(&level->shot, 1)` (the same already-landed
  * helper `UpdateChampionPowerPhase`'s own first-frame block also calls, with the
  * same `1` "show" argument).
  *
@@ -3684,7 +3681,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * dispatches on the pad's remapped confirm/cancel/aim-shift mask
  * (0x100/0x200/0x800, with the same control-scheme-2 raw-trigger-bit
  * remap this subsystem's siblings share): 0x200 either releases the
- * reticle back to the "hover" marker (`ctx+0x460` fade-out) and returns
+ * reticle back to the "hover" marker (the shot HUD sliding out) and returns
  * to state 0, or (if already hovering) falls into the same "release"
  * block 0x100 uses; 0x800 shifts the aim marker forward one waypoint
  * (`SetupAimTrailMarker`, UI sound 0x185); 0x100 either releases the reticle
@@ -3780,8 +3777,8 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         level->flags |= 0xC0000000;
-        level->shotPower = (f32) 0.0f;
-        SetSlotModeFlag(ctx + 0x460, 1);
+        level->shot.power = (f32) 0.0f;
+        SlideShotHud(&level->shot, 1);
 
         {
             void *aimSlot = ActivateSceneView(scene, 0);
@@ -3844,7 +3841,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (mask & 0x200) {
             if (marker != &((Scene *) scene)->views[1]) {
-                SetSlotModeFlag(ctx + 0x460, 0);
+                SlideShotHud(&level->shot, 0);
                 return 0;
             }
             goto reset_marker;
@@ -3871,7 +3868,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 marker = newMarker;
                 OrbitSceneViewCamera(newMarker, (Vec *) (ctx + 0x324), FALSE);
                 memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
-                SetSlotModeFlag(ctx + 0x460, 1);
+                SlideShotHud(&level->shot, 1);
                 level->flags |= 0x80000000;
                 goto tilt_check;
             }
@@ -3904,7 +3901,7 @@ tilt_check : {
         marker = ActivateSceneView(scene, 2);
         StartArcChaseCamera(marker, (MotionSweep *) (ctx + 0x300), 0);
         fn_800BD6A8(marker, ctx + 0x300);
-        SetSlotModeFlag(ctx + 0x460, 0);
+        SlideShotHud(&level->shot, 0);
     }
 
     if ((u8) marker->status == 3) {
@@ -4773,7 +4770,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 if (level->subState != 8 && level->subState != 9) {
                     s32 j;
 
-                    UpdateSlotModeIntegrator(ctx + 0x460, (1.0f / 30.0f));
+                    UpdateShotMeter(&level->shot, (1.0f / 30.0f));
 
                     if (level->flags & 0x40000000) {
                         f32 t = level->field384 - 0.02f;
