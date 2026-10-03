@@ -4,7 +4,7 @@
 #include "game/UpdateSceneSoundListener.h"
 
 #include "game/ActorInitValueSecondHopTargets.h"
-#include "game/sweep_800CD5B4.h"
+#include "game/ForwardToSndRemoveEmitter.h"
 
 /**
  * @note Address: 0x800CBD38

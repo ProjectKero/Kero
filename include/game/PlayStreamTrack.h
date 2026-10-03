@@ -1,5 +1,5 @@
-#ifndef _GAME_SWEEP_800CC44C
-#define _GAME_SWEEP_800CC44C
+#ifndef _GAME_PLAYSTREAMTRACK
+#define _GAME_PLAYSTREAMTRACK
 
 #include <dolphin/types.h>
 

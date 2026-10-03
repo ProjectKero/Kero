@@ -56,7 +56,7 @@
 #include "game/HeapFreeThunk.h"
 #include "thp/THPPlayer.h"
 #include "game/GetGlobalStateField.h"
-#include "game/sweep_80043D68.h"
+#include "game/PlayWorldHubMovie.h"
 #include "game/CreateTextWindow.h"
 #include "game/SetTextWindowBuffer.h"
 #include "game/AmbientSoundChannel.h"

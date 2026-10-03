@@ -31,7 +31,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/PsVec.h"
 #include "game/OnGadgetPartnerEffectFaded.h"
-#include "game/sweep_80060BAC.h"
+#include "game/SetGadgetPointTier.h"
 /* INVESTIGATED, not graduated (2026-09 address-taken-scan pass): both
  * functions here are event/state CALLBACKS, never `bl`-called directly
  * - found via a whole-.text `lis`/`addi` pair scan for each function's

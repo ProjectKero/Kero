@@ -1,5 +1,5 @@
-#ifndef _GAME_SWEEP_80060BAC
-#define _GAME_SWEEP_80060BAC
+#ifndef _GAME_SETGADGETPOINTTIER
+#define _GAME_SETGADGETPOINTTIER
 
 #include <dolphin/types.h>
 

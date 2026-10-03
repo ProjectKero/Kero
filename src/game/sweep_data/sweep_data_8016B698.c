@@ -39,7 +39,7 @@
 #include "game/AutoAdvanceStrokePlayThrowResult.h"
 #include "game/UpdateAttractModeTransitionPhase.h"
 #include "game/TickScorecardState.h"
-#include "game/sweep_80060BAC.h"
+#include "game/SetGadgetPointTier.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 
 #pragma force_active on
@@ -84,8 +84,6 @@ extern char kSebastianItemNameJp[];
 extern char kSebastianItemDescJp[];
 extern char kSluggerItemNameJp[];
 extern char kSluggerItemDescJp[];
-#include "game/sweep/sweep_80070E3C.h"
-#include "game/sweep/sweep_8006FFB4.h"
 
 /* Real evidence via direct disasm at SetLanguageStringTables
  * (0x800CE0F0 - a real symbols.txt name already referenced by

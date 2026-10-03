@@ -23,7 +23,7 @@
  * (this thunk's own real caller/em pointer not independently confirmed). */
 #include "game/ForwardToGetMarkerStateBit.h"
 #include <dolphin/types.h>
-#include "game/sweep_800CD5B4.h"
+#include "game/ForwardToSndRemoveEmitter.h"
 #include "game/SoundGroupStack.h"
 #include "doom/z_zone.h"
 #include "game/AcquireSoundChannel.h"

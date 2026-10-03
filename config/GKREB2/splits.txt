@@ -236,11 +236,8 @@ game/QuadParticleEmitters.c:
 	.data       start:0x80167E20 end:0x80167EC0
 	.sdata2     start:0x8029D1A0 end:0x8029D1F8
 
-game/sweep/sweep_80039CD0.c:
-	.text       start:0x80039CD0 end:0x80039CD8
-
 game/MeshParticleBurst.c:
-	.text       start:0x80039CD8 end:0x8003B5FC
+	.text       start:0x80039CD0 end:0x8003B5FC
 	.sdata2     start:0x8029D1F8 end:0x8029D210
 
 game/MeshBurstGroupsSize.c:
@@ -845,7 +842,7 @@ game/BottleCapGallery.c:
 	.data       start:0x8016DA20 end:0x8016E1E0
 	.sdata2     start:0x8029E700 end:0x8029E7A0
 
-game/sweep/sweep_8008C654.c:
+game/DrawShapePrimitiveWithVerticesBlended.c:
 	.text       start:0x8008C654 end:0x8008C6C8
 
 game/ActorCode40.c:
@@ -1462,7 +1459,7 @@ game/SfxEmitters.c:
 	.text       start:0x800CBDD4 end:0x800CC418
 	.sdata2     start:0x8029F140 end:0x8029F150
 
-game/sweep/sweep_800CC44C.c:
+game/MusicTracks.c:
 	.text       start:0x800CC418 end:0x800CC500
 
 game/LevelExitDebugFlagAndSoundThunks.c:

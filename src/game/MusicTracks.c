@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/PreloadMusicTrack.h"
 #include "game/PreloadMusicFile.h"
-#include "game/sweep_800CC44C.h"
+#include "game/PlayStreamTrack.h"
 #include "game/MusicTrackTable.h"
 #include "game/RequestMusicStreamStart.h"
 

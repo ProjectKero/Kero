@@ -180,7 +180,7 @@ typedef struct {
 #include "game/SetCornerShotBase.h"
 #include "game/SetCornerShotCorner.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
-#include "game/sweep_80060BAC.h"
+#include "game/SetGadgetPointTier.h"
 #include "game/OpForwardTableLookupScaledFloat2.h"
 #include "game/OpForwardTableLookupScaledFloat3.h"
 #include "game/OpForwardTableLookupScaledFloat4.h"

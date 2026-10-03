@@ -12,6 +12,16 @@
 #include "game/SuppressShapeDraw.h"
 #include "game/Scene.h"
 
+/**
+ * @note Address: 0x80039CD0
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ *
+ * A burst actor's draw callback: returns FALSE so the shape is not drawn.
+ */
+BOOL SuppressShapeDraw(Actor *node, void *item) {
+    return FALSE;
+}
 
 /* `speed` moved toward 0 by `amount`, keeping its sign, and stopping at 0. */
 static inline f32 ApproachZero(f32 speed, f32 amount) {

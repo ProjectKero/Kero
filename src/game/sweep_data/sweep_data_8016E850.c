@@ -40,7 +40,7 @@
 #include "game/AutoAdvanceStrokePlayThrowResult.h"
 #include "game/UpdateAttractModeTransitionPhase.h"
 #include "game/TickScorecardState.h"
-#include "game/sweep_80060BAC.h"
+#include "game/SetGadgetPointTier.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 #include "game/AttractMode.h"
 

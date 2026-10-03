@@ -846,7 +846,7 @@ config.libs = [
             Object(Matching, "game/TypewriterText.c"),
             Object(Matching, "game/BottleCapState_2.c"),
             Object(NonMatching, "game/BottleCapGallery.c"),
-            Object(Matching, "game/sweep/sweep_8008C654.c"),
+            Object(Matching, "game/DrawShapePrimitiveWithVerticesBlended.c"),
             Object(NonMatching, "game/ActorCode40.c"),
             Object(Matching, "game/BuildSideBasisFromDirection.c"),
             Object(NonMatching, "game/ActorCode3B.c"),
@@ -1042,7 +1042,6 @@ config.libs = [
             Object(Matching, "game/GameStates_5.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MotionNodeOps.c"),
             Object(Matching, "game/CountActorChainLength.c"),
-            Object(Matching, "game/sweep/sweep_80039CD0.c"),
             Object(NonMatching, "game/MeshParticleBurst.c"),
             Object(Matching, "game/MeshBurstGroupsSize.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
@@ -1373,7 +1372,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/sweep/sweep_800CC44C.c"),
+            Object(Matching, "game/MusicTracks.c"),
         ],
     },
     {

@@ -58,7 +58,7 @@
  * that reads/writes a `ScaleRecord` byte offset directly (both via the
  * `+0x85F4` single-record field and the `+0x13BC..+0x13C8` 4-entry array):
  *  - elapsed: see the lifecycle note above. Read back (cast to `f32*`) by
- *    `IsScaleRecordFinished`'s own `M2C_FIELD(arg0, f32*, 0x0)` and
+ *    `IsScaleRecordFinished` and
  *    ResultsStateUpdate.c's `(f32*) scaleRecords[j]`.
  *  - scaleX/scaleY: CONFIRMED "a scale-like x/y pair" (AllocScaleRecord's
  *    own doc comment) - AllocScaleRecord itself always seeds both to
@@ -120,5 +120,7 @@ extern const f32 kScaleRecordFrameRate;
 /* Sets the record's anchor point. */
 void SetScaleRecordAnchor(ScaleRecord *record, f32 x, f32 y);
 void EvaluateScaleRecordCorners(ScaleRecord *record, f32 *out);
+
+s32 IsScaleRecordActive(ScaleRecord *scaleRecord);
 
 #endif

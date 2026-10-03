@@ -1,5 +1,5 @@
-#ifndef _GAME_SWEEP_80043D68
-#define _GAME_SWEEP_80043D68
+#ifndef _GAME_PLAYWORLDHUBMOVIE
+#define _GAME_PLAYWORLDHUBMOVIE
 
 #include <dolphin/types.h>
 

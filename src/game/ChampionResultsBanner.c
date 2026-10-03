@@ -9,7 +9,6 @@
 #include "game/BindTextRenderState.h"
 #include "game/GetLanguage.h"
 #include "game/GetCoursePlanetIndex.h"
-#include "game/sweep/IsScaleRecordActive.h"
 #include "game/DrawText.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/CurveKey.h"

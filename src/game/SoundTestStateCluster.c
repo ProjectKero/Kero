@@ -16,7 +16,7 @@
 #include "game/GameState.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
-#include "game/sweep_800CC44C.h"
+#include "game/PlayStreamTrack.h"
 #include "game/Scene.h"
 #include <string.h>
 #include "doom/z_zone.h"

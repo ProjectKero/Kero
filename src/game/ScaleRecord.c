@@ -17,7 +17,6 @@
 #include "game/AllocScaleRecord.h"
 #include "game/ConditionalHeapFree2.h"
 #include "game/IsScaleRecordFinished.h"
-#include "game/sweep/IsScaleRecordActive.h"
 
 /*
  * Draws a ScaleRecord's animated banner as `quadCount` textured quads.
