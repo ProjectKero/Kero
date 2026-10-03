@@ -14,6 +14,13 @@
 #include "game/GetEndingStateByte.h"
 #include "game/AdvanceEnding.h"
 #include "game/EndingState.h"
+f32 lbl_80172D20[14] = {
+    0.0f, 3.3666668f, 5.3333335f, 7.4666667f,
+    10.283334f, 16.166666f, 18.433332f, 23.2f,
+    29.333334f, 34.183334f, 37.183334f, 39.4f,
+    45.0f, 49.066666f,
+};
+
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
