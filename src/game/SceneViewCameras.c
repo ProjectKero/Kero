@@ -183,10 +183,10 @@ void InitActorVec6AndAngleFields(SceneView *view, Vec *eye, f32 angle, Vec *targ
     Mtx33ToQuat((Quaternion *) (a + 0x380), *(Mtx33 *) stack);
     Mtx33ToQuat((Quaternion *) (a + 0x370), *(Mtx33 *) (a + 0xC));
 
-    *(f32 *) (a + 0x390) = kZeroInitDefault;
-    *(f32 *) (a + 0x394) = angle;
-    a[0x2F0] = 0xE;
-    a[0x2F1] = 0;
+    view->transitionTime = kZeroInitDefault;
+    view->transitionDuration = angle;
+    view->status = 0xE;
+    view->unk2F1 = 0;
 }
 
 /**

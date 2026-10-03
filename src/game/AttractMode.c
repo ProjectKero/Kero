@@ -396,9 +396,9 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
             ScaleAddVec((Vec *) obj, &delta, lbl_8029E9F0, &target->pos);
-            *(f32 *) ((u8 *) obj + 4) = *(f32 *) ((u8 *) obj + 4) + lbl_8029E9F4;
+            obj->camera.eye.y = obj->camera.eye.y + lbl_8029E9F4;
             SetupVec3AddPairedSingle(obj, target, kRoundDataField0x3CZero, lbl_8029E9F8, kRoundDataField0x3CZero);
-            *(u8 *) ((u8 *) obj + 0x2F0) = 4;
+            obj->status = 4;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
         }
 
@@ -892,9 +892,9 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         s32 kind;
 
         level->swingStartPos = anim->pos;
-        *(Vec *) (ctx + 0x78C) = anim->rot[0];
-        *(Vec *) (ctx + 0x798) = anim->rot[1];
-        *(Vec *) (ctx + 0x7A4) = anim->rot[2];
+        level->swingStartRot[0] = anim->rot[0];
+        level->swingStartRot[1] = anim->rot[1];
+        level->swingStartRot[2] = anim->rot[2];
         SetupVec3AddPairedSingle(actor, anim, kRoundDataField0x3CZero, 1.0f, kRoundDataField0x3CZero);
         actor->status = 4;
 
@@ -915,7 +915,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             if (level->pendingEvent == 8) {
                 threshold = 0.95f;
             }
-            if (*(f32 *) (ctx + 0x300) >= *(f32 *) (ctx + 0x304) && level->shotPower >= threshold) {
+            if (level->sweep.speed >= level->sweep.maxSpeed && level->shotPower >= threshold) {
                 level->shotPower = 1.0f;
                 lv->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
@@ -1181,8 +1181,8 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), (Vec *) (ctx + 0x324), 0);
         level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
 
-        if (*(void **) (ctx + 0x378) != NULL) {
-            FreeIndexedElementArray(*(void **) (ctx + 0x378));
+        if (level->sweep.path != NULL) {
+            FreeIndexedElementArray(level->sweep.path);
             *(void **) (ctx + 0x378) = NULL;
         }
 
@@ -1275,7 +1275,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         SetupVec3AddPairedSingle(aimView, lv->playerStates[lv->activePlayer].frog, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
         OrbitSceneViewCamera(aimView, (Vec *) (ctx + 0x324), 0);
         CopySceneSlotView(scene, 2, 0);
-        if (*(void **) (ctx + 0x378) == NULL) {
+        if (level->sweep.path == NULL) {
             *(void **) (ctx + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
@@ -1551,13 +1551,13 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             if (cfg != NULL) {
                 f32 height;
 
-                *(f32 *) (ctx + 0x354) = *(f32 *) (cfg + 0x14);
-                *(f32 *) (ctx + 0x35C) = *(f32 *) (cfg + 0x18);
-                *(f32 *) (ctx + 0x358) = kRoundDataField0x3CZero;
+                level->sweep.landing.x = *(f32 *) (cfg + 0x14);
+                level->sweep.landing.z = *(f32 *) (cfg + 0x18);
+                level->sweep.landing.y = kRoundDataField0x3CZero;
                 FindNearestNodeAndStoreResult(g_scene->field0x1C, ctx + 0x354, &height);
-                *(f32 *) (ctx + 0x358) = height;
-                *(f32 *) (ctx + 0x30C) = *(f32 *) (cfg + 0x20);
-                *(f32 *) (ctx + 0x38C) = *(f32 *) (cfg + 0x24);
+                level->sweep.landing.y = height;
+                level->sweep.angle = *(f32 *) (cfg + 0x20);
+                level->sweep.sideAccel = *(f32 *) (cfg + 0x24);
                 level->aimDir.x = *(f32 *) (cfg + 0xC);
                 level->aimDir.z = *(f32 *) (cfg + 0x10);
                 anim->rot[0].x = *(f32 *) (cfg + 0x10);
@@ -1574,14 +1574,14 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             NormalizeVec3(ctx + 0x324);
             ScaleVec((Vec *) (ctx + 0x330), (Vec *) (ctx + 0x2E8), lbl_8029E9F8 * level->field2F4);
 
-            *(f32 *) (ctx + 0x310) = *(f32 *) ((u8 *) anim->extraData + 0x18);
-            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(lbl_8029E9D8 * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
+            level->sweep.gravityScale = *(f32 *) ((u8 *) anim->extraData + 0x18);
+            level->sweep.speed = CalcProjectileSpeed(lbl_8029E9D8 * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.maxSpeed = level->sweep.speed;
             if (cfg != NULL) {
-                *(f32 *) (ctx + 0x300) = *(f32 *) (cfg + 0x1C);
+                level->sweep.speed = *(f32 *) (cfg + 0x1C);
             }
             *(f32 *) (ctx + 0x388) = kRoundDataField0x3CZero;
-            *(f32 *) (ctx + 0x314) = rec->preset.params[3];
+            level->sweep.unk14 = rec->preset.params[3];
             {
                 f32 dist;
                 Vec delta;
@@ -1599,31 +1599,31 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 for (;;) {
                     s32 done = 1;
 
-                    if (CalcProjectileRange(*(f32 *) (ctx + 0x300), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310)) > dist) {
+                    if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
                         f32 sinV;
                         f32 cosV;
                         f32 dz;
                         f32 gate;
 
                         dz = level->aimTarget.y - level->aimFrom.y;
-                        SinCosPoly(&sinV, &cosV, -*(f32 *) (ctx + 0x30C));
+                        SinCosPoly(&sinV, &cosV, -level->sweep.angle);
                         gate = lbl_8029E9E4 * (cosV * (dist * sinV) - cosV * (dz * cosV));
                         if (gate > kRoundDataField0x3CZero) {
-                            f32 quotient = (lbl_8029EA00 * *(f32 *) (ctx + 0x310)) / gate;
+                            f32 quotient = (lbl_8029EA00 * level->sweep.gravityScale) / gate;
 
-                            *(f32 *) (ctx + 0x300) = dist * FastSqrt(quotient);
+                            level->sweep.speed = dist * FastSqrt(quotient);
                             if (!(lv->flags & 1)) {
-                                if (*(f32 *) (ctx + 0x300) > *(f32 *) (ctx + 0x304)) {
-                                    *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x304);
-                                } else if (*(f32 *) (ctx + 0x30C) < lbl_8029EA04) {
+                                if (level->sweep.speed > level->sweep.maxSpeed) {
+                                    level->sweep.speed = level->sweep.maxSpeed;
+                                } else if (level->sweep.angle < lbl_8029EA04) {
                                     u16 hitStep;
 
-                                    if (*(void **) (ctx + 0x378) == NULL) {
+                                    if (level->sweep.path == NULL) {
                                         *(void **) (ctx + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                     }
-                                    if (FindProjectileGroundHits((MotionSweep *) (ctx + 0x300), teePos, &hitStep) > 0 && hitStep < *(s16 *) (ctx + 0x37C)) {
+                                    if (FindProjectileGroundHits((MotionSweep *) (ctx + 0x300), teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
                                         done = 0;
-                                        *(f32 *) (ctx + 0x30C) = *(f32 *) (ctx + 0x30C) - lbl_8029EA08;
+                                        level->sweep.angle = level->sweep.angle - lbl_8029EA08;
                                     }
                                 }
                             }
@@ -1635,8 +1635,8 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
 
-            if (*(void **) (ctx + 0x378) != NULL) {
-                FreeIndexedElementArray(*(void **) (ctx + 0x378));
+            if (level->sweep.path != NULL) {
+                FreeIndexedElementArray(level->sweep.path);
                 *(void **) (ctx + 0x378) = NULL;
             }
             {
@@ -1888,15 +1888,15 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         s8 activeSlot;
 
         if (i > 0) {
-            *(PadSlot **) (ctx + 0x2BC) = UpdatePadSystem(0);
+            level->pads[0] = UpdatePadSystem(0);
         } else {
-            *(PadSlot **) (ctx + 0x2BC) = g_padStatus;
+            level->pads[0] = g_padStatus;
         }
-        *(PadSlot **) (ctx + 0x2C0) = UpdatePadSystem(1);
+        level->pads[1] = UpdatePadSystem(1);
         AccumulateLevelTickAndCStickDelta(0, 1, ctx);
         fn_8006E1CC(0, 1, ctx);
-        *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
-        *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
+        level->pads[2] = UpdatePadSystem(2);
+        level->pads[3] = UpdatePadSystem(3);
 
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
 
@@ -1937,7 +1937,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             /* Real disasm: BOTH calls read pad slot 0's own `trg` field
              * directly - NOT an OR across every active player's pad like
              * game/LevelStateUpdate.c's own equivalent block. */
-            s32 trg0 = (*(PadSlot **) (ctx + 0x2BC))->trg;
+            s32 trg0 = (level->pads[0])->trg;
             UpdateActiveWidgetRecords(trg0, (1.0f / 30.0f));
             UpdateActivePadTriggerPopupRecords(trg0, (1.0f / 30.0f));
         }
@@ -2023,41 +2023,41 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         if (level->flags & 3) {
-            t = *(f32 *) (ctx + 0x450);
+            t = level->fadeTime;
             if (t < kOne) {
                 t = t + (1.0f / 30.0f);
                 if (t > kOne) {
                     t = kOne;
                 }
-                *(f32 *) (ctx + 0x450) = t;
+                level->fadeTime = t;
             }
 
             if (level->flags & 2) {
-                *(f32 *) (ctx + 0x440) = kOne;
-                *(f32 *) (ctx + 0x444) = kRoundDataField0x3CZero;
-                *(f32 *) (ctx + 0x448) = kRoundDataField0x3CZero;
-                *(f32 *) (ctx + 0x44C) = kOne;
+                level->fadeColor[0] = kOne;
+                level->fadeColor[1] = kRoundDataField0x3CZero;
+                level->fadeColor[2] = kRoundDataField0x3CZero;
+                level->fadeColor[3] = kOne;
             } else {
-                *(f32 *) (ctx + 0x440) = kRoundDataField0x3CZero;
-                *(f32 *) (ctx + 0x444) = kOne;
-                *(f32 *) (ctx + 0x448) = kRoundDataField0x3CZero;
-                *(f32 *) (ctx + 0x44C) = kOne;
+                level->fadeColor[0] = kRoundDataField0x3CZero;
+                level->fadeColor[1] = kOne;
+                level->fadeColor[2] = kRoundDataField0x3CZero;
+                level->fadeColor[3] = kOne;
             }
         } else {
-            t = *(f32 *) (ctx + 0x450);
+            t = level->fadeTime;
             if (t > kRoundDataField0x3CZero) {
                 t = t - (1.0f / 30.0f);
                 if (t < kRoundDataField0x3CZero) {
                     t = kRoundDataField0x3CZero;
                 }
-                *(f32 *) (ctx + 0x450) = t;
+                level->fadeTime = t;
             }
         }
 
         {
             s32 packed;
 
-            if (*(f32 *) (ctx + 0x450) > kRoundDataField0x3CZero) {
+            if (level->fadeTime > kRoundDataField0x3CZero) {
                 f32 in4[4];
                 f32 out4[4];
 

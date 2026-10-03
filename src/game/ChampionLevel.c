@@ -1042,12 +1042,12 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
         if (pending >= 0) {
             switch (pending) {
             case 5:
-                *(f32 *) (ctx + 0x38C) = *(f32 *) (ctx + 0x804);
+                level->sweep.sideAccel = *(f32 *) (ctx + 0x804);
                 break;
             case 12:
             case 4:
-                *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-                *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
+                level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+                level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
                 /* Re-read `*(ctx+0x29C)` fresh here rather than reusing
                  * `pending` - r0 (which holds `pending` across the
                  * switch dispatch above) is caller-saved and doesn't
@@ -1057,9 +1057,9 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
                  * ground-truth disasm: retail reloads via a fresh `lwz`
                  * here instead). */
                 if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
-                    *(f32 *) (ctx + 0x300) *= 1.3f;
+                    level->sweep.speed *= 1.3f;
                 }
-                *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
+                level->sweep.maxSpeed = level->sweep.speed;
                 break;
             }
             level->pendingEvent = -1;
@@ -1101,12 +1101,12 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
             if (rec->preset.unk27 != 0) {
                 rec->preset.unk27 -= 1;
             }
-            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
             if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
-                *(f32 *) (ctx + 0x300) *= 1.3f;
+                level->sweep.speed *= 1.3f;
             }
-            *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
+            level->sweep.maxSpeed = level->sweep.speed;
             {
                 void *channel = rec->frog;
                 fn_80011418(channel, *(void **) ((u8 *) channel + 0x74));
@@ -1126,12 +1126,12 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
                     }
                 }
             }
-            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
             if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
-                *(f32 *) (ctx + 0x300) *= 1.3f;
+                level->sweep.speed *= 1.3f;
             }
-            *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
+            level->sweep.maxSpeed = level->sweep.speed;
             {
                 void *channel = rec->frog;
                 fn_80011418(channel, *(void **) ((u8 *) channel + 0x74));
@@ -1142,12 +1142,12 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
     case 3:
         if (rec->preset.unk27 >= 4U) {
             rec->preset.unk27 = 3;
-            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
             if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
-                *(f32 *) (ctx + 0x300) *= 1.3f;
+                level->sweep.speed *= 1.3f;
             }
-            *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
+            level->sweep.maxSpeed = level->sweep.speed;
             {
                 void *channel = rec->frog;
                 fn_80011418(channel, *(void **) ((u8 *) channel + 0x74));
@@ -1174,8 +1174,8 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
         goto case4_12;
     case 4:
     case 12:
-        *(f32 *) (ctx + 0x300) *= 1.3f;
-        *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
+        level->sweep.speed *= 1.3f;
+        level->sweep.maxSpeed = level->sweep.speed;
         /* fallthrough */
     case 6:
     case 7:
@@ -3622,8 +3622,8 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         OrbitSceneViewCamera(ActivateSceneView((void *) g_scene, 0), (Vec *) (ctx + 0x324), 0);
         level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
 
-        if (*(void **) (ctx + 0x378) != NULL) {
-            FreeIndexedElementArray(*(void **) (ctx + 0x378));
+        if (level->sweep.path != NULL) {
+            FreeIndexedElementArray(level->sweep.path);
             *(void **) (ctx + 0x378) = NULL;
         }
 
@@ -3928,14 +3928,14 @@ tilt_check : {
         SetSlotModeFlag(ctx + 0x460, 0);
     }
 
-    if ((u8) M2C_FIELD(marker, u8 *, 0x2F0) == 3) {
+    if ((u8) marker->status == 3) {
         if (tiltY != 0.0f) {
-            M2C_FIELD(marker, f32 *, 0x374) = (f32) (M2C_FIELD(marker, f32 *, 0x374) + ((2.0f * (tiltY * dt)) / 74.0f));
-            if (M2C_FIELD(marker, f32 *, 0x374) > 1.0f) {
-                M2C_FIELD(marker, f32 *, 0x374) = (f32) 1.0f;
+            marker->arcProgress = (f32) (marker->arcProgress + ((2.0f * (tiltY * dt)) / 74.0f));
+            if (marker->arcProgress > 1.0f) {
+                marker->arcProgress = (f32) 1.0f;
             }
-            if (M2C_FIELD(marker, f32 *, 0x374) < 0.0f) {
-                M2C_FIELD(marker, f32 *, 0x374) = (f32) 0.0f;
+            if (marker->arcProgress < 0.0f) {
+                marker->arcProgress = (f32) 0.0f;
             }
             fn_800BD6A8(marker, ctx + 0x300);
         }
@@ -3981,11 +3981,11 @@ tilt_check : {
         Vec delta;
         Actor *field = M2C_FIELD(ctx + (level->activePlayer * 0xA0), Actor **, 0x24);
 
-        SubVec(&delta, &M2C_FIELD(ctx, Vec *, 0x354), &field->pos);
+        SubVec(&delta, &level->sweep.landing, &field->pos);
         M2C_FIELD(ctx, f32 *, 0x484) = ComputeDistance3D(&delta.x);
     }
 
-    if (M2C_FIELD(ctx, f32 *, 0x300) > M2C_FIELD(ctx, f32 *, 0x304)) {
+    if (level->sweep.speed > level->sweep.maxSpeed) {
         level->flags |= 2;
     } else {
         level->flags &= 0xFFFFFFFD;
@@ -4220,7 +4220,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 89.89% (fuzzy)
+ * @note Match: 90.16% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -4305,9 +4305,9 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 Actor *dst = lv->playerStates[lv->activePlayer].frog;
 
                 dst->pos = arg0->swingStartPos;
-                dst->rot[0] = M2C_FIELD(arg0, Vec *, 0x78C);
-                dst->rot[1] = M2C_FIELD(arg0, Vec *, 0x798);
-                dst->rot[2] = M2C_FIELD(arg0, Vec *, 0x7A4);
+                dst->rot[0] = arg0->swingStartRot[0];
+                dst->rot[1] = arg0->swingStartRot[1];
+                dst->rot[2] = arg0->swingStartRot[2];
             }
             AimPlayerAtTarget(arg0, arg0->activePlayer);
             if (!(arg0->flags & 0x400000)) {
@@ -4488,20 +4488,20 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         void *animLink = anim->extraData;
                         register f32 dist;
 
-                        M2C_FIELD(arg0, f32 *, 0x310) = (f32) M2C_FIELD(animLink, f32 *, 0x18);
-                        M2C_FIELD(arg0, f32 *, 0x30C) = (f32) -0.7853982f;
-                        M2C_FIELD(arg0, f32 *, 0x300) = CalcProjectileSpeed(20.0f * rec2->field24, M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
-                        M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * g_throwSpeedScales[rec2->preset.unk27]);
+                        arg0->sweep.gravityScale = (f32) M2C_FIELD(animLink, f32 *, 0x18);
+                        arg0->sweep.angle = (f32) -0.7853982f;
+                        arg0->sweep.speed = CalcProjectileSpeed(20.0f * rec2->field24, arg0->sweep.angle, arg0->sweep.gravityScale);
+                        arg0->sweep.speed = (f32) (arg0->sweep.speed * g_throwSpeedScales[rec2->preset.unk27]);
                         {
                             s32 mode = arg0->pendingEvent;
                             if ((mode == 0xC) || (mode == 4) || (arg0->flags & 0x200000)) {
-                                M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * 1.3f);
+                                arg0->sweep.speed = (f32) (arg0->sweep.speed * 1.3f);
                             }
                         }
-                        M2C_FIELD(arg0, f32 *, 0x304) = (f32) M2C_FIELD(arg0, f32 *, 0x300);
+                        arg0->sweep.maxSpeed = (f32) arg0->sweep.speed;
                         M2C_FIELD(arg0, f32 *, 0x388) = (f32) 0.0f;
-                        M2C_FIELD(arg0, f32 *, 0x38C) = (f32) 0.0f;
-                        M2C_FIELD(arg0, f32 *, 0x314) = (f32) rec2->preset.params[3];
+                        arg0->sweep.sideAccel = (f32) 0.0f;
+                        arg0->sweep.unk14 = (f32) rec2->preset.params[3];
 
                         /* Real delta-vector subtraction feeding
                          * ComputeXZDistance (game/ComputeDistanceHelpers.c) -
@@ -4521,32 +4521,32 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 
                         for (;;) {
                             var_r22 = 1;
-                            if (CalcProjectileRange(M2C_FIELD(arg0, f32 *, 0x300), M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310)) > dist) {
+                            if (CalcProjectileRange(arg0->sweep.speed, arg0->sweep.angle, arg0->sweep.gravityScale) > dist) {
                                 f32 dz, cosVal, sinVal, gate;
 
-                                SinCosPoly(&sp8, &spC, -M2C_FIELD(arg0, f32 *, 0x30C));
+                                SinCosPoly(&sp8, &spC, -arg0->sweep.angle);
                                 dz = arg0->aimTarget.y - arg0->aimFrom.y;
                                 cosVal = spC;
                                 sinVal = sp8;
                                 gate = 2.0f * ((cosVal * (dist * sinVal)) - (cosVal * (dz * cosVal)));
 
                                 if (gate > 0.0f) {
-                                    f32 num = (9.81f * M2C_FIELD(arg0, f32 *, 0x310));
+                                    f32 num = (9.81f * arg0->sweep.gravityScale);
                                     f32 dz2 = dist * FastSqrt(num / gate);
 
-                                    M2C_FIELD(arg0, f32 *, 0x300) = dz2;
+                                    arg0->sweep.speed = dz2;
 
                                     if (!(arg0->flags & 1)) {
-                                        if (M2C_FIELD(arg0, f32 *, 0x300) > M2C_FIELD(arg0, f32 *, 0x304)) {
-                                            M2C_FIELD(arg0, f32 *, 0x300) = M2C_FIELD(arg0, f32 *, 0x304);
+                                        if (arg0->sweep.speed > arg0->sweep.maxSpeed) {
+                                            arg0->sweep.speed = arg0->sweep.maxSpeed;
                                         } else {
-                                            if (M2C_FIELD(arg0, f32 *, 0x30C) < -1.4835298f) {
+                                            if (arg0->sweep.angle < -1.4835298f) {
                                                 if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
                                                     M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                                 }
-                                                if ((FindProjectileGroundHits((MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x354, &sp1C) > 0) && ((s32) sp1C < (s16) M2C_FIELD(arg0, s16 *, 0x37C))) {
+                                                if ((FindProjectileGroundHits((MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x354, &sp1C) > 0) && ((s32) sp1C < (s16) arg0->sweep.apexStep)) {
                                                     var_r22 = 0;
-                                                    M2C_FIELD(arg0, f32 *, 0x30C) = (f32) (M2C_FIELD(arg0, f32 *, 0x30C) - 0.17453294f);
+                                                    arg0->sweep.angle = (f32) (arg0->sweep.angle - 0.17453294f);
                                                 }
                                             }
                                             if (var_r22 == 0) {
@@ -4745,19 +4745,19 @@ void UpdateLevelState(s32 elapsedFrames) {
         s32 flags;
 
         if (i > 0) {
-            *(PadSlot **) (ctx + 0x2BC) = UpdatePadSystem(0);
+            level->pads[0] = UpdatePadSystem(0);
         } else {
-            *(PadSlot **) (ctx + 0x2BC) = g_padStatus;
+            level->pads[0] = g_padStatus;
         }
-        *(PadSlot **) (ctx + 0x2C0) = UpdatePadSystem(1);
+        level->pads[1] = UpdatePadSystem(1);
 
         if (ctx[0x8618] == 0) {
             AccumulateLevelTickAndCStickDelta(0, 1, ctx);
             fn_8006E1CC(0, 1, ctx);
         }
 
-        *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
-        *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
+        level->pads[2] = UpdatePadSystem(2);
+        level->pads[3] = UpdatePadSystem(3);
 
         activeSlot = ((PlayerRecord *) ctx)[level->activePlayer].padSlotIndex;
 
@@ -4830,7 +4830,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         }
                     }
                     if (flags == 0) {
-                        flags = *(s32 *) ((u8 *) (*(void **) (ctx + 0x2BC)) + 8);
+                        flags = *(s32 *) ((u8 *) (level->pads[0]) + 8);
                     }
 
                     {
@@ -4858,7 +4858,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 }
             }
             if (flags == 0) {
-                flags = *(s32 *) ((u8 *) (*(void **) (ctx + 0x2BC)) + 8);
+                flags = *(s32 *) ((u8 *) (level->pads[0]) + 8);
             }
 
             {
@@ -4937,41 +4937,41 @@ void UpdateLevelState(s32 elapsedFrames) {
                 }
 
                 if (level->flags & 3) {
-                    t = *(f32 *) (ctx + 0x450);
+                    t = level->fadeTime;
                     if (t < 1.0f) {
                         t = t + (1.0f / 30.0f);
                         if (t > 1.0f) {
                             t = 1.0f;
                         }
-                        *(f32 *) (ctx + 0x450) = t;
+                        level->fadeTime = t;
                     }
 
                     if (level->flags & 2) {
-                        *(f32 *) (ctx + 0x440) = 1.0f;
-                        *(f32 *) (ctx + 0x444) = 0.0f;
-                        *(f32 *) (ctx + 0x448) = 0.0f;
-                        *(f32 *) (ctx + 0x44C) = 1.0f;
+                        level->fadeColor[0] = 1.0f;
+                        level->fadeColor[1] = 0.0f;
+                        level->fadeColor[2] = 0.0f;
+                        level->fadeColor[3] = 1.0f;
                     } else {
-                        *(f32 *) (ctx + 0x440) = 0.0f;
-                        *(f32 *) (ctx + 0x444) = 1.0f;
-                        *(f32 *) (ctx + 0x448) = 0.0f;
-                        *(f32 *) (ctx + 0x44C) = 1.0f;
+                        level->fadeColor[0] = 0.0f;
+                        level->fadeColor[1] = 1.0f;
+                        level->fadeColor[2] = 0.0f;
+                        level->fadeColor[3] = 1.0f;
                     }
                 } else {
-                    t = *(f32 *) (ctx + 0x450);
+                    t = level->fadeTime;
                     if (t > 0.0f) {
                         t = t - (1.0f / 30.0f);
                         if (t < 0.0f) {
                             t = 0.0f;
                         }
-                        *(f32 *) (ctx + 0x450) = t;
+                        level->fadeTime = t;
                     }
                 }
 
                 {
                     s32 packed;
 
-                    if (*(f32 *) (ctx + 0x450) > 0.0f) {
+                    if (level->fadeTime > 0.0f) {
                         f32 in4[4];
                         f32 out4[4];
 

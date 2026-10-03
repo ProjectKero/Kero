@@ -18,10 +18,12 @@ struct's. Always rebuild and compare report.json afterwards.
 import glob
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(__file__))
-from fieldify_offsets import field_offsets, norm, struct_fields  # noqa: E402
+from fieldify_offsets import MWCC, NM, field_offsets, norm, struct_fields  # noqa: E402
 
 NUM = r'(0x[0-9A-Fa-f]+|\d+)'
 
@@ -95,40 +97,105 @@ LOCAL_NAMES = {'LevelData': 'level', 'SaveSlotData': 'slot'}
 INTS = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'int': 4}
 
 
+def sizes(header, struct, names):
+    """{field: (sizeof field, sizeof element)} for array fields, from the compiler."""
+    if not names:
+        return {}
+    src = '#include <dolphin/types.h>\n#include <stddef.h>\n#include "%s"\n' % header.replace('include/', '', 1)
+    for n in names:
+        src += 'char sz_%s[sizeof(((%s *) 0)->%s)];\n' % (n, struct, n)
+        src += 'char el_%s[sizeof(((%s *) 0)->%s[0])];\n' % (n, struct, n)
+    d = tempfile.mkdtemp()
+    c, o = os.path.join(d, 'sz.c'), os.path.join(d, 'sz.o')
+    open(c, 'w').write(src)
+    r = subprocess.run([MWCC, '-nodefaults', '-nosyspath', '-proc', 'gekko', '-fp', 'hardware', '-align', 'powerpc', '-enum', 'int',
+                        '-lang=c', '-i', 'include', '-i', 'build/GKREB2/include', '-c', c, '-o', o],
+                       capture_output=True, text=True)
+    if r.returncode:
+        return {}
+    out = {}
+    for line in subprocess.run([NM, '-S', o], capture_output=True, text=True).stdout.splitlines():
+        p = line.split()
+        if len(p) == 4 and p[3][:3] in ('sz_', 'el_'):
+            out.setdefault(p[3][3:], {})[p[3][:2]] = int(p[1], 16)
+    return {n: (v['sz'], v['el']) for n, v in out.items() if 'sz' in v and 'el' in v}
+
+
+def layout(typ, headers, cache, depth=0):
+    """{offset: [(path, type)]}: the struct's fields, its nested structs'
+    fields under dotted paths, and its arrays' elements as path[k]."""
+    if typ in cache:
+        return cache[typ]
+    cache[typ] = {}
+    if typ not in headers or depth > 3:
+        return cache[typ]
+    try:
+        fields = struct_fields(headers[typ], typ)
+        by_off = field_offsets(headers[typ], typ, fields)
+    except SystemExit:
+        return cache[typ]
+    arr = sizes(headers[typ], typ, [n for n, t, a in fields if a])
+    out = {}
+    for off, (n, t, a) in by_off.items():
+        t = re.sub(r'^struct ', '', norm(t))
+        if a:
+            if n not in arr:
+                continue
+            total, el = arr[n]
+            for k in range(total // el):
+                out.setdefault(off + k * el, []).append(('%s[%d]' % (n, k), t))
+                if not t.endswith('*') and t in headers:
+                    for so, subs in layout(t, headers, cache, depth + 1).items():
+                        for sp, st in subs:
+                            out.setdefault(off + k * el + so, []).append(('%s[%d].%s' % (n, k, sp), st))
+            continue
+        out.setdefault(off, []).append((n, t))
+        if not t.endswith('*') and t in headers:
+            for so, subs in layout(t, headers, cache, depth + 1).items():
+                for sp, st in subs:
+                    out.setdefault(off + so, []).append(('%s.%s' % (n, sp), st))
+    cache[typ] = out
+    return out
+
+
 def replacement(name, by_off, off, t, write):
     """(text or None, kind, field) for an access of type `t` at `off`.
 
     SAME: the field's own type. SIGN: a same-size integer (a load keeps a
     cast, a store needs none). PTR: a pointer access of a void * field.
     VEC: an f32 access of a Vec field's component. DIFF: anything else,
-    left alone."""
-    f = by_off.get(off)
-    if f and not f[2]:
-        ft = re.sub(r'^struct ', '', norm(f[1]))
+    left alone. With several fields at one offset (a struct and its first
+    member), the closest match wins."""
+    cands = by_off.get(off, [])
+    for path, ft in cands:
         if ft == t:
-            return '%s->%s' % (name, f[0]), 'SAME', f
+            return '%s->%s' % (name, path), 'SAME', (path, ft)
+    for path, ft in cands:
         if ft in INTS and t in INTS and INTS[ft] == INTS[t]:
-            return ('%s->%s' % (name, f[0]) if write else '(%s) %s->%s' % (t, name, f[0])), 'SIGN', f
+            return ('%s->%s' % (name, path) if write else '(%s) %s->%s' % (t, name, path)), 'SIGN', (path, ft)
+    for path, ft in cands:
         # a void * on either side converts implicitly (and a void * result
         # used in arithmetic fails to compile rather than miscompiling)
-        if ft.endswith('*') and t.endswith('*') and 'void *' in (ft, t):
-            return '%s->%s' % (name, f[0]), 'PTR', f
-        if ft == 'Vec' and t == 'f32':
-            return '%s->%s.x' % (name, f[0]), 'VEC', f
-        return None, 'DIFF', f
-    for k in (4, 8):
-        g = by_off.get(off - k)
-        if g and not g[2] and norm(g[1]) == 'Vec' and t == 'f32':
-            return '%s->%s.%s' % (name, g[0], 'y' if k == 4 else 'z'), 'VEC', g
+        if ft.endswith('*') and t.endswith('*') and (ft == 'void *' or (t == 'void *' and not write)):
+            return '%s->%s' % (name, path), 'PTR', (path, ft)
+    for k, comp in ((0, 'x'), (4, 'y'), (8, 'z')):
+        if t != 'f32':
+            break
+        for path, ft in by_off.get(off - k, []):
+            if ft == 'Vec':
+                return '%s->%s.%s' % (name, path, comp), 'VEC', (path, ft)
+    if cands:
+        return None, 'DIFF', cands[0]
     return None, None, None
 
 
 def main():
     apply = '--apply' in sys.argv
-    files = [a for a in sys.argv[1:] if a != '--apply'] or glob.glob('src/game/**/*.c', recursive=True)
+    files = [a for a in sys.argv[1:] if not a.startswith('--')] or glob.glob('src/game/**/*.c', recursive=True)
     headers = struct_headers()
     cache = {}
     total = {'SAME': 0, 'SIGN': 0, 'PTR': 0, 'VEC': 0, 'DIFF': 0}
+    unnamed = {}
     for p in files:
         raw = open(p, 'rb').read().decode('latin-1')
         crlf = '\r\n' in raw
@@ -144,7 +211,10 @@ def main():
             # `u8 *a = (u8 *) b;` with b a typed local, parameter or global:
             # accesses through `a` are accesses of b's fields
             for a, b in re.findall(r'\bu8 \*(\w+) = \(u8 \*\) (\w+);', body):
-                if counts.get(a) != 1 or re.search(r'(?<![\w*])%s = ' % re.escape(a), body.replace('u8 *%s = ' % a, '')):
+                # the view must stay put: any assignment, += or ++ moves it
+                rest = body.replace('u8 *%s = ' % a, '')
+                ea = re.escape(a)
+                if counts.get(a) != 1 or re.search(r'(?<![\w*])%s\s*([-+*/|&^]?=(?!=)|\+\+|--)|(\+\+|--)%s\b' % (ea, ea), rest):
                     continue
                 btype = next((t for t, n in typed if n == b), None)
                 if btype:
@@ -162,12 +232,7 @@ def main():
                 if typ not in headers or name in seen:
                     continue
                 seen.add(name)
-                if typ not in cache:
-                    try:
-                        cache[typ] = field_offsets(headers[typ], typ, struct_fields(headers[typ], typ))
-                    except SystemExit:
-                        cache[typ] = {}
-                by_off = cache[typ]
+                by_off = layout(typ, headers, cache)
                 body_start = s.index(body, start)
                 glob_src = None
                 if isinstance(name, tuple):
@@ -180,6 +245,7 @@ def main():
                     write = re.match(r'\s*([-+*/|&^]?=(?!=)|\+\+|--)', body[m.end():]) is not None
                     new, kind, f = replacement(name, by_off, off, t, write)
                     if not f:
+                        unnamed[(typ, off, t)] = unnamed.get((typ, off, t), 0) + 1
                         continue
                     total[kind] += 1
                     line = s.count('\n', 0, body_start + m.start()) + 1
@@ -195,6 +261,10 @@ def main():
             for a, b, r in sorted(edits, reverse=True):
                 s = s[:a] + r + s[b:]
             open(p, 'wb').write((s.replace('\n', '\r\n') if crlf else s).encode('latin-1'))
+    if '--unnamed' in sys.argv:
+        print('accesses at offsets no field starts at (struct, offset, type: count):')
+        for (typ, off, t), n in sorted(unnamed.items(), key=lambda x: -x[1])[:60]:
+            print('  %s +0x%X %s: %d' % (typ, off, t, n))
     print(total)
 
 

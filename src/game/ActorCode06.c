@@ -2268,7 +2268,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             break;
         case 1:
             temp_r31 = (u8 *) g_levelData->player;
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
             if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
                 if (FindNearestNodeAndStoreResult(g_scene->field0x1C, temp_r31 + 0x38, &sp14) != 0) {
@@ -2309,7 +2309,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 M2C_FIELD(temp_r4_2, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_2, s32 *, 0x10) | 0x40);
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x12);
             } else {
-                M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
+                M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
                 if (temp_cr0_eq != 0) {
                     var_r0 = 0;
                 } else if (actor == NULL) {
@@ -2351,7 +2351,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             TickActorCode06TryGrabPlayerState6(scene, actor, (ActorCode6Body *) temp_r30);
             break;
         case 4:
-            temp_f0_3 = M2C_FIELD(scene, f32 *, 4) * M2C_FIELD(temp_r30, f32 *, 0x60);
+            temp_f0_3 = scene->frameDt * M2C_FIELD(temp_r30, f32 *, 0x60);
             temp_r31_3 = (u8 *) g_levelData->player;
             sp10 = temp_f0_3;
             temp_f1_2 = M2C_FIELD(temp_r30, f32 *, 0x44);
@@ -2430,7 +2430,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
             } else {
-                M2C_FIELD(temp_r30, f32 *, 0x40) = (f32) -((0.4f * M2C_FIELD(scene, f32 *, 4)) - M2C_FIELD(temp_r30, f32 *, 0x40));
+                M2C_FIELD(temp_r30, f32 *, 0x40) = (f32) -((0.4f * scene->frameDt) - M2C_FIELD(temp_r30, f32 *, 0x40));
                 M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->pos.y) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * CosPoly(PI_F * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))))))));
                 if (M2C_FIELD(temp_r30, f32 *, 0x40) <= 0.0f) {
                     M2C_FIELD(temp_r30, f32 *, 0x40) = 0.0f;
@@ -2479,7 +2479,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             break;
         case 8:
             temp_r31_6 = (u8 *) g_levelData->player;
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
             if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
                 temp_r5_3 = M2C_FIELD(M2C_FIELD(temp_r31_6, void **, 0x74), void **, 0x110);
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 0.0f;
@@ -2539,21 +2539,21 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             }
             break;
         case 16:
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
             if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 2.0f) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x11U;
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xE);
             }
             break;
         case 17:
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
             if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 1.0f) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x12U;
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xF);
             }
             break;
         case 18:
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - scene->frameDt);
             if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 0.0f) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x13U;
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x10);

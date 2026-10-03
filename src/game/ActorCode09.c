@@ -161,12 +161,12 @@ void DrawActorCode0FCurveStrip(Actor *node, void *item) {
             GXColor4u8(color.r, color.g, color.b, color.a);
             GXTexCoord2f32(1.0f, v);
             v += stepV;
-            in[0] = *(f32 *) ((u8 *) body + 0x20) - 0.5f;
+            in[0] = body->curve[0] - 0.5f;
             in[1] = 0.0f;
-            in[2] = *(f32 *) ((u8 *) body + 0x60);
-            in[3] = 0.5f + *(f32 *) ((u8 *) body + 0x20);
+            in[2] = body->curveRate[0];
+            in[3] = 0.5f + body->curve[0];
             in[4] = 0.0f;
-            in[5] = *(f32 *) ((u8 *) body + 0x60);
+            in[5] = body->curveRate[0];
             body = (ActorCode0FBody *) ((u8 *) body + 4);
         }
     }

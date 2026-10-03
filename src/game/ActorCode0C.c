@@ -390,7 +390,7 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
         }
         case 3: {
             void *rec = M2C_FIELD(st, void **, 8);
-            f32 dt = M2C_FIELD(arg0, f32 *, 4);
+            f32 dt = arg0->frameDt;
             void *actor = g_levelData->player;
             register f32 dist;
 
@@ -728,7 +728,7 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
         case 15: {
             void *rec = M2C_FIELD(st, void **, 8);
             s32 *flags = M2C_FIELD(rec, s32 **, 0x74);
-            f32 dt = M2C_FIELD(arg0, f32 *, 4);
+            f32 dt = arg0->frameDt;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
@@ -775,7 +775,7 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
         }
     }
 
-    AdvanceAnimTimerAndEvaluate(M2C_FIELD(st, void **, 8), M2C_FIELD(arg0, f32 *, 4));
+    AdvanceAnimTimerAndEvaluate(M2C_FIELD(st, void **, 8), arg0->frameDt);
     M2C_FIELD(st, u8 *, 3) = 0U;
     if ((u8) M2C_FIELD(st, u8 *, 5) != 0) {
         M2C_FIELD(M2C_FIELD(g_levelData->player, void **, 0x74), s8 *, 0x7A) = 8;

@@ -486,7 +486,7 @@ s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHead
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
     PoseActorSkeleton(b, FALSE);
 
-    count = *(u16 *) (e + 2);
+    count = entry->recordCount;
     rec = (void **) (e + 4);
 
     for (i = 0; i < count; i++, rec++) {
@@ -724,7 +724,7 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
     PoseActorSkeleton(b, FALSE);
 
-    for (i = 0; i < *(u16 *) (e + 2); i++) {
+    for (i = 0; i < entry->recordCount; i++) {
         u8 *record = ((u8 **) (e + 4))[i];
 
         if (*(u8 *) (record + 0xc) & 1) {

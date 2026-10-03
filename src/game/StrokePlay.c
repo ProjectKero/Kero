@@ -617,9 +617,9 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
             ScaleAddVec((Vec *) obj, &delta, 4.0f, &target->pos);
-            *(f32 *) ((u8 *) obj + 4) = *(f32 *) ((u8 *) obj + 4) + 1.0f;
+            obj->camera.eye.y = obj->camera.eye.y + 1.0f;
             SetupVec3AddPairedSingle(obj, target, 0.0f, 0.5f, 0.0f);
-            *(u8 *) ((u8 *) obj + 0x2F0) = 4;
+            obj->status = 4;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
         }
 
@@ -1146,9 +1146,9 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         s32 kind;
 
         level->swingStartPos = anim->pos;
-        *(Vec *) (ctx + 0x78C) = anim->rot[0];
-        *(Vec *) (ctx + 0x798) = anim->rot[1];
-        *(Vec *) (ctx + 0x7A4) = anim->rot[2];
+        level->swingStartRot[0] = anim->rot[0];
+        level->swingStartRot[1] = anim->rot[1];
+        level->swingStartRot[2] = anim->rot[2];
         ((u16 *) anim->extraData)[0x114 / 2] = 0;
         SetupVec3AddPairedSingle(actor, anim, 0.0f, 1.0f, 0.0f);
         actor->status = 4;
@@ -1170,7 +1170,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             if (level->pendingEvent == 8) {
                 threshold = 0.95f;
             }
-            if (*(f32 *) (ctx + 0x300) >= *(f32 *) (ctx + 0x304) && level->shotPower >= threshold) {
+            if (level->sweep.speed >= level->sweep.maxSpeed && level->shotPower >= threshold) {
                 level->shotPower = 1.0f;
                 lv->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
@@ -1425,8 +1425,8 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), (Vec *) (ctx + 0x324), 0);
         level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
 
-        if (*(void **) (ctx + 0x378) != NULL) {
-            FreeIndexedElementArray(*(void **) (ctx + 0x378));
+        if (level->sweep.path != NULL) {
+            FreeIndexedElementArray(level->sweep.path);
             *(void **) (ctx + 0x378) = NULL;
         }
 
@@ -1545,7 +1545,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         SetupVec3AddPairedSingle(view, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
         OrbitSceneViewCamera(view, (Vec *) (ctx + 0x324), 0);
         CopySceneSlotView(scene, 2, 0);
-        if (*(void **) (ctx + 0x378) == NULL) {
+        if (level->sweep.path == NULL) {
             *(void **) (ctx + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
@@ -1933,9 +1933,9 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 Actor *frog = lv->playerStates[lv->activePlayer].frog;
 
                 frog->pos = level->swingStartPos;
-                frog->rot[0] = *(Vec *) (ctx + 0x78C);
-                frog->rot[1] = *(Vec *) (ctx + 0x798);
-                frog->rot[2] = *(Vec *) (ctx + 0x7A4);
+                frog->rot[0] = level->swingStartRot[0];
+                frog->rot[1] = level->swingStartRot[1];
+                frog->rot[2] = level->swingStartRot[2];
                 TurnPlayerTowardTarget(ctx, lv->activePlayer);
             }
 
@@ -2080,35 +2080,35 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             NormalizeVec3(ctx + 0x324);
             ScaleVec((Vec *) (ctx + 0x330), (Vec *) (ctx + 0x2E8), 0.5f * level->field2F4);
 
-            *(f32 *) (ctx + 0x310) = *(f32 *) ((u8 *) anim->extraData + 0x18);
-            *(f32 *) (ctx + 0x30C) = -0.7853982f;
-            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x300) * g_throwSpeedScales[rec->preset.unk27];
+            level->sweep.gravityScale = *(f32 *) ((u8 *) anim->extraData + 0x18);
+            level->sweep.angle = -0.7853982f;
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed = level->sweep.speed * g_throwSpeedScales[rec->preset.unk27];
             if (level->pendingEvent == 0xC) {
-                *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x300) * 1.3f;
+                level->sweep.speed = level->sweep.speed * 1.3f;
             }
-            *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
+            level->sweep.maxSpeed = level->sweep.speed;
 
             switch (g_strokePlayThrowKind) {
             case 1:
-                *(f32 *) (ctx + 0x300) = 5.358029f;
+                level->sweep.speed = 5.358029f;
                 break;
             case 2:
-                *(f32 *) (ctx + 0x300) = 4.0f;
+                level->sweep.speed = 4.0f;
                 break;
             case 9:
-                *(f32 *) (ctx + 0x300) = 5.324727f;
+                level->sweep.speed = 5.324727f;
                 break;
             case 19:
-                *(f32 *) (ctx + 0x300) = 4.56843f;
+                level->sweep.speed = 4.56843f;
                 break;
             case 20:
-                *(f32 *) (ctx + 0x300) = 4.495688f;
+                level->sweep.speed = 4.495688f;
                 break;
             }
 
             *(f32 *) (ctx + 0x388) = 0.0f;
-            *(f32 *) (ctx + 0x314) = rec->preset.params[3];
+            level->sweep.unk14 = rec->preset.params[3];
             {
                 f32 dist;
                 Vec delta;
@@ -2126,31 +2126,31 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 for (;;) {
                     s32 done = 1;
 
-                    if (CalcProjectileRange(*(f32 *) (ctx + 0x300), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310)) > dist) {
+                    if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
                         f32 sinV;
                         f32 cosV;
                         f32 dz;
                         f32 gate;
 
                         dz = level->aimTarget.y - level->aimFrom.y;
-                        SinCosPoly(&sinV, &cosV, -*(f32 *) (ctx + 0x30C));
+                        SinCosPoly(&sinV, &cosV, -level->sweep.angle);
                         gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
                         if (gate > 0.0f) {
-                            f32 quotient = (9.81f * *(f32 *) (ctx + 0x310)) / gate;
+                            f32 quotient = (9.81f * level->sweep.gravityScale) / gate;
 
-                            *(f32 *) (ctx + 0x300) = dist * FastSqrt(quotient);
+                            level->sweep.speed = dist * FastSqrt(quotient);
                             if (!(lv->flags & 1)) {
-                                if (*(f32 *) (ctx + 0x300) > *(f32 *) (ctx + 0x304)) {
-                                    *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x304);
-                                } else if (*(f32 *) (ctx + 0x30C) < -1.4835298f) {
+                                if (level->sweep.speed > level->sweep.maxSpeed) {
+                                    level->sweep.speed = level->sweep.maxSpeed;
+                                } else if (level->sweep.angle < -1.4835298f) {
                                     u16 hitStep;
 
-                                    if (*(void **) (ctx + 0x378) == NULL) {
+                                    if (level->sweep.path == NULL) {
                                         *(void **) (ctx + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                     }
-                                    if (FindProjectileGroundHits((MotionSweep *) (ctx + 0x300), teePos, &hitStep) > 0 && hitStep < *(s16 *) (ctx + 0x37C)) {
+                                    if (FindProjectileGroundHits((MotionSweep *) (ctx + 0x300), teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
                                         done = 0;
-                                        *(f32 *) (ctx + 0x30C) = *(f32 *) (ctx + 0x30C) - 0.17453294f;
+                                        level->sweep.angle = level->sweep.angle - 0.17453294f;
                                     }
                                 }
                             }
@@ -2162,8 +2162,8 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
 
-            if (*(void **) (ctx + 0x378) != NULL) {
-                FreeIndexedElementArray(*(void **) (ctx + 0x378));
+            if (level->sweep.path != NULL) {
+                FreeIndexedElementArray(level->sweep.path);
                 *(void **) (ctx + 0x378) = NULL;
             }
             *(s32 *) (ctx + 0x294) = 0;
@@ -2326,16 +2326,16 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         if (i > 0) {
             g_padStatus = UpdatePadSystem(0);
         }
-        *(PadSlot **) (ctx + 0x2BC) = g_padStatus;
-        *(PadSlot **) (ctx + 0x2C0) = UpdatePadSystem(1);
+        level->pads[0] = g_padStatus;
+        level->pads[1] = UpdatePadSystem(1);
         AccumulateLevelTickAndCStickDelta(0, 1, ctx);
         fn_8006E1CC(0, 1, ctx);
-        Nop_8000B67C(*(PadSlot **) (ctx + 0x2BC));
-        Nop_8000B67C(*(PadSlot **) (ctx + 0x2C0));
-        *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
-        *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
-        Nop_8000B67C(*(PadSlot **) (ctx + 0x2C4));
-        Nop_8000B67C(*(PadSlot **) (ctx + 0x2C8));
+        Nop_8000B67C(level->pads[0]);
+        Nop_8000B67C(level->pads[1]);
+        level->pads[2] = UpdatePadSystem(2);
+        level->pads[3] = UpdatePadSystem(3);
+        Nop_8000B67C(level->pads[2]);
+        Nop_8000B67C(level->pads[3]);
 
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
         activePad = (activeSlot == -1) ? NULL : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
@@ -2390,10 +2390,10 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 }
             }
 
-            Nop_8000B678(*(PadSlot **) (ctx + 0x2BC));
-            Nop_8000B678(*(PadSlot **) (ctx + 0x2C0));
-            Nop_8000B678(*(PadSlot **) (ctx + 0x2C4));
-            Nop_8000B678(*(PadSlot **) (ctx + 0x2C8));
+            Nop_8000B678(level->pads[0]);
+            Nop_8000B678(level->pads[1]);
+            Nop_8000B678(level->pads[2]);
+            Nop_8000B678(level->pads[3]);
 
             if (g_useEventTick == 0) {
                 TickChampionSceneFrame(g_scene, 0.033333335f);
@@ -2403,7 +2403,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
             TickChannelApproachValues(ctx + 0x808, 0.033333335f);
             {
-                s32 trg0 = (*(PadSlot **) (ctx + 0x2BC))->trg;
+                s32 trg0 = (level->pads[0])->trg;
                 UpdateActiveWidgetRecords(trg0, 0.033333335f);
                 UpdateActivePadTriggerPopupRecords(trg0, 0.033333335f);
             }
@@ -2464,41 +2464,41 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
 
         if (level->flags & 3) {
-            t = *(f32 *) (ctx + 0x450);
+            t = level->fadeTime;
             if (t < 1.0f) {
                 t = t + 0.033333335f;
                 if (t > 1.0f) {
                     t = 1.0f;
                 }
-                *(f32 *) (ctx + 0x450) = t;
+                level->fadeTime = t;
             }
 
             if (level->flags & 2) {
-                *(f32 *) (ctx + 0x440) = 1.0f;
-                *(f32 *) (ctx + 0x444) = 0.0f;
-                *(f32 *) (ctx + 0x448) = 0.0f;
-                *(f32 *) (ctx + 0x44C) = 1.0f;
+                level->fadeColor[0] = 1.0f;
+                level->fadeColor[1] = 0.0f;
+                level->fadeColor[2] = 0.0f;
+                level->fadeColor[3] = 1.0f;
             } else {
-                *(f32 *) (ctx + 0x440) = 0.0f;
-                *(f32 *) (ctx + 0x444) = 1.0f;
-                *(f32 *) (ctx + 0x448) = 0.0f;
-                *(f32 *) (ctx + 0x44C) = 1.0f;
+                level->fadeColor[0] = 0.0f;
+                level->fadeColor[1] = 1.0f;
+                level->fadeColor[2] = 0.0f;
+                level->fadeColor[3] = 1.0f;
             }
         } else {
-            t = *(f32 *) (ctx + 0x450);
+            t = level->fadeTime;
             if (t > 0.0f) {
                 t = t - 0.033333335f;
                 if (t < 0.0f) {
                     t = 0.0f;
                 }
-                *(f32 *) (ctx + 0x450) = t;
+                level->fadeTime = t;
             }
         }
 
         {
             s32 packed;
 
-            if (*(f32 *) (ctx + 0x450) > 0.0f) {
+            if (level->fadeTime > 0.0f) {
                 f32 in4[4];
                 f32 out4[4];
 

@@ -5,6 +5,7 @@
 #include "game/CharacterStats.h"
 #include "game/LevelTransitionParams.h"
 #include "game/Actor.h"
+#include "game/MotionSweep.h"
 
 /* Per-slot function-pointer types for g_gameStates' entries - one per
  * dispatch slot, each matching the real per-slot calling convention
@@ -1198,12 +1199,21 @@ typedef struct LevelData {
     Vec aimTarget;              /* 0x2DC: where the aim looks; the player is turned to face it */
     u8 pad2E8[0x2F4 - 0x2E8];
     f32 field2F4;               /* 0x2F4 */
-    u8 pad2F8[0x318 - 0x2F8];
-    Vec aimFrom;                /* 0x318: the point the aim line starts from */
-    Vec aimDir;                 /* 0x324: the flat unit direction from aimFrom to aimPoint */
-    u8 pad330[0x36C - 0x330];
-    Vec aimPoint;               /* 0x36C: where the aim was last pointed */
-    u8 pad378[0x468 - 0x378];
+    u8 pad2F8[0x300 - 0x2F8];
+    union {
+        MotionSweep sweep;      /* 0x300: the throw's arc (retail copies all 0x160 bytes) */
+        struct {
+            u8 pad300[0x318 - 0x300];
+            Vec aimFrom;        /* 0x318: sweep.origin, the point the aim line starts from */
+            Vec aimDir;         /* 0x324: sweep.anchor, the flat unit direction from aimFrom to aimPoint */
+            u8 pad330[0x36C - 0x330];
+            Vec aimPoint;       /* 0x36C: where the aim was last pointed */
+            u8 pad378[0x440 - 0x378];
+            f32 fadeColor[4];   /* 0x440: the level-end fade (LerpScreenFadeOverlay), over the sweep's last contacts */
+            f32 fadeTime;       /* 0x450 */
+        };
+    };
+    u8 pad460[0x468 - 0x460];
     f32 shotPower;              /* 0x468: the power meter, 0 to 1 */
     u8 pad46C[0x704 - 0x46C];
     struct WidgetRecord *messageWidget; /* 0x704 */

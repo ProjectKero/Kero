@@ -1851,12 +1851,12 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
 
-    if (*(u32 *) (obj + 0) & 0x80) {
+    if (arg1->flags & 0x80) {
         s32 slot = (s32) AllocSnapshotRingSlot();
 
         if (slot != 0) {
             RestoreActorSnapshot((ActorSnapshot *) slot, (Actor *) arg0, (RenderSlotExtraData *) arg1);
-            *(u32 *) (obj + 0) |= 0x80;
+            arg1->flags |= 0x80;
         } else {
             RestoreActorSnapshot((ActorSnapshot *) ((u8 *) g_levelData + 0x7C0), (Actor *) arg0, (RenderSlotExtraData *) arg1);
         }
@@ -1871,14 +1871,14 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         return;
     }
 
-    *(Vec *) (obj + 0xec) = arg0->pos;
-    *(u32 *) (obj + 0) &= ~0x2000;
+    arg1->unkEC = arg0->pos;
+    arg1->flags &= ~0x2000;
 
-    switch (*(u8 *) (obj + 0x7a)) {
+    switch (arg1->pose) {
     case 0:
     case 4:
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
-        RefineActorGroundY(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
+        RefineActorGroundY(arg0, arg1, (f32 *) (self + 0x38), arg1->rootPos.z);
         if (g_levelData->flags & 0x400) {
             g_levelData->flags &= ~0x400;
         }
@@ -1993,7 +1993,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
     case 1:
         *(u16 *) (obj + 0x7e) = 0;
-        RefineActorGroundY(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
+        RefineActorGroundY(arg0, arg1, (f32 *) (self + 0x38), arg1->rootPos.z);
         break;
 
     case 2:
@@ -2006,7 +2006,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
         if (cursor >= *(u32 *) (obj + 0x2c)) {
             arg0->pos = *(Vec *) (obj + 0x20);
-            *(u8 *) (obj + 0x7a) = 8;
+            arg1->pose = 8;
             break;
         }
 
@@ -2062,14 +2062,14 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-        wB = *(f32 *) (obj + 0xa8);
-        wA = *(f32 *) (obj + 0xa4);
+        wB = arg1->rootDelta.z;
+        wA = arg1->rootDelta.y;
 
         ScaleAddVec(&moved, (Vec *) (self + 0x50), wB, (Vec *) (self + 0x38));
         ScaleAddVec(&moved, (Vec *) (self + 0x5c), wA, &moved);
         arg0->pos = moved;
 
-        if (*(u32 *) (obj + 0) & 0x80000000U) {
+        if (arg1->flags & 0x80000000U) {
             FireActorMovementEvent(arg0, *(u8 *) (obj + 0x7b));
         }
 
@@ -2086,7 +2086,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             vecB[1] = *(f32 *) (st + 0x20);
             vecB[2] = *(f32 *) (st + 0x24);
 
-            if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
+            if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), arg1->modelScale) != 0) {
                 u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
                 switch (kind) {
@@ -2109,7 +2109,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             }
 
             if (hitNode != NULL) {
-                u8 state = *(u8 *) (obj + 0x7a);
+                u8 state = arg1->pose;
                 s32 skip = 0;
 
                 if (state == 8 || state == 7) {
@@ -2129,7 +2129,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         vecC[0] = *(f32 *) (st2 + 0x1c);
                         vecC[1] = *(f32 *) (st2 + 0x20);
                         vecC[2] = *(f32 *) (st2 + 0x24);
-                        if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, (Vec *) (st2 + 0x28), (Vec *) (st2 + 0x1c), *(f32 *) (obj + 0x80)) != 0) {
+                        if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, (Vec *) (st2 + 0x28), (Vec *) (st2 + 0x1c), arg1->modelScale) != 0) {
                             SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x1c), (Vec *) (obj + 0x104));
                         }
                     }
@@ -2141,14 +2141,14 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     }
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        u8 state = *(u8 *) (obj + 0x7a);
+        u8 state = arg1->pose;
         if (state == 0x11 || state == 0x13 || state == 0x18 || state == 0x1E) {
-            f32 accum = *(f32 *) (obj + 0x11c) + farg0;
+            f32 accum = arg1->stateTime + farg0;
 
             f32 whole;
 
             SplitFloatToFloat(&whole, accum);
-            if (whole > *(f32 *) (obj + 0x11c)) {
+            if (whole > arg1->stateTime) {
                 s32 idx;
 
                 if (state == 0x18) {
@@ -2160,11 +2160,11 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 }
                 StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
             }
-            *(f32 *) (obj + 0x11c) = accum;
+            arg1->stateTime = accum;
         }
     }
 
-    if ((u8) *(u8 *) (obj + 0x7a) >= 7U) {
+    if ((u8) arg1->pose >= 7U) {
         Vec delta;
         f32 dist;
 
@@ -2173,7 +2173,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
         if (dist > lbl_8029CB08) {
             AddPlayerSlotFloatDelta(0, dist);
-            if ((u8) *(u8 *) (obj + 0x7a) == 0x13) {
+            if ((u8) arg1->pose == 0x13) {
                 AddPlayerSlotFloatDelta(1, dist);
             }
         }
@@ -2194,7 +2194,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             diff = *(u8 *) ((u8 *) g_levelData + 0x85F0);
             switch (diff) {
             case 0x14: {
-                u8 state = *(u8 *) (obj + 0x7a);
+                u8 state = arg1->pose;
                 if (state != 8 && state != 7 && arg0->pos.y < lbl_8029CB24) {
                     IncrementStickyErrorCounter();
                 }
@@ -2203,7 +2203,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             case 0x15:
             case 0x16:
             case 0x17: {
-                u8 state = *(u8 *) (obj + 0x7a);
+                u8 state = arg1->pose;
                 if (state != 8 && state != 7 && arg0->pos.y < lbl_8029CB28) {
                     IncrementStickyErrorCounter();
                 }
@@ -2237,10 +2237,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         }
     }
 
-    if (*(void **) (obj + 0x120) != NULL) {
-        u8 state = *(u8 *) (obj + 0x7a);
+    if (arg1->sfxEmitter != NULL) {
+        u8 state = arg1->pose;
         if (state != 0x19 && state != 0x18) {
-            ReleasePoolNode(arg0->poolBackLink, *(void **) (obj + 0x120));
+            ReleasePoolNode(arg0->poolBackLink, arg1->sfxEmitter);
             *(void **) (obj + 0x120) = NULL;
         }
     }
@@ -3215,7 +3215,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             SetupVec3AddPairedSingle(fx, arg0, lbl_8029CAD4, lbl_8029CAD8, lbl_8029CAD4);
             SetVec3(&fx->camera.eye.x, delta.x, lbl_8029CADC + delta.y, delta.z);
             SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, (Vec *) (self + 0x38), &g_unitAxes[1]);
-            *(u8 *) ((u8 *) fx + 0x2f0) = 4;
+            fx->status = 4;
         }
     }
 

@@ -976,7 +976,7 @@ void OpReadSoundEngineField(ActorEventRecord *record, void *stack) {
         record->result = slot->progress;
         break;
     case 1:
-        record->result = snd[0x3B] + (snd[0x3C] << 8) + (snd[0x3D] << 16);
+        record->result = slot->clearedCourses[0] + (slot->clearedCourses[1] << 8) + (slot->clearedCourses[2] << 16);
         break;
     case 2:
         record->result = slot->worldMask;
@@ -5594,11 +5594,11 @@ void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
         dest->result = 3;
         return;
     }
-    if (state[7] == key) {
+    if (slot->companionPresets[0] == key) {
         dest->result = 3;
         return;
     }
-    if (state[8] == key) {
+    if (slot->companionPresets[1] == key) {
         dest->result = 3;
         return;
     }

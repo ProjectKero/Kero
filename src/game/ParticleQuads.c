@@ -300,7 +300,7 @@ void fn_80055B60(void *table, s32 index, Actor *actor) {
     f32 zero;
 
     if (pool != NULL && (shape->flags & 1)) {
-        count = *(u16 *) ((u8 *) shape + 0x20);
+        count = shape->faceMesh.vertexCount;
         p = pool->particles;
         point = (Vec *) ((u8 *) shape + 0x30);
         if (count > pool->count) {

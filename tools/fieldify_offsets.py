@@ -45,7 +45,9 @@ def struct_fields(header, struct):
     fields = []
     for fm in re.finditer(r'^\s*([A-Za-z_][\w ]*?[\w\*])\s*(\**)\s*(\w+)\s*(\[[^\]]*\])?\s*;', body, re.M):
         typ = re.sub(r'\s+', ' ', (fm.group(1) + ' ' + fm.group(2)).replace('*', ' *')).strip()
-        if not fm.group(3).startswith('pad'):
+        # padding (pad10, pad_a8, padEnd), not real fields named pad...
+        # (pads, padSlotIndex)
+        if not re.match(r'pad(_|[0-9A-F]|End$|$)', fm.group(3)):
             fields.append((fm.group(3), typ, bool(fm.group(4))))
     return fields
 
@@ -56,7 +58,7 @@ def field_offsets(header, struct, fields):
     d = tempfile.mkdtemp()
     c, o = os.path.join(d, 'offs.c'), os.path.join(d, 'offs.o')
     open(c, 'w').write(src)
-    r = subprocess.run([MWCC, '-nodefaults', '-nosyspath', '-proc', 'gekko', '-align', 'powerpc', '-enum', 'int', '-lang=c', '-i', 'include',
+    r = subprocess.run([MWCC, '-nodefaults', '-nosyspath', '-proc', 'gekko', '-fp', 'hardware', '-align', 'powerpc', '-enum', 'int', '-lang=c', '-i', 'include',
                         '-i', 'build/GKREB2/include', '-c', c, '-o', o], capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stdout + r.stderr)

@@ -506,7 +506,7 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
     f32 angleMul;
     void *level294;
 
-    speed = M2C_FIELD(arg0, f32 *, 4);
+    speed = arg0->frameDt;
     oldPhase1 = arg2->unkBC;
     decay = speed * oldPhase1;
     level294 = g_levelData->player;
@@ -535,9 +535,9 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
     arg2->unkC8 = 0.0f;
     arg2->state = 2;
     arg2->mode = 2;
-    M2C_FIELD(arg2, s16 *, 0x7E) = 0;
-    M2C_FIELD(arg2, s16 *, 0x8E) = 0;
-    M2C_FIELD(arg2, s16 *, 0x9E) = 0;
+    arg2->face.step = 0;
+    arg2->funnelB.step = 0;
+    arg2->funnelA.step = 0;
     arg2->dirX = (f32) arg2->unk54;
     arg2->dirZ = (f32) arg2->unk58;
     BindActorEventRecord(g_scene->eventRecords, arg2->param, arg1, (void *) 2);
