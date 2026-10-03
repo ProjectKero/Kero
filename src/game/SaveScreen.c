@@ -2452,7 +2452,7 @@ void ExitSaveScreenState(void) {
 /**
  * @note Address: 0x8009F668
  * @note Size: 0x2E8
- * @note Match: 98.92% (fuzzy)
+ * @note Match: 99.57% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
  * game/GameStates.c's own dispatch table. Allocates the state's own

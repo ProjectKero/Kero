@@ -1235,6 +1235,7 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
+ * @note Match: 98.17% (fuzzy)
  *
  * `lbl_8016E77C[1]`, attract mode's aim phase and the twin of stroke play's
  * SetupStrokePlayAimTurnState (game/SetupStrokePlayAimTurnState.c), without

@@ -758,7 +758,7 @@ void *SwapActivePlayerActor(s32 kind, void *newChannel) {
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
- * @note Match: 96.94% (fuzzy)
+ * @note Match: 97.69% (fuzzy)
  *
  * Points the active player's aim at `target`: the point is kept as
  * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,
@@ -2116,7 +2116,7 @@ s32 UpdateChampionCompletionPhase(void *arg0, PadSlot *pad, void *table, f32 dt)
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 90.66% (fuzzy)
+ * @note Match: 91.73% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 10 - Champion mode's real "round/course
  * results transition" state: a themed background-color fade-in followed
@@ -3730,7 +3730,7 @@ s32 UpdateChampionPowerPhase(void *ctx_, PadSlot *pad) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 94.86% (fuzzy)
+ * @note Match: 95.19% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active

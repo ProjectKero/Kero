@@ -38,6 +38,7 @@ void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
 /**
  * @note Address: 0x800AAFC0
  * @note Size: 0x258
+ * @note Match: 97.97% (fuzzy)
  *
  * Sends the primitive's `triangleCount` triangles: positions and normals
  * are indexed from `vertices` (0x14 bytes each) by one shared u16 per

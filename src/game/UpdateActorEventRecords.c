@@ -121,6 +121,7 @@ ActorEventInstruction g_actorEventLowOpcodeTable[56] = {
 /**
  * @note Address: 0x80134E70
  * @note Size: 0x204
+ * @note Match: 99.88% (fuzzy)
  *
  * The real dispatcher for both g_actorEventOpcodeTable tables (see
  * include/game/ActorEventRecord.h's mechanism writeup - this is the

@@ -336,7 +336,7 @@ void fn_80055B60(void *table, s32 index, Actor *actor) {
 /**
  * @note Address: 0x80055CF8
  * @note Size: 0x40
- * @note Match: 95.38% (fuzzy)
+ * @note Match: 97.81% (fuzzy)
  *
  * NonMatching: pure register-allocation tiebreak (retail's own r4/r5
  * role assignment swapped vs this) after matching retail's exact

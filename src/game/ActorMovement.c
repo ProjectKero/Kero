@@ -6764,7 +6764,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 91.26% (fuzzy)
+ * @note Match: 91.64% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -7923,7 +7923,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
 /**
  * @note Address: 0x80021A18
  * @note Size: 0x118
- * @note Match: 97.29% (fuzzy)
+ * @note Match: 99.71% (fuzzy)
  *
  * Sets up the walker sweep record at extraData+0x110 for a launch along
  * `dir`: clears its angle and +0x8C, stores the normalised direction in
@@ -8233,7 +8233,7 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
 /**
  * @note Address: 0x800224DC
  * @note Size: 0x23C
- * @note Match: 87.91% (fuzzy)
+ * @note Match: 90.70% (fuzzy)
  *
  * The movement-state cluster's shared "fire event `b` on `actor`"
  * dispatcher - reached from 70+ call sites project-wide. Shifts

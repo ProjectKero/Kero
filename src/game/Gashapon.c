@@ -392,7 +392,7 @@ void UpdateGashaponState(s32 arg) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 96.97% (fuzzy)
+ * @note Match: 97.04% (fuzzy)
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and

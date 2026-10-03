@@ -1851,6 +1851,7 @@ s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel) {
 /**
  * @note Address: 0x8009D3E4
  * @note Size: 0x368
+ * @note Match: 99.91% (fuzzy)
  *
  * Per-frame update of the save slot select state. Advances `pulsePhase` by
  * the elapsed time (wrapping at 12*pi), then runs one step per elapsed
