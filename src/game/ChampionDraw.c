@@ -1249,7 +1249,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
 
     BindBlendedUiTexture(*(s32 *) (ctx + 0x49C));
-    src = (FloatUvRect *) (widgetBase + 0x60 + 0x138);
+    src = &((FloatUvRect *) (widgetBase + 0x60))[13];
     rect = *src;
     rect.x0 = 188.0f;
     rect.y0 = 122.0f;
@@ -1429,7 +1429,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 66.51% (fuzzy)
+ * @note Match: 67.17% (fuzzy)
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
  * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`UpdateLevelStateAttractMode`
@@ -1974,7 +1974,7 @@ void DrawChampionOverlay(void *ctx) {
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x49C));
             FlushChannelState();
             if (1.0f == var_f31) {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60, 1.0f);
+                DrawFloatUvRectQuad((FloatUvRect *) (widgetBase + 0x60), 1.0f);
             } else {
                 rec1BC.y0 = M2C_FIELD(widgetBase, f32 *, 0x64);
                 temp_f3_5 = 100.0f * (1.0f - var_f31);
@@ -2088,7 +2088,7 @@ void DrawChampionOverlay(void *ctx) {
                     DrawFloatUvRectQuad(&rec174, temp_f3_8);
                 }
                 if (1.0f == var_f31) {
-                    DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x1B0, 1.0f);
+                    DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[18], 1.0f);
                 } else {
                     temp_r7_4 = (f32 *) (widgetBase + 0x60);
                     rec15C.y0 = M2C_FIELD(temp_r7_4, f32 *, 0x1B4);
@@ -2115,9 +2115,9 @@ void DrawChampionOverlay(void *ctx) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
         }
-        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x90, 1.0f);
-        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x120, 1.0f);
-        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x108, 1.0f);
+        DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[6], 1.0f);
+        DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[12], 1.0f);
+        DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[11], 1.0f);
         var_f1_2 = 0.05f + temp_r30->targetDistance;
         /* fcmpo + `cror eq,gt,eq` merges gt into eq -> real test is >= */
         if (var_f1_2 >= 1000.0f) {
@@ -2197,7 +2197,7 @@ block_45:
         recFC.uv.words[0] = temp_r4_12;
         recFC.uv.words[1] = (s16) recFC.uv.words[1] + (s16) temp_r9_4;
         DrawFloatUvRectQuad(&recFC, 1.0f);
-        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x168, 1.0f);
+        DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[15], 1.0f);
         temp_f1 = M2C_FIELD(ctx, f32 *, 0x2F4);
         if (temp_f1 < 0.1f) {
             sp8 = 0;
@@ -2315,21 +2315,21 @@ loop_62:
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
         FlushChannelState();
         if ((s16) g_gameStateIndex != 0x11) {
-            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x138, 1.0f);
+            DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[13], 1.0f);
             temp_r3_2 = temp_r30->field00;
             if ((s32) (temp_r3_2 + 1) < 8) {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r3_2 + 0x1B) * 0x18), 1.0f);
+                DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[temp_r3_2 + 27], 1.0f);
             } else {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x210, 1.0f);
+                DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[22], 1.0f);
             }
-            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x18, 1.0f);
+            DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[1], 1.0f);
             if ((u8) M2C_FIELD(ctx, u8 *, 0x85F1) == 1) {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x30, 1.0f);
+                DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[2], 1.0f);
             } else {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x48, 1.0f);
+                DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[3], 1.0f);
             }
             temp_r4_18 = g_currentSaveSlot->courseHole;
-            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r4_18 + 0x17) * 0x18), 1.0f);
+            DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[temp_r4_18 + 23], 1.0f);
         }
         if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > 0.0f)) {
             DrawPlayerColorRings(ctx, M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B), g_scene->elapsedTime, 1.1f, var_f31);
@@ -2386,7 +2386,7 @@ loop_62:
             FlushChannelState();
             temp_r0_6 = M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B);
             if (1.0f == var_f31) {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x570 + (temp_r0_6 * 0x18), 1.0f);
+                DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x570))[temp_r0_6], 1.0f);
             } else {
                 temp_r7_13 = widgetBase + 0x570 + (temp_r0_6 * 0x18);
                 temp_f3_23 = 100.0f * (1.0f - var_f31);
