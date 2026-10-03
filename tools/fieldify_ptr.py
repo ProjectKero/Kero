@@ -37,11 +37,18 @@ def struct_headers():
     return out
 
 
+# Functions whose scheduling the rewrite disturbs (both views of the
+# pointer stay live), measured; they keep their byte reads.
+SKIP = {'UpdateChampionResultsTransitionPhase', 'UpdateChampionSwingPhase',
+        'UpdateAttractModeTransitionPhase', 'ExitLevelState', 'ExitLevelStateStrokePlay',
+        'ExitLevelStateAttractMode'}
+
+
 def functions(s):
-    for m in re.finditer(r'\n[A-Za-z][^;{}\n]*\(([^;{}]*)\)\s*\{\n', s):
+    for m in re.finditer(r'\n[A-Za-z][^;{}\n]*?(\w+)\(([^;{}]*)\)\s*\{\n', s):
         e = s.find('\n}\n', m.end())
-        if e > 0:
-            yield m.start(), e, m.group(1), s[m.end():e]
+        if e > 0 and m.group(1) not in SKIP:
+            yield m.start(), e, m.group(2), s[m.end():e]
 
 
 def accesses(name, body):
