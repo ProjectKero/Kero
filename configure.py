@@ -898,7 +898,7 @@ config.libs = [
             Object(Matching, "game/BuildAndFlushActorChildren.c"),
             Object(Matching, "game/RenderSlotItems.c"),
             Object(NonMatching, "game/BlizzardMonster.c"),  # BlizzardMonster: fused from SetActorSubStateAnglesAt0x80.c, fn_80058320.c, SetPositionVelocityRotateCallbackField.c, RotatePositionVelocityByFixedAngle.c, ResetActorCounterByte0x1E_2.c, TickActorCode1C.c, UpdateWobbleSpring.c, TickActorCode1CIdle.c, ActorCounterByte0x1D_5.c, ActorCode1C.c (address-contiguous 0x80058300-0x80059F54). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
-            Object(Matching, "game/sweep_data/sweep_data_8016A868.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_8016B398.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/PicwickScreen.c"),  # PicwickScreen: fused from UpdatePicwickScreenFrame.c, PicwickMenuGrid.c, DrawPicwickScreenFrame.c, DrawPicwickScreenBackdrop.c, DrawPicwickItemsTab.c, DrawPicwickFrogsTab.c, DrawPicwickOptionsTab.c, DrawPicwickSelectionWindow.c, PicwickState.c (address-contiguous 0x8005B4A8-0x8005FBEC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/fn_8005FBEC.c"),
             Object(NonMatching, "game/ActorCode20.c"),

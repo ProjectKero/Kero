@@ -104,6 +104,197 @@ extern u8 lbl_8029C0C4;
  * many widgets' rate/threshold fields" idiom game/PicwickMenuGrid.c's own
  * top comment already documents for this exact state block. */
 
+/* The Picwick screen's layout tables (see game/PicwickScreenData.h). */
+u16 g_picwickGridPos[0x62] = {
+    0x0059, 0x00B4, 0x00BF, 0x00B4, 0x0125, 0x00B4, 0x018B, 0x00B4,
+    0x01F1, 0x00B4, 0x0059, 0x00DF, 0x00BF, 0x00DF, 0x0125, 0x00DF,
+    0x018B, 0x00DF, 0x01F1, 0x00DF, 0x0059, 0x010A, 0x00BF, 0x010A,
+    0x0125, 0x010A, 0x018B, 0x010A, 0x01F1, 0x010A, 0x0059, 0x0135,
+    0x00BF, 0x0135, 0x01F1, 0x0135, 0x011E, 0x0064, 0x015B, 0x0064,
+    0x0198, 0x0064, 0x01D5, 0x0064, 0x0212, 0x0064, 0x0095, 0x001E,
+    0x0159, 0x001E, 0x021D, 0x001E, 0x0053, 0x0061, 0x0090, 0x0061,
+    0x00CD, 0x0061, 0x0064, 0x00B7, 0x00CA, 0x00B7, 0x0130, 0x00B7,
+    0x0196, 0x00B7, 0x01FC, 0x00B7, 0x0064, 0x00F9, 0x00CA, 0x00F9,
+    0x0130, 0x00F9, 0x0196, 0x00F9, 0x01FC, 0x00F9, 0x0064, 0x0133,
+    0x00CA, 0x0133, 0x0130, 0x0133, 0x0196, 0x0133, 0x01FC, 0x0133,
+    0x0504, 0x0301, 0x0002, 0x0405, 0x0301, 0x0002, 0x0504, 0x0908,
+    0x0002, 0x0000,
+};
+
+TexturedRect g_picwickFrameRects[102] = {
+    {28, 79, 540, 167, 0, 0, 16384, 2816},
+    {28, 167, 100, 439, 0, 2816, 2304, 11520},
+    {0, 0, 7, 272, 2304, 2816, 2528, 11520},
+    {0, 0, 56, 48, 8192, 7680, 9984, 9216},
+    {0, 0, 56, 48, 2816, 3072, 4608, 4608},
+    {0, 0, 56, 48, 4608, 3072, 6400, 4608},
+    {0, 0, 56, 48, 6400, 3072, 8192, 4608},
+    {0, 0, 56, 48, 8192, 3072, 9984, 4608},
+    {0, 0, 56, 48, 9984, 3072, 11776, 4608},
+    {0, 0, 56, 48, 11776, 3072, 13568, 4608},
+    {0, 0, 56, 48, 13568, 3072, 15360, 4608},
+    {0, 0, 56, 48, 2816, 4608, 4608, 6144},
+    {0, 0, 56, 48, 4608, 4608, 6400, 6144},
+    {0, 0, 56, 48, 6400, 4608, 8192, 6144},
+    {0, 0, 56, 48, 8192, 4608, 9984, 6144},
+    {0, 0, 56, 48, 9984, 4608, 11776, 6144},
+    {0, 0, 56, 48, 0, 0, 1792, 1536},
+    {0, 0, 56, 48, 0, 0, 1792, 1536},
+    {0, 0, 56, 48, 8192, 7680, 9984, 9216},
+    {0, 0, 56, 48, 11776, 4608, 13568, 6144},
+    {0, 0, 56, 48, 13568, 4608, 15360, 6144},
+    {0, 0, 56, 48, 2816, 6144, 4608, 7680},
+    {0, 0, 56, 48, 4608, 6144, 6400, 7680},
+    {0, 0, 56, 48, 6400, 6144, 8192, 7680},
+    {0, 0, 56, 48, 8192, 6144, 9984, 7680},
+    {0, 0, 56, 48, 9984, 6144, 11776, 7680},
+    {0, 0, 56, 48, 11776, 6144, 13568, 7680},
+    {0, 0, 56, 48, 13568, 6144, 15360, 7680},
+    {0, 0, 56, 48, 2816, 7680, 4608, 9216},
+    {0, 0, 56, 48, 4608, 7680, 6400, 9216},
+    {0, 0, 56, 48, 6400, 7680, 8192, 9216},
+    {0, 0, 56, 48, 0, 0, 1792, 1536},
+    {0, 0, 56, 48, 0, 0, 1792, 1536},
+    {0, 0, 56, 48, 8192, 7680, 9984, 9216},
+    {0, 0, 56, 48, 9984, 7680, 11776, 9216},
+    {0, 0, 56, 48, 11776, 7680, 13568, 9216},
+    {0, 0, 56, 48, 13568, 7680, 15360, 9216},
+    {0, 0, 56, 48, 2816, 9216, 4608, 10752},
+    {0, 0, 56, 48, 4608, 9216, 6400, 10752},
+    {0, 0, 56, 48, 6400, 9216, 8192, 10752},
+    {0, 0, 56, 48, 8192, 9216, 9984, 10752},
+    {0, 0, 56, 48, 9984, 9216, 11776, 10752},
+    {0, 0, 56, 48, 11776, 9216, 13568, 10752},
+    {0, 0, 56, 48, 13568, 9216, 15360, 10752},
+    {0, 0, 56, 48, 0, 13568, 1792, 15104},
+    {0, 0, 56, 48, 1792, 13568, 3584, 15104},
+    {0, 0, 56, 48, 0, 0, 1792, 1536},
+    {0, 0, 56, 48, 0, 0, 1792, 1536},
+    {0, 0, 8, 32, 15872, 11520, 16128, 12544},
+    {0, 0, 16, 32, 15872, 12544, 16384, 13568},
+    {126, 189, 302, 221, 0, 11520, 5632, 12544},
+    {146, 220, 298, 252, 3072, 11776, 7936, 12800},
+    {126, 252, 302, 284, 0, 12544, 5632, 13568},
+    {146, 285, 298, 317, 7936, 11776, 12800, 12800},
+    {126, 318, 302, 350, 0, 15104, 5632, 16128},
+    {352, 189, 448, 221, 8704, 11520, 11776, 12544},
+    {461, 189, 557, 221, 5632, 12544, 8704, 13568},
+    {331, 224, 355, 248, 4352, 10752, 5120, 11520},
+    {378, 224, 402, 248, 4352, 10752, 5120, 11520},
+    {425, 224, 449, 248, 4352, 10752, 5120, 11520},
+    {472, 224, 496, 248, 4352, 10752, 5120, 11520},
+    {331, 255, 355, 279, 5120, 10752, 5888, 11520},
+    {378, 255, 402, 279, 5120, 10752, 5888, 11520},
+    {425, 255, 449, 279, 5120, 10752, 5888, 11520},
+    {472, 255, 496, 279, 5120, 10752, 5888, 11520},
+    {352, 285, 448, 317, 11776, 12544, 14848, 13568},
+    {461, 285, 557, 317, 12800, 15104, 15872, 16128},
+    {364, 318, 396, 350, 14848, 12544, 15872, 13568},
+    {435, 318, 467, 350, 6656, 15104, 7680, 16128},
+    {508, 318, 540, 350, 8704, 15104, 9728, 16128},
+    {0, 0, 80, 40, 0, 15104, 2560, 16384},
+    {0, 0, 80, 40, 2560, 15104, 5120, 16384},
+    {0, 0, 80, 40, 5120, 15104, 7680, 16384},
+    {352, 189, 448, 221, 5632, 11520, 8704, 12544},
+    {461, 189, 557, 221, 11776, 11520, 14848, 12544},
+    {331, 224, 355, 248, 2816, 10752, 3584, 11520},
+    {378, 224, 402, 248, 2816, 10752, 3584, 11520},
+    {425, 224, 449, 248, 2816, 10752, 3584, 11520},
+    {472, 224, 496, 248, 2816, 10752, 3584, 11520},
+    {331, 255, 355, 279, 3584, 10752, 4352, 11520},
+    {378, 255, 402, 279, 3584, 10752, 4352, 11520},
+    {425, 255, 449, 279, 3584, 10752, 4352, 11520},
+    {472, 255, 496, 279, 3584, 10752, 4352, 11520},
+    {352, 285, 448, 317, 8704, 12544, 11776, 13568},
+    {461, 285, 557, 317, 9728, 15104, 12800, 16128},
+    {364, 318, 396, 350, 14848, 11520, 15872, 12544},
+    {435, 318, 467, 350, 5632, 15104, 6656, 16128},
+    {508, 318, 540, 350, 7680, 15104, 8704, 16128},
+    {96, 366, 232, 414, 3584, 13568, 7936, 15104},
+    {284, 366, 428, 414, 7936, 13568, 12544, 15104},
+    {471, 365, 583, 413, 12544, 13568, 16128, 15104},
+    {0, 0, 32, 24, 15360, 6912, 16384, 7680},
+    {0, 0, 32, 24, 15360, 3840, 16384, 4608},
+    {0, 0, 32, 24, 15360, 6144, 16384, 6912},
+    {0, 0, 32, 24, 15360, 3072, 16384, 3840},
+    {0, 0, 32, 24, 15360, 4608, 16384, 5376},
+    {0, 0, 32, 24, 15360, 5376, 16384, 6144},
+    {0, 0, 32, 24, 15360, 5376, 16384, 6144},
+    {0, 0, 32, 24, 15360, 8448, 16384, 9216},
+    {0, 0, 32, 24, 15360, 8448, 16384, 9216},
+    {0, 0, 32, 24, 15360, 7680, 16384, 8448},
+    {0, 0, 32, 24, 15360, 7680, 16384, 8448},
+};
+
+TexturedRect g_picwickTabRects[45] = {
+    {540, 79, 620, 439, 0, 0, 2560, 11520},
+    {29, 30, 229, 78, 2560, 0, 8960, 1536},
+    {225, 30, 425, 78, 2560, 1536, 8960, 3072},
+    {421, 30, 621, 78, 2560, 3072, 8960, 4608},
+    {29, 30, 229, 78, 8960, 0, 15360, 1536},
+    {225, 30, 425, 78, 8960, 1536, 15360, 3072},
+    {421, 30, 621, 78, 8960, 3072, 15360, 4608},
+    {38, 270, 70, 334, 13312, 4608, 14336, 6656},
+    {38, 270, 70, 334, 14336, 4608, 15360, 6656},
+    {38, 207, 70, 335, 15360, 4608, 16384, 8704},
+    {0, 0, 48, 56, 0, 11520, 1536, 13312},
+    {1, 1, 47, 47, 2592, 8736, 4064, 10208},
+    {1, 1, 47, 47, 4128, 8736, 5600, 10208},
+    {1, 1, 47, 47, 5664, 8736, 7136, 10208},
+    {1, 1, 47, 47, 7200, 8736, 8672, 10208},
+    {1, 1, 47, 47, 8736, 8736, 10208, 10208},
+    {1, 1, 47, 47, 10272, 8736, 11744, 10208},
+    {1, 1, 47, 47, 11808, 8736, 13280, 10208},
+    {1, 1, 47, 47, 13344, 8736, 14816, 10208},
+    {1, 1, 47, 47, 14880, 8736, 16352, 10208},
+    {1, 1, 47, 47, 2592, 10272, 4064, 11744},
+    {1, 1, 47, 47, 4128, 10272, 5600, 11744},
+    {1, 1, 47, 47, 5664, 10272, 7136, 11744},
+    {1, 1, 47, 47, 7200, 10272, 8672, 11744},
+    {1, 1, 47, 47, 8736, 10272, 10208, 11744},
+    {1, 1, 47, 47, 10272, 10272, 11744, 11744},
+    {1, 1, 47, 47, 11808, 10272, 13280, 11744},
+    {1, 1, 47, 47, 13344, 10272, 14816, 11744},
+    {0, 0, 48, 48, 14848, 10240, 16384, 11776},
+    {0, 0, 16, 24, 15360, 0, 15872, 768},
+    {0, 0, 16, 24, 15872, 0, 16384, 768},
+    {0, 0, 16, 24, 15360, 768, 15872, 1536},
+    {0, 0, 16, 24, 15872, 768, 16384, 1536},
+    {0, 0, 16, 24, 15360, 1536, 15872, 2304},
+    {0, 0, 16, 24, 15872, 1536, 16384, 2304},
+    {0, 0, 16, 24, 15360, 2304, 15872, 3072},
+    {0, 0, 16, 24, 15872, 2304, 16384, 3072},
+    {0, 0, 16, 24, 15360, 3072, 15872, 3840},
+    {0, 0, 16, 24, 15872, 3072, 16384, 3840},
+    {75, 88, 267, 152, 2560, 6656, 8704, 8704},
+    {275, 88, 595, 152, 2560, 4608, 12800, 6656},
+    {1, 1, 207, 55, 8736, 6688, 15328, 8416},
+    {146, 220, 298, 252, 3072, 11776, 7936, 12800},
+    {146, 285, 298, 317, 7936, 11776, 12800, 12800},
+    {0, 0, 48, 40, 1536, 11776, 3072, 13056},
+};
+
+TexturedRect g_picwickBadgeRects[18] = {
+    { 0, 0, 32, 56, 0, 0, 4096, 7168 },
+    { 0, 0, 32, 8, 0, 7168, 4096, 8192 },
+    { 0, 0, 32, 32, 0, 8192, 4096, 12288 },
+    { 0, 0, 8, 56, 4096, 0, 5120, 7168 },
+    { 0, 0, 8, 8, 4096, 7168, 5120, 8192 },
+    { 0, 0, 8, 32, 4096, 8192, 5120, 12288 },
+    { 0, 0, 32, 56, 5120, 0, 9216, 7168 },
+    { 0, 0, 32, 8, 5120, 7168, 9216, 8192 },
+    { 0, 0, 32, 32, 5120, 8192, 9216, 12288 },
+    { 0, 0, 64, 32, 4096, 12288, 12288, 16384 },
+    { 0, 0, 32, 32, 12288, 3072, 16384, 7168 },
+    { 0, 0, 32, 32, 12288, 7168, 16384, 11264 },
+    { 0, 0, 24, 24, 9216, 0, 12288, 3072 },
+    { 0, 0, 24, 24, 9216, 3072, 12288, 6144 },
+    { 0, 0, 24, 24, 9216, 6144, 12288, 9216 },
+    { 0, 0, 24, 24, 9216, 9216, 12288, 12288 },
+    { 0, 0, 32, 24, 12288, 0, 16384, 3072 },
+    { 0, 0, 96, 32, 0, 12288, 12288, 16384 },
+};
+
 /**
  * @note Address: 0x8005B4A8
  * @note Size: 0x3F0
@@ -447,14 +638,14 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
  * time, rebuild+check the prologue each step): it was NEVER modes 2/3/5 or
  * even most of mode 4 - it was exactly ONE block, mode 4's own
  * PAD_BUTTON_A handler's post-loop "commit the picked frog" block, which
- * cached `lastEntryX`/`lastEntryY` (both `g_picwickScreenData + 0x68`/`+0x6A`) in
+ * cached `lastEntryX`/`lastEntryY` (both `g_picwickGridPos + 0x68`/`+0x6A`) in
  * named pointer locals reused both BEFORE and AFTER a `PlayUISound`
  * call - forcing MWCC to keep both resident in 2 more callee-saved GPRs
  * across the call boundary (retail's real disasm confirms it does NOT do
  * this: it re-derives both addresses fresh, via 2 more cheap SDA-relative
  * `lis`/`addi` pairs, after the call instead of keeping them live across
  * it). Removing just those 2 cached pointers - inlining the same
- * `g_picwickScreenData + 0x68/0x6A + cursor*4` computation directly at each of
+ * `g_picwickGridPos + 0x68/0x6A + cursor*4` computation directly at each of
  * the 2 (pre-call, post-call) use sites instead - restored retail's exact
  * narrow `stw r28-r31` prologue with zero other changes, fixing every
  * mode's persistent-register numbering at once (a cascading win: this
@@ -693,9 +884,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     f32 resetY = 0.3f;
                     M2C_FIELD(state, u8 *, 0x7E2) = (u8) (M2C_FIELD(state, u8 *, 0x7E7) - 1);
                     M2C_FIELD(state, u8 *, 0x7DF) = 4;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = resetX;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = resetY;
@@ -706,16 +897,16 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         f32 rate = 0.4f;
                         M2C_FIELD(state, u8 *, 0x7E0) = (u8) (M2C_FIELD(state, u8 *, 0x7E6) - 1);
                         M2C_FIELD(state, u8 *, 0x7DF) = 2;
-                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
+                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
                         M2C_FIELD(state, f32 *, 0xD4) = rate;
-                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
+                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
                         M2C_FIELD(state, f32 *, 0xE4) = rate;
                     } else {
                         f32 rate = 0.4f;
                         M2C_FIELD(state, u8 *, 0x7DF) = 3;
-                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
+                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                         M2C_FIELD(state, f32 *, 0xD4) = rate;
-                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
+                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                         M2C_FIELD(state, f32 *, 0xE4) = rate;
                         M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
                         M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
@@ -740,9 +931,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 if (M2C_FIELD(state, u8 *, 0x7DE) != 0) {
                     f32 rate = 0.4f;
                     M2C_FIELD(state, u8 *, 0x7DE) = (u8) (M2C_FIELD(state, u8 *, 0x7DE) - 1);
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5C) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5C) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5E) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5E) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x177);
                 } else {
@@ -753,9 +944,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 if (M2C_FIELD(state, u8 *, 0x7DE) < 2) {
                     f32 rate = 0.4f;
                     M2C_FIELD(state, u8 *, 0x7DE) = (u8) (M2C_FIELD(state, u8 *, 0x7DE) + 1);
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5C) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5C) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5E) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5E) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x177);
                     return;
@@ -786,9 +977,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 f32 rate = 0.4f;
                 M2C_FIELD(state, u8 *, 0x7DF) = 1;
                 M2C_FIELD(state, u8 *, 0x7DE) = idx;
-                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, idx * 4 + 0x5C) + 0x1A);
+                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, idx * 4 + 0x5C) + 0x1A);
                 M2C_FIELD(state, f32 *, 0xD4) = rate;
-                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, idx * 4 + 0x5E) + 0x10);
+                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, idx * 4 + 0x5E) + 0x10);
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
                 PlayUISound(0x184);
                 return;
@@ -797,9 +988,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
                 f32 rate = 0.4f;
                 M2C_FIELD(state, u8 *, 0x7DF) = 3;
-                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, idx * 4) + 0x1A);
+                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, idx * 4) + 0x1A);
                 M2C_FIELD(state, f32 *, 0xD4) = rate;
-                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, idx * 4 + 2) + 0x10);
+                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, idx * 4 + 2) + 0x10);
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
                 M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F0) = 1.2f;
                 M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F4) = 0.3f;
@@ -825,7 +1016,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, u8 *, 0x7E6) = count;
                 while (cursor < count) {
                     u8 *item = (u8 *) saveSlot + cursor;
-                    u8 *entry = (u8 *) g_picwickScreenData.gridPos + cursor * 4;
+                    u8 *entry = (u8 *) g_picwickGridPos + cursor * 4;
                     u8 *rec = (u8 *) state + cursor * 0x10;
                     u8 next = M2C_FIELD(item, u8 *, 0x1A);
                     f32 rate = 0.4f;
@@ -843,7 +1034,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
 
                 pickedRecord = (u8 *) saveSlot + pickedIdx;
                 if (M2C_FIELD(pickedRecord, u8 *, 0x1E) != 0) {
-                    u8 *itemEntry = (u8 *) g_picwickScreenData.gridPos + cursor * 4;
+                    u8 *itemEntry = (u8 *) g_picwickGridPos + cursor * 4;
                     u8 *dst = (u8 *) state + cursor * 0x10;
                     f32 rate = 0.4f;
                     M2C_FIELD((u8 *) state + cursor, s8 *, 0x7E8) = (s8) (pickedIdx + 1);
@@ -851,12 +1042,12 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(dst, f32 *, 0x22C) = (f32) M2C_FIELD(itemEntry, u16 *, 0x48);
                     M2C_FIELD(dst, f32 *, 0x4A0) = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
                     M2C_FIELD(dst, f32 *, 0x49C) = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
-                    M2C_FIELD(dst, f32 *, 0x230) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, pickedIdx * 4);
+                    M2C_FIELD(dst, f32 *, 0x230) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, pickedIdx * 4);
                     M2C_FIELD(dst, f32 *, 0x234) = rate;
-                    M2C_FIELD(dst, f32 *, 0x4A0) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, pickedIdx * 4 + 2);
+                    M2C_FIELD(dst, f32 *, 0x4A0) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, pickedIdx * 4 + 2);
                     M2C_FIELD(dst, f32 *, 0x4A4) = rate;
                 } else {
-                    u8 *itemEntry = (u8 *) g_picwickScreenData.gridPos + cursor * 4;
+                    u8 *itemEntry = (u8 *) g_picwickGridPos + cursor * 4;
                     u8 *dst = (u8 *) state + pickedIdx * 0x10;
                     f32 rate = 0.4f;
                     M2C_FIELD((u8 *) state + cursor, s8 *, 0x7E8) = 0;
@@ -864,9 +1055,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(dst, f32 *, 0x10C) = (f32) M2C_FIELD(itemEntry, u16 *, 0x48);
                     M2C_FIELD(dst, f32 *, 0x380) = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
                     M2C_FIELD(dst, f32 *, 0x37C) = (f32) M2C_FIELD(itemEntry, u16 *, 0x4A);
-                    M2C_FIELD(dst, f32 *, 0x110) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, pickedIdx * 4);
+                    M2C_FIELD(dst, f32 *, 0x110) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, pickedIdx * 4);
                     M2C_FIELD(dst, f32 *, 0x114) = rate;
-                    M2C_FIELD(dst, f32 *, 0x380) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, pickedIdx * 4 + 2);
+                    M2C_FIELD(dst, f32 *, 0x380) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, pickedIdx * 4 + 2);
                     M2C_FIELD(dst, f32 *, 0x384) = rate;
                 }
 
@@ -879,9 +1070,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 if (M2C_FIELD(state, u8 *, 0x7E6) == 0) {
                     f32 rate = 0.4f;
                     M2C_FIELD(state, u8 *, 0x7DF) = 3;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
@@ -889,9 +1080,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 } else if (M2C_FIELD(state, u8 *, 0x7E0) >= M2C_FIELD(state, u8 *, 0x7E6)) {
                     f32 rate = 0.4f;
                     M2C_FIELD(state, u8 *, 0x7E0) = (u8) (M2C_FIELD(state, u8 *, 0x7E0) - 1);
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                 }
                 PlayUISound(0x178);
@@ -901,9 +1092,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 if (M2C_FIELD(state, u8 *, 0x7E0) != 0) {
                     f32 rate = 0.4f;
                     M2C_FIELD(state, u8 *, 0x7E0) = (u8) (M2C_FIELD(state, u8 *, 0x7E0) - 1);
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                 } else {
@@ -914,9 +1105,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 if ((s32) M2C_FIELD(state, u8 *, 0x7E0) < (s32) (M2C_FIELD(state, u8 *, 0x7E6) - 1)) {
                     f32 rate = 0.4f;
                     M2C_FIELD(state, u8 *, 0x7E0) = (u8) (M2C_FIELD(state, u8 *, 0x7E0) + 1);
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                     return;
@@ -965,16 +1156,16 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     if (M2C_FIELD(state, u8 *, 0x7E6) != 0) {
                         M2C_FIELD(state, u8 *, 0x7E0) = (u8) (M2C_FIELD(state, u8 *, 0x7E6) - 1);
                         M2C_FIELD(state, u8 *, 0x7DF) = 2;
-                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
+                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x48) + 0x1A);
                         M2C_FIELD(state, f32 *, 0xD4) = rate;
-                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
+                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
                         M2C_FIELD(state, f32 *, 0xE4) = rate;
                     } else {
                         M2C_FIELD(state, u8 *, 0x7DF) = 1;
                         M2C_FIELD(state, u8 *, 0x7DE) = 1;
-                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 1 * 4 + 0x5C) + 0x1A);
+                        M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 1 * 4 + 0x5C) + 0x1A);
                         M2C_FIELD(state, f32 *, 0xD4) = rate;
-                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 1 * 4 + 0x5E) + 0x10);
+                        M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 1 * 4 + 0x5E) + 0x10);
                         M2C_FIELD(state, f32 *, 0xE4) = rate;
                     }
                 }
@@ -1020,8 +1211,8 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                      * re-reads instead of caching" pattern this whole file
                      * has confirmed repeatedly, here at its most extreme
                      * (every single field access, not just a handful). */
-                    u16 x = (u16) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, idx * 4);
-                    u16 y = M2C_FIELD(g_picwickScreenData.gridPos, u16 *, idx * 4 + 2);
+                    u16 x = (u16) M2C_FIELD(g_picwickGridPos, u16 *, idx * 4);
+                    u16 y = M2C_FIELD(g_picwickGridPos, u16 *, idx * 4 + 2);
                     f32 rate = 0.4f;
                     M2C_FIELD((u8 *) saveSlot + M2C_FIELD(state, u8 *, 0x7E6), s8 *, 0x19) = (s8) (idx + 1);
                     M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) = (u8) (M2C_FIELD((u8 *) saveSlot + idx, u8 *, 0x1E) - 1);
@@ -1029,9 +1220,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x22C) = (f32) x;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x4A0) = (f32) y;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x49C) = (f32) y;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x230) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E6) * 4);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x230) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E6) * 4);
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x234) = rate;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x4A0) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E6) * 4 + 2);
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x4A0) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E6) * 4 + 2);
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x4A4) = rate;
                     M2C_FIELD(state, u8 *, 0x7E6) = (u8) (M2C_FIELD(state, u8 *, 0x7E6) + 1);
                     PlayUISound(0x178);
@@ -1068,9 +1259,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, u8 *, 0x7E1) = (M2C_FIELD(state, u8 *, 0x7E1) < 0x11) ? (u8) (M2C_FIELD(state, u8 *, 0x7E1) - 5) : 0xE;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1095,9 +1286,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     }
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1118,9 +1309,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, u8 *, 0x7E1) = (u8) (M2C_FIELD(state, u8 *, 0x7E1) - 1);
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1135,9 +1326,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, u8 *, 0x7E1) = (u8) (M2C_FIELD(state, u8 *, 0x7E1) + 1);
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                     return;
@@ -1175,7 +1366,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
 
                     while (anchor < count) {
                         u8 *item = (u8 *) saveSlot + anchor;
-                        u8 *entry = (u8 *) g_picwickScreenData.gridPos + anchor * 4;
+                        u8 *entry = (u8 *) g_picwickGridPos + anchor * 4;
                         u8 *rec = (u8 *) state + anchor * 0x10;
                         u8 next = M2C_FIELD(item, u8 *, 7);
                         f32 rate = 0.4f;
@@ -1192,7 +1383,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     }
 
                     {
-                        /* lastEntryX/lastEntryY (g_picwickScreenData+0x68/+0x6A) are
+                        /* lastEntryX/lastEntryY (g_picwickGridPos+0x68/+0x6A) are
                          * NOT cached across the PlayUISound(0x178) call
                          * below - real disasm confirms retail re-derives both
                          * addresses fresh after the call (a cheap SDA-
@@ -1211,13 +1402,13 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                          * narrow stw r28-r31 prologue outright). */
                         u8 cursor = M2C_FIELD(state, u8 *, 0x7E2);
                         u8 *dst = (u8 *) state + last * 0x10;
-                        u8 *entry2 = (u8 *) g_picwickScreenData.gridPos + last * 4;
+                        u8 *entry2 = (u8 *) g_picwickGridPos + last * 4;
                         f32 rate = 0.4f;
 
-                        M2C_FIELD(dst, f32 *, 0x280) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x68 + cursor * 4);
-                        M2C_FIELD(dst, f32 *, 0x27C) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x68 + cursor * 4);
-                        M2C_FIELD(dst, f32 *, 0x4F0) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x6A + cursor * 4);
-                        M2C_FIELD(dst, f32 *, 0x4EC) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x6A + cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x280) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x68 + cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x27C) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x68 + cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x4F0) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6A + cursor * 4);
+                        M2C_FIELD(dst, f32 *, 0x4EC) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6A + cursor * 4);
                         M2C_FIELD(dst, f32 *, 0x280) = (f32) M2C_FIELD(entry2, u16 *, 0x74);
                         M2C_FIELD(dst, f32 *, 0x284) = rate;
                         M2C_FIELD(dst, f32 *, 0x4F0) = (f32) M2C_FIELD(entry2, u16 *, 0x76);
@@ -1228,9 +1419,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         if (cursor >= M2C_FIELD(state, u8 *, 0x7E7)) {
                             cursor -= 1;
                             M2C_FIELD(state, u8 *, 0x7E2) = cursor;
-                            M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x68 + cursor * 4) + 0x1A);
+                            M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 0x68 + cursor * 4) + 0x1A);
                             M2C_FIELD(state, f32 *, 0xD4) = rate;
-                            M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x6A + cursor * 4) + 0x10);
+                            M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 0x6A + cursor * 4) + 0x10);
                             M2C_FIELD(state, f32 *, 0xE4) = rate;
                             PlayUISound(0x184);
                             return;
@@ -1252,9 +1443,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 f32 rate = 0.4f;
                 M2C_FIELD(state, u8 *, 0x7DF) = 1;
                 M2C_FIELD(state, u8 *, 0x7DE) = 0;
-                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0) + 0x1A);
+                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 0) + 0x1A);
                 M2C_FIELD(state, f32 *, 0xD4) = rate;
-                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 2) + 0x10);
+                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, 2) + 0x10);
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
                 PlayUISound(0x184);
                 return;
@@ -1262,9 +1453,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_DOWN) {
                 f32 rate = 0.4f;
                 M2C_FIELD(state, u8 *, 0x7DF) = 5;
-                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4) + 0x1A);
+                M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4) + 0x1A);
                 M2C_FIELD(state, f32 *, 0xD4) = rate;
-                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 2) + 0x10);
+                M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 2) + 0x10);
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
                 M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
                 M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
@@ -1275,9 +1466,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 if (M2C_FIELD(state, u8 *, 0x7E2) != 0) {
                     f32 rate = 0.4f;
                     M2C_FIELD(state, u8 *, 0x7E2) = (u8) (M2C_FIELD(state, u8 *, 0x7E2) - 1);
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1288,9 +1479,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 if ((s32) M2C_FIELD(state, u8 *, 0x7E2) < (s32) (M2C_FIELD(state, u8 *, 0x7E7) - 1)) {
                     f32 rate = 0.4f;
                     M2C_FIELD(state, u8 *, 0x7E2) = (u8) (M2C_FIELD(state, u8 *, 0x7E2) + 1);
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                     return;
@@ -1335,9 +1526,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     f32 rate = 0.4f;
                     M2C_FIELD(state, u8 *, 0x7E2) = (u8) (M2C_FIELD(state, u8 *, 0x7E7) - 1);
                     M2C_FIELD(state, u8 *, 0x7DF) = 4;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                 }
                 PlayUISound(0x184);
@@ -1349,7 +1540,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     u8 idx = M2C_FIELD(state, u8 *, 0x7E3);
                     if (M2C_FIELD((u8 *) saveSlot + idx, u8 *, 9) > 2) {
                         u8 *item = (u8 *) saveSlot + idx;
-                        u8 *entry = (u8 *) g_picwickScreenData.gridPos + idx * 4;
+                        u8 *entry = (u8 *) g_picwickGridPos + idx * 4;
                         u8 *rec = (u8 *) state + count * 0x10;
                         u16 x = M2C_FIELD(entry, u16 *, 0);
                         u16 y = M2C_FIELD(entry, u16 *, 2);
@@ -1361,9 +1552,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         M2C_FIELD(rec, f32 *, 0x34C) = (f32) x;
                         M2C_FIELD(rec, f32 *, 0x5C0) = (f32) y;
                         M2C_FIELD(rec, f32 *, 0x5BC) = (f32) y;
-                        M2C_FIELD(rec, f32 *, 0x350) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, count * 4 + 0x68);
+                        M2C_FIELD(rec, f32 *, 0x350) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, count * 4 + 0x68);
                         M2C_FIELD(rec, f32 *, 0x354) = rate;
-                        M2C_FIELD(rec, f32 *, 0x5C0) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, count * 4 + 0x6A);
+                        M2C_FIELD(rec, f32 *, 0x5C0) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, count * 4 + 0x6A);
                         M2C_FIELD(rec, f32 *, 0x5C4) = rate;
                         M2C_FIELD(state, u8 *, 0x7E7) = (u8) (count + 1);
                         PlayUISound(0x178);
@@ -1386,9 +1577,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) - 5);
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1407,9 +1598,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) + 5);
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1424,9 +1615,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) - 1);
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1441,9 +1632,9 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) + 1);
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
-                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
+                    M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
-                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickScreenData.gridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
+                    M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(g_picwickGridPos, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     PlayUISound(0x184);
                     return;
@@ -1849,7 +2040,7 @@ void DrawPicwickScreenFrame(void *state) {
 /**
  * @note Address: 0x8005E0DC
  * @note Size: 0x164
- * @note Match: 92.10% (fuzzy)
+ * @note Match: 98.76% (fuzzy)
  *
  * The Picwick screen's backdrop: three texture sheets drawn one after the
  * other. The first sheet (render slot 4) gets the two header quads and the
@@ -1858,7 +2049,6 @@ void DrawPicwickScreenFrame(void *state) {
  * is not read.
  */
 void DrawPicwickScreenBackdrop(void *state) {
-    PicwickScreenData *data = &g_picwickScreenData;
     TexturedRect *quad;
     s32 i;
 
@@ -1870,10 +2060,10 @@ void DrawPicwickScreenBackdrop(void *state) {
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetB(1);
     }
-    for (i = 0, quad = data->frame; i < 2; i++, quad++) {
+    for (i = 0, quad = g_picwickFrameRects; i < 2; i++, quad++) {
         DrawQuad(quad, 1);
     }
-    DrawQuadAtCorners(&data->frame[2], 1, 0x64, 0xA7, 0x21C, 0x1B7);
+    DrawQuadAtCorners(&g_picwickFrameRects[2], 1, 0x64, 0xA7, 0x21C, 0x1B7);
 
     {
         Actor *slot = g_actorTable[5];
@@ -1883,7 +2073,7 @@ void DrawPicwickScreenBackdrop(void *state) {
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetB(1);
     }
-    for (i = 0, quad = data->tabs; i < 4; i++, quad++) {
+    for (i = 0, quad = g_picwickTabRects; i < 4; i++, quad++) {
         DrawQuad(quad, 1);
     }
 
@@ -1895,7 +2085,7 @@ void DrawPicwickScreenBackdrop(void *state) {
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetB(1);
     }
-    DrawQuadOffsetXY(&data->badges[17], 1, 0x10E, 0x1AA);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[17], 1, 0x10E, 0x1AA);
 }
 
 /**
@@ -1934,7 +2124,7 @@ void DrawPicwickItemsTab(void *state_) {
     DrawColoredQuad(&g_picwickTabRects[5], 1, color);
     DrawColoredQuad(&g_picwickTabRects[0x28], 1, color);
 
-    for (i = 0, rec = state, pos = g_picwickScreenData.gridPos; i < 0x12; i++, rec += 0x10, pos += 2) {
+    for (i = 0, rec = state, pos = g_picwickGridPos; i < 0x12; i++, rec += 0x10, pos += 2) {
         u8 count = *((u8 *) saveSlot + 0x1E + i);
 
         if (count != 0 && i != state[0x7E1]) {
@@ -1969,9 +2159,9 @@ void DrawPicwickItemsTab(void *state_) {
             DrawColoredQuadAtCorners(&g_picwickTabRects[held + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
             if ((s32) held < 0x11) {
                 if ((s32) tens != 0) {
-                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, g_picwickScreenData.gridPos[held * 2] + 0x37, g_picwickScreenData.gridPos[held * 2 + 1] + 0x14);
+                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, g_picwickGridPos[held * 2] + 0x37, g_picwickGridPos[held * 2 + 1] + 0x14);
                 }
-                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, g_picwickScreenData.gridPos[held * 2] + 0x47, g_picwickScreenData.gridPos[held * 2 + 1] + 0x14);
+                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, g_picwickGridPos[held * 2] + 0x47, g_picwickGridPos[held * 2 + 1] + 0x14);
             }
         }
     }
@@ -2210,7 +2400,7 @@ void DrawPicwickFrogsTab(void *state) {
 /**
  * @note Address: 0x8005EA24
  * @note Size: 0x46C
- * @note Match: 68.70% (fuzzy)
+ * @note Match: 83.24% (fuzzy)
  *
  * Draws the Picwick screen's OPTIONS tab, faded by its accumulator at
  * state + 0x2C: the tab's header quads (the tab strip sheet), three framed
@@ -2224,7 +2414,6 @@ void DrawPicwickFrogsTab(void *state) {
  */
 void DrawPicwickOptionsTab(void *state_) {
     u8 *state = (u8 *) state_;
-    PicwickScreenData *data = &g_picwickScreenData;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     u32 color;
     s32 i;
@@ -2243,10 +2432,10 @@ void DrawPicwickOptionsTab(void *state_) {
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
     }
-    DrawColoredQuad(&data->tabs[6], 1, color);
-    DrawColoredQuad(&data->tabs[9], 1, color);
-    DrawColoredQuad(&data->tabs[42], 1, color);
-    DrawColoredQuad(&data->tabs[43], 1, color);
+    DrawColoredQuad(&g_picwickTabRects[6], 1, color);
+    DrawColoredQuad(&g_picwickTabRects[9], 1, color);
+    DrawColoredQuad(&g_picwickTabRects[42], 1, color);
+    DrawColoredQuad(&g_picwickTabRects[43], 1, color);
 
     {
         Actor *slot = g_actorTable[4];
@@ -2256,17 +2445,17 @@ void DrawPicwickOptionsTab(void *state_) {
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
     }
-    capLeft = &data->frame[0x30];
+    capLeft = &g_picwickFrameRects[0x30];
     DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0xBD, 0x22E, 0xDD);
-    capRight = &data->frame[0x31];
+    capRight = &g_picwickFrameRects[0x31];
     DrawColoredQuadOffset(capRight, 1, color, 0x22E, 0xBD);
     DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0xFC, 0x22E, 0x11C);
     DrawColoredQuadOffset(capRight, 1, color, 0x22E, 0xFC);
     DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0x13E, 0x22E, 0x15E);
     DrawColoredQuadOffset(capRight, 1, color, 0x22E, 0x13E);
-    DrawColoredQuad(&data->frame[0x32], 1, color);
-    DrawColoredQuad(&data->frame[0x34], 1, color);
-    for (i = 0x36, quad = &data->frame[0x36]; i < 0x46; i++, quad++) {
+    DrawColoredQuad(&g_picwickFrameRects[0x32], 1, color);
+    DrawColoredQuad(&g_picwickFrameRects[0x34], 1, color);
+    for (i = 0x36, quad = &g_picwickFrameRects[0x36]; i < 0x46; i++, quad++) {
         DrawColoredQuad(quad, 1, color);
     }
 
@@ -2274,22 +2463,22 @@ void DrawPicwickOptionsTab(void *state_) {
         u8 *layout;
         u8 icon;
 
-        for (i = 0x58, quad = &data->frame[0x58]; i < 0x5B; i++, quad++) {
+        for (i = 0x58, quad = &g_picwickFrameRects[0x58]; i < 0x5B; i++, quad++) {
             DrawColoredQuad(quad, 1, color);
         }
-        layout = (u8 *) data->gridPos + 0xB0 + saveSlot->controllerType * 6;
+        layout = (u8 *) g_picwickGridPos + 0xB0 + saveSlot->controllerType * 6;
         icon = layout[0];
-        DrawColoredQuadOffset(&data->frame[icon + 0x5B], 1, color, 0x40, 0x16F);
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x16F);
         icon = layout[1];
-        DrawColoredQuadOffset(&data->frame[icon + 0x5B], 1, color, 0x40, 0x185);
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x185);
         icon = layout[2];
-        DrawColoredQuadOffset(&data->frame[icon + 0x5B], 1, color, 0xFC, 0x16F);
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0xFC, 0x16F);
         icon = layout[3];
-        DrawColoredQuadOffset(&data->frame[icon + 0x5B], 1, color, 0xFC, 0x185);
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0xFC, 0x185);
         icon = layout[4];
-        DrawColoredQuadOffset(&data->frame[icon + 0x5B], 1, color, 0x1B8, 0x16F);
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x1B8, 0x16F);
         icon = layout[5];
-        DrawColoredQuadOffset(&data->frame[icon + 0x5B], 1, color, 0x1B8, 0x185);
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x1B8, 0x185);
     }
 
     {
@@ -2299,7 +2488,7 @@ void DrawPicwickOptionsTab(void *state_) {
         for (i = 0; i < 0xF; i++, tick += 8) {
             f32 fade = *(f32 *) (state + 0x2C);
 
-            DrawColoredQuad(&data->frame[0x49 + i], 1, ((u8) (s32) (scale * (fade * *(f32 *) (tick + 0x54))) | 0xFFFF0000) | 0xFF00);
+            DrawColoredQuad(&g_picwickFrameRects[0x49 + i], 1, ((u8) (s32) (scale * (fade * *(f32 *) (tick + 0x54))) | 0xFFFF0000) | 0xFF00);
         }
     }
 
@@ -2402,7 +2591,7 @@ void ExitPicwickState(void) {
  * records at +0xCC..+0x7DC with 2 shared constants (probably a default
  * scale/identity pair - real semantics unconfirmed), before layering
  * per-slot float values pulled from a real course/item table
- * (g_picwickScreenData, a real 0xC4-byte .data object - exact field layout not
+ * (g_picwickGridPos, a real 0xC4-byte .data object - exact field layout not
  * independently confirmed) on top of parts of that same block. Finishes
  * by resetting the scene/font atlases, switching to the async
  * DVD-read+disc-error-polling mode for its own asset load (via
@@ -2528,7 +2717,7 @@ void ExitPicwickState(void) {
  * 1932 bytes) instead of reproducing retail's reload, so reverted. (That
  * regression was from the explicit main/tail SPLIT, unrelated to
  * const-qualification - see 2026-09-17 update below.)
- * (2) The 13-slot loop (`for (i=0;i<13;i++)` over `g_picwickScreenData+0x74`):
+ * (2) The 13-slot loop (`for (i=0;i<13;i++)` over `g_picwickGridPos+0x74`):
  * retail's real disasm has a `cmpwi r5,0xd`/`bge` guard immediately before
  * the loop's own `mtctr`/body (build/GKREB2/asm/game/PicwickState.s
  * :0x8005F950-0x8005F954) that this compile's output does NOT have at all
@@ -2547,7 +2736,7 @@ void ExitPicwickState(void) {
  *
  * UPDATE 2026-09-10 (2nd pass, same day): found and fixed a REAL missing
  * block, not a tie-break - a whole 5-slot table-driven override section
- * (`g_picwickScreenData`+0x48..+0x5A, 10 u16 values) that this file never
+ * (`g_picwickGridPos`+0x48..+0x5A, 10 u16 values) that this file never
  * generated at all, writing flat/sequential (no loop) into
  * `state`+0x230..+0x270 and +0x4A0..+0x4E0 (each value stored twice, at
  * offset 0 and -4, same convention as the row loop above; unlike that
@@ -2693,10 +2882,10 @@ void InitPicwickState(void) {
     }
 
     /* Table-driven overrides on top of the first 2 records above. */
-    M2C_FIELD(state, f32 *, 0xD0) = (f32) (g_picwickScreenData.gridPos[0x30] + 0x1A); /* table u16 @ 0x60 */
-    M2C_FIELD(state, f32 *, 0xCC) = (f32) (g_picwickScreenData.gridPos[0x30] + 0x1A);
-    M2C_FIELD(state, f32 *, 0xE0) = (f32) (g_picwickScreenData.gridPos[0x31] + 0x10); /* table u16 @ 0x62 */
-    M2C_FIELD(state, f32 *, 0xDC) = (f32) (g_picwickScreenData.gridPos[0x31] + 0x10);
+    M2C_FIELD(state, f32 *, 0xD0) = (f32) (g_picwickGridPos[0x30] + 0x1A); /* table u16 @ 0x60 */
+    M2C_FIELD(state, f32 *, 0xCC) = (f32) (g_picwickGridPos[0x30] + 0x1A);
+    M2C_FIELD(state, f32 *, 0xE0) = (f32) (g_picwickGridPos[0x31] + 0x10); /* table u16 @ 0x62 */
+    M2C_FIELD(state, f32 *, 0xDC) = (f32) (g_picwickGridPos[0x31] + 0x10);
     {
     f32 override1 = 94.0f;
     f32 override2 = 185.0f;
@@ -2712,7 +2901,7 @@ void InitPicwickState(void) {
     {
     f32 origin = 1.0f;
     for (i = 0; i < 3; i++) {
-        row = (u8 *) g_picwickScreenData.gridPos + i * 0x18;
+        row = (u8 *) g_picwickGridPos + i * 0x18;
         dstA = (u8 *) state + 0x110 + i * 0x60;
         dstB = (u8 *) state + 0x380 + i * 0x60;
         dstC = (u8 *) state + 0x5F0 + i * 0x60;
@@ -2780,34 +2969,34 @@ void InitPicwickState(void) {
      * no 3rd/origin write paired with these. */
     {
     f32 w;
-    w = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x48);
+    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x48);
     M2C_FIELD(state, f32 *, 0x230) = w;
     M2C_FIELD(state, f32 *, 0x22C) = w;
-    w = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x4A);
+    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x4A);
     M2C_FIELD(state, f32 *, 0x4A0) = w;
     M2C_FIELD(state, f32 *, 0x49C) = w;
-    w = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x4C);
+    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x4C);
     M2C_FIELD(state, f32 *, 0x240) = w;
     M2C_FIELD(state, f32 *, 0x23C) = w;
-    w = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x4E);
+    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x4E);
     M2C_FIELD(state, f32 *, 0x4B0) = w;
     M2C_FIELD(state, f32 *, 0x4AC) = w;
-    w = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x50);
+    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x50);
     M2C_FIELD(state, f32 *, 0x250) = w;
     M2C_FIELD(state, f32 *, 0x24C) = w;
-    w = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x52);
+    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x52);
     M2C_FIELD(state, f32 *, 0x4C0) = w;
     M2C_FIELD(state, f32 *, 0x4BC) = w;
-    w = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x54);
+    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x54);
     M2C_FIELD(state, f32 *, 0x260) = w;
     M2C_FIELD(state, f32 *, 0x25C) = w;
-    w = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x56);
+    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x56);
     M2C_FIELD(state, f32 *, 0x4D0) = w;
     M2C_FIELD(state, f32 *, 0x4CC) = w;
-    w = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x58);
+    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x58);
     M2C_FIELD(state, f32 *, 0x270) = w;
     M2C_FIELD(state, f32 *, 0x26C) = w;
-    w = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x5A);
+    w = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x5A);
     M2C_FIELD(state, f32 *, 0x4E0) = w;
     M2C_FIELD(state, f32 *, 0x4DC) = w;
     }
@@ -2823,10 +3012,10 @@ void InitPicwickState(void) {
         dstB = (u8 *) state + 0x4F0 + i * 0x10;
         dstC = (u8 *) state + 0x710 + i * 0x10;
 
-        v = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x74 + i * 4);
+        v = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x74 + i * 4);
         M2C_FIELD(dstA, f32 *, 0) = v;
         M2C_FIELD(dstA, f32 *, -4) = v;
-        v = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x76 + i * 4);
+        v = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x76 + i * 4);
         M2C_FIELD(dstB, f32 *, 0) = v;
         M2C_FIELD(dstB, f32 *, -4) = v;
         M2C_FIELD(dstC, f32 *, 0) = origin;
@@ -2837,18 +3026,18 @@ void InitPicwickState(void) {
     /* 3 more slots continuing the same +0x280/+0x710 arrays (but not
      * +0x4F0) from a separate, fixed table region (+0x68..+0x72) - real
      * retail code does this as flat sequential stores, not a loop. */
-    M2C_FIELD(state, f32 *, 0x350) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x68);
-    M2C_FIELD(state, f32 *, 0x34C) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x68);
-    M2C_FIELD(state, f32 *, 0x5C0) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x6A);
-    M2C_FIELD(state, f32 *, 0x5BC) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x6A);
-    M2C_FIELD(state, f32 *, 0x360) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x6C);
-    M2C_FIELD(state, f32 *, 0x35C) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x6C);
-    M2C_FIELD(state, f32 *, 0x5D0) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x6E);
-    M2C_FIELD(state, f32 *, 0x5CC) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x6E);
-    M2C_FIELD(state, f32 *, 0x370) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x70);
-    M2C_FIELD(state, f32 *, 0x36C) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x70);
-    M2C_FIELD(state, f32 *, 0x5E0) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x72);
-    M2C_FIELD(state, f32 *, 0x5DC) = (f32) M2C_FIELD(g_picwickScreenData.gridPos, u16 *, 0x72);
+    M2C_FIELD(state, f32 *, 0x350) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x68);
+    M2C_FIELD(state, f32 *, 0x34C) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x68);
+    M2C_FIELD(state, f32 *, 0x5C0) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6A);
+    M2C_FIELD(state, f32 *, 0x5BC) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6A);
+    M2C_FIELD(state, f32 *, 0x360) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6C);
+    M2C_FIELD(state, f32 *, 0x35C) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6C);
+    M2C_FIELD(state, f32 *, 0x5D0) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6E);
+    M2C_FIELD(state, f32 *, 0x5CC) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x6E);
+    M2C_FIELD(state, f32 *, 0x370) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x70);
+    M2C_FIELD(state, f32 *, 0x36C) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x70);
+    M2C_FIELD(state, f32 *, 0x5E0) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x72);
+    M2C_FIELD(state, f32 *, 0x5DC) = (f32) M2C_FIELD(g_picwickGridPos, u16 *, 0x72);
 
     FadeUpPicwickOverlay((u8 *) state + 0x24, 1.0f);
     FadeUpPicwickOverlay((u8 *) state + 0x3C, 1.0f);

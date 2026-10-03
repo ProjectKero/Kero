@@ -1040,9 +1040,6 @@ game/BlizzardMonster.c:
 	.data       start:0x8016A7E8 end:0x8016A868
 	.sdata2     start:0x8029DA78 end:0x8029DB10
 
-game/sweep_data/sweep_data_8016A868.c:
-	.data       start:0x8016A868 end:0x8016B3A8
-
 game/Nop_80059F54.c:
 	.text       start:0x80059F54 end:0x80059F58
 
@@ -1096,7 +1093,11 @@ game/PicwickState_2.c:
 
 game/PicwickScreen.c:
 	.text       start:0x8005B4A8 end:0x8005FBEC
+	.data       start:0x8016A868 end:0x8016B398
 	.sdata2     start:0x8029DB88 end:0x8029DBF0
+
+game/sweep_data/sweep_data_8016B398.c:
+	.data       start:0x8016B398 end:0x8016B3A8
 
 game/fn_8005FBEC.c:
 	.text       start:0x8005FBEC end:0x8005FCD8

@@ -1614,7 +1614,7 @@ void DrawShopGridBadges(void *ctx) {
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 75.94% (fuzzy)
+ * @note Match: 76.48% (fuzzy)
  *
  * The Shop screen's (game state 5) real `init` entry point -
  * `g_gameStates[GAME_STATE_SHOP].init` (game/GameState.h). Was a
