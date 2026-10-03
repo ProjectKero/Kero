@@ -76,6 +76,15 @@ typedef struct VecKey3 {
     f32 spline[2];  /* 0x1C */
 } VecKey3; /* size 0x24 */
 
+/* VecKey3 as a curve file stores it (fn_80138024 expands it): the value
+ * comes first. */
+typedef struct VecKey3File {
+    s32 frame;
+    Vec value;      /* 0x04 */
+    f32 tangent[3]; /* 0x10 */
+    f32 spline[2];  /* 0x1C */
+} VecKey3File; /* size 0x24 */
+
 /* A track of rotation keys. `type` selects the key layout (4-6 below); each
  * key starts with its frame. */
 typedef struct QuatTrack {

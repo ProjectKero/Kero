@@ -63,40 +63,40 @@
 void *fn_80138024(s32 count, s32 kind, void *src) {
     switch (kind) {
     case 1: {
-        void *dst = Z_Malloc(count * 0x10);
-        u8 *d = dst;
+        void *dst = Z_Malloc(count * sizeof(VecKey1));
+        VecKey1 *d = dst;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
         for (i = 0; i < count; i++) {
-            M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
-            M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x4);
-            M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x8);
-            M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0xC);
-            src = (u8 *) src + 0x10;
-            d += 0x10;
+            d->frame = ((VecKey1 *) src)->frame;
+            d->value.x = ((VecKey1 *) src)->value.x;
+            d->value.y = ((VecKey1 *) src)->value.y;
+            d->value.z = ((VecKey1 *) src)->value.z;
+            src = (VecKey1 *) src + 1;
+            d++;
         }
         return dst;
     }
 
     case 4: {
-        void *dst = Z_Malloc(count * 0x14);
-        u8 *d = dst;
+        void *dst = Z_Malloc(count * sizeof(QuatKey4));
+        QuatKey4 *d = dst;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
         for (i = 0; i < count; i++) {
-            M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
-            M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x4);
-            M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x8);
-            M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0xC);
-            M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0x10);
-            src = (u8 *) src + 0x14;
-            d += 0x14;
+            d->frame = ((QuatKey4 *) src)->frame;
+            d->quat[0] = ((QuatKey4 *) src)->quat[0];
+            d->quat[1] = ((QuatKey4 *) src)->quat[1];
+            d->quat[2] = ((QuatKey4 *) src)->quat[2];
+            d->quat[3] = ((QuatKey4 *) src)->quat[3];
+            src = (QuatKey4 *) src + 1;
+            d++;
         }
         return dst;
     }
@@ -125,45 +125,45 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
     }
 
     case 5: {
-        void *dst = Z_Malloc(count * 0x14);
-        u8 *d = dst;
+        void *dst = Z_Malloc(count * sizeof(QuatKey4));
+        QuatKey4 *d = dst;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
         for (i = 0; i < count; i++) {
-            M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
-            M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x4);
-            M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x8);
-            M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0xC);
-            M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0x10);
-            src = (u8 *) src + 0x14;
-            d += 0x14;
+            d->frame = ((QuatKey4 *) src)->frame;
+            d->quat[0] = ((QuatKey4 *) src)->quat[0];
+            d->quat[1] = ((QuatKey4 *) src)->quat[1];
+            d->quat[2] = ((QuatKey4 *) src)->quat[2];
+            d->quat[3] = ((QuatKey4 *) src)->quat[3];
+            src = (QuatKey4 *) src + 1;
+            d++;
         }
         return dst;
     }
 
     case 3: {
-        void *dst = Z_Malloc(count * 0x24);
-        u8 *d = dst;
+        void *dst = Z_Malloc(count * sizeof(VecKey3));
+        VecKey3 *d = dst;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
         for (i = 0; i < count; i++) {
-            M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
-            M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0x4);
-            M2C_FIELD(d, f32 *, 0x14) = M2C_FIELD(src, f32 *, 0x8);
-            M2C_FIELD(d, f32 *, 0x18) = M2C_FIELD(src, f32 *, 0xC);
-            M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x10);
-            M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x14);
-            M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0x18);
-            M2C_FIELD(d, f32 *, 0x1C) = M2C_FIELD(src, f32 *, 0x1C);
-            M2C_FIELD(d, f32 *, 0x20) = M2C_FIELD(src, f32 *, 0x20);
-            src = (u8 *) src + 0x24;
-            d += 0x24;
+            d->frame = ((VecKey3File *) src)->frame;
+            d->value.x = ((VecKey3File *) src)->value.x;
+            d->value.y = ((VecKey3File *) src)->value.y;
+            d->value.z = ((VecKey3File *) src)->value.z;
+            d->tangent[0] = ((VecKey3File *) src)->tangent[0];
+            d->tangent[1] = ((VecKey3File *) src)->tangent[1];
+            d->tangent[2] = ((VecKey3File *) src)->tangent[2];
+            d->spline[0] = ((VecKey3File *) src)->spline[0];
+            d->spline[1] = ((VecKey3File *) src)->spline[1];
+            src = (VecKey3File *) src + 1;
+            d++;
         }
         return dst;
     }
