@@ -263,14 +263,16 @@ BOOL AppendCurveSampleRef(ScaleRecord *dest, void *src) {
  * ScaleRecord's curve-sample-reference list (see SetScaleRecordType.c's own header
  * for the full writeup, and game/ScaleRecord.h for the real struct) - lets
  * callers cheaply check "is this ScaleRecord already built as type N" before
- * paying to rebuild it (see the 4 real call sites in game/DrawChampionOverlay.c, all
+ * paying to rebuild it (see the 4 real call sites in DrawChampionOverlay, all
  * `GetScaleRecordType(record) != <type>` guards immediately followed by
  * `SetScaleRecordType(record, <type>...)` on failure). `record` is the pointer this
  * project already calls a "ScaleRecord" (see game/ConditionalHeapFree2.c's
  * AllocScaleRecord) - NOT a plain integer id, correcting a stale caller-side
  * declaration that had mis-typed this same pointer as `s32 bannerId`.
+ * Returns s32: both callers (DrawChampionOverlay, DrawResultsScreen) use the
+ * zero-extended halfword straight from r3.
  */
-u16 GetScaleRecordType(ScaleRecord *record) {
+s32 GetScaleRecordType(ScaleRecord *record) {
     return record->type;
 }
 

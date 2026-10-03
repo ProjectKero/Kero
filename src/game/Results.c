@@ -189,6 +189,7 @@ extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file'
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
+ * @note Match: 77.11% (fuzzy)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
