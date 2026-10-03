@@ -1277,6 +1277,7 @@ config.libs = [
             Object(Matching, "game/ComputeTextLineWidth.c"),
             Object(Matching, "game/GetVecTrackLastFrame.c"),
             Object(NonMatching, "game/CurveTracks.c"),
+            Object(Matching, "game/CurveChannel.c"),
             Object(NonMatching, "game/JitteredWaves.c"),
             Object(NonMatching, "game/SkyDome.c"),  # GenerateDomeConeMesh: register numbering only
             Object(Matching, "game/AllocCounted48ByteArray.c"),
