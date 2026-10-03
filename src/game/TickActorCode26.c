@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/RenderSlotExtraData.h"
+#include "game/MotionSweep.h"
 #include "game/TickActorCode26.h"
 #include "game/fn_800672D8.h"
 #include "game/Actor.h"
@@ -224,7 +226,7 @@ void TickActorCode26(void *a, Actor *self) {
 /**
  * @note Address: 0x800672D8
  * @note Size: 0x23C
- * @note Match: 81.52% (fuzzy)
+ * @note Match: 81.45% (fuzzy)
  *
  * Only caller is this file's own `TickActorCode26`'s state-3 case (tail
  * call, `fn_800672D8(a, self, extra)`); `a`/`self` (the first 2 params)
@@ -271,29 +273,12 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
     *(u32 *) ownerExtra |= 0x40000000;
 
     if (*(u32 *) ownerExtra & 0x80000000U) {
-        u8 *sub;
+        MotionSweep *sweep = ((RenderSlotExtraData *) ownerExtra)->sweep;
         f32 speed;
 
-        {
-            register void *pOwner = owner;
-            register void *pTarget = target;
-            register void *pDst;
-
-            sub = *(u8 **) (ownerExtra + 0x110);
-            pDst = sub + 0x24;
-            asm {
-                psq_l f2, 0x38(pTarget), 1, 0
-                psq_l f0, 0x38(pOwner), 1, 0
-                ps_sub f2, f2, f0
-                psq_l f0, 0x40(pOwner), 1, 0
-                psq_l f1, 0x40(pTarget), 1, 0
-                ps_sub f1, f1, f0
-                psq_st f2, 0x0(pDst), 0, 0
-                psq_st f1, 0x8(pDst), 1, 0
-            }
-        }
-        NormalizeVec3(sub + 0x24);
-        speed = CalcProjectileSpeed(15.0f, -DEG_TO_RAD(55.0f), *(f32 *) (sub + 0x10));
+        SubVecXZ(&sweep->anchor, &target->pos, &owner->pos);
+        NormalizeVec3(&sweep->anchor);
+        speed = CalcProjectileSpeed(15.0f, -DEG_TO_RAD(55.0f), sweep->gravityScale);
         ResetWalkerForLaunch(target, 0, speed, -DEG_TO_RAD(55.0f));
 
         *(s32 *) (rec + 0x1c) = 0;

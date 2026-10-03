@@ -102,7 +102,7 @@ s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
 
         SubVec(&diff, &mover->pos, &target->pos);
         CrossVec(&g_unitAxes[1], &diff, &axis);
-        NormalizeVec3(&axis.x);
+        NormalizeVec3(&axis);
         *(f32 *) (targetExtra + 0x28) = axis.x;
         *(f32 *) (targetExtra + 0x2c) = axis.y;
         *(f32 *) (targetExtra + 0x30) = axis.z;

@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/RenderSlotExtraData.h"
+#include "game/MotionSweep.h"
 #include "game/SharedConstants.h"
 #include "game/HitActorCode13.h"
 #include "game/Actor.h"
@@ -306,15 +308,15 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
 
         if (attached != NULL && scaled > 0.0f) {
             u8 *attachedExtra = (u8 *) attached->extraData;
-            void *ctx = *(void **) (attachedExtra + 0x110);
+            MotionSweep *ctx = ((RenderSlotExtraData *) attachedExtra)->sweep;
             f32 angle;
             f32 speed1, speed2;
 
-            *(f32 *) ((u8 *) ctx + 0x8c) = 0.0f;
-            *(Vec *) ((u8 *) ctx + 0x24) = *(Vec *) (attachedExtra + 0xf8);
-            NormalizeVec3((u8 *) ctx + 0x24);
+            ctx->sideAccel = 0.0f;
+            ctx->anchor = ((RenderSlotExtraData *) attachedExtra)->unkF8;
+            NormalizeVec3(&ctx->anchor);
 
-            angle = *(f32 *) ((u8 *) ctx + 0xc);
+            angle = ctx->angle;
             if (angle >= -1e-07f) {
                 angle = -1.0471976f;
                 speed1 = CalcProjectileSpeed(2.0f * sub->radius, angle, sub->mass);

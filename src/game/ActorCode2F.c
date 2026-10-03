@@ -100,7 +100,7 @@ s32 HitActorCode2F(Actor *target, Actor *mover, Vec *moverPos) {
 
             CrossVec(&delta1, &delta2, (Vec *) (linkedExtra + 0x28));
 
-            NormalizeVec3(linkedExtra + 0x28);
+            NormalizeVec3((Vec *) (linkedExtra + 0x28));
 
             PlaySfxAtPositionB(0xD4, &target->pos, 50.0f);
 

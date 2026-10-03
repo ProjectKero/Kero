@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rewrite raw offsets through a byte view of a typed pointer as field paths.
 
-    python tools/fieldify_view.py <file> <Struct> [--apply] [--funcs=f1,f2] [--skip=f3,f4]
+    python tools/fieldify_view.py <file> <Struct> [--apply] [--bare] [--prefer=rot,...] [--funcs=f1,f2] [--skip=f3,f4]
 
 Finds functions in <file> that declare a byte view of a `<Struct> *`
 pointer (`u8 *ctx = (u8 *) level;`, where `level` is a parameter or local
@@ -11,6 +11,7 @@ rewrites, through the view:
     *(T *) (ctx + 0xOFF)   ->  level->a.b.c     (the leaf at OFF has type T)
     (T *) (ctx + 0xOFF)    ->  &level->a.b      (a field at OFF has type T)
     ctx[0xOFF]             ->  level->a         (a u8 field at OFF)
+    f(ctx + 0xOFF)         ->  f(&level->a)     (--bare: a struct-typed field at OFF)
 
 Field paths descend into nested structs and arrays (element by element),
 using offsets and sizes the real compiler reports, so nothing about the
@@ -167,21 +168,26 @@ def compatible(access, field):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     apply = '--apply' in sys.argv
+    bare = '--bare' in sys.argv
     funcs = None
     skip = set()
+    prefer = []
     for a in sys.argv[1:]:
         if a.startswith('--funcs='):
             funcs = set(a.split('=', 1)[1].split(','))
         if a.startswith('--skip='):
             skip = set(a.split('=', 1)[1].split(','))
+        if a.startswith('--prefer='):
+            prefer = a.split('=', 1)[1].split(',')
     path, struct = args[0], args[1]
     L = Layouts()
     allp = list(L.paths(struct))
     by_off = {}
     for off, p, t in allp:
         by_off.setdefault(off, []).append((p, t))
-    for v in by_off.values():  # the shallowest name for each offset first
-        v.sort(key=lambda pt: pt[0].count('.') + pt[0].count('['))
+    for v in by_off.values():  # --prefer'd names, then the shallowest name, first
+        v.sort(key=lambda pt: (not any(pt[0].startswith(x) for x in prefer),
+                               pt[0].count('.') + pt[0].count('[')))
     s = open(path, encoding='latin-1', newline='').read()
     crlf = '\r\n' in s
     if crlf:
@@ -244,9 +250,25 @@ def main():
                 changed += 1
                 return '%s->%s' % (base, p)
 
+            def r_bare(m):
+                # a bare `view + OFF` call argument: the address of the
+                # struct-typed (Vec, ...) field starting there
+                nonlocal changed
+                off = int(m.group(2), 0)
+                cands = by_off.get(off, [])
+                cands = [c for c in cands if c[1] == 'Vec'] + [c for c in cands if c[1] != 'Vec']
+                for p, ft in cands:
+                    if not ft.endswith('*') and ft not in SCALARS:
+                        changed += 1
+                        return '%s&%s->%s' % (m.group(1), base, p)
+                unresolved.append((name, m.group(0).strip()))
+                return m.group(0)
+
             new = re.sub(r'\*\(([\w ]+?\**) \*\) \(%s \+ %s\)' % (V, NUM), r_deref, new)
             new = re.sub(r'(?<!\*)\(([\w ]+? \*+)\) \(%s \+ %s\)' % (V, NUM), r_addr, new)
             new = re.sub(r'(?<![\w\]])%s\[%s\]' % (V, NUM), r_index, new)
+            if bare:
+                new = re.sub(r'(?<!\) )([(,] ?)%s \+ %s(?=[,)])' % (V, NUM), r_bare, new)
         out.append(s[pos:a])
         out.append(new)
         pos = b

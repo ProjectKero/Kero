@@ -2062,7 +2062,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->aimDir.x = anim->rot[2].x;
             level->aimDir.y = 0.0f;
             level->aimDir.z = anim->rot[2].z;
-            NormalizeVec3(ctx + 0x324);
+            NormalizeVec3(&level->aimDir);
             ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
 
             level->sweep.gravityScale = *(f32 *) ((u8 *) anim->extraData + 0x18);

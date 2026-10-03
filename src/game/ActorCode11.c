@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/RenderSlotExtraData.h"
+#include "game/MotionSweep.h"
 #include "game/ActorCode.h"
 #include "game/fn_8004EA90.h"
 #include "game/Actor.h"
@@ -330,12 +332,12 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         t = extra->timer / lbl_80263AF0.unk14;
         hitter = g_levelData->player;
         if (t > 0.6 && hitter != NULL) {
-            u8 *record = *(u8 **) ((u8 *) hitter->extraData + 0x110);
+            MotionSweep *sweep = ((RenderSlotExtraData *) hitter->extraData)->sweep;
 
-            *(f32 *) (record + 0x24) = hitter->rot[2].x;
-            *(f32 *) (record + 0x28) = 0.0f;
-            *(f32 *) (record + 0x2C) = hitter->rot[2].z;
-            NormalizeVec3(record + 0x24);
+            sweep->anchor.x = hitter->rot[2].x;
+            sweep->anchor.y = 0.0f;
+            sweep->anchor.z = hitter->rot[2].z;
+            NormalizeVec3(&sweep->anchor);
             ResetWalkerForLaunch(hitter, 0, extra->unk88, -1.2217306f);
         }
         if (t >= 1.0f) {

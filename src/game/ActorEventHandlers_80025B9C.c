@@ -306,7 +306,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
 
         dir.y = kActorEventFloatZero;
 
-        if (NormalizeVec3(&dir.x) > lbl_8029CF9C) {
+        if (NormalizeVec3(&dir) > lbl_8029CF9C) {
             SceneView *newActor;
             f32 randAngle;
             AlignedMtx44 mtx;

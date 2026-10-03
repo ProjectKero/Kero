@@ -4318,7 +4318,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 arg0->aimDir.x = anim->rot[2].x;
                 arg0->aimDir.y = 0.0f;
                 arg0->aimDir.z = anim->rot[2].z;
-                NormalizeVec3(&arg0->aimDir.x);
+                NormalizeVec3(&arg0->aimDir);
 
                 /* Real Gekko paired-single scale of 2 Vec2-shaped fields
                  * (0x2E8/0x2EC, 0x2F0/0x2F4) by a scalar derived from

@@ -1757,7 +1757,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     FireActorMovementEvent(arg0, 0x11);
                 }
 
-                NormalizeVec3Into(&arg0->rot[2], obj + 0xf8);
+                NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
                 CrossVec(&g_unitAxes[1], &arg1->unkF8, &arg0->rot[0]);
                 arg0->basisRow1.x = *(f32 *) (&g_unitAxes[1]);
                 arg0->basisRow1.y = g_unitAxes[1].y;
@@ -1890,7 +1890,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
                 switch (kind) {
                 case 12: {
-                    s32 r = DispatchActorHit(hit, self, self + 0x38);
+                    s32 r = DispatchActorHit(hit, self, &arg0->pos);
                     u8 sub = hit->subtype;
                     if (!((sub == 2 || sub == 0x13) && r == 2)) {
                         hitNode = (u8 *) hit;
@@ -1898,7 +1898,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     break;
                 }
                 case 4:
-                    fn_8003E3D4(hit, self, self + 0x38);
+                    fn_8003E3D4(hit, self, &arg0->pos);
                     hitNode = (u8 *) hit;
                     break;
                 default:
@@ -2053,7 +2053,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 91.47% (fuzzy)
+ * @note Match: 91.51% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -2225,9 +2225,9 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 
                     /* Re-derive the tangent frame from the new ground normal. */
                     CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                    NormalizeVec3(self + 0x44);
+                    NormalizeVec3(&arg0->rot[0]);
                     CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                    NormalizeVec3(self + 0x5c);
+                    NormalizeVec3(&arg0->rot[2]);
 
                     k.x = lbl_8029CAD4;
                     k.y = lbl_8029CB14 * arg1->scale;
@@ -2321,7 +2321,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 95.68% (fuzzy)
+ * @note Match: 95.78% (fuzzy)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -2383,7 +2383,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                     arg0->basisRow2 = pos;
                     arg0->basisRow1 = g_unitAxes[1];
                     CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
-                    NormalizeVec3(self + 0x44);
+                    NormalizeVec3(&arg0->rot[0]);
                 }
                 FireActorMovementEvent(arg0, 0x13);
                 UpdateSwingRotationMovementState(arg0, arg1, dt);
@@ -2394,9 +2394,9 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         arg0->pos = pos;
         arg0->basisRow1 = plane->normal;
         CrossVec(&arg0->rot[2], &plane->normal, &arg0->rot[0]);
-        NormalizeVec3(self + 0x44);
+        NormalizeVec3(&arg0->rot[0]);
         CrossVec(&arg0->rot[1], &arg0->rot[0], &arg0->rot[2]);
-        NormalizeVec3(self + 0x5C);
+        NormalizeVec3(&arg0->rot[2]);
 
         pos.z = lbl_8029CAD4;
         pos.x = lbl_8029CAD4;
@@ -2452,7 +2452,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 96.63% (fuzzy)
+ * @note Match: 96.71% (fuzzy)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -2516,7 +2516,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
                     arg0->basisRow2 = pos;
                     arg0->basisRow1 = g_unitAxes[1];
                     CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
-                    NormalizeVec3(self + 0x44);
+                    NormalizeVec3(&arg0->rot[0]);
                 }
                 FireActorMovementEvent(arg0, 0x13);
                 UpdateSwingRotationMovementState(arg0, arg1, dt);
@@ -2527,9 +2527,9 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
         arg0->pos = pos;
         arg0->basisRow1 = plane->normal;
         CrossVec(&arg0->rot[2], &plane->normal, &arg0->rot[0]);
-        NormalizeVec3(self + 0x44);
+        NormalizeVec3(&arg0->rot[0]);
         CrossVec(&arg0->rot[1], &arg0->rot[0], &arg0->rot[2]);
-        NormalizeVec3(self + 0x5C);
+        NormalizeVec3(&arg0->rot[2]);
 
         if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= lbl_8029CB10) {
             /* Dead scratch - retail stores the projection but never reads it back. */
@@ -3029,7 +3029,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
         hit = *(u8 **) (obj + 8);
         if (hit == NULL) {
-            u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
+            u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, &arg0->pos);
             if (fresh != NULL) {
                 SeatActorOnGroundNode((Actor *) arg0, (Vec *) fresh);
                 kind = 1;
@@ -3261,13 +3261,13 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 u8 hkind = *(u8 *) ((u8 *) hit + 0x16);
                 s32 skip = 0;
                 if (hkind == 12) {
-                    s32 r = DispatchActorHit(hit, self, self + 0x38);
+                    s32 r = DispatchActorHit(hit, self, &arg0->pos);
                     u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                     if ((sub == 2 || sub == 0x13) && r == 2) {
                         skip = 1;
                     }
                 } else if (hkind == 4) {
-                    fn_8003E3D4(hit, self, self + 0x38);
+                    fn_8003E3D4(hit, self, &arg0->pos);
                 }
                 if (!skip) {
                     u8 state = arg1->pose;
@@ -3444,7 +3444,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     } else {
                         u8 *hit = *(u8 **) (obj + 8);
                         if (hit == NULL) {
-                            u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
+                            u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, &arg0->pos);
                             if (fresh != NULL) {
                                 SeatActorOnGroundNode((Actor *) arg0, (Vec *) fresh);
                             }
@@ -3470,7 +3470,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             } else {
                 u8 *hit = *(u8 **) (obj + 8);
                 if (hit == NULL) {
-                    u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
+                    u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, &arg0->pos);
                     if (fresh != NULL) {
                         SeatActorOnGroundNode((Actor *) arg0, (Vec *) fresh);
                     }
@@ -3693,7 +3693,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 93.67% (fuzzy)
+ * @note Match: 93.78% (fuzzy)
  *
  * The movement state that walks the corridor towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3708,7 +3708,6 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
  * all, a cursor that has run off the end falls back to AbandonGroundMovement.
  */
 void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
     u32 flags = arg1->flags;
     s32 atEnd;
     Vec *node;
@@ -3736,7 +3735,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
         if (FindNodeHitBySweep((Actor *) arg0, &swept, &sp3C, &sp30, arg1->modelScale) != 0) {
             switch (swept->treeState) {
             case 12: {
-                s32 r = DispatchActorHit((Actor *) swept, self, &pos);
+                s32 r = DispatchActorHit((Actor *) swept, arg0, &pos);
                 u8 sub = swept->subtype;
 
                 if ((sub == 2 || sub == 0x13) && r == 2) {
@@ -3747,7 +3746,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
                 break;
             }
             case 4:
-                fn_8003E3D4(swept, self, &pos);
+                fn_8003E3D4(swept, arg0, &pos);
                 hitNode = swept;
                 break;
             default:
@@ -3829,9 +3828,9 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
                     }
                     arg0->basisRow1 = g_unitAxes[1];
                     CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                    NormalizeVec3(self + 0x44);
+                    NormalizeVec3(&arg0->rot[0]);
                     CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                    NormalizeVec3(self + 0x5C);
+                    NormalizeVec3(&arg0->rot[2]);
                     FireActorMovementEvent(arg0, 0xE);
                 }
             }
@@ -3866,7 +3865,7 @@ static inline void ApplyMovementTextureFrame(u8 *obj, u8 *owner) {
 /**
  * @note Address: 0x80018EF0
  * @note Size: 0x2E4
- * @note Match: 95.16% (fuzzy)
+ * @note Match: 95.32% (fuzzy)
  *
  * The ball's state while it rolls along a surface that carries a texture
  * animation. On entry (flag 0x800) it settles onto the node it touches,
@@ -3878,7 +3877,6 @@ static inline void ApplyMovementTextureFrame(u8 *obj, u8 *owner) {
  * passes lbl_8029CAE4 it hands off to event 4.
  */
 void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     u32 flags = arg1->flags;
 
@@ -3892,7 +3890,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
             void *hit = arg1->contact;
 
             if (hit != NULL && *(u8 *) ((u8 *) hit + 0x16) == 0xC) {
-                DispatchActorHit(hit, self, self + 0x38);
+                DispatchActorHit(hit, arg0, &arg0->pos);
             }
         }
 
@@ -3935,7 +3933,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 
         marker->angle = lbl_8029CAD4;
         marker->sideAccel = lbl_8029CAD4;
-        NormalizeVec3Into(&marker->anchor, self + 0x5C);
+        NormalizeVec3Into(&marker->anchor, &arg0->rot[2]);
         marker->origin = arg0->pos;
         marker->speed = lbl_8029CAD4;
         record->unkF8 = marker->anchor;
@@ -3963,7 +3961,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 92.98% (fuzzy)
+ * @note Match: 92.99% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -4221,7 +4219,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             s32 seatKind;
 
             if (hit == NULL) {
-                hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
+                hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, &arg0->pos);
                 if (hit != NULL) {
                     SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
                     seatKind = 1;
@@ -4344,7 +4342,7 @@ tail:
                                 u8 *hit = *(u8 **) (obj + 8);
 
                                 if (hit == NULL) {
-                                    hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
+                                    hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, &arg0->pos);
                                     if (hit != NULL) {
                                         SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
                                     }
@@ -4589,7 +4587,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
             switch (kind) {
             case 12: {
-                s32 r = DispatchActorHit(hit, self, self + 0x38);
+                s32 r = DispatchActorHit(hit, self, &arg0->pos);
                 u8 sub = hit->subtype;
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
                     hitNode = (u8 *) hit;
@@ -4597,7 +4595,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                 break;
             }
             case 4:
-                fn_8003E3D4(hit, self, self + 0x38);
+                fn_8003E3D4(hit, self, &arg0->pos);
                 hitNode = (u8 *) hit;
                 break;
             default:
@@ -4837,7 +4835,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
                     switch (kind) {
                     case 12: {
-                        s32 r = DispatchActorHit(hit2, self, self + 0x38);
+                        s32 r = DispatchActorHit(hit2, self, &arg0->pos);
                         u8 sub = hit2->subtype;
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = (u8 *) hit2;
@@ -4845,7 +4843,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(hit2, self, self + 0x38);
+                        fn_8003E3D4(hit2, self, &arg0->pos);
                         hitNode = (u8 *) hit2;
                         break;
                     default:
@@ -5244,7 +5242,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
                     switch (kind) {
                     case 12: {
-                        s32 r = DispatchActorHit(hit, self, self + 0x38);
+                        s32 r = DispatchActorHit(hit, self, &arg0->pos);
                         u8 sub = hit->subtype;
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = (u8 *) hit;
@@ -5252,7 +5250,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(hit, self, self + 0x38);
+                        fn_8003E3D4(hit, self, &arg0->pos);
                         hitNode = (u8 *) hit;
                         break;
                     default:
@@ -5386,7 +5384,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 92.20% (fuzzy)
+ * @note Match: 92.23% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -5527,7 +5525,7 @@ ledge_search:
                                 arg1->unkF8.x = *(f32 *) (ledge + 0);
                                 arg1->unkF8.y = lbl_8029CAD4;
                                 arg1->unkF8.z = *(f32 *) (ledge + 8);
-                                NormalizeVec3(obj + 0xF8);
+                                NormalizeVec3(&arg1->unkF8);
 
                                 if (LaunchLedgeMarker(arg0, obj, lbl_8029CAD4, lbl_8029CAE8, lbl_8029CAE8)) {
                                     return;
@@ -5562,9 +5560,9 @@ ledge_search:
 
             /* Re-derive the tangent frame from the new ground normal. */
             CrossVec((Vec *) found, &arg0->rot[2], &arg0->rot[0]);
-            NormalizeVec3(self + 0x44);
+            NormalizeVec3(&arg0->rot[0]);
             CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-            NormalizeVec3(self + 0x5C);
+            NormalizeVec3(&arg0->rot[2]);
 
             if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= lbl_8029CB10) {
                 u16 sel = arg1->markerSfx & 0xFF00;
@@ -5664,7 +5662,7 @@ collision_tail:
 
                 switch (kind) {
                 case 12: {
-                    s32 r = DispatchActorHit(hit, self, self + 0x38);
+                    s32 r = DispatchActorHit(hit, self, &arg0->pos);
                     u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                     if (!((sub == 2 || sub == 0x13) && r == 2)) {
                         hitNode = hit;
@@ -5672,7 +5670,7 @@ collision_tail:
                     break;
                 }
                 case 4:
-                    fn_8003E3D4(hit, self, self + 0x38);
+                    fn_8003E3D4(hit, self, &arg0->pos);
                     hitNode = hit;
                     break;
                 default:
@@ -5736,7 +5734,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 91.64% (fuzzy)
+ * @note Match: 91.68% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -5909,7 +5907,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
         if (arg1->animTime >= 0x443U) {
             void *cached = arg1->contact;
             if (cached == NULL) {
-                void *found = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
+                void *found = FindNearestNodeAndCacheResult(g_scene->field0x1C, &arg0->pos);
                 if (found != NULL) {
                     SeatActorOnGroundNode((Actor *) arg0, (Vec *) found);
                 }
@@ -5955,17 +5953,17 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             NormalizeVec3(&normal);
 
             CrossVec(&normal, &arg0->rot[2], &arg0->rot[0]);
-            if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
+            if (NormalizeVec3(&arg0->rot[0]) < lbl_8029CB08) {
                 CrossVec(&normal, &arg0->rot[1], &arg0->rot[0]);
-                NormalizeVec3(self + 0x44);
+                NormalizeVec3(&arg0->rot[0]);
             }
             arg0->basisRow1 = normal;
             CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-            NormalizeVec3(self + 0x5C);
+            NormalizeVec3(&arg0->rot[2]);
         } else {
             void *cached = arg1->contact;
             if (cached == NULL) {
-                void *found = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
+                void *found = FindNearestNodeAndCacheResult(g_scene->field0x1C, &arg0->pos);
                 if (found != NULL) {
                     SeatActorOnGroundNode((Actor *) arg0, (Vec *) found);
                 }
@@ -6072,7 +6070,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 94.70% (fuzzy)
+ * @note Match: 93.19% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -6135,7 +6133,6 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
  * port was generating that retail never had.
  */
 void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     s32 atEnd = 0;
     u8 *node;
@@ -6195,9 +6192,9 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
         arg0->basisRow1 = g_unitAxes[1];
 
         CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-        NormalizeVec3(self + 0x44);
+        NormalizeVec3(&arg0->rot[0]);
         CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-        NormalizeVec3(self + 0x5C);
+        NormalizeVec3(&arg0->rot[2]);
 
         FireActorMovementEvent(arg0, 0xF); return;
     }
@@ -6270,7 +6267,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 
                     switch (kind) {
                     case 12: {
-                        s32 r = DispatchActorHit(hit, self, self + 0x38);
+                        s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
                         u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = hit;
@@ -6278,7 +6275,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(hit, self, self + 0x38);
+                        fn_8003E3D4(hit, arg0, &arg0->pos);
                         hitNode = hit;
                         break;
                     default:
@@ -6397,9 +6394,9 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                         }
                         arg0->basisRow1 = g_unitAxes[1];
                         CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                        NormalizeVec3(self + 0x44);
+                        NormalizeVec3(&arg0->rot[0]);
                         CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                        NormalizeVec3(self + 0x5C);
+                        NormalizeVec3(&arg0->rot[2]);
                         FireActorMovementEvent(arg0, 0xE); return;
                     }
 
@@ -6482,9 +6479,9 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 }
                 arg0->basisRow1 = g_unitAxes[1];
                 CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                NormalizeVec3(self + 0x44);
+                NormalizeVec3(&arg0->rot[0]);
                 CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                NormalizeVec3(self + 0x5C);
+                NormalizeVec3(&arg0->rot[2]);
                 FireActorMovementEvent(arg0, 0xE);
                 return;
             }

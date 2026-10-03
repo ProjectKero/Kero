@@ -386,7 +386,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
              * paired-single ps_sub (m2c cannot decode it), then
              * normalize the first 3 floats in place via NormalizeVec3. */
             SubVec(&dirBuf, &mark->aimPoint, &slot48->pos);
-            NormalizeVec3(&dirBuf.x);
+            NormalizeVec3(&dirBuf);
             dirNorm = dirBuf.x;
             markerRec->anchor.x = dirNorm;
             markerRec->anchor.y = 0.0f;

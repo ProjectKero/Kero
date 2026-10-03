@@ -133,7 +133,7 @@ f32 NormalizeVec3Into(void *dest, void *src) {
  * lbl_8029C898); vectors shorter than 1e-07f (1e-7) are left
  * as they are.
  */
-f32 NormalizeVec3(void *v) {
+f32 NormalizeVec3(Vec *v) {
     f32 mag = MagVec(v);
 
     if (mag >= 1e-07f) {

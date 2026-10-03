@@ -149,7 +149,7 @@ void DrawOctreeDecal(OctreeDecal *decal) {
  * spill/reload round-trips is not expected to land exact on a first pass.
  */
 void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, Vec *c, s32 packed, f32 scale) {
-    AlignedVec4 rightVec; /* Gram-Schmidt "right" axis, normalized in place below */
+    AlignedVec rightVec; /* Gram-Schmidt "right" axis, normalized in place below */
     f32 upVec[4]; /* cross(c, rightVec.v) */
     f32 billboard[24]; /* {-right,-up,right,up,-c,c}, each padded to 4 floats (4th = scale-dot(axis,b)) */
     s32 count;
@@ -161,7 +161,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, V
         register void *aP = a;
         register void *bP = b;
         register void *cP = c;
-        register f32 *rv = rightVec.v;
+        register f32 *rv = &rightVec.x;
         register f32 ps0, ps1, ps2, ps3, ps4, ps5;
         asm {
             psq_l ps2, 0(aP), 1, 0
@@ -186,7 +186,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, V
         }
     }
 
-    NormalizeVec3(rightVec.v);
+    NormalizeVec3(&rightVec);
 
     {
         /* upVec = cross(c, rightVec.v) - same real shuffle idiom as
@@ -200,7 +200,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, V
          * ps_sum0 math, hand-transcribed from disasm. */
         register void *bP = b;
         register void *cP = c;
-        register f32 *rv = rightVec.v;
+        register f32 *rv = &rightVec.x;
         register f32 *uv = upVec;
         register f32 *bb = billboard;
         register f32 sc = scale;
@@ -368,7 +368,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, V
                     {
                         register u8 *vp = vert;
                         register void *bP = b;
-                        register f32 *rv = rightVec.v;
+                        register f32 *rv = &rightVec.x;
                         register f32 *uv2 = upVec;
                         register f32 uvS = uvScale;
                         register f32 halfC = uvHalf;

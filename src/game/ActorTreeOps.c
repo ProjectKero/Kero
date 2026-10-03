@@ -70,7 +70,7 @@ void BuildFacingBasisMtx44(Mtx44 dst, Actor *actor) {
         dst[2][1] = 0.0f;
         dst[2][2] = actor->rot[1].z;
     }
-    NormalizeVec3(dst[2]);
+    NormalizeVec3((Vec *) dst[2]);
     dst[1][0] = g_unitAxes[1].x;
     dst[1][1] = g_unitAxes[1].y;
     dst[1][2] = g_unitAxes[1].z;
