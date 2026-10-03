@@ -52,7 +52,7 @@
            more instances of the same shared screen-fade-overlay
            threshold-color idiom used by other, not-yet-identified call
            sites)
-         * lbl_8014C88C (char[11] "RibbitKing", game/sweep/sweep_8009C960.c
+         * kStrRibbitKing2 (char[11] "RibbitKing", game/sweep/sweep_8009C960.c
            - the literal save-file marker string; a SECOND, unrelated copy of
            the same literal also happens to be pooled separately at this
            span's very start, offset 0x0)
@@ -107,16 +107,16 @@
 
    IN THIS FILE (sweep_data_80143640.c):
 
-   1. lbl_801446E0, ~lines 1560-1692 (HIGH confidence): the REAL underlying
+   1. kStrRibbetopiaAPlanetCoveredWithAForestOfPal, ~lines 1560-1692 (HIGH confidence): the REAL underlying
       "pick a planet" name+description string data - 5 planet entries
       ("Ribbetopia", "Planet Lavatron", "Planet Techtron", "Planet
-      Frosticle", "Hypnotron") x 6 languages (English at lbl_801446E0, then
-      Spanish lbl_80144894, French lbl_80144A38, German lbl_80144BF0, Italian
-      lbl_80144DC4, plus a Japanese copy). These are the actual strings that
+      Frosticle", "Hypnotron") x 6 languages (English at kStrRibbetopiaAPlanetCoveredWithAForestOfPal, then
+      Spanish kStrRibbetopiaPlanetaCubiertoDePalmerasYHabi, French lbl_80144A38, German kStrRibbetopiaEinPlanetDerVonEinemPalmenwald, Italian
+      kStrRibbetopiaUnPianetaRicopertoDaForesteDiP, plus a Japanese copy). These are the actual strings that
       lbl_8016977C[language][planetIndex] (sweep_data_801696EC.c) points at -
       see the course-select lookup finding below for the confirmed reader
       code.
-   2. lbl_80145094, lines ~1749-1908 (RESOLVED 2026-09-05, was HIGH-confidence
+   2. kStrPanPan2, lines ~1749-1908 (RESOLVED 2026-09-05, was HIGH-confidence
       recon): character/opponent roster short names x 6 languages - NOT the
       confirmed 8-playable-character roster (kero_character_roster_and_trophy_list:
       Scooter/Picwick/Pan-Pan/Princess Tippi/Kosmo/Sir Waddlelot/Sparky &
@@ -139,7 +139,7 @@
       (g_characterNameTableJapanese JP / g_characterNameTableEnglish EN / g_characterNameTableSpanish ES / g_characterNameTableFrench FR
       / g_characterNameTableGerman DE / g_characterNameTableItalian IT) mixing these 19 static name
       strings with 9 (10 in the French row) runtime .bss buffer pointers
-      (lbl_8029D5F8..lbl_8029D640, 8 bytes apart - almost certainly
+      (kStrScooter..kStrPapy, 8 bytes apart - almost certainly
       human-player-entered name slots for local multiplayer). REAL
       CONNECTING CODE found (both still undecompiled asm, not yet ported):
       `UpdateWorldHubMovie` (0x80043EB4, one of UpdateWorldHubState's own
@@ -296,7 +296,7 @@
 
 char kRibbitKingSaveMagic2[11] = /* a 3rd copy of the same "RibbitKing" literal-pool string as
                                    * game/sweep_data/sweep_data_80143640.c's own kRibbitKingSaveMagic
-                                   * (0x8014C8D8) and lbl_8014C88C (0x8014C88C) - see game/
+                                   * (0x8014C8D8) and kStrRibbitKing2 (0x8014C88C) - see game/
                                    * UpdateCardBootLoad.c's own real usage. */
     "RibbitKing\000";
 
@@ -307,7 +307,7 @@ Color4f kFadeColorBlackOpaque = {0.0f, 0.0f, 0.0f, 1.0f};
 
 Color4f kFadeColorBlackTransparent = {0.0f, 0.0f, 0.0f, 0.0f};
 
-char lbl_80143670[9] = 
+char kStrCapapult[9] = 
     "capapult\000";
 
 char lbl_80143679[7] = 
@@ -325,1420 +325,1420 @@ FrontEndFadeColorAndWaits lbl_801436B0 = {
     {0},
 };
 
-char lbl_801436D0[12] = 
+char kStrBasketDb[12] = 
     "basket%s.db\000";
 
-char lbl_801436DC[10] = 
+char kStrShopDb[10] = 
     "shop%s.db\000";
 
 char lbl_801436E6[2] = 
     "\000\000";
 
-char lbl_801436E8[14] = 
+char kStrGashpongDb[14] = 
     "gashpong%s.db\000";
 
 char lbl_801436F6[2] = 
     "\000\000";
 
-char lbl_801436F8[9] = 
+char kStrVssetDb[9] = 
     "vsset.db\000";
 
 char lbl_80143701[3] = 
     "\000\000\000";
 
-char lbl_80143704[11] = 
+char kStrBocapDb[11] = 
     "bocap%s.db\000";
 
 char lbl_8014370F[1] = 
     "\000";
 
-char lbl_80143710[10] = 
+char kStrGreen1Db[10] = 
     "green1.db\000";
 
 char lbl_8014371A[2] = 
     "\000\000";
 
-char lbl_8014371C[10] = 
+char kStrGreen2Db[10] = 
     "green2.db\000";
 
 char lbl_80143726[2] = 
     "\000\000";
 
-char lbl_80143728[10] = 
+char kStrGreen3Db[10] = 
     "green3.db\000";
 
 char lbl_80143732[2] = 
     "\000\000";
 
-char lbl_80143734[10] = 
+char kStrGreen4Db[10] = 
     "green4.db\000";
 
 char lbl_8014373E[2] = 
     "\000\000";
 
-char lbl_80143740[9] = 
+char kStrFire1Db[9] = 
     "fire1.db\000";
 
 char lbl_80143749[3] = 
     "\000\000\000";
 
-char lbl_8014374C[9] = 
+char kStrFire2Db[9] = 
     "fire2.db\000";
 
 char lbl_80143755[3] = 
     "\000\000\000";
 
-char lbl_80143758[9] = 
+char kStrFire3Db[9] = 
     "fire3.db\000";
 
 char lbl_80143761[3] = 
     "\000\000\000";
 
-char lbl_80143764[9] = 
+char kStrFire4Db[9] = 
     "fire4.db\000";
 
 char lbl_8014376D[3] = 
     "\000\000\000";
 
-char lbl_80143770[9] = 
+char kStrCity1Db[9] = 
     "city1.db\000";
 
 char lbl_80143779[3] = 
     "\000\000\000";
 
-char lbl_8014377C[9] = 
+char kStrCity5Db[9] = 
     "city5.db\000";
 
 char lbl_80143785[3] = 
     "\000\000\000";
 
-char lbl_80143788[9] = 
+char kStrCity3Db[9] = 
     "city3.db\000";
 
 char lbl_80143791[3] = 
     "\000\000\000";
 
-char lbl_80143794[9] = 
+char kStrCity4Db[9] = 
     "city4.db\000";
 
 char lbl_8014379D[3] = 
     "\000\000\000";
 
-char lbl_801437A0[10] = 
+char kStrSpace1Db[10] = 
     "space1.db\000";
 
 char lbl_801437AA[2] = 
     "\000\000";
 
-char lbl_801437AC[10] = 
+char kStrSpace2Db[10] = 
     "space2.db\000";
 
 char lbl_801437B6[2] = 
     "\000\000";
 
-char lbl_801437B8[10] = 
+char kStrSpace3Db[10] = 
     "space3.db\000";
 
 char lbl_801437C2[2] = 
     "\000\000";
 
-char lbl_801437C4[10] = 
+char kStrSpace4Db[10] = 
     "space4.db\000";
 
 char lbl_801437CE[2] = 
     "\000\000";
 
-char lbl_801437D0[14] = 
+char kStrTutorialDb[14] = 
     "tutorial%s.db\000";
 
 char lbl_801437DE[2] = 
     "\000\000";
 
-char lbl_801437E0[9] = 
+char kStrAwardDb[9] = 
     "award.db\000";
 
 char lbl_801437E9[3] = 
     "\000\000\000";
 
-char lbl_801437EC[12] = 
+char kStrFrAwardDb[12] = 
     "fr_award.db\000";
 
-char lbl_801437F8[12] = 
+char kStrCtAwardDb[12] = 
     "ct_award.db\000";
 
-char lbl_80143804[12] = 
+char kStrIcAwardDb[12] = 
     "ic_award.db\000";
 
-char lbl_80143810[12] = 
+char kStrSpAwardDb[12] = 
     "sp_award.db\000";
 
-char lbl_8014381C[10] = 
+char kStrEndingDb[10] = 
     "ending.db\000";
 
 char lbl_80143826[2] = 
     "\000\000";
 
-char lbl_80143828[11] = 
+char kStrEnding2Db[11] = 
     "ending2.db\000";
 
 char lbl_80143833[1] = 
     "\000";
 
-char lbl_80143834[14] = 
+char kStrRkGreenDb[14] = 
     "rk_green%s.db\000";
 
 char lbl_80143842[2] = 
     "\000\000";
 
-char lbl_80143844[13] = 
+char kStrRkFireDb[13] = 
     "rk_fire%s.db\000";
 
 char lbl_80143851[3] = 
     "\000\000\000";
 
-char lbl_80143854[13] = 
+char kStrRkCityDb[13] = 
     "rk_city%s.db\000";
 
 char lbl_80143861[3] = 
     "\000\000\000";
 
-char lbl_80143864[12] = 
+char kStrRkIceDb[12] = 
     "rk_ice%s.db\000";
 
-char lbl_80143870[14] = 
+char kStrRkSpaceDb[14] = 
     "rk_space%s.db\000";
 
 char lbl_8014387E[2] = 
     "\000\000";
 
-char lbl_80143880[14] = 
+char kStrRmGreenDb[14] = 
     "rm_green%s.db\000";
 
 char lbl_8014388E[2] = 
     "\000\000";
 
-char lbl_80143890[13] = 
+char kStrRmFireDb[13] = 
     "rm_fire%s.db\000";
 
 char lbl_8014389D[3] = 
     "\000\000\000";
 
-char lbl_801438A0[13] = 
+char kStrRmCityDb[13] = 
     "rm_city%s.db\000";
 
 char lbl_801438AD[3] = 
     "\000\000\000";
 
-char lbl_801438B0[12] = 
+char kStrRmIceDb[12] = 
     "rm_ice%s.db\000";
 
-char lbl_801438BC[14] = 
+char kStrRmSpaceDb[14] = 
     "rm_space%s.db\000";
 
 char lbl_801438CA[2] = 
     "\000\000";
 
-char lbl_801438CC[13] = 
+char kStrModeselDb[13] = 
     "modesel%s.db\000";
 
 char lbl_801438D9[3] = 
     "\000\000\000";
 
-char lbl_801438DC[12] = 
+char kStrVsset2Db[12] = 
     "vsset2%s.db\000";
 
-char lbl_801438E8[14] = 
+char kStrCommtexCat[14] = 
     "commtex%s.cat\000";
 
 char lbl_801438F6[2] = 
     "\000\000";
 
-char lbl_801438F8[14] = 
+char kStrGametexCat[14] = 
     "gametex%s.cat\000";
 
 char lbl_80143906[2] = 
     "\000\000";
 
-char lbl_80143908[12] = 
+char kStrTitleCat[12] = 
     "title%s.cat\000";
 
-char lbl_80143914[12] = 
+char kStrModeselCat[12] = 
     "modesel.cat\000";
 
-char lbl_80143920[13] = 
+char kStrMapselCat[13] = 
     "mapsel%s.cat\000";
 
 char lbl_8014392D[3] = 
     "\000\000\000";
 
-char lbl_80143930[15] = 
+char kStrAwardtexCat[15] = 
     "awardtex%s.cat\000";
 
 char lbl_8014393F[1] = 
     "\000";
 
-char lbl_80143940[14] = 
+char kStrLoadtexCat[14] = 
     "loadtex%s.cat\000";
 
 char lbl_8014394E[2] = 
     "\000\000";
 
-char lbl_80143950[12] = 
+char kStrSavetexCat[12] = 
     "savetex.cat\000";
 
-char lbl_8014395C[14] = 
+char kStrGIntroCat[14] = 
     "g_intro%s.cat\000";
 
 char lbl_8014396A[2] = 
     "\000\000";
 
-char lbl_8014396C[14] = 
+char kStrFIntroCat[14] = 
     "f_intro%s.cat\000";
 
 char lbl_8014397A[2] = 
     "\000\000";
 
-char lbl_8014397C[14] = 
+char kStrCIntroCat[14] = 
     "c_intro%s.cat\000";
 
 char lbl_8014398A[2] = 
     "\000\000";
 
-char lbl_8014398C[14] = 
+char kStrIIntroCat[14] = 
     "i_intro%s.cat\000";
 
 char lbl_8014399A[2] = 
     "\000\000";
 
-char lbl_8014399C[14] = 
+char kStrSIntroCat[14] = 
     "s_intro%s.cat\000";
 
 char lbl_801439AA[2] = 
     "\000\000";
 
-char lbl_801439AC[14] = 
+char kStrNIntroCat[14] = 
     "n_intro%s.cat\000";
 
 char lbl_801439BA[2] = 
     "\000\000";
 
-char lbl_801439BC[15] = 
+char kStrGCintroCat[15] = 
     "g_cintro%s.cat\000";
 
 char lbl_801439CB[1] = 
     "\000";
 
-char lbl_801439CC[15] = 
+char kStrFCintroCat[15] = 
     "f_cintro%s.cat\000";
 
 char lbl_801439DB[1] = 
     "\000";
 
-char lbl_801439DC[15] = 
+char kStrCCintroCat[15] = 
     "c_cintro%s.cat\000";
 
 char lbl_801439EB[1] = 
     "\000";
 
-char lbl_801439EC[15] = 
+char kStrICintroCat[15] = 
     "i_cintro%s.cat\000";
 
 char lbl_801439FB[1] = 
     "\000";
 
-char lbl_801439FC[15] = 
+char kStrSCintroCat[15] = 
     "s_cintro%s.cat\000";
 
 char lbl_80143A0B[1] = 
     "\000";
 
-char lbl_80143A0C[11] = 
+char kStrSPuriMsf[11] = 
     "s_puri.msf\000";
 
 char lbl_80143A17[1] = 
     "\000";
 
-char lbl_80143A18[11] = 
+char kStrSBaskMsf[11] = 
     "s_bask.msf\000";
 
 char lbl_80143A23[1] = 
     "\000";
 
-char lbl_80143A24[11] = 
+char kStrSNulpMsf[11] = 
     "s_nulp.msf\000";
 
 char lbl_80143A2F[1] = 
     "\000";
 
-char lbl_80143A30[9] = 
+char kStrPongMsf[9] = 
     "pong.msf\000";
 
 char lbl_80143A39[3] = 
     "\000\000\000";
 
-char lbl_80143A3C[10] = 
+char kStrItemsMsf[10] = 
     "items.msf\000";
 
 char lbl_80143A46[2] = 
     "\000\000";
 
-char lbl_80143A48[11] = 
+char kStrSBwbaMsf[11] = 
     "s_bwba.msf\000";
 
 char lbl_80143A53[1] = 
     "\000";
 
-char lbl_80143A54[11] = 
+char kStrGPuriMsf[11] = 
     "g_puri.msf\000";
 
 char lbl_80143A5F[1] = 
     "\000";
 
-char lbl_80143A60[11] = 
+char kStrGBaskMsf[11] = 
     "g_bask.msf\000";
 
 char lbl_80143A6B[1] = 
     "\000";
 
-char lbl_80143A6C[11] = 
+char kStrGNulpMsf[11] = 
     "g_nulp.msf\000";
 
 char lbl_80143A77[1] = 
     "\000";
 
-char lbl_80143A78[11] = 
+char kStrGPan1Msf[11] = 
     "g_pan1.msf\000";
 
 char lbl_80143A83[1] = 
     "\000";
 
-char lbl_80143A84[11] = 
+char kStrGPan2Msf[11] = 
     "g_pan2.msf\000";
 
 char lbl_80143A8F[1] = 
     "\000";
 
-char lbl_80143A90[11] = 
+char kStrGHim1Msf[11] = 
     "g_him1.msf\000";
 
 char lbl_80143A9B[1] = 
     "\000";
 
-char lbl_80143A9C[11] = 
+char kStrGHim2Msf[11] = 
     "g_him2.msf\000";
 
 char lbl_80143AA7[1] = 
     "\000";
 
-char lbl_80143AA8[11] = 
+char kStrGIwa1Msf[11] = 
     "g_iwa1.msf\000";
 
 char lbl_80143AB3[1] = 
     "\000";
 
-char lbl_80143AB4[11] = 
+char kStrGIwa2Msf[11] = 
     "g_iwa2.msf\000";
 
 char lbl_80143ABF[1] = 
     "\000";
 
-char lbl_80143AC0[11] = 
+char kStrGTan1Msf[11] = 
     "g_tan1.msf\000";
 
 char lbl_80143ACB[1] = 
     "\000";
 
-char lbl_80143ACC[11] = 
+char kStrGTanyMsf[11] = 
     "g_tany.msf\000";
 
 char lbl_80143AD7[1] = 
     "\000";
 
-char lbl_80143AD8[11] = 
+char kStrGPen1Msf[11] = 
     "g_pen1.msf\000";
 
 char lbl_80143AE3[1] = 
     "\000";
 
-char lbl_80143AE4[11] = 
+char kStrGPen2Msf[11] = 
     "g_pen2.msf\000";
 
 char lbl_80143AEF[1] = 
     "\000";
 
-char lbl_80143AF0[11] = 
+char kStrGTam1Msf[11] = 
     "g_tam1.msf\000";
 
 char lbl_80143AFB[1] = 
     "\000";
 
-char lbl_80143AFC[11] = 
+char kStrGTam2Msf[11] = 
     "g_tam2.msf\000";
 
 char lbl_80143B07[1] = 
     "\000";
 
-char lbl_80143B08[11] = 
+char kStrGAdm1Msf[11] = 
     "g_adm1.msf\000";
 
 char lbl_80143B13[1] = 
     "\000";
 
-char lbl_80143B14[11] = 
+char kStrGAdm2Msf[11] = 
     "g_adm2.msf\000";
 
 char lbl_80143B1F[1] = 
     "\000";
 
-char lbl_80143B20[11] = 
+char kStrGBossMsf[11] = 
     "g_boss.msf\000";
 
 char lbl_80143B2B[1] = 
     "\000";
 
-char lbl_80143B2C[11] = 
+char kStrGKingMsf[11] = 
     "g_king.msf\000";
 
 char lbl_80143B37[1] = 
     "\000";
 
-char lbl_80143B38[11] = 
+char kStrGBoocMsf[11] = 
     "g_booc.msf\000";
 
 char lbl_80143B43[1] = 
     "\000";
 
-char lbl_80143B44[11] = 
+char kStrGTanbMsf[11] = 
     "g_tanb.msf\000";
 
 char lbl_80143B4F[1] = 
     "\000";
 
-char lbl_80143B50[11] = 
+char kStrGTanrMsf[11] = 
     "g_tanr.msf\000";
 
 char lbl_80143B5B[1] = 
     "\000";
 
-char lbl_80143B5C[11] = 
+char kStrGPochMsf[11] = 
     "g_poch.msf\000";
 
 char lbl_80143B67[1] = 
     "\000";
 
-char lbl_80143B68[11] = 
+char kStrAPuriMsf[11] = 
     "a_puri.msf\000";
 
 char lbl_80143B73[1] = 
     "\000";
 
-char lbl_80143B74[11] = 
+char kStrABaskMsf[11] = 
     "a_bask.msf\000";
 
 char lbl_80143B7F[1] = 
     "\000";
 
-char lbl_80143B80[11] = 
+char kStrANulpMsf[11] = 
     "a_nulp.msf\000";
 
 char lbl_80143B8B[1] = 
     "\000";
 
-char lbl_80143B8C[11] = 
+char kStrAPan1Msf[11] = 
     "a_pan1.msf\000";
 
 char lbl_80143B97[1] = 
     "\000";
 
-char lbl_80143B98[11] = 
+char kStrAPan2Msf[11] = 
     "a_pan2.msf\000";
 
 char lbl_80143BA3[1] = 
     "\000";
 
-char lbl_80143BA4[11] = 
+char kStrAHim1Msf[11] = 
     "a_him1.msf\000";
 
 char lbl_80143BAF[1] = 
     "\000";
 
-char lbl_80143BB0[11] = 
+char kStrAHim2Msf[11] = 
     "a_him2.msf\000";
 
 char lbl_80143BBB[1] = 
     "\000";
 
-char lbl_80143BBC[11] = 
+char kStrAIwa1Msf[11] = 
     "a_iwa1.msf\000";
 
 char lbl_80143BC7[1] = 
     "\000";
 
-char lbl_80143BC8[11] = 
+char kStrAIwa2Msf[11] = 
     "a_iwa2.msf\000";
 
 char lbl_80143BD3[1] = 
     "\000";
 
-char lbl_80143BD4[11] = 
+char kStrATan1Msf[11] = 
     "a_tan1.msf\000";
 
 char lbl_80143BDF[1] = 
     "\000";
 
-char lbl_80143BE0[11] = 
+char kStrATanyMsf[11] = 
     "a_tany.msf\000";
 
 char lbl_80143BEB[1] = 
     "\000";
 
-char lbl_80143BEC[11] = 
+char kStrAPen1Msf[11] = 
     "a_pen1.msf\000";
 
 char lbl_80143BF7[1] = 
     "\000";
 
-char lbl_80143BF8[11] = 
+char kStrAPen2Msf[11] = 
     "a_pen2.msf\000";
 
 char lbl_80143C03[1] = 
     "\000";
 
-char lbl_80143C04[11] = 
+char kStrATam1Msf[11] = 
     "a_tam1.msf\000";
 
 char lbl_80143C0F[1] = 
     "\000";
 
-char lbl_80143C10[11] = 
+char kStrATam2Msf[11] = 
     "a_tam2.msf\000";
 
 char lbl_80143C1B[1] = 
     "\000";
 
-char lbl_80143C1C[11] = 
+char kStrAAdm1Msf[11] = 
     "a_adm1.msf\000";
 
 char lbl_80143C27[1] = 
     "\000";
 
-char lbl_80143C28[11] = 
+char kStrAAdm2Msf[11] = 
     "a_adm2.msf\000";
 
 char lbl_80143C33[1] = 
     "\000";
 
-char lbl_80143C34[11] = 
+char kStrABossMsf[11] = 
     "a_boss.msf\000";
 
 char lbl_80143C3F[1] = 
     "\000";
 
-char lbl_80143C40[11] = 
+char kStrAKingMsf[11] = 
     "a_king.msf\000";
 
 char lbl_80143C4B[1] = 
     "\000";
 
-char lbl_80143C4C[11] = 
+char kStrABoocMsf[11] = 
     "a_booc.msf\000";
 
 char lbl_80143C57[1] = 
     "\000";
 
-char lbl_80143C58[11] = 
+char kStrATanbMsf[11] = 
     "a_tanb.msf\000";
 
 char lbl_80143C63[1] = 
     "\000";
 
-char lbl_80143C64[11] = 
+char kStrATanrMsf[11] = 
     "a_tanr.msf\000";
 
 char lbl_80143C6F[1] = 
     "\000";
 
-char lbl_80143C70[11] = 
+char kStrAPochMsf[11] = 
     "a_poch.msf\000";
 
 char lbl_80143C7B[1] = 
     "\000";
 
-char lbl_80143C7C[11] = 
+char kStrFPuriMsf[11] = 
     "f_puri.msf\000";
 
 char lbl_80143C87[1] = 
     "\000";
 
-char lbl_80143C88[11] = 
+char kStrFBaskMsf[11] = 
     "f_bask.msf\000";
 
 char lbl_80143C93[1] = 
     "\000";
 
-char lbl_80143C94[11] = 
+char kStrFRefeMsf[11] = 
     "f_refe.msf\000";
 
 char lbl_80143C9F[1] = 
     "\000";
 
-char lbl_80143CA0[11] = 
+char kStrFPandMsf[11] = 
     "f_pand.msf\000";
 
 char lbl_80143CAB[1] = 
     "\000";
 
-char lbl_80143CAC[11] = 
+char kStrFHimeMsf[11] = 
     "f_hime.msf\000";
 
 char lbl_80143CB7[1] = 
     "\000";
 
-char lbl_80143CB8[11] = 
+char kStrFIwaoMsf[11] = 
     "f_iwao.msf\000";
 
 char lbl_80143CC3[1] = 
     "\000";
 
-char lbl_80143CC4[11] = 
+char kStrFTaneMsf[11] = 
     "f_tane.msf\000";
 
 char lbl_80143CCF[1] = 
     "\000";
 
-char lbl_80143CD0[11] = 
+char kStrFPenrMsf[11] = 
     "f_penr.msf\000";
 
 char lbl_80143CDB[1] = 
     "\000";
 
-char lbl_80143CDC[11] = 
+char kStrFPochMsf[11] = 
     "f_poch.msf\000";
 
 char lbl_80143CE7[1] = 
     "\000";
 
-char lbl_80143CE8[11] = 
+char kStrFAdamMsf[11] = 
     "f_adam.msf\000";
 
 char lbl_80143CF3[1] = 
     "\000";
 
-char lbl_80143CF4[11] = 
+char kStrFBossMsf[11] = 
     "f_boss.msf\000";
 
 char lbl_80143CFF[1] = 
     "\000";
 
-char lbl_80143D00[11] = 
+char kStrFSuprMsf[11] = 
     "f_supr.msf\000";
 
 char lbl_80143D0B[1] = 
     "\000";
 
-char lbl_80143D0C[11] = 
+char kStrFKusaMsf[11] = 
     "f_kusa.msf\000";
 
 char lbl_80143D17[1] = 
     "\000";
 
-char lbl_80143D18[11] = 
+char kStrFKingMsf[11] = 
     "f_king.msf\000";
 
 char lbl_80143D23[1] = 
     "\000";
 
-char lbl_80143D24[11] = 
+char kStrFBoocMsf[11] = 
     "f_booc.msf\000";
 
 char lbl_80143D2F[1] = 
     "\000";
 
-char lbl_80143D30[11] = 
+char kStrPuteraMsf[11] = 
     "putera.msf\000";
 
 char lbl_80143D3B[1] = 
     "\000";
 
-char lbl_80143D3C[11] = 
+char kStrSansyoMsf[11] = 
     "sansyo.msf\000";
 
 char lbl_80143D47[1] = 
     "\000";
 
-char lbl_80143D48[12] = 
+char kStrGSnakeMsf[12] = 
     "g_snake.msf\000";
 
-char lbl_80143D54[12] = 
+char kStrMammothMsf[12] = 
     "mammoth.msf\000";
 
-char lbl_80143D60[12] = 
+char kStrSnowmanMsf[12] = 
     "snowman.msf\000";
 
-char lbl_80143D6C[12] = 
+char kStrBigballMsf[12] = 
     "bigball.msf\000";
 
-char lbl_80143D78[11] = 
+char kStrKujiraMsf[11] = 
     "kujira.msf\000";
 
 char lbl_80143D83[1] = 
     "\000";
 
-char lbl_80143D84[13] = 
+char kStrGmAlienMsf[13] = 
     "gm_alien.msf\000";
 
 char lbl_80143D91[3] = 
     "\000\000\000";
 
-char lbl_80143D94[9] = 
+char kStrGmAlien[9] = 
     "gm_alien\000";
 
 char lbl_80143D9D[3] = 
     "\000\000\000";
 
-char lbl_80143DA0[13] = 
+char kStrGSpiderMsf[13] = 
     "g_spider.msf\000";
 
 char lbl_80143DAD[3] = 
     "\000\000\000";
 
-char lbl_80143DB0[9] = 
+char kStrGSpider[9] = 
     "g_spider\000";
 
 char lbl_80143DB9[3] = 
     "\000\000\000";
 
-char lbl_80143DBC[12] = 
+char kStrFSnakeMsf[12] = 
     "f_snake.msf\000";
 
-char lbl_80143DC8[12] = 
+char kStrISnakeMsf[12] = 
     "i_snake.msf\000";
 
-char lbl_80143DD4[13] = 
+char kStrISpiderMsf[13] = 
     "i_spider.msf\000";
 
 char lbl_80143DE1[3] = 
     "\000\000\000";
 
-char lbl_80143DE4[9] = 
+char kStrISpider[9] = 
     "i_spider\000";
 
 char lbl_80143DED[3] = 
     "\000\000\000";
 
-char lbl_80143DF0[12] = 
+char kStrSSnakeMsf[12] = 
     "s_snake.msf\000";
 
-char lbl_80143DFC[13] = 
+char kStrSSpiderMsf[13] = 
     "s_spider.msf\000";
 
 char lbl_80143E09[3] = 
     "\000\000\000";
 
-char lbl_80143E0C[9] = 
+char kStrSSpider[9] = 
     "s_spider\000";
 
 char lbl_80143E15[3] = 
     "\000\000\000";
 
-char lbl_80143E18[13] = 
+char kStrCatapultMsf[13] = 
     "catapult.msf\000";
 
 char lbl_80143E25[3] = 
     "\000\000\000";
 
-char lbl_80143E28[13] = 
+char kStrGashpongMsf[13] = 
     "gashpong.msf\000";
 
 char lbl_80143E35[3] = 
     "\000\000\000";
 
-char lbl_80143E38[9] = 
+char kStrHandMsf[9] = 
     "hand.msf\000";
 
 char lbl_80143E41[3] = 
     "\000\000\000";
 
-char lbl_80143E44[11] = 
+char kStrSongsPack[11] = 
     "songs.pack\000";
 
 char lbl_80143E4F[1] = 
     "\000";
 
-char lbl_80143E50[12] = 
+char kStrTrack01Adp[12] = 
     "track01.adp\000";
 
-char lbl_80143E5C[12] = 
+char kStrTrack02Adp[12] = 
     "track02.adp\000";
 
-char lbl_80143E68[12] = 
+char kStrTrack03Adp[12] = 
     "track03.adp\000";
 
-char lbl_80143E74[12] = 
+char kStrTrack04Adp[12] = 
     "track04.adp\000";
 
-char lbl_80143E80[12] = 
+char kStrTrack05Adp[12] = 
     "track05.adp\000";
 
-char lbl_80143E8C[12] = 
+char kStrTrack06Adp[12] = 
     "track06.adp\000";
 
-char lbl_80143E98[12] = 
+char kStrTrack07Adp[12] = 
     "track07.adp\000";
 
-char lbl_80143EA4[12] = 
+char kStrTrack08Adp[12] = 
     "track08.adp\000";
 
-char lbl_80143EB0[12] = 
+char kStrTrack09Adp[12] = 
     "track09.adp\000";
 
-char lbl_80143EBC[12] = 
+char kStrTrack10Adp[12] = 
     "track10.adp\000";
 
-char lbl_80143EC8[12] = 
+char kStrTrack11Adp[12] = 
     "track11.adp\000";
 
-char lbl_80143ED4[12] = 
+char kStrTrack12Adp[12] = 
     "track12.adp\000";
 
-char lbl_80143EE0[12] = 
+char kStrTrack13Adp[12] = 
     "track13.adp\000";
 
-char lbl_80143EEC[12] = 
+char kStrTrack14Adp[12] = 
     "track14.adp\000";
 
-char lbl_80143EF8[17] = 
+char kStrButinOnly1Adp[17] = 
     "butin_only_1.adp\000";
 
 char lbl_80143F09[3] = 
     "\000\000\000";
 
-char lbl_80143F0C[17] = 
+char kStrButinOnly2Adp[17] = 
     "butin_only_2.adp\000";
 
 char lbl_80143F1D[3] = 
     "\000\000\000";
 
-char lbl_80143F20[18] = 
+char kStrJyujyuAOnlyAdp[18] = 
     "jyujyu_a_only.adp\000";
 
 char lbl_80143F32[2] = 
     "\000\000";
 
-char lbl_80143F34[18] = 
+char kStrJyujyuBOnlyAdp[18] = 
     "jyujyu_b_only.adp\000";
 
 char lbl_80143F46[2] = 
     "\000\000";
 
-char lbl_80143F48[12] = 
+char kStrOgs011Adp[12] = 
     "ogs-011.adp\000";
 
-char lbl_80143F54[12] = 
+char kStrOgs021Adp[12] = 
     "ogs-021.adp\000";
 
-char lbl_80143F60[12] = 
+char kStrOgs032Adp[12] = 
     "ogs-032.adp\000";
 
-char lbl_80143F6C[12] = 
+char kStrOgs042Adp[12] = 
     "ogs-042.adp\000";
 
-char lbl_80143F78[12] = 
+char kStrOgs052Adp[12] = 
     "ogs-052.adp\000";
 
-char lbl_80143F84[12] = 
+char kStrOgs062Adp[12] = 
     "ogs-062.adp\000";
 
-char lbl_80143F90[12] = 
+char kStrOgs072Adp[12] = 
     "ogs-072.adp\000";
 
-char lbl_80143F9C[12] = 
+char kStrOgs082Adp[12] = 
     "ogs-082.adp\000";
 
-char lbl_80143FA8[12] = 
+char kStrOgs091Adp[12] = 
     "ogs-091.adp\000";
 
-char lbl_80143FB4[12] = 
+char kStrOgs102Adp[12] = 
     "ogs-102.adp\000";
 
-char lbl_80143FC0[12] = 
+char kStrOgs112Adp[12] = 
     "ogs-112.adp\000";
 
-char lbl_80143FCC[12] = 
+char kStrOgs122Adp[12] = 
     "ogs-122.adp\000";
 
-char lbl_80143FD8[12] = 
+char kStrOgs132Adp[12] = 
     "ogs-132.adp\000";
 
-char lbl_80143FE4[12] = 
+char kStrOgs142Adp[12] = 
     "ogs-142.adp\000";
 
-char lbl_80143FF0[12] = 
+char kStrOgs151Adp[12] = 
     "ogs-151.adp\000";
 
-char lbl_80143FFC[12] = 
+char kStrOgs161Adp[12] = 
     "ogs-161.adp\000";
 
-char lbl_80144008[12] = 
+char kStrOgs172Adp[12] = 
     "ogs-172.adp\000";
 
-char lbl_80144014[12] = 
+char kStrOgs182Adp[12] = 
     "ogs-182.adp\000";
 
-char lbl_80144020[12] = 
+char kStrOgs192Adp[12] = 
     "ogs-192.adp\000";
 
-char lbl_8014402C[12] = 
+char kStrOgs202Adp[12] = 
     "ogs-202.adp\000";
 
-char lbl_80144038[12] = 
+char kStrOgs212Adp[12] = 
     "ogs-212.adp\000";
 
-char lbl_80144044[11] = 
+char kStrPtb01Adp[11] = 
     "ptb-01.adp\000";
 
 char lbl_8014404F[1] = 
     "\000";
 
-char lbl_80144050[11] = 
+char kStrPtb05Adp[11] = 
     "ptb-05.adp\000";
 
 char lbl_8014405B[1] = 
     "\000";
 
-char lbl_8014405C[11] = 
+char kStrPtb06Adp[11] = 
     "ptb-06.adp\000";
 
 char lbl_80144067[1] = 
     "\000";
 
-char lbl_80144068[9] = 
+char kStrTalkAdp[9] = 
     "talk.adp\000";
 
 char lbl_80144071[3] = 
     "\000\000\000";
 
-char lbl_80144074[11] = 
+char kStrTnb01Adp[11] = 
     "tnb-01.adp\000";
 
 char lbl_8014407F[1] = 
     "\000";
 
-char lbl_80144080[19] = 
+char kStrBasuketUfo01Adp[19] = 
     "basuket-ufo-01.adp\000";
 
 char lbl_80144093[1] = 
     "\000";
 
-char lbl_80144094[19] = 
+char kStrBasuketUfo02Adp[19] = 
     "basuket-ufo-02.adp\000";
 
 char lbl_801440A7[1] = 
     "\000";
 
-char lbl_801440A8[19] = 
+char kStrBasuketUfo03Adp[19] = 
     "basuket-ufo-03.adp\000";
 
 char lbl_801440BB[1] = 
     "\000";
 
-char lbl_801440BC[19] = 
+char kStrBasuketUfo04Adp[19] = 
     "basuket-ufo-04.adp\000";
 
 char lbl_801440CF[1] = 
     "\000";
 
-char lbl_801440D0[19] = 
+char kStrBasuketUfo05Adp[19] = 
     "basuket-ufo-05.adp\000";
 
 char lbl_801440E3[1] = 
     "\000";
 
-char lbl_801440E4[15] = 
+char kStrNurupon10Adp[15] = 
     "nurupon-10.adp\000";
 
 char lbl_801440F3[1] = 
     "\000";
 
-char lbl_801440F4[15] = 
+char kStrNurupon11Adp[15] = 
     "nurupon-11.adp\000";
 
 char lbl_80144103[1] = 
     "\000";
 
-char lbl_80144104[15] = 
+char kStrNurupon12Adp[15] = 
     "nurupon-12.adp\000";
 
 char lbl_80144113[1] = 
     "\000";
 
-char lbl_80144114[15] = 
+char kStrNurupon17Adp[15] = 
     "nurupon-17.adp\000";
 
 char lbl_80144123[1] = 
     "\000";
 
-char lbl_80144124[16] = 
+char kStrNurupon222Adp[16] = 
     "nurupon-222.adp\000";
 
-char lbl_80144134[16] = 
+char kStrNurupon242Adp[16] = 
     "nurupon-242.adp\000";
 
-char lbl_80144144[11] = 
+char kStrDhb04Adp[11] = 
     "dhb-04.adp\000";
 
 char lbl_8014414F[1] = 
     "\000";
 
-char lbl_80144150[11] = 
+char kStrGzk01Adp[11] = 
     "gzk_01.adp\000";
 
 char lbl_8014415B[1] = 
     "\000";
 
-char lbl_8014415C[11] = 
+char kStrPrb01Adp[11] = 
     "prb-01.adp\000";
 
 char lbl_80144167[1] = 
     "\000";
 
-char lbl_80144168[14] = 
+char kStr01paTalkAdp[14] = 
     "01pa_talk.adp\000";
 
 char lbl_80144176[2] = 
     "\000\000";
 
-char lbl_80144178[14] = 
+char kStr02hiTalkAdp[14] = 
     "02hi_talk.adp\000";
 
 char lbl_80144186[2] = 
     "\000\000";
 
-char lbl_80144188[15] = 
+char kStr07ob1TalkAdp[15] = 
     "07ob1_talk.adp\000";
 
 char lbl_80144197[1] = 
     "\000";
 
-char lbl_80144198[15] = 
+char kStr19BoTalkAdp[15] = 
     "19_bo_talk.adp\000";
 
 char lbl_801441A7[1] = 
     "\000";
 
-char lbl_801441A8[14] = 
+char kStrOuc0101Adp[14] = 
     "ouc_01_01.adp\000";
 
 char lbl_801441B6[2] = 
     "\000\000";
 
-char lbl_801441B8[14] = 
+char kStrOuc0102Adp[14] = 
     "ouc_01_02.adp\000";
 
 char lbl_801441C6[2] = 
     "\000\000";
 
-char lbl_801441C8[14] = 
+char kStrOuc0103Adp[14] = 
     "ouc_01_03.adp\000";
 
 char lbl_801441D6[2] = 
     "\000\000";
 
-char lbl_801441D8[14] = 
+char kStrOuc0104Adp[14] = 
     "ouc_01_04.adp\000";
 
 char lbl_801441E6[2] = 
     "\000\000";
 
-char lbl_801441E8[14] = 
+char kStrOuc0201Adp[14] = 
     "ouc_02_01.adp\000";
 
 char lbl_801441F6[2] = 
     "\000\000";
 
-char lbl_801441F8[14] = 
+char kStrOuc0202Adp[14] = 
     "ouc_02_02.adp\000";
 
 char lbl_80144206[2] = 
     "\000\000";
 
-char lbl_80144208[14] = 
+char kStrOuc0203Adp[14] = 
     "ouc_02_03.adp\000";
 
 char lbl_80144216[2] = 
     "\000\000";
 
-char lbl_80144218[14] = 
+char kStrOuc0204Adp[14] = 
     "ouc_02_04.adp\000";
 
 char lbl_80144226[2] = 
     "\000\000";
 
-char lbl_80144228[14] = 
+char kStrOuc0205Adp[14] = 
     "ouc_02_05.adp\000";
 
 char lbl_80144236[2] = 
     "\000\000";
 
-char lbl_80144238[14] = 
+char kStrOuc0206Adp[14] = 
     "ouc_02_06.adp\000";
 
 char lbl_80144246[2] = 
     "\000\000";
 
-char lbl_80144248[16] = 
+char kStrMovie01EnThp[16] = 
     "movie/01_en.thp\000";
 
-char lbl_80144258[16] = 
+char kStrMovie03EnThp[16] = 
     "movie/03_en.thp\000";
 
-char lbl_80144268[16] = 
+char kStrMovie02EnThp[16] = 
     "movie/02_en.thp\000";
 
-char lbl_80144278[16] = 
+char kStrMovie05EnThp[16] = 
     "movie/05_en.thp\000";
 
-char lbl_80144288[16] = 
+char kStrMovie06EnThp[16] = 
     "movie/06_en.thp\000";
 
-char lbl_80144298[16] = 
+char kStrMovie09EnThp[16] = 
     "movie/09_en.thp\000";
 
-char lbl_801442A8[16] = 
+char kStrMovie10EnThp[16] = 
     "movie/10_en.thp\000";
 
-char lbl_801442B8[16] = 
+char kStrMovie11EnThp[16] = 
     "movie/11_en.thp\000";
 
-char lbl_801442C8[16] = 
+char kStrMovie12EnThp[16] = 
     "movie/12_en.thp\000";
 
-char lbl_801442D8[16] = 
+char kStrMovie07EnThp[16] = 
     "movie/07_en.thp\000";
 
-char lbl_801442E8[16] = 
+char kStrMovie08EnThp[16] = 
     "movie/08_en.thp\000";
 
-char lbl_801442F8[16] = 
+char kStrMovie13EnThp[16] = 
     "movie/13_en.thp\000";
 
-char lbl_80144308[16] = 
+char kStrMovie14EnThp[16] = 
     "movie/14_en.thp\000";
 
-char lbl_80144318[16] = 
+char kStrMovie15EnThp[16] = 
     "movie/15_en.thp\000";
 
-char lbl_80144328[16] = 
+char kStrMovie16EnThp[16] = 
     "movie/16_en.thp\000";
 
-char lbl_80144338[16] = 
+char kStrMovie17EnThp[16] = 
     "movie/17_en.thp\000";
 
-char lbl_80144348[16] = 
+char kStrMovie18EnThp[16] = 
     "movie/18_en.thp\000";
 
-char lbl_80144358[16] = 
+char kStrMovie19EnThp[16] = 
     "movie/19_en.thp\000";
 
-char lbl_80144368[16] = 
+char kStrMovie22EnThp[16] = 
     "movie/22_en.thp\000";
 
-char lbl_80144378[16] = 
+char kStrMovie23EnThp[16] = 
     "movie/23_en.thp\000";
 
-char lbl_80144388[16] = 
+char kStrMovie20EnThp[16] = 
     "movie/20_en.thp\000";
 
-char lbl_80144398[16] = 
+char kStrMovie24EnThp[16] = 
     "movie/24_en.thp\000";
 
-char lbl_801443A8[13] = 
+char kStrMovie30Thp[13] = 
     "movie/30.thp\000";
 
 char lbl_801443B5[3] = 
     "\000\000\000";
 
-char lbl_801443B8[13] = 
+char kStrMovie31Thp[13] = 
     "movie/31.thp\000";
 
 char lbl_801443C5[3] = 
     "\000\000\000";
 
-char lbl_801443C8[13] = 
+char kStrMovie32Thp[13] = 
     "movie/32.thp\000";
 
 char lbl_801443D5[3] = 
     "\000\000\000";
 
-char lbl_801443D8[13] = 
+char kStrMovie33Thp[13] = 
     "movie/33.thp\000";
 
 char lbl_801443E5[3] = 
     "\000\000\000";
 
-char lbl_801443E8[13] = 
+char kStrMovie34Thp[13] = 
     "movie/34.thp\000";
 
 char lbl_801443F5[3] = 
     "\000\000\000";
 
-char lbl_801443F8[13] = 
+char kStrMovie35Thp[13] = 
     "movie/35.thp\000";
 
 char lbl_80144405[3] = 
     "\000\000\000";
 
-char lbl_80144408[16] = 
+char kStrMovie36EnThp[16] = 
     "movie/36_en.thp\000";
 
-char lbl_80144418[16] = 
+char kStrMovie37EnThp[16] = 
     "movie/37_en.thp\000";
 
-char lbl_80144428[18] = 
+char kStrMovieKerodp1Thp[18] = 
     "movie/kerodp1.thp\000";
 
 char lbl_8014443A[2] = 
     "\000\000";
 
-char lbl_8014443C[18] = 
+char kStrMovieKerodp7Thp[18] = 
     "movie/kerodp7.thp\000";
 
 char lbl_8014444E[2] = 
     "\000\000";
 
-char lbl_80144450[10] = 
+char kStrDemo0Cat[10] = 
     "demo0.cat\000";
 
 char lbl_8014445A[2] = 
     "\000\000";
 
-char lbl_8014445C[10] = 
+char kStrDemo1Cat[10] = 
     "demo1.cat\000";
 
 char lbl_80144466[2] = 
     "\000\000";
 
-char lbl_80144468[10] = 
+char kStrDemo2Cat[10] = 
     "demo2.cat\000";
 
 char lbl_80144472[2] = 
     "\000\000";
 
-char lbl_80144474[10] = 
+char kStrDemo3Cat[10] = 
     "demo3.cat\000";
 
 char lbl_8014447E[2] = 
     "\000\000";
 
-char lbl_80144480[10] = 
+char kStrDemo4Cat[10] = 
     "demo4.cat\000";
 
 char lbl_8014448A[2] = 
     "\000\000";
 
-char lbl_8014448C[10] = 
+char kStrDemo5Cat[10] = 
     "demo5.cat\000";
 
 char lbl_80144496[2] = 
     "\000\000";
 
-char lbl_80144498[10] = 
+char kStrDemo6Cat[10] = 
     "demo6.cat\000";
 
 char lbl_801444A2[2] = 
     "\000\000";
 
-char lbl_801444A4[10] = 
+char kStrDemo7Cat[10] = 
     "demo7.cat\000";
 
 char lbl_801444AE[2] = 
     "\000\000";
 
-char lbl_801444B0[10] = 
+char kStrDemo8Cat[10] = 
     "demo8.cat\000";
 
 char lbl_801444BA[2] = 
     "\000\000";
 
-char lbl_801444BC[10] = 
+char kStrDemo9Cat[10] = 
     "demo9.cat\000";
 
 char lbl_801444C6[2] = 
     "\000\000";
 
-char lbl_801444C8[11] = 
+char kStrDemo10Cat[11] = 
     "demo10.cat\000";
 
 char lbl_801444D3[1] = 
     "\000";
 
-char lbl_801444D4[11] = 
+char kStrDemo11Cat[11] = 
     "demo11.cat\000";
 
 char lbl_801444DF[1] = 
     "\000";
 
-char lbl_801444E0[11] = 
+char kStrDemo12Cat[11] = 
     "demo12.cat\000";
 
 char lbl_801444EB[1] = 
     "\000";
 
-char lbl_801444EC[11] = 
+char kStrDemo13Cat[11] = 
     "demo13.cat\000";
 
 char lbl_801444F7[1] = 
     "\000";
 
-char lbl_801444F8[11] = 
+char kStrDemo14Cat[11] = 
     "demo14.cat\000";
 
 char lbl_80144503[1] = 
     "\000";
 
-char lbl_80144504[11] = 
+char kStrDemo15Cat[11] = 
     "demo15.cat\000";
 
 char lbl_8014450F[1] = 
     "\000";
 
-char lbl_80144510[11] = 
+char kStrDemo16Cat[11] = 
     "demo16.cat\000";
 
 char lbl_8014451B[1] = 
     "\000";
 
-char lbl_8014451C[11] = 
+char kStrDemo17Cat[11] = 
     "demo17.cat\000";
 
 char lbl_80144527[1] = 
     "\000";
 
-char lbl_80144528[11] = 
+char kStrDemo18Cat[11] = 
     "demo18.cat\000";
 
 char lbl_80144533[1] = 
     "\000";
 
-char lbl_80144534[11] = 
+char kStrDemo19Cat[11] = 
     "demo19.cat\000";
 
 char lbl_8014453F[1] = 
     "\000";
 
-char lbl_80144540[11] = 
+char kStrDemo20Cat[11] = 
     "demo20.cat\000";
 
 char lbl_8014454B[1] = 
     "\000";
 
-char lbl_8014454C[11] = 
+char kStrDemo21Cat[11] = 
     "demo21.cat\000";
 
 char lbl_80144557[1] = 
     "\000";
 
-char lbl_80144558[11] = 
+char kStrDemo22Cat[11] = 
     "demo22.cat\000";
 
 char lbl_80144563[5] = 
@@ -1773,14 +1773,14 @@ char lbl_80144694[76] =
     "\x83q\x83v\x83m\x83\x82\x83X\x82\xB9\x82\xA2\x82\xBE\x82\xF1\015\015\x82\xA2\x82\xEB\x82\xF1\x82\xC8\x82\xD9\x82\xB5\x82\xAA\x81@\x82\xA0\x82\xC2\x82\xDC\x82\xC1\x82\xC4\015\x82"
     "\xD3\x82\xB5\x82\xAC\x82\xC8\x82\xB1\x82\xC6\x82\xAA\x81@\x82\xA8\x82\xAB\x82\xE9\x82\xA9\x82\xE0\000\000\000";
 
-char lbl_801446E0[83] = 
+char kStrRibbetopiaAPlanetCoveredWithAForestOfPal[83] = 
     "Ribbetopia\015\015A planet covered with \015a forest of p"
     "alms. Home\015to many animal species.\000";
 
 char lbl_80144733[1] = 
     "\000";
 
-char lbl_80144734[101] = 
+char kStrPlanetLavatronARockyPlanetWithLotsOfHotL[101] = 
     "Planet Lavatron\015\015A rocky planet with lots of\015hot"
     " lava. It can be scary. \015You might run into a gh"
     "ost.\000";
@@ -1788,32 +1788,32 @@ char lbl_80144734[101] =
 char lbl_80144799[3] = 
     "\000\000\000";
 
-char lbl_8014479C[81] = 
+char kStrPlanetTechtronAPlanetRunByMachinesItSFul[81] = 
     "Planet Techtron\015\015A planet run by machines.\015It's "
     "full of buildings and\015factories.\000";
 
 char lbl_801447ED[3] = 
     "\000\000\000";
 
-char lbl_801447F0[89] = 
+char kStrPlanetFrosticleASnowyIcyPlanetItSVerySli[89] = 
     "Planet Frosticle\015\015A snowy, icy planet.\015It's very"
     " slippery - a tough\015place to get around.\000";
 
 char lbl_80144849[3] = 
     "\000\000\000";
 
-char lbl_8014484C[72] = 
+char kStrHypnotronAGalaxyOfStarsYouMayEncounterSo[72] = 
     "Hypnotron\015\015A galaxy of stars. You may\015encounter "
     "something\015amazing here.\000";
 
-char lbl_80144894[75] = 
+char kStrRibbetopiaPlanetaCubiertoDePalmerasYHabi[75] = 
     "Ribbetopia\015\015Planeta cubierto de \015palmeras y habi"
     "tado por \015muchos animales.\000";
 
 char lbl_801448DF[1] = 
     "\000";
 
-char lbl_801448E0[97] = 
+char kStrPlanetaLavatronPlanetaRocosoLlenoDeLavaC[97] = 
     "Planeta Lavatron\015\015Planeta rocoso, lleno de\015lava "
     "caliente. Da un poco\015de miedo por sus fantasmas."
     "\000";
@@ -1853,7 +1853,7 @@ char lbl_80144B94[92] =
     "Hypnotron\015\015Une galaxie d'\351toiles. Tu y\015rencontre"
     "ras peut-\352tre\015quelque chose d'incroyable.\000\000\000";
 
-char lbl_80144BF0[88] = 
+char kStrRibbetopiaEinPlanetDerVonEinemPalmenwald[88] = 
     "Ribbetopia\015\015Ein Planet, der von einem\015Palmenwald"
     " bedeckt ist.\015Heimat vieler Tierarten. \000";
 
@@ -1866,7 +1866,7 @@ char lbl_80144CAC[80] =
     "Planet Techtron\015\015Ein Planet der Maschinen.\015Er is"
     "t voller Geb\344ude\015und Fabriken.\000\000";
 
-char lbl_80144CFC[101] = 
+char kStrPlanetFrostikelEinSchneeUndEisPlanetEsIs[101] = 
     "Planet Frostikel\015\015Ein Schnee- und Eis-Planet.\015Es"
     " ist sehr rutschig hier,\015man kommt nur schwer vo"
     "ran.\000";
@@ -1874,14 +1874,14 @@ char lbl_80144CFC[101] =
 char lbl_80144D61[3] = 
     "\000\000\000";
 
-char lbl_80144D64[93] = 
+char kStrHypnotronEineGalaxieVollerSterneHierKann[93] = 
     "Hypnotron\015\015Eine Galaxie voller Sterne.\015Hier kann"
     "st du vielleicht\015etwas Besonderes entdecken.\000";
 
 char lbl_80144DC1[3] = 
     "\000\000\000";
 
-char lbl_80144DC4[80] = 
+char kStrRibbetopiaUnPianetaRicopertoDaForesteDiP[80] = 
     "Ribbetopia\015\015Un pianeta ricoperto da\015foreste di p"
     "alme, con\015molte specie animali.\000";
 
@@ -1890,7 +1890,7 @@ char lbl_80144E14[104] =
     "ava fusa. Pu\362 far paura.\015Puoi incontrare un fant"
     "asma.\000\000\000";
 
-char lbl_80144E7C[83] = 
+char kStrPlanetaTechtronUnPianetaGovernatoDaMacch[83] = 
     "Planeta Techtron\015\015Un pianeta governato da\015macchi"
     "ne e ricco di\015edifici e fabbriche.\000";
 
@@ -1901,7 +1901,7 @@ char lbl_80144ED0[96] =
     "Pianeta Geloghiaccio\015\015Un pianeta gelido, innevat"
     "o.\015Si scivola facilmente,\015muoversi \350 difficile.\000";
 
-char lbl_80144F30[80] = 
+char kStrIpnotronUnaGalassiaDiStelleQuiPotraiTrov[80] = 
     "Ipnotron\015\015Una galassia di stelle.\015Qui potrai tro"
     "vare qualcosa\015di straordinario.\000";
 
@@ -1981,88 +1981,88 @@ char lbl_8014507C[12] =
 char lbl_80145088[12] = 
     "\x83u\x81[\x83`\x83\x93\000\000\000\000";
 
-char lbl_80145094[10] = 
+char kStrPanPan2[10] = 
     "Pan-Pan 2\000";
 
 char lbl_8014509E[2] = 
     "\000\000";
 
-char lbl_801450A0[15] = 
+char kStrPrincessTippi[15] = 
     "Princess Tippi\000";
 
 char lbl_801450AF[1] = 
     "\000";
 
-char lbl_801450B0[17] = 
+char kStrPrincessTippi2[17] = 
     "Princess Tippi 2\000";
 
 char lbl_801450C1[3] = 
     "\000\000\000";
 
-char lbl_801450C4[17] = 
+char kStrPepePappyPapoo[17] = 
     "Pepe Pappy Papoo\000";
 
 char lbl_801450D5[3] = 
     "\000\000\000";
 
-char lbl_801450D8[14] = 
+char kStrSirWaddlelot[14] = 
     "Sir Waddlelot\000";
 
 char lbl_801450E6[2] = 
     "\000\000";
 
-char lbl_801450E8[16] = 
+char kStrSirWaddlelot2[16] = 
     "Sir Waddlelot 2\000";
 
-char lbl_801450F8[14] = 
+char kStrSparkyWhoosh[14] = 
     "Sparky&Whoosh\000";
 
 char lbl_80145106[2] = 
     "\000\000";
 
-char lbl_80145108[16] = 
+char kStrSparkyWhoosh2[16] = 
     "Sparky&Whoosh 2\000";
 
-char lbl_80145118[11] = 
+char kStrGumbahGoo[11] = 
     "Gumbah-Goo\000";
 
 char lbl_80145123[1] = 
     "\000";
 
-char lbl_80145124[17] = 
+char kStrKingHippityHop[17] = 
     "King Hippity-Hop\000";
 
 char lbl_80145135[3] = 
     "\000\000\000";
 
-char lbl_80145138[14] = 
+char kStrCaptainOinka[14] = 
     "Captain Oinka\000";
 
 char lbl_80145146[2] = 
     "\000\000";
 
-char lbl_80145148[15] = 
+char kStrPrincesaTippi[15] = 
     "Princesa Tippi\000";
 
 char lbl_80145157[1] = 
     "\000";
 
-char lbl_80145158[17] = 
+char kStrPrincesaTippi2[17] = 
     "Princesa Tippi 2\000";
 
 char lbl_80145169[3] = 
     "\000\000\000";
 
-char lbl_8014516C[16] = 
+char kStrReyHippityHop[16] = 
     "Rey Hippity-Hop\000";
 
 char lbl_8014517C[16] = 
     "Capit\341n Oinka\000\000\000";
 
-char lbl_8014518C[16] = 
+char kStrPrincesseTippi[16] = 
     "Princesse Tippi\000";
 
-char lbl_8014519C[18] = 
+char kStrPrincesseTippi2[18] = 
     "Princesse Tippi 2\000";
 
 char lbl_801451AE[2] = 
@@ -2071,43 +2071,43 @@ char lbl_801451AE[2] =
 char lbl_801451B0[16] = 
     "P\351p\351 Papy Papou\000";
 
-char lbl_801451C0[13] = 
+char kStrSirDandelot[13] = 
     "Sir Dandelot\000";
 
 char lbl_801451CD[3] = 
     "\000\000\000";
 
-char lbl_801451D0[15] = 
+char kStrSirDandelot2[15] = 
     "Sir Dandelot 2\000";
 
 char lbl_801451DF[1] = 
     "\000";
 
-char lbl_801451E0[16] = 
+char kStrHippityHop1er[16] = 
     "Hippity-Hop 1er\000";
 
-char lbl_801451F0[16] = 
+char kStrCapitaineOinka[16] = 
     "Capitaine Oinka\000";
 
-char lbl_80145200[17] = 
+char kStrPrinzessinTippi[17] = 
     "Prinzessin Tippi\000";
 
 char lbl_80145211[3] = 
     "\000\000\000";
 
-char lbl_80145214[19] = 
+char kStrPrinzessinTippi2[19] = 
     "Prinzessin Tippi 2\000";
 
 char lbl_80145227[1] = 
     "\000";
 
-char lbl_80145228[15] = 
+char kStrSirWatschelot[15] = 
     "Sir Watschelot\000";
 
 char lbl_80145237[1] = 
     "\000";
 
-char lbl_80145238[17] = 
+char kStrSirWatschelot2[17] = 
     "Sir Watschelot 2\000";
 
 char lbl_80145249[3] = 
@@ -2119,25 +2119,25 @@ char lbl_8014524C[20] =
 char lbl_80145260[16] = 
     "Kapit\344n Oinka\000\000\000";
 
-char lbl_80145270[15] = 
+char kStrPrincipTippi[15] = 
     "Princip. Tippi\000";
 
 char lbl_8014527F[1] = 
     "\000";
 
-char lbl_80145280[17] = 
+char kStrPrincipTippi2[17] = 
     "Princip. Tippi 2\000";
 
 char lbl_80145291[3] = 
     "\000\000\000";
 
-char lbl_80145294[11] = 
+char kStrRePonPon[11] = 
     "Re Pon-pon\000";
 
 char lbl_8014529F[1] = 
     "\000";
 
-char lbl_801452A0[14] = 
+char kStrCapitanOinka[14] = 
     "Capitan Oinka\000";
 
 char lbl_801452AE[2] = 
@@ -2225,19 +2225,19 @@ char lbl_80145718[88] =
     "\x83X\x83\x8D\x83" "b\x83gA\x82\xCC\x83\x81\x83\x82\x83\x8A\x81[\x83J\x81[\x83h\x82\xC9\x83P\x83\x8D\x83P\x83\x8D\x83L\x83\x93\x83O\x82" "c\x82w\x82\xCC\x83"
     "f\x81[\x83^\x82\xF0\x83Z\x81[\x83u\x82\xB5\x82\xDC\x82\xB7\x81" "B\x82\xE6\x82\xEB\x82\xB5\x82\xA2\x82\xC5\x82\xB7\x82\xA9\x81H\000\000\000";
 
-char lbl_80145770[58] = 
+char kStrThereIsNoMemoryCardInSlotACannotSaveGame[58] = 
     "There is no Memory Card in Slot A.\015Cannot save g"
     "ame data.\000";
 
 char lbl_801457AA[2] = 
     "\000\000";
 
-char lbl_801457AC[100] = 
+char kStrTheMemoryCardInSlotAContainsCorruptedDat[100] = 
     "The Memory Card in Slot A\015contains corrupted dat"
     "a and\015needs to be formatted.\015Do you want to form"
     "at\?\000";
 
-char lbl_80145810[135] = 
+char kStrTheRibbitKingSaveFileOnTheMemoryCardInSl[135] = 
     "The Ribbit King save file on the\015Memory Card in "
     "Slot A is corrupted.\015All previously saved data w"
     "ill be\015deleted. Do you want to delete\?\000";
@@ -2245,16 +2245,16 @@ char lbl_80145810[135] =
 char lbl_80145897[1] = 
     "\000";
 
-char lbl_80145898[108] = 
+char kStrTheMemoryCardInSlotAIsDamagedAndCannotBe[108] = 
     "The Memory Card in Slot A\015is damaged and cannot "
     "be used.\015Please insert a different Memory\015Card i"
     "nto Slot A.\000";
 
-char lbl_80145904[92] = 
+char kStrTheDeviceInMemoryCardSlotAIsNotSupported[92] = 
     "The device in Memory Card Slot A\015is not supporte"
     "d. Please insert a\015Memory Card into Slot A.\000";
 
-char lbl_80145960[299] = 
+char kStrNotEnoughFreeSpaceOnTheMemoryCardInSlotA[299] = 
     "Not enough free space on the Memory\015Card in Slot"
     " A. To save your game, at\015least 1 file and 2 blo"
     "cks and an extra\0151 file and 2 blocks are require"
@@ -2266,77 +2266,77 @@ char lbl_80145960[299] =
 char lbl_80145A8B[1] = 
     "\000";
 
-char lbl_80145A8C[34] = 
+char kStrFormattingMemoryCardInSlotA[34] = 
     "Formatting Memory Card in Slot A.\000";
 
 char lbl_80145AAE[2] = 
     "\000\000";
 
-char lbl_80145AB0[52] = 
+char kStrOnceYouStartTheGameYouWonTBeAbleToSave[52] = 
     "Once you start the game,\015you won't be able to sa"
     "ve.\000";
 
-char lbl_80145AE4[77] = 
+char kStrDoYouWantToSaveYourRibbitKingGameDataOnT[77] = 
     "Do you want to save your\015Ribbit King game data o"
     "n the\015Memory Card in Slot A\?\000";
 
 char lbl_80145B31[3] = 
     "\000\000\000";
 
-char lbl_80145B34[45] = 
+char kStrSaveFailedPressTheAButtonToContinue[45] = 
     "Save failed. Press the A Button\015to continue.\000";
 
 char lbl_80145B61[3] = 
     "\000\000\000";
 
-char lbl_80145B64[29] = 
+char kStrEraseRibbitKingSaveData[29] = 
     "Erase Ribbit King save data\?\000";
 
 char lbl_80145B81[3] = 
     "\000\000\000";
 
-char lbl_80145B84[14] = 
+char kStrEraseFailed[14] = 
     "Erase failed.\000";
 
 char lbl_80145B92[2] = 
     "\000\000";
 
-char lbl_80145B94[66] = 
+char kStrFormatFailedPleaseInsertADifferentMemory[66] = 
     "Format failed. Please insert a\015different Memory "
     "Card into Slot A.\000";
 
 char lbl_80145BD6[2] = 
     "\000\000";
 
-char lbl_80145BD8[94] = 
+char kStrTheMemoryCardInSlotAContainsOtherRibbitK[94] = 
     "The Memory Card in Slot A contains\015other Ribbit "
     "King save data.\015Overwrite existing game file\?\000";
 
 char lbl_80145C36[2] = 
     "\000\000";
 
-char lbl_80145C38[81] = 
+char kStrSavingRibbitKingGameDataDoNotTouchTheMem[81] = 
     "Saving Ribbit King game data. \015Do not touch the "
     "Memory Card\015or the POWER Button.\000";
 
 char lbl_80145C89[3] = 
     "\000\000\000";
 
-char lbl_80145C8C[78] = 
+char kStrDoYouWishToSaveTheRibbitKingGameFileOnto[78] = 
     "Do you wish to save the\015Ribbit King game file on"
     "to\015the Memory Card in Slot A\?\000";
 
 char lbl_80145CDA[2] = 
     "\000\000";
 
-char lbl_80145CDC[81] = 
+char kStrErasingRibbitKingGameDataDoNotTouchTheMe[81] = 
     "Erasing Ribbit King game data.\015Do not touch the "
     "Memory Card\015or the POWER Button.\000";
 
 char lbl_80145D2D[3] = 
     "\000\000\000";
 
-char lbl_80145D30[106] = 
+char kStrNoHayNingunaMemoryCardTarjetaDeMemoriaEn[106] = 
     "No hay ninguna Memory Card (tarjeta de\015memoria) "
     "en la Ranura A. No se pueden\015guardar los datos d"
     "el juego.\000";
@@ -2362,7 +2362,7 @@ char lbl_80145EE8[96] =
     "El objeto insertado en la\015Ranura A no es v\341lido."
     " Inserta\015una Memory Card (tarjeta de memoria).\000\000";
 
-char lbl_80145F48[280] = 
+char kStrNoHayEspacioSuficienteEnLaMemoryCardTarj[280] = 
     "No hay espacio suficiente en la Memory\015Card (tar"
     "jeta de memoria) de la Ranura\015A. Para guardar un"
     " archivo, se necesitan\015al menos 1 archivos y 2 b"
@@ -2370,7 +2370,7 @@ char lbl_80145F48[280] =
     "la Memory Card (tarjeta de memoria),\015ve a la pan"
     "talla Memory Card (tarjeta\015de memoria).\000";
 
-char lbl_80146060[58] = 
+char kStrFormateandoMemoryCardTarjetaDeMemoriaEnR[58] = 
     "Formateando Memory Card\015(tarjeta de memoria) en "
     "Ranura A.\000";
 
@@ -2386,7 +2386,7 @@ char lbl_801460D0[100] =
     " Memory Card\015(tarjeta de memoria) de la Ranura A"
     "\?\000\000\000";
 
-char lbl_80146134[18] = 
+char kStrErrorAlGuardar[18] = 
     "Error al guardar.\000";
 
 char lbl_80146146[2] = 
@@ -2395,13 +2395,13 @@ char lbl_80146146[2] =
 char lbl_80146148[40] = 
     "\277Borrar datos guardados de Ribbit King\?\000";
 
-char lbl_80146170[17] = 
+char kStrErrorAlBorrar[17] = 
     "Error al borrar.\000";
 
 char lbl_80146181[3] = 
     "\000\000\000";
 
-char lbl_80146184[56] = 
+char kStrErrorAlFormatearLaMemoryCardTarjetaDeMem[56] = 
     "Error al formatear la Memory Card\015(tarjeta de me"
     "moria).\000";
 
@@ -2459,14 +2459,14 @@ char lbl_80146648[104] =
     "ng sur la Memory Card (carte\015m\351moire) dans le Sl"
     "ot A \?\000\000";
 
-char lbl_801466B0[24] = 
+char kStrEchecDeLaSauvegarde[24] = 
     "Echec de la sauvegarde.\000";
 
 char lbl_801466C8[52] = 
     "Effacer les donn\351es de sauvegarde\015de Ribbit King"
     " \?\000\000";
 
-char lbl_801466FC[23] = 
+char kStrEchecDeLEffacement[23] = 
     "Echec de l'effacement.\000";
 
 char lbl_80146713[1] = 
@@ -2490,7 +2490,7 @@ char lbl_80146824[100] =
     "ur la Memory Card (carte\015m\351moire) dans le Slot A"
     " \?\000\000";
 
-char lbl_80146888[105] = 
+char kStrEsBefindetSichKeineMemoryCardSpeicherkar[105] = 
     "Es befindet sich keine Memory Card\015(Speicherkart"
     "e) in Steckplatz A.\015Spiel kann nicht gespeichert"
     " werden.\000";
@@ -2498,7 +2498,7 @@ char lbl_80146888[105] =
 char lbl_801468F1[3] = 
     "\000\000\000";
 
-char lbl_801468F4[104] = 
+char kStrDieMemoryCardSpeicherkarteInSteckplatzAI[104] = 
     "Die Memory Card (Speicherkarte) in\015Steckplatz A "
     "ist fehlerhaft und muss\015formatiert werden.\015Forma"
     "tieren\?\000";
@@ -2513,7 +2513,7 @@ char lbl_801469F0[96] =
     "Die Memory Card (Speicherkarte)\015in Steckplatz A "
     "ist besch\344digt und\015kann nicht verwendet werden.\000";
 
-char lbl_80146A50[135] = 
+char kStrDasObjektInSteckplatzAWirdNichtAlsMemory[135] = 
     "Das Objekt in Steckplatz A wird nicht\015als Memory"
     " Card (Speicherkarte) erkannt.\015Bitte stecken Sie"
     " eine Memory Card\015(Speicherkarte) ein.\000";
@@ -2529,21 +2529,21 @@ char lbl_80146AD8[272] =
     "ildschirmauf, um die Inhalte Ihrer Memory\015Card ("
     "Speicherkarte) zu verwalten. \000\000\000";
 
-char lbl_80146BE8[65] = 
+char kStrDieMemoryCardSpeicherkarteInSteckplatzAW[65] = 
     "Die Memory Card (Speicherkarte) in\015Steckplatz A "
     "wird formatiert.\000";
 
 char lbl_80146C29[3] = 
     "\000\000\000";
 
-char lbl_80146C2C[58] = 
+char kStrNachDemSpielstartKannNichtMehrAbgespeich[58] = 
     "Nach dem Spielstart kann nicht\015mehr abgespeicher"
     "t werden.\000";
 
 char lbl_80146C66[2] = 
     "\000\000";
 
-char lbl_80146C68[106] = 
+char kStrSollenDieRibbitKingSpieldatenAufDerMemor[106] = 
     "Sollen die Ribbit King-Spieldaten auf\015der Memory"
     " Card (Speicherkarte) in\015Steckplatz A gespeicher"
     "t werden\?\000";
@@ -2551,7 +2551,7 @@ char lbl_80146C68[106] =
 char lbl_80146CD2[2] = 
     "\000\000";
 
-char lbl_80146CD4[22] = 
+char kStrSpeichernGescheitert[22] = 
     "Speichern gescheitert\000";
 
 char lbl_80146CEA[2] = 
@@ -2563,7 +2563,7 @@ char lbl_80146CEC[32] =
 char lbl_80146D0C[24] = 
     "L\366schen gescheitert.\000\000\000\000";
 
-char lbl_80146D24[80] = 
+char kStrDieMemoryCardSpeicherkarteInSteckplatzAK[80] = 
     "Die Memory Card (Speicherkarte) in\015Steckplatz A "
     "konnte nicht formatiert\015werden.\000";
 
@@ -2578,7 +2578,7 @@ char lbl_80146DEC[148] =
     "ht\015entfernen und nicht den Powerschalter\015bet\344tig"
     "en.\000";
 
-char lbl_80146E80[104] = 
+char kStrSollDerRibbitKingSpielstandAufDerMemoryC[104] = 
     "Soll der Ribbit King-Spielstand auf der\015Memory C"
     "ard (Speicherkarte) in\015Steckplatz A gespeichert "
     "werden\?\000";
@@ -2587,7 +2587,7 @@ char lbl_80146EE8[68] =
     "Nello Slot A non \350 inserita alcuna\015Memory Card ("
     "Scheda Memoria).\000\000\000\000";
 
-char lbl_80146F2C[115] = 
+char kStrLaMemoryCardSchedaMemoriaNelloSlotAConti[115] = 
     "La Memory Card (Scheda Memoria) nello\015Slot A con"
     "tiene dati danneggiati e deve\015essere formattata."
     " Vuoi formattarla\?\000";
@@ -2595,7 +2595,7 @@ char lbl_80146F2C[115] =
 char lbl_80146F9F[1] = 
     "\000";
 
-char lbl_80146FA0[142] = 
+char kStrIDatiDiGiocoDiRibbitKingCheVuoiCaricareD[142] = 
     "I dati di gioco di Ribbit King\015che vuoi caricare"
     " dalla Memory Card\015(Scheda Memoria) nello Slot A"
     " sono\015danneggiati e devono essere\015cancellati.\000";
@@ -2611,7 +2611,7 @@ char lbl_80147084[88] =
     "Nello Slot A \350 inserito un altro\015oggetto. Inseri"
     "sci una Memory Card\015(Scheda Memoria).\000\000\000";
 
-char lbl_801470DC[211] = 
+char kStrSpazioInsufficenteSullaMemoryCardSchedaM[211] = 
     "Spazio insufficente sulla Memory Card\015(Scheda Me"
     "moria) nello Slot A.\015Servono 2 file e 4 blocchi "
     "vuoti. Per\015organizzare i dati della Memory Card\015"
@@ -2621,49 +2621,49 @@ char lbl_801470DC[211] =
 char lbl_801471AF[1] = 
     "\000";
 
-char lbl_801471B0[63] = 
+char kStrFormattazioneDellaMemoryCardSchedaMemori[63] = 
     "Formattazione della Memory Card\015(Scheda Memoria)"
     " nello Slot A.\000";
 
 char lbl_801471EF[1] = 
     "\000";
 
-char lbl_801471F0[44] = 
+char kStrSeInizieraiAGiocareNonPotraiSalvare[44] = 
     "Se inizierai a giocare, non potrai\015salvare.\000";
 
-char lbl_8014721C[89] = 
+char kStrVuoiSalvareITuoiDatiDiRibbitKingSullaMem[89] = 
     "Vuoi salvare i tuoi dati di Ribbit King\015sulla Me"
     "mory Card (Scheda Memoria)\015nello Slot A\?\000";
 
 char lbl_80147275[3] = 
     "\000\000\000";
 
-char lbl_80147278[21] = 
+char kStrSalvataggioFallito[21] = 
     "Salvataggio fallito.\000";
 
 char lbl_8014728D[3] = 
     "\000\000\000";
 
-char lbl_80147290[46] = 
+char kStrVuoiEliminareIDatiSalvatiDiRibbitKing[46] = 
     "Vuoi eliminare i dati salvati di Ribbit\015King\?\000";
 
 char lbl_801472BE[2] = 
     "\000\000";
 
-char lbl_801472C0[22] = 
+char kStrEliminazioneFallita[22] = 
     "Eliminazione fallita.\000";
 
 char lbl_801472D6[2] = 
     "\000\000";
 
-char lbl_801472D8[69] = 
+char kStrImpossibileFormattareLaMemoryCardSchedaM[69] = 
     "Impossibile formattare la Memory Card\015(Scheda Me"
     "moria) nello Slot A.\000";
 
 char lbl_8014731D[3] = 
     "\000\000\000";
 
-char lbl_80147320[126] = 
+char kStrLaMemoryCardSchedaMemoriaNelloSlotAConti2[126] = 
     "La Memory Card (Scheda Memoria) nello\015Slot A con"
     "tiene altri dati salvati di\015Ribbit King. Vuoi so"
     "vrascrivere i dati\015esistenti\?\000";
@@ -2671,7 +2671,7 @@ char lbl_80147320[126] =
 char lbl_8014739E[2] = 
     "\000\000";
 
-char lbl_801473A0[98] = 
+char kStrSalvataggioDatiDiRibbitKingNonToccareLaM[98] = 
     "Salvataggio dati di Ribbit King. Non\015toccare la "
     "Memory Card (Scheda\015Memoria) o il pulsante POWER"
     ".\000";
@@ -2679,7 +2679,7 @@ char lbl_801473A0[98] =
 char lbl_80147402[2] = 
     "\000\000";
 
-char lbl_80147404[84] = 
+char kStrVuoiSalvareIDatiDiRibbitKingSullaMemoryC[84] = 
     "Vuoi salvare i dati di Ribbit King\015sulla Memory "
     "Card (Scheda Memoria)\015nello Slot A\?\000";
 
@@ -2735,40 +2735,40 @@ char lbl_80147524[20] =
 char lbl_80147538[24] = 
     "\x83Z\x81[\x83u\x82\xB5\x82\xC8\x82\xA2\x82\xC5\x82\xA8\x82\xED\x82\xE9\000\000\000\000";
 
-char lbl_80147550[24] = 
+char kStrSelectWindNoWind[24] = 
     "Select - Wind / No wind\000";
 
-char lbl_80147568[20] = 
+char kStrOpenPicwickSMenu[20] = 
     "Open Picwick's Menu\000";
 
-char lbl_8014757C[29] = 
+char kStrContactTheKingSaveGame[29] = 
     "Contact the King (Save Game)\000";
 
 char lbl_80147599[3] = 
     "\000\000\000";
 
-char lbl_8014759C[13] = 
+char kStrViewGallery[13] = 
     "View Gallery\000";
 
 char lbl_801475A9[3] = 
     "\000\000\000";
 
-char lbl_801475AC[10] = 
+char kStrQuitGame[10] = 
     "Quit Game\000";
 
 char lbl_801475B6[2] = 
     "\000\000";
 
-char lbl_801475B8[14] = 
+char kStrSaveAndQuit[14] = 
     "Save and Quit\000";
 
 char lbl_801475C6[2] = 
     "\000\000";
 
-char lbl_801475C8[20] = 
+char kStrQuitWithoutSaving[20] = 
     "Quit without saving\000";
 
-char lbl_801475DC[9] = 
+char kStrComenzar[9] = 
     "Comenzar\000";
 
 char lbl_801475E5[3] = 
@@ -2780,7 +2780,7 @@ char lbl_801475E8[28] =
 char lbl_80147604[24] = 
     "Abre el men\372 de Picwick\000";
 
-char lbl_8014761C[21] = 
+char kStrVerAlReyGuardar[21] = 
     "Ver al rey (Guardar)\000";
 
 char lbl_80147631[3] = 
@@ -2789,16 +2789,16 @@ char lbl_80147631[3] =
 char lbl_80147634[12] = 
     "Ver galer\355a\000";
 
-char lbl_80147640[10] = 
+char kStrAbandonar[10] = 
     "Abandonar\000";
 
 char lbl_8014764A[2] = 
     "\000\000";
 
-char lbl_8014764C[16] = 
+char kStrGuardarYSalir[16] = 
     "Guardar y salir\000";
 
-char lbl_8014765C[18] = 
+char kStrSalirSinGuardar[18] = 
     "Salir sin guardar\000";
 
 char lbl_8014766E[2] = 
@@ -2813,31 +2813,31 @@ char lbl_8014767C[24] =
 char lbl_80147694[12] = 
     "Termin\351 !\000\000\000";
 
-char lbl_801476A0[26] = 
+char kStrOuvrirLeMenuDePicwick[26] = 
     "Ouvrir le menu de Picwick\000";
 
 char lbl_801476BA[2] = 
     "\000\000";
 
-char lbl_801476BC[23] = 
+char kStrContacterLeRoiSvg[23] = 
     "Contacter le Roi (svg)\000";
 
 char lbl_801476D3[1] = 
     "\000";
 
-char lbl_801476D4[15] = 
+char kStrQuitterLeJeu[15] = 
     "Quitter le jeu\000";
 
 char lbl_801476E3[1] = 
     "\000";
 
-char lbl_801476E4[15] = 
+char kStrSvgEtQuitter[15] = 
     "Svg et quitter\000";
 
 char lbl_801476F3[1] = 
     "\000";
 
-char lbl_801476F4[17] = 
+char kStrQuitterSansSvg[17] = 
     "Quitter sans svg\000";
 
 char lbl_80147705[3] = 
@@ -2852,28 +2852,28 @@ char lbl_80147724[24] =
 char lbl_8014773C[36] = 
     "Den K\366nig kontaktieren (speichern)\000\000";
 
-char lbl_80147760[16] = 
+char kStrGalerieAnsehen[16] = 
     "Galerie ansehen\000";
 
-char lbl_80147770[14] = 
+char kStrSpielBeenden[14] = 
     "Spiel beenden\000";
 
 char lbl_8014777E[2] = 
     "\000\000";
 
-char lbl_80147780[19] = 
+char kStrSpeichernBeenden[19] = 
     "Speichern, beenden\000";
 
 char lbl_80147793[1] = 
     "\000";
 
-char lbl_80147794[14] = 
+char kStrOhneBeenden[14] = 
     "Ohne, beenden\000";
 
 char lbl_801477A2[2] = 
     "\000\000";
 
-char lbl_801477A4[9] = 
+char kStrIndietro[9] = 
     "Indietro\000";
 
 char lbl_801477AD[3] = 
@@ -2882,28 +2882,28 @@ char lbl_801477AD[3] =
 char lbl_801477B0[28] = 
     "Scegli / Vento \267 No vento\000\000\000";
 
-char lbl_801477CC[24] = 
+char kStrApriIlMenuDiPicwick[24] = 
     "Apri il menu di Picwick\000";
 
-char lbl_801477E4[23] = 
+char kStrContattaIlReSalva[23] = 
     "Contatta il Re (salva)\000";
 
 char lbl_801477FB[1] = 
     "\000";
 
-char lbl_801477FC[9] = 
+char kStrGalleria[9] = 
     "Galleria\000";
 
 char lbl_80147805[3] = 
     "\000\000\000";
 
-char lbl_80147808[14] = 
+char kStrSalvaEdEsci[14] = 
     "Salva ed esci\000";
 
 char lbl_80147816[2] = 
     "\000\000";
 
-char lbl_80147818[19] = 
+char kStrEsciSenzaSalvare[19] = 
     "Esci senza salvare\000";
 
 char lbl_8014782B[1] = 
@@ -3076,7 +3076,7 @@ char kOptionsStereoMonoDescEn[31] =
 char lbl_80147BC7[1] = 
     "\000";
 
-char lbl_80147BC8[18] = 
+char kStrAdjustBGMVolume[18] = 
     "Adjust BGM Volume\000";
 
 char lbl_80147BDA[2] = 
@@ -3085,10 +3085,10 @@ char lbl_80147BDA[2] =
 char lbl_80147BDC[20] = 
     "Low \267 \267 \267 \267 High\000\000\000\000";
 
-char lbl_80147BF0[28] = 
+char kStrAdjustSoundEffectsVolume[28] = 
     "Adjust Sound Effects Volume\000";
 
-char lbl_80147C0C[14] = 
+char kStrRumbleOnOff[14] = 
     "Rumble On/Off\000";
 
 char lbl_80147C1A[2] = 
@@ -3103,7 +3103,7 @@ char lbl_80147C38[24] =
 char lbl_80147C50[20] = 
     "Bajo \267 \267 \267 \267 Alto\000\000\000";
 
-char lbl_80147C64[34] = 
+char kStrRegularVolumenEfectosDeSonido[34] = 
     "Regular volumen efectos de sonido\000";
 
 char lbl_80147C86[2] = 
@@ -3154,7 +3154,7 @@ char kOptionsStereoMonoDescIt[21] =
 char lbl_80147D95[3] = 
     "\000\000\000";
 
-char lbl_80147D98[30] = 
+char kStrRegolaIlVolumeDellaMusica[30] = 
     "Regola il volume della musica\000";
 
 char lbl_80147DB6[2] = 
@@ -3163,13 +3163,13 @@ char lbl_80147DB6[2] =
 char lbl_80147DB8[20] = 
     "Basso \267 \267 \267 \267 Alto\000\000";
 
-char lbl_80147DCC[31] = 
+char kStrRegolaIlVolumeDegliEffetti[31] = 
     "Regola il volume degli effetti\000";
 
 char lbl_80147DEB[1] = 
     "\000";
 
-char lbl_80147DEC[34] = 
+char kStrAttivaDisattivaLaFunzRumble[34] = 
     "Attiva/disattiva la funz. Rumble \000";
 
 char lbl_80147E0E[2] = 
@@ -3179,7 +3179,7 @@ char lbl_80147E0E[2] =
 char lbl_80147E10[24] = 
     "\x83{\x83g\x83\x8B\x83L\x83\x83\x83" "b\x83v\x83Q\x83" "b\x83g\x81I\000\000";
 
-char lbl_80147E28[15] = 
+char kStrNewBottleCap[15] = 
     "New BottleCap!\000";
 
 char lbl_80147E37[1] = 
@@ -3188,43 +3188,43 @@ char lbl_80147E37[1] =
 char lbl_80147E38[16] = 
     "\241Nueva chapa!\000\000\000";
 
-char lbl_80147E48[19] = 
+char kStrNouvelleCapsule[19] = 
     "Nouvelle capsule !\000";
 
 char lbl_80147E5B[1] = 
     "\000";
 
-char lbl_80147E5C[20] = 
+char kStrNeueFlaschenkrone[20] = 
     "Neue Flaschenkrone!\000";
 
-char lbl_80147E70[14] = 
+char kStrNuovoOggetto[14] = 
     "Nuovo oggetto\000";
 
 char lbl_80147E7E[2] = 
     "\000\000";
 
-char lbl_80147E80[16] = 
+char kStrGotANewClip[16] = 
     "Got a new clip!\000";
 
-char lbl_80147E90[21] = 
+char kStrUnNuevoVideoClip[21] = 
     "Un nuevo video clip!\000";
 
 char lbl_80147EA5[3] = 
     "\000\000\000";
 
-char lbl_80147EA8[15] = 
+char kStrNouvBottleCap[15] = 
     "Nouv BottleCap\000";
 
 char lbl_80147EB7[1] = 
     "\000";
 
-char lbl_80147EB8[14] = 
+char kStrNeuBottleCap[14] = 
     "Neu BottleCap\000";
 
 char lbl_80147EC6[2] = 
     "\000\000";
 
-char lbl_80147EC8[14] = 
+char kStrNewBottleCap2[14] = 
     "New BottleCap\000";
 
 char lbl_80147ED6[2] = 
@@ -3234,73 +3234,73 @@ char lbl_80147ED6[2] =
 char lbl_80147ED8[12] = 
     "\x82\xC2\x82\xC3\x82\xAF\x82\xE9\000\000\000\000";
 
-char lbl_80147EE4[16] = 
+char kStrCONTINUE[16] = 
     "       CONTINUE\000";
 
-char lbl_80147EF4[16] = 
+char kStrQUIT[16] = 
     "           QUIT\000";
 
-char lbl_80147F04[16] = 
+char kStrContinuar[16] = 
     "      Continuar\000";
 
-char lbl_80147F14[16] = 
+char kStrAbandonar2[16] = 
     "      Abandonar\000";
 
-char lbl_80147F24[16] = 
+char kStrContinuer[16] = 
     "      Continuer\000";
 
-char lbl_80147F34[15] = 
+char kStrQuitter[15] = 
     "       Quitter\000";
 
 char lbl_80147F43[1] = 
     "\000";
 
-char lbl_80147F44[15] = 
+char kStrWeiter[15] = 
     "        Weiter\000";
 
 char lbl_80147F53[1] = 
     "\000";
 
-char lbl_80147F54[15] = 
+char kStrBeenden[15] = 
     "       Beenden\000";
 
 char lbl_80147F63[1] = 
     "\000";
 
-char lbl_80147F64[16] = 
+char kStrContinua[16] = 
     "       Continua\000";
 
-char lbl_80147F74[14] = 
+char kStrEsci[14] = 
     "         Esci\000";
 
 char lbl_80147F82[2] = 
     "\000\000";
 
-char lbl_80147F84[16] = 
+char kStrYes[16] = 
     "            Yes\000";
 
-char lbl_80147F94[16] = 
+char kStrNo[16] = 
     "             No\000";
 
 char lbl_80147FA4[20] = 
     "             S\355 \000\000\000\000";
 
-char lbl_80147FB8[15] = 
+char kStrNo2[15] = 
     "            No\000";
 
 char lbl_80147FC7[1] = 
     "\000";
 
-char lbl_80147FC8[16] = 
+char kStrOui[16] = 
     "            Oui\000";
 
-char lbl_80147FD8[16] = 
+char kStrNon[16] = 
     "            Non\000";
 
-char lbl_80147FE8[16] = 
+char kStrJa[16] = 
     "             Ja\000";
 
-char lbl_80147FF8[17] = 
+char kStrNein[17] = 
     "            Nein\000";
 
 char lbl_80148009[3] = 
@@ -3313,54 +3313,54 @@ char lbl_8014800C[20] =
 char lbl_80148020[16] = 
     "\x83v\x83\x8C\x83" "C\x82\xB6\x82\xA9\x82\xF1\000\000\000\000";
 
-char lbl_80148030[10] = 
+char kStrPlayTime[10] = 
     "Play Time\000";
 
 char lbl_8014803A[2] = 
     "\000\000";
 
-char lbl_8014803C[9] = 
+char kStrTiempo[9] = 
     "  Tiempo\000";
 
 char lbl_80148045[3] = 
     "\000\000\000";
 
-char lbl_80148048[13] = 
+char kStrTempsDeJeu[13] = 
     "Temps de jeu\000";
 
 char lbl_80148055[3] = 
     "\000\000\000";
 
-char lbl_80148058[10] = 
+char kStrSpielzeit[10] = 
     "Spielzeit\000";
 
 char lbl_80148062[2] = 
     "\000\000";
 
-char lbl_80148064[12] = 
+char kStrTempoGioco[12] = 
     "Tempo gioco\000";
 
 /* はじめから */
 char lbl_80148070[12] = 
     "\x82\xCD\x82\xB6\x82\xDF\x82\xA9\x82\xE7\000\000";
 
-char lbl_8014807C[47] = 
+char kStrTheAnalogControllerInControllerPortIs[47] = 
     "The analog controller in controller port %s is\000";
 
 char lbl_801480AB[1] = 
     "\000";
 
-char lbl_801480AC[49] = 
+char kStrNotDetectedPleaseInsertAnAnalogControlle[49] = 
     "not detected. Please insert an analog controller"
     "\000";
 
 char lbl_801480DD[3] = 
     "\000\000\000";
 
-char lbl_801480E0[40] = 
+char kStrAndPressTheSTARTButtonToContinue[40] = 
     "and press the START button to continue.\000";
 
-char lbl_80148108[50] = 
+char kStrElMandoDelPuertoDeMandoHaSidoExtraido[50] = 
     "El mando del puerto de mando %s ha sido extraido"
     ".\000";
 
@@ -3371,7 +3371,7 @@ char lbl_8014813C[52] =
     "Inserta de nuevo el mando y pulsa el bot\363n START"
     "\000\000\000\000";
 
-char lbl_80148170[16] = 
+char kStrParaContinuar[16] = 
     "para continuar.\000";
 
 char lbl_80148180[56] = 
@@ -3382,7 +3382,7 @@ char lbl_801481B8[60] =
     "R\351ins\351rer la manette et appuyer sur START pour c"
     "ontinuer.\000\000\000";
 
-char lbl_801481F4[59] = 
+char kStrDerControllerInControllerSteckplatzWurde[59] = 
     "Der Controller in Controller-Steckplatz %s wurde"
     " entfernt.\000";
 
@@ -3393,17 +3393,17 @@ char lbl_80148230[60] =
     "Bitte Controller wieder einstecken und START-Tas"
     "te dr\374cken,\000";
 
-char lbl_8014826C[17] = 
+char kStrUmFortzufahren[17] = 
     "um fortzufahren.\000";
 
 char lbl_8014827D[3] = 
     "\000\000\000";
 
-char lbl_80148280[60] = 
+char kStrIlControllerNellIngressoControllerEStato[60] = 
     "Il controller nell'ingresso controller %s e' sta"
     "to rimosso.\000";
 
-char lbl_801482BC[63] = 
+char kStrRicollegaIlControllerEPremiIlTastoSTARTP[63] = 
     "Ricollega il controller e premi il tasto START p"
     "er continuare.\000";
 
@@ -3957,7 +3957,7 @@ char kModeDescSuddenDeathIt[88] =
 char lbl_80149530[12] = 
     "\x83\x81\x83j\x83\x85\x81[\000\000\000\000";
 
-char lbl_8014953C[27] = 
+char kStrTextDisplayedInEnglish[27] = 
     "Text Displayed in English.\000";
 
 char lbl_80149557[1] = 
@@ -3969,13 +3969,13 @@ char lbl_80149558[28] =
 char lbl_80149574[28] = 
     "Texte affich\351 en fran\347ais.\000\000";
 
-char lbl_80149590[31] = 
+char kStrTextWirdInDeutschAngezeigt[31] = 
     "Text wird in Deutsch angezeigt\000";
 
 char lbl_801495AF[1] = 
     "\000";
 
-char lbl_801495B0[32] = 
+char kStrTestoVisualizzatoInItaliano[32] = 
     "Testo visualizzato in italiano.\000";
 
 /* かわない */
@@ -3990,13 +3990,13 @@ char lbl_801495DC[12] =
 char lbl_801495E8[12] = 
     "\x82\xA8\x82\xB5\x82\xE7\x82\xB9\000\000\000\000";
 
-char lbl_801495F4[12] = 
+char kStrInformation[12] = 
     "Information\000";
 
 char lbl_80149600[12] = 
     "Informaci\363n\000";
 
-char lbl_8014960C[13] = 
+char kStrInformazioni[13] = 
     "Informazioni\000";
 
 char lbl_80149619[3] = 
@@ -4034,85 +4034,85 @@ char lbl_8014972C[56] =
     "\x93" "d\x8C\xB9\x82\xF0OFF\x82\xC9\x82\xB5\x81" "A\x96{\x91\xCC\x82\xCC\x8E\xE6\x88\xB5\x90\xE0\x96\xBE\x8F\x91\x82\xCC\x8Ew\x8E\xA6\x82\xC9\x8F]\x82\xC1\x82\xC4\x82\xAD\x82"
     "\xBE\x82\xB3\x82\xA2\x81" "B\000";
 
-char lbl_80149764[24] = 
+char kStrTheDiscCoverIsOpen[24] = 
     "The Disc Cover is open.\000";
 
-char lbl_8014977C[34] = 
+char kStrIfYouWantToContinueTheGame[34] = 
     "If you want to continue the game,\000";
 
 char lbl_8014979E[2] = 
     "\000\000";
 
-char lbl_801497A0[29] = 
+char kStrPleaseCloseTheDiscCover[29] = 
     "please close the Disc Cover.\000";
 
 char lbl_801497BD[3] = 
     "\000\000\000";
 
-char lbl_801497C0[30] = 
+char kStrPleaseInsertTheRibbitKing[30] = 
     "Please insert the Ribbit King\000";
 
 char lbl_801497DE[2] = 
     "\000\000";
 
-char lbl_801497E0[11] = 
+char kStrGameDisc[11] = 
     "Game Disc.\000";
 
 char lbl_801497EB[1] = 
     "\000";
 
-char lbl_801497EC[33] = 
+char kStrThisIsNotTheRibbitKingGame[33] = 
     "This is not the Ribbit King Game\000";
 
 char lbl_8014980D[3] = 
     "\000\000\000";
 
-char lbl_80149810[36] = 
+char kStrDiscPleaseInsertTheRibbitKing[36] = 
     "Disc. Please insert the Ribbit King\000";
 
-char lbl_80149834[33] = 
+char kStrTheGameDiscCouldNotBeRead[33] = 
     "The Game Disc could not be read.\000";
 
 char lbl_80149855[3] = 
     "\000\000\000";
 
-char lbl_80149858[34] = 
+char kStrPleaseReadTheNintendoGameCube[34] = 
     "Please read the Nintendo GameCube\000";
 
 char lbl_8014987A[2] = 
     "\000\000";
 
-char lbl_8014987C[30] = 
+char kStrInstructionBookletForMore[30] = 
     "Instruction Booklet for more \000";
 
 char lbl_8014989A[2] = 
     "\000\000";
 
-char lbl_8014989C[13] = 
+char kStrInformation2[13] = 
     "information.\000";
 
 char lbl_801498A9[3] = 
     "\000\000\000";
 
-char lbl_801498AC[23] = 
+char kStrAnErrorHasOccurred[23] = 
     "An error has occurred.\000";
 
 char lbl_801498C3[1] = 
     "\000";
 
-char lbl_801498C4[37] = 
+char kStrTurnThePowerOffAndReferToThe[37] = 
     "Turn the power off and refer to the \000";
 
 char lbl_801498E9[3] = 
     "\000\000\000";
 
-char lbl_801498EC[30] = 
+char kStrNintendoGameCubeInstruction[30] = 
     "Nintendo GameCube Instruction\000";
 
 char lbl_8014990A[2] = 
     "\000\000";
 
-char lbl_8014990C[34] = 
+char kStrBookletForFurtherInstructions[34] = 
     "Booklet for further instructions.\000";
 
 char lbl_8014992E[2] = 
@@ -4121,28 +4121,28 @@ char lbl_8014992E[2] =
 char lbl_80149930[24] = 
     "La tapa est\341 abierta.\000\000\000";
 
-char lbl_80149948[27] = 
+char kStrSiQuieresSeguirJugando[27] = 
     "Si quieres seguir jugando,\000";
 
 char lbl_80149963[1] = 
     "\000";
 
-char lbl_80149964[22] = 
+char kStrDebesCerrarLaTapa[22] = 
     "debes cerrar la tapa.\000";
 
 char lbl_8014997A[2] = 
     "\000\000";
 
-char lbl_8014997C[32] = 
+char kStrColocaElDiscoDeRibbitKing[32] = 
     "Coloca el disco de Ribbit King.\000";
 
-char lbl_8014999C[27] = 
+char kStrNoSePuedeLeerElDisco[27] = 
     "No se puede leer el disco.\000";
 
 char lbl_801499B7[1] = 
     "\000";
 
-char lbl_801499B8[39] = 
+char kStrConsultaElManualDeInstruccionesDe[39] = 
     "Consulta el manual de instrucciones de\000";
 
 char lbl_801499DF[1] = 
@@ -4154,25 +4154,25 @@ char lbl_801499E0[36] =
 char lbl_80149A04[16] = 
     "informaci\363n.\000\000\000\000";
 
-char lbl_80149A14[26] = 
+char kStrSeHaProducidoUnError[26] = 
     "Se ha producido un error.\000";
 
 char lbl_80149A2E[2] = 
     "\000\000";
 
-char lbl_80149A30[41] = 
+char kStrApagaLaConsolaYConsultaElManualDe[41] = 
     "Apaga la consola y consulta el manual de\000";
 
 char lbl_80149A59[3] = 
     "\000\000\000";
 
-char lbl_80149A5C[40] = 
+char kStrInstruccionesDeNINTENDOGAMECUBEPara[40] = 
     "instrucciones de NINTENDO GAMECUBE para\000";
 
 char lbl_80149A84[28] = 
     "obtener m\341s informaci\363n.\000\000\000\000";
 
-char lbl_80149AA0[25] = 
+char kStrLeCouvercleEstOuvert[25] = 
     "Le couvercle est ouvert.\000";
 
 char lbl_80149AB9[3] = 
@@ -4181,7 +4181,7 @@ char lbl_80149AB9[3] =
 char lbl_80149ABC[24] = 
     "Pour continuer \340 jouer,\000";
 
-char lbl_80149AD4[30] = 
+char kStrVeuillezFermerLeCouvercle[30] = 
     "veuillez fermer le couvercle.\000";
 
 char lbl_80149AF2[2] = 
@@ -4196,19 +4196,19 @@ char lbl_80149B1C[32] =
 char lbl_80149B3C[32] = 
     "Veuillez vous r\351f\351rer au manuel\000";
 
-char lbl_80149B5C[33] = 
+char kStrDInstructionsNINTENDOGAMECUBE[33] = 
     "d'instructions NINTENDO GAMECUBE\000";
 
 char lbl_80149B7D[3] = 
     "\000\000\000";
 
-char lbl_80149B80[34] = 
+char kStrPourDePlusAmplesInformations[34] = 
     "pour de plus amples informations.\000";
 
 char lbl_80149BA2[2] = 
     "\000\000";
 
-char lbl_80149BA4[34] = 
+char kStrUneErreurEstSurvenueEteignez[34] = 
     "Une erreur est survenue. Eteignez\000";
 
 char lbl_80149BC6[2] = 
@@ -4223,46 +4223,46 @@ char lbl_80149BF0[32] =
 char lbl_80149C10[36] = 
     "Bitte den Disc-Deckel schlie\337en,\000\000\000\000";
 
-char lbl_80149C34[31] = 
+char kStrUmMitDemSpielFortzufahren[31] = 
     "um mit dem Spiel fortzufahren.\000";
 
 char lbl_80149C53[1] = 
     "\000";
 
-char lbl_80149C54[33] = 
+char kStrBitteLegenSieDieRibbitKing[33] = 
     "Bitte legen Sie die Ribbit King \000";
 
 char lbl_80149C75[3] = 
     "\000\000\000";
 
-char lbl_80149C78[11] = 
+char kStrDiscEin[11] = 
     "-Disc ein.\000";
 
 char lbl_80149C83[1] = 
     "\000";
 
-char lbl_80149C84[35] = 
+char kStrDieseGameDiscKannNichtGelesen[35] = 
     "Diese Game Disc kann nicht gelesen\000";
 
 char lbl_80149CA7[1] = 
     "\000";
 
-char lbl_80149CA8[28] = 
+char kStrWerdenBitteLesenSieDie[28] = 
     "werden. Bitte lesen Sie die\000";
 
-char lbl_80149CC4[32] = 
+char kStrBedienungsanleitungUmWeitere[32] = 
     "Bedienungsanleitung, um weitere\000";
 
-char lbl_80149CE4[27] = 
+char kStrInformationenZuErhalten[27] = 
     "Informationen zu erhalten.\000";
 
 char lbl_80149CFF[1] = 
     "\000";
 
-char lbl_80149D00[28] = 
+char kStrEinFehlerIstAufgetreten[28] = 
     "Ein Fehler ist aufgetreten.\000";
 
-char lbl_80149D1C[119] = 
+char kStrBitteSchaltenSieDenNINTENDOGAMECUBEAusUn[119] = 
     "Bitte schalten Sie den NINTENDOGAMECUBE aus und "
     "lesen Sie dieBedienungsanleitung, um weitereInfo"
     "rmationen zu erhalten.\000";
@@ -4273,43 +4273,43 @@ char lbl_80149D93[1] =
 char lbl_80149D94[36] = 
     "Il coperchio del disco \350 aperto.\000\000\000\000";
 
-char lbl_80149DB8[30] = 
+char kStrSeVuoiProseguireNelGioco[30] = 
     "Se vuoi proseguire nel gioco,\000";
 
 char lbl_80149DD6[2] = 
     "\000\000";
 
-char lbl_80149DD8[31] = 
+char kStrChiudiIlCoperchioDelDisco[31] = 
     "chiudi il coperchio del disco.\000";
 
 char lbl_80149DF7[1] = 
     "\000";
 
-char lbl_80149DF8[28] = 
+char kStrInserisciIlDiscoDiGioco[28] = 
     "Inserisci il disco di gioco\000";
 
-char lbl_80149E14[13] = 
+char kStrRibbitKing[13] = 
     "Ribbit King.\000";
 
 char lbl_80149E21[3] = 
     "\000\000\000";
 
-char lbl_80149E24[32] = 
+char kStrImpossibileLeggereIlDiscoDi[32] = 
     "Impossibile leggere il disco di\000";
 
-char lbl_80149E44[27] = 
+char kStrGiocoConsultaIlManuale[27] = 
     "gioco. Consulta il manuale\000";
 
 char lbl_80149E5F[1] = 
     "\000";
 
-char lbl_80149E60[35] = 
+char kStrDIstruzioniDelNINTENDOGAMECUBE[35] = 
     "d'istruzioni del NINTENDO GAMECUBE\000";
 
 char lbl_80149E83[1] = 
     "\000";
 
-char lbl_80149E84[27] = 
+char kStrPerUlterioriIndicazioni[27] = 
     "per ulteriori indicazioni.\000";
 
 char lbl_80149E9F[1] = 
@@ -4318,7 +4318,7 @@ char lbl_80149E9F[1] =
 char lbl_80149EA0[28] = 
     "Si \350 verificato un errore.\000\000";
 
-char lbl_80149EBC[36] = 
+char kStrSpegniOFFEControllaIlManuale[36] = 
     "Spegni (OFF) e controlla il manuale\000";
 
 Color4f lbl_80149EE0 = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -5357,13 +5357,13 @@ Color4f kSaveSlotSelectFadeOutColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
 Color4f kSaveSlotSelectFadeOutColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
-char lbl_8014C880[9] = 
+char kStr3d02d[9] = 
     "%3d:%02d\000";
 
 char lbl_8014C889[3] = 
     "\000\000\000";
 
-char lbl_8014C88C[11] = 
+char kStrRibbitKing2[11] = 
     "RibbitKing\000";
 
 char lbl_8014C897[1] = 

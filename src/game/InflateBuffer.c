@@ -6,7 +6,7 @@
  * ZLIB_VERSION string, passed to inflateInit_ exactly the way zlib's real
  * `inflateInit(strm)` macro passes ZLIB_VERSION to inflateInit_(). */
 __declspec(section ".sdata2")
-const char lbl_8029FF00[6] = "1.1.3"; /* ZLIB_VERSION, confirmed via tools/elfutil.py dolval */
+const char kStr113[6] = "1.1.3"; /* ZLIB_VERSION, confirmed via tools/elfutil.py dolval */
 
 /**
  * @note Address: 0x8013EF9C
@@ -57,7 +57,7 @@ s32 InflateBuffer(void *dst, s32 *sizeInOut, const void *src, s32 srcLen) {
     strm.zalloc = 0;
     strm.zfree = 0;
 
-    result = inflateInit_(&strm, lbl_8029FF00, sizeof(z_stream));
+    result = inflateInit_(&strm, kStr113, sizeof(z_stream));
     if (result != Z_OK) {
         return result;
     }

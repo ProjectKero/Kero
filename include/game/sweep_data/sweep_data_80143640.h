@@ -4,522 +4,522 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-extern char lbl_801436D0[];
-extern char lbl_801436DC[];
-extern char lbl_801436E8[];
-extern char lbl_801436F8[];
-extern char lbl_80143704[];
-extern char lbl_80143710[];
-extern char lbl_8014371C[];
-extern char lbl_80143728[];
-extern char lbl_80143734[];
-extern char lbl_80143740[];
-extern char lbl_8014374C[];
-extern char lbl_80143758[];
-extern char lbl_80143764[];
-extern char lbl_80143770[];
-extern char lbl_8014377C[];
-extern char lbl_80143788[];
-extern char lbl_80143794[];
-extern char lbl_801437A0[];
-extern char lbl_801437AC[];
-extern char lbl_801437B8[];
+extern char kStrBasketDb[];
+extern char kStrShopDb[];
+extern char kStrGashpongDb[];
+extern char kStrVssetDb[];
+extern char kStrBocapDb[];
+extern char kStrGreen1Db[];
+extern char kStrGreen2Db[];
+extern char kStrGreen3Db[];
+extern char kStrGreen4Db[];
+extern char kStrFire1Db[];
+extern char kStrFire2Db[];
+extern char kStrFire3Db[];
+extern char kStrFire4Db[];
+extern char kStrCity1Db[];
+extern char kStrCity5Db[];
+extern char kStrCity3Db[];
+extern char kStrCity4Db[];
+extern char kStrSpace1Db[];
+extern char kStrSpace2Db[];
+extern char kStrSpace3Db[];
 
-extern char lbl_801437C4[];
+extern char kStrSpace4Db[];
 
-extern char lbl_801437D0[];
+extern char kStrTutorialDb[];
 
-extern char lbl_801437E0[];
+extern char kStrAwardDb[];
 
-extern char lbl_801437EC[];
+extern char kStrFrAwardDb[];
 
-extern char lbl_801437F8[];
+extern char kStrCtAwardDb[];
 
-extern char lbl_80143804[];
+extern char kStrIcAwardDb[];
 
-extern char lbl_80143810[];
+extern char kStrSpAwardDb[];
 
-extern char lbl_8014381C[];
+extern char kStrEndingDb[];
 
-extern char lbl_80143828[];
+extern char kStrEnding2Db[];
 
-extern char lbl_80143834[];
+extern char kStrRkGreenDb[];
 
-extern char lbl_80143844[];
+extern char kStrRkFireDb[];
 
-extern char lbl_80143854[];
+extern char kStrRkCityDb[];
 
-extern char lbl_80143864[];
+extern char kStrRkIceDb[];
 
-extern char lbl_80143870[];
+extern char kStrRkSpaceDb[];
 
-extern char lbl_80143880[];
+extern char kStrRmGreenDb[];
 
-extern char lbl_80143890[];
+extern char kStrRmFireDb[];
 
-extern char lbl_801438A0[];
+extern char kStrRmCityDb[];
 
-extern char lbl_801438B0[];
+extern char kStrRmIceDb[];
 
-extern char lbl_801438BC[];
+extern char kStrRmSpaceDb[];
 
-extern char lbl_801438CC[];
+extern char kStrModeselDb[];
 
-extern char lbl_801438DC[];
+extern char kStrVsset2Db[];
 
-extern char lbl_8014395C[];
+extern char kStrGIntroCat[];
 
-extern char lbl_8014396C[];
+extern char kStrFIntroCat[];
 
-extern char lbl_8014397C[];
+extern char kStrCIntroCat[];
 
-extern char lbl_8014398C[];
+extern char kStrIIntroCat[];
 
-extern char lbl_8014399C[];
+extern char kStrSIntroCat[];
 
-extern char lbl_801439AC[];
+extern char kStrNIntroCat[];
 
-extern char lbl_801439BC[];
+extern char kStrGCintroCat[];
 
-extern char lbl_801439CC[];
+extern char kStrFCintroCat[];
 
-extern char lbl_801439DC[];
+extern char kStrCCintroCat[];
 
-extern char lbl_801439EC[];
+extern char kStrICintroCat[];
 
-extern char lbl_801439FC[];
+extern char kStrSCintroCat[];
 
-extern char lbl_80143A0C[];
+extern char kStrSPuriMsf[];
 
-extern char lbl_80143A18[];
+extern char kStrSBaskMsf[];
 
-extern char lbl_80143A24[];
+extern char kStrSNulpMsf[];
 
-extern char lbl_80143A30[];
+extern char kStrPongMsf[];
 
-extern char lbl_80143A3C[];
+extern char kStrItemsMsf[];
 
-extern char lbl_80143A48[];
+extern char kStrSBwbaMsf[];
 
-extern char lbl_80143A54[];
+extern char kStrGPuriMsf[];
 
-extern char lbl_80143A60[];
+extern char kStrGBaskMsf[];
 
-extern char lbl_80143A6C[];
+extern char kStrGNulpMsf[];
 
-extern char lbl_80143A78[];
+extern char kStrGPan1Msf[];
 
-extern char lbl_80143A84[];
+extern char kStrGPan2Msf[];
 
-extern char lbl_80143A90[];
+extern char kStrGHim1Msf[];
 
-extern char lbl_80143A9C[];
+extern char kStrGHim2Msf[];
 
-extern char lbl_80143AA8[];
+extern char kStrGIwa1Msf[];
 
-extern char lbl_80143AB4[];
+extern char kStrGIwa2Msf[];
 
-extern char lbl_80143AC0[];
+extern char kStrGTan1Msf[];
 
-extern char lbl_80143ACC[];
+extern char kStrGTanyMsf[];
 
-extern char lbl_80143AD8[];
+extern char kStrGPen1Msf[];
 
-extern char lbl_80143AE4[];
+extern char kStrGPen2Msf[];
 
-extern char lbl_80143AF0[];
+extern char kStrGTam1Msf[];
 
-extern char lbl_80143AFC[];
+extern char kStrGTam2Msf[];
 
-extern char lbl_80143B08[];
+extern char kStrGAdm1Msf[];
 
-extern char lbl_80143B14[];
+extern char kStrGAdm2Msf[];
 
-extern char lbl_80143B20[];
+extern char kStrGBossMsf[];
 
-extern char lbl_80143B2C[];
+extern char kStrGKingMsf[];
 
-extern char lbl_80143B38[];
+extern char kStrGBoocMsf[];
 
-extern char lbl_80143B44[];
+extern char kStrGTanbMsf[];
 
-extern char lbl_80143B50[];
+extern char kStrGTanrMsf[];
 
-extern char lbl_80143B5C[];
+extern char kStrGPochMsf[];
 
-extern char lbl_80143B68[];
+extern char kStrAPuriMsf[];
 
-extern char lbl_80143B74[];
+extern char kStrABaskMsf[];
 
-extern char lbl_80143B80[];
+extern char kStrANulpMsf[];
 
-extern char lbl_80143B8C[];
+extern char kStrAPan1Msf[];
 
-extern char lbl_80143B98[];
+extern char kStrAPan2Msf[];
 
-extern char lbl_80143BA4[];
+extern char kStrAHim1Msf[];
 
-extern char lbl_80143BB0[];
+extern char kStrAHim2Msf[];
 
-extern char lbl_80143BBC[];
+extern char kStrAIwa1Msf[];
 
-extern char lbl_80143BC8[];
+extern char kStrAIwa2Msf[];
 
-extern char lbl_80143BD4[];
+extern char kStrATan1Msf[];
 
-extern char lbl_80143BE0[];
+extern char kStrATanyMsf[];
 
-extern char lbl_80143BEC[];
+extern char kStrAPen1Msf[];
 
-extern char lbl_80143BF8[];
+extern char kStrAPen2Msf[];
 
-extern char lbl_80143C04[];
+extern char kStrATam1Msf[];
 
-extern char lbl_80143C10[];
+extern char kStrATam2Msf[];
 
-extern char lbl_80143C1C[];
+extern char kStrAAdm1Msf[];
 
-extern char lbl_80143C28[];
+extern char kStrAAdm2Msf[];
 
-extern char lbl_80143C34[];
+extern char kStrABossMsf[];
 
-extern char lbl_80143C40[];
+extern char kStrAKingMsf[];
 
-extern char lbl_80143C4C[];
+extern char kStrABoocMsf[];
 
-extern char lbl_80143C58[];
+extern char kStrATanbMsf[];
 
-extern char lbl_80143C64[];
+extern char kStrATanrMsf[];
 
-extern char lbl_80143C70[];
+extern char kStrAPochMsf[];
 
-extern char lbl_80143C7C[];
+extern char kStrFPuriMsf[];
 
-extern char lbl_80143C88[];
+extern char kStrFBaskMsf[];
 
-extern char lbl_80143C94[];
+extern char kStrFRefeMsf[];
 
-extern char lbl_80143CA0[];
+extern char kStrFPandMsf[];
 
-extern char lbl_80143CAC[];
+extern char kStrFHimeMsf[];
 
-extern char lbl_80143CB8[];
+extern char kStrFIwaoMsf[];
 
-extern char lbl_80143CC4[];
+extern char kStrFTaneMsf[];
 
-extern char lbl_80143CD0[];
+extern char kStrFPenrMsf[];
 
-extern char lbl_80143CDC[];
+extern char kStrFPochMsf[];
 
-extern char lbl_80143CE8[];
+extern char kStrFAdamMsf[];
 
-extern char lbl_80143CF4[];
+extern char kStrFBossMsf[];
 
-extern char lbl_80143D00[];
+extern char kStrFSuprMsf[];
 
-extern char lbl_80143D0C[];
+extern char kStrFKusaMsf[];
 
-extern char lbl_80143D18[];
+extern char kStrFKingMsf[];
 
-extern char lbl_80143D24[];
+extern char kStrFBoocMsf[];
 
-extern char lbl_80143D30[];
+extern char kStrPuteraMsf[];
 
-extern char lbl_80143F84[];
+extern char kStrOgs062Adp[];
 
-extern char lbl_80143F90[];
+extern char kStrOgs072Adp[];
 
-extern char lbl_80143F9C[];
+extern char kStrOgs082Adp[];
 
-extern char lbl_80143FA8[];
+extern char kStrOgs091Adp[];
 
-extern char lbl_80143FB4[];
+extern char kStrOgs102Adp[];
 
-extern char lbl_80143FC0[];
+extern char kStrOgs112Adp[];
 
-extern char lbl_80143FCC[];
+extern char kStrOgs122Adp[];
 
-extern char lbl_80143FD8[];
+extern char kStrOgs132Adp[];
 
-extern char lbl_80143FE4[];
+extern char kStrOgs142Adp[];
 
-extern char lbl_80143FF0[];
+extern char kStrOgs151Adp[];
 
-extern char lbl_80143FFC[];
+extern char kStrOgs161Adp[];
 
-extern char lbl_80144008[];
+extern char kStrOgs172Adp[];
 
-extern char lbl_80144014[];
+extern char kStrOgs182Adp[];
 
-extern char lbl_80144020[];
+extern char kStrOgs192Adp[];
 
-extern char lbl_8014402C[];
+extern char kStrOgs202Adp[];
 
-extern char lbl_80144038[];
+extern char kStrOgs212Adp[];
 
-extern char lbl_80144044[];
+extern char kStrPtb01Adp[];
 
-extern char lbl_80144050[];
+extern char kStrPtb05Adp[];
 
-extern char lbl_8014405C[];
+extern char kStrPtb06Adp[];
 
-extern char lbl_80144068[];
+extern char kStrTalkAdp[];
 
-extern char lbl_80143E50[];
+extern char kStrTrack01Adp[];
 
-extern char lbl_80143E5C[];
+extern char kStrTrack02Adp[];
 
-extern char lbl_80143E68[];
+extern char kStrTrack03Adp[];
 
-extern char lbl_80143E74[];
+extern char kStrTrack04Adp[];
 
-extern char lbl_80143E80[];
+extern char kStrTrack05Adp[];
 
-extern char lbl_80143E8C[];
+extern char kStrTrack06Adp[];
 
-extern char lbl_80143E98[];
+extern char kStrTrack07Adp[];
 
-extern char lbl_80143EA4[];
+extern char kStrTrack08Adp[];
 
-extern char lbl_80143EB0[];
+extern char kStrTrack09Adp[];
 
-extern char lbl_80143EBC[];
+extern char kStrTrack10Adp[];
 
-extern char lbl_80143EC8[];
+extern char kStrTrack11Adp[];
 
-extern char lbl_80143ED4[];
+extern char kStrTrack12Adp[];
 
-extern char lbl_80143EE0[];
+extern char kStrTrack13Adp[];
 
-extern char lbl_80143EEC[];
+extern char kStrTrack14Adp[];
 
-extern char lbl_80143EF8[];
+extern char kStrButinOnly1Adp[];
 
-extern char lbl_80143F0C[];
+extern char kStrButinOnly2Adp[];
 
-extern char lbl_80143F20[];
+extern char kStrJyujyuAOnlyAdp[];
 
-extern char lbl_80143F34[];
+extern char kStrJyujyuBOnlyAdp[];
 
-extern char lbl_80143F48[];
+extern char kStrOgs011Adp[];
 
-extern char lbl_80143F54[];
+extern char kStrOgs021Adp[];
 
-extern char lbl_80143F60[];
+extern char kStrOgs032Adp[];
 
-extern char lbl_80143F6C[];
+extern char kStrOgs042Adp[];
 
-extern char lbl_80143F78[];
+extern char kStrOgs052Adp[];
 
-extern char lbl_80144074[];
+extern char kStrTnb01Adp[];
 
-extern char lbl_80144080[];
+extern char kStrBasuketUfo01Adp[];
 
-extern char lbl_80144094[];
+extern char kStrBasuketUfo02Adp[];
 
-extern char lbl_801440A8[];
+extern char kStrBasuketUfo03Adp[];
 
-extern char lbl_801440BC[];
+extern char kStrBasuketUfo04Adp[];
 
-extern char lbl_801440D0[];
+extern char kStrBasuketUfo05Adp[];
 
-extern char lbl_801440E4[];
+extern char kStrNurupon10Adp[];
 
-extern char lbl_801440F4[];
+extern char kStrNurupon11Adp[];
 
-extern char lbl_80144104[];
+extern char kStrNurupon12Adp[];
 
-extern char lbl_80144114[];
+extern char kStrNurupon17Adp[];
 
-extern char lbl_80144124[];
+extern char kStrNurupon222Adp[];
 
-extern char lbl_80144134[];
+extern char kStrNurupon242Adp[];
 
-extern char lbl_80144144[];
+extern char kStrDhb04Adp[];
 
-extern char lbl_80144150[];
+extern char kStrGzk01Adp[];
 
-extern char lbl_8014415C[];
+extern char kStrPrb01Adp[];
 
-extern char lbl_80144168[];
+extern char kStr01paTalkAdp[];
 
-extern char lbl_80144178[];
+extern char kStr02hiTalkAdp[];
 
-extern char lbl_80144188[];
+extern char kStr07ob1TalkAdp[];
 
-extern char lbl_80144198[];
+extern char kStr19BoTalkAdp[];
 
-extern char lbl_801441A8[];
+extern char kStrOuc0101Adp[];
 
-extern char lbl_801441B8[];
+extern char kStrOuc0102Adp[];
 
-extern char lbl_801441C8[];
+extern char kStrOuc0103Adp[];
 
-extern char lbl_801441D8[];
+extern char kStrOuc0104Adp[];
 
-extern char lbl_801441E8[];
+extern char kStrOuc0201Adp[];
 
-extern char lbl_801441F8[];
+extern char kStrOuc0202Adp[];
 
-extern char lbl_80144208[];
+extern char kStrOuc0203Adp[];
 
-extern char lbl_80144218[];
+extern char kStrOuc0204Adp[];
 
-extern char lbl_80144228[];
+extern char kStrOuc0205Adp[];
 
-extern char lbl_80144238[];
+extern char kStrOuc0206Adp[];
 
-extern char lbl_8029CF78[];
+extern char kStr614Adp[];
 
-extern char lbl_8029CF80[];
+extern char kStr615Adp[];
 
-extern char lbl_8029CF88[];
+extern char kStr616Adp[];
 
-extern char lbl_8029CF90[];
+extern char kStr617Adp[];
 
-extern char lbl_80143D3C[];
+extern char kStrSansyoMsf[];
 
-extern char lbl_80143D48[];
+extern char kStrGSnakeMsf[];
 
-extern char lbl_80143D54[];
+extern char kStrMammothMsf[];
 
-extern char lbl_80143D60[];
+extern char kStrSnowmanMsf[];
 
-extern char lbl_80143D6C[];
+extern char kStrBigballMsf[];
 
-extern char lbl_80143D78[];
+extern char kStrKujiraMsf[];
 
-extern char lbl_80143D84[];
+extern char kStrGmAlienMsf[];
 
-extern char lbl_80143D94[];
+extern char kStrGmAlien[];
 
-extern char lbl_80143DA0[];
+extern char kStrGSpiderMsf[];
 
-extern char lbl_80143DB0[];
+extern char kStrGSpider[];
 
-extern char lbl_80143DBC[];
+extern char kStrFSnakeMsf[];
 
-extern char lbl_80143DC8[];
+extern char kStrISnakeMsf[];
 
-extern char lbl_80143DD4[];
+extern char kStrISpiderMsf[];
 
-extern char lbl_80143DE4[];
+extern char kStrISpider[];
 
-extern char lbl_80143DF0[];
+extern char kStrSSnakeMsf[];
 
-extern char lbl_80143DFC[];
+extern char kStrSSpiderMsf[];
 
-extern char lbl_80143E0C[];
+extern char kStrSSpider[];
 
-extern char lbl_80144248[];
+extern char kStrMovie01EnThp[];
 
-extern char lbl_80144258[];
+extern char kStrMovie03EnThp[];
 
-extern char lbl_80144268[];
+extern char kStrMovie02EnThp[];
 
-extern char lbl_80144278[];
+extern char kStrMovie05EnThp[];
 
-extern char lbl_80144288[];
+extern char kStrMovie06EnThp[];
 
-extern char lbl_80144298[];
+extern char kStrMovie09EnThp[];
 
-extern char lbl_801442A8[];
+extern char kStrMovie10EnThp[];
 
-extern char lbl_801442B8[];
+extern char kStrMovie11EnThp[];
 
-extern char lbl_801442C8[];
+extern char kStrMovie12EnThp[];
 
-extern char lbl_801442D8[];
+extern char kStrMovie07EnThp[];
 
-extern char lbl_801442E8[];
+extern char kStrMovie08EnThp[];
 
-extern char lbl_801442F8[];
+extern char kStrMovie13EnThp[];
 
-extern char lbl_80144308[];
+extern char kStrMovie14EnThp[];
 
-extern char lbl_80144318[];
+extern char kStrMovie15EnThp[];
 
-extern char lbl_80144328[];
+extern char kStrMovie16EnThp[];
 
-extern char lbl_80144338[];
+extern char kStrMovie17EnThp[];
 
-extern char lbl_80144348[];
+extern char kStrMovie18EnThp[];
 
-extern char lbl_80144358[];
+extern char kStrMovie19EnThp[];
 
-extern char lbl_80144368[];
+extern char kStrMovie22EnThp[];
 
-extern char lbl_80144378[];
+extern char kStrMovie23EnThp[];
 
-extern char lbl_80144388[];
+extern char kStrMovie20EnThp[];
 
-extern char lbl_80144398[];
+extern char kStrMovie24EnThp[];
 
-extern char lbl_801443A8[];
+extern char kStrMovie30Thp[];
 
-extern char lbl_801443B8[];
+extern char kStrMovie31Thp[];
 
-extern char lbl_801443C8[];
+extern char kStrMovie32Thp[];
 
-extern char lbl_801443D8[];
+extern char kStrMovie33Thp[];
 
-extern char lbl_801443E8[];
+extern char kStrMovie34Thp[];
 
-extern char lbl_801443F8[];
+extern char kStrMovie35Thp[];
 
-extern char lbl_80144408[];
+extern char kStrMovie36EnThp[];
 
-extern char lbl_80144418[];
+extern char kStrMovie37EnThp[];
 
-extern char lbl_80144428[];
+extern char kStrMovieKerodp1Thp[];
 
-extern char lbl_8014443C[];
+extern char kStrMovieKerodp7Thp[];
 
-extern char lbl_80144450[];
+extern char kStrDemo0Cat[];
 
-extern char lbl_8014445C[];
+extern char kStrDemo1Cat[];
 
-extern char lbl_80144468[];
+extern char kStrDemo2Cat[];
 
-extern char lbl_80144474[];
+extern char kStrDemo3Cat[];
 
-extern char lbl_80144480[];
+extern char kStrDemo4Cat[];
 
-extern char lbl_8014448C[];
+extern char kStrDemo5Cat[];
 
-extern char lbl_80144498[];
+extern char kStrDemo6Cat[];
 
-extern char lbl_801444A4[];
+extern char kStrDemo7Cat[];
 
-extern char lbl_801444B0[];
+extern char kStrDemo8Cat[];
 
-extern char lbl_801444BC[];
+extern char kStrDemo9Cat[];
 
-extern char lbl_801444C8[];
+extern char kStrDemo10Cat[];
 
-extern char lbl_801444D4[];
+extern char kStrDemo11Cat[];
 
-extern char lbl_801444E0[];
+extern char kStrDemo12Cat[];
 
-extern char lbl_801444EC[];
+extern char kStrDemo13Cat[];
 
-extern char lbl_801444F8[];
+extern char kStrDemo14Cat[];
 
-extern char lbl_80144504[];
+extern char kStrDemo15Cat[];
 
-extern char lbl_80144510[];
+extern char kStrDemo16Cat[];
 
-extern char lbl_8014451C[];
+extern char kStrDemo17Cat[];
 
-extern char lbl_80144528[];
+extern char kStrDemo18Cat[];
 
-extern char lbl_80144534[];
+extern char kStrDemo19Cat[];
 
-extern char lbl_80144540[];
+extern char kStrDemo20Cat[];
 
-extern char lbl_8014454C[];
+extern char kStrDemo21Cat[];
 
-extern char lbl_80144558[];
+extern char kStrDemo22Cat[];
 
 extern char lbl_80144580[];
 
@@ -531,15 +531,15 @@ extern char lbl_80144650[];
 
 extern char lbl_80144694[];
 
-extern char lbl_801446E0[];
+extern char kStrRibbetopiaAPlanetCoveredWithAForestOfPal[];
 
-extern char lbl_80144734[];
+extern char kStrPlanetLavatronARockyPlanetWithLotsOfHotL[];
 
-extern char lbl_8014479C[];
+extern char kStrPlanetTechtronAPlanetRunByMachinesItSFul[];
 
 extern char lbl_8014364B[];
 
-extern char lbl_80143670[];
+extern char kStrCapapult[];
 
 extern char lbl_80143679[];
 
@@ -609,31 +609,31 @@ extern char lbl_801438CA[];
 
 extern char lbl_801438D9[];
 
-extern char lbl_801438E8[];
+extern char kStrCommtexCat[];
 
 extern char lbl_801438F6[];
 
-extern char lbl_801438F8[];
+extern char kStrGametexCat[];
 
 extern char lbl_80143906[];
 
-extern char lbl_80143908[];
+extern char kStrTitleCat[];
 
-extern char lbl_80143914[];
+extern char kStrModeselCat[];
 
-extern char lbl_80143920[];
+extern char kStrMapselCat[];
 
 extern char lbl_8014392D[];
 
-extern char lbl_80143930[];
+extern char kStrAwardtexCat[];
 
 extern char lbl_8014393F[];
 
-extern char lbl_80143940[];
+extern char kStrLoadtexCat[];
 
 extern char lbl_8014394E[];
 
-extern char lbl_80143950[];
+extern char kStrSavetexCat[];
 
 extern char lbl_8014396A[];
 
@@ -813,19 +813,19 @@ extern char lbl_80143E09[];
 
 extern char lbl_80143E15[];
 
-extern char lbl_80143E18[];
+extern char kStrCatapultMsf[];
 
 extern char lbl_80143E25[];
 
-extern char lbl_80143E28[];
+extern char kStrGashpongMsf[];
 
 extern char lbl_80143E35[];
 
-extern char lbl_80143E38[];
+extern char kStrHandMsf[];
 
 extern char lbl_80143E41[];
 
-extern char lbl_80143E44[];
+extern char kStrSongsPack[];
 
 extern char lbl_80143E4F[];
 
@@ -967,17 +967,17 @@ extern char lbl_80144799[];
 
 extern char lbl_801447ED[];
 
-extern char lbl_801447F0[];
+extern char kStrPlanetFrosticleASnowyIcyPlanetItSVerySli[];
 
 extern char lbl_80144849[];
 
-extern char lbl_8014484C[];
+extern char kStrHypnotronAGalaxyOfStarsYouMayEncounterSo[];
 
-extern char lbl_80144894[];
+extern char kStrRibbetopiaPlanetaCubiertoDePalmerasYHabi[];
 
 extern char lbl_801448DF[];
 
-extern char lbl_801448E0[];
+extern char kStrPlanetaLavatronPlanetaRocosoLlenoDeLavaC[];
 
 extern char lbl_80144941[];
 
@@ -997,31 +997,31 @@ extern char lbl_80144B4C[];
 
 extern char lbl_80144B94[];
 
-extern char lbl_80144BF0[];
+extern char kStrRibbetopiaEinPlanetDerVonEinemPalmenwald[];
 
 extern char lbl_80144C48[];
 
 extern char lbl_80144CAC[];
 
-extern char lbl_80144CFC[];
+extern char kStrPlanetFrostikelEinSchneeUndEisPlanetEsIs[];
 
 extern char lbl_80144D61[];
 
-extern char lbl_80144D64[];
+extern char kStrHypnotronEineGalaxieVollerSterneHierKann[];
 
 extern char lbl_80144DC1[];
 
-extern char lbl_80144DC4[];
+extern char kStrRibbetopiaUnPianetaRicopertoDaForesteDiP[];
 
 extern char lbl_80144E14[];
 
-extern char lbl_80144E7C[];
+extern char kStrPlanetaTechtronUnPianetaGovernatoDaMacch[];
 
 extern char lbl_80144ECF[];
 
 extern char lbl_80144ED0[];
 
-extern char lbl_80144F30[];
+extern char kStrIpnotronUnaGalassiaDiStelleQuiPotraiTrov[];
 
 extern char lbl_80144F80[];
 
@@ -1061,91 +1061,91 @@ extern char lbl_8014507C[];
 
 extern char lbl_80145088[];
 
-extern char lbl_80145094[];
+extern char kStrPanPan2[];
 
 extern char lbl_8014509E[];
 
-extern char lbl_801450A0[];
+extern char kStrPrincessTippi[];
 
 extern char lbl_801450AF[];
 
-extern char lbl_801450B0[];
+extern char kStrPrincessTippi2[];
 
 extern char lbl_801450C1[];
 
-extern char lbl_801450C4[];
+extern char kStrPepePappyPapoo[];
 
 extern char lbl_801450D5[];
 
-extern char lbl_801450D8[];
+extern char kStrSirWaddlelot[];
 
 extern char lbl_801450E6[];
 
-extern char lbl_801450E8[];
+extern char kStrSirWaddlelot2[];
 
-extern char lbl_801450F8[];
+extern char kStrSparkyWhoosh[];
 
 extern char lbl_80145106[];
 
-extern char lbl_80145108[];
+extern char kStrSparkyWhoosh2[];
 
-extern char lbl_80145118[];
+extern char kStrGumbahGoo[];
 
 extern char lbl_80145123[];
 
-extern char lbl_80145124[];
+extern char kStrKingHippityHop[];
 
 extern char lbl_80145135[];
 
-extern char lbl_80145138[];
+extern char kStrCaptainOinka[];
 
 extern char lbl_80145146[];
 
-extern char lbl_80145148[];
+extern char kStrPrincesaTippi[];
 
 extern char lbl_80145157[];
 
-extern char lbl_80145158[];
+extern char kStrPrincesaTippi2[];
 
 extern char lbl_80145169[];
 
-extern char lbl_8014516C[];
+extern char kStrReyHippityHop[];
 
 extern char lbl_8014517C[];
 
-extern char lbl_8014518C[];
+extern char kStrPrincesseTippi[];
 
-extern char lbl_8014519C[];
+extern char kStrPrincesseTippi2[];
 
 extern char lbl_801451AE[];
 
 extern char lbl_801451B0[];
 
-extern char lbl_801451C0[];
+extern char kStrSirDandelot[];
 
 extern char lbl_801451CD[];
 
-extern char lbl_801451D0[];
+extern char kStrSirDandelot2[];
 
 extern char lbl_801451DF[];
 
-extern char lbl_801451E0[];
+extern char kStrHippityHop1er[];
 
-extern char lbl_801451F0[];
+extern char kStrCapitaineOinka[];
 
-extern char lbl_80145200[];
+extern char kStrPrinzessinTippi[];
 
 extern char lbl_80145211[];
 
-extern char lbl_80145214[];
+extern char kStrPrinzessinTippi2[];
 
 extern char lbl_80145227[];
 
-extern char lbl_80145228[];
+extern char kStrSirWatschelot[];
 
 extern char lbl_80145237[];
 
-extern char lbl_80145238[];
+extern char kStrSirWatschelot2[];
 
 extern char lbl_80145249[];
 
@@ -1153,19 +1153,19 @@ extern char lbl_8014524C[];
 
 extern char lbl_80145260[];
 
-extern char lbl_80145270[];
+extern char kStrPrincipTippi[];
 
 extern char lbl_8014527F[];
 
-extern char lbl_80145280[];
+extern char kStrPrincipTippi2[];
 
 extern char lbl_80145291[];
 
-extern char lbl_80145294[];
+extern char kStrRePonPon[];
 
 extern char lbl_8014529F[];
 
-extern char lbl_801452A0[];
+extern char kStrCapitanOinka[];
 
 extern char lbl_801452AE[];
 
@@ -1201,67 +1201,67 @@ extern char lbl_801456C0[];
 
 extern char lbl_80145718[];
 
-extern char lbl_80145770[];
+extern char kStrThereIsNoMemoryCardInSlotACannotSaveGame[];
 
 extern char lbl_801457AA[];
 
-extern char lbl_801457AC[];
+extern char kStrTheMemoryCardInSlotAContainsCorruptedDat[];
 
-extern char lbl_80145810[];
+extern char kStrTheRibbitKingSaveFileOnTheMemoryCardInSl[];
 
 extern char lbl_80145897[];
 
-extern char lbl_80145898[];
+extern char kStrTheMemoryCardInSlotAIsDamagedAndCannotBe[];
 
-extern char lbl_80145904[];
+extern char kStrTheDeviceInMemoryCardSlotAIsNotSupported[];
 
-extern char lbl_80145960[];
+extern char kStrNotEnoughFreeSpaceOnTheMemoryCardInSlotA[];
 
 extern char lbl_80145A8B[];
 
-extern char lbl_80145A8C[];
+extern char kStrFormattingMemoryCardInSlotA[];
 
 extern char lbl_80145AAE[];
 
-extern char lbl_80145AB0[];
+extern char kStrOnceYouStartTheGameYouWonTBeAbleToSave[];
 
-extern char lbl_80145AE4[];
+extern char kStrDoYouWantToSaveYourRibbitKingGameDataOnT[];
 
 extern char lbl_80145B31[];
 
-extern char lbl_80145B34[];
+extern char kStrSaveFailedPressTheAButtonToContinue[];
 
 extern char lbl_80145B61[];
 
-extern char lbl_80145B64[];
+extern char kStrEraseRibbitKingSaveData[];
 
 extern char lbl_80145B81[];
 
-extern char lbl_80145B84[];
+extern char kStrEraseFailed[];
 
 extern char lbl_80145B92[];
 
-extern char lbl_80145B94[];
+extern char kStrFormatFailedPleaseInsertADifferentMemory[];
 
 extern char lbl_80145BD6[];
 
-extern char lbl_80145BD8[];
+extern char kStrTheMemoryCardInSlotAContainsOtherRibbitK[];
 
 extern char lbl_80145C36[];
 
-extern char lbl_80145C38[];
+extern char kStrSavingRibbitKingGameDataDoNotTouchTheMem[];
 
 extern char lbl_80145C89[];
 
-extern char lbl_80145C8C[];
+extern char kStrDoYouWishToSaveTheRibbitKingGameFileOnto[];
 
 extern char lbl_80145CDA[];
 
-extern char lbl_80145CDC[];
+extern char kStrErasingRibbitKingGameDataDoNotTouchTheMe[];
 
 extern char lbl_80145D2D[];
 
-extern char lbl_80145D30[];
+extern char kStrNoHayNingunaMemoryCardTarjetaDeMemoriaEn[];
 
 extern char lbl_80145D9A[];
 
@@ -1273,9 +1273,9 @@ extern char lbl_80145E90[];
 
 extern char lbl_80145EE8[];
 
-extern char lbl_80145F48[];
+extern char kStrNoHayEspacioSuficienteEnLaMemoryCardTarj[];
 
-extern char lbl_80146060[];
+extern char kStrFormateandoMemoryCardTarjetaDeMemoriaEnR[];
 
 extern char lbl_8014609A[];
 
@@ -1283,17 +1283,17 @@ extern char lbl_8014609C[];
 
 extern char lbl_801460D0[];
 
-extern char lbl_80146134[];
+extern char kStrErrorAlGuardar[];
 
 extern char lbl_80146146[];
 
 extern char lbl_80146148[];
 
-extern char lbl_80146170[];
+extern char kStrErrorAlBorrar[];
 
 extern char lbl_80146181[];
 
-extern char lbl_80146184[];
+extern char kStrErrorAlFormatearLaMemoryCardTarjetaDeMem[];
 
 extern char lbl_801461BC[];
 
@@ -1317,11 +1317,11 @@ extern char lbl_80146608[];
 
 extern char lbl_80146648[];
 
-extern char lbl_801466B0[];
+extern char kStrEchecDeLaSauvegarde[];
 
 extern char lbl_801466C8[];
 
-extern char lbl_801466FC[];
+extern char kStrEchecDeLEffacement[];
 
 extern char lbl_80146713[];
 
@@ -1333,35 +1333,35 @@ extern char lbl_801467B0[];
 
 extern char lbl_80146824[];
 
-extern char lbl_80146888[];
+extern char kStrEsBefindetSichKeineMemoryCardSpeicherkar[];
 
 extern char lbl_801468F1[];
 
-extern char lbl_801468F4[];
+extern char kStrDieMemoryCardSpeicherkarteInSteckplatzAI[];
 
 extern char lbl_8014695C[];
 
 extern char lbl_801469F0[];
 
-extern char lbl_80146A50[];
+extern char kStrDasObjektInSteckplatzAWirdNichtAlsMemory[];
 
 extern char lbl_80146AD7[];
 
 extern char lbl_80146AD8[];
 
-extern char lbl_80146BE8[];
+extern char kStrDieMemoryCardSpeicherkarteInSteckplatzAW[];
 
 extern char lbl_80146C29[];
 
-extern char lbl_80146C2C[];
+extern char kStrNachDemSpielstartKannNichtMehrAbgespeich[];
 
 extern char lbl_80146C66[];
 
-extern char lbl_80146C68[];
+extern char kStrSollenDieRibbitKingSpieldatenAufDerMemor[];
 
 extern char lbl_80146CD2[];
 
-extern char lbl_80146CD4[];
+extern char kStrSpeichernGescheitert[];
 
 extern char lbl_80146CEA[];
 
@@ -1369,21 +1369,21 @@ extern char lbl_80146CEC[];
 
 extern char lbl_80146D0C[];
 
-extern char lbl_80146D24[];
+extern char kStrDieMemoryCardSpeicherkarteInSteckplatzAK[];
 
 extern char lbl_80146D74[];
 
 extern char lbl_80146DEC[];
 
-extern char lbl_80146E80[];
+extern char kStrSollDerRibbitKingSpielstandAufDerMemoryC[];
 
 extern char lbl_80146EE8[];
 
-extern char lbl_80146F2C[];
+extern char kStrLaMemoryCardSchedaMemoriaNelloSlotAConti[];
 
 extern char lbl_80146F9F[];
 
-extern char lbl_80146FA0[];
+extern char kStrIDatiDiGiocoDiRibbitKingCheVuoiCaricareD[];
 
 extern char lbl_8014702E[];
 
@@ -1391,45 +1391,45 @@ extern char lbl_80147030[];
 
 extern char lbl_80147084[];
 
-extern char lbl_801470DC[];
+extern char kStrSpazioInsufficenteSullaMemoryCardSchedaM[];
 
 extern char lbl_801471AF[];
 
-extern char lbl_801471B0[];
+extern char kStrFormattazioneDellaMemoryCardSchedaMemori[];
 
 extern char lbl_801471EF[];
 
-extern char lbl_801471F0[];
+extern char kStrSeInizieraiAGiocareNonPotraiSalvare[];
 
-extern char lbl_8014721C[];
+extern char kStrVuoiSalvareITuoiDatiDiRibbitKingSullaMem[];
 
 extern char lbl_80147275[];
 
-extern char lbl_80147278[];
+extern char kStrSalvataggioFallito[];
 
 extern char lbl_8014728D[];
 
-extern char lbl_80147290[];
+extern char kStrVuoiEliminareIDatiSalvatiDiRibbitKing[];
 
 extern char lbl_801472BE[];
 
-extern char lbl_801472C0[];
+extern char kStrEliminazioneFallita[];
 
 extern char lbl_801472D6[];
 
-extern char lbl_801472D8[];
+extern char kStrImpossibileFormattareLaMemoryCardSchedaM[];
 
 extern char lbl_8014731D[];
 
-extern char lbl_80147320[];
+extern char kStrLaMemoryCardSchedaMemoriaNelloSlotAConti2[];
 
 extern char lbl_8014739E[];
 
-extern char lbl_801473A0[];
+extern char kStrSalvataggioDatiDiRibbitKingNonToccareLaM[];
 
 extern char lbl_80147402[];
 
-extern char lbl_80147404[];
+extern char kStrVuoiSalvareIDatiDiRibbitKingSullaMemoryC[];
 
 extern char lbl_80147458[];
 
@@ -1457,29 +1457,29 @@ extern char lbl_80147524[];
 
 extern char lbl_80147538[];
 
-extern char lbl_80147550[];
+extern char kStrSelectWindNoWind[];
 
-extern char lbl_80147568[];
+extern char kStrOpenPicwickSMenu[];
 
-extern char lbl_8014757C[];
+extern char kStrContactTheKingSaveGame[];
 
 extern char lbl_80147599[];
 
-extern char lbl_8014759C[];
+extern char kStrViewGallery[];
 
 extern char lbl_801475A9[];
 
-extern char lbl_801475AC[];
+extern char kStrQuitGame[];
 
 extern char lbl_801475B6[];
 
-extern char lbl_801475B8[];
+extern char kStrSaveAndQuit[];
 
 extern char lbl_801475C6[];
 
-extern char lbl_801475C8[];
+extern char kStrQuitWithoutSaving[];
 
-extern char lbl_801475DC[];
+extern char kStrComenzar[];
 
 extern char lbl_801475E5[];
 
@@ -1487,19 +1487,19 @@ extern char lbl_801475E8[];
 
 extern char lbl_80147604[];
 
-extern char lbl_8014761C[];
+extern char kStrVerAlReyGuardar[];
 
 extern char lbl_80147631[];
 
 extern char lbl_80147634[];
 
-extern char lbl_80147640[];
+extern char kStrAbandonar[];
 
 extern char lbl_8014764A[];
 
-extern char lbl_8014764C[];
+extern char kStrGuardarYSalir[];
 
-extern char lbl_8014765C[];
+extern char kStrSalirSinGuardar[];
 
 extern char lbl_8014766E[];
 
@@ -1509,23 +1509,23 @@ extern char lbl_8014767C[];
 
 extern char lbl_80147694[];
 
-extern char lbl_801476A0[];
+extern char kStrOuvrirLeMenuDePicwick[];
 
 extern char lbl_801476BA[];
 
-extern char lbl_801476BC[];
+extern char kStrContacterLeRoiSvg[];
 
 extern char lbl_801476D3[];
 
-extern char lbl_801476D4[];
+extern char kStrQuitterLeJeu[];
 
 extern char lbl_801476E3[];
 
-extern char lbl_801476E4[];
+extern char kStrSvgEtQuitter[];
 
 extern char lbl_801476F3[];
 
-extern char lbl_801476F4[];
+extern char kStrQuitterSansSvg[];
 
 extern char lbl_80147705[];
 
@@ -1535,41 +1535,41 @@ extern char lbl_80147724[];
 
 extern char lbl_8014773C[];
 
-extern char lbl_80147760[];
+extern char kStrGalerieAnsehen[];
 
-extern char lbl_80147770[];
+extern char kStrSpielBeenden[];
 
 extern char lbl_8014777E[];
 
-extern char lbl_80147780[];
+extern char kStrSpeichernBeenden[];
 
 extern char lbl_80147793[];
 
-extern char lbl_80147794[];
+extern char kStrOhneBeenden[];
 
 extern char lbl_801477A2[];
 
-extern char lbl_801477A4[];
+extern char kStrIndietro[];
 
 extern char lbl_801477AD[];
 
 extern char lbl_801477B0[];
 
-extern char lbl_801477CC[];
+extern char kStrApriIlMenuDiPicwick[];
 
-extern char lbl_801477E4[];
+extern char kStrContattaIlReSalva[];
 
 extern char lbl_801477FB[];
 
-extern char lbl_801477FC[];
+extern char kStrGalleria[];
 
 extern char lbl_80147805[];
 
-extern char lbl_80147808[];
+extern char kStrSalvaEdEsci[];
 
 extern char lbl_80147816[];
 
-extern char lbl_80147818[];
+extern char kStrEsciSenzaSalvare[];
 
 extern char lbl_8014782B[];
 
@@ -1651,15 +1651,15 @@ extern char lbl_80147B2C[];
 
 extern char lbl_80147BC7[];
 
-extern char lbl_80147BC8[];
+extern char kStrAdjustBGMVolume[];
 
 extern char lbl_80147BDA[];
 
 extern char lbl_80147BDC[];
 
-extern char lbl_80147BF0[];
+extern char kStrAdjustSoundEffectsVolume[];
 
-extern char lbl_80147C0C[];
+extern char kStrRumbleOnOff[];
 
 extern char lbl_80147C1A[];
 
@@ -1667,7 +1667,7 @@ extern char lbl_80147C38[];
 
 extern char lbl_80147C50[];
 
-extern char lbl_80147C64[];
+extern char kStrRegularVolumenEfectosDeSonido[];
 
 extern char lbl_80147C86[];
 
@@ -1689,103 +1689,103 @@ extern char lbl_80147D7E[];
 
 extern char lbl_80147D95[];
 
-extern char lbl_80147D98[];
+extern char kStrRegolaIlVolumeDellaMusica[];
 
 extern char lbl_80147DB6[];
 
 extern char lbl_80147DB8[];
 
-extern char lbl_80147DCC[];
+extern char kStrRegolaIlVolumeDegliEffetti[];
 
 extern char lbl_80147DEB[];
 
-extern char lbl_80147DEC[];
+extern char kStrAttivaDisattivaLaFunzRumble[];
 
 extern char lbl_80147E0E[];
 
 extern char lbl_80147E10[];
 
-extern char lbl_80147E28[];
+extern char kStrNewBottleCap[];
 
 extern char lbl_80147E37[];
 
 extern char lbl_80147E38[];
 
-extern char lbl_80147E48[];
+extern char kStrNouvelleCapsule[];
 
 extern char lbl_80147E5B[];
 
-extern char lbl_80147E5C[];
+extern char kStrNeueFlaschenkrone[];
 
-extern char lbl_80147E70[];
+extern char kStrNuovoOggetto[];
 
 extern char lbl_80147E7E[];
 
-extern char lbl_80147E80[];
+extern char kStrGotANewClip[];
 
-extern char lbl_80147E90[];
+extern char kStrUnNuevoVideoClip[];
 
 extern char lbl_80147EA5[];
 
-extern char lbl_80147EA8[];
+extern char kStrNouvBottleCap[];
 
 extern char lbl_80147EB7[];
 
-extern char lbl_80147EB8[];
+extern char kStrNeuBottleCap[];
 
 extern char lbl_80147EC6[];
 
-extern char lbl_80147EC8[];
+extern char kStrNewBottleCap2[];
 
 extern char lbl_80147ED6[];
 
 extern char lbl_80147ED8[];
 
-extern char lbl_80147EE4[];
+extern char kStrCONTINUE[];
 
-extern char lbl_80147EF4[];
+extern char kStrQUIT[];
 
-extern char lbl_80147F04[];
+extern char kStrContinuar[];
 
-extern char lbl_80147F14[];
+extern char kStrAbandonar2[];
 
-extern char lbl_80147F24[];
+extern char kStrContinuer[];
 
-extern char lbl_80147F34[];
+extern char kStrQuitter[];
 
 extern char lbl_80147F43[];
 
-extern char lbl_80147F44[];
+extern char kStrWeiter[];
 
 extern char lbl_80147F53[];
 
-extern char lbl_80147F54[];
+extern char kStrBeenden[];
 
 extern char lbl_80147F63[];
 
-extern char lbl_80147F64[];
+extern char kStrContinua[];
 
-extern char lbl_80147F74[];
+extern char kStrEsci[];
 
 extern char lbl_80147F82[];
 
-extern char lbl_80147F84[];
+extern char kStrYes[];
 
-extern char lbl_80147F94[];
+extern char kStrNo[];
 
 extern char lbl_80147FA4[];
 
-extern char lbl_80147FB8[];
+extern char kStrNo2[];
 
 extern char lbl_80147FC7[];
 
-extern char lbl_80147FC8[];
+extern char kStrOui[];
 
-extern char lbl_80147FD8[];
+extern char kStrNon[];
 
-extern char lbl_80147FE8[];
+extern char kStrJa[];
 
-extern char lbl_80147FF8[];
+extern char kStrNein[];
 
 extern char lbl_80148009[];
 
@@ -1793,61 +1793,61 @@ extern char lbl_8014800C[];
 
 extern char lbl_80148020[];
 
-extern char lbl_80148030[];
+extern char kStrPlayTime[];
 
 extern char lbl_8014803A[];
 
-extern char lbl_8014803C[];
+extern char kStrTiempo[];
 
 extern char lbl_80148045[];
 
-extern char lbl_80148048[];
+extern char kStrTempsDeJeu[];
 
 extern char lbl_80148055[];
 
-extern char lbl_80148058[];
+extern char kStrSpielzeit[];
 
 extern char lbl_80148062[];
 
-extern char lbl_80148064[];
+extern char kStrTempoGioco[];
 
 extern char lbl_80148070[];
 
-extern char lbl_8014807C[];
+extern char kStrTheAnalogControllerInControllerPortIs[];
 
 extern char lbl_801480AB[];
 
-extern char lbl_801480AC[];
+extern char kStrNotDetectedPleaseInsertAnAnalogControlle[];
 
 extern char lbl_801480DD[];
 
-extern char lbl_801480E0[];
+extern char kStrAndPressTheSTARTButtonToContinue[];
 
-extern char lbl_80148108[];
+extern char kStrElMandoDelPuertoDeMandoHaSidoExtraido[];
 
 extern char lbl_8014813A[];
 
 extern char lbl_8014813C[];
 
-extern char lbl_80148170[];
+extern char kStrParaContinuar[];
 
 extern char lbl_80148180[];
 
 extern char lbl_801481B8[];
 
-extern char lbl_801481F4[];
+extern char kStrDerControllerInControllerSteckplatzWurde[];
 
 extern char lbl_8014822F[];
 
 extern char lbl_80148230[];
 
-extern char lbl_8014826C[];
+extern char kStrUmFortzufahren[];
 
 extern char lbl_8014827D[];
 
-extern char lbl_80148280[];
+extern char kStrIlControllerNellIngressoControllerEStato[];
 
-extern char lbl_801482BC[];
+extern char kStrRicollegaIlControllerEPremiIlTastoSTARTP[];
 
 extern char lbl_801482FB[];
 
@@ -1939,7 +1939,7 @@ extern char lbl_801494D5[];
 
 extern char lbl_80149530[];
 
-extern char lbl_8014953C[];
+extern char kStrTextDisplayedInEnglish[];
 
 extern char lbl_80149557[];
 
@@ -1947,11 +1947,11 @@ extern char lbl_80149558[];
 
 extern char lbl_80149574[];
 
-extern char lbl_80149590[];
+extern char kStrTextWirdInDeutschAngezeigt[];
 
 extern char lbl_801495AF[];
 
-extern char lbl_801495B0[];
+extern char kStrTestoVisualizzatoInItaliano[];
 
 extern char lbl_801495D0[];
 
@@ -1959,11 +1959,11 @@ extern char lbl_801495DC[];
 
 extern char lbl_801495E8[];
 
-extern char lbl_801495F4[];
+extern char kStrInformation[];
 
 extern char lbl_80149600[];
 
-extern char lbl_8014960C[];
+extern char kStrInformazioni[];
 
 extern char lbl_80149619[];
 
@@ -1981,79 +1981,79 @@ extern char lbl_801496F8[];
 
 extern char lbl_8014972C[];
 
-extern char lbl_80149764[];
+extern char kStrTheDiscCoverIsOpen[];
 
-extern char lbl_8014977C[];
+extern char kStrIfYouWantToContinueTheGame[];
 
 extern char lbl_8014979E[];
 
-extern char lbl_801497A0[];
+extern char kStrPleaseCloseTheDiscCover[];
 
 extern char lbl_801497BD[];
 
-extern char lbl_801497C0[];
+extern char kStrPleaseInsertTheRibbitKing[];
 
 extern char lbl_801497DE[];
 
-extern char lbl_801497E0[];
+extern char kStrGameDisc[];
 
 extern char lbl_801497EB[];
 
-extern char lbl_801497EC[];
+extern char kStrThisIsNotTheRibbitKingGame[];
 
 extern char lbl_8014980D[];
 
-extern char lbl_80149810[];
+extern char kStrDiscPleaseInsertTheRibbitKing[];
 
-extern char lbl_80149834[];
+extern char kStrTheGameDiscCouldNotBeRead[];
 
 extern char lbl_80149855[];
 
-extern char lbl_80149858[];
+extern char kStrPleaseReadTheNintendoGameCube[];
 
 extern char lbl_8014987A[];
 
-extern char lbl_8014987C[];
+extern char kStrInstructionBookletForMore[];
 
 extern char lbl_8014989A[];
 
-extern char lbl_8014989C[];
+extern char kStrInformation2[];
 
 extern char lbl_801498A9[];
 
-extern char lbl_801498AC[];
+extern char kStrAnErrorHasOccurred[];
 
 extern char lbl_801498C3[];
 
-extern char lbl_801498C4[];
+extern char kStrTurnThePowerOffAndReferToThe[];
 
 extern char lbl_801498E9[];
 
-extern char lbl_801498EC[];
+extern char kStrNintendoGameCubeInstruction[];
 
 extern char lbl_8014990A[];
 
-extern char lbl_8014990C[];
+extern char kStrBookletForFurtherInstructions[];
 
 extern char lbl_8014992E[];
 
 extern char lbl_80149930[];
 
-extern char lbl_80149948[];
+extern char kStrSiQuieresSeguirJugando[];
 
 extern char lbl_80149963[];
 
-extern char lbl_80149964[];
+extern char kStrDebesCerrarLaTapa[];
 
 extern char lbl_8014997A[];
 
-extern char lbl_8014997C[];
+extern char kStrColocaElDiscoDeRibbitKing[];
 
-extern char lbl_8014999C[];
+extern char kStrNoSePuedeLeerElDisco[];
 
 extern char lbl_801499B7[];
 
-extern char lbl_801499B8[];
+extern char kStrConsultaElManualDeInstruccionesDe[];
 
 extern char lbl_801499DF[];
 
@@ -2061,25 +2061,25 @@ extern char lbl_801499E0[];
 
 extern char lbl_80149A04[];
 
-extern char lbl_80149A14[];
+extern char kStrSeHaProducidoUnError[];
 
 extern char lbl_80149A2E[];
 
-extern char lbl_80149A30[];
+extern char kStrApagaLaConsolaYConsultaElManualDe[];
 
 extern char lbl_80149A59[];
 
-extern char lbl_80149A5C[];
+extern char kStrInstruccionesDeNINTENDOGAMECUBEPara[];
 
 extern char lbl_80149A84[];
 
-extern char lbl_80149AA0[];
+extern char kStrLeCouvercleEstOuvert[];
 
 extern char lbl_80149AB9[];
 
 extern char lbl_80149ABC[];
 
-extern char lbl_80149AD4[];
+extern char kStrVeuillezFermerLeCouvercle[];
 
 extern char lbl_80149AF2[];
 
@@ -2089,15 +2089,15 @@ extern char lbl_80149B1C[];
 
 extern char lbl_80149B3C[];
 
-extern char lbl_80149B5C[];
+extern char kStrDInstructionsNINTENDOGAMECUBE[];
 
 extern char lbl_80149B7D[];
 
-extern char lbl_80149B80[];
+extern char kStrPourDePlusAmplesInformations[];
 
 extern char lbl_80149BA2[];
 
-extern char lbl_80149BA4[];
+extern char kStrUneErreurEstSurvenueEteignez[];
 
 extern char lbl_80149BC6[];
 
@@ -2107,69 +2107,69 @@ extern char lbl_80149BF0[];
 
 extern char lbl_80149C10[];
 
-extern char lbl_80149C34[];
+extern char kStrUmMitDemSpielFortzufahren[];
 
 extern char lbl_80149C53[];
 
-extern char lbl_80149C54[];
+extern char kStrBitteLegenSieDieRibbitKing[];
 
 extern char lbl_80149C75[];
 
-extern char lbl_80149C78[];
+extern char kStrDiscEin[];
 
 extern char lbl_80149C83[];
 
-extern char lbl_80149C84[];
+extern char kStrDieseGameDiscKannNichtGelesen[];
 
 extern char lbl_80149CA7[];
 
-extern char lbl_80149CA8[];
+extern char kStrWerdenBitteLesenSieDie[];
 
-extern char lbl_80149CC4[];
+extern char kStrBedienungsanleitungUmWeitere[];
 
-extern char lbl_80149CE4[];
+extern char kStrInformationenZuErhalten[];
 
 extern char lbl_80149CFF[];
 
-extern char lbl_80149D00[];
+extern char kStrEinFehlerIstAufgetreten[];
 
-extern char lbl_80149D1C[];
+extern char kStrBitteSchaltenSieDenNINTENDOGAMECUBEAusUn[];
 
 extern char lbl_80149D93[];
 
 extern char lbl_80149D94[];
 
-extern char lbl_80149DB8[];
+extern char kStrSeVuoiProseguireNelGioco[];
 
 extern char lbl_80149DD6[];
 
-extern char lbl_80149DD8[];
+extern char kStrChiudiIlCoperchioDelDisco[];
 
 extern char lbl_80149DF7[];
 
-extern char lbl_80149DF8[];
+extern char kStrInserisciIlDiscoDiGioco[];
 
-extern char lbl_80149E14[];
+extern char kStrRibbitKing[];
 
 extern char lbl_80149E21[];
 
-extern char lbl_80149E24[];
+extern char kStrImpossibileLeggereIlDiscoDi[];
 
-extern char lbl_80149E44[];
+extern char kStrGiocoConsultaIlManuale[];
 
 extern char lbl_80149E5F[];
 
-extern char lbl_80149E60[];
+extern char kStrDIstruzioniDelNINTENDOGAMECUBE[];
 
 extern char lbl_80149E83[];
 
-extern char lbl_80149E84[];
+extern char kStrPerUlterioriIndicazioni[];
 
 extern char lbl_80149E9F[];
 
 extern char lbl_80149EA0[];
 
-extern char lbl_80149EBC[];
+extern char kStrSpegniOFFEControllaIlManuale[];
 
 extern Vec lbl_8014A2B0; /* (1, 1, 1): LayoutCatalogDisplay scales the item rotations by it */
 
@@ -2188,11 +2188,11 @@ extern char lbl_8014C800[];
 
 extern char lbl_8014C830[];
 
-extern char lbl_8014C880[];
+extern char kStr3d02d[];
 
 extern char lbl_8014C889[];
 
-extern char lbl_8014C88C[];
+extern char kStrRibbitKing2[];
 
 extern char lbl_8014C897[];
 
@@ -2205,7 +2205,7 @@ extern char lbl_8014C8F8[];
 extern char lbl_8014C908[];
 
 
-extern char lbl_8014C9E8[];
+extern char kStrEndOfKeroKeroKingDX[];
 
 extern char lbl_8014C9FE[];
 

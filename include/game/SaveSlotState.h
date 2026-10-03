@@ -88,7 +88,7 @@ typedef struct SaveSlotData {
                 * the save-slot-select screen's "Play Time" HH:MM readout by
                 * game/SaveSlotSelectDraw.c's DrawSaveSlotBox
                 * (`playSeconds/3600 : (playSeconds/60)%60`, sprintf format
-                * "%3d:%02d", lbl_8014C880). */
+                * "%3d:%02d", kStr3d02d). */
     s32 unlockMask; /* +0x7C - OR-accumulated unlock-mask; see
                       * game/GetSoundEngineField.c/game/ApplyUnlockMask.c.
                       * Bits 0x10/0x20 also fire
@@ -230,7 +230,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     CONFIRMED as the real source of the save-slot-select screen's own
  *     "Play Time" HH:MM readout by game/SaveSlotSelectDraw.c's
  *     DrawSaveSlotBox (`playSeconds/3600` hours : `(playSeconds/60)%60`
- *     minutes, via sprintf format "%3d:%02d", lbl_8014C880).
+ *     minutes, via sprintf format "%3d:%02d", kStr3d02d).
  *   +0x8A (game/ShopMenuGrid.c): u16 counter capped at 0x32 (50),
  *     firing UnlockBottleCap(0x2F) on reaching the cap.
  *   +0x94 (game/ActorEventHandlerCluster_80026A30.c's

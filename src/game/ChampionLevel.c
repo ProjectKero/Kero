@@ -1880,7 +1880,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->partyFrogs[2]);
     }
 
-    if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, lbl_80143670)) != NULL) {
+    if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, kStrCapapult)) != NULL) {
         actor = rec->catapult;
         actor->pos = level->startPos;
         actor->flags |= 0x08020000 | 0x40;

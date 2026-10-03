@@ -88,7 +88,7 @@
 
 
 extern FontAtlasContext *g_activeFontAtlas;
-extern const char lbl_8029EB18[4]; /* "%6d", defined at the end of the file */
+extern const char kStr6d[4]; /* "%6d", defined at the end of the file */
 
 
 /* The phase handlers, indexed by SaveSlotSelectState.phase
@@ -734,12 +734,12 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
 
             labelY = 75.0f + frame->y0;
             DrawText(lbl_8016A058[language][0], 0x7DFFFF, scale, pivot[0], labelY);
-            sprintf(buf, lbl_8014C880, minutes / 60, minutes % 60);
+            sprintf(buf, kStr3d02d, minutes / 60, minutes % 60);
             DrawText(buf, 0x7DFFFF, scale, pivot[0], 25.0f + labelY);
 
             labelY = 1.3e+02f + frame->y0;
             DrawText(lbl_8016A058[language][1], 0x7DFFFF, scale, pivot[0], labelY);
-            sprintf(buf, lbl_8029EB18, slot->money);
+            sprintf(buf, kStr6d, slot->money);
             DrawText(buf, 0x7DFFFF, scale, pivot[0], 25.0f + labelY);
         } else {
             DrawText(lbl_8016A088[language], 0x7DFFFF, scale, pivot[0], 75.0f + frame->y0);
@@ -933,7 +933,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
     switch ((s32) state->subStep) {
     case 0:
         for (i = 0; i < (s32) state->recordCount; i++) {
-            if (strcmp(state->records[i].stat.fileName, lbl_8014C88C) == 0) {
+            if (strcmp(state->records[i].stat.fileName, kStrRibbitKing2) == 0) {
                 break;
             }
         }
@@ -986,7 +986,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
         break;
     case 2:
         for (i = 0; i < (s32) state->recordCount; i++) {
-            if (strcmp(state->records[i].stat.fileName, lbl_8014C88C) == 0) {
+            if (strcmp(state->records[i].stat.fileName, kStrRibbitKing2) == 0) {
                 break;
             }
         }
@@ -1455,13 +1455,13 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
 
     if (state->subStep == 0) {
         for (i = 0; i < (s32) state->recordCount; i++) {
-            if (strcmp(state->records[i].stat.fileName, lbl_8014C88C) == 0) {
+            if (strcmp(state->records[i].stat.fileName, kStrRibbitKing2) == 0) {
                 break;
             }
         }
         if (i >= (s32) state->recordCount) {
             memset(&state->cardStat, 0, sizeof(CARDStat));
-            strcpy(state->cardStat.fileName, lbl_8014C88C);
+            strcpy(state->cardStat.fileName, kStrRibbitKing2);
             state->cardStat.length = state->fileLength;
             SubmitCardReadByNameJob(0, &state->cardStat, &state->cardFile);
         } else {
@@ -2160,4 +2160,4 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
 
 /* Defined after their users, which load them as retail does: */
 const f32 lbl_8029EAF0 = 1.0f; /* declared in MemoryCardConfirmPopup.h */
-const char lbl_8029EB18[4] = "%6d";
+const char kStr6d[4] = "%6d";

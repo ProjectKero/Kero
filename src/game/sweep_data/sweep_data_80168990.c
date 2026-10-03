@@ -201,72 +201,72 @@ extern u8 g_windPromptFr[];
 extern u8 g_windPromptDe[];
 extern u8 g_windPromptIt[];
 extern u8 lbl_8029D5F0[];
-extern u8 lbl_8029D5F8[];
-extern u8 lbl_8029D600[];
-extern u8 lbl_8029D608[];
-extern u8 lbl_8029D610[];
-extern u8 lbl_8029D618[];
-extern u8 lbl_8029D620[];
-extern u8 lbl_8029D628[];
-extern u8 lbl_8029D630[];
-extern u8 lbl_8029D638[];
-extern u8 lbl_8029D640[];
-extern char lbl_8029D648[];
+extern u8 kStrScooter[];
+extern u8 kStrPicwick[];
+extern u8 kStrSluggy[];
+extern u8 kStrPanPan[];
+extern u8 kStrLunk[];
+extern u8 kStrLunk2[];
+extern u8 kStrPappy[];
+extern u8 kStrKosmo[];
+extern u8 kStrKosmo2[];
+extern u8 kStrPapy[];
+extern char kStrXxx[];
 extern u8 lbl_8029D64C[];
 extern u8 lbl_8029D654[];
-extern u8 lbl_8029D65C[];
-extern u8 lbl_8029D664[];
-extern u8 lbl_8029D668[];
-extern u8 lbl_8029D670[];
-extern u8 lbl_8029D678[];
-extern u8 lbl_8029D680[];
-extern u8 lbl_8029D688[];
-extern u8 lbl_8029D690[];
-extern u8 lbl_8029D698[];
-extern u8 lbl_8029D6A0[];
+extern u8 kStrSelect[];
+extern u8 kStrOK[];
+extern u8 kStrReturn[];
+extern u8 kStrStart[];
+extern u8 kStrDelete[];
+extern u8 kStrDone[];
+extern u8 kStrSelecc[];
+extern u8 kStrAceptar[];
+extern u8 kStrVolver[];
+extern u8 kStrBorrar[];
 extern u8 lbl_8029D6A8[];
-extern u8 lbl_8029D6B0[];
-extern u8 lbl_8029D6B8[];
-extern u8 lbl_8029D6C0[];
-extern u8 lbl_8029D6C8[];
+extern u8 kStrChoisir[];
+extern u8 kStrRetour[];
+extern u8 kStrSUPPR[];
+extern u8 kStrGalerie[];
 extern u8 lbl_8029D6D0[];
 extern u8 lbl_8029D6D8[];
 extern u8 lbl_8029D6E0[];
-extern u8 lbl_8029D6E8[];
-extern u8 lbl_8029D6F0[];
-extern u8 lbl_8029D6F8[];
-extern u8 lbl_8029D700[];
-extern u8 lbl_8029D708[];
-extern u8 lbl_8029D710[];
+extern u8 kStrFertig[];
+extern u8 kStrScegli[];
+extern u8 kStrInizia[];
+extern u8 kStrElimina[];
+extern u8 kStrFatto[];
+extern u8 kStrEsci2[];
 extern char lbl_8029D718[];
 extern char lbl_8029D720[];
 extern char lbl_8029D728[];
-extern char lbl_8029D730[];
-extern char lbl_8029D734[];
+extern char kStrYes2[];
+extern char kStrNo3[];
 extern char lbl_8029D738[];
-extern char lbl_8029D740[];
-extern char lbl_8029D744[];
-extern char lbl_8029D748[];
-extern char lbl_8029D74C[];
+extern char kStrOui2[];
+extern char kStrNon2[];
+extern char kStrJa2[];
+extern char kStrNein2[];
 extern char lbl_8029D754[];
 extern u8 lbl_8029D75C[];
-extern u8 lbl_8029D764[];
-extern u8 lbl_8029D76C[];
-extern u8 lbl_8029D774[];
-extern u8 lbl_8029D77C[];
-extern u8 lbl_8029D784[];
-extern u8 lbl_8029D78C[];
-extern u8 lbl_8029D794[];
-extern u8 lbl_8029D79C[];
-extern u8 lbl_8029D7A4[];
-extern u8 lbl_8029D7AC[];
+extern u8 kStrMoney[];
+extern u8 kStrDinero[];
+extern u8 kStrArgent[];
+extern u8 kStrGeld[];
+extern u8 kStrDenaro[];
+extern u8 kStrNEW[];
+extern u8 kStrNUE[];
+extern u8 kStrNOUV[];
+extern u8 kStrNEU[];
+extern u8 kStrNUOVO[];
 extern u8 lbl_8029D7BC[];
 extern char kItemActionNoItemEn[];
 extern char kFrogActionInUseEn[];
 extern char kFrogActionInUseEs[];
 extern char kItemActionNoItemFr[];
 extern char kFrogActionInUseIt[];
-extern char lbl_8029D7E8[];
+extern char kStrMenu[];
 extern char lbl_8029D7F0[];
 extern char lbl_8029D7F8[];
 
@@ -480,28 +480,28 @@ char lbl_8016956C[64] =
     "\x81@\x81@\x83J\x83G\x83\x8B\x82\xC6\x82\xCE\x82\xB5\x82\xC4\x83J\x83G\x83\x8B\x83" "C\x83\x93"
     "\x81I\x81@\x81@\x81@";
 
-char lbl_801695AC[64] =
+char kStrRibbitKingDidYouFrolfToday[64] =
     "Ribbit King                     Did you Frolf today?            ";
 
 char lbl_801695EC[64] =
     "Ribbit King                     \xbfHas jugado hoy al Frolf?       ";
 
-char lbl_8016962C[64] =
+char kStrRibbitKingShotAFrogToFrogIn[64] =
     "Ribbit King                     Shot a frog to Frog-In!         ";
 
-char lbl_8016966C[64] =
+char kStrRibbitKingShotAFrogToFrogIn2[64] =
     "Ribbit King                     Shot a frog to Frog-In!         ";
 
-char lbl_801696AC[64] =
+char kStrRibbitKingShotAFrogToFrogIn3[64] =
     "Ribbit King                     Shot a frog to Frog-In!         ";
 
 void *lbl_801696EC[6] = {
     (void*)lbl_8016956C,
-    (void*)lbl_801695AC,
+    (void*)kStrRibbitKingDidYouFrolfToday,
     (void*)lbl_801695EC,
-    (void*)lbl_8016962C,
-    (void*)lbl_8016966C,
-    (void*)lbl_801696AC,
+    (void*)kStrRibbitKingShotAFrogToFrogIn,
+    (void*)kStrRibbitKingShotAFrogToFrogIn2,
+    (void*)kStrRibbitKingShotAFrogToFrogIn3,
 };
 
 char *lbl_80169704[5] = {
@@ -513,16 +513,16 @@ char *lbl_80169704[5] = {
 };
 
 char *lbl_80169718[5] = {
-    lbl_801446E0,
-    lbl_80144734,
-    lbl_8014479C,
-    lbl_801447F0,
-    lbl_8014484C,
+    kStrRibbetopiaAPlanetCoveredWithAForestOfPal,
+    kStrPlanetLavatronARockyPlanetWithLotsOfHotL,
+    kStrPlanetTechtronAPlanetRunByMachinesItSFul,
+    kStrPlanetFrosticleASnowyIcyPlanetItSVerySli,
+    kStrHypnotronAGalaxyOfStarsYouMayEncounterSo,
 };
 
 char *lbl_8016972C[5] = {
-    lbl_80144894,
-    lbl_801448E0,
+    kStrRibbetopiaPlanetaCubiertoDePalmerasYHabi,
+    kStrPlanetaLavatronPlanetaRocosoLlenoDeLavaC,
     lbl_80144944,
     lbl_80144990,
     lbl_801449EC,
@@ -537,19 +537,19 @@ char *lbl_80169740[5] = {
 };
 
 char *lbl_80169754[5] = {
-    lbl_80144BF0,
+    kStrRibbetopiaEinPlanetDerVonEinemPalmenwald,
     lbl_80144C48,
     lbl_80144CAC,
-    lbl_80144CFC,
-    lbl_80144D64,
+    kStrPlanetFrostikelEinSchneeUndEisPlanetEsIs,
+    kStrHypnotronEineGalaxieVollerSterneHierKann,
 };
 
 char *lbl_80169768[5] = {
-    lbl_80144DC4,
+    kStrRibbetopiaUnPianetaRicopertoDaForesteDiP,
     lbl_80144E14,
-    lbl_80144E7C,
+    kStrPlanetaTechtronUnPianetaGovernatoDaMacch,
     lbl_80144ED0,
-    lbl_80144F30,
+    kStrIpnotronUnaGalassiaDiStelleQuiPotraiTrov,
 };
 
 char **lbl_8016977C[6] = {
@@ -562,7 +562,7 @@ char **lbl_8016977C[6] = {
 };
 
 /* NPC/opponent roster name table (investigated 2026-09-05, following up a
- * survey-pass flag on sweep_data_80143640.c's own lbl_80145094 string data -
+ * survey-pass flag on sweep_data_80143640.c's own kStrPanPan2 string data -
  * see that file's own top comment, item 2, for the full string-content
  * writeup and Japanese-name decode). `g_characterNameTable[6]` below (one entry per
  * language, JP/EN/ES/FR/DE/IT - the SAME 6-language order as the
@@ -570,9 +570,9 @@ char **lbl_8016977C[6] = {
  * tables": each points at one of these six 20-entry `void*[20]` rows
  * (g_characterNameTableJapanese JP, g_characterNameTableEnglish EN, g_characterNameTableSpanish ES, g_characterNameTableFrench FR,
  * g_characterNameTableGerman DE, g_characterNameTableItalian IT). Every row has the IDENTICAL slot
- * shape: 9 slots (10 in the FR row, which substitutes lbl_8029D640 for
- * lbl_8029D628 at slot 9) are runtime .bss buffer pointers
- * (lbl_8029D5F8..lbl_8029D640, 8 bytes apart, past-DOL/no static content -
+ * shape: 9 slots (10 in the FR row, which substitutes kStrPapy for
+ * kStrPappy at slot 9) are runtime .bss buffer pointers
+ * (kStrScooter..kStrPapy, 8 bytes apart, past-DOL/no static content -
  * plausible human-player-entered name buffers for local multiplayer
  * Champion-mode slots), and the other 11 slots are static localized-name
  * strings identifying a specific character - some shared byte-for-byte
@@ -657,118 +657,118 @@ void *g_characterNameTableJapanese[20] = {
 };
 
 void *g_characterNameTableEnglish[20] = {
-    (void*)lbl_8029D5F8,
-    (void*)lbl_8029D600,
-    (void*)lbl_8029D608,
-    (void*)lbl_8029D610,
-    (void*)lbl_80145094,
-    (void*)lbl_801450A0,
-    (void*)lbl_801450B0,
-    (void*)lbl_8029D618,
-    (void*)lbl_8029D620,
-    (void*)lbl_8029D628,
-    (void*)lbl_801450C4,
-    (void*)lbl_801450D8,
-    (void*)lbl_801450E8,
-    (void*)lbl_801450F8,
-    (void*)lbl_80145108,
-    (void*)lbl_8029D630,
-    (void*)lbl_8029D638,
-    (void*)lbl_80145118,
-    (void*)lbl_80145124,
-    (void*)lbl_80145138,
+    (void*)kStrScooter,
+    (void*)kStrPicwick,
+    (void*)kStrSluggy,
+    (void*)kStrPanPan,
+    (void*)kStrPanPan2,
+    (void*)kStrPrincessTippi,
+    (void*)kStrPrincessTippi2,
+    (void*)kStrLunk,
+    (void*)kStrLunk2,
+    (void*)kStrPappy,
+    (void*)kStrPepePappyPapoo,
+    (void*)kStrSirWaddlelot,
+    (void*)kStrSirWaddlelot2,
+    (void*)kStrSparkyWhoosh,
+    (void*)kStrSparkyWhoosh2,
+    (void*)kStrKosmo,
+    (void*)kStrKosmo2,
+    (void*)kStrGumbahGoo,
+    (void*)kStrKingHippityHop,
+    (void*)kStrCaptainOinka,
 };
 
 void *g_characterNameTableSpanish[20] = {
-    (void*)lbl_8029D5F8,
-    (void*)lbl_8029D600,
-    (void*)lbl_8029D608,
-    (void*)lbl_8029D610,
-    (void*)lbl_80145094,
-    (void*)lbl_80145148,
-    (void*)lbl_80145158,
-    (void*)lbl_8029D618,
-    (void*)lbl_8029D620,
-    (void*)lbl_8029D628,
-    (void*)lbl_801450C4,
-    (void*)lbl_801450D8,
-    (void*)lbl_801450E8,
-    (void*)lbl_801450F8,
-    (void*)lbl_80145108,
-    (void*)lbl_8029D630,
-    (void*)lbl_8029D638,
-    (void*)lbl_80145118,
-    (void*)lbl_8014516C,
+    (void*)kStrScooter,
+    (void*)kStrPicwick,
+    (void*)kStrSluggy,
+    (void*)kStrPanPan,
+    (void*)kStrPanPan2,
+    (void*)kStrPrincesaTippi,
+    (void*)kStrPrincesaTippi2,
+    (void*)kStrLunk,
+    (void*)kStrLunk2,
+    (void*)kStrPappy,
+    (void*)kStrPepePappyPapoo,
+    (void*)kStrSirWaddlelot,
+    (void*)kStrSirWaddlelot2,
+    (void*)kStrSparkyWhoosh,
+    (void*)kStrSparkyWhoosh2,
+    (void*)kStrKosmo,
+    (void*)kStrKosmo2,
+    (void*)kStrGumbahGoo,
+    (void*)kStrReyHippityHop,
     (void*)lbl_8014517C,
 };
 
 void *g_characterNameTableFrench[20] = {
-    (void*)lbl_8029D5F8,
-    (void*)lbl_8029D600,
-    (void*)lbl_8029D608,
-    (void*)lbl_8029D610,
-    (void*)lbl_80145094,
-    (void*)lbl_8014518C,
-    (void*)lbl_8014519C,
-    (void*)lbl_8029D618,
-    (void*)lbl_8029D620,
-    (void*)lbl_8029D640,
+    (void*)kStrScooter,
+    (void*)kStrPicwick,
+    (void*)kStrSluggy,
+    (void*)kStrPanPan,
+    (void*)kStrPanPan2,
+    (void*)kStrPrincesseTippi,
+    (void*)kStrPrincesseTippi2,
+    (void*)kStrLunk,
+    (void*)kStrLunk2,
+    (void*)kStrPapy,
     (void*)lbl_801451B0,
-    (void*)lbl_801451C0,
-    (void*)lbl_801451D0,
-    (void*)lbl_801450F8,
-    (void*)lbl_80145108,
-    (void*)lbl_8029D630,
-    (void*)lbl_8029D638,
-    (void*)lbl_80145118,
-    (void*)lbl_801451E0,
-    (void*)lbl_801451F0,
+    (void*)kStrSirDandelot,
+    (void*)kStrSirDandelot2,
+    (void*)kStrSparkyWhoosh,
+    (void*)kStrSparkyWhoosh2,
+    (void*)kStrKosmo,
+    (void*)kStrKosmo2,
+    (void*)kStrGumbahGoo,
+    (void*)kStrHippityHop1er,
+    (void*)kStrCapitaineOinka,
 };
 
 void *g_characterNameTableGerman[20] = {
-    (void*)lbl_8029D5F8,
-    (void*)lbl_8029D600,
-    (void*)lbl_8029D608,
-    (void*)lbl_8029D610,
-    (void*)lbl_80145094,
-    (void*)lbl_80145200,
-    (void*)lbl_80145214,
-    (void*)lbl_8029D618,
-    (void*)lbl_8029D620,
-    (void*)lbl_8029D628,
-    (void*)lbl_801450C4,
-    (void*)lbl_80145228,
-    (void*)lbl_80145238,
-    (void*)lbl_801450F8,
-    (void*)lbl_80145108,
-    (void*)lbl_8029D630,
-    (void*)lbl_8029D638,
-    (void*)lbl_80145118,
+    (void*)kStrScooter,
+    (void*)kStrPicwick,
+    (void*)kStrSluggy,
+    (void*)kStrPanPan,
+    (void*)kStrPanPan2,
+    (void*)kStrPrinzessinTippi,
+    (void*)kStrPrinzessinTippi2,
+    (void*)kStrLunk,
+    (void*)kStrLunk2,
+    (void*)kStrPappy,
+    (void*)kStrPepePappyPapoo,
+    (void*)kStrSirWatschelot,
+    (void*)kStrSirWatschelot2,
+    (void*)kStrSparkyWhoosh,
+    (void*)kStrSparkyWhoosh2,
+    (void*)kStrKosmo,
+    (void*)kStrKosmo2,
+    (void*)kStrGumbahGoo,
     (void*)lbl_8014524C,
     (void*)lbl_80145260,
 };
 
 void *g_characterNameTableItalian[20] = {
-    (void*)lbl_8029D5F8,
-    (void*)lbl_8029D600,
-    (void*)lbl_8029D608,
-    (void*)lbl_8029D610,
-    (void*)lbl_80145094,
-    (void*)lbl_80145270,
-    (void*)lbl_80145280,
-    (void*)lbl_8029D618,
-    (void*)lbl_8029D620,
-    (void*)lbl_8029D628,
-    (void*)lbl_801450C4,
-    (void*)lbl_801450D8,
-    (void*)lbl_801450E8,
-    (void*)lbl_801450F8,
-    (void*)lbl_80145108,
-    (void*)lbl_8029D630,
-    (void*)lbl_8029D638,
-    (void*)lbl_80145118,
-    (void*)lbl_80145294,
-    (void*)lbl_801452A0,
+    (void*)kStrScooter,
+    (void*)kStrPicwick,
+    (void*)kStrSluggy,
+    (void*)kStrPanPan,
+    (void*)kStrPanPan2,
+    (void*)kStrPrincipTippi,
+    (void*)kStrPrincipTippi2,
+    (void*)kStrLunk,
+    (void*)kStrLunk2,
+    (void*)kStrPappy,
+    (void*)kStrPepePappyPapoo,
+    (void*)kStrSirWaddlelot,
+    (void*)kStrSirWaddlelot2,
+    (void*)kStrSparkyWhoosh,
+    (void*)kStrSparkyWhoosh2,
+    (void*)kStrKosmo,
+    (void*)kStrKosmo2,
+    (void*)kStrGumbahGoo,
+    (void*)kStrRePonPon,
+    (void*)kStrCapitanOinka,
 };
 
 void *g_characterNameTable[6] = {
@@ -805,46 +805,46 @@ char *lbl_801699A4[17] = {
 };
 
 char *lbl_801699E8[19] = {
-    lbl_80145770,
-    lbl_801457AC,
-    lbl_80145810,
-    lbl_80145898,
-    lbl_80145904,
-    lbl_80145960,
-    lbl_80145960,
-    lbl_80145A8C,
-    lbl_80145AB0,
-    lbl_80145AE4,
-    lbl_80145B34,
-    lbl_80145B64,
-    lbl_80145B84,
-    lbl_80145B94,
-    lbl_80145BD8,
-    lbl_80145C38,
-    lbl_80145C8C,
-    lbl_8029D648,
-    lbl_80145CDC,
+    kStrThereIsNoMemoryCardInSlotACannotSaveGame,
+    kStrTheMemoryCardInSlotAContainsCorruptedDat,
+    kStrTheRibbitKingSaveFileOnTheMemoryCardInSl,
+    kStrTheMemoryCardInSlotAIsDamagedAndCannotBe,
+    kStrTheDeviceInMemoryCardSlotAIsNotSupported,
+    kStrNotEnoughFreeSpaceOnTheMemoryCardInSlotA,
+    kStrNotEnoughFreeSpaceOnTheMemoryCardInSlotA,
+    kStrFormattingMemoryCardInSlotA,
+    kStrOnceYouStartTheGameYouWonTBeAbleToSave,
+    kStrDoYouWantToSaveYourRibbitKingGameDataOnT,
+    kStrSaveFailedPressTheAButtonToContinue,
+    kStrEraseRibbitKingSaveData,
+    kStrEraseFailed,
+    kStrFormatFailedPleaseInsertADifferentMemory,
+    kStrTheMemoryCardInSlotAContainsOtherRibbitK,
+    kStrSavingRibbitKingGameDataDoNotTouchTheMem,
+    kStrDoYouWishToSaveTheRibbitKingGameFileOnto,
+    kStrXxx,
+    kStrErasingRibbitKingGameDataDoNotTouchTheMe,
 };
 
 char *lbl_80169A34[19] = {
-    lbl_80145D30,
+    kStrNoHayNingunaMemoryCardTarjetaDeMemoriaEn,
     lbl_80145D9C,
     lbl_80145E14,
     lbl_80145E90,
     lbl_80145EE8,
-    lbl_80145F48,
-    lbl_80145F48,
-    lbl_80146060,
+    kStrNoHayEspacioSuficienteEnLaMemoryCardTarj,
+    kStrNoHayEspacioSuficienteEnLaMemoryCardTarj,
+    kStrFormateandoMemoryCardTarjetaDeMemoriaEnR,
     lbl_8014609C,
     lbl_801460D0,
-    lbl_80146134,
+    kStrErrorAlGuardar,
     lbl_80146148,
-    lbl_80146170,
-    lbl_80146184,
+    kStrErrorAlBorrar,
+    kStrErrorAlFormatearLaMemoryCardTarjetaDeMem,
     lbl_801461BC,
     lbl_80146238,
     lbl_801460D0,
-    lbl_8029D648,
+    kStrXxx,
     lbl_80146238,
 };
 
@@ -859,9 +859,9 @@ char *lbl_80169A80[17] = {
     lbl_801465C0,
     lbl_80146608,
     lbl_80146648,
-    lbl_801466B0,
+    kStrEchecDeLaSauvegarde,
     lbl_801466C8,
-    lbl_801466FC,
+    kStrEchecDeLEffacement,
     lbl_80146714,
     lbl_8014675C,
     lbl_801467B0,
@@ -869,43 +869,43 @@ char *lbl_80169A80[17] = {
 };
 
 char *lbl_80169AC4[17] = {
-    lbl_80146888,
-    lbl_801468F4,
+    kStrEsBefindetSichKeineMemoryCardSpeicherkar,
+    kStrDieMemoryCardSpeicherkarteInSteckplatzAI,
     lbl_8014695C,
     lbl_801469F0,
-    lbl_80146A50,
+    kStrDasObjektInSteckplatzAWirdNichtAlsMemory,
     lbl_80146AD8,
     lbl_80146AD8,
-    lbl_80146BE8,
-    lbl_80146C2C,
-    lbl_80146C68,
-    lbl_80146CD4,
+    kStrDieMemoryCardSpeicherkarteInSteckplatzAW,
+    kStrNachDemSpielstartKannNichtMehrAbgespeich,
+    kStrSollenDieRibbitKingSpieldatenAufDerMemor,
+    kStrSpeichernGescheitert,
     lbl_80146CEC,
     lbl_80146D0C,
-    lbl_80146D24,
+    kStrDieMemoryCardSpeicherkarteInSteckplatzAK,
     lbl_80146D74,
     lbl_80146DEC,
-    lbl_80146E80,
+    kStrSollDerRibbitKingSpielstandAufDerMemoryC,
 };
 
 char *lbl_80169B08[17] = {
     lbl_80146EE8,
-    lbl_80146F2C,
-    lbl_80146FA0,
+    kStrLaMemoryCardSchedaMemoriaNelloSlotAConti,
+    kStrIDatiDiGiocoDiRibbitKingCheVuoiCaricareD,
     lbl_80147030,
     lbl_80147084,
-    lbl_801470DC,
-    lbl_801470DC,
-    lbl_801471B0,
-    lbl_801471F0,
-    lbl_8014721C,
-    lbl_80147278,
-    lbl_80147290,
-    lbl_801472C0,
-    lbl_801472D8,
-    lbl_80147320,
-    lbl_801473A0,
-    lbl_80147404,
+    kStrSpazioInsufficenteSullaMemoryCardSchedaM,
+    kStrSpazioInsufficenteSullaMemoryCardSchedaM,
+    kStrFormattazioneDellaMemoryCardSchedaMemori,
+    kStrSeInizieraiAGiocareNonPotraiSalvare,
+    kStrVuoiSalvareITuoiDatiDiRibbitKingSullaMem,
+    kStrSalvataggioFallito,
+    kStrVuoiEliminareIDatiSalvatiDiRibbitKing,
+    kStrEliminazioneFallita,
+    kStrImpossibileFormattareLaMemoryCardSchedaM,
+    kStrLaMemoryCardSchedaMemoriaNelloSlotAConti2,
+    kStrSalvataggioDatiDiRibbitKingNonToccareLaM,
+    kStrVuoiSalvareIDatiDiRibbitKingSullaMemoryC,
 };
 
 char **lbl_80169B4C[6] = {
@@ -956,125 +956,125 @@ char *lbl_80169BA8[3] = {
 };
 
 char *lbl_80169BB4[3] = {
-    (void*)lbl_8029D65C,
-    (void*)lbl_8029D664,
-    (void*)lbl_8029D668,
+    (void*)kStrSelect,
+    (void*)kStrOK,
+    (void*)kStrReturn,
 };
 
 char *lbl_80169BC0[3] = {
-    (void*)lbl_8029D65C,
-    (void*)lbl_8029D670,
-    (void*)lbl_8029D668,
+    (void*)kStrSelect,
+    (void*)kStrStart,
+    (void*)kStrReturn,
 };
 
 char *lbl_80169BCC[3] = {
-    (void*)lbl_8029D65C,
-    (void*)lbl_8029D678,
-    (void*)lbl_8029D668,
+    (void*)kStrSelect,
+    (void*)kStrDelete,
+    (void*)kStrReturn,
 };
 
 char *lbl_80169BD8[3] = {
-    (void*)lbl_8029D65C,
-    (void*)lbl_8029D680,
-    (void*)lbl_8029D668,
+    (void*)kStrSelect,
+    (void*)kStrDone,
+    (void*)kStrReturn,
 };
 
 char *lbl_80169BE4[4] = {
-    (void*)lbl_80147568,
-    (void*)lbl_8014757C,
-    (void*)lbl_8014759C,
-    (void*)lbl_801475AC,
+    (void*)kStrOpenPicwickSMenu,
+    (void*)kStrContactTheKingSaveGame,
+    (void*)kStrViewGallery,
+    (void*)kStrQuitGame,
 };
 
 char *lbl_80169BF4[3] = {
-    (void*)lbl_801475B8,
-    (void*)lbl_801475C8,
-    (void*)lbl_8029D668,
+    (void*)kStrSaveAndQuit,
+    (void*)kStrQuitWithoutSaving,
+    (void*)kStrReturn,
 };
 
 char *lbl_80169C00[3] = {
-    (void*)lbl_8029D688,
-    (void*)lbl_8029D690,
-    (void*)lbl_8029D698,
+    (void*)kStrSelecc,
+    (void*)kStrAceptar,
+    (void*)kStrVolver,
 };
 
 char *lbl_80169C0C[3] = {
-    (void*)lbl_8029D688,
-    (void*)lbl_801475DC,
-    (void*)lbl_8029D698,
+    (void*)kStrSelecc,
+    (void*)kStrComenzar,
+    (void*)kStrVolver,
 };
 
 char *lbl_80169C18[3] = {
-    (void*)lbl_8029D688,
-    (void*)lbl_8029D6A0,
-    (void*)lbl_8029D698,
+    (void*)kStrSelecc,
+    (void*)kStrBorrar,
+    (void*)kStrVolver,
 };
 
 char *lbl_80169C24[3] = {
-    (void*)lbl_8029D688,
+    (void*)kStrSelecc,
     (void*)lbl_8029D6A8,
-    (void*)lbl_8029D698,
+    (void*)kStrVolver,
 };
 
 char *lbl_80169C30[4] = {
     (void*)lbl_80147604,
-    (void*)lbl_8014761C,
+    (void*)kStrVerAlReyGuardar,
     (void*)lbl_80147634,
-    (void*)lbl_80147640,
+    (void*)kStrAbandonar,
 };
 
 char *lbl_80169C40[3] = {
-    (void*)lbl_8014764C,
-    (void*)lbl_8014765C,
-    (void*)lbl_8029D698,
+    (void*)kStrGuardarYSalir,
+    (void*)kStrSalirSinGuardar,
+    (void*)kStrVolver,
 };
 
 char *lbl_80169C4C[3] = {
-    (void*)lbl_8029D6B0,
-    (void*)lbl_8029D664,
-    (void*)lbl_8029D6B8,
+    (void*)kStrChoisir,
+    (void*)kStrOK,
+    (void*)kStrRetour,
 };
 
 char *lbl_80169C58[3] = {
-    (void*)lbl_8029D6B0,
+    (void*)kStrChoisir,
     (void*)lbl_80147670,
-    (void*)lbl_8029D6B8,
+    (void*)kStrRetour,
 };
 
 char *lbl_80169C64[3] = {
-    (void*)lbl_8029D6B0,
-    (void*)lbl_8029D6C0,
-    (void*)lbl_8029D6B8,
+    (void*)kStrChoisir,
+    (void*)kStrSUPPR,
+    (void*)kStrRetour,
 };
 
 char *lbl_80169C70[3] = {
-    (void*)lbl_8029D6B0,
+    (void*)kStrChoisir,
     (void*)lbl_80147694,
-    (void*)lbl_8029D6B8,
+    (void*)kStrRetour,
 };
 
 char *lbl_80169C7C[4] = {
-    (void*)lbl_801476A0,
-    (void*)lbl_801476BC,
-    (void*)lbl_8029D6C8,
-    (void*)lbl_801476D4,
+    (void*)kStrOuvrirLeMenuDePicwick,
+    (void*)kStrContacterLeRoiSvg,
+    (void*)kStrGalerie,
+    (void*)kStrQuitterLeJeu,
 };
 
 char *lbl_80169C8C[3] = {
-    (void*)lbl_801476E4,
-    (void*)lbl_801476F4,
-    (void*)lbl_8029D6B8,
+    (void*)kStrSvgEtQuitter,
+    (void*)kStrQuitterSansSvg,
+    (void*)kStrRetour,
 };
 
 char *lbl_80169C98[3] = {
     (void*)lbl_8029D6D0,
-    (void*)lbl_8029D664,
+    (void*)kStrOK,
     (void*)lbl_8029D6D8,
 };
 
 char *lbl_80169CA4[3] = {
     (void*)lbl_8029D6D0,
-    (void*)lbl_8029D670,
+    (void*)kStrStart,
     (void*)lbl_8029D6D8,
 };
 
@@ -1086,58 +1086,58 @@ char *lbl_80169CB0[3] = {
 
 char *lbl_80169CBC[3] = {
     (void*)lbl_8029D6D0,
-    (void*)lbl_8029D6E8,
+    (void*)kStrFertig,
     (void*)lbl_8029D6D8,
 };
 
 char *lbl_80169CC8[4] = {
     (void*)lbl_80147724,
     (void*)lbl_8014773C,
-    (void*)lbl_80147760,
-    (void*)lbl_80147770,
+    (void*)kStrGalerieAnsehen,
+    (void*)kStrSpielBeenden,
 };
 
 char *lbl_80169CD8[3] = {
-    (void*)lbl_80147780,
-    (void*)lbl_80147794,
+    (void*)kStrSpeichernBeenden,
+    (void*)kStrOhneBeenden,
     (void*)lbl_8029D6D8,
 };
 
 char *lbl_80169CE4[3] = {
-    (void*)lbl_8029D6F0,
-    (void*)lbl_8029D664,
-    (void*)lbl_801477A4,
+    (void*)kStrScegli,
+    (void*)kStrOK,
+    (void*)kStrIndietro,
 };
 
 char *lbl_80169CF0[3] = {
-    (void*)lbl_8029D6F0,
-    (void*)lbl_8029D6F8,
-    (void*)lbl_801477A4,
+    (void*)kStrScegli,
+    (void*)kStrInizia,
+    (void*)kStrIndietro,
 };
 
 char *lbl_80169CFC[3] = {
-    (void*)lbl_8029D6F0,
-    (void*)lbl_8029D700,
-    (void*)lbl_801477A4,
+    (void*)kStrScegli,
+    (void*)kStrElimina,
+    (void*)kStrIndietro,
 };
 
 char *lbl_80169D08[3] = {
-    (void*)lbl_8029D6F0,
-    (void*)lbl_8029D708,
-    (void*)lbl_801477A4,
+    (void*)kStrScegli,
+    (void*)kStrFatto,
+    (void*)kStrIndietro,
 };
 
 char *lbl_80169D14[4] = {
-    (void*)lbl_801477CC,
-    (void*)lbl_801477E4,
-    (void*)lbl_801477FC,
-    (void*)lbl_8029D710,
+    (void*)kStrApriIlMenuDiPicwick,
+    (void*)kStrContattaIlReSalva,
+    (void*)kStrGalleria,
+    (void*)kStrEsci2,
 };
 
 char *lbl_80169D24[3] = {
-    (void*)lbl_80147808,
-    (void*)lbl_80147818,
-    (void*)lbl_801477A4,
+    (void*)kStrSalvaEdEsci,
+    (void*)kStrEsciSenzaSalvare,
+    (void*)kStrIndietro,
 };
 
 char *lbl_80169D30[4] = {
@@ -1258,15 +1258,15 @@ char **lbl_80169E58[6] = {
 
 char *g_optionsHelpTextEn[4][2] = {
     {kOptionsStereoMonoDescEn, NULL},
-    {lbl_80147BC8, lbl_80147BDC},
-    {lbl_80147BF0, lbl_80147BDC},
-    {lbl_80147C0C, NULL},
+    {kStrAdjustBGMVolume, lbl_80147BDC},
+    {kStrAdjustSoundEffectsVolume, lbl_80147BDC},
+    {kStrRumbleOnOff, NULL},
 };
 
 char *g_optionsHelpTextEs[4][2] = {
     {kOptionsStereoMonoDescEs, NULL},
     {lbl_80147C38, lbl_80147C50},
-    {lbl_80147C64, lbl_80147C50},
+    {kStrRegularVolumenEfectosDeSonido, lbl_80147C50},
     {kOptionsRumbleDescEs, NULL},
 };
 
@@ -1286,9 +1286,9 @@ char *g_optionsHelpTextDe[4][2] = {
 
 char *g_optionsHelpTextIt[4][2] = {
     {kOptionsStereoMonoDescIt, NULL},
-    {lbl_80147D98, lbl_80147DB8},
-    {lbl_80147DCC, lbl_80147DB8},
-    {lbl_80147DEC, NULL},
+    {kStrRegolaIlVolumeDellaMusica, lbl_80147DB8},
+    {kStrRegolaIlVolumeDegliEffetti, lbl_80147DB8},
+    {kStrAttivaDisattivaLaFunzRumble, NULL},
 };
 
 u8 lbl_80169F10[34][4] = {
@@ -1330,47 +1330,47 @@ u8 lbl_80169F10[34][4] = {
 
 char *lbl_80169F98[6] = {
     (void*)lbl_80147E10,
-    (void*)lbl_80147E28,
+    (void*)kStrNewBottleCap,
     (void*)lbl_80147E38,
-    (void*)lbl_80147E48,
-    (void*)lbl_80147E5C,
-    (void*)lbl_80147E70,
+    (void*)kStrNouvelleCapsule,
+    (void*)kStrNeueFlaschenkrone,
+    (void*)kStrNuovoOggetto,
 };
 
 char *lbl_80169FB0[6] = {
     (void*)lbl_80147E10,
-    (void*)lbl_80147E80,
-    (void*)lbl_80147E90,
-    (void*)lbl_80147EA8,
-    (void*)lbl_80147EB8,
-    (void*)lbl_80147EC8,
+    (void*)kStrGotANewClip,
+    (void*)kStrUnNuevoVideoClip,
+    (void*)kStrNouvBottleCap,
+    (void*)kStrNeuBottleCap,
+    (void*)kStrNewBottleCap2,
 };
 
 TextLinePair lbl_80169FC8[6] = {
     {lbl_80147ED8, lbl_8029D718},
-    {lbl_80147EE4, lbl_80147EF4},
-    {lbl_80147F04, lbl_80147F14},
-    {lbl_80147F24, lbl_80147F34},
-    {lbl_80147F44, lbl_80147F54},
-    {lbl_80147F64, lbl_80147F74},
+    {kStrCONTINUE, kStrQUIT},
+    {kStrContinuar, kStrAbandonar2},
+    {kStrContinuer, kStrQuitter},
+    {kStrWeiter, kStrBeenden},
+    {kStrContinua, kStrEsci},
 };
 
 TextLinePair lbl_80169FF8[6] = {
     {lbl_8029D720, lbl_8029D728},
-    {lbl_80147F84, lbl_80147F94},
-    {lbl_80147FA4, lbl_80147FB8},
-    {lbl_80147FC8, lbl_80147FD8},
-    {lbl_80147FE8, lbl_80147FF8},
-    {lbl_8014800C, lbl_80147FB8},
+    {kStrYes, kStrNo},
+    {lbl_80147FA4, kStrNo2},
+    {kStrOui, kStrNon},
+    {kStrJa, kStrNein},
+    {lbl_8014800C, kStrNo2},
 };
 
 TextLinePair lbl_8016A028[6] = {
     {lbl_8029D720, lbl_8029D728},
-    {lbl_8029D730, lbl_8029D734},
-    {lbl_8029D738, lbl_8029D734},
-    {lbl_8029D740, lbl_8029D744},
-    {lbl_8029D748, lbl_8029D74C},
-    {lbl_8029D754, lbl_8029D734},
+    {kStrYes2, kStrNo3},
+    {lbl_8029D738, kStrNo3},
+    {kStrOui2, kStrNon2},
+    {kStrJa2, kStrNein2},
+    {lbl_8029D754, kStrNo3},
 };
 
 /* CONFIRMED (2026-09-05, user screenshot of the real "PLAY WHICH GAME?"
@@ -1385,40 +1385,40 @@ TextLinePair lbl_8016A028[6] = {
  * own draw/update code. */
 char *lbl_8016A058[6][2] = {
     {(void*)lbl_80148020, (void*)lbl_8029D75C},
-    {(void*)lbl_80148030, (void*)lbl_8029D764},
-    {(void*)lbl_8014803C, (void*)lbl_8029D76C},
-    {(void*)lbl_80148048, (void*)lbl_8029D774},
-    {(void*)lbl_80148058, (void*)lbl_8029D77C},
-    {(void*)lbl_80148064, (void*)lbl_8029D784},
+    {(void*)kStrPlayTime, (void*)kStrMoney},
+    {(void*)kStrTiempo, (void*)kStrDinero},
+    {(void*)kStrTempsDeJeu, (void*)kStrArgent},
+    {(void*)kStrSpielzeit, (void*)kStrGeld},
+    {(void*)kStrTempoGioco, (void*)kStrDenaro},
 };
 
 char *lbl_8016A088[6] = {
     (void*)lbl_80148070,
-    (void*)lbl_8029D78C,
-    (void*)lbl_8029D794,
-    (void*)lbl_8029D79C,
-    (void*)lbl_8029D7A4,
-    (void*)lbl_8029D7AC,
+    (void*)kStrNEW,
+    (void*)kStrNUE,
+    (void*)kStrNOUV,
+    (void*)kStrNEU,
+    (void*)kStrNUOVO,
 };
 
 char *lbl_8016A0A0[18] = {
     (void*)lbl_8029D7BC,
     (void*)lbl_8029D7BC,
     (void*)lbl_8029D7BC,
-    (void*)lbl_8014807C,
-    (void*)lbl_801480AC,
-    (void*)lbl_801480E0,
-    (void*)lbl_80148108,
+    (void*)kStrTheAnalogControllerInControllerPortIs,
+    (void*)kStrNotDetectedPleaseInsertAnAnalogControlle,
+    (void*)kStrAndPressTheSTARTButtonToContinue,
+    (void*)kStrElMandoDelPuertoDeMandoHaSidoExtraido,
     (void*)lbl_8014813C,
-    (void*)lbl_80148170,
+    (void*)kStrParaContinuar,
     (void*)lbl_80148180,
     (void*)lbl_801481B8,
     (void*)lbl_8029D7BC,
-    (void*)lbl_801481F4,
+    (void*)kStrDerControllerInControllerSteckplatzWurde,
     (void*)lbl_80148230,
-    (void*)lbl_8014826C,
-    (void*)lbl_80148280,
-    (void*)lbl_801482BC,
+    (void*)kStrUmFortzufahren,
+    (void*)kStrIlControllerNellIngressoControllerEStato,
+    (void*)kStrRicollegaIlControllerEPremiIlTastoSTARTP,
     (void*)lbl_8029D7BC,
 };
 
@@ -1571,9 +1571,9 @@ VsSetupStringTable g_vsSetupStringTableItalian = {
 
 char *lbl_8016A328[6] = {
     lbl_80149530,
-    lbl_8029D7E8,
+    kStrMenu,
     lbl_8029D7F0,
-    lbl_8029D7E8,
+    kStrMenu,
     lbl_8029D7F8,
-    lbl_8029D7E8,
+    kStrMenu,
 };

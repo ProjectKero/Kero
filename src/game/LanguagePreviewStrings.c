@@ -14,18 +14,18 @@
 #include "game/LanguagePreviewStrings.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 
-extern char lbl_8014953C[];
+extern char kStrTextDisplayedInEnglish[];
 extern char lbl_80149558[];
 extern char lbl_80149574[];
-extern char lbl_80149590[];
-extern char lbl_801495B0[];
+extern char kStrTextWirdInDeutschAngezeigt[];
+extern char kStrTestoVisualizzatoInItaliano[];
 
 char *g_languagePreviewStrings[5] = {
-    lbl_8014953C,
+    kStrTextDisplayedInEnglish,
     lbl_80149558,
     lbl_80149574,
-    lbl_80149590,
-    lbl_801495B0,
+    kStrTextWirdInDeutschAngezeigt,
+    kStrTestoVisualizzatoInItaliano,
 };
 
 /* ---- formerly game/sweep_data/sweep_data_8016A354.c (same retail translation unit) ---- */
@@ -63,7 +63,7 @@ extern u8 g_yesNoFr[];
 extern u8 g_yesNoDe[];
 extern u8 g_yesNoIt[];
 extern u8 g_wantChoiceJp[];
-extern u8 lbl_8029D84C[];
+extern u8 kStrInfos[];
 
 void *lbl_8016A354[6] = {
     (void*)g_buyChoiceJp,
@@ -85,9 +85,9 @@ void *lbl_8016A36C[6] = {
 
 void *lbl_8016A384[6] = {
     (void*)lbl_801495E8,
-    (void*)lbl_801495F4,
+    (void*)kStrInformation,
     (void*)lbl_80149600,
-    (void*)lbl_8029D84C,
-    (void*)lbl_801495F4,
-    (void*)lbl_8014960C,
+    (void*)kStrInfos,
+    (void*)kStrInformation,
+    (void*)kStrInformazioni,
 };

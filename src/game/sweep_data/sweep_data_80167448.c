@@ -56,310 +56,310 @@
 #include "game/TickActorCode0C.h"
 #include "game/TickAimCurve.h"
 #include "game/RenderSlotFlags.h"
-extern u8 lbl_8029CC20[];
-extern u8 lbl_8029CC28[];
-extern u8 lbl_8029CC30[];
-extern u8 lbl_8029CC38[];
-extern u8 lbl_8029CC40[];
-extern u8 lbl_8029CC48[];
-extern char lbl_8029CC50[];
-extern char lbl_8029CC58[];
-extern char lbl_8029CC60[];
-extern char lbl_8029CC68[];
-extern char lbl_8029CC70[];
-extern char lbl_8029CC78[];
-extern char lbl_8029CC80[];
-extern char lbl_8029CC88[];
-extern char lbl_8029CC90[];
-extern char lbl_8029CC98[];
-extern char lbl_8029CCA0[];
-extern char lbl_8029CCA8[];
-extern char lbl_8029CCB0[];
-extern char lbl_8029CCB8[];
-extern char lbl_8029CCC0[];
-extern char lbl_8029CCC8[];
-extern char lbl_8029CCD0[];
-extern char lbl_8029CCD8[];
-extern char lbl_8029CCE0[];
-extern char lbl_8029CCE8[];
-extern char lbl_8029CCF0[];
-extern char lbl_8029CCF8[];
-extern char lbl_8029CD00[];
-extern char lbl_8029CD08[];
-extern char lbl_8029CD10[];
-extern char lbl_8029CD18[];
-extern char lbl_8029CD20[];
-extern char lbl_8029CD28[];
-extern char lbl_8029CD30[];
-extern char lbl_8029CD38[];
-extern char lbl_8029CD40[];
-extern char lbl_8029CD48[];
-extern char lbl_8029CD50[];
-extern char lbl_8029CD58[];
-extern char lbl_8029CD60[];
-extern char lbl_8029CD68[];
-extern char lbl_8029CD70[];
-extern char lbl_8029CD78[];
-extern char lbl_8029CD80[];
-extern char lbl_8029CD88[];
-extern char lbl_8029CD90[];
-extern char lbl_8029CD98[];
-extern char lbl_8029CDA0[];
-extern char lbl_8029CDA8[];
-extern char lbl_8029CDB0[];
-extern char lbl_8029CDB8[];
-extern char lbl_8029CDC0[];
-extern char lbl_8029CDC8[];
-extern char lbl_8029CDD0[];
-extern char lbl_8029CDD8[];
-extern char lbl_8029CDE0[];
-extern char lbl_8029CDE8[];
-extern char lbl_8029CDF0[];
-extern char lbl_8029CDF8[];
-extern char lbl_8029CE00[];
-extern char lbl_8029CE08[];
-extern char lbl_8029CE10[];
-extern char lbl_8029CE18[];
-extern char lbl_8029CE20[];
-extern char lbl_8029CE28[];
-extern char lbl_8029CE30[];
-extern char lbl_8029CE38[];
-extern char lbl_8029CE40[];
-extern char lbl_8029CE48[];
-extern char lbl_8029CE50[];
-extern char lbl_8029CE58[];
-extern char lbl_8029CE60[];
-extern char lbl_8029CE68[];
-extern char lbl_8029CE70[];
-extern char lbl_8029CE78[];
-extern char lbl_8029CE80[];
-extern char lbl_8029CE88[];
-extern char lbl_8029CE90[];
-extern char lbl_8029CE98[];
-extern char lbl_8029CEA0[];
-extern char lbl_8029CEA8[];
-extern char lbl_8029CEB0[];
-extern char lbl_8029CEB8[];
-extern char lbl_8029CEC0[];
-extern char lbl_8029CEC8[];
-extern char lbl_8029CED0[];
-extern char lbl_8029CED8[];
-extern char lbl_8029CEE0[];
-extern char lbl_8029CEE8[];
-extern char lbl_8029CEF0[];
-extern char lbl_8029CEF8[];
-extern char lbl_8029CF00[];
-extern char lbl_8029CF08[];
-extern char lbl_8029CF10[];
-extern char lbl_8029CF18[];
-extern char lbl_8029CF20[];
-extern char lbl_8029CF28[];
-extern char lbl_8029CF30[];
-extern char lbl_8029CF38[];
-extern char lbl_8029CF40[];
-extern char lbl_8029CF48[];
-extern char lbl_8029CF50[];
-extern char lbl_8029CF58[];
-extern char lbl_8029CF60[];
-extern char lbl_8029CF68[];
-extern char lbl_8029CF70[];
+extern u8 kStrShipDb[];
+extern u8 kStrSaveDb[];
+extern u8 kStrIce1Db[];
+extern u8 kStrIce2Db[];
+extern u8 kStrIce3Db[];
+extern u8 kStrIce4Db[];
+extern char kStrSPuri[];
+extern char kStrSBask[];
+extern char kStrSNulp[];
+extern char kStrPong[];
+extern char kStrItems[];
+extern char kStrSBwba[];
+extern char kStrGPuri[];
+extern char kStrGBask[];
+extern char kStrGNulp[];
+extern char kStrGPan1[];
+extern char kStrGPan2[];
+extern char kStrGHim1[];
+extern char kStrGHim2[];
+extern char kStrGIwa1[];
+extern char kStrGIwa2[];
+extern char kStrGTan1[];
+extern char kStrGTany[];
+extern char kStrGPen1[];
+extern char kStrGPen2[];
+extern char kStrGTam1[];
+extern char kStrGTam2[];
+extern char kStrGAdm1[];
+extern char kStrGAdm2[];
+extern char kStrGBoss[];
+extern char kStrGKing[];
+extern char kStrGBooc[];
+extern char kStrGTanb[];
+extern char kStrGTanr[];
+extern char kStrGPoch[];
+extern char kStrAPuri[];
+extern char kStrABask[];
+extern char kStrANulp[];
+extern char kStrAPan1[];
+extern char kStrAPan2[];
+extern char kStrAHim1[];
+extern char kStrAHim2[];
+extern char kStrAIwa1[];
+extern char kStrAIwa2[];
+extern char kStrATan1[];
+extern char kStrATany[];
+extern char kStrAPen1[];
+extern char kStrAPen2[];
+extern char kStrATam1[];
+extern char kStrATam2[];
+extern char kStrAAdm1[];
+extern char kStrAAdm2[];
+extern char kStrABoss[];
+extern char kStrAKing[];
+extern char kStrABooc[];
+extern char kStrATanb[];
+extern char kStrATanr[];
+extern char kStrAPoch[];
+extern char kStrFPuri[];
+extern char kStrFBask[];
+extern char kStrFRefe[];
+extern char kStrFPand[];
+extern char kStrFHime[];
+extern char kStrFIwao[];
+extern char kStrFTane[];
+extern char kStrFPenr[];
+extern char kStrFPoch[];
+extern char kStrFAdam[];
+extern char kStrFBoss[];
+extern char kStrFSupr[];
+extern char kStrFKusa[];
+extern char kStrFKing[];
+extern char kStrFBooc[];
+extern char kStrPutera[];
+extern char kStrSansyo[];
+extern char kStrGSnake[];
+extern char kStrMammoth[];
+extern char kStrSnowman[];
+extern char kStrBigball[];
+extern char kStrKujira[];
+extern char kStrFSnake[];
+extern char kStrISnake[];
+extern char kStrSSnake[];
+extern char kStrSysSfx[];
+extern char kStrKrfSfx[];
+extern char kStrGrnSfx[];
+extern char kStrFirSfx[];
+extern char kStrCtySfx[];
+extern char kStrIceSfx[];
+extern char kStrSpcSfx[];
+extern char kStrShpSfx[];
+extern char kStrVmcSfx[];
+extern char kStrVbaSfx[];
+extern char kStrVpeSfx[];
+extern char kStrVhiSfx[];
+extern char kStrVtaSfx[];
+extern char kStrVt3Sfx[];
+extern char kStrVgoSfx[];
+extern char kStrVadSfx[];
+extern char kStrVprSfx[];
+extern char kStrVpoSfx[];
+extern char kStrVgaSfx[];
+extern char kStrVnuSfx[];
+extern char kStrB00Sfx[];
+extern char kStrAwdSfx[];
+extern char kStrVkiSfx[];
+extern char kStrVbuSfx[];
 
 char *g_stateAssetTable[52] = {
-    (void*)lbl_8029CC20,
-    (void*)lbl_801436D0,
-    (void*)lbl_801436DC,
-    (void*)lbl_801436E8,
+    (void*)kStrShipDb,
+    (void*)kStrBasketDb,
+    (void*)kStrShopDb,
+    (void*)kStrGashpongDb,
     (void*)0x00000000,
-    (void*)lbl_801436F8,
-    (void*)lbl_80143704,
-    (void*)lbl_8029CC28,
-    (void*)lbl_80143710,
-    (void*)lbl_8014371C,
-    (void*)lbl_80143728,
-    (void*)lbl_80143734,
-    (void*)lbl_80143740,
-    (void*)lbl_8014374C,
-    (void*)lbl_80143758,
-    (void*)lbl_80143764,
-    (void*)lbl_80143770,
-    (void*)lbl_8014377C,
-    (void*)lbl_80143788,
-    (void*)lbl_80143794,
-    (void*)lbl_8029CC30,
-    (void*)lbl_8029CC38,
-    (void*)lbl_8029CC40,
-    (void*)lbl_8029CC48,
-    (void*)lbl_801437A0,
-    (void*)lbl_801437AC,
-    (void*)lbl_801437B8,
-    (void*)lbl_801437C4,
+    (void*)kStrVssetDb,
+    (void*)kStrBocapDb,
+    (void*)kStrSaveDb,
+    (void*)kStrGreen1Db,
+    (void*)kStrGreen2Db,
+    (void*)kStrGreen3Db,
+    (void*)kStrGreen4Db,
+    (void*)kStrFire1Db,
+    (void*)kStrFire2Db,
+    (void*)kStrFire3Db,
+    (void*)kStrFire4Db,
+    (void*)kStrCity1Db,
+    (void*)kStrCity5Db,
+    (void*)kStrCity3Db,
+    (void*)kStrCity4Db,
+    (void*)kStrIce1Db,
+    (void*)kStrIce2Db,
+    (void*)kStrIce3Db,
+    (void*)kStrIce4Db,
+    (void*)kStrSpace1Db,
+    (void*)kStrSpace2Db,
+    (void*)kStrSpace3Db,
+    (void*)kStrSpace4Db,
     (void*)0x00000000,
-    (void*)lbl_801437D0,
+    (void*)kStrTutorialDb,
     (void*)0x00000000,
     (void*)0x00000000,
-    (void*)lbl_801437E0,
-    (void*)lbl_801437EC,
-    (void*)lbl_801437F8,
-    (void*)lbl_80143804,
-    (void*)lbl_80143810,
+    (void*)kStrAwardDb,
+    (void*)kStrFrAwardDb,
+    (void*)kStrCtAwardDb,
+    (void*)kStrIcAwardDb,
+    (void*)kStrSpAwardDb,
     (void*)0x00000000,
-    (void*)lbl_8014381C,
-    (void*)lbl_80143828,
-    (void*)lbl_80143834,
-    (void*)lbl_80143844,
-    (void*)lbl_80143854,
-    (void*)lbl_80143864,
-    (void*)lbl_80143870,
-    (void*)lbl_80143880,
-    (void*)lbl_80143890,
-    (void*)lbl_801438A0,
-    (void*)lbl_801438B0,
-    (void*)lbl_801438BC,
-    (void*)lbl_801438CC,
-    (void*)lbl_801438DC,
+    (void*)kStrEndingDb,
+    (void*)kStrEnding2Db,
+    (void*)kStrRkGreenDb,
+    (void*)kStrRkFireDb,
+    (void*)kStrRkCityDb,
+    (void*)kStrRkIceDb,
+    (void*)kStrRkSpaceDb,
+    (void*)kStrRmGreenDb,
+    (void*)kStrRmFireDb,
+    (void*)kStrRmCityDb,
+    (void*)kStrRmIceDb,
+    (void*)kStrRmSpaceDb,
+    (void*)kStrModeselDb,
+    (void*)kStrVsset2Db,
 };
 
 char *lbl_80167518[7] = {
-    (void*)lbl_8014395C,
-    (void*)lbl_8014396C,
-    (void*)lbl_8014397C,
-    (void*)lbl_8014398C,
-    (void*)lbl_8014399C,
+    (void*)kStrGIntroCat,
+    (void*)kStrFIntroCat,
+    (void*)kStrCIntroCat,
+    (void*)kStrIIntroCat,
+    (void*)kStrSIntroCat,
     (void*)0x00000000,
-    (void*)lbl_801439AC,
+    (void*)kStrNIntroCat,
 };
 
 void *lbl_80167534[5] = {
-    (void*)lbl_801439BC,
-    (void*)lbl_801439CC,
-    (void*)lbl_801439DC,
-    (void*)lbl_801439EC,
-    (void*)lbl_801439FC,
+    (void*)kStrGCintroCat,
+    (void*)kStrFCintroCat,
+    (void*)kStrCCintroCat,
+    (void*)kStrICintroCat,
+    (void*)kStrSCintroCat,
 };
 
 ScaledModelAsset g_courseSelectModels[6] = {
-    {lbl_80143A0C, lbl_8029CC50, 0.25f},
-    {lbl_80143A18, lbl_8029CC58, 0.22f},
-    {lbl_80143A24, lbl_8029CC60, 0.35f},
-    {lbl_80143A30, lbl_8029CC68, 0.35f},
-    {lbl_80143A3C, lbl_8029CC70, 0.35f},
-    {lbl_80143A48, lbl_8029CC78, 0.22f},
+    {kStrSPuriMsf, kStrSPuri, 0.25f},
+    {kStrSBaskMsf, kStrSBask, 0.22f},
+    {kStrSNulpMsf, kStrSNulp, 0.35f},
+    {kStrPongMsf, kStrPong, 0.35f},
+    {kStrItemsMsf, kStrItems, 0.35f},
+    {kStrSBwbaMsf, kStrSBwba, 0.22f},
 };
 
 ModelAsset g_gimmickModels[23] = {
-    {lbl_80143A54, lbl_8029CC80},
-    {lbl_80143A60, lbl_8029CC88},
-    {lbl_80143A6C, lbl_8029CC90},
-    {lbl_80143A78, lbl_8029CC98},
-    {lbl_80143A84, lbl_8029CCA0},
-    {lbl_80143A90, lbl_8029CCA8},
-    {lbl_80143A9C, lbl_8029CCB0},
-    {lbl_80143AA8, lbl_8029CCB8},
-    {lbl_80143AB4, lbl_8029CCC0},
-    {lbl_80143AC0, lbl_8029CCC8},
-    {lbl_80143ACC, lbl_8029CCD0},
-    {lbl_80143AD8, lbl_8029CCD8},
-    {lbl_80143AE4, lbl_8029CCE0},
-    {lbl_80143AF0, lbl_8029CCE8},
-    {lbl_80143AFC, lbl_8029CCF0},
-    {lbl_80143B08, lbl_8029CCF8},
-    {lbl_80143B14, lbl_8029CD00},
-    {lbl_80143B20, lbl_8029CD08},
-    {lbl_80143B2C, lbl_8029CD10},
-    {lbl_80143B38, lbl_8029CD18},
-    {lbl_80143B44, lbl_8029CD20},
-    {lbl_80143B50, lbl_8029CD28},
-    {lbl_80143B5C, lbl_8029CD30},
+    {kStrGPuriMsf, kStrGPuri},
+    {kStrGBaskMsf, kStrGBask},
+    {kStrGNulpMsf, kStrGNulp},
+    {kStrGPan1Msf, kStrGPan1},
+    {kStrGPan2Msf, kStrGPan2},
+    {kStrGHim1Msf, kStrGHim1},
+    {kStrGHim2Msf, kStrGHim2},
+    {kStrGIwa1Msf, kStrGIwa1},
+    {kStrGIwa2Msf, kStrGIwa2},
+    {kStrGTan1Msf, kStrGTan1},
+    {kStrGTanyMsf, kStrGTany},
+    {kStrGPen1Msf, kStrGPen1},
+    {kStrGPen2Msf, kStrGPen2},
+    {kStrGTam1Msf, kStrGTam1},
+    {kStrGTam2Msf, kStrGTam2},
+    {kStrGAdm1Msf, kStrGAdm1},
+    {kStrGAdm2Msf, kStrGAdm2},
+    {kStrGBossMsf, kStrGBoss},
+    {kStrGKingMsf, kStrGKing},
+    {kStrGBoocMsf, kStrGBooc},
+    {kStrGTanbMsf, kStrGTanb},
+    {kStrGTanrMsf, kStrGTanr},
+    {kStrGPochMsf, kStrGPoch},
 };
 
 ModelAsset g_characterModels[23] = {
-    {lbl_80143B68, lbl_8029CD38},
-    {lbl_80143B74, lbl_8029CD40},
-    {lbl_80143B80, lbl_8029CD48},
-    {lbl_80143B8C, lbl_8029CD50},
-    {lbl_80143B98, lbl_8029CD58},
-    {lbl_80143BA4, lbl_8029CD60},
-    {lbl_80143BB0, lbl_8029CD68},
-    {lbl_80143BBC, lbl_8029CD70},
-    {lbl_80143BC8, lbl_8029CD78},
-    {lbl_80143BD4, lbl_8029CD80},
-    {lbl_80143BE0, lbl_8029CD88},
-    {lbl_80143BEC, lbl_8029CD90},
-    {lbl_80143BF8, lbl_8029CD98},
-    {lbl_80143C04, lbl_8029CDA0},
-    {lbl_80143C10, lbl_8029CDA8},
-    {lbl_80143C1C, lbl_8029CDB0},
-    {lbl_80143C28, lbl_8029CDB8},
-    {lbl_80143C34, lbl_8029CDC0},
-    {lbl_80143C40, lbl_8029CDC8},
-    {lbl_80143C4C, lbl_8029CDD0},
-    {lbl_80143C58, lbl_8029CDD8},
-    {lbl_80143C64, lbl_8029CDE0},
-    {lbl_80143C70, lbl_8029CDE8},
+    {kStrAPuriMsf, kStrAPuri},
+    {kStrABaskMsf, kStrABask},
+    {kStrANulpMsf, kStrANulp},
+    {kStrAPan1Msf, kStrAPan1},
+    {kStrAPan2Msf, kStrAPan2},
+    {kStrAHim1Msf, kStrAHim1},
+    {kStrAHim2Msf, kStrAHim2},
+    {kStrAIwa1Msf, kStrAIwa1},
+    {kStrAIwa2Msf, kStrAIwa2},
+    {kStrATan1Msf, kStrATan1},
+    {kStrATanyMsf, kStrATany},
+    {kStrAPen1Msf, kStrAPen1},
+    {kStrAPen2Msf, kStrAPen2},
+    {kStrATam1Msf, kStrATam1},
+    {kStrATam2Msf, kStrATam2},
+    {kStrAAdm1Msf, kStrAAdm1},
+    {kStrAAdm2Msf, kStrAAdm2},
+    {kStrABossMsf, kStrABoss},
+    {kStrAKingMsf, kStrAKing},
+    {kStrABoocMsf, kStrABooc},
+    {kStrATanbMsf, kStrATanb},
+    {kStrATanrMsf, kStrATanr},
+    {kStrAPochMsf, kStrAPoch},
 };
 
 ModelAsset lbl_80167700[15] = {
-    { lbl_80143C7C, lbl_8029CDF0 },
-    { lbl_80143C88, lbl_8029CDF8 },
-    { lbl_80143C94, lbl_8029CE00 },
-    { lbl_80143CA0, lbl_8029CE08 },
-    { lbl_80143CAC, lbl_8029CE10 },
-    { lbl_80143CB8, lbl_8029CE18 },
-    { lbl_80143CC4, lbl_8029CE20 },
-    { lbl_80143CD0, lbl_8029CE28 },
-    { lbl_80143CDC, lbl_8029CE30 },
-    { lbl_80143CE8, lbl_8029CE38 },
-    { lbl_80143CF4, lbl_8029CE40 },
-    { lbl_80143D00, lbl_8029CE48 },
-    { lbl_80143D0C, lbl_8029CE50 },
-    { lbl_80143D18, lbl_8029CE58 },
-    { lbl_80143D24, lbl_8029CE60 },
+    { kStrFPuriMsf, kStrFPuri },
+    { kStrFBaskMsf, kStrFBask },
+    { kStrFRefeMsf, kStrFRefe },
+    { kStrFPandMsf, kStrFPand },
+    { kStrFHimeMsf, kStrFHime },
+    { kStrFIwaoMsf, kStrFIwao },
+    { kStrFTaneMsf, kStrFTane },
+    { kStrFPenrMsf, kStrFPenr },
+    { kStrFPochMsf, kStrFPoch },
+    { kStrFAdamMsf, kStrFAdam },
+    { kStrFBossMsf, kStrFBoss },
+    { kStrFSuprMsf, kStrFSupr },
+    { kStrFKusaMsf, kStrFKusa },
+    { kStrFKingMsf, kStrFKing },
+    { kStrFBoocMsf, kStrFBooc },
 };
 
 ModelAsset g_courseEntityModels[16] = {
-    {lbl_80143D30, lbl_8029CE68},
-    {lbl_80143D3C, lbl_8029CE70},
-    {lbl_80143D48, lbl_8029CE78},
-    {lbl_80143D54, lbl_8029CE80},
-    {lbl_80143D60, lbl_8029CE88},
-    {lbl_80143D6C, lbl_8029CE90},
-    {lbl_80143D60, lbl_8029CE88},
-    {lbl_80143D78, lbl_8029CE98},
-    {lbl_80143D84, lbl_80143D94},
-    {lbl_80143DA0, lbl_80143DB0},
-    {lbl_80143DBC, lbl_8029CEA0},
-    {lbl_80143DC8, lbl_8029CEA8},
-    {lbl_80143DD4, lbl_80143DE4},
-    {lbl_80143D3C, lbl_8029CE70},
-    {lbl_80143DF0, lbl_8029CEB0},
-    {lbl_80143DFC, lbl_80143E0C},
+    {kStrPuteraMsf, kStrPutera},
+    {kStrSansyoMsf, kStrSansyo},
+    {kStrGSnakeMsf, kStrGSnake},
+    {kStrMammothMsf, kStrMammoth},
+    {kStrSnowmanMsf, kStrSnowman},
+    {kStrBigballMsf, kStrBigball},
+    {kStrSnowmanMsf, kStrSnowman},
+    {kStrKujiraMsf, kStrKujira},
+    {kStrGmAlienMsf, kStrGmAlien},
+    {kStrGSpiderMsf, kStrGSpider},
+    {kStrFSnakeMsf, kStrFSnake},
+    {kStrISnakeMsf, kStrISnake},
+    {kStrISpiderMsf, kStrISpider},
+    {kStrSansyoMsf, kStrSansyo},
+    {kStrSSnakeMsf, kStrSSnake},
+    {kStrSSpiderMsf, kStrSSpider},
 };
 
 SfxBankEntry g_sfxBanks[24] = {
-    {23, lbl_8029CEB8},
-    {22, lbl_8029CEC0},
-    {21, lbl_8029CEC8},
-    {18, lbl_8029CED0},
-    {19, lbl_8029CED8},
-    {17, lbl_8029CEE0},
-    {16, lbl_8029CEE8},
-    {3, lbl_8029CEF0},
-    {15, lbl_8029CEF8},
-    {14, lbl_8029CF00},
-    {13, lbl_8029CF08},
-    {12, lbl_8029CF10},
-    {11, lbl_8029CF18},
-    {10, lbl_8029CF20},
-    {9, lbl_8029CF28},
-    {8, lbl_8029CF30},
-    {7, lbl_8029CF38},
-    {6, lbl_8029CF40},
-    {5, lbl_8029CF48},
-    {4, lbl_8029CF50},
-    {20, lbl_8029CF58},
-    {2, lbl_8029CF60},
-    {1, lbl_8029CF68},
-    {0, lbl_8029CF70},
+    {23, kStrSysSfx},
+    {22, kStrKrfSfx},
+    {21, kStrGrnSfx},
+    {18, kStrFirSfx},
+    {19, kStrCtySfx},
+    {17, kStrIceSfx},
+    {16, kStrSpcSfx},
+    {3, kStrShpSfx},
+    {15, kStrVmcSfx},
+    {14, kStrVbaSfx},
+    {13, kStrVpeSfx},
+    {12, kStrVhiSfx},
+    {11, kStrVtaSfx},
+    {10, kStrVt3Sfx},
+    {9, kStrVgoSfx},
+    {8, kStrVadSfx},
+    {7, kStrVprSfx},
+    {6, kStrVpoSfx},
+    {5, kStrVgaSfx},
+    {4, kStrVnuSfx},
+    {20, kStrB00Sfx},
+    {2, kStrAwdSfx},
+    {1, kStrVkiSfx},
+    {0, kStrVbuSfx},
 };
 
 /* Real SongBankSourceEntry[0x10] (see include/game/SongBank.h /
@@ -374,143 +374,143 @@ SongBankSourceEntry lbl_801678B8[16] = {
 
 /* The 76-track music table - see game/MusicTrackTable.h. */
 MusicTrackEntry lbl_80167938[76] = {
-    { 3, lbl_80143E50 },
-    { 3, lbl_80143E5C },
-    { 3, lbl_80143E68 },
-    { 3, lbl_80143E74 },
-    { 3, lbl_80143E80 },
-    { 3, lbl_80143E8C },
-    { 3, lbl_80143E98 },
-    { 3, lbl_80143EA4 },
-    { 3, lbl_80143EB0 },
-    { 3, lbl_80143EBC },
-    { 3, lbl_80143EC8 },
-    { 3, lbl_80143ED4 },
-    { 3, lbl_80143EE0 },
-    { 3, lbl_80143EEC },
-    { 0, lbl_80143EF8 },
-    { 0, lbl_80143F0C },
-    { 0, lbl_80143F20 },
-    { 0, lbl_80143F34 },
-    { 0, lbl_8029CF78 },
-    { 0, lbl_8029CF80 },
-    { 0, lbl_8029CF88 },
-    { 0, lbl_8029CF90 },
-    { 0, lbl_80143F48 },
-    { 0, lbl_80143F54 },
-    { 0, lbl_80143F60 },
-    { 0, lbl_80143F6C },
-    { 0, lbl_80143F78 },
-    { 0, lbl_80143F84 },
-    { 0, lbl_80143F90 },
-    { 0, lbl_80143F9C },
-    { 0, lbl_80143FA8 },
-    { 0, lbl_80143FB4 },
-    { 0, lbl_80143FC0 },
-    { 0, lbl_80143FCC },
-    { 0, lbl_80143FD8 },
-    { 0, lbl_80143FE4 },
-    { 0, lbl_80143FF0 },
-    { 0, lbl_80143FFC },
-    { 0, lbl_80144008 },
-    { 0, lbl_80144014 },
-    { 0, lbl_80144020 },
-    { 0, lbl_8014402C },
-    { 0, lbl_80144038 },
-    { 0, lbl_80144044 },
-    { 0, lbl_80144050 },
-    { 0, lbl_8014405C },
-    { 0, lbl_80144068 },
-    { 0, lbl_80144074 },
-    { 0, lbl_80144080 },
-    { 0, lbl_80144094 },
-    { 0, lbl_801440A8 },
-    { 0, lbl_801440BC },
-    { 0, lbl_801440D0 },
-    { 0, lbl_801440E4 },
-    { 0, lbl_801440F4 },
-    { 0, lbl_80144104 },
-    { 0, lbl_80144114 },
-    { 0, lbl_80144124 },
-    { 0, lbl_80144134 },
-    { 0, lbl_80144144 },
-    { 0, lbl_80144150 },
-    { 0, lbl_8014415C },
-    { 0, lbl_80144168 },
-    { 0, lbl_80144178 },
-    { 0, lbl_80144188 },
-    { 0, lbl_80144198 },
-    { 0, lbl_801441A8 },
-    { 0, lbl_801441B8 },
-    { 0, lbl_801441C8 },
-    { 0, lbl_801441D8 },
-    { 0, lbl_801441E8 },
-    { 0, lbl_801441F8 },
-    { 0, lbl_80144208 },
-    { 0, lbl_80144218 },
-    { 0, lbl_80144228 },
-    { 0, lbl_80144238 },
+    { 3, kStrTrack01Adp },
+    { 3, kStrTrack02Adp },
+    { 3, kStrTrack03Adp },
+    { 3, kStrTrack04Adp },
+    { 3, kStrTrack05Adp },
+    { 3, kStrTrack06Adp },
+    { 3, kStrTrack07Adp },
+    { 3, kStrTrack08Adp },
+    { 3, kStrTrack09Adp },
+    { 3, kStrTrack10Adp },
+    { 3, kStrTrack11Adp },
+    { 3, kStrTrack12Adp },
+    { 3, kStrTrack13Adp },
+    { 3, kStrTrack14Adp },
+    { 0, kStrButinOnly1Adp },
+    { 0, kStrButinOnly2Adp },
+    { 0, kStrJyujyuAOnlyAdp },
+    { 0, kStrJyujyuBOnlyAdp },
+    { 0, kStr614Adp },
+    { 0, kStr615Adp },
+    { 0, kStr616Adp },
+    { 0, kStr617Adp },
+    { 0, kStrOgs011Adp },
+    { 0, kStrOgs021Adp },
+    { 0, kStrOgs032Adp },
+    { 0, kStrOgs042Adp },
+    { 0, kStrOgs052Adp },
+    { 0, kStrOgs062Adp },
+    { 0, kStrOgs072Adp },
+    { 0, kStrOgs082Adp },
+    { 0, kStrOgs091Adp },
+    { 0, kStrOgs102Adp },
+    { 0, kStrOgs112Adp },
+    { 0, kStrOgs122Adp },
+    { 0, kStrOgs132Adp },
+    { 0, kStrOgs142Adp },
+    { 0, kStrOgs151Adp },
+    { 0, kStrOgs161Adp },
+    { 0, kStrOgs172Adp },
+    { 0, kStrOgs182Adp },
+    { 0, kStrOgs192Adp },
+    { 0, kStrOgs202Adp },
+    { 0, kStrOgs212Adp },
+    { 0, kStrPtb01Adp },
+    { 0, kStrPtb05Adp },
+    { 0, kStrPtb06Adp },
+    { 0, kStrTalkAdp },
+    { 0, kStrTnb01Adp },
+    { 0, kStrBasuketUfo01Adp },
+    { 0, kStrBasuketUfo02Adp },
+    { 0, kStrBasuketUfo03Adp },
+    { 0, kStrBasuketUfo04Adp },
+    { 0, kStrBasuketUfo05Adp },
+    { 0, kStrNurupon10Adp },
+    { 0, kStrNurupon11Adp },
+    { 0, kStrNurupon12Adp },
+    { 0, kStrNurupon17Adp },
+    { 0, kStrNurupon222Adp },
+    { 0, kStrNurupon242Adp },
+    { 0, kStrDhb04Adp },
+    { 0, kStrGzk01Adp },
+    { 0, kStrPrb01Adp },
+    { 0, kStr01paTalkAdp },
+    { 0, kStr02hiTalkAdp },
+    { 0, kStr07ob1TalkAdp },
+    { 0, kStr19BoTalkAdp },
+    { 0, kStrOuc0101Adp },
+    { 0, kStrOuc0102Adp },
+    { 0, kStrOuc0103Adp },
+    { 0, kStrOuc0104Adp },
+    { 0, kStrOuc0201Adp },
+    { 0, kStrOuc0202Adp },
+    { 0, kStrOuc0203Adp },
+    { 0, kStrOuc0204Adp },
+    { 0, kStrOuc0205Adp },
+    { 0, kStrOuc0206Adp },
 };
 
 char *g_moviePaths[32] = {
-    lbl_80144248,
-    lbl_80144258,
-    lbl_80144268,
-    lbl_80144278,
-    lbl_80144288,
-    lbl_80144298,
-    lbl_801442A8,
-    lbl_801442B8,
-    lbl_801442C8,
-    lbl_801442D8,
-    lbl_801442E8,
-    lbl_801442F8,
-    lbl_80144308,
-    lbl_80144318,
-    lbl_80144328,
-    lbl_80144338,
-    lbl_80144348,
-    lbl_80144358,
-    lbl_80144368,
-    lbl_80144378,
-    lbl_80144388,
-    lbl_80144398,
-    lbl_801443A8,
-    lbl_801443B8,
-    lbl_801443C8,
-    lbl_801443D8,
-    lbl_801443E8,
-    lbl_801443F8,
-    lbl_80144408,
-    lbl_80144418,
-    lbl_80144428,
-    lbl_8014443C,
+    kStrMovie01EnThp,
+    kStrMovie03EnThp,
+    kStrMovie02EnThp,
+    kStrMovie05EnThp,
+    kStrMovie06EnThp,
+    kStrMovie09EnThp,
+    kStrMovie10EnThp,
+    kStrMovie11EnThp,
+    kStrMovie12EnThp,
+    kStrMovie07EnThp,
+    kStrMovie08EnThp,
+    kStrMovie13EnThp,
+    kStrMovie14EnThp,
+    kStrMovie15EnThp,
+    kStrMovie16EnThp,
+    kStrMovie17EnThp,
+    kStrMovie18EnThp,
+    kStrMovie19EnThp,
+    kStrMovie22EnThp,
+    kStrMovie23EnThp,
+    kStrMovie20EnThp,
+    kStrMovie24EnThp,
+    kStrMovie30Thp,
+    kStrMovie31Thp,
+    kStrMovie32Thp,
+    kStrMovie33Thp,
+    kStrMovie34Thp,
+    kStrMovie35Thp,
+    kStrMovie36EnThp,
+    kStrMovie37EnThp,
+    kStrMovieKerodp1Thp,
+    kStrMovieKerodp7Thp,
 };
 
 char *g_demoCatPaths[24] = {
-    lbl_80144450,
-    lbl_8014445C,
-    lbl_80144468,
-    lbl_80144474,
-    lbl_80144480,
-    lbl_8014448C,
-    lbl_80144498,
-    lbl_801444A4,
-    lbl_801444B0,
-    lbl_801444BC,
-    lbl_801444C8,
-    lbl_801444D4,
-    lbl_801444E0,
-    lbl_801444EC,
-    lbl_801444F8,
-    lbl_80144504,
-    lbl_80144510,
-    lbl_8014451C,
-    lbl_80144528,
-    lbl_80144534,
-    lbl_80144540,
-    lbl_8014454C,
-    lbl_80144558,
+    kStrDemo0Cat,
+    kStrDemo1Cat,
+    kStrDemo2Cat,
+    kStrDemo3Cat,
+    kStrDemo4Cat,
+    kStrDemo5Cat,
+    kStrDemo6Cat,
+    kStrDemo7Cat,
+    kStrDemo8Cat,
+    kStrDemo9Cat,
+    kStrDemo10Cat,
+    kStrDemo11Cat,
+    kStrDemo12Cat,
+    kStrDemo13Cat,
+    kStrDemo14Cat,
+    kStrDemo15Cat,
+    kStrDemo16Cat,
+    kStrDemo17Cat,
+    kStrDemo18Cat,
+    kStrDemo19Cat,
+    kStrDemo20Cat,
+    kStrDemo21Cat,
+    kStrDemo22Cat,
     0,
 };
 
