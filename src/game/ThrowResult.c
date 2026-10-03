@@ -2197,14 +2197,15 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006D49C
  * @note Size: 0xE0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * When a level is left for reason 0, 1, 3 or 7, copies the customization
  * bytes (+0x71..+0x75) of the first of the four player records (0xA0 bytes
  * each, from g_levelData+0x14) whose byte +3 is clear into the current save
- * slot's `look`. `ctx` is not read; callers pass their record at +0x808.
+ * slot's `look`. `screen` is not read; callers pass their level's throw
+ * result screen.
  */
-void CopyPlayerCustomization(void *ctx) {
+void CopyPlayerCustomization(ThrowResultScreen *screen) {
     u8 *found = NULL;
     u8 *rec = (u8 *) g_levelData + 0x14;
     SaveSlotData *slot = g_currentSaveSlot;

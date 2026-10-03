@@ -3,7 +3,9 @@
 
 #include <dolphin/types.h>
 
-/* `ctx` is not read; every caller passes its record at +0x808. */
-void CopyPlayerCustomization(void *ctx);
+struct ThrowResultScreen;
+
+/* `screen` is not read; every caller passes its level's throw result screen. */
+void CopyPlayerCustomization(struct ThrowResultScreen *screen);
 
 #endif

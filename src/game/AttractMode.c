@@ -2095,63 +2095,31 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80097E0C
  * @note Size: 0x20C
- * @note Match: 95.31% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `exit` - a near-verbatim
- * sibling of game/LevelStateExit.c's ExitLevelState, confirmed via
- * m2c + disasm cross-check. Copies each player's final position/rotation/
- * customization out of `g_levelData` into `g_levelTransitionParams`
- * (same field offsets Champion's own exit uses), tears the level down,
- * and clears `g_levelData`.
- *
- * 3 confirmed real differences from Champion's own exit:
- *  - No exit-reason-7 special case: always takes the "finisher list, then
- *    fallback loop" copy shape Champion only uses for every OTHER exit
- *    reason (this function never reads `g_levelTransitionParams[0]` at
- *    all).
- *  - No conditional `Z_Free` on `g_levelData+0x5F0`: Attract Mode's
- *    own init (game/LevelStateAttractMode.c) never allocates anything at
- *    that offset (it never calls `LoadDvdAssetEntry`/streams a DVD asset
- *    the way Champion's init does - see that file's own top comment), so
- *    there is nothing to free there.
- *  - The final ambient-sound-channel sweep only resets channels 7 down to
- *    4 (inclusive) - Champion's own equivalent sweep goes all the way
- *    down to channel 2. Confirmed via disasm (`do { StopAmbientTrack(i); }
- *    while (i-- >= 4)` shape, not a loop-bound guess).
- *  - Clears `g_textClearColor` to 0 on the way out (the same global this
- *    state's own init sets from a small fixed palette based on the
- *    selected course - see game/LevelStateAttractMode.c's own top
- *    comment) - Champion's own exit never touches this global at all.
- *
- * NonMatching, 91.28% fuzzy. The fallback loop's inner search uses a
- * plain `for (remaining = ctx[0xC]; remaining > 0; remaining--)` -
- * matching game/LevelStateExitStrokePlay.c's own equivalent fix, this
- * is what MWCC's -O4 recognizes as a fixed-trip-count loop and compiles
- * to `mtctr`/`bdnz` (matching retail) instead of a manual decrement-
- * and-compare double-break shape. Real residuals remain: register-
- * number swaps throughout, a redundant `remaining` GPR shadow-copy same
- * as LevelStateExitStrokePlay.c's own unclosed residual.
+ * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `exit`: ExitLevelState's
+ * teardown without the stocked-item copy, the exit-reason-7 case or the
+ * banner data free, stopping only ambient channels 7 down to 4.
  */
 void ExitLevelStateAttractMode(void) {
     LevelData *level = g_levelData;
-    u8 *ctx = (u8 *) level;
     s32 count;
     s32 j;
 
     ResetLevelExitState();
     ReleaseLevelEffectActors(g_levelData, g_scene);
 
-    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;
-    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAA) = -1;
-    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xA9) = -1;
-    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xA8) = -1;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0xA4) = 0;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0xA0) = 0;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x9C) = 0;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98) = 0;
+    g_levelTransitionParams.rank[3] = -1;
+    g_levelTransitionParams.rank[2] = -1;
+    g_levelTransitionParams.rank[1] = -1;
+    g_levelTransitionParams.rank[0] = -1;
+    g_levelTransitionParams.time[3] = 0;
+    g_levelTransitionParams.time[2] = 0;
+    g_levelTransitionParams.time[1] = 0;
+    g_levelTransitionParams.time[0] = 0;
 
     for (j = 0; j < (s32) level->playerCount; j++) {
-        PlayerState *player = &((LevelData *) ctx)->playerStates[j];
+        PlayerState *player = &level->playerStates[j];
 
         g_levelTransitionParams.players[j].score = player->score;
         g_levelTransitionParams.players[j].floatA = player->distances[0];
@@ -2161,56 +2129,43 @@ void ExitLevelStateAttractMode(void) {
         g_levelTransitionParams.players[j].shortC = player->counts[2];
     }
 
-    {
-        u8 *rankOut;
-        s32 *timeOut;
+    for (count = 0; count < (s32) level->finishedCount; count++) {
+        PlayerState *player = &level->playerStates[level->finishOrder[count]];
 
-        rankOut = (u8 *) &g_levelTransitionParams;
-        timeOut = (s32 *) &g_levelTransitionParams;
-        for (count = 0; count < (s32) level->finishedCount; count++) {
-            PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0x10 + count]];
+        g_levelTransitionParams.rank[count] = player->character;
+        g_levelTransitionParams.time[count] = player->score;
+    }
 
-            rankOut[0xA8] = player->character;
-            rankOut += 1;
-            *(s32 *) ((u8 *) timeOut + 0x98) = player->score;
-            timeOut = (s32 *) ((u8 *) timeOut + 4);
-        }
+    for (; count < (s32) level->playerCount; count++) {
+        /* Retail checks player 0 on every pass instead of advancing
+         * through the players. */
+        PlayerState *player0 = &level->playerStates[0];
+        s32 k;
 
-        rankOut = (u8 *) &g_levelTransitionParams + count;
-        timeOut = (s32 *) ((u8 *) &g_levelTransitionParams + count * 4);
-        for (; count < (s32) level->playerCount; count++) {
-            /* Retail checks player 0 on every pass instead of advancing
-             * through the players. */
-            PlayerState *player0 = &((LevelData *) ctx)->playerStates[0];
-            s32 k;
-
-            for (k = 0; k < (s32) level->playerCount; k++) {
-                if (player0->finished == 0) {
-                    rankOut[0xA8] = player0->character;
-                    *(s32 *) ((u8 *) timeOut + 0x98) = player0->score;
-                    break;
-                }
+        for (k = 0; k < (s32) level->playerCount; k++) {
+            if (player0->finished == 0) {
+                g_levelTransitionParams.rank[count] = player0->character;
+                g_levelTransitionParams.time[count] = player0->score;
+                break;
             }
-            rankOut += 1;
-            timeOut = (s32 *) ((u8 *) timeOut + 4);
         }
     }
 
     ForwardToSetDebugFlagByte0x4();
     ConditionalHeapFree2(level->scaleRecord);
-    CopyPlayerCustomization(ctx + 0x808);
+    CopyPlayerCustomization(&level->throwResult);
 
     if (level->snapshots != NULL) {
         Z_Free(level->snapshots);
     }
-    if (*(void **) (ctx + 0x480) != NULL) {
-        FreeIndexedElementArray(*(void **) (ctx + 0x480));
+    if (level->aimTrail != NULL) {
+        FreeIndexedElementArray(level->aimTrail);
     }
-    if (*(void **) (ctx + 0x378) != NULL) {
-        FreeIndexedElementArray(*(void **) (ctx + 0x378));
+    if (level->sweep.path != NULL) {
+        FreeIndexedElementArray(level->sweep.path);
     }
 
-    FreeLevelTextureSets((LevelData *) ctx);
+    FreeLevelTextureSets(level);
 
     StepPadRumbleChannels(g_padRumbleChannels);
     FreeAllWidgetRecords();
@@ -2222,7 +2177,7 @@ void ExitLevelStateAttractMode(void) {
         StopAmbientTrack(j);
     }
 
-    Z_Free(ctx);
+    Z_Free(level);
     g_levelData = NULL;
     g_textClearColor = 0;
 }

@@ -2443,65 +2443,48 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 /**
  * @note Address: 0x800943F0
  * @note Size: 0x1CC
- * @note Match: 96.20% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit`. Copies each
- * player's score and result fields (PlayerState score, distances and counts)
- * into g_levelTransitionParams.players, then tears the level down and
- * clears g_levelData with the same sequence as ExitLevelState (Champion)
- * and ExitLevelStateAttractMode.
+ * player's score and result fields into g_levelTransitionParams.players,
+ * then tears the level down with the same sequence as ExitLevelState
+ * (Champion) and ExitLevelStateAttractMode.
  *
- * Unlike those two, there is no finisher-order rank copy: only the
- * fallback loop, bounded by the player count, which (like theirs) re-tests
- * player 0 on every pass. Its rank/time results are then reset anyway,
- * along with every player's score, so stroke play hands back no
- * placement.
- *
- * NonMatching: register numbering in the two copy loops (which of r3-r6
- * holds `count`, `rankOut` and `timeOut`) plus a GPR copy of the inner
- * loop's trip count.
+ * There is no finishing-order rank copy, only the fallback loop. Its
+ * rank/time results are then reset anyway, along with every player's
+ * score, so stroke play hands back no placement.
  */
 void ExitLevelStateStrokePlay(void) {
     LevelData *level = g_levelData;
-    u8 *ctx = (u8 *) level;
-    LevelTransitionParams *params;
     s32 count;
     s32 j;
 
     ResetLevelExitState();
     ReleaseLevelEffectActors(g_levelData, g_scene);
 
-    params = &g_levelTransitionParams;
     for (j = 0; j < (s32) level->playerCount; j++) {
-        PlayerState *player = &((LevelData *) ctx)->playerStates[j];
+        PlayerState *player = &level->playerStates[j];
 
-        params->players[j].score = player->score;
-        params->players[j].floatA = player->distances[0];
-        params->players[j].floatB = player->distances[1];
-        params->players[j].shortA = player->counts[0];
-        params->players[j].shortB = player->counts[1];
-        params->players[j].shortC = player->counts[2];
+        g_levelTransitionParams.players[j].score = player->score;
+        g_levelTransitionParams.players[j].floatA = player->distances[0];
+        g_levelTransitionParams.players[j].floatB = player->distances[1];
+        g_levelTransitionParams.players[j].shortA = player->counts[0];
+        g_levelTransitionParams.players[j].shortB = player->counts[1];
+        g_levelTransitionParams.players[j].shortC = player->counts[2];
     }
 
-    /* the unfinished-player fallback, re-testing player 0 every pass */
-    {
-        s32 *timeOut = params->time;
-        s8 *rankOut = params->rank;
+    for (count = 0; count < (s32) level->playerCount; count++) {
+        /* Retail checks player 0 on every pass instead of advancing
+         * through the players. */
+        PlayerState *player0 = &level->playerStates[0];
+        s32 k;
 
-        for (count = 0; count < (s32) level->playerCount; count++) {
-            PlayerState *player0 = &((LevelData *) ctx)->playerStates[0];
-            s32 k;
-
-            for (k = 0; k < (s32) level->playerCount; k++) {
-                if (player0->finished == 0) {
-                    *rankOut = player0->character;
-                    *timeOut = player0->score;
-                    break;
-                }
+        for (k = 0; k < (s32) level->playerCount; k++) {
+            if (player0->finished == 0) {
+                g_levelTransitionParams.rank[count] = player0->character;
+                g_levelTransitionParams.time[count] = player0->score;
+                break;
             }
-
-            rankOut++;
-            timeOut++;
         }
     }
 
@@ -2520,19 +2503,19 @@ void ExitLevelStateStrokePlay(void) {
 
     ForwardToSetDebugFlagByte0x4();
     ConditionalHeapFree2(level->scaleRecord);
-    CopyPlayerCustomization(ctx + 0x808);
+    CopyPlayerCustomization(&level->throwResult);
 
     if (level->snapshots != NULL) {
         Z_Free(level->snapshots);
     }
-    if (*(void **) (ctx + 0x480) != NULL) {
-        FreeIndexedElementArray(*(void **) (ctx + 0x480));
+    if (level->aimTrail != NULL) {
+        FreeIndexedElementArray(level->aimTrail);
     }
-    if (*(void **) (ctx + 0x378) != NULL) {
-        FreeIndexedElementArray(*(void **) (ctx + 0x378));
+    if (level->sweep.path != NULL) {
+        FreeIndexedElementArray(level->sweep.path);
     }
 
-    FreeLevelTextureSets((LevelData *) ctx);
+    FreeLevelTextureSets(level);
 
     StepPadRumbleChannels(g_padRumbleChannels);
     FreeAllWidgetRecords();
@@ -2544,7 +2527,7 @@ void ExitLevelStateStrokePlay(void) {
         StopAmbientTrack(j);
     }
 
-    Z_Free(ctx);
+    Z_Free(level);
     g_levelData = NULL;
 }
 
