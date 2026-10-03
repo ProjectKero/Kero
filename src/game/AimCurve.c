@@ -251,7 +251,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 1);
             }
-            PlaySfxAtPositionB(0x10B, (u8 *) arg1 + 0x38, 100.0f);
+            PlaySfxAtPositionB(0x10B, &arg1->pos, 100.0f);
             return;
         }
         return;

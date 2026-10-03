@@ -144,7 +144,7 @@ void TickActorCode0A(void *a, Actor *self) {
     }
     case 2:
         sub[0x1c] = 3;
-        PlaySfxAtPositionB(0x126, &self->pos.x, 50.0f);
+        PlaySfxAtPositionB(0x126, &self->pos, 50.0f);
         BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 2);
         break;
     case 3: {
@@ -164,7 +164,7 @@ void TickActorCode0A(void *a, Actor *self) {
 
         if (sub[0x1f] == 0 && *(u32 *) (ownerExtra + 0xb8) > 0x14a) {
             sub[0x1f] = 1;
-            PlaySfxAtPositionB(0x127, &self->pos.x, 50.0f);
+            PlaySfxAtPositionB(0x127, &self->pos, 50.0f);
         }
         if (*(u32 *) (ownerExtra + 0xb8) >= 0x3e8) {
             sub[0x1c] = 5;
@@ -187,7 +187,7 @@ void TickActorCode0A(void *a, Actor *self) {
         u8 *ownerExtra = (u8 *) owner->extraData;
 
         if (*(u32 *) (ownerExtra + 0xb8) >= 0xbb8) {
-            PlaySfxAtPositionB(0x160, &self->pos.x, 50.0f);
+            PlaySfxAtPositionB(0x160, &self->pos, 50.0f);
             *(f32 *) (sub + 0x24) = 0.5f;
             sub[0x1c] = 7;
             BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 6);

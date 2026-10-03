@@ -155,7 +155,7 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z,
         pos.z = actor->pos.z;
     }
     marker->volume = 0x7F;
-    StartSfxEmitter(fxid, &marker->emitter, &pos.x, 0x7F, range);
+    StartSfxEmitter(fxid, &marker->emitter, &pos, 0x7F, range);
     return actor;
 }
 
@@ -198,7 +198,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
     }
 
     marker->volume = 0x7F;
-    StartSfxEmitter(arg0, &marker->emitter, &pos.x, 0x7F, farg0);
+    StartSfxEmitter(arg0, &marker->emitter, &pos, 0x7F, farg0);
 
     return actor;
 }
@@ -227,8 +227,8 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
  * `fmr f30,f1`, stored to +0x2C of the record it builds). Its exact
  * semantic purpose is unconfirmed.
  */
-void PlaySfxAtPositionA(s32 flags16, void *pos, s32 unused, f32 extraFloat) {
-    PlaySfxAtPosition(flags16, pos, 0x7F, extraFloat);
+void PlaySfxAtPositionA(s32 fxId, Vec *pos, s32 unused, f32 maxDistance) {
+    PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);
 }
 
 /**
@@ -244,8 +244,8 @@ void PlaySfxAtPositionA(s32 flags16, void *pos, s32 unused, f32 extraFloat) {
  * PlaySfxAtPositionA's own doc comment (this file) for why
  * `extraFloat` is a real, threaded argument rather than dead code.
  */
-void PlaySfxAtPositionB(s32 flags16, void *pos, f32 extraFloat) {
-    PlaySfxAtPosition(flags16, pos, 0x7F, extraFloat);
+void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
+    PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);
 }
 
 /**

@@ -105,13 +105,13 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
                 if (target->flags & 0x800000) {
                     StartActorEvent(g_scene->eventRecords, target->eventIndex, (void *) target, 1);
                 }
-                PlaySfxAtPositionB(0x105, &target->pos.x, 20.0f);
+                PlaySfxAtPositionB(0x105, &target->pos, 20.0f);
             } else {
                 targetExtra->sides |= 2;
                 if (target->flags & 0x800000) {
                     StartActorEvent(g_scene->eventRecords, target->eventIndex, (void *) target, 2);
                 }
-                PlaySfxAtPositionB(0x106, &target->pos.x, 20.0f);
+                PlaySfxAtPositionB(0x106, &target->pos, 20.0f);
             }
 
             target->shapeIndex = lbl_8029BD64;
@@ -330,7 +330,7 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
 
             ResetWalkerForLaunch((Actor *) attached, 0, speed2, angle);
             sub->holder = NULL;
-            PlaySfxAtPositionB(0x107, &b->pos.x, 60.0f);
+            PlaySfxAtPositionB(0x107, &b->pos, 60.0f);
 
             if (b->flags & 0x800000) {
                 if (sub->sides & 1) {

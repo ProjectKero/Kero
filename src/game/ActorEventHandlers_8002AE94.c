@@ -316,31 +316,19 @@ void OpSpawnSfxEmitterActor(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *iter = (void *) argStack[-6];
-    f32 vec[3];
+    Actor *actor = (Actor *) argStack[-6];
+    Vec pos;
 
-    vec[0] = *(f32 *) &argStack[-5];
-    vec[1] = *(f32 *) &argStack[-4];
-    vec[2] = *(f32 *) &argStack[-3];
+    pos.x = *(f32 *) &argStack[-5];
+    pos.y = *(f32 *) &argStack[-4];
+    pos.z = *(f32 *) &argStack[-3];
 
-    while (iter != NULL) {
-        register f32 ps0, ps1, ps2, ps3;
-        register u8 *node = iter;
-        register f32 *out = vec;
-        asm {
-            psq_l ps3, 0(out), 0, 0
-            psq_l ps1, 0x38(node), 0, 0
-            psq_l ps2, 8(out), 1, 0
-            psq_l ps0, 0x40(node), 1, 0
-            ps_add ps3, ps3, ps1
-            ps_add ps2, ps2, ps0
-            psq_st ps3, 0(out), 0, 0
-            psq_st ps2, 8(out), 1, 0
-        }
-        iter = *(void **) iter;
+    while (actor != NULL) {
+        AddVecInPlace(&pos, &actor->pos);
+        actor = actor->parent;
     }
 
-    PlaySfxAtPositionA(argStack[-7], vec, argStack[-1], *(f32 *) &argStack[-2]);
+    PlaySfxAtPositionA(argStack[-7], &pos, argStack[-1], *(f32 *) &argStack[-2]);
 }
 
 /**
@@ -360,31 +348,19 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *reco
  */
 void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *iter = (void *) argStack[-5];
-    f32 vec[3];
+    Actor *actor = (Actor *) argStack[-5];
+    Vec pos;
 
-    vec[0] = *(f32 *) &argStack[-4];
-    vec[1] = *(f32 *) &argStack[-3];
-    vec[2] = *(f32 *) &argStack[-2];
+    pos.x = *(f32 *) &argStack[-4];
+    pos.y = *(f32 *) &argStack[-3];
+    pos.z = *(f32 *) &argStack[-2];
 
-    while (iter != NULL) {
-        register f32 ps0, ps1, ps2, ps3;
-        register u8 *node = iter;
-        register f32 *out = vec;
-        asm {
-            psq_l ps3, 0(out), 0, 0
-            psq_l ps1, 0x38(node), 0, 0
-            psq_l ps2, 8(out), 1, 0
-            psq_l ps0, 0x40(node), 1, 0
-            ps_add ps3, ps3, ps1
-            ps_add ps2, ps2, ps0
-            psq_st ps3, 0(out), 0, 0
-            psq_st ps2, 8(out), 1, 0
-        }
-        iter = *(void **) iter;
+    while (actor != NULL) {
+        AddVecInPlace(&pos, &actor->pos);
+        actor = actor->parent;
     }
 
-    PlaySfxAtPositionB(argStack[-6], vec, *(f32 *) &argStack[-1]);
+    PlaySfxAtPositionB(argStack[-6], &pos, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -411,27 +387,15 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *reco
  */
 void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *iter = (void *) argStack[-3];
-    Vec vec = lbl_80144574;
+    Actor *actor = (Actor *) argStack[-3];
+    Vec pos = lbl_80144574;
 
-    while (iter != NULL) {
-        register f32 ps0, ps1, ps2, ps3;
-        register u8 *node = iter;
-        register f32 *out = (f32 *) &vec;
-        asm {
-            psq_l ps3, 0(out), 0, 0
-            psq_l ps1, 0x38(node), 0, 0
-            psq_l ps2, 8(out), 1, 0
-            psq_l ps0, 0x40(node), 1, 0
-            ps_add ps3, ps3, ps1
-            ps_add ps2, ps2, ps0
-            psq_st ps3, 0(out), 0, 0
-            psq_st ps2, 8(out), 1, 0
-        }
-        iter = *(void **) iter;
+    while (actor != NULL) {
+        AddVecInPlace(&pos, &actor->pos);
+        actor = actor->parent;
     }
 
-    PlaySfxAtPositionA(argStack[-4], &vec, argStack[-1], *(f32 *) &argStack[-2]);
+    PlaySfxAtPositionA(argStack[-4], &pos, argStack[-1], *(f32 *) &argStack[-2]);
 }
 
 /**
@@ -452,27 +416,15 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *reco
  */
 void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *iter = (void *) argStack[-2];
-    Vec vec = lbl_80144568;
+    Actor *actor = (Actor *) argStack[-2];
+    Vec pos = lbl_80144568;
 
-    while (iter != NULL) {
-        register f32 ps0, ps1, ps2, ps3;
-        register u8 *node = iter;
-        register f32 *out = (f32 *) &vec;
-        asm {
-            psq_l ps3, 0(out), 0, 0
-            psq_l ps1, 0x38(node), 0, 0
-            psq_l ps2, 8(out), 1, 0
-            psq_l ps0, 0x40(node), 1, 0
-            ps_add ps3, ps3, ps1
-            ps_add ps2, ps2, ps0
-            psq_st ps3, 0(out), 0, 0
-            psq_st ps2, 8(out), 1, 0
-        }
-        iter = *(void **) iter;
+    while (actor != NULL) {
+        AddVecInPlace(&pos, &actor->pos);
+        actor = actor->parent;
     }
 
-    PlaySfxAtPositionB(argStack[-3], &vec, *(f32 *) &argStack[-1]);
+    PlaySfxAtPositionB(argStack[-3], &pos, *(f32 *) &argStack[-1]);
 }
 
 /**

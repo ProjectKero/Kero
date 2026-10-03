@@ -1257,7 +1257,7 @@ void OpGetSceneElementField0x70Component(ActorEventRecord *record, void *stack) 
 void OpForwardValueAndFloat1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8008E9C0(argStack[-2], *(f32 *) &argStack[-1]);
+    fn_8008E9C0((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -2625,7 +2625,7 @@ void OpSetGadgetPointTier(ActorEventRecord *dest, void *stackRaw) {
  * forwards `stack`'s own field -4 to fn_800603FC.
  */
 void OpForwardIntEvent4(ActorEventRecord *owner, void *stack) {
-    fn_800603FC(((s32 *) stack)[-1]);
+    fn_800603FC(((Actor **) stack)[-1]);
 }
 
 /**

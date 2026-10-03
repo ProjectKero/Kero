@@ -42,7 +42,7 @@ s32 HitActorCode35(Actor *target, Actor *mover, Vec *moverPos) {
     if (extra[0x20] == 0) {
         *(Actor **) (extra + 0x1c) = mover;
         extra[0x20] = 1;
-        PlaySfxAtPositionB(0xd8, (u8 *) mover + 0x38, 40.0f);
+        PlaySfxAtPositionB(0xd8, &mover->pos, 40.0f);
         return 1;
     }
     return 0;

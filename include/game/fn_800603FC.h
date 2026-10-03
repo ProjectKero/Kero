@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void fn_800603FC(s32 a);
+struct Actor;
+
+void fn_800603FC(struct Actor *a);
 
 #endif

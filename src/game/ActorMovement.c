@@ -1471,7 +1471,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
 sel2_no_ground:
             if (!(g_levelData->flags & 0x20)) {
-                PlaySfxAtPositionB(0x118, &actor->pos.x, lbl_8029CB0C);
+                PlaySfxAtPositionB(0x118, &actor->pos, lbl_8029CB0C);
                 g_levelData->flags |= 0x20;
             }
             FireActorMovementEvent(actor, 6);
@@ -6707,7 +6707,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 92.46% (fuzzy)
+ * @note Match: 92.29% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -6806,7 +6806,7 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             s32 atEnd;
             Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
             Vec nodePos = *node;
-            void *hitNode = NULL;
+            Actor *hitNode = NULL;
 
             arg0->pos = nodePos;
 
@@ -6854,12 +6854,12 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 }
 
                 if (!skip && hitNode == arg1->supportNode
-                    && *(u8 *) ((u8 *) hitNode + 0x16) == 0xC
-                    && *(u8 *) ((u8 *) hitNode + 0x17) == 3) {
+                    && hitNode->type == 0xC
+                    && hitNode->subtype == 3) {
 finish_hit_reaction:
                     hitNode = arg1->supportNode;
-                    PlaySfxAtPositionB(0x159, (u8 *) hitNode + 0x38, 100.0f);
-                    FinishHitReaction((Actor *) hitNode);
+                    PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
+                    FinishHitReaction(hitNode);
                     {
                         u16 count4 = g_currentSaveSlot->field8E;
                         if (count4 < 0x32U) {
@@ -7845,7 +7845,7 @@ s32 fn_80021620(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
     {
         s32 code = (obj->modelKind == 7) ? 0x14b : 0x14a;
-        PlaySfxAtPositionB(code, (u8 *) actor + 0x38, lbl_8029CB0C);
+        PlaySfxAtPositionB(code, &actor->pos, lbl_8029CB0C);
     }
 
     return 1;
@@ -8180,7 +8180,7 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
  * Two cases forward to sibling helpers: case 8/30 re-reads
  * `extraData->0x4` (a secondary node pointer) and forwards it to
  * `fn_8004D4B8` when it's a live "kind 0xC, sub 3" node; cases 9/10
- * call `PlaySfxAtPositionB(0x14A, &actor->pos.x, lbl_8029CB0C)`.
+ * call `PlaySfxAtPositionB(0x14A, &actor->pos, lbl_8029CB0C)`.
  * `extraData`'s own struct beyond the offsets read/written here is not
  * independently confirmed - kept as raw offset casts on a `u8 *sub`,
  * same convention as game/fn_8004D4B8.c.
@@ -8210,7 +8210,7 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
         newPhase = 0;
         break;
     case 9:
-        PlaySfxAtPositionB(0x14A, &actor->pos.x, lbl_8029CB0C);
+        PlaySfxAtPositionB(0x14A, &actor->pos, lbl_8029CB0C);
         newPhase = 4;
         flags |= 0x40000004;
         break;
@@ -8246,7 +8246,7 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
     case 0xA:
         SeekAnimChannel(actor, 4, 0x50C);
         flags |= 0x40000004;
-        PlaySfxAtPositionB(0x14A, &actor->pos.x, lbl_8029CB0C);
+        PlaySfxAtPositionB(0x14A, &actor->pos, lbl_8029CB0C);
         break;
     case 0x19:
         *(f32 *) (sub + 0x11C) = lbl_8029CAD4;

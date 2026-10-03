@@ -170,13 +170,13 @@ SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 m
  * Starts sound effect `fxId` on the caller-owned 3D emitter `emitter` at
  * `pos` (Y flipped into MusyX's axes), audible up to `maxDistance`.
  */
-void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, f32 *pos, s32 volume, f32 maxDistance) {
+void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 maxDistance) {
     SND_FVECTOR adjustedPos;
     SND_FVECTOR dir = g_emitterSfxDir;
 
-    adjustedPos.x = pos[0];
-    adjustedPos.y = -pos[1];
-    adjustedPos.z = pos[2];
+    adjustedPos.x = pos->x;
+    adjustedPos.y = -pos->y;
+    adjustedPos.z = pos->z;
 
     sndAddEmitter(emitter, &adjustedPos, &dir, maxDistance, g_songBankState.emitterComp, 0xF, fxId, volume, 0, NULL);
 }
@@ -190,13 +190,13 @@ void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, f32 *pos, s32 volume, f32 m
  * Y axis points the other way) through MusyX's 3D emitter system, audible
  * up to `maxDistance` (callers pass 100 or 20).
  */
-void PlaySfxAtPosition(s32 fxId, f32 *pos, s32 volume, f32 maxDistance) {
+void PlaySfxAtPosition(s32 fxId, Vec *pos, s32 volume, f32 maxDistance) {
     SND_FVECTOR adjustedPos;
     SND_FVECTOR dir = g_positionSfxDir;
 
-    adjustedPos.x = pos[0];
-    adjustedPos.y = -pos[1];
-    adjustedPos.z = pos[2];
+    adjustedPos.x = pos->x;
+    adjustedPos.y = -pos->y;
+    adjustedPos.z = pos->z;
 
     sndAddEmitter(NULL, &adjustedPos, &dir, maxDistance, g_songBankState.emitterComp, 0, fxId, volume, 0, NULL);
 }

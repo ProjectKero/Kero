@@ -6,6 +6,6 @@
 
 extern SND_FVECTOR g_emitterSfxDir;
 
-void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, f32 *pos, s32 volume, f32 maxDistance);
+void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 maxDistance);
 
 #endif

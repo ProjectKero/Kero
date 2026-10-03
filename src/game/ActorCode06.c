@@ -1385,7 +1385,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                     temp_r5_2->callbackArg = NULL;
                     actor->flags = (actor->flags & 0xFFFFFFBF);
                     temp_r6->flags = (temp_r6->flags | 0x40);
-                    PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
+                    PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
                     BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 3);
                 } else {
                     temp_f0_2 = body->pull;
@@ -1418,7 +1418,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 body->unk02 = 0U;
                 body->unk20 = 1.0f;
                 body->state = 5U;
-                PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
+                PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 5);
             }
             break;
@@ -1534,7 +1534,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 ResetWalkerForLaunch(temp_r31_6, 0, 2.0f, -0.7f);
                 body->state = 9U;
                 body->unk02 = 0U;
-                PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
+                PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xB);
             }
             temp_f3_4 = body->pull;

@@ -273,17 +273,16 @@ s32 fn_800603DC(MotionFade *fade) {
  *
  * Given `a`'s own +0x74 substruct (`tr`): calls
  * ConfigureActorSubStateEffect(tr->0x44, a, 2, 1.0f), then
- * StartFadeMotion(tr->0x44, 2, NULL), then PlaySfxAtPositionB(0xff,
- * a+0x38, 15.0f). Increments `tr`'s own +0x27 counter byte; sets
+ * StartFadeMotion(tr->0x44, 2, NULL), then plays sound 0xFF at `a`. Increments `tr`'s own +0x27 counter byte; sets
  * `tr`'s own +0x26 byte to 8 if the counter is still < 4, else 9. Real
  * caller confirmed (game/ActorEventHandlerCluster_8002DC24.c).
  */
-void fn_800603FC(s32 a) {
-    u8 *tr = *(void **) ((u8 *) a + 0x74);
+void fn_800603FC(Actor *a) {
+    u8 *tr = a->extraData;
 
-    ConfigureActorSubStateEffect(*(void **) (tr + 0x44), (void *) a, 2, 1.0f);
+    ConfigureActorSubStateEffect(*(void **) (tr + 0x44), a, 2, 1.0f);
     StartFadeMotion(*(void **) (tr + 0x44), 2, NULL);
-    PlaySfxAtPositionB(0xff, (u8 *) a + 0x38, 15.0f);
+    PlaySfxAtPositionB(0xff, &a->pos, 15.0f);
 
     tr[0x27] = tr[0x27] + 1;
 

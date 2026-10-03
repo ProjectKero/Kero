@@ -748,7 +748,7 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
 
         ((Fn62350Flags *) (sub + 0x1f))->upper |= 0x20;
 
-        PlaySfxAtPositionB(0x168, &actor->pos.x, 50.0f);
+        PlaySfxAtPositionB(0x168, &actor->pos, 50.0f);
 
         sub[0x1e] = 1;
         *(f32 *) (sub + 0x2c) = 0.0f;

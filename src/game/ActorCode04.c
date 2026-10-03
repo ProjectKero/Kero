@@ -138,7 +138,7 @@ s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
     *(u16 *) (targetExtra + 0x36) |= 1;
     *(Actor **) (targetExtra + 0x1c) = mover;
     *(u16 *) (targetExtra + 0x34) = 1;
-    PlaySfxAtPositionB(0x11c, &target->pos.x, 20.0f);
+    PlaySfxAtPositionB(0x11c, &target->pos, 20.0f);
     return 1;
 }
 
