@@ -1569,7 +1569,7 @@ game/VsSetupWizard.c:
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 
 game/sweep_data/sweep_data_8016D680.c:
-	.data       start:0x8016D680 end:0x8016E510
+	.data       start:0x8016D680 end:0x8016E1E0
 
 game/JpTitleState.c:
 	.text       start:0x80081D94 end:0x80082ECC
@@ -1706,6 +1706,10 @@ game/InitActorCode40.c:
 
 game/TickActorCode39.c:
 	.text       start:0x8008CB1C end:0x8008DD40
+	.data       start:0x8016E1E0 end:0x8016E208
+
+game/sweep_data/sweep_data_8016E208.c:
+	.data       start:0x8016E208 end:0x8016E510
 
 game/AppendToFieldArray.c:
 	.text       start:0x8008DD40 end:0x8008DD60
