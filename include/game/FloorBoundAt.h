@@ -26,7 +26,7 @@ static inline f32 FloorBoundAt(GroundProbe *probe, Vec *pos) {
         break;
     case 3:
         bound = probe->ceilY;
-        if (!((bound - pos->y) < lbl_8029CAF4)) {
+        if (!((bound - pos->y) < 0.6f)) {
             bound = probe->floorY;
         }
         break;

@@ -21,7 +21,7 @@ static inline s32 LaunchLedgeMarker(void *actor, u8 *obj, f32 range, f32 spread,
     marker->speed = CalcProjectileSpeed((spread * angle) + base, range, *(f32 *) (obj + 0x18));
     marker->anchor = *(Vec *) (obj + 0xF8);
     marker->origin = *(Vec *) ((u8 *) actor + 0x38);
-    marker->sideAccel = lbl_8029CAD4;
+    marker->sideAccel = 0.0f;
 
     if (TryCollectMotionSweep(marker)) {
         FireActorMovementEvent(actor, 0xA);

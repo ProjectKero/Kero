@@ -41,7 +41,7 @@ static inline void AlignActorToTrackSegment(Actor *actor, RenderSlotExtraData *o
         SubVec(&delta, &nodes[cursor], &nodes[cursor - 1]);
     }
 
-    if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
+    if (!(NormalizeVec3(&delta) < 1e-07f)) {
         Mtx44 rotMtx;
 
         CrossVec(&vecA, &delta, &vecB);
@@ -62,7 +62,7 @@ static inline void AlignActorToMotion(Actor *actor, RenderSlotExtraData *obj) {
     ComputeNormalizedDelta(&vecA, &vecB, &delta);
 
     SubVec(&delta, &actor->pos, &obj->unkEC);
-    if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
+    if (!(NormalizeVec3(&delta) < 1e-07f)) {
         Mtx44 rotMtx;
 
         CrossVec(&vecA, &delta, &vecB);

@@ -39,11 +39,11 @@ static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f3
         {
             Vec delta;
             SubVecXZ(&delta, node, &obj->unkEC);
-            if (NormalizeVec3(&delta) > lbl_8029CB08) {
+            if (NormalizeVec3(&delta) > 1e-07f) {
                 obj->unkF8 = delta;
             }
         }
-        SubScaleVec(&obj->velocity, node, &obj->unkEC, lbl_8029CAE4 / dt);
+        SubScaleVec(&obj->velocity, node, &obj->unkEC, 1.0f / dt);
     }
     return node;
 }

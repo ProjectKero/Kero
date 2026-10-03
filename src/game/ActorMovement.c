@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <float.h>
 #include "game/SnapToAttachPoints.h"
 #include "game/SnapActorToAttachPoints.h"
 #include "game/SetThrowKindTexture.h"
@@ -303,57 +304,17 @@
 #include "game/SetActorStateAndForward.h"
 #include "game/InvokeMarker.h"
 
-extern const f32 lbl_8029CB0C;
-extern const f32 lbl_8029CB1C;
-extern const f32 lbl_8029CB20;
-extern const f32 lbl_8029CB04;
-extern const f32 lbl_8029CAD0;
-extern const f32 lbl_8029CADC;
-extern const f32 lbl_8029CAE8;
-extern const f32 lbl_8029CAF0;
-extern const f32 lbl_8029CAF8;
-extern const f32 kProbeForwardScale;
-extern const f32 kProbeBoxScale;
-extern const f32 lbl_8029CB10;
-extern const f32 lbl_8029CB14;
-extern const f32 lbl_8029CB18;
-extern const f32 lbl_8029CB34;
-extern const f32 lbl_8029CB38;
-extern const f32 lbl_8029CB3C;
-extern const f32 lbl_8029CB40;
-extern const f32 lbl_8029CB58;
-extern const f32 lbl_8029CB5C;
-extern const f32 lbl_8029CB60;
-extern const f32 lbl_8029CB64;
-extern const f32 lbl_8029CB6C;
-extern const f32 lbl_8029CB74;
-extern const f32 lbl_8029CB78;
-extern const f32 lbl_8029CB7C;
-extern const f32 lbl_8029CB80;
-extern const f32 lbl_8029CB44;
-extern const f32 lbl_8029CB48;
-extern const f32 lbl_8029CB4C;
-extern const f32 lbl_8029CB9C;
-extern const f32 lbl_8029CBA0;
-extern const f32 lbl_8029CBA4;
-extern const f32 lbl_8029CBA8;
 
 
-extern const f32 lbl_8029CAEC;
 
 
-extern const f32 lbl_8029CAF8; /* 0.75f */
-
-extern const f32 lbl_8029CB24;
 
 
-extern const f32 lbl_8029CB28;
 
 
-extern const f32 lbl_8029CB2C;
 
 
-extern const f32 lbl_8029CB30;
+
 
 
 extern f32 g_groundMoveDamping;
@@ -362,13 +323,10 @@ extern f32 g_groundMoveDamping;
 extern s16 g_holeCompletionMarkers[]; /* per-hazard marker-callback-index table, indexed by GetCoursePlanetIndex()'s own return - real element count/shape unconfirmed */
 
 
-extern const f32 lbl_8029CAD8;
 
 
-extern const f32 lbl_8029CB68;
 
 
-extern const f32 lbl_8029CB70;
 
 
 
@@ -390,25 +348,18 @@ extern const f32 lbl_8029CB70;
 
 
 
-extern const f32 lbl_8029CB84;
 
 
-extern const f32 lbl_8029CAD4;
 
 
-extern const f32 lbl_8029CAF0;
 
 
-extern const f32 lbl_8029CAF4;
 
 
-extern const f32 lbl_8029CB08;
 
 
-extern const f32 lbl_8029CB88;
 
 
-extern const f32 lbl_8029CB8C;
 
 
 
@@ -438,17 +389,14 @@ extern const f32 lbl_8029CB8C;
 
 
 
-extern const f32 lbl_8029CB90;
 
 
 
 
-extern const f32 lbl_8029CB94;
 
 
 
 
-extern const f32 lbl_8029CB98;
 
 
 
@@ -461,19 +409,14 @@ extern const f32 lbl_8029CB98;
 extern s16 g_corridorCodeEventTables[]; /* 2-column-per-row lookup table, indexed [state*0xA + GetCoursePlanetIndex()*2] below */
 
 
-extern const f32 lbl_8029CBAC; /* pi */
 
 
-extern const f32 lbl_8029CBB0; /* 45.0f */
 
 
-extern const f32 lbl_8029CBB4; /* 180.0f */
 
 
-extern const f32 lbl_8029CBB8; /* 70 degrees, in radians */
 
 
-extern const f32 lbl_8029CBBC; /* 10 degrees, in radians */
 
 /**
  * @note Address: 0x800112CC
@@ -644,12 +587,12 @@ s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, f32 *pos, A
     probe.pos = *(Vec *) pos;
     if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &probe.pos, &best) == 0) {
         code = -1;
-        best = lbl_8029CAE0;
+        best = -FLT_MAX;
     }
     node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
-            TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0 &&
+            TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, 1.0f) != 0 &&
             best < out[1] && out[1] < obj->unkEC.y) {
             best = out[1];
             hit = node;
@@ -657,12 +600,12 @@ s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, f32 *pos, A
         }
     }
     bits = FindSurfacesAboveAndBelow(&probe);
-    if ((bits & 1) && best < probe.floorY && pos[1] - probe.floorY < lbl_8029CAE8) {
+    if ((bits & 1) && best < probe.floorY && pos[1] - probe.floorY < 0.5f) {
         best = probe.floorY;
         code = 1;
         hit = probe.floorNode;
     }
-    if ((bits & 2) && best < probe.ceilY && probe.ceilY - pos[1] < lbl_8029CAE8) {
+    if ((bits & 2) && best < probe.ceilY && probe.ceilY - pos[1] < 0.5f) {
         best = probe.ceilY;
         code = 1;
         hit = probe.ceilNode;
@@ -699,12 +642,12 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
     probe.pos = ((Actor *) actor)->pos;
     if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &probe.pos, &best) == 0) {
         code = -1;
-        best = lbl_8029CAE0;
+        best = -FLT_MAX;
     }
     node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
-            TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0 &&
+            TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, 1.0f) != 0 &&
             best < out[1] && out[1] < obj->unkEC.y) {
             best = out[1];
             hit = node;
@@ -742,10 +685,10 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
  * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
  * the starting height (or -1 when it holds nothing there), and the surface
  * hit under `actor` is recorded in g_groundHitPosition when it is within obj+0x80
- * and below lbl_8029CAEC. Steppable nodes near `actor` (code 3), then the
+ * and below 0.087155744f. Steppable nodes near `actor` (code 3), then the
  * ground probe's floor and ceiling (code 1) and platform (code 2) surfaces
  * replace it when higher and below the reach in obj+0xF0. Fails (-1) unless
- * the best height is at or above `actor`'s own and within lbl_8029CAF0 of it;
+ * the best height is at or above `actor`'s own and within 0.25f of it;
  * otherwise stores the height in `heightOut`, the node it came from in
  * `hitOut` (if not NULL) and returns the code.
  *
@@ -775,7 +718,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
     leaves = CollectLeavesInBox(root, (Vec *) ((u8 *) obj + 0xEC), &probe.pos);
     if (leaves != NULL) {
         surface = FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
-        if (surface != NULL && fabsf(dist) < obj->modelScale && surface->y < lbl_8029CAEC) {
+        if (surface != NULL && fabsf(dist) < obj->modelScale && surface->y < 0.087155744f) {
             g_groundHitPosition = surface;
             code = 5;
         }
@@ -786,12 +729,12 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
         }
     } else {
         code = -1;
-        best = lbl_8029CAE0;
+        best = -FLT_MAX;
     }
     node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
-            TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0 &&
+            TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, 1.0f) != 0 &&
             best < out[1] && out[1] < obj->unkEC.y) {
             best = out[1];
             hit = node;
@@ -813,7 +756,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
         best = probe.platformY;
         code = 2;
     }
-    if (((Actor *) actor)->pos.y <= best && lbl_8029CAF0 + ((Actor *) actor)->pos.y > best) {
+    if (((Actor *) actor)->pos.y <= best && 0.25f + ((Actor *) actor)->pos.y > best) {
         if (hitOut != NULL) {
             *hitOut = hit;
         }
@@ -841,7 +784,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
  * best-so-far updates. The whole thing funnels into a single running
  * `best` (highest Y value seen) plus `code` (the classification to
  * return), gated at the very end by whether `actor`'s own Y sits in the
- * half-open `[best, best + lbl_8029CAF0)` band - i.e. `code` is only
+ * half-open `[best, best + 0.25f)` band - i.e. `code` is only
  * actually returned when `best` is a close, slightly-above match for the
  * actor's current Y; otherwise the whole search reports "no match" (-1).
  *
@@ -852,7 +795,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
 s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
     Actor *self = actor;
     GroundProbe probe;
-    f32 best = lbl_8029CAE0;
+    f32 best = -FLT_MAX;
     s32 code = -1;
     void *candidate;
     Actor *node;
@@ -865,7 +808,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
     candidate = CollectLeavesInBox(ctx, (Vec *) ((u8 *) obj + 0xec), &self->pos);
     if (candidate != NULL) {
         void *hit = FindNearestFaceInLeaves(ctx, candidate, &self->pos, NULL);
-        if (hit != NULL && *(f32 *) ((u8 *) hit + 4) < lbl_8029CAD4) {
+        if (hit != NULL && *(f32 *) ((u8 *) hit + 4) < 0.0f) {
             code = 5;
         } else {
             /* Real 3-float buffer, not a single f32 - confirmed via this
@@ -889,7 +832,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
     for (; node != NULL; node = node->resultNext) {
         if (node->flags & ACTOR_FLAG_STEPPABLE) {
             f32 out[3];
-            if (TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0) {
+            if (TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, 1.0f) != 0) {
                 if (best < out[1]) {
                     if (hitOut != NULL) {
                         *hitOut = node;
@@ -927,7 +870,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
         }
     }
 
-    if (self->pos.y <= best && self->pos.y + lbl_8029CAF0 > best) {
+    if (self->pos.y <= best && self->pos.y + 0.25f > best) {
         return code;
     }
 
@@ -966,15 +909,15 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
     ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], span, &actor->pos);
     root = g_scene->field0x1C;
     if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0) {
-        nearest = lbl_8029CAE0;
+        nearest = -FLT_MAX;
     }
     bits = FindSurfacesAboveAndBelow(&probe);
     if (bits & 4) {
         if (probe.platformY < nearest) {
-            step = lbl_8029CAE8;
+            step = 0.5f;
             fraction = step;
             for (i = 0; i < 4; i++) {
-                step = step * lbl_8029CAE8;
+                step = step * 0.5f;
                 distance = fraction * reach + limit;
                 ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
                 if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) != 0) {
@@ -988,11 +931,11 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
                 }
             }
             found = 1;
-        } else if ((bits & 2) && probe.ceilY - probe.pos.y <= lbl_8029CAF4) {
-            step = lbl_8029CAE8;
+        } else if ((bits & 2) && probe.ceilY - probe.pos.y <= 0.6f) {
+            step = 0.5f;
             fraction = step;
             for (i = 0; i < 4; i++) {
-                step = step * lbl_8029CAE8;
+                step = step * 0.5f;
                 distance = fraction * reach + limit;
                 ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
                 if (FindSurfacesAboveAndBelow(&probe) & 2) {
@@ -1004,7 +947,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
             found = 1;
         } else {
             found = 0;
-            fraction = lbl_8029CAF8;
+            fraction = 0.75f;
             for (i = 0; i < 3; i++) {
                 distance = fraction * span;
                 ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
@@ -1013,25 +956,25 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
                     break;
                 }
                 if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0 || !(nearest < probe.platformY)) {
-                    fraction -= lbl_8029CAF0;
+                    fraction -= 0.25f;
                 } else {
                     break;
                 }
             }
             if (found) {
                 distance = span * fraction - limit;
-                if (distance <= lbl_8029CAD4) {
-                    fraction = lbl_8029CAD4;
+                if (distance <= 0.0f) {
+                    fraction = 0.0f;
                 } else {
                     fraction = distance / reach;
                 }
             }
         }
     } else {
-        step = lbl_8029CAE8;
+        step = 0.5f;
         fraction = step;
         for (i = 0; i < 4; i++) {
-            step = step * lbl_8029CAE8;
+            step = step * 0.5f;
             distance = fraction * reach + limit;
             ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
             if (FindFirstGroundHit(&probe) != 0) {
@@ -1078,7 +1021,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 
     EnsureProbeOffset(actor, extra);
     AddVec(&query.origin, &extra->probeOffset, &actor->pos);
-    grow = kProbeForwardScale * reach;
+    grow = 1.5f * reach;
     *(Vec *) query.axes[0] = actor->rot[0];
     *(Vec *) query.axes[1] = actor->rot[1];
     *(Vec *) query.axes[2] = actor->rot[2];
@@ -1087,16 +1030,16 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     query.frameMax.y = actor->extentMax.y;
     query.frameMax.z = actor->extentMax.z + grow;
     BuildNodeLocalToWorldMtx(mtx.m, actor);
-    ScaleVec(&scaledMin, &actor->extentMin, kProbeBoxScale);
-    ScaleVec(&scaledMax, &actor->extentMax, kProbeBoxScale);
+    ScaleVec(&scaledMin, &actor->extentMin, 4.0f);
+    ScaleVec(&scaledMax, &actor->extentMax, 4.0f);
     scaledMax.z = actor->extentMax.z + grow;
     BuildAabbCorners(corners, &scaledMin.x, &scaledMax.x, mtx.m);
-    query.boxMin.x = lbl_8029CB04;
-    query.boxMin.y = lbl_8029CB04;
-    query.boxMin.z = lbl_8029CB04;
-    query.boxMax.x = lbl_8029CAE0;
-    query.boxMax.y = lbl_8029CAE0;
-    query.boxMax.z = lbl_8029CAE0;
+    query.boxMin.x = 3.4028235e+38f;
+    query.boxMin.y = 3.4028235e+38f;
+    query.boxMin.z = 3.4028235e+38f;
+    query.boxMax.x = -FLT_MAX;
+    query.boxMax.y = -FLT_MAX;
+    query.boxMax.z = -FLT_MAX;
     for (i = 0; i < 8; i++) {
         if (query.boxMin.x > corners[i].x) {
             query.boxMin.x = corners[i].x;
@@ -1133,7 +1076,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
                 hit = TestSphereVsOrientedBoxNode(node, query.frameCorners);
                 break;
             case 2:
-                BuildSweepQueryToLocal(&query, lbl_8029CAD4, lbl_8029CAE4);
+                BuildSweepQueryToLocal(&query, 0.0f, 1.0f);
                 hit = TestPointWithinScaledRadiusOfAabb(node, &query.frameMin, query.toLocal);
                 break;
             }
@@ -1243,11 +1186,11 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
                 pos->z = probe.pos.z;
 
                 if (probe.node->flags & 0x800) {
-                    if (probe.ceilY - vec.y <= lbl_8029CAF8) {
+                    if (probe.ceilY - vec.y <= 0.75f) {
                         return 2;
                     }
                 } else {
-                    if (probe.ceilY - vec.y <= lbl_8029CAE8) {
+                    if (probe.ceilY - vec.y <= 0.5f) {
                         return 1;
                     }
                 }
@@ -1353,15 +1296,15 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
             {
                 f32 dot1 = DotVec(&actor->rot[2], &obj->velocity);
 
-                if (fabsf(dot1) < lbl_8029CB08) {
+                if (fabsf(dot1) < 1e-07f) {
                     FireActorMovementEvent(actor, 6);
                     return;
                 }
 
-                ScaleVec(&obj->moveVelocity, &actor->rot[2], dot1 * lbl_8029CAE8);
-                obj->moveAccel.x = lbl_8029CAD4;
-                obj->moveAccel.y = lbl_8029CAD4;
-                obj->walkRequest = lbl_8029CAD4;
+                ScaleVec(&obj->moveVelocity, &actor->rot[2], dot1 * 0.5f);
+                obj->moveAccel.x = 0.0f;
+                obj->moveAccel.y = 0.0f;
+                obj->walkRequest = 0.0f;
 
                 FireActorMovementEvent(actor, idx);
             }
@@ -1369,7 +1312,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
 sel2_no_ground:
             if (!(g_levelData->flags & 0x20)) {
-                PlaySfxAtPositionB(0x118, &actor->pos, lbl_8029CB0C);
+                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
                 g_levelData->flags |= 0x20;
             }
             FireActorMovementEvent(actor, 6);
@@ -1380,7 +1323,7 @@ sel2_unrecognized: {
                 f32 dot2 = DotVec(&actor->rot[1], &g_unitAxes[1]);
                 f32 zero;
 
-                if (dot2 > lbl_8029CB10) {
+                if (dot2 > 0.8944272f) {
                     FireActorMovementEvent(actor, 6);
                     return;
                 }
@@ -1389,10 +1332,10 @@ sel2_unrecognized: {
                     Vec proj;
                     Vec gravity;
 
-                    zero = lbl_8029CAD4;
+                    zero = 0.0f;
                     gravity.z = zero;
                     gravity.x = zero;
-                    gravity.y = lbl_8029CB14 * obj->scale;
+                    gravity.y = -9.81f * obj->scale;
                     AddProjectionVec(&obj->moveAccel, &proj, &gravity, &actor->rot[1]);
                 }
 
@@ -1439,7 +1382,7 @@ void *FindCorridorGround(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *
     f32 distance;
 
     if (tracked != NULL) {
-        if (TestVerticalProbeVsActor(tracked, actor, &pos->x, out, lbl_8029CAE4) != 0) {
+        if (TestVerticalProbeVsActor(tracked, actor, &pos->x, out, 1.0f) != 0) {
             *outNormal = actor->rot[1];
             pos->y = out[1] + obj->rootPos.z;
             return tracked;
@@ -1449,7 +1392,7 @@ void *FindCorridorGround(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *
     found = NULL;
     if (FindNearestNodeAndStoreResult(g_scene->field0x1C, pos, &best) == 0) {
         *(u16 *) ((u8 *) g_scene->field0x1C + 0x370) = 0x8000;
-        best = lbl_8029CAE0;
+        best = -FLT_MAX;
     }
     for (i = 0; i < sweep->contactCount; i++) {
         probe.node = sweep->contacts[i].node;
@@ -1477,7 +1420,7 @@ void *FindCorridorGround(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *
     } else {
         obj->markerSfx = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
     }
-    if (best > lbl_8029CAE0) {
+    if (best > -FLT_MAX) {
         pos->y = best + obj->rootPos.z;
     }
     return found;
@@ -1497,7 +1440,7 @@ void *FindCorridorGround(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *
  * If `obj->0x8` (a cached collision-node pointer) is set, runs
  * TestVerticalProbeVsActor against `pos`; on a hit, blends
  * `pos[1]` (Y) toward the probe's own found height by `weight` whenever
- * the gap exceeds `lbl_8029CAE8` in either direction, and returns 8. On
+ * the gap exceeds `0.5f` in either direction, and returns 8. On
  * a miss, it clears `obj->0x8` and falls through into the same re-search
  * block used when no cached node exists at all.
  *
@@ -1525,8 +1468,8 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
     if (node != NULL) {
         f32 out[3];
 
-        if (TestVerticalProbeVsActor(node, actor, pos, out, lbl_8029CAE4) != 0) {
-            if (lbl_8029CAE8 + pos[1] > out[1] && out[1] > pos[1] - lbl_8029CAE8) {
+        if (TestVerticalProbeVsActor(node, actor, pos, out, 1.0f) != 0) {
+            if (0.5f + pos[1] > out[1] && out[1] > pos[1] - 0.5f) {
                 pos[1] = out[1] + weight;
             }
             return 8;
@@ -1545,7 +1488,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
 
         found = FindNearestNodeAndStoreResult(g_scene->field0x1C, pos, &outDist);
         if (found == 0) {
-            outDist = lbl_8029CAE0;
+            outDist = -FLT_MAX;
         }
         if (found != 0) {
             flags = 0x10;
@@ -1558,7 +1501,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
 
         switch (code) {
         case 0:
-            if (outDist > lbl_8029CAE0) {
+            if (outDist > -FLT_MAX) {
                 outDist += weight;
             }
             break;
@@ -1589,7 +1532,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
             }
             goto doCode1;
         }
-        if (lbl_8029CAE8 + pos[1] > outDist && outDist > pos[1] - lbl_8029CAE8) {
+        if (0.5f + pos[1] > outDist && outDist > pos[1] - 0.5f) {
             pos[1] = outDist;
             return flags;
         }
@@ -1729,7 +1672,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
             SubVec(&delta2, &vecA, &delta2);
-            if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
+            if (!(NormalizeVec3(&delta2) < 1e-07f)) {
                 Vec axis;
                 f32 angle;
 
@@ -1799,7 +1742,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         MotionSweep *track = arg1->sweep;
         u16 cursor = track->pathCursor;
 
-        if (cursor >= arg1->moveVelocity.x) {
+        if (cursor >= arg1->replayPathEnd) {
             arg0->pos = *(Vec *) (obj + 0x20);
             arg1->pose = 8;
             break;
@@ -1817,7 +1760,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
             TrackSegmentDirection(arg1, &delta2);
-            if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
+            if (!(NormalizeVec3(&delta2) < 1e-07f)) {
                 Vec axis;
                 f32 angle;
 
@@ -1972,7 +1915,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
         dist = ComputeXZDistance(&delta.x);
 
-        if (dist > lbl_8029CB08) {
+        if (dist > 1e-07f) {
             AddPlayerSlotFloatDelta(0, dist);
             if ((u8) arg1->pose == 0x13) {
                 AddPlayerSlotFloatDelta(1, dist);
@@ -1994,7 +1937,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             switch (diff) {
             case 0x14: {
                 u8 state = arg1->pose;
-                if (state != 8 && state != 7 && arg0->pos.y < lbl_8029CB24) {
+                if (state != 8 && state != 7 && arg0->pos.y < 0.05f) {
                     IncrementStickyErrorCounter();
                 }
                 break;
@@ -2003,7 +1946,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             case 0x16:
             case 0x17: {
                 u8 state = arg1->pose;
-                if (state != 8 && state != 7 && arg0->pos.y < lbl_8029CB28) {
+                if (state != 8 && state != 7 && arg0->pos.y < -0.95f) {
                     IncrementStickyErrorCounter();
                 }
                 break;
@@ -2013,12 +1956,12 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             case 0x1A:
             case 0x1B:
             case 0x1C:
-                if (arg0->pos.y < lbl_8029CB2C) {
+                if (arg0->pos.y < -5.0f) {
                     nudge = 1;
                 }
                 break;
             default:
-                if (arg0->pos.y < *(f32 *) ((u8 *) g_scene->field0x1C + 0x24) - lbl_8029CB30) {
+                if (arg0->pos.y < *(f32 *) ((u8 *) g_scene->field0x1C + 0x24) - 5.0f) {
                     nudge = 1;
                 }
                 break;
@@ -2061,7 +2004,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  * On entry, if `obj->0x0` bit 0x800 is set, clears bits 0x4810 and
  * fires StartSceneViewFollow(g_scene->0xC, self, 0). Ticks the anim clock
  * (AdvanceAnimTimerAndEvaluate), then scales `obj->0x2C...` (a velocity-shaped vec3) by
- * `lbl_8029CAD0 * dt` into a scratch (`velAccum`, NOT written back to
+ * `2.0f * dt` into a scratch (`velAccum`, NOT written back to
  * `obj->0x2C` yet). If bit 0x2000 isn't set, computes the midpoint of
  * the current track node into `obj->0x104...` and rotates it to world
  * space. Pushes a sphere moving by `velAccum` from `posAccum =
@@ -2069,7 +2012,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  * (PushSphereOutOfOctree, radius `obj->0x108`, then `obj->0x80`), each
  * hit adding the push to `velAccum` and subtracting the radius from its Y. Recomputes
  * `posAccum = self->0x38... + velAccum`, then updates
- * `obj->0x2C... += velAccum * ((lbl_8029CAD0*dt) / obj->0x18)` (against
+ * `obj->0x2C... += velAccum * ((2.0f*dt) / obj->0x18)` (against
  * `obj->0x2C`'s own ORIGINAL, still-unscaled value) - and if `obj->0x0`
  * bit 0x100 is set (left over from a prior frame's reflection below),
  * damps it by `g_groundMoveDamping`.
@@ -2083,10 +2026,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  * position, computes a plane-intersection duration from the node's own
  * plane equation, and (if it beats `self->0x3C`) adopts the node as
  * `self`'s new ground normal (`self->0x50...`) and dots
- * `{0,lbl_8029CB14*obj->0x18,0}` against the normal; a dot whose
- * magnitude clears `lbl_8029CB08` projects a purely-vertical
+ * `{0,-9.81f*obj->0x18,0}` against the normal; a dot whose
+ * magnitude clears `1e-07f` projects a purely-vertical
  * reference vector onto the ground plane into `obj->0x6C.../0x74`,
- * scaling `obj->0x70` by `lbl_8029CAE8` if still positive, and sets
+ * scaling `obj->0x70` by `0.5f` if still positive, and sets
  * `obj->0x0` bit 0x100. If `obj->0x114`'s high byte reads 0x400 (no
  * ground found) and the leftover velocity is tiny (or the terminal
  * value 0x7F), or bit 0x100 was set and the accumulated slide distance
@@ -2127,7 +2070,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
-    scale = lbl_8029CAD0 * farg0;
+    scale = 2.0f * farg0;
 
     ScaleVec(&velAccum, &arg1->moveVelocity, scale);
 
@@ -2157,9 +2100,9 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, g_groundMoveDamping);
         }
 
-        push.x = lbl_8029CAD4;
-        push.y = lbl_8029CAD4;
-        push.z = lbl_8029CAD4;
+        push.x = 0.0f;
+        push.y = 0.0f;
+        push.z = 0.0f;
 
         {
             u8 *pool = (u8 *) g_scene->field0x2C[0];
@@ -2168,7 +2111,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             if (pool != NULL && *(u32 *) (pool + 8) != 0) {
                 Vec box[2];
 
-                GetActorWorldBounds(arg0, box, lbl_8029CAE4);
+                GetActorWorldBounds(arg0, box, 1.0f);
 
                 face = QueryCollisionTreeRange(*(void **) (pool + 8), &box[0].x, &box[1].x, 0);
 
@@ -2190,9 +2133,9 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             u8 *hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, &posAccum);
 
             arg1->flags &= ~0x100;
-            arg1->moveAccel.x = lbl_8029CAD4;
-            arg1->moveAccel.y = lbl_8029CAD4;
-            arg1->walkRequest = lbl_8029CAD4;
+            arg1->moveAccel.x = 0.0f;
+            arg1->moveAccel.y = 0.0f;
+            arg1->walkRequest = 0.0f;
 
             if (hit != NULL) {
                 arg0->pos = posAccum;
@@ -2219,24 +2162,24 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                     CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
                     NormalizeVec3(&arg0->rot[2]);
 
-                    k.x = lbl_8029CAD4;
-                    k.y = lbl_8029CB14 * arg1->scale;
-                    k.z = lbl_8029CAD4;
+                    k.x = 0.0f;
+                    k.y = -9.81f * arg1->scale;
+                    k.z = 0.0f;
 
                     dot = DotVec(&k, &arg0->rot[1]);
 
-                    if (fabsf(dot) > lbl_8029CB08) {
+                    if (fabsf(dot) > 1e-07f) {
                         RejectVec(&arg1->moveAccel, &proj, &k, &arg0->rot[1]);
 
-                        if (arg1->moveAccel.y > lbl_8029CAD4) {
-                            arg1->moveAccel.y *= lbl_8029CAE8;
+                        if (arg1->moveAccel.y > 0.0f) {
+                            arg1->moveAccel.y *= 0.5f;
                         }
                         arg1->flags |= 0x100;
                     }
                 } else {
-                    arg1->moveAccel.x = lbl_8029CAD4;
-                    arg1->moveAccel.y = lbl_8029CB14 * arg1->scale;
-                    arg1->walkRequest = lbl_8029CAD4;
+                    arg1->moveAccel.x = 0.0f;
+                    arg1->moveAccel.y = -9.81f * arg1->scale;
+                    arg1->walkRequest = 0.0f;
                 }
 
                 AddVecInPlace(&arg1->moveAccel, &push);
@@ -2246,8 +2189,8 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                     Vec dir;
 
                     SubVecXZ(&dir, &arg0->pos, &arg1->unkEC);
-                    if (NormalizeVec3(&dir) > lbl_8029CB08) {
-                        if (DotVec(&dir, &arg0->rot[2]) < lbl_8029CAD4 && arg1->rootDelta.y < lbl_8029CAD4) {
+                    if (NormalizeVec3(&dir) > 1e-07f) {
+                        if (DotVec(&dir, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                             arg1->unkF8.x = -dir.x;
                             arg1->unkF8.y = -dir.y;
                             arg1->unkF8.z = -dir.z;
@@ -2264,26 +2207,26 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         arg1->velocity = arg1->moveVelocity;
 
         if (arg1->flags & 0x100) {
-            f32 dist3D = ComputeDistance3D(&arg1->moveVelocity.x) / lbl_8029CB34;
-            if (dist3D > lbl_8029CAE4) {
-                dist3D = lbl_8029CAE4;
+            f32 dist3D = ComputeDistance3D(&arg1->moveVelocity.x) / 6.0f;
+            if (dist3D > 1.0f) {
+                dist3D = 1.0f;
             }
             /* Retail tests the absolute value of the 0.0 constant here (f25 is loaded from
-             * lbl_8029CAD4), so this jitter never fires. */
-            if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
+             * 0.0f), so this jitter never fires. */
+            if (fabsf(0.0f) > 1e-07f) {
                 Mtx44 mtx;
-                RotYToMtx44(mtx, lbl_8029CAD0 * (MTRandomFloat() - lbl_8029CAE8));
+                RotYToMtx44(mtx, 2.0f * (MTRandomFloat() - 0.5f));
                 RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
             }
             {
                 MotionSweep *marker = arg1->sweep;
                 f32 dur = MTRandomFloat();
 
-                marker->angle = lbl_8029CB38;
-                marker->speed = CalcProjectileSpeed((lbl_8029CAD0 * dist3D * dur) + lbl_8029CAE4, lbl_8029CB38, arg1->scale);
+                marker->angle = -1.0471976f;
+                marker->speed = CalcProjectileSpeed((2.0f * dist3D * dur) + 1.0f, -1.0471976f, arg1->scale);
                 marker->anchor = arg1->unkF8;
                 marker->origin = arg0->pos;
-                marker->sideAccel = lbl_8029CAD4;
+                marker->sideAccel = 0.0f;
 
                 if (TryCollectMotionSweep(marker)) {
                     FireActorMovementEvent(arg0, 0xA);
@@ -2293,8 +2236,8 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             }
         } else if ((arg1->markerSfx & 0xff00) == 0x400) {
             f32 speedSq = arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.z * arg1->moveVelocity.z;
-            if (((speedSq < lbl_8029CB08) &&
-                 (arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.y * arg1->moveVelocity.y < lbl_8029CB3C)) ||
+            if (((speedSq < 1e-07f) &&
+                 (arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.y * arg1->moveVelocity.y < 0.01f)) ||
                 ((s8) (u8) arg1->markerSfx == 0x7F)) {
                 AbandonGroundMovement(arg0, arg1);
             }
@@ -2338,16 +2281,16 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 
     AdvanceAnimTimerAndEvaluate(arg0, dt);
 
-    step = lbl_8029CAD0 * dt;
+    step = 2.0f * dt;
     ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
     ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
-    damp = lbl_8029CB40 * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * lbl_8029CB44) + lbl_8029CB1C;
+    damp = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
     ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, damp);
 
     found = FindNearestNodeAndCacheResult(g_scene->field0x1C, &pos);
-    arg1->moveAccel.x = lbl_8029CAD4;
-    arg1->moveAccel.y = lbl_8029CAD4;
-    arg1->walkRequest = lbl_8029CAD4;
+    arg1->moveAccel.x = 0.0f;
+    arg1->moveAccel.y = 0.0f;
+    arg1->walkRequest = 0.0f;
 
     plane = found;
     if (plane != NULL) {
@@ -2369,7 +2312,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             if (FindFirstGroundHit(&probe) & 2) {
                 arg0->pos = pos;
                 SubVecXZ(&pos, &arg0->pos, &arg1->unkEC);
-                if (NormalizeVec3(&pos) >= lbl_8029CB08) {
+                if (NormalizeVec3(&pos) >= 1e-07f) {
                     arg0->basisRow2 = pos;
                     arg0->basisRow1 = g_unitAxes[1];
                     CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
@@ -2388,9 +2331,9 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         CrossVec(&arg0->rot[1], &arg0->rot[0], &arg0->rot[2]);
         NormalizeVec3(&arg0->rot[2]);
 
-        pos.z = lbl_8029CAD4;
-        pos.x = lbl_8029CAD4;
-        pos.y = lbl_8029CB14;
+        pos.z = 0.0f;
+        pos.x = 0.0f;
+        pos.y = -9.81f;
         {
             /* Dead scratch - retail stores the projection but never reads it back. */
             Vec proj;
@@ -2399,8 +2342,8 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         }
 
         SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
-        if (NormalizeVec3(&delta) > lbl_8029CB08) {
-            if (DotVec(&delta, &arg0->rot[2]) < lbl_8029CAD4 && arg1->rootDelta.y < lbl_8029CAD4) {
+        if (NormalizeVec3(&delta) > 1e-07f) {
+            if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                 arg1->unkF8.x = -delta.x;
                 arg1->unkF8.y = -delta.y;
                 arg1->unkF8.z = -delta.z;
@@ -2418,15 +2361,15 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         Mtx44 mtx;
 
         /* Retail tests the absolute value of a constant here, so this jitter never fires. */
-        if (fabsf(lbl_8029CB48) > lbl_8029CB08) {
-            RotYToMtx44(mtx, lbl_8029CB48 * (MTRandomFloat() - lbl_8029CAE8));
+        if (fabsf(0.5235988f) > 1e-07f) {
+            RotYToMtx44(mtx, 0.5235988f * (MTRandomFloat() - 0.5f));
             RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
         }
-        if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE4)) {
+        if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 1.0f)) {
             AbandonGroundMovement(arg0, arg1);
         }
     } else {
-        if ((DotVec(&arg1->moveAccel, &arg1->moveAccel) < lbl_8029CB08 && DotVec(&arg1->moveVelocity, &arg1->moveVelocity) < lbl_8029CB4C)
+        if ((DotVec(&arg1->moveAccel, &arg1->moveAccel) < 1e-07f && DotVec(&arg1->moveVelocity, &arg1->moveVelocity) < 0.001f)
             || (s8) (u8) arg1->markerSfx == 0x7F) {
             AbandonGroundMovement(arg0, arg1);
         }
@@ -2470,17 +2413,17 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 
     AdvanceAnimTimerAndEvaluate(arg0, dt);
 
-    step = lbl_8029CAD0 * dt;
+    step = 2.0f * dt;
     ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
     step = step / arg1->scale;
     ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
-    damp = lbl_8029CB40 * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * lbl_8029CB44) + lbl_8029CB1C;
+    damp = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
     ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, damp);
 
     found = FindNearestNodeAndCacheResult(g_scene->field0x1C, &pos);
-    arg1->moveAccel.x = lbl_8029CAD4;
-    arg1->moveAccel.y = lbl_8029CAD4;
-    arg1->walkRequest = lbl_8029CAD4;
+    arg1->moveAccel.x = 0.0f;
+    arg1->moveAccel.y = 0.0f;
+    arg1->walkRequest = 0.0f;
 
     plane = found;
     if (plane != NULL) {
@@ -2502,7 +2445,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
             if (FindFirstGroundHit(&probe) & 2) {
                 arg0->pos = pos;
                 SubVecXZ(&pos, &arg0->pos, &arg1->unkEC);
-                if (NormalizeVec3(&pos) >= lbl_8029CB08) {
+                if (NormalizeVec3(&pos) >= 1e-07f) {
                     arg0->basisRow2 = pos;
                     arg0->basisRow1 = g_unitAxes[1];
                     CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
@@ -2521,19 +2464,19 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
         CrossVec(&arg0->rot[1], &arg0->rot[0], &arg0->rot[2]);
         NormalizeVec3(&arg0->rot[2]);
 
-        if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= lbl_8029CB10) {
+        if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
             /* Dead scratch - retail stores the projection but never reads it back. */
             Vec proj;
 
-            pos.z = lbl_8029CAD4;
-            pos.x = lbl_8029CAD4;
-            pos.y = lbl_8029CB14 * arg1->scale;
+            pos.z = 0.0f;
+            pos.x = 0.0f;
+            pos.y = -9.81f * arg1->scale;
             RejectVec(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
         }
 
         SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
-        if (NormalizeVec3(&delta) > lbl_8029CB08) {
-            if (DotVec(&delta, &arg0->rot[2]) < lbl_8029CAD4 && arg1->rootDelta.y < lbl_8029CAD4) {
+        if (NormalizeVec3(&delta) > 1e-07f) {
+            if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                 arg1->unkF8.x = -delta.x;
                 arg1->unkF8.y = -delta.y;
                 arg1->unkF8.z = -delta.z;
@@ -2553,28 +2496,28 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
         Mtx44 mtx;
 
         /* Retail tests the absolute value of a constant here, so this jitter never fires. */
-        if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
-            RotYToMtx44(mtx, lbl_8029CAD4 * (MTRandomFloat() - lbl_8029CAE8));
+        if (fabsf(0.0f) > 1e-07f) {
+            RotYToMtx44(mtx, 0.0f * (MTRandomFloat() - 0.5f));
             RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
         }
-        if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE4)) {
+        if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 1.0f)) {
             AbandonGroundMovement(arg0, arg1);
         }
     } else if (kind == 0x1D && surface != 0x700) {
         if (surface == 0x400) {
             FireActorMovementEvent(arg0, 0x1C);
         } else {
-            f32 speed = ComputeDistance3D(&arg1->moveVelocity.x) / lbl_8029CB34;
+            f32 speed = ComputeDistance3D(&arg1->moveVelocity.x) / 6.0f;
             Mtx44 mtx;
 
-            if (speed > lbl_8029CAE4) {
-                speed = lbl_8029CAE4;
+            if (speed > 1.0f) {
+                speed = 1.0f;
             }
-            if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
-                RotYToMtx44(mtx, lbl_8029CAD4 * (MTRandomFloat() - lbl_8029CAE8));
+            if (fabsf(0.0f) > 1e-07f) {
+                RotYToMtx44(mtx, 0.0f * (MTRandomFloat() - 0.5f));
                 RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
             }
-            if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAD0 * speed, lbl_8029CAE4)) {
+            if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 2.0f * speed, 1.0f)) {
                 AbandonGroundMovement(arg0, arg1);
             }
         }
@@ -2582,7 +2525,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
         f32 accelSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
         f32 speedSq = DotVec(&arg1->moveVelocity, &arg1->moveVelocity);
 
-        if ((accelSq < lbl_8029CB08 && speedSq < lbl_8029CB3C) || (s8) (u8) arg1->markerSfx == 0x7F) {
+        if ((accelSq < 1e-07f && speedSq < 0.01f) || (s8) (u8) arg1->markerSfx == 0x7F) {
             AbandonGroundMovement(arg0, arg1);
         }
     }
@@ -2654,12 +2597,12 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 
     if (obj->flags & RENDER_SLOT_POSE_SET) {
         obj->flags &= ~RENDER_SLOT_POSE_SET;
-        obj->stateTime = lbl_8029CAD4;
+        obj->stateTime = 0.0f;
     }
     AdvanceAnimTimerAndEvaluate(actor, dt);
-    total.x = lbl_8029CAD4;
-    total.y = lbl_8029CAD4;
-    total.z = lbl_8029CAD4;
+    total.x = 0.0f;
+    total.y = 0.0f;
+    total.z = 0.0f;
     if (ground != NULL) {
         ActorPairEffectExtraData *link;
 
@@ -2679,7 +2622,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                         RotatePoint(&total, &velocity, mtx.m);
                         RotatePoint(&probe.normal, &probe.normal, mtx.m);
                         cosine = DotVec(&actor->rot[1], &probe.normal);
-                        if (cosine < lbl_8029CB58) {
+                        if (cosine < 0.99939084f) {
                             CrossVec(&actor->rot[1], &probe.normal, &axis);
                             NormalizeVec3(&axis);
                             AxisAngleToMtx44(turn.m, &axis, GetReflectionAngle(cosine));
@@ -2702,11 +2645,11 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                 break;
             }
         }
-        if (SampleScrollSurface(actor, obj, lbl_8029CB40, &velocity)) {
+        if (SampleScrollSurface(actor, obj, 0.1f, &velocity)) {
             count++;
             AddVecInPlace(&total, &velocity);
         }
-        if (SampleScrollSurface(actor, obj, lbl_8029CB5C, &velocity)) {
+        if (SampleScrollSurface(actor, obj, -0.1f, &velocity)) {
             count++;
             AddVecInPlace(&total, &velocity);
         }
@@ -2714,15 +2657,15 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
             ScaleAddVec(&actor->pos, &total, dt / (f32) count, &actor->pos);
             NormalizeVec3(&total);
             cosine = DotVec(&actor->rot[2], &total);
-            if (cosine < lbl_8029CB58) {
+            if (cosine < 0.99939084f) {
                 CrossVec(&actor->rot[2], &total, &axis);
                 NormalizeVec3(&axis);
                 AxisAngleToMtx44(turn.m, &axis, GetReflectionAngle(cosine));
                 TransformAndNormalizeVectors(turn.m, actor->rot, actor->rot, 3);
             }
             SubVecXZ(&dir, &actor->pos, &obj->unkEC);
-            if (NormalizeVec3(&dir) > lbl_8029CB08) {
-                if (DotVec(&dir, &actor->rot[2]) < lbl_8029CAD4 && obj->rootDelta.y < lbl_8029CAD4) {
+            if (NormalizeVec3(&dir) > 1e-07f) {
+                if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
                     obj->unkF8.x = -dir.x;
                     obj->unkF8.y = -dir.y;
                     obj->unkF8.z = -dir.z;
@@ -2734,10 +2677,10 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
             if (obj->sfxEmitter == NULL) {
                 switch (GetCoursePlanetIndex()) {
                 case 2:
-                    obj->sfxEmitter = SpawnSfxEmitterActor(0x10A, actor, lbl_8029CB60);
+                    obj->sfxEmitter = SpawnSfxEmitterActor(0x10A, actor, 120.0f);
                     break;
                 case 3:
-                    obj->sfxEmitter = SpawnSfxEmitterActor(0xEE, actor, lbl_8029CB60);
+                    obj->sfxEmitter = SpawnSfxEmitterActor(0xEE, actor, 120.0f);
                     break;
                 }
             }
@@ -2745,21 +2688,21 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         }
     }
     obj->groundNode = NULL;
-    if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
+    if (fabsf(0.0f) > 1e-07f) {
         AlignedMtx44 yaw;
 
-        RotYToMtx44(yaw.m, lbl_8029CAD4 * (MTRandomFloat() - lbl_8029CAE8));
+        RotYToMtx44(yaw.m, 0.0f * (MTRandomFloat() - 0.5f));
         RotatePoint(&obj->unkF8, &obj->unkF8, yaw.m);
     }
     {
         f32 pace = MTRandomFloat();
         MotionSweep *sweep = obj->sweep;
 
-        sweep->angle = lbl_8029CB38;
-        sweep->speed = CalcProjectileSpeed(lbl_8029CAE4 * pace + lbl_8029CAD0, lbl_8029CB38, obj->scale);
+        sweep->angle = -1.0471976f;
+        sweep->speed = CalcProjectileSpeed(1.0f * pace + 2.0f, -1.0471976f, obj->scale);
         sweep->anchor = obj->unkF8;
         sweep->origin = actor->pos;
-        sweep->sideAccel = lbl_8029CAD4;
+        sweep->sideAccel = 0.0f;
         if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
             CollectSweepHits(sweep);
             launched = 1;
@@ -2813,7 +2756,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
             s32 idx = track->pathCursor;
             u8 *node = trackDesc->data + idx * 0xC;
             s32 bestIdx = -1;
-            f32 bestDist = lbl_8029CAE0;
+            f32 bestDist = -FLT_MAX;
             f32 y = arg0->pos.y;
             f32 bound;
             s32 modeFlags;
@@ -2821,7 +2764,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
 
             arg1->flags &= ~0x800;
 
-            while ((bound = *(f32 *) (node + 4) - y) < lbl_8029CAD4) {
+            while ((bound = *(f32 *) (node + 4) - y) < 0.0f) {
                 if (bound >= bestDist) {
                     bestIdx = idx;
                     bestDist = bound;
@@ -2846,7 +2789,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
                     sfx = 0x147;
                 }
             }
-            PlaySfxAtPositionB(sfx, &arg0->pos, lbl_8029CB0C);
+            PlaySfxAtPositionB(sfx, &arg0->pos, 100.0f);
         }
 
         {
@@ -2870,7 +2813,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
             u16 count = track->pathCount;
             u8 *cand = track->path->data;
             s32 idx;
-            f32 best = lbl_8029CB04;
+            f32 best = 3.4028235e+38f;
 
             for (idx = cursor; idx < count; idx++) {
                 f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
@@ -2939,13 +2882,13 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
  *     confirm it's `s8`, matching the surrounding actor struct's other
  *     narrow-field conventions.
  *  2) The `other == NULL` "no impact partner" fallback wrongly zeroed
- *     `delta`; ground truth shows a real blend (`obj->0x60 * lbl_8029CAD0
+ *     `delta`; ground truth shows a real blend (`obj->0x60 * 2.0f
  *     + self->0x38`, via ScaleAddVec)
  *     - and the `other != NULL` branch was ALSO missing a 2nd pass of
  *     the exact same blend applied to `ComputeNormalizedXZDelta`'s own
- *     result (`delta = delta * lbl_8029CAD0 + self->0x38` again, not a
+ *     result (`delta = delta * 2.0f + self->0x38` again, not a
  *     one-shot normalize). `SetVec3`'s 3rd argument was also
- *     missing a `lbl_8029CADC +` bias on `delta.y`.
+ *     missing a `0.8f +` bias on `delta.y`.
  *  3) The `g_levelData->0 == 3` "final hole" branch (`arg0->0x80000000`)
  *     had an entirely unimplemented block - ground truth disasm shows a
  *     real straight-line 0x30-byte (Mtx44-sized) word copy from
@@ -2967,12 +2910,12 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
     if (arg1->flags & 0x800) {
         arg1->flags &= ~0x481A;
-        arg1->moveAccel.x = lbl_8029CAD4;
-        arg1->moveAccel.y = lbl_8029CB14 * arg1->scale;
-        arg1->walkRequest = lbl_8029CAD4;
-        arg1->moveVelocity.x = lbl_8029CAD4;
-        arg1->moveVelocity.y = lbl_8029CAD4;
-        arg1->moveVelocity.z = lbl_8029CAD4;
+        arg1->moveAccel.x = 0.0f;
+        arg1->moveAccel.y = -9.81f * arg1->scale;
+        arg1->walkRequest = 0.0f;
+        arg1->moveVelocity.x = 0.0f;
+        arg1->moveVelocity.y = 0.0f;
+        arg1->moveVelocity.z = 0.0f;
 
         if (*(s8 *) g_levelData == 3) {
             u8 *other = *(u8 **) (obj + 4);
@@ -2980,10 +2923,10 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             SceneView *fx;
 
             if (other == NULL) {
-                ScaleAddVec(&delta, &arg1->unk60, lbl_8029CAD0, &arg0->pos);
+                ScaleAddVec(&delta, &arg1->unk60, 2.0f, &arg0->pos);
             } else {
                 ComputeNormalizedXZDelta(&delta, (Vec *) (other + 0x38), &arg0->pos);
-                ScaleAddVec(&delta, &delta, lbl_8029CAD0, &arg0->pos);
+                ScaleAddVec(&delta, &delta, 2.0f, &arg0->pos);
             }
 
             {
@@ -2999,8 +2942,8 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
              * is a real 2nd `srcVec` pointer argument that was missing
              * entirely - matches SetupVec3AddPairedSingle's real 5-arg header, used
              * identically at every OTHER call site in the project. */
-            SetupVec3AddPairedSingle(fx, arg0, lbl_8029CAD4, lbl_8029CAD8, lbl_8029CAD4);
-            SetVec3(&fx->camera.eye, delta.x, lbl_8029CADC + delta.y, delta.z);
+            SetupVec3AddPairedSingle(fx, arg0, 0.0f, 0.4f, 0.0f);
+            SetVec3(&fx->camera.eye, delta.x, 0.8f + delta.y, delta.z);
             SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, &arg0->pos, &g_unitAxes[1]);
             fx->status = 4;
         }
@@ -3063,7 +3006,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 f32 planeY;
                 Vec *plane = FindNearestFaceInLeaves(tree, list, pos0, &planeY);
 
-                if (plane != NULL && planeY < lbl_8029CAD4) {
+                if (plane != NULL && planeY < 0.0f) {
                     ScaleAddVec((Vec *) pos0, plane, -planeY, (Vec *) pos0);
                 }
             }
@@ -3090,7 +3033,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             {
                 s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                 if (idx >= 0) {
-                    InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
+                    InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
                 }
             }
 
@@ -3212,7 +3155,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     {
                         s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
+                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
                         }
                     }
                     g_levelData->flags &= ~0x4000000;
@@ -3277,27 +3220,27 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 {
                     Vec *tangent = &arg0->rot[2];
 
-                    if (fabsf(arg0->basisRow2.y) > lbl_8029CB70) {
+                    if (fabsf(arg0->basisRow2.y) > 0.9396926f) {
                         tangent = &arg0->rot[1];
                     }
                     dot = DotVec(&arg1->unkF8, tangent);
                 }
-                if (dot < lbl_8029CAD4) {
+                if (dot < 0.0f) {
                     nudge.x = arg1->unkF8.x;
-                    nudge.y = lbl_8029CAD4;
+                    nudge.y = 0.0f;
                     nudge.z = arg1->unkF8.z;
                 } else {
                     nudge.x = -arg1->unkF8.x;
-                    nudge.y = lbl_8029CAD4;
+                    nudge.y = 0.0f;
                     nudge.z = -arg1->unkF8.z;
                 }
 
                 marker = arg1->sweep;
-                marker->angle = lbl_8029CAD4;
-                marker->sideAccel = lbl_8029CAD4;
+                marker->angle = 0.0f;
+                marker->sideAccel = 0.0f;
                 NormalizeVec3Into(&marker->anchor, &nudge);
                 marker->origin = arg0->pos;
-                marker->speed = lbl_8029CAE4;
+                marker->speed = 1.0f;
                 arg1->unkF8 = marker->anchor;
                 arg1->unkEC = arg0->pos;
 
@@ -3337,7 +3280,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 {
                     Vec delta;
                     SubVec(&delta, (Vec *) node, &arg0->pos);
-                    if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                    if (NormalizeVec3(&delta) > 1e-07f) {
                         arg1->unkF8.x = delta.x;
                         arg1->unkF8.y = delta.y;
                         arg1->unkF8.z = delta.z;
@@ -3476,7 +3419,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
         s32 kind = FindGroundHeight(arg0, arg1, &hitOut);
         switch (kind) {
         case 0:
-            if (*(f32 *) ((u8 *) g_scene->field0x1C + 0x364) >= lbl_8029CB74) {
+            if (*(f32 *) ((u8 *) g_scene->field0x1C + 0x364) >= 0.25881904f) {
                 arg1->flags |= 2;
                 return;
             }
@@ -3558,7 +3501,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
         Vec delta;
 
         SubVecXZ(&delta, &actor->pos, &obj->unkEC);
-        if (NormalizeVec3(&delta) >= lbl_8029CB08) {
+        if (NormalizeVec3(&delta) >= 1e-07f) {
             actor->rot[2] = delta;
             actor->rot[1] = g_unitAxes[1];
             CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
@@ -3604,7 +3547,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                 PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
                 PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                StartSparkleBurst(&actor->pos, actor, g_levelData, lbl_8029CB78);
+                StartSparkleBurst(&actor->pos, actor, g_levelData, 9999.9f);
 
                 {
                     Vec aim;
@@ -3612,7 +3555,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                         obj->unkF8 = aim;
                     } else {
                         Mtx44 mtx;
-                        RotYToMtx44(mtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
+                        RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
                         RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
                     }
                 }
@@ -3631,7 +3574,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                         break;
                     case 3:
                         bound = probe2.ceilY;
-                        if (!((bound - actor->pos.y) < lbl_8029CAF4)) {
+                        if (!((bound - actor->pos.y) < 0.6f)) {
                             bound = probe2.floorY;
                         }
                         break;
@@ -3645,13 +3588,13 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                     actor->pos.y = bound;
                 }
 
-                dur = CalcProjectileSpeed(lbl_8029CAD0 + MTRandomFloat(), lbl_8029CB38, obj->scale);
+                dur = CalcProjectileSpeed(2.0f + MTRandomFloat(), -1.0471976f, obj->scale);
                 marker = obj->sweep;
-                marker->angle = lbl_8029CB38;
+                marker->angle = -1.0471976f;
                 marker->speed = dur;
                 marker->anchor = obj->unkF8;
                 marker->origin = actor->pos;
-                marker->sideAccel = lbl_8029CAD4;
+                marker->sideAccel = 0.0f;
 
                 if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
                     CollectSweepHits(marker);
@@ -3665,7 +3608,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                         u8 *slot = (u8 *) g_levelData + g_levelData->activePlayer * 0xa0;
                         s8 rumbleIdx = *(s8 *) (slot + 0x91);
                         if (rumbleIdx >= 0) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+                            InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, 7650.0f, 970.0f, 255.0f, 0.0f);
                         }
                     }
                 }
@@ -3803,17 +3746,17 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
                 EnsureProbeOffset(arg0, arg1);
                 AddVec(&point, &arg1->probeOffset, (Vec *) candidate);
 
-                if (TestVerticalProbeVsActor(found, arg0, &point.x, &out.x, lbl_8029CAE4) != 0) {
+                if (TestVerticalProbeVsActor(found, arg0, &point.x, &out.x, 1.0f) != 0) {
                     f32 dot;
 
                     arg1->supportNode = (Actor *) found;
                     arg1->contact = NULL;
                     dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-                    if (dot > lbl_8029CB1C) {
+                    if (dot > 0.9f) {
                         arg0->basisRow2.x = -arg0->basisRow1.x;
                         arg0->basisRow2.y = -arg0->basisRow1.y;
                         arg0->basisRow2.z = -arg0->basisRow1.z;
-                    } else if (dot < lbl_8029CB20) {
+                    } else if (dot < -0.9f) {
                         arg0->basisRow2 = arg0->basisRow1;
                     }
                     arg0->basisRow1 = g_unitAxes[1];
@@ -3907,7 +3850,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
             u8 *owner;
 
             slot->preset.unk27 = slot->field70;
-            PlaySfxAtPositionB(0x131 + ((u32) slot->field70 > 3U), &arg0->pos, lbl_8029CB0C);
+            PlaySfxAtPositionB(0x131 + ((u32) slot->field70 > 3U), &arg0->pos, 100.0f);
             owner = *(u8 **) (obj + 0x118);
             if (owner != NULL) {
                 ApplyMovementTextureFrame(obj, owner);
@@ -3921,11 +3864,11 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
         RenderSlotExtraData *record = arg0->extraData;
         MotionSweep *marker = record->sweep;
 
-        marker->angle = lbl_8029CAD4;
-        marker->sideAccel = lbl_8029CAD4;
+        marker->angle = 0.0f;
+        marker->sideAccel = 0.0f;
         NormalizeVec3Into(&marker->anchor, &arg0->rot[2]);
         marker->origin = arg0->pos;
-        marker->speed = lbl_8029CAD4;
+        marker->speed = 0.0f;
         record->unkF8 = marker->anchor;
         record->poseRepeats = 0;
         record->unk45 = record->preset->unk25 + ((MTRandomSmall() & 1) - 1);
@@ -3939,7 +3882,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
     }
 
     arg1->unk10 = arg1->unk10 + farg0;
-    if (arg1->unk10 >= lbl_8029CAE4) {
+    if (arg1->unk10 >= 1.0f) {
         FireActorMovementEvent(arg0, 4);
     }
 }
@@ -4049,7 +3992,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             arg1->unk47 -= 1;
 
             MidpointVec(&mid, (Vec *) p2, (Vec *) (p2 + 0x10));
-            mid.z = (mid.z + *(f32 *) (p2 + 0x18)) * lbl_8029CAE8;
+            mid.z = (mid.z + *(f32 *) (p2 + 0x18)) * 0.5f;
 
             {
                 Mtx44 mtx;
@@ -4068,7 +4011,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                 break;
             case 3:
                 bound = probe.ceilY;
-                if (!((bound - mid.y) < lbl_8029CAF4)) {
+                if (!((bound - mid.y) < 0.6f)) {
                     bound = probe.floorY;
                 }
                 break;
@@ -4090,17 +4033,17 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
             {
                 u8 courseState = g_levelData->courseIndex;
-                dur = (courseState == 0x11 || courseState == 0x12) ? lbl_8029CB38 : lbl_8029CB84;
+                dur = (courseState == 0x11 || courseState == 0x12) ? -1.0471976f : -0.7853982f;
             }
 
             {
                 MotionSweep *marker = arg1->sweep;
 
                 marker->angle = dur;
-                marker->speed = CalcProjectileSpeed(kProbeForwardScale * g_frogKindMovementParams[arg1->modelKind].unk04, dur, arg1->scale);
+                marker->speed = CalcProjectileSpeed(1.5f * g_frogKindMovementParams[arg1->modelKind].unk04, dur, arg1->scale);
                 marker->anchor = arg1->unkF8;
                 marker->origin = arg0->pos;
-                marker->sideAccel = lbl_8029CAD4;
+                marker->sideAccel = 0.0f;
 
                 if (!TryCollectMotionSweep(marker)) {
                     SwitchAnimChannel(arg0, 4);
@@ -4124,7 +4067,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                             ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
                             TrackSegmentDirection(arg1, &delta2);
-                            if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
+                            if (!(NormalizeVec3(&delta2) < 1e-07f)) {
                                 Vec axis;
                                 f32 angle;
 
@@ -4148,14 +4091,14 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             f32 stepB = arg1->rootDelta.z;
 
             ScaleAddVec(&arg0->pos, &arg0->rot[1], stepB, &arg0->pos);
-            if (fabsf(arg1->rootDelta.y) > lbl_8029CB08) {
+            if (fabsf(arg1->rootDelta.y) > 1e-07f) {
                 f32 stepA = arg1->rootDelta.y;
 
                 ScaleAddVec(&arg0->pos, &arg0->rot[2], stepA, &arg0->pos);
             }
             SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
-            if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                if (DotVec(&delta, &arg0->rot[2]) < lbl_8029CAD4 && arg1->rootDelta.y < lbl_8029CAD4) {
+            if (NormalizeVec3(&delta) > 1e-07f) {
+                if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                     arg1->unkF8.x = -delta.x;
                     arg1->unkF8.y = -delta.y;
                     arg1->unkF8.z = -delta.z;
@@ -4232,19 +4175,19 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
                     /* slide the stored velocity along the ground plane */
                     ProjectToPlaneVec(&arg1->moveVelocity, &arg1->velocity, groundNormal);
-                    arg1->moveAccel.x = lbl_8029CAD4;
-                    arg1->moveAccel.y = lbl_8029CAD4;
-                    arg1->walkRequest = lbl_8029CAD4;
+                    arg1->moveAccel.x = 0.0f;
+                    arg1->moveAccel.y = 0.0f;
+                    arg1->walkRequest = 0.0f;
                     FireActorMovementEvent(arg0, 0x1B);
                     return;
                 } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) arg1->markerSfx < 0) {
                     s32 index;
 
                     /* keep half the stored velocity's component along the facing */
-                    ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * lbl_8029CAE8);
-                    arg1->moveAccel.x = lbl_8029CAD4;
-                    arg1->moveAccel.y = lbl_8029CAD4;
-                    arg1->walkRequest = lbl_8029CAD4;
+                    ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * 0.5f);
+                    arg1->moveAccel.x = 0.0f;
+                    arg1->moveAccel.y = 0.0f;
+                    arg1->walkRequest = 0.0f;
                     if (hi == 0x300) {
                         index = 0x1A;
                     } else if (hi == 0x700) {
@@ -4323,10 +4266,10 @@ tail:
                     f32 rangeMin[3];
                     f32 rangeOut[0x30 / 4];
 
-                    if (TestVerticalProbeVsActor(hitNode, arg0, rangeMin, rangeOut, lbl_8029CAE4) != 0) {
+                    if (TestVerticalProbeVsActor(hitNode, arg0, rangeMin, rangeOut, 1.0f) != 0) {
                         f32 span = *(f32 *) (hitNode + 0x30) + *(f32 *) (hitNode + 0x3c);
 
-                        if (rangeMin[1] >= span - lbl_8029CAF0 && rangeMin[1] < lbl_8029CAF0 + span) {
+                        if (rangeMin[1] >= span - 0.25f && rangeMin[1] < 0.25f + span) {
                             arg1->contact = (Actor *) hitNode;
                             {
                                 u8 *hit = *(u8 **) (obj + 8);
@@ -4359,7 +4302,7 @@ tail:
             ComputeNormalizedDelta(&vecA, &vecB2, &delta2);
 
             SubVec(&delta2, &arg0->pos, &arg1->unkEC);
-            if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
+            if (!(NormalizeVec3(&delta2) < 1e-07f)) {
                 Vec axis;
                 f32 angle;
 
@@ -4375,7 +4318,7 @@ tail:
 
             {
                 f32 out[3];
-                RefineActorGroundY(arg0, arg1, out, lbl_8029CAD4);
+                RefineActorGroundY(arg0, arg1, out, 0.0f);
                 if (arg0->pos.y < out[1]) {
                     arg0->pos.y = out[1];
                 }
@@ -4414,7 +4357,7 @@ tail:
  * SpawnSpark. If StepRootMotionOnGround returned 0, computes a fixed-axis
  * (`g_unitAxes` row) cross-product/rotation step identical in shape
  * to UpdateCorridorFollowVariantMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
- * when the dot product clears `lbl_8029CB18`.
+ * when the dot product clears `0.9961947f`.
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
@@ -4442,7 +4385,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
         if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, *radius) != 0) {
             arg1->flags |= 0x1000;
-            if (arg1->unk10 < lbl_8029CAE8) {
+            if (arg1->unk10 < 0.5f) {
                 FireActorMovementEvent(arg0, 0x14);
                 UpdateSwingCorridorMovementState(arg0, arg1, farg0);
                 return;
@@ -4456,9 +4399,9 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
         arg1->unk46 = 0;
         if (g_levelData->courseIndex == 0x13) {
-            arg1->animSpeed = lbl_8029CADC;
+            arg1->animSpeed = 0.8f;
         } else {
-            arg1->animSpeed = kProbeForwardScale;
+            arg1->animSpeed = 1.5f;
         }
     }
 
@@ -4469,9 +4412,9 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         Vec delta;
 
         SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
-        if (NormalizeVec3(&delta) > lbl_8029CB08) {
+        if (NormalizeVec3(&delta) > 1e-07f) {
             f32 dot = DotVec(&delta, &arg0->rot[2]);
-            if (dot < lbl_8029CAD4 && arg1->rootDelta.y < lbl_8029CAD4) {
+            if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
                 arg1->unkF8.x = -delta.x;
                 arg1->unkF8.y = -delta.y;
                 arg1->unkF8.z = -delta.z;
@@ -4528,7 +4471,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             break;
         case 3:
             bound = probe.ceilY;
-            if (!((bound - mid.y) < lbl_8029CAF4)) {
+            if (!((bound - mid.y) < 0.6f)) {
                 bound = probe.floorY;
             }
             break;
@@ -4542,14 +4485,14 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
     if (noRotate) {
         f32 dot = DotVec(&g_unitAxes[1], &arg0->rot[1]);
-        if (dot < lbl_8029CB18) {
+        if (dot < 0.9961947f) {
             Vec axis;
 
             CrossVec(&g_unitAxes[1], &arg0->rot[1], &axis);
             NormalizeVec3(&axis);
-            if (axis.y > lbl_8029CB08) {
+            if (axis.y > 1e-07f) {
                 Mtx44 rotMtx;
-                f32 angle = -GetReflectionAngle(dot) * lbl_8029CAF0;
+                f32 angle = -GetReflectionAngle(dot) * 0.25f;
                 AxisAngleToMtx44(rotMtx, &axis, angle);
                 TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
             }
@@ -4691,7 +4634,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             break;
         case 3:
             bound = probe.ceilY;
-            if (!((bound - arg0->pos.y) < lbl_8029CAF4)) {
+            if (!((bound - arg0->pos.y) < 0.6f)) {
                 bound = probe.floorY;
             }
             break;
@@ -4728,12 +4671,12 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                StartSparkleBurst(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
+                StartSparkleBurst(&arg0->pos, arg0, g_levelData, 9999.9f);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     arg1->unkF8 = stickDir;
                 } else {
-                    RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
+                    RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
                     RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
                 }
             }
@@ -4745,11 +4688,11 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
             angle = MTRandomFloat();
             marker = arg1->sweep;
-            marker->angle = lbl_8029CB38;
-            marker->speed = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, arg1->scale);
+            marker->angle = -1.0471976f;
+            marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
             marker->anchor = arg1->unkF8;
             marker->origin = arg0->pos;
-            marker->sideAccel = lbl_8029CAD4;
+            marker->sideAccel = 0.0f;
 
             {
                 s32 launched = 0;
@@ -4768,7 +4711,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     {
                         s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
                         }
                     }
                 }
@@ -4777,9 +4720,9 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             Vec delta;
 
             SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
-            if (NormalizeVec3(&delta) > lbl_8029CB08) {
+            if (NormalizeVec3(&delta) > 1e-07f) {
                 f32 dot = DotVec(&delta, &arg0->rot[2]);
-                if (dot < lbl_8029CAD4 && arg1->rootDelta.y < lbl_8029CAD4) {
+                if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
                     arg1->unkF8.x = -delta.x;
                     arg1->unkF8.y = -delta.y;
                     arg1->unkF8.z = -delta.z;
@@ -4790,14 +4733,14 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
             {
                 f32 rowDot = DotVec(&g_unitAxes[1], &arg0->rot[1]);
-                if (rowDot < lbl_8029CB18) {
+                if (rowDot < 0.9961947f) {
                     Vec axis;
 
                     CrossVec(&g_unitAxes[1], &arg0->rot[1], &axis);
                     NormalizeVec3(&axis);
-                    if (axis.y > lbl_8029CB08) {
+                    if (axis.y > 1e-07f) {
                         Mtx44 rotMtx;
-                        f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;
+                        f32 angle = -GetReflectionAngle(rowDot) * 0.25f;
                         AxisAngleToMtx44(rotMtx, &axis, angle);
                         TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
                     }
@@ -4889,7 +4832,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  *
  * The middle section blends `self`'s cached Y toward `obj->0x9c` (a
  * target), scaled by `obj->0xa4*obj->0x10` when clamped by
- * `lbl_8029CB08`, classifies the blended position against the movement
+ * `1e-07f`, classifies the blended position against the movement
  * band (FindFirstGroundHit, out of scope) twice (once to decide whether to
  * spawn a trail-marker record when the actor is moving the "wrong way"
  * relative to `obj->0xa8`'s sign, matching game/UpdateCorridorFollowMovementState.c's own
@@ -4961,7 +4904,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         Vec pos = arg0->pos;
 
         pos.y -= arg1->rootPos.z;
-        if (fabsf(arg1->rootDelta.y) > lbl_8029CB08) {
+        if (fabsf(arg1->rootDelta.y) > 1e-07f) {
             f32 scale = arg1->rootDelta.y * arg1->unk10;
 
             ScaleAddVec(&pos, &arg0->rot[2], scale, &pos);
@@ -4983,7 +4926,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 break;
             case 3:
                 bound = probe.ceilY;
-                if (!((bound - pos.y) < lbl_8029CAF4)) {
+                if (!((bound - pos.y) < 0.6f)) {
                     bound = probe.floorY;
                 }
                 break;
@@ -4993,8 +4936,8 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
             }
 
             stepB = arg1->rootDelta.z;
-            if ((stepB > lbl_8029CAD4 && bound < pos.y) ||
-                (stepB < lbl_8029CAD4 && bound > pos.y)) {
+            if ((stepB > 0.0f && bound < pos.y) ||
+                (stepB < 0.0f && bound > pos.y)) {
                 if (!(*(u8 *) ((u8 *) arg1->preset + 0x26) & 2)) {
                     s32 zone;
                     if ((s32) g_levelData->flags & 0x08000000) {
@@ -5043,12 +4986,12 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                                 g_levelData->flags |= 0x04000000;
-                                StartSparkleBurst(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
+                                StartSparkleBurst(&arg0->pos, arg0, g_levelData, 9999.9f);
 
                                 if (GetStickWorldDirection(&stickDir) != 0) {
                                     arg1->unkF8 = stickDir;
                                 } else {
-                                    RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
+                                    RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
                                     RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
                                 }
                             }
@@ -5060,11 +5003,11 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
                             angle = MTRandomFloat();
                             marker = arg1->sweep;
-                            marker->angle = lbl_8029CB38;
-                            marker->speed = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, arg1->scale);
+                            marker->angle = -1.0471976f;
+                            marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
                             marker->anchor = arg1->unkF8;
                             marker->origin = pos;
-                            marker->sideAccel = lbl_8029CAD4;
+                            marker->sideAccel = 0.0f;
 
                             {
                                 s32 launched = 0;
@@ -5082,7 +5025,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                                     {
                                         s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                                         if (idx >= 0) {
-                                            InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+                                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
                                         }
                                     }
                                 }
@@ -5103,23 +5046,23 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 band3 = FindFirstGroundHit(&probe);
                 switch (band3) {
                 case 1:
-                    if ((pos.y - probe.floorY) > lbl_8029CB08) {
-                        pos.y += (probe.floorY - pos.y) * lbl_8029CAF0;
+                    if ((pos.y - probe.floorY) > 1e-07f) {
+                        pos.y += (probe.floorY - pos.y) * 0.25f;
                     }
                     break;
                 case 2: {
                     f32 d = probe.ceilY - pos.y;
-                    if (d > lbl_8029CB08) {
-                        pos.y += d * lbl_8029CAF0;
+                    if (d > 1e-07f) {
+                        pos.y += d * 0.25f;
                     }
                     break;
                 }
                 case 3: {
                     f32 d = probe.ceilY - pos.y;
-                    if (d < lbl_8029CAF4) {
-                        pos.y += d * lbl_8029CAF0;
+                    if (d < 0.6f) {
+                        pos.y += d * 0.25f;
                     } else {
-                        pos.y += (probe.floorY - pos.y) * lbl_8029CAF0;
+                        pos.y += (probe.floorY - pos.y) * 0.25f;
                     }
                     break;
                 }
@@ -5134,9 +5077,9 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 Vec delta;
 
                 SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
-                if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                if (NormalizeVec3(&delta) > 1e-07f) {
                     f32 dot = DotVec(&delta, &arg0->rot[2]);
-                    if (dot < lbl_8029CAD4 && arg1->rootDelta.y < lbl_8029CAD4) {
+                    if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
                         arg1->unkF8.x = -delta.x;
                         arg1->unkF8.y = -delta.y;
                         arg1->unkF8.z = -delta.z;
@@ -5174,7 +5117,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                         break;
                     case 3:
                         bound2 = probe.ceilY;
-                        if (!((bound2 - mid.y) < lbl_8029CAF4)) {
+                        if (!((bound2 - mid.y) < 0.6f)) {
                             bound2 = probe.floorY;
                         }
                         break;
@@ -5188,14 +5131,14 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
                 if (noRotate) {
                     f32 rowDot = DotVec(&g_unitAxes[1], &arg0->rot[1]);
-                    if (rowDot < lbl_8029CB18) {
+                    if (rowDot < 0.9961947f) {
                         Vec axis;
 
                         CrossVec(&g_unitAxes[1], &arg0->rot[1], &axis);
                         NormalizeVec3(&axis);
-                        if (axis.y > lbl_8029CB08) {
+                        if (axis.y > 1e-07f) {
                             Mtx44 rotMtx;
-                            f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;
+                            f32 angle = -GetReflectionAngle(rowDot) * 0.25f;
                             AxisAngleToMtx44(rotMtx, &axis, angle);
                             TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
                         }
@@ -5207,7 +5150,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 if ((s32) arg1->flags & 0x1000) {
                     FireActorMovementEvent(arg0, 0x15);
                 } else {
-                    arg1->animSpeed = kProbeForwardScale;
+                    arg1->animSpeed = 1.5f;
                 }
             }
 
@@ -5289,7 +5232,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
  * the ground: the point is probed (FindFirstGroundHit) and its height eased a
  * quarter of the way onto the floor under it (or the ceiling over it, or the
  * nearer of the two when both are found). On a surface steeper than
- * lbl_8029CB88 the actor is also pushed down the slope by `dt` (a random way
+ * 0.9659258f the actor is also pushed down the slope by `dt` (a random way
  * when it is flat), and turns to face down it (the facing is mixed a quarter
  * of the way, the basis rebuilt around the surface normal). Returns 1 when it
  * is on such a slope, 0 otherwise.
@@ -5305,7 +5248,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 onSlope = 0;
     s32 hit;
 
-    if (fabsf(obj->rootDelta.y) > lbl_8029CB08) {
+    if (fabsf(obj->rootDelta.y) > 1e-07f) {
         f32 travel = obj->rootDelta.y * obj->unk10;
 
         ScaleAddVec(&newPos, &actor->rot[2], travel, &actor->pos);
@@ -5317,16 +5260,16 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     hit = FindFirstGroundHit(&probe);
     switch (hit) {
     case 1:
-        if (newPos.y - probe.floorY > lbl_8029CB08) {
-            newPos.y = (probe.floorY - newPos.y) * lbl_8029CAF0 + newPos.y;
+        if (newPos.y - probe.floorY > 1e-07f) {
+            newPos.y = (probe.floorY - newPos.y) * 0.25f + newPos.y;
         }
         normal = probe.normal;
         break;
     case 2: {
         f32 gap = probe.ceilY - newPos.y;
 
-        if (gap > lbl_8029CB08) {
-            newPos.y = gap * lbl_8029CAF0 + newPos.y;
+        if (gap > 1e-07f) {
+            newPos.y = gap * 0.25f + newPos.y;
         }
         normal = probe.normal;
         break;
@@ -5334,28 +5277,28 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     case 3: {
         f32 gap = probe.ceilY - newPos.y;
 
-        if (gap < lbl_8029CAF4) {
-            newPos.y = gap * lbl_8029CAF0 + newPos.y;
+        if (gap < 0.6f) {
+            newPos.y = gap * 0.25f + newPos.y;
         } else {
-            newPos.y = (probe.floorY - newPos.y) * lbl_8029CAF0 + newPos.y;
+            newPos.y = (probe.floorY - newPos.y) * 0.25f + newPos.y;
         }
         normal = probe.normal;
         break;
     }
     }
-    if (hit != 0 && normal.y <= lbl_8029CB88) {
-        slide.x = lbl_8029CAD4;
-        slide.y = lbl_8029CB8C;
-        slide.z = lbl_8029CAD4;
+    if (hit != 0 && normal.y <= 0.9659258f) {
+        slide.x = 0.0f;
+        slide.y = -4.905f;
+        slide.z = 0.0f;
         RejectVec(&slide, &facing, &slide, &normal);
-        if (fabsf(slide.x) < lbl_8029CB08 && fabsf(slide.z) < lbl_8029CB08) {
+        if (fabsf(slide.x) < 1e-07f && fabsf(slide.z) < 1e-07f) {
             slide.x = slide.y * MTRandomFloat();
             slide.z = slide.y * MTRandomFloat();
         }
         ScaleAddVec(&newPos, &slide, dt, &newPos);
-        if (NormalizeVec3(&slide) > lbl_8029CB08) {
-            LerpVec3(&facing, &actor->rot[2], &slide, lbl_8029CAF0);
-            if (NormalizeVec3(&facing) > lbl_8029CB08) {
+        if (NormalizeVec3(&slide) > 1e-07f) {
+            LerpVec3(&facing, &actor->rot[2], &slide, 0.25f);
+            if (NormalizeVec3(&facing) > 1e-07f) {
                 CrossVec(&normal, &facing, &actor->rot[0]);
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[0], &normal, &actor->rot[2]);
@@ -5445,7 +5388,7 @@ void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1,
     *(u32 *) (obj + 0x1C) = 0;
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    scale = lbl_8029CAD0 * farg0;
+    scale = 2.0f * farg0;
     ScaleAddVec(&spProbe, &arg1->moveVelocity, scale, &arg0->pos);
 
     scale = scale / arg1->scale;
@@ -5455,21 +5398,21 @@ void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1,
     case 0x200:
     case 0x800:
     case 0xA00:
-        scale = lbl_8029CB90 * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * lbl_8029CB44) + lbl_8029CADC;
+        scale = 0.2f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.8f;
         break;
     default:
-        scale = lbl_8029CB40 * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * lbl_8029CB44) + lbl_8029CB1C;
+        scale = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
         break;
     }
     ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, scale);
 
     found = FindNearestNodeAndCacheResult(g_scene->field0x1C, &spProbe);
-    arg1->moveAccel.x = lbl_8029CAD4;
-    arg1->moveAccel.y = lbl_8029CAD4;
-    arg1->walkRequest = lbl_8029CAD4;
+    arg1->moveAccel.x = 0.0f;
+    arg1->moveAccel.y = 0.0f;
+    arg1->walkRequest = 0.0f;
 
     if (found != NULL) {
-        if (((arg1->markerSfx & 0xFF00) != 0xB00) && (*(f32 *) ((u8 *) found + 4) < lbl_8029CB94)) {
+        if (((arg1->markerSfx & 0xFF00) != 0xB00) && (*(f32 *) ((u8 *) found + 4) < 0.17364818f)) {
             goto ledge_search;
         }
 
@@ -5495,7 +5438,7 @@ void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1,
                 goto collision_tail;
             }
 
-            if ((arg0->pos.y - spProbe.y) > lbl_8029CAE8) {
+            if ((arg0->pos.y - spProbe.y) > 0.5f) {
 ledge_search:
                 {
                     Vec sp64, sp70;
@@ -5510,14 +5453,14 @@ ledge_search:
                             f32 spC;
                             u8 *ledge = FindNearestFaceInLeaves(actorNode, boxList, &arg0->pos, &spC);
                             if (ledge != NULL
-                                && *(f32 *) (ledge + 4) <= lbl_8029CB98
-                                && spC < lbl_8029CAE8) {
+                                && *(f32 *) (ledge + 4) <= 0.70710677f
+                                && spC < 0.5f) {
                                 arg1->unkF8.x = *(f32 *) (ledge + 0);
-                                arg1->unkF8.y = lbl_8029CAD4;
+                                arg1->unkF8.y = 0.0f;
                                 arg1->unkF8.z = *(f32 *) (ledge + 8);
                                 NormalizeVec3(&arg1->unkF8);
 
-                                if (LaunchLedgeMarker(arg0, obj, lbl_8029CAD4, lbl_8029CAE8, lbl_8029CAE8)) {
+                                if (LaunchLedgeMarker(arg0, obj, 0.0f, 0.5f, 0.5f)) {
                                     return;
                                 }
                             }
@@ -5526,14 +5469,14 @@ ledge_search:
 
                     /* Retail tests the absolute value of the 0.0 constant here, so
                      * this jitter never fires. */
-                    if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
+                    if (fabsf(0.0f) > 1e-07f) {
                         Mtx44 mtx;
 
-                        RotYToMtx44(mtx, lbl_8029CAD0 * (MTRandomFloat() - lbl_8029CAE8));
+                        RotYToMtx44(mtx, 2.0f * (MTRandomFloat() - 0.5f));
                         RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
                     }
 
-                    if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE8)) {
+                    if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 0.5f)) {
                         AbandonGroundMovement(arg0, arg1);
                     }
                     return;
@@ -5554,19 +5497,19 @@ ledge_search:
             CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
             NormalizeVec3(&arg0->rot[2]);
 
-            if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= lbl_8029CB10) {
+            if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
                 u16 sel = arg1->markerSfx & 0xFF00;
                 f32 var_f27;
 
                 if (sel == 0x200 || sel == 0x800 || sel == 0xA00) {
-                    var_f27 = lbl_8029CADC * (lbl_8029CB14 * arg1->scale);
+                    var_f27 = 0.8f * (-9.81f * arg1->scale);
                 } else {
-                    var_f27 = lbl_8029CB14 * arg1->scale;
+                    var_f27 = -9.81f * arg1->scale;
                 }
 
                 spProbe.y = var_f27;
-                spProbe.x = lbl_8029CAD4;
-                spProbe.z = lbl_8029CAD4;
+                spProbe.x = 0.0f;
+                spProbe.z = 0.0f;
                 {
                     /* Dead scratch - retail stores the projection
                      * but this function never reads it back. */
@@ -5580,8 +5523,8 @@ ledge_search:
                 Vec dir;
 
                 SubVecXZ(&dir, &arg0->pos, &arg1->unkEC);
-                if (NormalizeVec3(&dir) > lbl_8029CB08) {
-                    if (DotVec(&dir, &arg0->rot[2]) < lbl_8029CAD4 && arg1->rootDelta.y < lbl_8029CAD4) {
+                if (NormalizeVec3(&dir) > 1e-07f) {
+                    if (DotVec(&dir, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                         arg1->unkF8.x = -dir.x;
                         arg1->unkF8.y = -dir.y;
                         arg1->unkF8.z = -dir.z;
@@ -5617,12 +5560,12 @@ state_switch:
 
             dirSq = arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.y * arg1->moveVelocity.y + arg1->moveVelocity.z * arg1->moveVelocity.z;
 
-            if ((velSq < lbl_8029CB08 && dirSq < lbl_8029CB4C) || (s8) (u8) arg1->markerSfx == 0x7F) {
+            if ((velSq < 1e-07f && dirSq < 0.001f) || (s8) (u8) arg1->markerSfx == 0x7F) {
                 AbandonGroundMovement(arg0, arg1);
             }
             if (IsSparkleGlowActive() != 0) {
                 u16 sel2 = arg1->markerSfx & 0xFF00;
-                if ((sel2 != 0x200 && sel2 != 0x800) || dirSq < lbl_8029CB40) {
+                if ((sel2 != 0x200 && sel2 != 0x800) || dirSq < 0.1f) {
                     StopSparkleGlow();
                 }
             }
@@ -5714,7 +5657,7 @@ collision_tail:
         }
 
         if (*(u32 *) (obj + 0x120) == 0) {
-            *(u32 *) (obj + 0x120) = (u32) SpawnSfxEmitterActor(0x14F, arg0, lbl_8029CB0C);
+            *(u32 *) (obj + 0x120) = (u32) SpawnSfxEmitterActor(0x14F, arg0, 100.0f);
         }
     }
 
@@ -5796,11 +5739,11 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                 {
                     Vec delta;
                     SubVecXZ(&delta, (Vec *) node, &arg1->unkEC);
-                    if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                    if (NormalizeVec3(&delta) > 1e-07f) {
                         arg1->unkF8 = delta;
                     }
                 }
-                SubScaleVec(&arg1->velocity, (Vec *) node, &arg1->unkEC, lbl_8029CAE4 / farg0);
+                SubScaleVec(&arg1->velocity, (Vec *) node, &arg1->unkEC, 1.0f / farg0);
             }
 
             spos = *(Vec *) node;
@@ -5861,7 +5804,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                             }
 
                             /* Y-band check: (obj->0x108 + node.y) must land
-                             * within lbl_8029CAF0 of `combinedH` - real
+                             * within 0.25f of `combinedH` - real
                              * disasm confirms the pair-add's SECOND lane
                              * (the Y component) is what's compared, not
                              * the pair as a whole. */
@@ -5869,7 +5812,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                                 Vec sum;
 
                                 AddVec(&sum, &arg1->probeOffset, &spos);
-                                if (sum.y >= (combinedH - lbl_8029CAF0) && sum.y < (combinedH + lbl_8029CAF0)) {
+                                if (sum.y >= (combinedH - 0.25f) && sum.y < (combinedH + 0.25f)) {
                                     arg1->contact = hitNode;
                                 }
                             }
@@ -5915,10 +5858,10 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                 s32 evt;
 
                 /* keep half the stored velocity's component along the facing */
-                ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * lbl_8029CAE8);
-                arg1->moveAccel.x = lbl_8029CAD4;
-                arg1->moveAccel.y = lbl_8029CAD4;
-                arg1->walkRequest = lbl_8029CAD4;
+                ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * 0.5f);
+                arg1->moveAccel.x = 0.0f;
+                arg1->moveAccel.y = 0.0f;
+                arg1->walkRequest = 0.0f;
 
                 evt = (sel == 0x300) ? 0x1A : ((sel == 0x700) ? 0x1D : 0x1C);
                 FireActorMovementEvent(arg0, evt);
@@ -5943,7 +5886,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             NormalizeVec3(&normal);
 
             CrossVec(&normal, &arg0->rot[2], &arg0->rot[0]);
-            if (NormalizeVec3(&arg0->rot[0]) < lbl_8029CB08) {
+            if (NormalizeVec3(&arg0->rot[0]) < 1e-07f) {
                 CrossVec(&normal, &arg0->rot[1], &arg0->rot[0]);
                 NormalizeVec3(&arg0->rot[0]);
             }
@@ -6011,7 +5954,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             if (hitEvent != 0) {
                 FireActorMovementEvent(arg0, 0xA);
                 if (arg1->poseRepeats == 1) {
-                    StartSparkleGlow(arg0, lbl_8029CB90);
+                    StartSparkleGlow(arg0, 0.2f);
                 }
             } else {
                 u16 flags114 = arg1->markerSfx;
@@ -6019,18 +5962,18 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 
                 if (sel2 == 0x500) {
                     ProjectToPlaneVec(&arg1->moveVelocity, &arg1->velocity, (Vec *) ((u8 *) g_scene->field0x1C + 0x360));
-                    arg1->moveAccel.x = lbl_8029CAD4;
-                    arg1->moveAccel.y = lbl_8029CAD4;
-                    arg1->walkRequest = lbl_8029CAD4;
+                    arg1->moveAccel.x = 0.0f;
+                    arg1->moveAccel.y = 0.0f;
+                    arg1->walkRequest = 0.0f;
                     FireActorMovementEvent(arg0, 0x1B);
                 } else if (sel2 == 0x300 || sel2 == 0x700 || sel2 == 0x400 || (s8) (u8) flags114 < 0) {
                     s32 evt;
 
                     /* keep half the stored velocity's component along the facing */
-                    ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * lbl_8029CAE8);
-                    arg1->moveAccel.x = lbl_8029CAD4;
-                    arg1->moveAccel.y = lbl_8029CAD4;
-                    arg1->walkRequest = lbl_8029CAD4;
+                    ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * 0.5f);
+                    arg1->moveAccel.x = 0.0f;
+                    arg1->moveAccel.y = 0.0f;
+                    arg1->walkRequest = 0.0f;
                     if (sel2 == 0x300) {
                         evt = 0x1A;
                     } else if (sel2 == 0x700) {
@@ -6047,9 +5990,9 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 
                 if (sel2 == 0x200 || sel2 == 0x800) {
                     if (arg1->pose == 0x19) {
-                        StartSparkleGlowAt(&arg0->pos, arg0, lbl_8029CB78);
+                        StartSparkleGlowAt(&arg0->pos, arg0, 9999.9f);
                     } else {
-                        StartSparkleGlowAt(&arg0->pos, arg0, lbl_8029CAE8);
+                        StartSparkleGlowAt(&arg0->pos, arg0, 0.5f);
                     }
                 }
             }
@@ -6155,11 +6098,11 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
             {
                 Vec delta;
                 SubVecXZ(&delta, (Vec *) node, &arg1->unkEC);
-                if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                if (NormalizeVec3(&delta) > 1e-07f) {
                     arg1->unkF8 = delta;
                 }
             }
-            SubScaleVec(&arg1->velocity, (Vec *) node, &arg1->unkEC, lbl_8029CAE4 / farg0);
+            SubScaleVec(&arg1->velocity, (Vec *) node, &arg1->unkEC, 1.0f / farg0);
         }
     }
 
@@ -6171,11 +6114,11 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
         arg0->pos = sp64;
 
         dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-        if (dot > lbl_8029CB1C) {
+        if (dot > 0.9f) {
             arg0->basisRow2.x = -arg0->basisRow1.x;
             arg0->basisRow2.y = -arg0->basisRow1.y;
             arg0->basisRow2.z = -arg0->basisRow1.z;
-        } else if (dot < lbl_8029CB20) {
+        } else if (dot < -0.9f) {
             arg0->basisRow2 = arg0->basisRow1;
         }
 
@@ -6211,7 +6154,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
         ComputeNormalizedDelta(&basis, &sp170, &delta);
 
         SubVec(&delta, &arg0->pos, &arg1->unkEC);
-        if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
+        if (!(NormalizeVec3(&delta) < 1e-07f)) {
             Mtx44 mtx;
 
             CrossVec(&basis, &delta, &sp170);
@@ -6370,16 +6313,16 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                         Vec sp10Vec, sp1CVec;
 
                         AddVec(&sp1CVec, &arg1->probeOffset, (Vec *) candidate);
-                        probeResult = TestVerticalProbeVsActor(hitNode, arg0, &sp1CVec.x, &sp10Vec.x, lbl_8029CAE4);
+                        probeResult = TestVerticalProbeVsActor(hitNode, arg0, &sp1CVec.x, &sp10Vec.x, 1.0f);
                     }
 
                     if (probeResult != 0) {
                         f32 dot2 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-                        if (dot2 > lbl_8029CB1C) {
+                        if (dot2 > 0.9f) {
                             arg0->basisRow2.x = -arg0->basisRow1.x;
                             arg0->basisRow2.y = -arg0->basisRow1.y;
                             arg0->basisRow2.z = -arg0->basisRow1.z;
-                        } else if (dot2 < lbl_8029CB20) {
+                        } else if (dot2 < -0.9f) {
                             arg0->basisRow2 = arg0->basisRow1;
                         }
                         arg0->basisRow1 = g_unitAxes[1];
@@ -6439,7 +6382,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                     if ((*(u16 *) ((u8 *) actorNode + 0x370) & 0xFF00) == 0xB00) {
                         return;
                     }
-                    if (*(f32 *) ((u8 *) found + 4) < lbl_8029CB74) {
+                    if (*(f32 *) ((u8 *) found + 4) < 0.25881904f) {
                         s32 x = *(s32 *) found;
                         s32 z = *(s32 *) ((u8 *) found + 8);
                         *(s32 *) (obj + 0x60) = x;
@@ -6460,11 +6403,11 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 
             {
                 f32 dot3 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-                if (dot3 > lbl_8029CB1C) {
+                if (dot3 > 0.9f) {
                     arg0->basisRow2.x = -arg0->basisRow1.x;
                     arg0->basisRow2.y = -arg0->basisRow1.y;
                     arg0->basisRow2.z = -arg0->basisRow1.z;
-                } else if (dot3 < lbl_8029CB20) {
+                } else if (dot3 < -0.9f) {
                     arg0->basisRow2 = arg0->basisRow1;
                 }
                 arg0->basisRow1 = g_unitAxes[1];
@@ -6713,16 +6656,16 @@ finish_hit_reaction:
                         {
                             Vec sp18Vec, sp24Vec;
                             AddVec(&sp24Vec, &arg1->probeOffset, (Vec *) candidate2);
-                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &sp24Vec.x, &sp18Vec.x, lbl_8029CAE4);
+                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &sp24Vec.x, &sp18Vec.x, 1.0f);
                         }
 
                         if (probeResult != 0) {
                             f32 dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-                            if (dot > lbl_8029CB1C) {
+                            if (dot > 0.9f) {
                                 arg0->rot[2].x = -arg0->rot[1].x;
                                 arg0->rot[2].y = -arg0->rot[1].y;
                                 arg0->rot[2].z = -arg0->rot[1].z;
-                            } else if (dot < lbl_8029CB20) {
+                            } else if (dot < -0.9f) {
                                 arg0->rot[2] = arg0->rot[1];
                             }
                             arg0->basisRow1 = g_unitAxes[1];
@@ -6742,7 +6685,7 @@ finish_hit_reaction:
                     ComputeNormalizedDelta(&basis, &sp190, &delta);
 
                     SubVec(&delta, &arg0->pos, &arg1->unkEC);
-                    if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
+                    if (!(NormalizeVec3(&delta) < 1e-07f)) {
                         Mtx44 mtx4;
                         CrossVec(&basis, &delta, &sp190);
                         NormalizeVec3(&sp190);
@@ -6791,11 +6734,11 @@ finish_hit_reaction:
                 {
                     Vec delta;
                     SubVecXZ(&delta, (Vec *) node, &arg1->unkEC);
-                    if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                    if (NormalizeVec3(&delta) > 1e-07f) {
                         arg1->unkF8 = delta;
                     }
                 }
-                SubScaleVec(&arg1->velocity, (Vec *) node, &arg1->unkEC, lbl_8029CAE4 / farg0);
+                SubScaleVec(&arg1->velocity, (Vec *) node, &arg1->unkEC, 1.0f / farg0);
             }
 
             arg0->pos = *(Vec *) node;
@@ -6809,7 +6752,7 @@ finish_hit_reaction:
                 ComputeNormalizedDelta(&basis, &sp190b, &delta);
 
                 SubVec(&delta, &arg0->pos, &arg1->unkEC);
-                if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
+                if (!(NormalizeVec3(&delta) < 1e-07f)) {
                     Mtx44 mtx5;
                     CrossVec(&basis, &delta, &sp190b);
                     NormalizeVec3(&sp190b);
@@ -6867,13 +6810,13 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
             s32 idx = track->pathCursor;
             u8 *node = trackDesc->data + idx * 0xC;
             s32 bestIdx = -1;
-            f32 bestDist = lbl_8029CAE0;
+            f32 bestDist = -FLT_MAX;
             f32 y = arg0->pos.y;
             f32 bound;
 
             arg1->flags &= ~0x800;
 
-            while ((bound = *(f32 *) (node + 4) - y) < lbl_8029CAD4) {
+            while ((bound = *(f32 *) (node + 4) - y) < 0.0f) {
                 if (bound >= bestDist) {
                     bestIdx = idx;
                     bestDist = bound;
@@ -6889,7 +6832,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
             }
             track->pathCursor = (u16) idx;
 
-            PlaySfxAtPositionB((arg1->modelKind == 7) + 0x14A, &arg0->pos, lbl_8029CB0C);
+            PlaySfxAtPositionB((arg1->modelKind == 7) + 0x14A, &arg0->pos, 100.0f);
         }
 
         {
@@ -6926,7 +6869,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
             u16 count = track->pathCount;
             u8 *cand = track->path->data;
             s32 idx;
-            f32 best = lbl_8029CB04;
+            f32 best = 3.4028235e+38f;
 
             for (idx = cursor; idx < count; idx++) {
                 f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
@@ -7053,12 +6996,12 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
                 g_levelData->flags |= 0x04000000;
-                StartSparkleBurst(&arg0->pos, arg0, g_levelData, lbl_8029CB78);
+                StartSparkleBurst(&arg0->pos, arg0, g_levelData, 9999.9f);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     arg1->unkF8 = stickDir;
                 } else {
-                    RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
+                    RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
                     RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
                 }
             }
@@ -7070,11 +7013,11 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
             angle = MTRandomFloat();
             marker = arg1->sweep;
-            marker->angle = lbl_8029CB38;
-            marker->speed = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, arg1->scale);
+            marker->angle = -1.0471976f;
+            marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
             marker->anchor = arg1->unkF8;
             marker->origin = arg0->pos;
-            marker->sideAccel = lbl_8029CAD4;
+            marker->sideAccel = 0.0f;
 
             if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
                 CollectSweepHits(marker);
@@ -7087,7 +7030,7 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 {
                     s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                     if (idx >= 0) {
-                        InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+                        InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
                     }
                 }
             }
@@ -7120,14 +7063,14 @@ fallback:
  * closest node (bounded by a `bdnz` bounded search) and advances the
  * cursor if it improved. At/above 0x50c: if flag bit 0x800 is set,
  * scans forward from the cursor for the last node whose Y is still
- * within `lbl_8029CAD4` of self's own Y (tracking the closest
+ * within `0.0f` of self's own Y (tracking the closest
  * non-qualifying one as a fallback), storing the result back as the
  * new cursor; then does the SAME "advance to the next corridor node,
  * normalize the remaining delta, scale by `lbl_8029CAE4/dt`" step as
  * UpdateCorridorFollowMovementState's own corridor-advance block. Also computes (via
  * GetAttachPointPositions/ComputeNormalizedDelta, both out of this pass's scope) a
  * rotation axis as the cross product of 2 opaque outputs, and if
- * its dot with the corridor delta clears `lbl_8029CB08`, builds a
+ * its dot with the corridor delta clears `1e-07f`, builds a
  * rotation matrix from that axis (AxisAngleToMtx44) and applies it to
  * `self->0x44` (TransformAndNormalizeVectors) - real purpose of this
  * cross-product/rotation step not independently confirmed.
@@ -7164,13 +7107,13 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
             s32 idx = track->pathCursor;
             u8 *node = trackDesc->data + idx * 0xC;
             s32 bestIdx = -1;
-            f32 bestDist = lbl_8029CAE0;
+            f32 bestDist = -FLT_MAX;
             f32 y = arg0->pos.y;
             f32 bound;
 
             arg1->flags &= ~0x800;
 
-            while ((bound = *(f32 *) (node + 4) - y) < lbl_8029CAD4) {
+            while ((bound = *(f32 *) (node + 4) - y) < 0.0f) {
                 if (bound >= bestDist) {
                     bestIdx = idx;
                     bestDist = bound;
@@ -7232,7 +7175,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
         u16 count = track->pathCount;
         u8 *cand = track->path->data;
         s32 idx;
-        f32 best = lbl_8029CB04;
+        f32 best = 3.4028235e+38f;
 
         for (idx = cursor; idx < count; idx++) {
             f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
@@ -7349,13 +7292,13 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
             s32 idx = track->pathCursor;
             u8 *node = trackDesc->data + idx * 0xC;
             s32 bestIdx = -1;
-            f32 bestDist = lbl_8029CAE0;
+            f32 bestDist = -FLT_MAX;
             f32 y = arg0->pos.y;
             f32 bound;
 
             arg1->flags &= ~0x800;
 
-            while ((bound = *(f32 *) (node + 4) - y) < lbl_8029CAD4) {
+            while ((bound = *(f32 *) (node + 4) - y) < 0.0f) {
                 if (bound >= bestDist) {
                     bestIdx = idx;
                     bestDist = bound;
@@ -7406,7 +7349,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
             u16 count = track->pathCount;
             u8 *cand = track->path->data;
             s32 idx;
-            f32 best = lbl_8029CB04;
+            f32 best = 3.4028235e+38f;
 
             for (idx = cursor; idx < count; idx++) {
                 f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
@@ -7558,18 +7501,18 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     track->origin = actor->pos;
 
     if (g_levelData->flags & 1) {
-        track->speed = track->speed * lbl_8029CB1C;
+        track->speed = track->speed * 0.9f;
     } else {
         s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
         if (courseState == 9) {
-            track->speed = track->speed * lbl_8029CADC;
+            track->speed = track->speed * 0.8f;
         } else {
-            track->speed = track->speed * lbl_8029CAE8;
+            track->speed = track->speed * 0.5f;
         }
     }
 
     track->pathCursor = 0;
-    track->sideAccel = lbl_8029CAD4;
+    track->sideAccel = 0.0f;
     track->anchor = obj->unkF8;
 
     if (SimulateProjectileLanding(track, &track->landing, 0) != 0) {
@@ -7621,7 +7564,7 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
     {
         s32 code = (obj->modelKind == 7) ? 0x14b : 0x14a;
-        PlaySfxAtPositionB(code, &actor->pos, lbl_8029CB0C);
+        PlaySfxAtPositionB(code, &actor->pos, 100.0f);
     }
 
     return 1;
@@ -7650,8 +7593,8 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     MotionSweep *sweep = extra->sweep;
 
 
-    sweep->angle = lbl_8029CAD4;
-    sweep->sideAccel = lbl_8029CAD4;
+    sweep->angle = 0.0f;
+    sweep->sideAccel = 0.0f;
     NormalizeVec3Into(&sweep->anchor, dir);
     sweep->origin = actor->pos;
     sweep->speed = speed;
@@ -7703,7 +7646,7 @@ void StartJumpToward(Actor *actor, Actor *target) {
             seated = 0;
         } else {
             CrossVec(node, &actor->rot[2], &frame[0]);
-            if (NormalizeVec3(&frame[0]) < lbl_8029CB08) {
+            if (NormalizeVec3(&frame[0]) < 1e-07f) {
                 CrossVec(node, &actor->rot[1], &frame[0]);
                 NormalizeVec3(&frame[0]);
             }
@@ -7715,7 +7658,7 @@ void StartJumpToward(Actor *actor, Actor *target) {
     } else {
         frame[1] = extra->contact->rot[1];
         CrossVec(&frame[1], &actor->rot[2], &frame[0]);
-        if (NormalizeVec3(&frame[0]) < lbl_8029CB08) {
+        if (NormalizeVec3(&frame[0]) < 1e-07f) {
             CrossVec(&frame[1], &actor->rot[1], &frame[0]);
             NormalizeVec3(&frame[0]);
         }
@@ -7730,29 +7673,29 @@ void StartJumpToward(Actor *actor, Actor *target) {
     }
 
     {
-        f32 rise = lbl_8029CB40 + target->pos.y - actor->pos.y;
-        f32 flat = lbl_8029CB9C * part->gravityScale;
+        f32 rise = 0.1f + target->pos.y - actor->pos.y;
+        f32 flat = 9.81f * part->gravityScale;
         f32 vy;
 
-        if (rise < lbl_8029CAE8) {
-            rise = lbl_8029CAE8;
+        if (rise < 0.5f) {
+            rise = 0.5f;
         }
-        vy = FastSqrt(lbl_8029CAD0 * rise * flat);
-        flat = NormalizeVec3Into(&part->anchor, &diff) / (lbl_8029CAD0 * vy / flat);
-        if (flat > lbl_8029CB08) {
+        vy = FastSqrt(2.0f * rise * flat);
+        flat = NormalizeVec3Into(&part->anchor, &diff) / (2.0f * vy / flat);
+        if (flat > 1e-07f) {
             part->angle = -Atan2Poly(vy, flat);
         } else {
-            flat = lbl_8029CBA4 * vy;
-            part->angle = lbl_8029CBA0;
+            flat = 0.017455066f * vy;
+            part->angle = -1.553343f;
         }
         part->speed = FastSqrt(vy * vy + flat * flat);
-        if (part->speed < lbl_8029CB08) {
-            part->speed = lbl_8029CB4C;
+        if (part->speed < 1e-07f) {
+            part->speed = 0.001f;
         }
     }
-    part->sideAccel = lbl_8029CAD4;
-    extra->unk10 = lbl_8029CAD4;
-    extra->unk14 = lbl_8029CBA8;
+    part->sideAccel = 0.0f;
+    extra->unk10 = 0.0f;
+    extra->unk14 = 0.7f;
     extra->poseRepeats = 0;
     extra->unk45 = 0;
     FireActorMovementEvent(actor, 0x1F);
@@ -7783,11 +7726,11 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     extra->unk45 = 0;
     extra->sweep = sweep;
     extra->unkEC = actor->pos;
-    turn = lbl_8029CBB0 * (MTRandomFloat() - lbl_8029CAE8);
-    RotYToMtx44(rot.m, lbl_8029CBAC * turn / lbl_8029CBB4);
+    turn = 45.0f * (MTRandomFloat() - 0.5f);
+    RotYToMtx44(rot.m, 3.1415927f * turn / 180.0f);
     RotatePoint(&extra->unkF8, &sweep->anchor, rot.m);
-    sweep->angle = -(lbl_8029CBBC * MTRandomFloat() + lbl_8029CBB8);
-    sweep->speed = CalcProjectileSpeed(kProbeForwardScale + MTRandomFloat(), sweep->angle, extra->scale);
+    sweep->angle = -(0.17453294f * MTRandomFloat() + 1.2217306f);
+    sweep->speed = CalcProjectileSpeed(1.5f + MTRandomFloat(), sweep->angle, extra->scale);
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
@@ -7825,7 +7768,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
     sweep->origin = actor->pos;
     sweep->speed = arg2;
     sweep->angle = arg3;
-    sweep->sideAccel = lbl_8029CAD4;
+    sweep->sideAccel = 0.0f;
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
@@ -7868,7 +7811,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
         CollectSweepHits(sweep);
     }
     sweep->pathCursor = 0;
-    sweep->speed = sweep->speed * lbl_8029CB40;
+    sweep->speed = sweep->speed * 0.1f;
 }
 
 /**
@@ -7906,7 +7849,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
  * updates obj's own flags word (obj+0): clears bits 0x60002227, sets
  * bit 0x10000000 always, bit 0x40000000 only if `arg5` is 0, and bit
  * 0x800 always. If `arg4` isn't -1, calls SwitchAnimChannel(a, arg4)
- * and sets obj->0xA0/0xA4/0xA8 all to lbl_8029CAD4. Real struct/field
+ * and sets obj->0xA0/0xA4/0xA8 all to 0.0f. Real struct/field
  * names beyond the confirmed offsets are unconfirmed.
  */
 void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
@@ -7914,7 +7857,7 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
     u32 flags;
 
     *(u8 *) (obj + 0x7A) = 7;
-    *(f32 *) (obj + 0xC4) = lbl_8029CAE4;
+    *(f32 *) (obj + 0xC4) = 1.0f;
 
     flags = *(u32 *) (obj + 0) & 0x9FFFDDD8;
     flags |= 0x10000000;
@@ -7928,7 +7871,7 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
         f32 v;
 
         SwitchAnimChannel(a, arg4);
-        v = lbl_8029CAD4;
+        v = 0.0f;
         *(f32 *) (obj + 0xA0) = v;
         *(f32 *) (obj + 0xA4) = v;
         *(f32 *) (obj + 0xA8) = v;
@@ -7956,7 +7899,7 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
  * Two cases forward to sibling helpers: case 8/30 re-reads
  * `extraData->0x4` (a secondary node pointer) and forwards it to
  * `DrawActorCode03Sprite` when it's a live "kind 0xC, sub 3" node; cases 9/10
- * call `PlaySfxAtPositionB(0x14A, &actor->pos, lbl_8029CB0C)`.
+ * call `PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f)`.
  * `extraData`'s own struct beyond the offsets read/written here is not
  * independently confirmed - kept as raw offset casts on a `u8 *sub`,
  * same convention as game/DrawActorCode03Sprite.c.
@@ -7972,12 +7915,12 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
 
     sub[0x7B] = sub[0x7A];
     sub[0x7A] = (u8) b;
-    *(f32 *) (sub + 0xC4) = lbl_8029CAE4;
+    *(f32 *) (sub + 0xC4) = 1.0f;
 
     switch (b) {
     case 6:
     case 0x20:
-        *(f32 *) (sub + 0x10) = lbl_8029CAD4;
+        *(f32 *) (sub + 0x10) = 0.0f;
         /* fallthrough */
     case 0:
     case 4:
@@ -7986,7 +7929,7 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
         newPhase = 0;
         break;
     case 9:
-        PlaySfxAtPositionB(0x14A, &actor->pos, lbl_8029CB0C);
+        PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f);
         newPhase = 4;
         flags |= 0x40000004;
         break;
@@ -8022,10 +7965,10 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
     case 0xA:
         SeekAnimChannel(actor, 4, 0x50C);
         flags |= 0x40000004;
-        PlaySfxAtPositionB(0x14A, &actor->pos, lbl_8029CB0C);
+        PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f);
         break;
     case 0x19:
-        *(f32 *) (sub + 0x11C) = lbl_8029CAD4;
+        *(f32 *) (sub + 0x11C) = 0.0f;
         /* fallthrough */
     case 0x1A:
     case 0x1B:
@@ -8039,7 +7982,7 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
     case 0x11:
         flags |= 0x40000000;
         newPhase = 0xD;
-        *(f32 *) (sub + 0x11C) = lbl_8029CAD4;
+        *(f32 *) (sub + 0x11C) = 0.0f;
         break;
     case 0x12:
         flags |= 1;
@@ -8085,7 +8028,7 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
     if (newPhase != -1) {
         f32 zero;
         SwitchAnimChannel(actor, newPhase);
-        zero = lbl_8029CAD4;
+        zero = 0.0f;
         *(f32 *) (sub + 0xA0) = zero;
         *(f32 *) (sub + 0xA4) = zero;
         *(f32 *) (sub + 0xA8) = zero;

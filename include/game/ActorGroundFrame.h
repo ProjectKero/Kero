@@ -19,7 +19,7 @@
  * facing is rebuilt as side x node. */
 static inline void SeatActorOnGroundNode(Actor *actor, Vec *normal) {
     CrossVec(normal, &actor->rot[2], &actor->rot[0]);
-    if (NormalizeVec3(&actor->rot[0]) < lbl_8029CB08) {
+    if (NormalizeVec3(&actor->rot[0]) < 1e-07f) {
         CrossVec(normal, &actor->rot[1], &actor->rot[0]);
         NormalizeVec3(&actor->rot[0]);
     }
@@ -34,7 +34,7 @@ static inline void SeatActorOnGroundNode(Actor *actor, Vec *normal) {
 static inline void SeatActorOnCachedGround(Actor *actor, Actor *cached) {
     actor->rot[1] = cached->rot[1];
     CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-    if (NormalizeVec3(&actor->rot[0]) < lbl_8029CB08) {
+    if (NormalizeVec3(&actor->rot[0]) < 1e-07f) {
         CrossVec(&actor->rot[1], &actor->rot[1], &actor->rot[0]);
         NormalizeVec3(&actor->rot[0]);
     }
