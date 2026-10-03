@@ -1858,6 +1858,7 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
 /**
  * @note Address: 0x80008058
  * @note Size: 0x554
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets up player `playerIndex` of a golf level from its transition-params
  * entry: copies the character's stats and the frog preset into the
@@ -1870,9 +1871,8 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
  *
  * NonMatching: register numbering only.
  */
-void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *entry) {
-    u8 *ctx = (u8 *) ctx_;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[playerIndex];
+void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRecord *entry) {
+    PlayerState *rec = &level->playerStates[playerIndex];
     Actor *actor;
 
     rec->character = entry->id;
@@ -1903,7 +1903,7 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
 
     if ((rec->parts[0] = SpawnSceneModel(g_scene, &g_gimmickModels[entry->id].msfPath, g_gimmickModels[entry->id].name)) != NULL) {
         actor = rec->parts[0];
-        actor->pos = *(Vec *) (ctx + 0x2D0);
+        actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
         actor->subtype = 1;
         *(f32 *) ((u8 *) actor->extraData + 0x18) = 20.0f;
@@ -1930,11 +1930,11 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
 
     if ((rec->frog = SpawnSceneModel(g_scene, &lbl_80167700[entry->field2].msfPath, lbl_80167700[entry->field2].name)) != NULL) {
         actor = rec->frog;
-        actor->pos = *(Vec *) (ctx + 0x2D0);
+        actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
         actor->subtype = 2;
         *(f32 *) ((u8 *) actor->extraData + 0x18) = rec->preset.params[0];
-        if (ctx[0x85F0] >= 0x18 && ctx[0x85F0] < 0x1D) {
+        if (level->courseIndex >= 0x18 && level->courseIndex < 0x1D) {
             *(f32 *) ((u8 *) actor->extraData + 0x18) *= 0.5f;
         }
         *(s16 *) ((u8 *) actor->extraData + 0x78) = entry->field2;
@@ -1945,7 +1945,7 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
     rec->frogs[0] = NULL;
     rec->frogs[1] = NULL;
     rec->frogs[2] = NULL;
-    if ((ctx[0x85F1] == 0 || ctx[0x85F1] == 1 || ctx[0x85F1] == 3) && entry->id == 0) {
+    if ((level->playMode == 0 || level->playMode == 1 || level->playMode == 3) && entry->id == 0) {
         rec->frogs[0] = rec->frog;
         SpawnCompanionFrog(&rec->frogs[1], g_currentSaveSlot->partyFrogs[1]);
         SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->partyFrogs[2]);
@@ -1953,7 +1953,7 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
 
     if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, lbl_80143670)) != NULL) {
         actor = rec->catapult;
-        actor->pos = *(Vec *) (ctx + 0x2D0);
+        actor->pos = level->startPos;
         actor->flags |= 0x08020000 | 0x40;
         actor->subtype = 0xC;
         *(f32 *) ((u8 *) actor->extraData + 0x18) = 0.2f;
@@ -1962,7 +1962,7 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
         SnapActorToGroundHeight(actor);
     }
 
-    AimPlayerAtTarget(ctx, playerIndex);
+    AimPlayerAtTarget(level, playerIndex);
 }
 
 /**
@@ -2584,31 +2584,29 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
  * and its two attached parts, when present, get the same rotation and step
  * half a unit along their own x axis.
  */
-void AimPlayerAtTarget(void *ctx_, s32 playerIndex) {
-    u8 *ctx = (u8 *) ctx_;
-    PlayerRecord *players = (PlayerRecord *) ctx;
-    Actor *frog = players[playerIndex].field0x24;
+void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
+    Actor *frog = level->playerStates[playerIndex].frog;
     Vec target;
     AlignedMtx44 look;
     Vec toTarget;
     Actor *model;
 
-    target.x = *(f32 *) (ctx + 0x2DC);
+    target.x = level->aimTarget.x;
     target.y = frog->pos.y;
-    target.z = *(f32 *) (ctx + 0x2E4);
+    target.z = level->aimTarget.z;
     BuildLookAtMtx44(look.m, &frog->pos, &target, &g_unitAxes[1]);
     SetActorRotFromMtxColumns(frog, look.m);
-    SubVec(&toTarget, (Vec *) (ctx + 0x2DC), &frog->pos);
-    players[playerIndex].targetDistance = ComputeDistance3D(&toTarget.x);
+    SubVec(&toTarget, &level->aimTarget, &frog->pos);
+    level->playerStates[playerIndex].targetDistance = ComputeDistance3D(&toTarget.x);
 
-    model = players[playerIndex].field0x18[0];
+    model = level->playerStates[playerIndex].parts[0];
     SetActorRotFromMtxColumns(model, look.m);
     ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
-    if ((model = players[playerIndex].field0x18[1]) != NULL) {
+    if ((model = level->playerStates[playerIndex].parts[1]) != NULL) {
         SetActorRotFromMtxColumns(model, look.m);
         ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
     }
-    if ((model = players[playerIndex].field0x18[2]) != NULL) {
+    if ((model = level->playerStates[playerIndex].parts[2]) != NULL) {
         SetActorRotFromMtxColumns(model, look.m);
         ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
     }

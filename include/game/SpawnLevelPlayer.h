@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/LevelTransitionParams.h"
 
-void SpawnLevelPlayer(void *ctx, s32 playerIndex, LevelTransitionPlayerRecord *entry);
+struct LevelData;
+void SpawnLevelPlayer(struct LevelData *level, s32 playerIndex, LevelTransitionPlayerRecord *entry);
 
 #endif

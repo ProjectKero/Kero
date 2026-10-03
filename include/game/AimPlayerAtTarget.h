@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 
-void AimPlayerAtTarget(void *arg0, s32 playerIndex);
+struct LevelData;
+void AimPlayerAtTarget(struct LevelData *level, s32 playerIndex);
 
 #endif

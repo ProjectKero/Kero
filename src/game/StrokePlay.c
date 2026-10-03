@@ -2558,7 +2558,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 83.51% (fuzzy)
+ * @note Match: 91.42% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of game/LevelStateAttractMode.c's own InitLevelStateAttractMode
@@ -2707,6 +2707,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  */
 void InitLevelStateStrokePlay(void) {
     LevelData *level;
+    CourseTemplateEntry *tmpl;
     u8 *ctx;
     s32 i;
     s32 channel;
@@ -2731,8 +2732,8 @@ void InitLevelStateStrokePlay(void) {
 
     WriteS16RecordFields((void *) g_scene->eventRecords, 0, 0xDD, 0x2B, 0x13, 4, 0);
 
-    ctx[0x85F0] = g_levelTransitionParams.courseIndex;
-    ctx[0x85F1] = g_levelTransitionParams.exitReason;
+    level->courseIndex = g_levelTransitionParams.courseIndex;
+    level->playMode = g_levelTransitionParams.exitReason;
 
     for (channel = 7; channel >= 4; channel--) {
         StopAmbientTrack(channel);
@@ -2742,21 +2743,8 @@ void InitLevelStateStrokePlay(void) {
     LoadStateScene(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickStrokePlayKinds);
     InitCatalogDisplay(scene, &level->catalog, 0);
 
-    {
-        /* 2 environment "zone" descriptor copies (3 words each) picked by
-         * `ctx+0x2CE`/`ctx+0x2CF` from `g_resolvedCourseHandle.zones` -
-         * byte-identical shape to Attract Mode's own init. */
-        u8 *table = (u8 *) g_resolvedCourseHandle.zones;
-        s32 *zoneA = (s32 *) (table + ctx[0x2CE] * 0xC);
-        s32 *zoneB = (s32 *) (table + ctx[0x2CF] * 0xC);
-
-        *(s32 *) (ctx + 0x2D0) = zoneA[0];
-        *(s32 *) (ctx + 0x2D4) = zoneA[1];
-        *(s32 *) (ctx + 0x2D8) = zoneA[2];
-        *(s32 *) (ctx + 0x2DC) = zoneB[0];
-        *(s32 *) (ctx + 0x2E0) = zoneB[1];
-        *(s32 *) (ctx + 0x2E4) = zoneB[2];
-    }
+    level->startPos = g_resolvedCourseHandle.zones[level->startZone];
+    level->aimTarget = g_resolvedCourseHandle.zones[level->aimZone];
 
     {
         u8 controllerType = g_currentSaveSlot->controllerType;
@@ -2764,86 +2752,52 @@ void InitLevelStateStrokePlay(void) {
         g_levelTransitionParams.players[1].fieldA = controllerType;
     }
 
-    ctx[0xC] = 0;
-    {
-        LevelTransitionPlayerRecord *player = g_levelTransitionParams.players;
-
-        for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-            SpawnLevelPlayer(ctx, i, player);
-            player++;
-            ctx[0xC] = (u8) (ctx[0xC] + 1);
-        }
+    level->playerCount = 0;
+    for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
+        SpawnLevelPlayer(level, i, &g_levelTransitionParams.players[i]);
+        level->playerCount++;
     }
 
-    /* Course entity spawn loop, the same as Attract Mode's. */
-    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
-        u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
-        u8 kind = tmpl[0];
-        void *obj = SpawnSceneModel(scene, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
+    /* One model per course entity, placed on the ground with its template's
+     * rotation, flags, event and render slot, and kept in sceneActors. */
+    tmpl = g_resolvedCourseHandle.templates;
+    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++, tmpl++) {
+        Actor *model = SpawnSceneModel(scene, &g_courseEntityModels[tmpl->kind - 1].msfPath, g_courseEntityModels[tmpl->kind - 1].name);
 
-        if (obj != NULL) {
-            void *sub = *(void **) ((u8 *) obj + 0x74);
-            s32 flags;
-            u16 field2 = *(u16 *) (tmpl + 2);
+        if (model != NULL) {
+            RenderSlotExtraData *extra;
             Mtx44 rotMtx;
 
-            *(u8 *) ((u8 *) obj + 0x17) = tmpl[1];
-            flags = *(s32 *) ((u8 *) obj + 0x10) | *(s32 *) (tmpl + 4);
-            *(s32 *) ((u8 *) obj + 0x10) = flags;
-            *(u16 *) ((u8 *) obj + 0x18) = *(u16 *) (tmpl + 6);
-            if ((s16) *(u16 *) ((u8 *) obj + 0x18) >= 0) {
-                *(s32 *) ((u8 *) obj + 0x10) |= 0x800000;
+            model->subtype = tmpl->actorField0x17;
+            model->flags |= tmpl->actorFlags;
+            model->eventIndex = tmpl->actorField0x18;
+            if (model->eventIndex >= 0) {
+                model->flags |= ACTOR_FLAG_HAS_EVENT;
             }
-            if (field2 != 0) {
-                u16 v = *(u16 *) ((u8 *) obj + 0x1A);
-                *(u16 *) ((u8 *) obj + 0x1A) = (u16) ((v & ~0xFFC0) | ((field2 << 6) & 0xFFC0));
-                if (field2 <= 0x280) {
-                    g_actorTable[(field2 * 4 & 0x3FFFC) / 4] = obj;
+            if (tmpl->packedSlot != 0) {
+                model->renderSlot = tmpl->packedSlot;
+                if (tmpl->packedSlot <= 0x280) {
+                    g_actorTable[tmpl->packedSlot - 1] = model;
                 }
             }
-
-            *(f32 *) ((u8 *) sub + 0x18) = 1.0f;
-            *(s16 *) ((u8 *) sub + 0x78) = (s16) tmpl[0];
-
-            /* BUG FIX: this was previously calling RotYToMtx44 with the
-             * wrong signature/args (`RotYToMtx44(spawn, sub, *(s32*)(tmpl+
-             * 0x14))`, a bogus 3-arg m2c guess) and then memcpy'ing 8 floats
-             * straight out of the template record (tmpl+0x18) into obj's own
-             * rotation-matrix field - reading uninitialized/wrong template
-             * bytes instead of a real rotation matrix. RotYToMtx44's real,
-             * confirmed signature is `void *RotYToMtx44(Mtx44 dst, f32
-             * farg0)` (see game/BuildRotationMatrices.h) - a Y-axis
-             * rotation-matrix builder. Ground-truth disasm confirms `sub` is
-             * NOT one of its arguments (the 2 sub-> stores just above are
-             * unrelated, separate field writes); the real dst is a LOCAL
-             * Mtx44 stack buffer, and farg0 is `tmpl+0x14` read as a float
-             * (the per-course carousel angle), matching the confirmed sibling
-             * spawn loop in game/WorldHubStateInit.c exactly. The 3x3
-             * upper-left submatrix (skipping each row's own 4th column) is
-             * then copied into obj's own +0x44 rotation field - real
-             * gameplay-visible spawn-rotation bug, not a register tie-break. */
-            RotYToMtx44(rotMtx, *(f32 *) (tmpl + 0x14));
-            *(f32 *) ((u8 *) obj + 0x44) = rotMtx[0][0];
-            *(f32 *) ((u8 *) obj + 0x48) = rotMtx[0][1];
-            *(f32 *) ((u8 *) obj + 0x4C) = rotMtx[0][2];
-            *(f32 *) ((u8 *) obj + 0x50) = rotMtx[1][0];
-            *(f32 *) ((u8 *) obj + 0x54) = rotMtx[1][1];
-            *(f32 *) ((u8 *) obj + 0x58) = rotMtx[1][2];
-            *(f32 *) ((u8 *) obj + 0x5C) = rotMtx[2][0];
-            *(f32 *) ((u8 *) obj + 0x60) = rotMtx[2][1];
-            *(f32 *) ((u8 *) obj + 0x64) = rotMtx[2][2];
-
-            *(f32 *) ((u8 *) obj + 0x38) = *(f32 *) (tmpl + 8);
-            *(f32 *) ((u8 *) obj + 0x3C) = *(f32 *) (tmpl + 0xC);
-            *(f32 *) ((u8 *) obj + 0x40) = *(f32 *) (tmpl + 0x10);
-
-            SnapActorToGroundHeight(obj);
-
-            {
-                s32 slotIndex = *(s32 *) (ctx + 0x714);
-                *(void **) (ctx + 0x718 + slotIndex * 4) = obj;
-                *(s32 *) (ctx + 0x714) = slotIndex + 1;
-            }
+            extra = model->extraData;
+            extra->scale = 1.0f;
+            extra->modelKind = tmpl->kind;
+            RotYToMtx44(rotMtx, tmpl->yRotation);
+            model->rot[0].x = rotMtx[0][0];
+            model->rot[0].y = rotMtx[0][1];
+            model->rot[0].z = rotMtx[0][2];
+            model->rot[1].x = rotMtx[1][0];
+            model->rot[1].y = rotMtx[1][1];
+            model->rot[1].z = rotMtx[1][2];
+            model->rot[2].x = rotMtx[2][0];
+            model->rot[2].y = rotMtx[2][1];
+            model->rot[2].z = rotMtx[2][2];
+            model->pos.x = tmpl->x;
+            model->pos.y = tmpl->y;
+            model->pos.z = tmpl->z;
+            SnapActorToGroundHeight(model);
+            level->sceneActors[level->sceneActorCount++] = model;
         }
     }
 
