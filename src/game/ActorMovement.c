@@ -3107,7 +3107,7 @@ void UpdateCorridorFollowDelayedMovementState(void *arg0, void *arg1, f32 farg0)
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 85.59% (fuzzy)
+ * @note Match: 85.70% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -3224,19 +3224,10 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         s32 kind;
 
         if (*(s8 *) g_levelData == 3) {
-            u8 *src = (u8 *) g_scene->activeView;
-            u8 *dst = (u8 *) ActivateSceneView(g_scene, 0);
+            SceneView *src = g_scene->activeView;
+            SceneView *dst = ActivateSceneView(g_scene, 0);
 
-            *(Vec *) (dst + 0x0) = *(Vec *) (src + 0x0);
-            *(s32 *) (dst + 0xc) = *(s32 *) (src + 0xc);
-            *(s32 *) (dst + 0x10) = *(s32 *) (src + 0x10);
-            *(s32 *) (dst + 0x14) = *(s32 *) (src + 0x14);
-            *(s32 *) (dst + 0x18) = *(s32 *) (src + 0x18);
-            *(s32 *) (dst + 0x1c) = *(s32 *) (src + 0x1c);
-            *(s32 *) (dst + 0x20) = *(s32 *) (src + 0x20);
-            *(s32 *) (dst + 0x24) = *(s32 *) (src + 0x24);
-            *(s32 *) (dst + 0x28) = *(s32 *) (src + 0x28);
-            *(s32 *) (dst + 0x2c) = *(s32 *) (src + 0x2c);
+            dst->camera = src->camera;
         }
 
         hit = *(u8 **) (obj + 8);
@@ -6764,7 +6755,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 91.64% (fuzzy)
+ * @note Match: 92.04% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -7085,9 +7076,7 @@ finish_hit_reaction:
                 SubScaleVec((Vec *) (obj + 0xAC), (Vec *) node, (Vec *) (obj + 0xEC), lbl_8029CAE4 / farg0);
             }
 
-            *(s32 *) (self + 0x38) = *(s32 *) (node + 0);
-            *(f32 *) (self + 0x3C) = *(f32 *) (node + 4);
-            *(s32 *) (self + 0x40) = *(s32 *) (node + 8);
+            *(Vec *) (self + 0x38) = *(Vec *) node;
 
             {
                 Vec sp190b;
