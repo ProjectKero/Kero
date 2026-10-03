@@ -682,8 +682,7 @@ config.libs = [
             Object(NonMatching, "game/SinCosPoly.c"),  # SinCosPoly (was fn_801408F4) - a combined sin+cos polynomial approximation with a quantized-rounding range reduction and quadrant table lookup, real paired-single asm hand-transcribed from disasm. raw_bytes_match 5/49 - one isolated register-choice tie-break at function entry, everything else byte-identical.
             Object(Matching, "game/NormalizeVec2InPlace.c"),
             Object(NonMatching, "game/RenderPipeline.c"),
-            Object(Matching, "game/BuildFacingBasisMtx44.c"),
-            Object(NonMatching, "game/FlagParentGroup.c"),  # Also lands fn_800B0A2C (0x800B0A2C, size 0x44, address-contiguous right after) - previously unclaimed: walks a linked list stopping the first time a node's state isn't 2/9 or already has every requested flag bit set, else ORs the mask in and advances. 8/17-instruction residual (register-allocation tiebreak) - flipped this whole file to NonMatching for that one function; CheckRenderSlotState itself individually re-verified TRUE 0 diff, unaffected.
+            Object(NonMatching, "game/ActorTreeOps.c"),
             Object(Matching, "game/StartDvdDriveStatusThread.c"),
             Object(Matching, "game/GetConfigField0x44.c"),
             Object(Matching, "game/StopCardWorkerThread.c"),
@@ -1211,17 +1210,12 @@ config.libs = [
             Object(Matching, "game/ClearActorMarkerQueue.c"),
             Object(Matching, "game/ResetActorMarkerQueue.c"),
             Object(Matching, "game/AllocActorMarkerQueue.c"),
-            Object(Matching, "game/ActorTree.c"),
-            Object(Matching, "game/SnapActorToGroundHeight.c"),
-            Object(NonMatching, "game/PoolNodeReleaseHook.c"),  # First-time decompile of a previously fully-unclaimed gap. Real signature is void(u8 *node), not the stale void(void) placeholder header - it's the shared pool-node release hook registered by game/InitScene.c via SetPoolNodeReleaseHook and invoked from game/ReleasePoolNode.c's ReleasePoolNode; per-actor-type (+0x16) teardown dispatch via jumptable_8024FD6C, same proven switch pattern as game/AllocActor.c's own jumptable_8024FD40. See file's own comment.
-            Object(Matching, "game/InitActorFromTemplate.c"),
             Object(Matching, "game/LookupRenderSlotKeyRecordSlow.c"),
             Object(Matching, "game/LookupRenderSlotKeyRecordFast.c"),
             Object(NonMatching, "game/ParseResourceBlobAndComputeBounds.c"),  # fn_8013B5C4: first-time decompile (new split - previously unclaimed retail-passthrough range with no source file at all). Sibling of fn_8013B860.c/fn_8013B968.c but a different shape: parses a whole raw resource blob into ONE combined Z_Malloc'd allocation (own 0x60-byte header + copied data, not a separate bump-pool node) and computes an elementwise min/max bounding box over a table of flagged records inside it. See file's own comment for the full disasm-verified 3-pass breakdown. VERIFIED via elfutil.py diff --full on a freshly rebuilt object: byte-length-EXACT (0x29C/668 bytes) but 87/170 raw instruction mismatches (raw_bytes_match confirms 86 real differences) - every mismatch is a pure register-number/addressing-mode substitution, zero control-flow/call-argument/offset differences. Permuter tried (~14000 iterations, 1600->1185 best score) and plateaued short of 0 - not chased further.
             Object(NonMatching, "game/InsertRenderSlotKeyRecordSlow.c"),  # register numbering only
             Object(NonMatching, "game/InsertRenderSlotKeyRecordFast.c"),  # register numbering only
             Object(Matching, "game/ResetRenderSlotLookupTable.c"),
-            Object(NonMatching, "game/RecomputePoolBounds.c"),  # 8th function landed from the same unclaimed cluster - per-record state dispatch (table copy / fixed constants) plus a second pass calling still-undecompiled fn_800B21B4. Found+fixed a real inverted-NULL-check bug. IMPROVED 2026-09-06 (permuter-assisted): 96.39% -> 97.77% fuzzy via 4 verified-safe semantically-inert rephrasings; remaining residual is register-allocation noise plus one branch-duplication-pattern instance (see file's own comment).
             Object(NonMatching, "game/SweepCollision.c"),
             Object(Matching, "game/MergeAabbTreeRecursive.c"),
             Object(Matching, "game/TextureCacheFade.c"),

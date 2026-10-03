@@ -1197,31 +1197,13 @@ game/GroundHeightProbes.c:
 	.text       start:0x800AFC50 end:0x800B08E8
 	.sdata2     start:0x8029ED38 end:0x8029ED48
 
-game/BuildFacingBasisMtx44.c:
-	.text       start:0x800B08E8 end:0x800B09FC
-
-game/FlagParentGroup.c:
-	.text       start:0x800B09FC end:0x800B0A70
-
-game/ActorTree.c:
-	.text       start:0x800B0A70 end:0x800B1B38
-	.data       start:0x8024FD40 end:0x8024FD6C
-
-game/SnapActorToGroundHeight.c:
-	.text       start:0x800B1B38 end:0x800B1C58
-
-game/PoolNodeReleaseHook.c:
-	.text       start:0x800B1C58 end:0x800B1D88
-	.data       start:0x8024FD6C end:0x8024FD98
+game/ActorTreeOps.c:
+	.text       start:0x800B08E8 end:0x800B21B4
+	.data       start:0x8024FD40 end:0x8024FD98
+	.sdata2     start:0x8029ED48 end:0x8029ED58
 
 game/sweep_data/sweep_data_8024B138_2.c:
 	.data       start:0x8024FD98 end:0x8024FE30
-
-game/InitActorFromTemplate.c:
-	.text       start:0x800B1D88 end:0x800B2058
-
-game/RecomputePoolBounds.c:
-	.text       start:0x800B2058 end:0x800B21B4
 
 game/MergeAabbTreeRecursive.c:
 	.text       start:0x800B21B4 end:0x800B27CC

@@ -30,13 +30,11 @@ extern const f32 lbl_8029CAE0;
 
 /* Pool constants (.sdata2) declared by two or more files, hoisted from their local externs. */
 extern const f32 kHalfPi;
-extern const f32 kRenderSlotDefaultScale;
 extern const f32 kWobbleResetZero; /* 0.0f */
 extern const f32 lbl_8029CAF4;
 extern const f32 lbl_8029CB08;
 extern f32 lbl_8029BD18; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
 extern const f32 lbl_8029DC6C;
-extern const f32 lbl_8029ED48;
 
 
 
