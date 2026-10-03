@@ -230,13 +230,13 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
  * body itself, since no direct caller exists to disagree) is safe to
  * declare even though the table casts it to `void*`.
  */
-s32 TickNumberPopup(void *a, void *b) {
-    FadeSequenceExtraData *sub = *(FadeSequenceExtraData **) ((u8 *) b + 0x74);
-    f32 delta = *(f32 *) ((u8 *) a + 4);
+s32 TickNumberPopup(Scene *scene, Actor *actor) {
+    FadeSequenceExtraData *sub = actor->extraData;
+    f32 delta = scene->frameDt;
 
     switch ((s8) sub->kind) {
     case 1:
-        TickNumberPopupPulse(a, (Actor *) b, sub, delta);
+        TickNumberPopupPulse(scene, actor, sub, delta);
         break;
     }
 
@@ -255,7 +255,7 @@ s32 TickNumberPopup(void *a, void *b) {
  * counts the phase down, writing it into every entry's fade, and releases
  * the actor when it reaches 0.
  */
-void TickNumberPopupPulse(void *a, Actor *actor, FadeSequenceExtraData *sub, f32 dt) {
+void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub, f32 dt) {
     s32 i;
     f32 scale;
     f32 current;

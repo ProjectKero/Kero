@@ -25,32 +25,31 @@
 #include "game/TickActorTrailPools.h"
 #include "game/ActorTrails.h"
 
-typedef void (*ActorTypeCallback)(void *scene, void *node);
+typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 
 /* Indexed by Actor::treeState (0-12; retail's own table is
  * only sized for that range - treeState==13 falls into this same
  * dispatch path per jumptable_801665DC but would read 1 past the
  * table's own end, an existing retail quirk transcribed as-is, not
  * fixed here). NULL slots mean "no callback for this treeState".
- * Several of these (UpdateModelActor/UpdateMotionNode/DispatchActorTick/TickPositionedSoundEmitter)
- * have their own independently-verified 0-arg real signatures - cast
- * through this table's generic 2-arg type the same way this project's
- * other dispatch tables (e.g. game/GameStates.c's own) call through a
- * wider pointer type than some slots' own real bodies read. */
+ * UpdateModelActor, UpdateMotionNode and TickPositionedSoundEmitter are
+ * cast: retail compiled them as void (they fall off the end without
+ * setting r3), while the others return 0 and the dispatcher ignores the
+ * result. */
 
 ActorTypeCallback lbl_801665A8[13] = {
     NULL,
-    (ActorTypeCallback) TreeStateCallbackNoop1,
-    (ActorTypeCallback) TreeStateCallbackNoop2,
+    TreeStateCallbackNoop1,
+    TreeStateCallbackNoop2,
     (ActorTypeCallback) UpdateModelActor,
-    (ActorTypeCallback) TickActorTrailPools,
-    (ActorTypeCallback) StepActorTrailTasks,
+    TickActorTrailPools,
+    StepActorTrailTasks,
     NULL,
     (ActorTypeCallback) UpdateMotionNode,
     NULL,
-    (ActorTypeCallback) TickNumberPopup,
-    (ActorTypeCallback) CheckObjectTrigger,
-    (ActorTypeCallback) DispatchActorTick,
+    TickNumberPopup,
+    CheckObjectTrigger,
+    DispatchActorTick,
     (ActorTypeCallback) TickPositionedSoundEmitter,
 };
 
@@ -171,7 +170,7 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
  * @note Address: 0x80022848
  * @note Size: 0x8
  */
-s32 TreeStateCallbackNoop2(void) {
+s32 TreeStateCallbackNoop2(Scene *scene, Actor *actor) {
     return 0;
 }
 
@@ -180,7 +179,7 @@ s32 TreeStateCallbackNoop2(void) {
  * @note Size: 0x8
  * @note Match: 100% (fuzzy)
  */
-s32 TreeStateCallbackNoop1(void) {
+s32 TreeStateCallbackNoop1(Scene *scene, Actor *actor) {
     return 0;
 }
 
@@ -201,7 +200,7 @@ s32 TreeStateCallbackNoop1(void) {
  * otherwise clears flag bit 0x4000 so it can fire again once the object stops
  * overlapping and re-enters.
  */
-s32 CheckObjectTrigger(void *owner, void *trigger) {
+s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
     void *target;
     s32 flags;
 
@@ -216,7 +215,7 @@ s32 CheckObjectTrigger(void *owner, void *trigger) {
                 ((((flags = *(s32 *) ((u8 *) trigger + 0x10)) & 0x2000) == 0) ||
                  (*(u8 *) (*(u8 **) ((u8 *) target + 0x74) + 0x7A) == 6))) {
                 if (!(flags & 0x4000)) {
-                    StartActorEvent(((Scene *) owner)->eventRecords, *(s16 *) ((u8 *) trigger + 0x18), trigger, 0);
+                    StartActorEvent(scene->eventRecords, *(s16 *) ((u8 *) trigger + 0x18), trigger, 0);
                     *(s32 *) ((u8 *) trigger + 0x10) |= 0x4000;
                 }
             } else {
@@ -235,13 +234,13 @@ s32 CheckObjectTrigger(void *owner, void *trigger) {
  * dt (`a` + 4). A lbl_801665A8 table entry, so the signature is fixed by
  * that table.
  */
-s32 StepActorTrailTasks(void *a, void *b) {
-    u8 *elem = (u8 *) b;
+s32 StepActorTrailTasks(Scene *scene, Actor *actor) {
+    u8 *elem = (u8 *) actor;
     s32 i;
 
     for (i = 0; i < 4; i++) {
         if (*(void **) (elem + 0x68) != NULL) {
-            UpdateParticleEmitter(*(void **) (elem + 0x68), *(f32 *) ((u8 *) a + 4));
+            UpdateParticleEmitter(*(void **) (elem + 0x68), scene->frameDt);
         }
 
         elem += 4;

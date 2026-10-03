@@ -2,8 +2,9 @@
 #define _GAME_ACTORTRAILS
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-s32 TreeStateCallbackNoop1(void);
-s32 TreeStateCallbackNoop2(void);
+s32 TreeStateCallbackNoop1(Scene *scene, Actor *actor);
+s32 TreeStateCallbackNoop2(Scene *scene, Actor *actor);
 
 #endif
