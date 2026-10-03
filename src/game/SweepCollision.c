@@ -1476,7 +1476,7 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, vo
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 65.90% (fuzzy)
+ * @note Match: 79.64% (fuzzy)
  *
  * Sweep(posA->posB)-vs-face-plane-and-polygon test, same family as
  * game/TestSweepVsFacePlaneAndPolygon.c/game/TestSweepVsFacePlaneAndPolygonAlt.c (record+0xb8/+0xc4 posA/posB,
@@ -1570,16 +1570,10 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, vo
  * `+1.53f` constant) is far clearer written out
  * explicitly than hand-transcribed as another bespoke asm island.
  *
- * NonMatching: real logic and control flow confirmed correct via full
- * instruction cross-check against ground-truth disasm, including the
- * real dual-candidate posB-side test this port previously omitted
- * entirely. dotA/dotB-plain's own delta+dot-product math is real
- * paired-single (verified via tools/elfutil.py raw_bytes_match against
- * the asm islands' own instruction shape); the remaining gap is
- * ordinary register-allocation/scheduling noise plus the 2nd candidate's
- * own scalar (not paired-single) computation shape - not chased to a
- * byte match given the scale of the rewrite already involved in finding
- * and fixing the real logic bug.
+ * NonMatching: the edge loop now follows retail's shape (the previous
+ * vertex kept as a pointer, both deltas before the edges, early-fail
+ * branches instead of flags); what remains is register allocation and the
+ * scheduling of the paired-single dot products.
  */
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, void *header, f32 *normal, f32 threshold) {
     u8 *rec = (u8 *) record;
@@ -1595,10 +1589,9 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     Vec deltaA;
     Vec deltaB;
     Vec deltaC;
-    f32 ax, ay, az;
+    f32 absN[3];
+    f32 thresholdSq;
     s32 axis, axisA, axisB;
-    u16 lastIdx;
-    f32 *lastVtx;
     s32 mask;
     s32 i;
     f32 t;
@@ -1614,9 +1607,9 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
      * g_unitAxes[1] (the shared axis table's Y-axis unit vector) by
      * kSweepCandidateOffsetScale; its dot also carries that scale as the
      * homogeneous w lane of the offset (see the doc comment above). */
-    SubVec(&deltaB, (Vec *) posB, (Vec *) vtx0);
-    dots[0] = DotVec(&deltaB, (Vec *) normal);
+    SubVec(&deltaB, (Vec *) posB, (Vec *) (arr + idxArr[0] * 0xc));
     ScaleAddVec(&deltaC, &g_unitAxes[1], kSweepCandidateOffsetScale, &deltaB);
+    dots[0] = DotVec(&deltaB, (Vec *) normal);
     dots[1] = DotVecBias(&deltaC, (Vec *) normal, kSweepCandidateOffsetScale);
 
     mask = (dots[0] < threshold) | ((dots[1] < threshold) << 1);
@@ -1624,13 +1617,14 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
         return 0;
     }
 
-    ax = fabsf(normal[0]);
-    ay = fabsf(normal[1]);
-    az = fabsf(normal[2]);
+    thresholdSq = threshold * threshold;
+    absN[0] = fabsf(normal[0]);
+    absN[1] = fabsf(normal[1]);
+    absN[2] = fabsf(normal[2]);
 
-    if (ax > ay) {
-        axis = (ax > az) ? 0 : 2;
-    } else if (ay > az) {
+    if (absN[0] > absN[1]) {
+        axis = (absN[0] > absN[2]) ? 0 : 2;
+    } else if (absN[1] > absN[2]) {
         axis = 1;
     } else {
         axis = 2;
@@ -1644,52 +1638,49 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
         axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
-    lastIdx = idxArr[count - 1];
-    lastVtx = (f32 *) (arr + lastIdx * 0xc);
-
     candPos[0] = *(Vec *) posB;
     ScaleAddVec(&candPos[1], &g_unitAxes[1], kSweepCandidateOffsetScale, &candPos[0]);
 
     for (i = 0; i < 2; i++) {
-        f32 lastB, lastA;
+        f32 *pos = (f32 *) &candPos[i];
+        f32 posB_ = pos[axisB];
+        f32 posA_ = pos[axisA];
+        f32 *last;
         s32 j;
 
         if (!(mask & (1 << i))) {
             continue;
         }
 
-        lastB = lastVtx[axisB];
-        lastA = lastVtx[axisA];
-
+        last = (f32 *) (arr + idxArr[count - 1] * 0xc);
         for (j = 0; j < count; j++) {
-            f32 *vtx = (f32 *) (arr + idxArr[j] * 0xc);
-            f32 curB = vtx[axisB];
-            f32 curA = vtx[axisA];
-            f32 edgeB = curB - lastB;
-            f32 edgeA = curA - lastA;
-            f32 cross = edgeB * (((f32 *) &candPos[i])[axisA] - lastA) + edgeA * -(((f32 *) &candPos[i])[axisB] - lastB);
+            f32 *cur = (f32 *) (arr + idxArr[j] * 0xc);
+            f32 dB = posB_ - last[axisB];
+            f32 dA = posA_ - last[axisA];
+            f32 edgeB = cur[axisB] - last[axisB];
+            f32 edgeA = cur[axisA] - last[axisA];
+            f32 cross = dA * edgeB + -dB * edgeA;
 
+            last = cur;
             if (cross > kSegmentIntersectZero) {
-                s32 ok = 0;
-
-                if (axisB == 1 || axisA == 1) {
-                    f32 aEdgeB = fabsf(edgeB);
-                    f32 aEdgeA = fabsf(edgeA);
-                    s32 aligned = (axisB == 1) ? (aEdgeB > aEdgeA) : (aEdgeA > aEdgeB);
-
-                    if (aligned) {
-                        ok = (cross * cross) < (threshold * threshold * (edgeB * edgeB + edgeA * edgeA));
+                /* Outside this edge: survive only within `threshold` of it,
+                 * and only for an edge running mostly along world Y. */
+                if (axis != 1) {
+                    if (axisB == 1) {
+                        if (fabsf(edgeB) > fabsf(edgeA)
+                            && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
+                            continue;
+                        }
+                    } else if (axisA == 1) {
+                        if (fabsf(edgeA) > fabsf(edgeB)
+                            && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
+                            continue;
+                        }
                     }
                 }
-
-                if (!ok) {
-                    mask &= ~(1 << i);
-                    break;
-                }
+                mask &= ~(1 << i);
+                break;
             }
-
-            lastB = curB;
-            lastA = curA;
         }
     }
 
