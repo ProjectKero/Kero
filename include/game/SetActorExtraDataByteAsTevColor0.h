@@ -2,7 +2,8 @@
 #define GAME_SETACTOREXTRADATABYTEASTEVCOLOR0_H
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 SetActorExtraDataByteAsTevColor0(void *actor);
+BOOL SetActorExtraDataByteAsTevColor0(Actor *node, void *item);
 
 #endif

@@ -125,7 +125,7 @@ typedef struct EntryWalkTimer {
  * channel color's alpha scaled and is installed, a list with items has its
  * TEV color alpha (0 to 255) set. Always returns 1.
  */
-s32 FadeTargetDrawCallback(Actor *root, void *arg) {
+BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
     MotionNodeState *state;
     DrawItemList *list;
     DrawItemList *copy;
@@ -235,7 +235,7 @@ s32 StartFadeMotion(Actor *node, u8 mode, s32 (*onDone)(void *)) {
     node->flags &= ~ACTOR_FLAG_DISABLED;
     state->flags &= ~MOTION_FLAG_DONE;
     fade->mode = mode;
-    ((Actor *) fade->target)->callback = (void *) FadeTargetDrawCallback;
+    ((Actor *) fade->target)->callback = FadeTargetDrawCallback;
     fade->onDone = (void (*)(void *)) onDone;
     UpdateFadeMotion(node, state, 0.03f);
     return 1;

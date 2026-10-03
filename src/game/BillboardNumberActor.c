@@ -674,7 +674,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
  * nearby: a real, still-unclaimed function (HitComboTarget, size 0x110)
  * occupies the gap between them.
  */
-s32 fn_80062300(void) {
+BOOL fn_80062300(Actor *node, void *item) {
     SetChannelMtx(6, lbl_80263D50);
 
     g_renderState.unk6EB |= 1;
@@ -939,5 +939,5 @@ void InitActorExtraDataForCode1F(Actor *node) {
     extra[0x1E] = 0;
     node->drawKind = 9;
     node->flags |= 0x10200020;
-    ((Actor *) node)->callback = (void *) fn_80062300;
+    ((Actor *) node)->callback = fn_80062300;
 }

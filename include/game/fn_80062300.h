@@ -2,7 +2,8 @@
 #define GAME_FN_80062300
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_80062300(void);
+BOOL fn_80062300(Actor *node, void *item);
 
 #endif

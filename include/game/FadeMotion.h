@@ -11,6 +11,6 @@ s32 StartFadeMotion(Actor *node, u8 mode, s32 (*onDone)(void *));
 
 /* The draw callback a fade installs on its target node: calls the
  * callback it replaced, then draws with the fade's alpha. Always returns 1. */
-s32 FadeTargetDrawCallback(Actor *root, void *arg);
+BOOL FadeTargetDrawCallback(Actor *node, void *item);
 
 #endif

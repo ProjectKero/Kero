@@ -76,6 +76,12 @@
  * the same way. Most likely just a doc-comment mixup in that earlier,
  * out-of-scope pass - not independently re-verified/fixed there.
  */
+struct Actor;
+
+/* Actor.callback: run before the actor's shape primitives are drawn, with
+ * the primitive (`item`); drawing goes ahead when it returns TRUE. */
+typedef BOOL (*ActorDrawHook)(struct Actor *node, void *item);
+
 typedef struct Actor {
     struct Actor *parent;     /* 0x00 - owning node, NULL at the root (LoadPoolNodeTree); a child's position is offset by it (QueueCallbackNodeDraw) */
     struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the octree sibling chain */
@@ -139,7 +145,7 @@ typedef struct Actor {
         };
         struct ParticleItem *particleItems[4]; /* 0x68 - a particle node's (treeState 5) items, in place of scale and extraData */
     };
-    void *callback;             /* 0x78 - per-actor callback function pointer */
+    ActorDrawHook callback;     /* 0x78 */
     u8 pad7c[4];                /* 0x7C - real total size is 0x80, no confirmed accessor for this tail yet */
 } Actor;
 

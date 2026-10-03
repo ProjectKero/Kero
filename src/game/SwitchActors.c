@@ -127,7 +127,7 @@ void fn_800786C8(Actor *node, void *item) {
  * current drawItemList's own +0x18 field, then calls SetDrawItemList(NULL)
  * followed by SetDrawItemList(drawItemList). Always returns 1.
  */
-s32 RefreshDrawItemListField0x18(void *a) {
+BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
     u8 *sub = *(u8 **) ((u8 *) a + 0x74);
     void *list = (void *) g_renderState.drawItemList;
     u8 kind = sub[0x25];

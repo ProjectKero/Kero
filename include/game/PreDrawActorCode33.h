@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-s32 PreDrawActorCode33(Actor *node);
+BOOL PreDrawActorCode33(Actor *node, void *item);
 
 #endif

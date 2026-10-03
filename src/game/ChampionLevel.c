@@ -1584,7 +1584,7 @@ void DrawCameraTargetBillboard(void *ctx_, Scene *scene) {
  * texcoord-gen slot 0 to value 0x1E via SetTexCoordGenValue. Always returns
  * 1. Real field names beyond the confirmed offsets are unconfirmed.
  */
-s32 InstallChannel6ScrollMtx(void) {
+BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
     AlignedMtx44 mtx;
 
     Mtx44Identity(mtx.m);
@@ -1799,7 +1799,7 @@ void TurnSlot7ToRandomHeading(void *ctx, s32 a, s32 flags, void *actorObj) {
         slot->rot[2].y = turn.m[2][1];
         slot->rot[2].z = turn.m[2][2];
         FlagParentGroup(slot);
-        slot->callback = (void *) InstallChannel6ScrollMtx;
+        slot->callback = InstallChannel6ScrollMtx;
     }
 }
 

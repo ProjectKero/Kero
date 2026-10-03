@@ -86,7 +86,8 @@ void DrawActorCode0FCurveStrip(Actor *node, void *item) {
     AlignedMtx44 mtx;
     s32 fog;
 
-    if (node->callback != NULL && ((s32 (*)(Actor *)) node->callback)(node) == 0) {
+    /* Retail calls this actor's hook with the node alone. */
+    if (node->callback != NULL && ((BOOL (*)(Actor *)) node->callback)(node) == 0) {
         return;
     }
 

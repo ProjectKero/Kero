@@ -2,7 +2,8 @@
 #define GAME_BINDSTATETEXTURE_H
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 BindStateTexture(void *ctx);
+BOOL BindStateTexture(Actor *node, void *item);
 
 #endif

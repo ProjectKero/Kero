@@ -56,7 +56,7 @@
  * see include/game/RenderPipelineState.h) from the actor's own
  * extra-data +0x21 byte. Always returns 1.
  */
-s32 SetActorExtraDataByteAsTevColor0(void *actor) {
+BOOL SetActorExtraDataByteAsTevColor0(Actor *actor, void *item) {
     ActorCode1DExtraData *extra = ((Actor *) actor)->extraData;
     SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, extra->tevColor);
     return 1;

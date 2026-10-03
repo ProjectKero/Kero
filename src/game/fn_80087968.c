@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 #include "game/fn_80087968.h"
 #include "game/LinkedActorList.h"
 #include "game/Message.h"
@@ -12,7 +13,7 @@
  * `s8`), binding a texture via BindTextTexture from either its own
  * +0x88 (mode 1) or +0x8A (mode 0) u16 field.
  */
-s32 fn_80087968(void) {
+BOOL fn_80087968(Actor *node, void *item) {
     switch (g_linkedActorList.mode) {
     case 1:
         BindTextTexture(g_linkedActorList.firstTex[0]);

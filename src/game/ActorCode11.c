@@ -231,7 +231,7 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
  * finding needs re-examination); kept as raw offset casts, not
  * converted to `Actor*`, pending that investigation.
  */
-s32 BindTextureFromNestedActorExtraDataField0x32_1(void *actor) {
+BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
     void *sub = *(void **) ((u8 *) actor + 8);
     void *extraData = *(void **) ((u8 *) sub + 0x74);
     SetTexObjByIndex(0, *(s16 *) ((u8 *) extraData + 0x32));
@@ -251,7 +251,7 @@ s32 BindTextureFromNestedActorExtraDataField0x32_1(void *actor) {
  * that object's own extra-data supplies the +0x32 texture cache index.
  * Always returns 1. No decompiled `bl` caller found yet.
  */
-s32 BindTextureFromNestedActorExtraDataField0x32_2(void *actor) {
+BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *actor, void *item) {
     void *extraData = ((Actor *) actor)->extraData;
     void *sub = *(void **) ((u8 *) extraData + 0x90);
     void *subExtraData = *(void **) ((u8 *) sub + 0x74);

@@ -38,7 +38,7 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
  */
 void DrawShapePrimitiveListed(Actor *node, void *item) {
     ShapePrimitive *prim = item;
-    ShapePrimitiveDrawHook hook;
+    ActorDrawHook hook;
     s32 hasColor;
     s32 uvSetCount;
     s32 i;
@@ -50,7 +50,7 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
     } else {
         BindTextTexture(prim->textureId);
     }
-    hook = (ShapePrimitiveDrawHook) ((Actor *) node)->callback;
+    hook = node->callback;
     if (hook == NULL || hook(node, item)) {
         hasColor = (prim->flags >> 1) & 1;
         ClearVtxDesc(GX_VTXFMT0);

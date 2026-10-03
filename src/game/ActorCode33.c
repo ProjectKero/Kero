@@ -130,7 +130,7 @@ void DrawActorCode33(Actor *node, void *item) {
  *
  * NonMatching: register numbering only.
  */
-s32 PreDrawActorCode33(Actor *node) {
+BOOL PreDrawActorCode33(Actor *node, void *item) {
     u8 *extra = (u8 *) node->extraData;
 
     SetChannelMtx(6, (f32 (*)[4]) (extra + 0x60));
@@ -159,10 +159,10 @@ s32 PreDrawActorCode33(Actor *node) {
  *
  * NonMatching only in the 255.0f, which sits in the shared .sdata2 pool.
  */
-s32 ApplyOwnerAlphaToDrawList(Actor *node, ShapePrimitive *primitive) {
+BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
     Actor *owner = *(Actor **) ((u8 *) node->extraData + 0x1C);
     RenderSlotExtraData *ownerState = (RenderSlotExtraData *) owner->extraData;
-    DrawItemList *list = GetTextureCacheSlot(g_renderState.texBindingCache, primitive->textureId);
+    DrawItemList *list = GetTextureCacheSlot(g_renderState.texBindingCache, ((ShapePrimitive *) item)->textureId);
     u8 *color = (u8 *) &list->unk18;
 
     list->unk18 = (color[0] << 24) | ((color[1] << 16) & 0xFF0000) | (color[2] << 8) | (u8) (255.0f * ownerState->animSpeed);
@@ -292,7 +292,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
             follower->pos = owner->pos;
             follower->flags &= ~0x20000000;
             follower->flags |= 0x40;
-            ((Actor *) follower)->callback = (void *) ApplyOwnerAlphaToDrawList;
+            ((Actor *) follower)->callback = ApplyOwnerAlphaToDrawList;
             *(Actor **) ((u8 *) follower->extraData + 0x1C) = owner;
         }
     }

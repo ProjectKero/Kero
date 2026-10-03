@@ -18,9 +18,10 @@
  * real role (update hook? event hook?) is still unconfirmed, so this
  * stays un-graduated. */
 #include <dolphin/types.h>
+#include "game/Actor.h"
 #include "m2c_macros.h"
 
-s32 fn_80039CD0(void) {
+BOOL fn_80039CD0(Actor *node, void *item) {
 
     return 0;
 

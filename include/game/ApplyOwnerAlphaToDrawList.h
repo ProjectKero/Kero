@@ -7,6 +7,6 @@
 
 /* A primitive draw callback: sets the alpha of the primitive's draw list
  * color from the node's owner and draws with it. Always returns 1. */
-s32 ApplyOwnerAlphaToDrawList(Actor *node, ShapePrimitive *primitive);
+BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item);
 
 #endif

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 #include "game/Message.h"
 
 /**
@@ -10,7 +11,7 @@
  * (s16 fields at +0xA8/+0xAA) depending on a flag byte at +0x28, via
  * BindTextTexture. Always returns 1.
  */
-s32 BindStateTexture(void *ctx) {
+BOOL BindStateTexture(Actor *ctx, void *item) {
     u8 *slot = *(u8 **) ((u8 *) ctx + 0x74);
 
     if (slot[0x28] == 0) {

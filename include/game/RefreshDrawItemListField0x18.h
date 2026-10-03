@@ -2,7 +2,8 @@
 #define GAME_REFRESHDRAWITEMLISTFIELD0X18_H
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 RefreshDrawItemListField0x18(void *a);
+BOOL RefreshDrawItemListField0x18(Actor *node, void *item);
 
 #endif

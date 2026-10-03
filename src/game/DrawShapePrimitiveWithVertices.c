@@ -35,7 +35,8 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     s32 i;
 
     BindTextTexture(prim->textureId);
-    hook = (ShapePrimitiveVerticesDrawHook) ((Actor *) node)->callback;
+    /* Retail passes the vertices as a third argument, which no hook reads. */
+    hook = (ShapePrimitiveVerticesDrawHook) node->callback;
     if (hook == NULL || hook(node, item, vertices)) {
         stride = 0x14;
         hasColor = (prim->flags >> 1) & 1;
