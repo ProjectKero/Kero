@@ -96,6 +96,38 @@ ELEMENTS = {
 }
 
 
+SCALARS = ('f32', 's32', 'u32', 's16', 'u16', 's8', 'u8')
+
+
+def struct_element(typename, texts):
+    """An ELEMENTS entry for a typedef'd struct whose fields are all plain
+    scalars (`u16 x, y;`, `s16 v[4];`), or None."""
+    for t in texts:
+        m = re.search(r'typedef struct\s*\w*\s*\{([^{}]*)\}\s*%s\s*;' % re.escape(typename), t)
+        if not m:
+            continue
+        body = re.sub(r'/\*.*?\*/|//[^\n]*', '', m.group(1), flags=re.S)
+        fields = []
+        for decl in body.split(';'):
+            decl = decl.strip()
+            if not decl:
+                continue
+            f = re.fullmatch(r'(\w+)\s+(.+)', decl)
+            if not f or f.group(1) not in SCALARS:
+                return None
+            for d in f.group(2).split(','):
+                a = re.fullmatch(r'\s*\w+\s*(?:\[(\w+)\])?\s*', d)
+                if not a:
+                    return None
+                n = int(a.group(1), 0) if a.group(1) else 1
+                fields += [f.group(1)] * n
+        size = sum(ELEMENTS[x][0] for x in fields)
+        fmt = '>' + ''.join(ELEMENTS[x][1][1:] for x in fields)
+        writers = [ELEMENTS[x][2] for x in fields]
+        return (size, fmt, lambda v, w=writers: '{ %s }' % ', '.join(wr((x,)) for wr, x in zip(w, v)))
+    return None
+
+
 def declared_type(name, unit_text):
     """(element type, is_array) from the unit's or a header's extern, when the
     element type is one typed_definition can write."""
@@ -106,8 +138,14 @@ def declared_type(name, unit_text):
                 texts.append(open(os.path.join(dp, f), encoding='latin-1').read())
     for t in texts:
         m = re.search(r'^extern\s+(?:const\s+)?(\w+)\s+%s\s*(\[[^\]]*\])?\s*;' % re.escape(name), t, re.M)
-        if m and m.group(1) in ELEMENTS:
-            return m.group(1), bool(m.group(2))
+        if not m:
+            continue
+        if m.group(1) not in ELEMENTS:
+            e = struct_element(m.group(1), texts)
+            if not e:
+                continue
+            ELEMENTS[m.group(1)] = e
+        return m.group(1), bool(m.group(2))
     return None
 
 
@@ -148,8 +186,13 @@ if src is None:
     die('no data-only %s range holds 0x%08X' % (SEC, start))
 if end > src_hi:
     die('range ends past %s (0x%08X)' % (src, src_hi))
-if re.search(r'^%s:\n(?:\t[^\n]*\n)*?\t%s\s' % (re.escape(unit + '.c'), SECRE), splits, re.M):
-    die('%s already owns a %s range' % (unit, SEC))
+# A unit that already owns the section can take a range ending exactly
+# where its own begins: its explicit definitions are emitted before the
+# compiler's jump tables, so its range grows downward.
+own = re.search(r'^%s:\n(?:\t[^\n]*\n)*?\t%s\s+start:0x([0-9A-F]+) end:0x[0-9A-F]+\n' % (
+    re.escape(unit + '.c'), SECRE), splits, re.M)
+if own and int(own.group(1), 16) != end:
+    die('%s already owns a %s range that does not start at 0x%08X' % (unit, SEC, end))
 
 # parse the catch-all into preamble + definitions
 path = 'src/' + src
@@ -290,8 +333,11 @@ splits = splits.replace(src_block + '\n', new_block, 1)
 m = re.search(r'^%s:\n((?:\t[^\n]*\n)+)' % re.escape(unit + '.c'), splits, re.M)
 if not m:
     die('%s has no splits.txt entry' % unit)
-sections = m.group(1)
-splits = splits[:m.end()] + '\t%s%sstart:0x%08X end:0x%08X\n' % (SEC, PAD, start, end) + splits[m.end():]
+if own:
+    splits = re.sub(r'(?<=^%s:\n)((?:\t[^\n]*\n)*?\t%s\s+start:0x)%08X' % (re.escape(unit + '.c'), SECRE, end),
+                    lambda x: x.group(1) + '%08X' % start, splits, count=1, flags=re.M)
+else:
+    splits = splits[:m.end()] + '\t%s%sstart:0x%08X end:0x%08X\n' % (SEC, PAD, start, end) + splits[m.end():]
 write(SPLITS, splits.replace('\n', nl))
 
 # configure.py
