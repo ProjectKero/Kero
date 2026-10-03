@@ -2230,7 +2230,7 @@ extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 91.00% (fuzzy)
+ * @note Match: 91.28% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME
@@ -2435,8 +2435,8 @@ void InitLevelStateAttractMode(void) {
 
     *(s32 *) (ctx + 0x2CC) = 0x5DC;
     InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
-    *(s32 *) ((u8 *) scene->activeView + 0x2F0) = 1;
-    SetupVec3AddPairedSingle(scene->activeView, ctx + 0x18, kRoundDataField0x3CZero,
+    scene->activeView->status = 1;
+    SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], kRoundDataField0x3CZero,
         1.0f, kRoundDataField0x3CZero);
     *(f32 *) (ctx + 0x8600) = 25.0f;
     ClearConfigStateHead(ctx + 0x10000);

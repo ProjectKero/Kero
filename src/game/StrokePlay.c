@@ -2547,7 +2547,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 91.42% (fuzzy)
+ * @note Match: 93.14% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of game/LevelStateAttractMode.c's own InitLevelStateAttractMode
@@ -2820,8 +2820,8 @@ void InitLevelStateStrokePlay(void) {
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
     InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
-    *(s32 *) ((u8 *) scene->activeView + 0x2F0) = 1;
-    SetupVec3AddPairedSingle(scene->activeView, ctx + 0x18, 0.0f,
+    scene->activeView->status = 1;
+    SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
     *(f32 *) (ctx + 0x8600) = 25.0f;
     ClearConfigStateHead(ctx + 0x10000);
