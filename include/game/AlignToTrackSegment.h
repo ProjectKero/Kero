@@ -13,6 +13,8 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/GetAttachPointPositions.h"
 #include "game/SharedConstants.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/MotionSweep.h"
 
 
 /* Turns the actor's orientation basis (actor + 0x44) by the rotation that
@@ -21,9 +23,9 @@
  * the previous node to the cursor's node, the first segment while the
  * cursor is still at the start. Nothing is turned when that direction is
  * degenerate. */
-static inline void AlignActorToTrackSegment(Actor *actor, u8 *obj) {
-    u8 *track = *(u8 **) (obj + 0x110);
-    u8 *nodes = *(u8 **) (*(u8 **) (track + 0x78) + 0x14);
+static inline void AlignActorToTrackSegment(Actor *actor, RenderSlotExtraData *obj) {
+    MotionSweep *track = obj->sweep;
+    Vec *nodes = (Vec *) track->path->data;
     Vec vecA;
     Vec vecB;
     Vec delta;
@@ -32,11 +34,11 @@ static inline void AlignActorToTrackSegment(Actor *actor, u8 *obj) {
     GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &vecB, 0);
     ComputeNormalizedDelta(&vecA, &vecB, &delta);
 
-    cursor = *(u16 *) (track + 0x7E);
+    cursor = track->pathCursor;
     if (cursor == 0) {
-        SubVec(&delta, (Vec *) (nodes + 0xC), (Vec *) nodes);
+        SubVec(&delta, &nodes[1], &nodes[0]);
     } else {
-        SubVec(&delta, (Vec *) (nodes + cursor * 0xC), (Vec *) (nodes + (cursor - 1) * 0xC));
+        SubVec(&delta, &nodes[cursor], &nodes[cursor - 1]);
     }
 
     if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
@@ -45,13 +47,13 @@ static inline void AlignActorToTrackSegment(Actor *actor, u8 *obj) {
         CrossVec(&vecA, &delta, &vecB);
         NormalizeVec3(&vecB);
         AxisAngleToMtx44(rotMtx, &vecB, GetReflectionAngle(DotVec(&vecA, &delta)));
-        TransformAndNormalizeVectors(rotMtx, (u8 *) actor + 0x44, (u8 *) actor + 0x44, 3);
+        TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
     }
 }
 
 /* The same turn, but toward the direction the actor has just moved: from
  * the previous anchor (obj + 0xEC) to the actor's position. */
-static inline void AlignActorToMotion(Actor *actor, u8 *obj) {
+static inline void AlignActorToMotion(Actor *actor, RenderSlotExtraData *obj) {
     Vec vecA;
     Vec vecB;
     Vec delta;
@@ -59,14 +61,14 @@ static inline void AlignActorToMotion(Actor *actor, u8 *obj) {
     GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &vecB, 0);
     ComputeNormalizedDelta(&vecA, &vecB, &delta);
 
-    SubVec(&delta, (Vec *) ((u8 *) actor + 0x38), (Vec *) (obj + 0xEC));
+    SubVec(&delta, &actor->pos, &obj->unkEC);
     if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
         Mtx44 rotMtx;
 
         CrossVec(&vecA, &delta, &vecB);
         NormalizeVec3(&vecB);
         AxisAngleToMtx44(rotMtx, &vecB, GetReflectionAngle(DotVec(&vecA, &delta)));
-        TransformAndNormalizeVectors(rotMtx, (u8 *) actor + 0x44, (u8 *) actor + 0x44, 3);
+        TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
     }
 }
 

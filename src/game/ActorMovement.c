@@ -1071,7 +1071,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
 /**
  * @note Address: 0x8001211C
  * @note Size: 0x560
- * @note Match: 97.53% (fuzzy)
+ * @note Match: 99.38% (fuzzy)
  *
  * Looks for a steppable collision node ahead of `actor`: the box of its extents
  * grown `reach` along its facing (rot[2]) is made the frame of a SweepQuery
@@ -1098,7 +1098,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     s32 hit;
     s32 i;
 
-    EnsureProbeOffset(actor, (u8 *) extra);
+    EnsureProbeOffset(actor, extra);
     AddVec(&query.origin, &extra->probeOffset, &actor->pos);
     grow = kProbeForwardScale * reach;
     *(Vec *) query.axes[0] = actor->rot[0];
@@ -1777,7 +1777,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 91.72% (fuzzy)
+ * @note Match: 91.10% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -1888,13 +1888,13 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
 
     case 16: {
-        u8 *node;
+        Vec *node;
         s32 atEnd;
         Vec pos;
 
-        node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+        node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-        pos = *(Vec *) node;
+        pos = *node;
         arg0->pos = pos;
 
         {
@@ -1993,7 +1993,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &vecB, 0);
             ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
-            TrackSegmentDirection(obj, &delta2);
+            TrackSegmentDirection(arg1, &delta2);
             if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
                 Vec axis;
                 f32 angle;
@@ -2045,7 +2045,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             FireActorMovementEvent(arg0, *(u8 *) (obj + 0x7b));
         }
 
-        EnsureProbeOffset((Actor *) arg0, obj);
+        EnsureProbeOffset(arg0, arg1);
 
         {
             u8 *hitNode = NULL;
@@ -2094,7 +2094,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                     arg1->supportNode = (Actor *) hitNode;
 
-                    EnsureProbeOffset((Actor *) arg0, obj);
+                    EnsureProbeOffset(arg0, arg1);
 
                     {
                         f32 vecC[3];
@@ -2231,7 +2231,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 89.84% (fuzzy)
+ * @note Match: 91.47% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -2311,7 +2311,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 
     ScaleVec(&velAccum, &arg1->moveVelocity, scale);
 
-    EnsureProbeOffset((Actor *) arg0, obj);
+    EnsureProbeOffset(arg0, arg1);
 
     {
         Vec posAccum;
@@ -2490,7 +2490,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         }
     }
 
-    ActorProbeTail((Actor *) arg0, obj);
+    ActorProbeTail(arg0, arg1);
 }
 
 #pragma inline_max_size(10000)
@@ -2500,7 +2500,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 93.98% (fuzzy)
+ * @note Match: 95.68% (fuzzy)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -2621,7 +2621,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         }
     }
 
-    ActorProbeTail((Actor *) arg0, obj);
+    ActorProbeTail(arg0, arg1);
 }
 
 #pragma inline_max_size(10000)
@@ -2631,7 +2631,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 94.97% (fuzzy)
+ * @note Match: 96.63% (fuzzy)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -2777,7 +2777,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
     }
 
     if ((s32) g_levelData->courseIndex != 0x13 || obj[0x7B] != 0x17) {
-        ActorProbeTail((Actor *) arg0, obj);
+        ActorProbeTail(arg0, arg1);
     }
 }
 
@@ -2979,7 +2979,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 92.63% (fuzzy)
+ * @note Match: 92.78% (fuzzy)
  *
  * The movement state that follows the corridor while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateCorridorFollowVariantMovementState.
@@ -3042,10 +3042,10 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
 
         {
             s32 atEnd;
-            u8 *node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-            arg0->pos = *(Vec *) node;
-            AlignActorToMotion((Actor *) arg0, obj);
+            arg0->pos = *node;
+            AlignActorToMotion(arg0, arg1);
         }
 
         if ((u32) arg1->animTime >= 0x258U) {
@@ -3079,13 +3079,13 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
         }
     }
 
-    ActorProbeTail((Actor *) arg0, obj);
+    ActorProbeTail(arg0, arg1);
 }
 
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 85.76% (fuzzy)
+ * @note Match: 85.29% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -3238,14 +3238,14 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
     }
 
     if (!(arg1->flags & 0x1A)) {
-        u8 *node;
+        Vec *node;
         s32 atEnd;
 
-        node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+        node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-        pos0[0] = *(f32 *) (node + 0);
-        pos0[1] = *(f32 *) (node + 4);
-        pos0[2] = *(f32 *) (node + 8);
+        pos0[0] = node->x;
+        pos0[1] = node->y;
+        pos0[2] = node->z;
 
         if (!atEnd) {
             void *tree = g_scene->field0x1C;
@@ -3289,7 +3289,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             g_levelData->flags &= ~0x4000000;
             fn_8004F678();
 
-            EnsureProbeOffset((Actor *) arg0, obj);
+            EnsureProbeOffset(arg0, arg1);
             {
                 f32 vecB[3];
                 Actor *hit;
@@ -3326,7 +3326,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
     tail_common:
         if (arg1->supportNode != NULL) {
-            EnsureProbeOffset((Actor *) arg0, obj);
+            EnsureProbeOffset(arg0, arg1);
 
             {
                 u8 *hitNode = NULL;
@@ -3383,7 +3383,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
                     arg1->flags |= 0x10;
 
-                    EnsureProbeOffset((Actor *) arg0, obj);
+                    EnsureProbeOffset(arg0, arg1);
 
                     {
                         f32 vecC[3];
@@ -3426,7 +3426,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
         }
 
-        EnsureProbeOffset((Actor *) arg0, obj);
+        EnsureProbeOffset(arg0, arg1);
 
         {
             f32 vecB[3];
@@ -3550,7 +3550,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     }
                 }
 
-                EnsureProbeOffset((Actor *) arg0, obj);
+                EnsureProbeOffset(arg0, arg1);
 
                 {
                     u8 *hitNode = NULL;
@@ -3590,7 +3590,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                             return;
                         }
 
-                        EnsureProbeOffset((Actor *) arg0, obj);
+                        EnsureProbeOffset(arg0, arg1);
                         {
                             f32 vecC[3];
                             Actor *hit2;
@@ -3928,7 +3928,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 94.38% (fuzzy)
+ * @note Match: 93.67% (fuzzy)
  *
  * The movement state that walks the corridor towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3947,7 +3947,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
     u8 *obj = (u8 *) arg1;
     u32 flags = arg1->flags;
     s32 atEnd;
-    u8 *node;
+    Vec *node;
     Vec pos;
     void *hitNode;
 
@@ -3955,11 +3955,11 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
         arg1->flags = flags & ~0x4800;
     }
 
-    node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
-    pos = *(Vec *) node;
+    node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+    pos = *node;
     arg0->pos = pos;
 
-    EnsureProbeOffset((Actor *) arg0, obj);
+    EnsureProbeOffset(arg0, arg1);
 
     {
         Vec sp3C;
@@ -4026,7 +4026,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
             Actor *list;
             Vec point;
 
-            EnsureProbeOffset((Actor *) arg0, obj);
+            EnsureProbeOffset(arg0, arg1);
             AddVec(&point, &arg1->probeOffset, (Vec *) candidate);
             for (list = track->touchedNodes; list != NULL; list = list->resultNext) {
                 if ((list->flags & 4) && TestPointVsActor(arg0, list, &point, arg1->modelScale) != 0) {
@@ -4047,7 +4047,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
                     next = track->pathCount - 1;
                 }
                 candidate = GetIndexedElement(track->path, next);
-                EnsureProbeOffset((Actor *) arg0, obj);
+                EnsureProbeOffset(arg0, arg1);
                 AddVec(&point, &arg1->probeOffset, (Vec *) candidate);
 
                 if (TestVerticalProbeVsActor(found, arg0, &point.x, &out.x, lbl_8029CAE4) != 0) {
@@ -4199,7 +4199,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 92.99% (fuzzy)
+ * @note Match: 92.97% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -4356,12 +4356,12 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                     SeekAnimChannel(arg0, 5, 0x64);
 
                     {
-                        u8 *node;
+                        Vec *node;
                         s32 atEnd;
 
-                        node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+                        node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-                        arg0->pos = *(Vec *) node;
+                        arg0->pos = *node;
 
                         {
                             Vec vecA;
@@ -4371,7 +4371,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                             GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &vecB, 0);
                             ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
-                            TrackSegmentDirection(obj, &delta2);
+                            TrackSegmentDirection(arg1, &delta2);
                             if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
                                 Vec axis;
                                 f32 angle;
@@ -4421,17 +4421,17 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             }
         }
 
-        ActorProbeTail((Actor *) arg0, obj);
+        ActorProbeTail(arg0, arg1);
         return;
     }
 
     case 5: {
-        u8 *node;
+        Vec *node;
         s32 atEnd;
 
-        node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+        node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-        arg0->pos = *(Vec *) node;
+        arg0->pos = *node;
 
         if (!(arg1->flags & 8)) {
             f32 candidate;
@@ -4518,7 +4518,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
     }
 
 tail:
-    EnsureProbeOffset((Actor *) arg0, obj);
+    EnsureProbeOffset(arg0, arg1);
 
     {
         u8 *hitNode = NULL;
@@ -4635,7 +4635,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 89.76% (fuzzy)
+ * @note Match: 89.33% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -4804,7 +4804,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         }
     }
 
-    EnsureProbeOffset((Actor *) arg0, obj);
+    EnsureProbeOffset(arg0, arg1);
 
     {
         u8 *hitNode = NULL;
@@ -4853,7 +4853,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                 arg1->supportNode = (Actor *) hitNode;
 
-                EnsureProbeOffset((Actor *) arg0, obj);
+                EnsureProbeOffset(arg0, arg1);
 
                 AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
                 {
@@ -4873,7 +4873,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 95.44% (fuzzy)
+ * @note Match: 95.05% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -5054,7 +5054,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 }
             }
 
-            EnsureProbeOffset((Actor *) arg0, obj);
+            EnsureProbeOffset(arg0, arg1);
 
             {
                 u8 *hitNode = NULL;
@@ -5103,7 +5103,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                         arg1->supportNode = (Actor *) hitNode;
 
-                        EnsureProbeOffset((Actor *) arg0, obj);
+                        EnsureProbeOffset(arg0, arg1);
 
                         AddVec(&pushEnd2, &arg1->probeOffset, &arg0->pos);
                         {
@@ -5125,7 +5125,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 95.24% (fuzzy)
+ * @note Match: 94.99% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -5462,7 +5462,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 }
             }
 
-            EnsureProbeOffset((Actor *) arg0, obj);
+            EnsureProbeOffset(arg0, arg1);
 
             {
                 u8 *hitNode = NULL;
@@ -5511,7 +5511,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                     if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                         arg1->supportNode = (Actor *) hitNode;
 
-                        EnsureProbeOffset((Actor *) arg0, obj);
+                        EnsureProbeOffset(arg0, arg1);
 
                         AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
                         {
@@ -5625,7 +5625,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 92.47% (fuzzy)
+ * @note Match: 92.20% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -5888,7 +5888,7 @@ collision_tail:
      * shared - see [[kero_branch_duplication_pattern]]). */
     {
         s32 flags = (s32) arg1->flags;
-        EnsureProbeOffset((Actor *) arg0, obj);
+        EnsureProbeOffset(arg0, arg1);
 
         {
             Vec sp8Vec, sp1CVec;
@@ -5933,7 +5933,7 @@ collision_tail:
 
                     {
                         s32 flags2 = (s32) arg1->flags;
-                        EnsureProbeOffset((Actor *) arg0, obj);
+                        EnsureProbeOffset(arg0, arg1);
                     }
 
                     {
@@ -5975,7 +5975,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 91.37% (fuzzy)
+ * @note Match: 91.14% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -6061,7 +6061,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 
                 {
                     s32 flags2 = (s32) arg1->flags;
-                    EnsureProbeOffset((Actor *) arg0, obj);
+                    EnsureProbeOffset(arg0, arg1);
                 }
 
                 {
@@ -6108,7 +6108,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 
                             {
                                 s32 flags2 = (s32) arg1->flags;
-                                EnsureProbeOffset((Actor *) arg0, obj);
+                                EnsureProbeOffset(arg0, arg1);
                             }
 
                             /* Y-band check: (obj->0x108 + node.y) must land
@@ -6311,7 +6311,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 95.37% (fuzzy)
+ * @note Match: 94.70% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -6495,7 +6495,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 
             {
                 s32 flags2 = (s32) arg1->flags;
-                EnsureProbeOffset((Actor *) arg0, obj);
+                EnsureProbeOffset(arg0, arg1);
             }
             {
                 Vec spCVec, sp40Vec;
@@ -6541,7 +6541,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 
                         {
                             s32 flags2 = (s32) arg1->flags;
-                            EnsureProbeOffset((Actor *) arg0, obj);
+                            EnsureProbeOffset(arg0, arg1);
                         }
                         {
                             Vec sp58Vec, sp64Vec;
@@ -6575,7 +6575,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 
                     {
                         s32 flags2 = (s32) arg1->flags;
-                        EnsureProbeOffset((Actor *) arg0, obj);
+                        EnsureProbeOffset(arg0, arg1);
                     }
                     {
                         Vec sp28Vec;
@@ -6615,7 +6615,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 
                     {
                         s32 flags2 = (s32) arg1->flags;
-                        EnsureProbeOffset((Actor *) arg0, obj);
+                        EnsureProbeOffset(arg0, arg1);
                     }
 
                     {
@@ -6735,7 +6735,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 93.11% (fuzzy)
+ * @note Match: 92.81% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -6834,15 +6834,15 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
     case 23:
         if (*(u32 *) (obj + 0xB8) >= 0xE9U) {
             s32 atEnd;
-            u8 *node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
-            Vec nodePos = *(Vec *) node;
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+            Vec nodePos = *node;
             void *hitNode = NULL;
 
             arg0->pos = nodePos;
 
             {
                 s32 flags2 = *(s32 *) (obj + 0);
-                EnsureProbeOffset((Actor *) arg0, obj);
+                EnsureProbeOffset(arg0, arg1);
             }
 
             {
@@ -6926,7 +6926,7 @@ finish_hit_reaction:
 
                     {
                         s32 flags2 = *(s32 *) (obj + 0);
-                        EnsureProbeOffset((Actor *) arg0, obj);
+                        EnsureProbeOffset(arg0, arg1);
                     }
                     {
                         Vec sp30Vec;
@@ -6962,7 +6962,7 @@ finish_hit_reaction:
 
                         {
                             s32 flags2 = *(s32 *) (obj + 0);
-                            EnsureProbeOffset((Actor *) arg0, obj);
+                            EnsureProbeOffset(arg0, arg1);
                         }
                         {
                             Vec sp18Vec, sp24Vec;
@@ -7094,7 +7094,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 92.21% (fuzzy)
+ * @note Match: 92.75% (fuzzy)
  *
  * The corridor-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateCorridorFollowQuickMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -7148,10 +7148,10 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
 
         {
             s32 atEnd;
-            u8 *node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-            arg0->pos = *(Vec *) node;
-            AlignActorToMotion((Actor *) arg0, obj);
+            arg0->pos = *node;
+            AlignActorToMotion(arg0, arg1);
         }
 
         if ((u32) arg1->animTime >= 0xE9U) {
@@ -7198,7 +7198,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
         }
     }
 
-    ActorProbeTail((Actor *) arg0, obj);
+    ActorProbeTail(arg0, arg1);
 }
 
 #pragma inline_max_size(10000)
@@ -7208,7 +7208,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 94.42% (fuzzy)
+ * @note Match: 94.62% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -7279,9 +7279,9 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
     {
         s32 atEnd;
-        u8 *node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+        Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-        arg0->pos = *(Vec *) node;
+        arg0->pos = *node;
 
         if (atEnd) {
             /* Both sub-paths below fall through into the SAME "build and
@@ -7349,7 +7349,7 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 }
             }
         } else {
-            ActorProbeTail((Actor *) arg0, obj);
+            ActorProbeTail(arg0, arg1);
         }
     }
 
@@ -7448,11 +7448,11 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
 
         {
             s32 atEnd;
-            u8 *node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-            arg0->pos = *(Vec *) node;
+            arg0->pos = *node;
 
-            AlignActorToTrackSegment((Actor *) arg0, obj);
+            AlignActorToTrackSegment(arg0, arg1);
         }
 
         if (*(u32 *) (obj + 0xB8) >= 0x580U) {
@@ -7508,7 +7508,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
         }
     }
 
-    EnsureProbeOffset((Actor *) arg0, obj);
+    EnsureProbeOffset(arg0, arg1);
 
     {
         u8 *hitNode = NULL;
@@ -7557,7 +7557,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
             if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                 *(void **) (obj + 4) = hitNode;
 
-                EnsureProbeOffset((Actor *) arg0, obj);
+                EnsureProbeOffset(arg0, arg1);
 
                 AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
                 {
@@ -7582,7 +7582,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 92.54% (fuzzy)
+ * @note Match: 93.10% (fuzzy)
  *
  * The corridor-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateCorridorFollowDelayedMovementState without the entry sound. Past the threshold it
@@ -7633,10 +7633,10 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
 
         {
             s32 atEnd;
-            u8 *node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-            arg0->pos = *(Vec *) node;
-            AlignActorToMotion((Actor *) arg0, obj);
+            arg0->pos = *node;
+            AlignActorToMotion(arg0, arg1);
         }
 
         if ((u32) arg1->animTime >= 0x14DU) {
@@ -7683,7 +7683,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
         }
     }
 
-    ActorProbeTail((Actor *) arg0, obj);
+    ActorProbeTail(arg0, arg1);
 }
 
 /* Real 3-arg signature (project-wide, see kero_ai_callback_misidentification /

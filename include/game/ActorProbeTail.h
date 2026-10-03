@@ -5,6 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/EnsureProbeOffset.h"
+#include "game/RenderSlotExtraData.h"
 #include "game/PsVec.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/fn_8003E3D4.h"
@@ -14,44 +15,47 @@
 
 /* The shared end of the corridor movement states: sweeps the actor's probe
  * box against the world (FindNodeHitBySweep); when it hits a track node that is
- * not excluded, the node becomes the record's contact node (obj+4), the
+ * not excluded, the node becomes the extra data's supportNode, the
  * box is swept once more (PushSweepEndOutOfNode) and the actor gets event 0x17.
  * MWCC only inlines a function this large when the including file raises
  * `#pragma inline_max_size` / `inline_max_total_size` after the include. */
-static inline void ActorProbeTail(Actor *actor, u8 *obj) {
-    u8 *self = (u8 *) actor;
-    void *hitNode;
+static inline void ActorProbeTail(Actor *actor, RenderSlotExtraData *obj) {
+    Actor *hitNode;
     f32 vecB[3];
-    u8 st[0x40];
+    Actor *hit;
+    Vec sweepEnd;
+    Vec sweepStart;
+    Vec pushEnd;
+    Vec pushStart;
 
     EnsureProbeOffset(actor, obj);
 
-    AddVec((Vec *) (st + 0xc), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-    AddVec((Vec *) (st + 0x18), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-    vecB[0] = *(f32 *) (st + 0x18);
-    vecB[1] = *(f32 *) (st + 0x1c);
-    vecB[2] = *(f32 *) (st + 0x20);
+    AddVec(&sweepEnd, &obj->probeOffset, &actor->pos);
+    AddVec(&sweepStart, &obj->unkEC, &obj->probeOffset);
+    vecB[0] = sweepStart.x;
+    vecB[1] = sweepStart.y;
+    vecB[2] = sweepStart.z;
 
-    if (FindNodeHitBySweep((Actor *) actor, (Actor **) (st + 0x8), (Vec *) (st + 0x18), (Vec *) (st + 0xc), *(f32 *) (obj + 0x80)) != 0) {
-        u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
+    if (FindNodeHitBySweep(actor, &hit, &sweepStart, &sweepEnd, obj->modelScale) != 0) {
+        u8 kind = hit->type;
 
         switch (kind) {
         case 12: {
-            s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
-            u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
+            s32 r = DispatchActorHit(hit, actor, &actor->pos);
+            u8 sub = hit->subtype;
             if ((sub == 2 || sub == 0x13) && r == 2) {
                 hitNode = NULL;
             } else {
-                hitNode = *(void **) (st + 0x8);
+                hitNode = hit;
             }
             break;
         }
         case 4:
-            fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
-            hitNode = *(void **) (st + 0x8);
+            fn_8003E3D4(hit, actor, &actor->pos);
+            hitNode = hit;
             break;
         default:
-            hitNode = *(void **) (st + 0x8);
+            hitNode = hit;
             break;
         }
     } else {
@@ -59,28 +63,28 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
     }
 
     if (hitNode != NULL) {
-        u8 state = *(u8 *) (obj + 0x7a);
+        u8 state = obj->pose;
         s32 skip = 0;
 
         if (state == 8 || state == 7) {
             skip = 1;
         }
 
-        if (!skip && ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4)) {
-            *(void **) (obj + 4) = hitNode;
+        if (!skip && ((hitNode->flags & 0x200104) == 4)) {
+            obj->supportNode = hitNode;
 
             EnsureProbeOffset(actor, obj);
 
-            AddVec((Vec *) (st + 0x24), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-            AddVec((Vec *) (st + 0x30), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+            AddVec(&pushEnd, &obj->probeOffset, &actor->pos);
+            AddVec(&pushStart, &obj->unkEC, &obj->probeOffset);
             {
                 f32 vecC[3];
-                vecC[0] = *(f32 *) (st + 0x30);
-                vecC[1] = *(f32 *) (st + 0x34);
-                vecC[2] = *(f32 *) (st + 0x38);
+                vecC[0] = pushStart.x;
+                vecC[1] = pushStart.y;
+                vecC[2] = pushStart.z;
 
-                if (PushSweepEndOutOfNode(hitNode, actor, (Vec *) (st + 0x30), (Vec *) (st + 0x24), *(f32 *) (obj + 0x80)) != 0) {
-                    SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x24), (Vec *) (obj + 0x104));
+                if (PushSweepEndOutOfNode(hitNode, actor, &pushStart, &pushEnd, obj->modelScale) != 0) {
+                    SubVec(&actor->pos, &pushEnd, &obj->probeOffset);
                 }
             }
 
@@ -88,6 +92,7 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
         }
     }
 }
+
 
 
 #endif
