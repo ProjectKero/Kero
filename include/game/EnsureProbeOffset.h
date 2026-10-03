@@ -14,11 +14,11 @@
  * max at +0x10), rotated by the actor's local-to-world matrix. */
 static inline void EnsureProbeOffset(Actor *actor, RenderSlotExtraData *obj) {
     if (!(obj->flags & 0x2000)) {
-        u8 *bounds;
+        ShapeRecord *shape;
         Mtx44 mtx;
         obj->flags |= 0x2000;
-        bounds = *(u8 **) obj->link->recordTable[0];
-        MidpointVec(&obj->probeOffset, (Vec *) bounds, (Vec *) (bounds + 0x10));
+        shape = obj->link->recordTable[0];
+        MidpointVec(&obj->probeOffset, &shape->min, &shape->max);
         BuildNodeLocalToWorldMtx(mtx, actor);
         RotatePoint(&obj->probeOffset, &obj->probeOffset, mtx);
     }

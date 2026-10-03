@@ -2911,7 +2911,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 85.49% (fuzzy)
+ * @note Match: 87.85% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -3326,12 +3326,12 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
                 {
                     Vec delta;
-                    SubVec(&delta, (Vec *) node, &arg0->pos);
+
+                    SubVecXZ(&delta, (Vec *) node, &arg1->unkEC);
                     if (NormalizeVec3(&delta) > 1e-07f) {
-                        arg1->unkF8.x = delta.x;
-                        arg1->unkF8.y = delta.y;
-                        arg1->unkF8.z = delta.z;
+                        arg1->unkF8 = delta;
                     }
+                    SubScaleVec(&arg1->velocity, (Vec *) node, &arg1->unkEC, 1.0f / farg0);
                 }
             }
 
