@@ -1071,10 +1071,8 @@ void *fn_800AA430(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
-    *(Word2Pair *) (d + 0x0) = *(Word2Pair *) (s + 0x0);
-    *(u32 *) (d + 0x8) = *(u32 *) (s + 0x8);
-    *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
-    *(u32 *) (d + 0x14) = *(u32 *) (s + 0x14);
+    *(Vec *) d = *(Vec *) s;
+    *(Vec *) (d + 0xC) = *(Vec *) (s + 0xC);
     *(u32 *) (d + 0x18) = *(u32 *) (s + 0x18);
     *(u32 *) (d + 0x1C) = *(u32 *) (s + 0x1C);
     *(u32 *) (d + 0x20) = *(u32 *) (s + 0x20);
@@ -1097,10 +1095,8 @@ void *fn_800AA480(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
-    *(Word2Pair *) (d + 0x0) = *(Word2Pair *) (s + 0x0);
-    *(u32 *) (d + 0x8) = *(u32 *) (s + 0x8);
-    *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
-    *(u32 *) (d + 0x14) = *(u32 *) (s + 0x14);
+    *(Vec *) d = *(Vec *) s;
+    *(Vec *) (d + 0xC) = *(Vec *) (s + 0xC);
     *(u32 *) (d + 0x18) = *(u32 *) (s + 0x18);
     *(u32 *) (d + 0x1C) = *(u32 *) (s + 0x1C);
     *(u16 *) (d + 0x22) = 0;
@@ -1124,10 +1120,8 @@ void *fn_800AA4D4(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
-    *(Word2Pair *) (d + 0x0) = *(Word2Pair *) (s + 0x0);
-    *(u32 *) (d + 0x8) = *(u32 *) (s + 0x8);
-    *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
-    *(u32 *) (d + 0x14) = *(u32 *) (s + 0x14);
+    *(Vec *) d = *(Vec *) s;
+    *(Vec *) (d + 0xC) = *(Vec *) (s + 0xC);
     *(u32 *) (d + 0x18) = *(u32 *) (s + 0x18);
     *(u16 *) (d + 0x22) = 0;
     *(u16 *) (d + 0x20) = 0;
@@ -1152,10 +1146,8 @@ void *fn_800AA528(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
-    *(Word2Pair *) (d + 0x0) = *(Word2Pair *) (s + 0x0);
-    *(u32 *) (d + 0x8) = *(u32 *) (s + 0x8);
-    *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
-    *(u32 *) (d + 0x14) = *(u32 *) (s + 0x14);
+    *(Vec *) d = *(Vec *) s;
+    *(Vec *) (d + 0xC) = *(Vec *) (s + 0xC);
     *(u16 *) (d + 0x22) = 0;
     *(u16 *) (d + 0x20) = 0;
     *(u16 *) (d + 0x1E) = 0;
@@ -1183,8 +1175,7 @@ void *fn_800AA57C(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
-    *(Word2Pair *) (d + 0x0) = *(Word2Pair *) (s + 0x0);
-    *(u32 *) (d + 0x8) = *(u32 *) (s + 0x8);
+    *(Vec *) d = *(Vec *) s;
     *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
     *(u32 *) (d + 0x18) = *(u32 *) (s + 0x14);
     *(u32 *) (d + 0x1C) = *(u32 *) (s + 0x18);
@@ -1211,8 +1202,7 @@ void *fn_800AA5C4(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
-    *(Word2Pair *) (d + 0x0) = *(Word2Pair *) (s + 0x0);
-    *(u32 *) (d + 0x8) = *(u32 *) (s + 0x8);
+    *(Vec *) d = *(Vec *) s;
     *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
     *(u32 *) (d + 0x18) = *(u32 *) (s + 0x14);
     *(u32 *) (d + 0x1C) = *(u32 *) (s + 0x18);
@@ -1240,8 +1230,7 @@ void *fn_800AA610(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
-    *(Word2Pair *) (d + 0x0) = *(Word2Pair *) (s + 0x0);
-    *(u32 *) (d + 0x8) = *(u32 *) (s + 0x8);
+    *(Vec *) d = *(Vec *) s;
     *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
     *(u32 *) (d + 0x18) = *(u32 *) (s + 0x14);
     *(u16 *) (d + 0x22) = 0;
@@ -1270,8 +1259,7 @@ void *fn_800AA65C(void *dest, void *src) {
     u8 *d = (u8 *) dest;
     u8 *s = (u8 *) src;
 
-    *(Word2Pair *) (d + 0x0) = *(Word2Pair *) (s + 0x0);
-    *(u32 *) (d + 0x8) = *(u32 *) (s + 0x8);
+    *(Vec *) d = *(Vec *) s;
     *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
     *(u16 *) (d + 0x22) = 0;
     *(u16 *) (d + 0x20) = 0;
