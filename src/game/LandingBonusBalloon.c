@@ -186,9 +186,9 @@ void DrawBalloonString(Actor *node, void *item) {
         normal.y = -normal.y;
         normal.z = -normal.z;
         ClearVtxDesc(0);
-        SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(0, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);
-        SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
         SetGQR6(PSVEC_GQR6_FIXED14);
         corners[0].pos.x = node->pos.x - side.x;
         corners[0].pos.y = node->pos.y;

@@ -1056,7 +1056,7 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     SetTexCoordGenCount(1);
     ClearVtxDesc(GX_VTXFMT0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
 
@@ -1146,8 +1146,8 @@ void DrawIndexedLevelBox(u32 a, s8 b) {
 
     BindTextTexture(GetResourceSlotBinding(8));
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
     DrawFloatUvRectQuad(&lbl_801662F8[a], 1.0f);
@@ -1236,9 +1236,9 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
     src = &((FloatUvRect *) (widgetBase + 0x390))[*(u16 *) (*(u8 **) (*(u8 **) (rec + 4) + 0x74) + 0x78)];
     rect = *src;
@@ -1313,8 +1313,8 @@ void DrawScaleRecordQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 
     EvaluateScaleRecordCorners(*(ScaleRecord **) ((u8 *) ctx + 0x85F4), corners[0]);
     BindTextTexture(texture);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, (countA + countB) * 4);
     quad = corners[0];
@@ -1903,8 +1903,8 @@ void DrawChampionOverlay(void *ctx) {
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x490));
             SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
             ClearVtxDesc(0);
-            SetVtxAttr(0, 9, 1, 1, 4, 0);
-            SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
             if (1.0f == var_f31) {
                 DrawFloatUvRectQuad((FloatUvRect *) widgetBase, 1.0f);
@@ -2111,8 +2111,8 @@ void DrawChampionOverlay(void *ctx) {
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x49C));
             SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
             ClearVtxDesc(0);
-            SetVtxAttr(0, 9, 1, 1, 4, 0);
-            SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
         }
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x90, 1.0f);
@@ -2338,7 +2338,7 @@ loop_62:
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         FlushChannelState();
         if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
             s32 i;
@@ -2381,8 +2381,8 @@ loop_62:
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
             SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
             ClearVtxDesc(0);
-            SetVtxAttr(0, 9, 1, 1, 4, 0);
-            SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
             temp_r0_6 = M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B);
             if (1.0f == var_f31) {
@@ -2414,8 +2414,8 @@ loop_62:
             SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
             SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
             ClearVtxDesc(0);
-            SetVtxAttr(0, 9, 1, 1, 4, 0);
-            SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
             DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0), 1.0f, 522.0f, 185.0f);
             DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x18), 1.0f, 522.0f, 185.0f);

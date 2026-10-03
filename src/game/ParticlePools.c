@@ -299,7 +299,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 0xE);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         row = (s16 *) (lbl_8024FAA0 + ((WavePool *) item)->vertexArray * 8);
         if ((((WavePool *) item)->mode & 7) == 4) {
@@ -459,7 +459,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + ((TrailPool *) item)->vertexArray * 8, 4);
         p = ((TrailPool *) item)->particles;
@@ -766,7 +766,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + ((RibbonPool *) item)->vertexArray * 8, 4);
         p = ((RibbonPool *) item)->particles;
@@ -1125,7 +1125,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 0xE);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         row = (s16 *) (lbl_8024FAA0 + ((NoisePool *) item)->vertexArray * 8);
         if (((NoisePool *) item)->mode == 4) {

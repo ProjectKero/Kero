@@ -111,8 +111,8 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
     SetTevOrder(0, 0, 0, 0xFF);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
     DrawFloatUvRectQuad(&lbl_8016D930[0], 0.0f);

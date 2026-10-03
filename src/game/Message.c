@@ -95,9 +95,9 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
         ClearVtxDesc(0);
-        SetVtxAttr(0, 9, 1, 1, 4, 0);
-        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         DrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, (f32) size);
     }
 }
@@ -128,9 +128,9 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
         ClearVtxDesc(0);
-        SetVtxAttr(0, 9, 1, 1, 4, 0);
-        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         DrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, params.cellWidth);
     }
 }

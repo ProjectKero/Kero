@@ -117,8 +117,8 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
 
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xb, 1, 1, 5, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
 
     FlushChannelState();
 

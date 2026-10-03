@@ -136,9 +136,9 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
     SetRenderOption(RENDER_OPTION_TEV_COLOR2, cursor.color);
     SetTevColorIn(1, 0xF, 0, 6, 0xF);
     ClearVtxDesc(0);
-    SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
 
     cursor.y = record->textOffsetY;
@@ -285,8 +285,8 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
     s32 row;
 
     ClearVtxDesc(0);
-    SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, ((rows + 1) / 2) * ((cols + 1) / 2) * 4);
@@ -680,8 +680,8 @@ void NewWidgetTextLine(WidgetRecord *record) {
  * MessageTextureCache.c - the project's own real, already-landed message/
  * glyph-texture binder), sets `SetRenderOption(RENDER_OPTION_..=0x18,
  * 1)`, resets tev stage 0 (`ClearVtxDesc(0)`), configures 2 tev
- * stages (`SetVtxAttr(0,9,1,1,3,0)` /
- * `SetVtxAttr(0,0xd,1,1,3,0xe)`), calls
+ * stages (`SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0)` /
+ * `SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14)`), calls
  * `FlushChannelState()`, then `DrawQuad(&literalTexturedRect, 1)`
  * (game/DrawQuad.h's real 2-arg (TexturedRect*, s16 depth) signature,
  * matched exactly by the call's own register setup) against a hardcoded

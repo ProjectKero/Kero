@@ -206,7 +206,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, void *item) {
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         if (((QuadParticleTask *) item)->table != 3) {
             GXSetArray(GX_VA_TEX0, g_quadParticleFullUvs, 4);
@@ -588,7 +588,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         if (((ParticleTask *) item)->vertexArray == 0) {
             GXSetArray(GX_VA_TEX0, g_quadParticleFullUvs, 4);

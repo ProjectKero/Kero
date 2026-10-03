@@ -325,9 +325,9 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
         ClearVtxDesc(7);
-        SetVtxAttr(7, 9, 1, 1, 4, 0);
-        SetVtxAttr(7, 0xA, 1, 0, 3, 0);
-        SetVtxAttr(7, 0xD, 1, 1, 4, 0);
+        SetVtxAttr(GX_VTXFMT7, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT7, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);
+        SetVtxAttr(GX_VTXFMT7, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
         FlushChannelState();
 
         uvScale = 0.5f / scale;

@@ -43,9 +43,9 @@ void InitTextRenderState(TextWindowState *window) {
     SetChannelParams(2, 8, 1);
     SetTevOrder(0, 0, 0, 4);
     ClearVtxDesc(0);
-    SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
 
     if (window->line1GlyphCount > 0) {
         DrawGlyphQuads(window->line1GlyphCount, window->line1Glyphs, &window->line1Params, -1, window->line1X,

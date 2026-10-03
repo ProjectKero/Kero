@@ -208,9 +208,9 @@ static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
 
     bottom[3] = top[3] = (s32) (255.0f * (1.0f - fade));
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
     angle = 0.7853982f;
     GXBegin(GX_QUADS, GX_VTXFMT0, 0x20);
@@ -282,9 +282,9 @@ static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
         }
         SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
         ClearVtxDesc(0);
-        SetVtxAttr(0, 9, 1, 1, 4, 0);
-        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         angle = 0.0f;
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 0x1A);

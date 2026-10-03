@@ -55,8 +55,8 @@ void fn_800A1BE0(ScaleRecord *record, void *texture, FloatUvUvCorners *uvRects, 
 
     BindTextTexture(((s32 *) texture)[2]);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);

@@ -203,8 +203,8 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
             SetChannelParams(0, 0xF, 0, 0, 0, 1);
             SetChannelParams(2, 0xF, 0, 0, 0, 1);
             ClearVtxDesc(0);
-            SetVtxAttr(0, 9, 1, 1, 4, 0);
-            SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
             SetTexCoordGenCount(0);
             SetTevOrder(0, 0xFF, 0xFF, 4);
             FlushChannelState();
