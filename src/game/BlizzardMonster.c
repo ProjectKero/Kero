@@ -73,13 +73,13 @@
 
 
 
-void TickActorCode1CFunnelA(void *unused, ActorCode1CPart *part);
+void TickActorCode1CFunnelA(MotionFrames *seq, void *arg);
 
 
-void TickActorCode1CFunnelB(void *unused, ActorCode1CPart *part);
+void TickActorCode1CFunnelB(MotionFrames *seq, void *arg);
 
 
-void TickActorCode1CFace(void *unused, ActorCode1CPart *part);
+void TickActorCode1CFace(MotionFrames *seq, void *arg);
 
 /**
  * @note Address: 0x80058300
@@ -670,7 +670,7 @@ void IncrementActorCounterByte0x1D_5(Actor *actor) {
 /* Gives `part` a copy of `owner` and a child to show `shape` with, driven
  * by `tick`. */
 static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, ActorCode1CPart *part, u16 shape,
-                                        void (*tick)(void *, ActorCode1CPart *)) {
+                                        MotionFrameFn tick) {
     Actor *copy = AllocActor(3, (u32) owner, -1);
     ActorType8Kind12Data *childExtra;
 
@@ -693,9 +693,9 @@ static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, Act
     part->body = body;
     part->shape = shape;
     part->step = 0;
-    childExtra->callback = (void (*)(void *, void *, s32, void *)) tick;
+    childExtra->callback = tick;
     childExtra->callbackArg = part;
-    tick((u8 *) childExtra + 0x10, part);
+    tick((MotionFrames *) ((u8 *) childExtra + 0x10), part);
 }
 
 /**
@@ -769,7 +769,8 @@ static inline void ShowActorCode1CShape(ActorCode1CPart *part, u16 oldShape, u16
  * step it has reached, and it records which size that is (body->pose, with
  * the one before in body->prevPose).
  */
-void TickActorCode1CFunnelA(void *unused, ActorCode1CPart *part) {
+void TickActorCode1CFunnelA(MotionFrames *seq, void *arg) {
+    ActorCode1CPart *part = arg;
     f32 hold = 0.033333335f;
     ActorCode1CBody *body = part->body;
     u16 oldShape = part->shape;
@@ -909,7 +910,8 @@ void TickActorCode1CFunnelA(void *unused, ActorCode1CPart *part) {
  * The tick of the second funnel layer: the first one's sizes and timing,
  * without the size bookkeeping.
  */
-void TickActorCode1CFunnelB(void *unused, ActorCode1CPart *part) {
+void TickActorCode1CFunnelB(MotionFrames *seq, void *arg) {
+    ActorCode1CPart *part = arg;
     f32 hold = 0.033333335f;
     ActorCode1CBody *body = part->body;
     u16 oldShape = part->shape;
@@ -1019,7 +1021,8 @@ void TickActorCode1CFunnelB(void *unused, ActorCode1CPart *part) {
  * The tick of the face: steps through its ten poses (shapes[0..9]) for the
  * body's current mode.
  */
-void TickActorCode1CFace(void *unused, ActorCode1CPart *part) {
+void TickActorCode1CFace(MotionFrames *seq, void *arg) {
+    ActorCode1CPart *part = arg;
     f32 hold = 0.033333335f;
     ActorCode1CBody *body = part->body;
     u16 oldShape = part->shape;

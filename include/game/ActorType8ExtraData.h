@@ -2,6 +2,7 @@
 #define GAME_ACTORTYPE8EXTRADATA_H
 
 #include <dolphin/types.h>
+#include "game/MotionNodeState.h"
 
 /* Actor.extraData's real shape for Actor.type == 8, allocated via
  * AllocActor(8, ...) -> AllocExtraBuffer(actor, 0x120, 0). This is a
@@ -76,8 +77,8 @@ typedef struct ActorType8Kind12Data {
     u16 unk2A;  /* 0x2A: always 0, AllocActorType8Kind12.c only */
     u8 pad2C[0x98];
     f32 unkC4;  /* 0xC4: same value as unk8, AllocChildActorWithShapeRecordBuffer.c only */
-    void (*callback)(void *extra, void *arg, s32 unused, void *self); /* 0xC8: NULL until a code 0x1C part sets its own (InitActorCode1C) */
-    void *callbackArg; /* 0xCC: the second argument it is called with */
+    MotionFrameFn callback; /* 0xC8: MotionFrames.onFrame of the block at 0x10 */
+    void *callbackArg; /* 0xCC: its onFrameArg */
     struct Actor *decal; /* 0xD0: the decal actor InitAimCurve hangs on the marker's carrier */
     u8 pad_end[0x4C];
 } ActorType8Kind12Data; /* size 0x120 */

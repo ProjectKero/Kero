@@ -247,38 +247,20 @@ void TickActorCode20(Scene *scene, Actor *actor) {
     }
 }
 
-s32 fn_800603A8(void *arg0) {
+s32 fn_800603A8(MotionFade *fade) {
+    Actor *other;
 
-    void *temp_r4;
-
-    void *temp_r4_2;
-
-
-
-    temp_r4 = M2C_FIELD(arg0, void **, 0x10);
-
-    M2C_FIELD(temp_r4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4, s32 *, 0x10) & 0xFFFFFFFB);
-
-    temp_r4_2 = M2C_FIELD(M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x10), void **, 0x74), void **, 0x40), void **, 0x74);
-
-    M2C_FIELD(temp_r4_2, u16 *, 0x24) = (u16) (M2C_FIELD(temp_r4_2, u16 *, 0x24) | 4);
-
+    fade->target->flags &= ~4;
+    other = *(Actor **) ((u8 *) fade->target->extraData + 0x40);
+    *(u16 *) ((u8 *) other->extraData + 0x24) |= 4;
     return 0;
-
 }
 
-s32 fn_800603DC(void *arg0) {
+s32 fn_800603DC(MotionFade *fade) {
+    Actor *other = *(Actor **) ((u8 *) fade->target->extraData + 0x40);
 
-    void *temp_r4;
-
-
-
-    temp_r4 = M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x10), void **, 0x74), void **, 0x40);
-
-    M2C_FIELD(temp_r4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4, s32 *, 0x10) & 0xFFFFFFBF);
-
+    other->flags &= ~0x40;
     return 0;
-
 }
 
 /**

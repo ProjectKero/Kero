@@ -228,7 +228,7 @@ void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * of the fade with a zero frame time (finishing it at once if the timer is
  * already up). Always returns 1.
  */
-s32 StartFadeMotion(Actor *node, u8 mode, s32 (*onDone)(void *)) {
+s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
     MotionFade *fade = &state->u.fade;
 
@@ -236,7 +236,7 @@ s32 StartFadeMotion(Actor *node, u8 mode, s32 (*onDone)(void *)) {
     state->flags &= ~MOTION_FLAG_DONE;
     fade->mode = mode;
     ((Actor *) fade->target)->callback = FadeTargetDrawCallback;
-    fade->onDone = (void (*)(void *)) onDone;
+    fade->onDone = onDone;
     UpdateFadeMotion(node, state, 0.03f);
     return 1;
 }

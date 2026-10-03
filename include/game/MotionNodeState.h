@@ -32,19 +32,30 @@ typedef struct LocalMotionTarget {
 } LocalMotionTarget;
 
 /* The block of a fade (kind 27) motion at MotionNodeState + 0x10. */
+struct MotionFade;
+
+/* Called with the fade block when a fade finishes. */
+typedef s32 (*FadeDoneFn)(struct MotionFade *fade);
+
 typedef struct MotionFade {
     u8 pad10[2];
     u8 mode;         /* 0x12: 1 fades out, 2 fades in and shows its target on finishing */
     u8 pad13[1];
-    void (*prevDraw)(void *, void *); /* 0x14: the target's own draw callback before the fade replaced it */
+    ActorDrawHook prevDraw; /* 0x14: the target's own draw callback before the fade replaced it */
     f32 amount;      /* 0x18: the eased progress */
     f32 remaining;   /* 0x1C: amount, or 1 - amount for mode 2 */
     Actor *target; /* 0x20 */
-    void (*onDone)(void *); /* 0x24: called with this block */
+    FadeDoneFn onDone; /* 0x24 */
 } MotionFade;
 
 /* The block of a frame sequence (kind 18) at MotionNodeState + 0x10: a
  * sequence of frames, each held for its own time. */
+struct MotionFrames;
+
+/* MotionFrames.onFrame: called with the block and its onFrameArg each time
+ * an entry starts. */
+typedef void (*MotionFrameFn)(struct MotionFrames *seq, void *arg);
+
 typedef struct MotionFrames {
     u16 frame;       /* 0x00: the frame being shown */
     u16 nextFrame;   /* 0x02: the one after it */
@@ -60,8 +71,8 @@ typedef struct MotionFrames {
     u16 frames[22];  /* 0x30 */
     f32 durations[22]; /* 0x5C: seconds each entry is held */
     f32 pause;       /* 0xB4: seconds to wait before the next entry starts */
-    void (*onFrame)(void *, u32); /* 0xB8: called with this block and onFrameArg */
-    u32 onFrameArg;  /* 0xBC */
+    MotionFrameFn onFrame; /* 0xB8 */
+    void *onFrameArg; /* 0xBC */
 } MotionFrames;
 
 /* The block of the texture keyframes (kind 17) at MotionNodeState + 0x10: the

@@ -2420,7 +2420,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             fn_8002F588(temp_r28);
             AppendMotionFrame(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), (1.0f / 30.0f), 3);
             AppendMotionFrame(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 0.0f, 3);
-            M2C_FIELD(temp_r31_4, void (**)(s32, Actor *), 0xC8) = fn_80036C98;
+            M2C_FIELD(temp_r31_4, MotionFrameFn *, 0xC8) = fn_80036C98;
             M2C_FIELD(temp_r31_4, void **, 0xCC) = actor;
             SetActorExtraDataShortField0x28((Actor *) temp_r28, 1);
             break;
@@ -2890,12 +2890,15 @@ void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
  * names are unconfirmed - kept as raw offsets, like the neighbouring
  * functions. The leading parameter is dead (as in fn_80036E50).
  */
-void fn_80036C98(s32 unused, Actor *actor) {
-    u8 *extra = (u8 *) actor->extraData;
+void fn_80036C98(MotionFrames *seq, void *arg) {
+    u8 *extra;
     Actor *player;
     Actor *first;
     u8 *secondExtra;
     Actor *second;
+    Actor *actor = arg;
+
+    extra = (u8 *) actor->extraData;
 
     player = g_levelData->player;
     player->pos.y = lbl_8029D128 + actor->pos.y;
