@@ -1084,14 +1084,9 @@ game/Gashapon.c:
 game/sweep_data/sweep_data_8016C938.c:
 	.data       start:0x8016C938 end:0x8016CCD0
 
-game/ActorCode29.c:
-	.text       start:0x80073530 end:0x80073AFC
-
-game/MoveActorCode29Owner.c:
-	.text       start:0x80073AFC end:0x80073D8C
-
-game/UpdateProximityGadgetState.c:
-	.text       start:0x80073D8C end:0x80074144
+game/ProximityGadget.c:
+	.text       start:0x80073530 end:0x80074144
+	.sdata2     start:0x8029E0E0 end:0x8029E110
 
 game/RingBufferEntryHelpers.c:
 	.text       start:0x80074144 end:0x80074248
