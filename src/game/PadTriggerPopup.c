@@ -25,6 +25,10 @@ extern FontAtlasContext *g_activeFontAtlas;
 extern void (*lbl_8029BDC0[2])(PadTriggerPopupRecord *record, s32 texture, f32 openness);
 
 /* One row's frame quad, in `color`. */
+PadTriggerPopupFrame lbl_802500B0[1] = {
+    { 256.0f, 32.0f, 0x0000, 0x3000, 0x4000, 0x4000 },
+};
+
 static inline void DrawPadTriggerPopupFrame(PadTriggerPopupFrame *frame, u32 color, f32 x, f32 y, f32 z) {
     u8 *colorBytes = (u8 *) &color;
 

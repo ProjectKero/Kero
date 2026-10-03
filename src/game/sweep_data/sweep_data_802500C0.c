@@ -1401,10 +1401,6 @@ extern u8 lbl_8029F49C[];
 #include "game/DrawWeightBlendedActor.h"
 #include "game/fn_8008C654.h"
 
-PadTriggerPopupFrame lbl_802500B0[1] = {
-    { 256.0f, 32.0f, 0x0000, 0x3000, 0x4000, 0x4000 },
-};
-
 /* Real function-pointer dispatch table, confirmed via a genuine indirect
    call in RunTypeDispatchTableLoop (not yet independently landed/named): a loop
    (0x800BDCE0-0x800BDD04) reads a real `u8 @+0x2F0` "type" byte from an
