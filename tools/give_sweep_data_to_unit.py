@@ -33,6 +33,7 @@ if '--section' in argv:
 DROP = '--drop' in argv
 args = [a for a in argv if a not in ('--apply', '--drop')]
 SECRE = re.escape(SEC)
+BSS = SEC in ('.bss', '.sbss')  # zero storage: declarations, nothing to read from the DOL
 PAD = ' ' * (12 - len(SEC))  # splits.txt aligns the start: column
 unit, start, end = args[0], int(args[1], 0), int(args[2], 0)
 SPLITS = 'config/GKREB2/splits.txt'
@@ -233,11 +234,13 @@ while i < len(lines):
     j = i
     while True:
         depth += lines[j].count('{') - lines[j].count('}')
-        if depth == 0 and lines[j].rstrip().endswith(';'):
+        if depth == 0 and re.sub(r'\s*/\*.*\*/\s*$|\s*//.*$', '', lines[j]).rstrip().endswith(';'):
             break
         j += 1
     chunk = '\n'.join(lines[i:j + 1])
     m = re.search(r'(\w+)\s*(?:\[[^\]]*\])*\s*=', chunk)
+    if not m and BSS:  # zero-initialized storage: `T name[N];`
+        m = re.search(r'(\w+)\s*(?:\[[^\]]*\])*\s*;', chunk)
     if not m:
         die('cannot name the definition at line %d of %s' % (i + 1, path))
     defs.append((first, j, m.group(1)))
@@ -259,6 +262,17 @@ for d in defs:
 moved = [(a, d) for a, d in mid if not (d[2].startswith('jumptable_') or d[2].startswith('gap_'))]
 if DROP:  # the unit writes these itself (e.g. as string literals)
     moved = []
+if BSS:
+    # unreferenced lbl_ storage is the unit's own alignment padding, which
+    # its compile reproduces
+    pads = {d[2] for a, d in moved if d[2].startswith('lbl_')}
+    for dp, _, fs in os.walk('src'):
+        for f in fs:
+            q = os.path.join(dp, f).replace(os.sep, '/')
+            if f.endswith('.c') and q != path:
+                t = open(q, encoding='latin-1').read()
+                pads -= {n for n in pads if re.search(r'\b%s\b' % n, t)}
+    moved = [(a, d) for a, d in moved if d[2] not in pads]
 if moved:
     upath = 'src/%s.c' % unit
     uraw = read(upath)
@@ -270,7 +284,7 @@ if moved:
              if not re.search(r'^(?!extern\b)\w[^\n;(]*\b%s\s*(?:\[[^\]]*\])*\s*=' % re.escape(d[2]), utext, re.M)]
     typed = {}
     for a, d in moved:
-        t = declared_type(d[2], utext)
+        t = None if BSS else declared_type(d[2], utext)
         # a definition naming other symbols holds addresses (function or
         # data pointers): rewriting it from the bytes would drop them
         words = set(re.findall(r'\b[A-Za-z_]\w*\b', '\n'.join(lines[d[0]:d[1] + 1])))
@@ -308,8 +322,8 @@ if moved:
     utext = utext[:at] + block + utext[at:]
     print('moves %s into %s' % (', '.join(d[2] for a, d in moved), upath))
     write(upath, utext.replace('\n', unl))
-if tail and tail[0][0] != end:
-    die('end 0x%08X is not where the next object starts (0x%08X)' % (end, tail[0][0]))
+if tail and min(a for a, d in tail) != end:
+    die('end 0x%08X is not where the next object starts (0x%08X)' % (end, min(a for a, d in tail)))
 print('%s: keeps %d definitions, gives %s %s, new tail %d definitions' % (
     src, len(head), unit, ', '.join(d[2] for a, d in mid), len(tail)))
 
