@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode2AExtraData.h"
 #include "game/ProximityGadgetContext.h"
 #include "game/SaveSlotState.h"
 #include "game/WorldHubCourse.h"
@@ -78,7 +79,7 @@ Actor *g_gimmickModelActors[18];
 ScratchDrawItemList g_scratchDrawItemList;
 PairedTimedEventLogs g_pairedTimedEventLogs;
 u8 lbl_80263DEC[0x2C];
-u8 lbl_80263DC8[0x24];
+ActorCode2ABoxes g_actorCode2ABoxes[1];
 f32 g_proximityTierRadii[4];  /* real type per symbols.txt's own data:float detection - see game/StoreIndexedRingEntryAndField.c's own top comment */
 u8 lbl_80263DA8[0x10];
 ConfigState lbl_80263D90; /* was u8 lbl_80263D90[0x18] - see include/game/ConfigState.h */

@@ -175,7 +175,7 @@ typedef struct {
 #include "game/fn_80067514.h"
 #include "game/fn_800675CC.h"
 #include "game/OrbitRing.h"
-#include "game/AppendSquaredValueToRecord.h"
+#include "game/AppendActorCode2ABox.h"
 #include "game/AppendSquaredValueToSecondList.h"
 #include "game/AppendSquaredValueToFirstList.h"
 #include "game/SetCornerShotBase.h"
@@ -2341,7 +2341,7 @@ typedef struct {
  */
 void OpForwardSpawnParams8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendSquaredValueToRecord(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    AppendActorCode2ABox(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

@@ -32,4 +32,8 @@ typedef struct ActorCode2ABoxes {
     f32 halfZ[4];
 } ActorCode2ABoxes;
 
+/* The boxes ActorCode2A actors pick by their table index; AppendActorCode2ABox
+ * fills them and ResetSpawnParamRecordCluster clears them. */
+extern ActorCode2ABoxes g_actorCode2ABoxes[1];
+
 #endif

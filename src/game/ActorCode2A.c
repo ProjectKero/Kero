@@ -15,7 +15,6 @@
 #include "game/HitComboTarget.h"
 
 
-extern ActorCode2ABoxes lbl_80263DC8[];
 extern ActorCode2ARings lbl_80263DEC[];
 
 /**
@@ -140,7 +139,7 @@ s32 TickActorCode2AIdle(ActorTick *tick, Actor *actor, ActorCode2AExtraData *ext
                     found = i;
                 }
             } else {
-                ActorCode2ABoxes *boxes = &lbl_80263DC8[extra->table];
+                ActorCode2ABoxes *boxes = &g_actorCode2ABoxes[extra->table];
                 s32 i;
 
                 for (i = 0; i < boxes->count; i++) {
