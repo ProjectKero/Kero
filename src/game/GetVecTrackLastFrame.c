@@ -46,7 +46,7 @@ u32 GetQuatTrackLastFrame(MotionTracks *tracks) {
         case 5:
             return ((QuatKey4 *) track->keys)[count - 1].frame;
         case 6:
-            return ((QuatKey6 *) track->keys)[count - 1].frame;
+            return ((QuatSplineKey *) track->keys)[count - 1].frame;
         }
     }
     return 0;

@@ -169,74 +169,73 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
     }
 
     case 6: {
-        u8 *dst = Z_Malloc(count * 0x60);
+        QuatSplineKey *dst = Z_Malloc(count * sizeof(QuatSplineKey));
         if (dst != NULL) {
-            u8 *d = dst;
+            QuatSplineKey *d = dst;
             s32 i;
 
             for (i = 0; i < count; i++) {
-                M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
-                M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0x4);
-                M2C_FIELD(d, f32 *, 0x14) = M2C_FIELD(src, f32 *, 0x8);
-                M2C_FIELD(d, f32 *, 0x18) = M2C_FIELD(src, f32 *, 0xC);
-                M2C_FIELD(d, f32 *, 0x1C) = M2C_FIELD(src, f32 *, 0x10);
-                M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x14);
-                M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x18);
-                M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0x1C);
-                M2C_FIELD(d, f32 *, 0x50) = M2C_FIELD(src, f32 *, 0x20);
-                M2C_FIELD(d, f32 *, 0x54) = M2C_FIELD(src, f32 *, 0x24);
-                src = (u8 *) src + 0x28;
-                d += 0x60;
+                d->frame = ((QuatSplineKeyFile *) src)->frame;
+                d->axis.x = ((QuatSplineKeyFile *) src)->axis.x;
+                d->axis.y = ((QuatSplineKeyFile *) src)->axis.y;
+                d->axis.z = ((QuatSplineKeyFile *) src)->axis.z;
+                d->angle = ((QuatSplineKeyFile *) src)->angle;
+                d->tension = ((QuatSplineKeyFile *) src)->tension;
+                d->continuity = ((QuatSplineKeyFile *) src)->continuity;
+                d->bias = ((QuatSplineKeyFile *) src)->bias;
+                d->unk50 = ((QuatSplineKeyFile *) src)->unk50;
+                d->unk54 = ((QuatSplineKeyFile *) src)->unk54;
+                src = (QuatSplineKeyFile *) src + 1;
+                d++;
             }
 
             if (count >= 2) {
-                f32 v1c = M2C_FIELD(dst, f32 *, 0x1C);
-                u8 *cur;
+                f32 angle = dst[0].angle;
+                QuatSplineKey *cur;
                 s32 i;
-                f32 quat[4];
+                f32 axisAngle[4];
 
-                if (v1c < 0.0f) {
-                    M2C_FIELD(dst, f32 *, 0x1C) = -v1c;
-                    M2C_FIELD(dst, f32 *, 0x10) = -M2C_FIELD(dst, f32 *, 0x10);
-                    M2C_FIELD(dst, f32 *, 0x14) = -M2C_FIELD(dst, f32 *, 0x14);
-                    M2C_FIELD(dst, f32 *, 0x18) = -M2C_FIELD(dst, f32 *, 0x18);
+                if (angle < 0.0f) {
+                    dst[0].angle = -angle;
+                    dst[0].axis.x = -dst[0].axis.x;
+                    dst[0].axis.y = -dst[0].axis.y;
+                    dst[0].axis.z = -dst[0].axis.z;
                 }
-                NormalizeVec3Into(quat, (f32 *)(dst + 0x10));
-                quat[3] = M2C_FIELD(dst, f32 *, 0x1C);
-                AxisAngleToQuat((Quaternion *) (dst + 0x20), quat);
+                NormalizeVec3Into(axisAngle, &dst[0].axis);
+                axisAngle[3] = dst[0].angle;
+                AxisAngleToQuat(&dst[0].rotation, axisAngle);
 
-                cur = dst + 0x60;
+                cur = &dst[1];
                 for (i = 1; i < count; i++) {
-                    f32 curV1c = M2C_FIELD(cur, f32 *, 0x1C);
-                    u8 *prev = dst + (i - 1) * 0x60;
-                    f32 quat2[4];
+                    f32 curAngle = cur->angle;
+                    QuatSplineKey *prev = &dst[i - 1];
+                    f32 curAxisAngle[4];
 
-                    if (curV1c < 0.0f) {
-                        M2C_FIELD(cur, f32 *, 0x1C) = -curV1c;
-                        M2C_FIELD(cur, f32 *, 0x10) = -M2C_FIELD(cur, f32 *, 0x10);
-                        M2C_FIELD(cur, f32 *, 0x14) = -M2C_FIELD(cur, f32 *, 0x14);
-                        M2C_FIELD(cur, f32 *, 0x18) = -M2C_FIELD(cur, f32 *, 0x18);
+                    if (curAngle < 0.0f) {
+                        cur->angle = -curAngle;
+                        cur->axis.x = -cur->axis.x;
+                        cur->axis.y = -cur->axis.y;
+                        cur->axis.z = -cur->axis.z;
                     }
-                    NormalizeVec3Into(quat2, (f32 *)(cur + 0x10));
-                    quat2[3] = M2C_FIELD(cur, f32 *, 0x1C);
-                    AxisAngleToQuat((Quaternion *) (cur + 0x20), quat2);
+                    NormalizeVec3Into(curAxisAngle, &cur->axis);
+                    curAxisAngle[3] = cur->angle;
+                    AxisAngleToQuat(&cur->rotation, curAxisAngle);
                     if (prev != NULL) {
-                        QuatMultiply((Quaternion *) (cur + 0x20), (Quaternion *) (prev + 0x20), (Quaternion *) (cur + 0x20));
+                        QuatMultiply(&cur->rotation, &prev->rotation, &cur->rotation);
                     }
-                    cur += 0x60;
+                    cur++;
                 }
 
-                ComputeQuatSplineTangents(NULL, (QuatSplineKey *) dst, (QuatSplineKey *) (dst + 0x60));
+                ComputeQuatSplineTangents(NULL, &dst[0], &dst[1]);
                 {
-                    u8 *mid = dst + 0x60;
+                    QuatSplineKey *mid = &dst[1];
                     s32 j = 1;
                     while (j < count - 1) {
-                        ComputeQuatSplineTangents((QuatSplineKey *) (dst + (j - 1) * 0x60), (QuatSplineKey *) mid,
-                                                  (QuatSplineKey *) (dst + (j + 1) * 0x60));
-                        mid += 0x60;
+                        ComputeQuatSplineTangents(&dst[j - 1], mid, &dst[j + 1]);
+                        mid++;
                         j++;
                     }
-                    ComputeQuatSplineTangents((QuatSplineKey *) (dst + (j - 2) * 0x60), (QuatSplineKey *) (dst + (j - 1) * 0x60), NULL);
+                    ComputeQuatSplineTangents(&dst[j - 2], &dst[j - 1], NULL);
                 }
             }
         }
@@ -321,9 +320,9 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
     oneMinusContinuity = prevScale - key->continuity;
     if (prev != NULL && next != NULL) {
         f32 continuityAbs = fabsf(key->continuity);
-        f32 span = 0.5f * (f32) (next->time - prev->time);
-        f32 before = (f32) (key->time - prev->time) / span;
-        f32 after = (f32) (next->time - key->time) / span;
+        f32 span = 0.5f * (f32) (next->frame - prev->frame);
+        f32 before = (f32) (key->frame - prev->frame) / span;
+        f32 after = (f32) (next->frame - key->frame) / span;
 
         f32 beforeAdjust = -(continuityAbs * before - continuityAbs);
         f32 afterAdjust = -(continuityAbs * after - continuityAbs);
@@ -470,9 +469,9 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
     }
     case 6: {
         s32 i;
-        QuatKey6 *key = tracks->rot.keys;
-        QuatKey6 *next;
-        QuatKey6 *prev;
+        QuatSplineKey *key = tracks->rot.keys;
+        QuatSplineKey *next;
+        QuatSplineKey *prev;
         f32 t = 0.0f;
 
         next = prev = NULL;
@@ -507,7 +506,7 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
             out->w = 1.0f;
             return;
         }
-        QuatSlerp((f32 *) out, (f32 *) &prev->quat, (f32 *) &next->quat, t);
+        QuatSlerp((f32 *) out, (f32 *) &prev->rotation, (f32 *) &next->rotation, t);
         NormalizeQuat(out, out);
         return;
     }

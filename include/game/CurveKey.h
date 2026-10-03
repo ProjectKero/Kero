@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/QuatSplineKey.h"
 
 /* One keyframe of an animation curve. EvaluateCurveChannel interpolates up
  * to six values between the keys around the current frame, along a
@@ -85,6 +86,19 @@ typedef struct VecKey3File {
     f32 spline[2];  /* 0x1C */
 } VecKey3File; /* size 0x24 */
 
+/* QuatSplineKey as a curve file stores it (fn_80138024 expands it): the
+ * rotation comes before the spline shape. */
+typedef struct QuatSplineKeyFile {
+    s32 frame;
+    Vec axis;       /* 0x04 */
+    f32 angle;      /* 0x10 */
+    f32 tension;    /* 0x14 */
+    f32 continuity; /* 0x18 */
+    f32 bias;       /* 0x1C */
+    f32 unk50;      /* 0x20 */
+    f32 unk54;      /* 0x24 */
+} QuatSplineKeyFile; /* size 0x28 */
+
 /* A track of rotation keys. `type` selects the key layout (4-6 below); each
  * key starts with its frame. */
 typedef struct QuatTrack {
@@ -98,12 +112,7 @@ typedef struct QuatKey4 { /* types 4 and 5 */
     f32 quat[4];
 } QuatKey4; /* size 0x14 */
 
-typedef struct QuatKey6 {
-    s32 frame;
-    u8 pad4[0x1C];
-    Quaternion quat; /* 0x20 */
-    u8 pad30[0x30];
-} QuatKey6; /* size 0x60 */
+/* Type 6 keys are QuatSplineKeys. */
 
 /* A node's scripted motion: a position track and a rotation track. */
 typedef struct MotionTracks {
