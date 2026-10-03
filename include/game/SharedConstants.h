@@ -12,7 +12,6 @@ extern const f32 kHalf;
 extern f32 kQuarter;
 extern const f32 lbl_8029CAD4;
 extern const f32 lbl_8029CAE4;
-extern const f32 lbl_8029CB0C;
 extern const f32 lbl_8029CFE0;
 extern const f32 lbl_8029D010;
 extern const f32 lbl_8029D014;
@@ -32,10 +31,7 @@ extern const f32 kSegmentIntersectOne;
 extern const f32 lbl_8029EF20; /* 10.0f */
 extern const f32 lbl_8029FD90;
 extern const f32 lbl_8029CAE0;
-extern const f32 lbl_8029CB1C;
-extern const f32 lbl_8029CB20;
 extern const f32 lbl_8029D8F4;
-extern const f32 lbl_8029CB04;
 
 /* Pool constants (.sdata2) declared by two or more files, hoisted from their local externs. */
 extern const f32 kFloatHalf;
@@ -48,31 +44,8 @@ extern const f32 kRenderSlotDefaultScale;
 extern const f32 kWobbleResetZero; /* 0.0f */
 extern const f32 lbl_8029CA84;
 extern const f32 lbl_8029CA88;
-extern const f32 lbl_8029CAD0;
-extern const f32 lbl_8029CADC;
-extern const f32 lbl_8029CAE8;
-extern const f32 lbl_8029CAF0;
 extern const f32 lbl_8029CAF4;
-extern const f32 lbl_8029CAF8;
-extern const f32 kProbeForwardScale; /* 1.5f: how far ahead of the actor, as a multiple of the reach, the first node probe reaches */
-extern const f32 kProbeBoxScale; /* 4.0f: the first node probe's box is the actor's extents times this */
 extern const f32 lbl_8029CB08;
-extern const f32 lbl_8029CB10;
-extern const f32 lbl_8029CB14;
-extern const f32 lbl_8029CB18;
-extern const f32 lbl_8029CB34;
-extern const f32 lbl_8029CB38;
-extern const f32 lbl_8029CB3C;
-extern const f32 lbl_8029CB40;
-extern const f32 lbl_8029CB58; /* 0.99900f: how closely two directions have to agree to count as the same */
-extern const f32 lbl_8029CB5C; /* -0.1f */
-extern const f32 lbl_8029CB60; /* 120.0f: the range of the scroll-surface ride's looping sound */
-extern const f32 lbl_8029CB64;
-extern const f32 lbl_8029CB6C;
-extern const f32 lbl_8029CB74;
-extern const f32 lbl_8029CB78;
-extern const f32 lbl_8029CB7C;
-extern const f32 lbl_8029CB80;
 extern const f32 lbl_8029D088;
 extern const f32 lbl_8029D0A4;
 extern const f32 lbl_8029D0A8;
@@ -106,13 +79,6 @@ extern const f32 lbl_8029DFFC;
 extern const f32 lbl_8029E000;
 extern const f32 lbl_8029E004;
 extern const f32 lbl_8029E008;
-extern const f32 lbl_8029CB44;
-extern const f32 lbl_8029CB48;
-extern const f32 lbl_8029CB4C;
-extern const f32 lbl_8029CB9C;
-extern const f32 lbl_8029CBA0;
-extern const f32 lbl_8029CBA4;
-extern const f32 lbl_8029CBA8;
 
 
 
