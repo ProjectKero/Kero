@@ -6,7 +6,7 @@
 
 /* The parameters of StepTrailPool's mode 0. */
 typedef struct NoisePoolParams {
-    s32 count;        /* 0x00: particles, and the AllocTask count */
+    u32 count;        /* 0x00: particles, and the AllocTask count */
     f32 radius;       /* 0x04: of the ring they stand on */
     f32 base;         /* 0x08 */
     f32 scale;        /* 0x0C */
