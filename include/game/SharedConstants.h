@@ -188,12 +188,6 @@ extern const f32 lbl_8029D934;
 extern const f32 lbl_8029D938;
 extern const f32 lbl_8029D93C;
 extern const f32 lbl_8029D940;
-extern const f32 lbl_8029DA20; /* 0.0f */
-extern const f32 lbl_8029DA24; /* 1.0f */
-extern const f32 lbl_8029DA28; /* 255.0f */
-extern const f32 lbl_8029DA2C; /* 2.0f */
-extern const f32 lbl_8029DA30; /* pi */
-extern const f32 lbl_8029DA34; /* 20 degrees */
 extern const f32 lbl_8029DA38;
 extern const f32 lbl_8029DA3C;
 extern const f32 kChannelMtxFieldZero; /* 0.0f */

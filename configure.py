@@ -865,12 +865,8 @@ config.libs = [
             Object(NonMatching, "game/ActorCode04.c"),  # ActorCode04: fused from HitActorCode04.c, TickActorType4Swing.c, fn_80053D78.c, TickActorType4SwingOut.c (address-contiguous 0x80053664-0x8005426C). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/RenderSlotMotion.c"),
             Object(NonMatching, "game/SpinMotion.c"),  # SpinMotion: fused from UpdateMatrixSpinMotion.c, fn_8005517C.c (address-contiguous 0x80055010-0x80055290). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
-            Object(NonMatching, "game/DrawParticleSpinQuads.c"),
-            Object(NonMatching, "game/DrawParticleFacingQuads.c"),
-            Object(NonMatching, "game/fn_80055B60.c"),
-            Object(NonMatching, "game/fn_80055CF8.c"),  # fn_80055CF8 (0x80055CF8, size 0x40): copies a's own +0x1c..+0x30 fields (6 words) into a->0's own +0x20..+0x34 fields (a fixed +4 shift), always returns 0. Was previously unclaimed, no real caller found via static analysis.
+            Object(NonMatching, "game/ParticleQuads.c"),
             Object(NonMatching, "game/DrawWeightBlendedActor.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 render-slot pattern as game/RenderSlotMotion.c. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTextTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.
-            Object(NonMatching, "game/DrawParticleFlipbookQuads.c"),
             Object(NonMatching, "game/DrawJitteredShapePrimitive.c"),
             Object(NonMatching, "game/DrawShimmerShapePrimitive.c"),
             Object(Matching, "game/TickActorCode18.c"),
