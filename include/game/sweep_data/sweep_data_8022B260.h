@@ -4,22 +4,22 @@
 #include <dolphin/types.h>
 #include "game/CurveKey.h"
 
-extern CurveKey lbl_80232830[];
-extern CurveKey lbl_8023285C[];
-extern CurveKey lbl_8023290C[];
-extern CurveKey lbl_802329BC[];
-extern CurveKey lbl_80232A6C[];
-extern CurveKey lbl_80232B1C[];
-extern CurveKey lbl_80232B48[];
-extern CurveKey lbl_80232BF8[];
-extern CurveKey lbl_80232CA8[];
-extern CurveKey lbl_80232D58[];
-extern CurveKey lbl_80232E08[];
-extern CurveKey lbl_80232E34[];
-extern CurveKey lbl_80232EE4[];
-extern CurveKey lbl_80232F94[];
-extern CurveKey lbl_80233044[];
-extern CurveKey lbl_802330F4[];
-extern CurveKey lbl_80233120[];
+extern CurveKey g_unusedCurveSet61Keys00[];
+extern CurveKey g_unusedCurveSet61Keys01[];
+extern CurveKey g_unusedCurveSet61Keys02[];
+extern CurveKey g_unusedCurveSet61Keys04[];
+extern CurveKey g_unusedCurveSet61Keys03[];
+extern CurveKey g_unusedCurveSet61Keys05[];
+extern CurveKey g_unusedCurveSet61Keys06[];
+extern CurveKey g_unusedCurveSet61Keys07[];
+extern CurveKey g_unusedCurveSet61Keys09[];
+extern CurveKey g_unusedCurveSet61Keys08[];
+extern CurveKey g_unusedCurveSet61Keys10[];
+extern CurveKey g_unusedCurveSet61Keys11[];
+extern CurveKey g_unusedCurveSet61Keys12[];
+extern CurveKey g_unusedCurveSet61Keys14[];
+extern CurveKey g_unusedCurveSet61Keys13[];
+extern CurveKey g_unusedCurveSet61Keys15[];
+extern CurveKey g_unusedCurveSet61Keys16[];
 
 #endif /* _GAME_SWEEP_DATA_SWEEP_DATA_8022B260 */

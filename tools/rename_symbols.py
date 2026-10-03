@@ -1,4 +1,4 @@
-"""Usage: python tools/rename_symbols.py OLD=NEW [OLD=NEW ...]
+"""Usage: python tools/rename_symbols.py OLD=NEW [OLD=NEW ...] [@pairs.txt]
 
 Renames symbols in config/GKREB2/symbols.txt, config.yml's force_active list,
 config/GKREB2/actor_opcode_table.txt (regenerating include/game/ActorEventOpcode.h when it changes) and every
@@ -9,7 +9,11 @@ the new names.
 """
 import os, re, subprocess, sys
 
-ren = dict(a.split('=', 1) for a in sys.argv[1:])
+args = []
+for a in sys.argv[1:]:
+    # @FILE reads whitespace-separated OLD=NEW pairs (too many for a command line)
+    args += open(a[1:]).read().split() if a.startswith('@') else [a]
+ren = dict(a.split('=', 1) for a in args)
 if not ren:
     sys.exit(__doc__)
 pat = re.compile(r'\b(%s)\b' % '|'.join(map(re.escape, ren)))

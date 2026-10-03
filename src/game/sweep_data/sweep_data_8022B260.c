@@ -12,13 +12,13 @@
 #pragma force_active on
 
 
-/* Four single-key arrays (lbl_8022D7B0, lbl_8022DD88, lbl_8022E074,
-   lbl_8022E360) have a small values[2] (-0.01 to -0.03) with values[1] = 0.6;
+/* Four single-key arrays (g_unusedCurveSet59Keys15, g_unusedCurveSet59Keys25, g_unusedCurveSet59Keys30,
+   g_unusedCurveSet59Keys35) have a small values[2] (-0.01 to -0.03) with values[1] = 0.6;
    it is 0 in every other key.
 
    The three per-tier wrapper tables in this file (previously `struct {
    u8 b1[N]; struct { void* ptr0; u8 data1[4]; } entries[M]; void* pXXX; }`,
-   the same shape sibling file sweep_data_8021B318.c's lbl_8021CCE0 already
+   the same shape sibling file sweep_data_8021B318.c's g_unusedCurveSet46 already
    established but left with generic field names) decode cleanly too:
    - `b1` is exactly 4 real CurveKey records (176 bytes) plus one
      more 4-byte tag in the exact same 2×u16 shape used everywhere in
@@ -36,9 +36,9 @@
      against a locally-defined (non-extern) member, it exactly matches
      that member's own real last-record `key`. `groupSize` (the leading
      4-or-1) is NOT that specific pointer's own record count, though it
-     often coincides - proven by lbl_8022B310, a genuine single-record
+     often coincides - proven by g_unusedCurveSet58Keys05, a genuine single-record
      (0x2C) blob that still carries the same groupSize==4 tag as its
-     4-record groupmates lbl_8022B33C/3EC/54C. It is a constant per-run
+     4-record groupmates g_unusedCurveSet58Keys06/3EC/54C. It is a constant per-run
      role marker instead, hence `SweepGroupTag { groupSize; groupKey; }`
      rather than a literal count. Each wrapper's trailing `void* pXXX`
      (renamed `finalGroupExtra`) supplies the missing 5th/singleton slot
@@ -59,288 +59,288 @@ typedef struct {
     SweepGroupTag tag;
 } SweepGroupEntry;
 
-CurveKey lbl_8022B260[4] = {
+CurveKey g_unusedCurveSet58Keys03[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{0.4f, -0.4f}, 17, 0},
     {{0.14f, -0.14f}, 19, 1},
 };
 
-CurveKey lbl_8022B310[1] = {
+CurveKey g_unusedCurveSet58Keys05[1] = {
     {{-0.81f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022B33C[4] = {
+CurveKey g_unusedCurveSet58Keys06[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{-0.4f, 0.4f}, 21, 0},
     {{-0.14f, 0.14f}, 23, 1},
 };
 
-CurveKey lbl_8022B3EC[4] = {
+CurveKey g_unusedCurveSet58Keys07[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{0.4f, 0.4f}, 21, 0},
     {{0.14f, 0.14f}, 23, 1},
 };
 
-CurveKey lbl_8022B49C[4] = {
+CurveKey g_unusedCurveSet58Keys09[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{-0.4f, -0.4f}, 21, 0},
     {{-0.14f, -0.14f}, 23, 1},
 };
 
-CurveKey lbl_8022B54C[4] = {
+CurveKey g_unusedCurveSet58Keys08[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{0.4f, -0.4f}, 21, 0},
     {{0.14f, -0.14f}, 23, 1},
 };
 
-CurveKey lbl_8022B5FC[1] = {
+CurveKey g_unusedCurveSet58Keys10[1] = {
     {{-0.615f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022B628[4] = {
+CurveKey g_unusedCurveSet58Keys11[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{-0.4f, 0.4f}, 25, 0},
     {{-0.14f, 0.14f}, 27, 1},
 };
 
-CurveKey lbl_8022B6D8[4] = {
+CurveKey g_unusedCurveSet58Keys12[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{0.4f, 0.4f}, 25, 0},
     {{0.14f, 0.14f}, 27, 1},
 };
 
-CurveKey lbl_8022B788[4] = {
+CurveKey g_unusedCurveSet58Keys14[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{-0.4f, -0.4f}, 25, 0},
     {{-0.14f, -0.14f}, 27, 1},
 };
 
-CurveKey lbl_8022B838[4] = {
+CurveKey g_unusedCurveSet58Keys13[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{0.4f, -0.4f}, 25, 0},
     {{0.14f, -0.14f}, 27, 1},
 };
 
-CurveKey lbl_8022B8E8[1] = {
+CurveKey g_unusedCurveSet58Keys15[1] = {
     {{-0.358f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022B914[4] = {
+CurveKey g_unusedCurveSet58Keys16[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{-0.4f, 0.4f}, 29, 0},
     {{-0.14f, 0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022B9C4[4] = {
+CurveKey g_unusedCurveSet58Keys17[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{0.4f, 0.4f}, 29, 0},
     {{0.14f, 0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022BA74[4] = {
+CurveKey g_unusedCurveSet58Keys19[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{-0.4f, -0.4f}, 29, 0},
     {{-0.14f, -0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022BB24[4] = {
+CurveKey g_unusedCurveSet58Keys18[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{0.4f, -0.4f}, 29, 0},
     {{0.14f, -0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022BBD4[1] = {
+CurveKey g_unusedCurveSet58Keys20[1] = {
     {{-0.115f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022BC00[4] = {
+CurveKey g_unusedCurveSet58Keys21[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{-0.4f, 0.4f}, 33, 0},
     {{-0.14f, 0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022BCB0[4] = {
+CurveKey g_unusedCurveSet58Keys22[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{0.4f, 0.4f}, 33, 0},
     {{0.14f, 0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022BD60[4] = {
+CurveKey g_unusedCurveSet58Keys24[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{-0.4f, -0.4f}, 33, 0},
     {{-0.14f, -0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022BE10[4] = {
+CurveKey g_unusedCurveSet58Keys23[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{0.4f, -0.4f}, 33, 0},
     {{0.14f, -0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022BEC0[1] = {
+CurveKey g_unusedCurveSet58Keys25[1] = {
     {{0.115f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022BEEC[4] = {
+CurveKey g_unusedCurveSet58Keys26[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{-0.4f, 0.4f}, 37, 0},
     {{-0.14f, 0.14f}, 39, 1},
 };
 
-CurveKey lbl_8022BF9C[4] = {
+CurveKey g_unusedCurveSet58Keys27[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{0.4f, 0.4f}, 37, 0},
     {{0.14f, 0.14f}, 39, 1},
 };
 
-CurveKey lbl_8022C04C[4] = {
+CurveKey g_unusedCurveSet58Keys29[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{-0.4f, -0.4f}, 37, 0},
     {{-0.14f, -0.14f}, 39, 1},
 };
 
-CurveKey lbl_8022C0FC[4] = {
+CurveKey g_unusedCurveSet58Keys28[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{0.4f, -0.4f}, 37, 0},
     {{0.14f, -0.14f}, 39, 1},
 };
 
-CurveKey lbl_8022C1AC[1] = {
+CurveKey g_unusedCurveSet58Keys30[1] = {
     {{0.355f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022C1D8[4] = {
+CurveKey g_unusedCurveSet58Keys31[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{-0.4f, 0.4f}, 41, 0},
     {{-0.14f, 0.14f}, 43, 1},
 };
 
-CurveKey lbl_8022C288[4] = {
+CurveKey g_unusedCurveSet58Keys32[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{0.4f, 0.4f}, 41, 0},
     {{0.14f, 0.14f}, 43, 1},
 };
 
-CurveKey lbl_8022C338[4] = {
+CurveKey g_unusedCurveSet58Keys34[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{-0.4f, -0.4f}, 41, 0},
     {{-0.14f, -0.14f}, 43, 1},
 };
 
-CurveKey lbl_8022C3E8[4] = {
+CurveKey g_unusedCurveSet58Keys33[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{0.4f, -0.4f}, 41, 0},
     {{0.14f, -0.14f}, 43, 1},
 };
 
-CurveKey lbl_8022C498[1] = {
+CurveKey g_unusedCurveSet58Keys35[1] = {
     {{0.6f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022C4C4[4] = {
+CurveKey g_unusedCurveSet58Keys36[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{-0.4f, 0.4f}, 45, 0},
     {{-0.14f, 0.14f}, 47, 1},
 };
 
-CurveKey lbl_8022C574[4] = {
+CurveKey g_unusedCurveSet58Keys37[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{0.4f, 0.4f}, 45, 0},
     {{0.14f, 0.14f}, 47, 1},
 };
 
-CurveKey lbl_8022C624[4] = {
+CurveKey g_unusedCurveSet58Keys39[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{-0.4f, -0.4f}, 45, 0},
     {{-0.14f, -0.14f}, 47, 1},
 };
 
-CurveKey lbl_8022C6D4[4] = {
+CurveKey g_unusedCurveSet58Keys38[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{0.4f, -0.4f}, 45, 0},
     {{0.14f, -0.14f}, 47, 1},
 };
 
-CurveKey lbl_8022C784[1] = {
+CurveKey g_unusedCurveSet58Keys40[1] = {
     {{0.79f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022C7B0[4] = {
+CurveKey g_unusedCurveSet58Keys41[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{-0.4f, 0.4f}, 49, 0},
     {{-0.14f, 0.14f}, 51, 1},
 };
 
-CurveKey lbl_8022C860[4] = {
+CurveKey g_unusedCurveSet58Keys42[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{0.4f, 0.4f}, 49, 0},
     {{0.14f, 0.14f}, 51, 1},
 };
 
-CurveKey lbl_8022C910[4] = {
+CurveKey g_unusedCurveSet58Keys44[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{-0.4f, -0.4f}, 49, 0},
     {{-0.14f, -0.14f}, 51, 1},
 };
 
-CurveKey lbl_8022C9C0[4] = {
+CurveKey g_unusedCurveSet58Keys43[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{0.4f, -0.4f}, 49, 0},
     {{0.14f, -0.14f}, 51, 1},
 };
 
-CurveKey lbl_8022CA70[1] = {
+CurveKey g_unusedCurveSet58Keys45[1] = {
     {{1.0f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022CA9C[4] = {
+CurveKey g_unusedCurveSet58Keys46[4] = {
     {{0}, 0, 1},
     {{0}, 52, 1},
     {{-0.4f, 0.4f}, 54, 0},
     {{-0.14f, 0.14f}, 56, 1},
 };
 
-CurveKey lbl_8022CB4C[4] = {
+CurveKey g_unusedCurveSet58Keys47[4] = {
     {{0}, 0, 1},
     {{0}, 52, 1},
     {{0.4f, 0.4f}, 54, 0},
     {{0.14f, 0.14f}, 56, 1},
 };
 
-CurveKey lbl_8022CBFC[4] = {
+CurveKey g_unusedCurveSet58Keys48[4] = {
     {{0}, 0, 1},
     {{0}, 52, 1},
     {{-0.4f, -0.4f}, 54, 0},
@@ -352,7 +352,7 @@ struct {
     SweepGroupTag selfTag;
     SweepGroupEntry entries[49];
     void* finalGroupExtra;
-} lbl_8022CCAC = {
+} g_unusedCurveSet58 = {
     {
         {{0}, 0, 1},
         {{0}, 52, 1},
@@ -361,494 +361,494 @@ struct {
     },
     { 1, 0 },
     {
-        { (void*)lbl_8022B024, { 4, 19 } },
-        { (void*)lbl_8022B050, { 4, 19 } },
-        { (void*)lbl_8022B100, { 4, 19 } },
-        { (void*)((u8*)lbl_8022B260), { 4, 19 } },
-        { (void*)lbl_8022B1B0, { 1, 0 } },
-        { (void*)((u8*)lbl_8022B310), { 4, 23 } },
-        { (void*)((u8*)lbl_8022B33C), { 4, 23 } },
-        { (void*)((u8*)lbl_8022B3EC), { 4, 23 } },
-        { (void*)((u8*)lbl_8022B54C), { 4, 23 } },
-        { (void*)((u8*)lbl_8022B49C), { 1, 0 } },
-        { (void*)((u8*)lbl_8022B5FC), { 4, 27 } },
-        { (void*)((u8*)lbl_8022B628), { 4, 27 } },
-        { (void*)((u8*)lbl_8022B6D8), { 4, 27 } },
-        { (void*)((u8*)lbl_8022B838), { 4, 27 } },
-        { (void*)((u8*)lbl_8022B788), { 1, 0 } },
-        { (void*)((u8*)lbl_8022B8E8), { 4, 31 } },
-        { (void*)((u8*)lbl_8022B914), { 4, 31 } },
-        { (void*)((u8*)lbl_8022B9C4), { 4, 31 } },
-        { (void*)((u8*)lbl_8022BB24), { 4, 31 } },
-        { (void*)((u8*)lbl_8022BA74), { 1, 0 } },
-        { (void*)((u8*)lbl_8022BBD4), { 4, 35 } },
-        { (void*)((u8*)lbl_8022BC00), { 4, 35 } },
-        { (void*)((u8*)lbl_8022BCB0), { 4, 35 } },
-        { (void*)((u8*)lbl_8022BE10), { 4, 35 } },
-        { (void*)((u8*)lbl_8022BD60), { 1, 0 } },
-        { (void*)((u8*)lbl_8022BEC0), { 4, 39 } },
-        { (void*)((u8*)lbl_8022BEEC), { 4, 39 } },
-        { (void*)((u8*)lbl_8022BF9C), { 4, 39 } },
-        { (void*)((u8*)lbl_8022C0FC), { 4, 39 } },
-        { (void*)((u8*)lbl_8022C04C), { 1, 0 } },
-        { (void*)((u8*)lbl_8022C1AC), { 4, 43 } },
-        { (void*)((u8*)lbl_8022C1D8), { 4, 43 } },
-        { (void*)((u8*)lbl_8022C288), { 4, 43 } },
-        { (void*)((u8*)lbl_8022C3E8), { 4, 43 } },
-        { (void*)((u8*)lbl_8022C338), { 1, 0 } },
-        { (void*)((u8*)lbl_8022C498), { 4, 47 } },
-        { (void*)((u8*)lbl_8022C4C4), { 4, 47 } },
-        { (void*)((u8*)lbl_8022C574), { 4, 47 } },
-        { (void*)((u8*)lbl_8022C6D4), { 4, 47 } },
-        { (void*)((u8*)lbl_8022C624), { 1, 0 } },
-        { (void*)((u8*)lbl_8022C784), { 4, 51 } },
-        { (void*)((u8*)lbl_8022C7B0), { 4, 51 } },
-        { (void*)((u8*)lbl_8022C860), { 4, 51 } },
-        { (void*)((u8*)lbl_8022C9C0), { 4, 51 } },
-        { (void*)((u8*)lbl_8022C910), { 1, 0 } },
-        { (void*)((u8*)lbl_8022CA70), { 4, 56 } },
-        { (void*)((u8*)lbl_8022CA9C), { 4, 56 } },
-        { (void*)((u8*)lbl_8022CB4C), { 4, 56 } },
-        { (void*)((u8*)&lbl_8022CCAC), { 4, 56 } },
+        { (void*)g_unusedCurveSet58Keys00, { 4, 19 } },
+        { (void*)g_unusedCurveSet58Keys01, { 4, 19 } },
+        { (void*)g_unusedCurveSet58Keys02, { 4, 19 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys03), { 4, 19 } },
+        { (void*)g_unusedCurveSet58Keys04, { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys05), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys06), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys07), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys08), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys09), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys10), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys11), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys12), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys13), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys14), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys15), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys16), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys17), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys18), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys19), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys20), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys21), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys22), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys23), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys24), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys25), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys26), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys27), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys28), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys29), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys30), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys31), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys32), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys33), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys34), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys35), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys36), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys37), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys38), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys39), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys40), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys41), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys42), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys43), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys44), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys45), { 4, 56 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys46), { 4, 56 } },
+        { (void*)((u8*)g_unusedCurveSet58Keys47), { 4, 56 } },
+        { (void*)((u8*)&g_unusedCurveSet58), { 4, 56 } },
     },
-    (void*)((u8*)lbl_8022CBFC),
+    (void*)((u8*)g_unusedCurveSet58Keys48),
 };
 
-CurveKey lbl_8022CEEC[1] = {
+CurveKey g_unusedCurveSet59Keys00[1] = {
     {{-0.865f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022CF18[4] = {
+CurveKey g_unusedCurveSet59Keys01[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{-0.33f, 0.4f}, 25, 0},
     {{-0.11f, 0.14f}, 27, 1},
 };
 
-CurveKey lbl_8022CFC8[4] = {
+CurveKey g_unusedCurveSet59Keys02[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{0.33f, 0.4f}, 25, 0},
     {{0.11f, 0.14f}, 27, 1},
 };
 
-CurveKey lbl_8022D078[4] = {
+CurveKey g_unusedCurveSet59Keys04[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{-0.33f, -0.4f}, 25, 0},
     {{-0.11f, -0.14f}, 27, 1},
 };
 
-CurveKey lbl_8022D128[4] = {
+CurveKey g_unusedCurveSet59Keys03[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{0.33f, -0.4f}, 25, 0},
     {{0.11f, -0.14f}, 27, 1},
 };
 
-CurveKey lbl_8022D1D8[1] = {
+CurveKey g_unusedCurveSet59Keys05[1] = {
     {{-0.665f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022D204[4] = {
+CurveKey g_unusedCurveSet59Keys06[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{-0.33f, 0.4f}, 29, 0},
     {{-0.11f, 0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022D2B4[4] = {
+CurveKey g_unusedCurveSet59Keys07[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{0.33f, 0.4f}, 29, 0},
     {{0.11f, 0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022D364[4] = {
+CurveKey g_unusedCurveSet59Keys09[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{-0.33f, -0.4f}, 29, 0},
     {{-0.11f, -0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022D414[4] = {
+CurveKey g_unusedCurveSet59Keys08[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{0.33f, -0.4f}, 29, 0},
     {{0.11f, -0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022D4C4[1] = {
+CurveKey g_unusedCurveSet59Keys10[1] = {
     {{-0.475f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022D4F0[4] = {
+CurveKey g_unusedCurveSet59Keys11[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{-0.33f, 0.4f}, 33, 0},
     {{-0.11f, 0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022D5A0[4] = {
+CurveKey g_unusedCurveSet59Keys12[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{0.33f, 0.4f}, 33, 0},
     {{0.11f, 0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022D650[4] = {
+CurveKey g_unusedCurveSet59Keys14[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{-0.33f, -0.4f}, 33, 0},
     {{-0.11f, -0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022D700[4] = {
+CurveKey g_unusedCurveSet59Keys13[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{0.33f, -0.4f}, 33, 0},
     {{0.11f, -0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022D7B0[1] = {
+CurveKey g_unusedCurveSet59Keys15[1] = {
     {{-0.31f, 0.6f, -0.02f}, 0, 0},
 };
 
-CurveKey lbl_8022D7DC[4] = {
+CurveKey g_unusedCurveSet59Keys16[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{-0.33f, 0.4f}, 37, 0},
     {{-0.11f, 0.14f}, 39, 1},
 };
 
-CurveKey lbl_8022D88C[4] = {
+CurveKey g_unusedCurveSet59Keys17[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{0.33f, 0.4f}, 37, 0},
     {{0.11f, 0.14f}, 39, 1},
 };
 
-CurveKey lbl_8022D93C[4] = {
+CurveKey g_unusedCurveSet59Keys19[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{-0.33f, -0.4f}, 37, 0},
     {{-0.11f, -0.14f}, 39, 1},
 };
 
-CurveKey lbl_8022D9EC[4] = {
+CurveKey g_unusedCurveSet59Keys18[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{0.33f, -0.4f}, 37, 0},
     {{0.11f, -0.14f}, 39, 1},
 };
 
-CurveKey lbl_8022DA9C[1] = {
+CurveKey g_unusedCurveSet59Keys20[1] = {
     {{-0.055f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022DAC8[4] = {
+CurveKey g_unusedCurveSet59Keys21[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{-0.33f, 0.4f}, 41, 0},
     {{-0.11f, 0.14f}, 43, 1},
 };
 
-CurveKey lbl_8022DB78[4] = {
+CurveKey g_unusedCurveSet59Keys22[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{0.33f, 0.4f}, 41, 0},
     {{0.11f, 0.14f}, 43, 1},
 };
 
-CurveKey lbl_8022DC28[4] = {
+CurveKey g_unusedCurveSet59Keys24[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{-0.33f, -0.4f}, 41, 0},
     {{-0.11f, -0.14f}, 43, 1},
 };
 
-CurveKey lbl_8022DCD8[4] = {
+CurveKey g_unusedCurveSet59Keys23[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{0.33f, -0.4f}, 41, 0},
     {{0.11f, -0.14f}, 43, 1},
 };
 
-CurveKey lbl_8022DD88[1] = {
+CurveKey g_unusedCurveSet59Keys25[1] = {
     {{0.135f, 0.6f, -0.01f}, 0, 0},
 };
 
-CurveKey lbl_8022DDB4[4] = {
+CurveKey g_unusedCurveSet59Keys26[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{-0.33f, 0.4f}, 45, 0},
     {{-0.11f, 0.14f}, 47, 1},
 };
 
-CurveKey lbl_8022DE64[4] = {
+CurveKey g_unusedCurveSet59Keys27[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{0.33f, 0.4f}, 45, 0},
     {{0.11f, 0.14f}, 47, 1},
 };
 
-CurveKey lbl_8022DF14[4] = {
+CurveKey g_unusedCurveSet59Keys29[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{-0.33f, -0.4f}, 45, 0},
     {{-0.11f, -0.14f}, 47, 1},
 };
 
-CurveKey lbl_8022DFC4[4] = {
+CurveKey g_unusedCurveSet59Keys28[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{0.33f, -0.4f}, 45, 0},
     {{0.11f, -0.14f}, 47, 1},
 };
 
-CurveKey lbl_8022E074[1] = {
+CurveKey g_unusedCurveSet59Keys30[1] = {
     {{0.315f, 0.6f, -0.015f}, 0, 0},
 };
 
-CurveKey lbl_8022E0A0[4] = {
+CurveKey g_unusedCurveSet59Keys31[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{-0.33f, 0.4f}, 49, 0},
     {{-0.11f, 0.14f}, 51, 1},
 };
 
-CurveKey lbl_8022E150[4] = {
+CurveKey g_unusedCurveSet59Keys32[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{0.33f, 0.4f}, 49, 0},
     {{0.11f, 0.14f}, 51, 1},
 };
 
-CurveKey lbl_8022E200[4] = {
+CurveKey g_unusedCurveSet59Keys34[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{-0.33f, -0.4f}, 49, 0},
     {{-0.11f, -0.14f}, 51, 1},
 };
 
-CurveKey lbl_8022E2B0[4] = {
+CurveKey g_unusedCurveSet59Keys33[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{0.33f, -0.4f}, 49, 0},
     {{0.11f, -0.14f}, 51, 1},
 };
 
-CurveKey lbl_8022E360[1] = {
+CurveKey g_unusedCurveSet59Keys35[1] = {
     {{0.5f, 0.6f, -0.03f}, 0, 0},
 };
 
-CurveKey lbl_8022E38C[4] = {
+CurveKey g_unusedCurveSet59Keys36[4] = {
     {{0}, 0, 1},
     {{0}, 51, 1},
     {{-0.33f, 0.4f}, 53, 0},
     {{-0.11f, 0.14f}, 55, 1},
 };
 
-CurveKey lbl_8022E43C[4] = {
+CurveKey g_unusedCurveSet59Keys37[4] = {
     {{0}, 0, 1},
     {{0}, 51, 1},
     {{0.33f, 0.4f}, 53, 0},
     {{0.11f, 0.14f}, 55, 1},
 };
 
-CurveKey lbl_8022E4EC[4] = {
+CurveKey g_unusedCurveSet59Keys39[4] = {
     {{0}, 0, 1},
     {{0}, 51, 1},
     {{-0.33f, -0.4f}, 53, 0},
     {{-0.11f, -0.14f}, 55, 1},
 };
 
-CurveKey lbl_8022E59C[4] = {
+CurveKey g_unusedCurveSet59Keys38[4] = {
     {{0}, 0, 1},
     {{0}, 51, 1},
     {{0.33f, -0.4f}, 53, 0},
     {{0.11f, -0.14f}, 55, 1},
 };
 
-CurveKey lbl_8022E64C[1] = {
+CurveKey g_unusedCurveSet59Keys40[1] = {
     {{0.665f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022E678[4] = {
+CurveKey g_unusedCurveSet59Keys41[4] = {
     {{0}, 0, 1},
     {{0}, 55, 1},
     {{-0.33f, 0.4f}, 57, 0},
     {{-0.11f, 0.14f}, 59, 1},
 };
 
-CurveKey lbl_8022E728[4] = {
+CurveKey g_unusedCurveSet59Keys42[4] = {
     {{0}, 0, 1},
     {{0}, 55, 1},
     {{0.33f, 0.4f}, 57, 0},
     {{0.11f, 0.14f}, 59, 1},
 };
 
-CurveKey lbl_8022E7D8[4] = {
+CurveKey g_unusedCurveSet59Keys44[4] = {
     {{0}, 0, 1},
     {{0}, 55, 1},
     {{-0.33f, -0.4f}, 57, 0},
     {{-0.11f, -0.14f}, 59, 1},
 };
 
-CurveKey lbl_8022E888[4] = {
+CurveKey g_unusedCurveSet59Keys43[4] = {
     {{0}, 0, 1},
     {{0}, 55, 1},
     {{0.33f, -0.4f}, 57, 0},
     {{0.11f, -0.14f}, 59, 1},
 };
 
-CurveKey lbl_8022E938[1] = {
+CurveKey g_unusedCurveSet59Keys45[1] = {
     {{0.85f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022E964[4] = {
+CurveKey g_unusedCurveSet59Keys46[4] = {
     {{0}, 0, 1},
     {{0}, 59, 1},
     {{-0.33f, 0.4f}, 61, 0},
     {{-0.11f, 0.14f}, 63, 1},
 };
 
-CurveKey lbl_8022EA14[4] = {
+CurveKey g_unusedCurveSet59Keys47[4] = {
     {{0}, 0, 1},
     {{0}, 59, 1},
     {{0.33f, 0.4f}, 61, 0},
     {{0.11f, 0.14f}, 63, 1},
 };
 
-CurveKey lbl_8022EAC4[4] = {
+CurveKey g_unusedCurveSet59Keys49[4] = {
     {{0}, 0, 1},
     {{0}, 59, 1},
     {{-0.33f, -0.4f}, 61, 0},
     {{-0.11f, -0.14f}, 63, 1},
 };
 
-CurveKey lbl_8022EB74[4] = {
+CurveKey g_unusedCurveSet59Keys48[4] = {
     {{0}, 0, 1},
     {{0}, 59, 1},
     {{0.33f, -0.4f}, 61, 0},
     {{0.11f, -0.14f}, 63, 1},
 };
 
-CurveKey lbl_8022EC24[1] = {
+CurveKey g_unusedCurveSet59Keys50[1] = {
     {{-1.24f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022EC50[4] = {
+CurveKey g_unusedCurveSet59Keys51[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{-0.33f, 0.4f}, 17, 0},
     {{-0.11f, 0.14f}, 19, 1},
 };
 
-CurveKey lbl_8022ED00[4] = {
+CurveKey g_unusedCurveSet59Keys52[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{0.33f, 0.4f}, 17, 0},
     {{0.11f, 0.14f}, 19, 1},
 };
 
-CurveKey lbl_8022EDB0[4] = {
+CurveKey g_unusedCurveSet59Keys54[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{-0.33f, -0.4f}, 17, 0},
     {{-0.11f, -0.14f}, 19, 1},
 };
 
-CurveKey lbl_8022EE60[4] = {
+CurveKey g_unusedCurveSet59Keys53[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{0.33f, -0.4f}, 17, 0},
     {{0.11f, -0.14f}, 19, 1},
 };
 
-CurveKey lbl_8022EF10[1] = {
+CurveKey g_unusedCurveSet59Keys55[1] = {
     {{1.045f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022EF3C[4] = {
+CurveKey g_unusedCurveSet59Keys56[4] = {
     {{0}, 0, 1},
     {{0}, 63, 1},
     {{-0.33f, 0.4f}, 65, 0},
     {{-0.11f, 0.14f}, 67, 1},
 };
 
-CurveKey lbl_8022EFEC[4] = {
+CurveKey g_unusedCurveSet59Keys57[4] = {
     {{0}, 0, 1},
     {{0}, 63, 1},
     {{0.33f, 0.4f}, 65, 0},
     {{0.11f, 0.14f}, 67, 1},
 };
 
-CurveKey lbl_8022F09C[4] = {
+CurveKey g_unusedCurveSet59Keys59[4] = {
     {{0}, 0, 1},
     {{0}, 63, 1},
     {{-0.33f, -0.4f}, 65, 0},
     {{-0.11f, -0.14f}, 67, 1},
 };
 
-CurveKey lbl_8022F14C[4] = {
+CurveKey g_unusedCurveSet59Keys58[4] = {
     {{0}, 0, 1},
     {{0}, 63, 1},
     {{0.33f, -0.4f}, 65, 0},
     {{0.11f, -0.14f}, 67, 1},
 };
 
-CurveKey lbl_8022F1FC[1] = {
+CurveKey g_unusedCurveSet59Keys60[1] = {
     {{1.24f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022F228[4] = {
+CurveKey g_unusedCurveSet59Keys61[4] = {
     {{0}, 0, 1},
     {{0}, 67, 1},
     {{-0.33f, 0.4f}, 69, 0},
     {{-0.11f, 0.14f}, 71, 1},
 };
 
-CurveKey lbl_8022F2D8[4] = {
+CurveKey g_unusedCurveSet59Keys62[4] = {
     {{0}, 0, 1},
     {{0}, 67, 1},
     {{0.33f, 0.4f}, 69, 0},
     {{0.11f, 0.14f}, 71, 1},
 };
 
-CurveKey lbl_8022F388[4] = {
+CurveKey g_unusedCurveSet59Keys64[4] = {
     {{0}, 0, 1},
     {{0}, 67, 1},
     {{-0.33f, -0.4f}, 69, 0},
     {{-0.11f, -0.14f}, 71, 1},
 };
 
-CurveKey lbl_8022F438[4] = {
+CurveKey g_unusedCurveSet59Keys63[4] = {
     {{0}, 0, 1},
     {{0}, 67, 1},
     {{0.33f, -0.4f}, 69, 0},
     {{0.11f, -0.14f}, 71, 1},
 };
 
-CurveKey lbl_8022F4E8[1] = {
+CurveKey g_unusedCurveSet59Keys65[1] = {
     {{-1.06f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022F514[4] = {
+CurveKey g_unusedCurveSet59Keys66[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{-0.33f, 0.4f}, 21, 0},
     {{-0.11f, 0.14f}, 23, 1},
 };
 
-CurveKey lbl_8022F5C4[4] = {
+CurveKey g_unusedCurveSet59Keys67[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{0.33f, 0.4f}, 21, 0},
     {{0.11f, 0.14f}, 23, 1},
 };
 
-CurveKey lbl_8022F674[4] = {
+CurveKey g_unusedCurveSet59Keys68[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{-0.33f, -0.4f}, 21, 0},
@@ -860,7 +860,7 @@ struct {
     SweepGroupTag selfTag;
     SweepGroupEntry entries[69];
     void* finalGroupExtra;
-} lbl_8022F724 = {
+} g_unusedCurveSet59 = {
     {
         {{0}, 0, 1},
         {{0}, 19, 1},
@@ -869,468 +869,468 @@ struct {
     },
     { 1, 0 },
     {
-        { (void*)((u8*)lbl_8022CEEC), { 4, 27 } },
-        { (void*)((u8*)lbl_8022CF18), { 4, 27 } },
-        { (void*)((u8*)lbl_8022CFC8), { 4, 27 } },
-        { (void*)((u8*)lbl_8022D128), { 4, 27 } },
-        { (void*)((u8*)lbl_8022D078), { 1, 0 } },
-        { (void*)((u8*)lbl_8022D1D8), { 4, 31 } },
-        { (void*)((u8*)lbl_8022D204), { 4, 31 } },
-        { (void*)((u8*)lbl_8022D2B4), { 4, 31 } },
-        { (void*)((u8*)lbl_8022D414), { 4, 31 } },
-        { (void*)((u8*)lbl_8022D364), { 1, 0 } },
-        { (void*)((u8*)lbl_8022D4C4), { 4, 35 } },
-        { (void*)((u8*)lbl_8022D4F0), { 4, 35 } },
-        { (void*)((u8*)lbl_8022D5A0), { 4, 35 } },
-        { (void*)((u8*)lbl_8022D700), { 4, 35 } },
-        { (void*)((u8*)lbl_8022D650), { 1, 0 } },
-        { (void*)((u8*)lbl_8022D7B0), { 4, 39 } },
-        { (void*)((u8*)lbl_8022D7DC), { 4, 39 } },
-        { (void*)((u8*)lbl_8022D88C), { 4, 39 } },
-        { (void*)((u8*)lbl_8022D9EC), { 4, 39 } },
-        { (void*)((u8*)lbl_8022D93C), { 1, 0 } },
-        { (void*)((u8*)lbl_8022DA9C), { 4, 43 } },
-        { (void*)((u8*)lbl_8022DAC8), { 4, 43 } },
-        { (void*)((u8*)lbl_8022DB78), { 4, 43 } },
-        { (void*)((u8*)lbl_8022DCD8), { 4, 43 } },
-        { (void*)((u8*)lbl_8022DC28), { 1, 0 } },
-        { (void*)((u8*)lbl_8022DD88), { 4, 47 } },
-        { (void*)((u8*)lbl_8022DDB4), { 4, 47 } },
-        { (void*)((u8*)lbl_8022DE64), { 4, 47 } },
-        { (void*)((u8*)lbl_8022DFC4), { 4, 47 } },
-        { (void*)((u8*)lbl_8022DF14), { 1, 0 } },
-        { (void*)((u8*)lbl_8022E074), { 4, 51 } },
-        { (void*)((u8*)lbl_8022E0A0), { 4, 51 } },
-        { (void*)((u8*)lbl_8022E150), { 4, 51 } },
-        { (void*)((u8*)lbl_8022E2B0), { 4, 51 } },
-        { (void*)((u8*)lbl_8022E200), { 1, 0 } },
-        { (void*)((u8*)lbl_8022E360), { 4, 55 } },
-        { (void*)((u8*)lbl_8022E38C), { 4, 55 } },
-        { (void*)((u8*)lbl_8022E43C), { 4, 55 } },
-        { (void*)((u8*)lbl_8022E59C), { 4, 55 } },
-        { (void*)((u8*)lbl_8022E4EC), { 1, 0 } },
-        { (void*)((u8*)lbl_8022E64C), { 4, 59 } },
-        { (void*)((u8*)lbl_8022E678), { 4, 59 } },
-        { (void*)((u8*)lbl_8022E728), { 4, 59 } },
-        { (void*)((u8*)lbl_8022E888), { 4, 59 } },
-        { (void*)((u8*)lbl_8022E7D8), { 1, 0 } },
-        { (void*)((u8*)lbl_8022E938), { 4, 63 } },
-        { (void*)((u8*)lbl_8022E964), { 4, 63 } },
-        { (void*)((u8*)lbl_8022EA14), { 4, 63 } },
-        { (void*)((u8*)lbl_8022EB74), { 4, 63 } },
-        { (void*)((u8*)lbl_8022EAC4), { 1, 0 } },
-        { (void*)((u8*)lbl_8022EC24), { 4, 19 } },
-        { (void*)((u8*)lbl_8022EC50), { 4, 19 } },
-        { (void*)((u8*)lbl_8022ED00), { 4, 19 } },
-        { (void*)((u8*)lbl_8022EE60), { 4, 19 } },
-        { (void*)((u8*)lbl_8022EDB0), { 1, 0 } },
-        { (void*)((u8*)lbl_8022EF10), { 4, 67 } },
-        { (void*)((u8*)lbl_8022EF3C), { 4, 67 } },
-        { (void*)((u8*)lbl_8022EFEC), { 4, 67 } },
-        { (void*)((u8*)lbl_8022F14C), { 4, 67 } },
-        { (void*)((u8*)lbl_8022F09C), { 1, 0 } },
-        { (void*)((u8*)lbl_8022F1FC), { 4, 71 } },
-        { (void*)((u8*)lbl_8022F228), { 4, 71 } },
-        { (void*)((u8*)lbl_8022F2D8), { 4, 71 } },
-        { (void*)((u8*)lbl_8022F438), { 4, 71 } },
-        { (void*)((u8*)lbl_8022F388), { 1, 0 } },
-        { (void*)((u8*)lbl_8022F4E8), { 4, 23 } },
-        { (void*)((u8*)lbl_8022F514), { 4, 23 } },
-        { (void*)((u8*)lbl_8022F5C4), { 4, 23 } },
-        { (void*)((u8*)&lbl_8022F724), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys00), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys01), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys02), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys03), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys04), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys05), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys06), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys07), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys08), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys09), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys10), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys11), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys12), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys13), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys14), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys15), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys16), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys17), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys18), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys19), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys20), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys21), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys22), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys23), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys24), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys25), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys26), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys27), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys28), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys29), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys30), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys31), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys32), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys33), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys34), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys35), { 4, 55 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys36), { 4, 55 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys37), { 4, 55 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys38), { 4, 55 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys39), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys40), { 4, 59 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys41), { 4, 59 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys42), { 4, 59 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys43), { 4, 59 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys44), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys45), { 4, 63 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys46), { 4, 63 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys47), { 4, 63 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys48), { 4, 63 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys49), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys50), { 4, 19 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys51), { 4, 19 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys52), { 4, 19 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys53), { 4, 19 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys54), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys55), { 4, 67 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys56), { 4, 67 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys57), { 4, 67 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys58), { 4, 67 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys59), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys60), { 4, 71 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys61), { 4, 71 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys62), { 4, 71 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys63), { 4, 71 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys64), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys65), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys66), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet59Keys67), { 4, 23 } },
+        { (void*)((u8*)&g_unusedCurveSet59), { 4, 23 } },
     },
-    (void*)((u8*)lbl_8022F674),
+    (void*)((u8*)g_unusedCurveSet59Keys68),
 };
 
-CurveKey lbl_8022FA04[1] = {
+CurveKey g_unusedCurveSet60Keys00[1] = {
     {{-0.73f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022FA30[4] = {
+CurveKey g_unusedCurveSet60Keys01[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{-0.33f, 0.4f}, 29, 0},
     {{-0.11f, 0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022FAE0[4] = {
+CurveKey g_unusedCurveSet60Keys02[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{0.33f, 0.4f}, 29, 0},
     {{0.11f, 0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022FB90[4] = {
+CurveKey g_unusedCurveSet60Keys04[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{-0.33f, -0.4f}, 29, 0},
     {{-0.11f, -0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022FC40[4] = {
+CurveKey g_unusedCurveSet60Keys03[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{0.33f, -0.4f}, 29, 0},
     {{0.11f, -0.14f}, 31, 1},
 };
 
-CurveKey lbl_8022FCF0[1] = {
+CurveKey g_unusedCurveSet60Keys05[1] = {
     {{-0.54f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8022FD1C[4] = {
+CurveKey g_unusedCurveSet60Keys06[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{-0.33f, 0.4f}, 33, 0},
     {{-0.11f, 0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022FDCC[4] = {
+CurveKey g_unusedCurveSet60Keys07[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{0.33f, 0.4f}, 33, 0},
     {{0.11f, 0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022FE7C[4] = {
+CurveKey g_unusedCurveSet60Keys09[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{-0.33f, -0.4f}, 33, 0},
     {{-0.11f, -0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022FF2C[4] = {
+CurveKey g_unusedCurveSet60Keys08[4] = {
     {{0}, 0, 1},
     {{0}, 31, 1},
     {{0.33f, -0.4f}, 33, 0},
     {{0.11f, -0.14f}, 35, 1},
 };
 
-CurveKey lbl_8022FFDC[1] = {
+CurveKey g_unusedCurveSet60Keys10[1] = {
     {{-0.38f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80230008[4] = {
+CurveKey g_unusedCurveSet60Keys11[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{-0.33f, 0.4f}, 37, 0},
     {{-0.11f, 0.14f}, 39, 1},
 };
 
-CurveKey lbl_802300B8[4] = {
+CurveKey g_unusedCurveSet60Keys12[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{0.33f, 0.4f}, 37, 0},
     {{0.11f, 0.14f}, 39, 1},
 };
 
-CurveKey lbl_80230168[4] = {
+CurveKey g_unusedCurveSet60Keys14[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{-0.33f, -0.4f}, 37, 0},
     {{-0.11f, -0.14f}, 39, 1},
 };
 
-CurveKey lbl_80230218[4] = {
+CurveKey g_unusedCurveSet60Keys13[4] = {
     {{0}, 0, 1},
     {{0}, 35, 1},
     {{0.33f, -0.4f}, 37, 0},
     {{0.11f, -0.14f}, 39, 1},
 };
 
-CurveKey lbl_802302C8[1] = {
+CurveKey g_unusedCurveSet60Keys15[1] = {
     {{-0.1f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_802302F4[4] = {
+CurveKey g_unusedCurveSet60Keys16[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{-0.33f, 0.4f}, 41, 0},
     {{-0.11f, 0.14f}, 43, 1},
 };
 
-CurveKey lbl_802303A4[4] = {
+CurveKey g_unusedCurveSet60Keys17[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{0.33f, 0.4f}, 41, 0},
     {{0.11f, 0.14f}, 43, 1},
 };
 
-CurveKey lbl_80230454[4] = {
+CurveKey g_unusedCurveSet60Keys19[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{-0.33f, -0.4f}, 41, 0},
     {{-0.11f, -0.14f}, 43, 1},
 };
 
-CurveKey lbl_80230504[4] = {
+CurveKey g_unusedCurveSet60Keys18[4] = {
     {{0}, 0, 1},
     {{0}, 39, 1},
     {{0.33f, -0.4f}, 41, 0},
     {{0.11f, -0.14f}, 43, 1},
 };
 
-CurveKey lbl_802305B4[1] = {
+CurveKey g_unusedCurveSet60Keys20[1] = {
     {{0.09f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_802305E0[4] = {
+CurveKey g_unusedCurveSet60Keys21[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{-0.33f, 0.4f}, 45, 0},
     {{-0.11f, 0.14f}, 47, 1},
 };
 
-CurveKey lbl_80230690[4] = {
+CurveKey g_unusedCurveSet60Keys22[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{0.33f, 0.4f}, 45, 0},
     {{0.11f, 0.14f}, 47, 1},
 };
 
-CurveKey lbl_80230740[4] = {
+CurveKey g_unusedCurveSet60Keys24[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{-0.33f, -0.4f}, 45, 0},
     {{-0.11f, -0.14f}, 47, 1},
 };
 
-CurveKey lbl_802307F0[4] = {
+CurveKey g_unusedCurveSet60Keys23[4] = {
     {{0}, 0, 1},
     {{0}, 43, 1},
     {{0.33f, -0.4f}, 45, 0},
     {{0.11f, -0.14f}, 47, 1},
 };
 
-CurveKey lbl_802308A0[1] = {
+CurveKey g_unusedCurveSet60Keys25[1] = {
     {{0.3f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_802308CC[4] = {
+CurveKey g_unusedCurveSet60Keys26[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{-0.33f, 0.4f}, 49, 0},
     {{-0.11f, 0.14f}, 51, 1},
 };
 
-CurveKey lbl_8023097C[4] = {
+CurveKey g_unusedCurveSet60Keys27[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{0.33f, 0.4f}, 49, 0},
     {{0.11f, 0.14f}, 51, 1},
 };
 
-CurveKey lbl_80230A2C[4] = {
+CurveKey g_unusedCurveSet60Keys29[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{-0.33f, -0.4f}, 49, 0},
     {{-0.11f, -0.14f}, 51, 1},
 };
 
-CurveKey lbl_80230ADC[4] = {
+CurveKey g_unusedCurveSet60Keys28[4] = {
     {{0}, 0, 1},
     {{0}, 47, 1},
     {{0.33f, -0.4f}, 49, 0},
     {{0.11f, -0.14f}, 51, 1},
 };
 
-CurveKey lbl_80230B8C[1] = {
+CurveKey g_unusedCurveSet60Keys30[1] = {
     {{0.5f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80230BB8[4] = {
+CurveKey g_unusedCurveSet60Keys31[4] = {
     {{0}, 0, 1},
     {{0}, 51, 1},
     {{-0.33f, 0.4f}, 53, 0},
     {{-0.11f, 0.14f}, 55, 1},
 };
 
-CurveKey lbl_80230C68[4] = {
+CurveKey g_unusedCurveSet60Keys32[4] = {
     {{0}, 0, 1},
     {{0}, 51, 1},
     {{0.33f, 0.4f}, 53, 0},
     {{0.11f, 0.14f}, 55, 1},
 };
 
-CurveKey lbl_80230D18[4] = {
+CurveKey g_unusedCurveSet60Keys34[4] = {
     {{0}, 0, 1},
     {{0}, 51, 1},
     {{-0.33f, -0.4f}, 53, 0},
     {{-0.11f, -0.14f}, 55, 1},
 };
 
-CurveKey lbl_80230DC8[4] = {
+CurveKey g_unusedCurveSet60Keys33[4] = {
     {{0}, 0, 1},
     {{0}, 51, 1},
     {{0.33f, -0.4f}, 53, 0},
     {{0.11f, -0.14f}, 55, 1},
 };
 
-CurveKey lbl_80230E78[1] = {
+CurveKey g_unusedCurveSet60Keys35[1] = {
     {{0.68f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80230EA4[4] = {
+CurveKey g_unusedCurveSet60Keys36[4] = {
     {{0}, 0, 1},
     {{0}, 55, 1},
     {{-0.33f, 0.4f}, 57, 0},
     {{-0.11f, 0.14f}, 59, 1},
 };
 
-CurveKey lbl_80230F54[4] = {
+CurveKey g_unusedCurveSet60Keys37[4] = {
     {{0}, 0, 1},
     {{0}, 55, 1},
     {{0.33f, 0.4f}, 57, 0},
     {{0.11f, 0.14f}, 59, 1},
 };
 
-CurveKey lbl_80231004[4] = {
+CurveKey g_unusedCurveSet60Keys39[4] = {
     {{0}, 0, 1},
     {{0}, 55, 1},
     {{-0.33f, -0.4f}, 57, 0},
     {{-0.11f, -0.14f}, 59, 1},
 };
 
-CurveKey lbl_802310B4[4] = {
+CurveKey g_unusedCurveSet60Keys38[4] = {
     {{0}, 0, 1},
     {{0}, 55, 1},
     {{0.33f, -0.4f}, 57, 0},
     {{0.11f, -0.14f}, 59, 1},
 };
 
-CurveKey lbl_80231164[1] = {
+CurveKey g_unusedCurveSet60Keys40[1] = {
     {{0.81f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80231190[4] = {
+CurveKey g_unusedCurveSet60Keys41[4] = {
     {{0}, 0, 1},
     {{0}, 59, 1},
     {{-0.33f, 0.4f}, 61, 0},
     {{-0.11f, 0.14f}, 63, 1},
 };
 
-CurveKey lbl_80231240[4] = {
+CurveKey g_unusedCurveSet60Keys42[4] = {
     {{0}, 0, 1},
     {{0}, 59, 1},
     {{0.33f, 0.4f}, 61, 0},
     {{0.11f, 0.14f}, 63, 1},
 };
 
-CurveKey lbl_802312F0[4] = {
+CurveKey g_unusedCurveSet60Keys44[4] = {
     {{0}, 0, 1},
     {{0}, 59, 1},
     {{-0.33f, -0.4f}, 61, 0},
     {{-0.11f, -0.14f}, 63, 1},
 };
 
-CurveKey lbl_802313A0[4] = {
+CurveKey g_unusedCurveSet60Keys43[4] = {
     {{0}, 0, 1},
     {{0}, 59, 1},
     {{0.33f, -0.4f}, 61, 0},
     {{0.11f, -0.14f}, 63, 1},
 };
 
-CurveKey lbl_80231450[1] = {
+CurveKey g_unusedCurveSet60Keys45[1] = {
     {{0.96f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8023147C[4] = {
+CurveKey g_unusedCurveSet60Keys46[4] = {
     {{0}, 0, 1},
     {{0}, 63, 1},
     {{-0.33f, 0.4f}, 65, 0},
     {{-0.11f, 0.14f}, 67, 1},
 };
 
-CurveKey lbl_8023152C[4] = {
+CurveKey g_unusedCurveSet60Keys47[4] = {
     {{0}, 0, 1},
     {{0}, 63, 1},
     {{0.33f, 0.4f}, 65, 0},
     {{0.11f, 0.14f}, 67, 1},
 };
 
-CurveKey lbl_802315DC[4] = {
+CurveKey g_unusedCurveSet60Keys49[4] = {
     {{0}, 0, 1},
     {{0}, 63, 1},
     {{-0.33f, -0.4f}, 65, 0},
     {{-0.11f, -0.14f}, 67, 1},
 };
 
-CurveKey lbl_8023168C[4] = {
+CurveKey g_unusedCurveSet60Keys48[4] = {
     {{0}, 0, 1},
     {{0}, 63, 1},
     {{0.33f, -0.4f}, 65, 0},
     {{0.11f, -0.14f}, 67, 1},
 };
 
-CurveKey lbl_8023173C[1] = {
+CurveKey g_unusedCurveSet60Keys50[1] = {
     {{-1.3f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80231768[4] = {
+CurveKey g_unusedCurveSet60Keys51[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{-0.33f, 0.4f}, 17, 0},
     {{-0.11f, 0.14f}, 19, 1},
 };
 
-CurveKey lbl_80231818[4] = {
+CurveKey g_unusedCurveSet60Keys52[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{0.33f, 0.4f}, 17, 0},
     {{0.11f, 0.14f}, 19, 1},
 };
 
-CurveKey lbl_802318C8[4] = {
+CurveKey g_unusedCurveSet60Keys54[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{-0.33f, -0.4f}, 17, 0},
     {{-0.11f, -0.14f}, 19, 1},
 };
 
-CurveKey lbl_80231978[4] = {
+CurveKey g_unusedCurveSet60Keys53[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{0.33f, -0.4f}, 17, 0},
     {{0.11f, -0.14f}, 19, 1},
 };
 
-CurveKey lbl_80231A28[1] = {
+CurveKey g_unusedCurveSet60Keys55[1] = {
     {{-1.13f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80231A54[4] = {
+CurveKey g_unusedCurveSet60Keys56[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{-0.33f, 0.4f}, 21, 0},
     {{-0.11f, 0.14f}, 23, 1},
 };
 
-CurveKey lbl_80231B04[4] = {
+CurveKey g_unusedCurveSet60Keys57[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{0.33f, 0.4f}, 21, 0},
     {{0.11f, 0.14f}, 23, 1},
 };
 
-CurveKey lbl_80231BB4[4] = {
+CurveKey g_unusedCurveSet60Keys59[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{-0.33f, -0.4f}, 21, 0},
     {{-0.11f, -0.14f}, 23, 1},
 };
 
-CurveKey lbl_80231C64[4] = {
+CurveKey g_unusedCurveSet60Keys58[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{0.33f, -0.4f}, 21, 0},
     {{0.11f, -0.14f}, 23, 1},
 };
 
-CurveKey lbl_80231D14[1] = {
+CurveKey g_unusedCurveSet60Keys60[1] = {
     {{1.13f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80231D40[4] = {
+CurveKey g_unusedCurveSet60Keys61[4] = {
     {{0}, 0, 1},
     {{0}, 67, 1},
     {{-0.33f, 0.4f}, 69, 0},
@@ -1345,71 +1345,71 @@ CurveKey lbl_80231DF0[4] = {
     {{0.11f, 0.14f}, 71, 1},
 };
 
-CurveKey lbl_80231EA0[4] = {
+CurveKey g_unusedCurveSet60Keys63[4] = {
     {{0}, 0, 1},
     {{0}, 67, 1},
     {{-0.33f, -0.4f}, 69, 0},
     {{-0.11f, -0.14f}, 71, 1},
 };
 
-CurveKey lbl_80231F50[4] = {
+CurveKey g_unusedCurveSet60Keys62[4] = {
     {{0}, 0, 1},
     {{0}, 67, 1},
     {{0.33f, -0.4f}, 69, 0},
     {{0.11f, -0.14f}, 71, 1},
 };
 
-CurveKey lbl_80232000[1] = {
+CurveKey g_unusedCurveSet60Keys64[1] = {
     {{1.3f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8023202C[4] = {
+CurveKey g_unusedCurveSet60Keys65[4] = {
     {{0}, 0, 1},
     {{0}, 71, 1},
     {{-0.33f, 0.4f}, 73, 0},
     {{-0.11f, 0.14f}, 75, 1},
 };
 
-CurveKey lbl_802320DC[4] = {
+CurveKey g_unusedCurveSet60Keys66[4] = {
     {{0}, 0, 1},
     {{0}, 71, 1},
     {{0.33f, 0.4f}, 73, 0},
     {{0.11f, 0.14f}, 75, 1},
 };
 
-CurveKey lbl_8023218C[4] = {
+CurveKey g_unusedCurveSet60Keys68[4] = {
     {{0}, 0, 1},
     {{0}, 71, 1},
     {{-0.33f, -0.4f}, 73, 0},
     {{-0.11f, -0.14f}, 75, 1},
 };
 
-CurveKey lbl_8023223C[4] = {
+CurveKey g_unusedCurveSet60Keys67[4] = {
     {{0}, 0, 1},
     {{0}, 71, 1},
     {{0.33f, -0.4f}, 73, 0},
     {{0.11f, -0.14f}, 75, 1},
 };
 
-CurveKey lbl_802322EC[1] = {
+CurveKey g_unusedCurveSet60Keys69[1] = {
     {{-0.93f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80232318[4] = {
+CurveKey g_unusedCurveSet60Keys70[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{-0.33f, 0.4f}, 25, 0},
     {{-0.11f, 0.14f}, 27, 1},
 };
 
-CurveKey lbl_802323C8[4] = {
+CurveKey g_unusedCurveSet60Keys71[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{0.33f, 0.4f}, 25, 0},
     {{0.11f, 0.14f}, 27, 1},
 };
 
-CurveKey lbl_80232478[4] = {
+CurveKey g_unusedCurveSet60Keys72[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{-0.33f, -0.4f}, 25, 0},
@@ -1421,7 +1421,7 @@ struct {
     SweepGroupTag selfTag;
     SweepGroupEntry entries[74];
     void* finalGroupExtra;
-} lbl_80232528 = {
+} g_unusedCurveSet60 = {
     {
         {{0}, 0, 1},
         {{0}, 23, 1},
@@ -1430,185 +1430,185 @@ struct {
     },
     { 1, 0 },
     {
-        { (void*)((u8*)lbl_8022FA04), { 4, 31 } },
-        { (void*)((u8*)lbl_8022FA30), { 4, 31 } },
-        { (void*)((u8*)lbl_8022FAE0), { 4, 31 } },
-        { (void*)((u8*)lbl_8022FC40), { 4, 31 } },
-        { (void*)((u8*)lbl_8022FB90), { 1, 0 } },
-        { (void*)((u8*)lbl_8022FCF0), { 4, 35 } },
-        { (void*)((u8*)lbl_8022FD1C), { 4, 35 } },
-        { (void*)((u8*)lbl_8022FDCC), { 4, 35 } },
-        { (void*)((u8*)lbl_8022FF2C), { 4, 35 } },
-        { (void*)((u8*)lbl_8022FE7C), { 1, 0 } },
-        { (void*)((u8*)lbl_8022FFDC), { 4, 39 } },
-        { (void*)((u8*)lbl_80230008), { 4, 39 } },
-        { (void*)((u8*)lbl_802300B8), { 4, 39 } },
-        { (void*)((u8*)lbl_80230218), { 4, 39 } },
-        { (void*)((u8*)lbl_80230168), { 1, 0 } },
-        { (void*)((u8*)lbl_802302C8), { 4, 43 } },
-        { (void*)((u8*)lbl_802302F4), { 4, 43 } },
-        { (void*)((u8*)lbl_802303A4), { 4, 43 } },
-        { (void*)((u8*)lbl_80230504), { 4, 43 } },
-        { (void*)((u8*)lbl_80230454), { 1, 0 } },
-        { (void*)((u8*)lbl_802305B4), { 4, 47 } },
-        { (void*)((u8*)lbl_802305E0), { 4, 47 } },
-        { (void*)((u8*)lbl_80230690), { 4, 47 } },
-        { (void*)((u8*)lbl_802307F0), { 4, 47 } },
-        { (void*)((u8*)lbl_80230740), { 1, 0 } },
-        { (void*)((u8*)lbl_802308A0), { 4, 51 } },
-        { (void*)((u8*)lbl_802308CC), { 4, 51 } },
-        { (void*)((u8*)lbl_8023097C), { 4, 51 } },
-        { (void*)((u8*)lbl_80230ADC), { 4, 51 } },
-        { (void*)((u8*)lbl_80230A2C), { 1, 0 } },
-        { (void*)((u8*)lbl_80230B8C), { 4, 55 } },
-        { (void*)((u8*)lbl_80230BB8), { 4, 55 } },
-        { (void*)((u8*)lbl_80230C68), { 4, 55 } },
-        { (void*)((u8*)lbl_80230DC8), { 4, 55 } },
-        { (void*)((u8*)lbl_80230D18), { 1, 0 } },
-        { (void*)((u8*)lbl_80230E78), { 4, 59 } },
-        { (void*)((u8*)lbl_80230EA4), { 4, 59 } },
-        { (void*)((u8*)lbl_80230F54), { 4, 59 } },
-        { (void*)((u8*)lbl_802310B4), { 4, 59 } },
-        { (void*)((u8*)lbl_80231004), { 1, 0 } },
-        { (void*)((u8*)lbl_80231164), { 4, 63 } },
-        { (void*)((u8*)lbl_80231190), { 4, 63 } },
-        { (void*)((u8*)lbl_80231240), { 4, 63 } },
-        { (void*)((u8*)lbl_802313A0), { 4, 63 } },
-        { (void*)((u8*)lbl_802312F0), { 1, 0 } },
-        { (void*)((u8*)lbl_80231450), { 4, 67 } },
-        { (void*)((u8*)lbl_8023147C), { 4, 67 } },
-        { (void*)((u8*)lbl_8023152C), { 4, 67 } },
-        { (void*)((u8*)lbl_8023168C), { 4, 67 } },
-        { (void*)((u8*)lbl_802315DC), { 1, 0 } },
-        { (void*)((u8*)lbl_8023173C), { 4, 19 } },
-        { (void*)((u8*)lbl_80231768), { 4, 19 } },
-        { (void*)((u8*)lbl_80231818), { 4, 19 } },
-        { (void*)((u8*)lbl_80231978), { 4, 19 } },
-        { (void*)((u8*)lbl_802318C8), { 1, 0 } },
-        { (void*)((u8*)lbl_80231A28), { 4, 23 } },
-        { (void*)((u8*)lbl_80231A54), { 4, 23 } },
-        { (void*)((u8*)lbl_80231B04), { 4, 23 } },
-        { (void*)((u8*)lbl_80231C64), { 4, 23 } },
-        { (void*)((u8*)lbl_80231BB4), { 1, 0 } },
-        { (void*)((u8*)lbl_80231D14), { 4, 71 } },
-        { (void*)((u8*)lbl_80231D40), { 4, 71 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys00), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys01), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys02), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys03), { 4, 31 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys04), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys05), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys06), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys07), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys08), { 4, 35 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys09), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys10), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys11), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys12), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys13), { 4, 39 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys14), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys15), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys16), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys17), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys18), { 4, 43 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys19), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys20), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys21), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys22), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys23), { 4, 47 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys24), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys25), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys26), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys27), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys28), { 4, 51 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys29), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys30), { 4, 55 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys31), { 4, 55 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys32), { 4, 55 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys33), { 4, 55 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys34), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys35), { 4, 59 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys36), { 4, 59 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys37), { 4, 59 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys38), { 4, 59 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys39), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys40), { 4, 63 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys41), { 4, 63 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys42), { 4, 63 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys43), { 4, 63 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys44), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys45), { 4, 67 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys46), { 4, 67 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys47), { 4, 67 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys48), { 4, 67 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys49), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys50), { 4, 19 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys51), { 4, 19 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys52), { 4, 19 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys53), { 4, 19 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys54), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys55), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys56), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys57), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys58), { 4, 23 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys59), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys60), { 4, 71 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys61), { 4, 71 } },
         { (void*)((u8*)lbl_80231DF0), { 4, 71 } },
-        { (void*)((u8*)lbl_80231F50), { 4, 71 } },
-        { (void*)((u8*)lbl_80231EA0), { 1, 0 } },
-        { (void*)((u8*)lbl_80232000), { 4, 75 } },
-        { (void*)((u8*)lbl_8023202C), { 4, 75 } },
-        { (void*)((u8*)lbl_802320DC), { 4, 75 } },
-        { (void*)((u8*)lbl_8023223C), { 4, 75 } },
-        { (void*)((u8*)lbl_8023218C), { 1, 0 } },
-        { (void*)((u8*)lbl_802322EC), { 4, 27 } },
-        { (void*)((u8*)lbl_80232318), { 4, 27 } },
-        { (void*)((u8*)lbl_802323C8), { 4, 27 } },
-        { (void*)((u8*)&lbl_80232528), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys62), { 4, 71 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys63), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys64), { 4, 75 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys65), { 4, 75 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys66), { 4, 75 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys67), { 4, 75 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys68), { 1, 0 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys69), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys70), { 4, 27 } },
+        { (void*)((u8*)g_unusedCurveSet60Keys71), { 4, 27 } },
+        { (void*)((u8*)&g_unusedCurveSet60), { 4, 27 } },
     },
-    (void*)((u8*)lbl_80232478),
+    (void*)((u8*)g_unusedCurveSet60Keys72),
 };
 
-CurveKey lbl_80232830[1] = {
+CurveKey g_unusedCurveSet61Keys00[1] = {
     {{-1.035f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_8023285C[4] = {
+CurveKey g_unusedCurveSet61Keys01[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{-0.4f, 0.4f}, 17, 0},
     {{-0.14f, 0.14f}, 19, 1},
 };
 
-CurveKey lbl_8023290C[4] = {
+CurveKey g_unusedCurveSet61Keys02[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{0.4f, 0.4f}, 17, 0},
     {{0.14f, 0.14f}, 19, 1},
 };
 
-CurveKey lbl_802329BC[4] = {
+CurveKey g_unusedCurveSet61Keys04[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{-0.4f, -0.4f}, 17, 0},
     {{-0.14f, -0.14f}, 19, 1},
 };
 
-CurveKey lbl_80232A6C[4] = {
+CurveKey g_unusedCurveSet61Keys03[4] = {
     {{0}, 0, 1},
     {{0}, 15, 1},
     {{0.4f, -0.4f}, 17, 0},
     {{0.14f, -0.14f}, 19, 1},
 };
 
-CurveKey lbl_80232B1C[1] = {
+CurveKey g_unusedCurveSet61Keys05[1] = {
     {{-0.775f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80232B48[4] = {
+CurveKey g_unusedCurveSet61Keys06[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{-0.4f, 0.4f}, 21, 0},
     {{-0.14f, 0.14f}, 23, 1},
 };
 
-CurveKey lbl_80232BF8[4] = {
+CurveKey g_unusedCurveSet61Keys07[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{0.4f, 0.4f}, 21, 0},
     {{0.14f, 0.14f}, 23, 1},
 };
 
-CurveKey lbl_80232CA8[4] = {
+CurveKey g_unusedCurveSet61Keys09[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{-0.4f, -0.4f}, 21, 0},
     {{-0.14f, -0.14f}, 23, 1},
 };
 
-CurveKey lbl_80232D58[4] = {
+CurveKey g_unusedCurveSet61Keys08[4] = {
     {{0}, 0, 1},
     {{0}, 19, 1},
     {{0.4f, -0.4f}, 21, 0},
     {{0.14f, -0.14f}, 23, 1},
 };
 
-CurveKey lbl_80232E08[1] = {
+CurveKey g_unusedCurveSet61Keys10[1] = {
     {{-0.52f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80232E34[4] = {
+CurveKey g_unusedCurveSet61Keys11[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{-0.4f, 0.4f}, 25, 0},
     {{-0.14f, 0.14f}, 27, 1},
 };
 
-CurveKey lbl_80232EE4[4] = {
+CurveKey g_unusedCurveSet61Keys12[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{0.4f, 0.4f}, 25, 0},
     {{0.14f, 0.14f}, 27, 1},
 };
 
-CurveKey lbl_80232F94[4] = {
+CurveKey g_unusedCurveSet61Keys14[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{-0.4f, -0.4f}, 25, 0},
     {{-0.14f, -0.14f}, 27, 1},
 };
 
-CurveKey lbl_80233044[4] = {
+CurveKey g_unusedCurveSet61Keys13[4] = {
     {{0}, 0, 1},
     {{0}, 23, 1},
     {{0.4f, -0.4f}, 25, 0},
     {{0.14f, -0.14f}, 27, 1},
 };
 
-CurveKey lbl_802330F4[1] = {
+CurveKey g_unusedCurveSet61Keys15[1] = {
     {{-0.27f, 0.6f}, 0, 0},
 };
 
-CurveKey lbl_80233120[4] = {
+CurveKey g_unusedCurveSet61Keys16[4] = {
     {{0}, 0, 1},
     {{0}, 27, 1},
     {{-0.4f, 0.4f}, 29, 0},

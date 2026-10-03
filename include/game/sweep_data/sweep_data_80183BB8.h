@@ -4,17 +4,17 @@
 #include <dolphin/types.h>
 #include "game/CurveKey.h"
 
-extern CurveKey lbl_8018AF88[];
-extern CurveKey lbl_8018B0E8[];
-extern CurveKey lbl_8018B1C4[];
-extern CurveKey lbl_8018B2A0[];
-extern CurveKey lbl_8018B37C[];
-extern CurveKey lbl_8018B458[];
-extern CurveKey lbl_8018B5B8[];
-extern CurveKey lbl_8018B694[];
-extern CurveKey lbl_8018B770[];
-extern CurveKey lbl_8018B84C[];
-extern CurveKey lbl_8018B928[];
-extern CurveKey lbl_8018BA5C[];
+extern CurveKey g_unusedCurveSet07Keys00[];
+extern CurveKey g_unusedCurveSet07Keys01[];
+extern CurveKey g_unusedCurveSet07Keys02[];
+extern CurveKey g_unusedCurveSet07Keys04[];
+extern CurveKey g_unusedCurveSet07Keys03[];
+extern CurveKey g_unusedCurveSet07Keys05[];
+extern CurveKey g_unusedCurveSet07Keys06[];
+extern CurveKey g_unusedCurveSet07Keys07[];
+extern CurveKey g_unusedCurveSet07Keys09[];
+extern CurveKey g_unusedCurveSet07Keys08[];
+extern CurveKey g_unusedCurveSet07Keys10[];
+extern CurveKey g_unusedCurveSet07Keys11[];
 
 #endif /* _GAME_SWEEP_DATA_SWEEP_DATA_80183BB8 */
