@@ -1426,6 +1426,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_8016E4A8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/sweep_data/sweep_data_8016E5E4.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016E728.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_8016E850.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/AssignResultsPlaceScaleRecords.c"),  # AssignResultsPlaceScaleRecords (0x8006FC38, size 0x2AC): ranks the players by time and gives each banner record its place type and anchor. First decompile.
             Object(Matching, "game/SetResultsMessageText.c"),
             Object(Matching, "game/ShiftAndStoreHistoryByte.c"),
