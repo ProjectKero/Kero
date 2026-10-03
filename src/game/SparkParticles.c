@@ -239,27 +239,10 @@ s32 fn_8004F704(void *self, void *data) {
 /**
  * @note Address: 0x8004F73C
  * @note Size: 0xA8
- * @note Match: 94.83% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * NonMatching: same +0xA0 copy register/load-grouping tiebreak
- * documented in game/fn_8004F99C.c (retail keeps `other` in r4;
- * MWCC here picks r3 regardless of source statement order - tried
- * hoisting the loads into named temporaries, which only made the
- * residual worse) plus the same MTRandomFloat()-vs-pool scheduling
- * tie - 12/44-instruction residual, accepted as an honest tiebreak.
- *
- * If `a`'s own +0x44 float field is > `0.0f` (same sub-object
- * family/constant as game/fn_8004FE78.c's own function), subtracts
- * `b`; if the result is then <= that constant, sets bit 0x4 of `a`'s
- * own +0x18 flags word - same shape as game/fn_8004F99C.c so far. If
- * `a`'s own +0xA0 pointer is non-NULL, copies its own +0x38/+0x3C/
- * +0x40 words into `a`'s own +0x88/+0x8C/+0x90 (same raw word copy as
- * fn_8004F99C). Then, unlike fn_8004F99C, fills `a`'s own +0x74 float
- * with a random value (`MTRandomFloat() * 3.1415927f * 2.0f`)
- * and negates `a`'s own +0x78 float. Always returns 1. Was previously
- * unclaimed, address-contiguous right before game/fn_8004F7E4.c; no
- * real caller found via static analysis. Real struct/field names and
- * function name unconfirmed - kept as raw offsets.
+ * Tick of the sparkle node's fourth glow task: like fn_8004F99C, and while
+ * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
 s32 fn_8004F73C(void *a, f32 b) {
     u8 *aB = (u8 *) a;
@@ -273,15 +256,15 @@ s32 fn_8004F73C(void *a, f32 b) {
         if (*(f32 *) (aB + 0x44) <= threshold) {
             *(u16 *) (aB + 0x18) |= 4;
         }
-    }
 
-    other = *(void **) (aB + 0xa0);
-    if (other != NULL) {
-        *(Vec *) (aB + 0x88) = ((Actor *) other)->pos;
-    }
+        other = *(void **) (aB + 0xa0);
+        if (other != NULL) {
+            *(Vec *) (aB + 0x88) = ((Actor *) other)->pos;
+        }
 
-    *(f32 *) (aB + 0x74) = 2.0f * (3.1415927f * MTRandomFloat());
-    *(f32 *) (aB + 0x78) = -*(f32 *) (aB + 0x78);
+        *(f32 *) (aB + 0x74) = 2.0f * (3.1415927f * MTRandomFloat());
+        *(f32 *) (aB + 0x78) = -*(f32 *) (aB + 0x78);
+    }
 
     return 1;
 }
@@ -497,22 +480,17 @@ s32 fn_8004F950(void *unused, void *a, f32 t) {
 /**
  * @note Address: 0x8004F99C
  * @note Size: 0x6C
- * @note Match: 99.81% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * NonMatching: same MWCC independent-scalar-load scheduling tiebreak
- * (a->0x44 vs the pooled threshold constant) documented in game/
- * fn_8004FE78.c, plus a minor register/load-grouping tie in the +0xA0
- * copy - 9/28-instruction residual, accepted as an honest tiebreak.
+ * Tick of the sparkle node's third glow task (`a`, `b` the frame time).
+ * While its countdown at +0x44 runs (an effect start such as
+ * fn_8004F7E4/fn_8004F8B4 set it): counts it down, flags the task (0x4 at
+ * +0x18) once it runs out, keeps the emitter on the followed actor at +0xA0
+ * when there is one, and flips the spin sign at +0x78. Returns 1.
  *
- * If `a`'s own +0x44 float field is > `0.0f` (same sub-object
- * family/constant as game/fn_8004FE78.c's own function), subtracts
- * `b`; if the result is then <= that constant, sets bit 0x4 of `a`'s
- * own +0x18 flags word. If `a`'s own +0xA0 pointer is non-NULL, copies
- * its own +0x38/+0x3C/+0x40 words into `a`'s own +0x88/+0x8C/+0x90
- * (raw word copies). Always negates `a`'s own +0x78 float. Always
- * returns 1. Was previously unclaimed, address-contiguous right after
- * this file's own fn_8004F950; no real caller found via static
- * analysis.
+ * The whole body is inside the countdown test: idle tasks hold
+ * AllocTask's identity matrix at +0xA0, so reading it as an actor outside
+ * the test (as an earlier version here did) read through 1.0f.
  */
 s32 fn_8004F99C(void *a, f32 b) {
     u8 *aB = (u8 *) a;
@@ -526,14 +504,14 @@ s32 fn_8004F99C(void *a, f32 b) {
         if (*(f32 *) (aB + 0x44) <= threshold) {
             *(u16 *) (aB + 0x18) |= 4;
         }
-    }
 
-    other = *(void **) (aB + 0xa0);
-    if (other != NULL) {
-        *(Vec *) (aB + 0x88) = ((Actor *) other)->pos;
-    }
+        other = *(void **) (aB + 0xa0);
+        if (other != NULL) {
+            *(Vec *) (aB + 0x88) = ((Actor *) other)->pos;
+        }
 
-    *(f32 *) (aB + 0x78) = -*(f32 *) (aB + 0x78);
+        *(f32 *) (aB + 0x78) = -*(f32 *) (aB + 0x78);
+    }
 
     return 1;
 }
