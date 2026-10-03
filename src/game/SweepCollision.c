@@ -71,7 +71,7 @@ extern const f32 kCollisionQueryPad;
 extern const f32 kCapBandSlack;
 extern const f32 kSweepTwo;
 extern const f32 kBottomCapNormalY;
-extern const f32 lbl_8029ED80;
+extern const f32 kSweepMaxStepUp; /* 0.4f: the highest ledge a sweep steps up onto */
 
 
 extern Vec g_skinnedVertices[]; /* skinned-vertex scratch output buffer BlendVertexSkinningWeights
@@ -83,7 +83,7 @@ extern Vec g_skinnedVertices[]; /* skinned-vertex scratch output buffer BlendVer
 extern u8 g_planeAxisPairs[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 
 
-extern const f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold */
+extern const f32 kSweepBehindFaceEpsilon; /* -1e-07f: an end point further behind a face than this misses it */
 
 
 extern Vec g_skinnedVertices[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comment - real
@@ -115,7 +115,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f */
 
 
 
-extern const f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */
+extern const f32 kSteppableQueryPadY; /* 100.0f: extra Y padding of the steppable-node query */
 
 
 
@@ -394,7 +394,7 @@ s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHead
  * `a->0xa0` = a "remaining sweep" output vector, same convention as
  * game/TestSweepVsFacePlaneAndPolygon.c's `record->0x10`). Tests `a->0xb8` against the new
  * face plane with a fixed epsilon front-face cull (reject if
- * dot(a->0xb8 - vtx0, normal) < lbl_8029ED68), then `a->0xc4` against
+ * dot(a->0xb8 - vtx0, normal) < kSweepBehindFaceEpsilon), then `a->0xc4` against
  * `a->4`'s margin (reject if dot(a->0xc4 - vtx0, normal) > margin) - same
  * 2-point plane-band test as game/TestSweepVsFacePlaneAndPolygon.c's dotB/dotA, just against
  * a fixed epsilon instead of a per-record threshold for the first point.
@@ -461,7 +461,7 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
 
     SubVec(&delta, (Vec *) p1, v0);
     dot1 = DotVec(&delta, (Vec *) normal);
-    if (dot1 < lbl_8029ED68) {
+    if (dot1 < kSweepBehindFaceEpsilon) {
         return 0;
     }
 
@@ -1809,7 +1809,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         f32 freshOtherY = ctx->srcPoints[1].y;
         f32 overlap = (nodeSelf->pos.y + nodeSelf->extentMax.y) - freshOtherY;
 
-        if (overlap < lbl_8029ED80) {
+        if (overlap < kSweepMaxStepUp) {
             ctx->srcPoints[1].y = freshOtherY + overlap;
             SubVec(&ctx->delta0, &ctx->srcPoints[1], &((Actor *) ctx->self)->pos);
             return 0;
@@ -2064,7 +2064,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
  *
  * Adjacent to the previously-unclaimed 33-function cluster. Queries
  * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-
- * sized box, with extra `lbl_8029ED84` padding on the Y axis only) against
+ * sized box, with extra `kSteppableQueryPadY` padding on the Y axis only) against
  * `g_scene`'s own root node (`g_scene->poolNodeListHead`,
  * see include/game/Scene.h) with type
  * mask 0x104, then walks the returned singly-linked node list (each via
@@ -2113,8 +2113,8 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
 
     qMin[0] = pos[0] - radius;
     qMax[0] = pos[0] + radius;
-    qMin[1] = (pos[1] - radius) - lbl_8029ED84;
-    qMax[1] = lbl_8029ED84 + (pos[1] + radius);
+    qMin[1] = (pos[1] - radius) - kSteppableQueryPadY;
+    qMax[1] = kSteppableQueryPadY + (pos[1] + radius);
     qMin[2] = pos[2] - radius;
     qMax[2] = pos[2] + radius;
 
@@ -2451,7 +2451,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
                     f32 overlap = (node->pos.y + node->extentMax.y) -
                                   sweep.srcPoints[1].y;
 
-                    if (overlap < lbl_8029ED80) {
+                    if (overlap < kSweepMaxStepUp) {
                         sweep.srcPoints[1].y += overlap;
                         /* same "other's cache + self's real pos" operand
                          * shape as the top-of-retry delta above, but retail
