@@ -1,3 +1,4 @@
+#include "game/GashaponState.h"
 #include "game/VsSetupWizardState.h"
 #include "game/UvJitterScratch.h"
 #include "game/ScorecardContext.h"
@@ -113,7 +114,7 @@ ScorecardContext *g_scorecardContext;
 Actor *lbl_8029C0EC;
 void *lbl_8029C0E8;
 u8 lbl_8029C0E4[0x4];
-void *g_gashaponState;
+GashaponState *g_gashaponState;
 u8 lbl_8029C0DC[0x4];
 ResultsScreenContext *g_resultsScreenContext;
 u8 lbl_8029C0D0[0x8];

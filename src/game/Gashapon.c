@@ -276,7 +276,7 @@ TexturedRect lbl_8016C8F8 = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
  * for this cluster.
  */
 void UpdateGashaponState(s32 arg) {
-    void *state = g_gashaponState;
+    GashaponState *state = g_gashaponState;
 
     RunGashaponFrames(state, arg);
 
@@ -311,7 +311,7 @@ void UpdateGashaponState(s32 arg) {
             do {
                 col = 0;
                 do {
-                    colOffset = pitchX * *(f32 *) ((u8 *) state + 0x38);
+                    colOffset = pitchX * state->scroll;
                     rowStart = (pitchX * (f32) col) + colOffset;
                     DrawQuadOffsetXY(rect, 1,
                                       (s32) (rowStart - pitchX),
@@ -330,7 +330,7 @@ void UpdateGashaponState(s32 arg) {
          * elsewhere (see [[kero_branch_duplication_pattern]] memory) - a
          * "cleaner" shared `case 5: case 3:` fallthrough compiles to a
          * genuinely different (single-site) dispatch chain shape. */
-        resultCode = *(u8 *) ((u8 *) state + 0x10);
+        resultCode = state->phase;
         switch (resultCode) {
         case 4:
             break;
@@ -346,7 +346,7 @@ void UpdateGashaponState(s32 arg) {
         DrawChampionSceneFrame(g_scene);
         SetTextRenderState();
 
-        resultCode = *(u8 *) ((u8 *) state + 0x10);
+        resultCode = state->phase;
         switch (resultCode) {
         case 3:
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
@@ -405,8 +405,7 @@ void UpdateGashaponState(s32 arg) {
  * NonMatching: callee-saved register numbering (retail keeps the actor table
  * base and the save data in different registers).
  */
-void RunGashaponFrames(void *state_, s32 frames) {
-    GashaponState *state = (GashaponState *) state_;
+void RunGashaponFrames(GashaponState *state, s32 frames) {
     f32 one = 1.0f;
     f32 scrollStep = 0.0078125f;
     s32 step;
@@ -642,7 +641,7 @@ void RunGashaponFrames(void *state_, s32 frames) {
  * tinted instead. Then the player coin total, capped at 999999, goes in one
  * digit at a time from the right.
  */
-void DrawGashaponPanelAndCoins(void *state_) {
+void DrawGashaponPanelAndCoins(GashaponState *state) {
     ShapeRecord *shape;
     s32 i;
     s32 coins;
@@ -654,7 +653,7 @@ void DrawGashaponPanelAndCoins(void *state_) {
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     DrawQuadOffsetXY(&lbl_8016C628[0], 1, 0x176, 0x1F);
-    if (((u8 *) state_)[0x10] != 3) {
+    if (state->phase != 3) {
         DrawQuadOffsetXY(&lbl_8016C628[1], 1, 0x1B7, 0xEA);
     }
     DrawQuadOffsetXY(&lbl_8016C628[2], 1, 0x1E1, 0x114);
@@ -666,13 +665,13 @@ void DrawGashaponPanelAndCoins(void *state_) {
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     DrawQuadOffsetXY(&lbl_8016C688[0], 1, 0x176, 0x1F);
-    if (((u8 *) state_)[0x10] != 3) {
+    if (state->phase != 3) {
         DrawQuadOffsetXY(&lbl_8016C688[1], 1, 0x1B9, 0xEC);
     }
     DrawQuadOffsetXY(&lbl_8016C688[2], 1, 0x1E1, 0x114);
     DrawQuadOffsetXY(&lbl_8016C688[3], 1, 0x1B9, 0x13C);
     DrawQuadOffsetXY(&lbl_8016C688[4], 1, 0x197, 0x16E);
-    if (((u8 *) state_)[0x10] == 3) {
+    if (state->phase == 3) {
         SetTevPresetA(1);
         DrawColoredQuadOffset(&lbl_8016C688[1], 1, 0xFFFFFF7F, 0x1B9, 0xEC);
     }
@@ -719,8 +718,7 @@ void DrawGashaponPanelAndCoins(void *state_) {
  * third come from lbl_8016C688 as one object with the first) and numbers the
  * float registers differently; this compile rebuilds the address each time.
  */
-void DrawGashaponPrizePopup(void *state_) {
-    u8 *state = (u8 *) state_;
+void DrawGashaponPrizePopup(GashaponState *state) {
     TexturedRect *rects = lbl_8016C628;
     AlignedMtx44 mtx;
     ShapeRecord *shape;
@@ -732,9 +730,9 @@ void DrawGashaponPrizePopup(void *state_) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    scale = *(f32 *) (state + 0x24);
-    posY = *(f32 *) (state + 0x1C);
-    posX = *(f32 *) (state + 0x18);
+    scale = state->popupScale;
+    posY = state->popupY;
+    posX = state->popupX;
     DrawQuadAtCorners(&rects[5], 1, (s32) (-128.0f * scale + posX), (s32) (-124.0f * scale + posY),
                       (s32) (128.0f * scale + posX), (s32) (124.0f * scale + posY));
 
@@ -742,9 +740,9 @@ void DrawGashaponPrizePopup(void *state_) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    posY = *(f32 *) (state + 0x1C);
-    posX = *(f32 *) (state + 0x18);
-    scale = *(f32 *) (state + 0x24);
+    posY = state->popupY;
+    posX = state->popupX;
+    scale = state->popupScale;
     DrawQuadAtCorners(&rects[0x17], 1, (s32) (-124.0f * scale + (f32) (s32) posX), (s32) (-120.0f * scale + (f32) (s32) posY),
                       (s32) (124.0f * scale + posX), (s32) (120.0f * scale + posY));
 
@@ -752,22 +750,22 @@ void DrawGashaponPrizePopup(void *state_) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    posY = *(f32 *) (state + 0x1C);
-    posX = *(f32 *) (state + 0x18);
-    scale = *(f32 *) (state + 0x24);
-    DrawQuadAtCorners(&rects[0x19 + state[0x12]], 1, (s32) (-24.0f * scale + (f32) (s32) posX),
+    posY = state->popupY;
+    posX = state->popupX;
+    scale = state->popupScale;
+    DrawQuadAtCorners(&rects[0x19 + state->prize], 1, (s32) (-24.0f * scale + (f32) (s32) posX),
                       (s32) (-74.0f * scale + (f32) (s32) posY), (s32) (24.0f * scale + posX),
                       (s32) (-26.0f * scale + posY));
 
     Mtx44Identity(mtx.m);
-    mtx.m[0][0] = *(f32 *) (state + 0x24);
+    mtx.m[0][0] = state->popupScale;
     mtx.m[1][1] = mtx.m[0][0];
-    mtx.m[3][0] = *(f32 *) (state + 0x18);
-    mtx.m[3][1] = *(f32 *) (state + 0x1C);
+    mtx.m[3][0] = state->popupX;
+    mtx.m[3][1] = state->popupY;
     SetChannelMtx(0, mtx.m);
     SetFontAtlas(0);
-    DrawMultilineText(-0x5B, -0x11, 0x12, 0x18, 0, g_activeStockedItemTable[state[0x12]].name, 0xE758A5FF);
-    DrawMultilineText(-0x4A, 0xB, 0x12, 0x18, 2, g_activeStockedItemTable[state[0x12]].desc, 0x7DFCFF);
+    DrawMultilineText(-0x5B, -0x11, 0x12, 0x18, 0, g_activeStockedItemTable[state->prize].name, 0xE758A5FF);
+    DrawMultilineText(-0x4A, 0xB, 0x12, 0x18, 2, g_activeStockedItemTable[state->prize].desc, 0x7DFCFF);
     mtx.m[1][1] = 1.0f;
     mtx.m[0][0] = 1.0f;
     mtx.m[3][1] = 0.0f;
@@ -792,11 +790,11 @@ void ExitGashaponState(void) {
 
     SetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1);
-    child = *(void **) ((u8 *) g_gashaponState + 0x14);
+    child = g_gashaponState->machine;
     if (child != NULL) {
         ReleasePoolNode(g_scene->actorPool, child);
     }
-    ReleaseObjectPoolNodes(g_scene, (u8 *) g_gashaponState + 0x400);
+    ReleaseObjectPoolNodes(g_scene, g_gashaponState->poolNodes);
     ResetScene(g_scene);
     Z_Free(g_gashaponState);
     g_gashaponState = NULL;
@@ -808,7 +806,7 @@ void ExitGashaponState(void) {
 /**
  * @note Address: 0x80072D7C
  * @note Size: 0x2F4
- * @note Match: 97.65% (fuzzy)
+ * @note Match: 97.99% (fuzzy)
  *
  * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
  * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
@@ -894,14 +892,14 @@ void ExitGashaponState(void) {
 void InitGashaponState(void) {
     GashaponStateRodata *tbl = &lbl_8014A2C0;
     Scene *scene = g_scene;
-    u8 *state;
-    void *child;
+    GashaponState *state;
+    Actor *child;
     void *gameContext;
     f32 scrollPitch;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    state = (u8 *) Z_Malloc(0x788C);
+    state = Z_Malloc(0x788C);
     g_gashaponState = state;
     memset(state, 0, 0x788C);
 
@@ -910,25 +908,25 @@ void InitGashaponState(void) {
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[3], FALSE, NULL);
 
-    *(void **) (state + 0x14) = SpawnSceneModel(scene, &g_gashpongMsfPath, tbl->name);
-    child = *(void **) (state + 0x14);
+    state->machine = SpawnSceneModel(scene, &g_gashpongMsfPath, tbl->name);
+    child = state->machine;
     if (child != NULL) {
-        s32 mask = *(s32 *) ((u8 *) child + 0x10);
-        s32 *flagsField = *(s32 **) ((u8 *) child + 0x74);
-        f32 v0B8 = 0.9848077f; /* same value written to both +0x44 and +0x64 below - a genuine single-value C-level reuse, matching retail's own real single-register caching (confirmed via disasm: only 1 real lfs of this constant) */
+        u32 mask = child->flags;
+        u32 *animFlags = child->extraData;
+        f32 cos10 = 0.9848077f; /* turned 10 degrees about Y */
 
         mask &= 0x97FFFFBF;
-        *(s32 *) ((u8 *) child + 0x10) = mask;
-        *(f32 *) ((u8 *) child + 0x38) = -0.25f;
-        *(f32 *) ((u8 *) child + 0x40) = 0.31f;
-        *(f32 *) ((u8 *) child + 0x44) = v0B8;
-        *(f32 *) ((u8 *) child + 0x4C) = 0.17364818f;
-        *(f32 *) ((u8 *) child + 0x5C) = -0.17364818f;
-        *(f32 *) ((u8 *) child + 0x64) = v0B8;
-        *flagsField |= 0xC0000000;
+        child->flags = mask;
+        child->pos.x = -0.25f;
+        child->pos.z = 0.31f;
+        child->basisRow0.x = cos10;
+        child->basisRow0.z = 0.17364818f;
+        child->basisRow2.x = -0.17364818f;
+        child->basisRow2.z = cos10;
+        *animFlags |= 0xC0000000;
     }
 
-    InitObjectPoolNodes(scene, state + 0x400, 3);
+    InitObjectPoolNodes(scene, state->poolNodes, 3);
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     if (g_actorTable[0] != 0) {
@@ -949,16 +947,16 @@ void InitGashaponState(void) {
         *(s8 *) (*(u8 **) ((u8 *) cacheSlot + 0x20) + 4) = 3;
     }
 
-    state[0x10] = 1;
+    state->phase = 1;
     scrollPitch = 0.0f;
-    *(f32 *) (state + 0x38) = scrollPitch;
+    state->scroll = scrollPitch;
 
     g_actorTable[0x13]->flags |= 0x18000040;
 
-    *(f32 *) (state + 0x18) = 320.0f;
-    *(f32 *) (state + 0x1C) = 160.0f;
-    *(f32 *) (state + 0x20) = 0.2f;
-    *(f32 *) (state + 0x24) = 1.0f;
+    state->popupX = 320.0f;
+    state->popupY = 160.0f;
+    state->unk20 = 0.2f;
+    state->popupScale = 1.0f;
 
     gameContext = scene->activeView;
     *(u8 *) ((u8 *) gameContext + 0x2F0) = 0;

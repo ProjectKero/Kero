@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void DrawGashaponPrizePopup(void *state);
+struct GashaponState;
+
+void DrawGashaponPrizePopup(struct GashaponState *state);
 
 #endif

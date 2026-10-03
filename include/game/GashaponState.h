@@ -24,6 +24,8 @@ typedef struct GashaponState {
     u8 pad34[4];
     f32 scroll;         /* 0x38: how far the background has scrolled */
     f32 timer;          /* 0x3C: seconds left in a timed phase */
+    u8 pad40[0x400 - 0x40];
+    u8 poolNodes[0x788C - 0x400]; /* 0x400: InitObjectPoolNodes, 3 nodes */
 } GashaponState;
 
 #define GASHAPON_PHASE_LEAVE 0      /* going back to the hub */
@@ -38,5 +40,8 @@ typedef struct GashaponState {
 #define GASHAPON_PHASE_BOUNCE 9     /* it bounces out of the machine */
 #define GASHAPON_PHASE_OPEN 10      /* it spins up to the popup */
 #define GASHAPON_PHASE_PRIZE 11     /* the popup is shown */
+
+/* NULL outside the Gashapon screen. */
+extern GashaponState *g_gashaponState;
 
 #endif
