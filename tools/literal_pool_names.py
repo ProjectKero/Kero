@@ -69,6 +69,10 @@ def main():
     # --renumber also re-points stale @N names (our numbering shifts as the
     # sources change) at whatever @N our build now gives the same slot.
     anon = ANON + r'|@\d+' if '--renumber' in args else ANON
+    # --named also gives k-named pool slots their @N once no source uses the
+    # name: the unit writes those constants as literals.
+    if '--named' in args:
+        anon += r'|k[A-Z]\w*'
     skipped = []
     # Names src/include use in code; a mention inside a comment doesn't count.
     grep = subprocess.run(['git', 'grep', '-hwE', anon, '--', 'src', 'include'],
