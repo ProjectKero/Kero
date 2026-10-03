@@ -50,8 +50,6 @@
 #include "game/LevelTransitionParams.h"
 #include "game/Color4f.h"
 
-extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this screen draws its "<World> / Hole N" quads from (0x120 bytes / sizeof(TexturedRect) == 18) */
-extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mode-panel UV atlas this screen draws its scrolling background + 2 selectable panels from - 0xC0 bytes / sizeof(TexturedRect) == 12, see game/sweep_data/sweep_data_8024B138.c's own raw storage definition */
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 
@@ -65,6 +63,44 @@ extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mod
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/StereoMonoModeThunk.h"
 #include "game/DolphinRuntimeState.h"
+
+/* The course select panels: scrolling background and the two mode panels. */
+TexturedRect g_holePreviewPanelRects[12] = {
+    { 0, 0, 128, 64, 8448, 4096, 12544, 8192 },
+    { 112, 73, 528, 129, 0, 0, 13312, 3584 },
+    { 275, 420, 371, 452, 13312, 0, 16384, 2048 },
+    { 0, 0, 32, 80, 12800, 3584, 13824, 8704 },
+    { 0, 0, 16, 80, 13824, 3584, 14336, 8704 },
+    { 0, 0, 32, 80, 14336, 3584, 15360, 8704 },
+    { 0, 0, 256, 48, 0, 3584, 8192, 6656 },
+    { 0, 0, 256, 48, 0, 9728, 8192, 12800 },
+    { 0, 0, 256, 48, 8192, 8704, 16384, 11776 },
+    { 0, 0, 256, 48, 0, 6656, 8192, 9728 },
+    { 0, 0, 256, 48, 0, 12800, 8192, 15872 },
+    { 0, 0, 256, 48, 8192, 11776, 16384, 14848 },
+};
+
+/* The aerial map's "<world> / hole N" quads. */
+TexturedRect g_holePreviewMapRects[18] = {
+    { 0, 0, 32, 56, 0, 0, 4096, 7168 },
+    { 0, 0, 32, 8, 0, 7168, 4096, 8192 },
+    { 0, 0, 32, 32, 0, 8192, 4096, 12288 },
+    { 0, 0, 8, 56, 4096, 0, 5120, 7168 },
+    { 0, 0, 8, 8, 4096, 7168, 5120, 8192 },
+    { 0, 0, 8, 32, 4096, 8192, 5120, 12288 },
+    { 0, 0, 32, 56, 5120, 0, 9216, 7168 },
+    { 0, 0, 32, 8, 5120, 7168, 9216, 8192 },
+    { 0, 0, 32, 32, 5120, 8192, 9216, 12288 },
+    { 0, 0, 64, 32, 4096, 12288, 12288, 16384 },
+    { 0, 0, 32, 32, 12288, 3072, 16384, 7168 },
+    { 0, 0, 32, 32, 12288, 7168, 16384, 11264 },
+    { 0, 0, 24, 24, 9216, 0, 12288, 3072 },
+    { 0, 0, 24, 24, 9216, 3072, 12288, 6144 },
+    { 0, 0, 24, 24, 9216, 6144, 12288, 9216 },
+    { 0, 0, 24, 24, 9216, 9216, 12288, 12288 },
+    { 0, 0, 32, 24, 12288, 0, 16384, 3072 },
+    { 0, 0, 96, 32, 0, 12288, 12288, 16384 },
+};
 
 /**
  * @note Address: 0x800C5ABC
@@ -84,7 +120,7 @@ extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mod
  * suspended, draws a fullscreen gradient backdrop, the "Hole N" banner
  * content (DrawHolePreviewModeSelector), and - ONLY while X is held on pad 0
  * (state->xHeld) - the full 15-quad aerial course-layout map atlas
- * (lbl_80250E68) plus the active player's own render-slot portrait
+ * (g_holePreviewMapRects) plus the active player's own render-slot portrait
  * texture and a "Hole N" text label. Once `pendingAction` becomes nonzero
  * (UpdateHolePreviewLogic's own mode-0-confirm special cases), this
  * instead runs the alternate per-catch-up-frame branch (AdvanceHolePreviewPendingAction, a
@@ -117,23 +153,23 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
                 BindTextTexture(shape->firstPrimitive.textureId);
                 SetTevPresetB(1);
 
-                DrawQuadOffsetXY(&lbl_80250E68[0], 1, 0xC8, 0x96);
-                DrawQuadAtCorners(&lbl_80250E68[1], 1, 0xC8, 0xCE, 0xE8, 0x106);
-                DrawQuadOffsetXY(&lbl_80250E68[2], 1, 0xC8, 0x106);
-                DrawQuadAtCorners(&lbl_80250E68[3], 1, 0xE8, 0x96, 0x190, 0xCE);
-                DrawQuadAtCorners(&lbl_80250E68[4], 1, 0xE8, 0xCE, 0x190, 0x106);
-                DrawQuadAtCorners(&lbl_80250E68[5], 1, 0xE8, 0x106, 0x190, 0x126);
-                DrawQuadOffsetXY(&lbl_80250E68[6], 1, 0x190, 0x96);
-                DrawQuadAtCorners(&lbl_80250E68[7], 1, 0x190, 0xCE, 0x1B0, 0x106);
-                DrawQuadOffsetXY(&lbl_80250E68[8], 1, 0x190, 0x106);
-                DrawQuadOffsetXY(&lbl_80250E68[9], 1, 0x11E, 0x9C);
-                DrawQuadOffsetXY(&lbl_80250E68[10], 1, 0xF7, 0x9A);
-                DrawQuadOffsetXY(&lbl_80250E68[10], 1, 0x164, 0x9A);
-                DrawQuadOffsetXY(&lbl_80250E68[11], 1, 0xE0, 0xA1);
-                DrawQuadOffsetXY(&lbl_80250E68[11], 1, 0x181, 0xA1);
-                DrawQuadOffsetXY(&lbl_80250E68[12], 1, 0xEB, 0xC9);
-                DrawQuadOffsetXY(&lbl_80250E68[13], 1, 0xEB, 0xE1);
-                DrawQuadOffsetXY(&lbl_80250E68[14], 1, 0xEB, 0xF9);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[0], 1, 0xC8, 0x96);
+                DrawQuadAtCorners(&g_holePreviewMapRects[1], 1, 0xC8, 0xCE, 0xE8, 0x106);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[2], 1, 0xC8, 0x106);
+                DrawQuadAtCorners(&g_holePreviewMapRects[3], 1, 0xE8, 0x96, 0x190, 0xCE);
+                DrawQuadAtCorners(&g_holePreviewMapRects[4], 1, 0xE8, 0xCE, 0x190, 0x106);
+                DrawQuadAtCorners(&g_holePreviewMapRects[5], 1, 0xE8, 0x106, 0x190, 0x126);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[6], 1, 0x190, 0x96);
+                DrawQuadAtCorners(&g_holePreviewMapRects[7], 1, 0x190, 0xCE, 0x1B0, 0x106);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[8], 1, 0x190, 0x106);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[9], 1, 0x11E, 0x9C);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[10], 1, 0xF7, 0x9A);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[10], 1, 0x164, 0x9A);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[11], 1, 0xE0, 0xA1);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[11], 1, 0x181, 0xA1);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[12], 1, 0xEB, 0xC9);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[13], 1, 0xEB, 0xE1);
+                DrawQuadOffsetXY(&g_holePreviewMapRects[14], 1, 0xEB, 0xF9);
 
                 SetFontAtlas(0);
                 DrawMultilineText(0x117, 0xCB, 0x12, 0x18, 1,
@@ -452,16 +488,16 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * own aerial-map block uses, but slot index 4 here rather than that
  * block's slot 7). Then a
  * 9-row x 6-column scrolling tiled background (the SAME single source
- * quad, lbl_80250DA8[0], redrawn 54 times via DrawQuadOffsetXY at an
+ * quad, g_holePreviewPanelRects[0], redrawn 54 times via DrawQuadOffsetXY at an
  * animated per-tile offset derived from state->frameCounter - a
  * conveyor-belt/diagonal-scroll wallpaper effect, tile pitch 128x64,
  * wrapping via the `& 0x7F`/`& 0x3F` masks); 3 fixed static quads/frame
- * pieces (lbl_80250DA8[1]/[2], an offset quad [3], a 4-corner quad [4],
+ * pieces (g_holePreviewPanelRects[1]/[2], an offset quad [3], a 4-corner quad [4],
  * another offset quad [5]); and finally, gated on state->mode (the 2-
  * choice Course-Select/VS-Arena cursor - see HolePreviewState.h), EXACTLY
  * ONE of a highlighted-selection 4-corner quad (mode's own choice,
- * lbl_80250DA8[9] mode 0 / lbl_80250DA8[0xA] mode 1) and the OTHER mode's
- * plain unhighlighted offset quad (lbl_80250DA8[6] mode 0 / lbl_80250DA8[7]
+ * g_holePreviewPanelRects[9] mode 0 / g_holePreviewPanelRects[0xA] mode 1) and the OTHER mode's
+ * plain unhighlighted offset quad (g_holePreviewPanelRects[6] mode 0 / g_holePreviewPanelRects[7]
  * mode 1) - i.e. whichever mode is currently selected gets the "at
  * corners" highlighted treatment, the other gets the plain small quad.
  * Finishes with the mode-specific text label (DrawMultilineText,
@@ -492,26 +528,26 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
         for (col = 0; col < 6; col++) {
             u8 scroll = state->frameCounter;
             s32 dx = (scroll & 0x7F) + ((col - 1) << 7);
-            DrawQuadOffsetXY(&lbl_80250DA8[0], 1, dx, dy - (scroll & 0x3F));
+            DrawQuadOffsetXY(&g_holePreviewPanelRects[0], 1, dx, dy - (scroll & 0x3F));
         }
     }
 
-    DrawQuad(&lbl_80250DA8[1], 1);
-    DrawQuad(&lbl_80250DA8[2], 1);
-    DrawQuadOffsetXY(&lbl_80250DA8[3], 1, 0x60, 0x150);
-    DrawQuadAtCorners(&lbl_80250DA8[4], 1, 0x80, 0x150, 0x200, 0x1A0);
-    DrawQuadOffsetXY(&lbl_80250DA8[5], 1, 0x200, 0x150);
+    DrawQuad(&g_holePreviewPanelRects[1], 1);
+    DrawQuad(&g_holePreviewPanelRects[2], 1);
+    DrawQuadOffsetXY(&g_holePreviewPanelRects[3], 1, 0x60, 0x150);
+    DrawQuadAtCorners(&g_holePreviewPanelRects[4], 1, 0x80, 0x150, 0x200, 0x1A0);
+    DrawQuadOffsetXY(&g_holePreviewPanelRects[5], 1, 0x200, 0x150);
 
     if (state->mode == 0) {
-        DrawQuadAtCorners(&lbl_80250DA8[9], 1, 0xA6, 0xBA, 0x1DA, 0xF4);
+        DrawQuadAtCorners(&g_holePreviewPanelRects[9], 1, 0xA6, 0xBA, 0x1DA, 0xF4);
     } else {
-        DrawQuadOffsetXY(&lbl_80250DA8[6], 1, 0xC0, 0xBF);
+        DrawQuadOffsetXY(&g_holePreviewPanelRects[6], 1, 0xC0, 0xBF);
     }
 
     if (state->mode == 1) {
-        DrawQuadAtCorners(&lbl_80250DA8[10], 1, 0xA6, 0xF0, 0x1DA, 0x12A);
+        DrawQuadAtCorners(&g_holePreviewPanelRects[10], 1, 0xA6, 0xF0, 0x1DA, 0x12A);
     } else {
-        DrawQuadOffsetXY(&lbl_80250DA8[7], 1, 0xC0, 0xF5);
+        DrawQuadOffsetXY(&g_holePreviewPanelRects[7], 1, 0xC0, 0xF5);
     }
 
     SetFontAtlas(0);

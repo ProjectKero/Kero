@@ -2492,15 +2492,16 @@ game/VsArena.c:
 	.data       start:0x80250D78 end:0x80250DA8
 	.sdata2     start:0x8029EEB0 end:0x8029EF60
 
-game/sweep_data/sweep_data_80250DA8.c:
-	.data       start:0x80250DA8 end:0x802510C0
-
 game/FadeUpPicwickOverlay.c:
 	.text       start:0x800C5A2C end:0x800C5ABC
 	.sdata2     start:0x8029EF60 end:0x8029EF70
 
 game/HolePreviewStateCluster.c:
 	.text       start:0x800C5ABC end:0x800C6888
+	.data       start:0x80250DA8 end:0x80250F88
+
+game/sweep_data/sweep_data_80250F88.c:
+	.data       start:0x80250F88 end:0x802510C0
 
 game/SoundTestStateCluster.c:
 	.text       start:0x800C6888 end:0x800C6F68

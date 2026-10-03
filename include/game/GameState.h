@@ -707,7 +707,7 @@ typedef enum GameStateIndex {
                                        * map overlay itself is drawn ONLY while PAD_BUTTON_X is held on pad 0 -
                                        * confirmed via the exact bit this session's disasm decoded (bit 21 MSB-
                                        * numbering = 0x400 = PAD_BUTTON_X) gating a 15-quad UV atlas draw
-                                       * (`lbl_80250E68`, a real `TexturedRect[18]`) plus the active player's own
+                                       * (`g_holePreviewMapRects`, a real `TexturedRect[18]`) plus the active player's own
                                        * render-slot portrait texture and a "Hole N" text label - i.e. holding X
                                        * reveals the map, releasing it shows the mode-choice UI instead (2 crossfade-
                                        * animated panels, one per mode, ticked every catch-up frame regardless of
