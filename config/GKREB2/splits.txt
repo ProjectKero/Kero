@@ -902,7 +902,7 @@ game/AttractMode.c:
 game/sweep_data/sweep_data_8016E850.c:
 	.data       start:0x8016E850 end:0x8016EF30
 
-game/sweep/sweep_8009888C.c:
+game/ReadSearchTableWord.c:
 	.text       start:0x8009888C end:0x800988C4
 
 game/fn_800988C4.c:

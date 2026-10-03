@@ -864,7 +864,7 @@ config.libs = [
             Object(Matching, "game/InitTargetLockState.c"),
             Object(NonMatching, "game/StrokePlay.c"),
             Object(NonMatching, "game/AttractMode.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
-            Object(Matching, "game/sweep/sweep_8009888C.c"),
+            Object(Matching, "game/ReadSearchTableWord.c"),
             Object(Matching, "game/fn_800988C4.c"),
             Object(NonMatching, "game/StartTableSearch.c"),
             Object(Matching, "game/GetActiveWidgetRecordMask.c"),

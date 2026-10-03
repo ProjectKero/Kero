@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-s32 StartTableSearch(void *level, u32 *table, s32 stride, f32 angle, f32 range);
+struct LevelData;
+
+s32 StartTableSearch(struct LevelData *level, u32 *table, s32 stride, f32 angle, f32 range);
 
 #endif

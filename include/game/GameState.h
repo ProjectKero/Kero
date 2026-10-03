@@ -1277,7 +1277,14 @@ typedef struct LevelData {
     u8 field8618;               /* 0x8618 */
     u8 field8619;               /* 0x8619 */
     u8 field861A;               /* 0x861A */
-    u8 pad861B[0x86B0 - 0x861B];
+    u8 pad861B;
+    u32 *searchTable;           /* 0x861C: StartTableSearch's table (its first word is its size in words) */
+    u16 searchCount;            /* 0x8620: records in it */
+    u16 searchHitCount;         /* 0x8622 */
+    u16 searchStride;           /* 0x8624: words per record */
+    u16 searchCursor;           /* 0x8626: the next hit NextTableSearchHit returns */
+    u16 searchHits[64];         /* 0x8628: the records ahead of the actor, 1-based */
+    u8 pad86A8[0x86B0 - 0x86A8];
 } LevelData;
 
 struct PadSlot;
