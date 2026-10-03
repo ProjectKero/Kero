@@ -63,7 +63,7 @@
 #include "m2c_macros.h"
 #include "game/LanguageStringTables.h"
 #include "game/sweep/fn_800BA768.h"
-#include "game/fn_800BAF34.h"
+#include "game/SetWidgetRecordCellSize.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/FadeColors.h"
 #include "game/DolphinRuntimeState.h"
@@ -347,7 +347,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
             state->widget->flags |= 0x8C20;
             SetWidgetTextOrigin(state->widget, 8, 8);
             state->widget->color = 0xFFFFFFFF;
-            fn_800BAF34(state->widget, 0x12, 0x18);
+            SetWidgetRecordCellSize(state->widget, 0x12, 0x18);
         }
 
         {

@@ -78,7 +78,7 @@
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
 #include "game/AllocWidgetRecord.h"
-#include "game/fn_800BAF34.h"
+#include "game/SetWidgetRecordCellSize.h"
 #include "game/CardWorkerThread.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
@@ -2040,7 +2040,7 @@ void ExitSaveSlotSelectState(void) {
  * named this pass), resets the scene and font atlases, opens a
  * AllocWidgetRecord-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`
  * shape, same allocator CharacterSelectState.widget uses) and configures it
- * via fn_800BAF34 (real 3-arg `(widget, 0xA, 0x16)` shape - m2c badly
+ * via SetWidgetRecordCellSize (real 3-arg `(widget, 0xA, 0x16)` shape - m2c badly
  * over-guessed a 6-arg call here, picking up 3 unrelated leftover live
  * registers already consumed by earlier stores; the real header only takes
  * 2 s16 args besides the widget), switches to async DVD-read mode for its
@@ -2078,7 +2078,7 @@ void InitSaveSlotSelectState(void) {
         ctx->widget = (void *) AllocWidgetRecord(6, 0xE0, 0x14, 8);
         if (ctx->widget != NULL) {
             /* Real disasm re-reads `ctx->widget` (+0x10) fresh from memory
-             * before EACH of these field writes/the fn_800BAF34 call,
+             * before EACH of these field writes/the SetWidgetRecordCellSize call,
              * rather than caching it in one register across the whole
              * block - kept as repeated `ctx->widget` dereferences (not a
              * local) to match. */
@@ -2090,7 +2090,7 @@ void InitSaveSlotSelectState(void) {
                 SetWidgetTextOrigin(widget, 0x14, 0x10);
             }
             ctx->widget->color = 0xC8FF;
-            fn_800BAF34(ctx->widget, 0xA, 0x16);
+            SetWidgetRecordCellSize(ctx->widget, 0xA, 0x16);
             ctx->widget->boxWidth += 0xA;
             ctx->widget->flags |= 4;
         }

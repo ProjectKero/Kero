@@ -27,7 +27,7 @@
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetWidgetRecordPivot.h"
-#include "game/fn_800BAF28.h"
+#include "game/SetWidgetRecordPosition.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/GetLanguage.h"
 #include "game/Actor.h"
@@ -451,7 +451,7 @@ s32 UpdateAttractModeCameraPhase(void *ctx_, void *pad, f32 dt) {
  *
  * On the first call for this sub-state (`ctx->2 == 0`): allocates a UI
  * widget via `AllocWidgetRecord(0, 0, 0x1E, 4)` (stored at `ctx->704`),
- * positions/sizes it (`SetWidgetRecordPivot`/`fn_800BAF28`), gives it the Japanese
+ * positions/sizes it (`SetWidgetRecordPivot`/`SetWidgetRecordPosition`), gives it the Japanese
  * "Quit?" text `lbl_8014C830` via `SetWidgetRecordText`, then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
  * `ctx->708`) and - if that succeeded - feeds it 2 fields (offsets +0/+4)
  * out of a per-language table (`lbl_80169FF8`, indexed by
@@ -474,7 +474,7 @@ s32 UpdateAttractModeCameraPhase(void *ctx_, void *pad, f32 dt) {
  *
  * Confirmed via m2c + full ground-truth disasm cross-check: every callee
  * here already has a real, independently-confirmed header elsewhere in
- * this project (`SetWidgetRecordPivot`/`fn_800BAF28`/`ToggleRecordFlagAndTeardown`/`GetPadTriggerPopupResult`/
+ * this project (`SetWidgetRecordPivot`/`SetWidgetRecordPosition`/`ToggleRecordFlagAndTeardown`/`GetPadTriggerPopupResult`/
  * `SetPadTriggerPopupSlidePos`/`SetPadTriggerPopupPos`/`AddPadTriggerPopupItem`/`ReleasePadTriggerPopupRecord`/`ConfigurePadRepeatState`/
  * `SetWidgetRecordText`/`ClearPadSlotFlags`), so every argument count/
  * type above is a real cross-check against those, not an m2c guess -
@@ -492,7 +492,7 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
     if (ctx[2] == 0) {
         *(WidgetRecord **) (ctx + 0x704) = AllocWidgetRecord(0, 0, 0x1E, 4);
         SetWidgetRecordPivot(*(WidgetRecord **) (ctx + 0x704), lbl_8029E9F8, 0.1f);
-        fn_800BAF28(*(s16 **) (ctx + 0x704), 0x140, 0x140);
+        SetWidgetRecordPosition(*(WidgetRecord **) (ctx + 0x704), 0x140, 0x140);
         SetWidgetRecordText(*(WidgetRecord **) (ctx + 0x704), lbl_8014C830);
 
         *(PadTriggerPopupRecord **) (ctx + 0x708) = AllocPadTriggerPopupRecord();

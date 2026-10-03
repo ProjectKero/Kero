@@ -330,7 +330,7 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
  * DrawQuad): this function zeroes a pixel-sized buffer at +0x24 (memset,
  * size = +0x10 * +0x11 * 4 - i.e. "cell width" * "cell height" * 4
  * bytes/pixel, the same +0x10/+0x11 fields DrawableQuadSetters.c's own
- * fn_800BAF34 uses to compute an aligned row stride) and touches the
+ * SetWidgetRecordCellSize uses to compute an aligned row stride) and touches the
  * SAME +0x20 flags halfword that cluster's fn_8006F690 caller also sets
  * a bit in (clears bit 0x200 here vs sets bit 0x400 there - different
  * bits, same field, consistent with 2 different init/reset paths for the
@@ -668,7 +668,7 @@ void NewWidgetTextLine(WidgetRecord *record) {
  *     SetWidgetRecordTick(newObj, TickResultsQuadWidget, 0x10, 0)
  *     newObj->0x38 = 0x80FF; newObj->4/6 = 192/80 (both literal, already
  *     16-aligned pixel dimensions); newObj->0x1C/0x1D = 0/0xA (literal,
- *     matches fn_800BAF28's own [0]/[1] shape but inlined here instead of
+ *     matches SetWidgetRecordPosition's own [0]/[1] shape but inlined here instead of
  *     called through it).
  *
  * SetWidgetRecordTick's arg1 here is TickResultsQuadWidget itself - a REAL, still-
@@ -698,7 +698,7 @@ void NewWidgetTextLine(WidgetRecord *record) {
  * meaning something different on this struct than the task/channel
  * pointer role it plays on many other structs in this codebase.
  *
- * fn_800BAF34's own +0x10/+0x11 ("cell width/height" multiplier bytes)
+ * SetWidgetRecordCellSize's own +0x10/+0x11 ("cell width/height" multiplier bytes)
  * and the aligned stride it computes into +4/+6 are shared with game/
  * sweep/sweep_800BA768.c's fn_800BA768 (same 2 offsets, same roles) -
  * see that file's own comment; fn_800BA768's callers are a disjoint set
@@ -711,20 +711,16 @@ void SetWidgetRecordPivot(WidgetRecord *record, f32 pivotX, f32 pivotY) {
     record->pivotY = pivotY;
 }
 
-void fn_800BAF28(s16 *arg0, s16 arg1, s16 arg2) {
-    arg0[0] = arg1;
-
-    arg0[1] = arg2;
+void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
+    record->x = x;
+    record->y = y;
 }
 
-void fn_800BAF34(void *arg0, s16 arg1, s16 arg2) {
-    M2C_FIELD(arg0, s16 *, 0x18) = arg1;
-
-    M2C_FIELD(arg0, s16 *, 0x1A) = arg2;
-
-    M2C_FIELD(arg0, s16 *, 4) = (s16) ((((M2C_FIELD(arg0, u8 *, 0x10) * M2C_FIELD(arg0, s16 *, 0x18)) + 0xF) & 0xFFFFFFF0) + 0x20);
-
-    M2C_FIELD(arg0, s16 *, 6) = (s16) ((((M2C_FIELD(arg0, u8 *, 0x11) * M2C_FIELD(arg0, s16 *, 0x1A)) + 0xF) & 0xFFFFFFF0) + 0x20);
+void SetWidgetRecordCellSize(WidgetRecord *record, s16 cellWidth, s16 cellHeight) {
+    record->measureCellWidth = cellWidth;
+    record->measureCellHeight = cellHeight;
+    record->boxWidth = ((record->cols * record->measureCellWidth + 0xF) & ~0xF) + 0x20;
+    record->boxHeight = ((record->rows * record->measureCellHeight + 0xF) & ~0xF) + 0x20;
 }
 
 void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mode, u32 dtBits), u32 flags,

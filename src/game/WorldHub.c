@@ -67,7 +67,7 @@
 #include "game/AllocWidgetRecord.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/sweep/fn_800BA768.h"
-#include "game/fn_800BAF34.h"
+#include "game/SetWidgetRecordCellSize.h"
 #include "game/QuatSlerp.h"
 #include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
 #include "game/QuatMath.h"
@@ -1461,7 +1461,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->cursorWidget->flags |= 0x8C20;
             SetWidgetTextOrigin(state->cursorWidget, 8, 8);
             state->cursorWidget->color = 0xFFFFFFFF;
-            fn_800BAF34(state->cursorWidget, 0x12, 0x18);
+            SetWidgetRecordCellSize(state->cursorWidget, 0x12, 0x18);
             ShowWorldName(state);
         }
         state->phaseEntered = 1;
