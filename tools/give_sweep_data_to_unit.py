@@ -118,6 +118,9 @@ while i < len(lines):
 head, mid, tail = [], [], []
 for d in defs:
     a = addr_of.get(d[2])
+    g = re.match(r'gap_\d+_([0-9A-F]{8})_data$', d[2])
+    if a is None and g:
+        a = int(g.group(1), 16)  # dtk's padding objects carry their address in the name
     if a is None:
         die('%s has no .data address in symbols.txt' % d[2])
     (head if a < start else mid if a < end else tail).append((a, d))
