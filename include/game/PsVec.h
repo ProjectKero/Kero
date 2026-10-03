@@ -488,6 +488,43 @@ PSVEC_INLINE void RejectVec(register Vec *dst, register Vec *proj, register Vec 
 #endif
 }
 
+/* proj = n * -(v . n); dst = v - proj (that is, v + n * (v . n)) */
+PSVEC_INLINE void AddProjectionVec(register Vec *dst, register Vec *proj, register Vec *v, register Vec *n) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 rxy;
+    register f32 vz;
+    register f32 nxy;
+    register f32 rz;
+    register f32 nz;
+    register f32 t;
+    register f32 k;
+
+    asm {
+        psq_l    nxy, 0(n), 0, 0
+        psq_l    nz, 8(n), 1, 0
+        psq_l    vz, 8(v), 1, 0
+        ps_mr    rz, vz
+        psq_l    t, 0(v), 0, 0
+        ps_mr    rxy, t
+        ps_mul   t, t, nxy
+        ps_madd  vz, vz, nz, t
+        ps_sum0  t, vz, t, t
+        fneg     k, t
+        ps_muls0 nxy, nxy, k
+        ps_muls0 t, nz, k
+        ps_sub   rxy, rxy, nxy
+        psq_st   nxy, 0(proj), 0, 0
+        ps_sub   rz, rz, t
+        psq_st   t, 8(proj), 1, 0
+        psq_st   rxy, 0(dst), 0, 0
+        psq_st   rz, 8(dst), 1, 0
+    }
+#else // clang-format on
+    C_VECScale(n, proj, -C_VECDotProduct(v, n));
+    C_VECSubtract(v, proj, dst);
+#endif
+}
+
 /* dst = v - n * (v . n), with -(v . n) as the madd scale */
 PSVEC_INLINE void ProjectToPlaneVec(register Vec *dst, register Vec *v, register Vec *n) {
 #ifdef __MWERKS__ // clang-format off
