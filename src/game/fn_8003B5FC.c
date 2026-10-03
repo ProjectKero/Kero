@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
-#include "game/fn_8003B5FC.h"
+#include "game/MeshBurstGroupsSize.h"
+#include "game/MeshBurstExtraData.h"
+#include "game/Actor.h"
 
 
 /**
@@ -8,14 +10,14 @@
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Returns the primitive count of `record`'s shape (`record->0x14` indexes
- * g_scene->shapeTable) multiplied by 0x1608. Real struct/field names and
- * the meaning of the 0x1608 scale factor are unconfirmed.
+ * Returns the bytes of MeshBurstGroups a mesh burst of `source`'s shape
+ * needs: one per primitive. InitCtxSubtypeAndAllocExtraData adds the
+ * MeshBurstExtraData header.
  */
-s32 fn_8003B5FC(void *record) {
+s32 MeshBurstGroupsSize(Actor *source) {
     ShapeTable *table = g_scene->shapeTable;
-    u16 idx = *(u16 *) ((u8 *) record + 0x14);
+    u16 idx = source->shapeIndex;
     ShapeRecord *shape = table->entries[idx].shape;
 
-    return shape->primitiveCount * 0x1608;
+    return shape->primitiveCount * sizeof(MeshBurstGroup);
 }

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *SpawnMeshParticleBurstActor(s32 desc, f32 farg0, f32 spread, f32 farg2, f32 farg3);
+Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 drag, f32 gravity);
 
 #endif

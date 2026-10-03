@@ -2,7 +2,7 @@
 #include "game/ActorCode.h"
 #include "game/RenderSlotFlags.h"
 #include "game/AllocExtraBuffer.h"
-#include "game/fn_8003B5FC.h"
+#include "game/MeshBurstGroupsSize.h"
 #include "game/InitActorExtraDataForCode1F.h"
 
 /**
@@ -53,7 +53,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
         size = 0x0;
         break;
     case ACTOR_CODE_01:
-        size = fn_8003B5FC(ctx) + 0x34;
+        size = MeshBurstGroupsSize(ctx) + 0x34;
         break;
     case ACTOR_CODE_SPIDERWEB_TRAMPOLINE:
         size = 0x58;
