@@ -244,6 +244,16 @@ if moved:
     if doc != -1 and '*/' in utext[doc:at] and not utext[utext.index('*/', doc) + 2:at].strip():
         at = doc
     block = '\n\n'.join(typed.get(n) or '\n'.join(lines[f:l + 1]) for a, (f, l, n) in moved) + '\n\n'
+    # the moved definitions may name objects the catch-all only declared
+    # (extern char kFoo[];) - bring those declarations along
+    used = set(re.findall(r'\b[A-Za-z_]\w*\b', block))
+    need = []
+    for d in decls:
+        dm = re.match(r'extern\s[^;(]*?\b(\w+)\s*(?:\[[^\]]*\])*\s*;', d)
+        if dm and dm.group(1) in used and d not in utext and not re.search(r'\b%s\b' % dm.group(1), utext):
+            need.append(d)
+    if need:
+        block = '\n'.join(need) + '\n\n' + block
     utext = utext[:at] + block + utext[at:]
     print('moves %s into %s' % (', '.join(d[2] for a, d in moved), upath))
     write(upath, utext.replace('\n', unl))
