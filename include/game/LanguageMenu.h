@@ -16,7 +16,7 @@ typedef struct LanguageMenuState {
     s16 unk_02;              /* 0x02 - written once to 0, never read again by UpdateLanguageSelectMenu itself */
     f32 choiceScales[2];     /* 0x04 - each choice's animated highlight scale */
     u8 unk_0C[0xC];         /* 0x0C - unconfirmed */
-    f32 highlightScale;      /* 0x18 - set once to g_menuCursorScaleMax; read by DrawLanguageSelectMenu for the selected choice's alpha animation */
+    f32 highlightScale;      /* 0x18 - set once to 1.0f; read by DrawLanguageSelectMenu for the selected choice's alpha animation */
 } LanguageMenuState;
 
 /* Real interactive 2-way language-toggle widget (game/LanguageSelectMenu.c)

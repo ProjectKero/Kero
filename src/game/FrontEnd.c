@@ -374,12 +374,6 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
  * highlight crossfade rather than 2 side-by-side boxes. */
 
 
-extern const f32 g_menuCursorScaleMax; /* 1.0f */
-extern const f32 lbl_8029CBE8; /* 255.0f */
-extern const f32 lbl_8029CBEC; /* 128.0f */
-extern const f32 lbl_8029CBF0; /* 127.0f */
-extern const f32 lbl_8029CBF4; /* 320.0f */
-extern const f32 lbl_8029CBF8; /* 400.0f */
 
 /**
  * @note Address: 0x80023504
@@ -433,10 +427,10 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
         for (i = 0; i < 2; i++) {
             u32 highlight;
 
-            DrawColoredQuad(&bgRects[i], 0x64, (u8) (s32) (lbl_8029CBE8 * menuState->choiceScales[i]) | 0xFFFFFF00u);
-            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (s32) (lbl_8029CBF0 * menuState->choiceScales[i] + lbl_8029CBEC) | 0xFFFFFF00u);
+            DrawColoredQuad(&bgRects[i], 0x64, (u8) (s32) (255.0f * menuState->choiceScales[i]) | 0xFFFFFF00u);
+            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (s32) (127.0f * menuState->choiceScales[i] + 128.0f) | 0xFFFFFF00u);
 
-            highlight = (u8) (s32) (lbl_8029CBE8 * menuState->highlightScale) | 0xFFFFFF00u;
+            highlight = (u8) (s32) (255.0f * menuState->highlightScale) | 0xFFFFFF00u;
             if (cursor == -1) {
                 DrawColoredQuad(&g_languageSelectCursorRects[i * 2 + 1], 1, 0xFFFFFFFFu);
             } else {
@@ -452,7 +446,7 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     if (cursor != -1) {
         SetFontAtlas(0);
         BindTextRenderState();
-        DrawText(g_languagePreviewStrings[cursor], 0xFFFF, g_menuCursorScaleMax, lbl_8029CBF4, lbl_8029CBF8);
+        DrawText(g_languagePreviewStrings[cursor], 0xFFFF, 1.0f, 320.0f, 400.0f);
     }
 }
 
@@ -2046,14 +2040,3 @@ void InitFrontEndState(void) {
     ConfigurePadRepeatState(1, 0xF, 0xA, 5);
     g_frameTimeNeedsReset = 1;
 }
-
-/* This unit's own constant pool (.sdata2 0x8029CBC8-0x8029CC20): the pool
- * entries DrawLanguageSelectMenu reads by name, defined here so an all-source
- * build links. Declared extern above so every function compiles against the
- * declaration. */
-const f32 g_menuCursorScaleMax = 1.0f;
-const f32 lbl_8029CBE8 = 255.0f;
-const f32 lbl_8029CBEC = 128.0f;
-const f32 lbl_8029CBF0 = 127.0f;
-const f32 lbl_8029CBF4 = 320.0f;
-const f32 lbl_8029CBF8 = 400.0f;
