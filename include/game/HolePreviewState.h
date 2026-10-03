@@ -5,6 +5,7 @@
 #include "game/TextWindow.h"
 #include "game/Movie.h"
 #include "game/GameSystem.h"
+#include "game/OverlayFade.h"
 
 /* Real per-frame state for GAME_STATE_HOLE_PREVIEW (19) - the "<World> /
  * Hole N" aerial course-layout map shown between holes (see
@@ -28,8 +29,8 @@ typedef struct HolePreviewState {
     u8 pad26[0x28 - 0x26]; /* 0x26-0x27: unconfirmed */
     Movie *movie;        /* 0x28: the prompt video, if any; drawn by UpdateHolePreviewState */
     TextWindowState *textWindow; /* 0x2C: the prompt video's subtitles, drawn by UpdateHolePreviewState */
-    u8 fadeA[8];         /* 0x30: opaque fade-counter blob passed to FadeUpPicwickOverlay (increment-and-ceiling-clamp)/FadeDownPicwickOverlay (decrement-and-floor-clamp) - real internal shape unconfirmed, size taken from the 0x30/0x38 stride */
-    u8 fadeB[8];         /* 0x38: the OTHER of the same pair - whichever of fadeA/fadeB is NOT the current `mode`'s own panel fades in while the other fades out (a crossfade between the 2 mode choices' own UI panels) */
+    OverlayFade fadeA;   /* 0x30: mode 0's panel */
+    OverlayFade fadeB;   /* 0x38: mode 1's panel; the chosen mode's panel fades up as the other fades down */
 } HolePreviewState;
 
 /* GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see

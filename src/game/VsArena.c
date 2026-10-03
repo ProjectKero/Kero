@@ -17,7 +17,7 @@
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
 #include "game/TickChampionSceneFrame.h"
-#include "game/FadeUpPicwickOverlay.h"
+#include "game/OverlayFade.h"
 #include "game/MTRandomFloat.h"
 #include "m2c_macros.h"
 #include "game/TickApproachIntegratorWidget.h"
@@ -344,28 +344,28 @@ void UpdateVsArenaState(s32 catchUpFrames) {
             row += 1;
         } while (row < 9);
 
-        if (state->tabGlow[0].active != 0) {
+        if (state->tabGlow[0].alpha != 0) {
             DrawVsArenaRulesetSelect(state);
         }
-        if (state->tabGlow[1].active != 0) {
+        if (state->tabGlow[1].alpha != 0) {
             DrawVsArenaPlayerRows(state);
         }
-        if (state->tabGlow[2].active != 0) {
+        if (state->tabGlow[2].alpha != 0) {
             DrawVsArenaPlayerSlots(state);
         }
-        if (state->tabGlow[3].active != 0) {
+        if (state->tabGlow[3].alpha != 0) {
             DrawVsArenaCharacterAndFrogSelect(state);
         }
-        if (state->tabGlow[4].active != 0) {
+        if (state->tabGlow[4].alpha != 0) {
             DrawVsArenaItemShop(state, 0);
         }
-        if (state->tabGlow[5].active != 0) {
+        if (state->tabGlow[5].alpha != 0) {
             DrawVsArenaItemShop(state, 1);
         }
-        if (state->tabGlow[6].active != 0) {
+        if (state->tabGlow[6].alpha != 0) {
             DrawVsArenaItemShop(state, 2);
         }
-        if (state->tabGlow[7].active != 0) {
+        if (state->tabGlow[7].alpha != 0) {
             DrawVsArenaItemShop(state, 3);
         }
 
@@ -379,15 +379,6 @@ void UpdateVsArenaState(s32 catchUpFrames) {
         FinishFrameCopy();
     }
 }
-
-/* still-unclaimed neighbor functions living in the same auto blob as this
- * one - real confirmed call-site signatures only, not decompiled here per
- * this project's "don't rabbit-hole into the whole dependency tree" scope. */
-/* cycles a player's assigned controller/COM port one way (ASSIGN PLAYERS) */
-/* cycles a player's assigned controller/COM port the other way (ASSIGN PLAYERS) */
-/* state's own cached PadSlot for playerIndex (NULL if playerIndex > 3) */
-/* decrement-and-floor-clamp a fade counter, mirrors game/FadeUpPicwickOverlay.c */
-/* confirmed real signature, see game/TickChannelApproachValues.c: nudges approach[0] toward approach[1] by approach[2] each tick until within approach[3] */
 
 /**
  * @note Address: 0x800C09CC
@@ -472,7 +463,6 @@ void UpdateVsArenaState(s32 catchUpFrames) {
  * elsewhere - reverted. The loop-rotation shape and the base-pointer hoist
  * choice are confirmed INDEPENDENT MWCC decisions, not the same root cause. */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
-    u8 *base = (u8 *) state;
     s32 catchUpIndex;
     s32 playerIndex;
     s32 slotIndex;
@@ -1053,7 +1043,7 @@ loop_316:
                                 }
                             }
                         }
-                        FadeDownPicwickOverlay(&state->unkFC, (1.0f / 15.0f));
+                        FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 1:
                         if (curInput & 0x100) {
@@ -1156,7 +1146,7 @@ loop_316:
                                 }
                             }
                         }
-                        FadeDownPicwickOverlay(&state->unkFC, (1.0f / 15.0f));
+                        FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 2:
                         if (curInput & 0x100) {
@@ -1186,7 +1176,7 @@ loop_316:
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x184);
                         }
-                        FadeDownPicwickOverlay(&state->unkFC, (1.0f / 15.0f));
+                        FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 3:
                         if (curInput & 0x200) {
@@ -1218,10 +1208,10 @@ loop_316:
                                 }
                             }
                         }
-                        FadeUpPicwickOverlay(&state->unkFC, 0.116666675f);
-                        FadeUpPicwickOverlay(base + ((state->doneMenuCursor[playerIndex] + 9) * 8) + 0xBC, 0.116666675f);
-                        FadeDownPicwickOverlay(base + (((state->doneMenuCursor[playerIndex] + 1) % 3 + 9) * 8) + 0xBC, (1.0f / 15.0f));
-                        FadeDownPicwickOverlay(base + (((state->doneMenuCursor[playerIndex] + 2) % 3 + 9) * 8) + 0xBC, (1.0f / 15.0f));
+                        FadeUpOverlay(&state->doneMenuFade, 0.116666675f);
+                        FadeUpOverlay(&state->glows[9 + state->doneMenuCursor[playerIndex]], 0.116666675f);
+                        FadeDownOverlay(&state->glows[9 + (state->doneMenuCursor[playerIndex] + 1) % 3], (1.0f / 15.0f));
+                        FadeDownOverlay(&state->glows[9 + (state->doneMenuCursor[playerIndex] + 2) % 3], (1.0f / 15.0f));
                         break;
                     }
                 }
@@ -1238,24 +1228,24 @@ loop_316:
             TickApproachIntegratorWidget(&state->widgets[slotIndex]);
         }
         if (state->unk55 == 0) {
-            FadeUpPicwickOverlay(&state->tabGlow[0].value, 0.116666675f);
+            FadeUpOverlay(&state->tabGlow[0], 0.116666675f);
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[0].value, (1.0f / 15.0f));
+            FadeDownOverlay(&state->tabGlow[0], (1.0f / 15.0f));
         }
         if (state->unk55 == 1) {
-            FadeUpPicwickOverlay(&state->tabGlow[1].value, 0.116666675f);
+            FadeUpOverlay(&state->tabGlow[1], 0.116666675f);
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[1].value, (1.0f / 15.0f));
+            FadeDownOverlay(&state->tabGlow[1], (1.0f / 15.0f));
         }
         if (state->unk55 == 2) {
-            FadeUpPicwickOverlay(&state->tabGlow[2].value, 0.116666675f);
+            FadeUpOverlay(&state->tabGlow[2], 0.116666675f);
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[2].value, (1.0f / 15.0f));
+            FadeDownOverlay(&state->tabGlow[2], (1.0f / 15.0f));
         }
         if (state->unk55 >= 3 && state->unk55 <= 5) {
-            FadeUpPicwickOverlay(&state->tabGlow[3].value, 0.116666675f);
+            FadeUpOverlay(&state->tabGlow[3], 0.116666675f);
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[3].value, (1.0f / 15.0f));
+            FadeDownOverlay(&state->tabGlow[3], (1.0f / 15.0f));
         }
         if (state->unk55 == 6) {
             if ((s32) (state->unk55 - 6) > (s32) state->joinedPlayerCount) {
@@ -1263,10 +1253,10 @@ loop_316:
             } else if (state->playerPadSlot[0] > 4) {
                 state->unk55 += 1;
             } else {
-                FadeUpPicwickOverlay(&state->tabGlow[4].value, 0.116666675f);
+                FadeUpOverlay(&state->tabGlow[4], 0.116666675f);
             }
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[4].value, (1.0f / 15.0f));
+            FadeDownOverlay(&state->tabGlow[4], (1.0f / 15.0f));
         }
         if (state->unk55 == 7) {
             if ((s32) (state->unk55 - 6) > (s32) state->joinedPlayerCount) {
@@ -1274,10 +1264,10 @@ loop_316:
             } else if (state->playerPadSlot[1] > 4) {
                 state->unk55 += 1;
             } else {
-                FadeUpPicwickOverlay(&state->tabGlow[5].value, 0.116666675f);
+                FadeUpOverlay(&state->tabGlow[5], 0.116666675f);
             }
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[5].value, (1.0f / 15.0f));
+            FadeDownOverlay(&state->tabGlow[5], (1.0f / 15.0f));
         }
         if (state->unk55 == 8) {
             if ((s32) (state->unk55 - 6) > (s32) state->joinedPlayerCount) {
@@ -1285,10 +1275,10 @@ loop_316:
             } else if (state->playerPadSlot[2] > 4) {
                 state->unk55 += 1;
             } else {
-                FadeUpPicwickOverlay(&state->tabGlow[6].value, 0.116666675f);
+                FadeUpOverlay(&state->tabGlow[6], 0.116666675f);
             }
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[6].value, (1.0f / 15.0f));
+            FadeDownOverlay(&state->tabGlow[6], (1.0f / 15.0f));
         }
         if (state->unk55 == 9) {
             if ((s32) (state->unk55 - 6) > (s32) state->joinedPlayerCount) {
@@ -1296,10 +1286,10 @@ loop_316:
             } else if (state->playerPadSlot[3] > 4) {
                 state->unk55 += 1;
             } else {
-                FadeUpPicwickOverlay(&state->tabGlow[7].value, 0.116666675f);
+                FadeUpOverlay(&state->tabGlow[7], 0.116666675f);
             }
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[7].value, (1.0f / 15.0f));
+            FadeDownOverlay(&state->tabGlow[7], (1.0f / 15.0f));
         }
         state->bgScrollCounter += 1;
         TickChampionSceneFrame(g_scene, (1.0f / 60.0f));
@@ -1468,7 +1458,7 @@ PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {
  * locked, DrawVsArenaPromptBar draws what is over the frame.
  */
 void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
-    s32 color = (u8) (s32) (255.0f * state->tabGlow[0].value) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[0].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
 
     icon = GetRenderSlotIcon(g_actorTable[4]);
@@ -1503,9 +1493,9 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
     }
 
     SetFontAtlas(0);
-    DrawMultilineText(0x6E, 0x131, 0x12, 0x1A, 1, (&g_activeVsSetupStringTable->vsRuleTotalScoreDesc)[state->ruleset], state->tabGlow[0].active | 0xFFFF0000 | 0xFF00);
+    DrawMultilineText(0x6E, 0x131, 0x12, 0x1A, 1, (&g_activeVsSetupStringTable->vsRuleTotalScoreDesc)[state->ruleset], state->tabGlow[0].alpha | 0xFFFF0000 | 0xFF00);
     if (state->menuInputLocked != 0) {
-        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[0].active);
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[0].alpha);
     }
 }
 
@@ -1525,7 +1515,7 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
  * every use; MWCC folds it into one register here.
  */
 void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
-    s32 color = (u8) (s32) (255.0f * state->tabGlow[1].value) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[1].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 *rowY;
     s32 row;
@@ -1551,7 +1541,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     for (row = 0, y = 0x93; row < 4; row++, y += 0x50) {
         s32 top = y - 0x24;
         s32 bottom = y + 0x24;
-        s32 cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].value * (2.0f * (state->widgets[row].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
+        s32 cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[row].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
         s32 x = 0x113;
 
         for (col = 0; col <= row; col++, x += 0x60) {
@@ -1586,7 +1576,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     SetTevPresetA(1);
     DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x201, 0x28);
     if (state->menuInputLocked != 0) {
-        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[1].active);
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[1].alpha);
     }
 }
 
@@ -1612,7 +1602,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
     s32 count = joined + 1;
     s16 *slotX = (s16 *) (lbl_802502B0 + 0x3F8 + joined * 8);
-    s32 color = (u8) (s32) (255.0f * state->tabGlow[2].value) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[2].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 i;
     s32 cursor;
@@ -1673,7 +1663,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     SetTevPresetA(1);
     DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x201, 0x28);
     if (state->menuInputLocked != 0) {
-        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[2].active);
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[2].alpha);
     }
 }
 
@@ -1699,7 +1689,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
 void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
     s16 *slotX = (s16 *) (lbl_802502B0 + 0x418 + joined * 8);
-    s32 color = (u8) (s32) (255.0f * state->tabGlow[3].value) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[3].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 i;
 
@@ -1776,7 +1766,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     SetTevPresetA(1);
     DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x113, 0x1A6);
     if (state->menuInputLocked != 0) {
-        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[3].active);
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[3].alpha);
     }
 }
 
@@ -1785,7 +1775,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 77.77% (fuzzy)
+ * @note Match: 78.45% (fuzzy)
  *
  * Draws the GET READY item-shop screen for one player of
  * UpdateVsArenaSetupState's own VsArenaSetupState wizard (states 6-9,
@@ -1803,8 +1793,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  *
  * Real logic, in order:
  * 1) Builds a fade-blended ARGB-ish color (`panelColor`) from
- *    tabGlow[4+playerIndex].value (0-1 fade fraction) and unkFC (a 2nd
- *    generic flash timer), then draws the item-name text panel + its
+ *    tabGlow[4+playerIndex].level and doneMenuFade.level, then draws the item-name text panel + its
  *    background quad using MessageTexCacheSlot-style icon lookups
  *    through g_scene+0x4C/g_actorTable (same chain already
  *    established in game/InitVsSetupState.c).
@@ -1812,15 +1801,13 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  *    2 of which use `state->widgets[12].current`-scaled corner offsets (a shared
  *    "panel scale" field also read directly, not otherwise modeled
  *    here) and one keyed off `state->characterCursor[playerIndex]+8`.
- * 3) If `state->unk100 < 0xFF` (see include/game/UpdateVsArenaSetupState.h's
- *    own field comment - this function is its sole known consumer):
- *    draws the "STOCKED" item catalog grid (17
+ * 3) Unless the "Done" prompt has fully faded in: draws the "STOCKED" item catalog grid (17
  *    slots, `stockedItemCounts[i] != 0` gates each), the current
  *    player's own 5-slot picked-item review row (only while animating -
  *    `widgets[player*5+slot+0x59].current != .target` OR the +0xB1
  *    sibling widget hasn't settled either), and the panel's own item-
  *    count/highlight background quads.
- * 4) If `state->unk100 != 0`: a 3-iteration loop drawing the ENTRY/
+ * 4) While the "Done" prompt is at all visible: a 3-iteration loop drawing the ENTRY/
  *    ASSIGN-PLAYERS-style controller-port highlight row background
  *    quads (`+0x27`/`+0x54`/`+0x108`/`+0x1BC` column x-positions per
  *    row, `lbl_8016CFEC`-independent local table `&lbl_802502B0[0x3C]`
@@ -1831,7 +1818,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  *    `characterCursor[playerIndex]`, frog portrait frame at
  *    `frogCursor[playerIndex]`), each preceded by the same
  *    icon-lookup+BindTextTexture+SetTevPresetA sequence.
- * 6) If `state->unk100 < 0xFF`: a 2-case switch on
+ * 6) Unless the "Done" prompt has fully faded in: a 2-case switch on
  *    `readySubState[playerIndex]` forwards a "STOCKED"/picked-item name
  *    tooltip (DrawMultilineText) using the item id under
  *    the cursor (case 0: `stockedCursor[playerIndex]`; case 1: the
@@ -1880,16 +1867,16 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  * based fix for the same step).
  */
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
-    f32 tabValue = state->tabGlow[4 + playerIndex].value;
+    f32 tabValue = state->tabGlow[4 + playerIndex].level;
     u32 panelColor = (u8) (s32) (255.0f * tabValue) | 0xFFFFFF00;
     u32 leftColor, rightColor;
     void *renderSlot;
     ShapeRecord *icon;
     s32 i;
 
-    tabValue = state->tabGlow[4 + playerIndex].value;
-    leftColor = (u8) (s32) (255.0f * (tabValue * (1.0f - state->unkFC))) | 0xFFFFFF00;
-    rightColor = (u8) (s32) (255.0f * (tabValue * state->unkFC)) | 0xFFFFFF00;
+    tabValue = state->tabGlow[4 + playerIndex].level;
+    leftColor = (u8) (s32) (255.0f * (tabValue * (1.0f - state->doneMenuFade.level))) | 0xFFFFFF00;
+    rightColor = (u8) (s32) (255.0f * (tabValue * state->doneMenuFade.level)) | 0xFFFFFF00;
 
     renderSlot = g_actorTable[4];
     icon = GetRenderSlotIcon(renderSlot);
@@ -1914,10 +1901,10 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
                               (s32) (56.0f * state->widgets[12].current) + 0x81, (s32) (-15.0f * state->widgets[12].current) + 0x90,
                               (s32) (88.0f * state->widgets[12].current) + 0x81, (s32) (17.0f * state->widgets[12].current) + 0x90);
 
-    if (state->unk100 < 0xFF) {
+    if (state->doneMenuFade.alpha < 0xFF) {
         DrawColoredQuadOffset(&lbl_802509C8[0xB], 1, leftColor, 0x21D, 0xAD);
     }
-    if (state->unk100 < 0xFF) {
+    if (state->doneMenuFade.alpha < 0xFF) {
         renderSlot = g_actorTable[6];
         icon = GetRenderSlotIcon(renderSlot);
         EnableBlendingB();
@@ -1967,7 +1954,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         }
     }
 
-    if (state->unk100 != 0) {
+    if (state->doneMenuFade.alpha != 0) {
         u8 *columnIds = &lbl_802502B0[0x3C];
         s32 y = 0xB0;
 
@@ -2037,7 +2024,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     SetTevPresetA(1);
     DrawColoredQuadAtCorners(&lbl_80250358[0x26 + state->frogCursor[playerIndex]], 1, panelColor, 0x8A, 0x57, 0xB6, 0x83);
 
-    if (state->unk100 < 0xFF) {
+    if (state->doneMenuFade.alpha < 0xFF) {
         SetFontAtlas(0);
         switch (state->readySubState[playerIndex]) {
         case 0: {
@@ -2046,7 +2033,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             if (state->stockedItemCounts[stockedId] != 0) {
                 DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
                                           g_activeStockedItemTable[stockedId].desc,
-                                          (u8) (s32) (255.0f * (state->tabGlow[4 + playerIndex].value * (1.0f - state->unkFC))) | 0x7D0000 | 0xFC00);
+                                          (u8) (s32) (255.0f * (state->tabGlow[4 + playerIndex].level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
             }
             break;
         }
@@ -2055,7 +2042,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
             DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
                                       g_activeStockedItemTable[pickedId].desc,
-                                      (u8) (s32) (255.0f * (state->tabGlow[4 + playerIndex].value * (1.0f - state->unkFC))) | 0x7D0000 | 0xFC00);
+                                      (u8) (s32) (255.0f * (state->tabGlow[4 + playerIndex].level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
             break;
         }
         }
@@ -2064,7 +2051,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     if (state->menuInputLocked != 0) {
         s32 sp8 = (s32) panelColor;
 
-        DrawVsArenaPromptBar(state, 1, &sp8, *(u8 *) ((u8 *) &state->tabGlow[4 + playerIndex] + 4));
+        DrawVsArenaPromptBar(state, 1, &sp8, state->tabGlow[4 + playerIndex].alpha);
     }
 }
 
@@ -2237,10 +2224,7 @@ void ExitVsArenaState(void) {
  *    conditions (including 2 more `+0x7C` bit tests than the sibling
  *    wizard's own +0xB20) - matching this struct's own documented "15
  *    real frog list" (memory kero_frog_roster).
- * 4) FadeUpPicwickOverlay(state+0x104, 1.0f) - a real byte/float pair inside
- *    this struct's own +0x100..+0x11C padding range (same still-
- *    unnamed region game/DrawVsArenaItemShop.c's own +0x100 byte read touches;
- *    not promoted to a named field in this pass either).
+ * 4) Highlights the "Done" prompt's first choice (doneChoices[0]).
  * 5) Bulk-initializes all 0xC5 VsArenaWidget entries to the "already
  *    settled" default (current=target=1.0, rate=0.0, threshold=0.00001)
  *    - MWCC's own `-O4` optimizer already unrolls a plain `for (i=0;
@@ -2419,7 +2403,7 @@ void InitVsArenaState(void) {
         state->availableFrogMask |= 0x2000;
     }
 
-    FadeUpPicwickOverlay((u8 *) state + 0x104, 1.0f);
+    FadeUpOverlay(&state->doneChoices[0], 1.0f);
 
     for (i = 0; i < 0xC5; i++) {
         state->widgets[i].target = 1.0f;

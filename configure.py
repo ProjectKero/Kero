@@ -1194,7 +1194,7 @@ config.libs = [
             Object(Matching, "game/ResourceSlotTable.c"),
             Object(Matching, "game/Nop_800BB8B4.c"),
             Object(Matching, "game/Nop_800BEB88.c"),
-            Object(Matching, "game/FadeUpPicwickOverlay.c"),
+            Object(Matching, "game/OverlayFade.c"),
             Object(NonMatching, "game/HolePreviewStateCluster.c"),
             Object(Matching, "game/ForwardTwoValues35Target.c"),
             Object(Matching, "game/UpdateAmbientSoundChannelAndMusicStream.c"),

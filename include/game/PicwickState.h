@@ -3,16 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/ApproachValue.h"
+#include "game/OverlayFade.h"
 
 struct PadSlot;
-
-/* A highlight that fades between 0 and 1 (FadeUpPicwickOverlay and
- * FadeDownPicwickOverlay), with the level as a 0-255 alpha beside it. */
-typedef struct PicwickFade {
-    f32 level;    /* 0x00 */
-    u8 alpha;     /* 0x04: 255 * level */
-    u8 pad05[3];
-} PicwickFade;
 
 /* The Picwick screen (game state 4: the FROGS/ITEMS/OPTIONS menu), 0x7F4
  * bytes, allocated by InitPicwickState and freed by ExitPicwickState.
@@ -27,17 +20,17 @@ typedef struct PicwickScreen {
     u8 pad10[4];
     s32 stickRepeatX;              /* 0x014: stick hold timers for the cursor repeat */
     s32 stickRepeatY;              /* 0x018 */
-    PicwickFade tabPanels[3];      /* 0x01C: FROGS, ITEMS, OPTIONS contents; the committed tab fades up */
-    PicwickFade tabIcons[3];       /* 0x034: the tab bar highlights, by tabCursor */
-    PicwickFade cursorFade;        /* 0x04C: fades out while the options rows are being edited */
+    OverlayFade tabPanels[3];      /* 0x01C: FROGS, ITEMS, OPTIONS contents; the committed tab fades up */
+    OverlayFade tabIcons[3];       /* 0x034: the tab bar highlights, by tabCursor */
+    OverlayFade cursorFade;        /* 0x04C: fades out while the options rows are being edited */
     union {
-        PicwickFade optionTicks[15];       /* 0x054: the OPTIONS tab's setting indicators */
+        OverlayFade optionTicks[15];       /* 0x054: the OPTIONS tab's setting indicators */
         struct {
-            PicwickFade soundMode[2];      /* 0x054: stereo/mono, by saveSlot->flags bit 0 */
-            PicwickFade bgmLevel[4];       /* 0x064: the BGM volume (0-3) */
-            PicwickFade seLevel[4];        /* 0x084: the SE volume (0-3) */
-            PicwickFade vibration[2];      /* 0x0A4: by saveSlot->flags bit 2 */
-            PicwickFade controllerType[3]; /* 0x0B4 */
+            OverlayFade soundMode[2];      /* 0x054: stereo/mono, by saveSlot->flags bit 0 */
+            OverlayFade bgmLevel[4];       /* 0x064: the BGM volume (0-3) */
+            OverlayFade seLevel[4];        /* 0x084: the SE volume (0-3) */
+            OverlayFade vibration[2];      /* 0x0A4: by saveSlot->flags bit 2 */
+            OverlayFade controllerType[3]; /* 0x0B4 */
         };
     };
     union {

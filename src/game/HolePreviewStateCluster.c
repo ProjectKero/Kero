@@ -35,7 +35,7 @@
 #include "game/MTRandom.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/MTRandomFloat.h"
-#include "game/FadeUpPicwickOverlay.h"
+#include "game/OverlayFade.h"
 #include "game/SaveSlotState.h"
 #include "game/DrawQuad.h"
 #include "doom/z_zone.h"
@@ -450,11 +450,11 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
         }
 
         if (state->mode != 0) {
-            FadeUpPicwickOverlay(state->fadeB, (1.0f / 6.0f));
-            FadeDownPicwickOverlay(state->fadeA, 0.10000001f);
+            FadeUpOverlay(&state->fadeB, (1.0f / 6.0f));
+            FadeDownOverlay(&state->fadeA, 0.10000001f);
         } else {
-            FadeUpPicwickOverlay(state->fadeA, (1.0f / 6.0f));
-            FadeDownPicwickOverlay(state->fadeB, 0.10000001f);
+            FadeUpOverlay(&state->fadeA, (1.0f / 6.0f));
+            FadeDownOverlay(&state->fadeB, 0.10000001f);
         }
 
         state->frameCounter += 1;

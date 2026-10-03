@@ -8,7 +8,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/PicwickMenuGrid.h"
 #include "game/UpdatePicwickScreenFrame.h"
-#include "game/FadeUpPicwickOverlay.h"
+#include "game/OverlayFade.h"
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/PicwickScreenData.h"
 #include "game/GameState.h"
@@ -320,8 +320,8 @@ TexturedRect g_picwickBadgeRects[18] = {
  *     SAME shared approach-integrator every highlight-move/reset call in
  *     game/PicwickMenuGrid.c targets.
  *  4. Ticks the 3 tab-panel crossfade records (state+0x1C/+0x24/+0x2C,
- *     each a {accumulator, derived byte} pair via FadeUpPicwickOverlay/
- *     FadeDownPicwickOverlay - see that file's own comment): whichever tab is
+ *     each a {accumulator, derived byte} pair via FadeUpOverlay/
+ *     FadeDownOverlay - see that file's own comment): whichever tab is
  *     committed (state+0x7DD, 0=FROGS/1=ITEMS/2=OPTIONS) fades UP toward
  *     `0.23333335f`'s rate, the other two fade DOWN toward
  *     `0.13333334f`'s rate. The derived byte 4 bytes after each
@@ -399,85 +399,85 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 
         tab = state->tab;
         if (tab == 0) {
-            FadeUpPicwickOverlay(&state->tabPanels[0], 0.23333335f);
+            FadeUpOverlay(&state->tabPanels[0], 0.23333335f);
         } else {
-            FadeDownPicwickOverlay(&state->tabPanels[0], (2.0f / 15.0f));
+            FadeDownOverlay(&state->tabPanels[0], (2.0f / 15.0f));
         }
         if (tab == 1) {
-            FadeUpPicwickOverlay(&state->tabPanels[1], 0.23333335f);
+            FadeUpOverlay(&state->tabPanels[1], 0.23333335f);
         } else {
-            FadeDownPicwickOverlay(&state->tabPanels[1], (2.0f / 15.0f));
+            FadeDownOverlay(&state->tabPanels[1], (2.0f / 15.0f));
         }
         if (tab == 2) {
-            FadeUpPicwickOverlay(&state->tabPanels[2], 0.23333335f);
+            FadeUpOverlay(&state->tabPanels[2], 0.23333335f);
         } else {
-            FadeDownPicwickOverlay(&state->tabPanels[2], (2.0f / 15.0f));
+            FadeDownOverlay(&state->tabPanels[2], (2.0f / 15.0f));
         }
 
         mode = state->mode;
         if (mode != 6) {
-            FadeUpPicwickOverlay(&state->cursorFade, (1.0f / 6.0f));
+            FadeUpOverlay(&state->cursorFade, (1.0f / 6.0f));
         } else {
-            FadeDownPicwickOverlay(&state->cursorFade, (1.0f / 6.0f));
+            FadeDownOverlay(&state->cursorFade, (1.0f / 6.0f));
         }
 
         if (mode == 1) {
             cursor = state->tabCursor;
             if (cursor == 0) {
-                FadeUpPicwickOverlay(&state->tabIcons[0], 0.23333335f);
+                FadeUpOverlay(&state->tabIcons[0], 0.23333335f);
             } else {
-                FadeDownPicwickOverlay(&state->tabIcons[0], (2.0f / 15.0f));
+                FadeDownOverlay(&state->tabIcons[0], (2.0f / 15.0f));
             }
             if (cursor == 1) {
-                FadeUpPicwickOverlay(&state->tabIcons[1], 0.23333335f);
+                FadeUpOverlay(&state->tabIcons[1], 0.23333335f);
             } else {
-                FadeDownPicwickOverlay(&state->tabIcons[1], (2.0f / 15.0f));
+                FadeDownOverlay(&state->tabIcons[1], (2.0f / 15.0f));
             }
             if (cursor == 2) {
-                FadeUpPicwickOverlay(&state->tabIcons[2], 0.23333335f);
+                FadeUpOverlay(&state->tabIcons[2], 0.23333335f);
             } else {
-                FadeDownPicwickOverlay(&state->tabIcons[2], (2.0f / 15.0f));
+                FadeDownOverlay(&state->tabIcons[2], (2.0f / 15.0f));
             }
         } else {
-            FadeDownPicwickOverlay(&state->tabIcons[0], (2.0f / 15.0f));
-            FadeDownPicwickOverlay(&state->tabIcons[1], (2.0f / 15.0f));
-            FadeDownPicwickOverlay(&state->tabIcons[2], (2.0f / 15.0f));
+            FadeDownOverlay(&state->tabIcons[0], (2.0f / 15.0f));
+            FadeDownOverlay(&state->tabIcons[1], (2.0f / 15.0f));
+            FadeDownOverlay(&state->tabIcons[2], (2.0f / 15.0f));
         }
 
         if (saveSlot->flags & 1) {
-            FadeUpPicwickOverlay(&state->soundMode[0], (1.0f / 6.0f));
-            FadeDownPicwickOverlay(&state->soundMode[1], (2.0f / 15.0f));
+            FadeUpOverlay(&state->soundMode[0], (1.0f / 6.0f));
+            FadeDownOverlay(&state->soundMode[1], (2.0f / 15.0f));
         } else {
-            FadeUpPicwickOverlay(&state->soundMode[1], (1.0f / 6.0f));
-            FadeDownPicwickOverlay(&state->soundMode[0], (2.0f / 15.0f));
+            FadeUpOverlay(&state->soundMode[1], (1.0f / 6.0f));
+            FadeDownOverlay(&state->soundMode[0], (2.0f / 15.0f));
         }
 
         for (i = 0; i < 4; i++) {
             if ((s32) saveSlot->bgmVolume == i) {
-                FadeUpPicwickOverlay(&state->bgmLevel[i], 0.23333335f);
+                FadeUpOverlay(&state->bgmLevel[i], 0.23333335f);
             } else {
-                FadeDownPicwickOverlay(&state->bgmLevel[i], (2.0f / 15.0f));
+                FadeDownOverlay(&state->bgmLevel[i], (2.0f / 15.0f));
             }
             if ((s32) saveSlot->seVolume == i) {
-                FadeUpPicwickOverlay(&state->seLevel[i], 0.23333335f);
+                FadeUpOverlay(&state->seLevel[i], 0.23333335f);
             } else {
-                FadeDownPicwickOverlay(&state->seLevel[i], (2.0f / 15.0f));
+                FadeDownOverlay(&state->seLevel[i], (2.0f / 15.0f));
             }
         }
 
         if (saveSlot->flags & 4) {
-            FadeUpPicwickOverlay(&state->vibration[0], (1.0f / 6.0f));
-            FadeDownPicwickOverlay(&state->vibration[1], (2.0f / 15.0f));
+            FadeUpOverlay(&state->vibration[0], (1.0f / 6.0f));
+            FadeDownOverlay(&state->vibration[1], (2.0f / 15.0f));
         } else {
-            FadeUpPicwickOverlay(&state->vibration[1], (1.0f / 6.0f));
-            FadeDownPicwickOverlay(&state->vibration[0], (2.0f / 15.0f));
+            FadeUpOverlay(&state->vibration[1], (1.0f / 6.0f));
+            FadeDownOverlay(&state->vibration[0], (2.0f / 15.0f));
         }
 
         for (i = 0; i < 3; i++) {
             if ((s32) saveSlot->controllerType == i) {
-                FadeUpPicwickOverlay(&state->controllerType[i], 0.23333335f);
+                FadeUpOverlay(&state->controllerType[i], 0.23333335f);
             } else {
-                FadeDownPicwickOverlay(&state->controllerType[i], (2.0f / 15.0f));
+                FadeDownOverlay(&state->controllerType[i], (2.0f / 15.0f));
             }
         }
 
@@ -2784,9 +2784,9 @@ void InitPicwickState(void) {
     state->partyY[2].target = (f32) g_picwickLayout.party[2].y;
     state->partyY[2].current = (f32) g_picwickLayout.party[2].y;
 
-    FadeUpPicwickOverlay(&state->tabPanels[1], 1.0f);
-    FadeUpPicwickOverlay(&state->tabIcons[1], 1.0f);
-    FadeUpPicwickOverlay(&state->cursorFade, 1.0f);
+    FadeUpOverlay(&state->tabPanels[1], 1.0f);
+    FadeUpOverlay(&state->tabIcons[1], 1.0f);
+    FadeUpOverlay(&state->cursorFade, 1.0f);
 
     ResetScene(scene);
     ResetFontAtlases();
