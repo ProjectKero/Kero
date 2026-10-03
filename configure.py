@@ -844,11 +844,7 @@ config.libs = [
             Object(NonMatching, "game/SpinMotion.c"),  # SpinMotion: fused from UpdateMatrixSpinMotion.c, fn_8005517C.c (address-contiguous 0x80055010-0x80055290). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/ParticleQuads.c"),
             Object(NonMatching, "game/DrawWeightBlendedActor.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 render-slot pattern as game/RenderSlotMotion.c. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTextTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.
-            Object(NonMatching, "game/DrawJitteredShapePrimitive.c"),
-            Object(NonMatching, "game/DrawShimmerShapePrimitive.c"),
-            Object(Matching, "game/TickActorCode18.c"),
-            Object(Matching, "game/RenderSlotLink.c"),
-            Object(Matching, "game/InitActorLink.c"),
+            Object(NonMatching, "game/ActorCode18.c"),
             Object(Matching, "game/BuildAndFlushActorChildren.c"),
             Object(Matching, "game/RenderSlotItems.c"),
             Object(NonMatching, "game/BlizzardMonster.c"),  # BlizzardMonster: fused from SetActorSubStateAnglesAt0x80.c, fn_80058320.c, SetPositionVelocityRotateCallbackField.c, RotatePositionVelocityByFixedAngle.c, ResetActorCounterByte0x1E_2.c, TickActorCode1C.c, UpdateWobbleSpring.c, TickActorCode1CIdle.c, ActorCounterByte0x1D_5.c, ActorCode1C.c (address-contiguous 0x80058300-0x80059F54). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
