@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
 
-void Nop_8000B678(PadSlot *pad);
-void Nop_8000B67C(PadSlot *pad);
+void OnLevelPadTick(PadSlot *pad);
+void OnLevelPadRead(PadSlot *pad);
 
 #endif

@@ -110,7 +110,7 @@ typedef struct {
 #include "game/OpForwardCurrentPlayerIndex.h"
 #include "game/OpSetGameContextByte0x38D.h"
 #include "game/ClassifySlotHeight.h"
-#include "game/Nop_8007D640.h"
+#include "game/EmptyOp348Body.h"
 #include "game/GetActorExtraDataFloatField0x2C.h"
 #include "game/GetActorSubStateFlagByte.h"
 #include "game/GetActorExtraDataIntField0x28.h"
@@ -144,7 +144,7 @@ typedef struct {
 #include "game/OpForwardValueToDestField0x10_4.h"
 #include "game/OpForwardValueToDestField0x10_5.h"
 #include "game/ForwardToFn8007D358.h"
-#include "game/ForwardToNop8007D640.h"
+#include "game/OpEmpty348.h"
 #include "game/OpClearWeightedRollTables.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ResetTimedEventLog.h"
@@ -226,7 +226,7 @@ typedef struct {
 #include "game/fn_8005B3BC.h"
 #include "game/OpForwardParams3_1.h"
 #include "game/OpInitActorLink.h"
-#include "game/Nop_8002E668.h"
+#include "game/OpEmpty471.h"
 #include "game/fn_8002E708.h"
 #include "game/UpdateDelayedEmitter.h"
 #include "game/ParticleEmitter.h"
@@ -1939,11 +1939,10 @@ void OpRollWeightedTable(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Transparent void(void) forwarder to the no-op Nop_8007D640
- * (game/Nop_8007D640.c).
+ * Script op 348: calls EmptyOp348Body, which does nothing.
  */
-void ForwardToNop8007D640(ActorEventRecord *record, void *stack) {
-    Nop_8007D640();
+void OpEmpty348(ActorEventRecord *record, void *stack) {
+    EmptyOp348Body();
 }
 
 /**
@@ -3008,9 +3007,9 @@ void OpInitActorLink(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Real no-op stub, not an unclaimed function.
+ * Script op 471 (0x1D7): does nothing.
  */
-void Nop_8002E668(ActorEventRecord *record, void *stack) {
+void OpEmpty471(ActorEventRecord *record, void *stack) {
 }
 
 /**

@@ -6,12 +6,12 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/ResetConfigStateByte2.h"
 #include "game/GetLevelTickDelta.h"
-#include "game/Nop_80069BDC.h"
+#include "game/ApplyCustomizationEntry.h"
 #include "game/OpResetConfigStateByte2.h"
 #include "game/OpForwardActorInitValue9.h"
 #include "game/OpForwardTwoValues22.h"
 #include "game/OpForwardValueToDestField0x10_9.h"
-#include "game/Thunk_8002AD0C.h"
+#include "game/OpApplyCustomizationEntry.h"
 
 /**
  * @note Address: 0x8002AC68
@@ -81,16 +81,12 @@ void OpForwardActorInitValue9(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Computes ResolveRelOffsetEntry(dest->ownerPtr, stack[-1])+4 (the same
- * "resolve then +4" idiom as game/ActorEventHandlerCluster_80027300.c's
- * OpSetLevelDataField0x85F8) and forwards it, along with g_levelData+0x808
- * and g_levelData itself, to the confirmed no-op Nop_80069BDC (see
- * game/sweep/sweep_80069BDC.c) - the computed arguments are discarded, so
- * this call is observably a no-op in retail too. Kept its existing "Thunk_"
- * name (assigned before this call chain was traced) rather than renaming.
+ * Script op: resolves the entry named by `stack[-1]` and hands it, with the
+ * player customization block (LevelData + 0x808), to ApplyCustomizationEntry,
+ * which is empty in this build.
  */
-void Thunk_8002AD0C(ActorEventRecord *dest, void *stackRaw) {
+void OpApplyCustomizationEntry(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    Nop_80069BDC((s32) g_levelData + 0x808, (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4, (s32) g_levelData);
+    ApplyCustomizationEntry((s32) g_levelData + 0x808, (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4, (s32) g_levelData);
 }

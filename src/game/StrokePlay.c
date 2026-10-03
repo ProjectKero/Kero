@@ -2315,12 +2315,12 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         level->pads[1] = UpdatePadSystem(1);
         AccumulateLevelTickAndCStickDelta(0, 1, ctx);
         LatchPlayerPressTick(0, 1, ctx);
-        Nop_8000B67C(level->pads[0]);
-        Nop_8000B67C(level->pads[1]);
+        OnLevelPadRead(level->pads[0]);
+        OnLevelPadRead(level->pads[1]);
         level->pads[2] = UpdatePadSystem(2);
         level->pads[3] = UpdatePadSystem(3);
-        Nop_8000B67C(level->pads[2]);
-        Nop_8000B67C(level->pads[3]);
+        OnLevelPadRead(level->pads[2]);
+        OnLevelPadRead(level->pads[3]);
 
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
         activePad = (activeSlot == -1) ? NULL : level->pads[activeSlot];
@@ -2375,10 +2375,10 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 }
             }
 
-            Nop_8000B678(level->pads[0]);
-            Nop_8000B678(level->pads[1]);
-            Nop_8000B678(level->pads[2]);
-            Nop_8000B678(level->pads[3]);
+            OnLevelPadTick(level->pads[0]);
+            OnLevelPadTick(level->pads[1]);
+            OnLevelPadTick(level->pads[2]);
+            OnLevelPadTick(level->pads[3]);
 
             if (g_useEventTick == 0) {
                 TickChampionSceneFrame(g_scene, 0.033333335f);

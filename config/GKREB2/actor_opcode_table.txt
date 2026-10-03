@@ -227,7 +227,7 @@
 212 OpForwardValueToDestField0x10_4
 213 OpSetLevelDataFlagByte
 214 OpGetGrowStateProgressComplete
-215 Nop_8002E668
+215 OpEmpty471
 216 OpPlaySfxAtActorB
 217 OpPlaySfxAtActorA
 218 OpSpawnSfxEmitterActor
@@ -305,7 +305,7 @@
 290 OpForwardFloatTwoValues2
 291 OpForwardTableLookupScaledFloat6
 292 OpForwardTableLookupScaledFloat5
-293 Thunk_8002AD0C
+293 OpApplyCustomizationEntry
 294 OpAppendTimedEventLogEntry
 295 OpSetSharedFloatField0x4
 296 OpSetSharedFloatField0x8
@@ -360,7 +360,7 @@
 345 OpRequestScorecardTransition
 346 OpClearWeightedRollTables
 347 OpAddWeightedRollOutcome
-348 ForwardToNop8007D640
+348 OpEmpty348
 349 OpRollWeightedTable
 350 OpForwardValueToDestField0x10_13
 351 OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter

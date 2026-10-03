@@ -62,7 +62,7 @@ void UpdateModelActor(Scene *scene, Actor *actor) {
         UpdatePosedActor(actor, extra, scene->frameDt);
         break;
     case 11:
-        Nop_80047698(actor, extra, scene->frameDt);
+        UpdateIdleModelActor(actor, extra, scene->frameDt);
         break;
     case 12:
         fn_80010690(actor, extra, scene->frameDt);

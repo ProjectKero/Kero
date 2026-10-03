@@ -267,9 +267,9 @@ static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Real no-op stub, not an unclaimed function.
+ * Model-actor update mode 11 (UpdateModelActor): leaves the actor as it is.
  */
-void Nop_80047698(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 }
 
  /* -4.5 */

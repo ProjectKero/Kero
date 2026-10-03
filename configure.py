@@ -1085,7 +1085,7 @@ config.libs = [
             Object(Matching, "game/FindChildActorByType.c"),
             Object(Matching, "game/TickApproachIntegratorWidget.c"),
             Object(Matching, "game/ReleasePoolNodeTree.c"),
-            Object(Matching, "game/Nop_80069BDC.c"),
+            Object(Matching, "game/ApplyCustomizationEntry.c"),
             Object(NonMatching, "game/ThrowResult.c"),
             Object(Matching, "game/ActorExtraDataGroup.c"),
             Object(Matching, "game/fn_8006DE64.c"),

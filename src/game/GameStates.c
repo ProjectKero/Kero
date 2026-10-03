@@ -57,7 +57,7 @@
 #include "game/WorldHubState.h"
 #include "game/HolePreviewState.h"
 #include "game/UpdateFrontEndState.h"
-#include "game/Nop_80006238.h"
+#include "game/NoStateHandler.h"
 #include "game/ExitGashaponState.h"
 #include "game/ExitFrontEndState.h"
 #include "game/ExitSaveScreenState.h"
@@ -154,7 +154,7 @@ GameStateEntry g_gameStates[23] = {
     {InitSaveSlotSelectState, UpdateSaveSlotSelectState, ExitSaveSlotSelectState}, /* 21 GAME_STATE_SAVE_SLOT_DELETE */
     /* The sentinel row is one no-op at one retail address in all three
      * slots; update's slot takes the frame count, hence its cast. */
-    {Nop_80006238, (GameStateUpdateFunc) Nop_80006238, Nop_80006238}, /* 22 GAME_STATE_COUNT (sentinel) */
+    {NoStateHandler, (GameStateUpdateFunc) NoStateHandler, NoStateHandler}, /* 22 GAME_STATE_COUNT (sentinel) */
 };
 
 /* ---- formerly game/sweep_data/sweep_data_80164714.c (same retail translation unit) ---- */

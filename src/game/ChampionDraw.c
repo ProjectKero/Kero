@@ -86,7 +86,7 @@
 #include "game/WorldHubState.h"
 #include "game/HolePreviewState.h"
 #include "game/UpdateFrontEndState.h"
-#include "game/Nop_80006238.h"
+#include "game/NoStateHandler.h"
 #include "game/ExitGashaponState.h"
 #include "game/ExitFrontEndState.h"
 #include "game/ExitSaveScreenState.h"

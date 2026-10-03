@@ -64,7 +64,7 @@
 #include "game/AimReactionTable.h"
 #include "game/ChampionLevelState.h"
 #include "game/ChampionResultsBanner.h"
-#include "game/Nop_80006238.h"
+#include "game/NoStateHandler.h"
 #include "game/PadTriggerPopup.h"
 #include "game/UpdateChampionResultsBannerSequencer.h"
 #include "game/UpdateSuddenDeathThrowResult.h"
@@ -473,7 +473,7 @@ Color4f lbl_80164860 = {0.0f, 0.0f, 0.0f, 0.0f};
  * The init/update/exit target of g_gameStates' sentinel entry
  * (GAME_STATE_COUNT, see include/game/GameState.h) - all three slots.
  */
-void Nop_80006238(void) {
+void NoStateHandler(void) {
 }
 
 /**
@@ -3912,9 +3912,10 @@ tilt_check : {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * A no-op that takes a pad (UpdateLevelStateStrokePlay passes each player's).
+ * Empty hook UpdateLevelStateStrokePlay calls for each player's pad every
+ * level tick.
  */
-void Nop_8000B678(PadSlot *pad) {
+void OnLevelPadTick(PadSlot *pad) {
 }
 
 /**
@@ -3922,9 +3923,10 @@ void Nop_8000B678(PadSlot *pad) {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * A second pad no-op, like Nop_8000B678.
+ * Empty hook UpdateLevelStateStrokePlay calls for each pad right after
+ * reading it.
  */
-void Nop_8000B67C(PadSlot *pad) {
+void OnLevelPadRead(PadSlot *pad) {
 }
 
 /**

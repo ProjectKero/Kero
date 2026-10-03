@@ -207,7 +207,7 @@
 #include "game/Nop_8002B98C.h"
 #include "game/Nop_8002B990.h"
 #include "game/Nop_8002B994.h"
-#include "game/Nop_8002E668.h"
+#include "game/OpEmpty471.h"
 #include "game/Nop_80135218.h"
 #include "game/Nop_8013521C.h"
 #include "game/OpAddStatePositionOffsetToTarget.h"
@@ -533,10 +533,10 @@
 #include "game/SetResultToSmallRandom.h"
 #include "game/SetResultToUnlockMask.h"
 #include "game/AlsoForwardToSetDebugFlagByte0x4.h"
-#include "game/Thunk_8002AD0C.h"
+#include "game/OpApplyCustomizationEntry.h"
 #include "game/ForwardVoidCallToFn800CD028.h"
 #include "game/ForwardToFn8007D358.h"
-#include "game/ForwardToNop8007D640.h"
+#include "game/OpEmpty348.h"
 #include "game/OpClearWeightedRollTables.h"
 
 
@@ -756,7 +756,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardValueToDestField0x10_4, /* 0x1D4 */
     OpSetLevelDataFlagByte, /* 0x1D5 */
     OpGetGrowStateProgressComplete, /* 0x1D6 */
-    Nop_8002E668, /* 0x1D7 */
+    OpEmpty471, /* 0x1D7 */
     OpPlaySfxAtActorB, /* 0x1D8 */
     OpPlaySfxAtActorA, /* 0x1D9 */
     OpSpawnSfxEmitterActor, /* 0x1DA */
@@ -834,7 +834,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardFloatTwoValues2, /* 0x222 */
     OpForwardTableLookupScaledFloat6, /* 0x223 */
     OpForwardTableLookupScaledFloat5, /* 0x224 */
-    Thunk_8002AD0C, /* 0x225 */
+    OpApplyCustomizationEntry, /* 0x225 */
     OpAppendTimedEventLogEntry, /* 0x226 */
     OpSetSharedFloatField0x4, /* 0x227 */
     OpSetSharedFloatField0x8, /* 0x228 */
@@ -889,7 +889,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpRequestScorecardTransition, /* 0x259 */
     OpClearWeightedRollTables, /* 0x25A */
     OpAddWeightedRollOutcome, /* 0x25B */
-    ForwardToNop8007D640, /* 0x25C */
+    OpEmpty348, /* 0x25C */
     OpRollWeightedTable, /* 0x25D */
     OpForwardValueToDestField0x10_13, /* 0x25E */
     OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter, /* 0x25F */

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/WeightedRollTable.h"
-#include "game/Nop_8007D640.h"
+#include "game/EmptyOp348Body.h"
 #include "game/MTRandom.h"
 
 /**
@@ -32,10 +32,9 @@ s32 RollWeightedTable(s32 table) {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Real no-op stub. Called (with no arguments) by ForwardToNop8007D640
- * (game/ActorEventHandlerCluster_8002D488.c).
+ * Empty; the body of script op 348 (OpEmpty348).
  */
-void Nop_8007D640(void) {
+void EmptyOp348Body(void) {
 }
 
 /**

@@ -34,7 +34,7 @@ typedef void (*GameStateExitFunc)(void);
  * was originally identified from): each entry is 3 function pointers
  * (init/update/exit) for one top-level game state (title, menus, gameplay,
  * etc). Entry 22 (the last) is a sentinel whose init/update/exit all point
- * at the same address (0x80006238, Nop_80006238 - a real no-op stub, not
+ * at the same address (0x80006238, NoStateHandler - a real no-op stub, not
  * an unclaimed function) - not a real state. The per-slot calling
  * convention is uniform (init: void, update: (s32 elapsedTicks), exit:
  * void) - see the three slot typedefs above and src/game/GameStates.c's
