@@ -1272,7 +1272,6 @@ config.libs = [
             Object(NonMatching, "game/AllocChildActorWithShapeRecordBuffer.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x2B0). AllocActor(8, ctx, -1)-based child-actor factory; see file's own doc comment for the confirmed single-argument signature (r4 is a genuine dead trailing arg some callers pass, never read).
             Object(NonMatching, "game/UpdateMotionNode.c"),
             Object(Matching, "game/GameStates_5.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/sweep_data/sweep_data_80167E20.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/InitUvRotateMotion.c"),
             Object(NonMatching, "game/GetScrollSurfaceVelocity.c"),
             Object(NonMatching, "game/ScatterTreeTextureOffsets.c"),

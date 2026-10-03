@@ -578,9 +578,6 @@ game/TickActorCode06.c:
 	.text       start:0x80035650 end:0x80036C98
 	.data       start:0x80167DC8 end:0x80167E20
 
-game/sweep_data/sweep_data_80167E20.c:
-	.data       start:0x80167E20 end:0x80167EC0
-
 game/fn_80036C98.c:
 	.text       start:0x80036C98 end:0x80036DFC
 
@@ -619,6 +616,7 @@ game/DrawParticleLines.c:
 
 game/QuadParticles.c:
 	.text       start:0x80038044 end:0x80039578
+	.data       start:0x80167E20 end:0x80167EC0
 
 game/SetMessageBlendState.c:
 	.text       start:0x80039578 end:0x80039784

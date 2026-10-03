@@ -37,6 +37,25 @@
 #include "game/ParticleTexCoords.h"
 #include "game/SetMessageBlendState.h"
 
+/* Gravity on the particles. */
+Vec g_quadParticleGravity = { 0.0f, -9.8f, 0.0f };
+
+/* Texture coordinates (u, v) of the whole texture and of its 4x2 grid of cells. */
+s16 g_quadParticleFullUvs[4][2] = {
+    { 0x0000, 0x0000 }, { 0x0000, 0x4000 }, { 0x4000, 0x0000 }, { 0x4000, 0x4000 },
+};
+
+s16 g_quadParticleCellUvs[32][2] = {
+    { 0x0000, 0x0000 }, { 0x0000, 0x2000 }, { 0x1000, 0x0000 }, { 0x1000, 0x2000 },
+    { 0x1000, 0x0000 }, { 0x1000, 0x2000 }, { 0x2000, 0x0000 }, { 0x2000, 0x2000 },
+    { 0x2000, 0x0000 }, { 0x2000, 0x2000 }, { 0x3000, 0x0000 }, { 0x3000, 0x2000 },
+    { 0x3000, 0x0000 }, { 0x3000, 0x2000 }, { 0x4000, 0x0000 }, { 0x4000, 0x2000 },
+    { 0x0000, 0x2000 }, { 0x0000, 0x4000 }, { 0x1000, 0x2000 }, { 0x1000, 0x4000 },
+    { 0x1000, 0x2000 }, { 0x1000, 0x4000 }, { 0x2000, 0x2000 }, { 0x2000, 0x4000 },
+    { 0x2000, 0x2000 }, { 0x2000, 0x4000 }, { 0x3000, 0x2000 }, { 0x3000, 0x4000 },
+    { 0x3000, 0x2000 }, { 0x3000, 0x4000 }, { 0x4000, 0x2000 }, { 0x4000, 0x4000 },
+};
+
 /**
  * @note Address: 0x80038044
  * @note Size: 0x4D8
@@ -143,8 +162,6 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
     return 0;
 }
 
-extern u8 lbl_80167E2C[]; /* the first texture-coordinate table, 4 bytes a cell */
-extern u8 lbl_80167E3C[];
 
 
 /**
@@ -184,9 +201,9 @@ void DrawParticleQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
         FlushChannelState();
         if (((QuadParticleTask *) item)->table != 3) {
-            GXSetArray(GX_VA_TEX0, lbl_80167E2C, 4);
+            GXSetArray(GX_VA_TEX0, g_quadParticleFullUvs, 4);
         } else {
-            GXSetArray(GX_VA_TEX0, lbl_80167E3C, 4);
+            GXSetArray(GX_VA_TEX0, g_quadParticleCellUvs, 4);
         }
         p = ((QuadParticleTask *) item)->particles;
         for (i = 0; i < ((QuadParticleTask *) item)->count; i++, p++) {
@@ -443,7 +460,7 @@ s32 StepQuadParticles(void *arg0, f32 dt) {
         pull = p->speed * dt;
         ScaleAddVec(&p->pos, &p->velocity, pull, &p->pos);
         gravityPull = p->gravityScale * dt;
-        ScaleAddVec(&p->velocity, &lbl_80167E20, gravityPull, &p->velocity);
+        ScaleAddVec(&p->velocity, &g_quadParticleGravity, gravityPull, &p->velocity);
         NormalizeVec3(&p->velocity);
         base = task->speed;
         p->speed = (task->speedEnd - (base + p->speedRate)) * CosPoly(lbl_8029D1E8 * (lbl_8029D1AC - p->age / p->lifetime)) + base;
@@ -566,7 +583,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
         FlushChannelState();
         if (((ParticleTask *) item)->vertexArray == 0) {
-            GXSetArray(GX_VA_TEX0, lbl_80167E2C, 4);
+            GXSetArray(GX_VA_TEX0, g_quadParticleFullUvs, 4);
         } else {
             GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + ((ParticleTask *) item)->vertexArray * 8, 4);
         }

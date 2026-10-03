@@ -78,6 +78,6 @@ typedef struct QuadParticleTask {
 } QuadParticleTask;
 
 /* (0, -9.8, 0): the direction a QuadParticle's gravity pulls its direction toward. */
-extern Vec lbl_80167E20;
+extern Vec g_quadParticleGravity;
 
 #endif
