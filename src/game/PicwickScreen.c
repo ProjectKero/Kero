@@ -2174,7 +2174,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
 /**
  * @note Address: 0x8005E73C
  * @note Size: 0x2E8
- * @note Match: 74.85% (fuzzy)
+ * @note Match: 75.94% (fuzzy)
  *
  * Picwick's own FROGS-tab draw half (game state 4's 3-tab FROGS/ITEMS/
  * OPTIONS management screen - see game/PicwickMenuGrid.c's own top
@@ -2285,13 +2285,10 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
         u8 count = saveSlot->frogGrowth[i];
 
         if (count != 0) {
-            f32 rate = state->frogScale[i].current;
-            f32 cxF = 28.0f + state->frogX[i].current;
-            f32 cyF = 24.0f + state->frogY[i].current;
-            s32 cx = (s32) cxF;
-            s32 cy = (s32) cyF;
-            s32 hw = (s32) (28.0f * rate);
-            s32 hh = (s32) (24.0f * rate);
+            s32 cx = (s32) (28.0f + state->frogX[i].current);
+            s32 cy = (s32) (24.0f + state->frogY[i].current);
+            s32 hw = (s32) (28.0f * state->frogScale[i].current);
+            s32 hh = (s32) (24.0f * state->frogScale[i].current);
             s32 rectIdx = i + (count - 1) * 0xF + 3;
 
             DrawColoredQuadAtCorners(&g_picwickFrameRects[rectIdx], 1, backdropColor,
