@@ -2528,7 +2528,7 @@ void ExitPicwickState(void) {
 /**
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
- * @note Match: 79.60% (fuzzy)
+ * @note Match: 82.38% (fuzzy)
  *
  * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
  * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
@@ -2622,10 +2622,8 @@ void InitPicwickState(void) {
     }
 
     /* Table-driven overrides on top of the first 2 records above. */
-    state->cursorX.target = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
-    state->cursorX.current = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
-    state->cursorY.target = (f32) (g_picwickLayout.tabs[1].y + 0x10);
-    state->cursorY.current = (f32) (g_picwickLayout.tabs[1].y + 0x10);
+    state->cursorX.current = state->cursorX.target = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
+    state->cursorY.current = state->cursorY.target = (f32) (g_picwickLayout.tabs[1].y + 0x10);
     {
     f32 override1 = 94.0f;
     f32 override2 = 185.0f;
