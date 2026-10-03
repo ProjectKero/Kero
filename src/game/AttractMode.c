@@ -1566,7 +1566,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             NormalizeVec3(ctx + 0x324);
-            ScaleVec((Vec *) (ctx + 0x330), (Vec *) (ctx + 0x2E8), lbl_8029E9F8 * level->field2F4);
+            ScaleVec(&level->sweep.extraAccel, &level->windDir, lbl_8029E9F8 * level->windSpeed);
 
             level->sweep.gravityScale = *(f32 *) ((u8 *) anim->extraData + 0x18);
             level->sweep.speed = CalcProjectileSpeed(lbl_8029E9D8 * rec->field24, level->sweep.angle, level->sweep.gravityScale);
@@ -1969,8 +1969,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         {
             s32 intPart;
-            f32 shadow = g_scene->elapsedTime * level->field2F4;
-            level->field860C = -SplitFloatToInt(&intPart, shadow);
+            f32 shadow = g_scene->elapsedTime * level->windSpeed;
+            level->windPhase = -SplitFloatToInt(&intPart, shadow);
         }
 
         {

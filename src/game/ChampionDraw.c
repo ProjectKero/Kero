@@ -1718,10 +1718,10 @@ void DrawChampionOverlay(LevelData *level) {
         DrawShiftedRect(&g_hudRects[10], ATLAS_U(number * 16));
         DrawFloatUvRectQuad(&g_hudRects[15], 1.0f);
 
-        if (level->field2F4 < 0.1f) {
+        if (level->windSpeed < 0.1f) {
             number = 0;
         } else {
-            number = (s32) level->field2F4 * 2;
+            number = (s32) level->windSpeed * 2;
             if (number == 0) {
                 number = 1;
             }

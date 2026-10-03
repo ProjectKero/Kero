@@ -2073,7 +2073,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->aimDir.y = 0.0f;
             level->aimDir.z = anim->rot[2].z;
             NormalizeVec3(ctx + 0x324);
-            ScaleVec((Vec *) (ctx + 0x330), (Vec *) (ctx + 0x2E8), 0.5f * level->field2F4);
+            ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
 
             level->sweep.gravityScale = *(f32 *) ((u8 *) anim->extraData + 0x18);
             level->sweep.angle = -0.7853982f;
@@ -2427,8 +2427,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         {
             s32 intPart;
-            f32 shadow = g_scene->elapsedTime * level->field2F4;
-            level->field860C = -SplitFloatToInt(&intPart, shadow);
+            f32 shadow = g_scene->elapsedTime * level->windSpeed;
+            level->windPhase = -SplitFloatToInt(&intPart, shadow);
         }
     }
 

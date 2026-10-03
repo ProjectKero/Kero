@@ -1203,8 +1203,8 @@ typedef struct LevelData {
     u8 aimZone;                 /* 0x2CF: which one aimTarget starts at */
     Vec startPos;               /* 0x2D0: that start zone's position */
     Vec aimTarget;              /* 0x2DC: where the aim looks; the player is turned to face it */
-    u8 pad2E8[0x2F4 - 0x2E8];
-    f32 field2F4;               /* 0x2F4 */
+    Vec windDir;                /* 0x2E8: a random flat direction (FinishChampionLevelLoad) */
+    f32 windSpeed;              /* 0x2F4: 0 to 2.5, none in Champion mode; pushes the shot (sweep.extraAccel) and shows on the HUD */
     u8 pad2F8[0x300 - 0x2F8];
     union {
         MotionSweep sweep;      /* 0x300: the throw's arc (retail copies all 0x160 bytes) */
@@ -1264,7 +1264,7 @@ typedef struct LevelData {
     f32 field8600;              /* 0x8600 */
     f32 field8604;              /* 0x8604 */
     f32 field8608;              /* 0x8608 */
-    f32 field860C;              /* 0x860C */
+    f32 windPhase;              /* 0x860C: the fractional part of elapsedTime * windSpeed, animating the wind display */
     f32 field8610;              /* 0x8610 */
     f32 field8614;              /* 0x8614 */
     u8 field8618;               /* 0x8618 */

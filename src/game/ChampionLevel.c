@@ -1574,7 +1574,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
     AlignedMtx44 mtx;
 
     Mtx44Identity(mtx.m);
-    mtx.m[2][0] = g_levelData->field860C;
+    mtx.m[2][0] = g_levelData->windPhase;
     SetChannelMtx(6, mtx.m);
 
     g_renderState.unk6EB = g_renderState.unk6EB | 1;
@@ -4196,7 +4196,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 90.16% (fuzzy)
+ * @note Match: 91.91% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -4248,7 +4248,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  */
 s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
     u16 sp1C;
-    f32 sp10[4];
+    Vec aimDelta;
     f32 sp8, spC;
     s32 var_r4, var_r5, var_r6, var_r22, var_r28;
     u8 var_r5_2;
@@ -4452,13 +4452,13 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                  * value is actually passed as a call argument - this
                  * store is a genuine side effect the caller relies on
                  * elsewhere, not dead code. */
-                ScaleVec((Vec *) ((u8 *) arg0 + 0x330), (Vec *) ((u8 *) arg0 + 0x2E8), 0.5f * arg0->field2F4);
+                ScaleVec(&arg0->sweep.extraAccel, &arg0->windDir, 0.5f * arg0->windSpeed);
                 {
                     void *newActor = ActivateSceneView(scene, 0);
                     M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
                     fn_800BDA6C(newActor);
                     SetupVec3AddPairedSingle(newActor, rec2->frog, 0.0f, 1.0f, 0.0f);
-                    OrbitSceneViewCamera(newActor, (Vec *) ((u8 *) arg0 + 0x324), TRUE);
+                    OrbitSceneViewCamera(newActor, &arg0->aimDir, TRUE);
 
                     {
                         void *animLink = anim->extraData;
@@ -4479,15 +4479,8 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         arg0->sweep.sideAccel = (f32) 0.0f;
                         arg0->sweep.unk14 = (f32) rec2->preset.params[3];
 
-                        /* Real delta-vector subtraction feeding
-                         * ComputeXZDistance (game/ComputeDistanceHelpers.c) -
-                         * hand-transcribed paired-single subtract (m2c
-                         * cannot decode ps_sub). */
-                        sp10[0] = arg0->aimFrom.x - arg0->aimTarget.x;
-                        sp10[1] = arg0->aimFrom.y - arg0->aimTarget.y;
-                        sp10[2] = arg0->aimFrom.z - arg0->aimTarget.z;
-                        sp10[3] = arg0->aimDir.x - M2C_FIELD(arg0, f32 *, 0x2E8);
-                        dist = ComputeXZDistance(sp10);
+                        SubVecXZ(&aimDelta, &arg0->aimFrom, &arg0->aimTarget);
+                        dist = ComputeXZDistance(&aimDelta.x);
 
                         if (dist < 2.0f) {
                             arg0->flags |= 1;
@@ -4517,10 +4510,10 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                                             arg0->sweep.speed = arg0->sweep.maxSpeed;
                                         } else {
                                             if (arg0->sweep.angle < -1.4835298f) {
-                                                if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
+                                                if (arg0->sweep.path == NULL) {
                                                     arg0->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                                 }
-                                                if ((FindProjectileGroundHits((MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x354, &sp1C) > 0) && ((s32) sp1C < (s16) arg0->sweep.apexStep)) {
+                                                if ((FindProjectileGroundHits(&arg0->sweep, &arg0->sweep.landing, &sp1C) > 0) && ((s32) sp1C < (s16) arg0->sweep.apexStep)) {
                                                     var_r22 = 0;
                                                     arg0->sweep.angle = (f32) (arg0->sweep.angle - 0.17453294f);
                                                 }
@@ -4539,18 +4532,18 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                             break;
                         }
 
-                        if ((u32) M2C_FIELD(arg0, u32 *, 0x378) != 0U) {
+                        if (arg0->sweep.path != NULL) {
                             /* real 1-arg call - was called as FreeIndexedElementArray()
                              * with zero args, silently working only because the
                              * field just tested above was still register-resident
                              * (see kero_header_consolidation extern-cleanup sweep). */
-                            FreeIndexedElementArray((void *) M2C_FIELD(arg0, u32 *, 0x378));
-                            M2C_FIELD(arg0, u32 *, 0x378) = 0U;
+                            FreeIndexedElementArray(arg0->sweep.path);
+                            arg0->sweep.path = NULL;
                         }
                         arg0->aimPoint.x = (f32) arg0->aimTarget.x;
                         arg0->aimPoint.y = (f32) (arg0->aimTarget.y - 1.0f);
                         arg0->aimPoint.z = (f32) arg0->aimTarget.z;
-                        M2C_FIELD(arg0, s32 *, 0x294) = 0;
+                        arg0->player = NULL;
                         arg0->field85F2 = 0;
                         StepSceneViewFrames(newActor, 0x3C, (u8 *) arg0 + 0x10000, arg0->aimTarget.y);
                         arg0->phaseFrames = (u8) (arg0->phaseFrames + 1);
@@ -4793,8 +4786,8 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                     {
                         s32 intPart;
-                        f32 shadow = g_scene->elapsedTime * level->field2F4;
-                        level->field860C = -SplitFloatToInt(&intPart, shadow);
+                        f32 shadow = g_scene->elapsedTime * level->windSpeed;
+                        level->windPhase = -SplitFloatToInt(&intPart, shadow);
                     }
 
                     flags = 0;
@@ -5234,13 +5227,13 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->finishedCount = 0;
     level->activePlayer = 0;
     RotYToMtx44(rotation, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
-    *(f32 *) (ctx + 0x2E8) = rotation[2][0];
-    *(f32 *) (ctx + 0x2EC) = rotation[2][1];
-    *(f32 *) (ctx + 0x2F0) = rotation[2][2];
+    level->windDir.x = rotation[2][0];
+    level->windDir.y = rotation[2][1];
+    level->windDir.z = rotation[2][2];
     if ((g_levelTransitionParams.flags & 1) || ctx[0x85F1] == 1) {
-        level->field2F4 = 0.0f;
+        level->windSpeed = 0.0f;
     } else {
-        level->field2F4 = 2.5f * MTRandomFloat();
+        level->windSpeed = 2.5f * MTRandomFloat();
     }
 
     slot = g_actorTable[7];
