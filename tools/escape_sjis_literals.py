@@ -34,7 +34,7 @@ import sys
 BODY = r'"((?:[^"\\\n]|\\.)*)"'
 LIT = re.compile(BODY)
 PIECE = r'"(?:[^"\\\n]|\\.)*"'
-RUN = re.compile(PIECE + r'(?:[ \t]*\r?\n[ \t]*' + PIECE + r')*')
+RUN = re.compile(PIECE + r'(?:[ \t]*(?:\r?\n[ \t]*)?' + PIECE + r')*')
 SEP = re.compile(r'"([ \t]*\r?\n[ \t]*)"')
 HI_OCTAL = re.compile(r'\\(2[0-7][0-7]|3[0-7][0-7])')
 SIMPLE = {'n': 10, 't': 9, 'r': 13, '\\': 92, '"': 34, "'": 39, '?': 63, 'a': 7, 'b': 8, 'f': 12, 'v': 11}
@@ -177,7 +177,7 @@ def main():
                 check_bytes = bytes(b for x in LIT.findall(out) for b, _ in tokens(x))
                 assert check_bytes == data, (f, run)
             # the text, as UTF-8 held in this latin-1 view of the file
-            text = data.split(b'\0')[0].decode('cp932').replace('\n', ' ').replace('*/', '* /').strip()
+            text = data.split(b'\0')[0].decode('cp932').replace('\r', ' ').replace('\n', ' ').replace('*/', '* /').strip()
             text_l1 = text.encode('utf-8').decode('latin-1')
             line_start = s.rfind('\n', 0, s.rfind('\n', 0, m.start()) - 1)
             line_end = s.find('\n', m.end())
