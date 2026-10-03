@@ -18,7 +18,6 @@
 
 /* Real global (.sbss, 1 byte) - countdown timer (ticks) for the fade-out
  * before ReleaseSoundChannel actually runs. */
-extern u8 g_ambientSoundFadeTimer[1];
 
 /**
  * @note Address: 0x800CBA54
@@ -47,13 +46,13 @@ void UpdateAmbientSoundChannel(void) {
     case 1:
         if (state->activeChannelPlus1 != state->requestedChannelPlus1) {
             SetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 1000);
-            g_ambientSoundFadeTimer[0] = 0x1E;
+            g_ambientSoundFadeTimer = 0x1E;
             state->phase = 2;
         }
         break;
     case 2:
-        if (g_ambientSoundFadeTimer[0] != 0) {
-            g_ambientSoundFadeTimer[0] -= 1;
+        if (g_ambientSoundFadeTimer != 0) {
+            g_ambientSoundFadeTimer -= 1;
             break;
         }
         ReleaseSoundChannel(state->activeChannelPlus1 - 1);

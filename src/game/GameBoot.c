@@ -294,8 +294,6 @@ void RunBootSequence(void) {
     Z_Free(cardState);
 }
 
-extern s8 lbl_8029C07C; /* purpose unconfirmed - adjacent .sbss field to g_resetComboHoldCounter/g_frameTimeNeedsReset, zeroed alongside them at boot here, but never read or written anywhere else in decompiled code found so far */
-extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment; same situation */
 
 /**
  * @note Address: 0x80005DFC

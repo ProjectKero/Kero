@@ -2,6 +2,11 @@
 #define _GAME_GAMEBOOT
 
 #include <dolphin/types.h>
+
+/* Two .sbss bytes beside g_frameTimeNeedsReset that boot zeroes; nothing else
+ * is known to read or write them. */
+extern u8 lbl_8029C07C;
+extern u8 lbl_8029C07D;
 #include "game/LanguageMenu.h"
 #include "game/CardFileRecordScan.h"
 
