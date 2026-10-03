@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 
-void DrawChampionAimRibbon(void *ctx, s32 flag);
+struct MotionSweep;
+void DrawChampionAimRibbon(struct MotionSweep *sweep, s32 flag);
 
 #endif

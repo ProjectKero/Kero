@@ -2067,9 +2067,9 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 packed = -1;
             }
 
-            DrawChampionTrailMarkerDecal(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, kOne);
+            DrawChampionTrailMarkerDecal(trail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, kOne);
         }
-        DrawChampionAimRibbon(ctx + 0x300, (level->flags >> 1) & 1);
+        DrawChampionAimRibbon(&level->sweep, (level->flags >> 1) & 1);
     }
 
     DrawCameraTargetBillboard(ctx, g_scene);

@@ -159,15 +159,14 @@
  * on a first pass (same class of residual as game/DrawOffsetQuad.c's own
  * documented siblings).
  */
-void DrawChampionAimRibbon(void *ctx, s32 flag) {
-    u8 *widget = (u8 *) ctx;
-    u8 *rec = *(u8 **) (widget + 0x78);
+void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
+    IndexedElementArray *rec = sweep->path;
 
     if (rec != NULL) {
-        s32 count = *(s32 *) (rec + 8);
+        s32 count = rec->count;
 
         if (count > 0) {
-            Vec *points = *(Vec **) (rec + 0x14);
+            Vec *points = (Vec *) rec->data;
             Vec *cur = &points[count - 1];
             Mtx44 mtx;
             AlignedVec4 params; /* real 2nd arg to HsvToRgb - only params.v[0] varies per vertex */
@@ -211,7 +210,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
 
             fadeStep = 0.25f / (f32) count; /* real single fdivs, computed once after the setup calls */
             fadeFrac = 0.25f;
-            params.v[0] = *(f32 *) (widget + 0x84);
+            params.v[0] = sweep->ribbonHue;
             params.v[1] = 1.0f; /* 1.0f */
             params.v[2] = 1.0f; /* 1.0f */
             params.v[3] = 0.0f; /* 0.0f */

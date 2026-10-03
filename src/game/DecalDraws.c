@@ -101,7 +101,7 @@ void DrawOctreeDecal(OctreeDecal *decal) {
 /**
  * @note Address: 0x8004E574
  * @note Size: 0x51C
- * @note Match: 55.62% (fuzzy)
+ * @note Match: 54.25% (fuzzy)
  *
  * Champion mode's per-frame "trail marker" decal draw helper - the OTHER
  * paired-single GX callee of game/LevelStateUpdate.c's own UpdateLevelState
@@ -148,7 +148,7 @@ void DrawOctreeDecal(OctreeDecal *decal) {
  * as DrawChampionAimRibbon.c) the register/stack-slot allocation around the many
  * spill/reload round-trips is not expected to land exact on a first pass.
  */
-void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 packed, f32 scale) {
+void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, Vec *c, s32 packed, f32 scale) {
     AlignedVec4 rightVec; /* Gram-Schmidt "right" axis, normalized in place below */
     f32 upVec[4]; /* cross(c, rightVec.v) */
     f32 billboard[24]; /* {-right,-up,right,up,-c,c}, each padded to 4 floats (4th = scale-dot(axis,b)) */
@@ -308,9 +308,9 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
 
     SetGqr6AndCullOctree(g_scene->field0x1C, 6, (Plane *) billboard, widget);
 
-    count = *(s32 *) ((u8 *) widget + 8);
+    count = widget->count;
     if (count > 0) {
-        u8 *list = *(u8 **) ((u8 *) widget + 0x14);
+        u8 *list = widget->data;
         Mtx44 mtx;
         s32 texCacheIndex;
         f32 uvScale; /* 0.5f / scale, persistent for the whole vertex walk below */

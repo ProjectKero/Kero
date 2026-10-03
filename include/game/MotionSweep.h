@@ -33,7 +33,9 @@ typedef struct MotionSweep {
     u16 pathCount;             /* +0x80: points in `path` */
     u8 landed : 1;             /* +0x82: the arc reached the ground */
     u8 pad82 : 7;
-    u8 pad83[0x8C - 0x83];
+    u8 pad83;
+    f32 ribbonHue;             /* +0x84: the aim ribbon's starting hue (DrawChampionAimRibbon) */
+    u8 pad88[0x8C - 0x88];
     f32 sideAccel;             /* +0x8C: sideways acceleration (perpendicular to the heading) */
     Actor *touchedNodes; /* +0x90: the nodes the path was found to touch, linked through resultNext */
     s32 contactCount;          /* +0x94 */
