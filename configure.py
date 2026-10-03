@@ -713,7 +713,6 @@ config.libs = [
             Object(NonMatching, "game/Message.c"),  # its .sdata2 constants belong to a pool this split doesn't own
             Object(Matching, "game/InitTextStringData.c"),
             Object(NonMatching, "game/InitTextRenderState.c"),  # its .sdata2 pool is shared with the subtitle strings in sweep_data
-            Object(Matching, "game/UpdateActorEventRecordsLowTable.c"),
             Object(NonMatching, "game/UpdateActorEventRecords.c"),  # was fn_80134E70. THE real dispatcher for both g_actorEventOpcodeTable tables - the function include/game/ActorEventRecord.h's whole mechanism writeup was reverse-engineered from. raw_bytes_match 9/130 (down from 109/138) - real logic 100% confirmed, honest register-rotation tie-break in one branch, see file's own comment for the full fix history.
             Object(Matching, "game/ResolveRelOffsetEntry.c"),
             Object(NonMatching, "game/ResetActorEventRecords.c"),
