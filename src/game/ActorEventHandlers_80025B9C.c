@@ -47,7 +47,6 @@
 #include "game/MTRandomFloat.h"
 #include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/ArcSinPoly.h"
 #include "game/AlignedVec4.h"
 #include "game/PointAimAt.h"
@@ -253,11 +252,6 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 
-extern const f32 kActorEventFloatZero; /* 0.0f */
-extern const f32 lbl_8029CF9C; /* 1e-7f */
-extern const f32 lbl_8029CFA0; /* -30 degrees in radians */
-extern const f32 lbl_8029CFA4; /* 30 degrees in radians */
-extern const f32 lbl_8029CFA8; /* 0.5f */
 
 /**
  * @note Address: 0x80025B9C
@@ -301,9 +295,9 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
     {
         Vec dir = obj1->rot[2];
 
-        dir.y = kActorEventFloatZero;
+        dir.y = 0.0f;
 
-        if (NormalizeVec3(&dir) > lbl_8029CF9C) {
+        if (NormalizeVec3(&dir) > 1e-07f) {
             SceneView *newActor;
             f32 randAngle;
             AlignedMtx44 mtx;
@@ -313,16 +307,16 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
             newActor = ActivateSceneView(pool, 2);
             g_levelData->flags |= 0x400;
 
-            randAngle = (MTRandomSmall() & 1) ? lbl_8029CFA0 : lbl_8029CFA4;
+            randAngle = (MTRandomSmall() & 1) ? -0.5235988f : 0.5235988f;
 
             RotYToMtx44(mtx.m, randAngle);
             RotatePoint(&dir.x, &dir.x, mtx.m);
 
             diff = obj1->pos.y - obj2->pos.y;
-            ScaleAddVec(&newActor->camera.eye, &dir, lbl_8029CFA8, &obj1->pos);
+            ScaleAddVec(&newActor->camera.eye, &dir, 0.5f, &obj1->pos);
             newActor->camera.eye.y += diff;
 
-            SetupVec3AddPairedSingle(newActor, obj2, kActorEventFloatZero, kActorEventFloatZero, kActorEventFloatZero);
+            SetupVec3AddPairedSingle(newActor, obj2, 0.0f, 0.0f, 0.0f);
 
             newActor->status = 0;
             SetSceneCameraLookAt(&newActor->camera, &newActor->camera.eye, &newActor->lookTarget, &g_unitAxes[1]);
@@ -580,7 +574,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         ComputeNormalizedXZDelta(&delta1, &sweep->origin, &sweep->landing);
         ComputeNormalizedXZDelta(&delta2, &sweep->origin, &sweep->aimPoint);
         dot = DotVec(&delta1, &delta2);
-        if (dot < lbl_8029CFB4) {
+        if (dot < 1.0f) {
             Vec cross;
 
             CrossVec(&delta1, &delta2, &cross);
@@ -756,7 +750,7 @@ void OpForwardVec3FromLevelData(ActorEventRecord *record, void *stack) {
     Vec vec;
 
     vec.x = g_levelData->aimTarget.x;
-    vec.y = g_levelData->aimTarget.y - lbl_8029CFB4;
+    vec.y = g_levelData->aimTarget.y - 1.0f;
     vec.z = g_levelData->aimTarget.z;
     PointAimAt(&vec);
 }
@@ -3687,7 +3681,7 @@ void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
  * before the `g_unitAxes` far-address materialization; MWCC schedules
  * ours the other way regardless of source statement order tried (both
  * orderings of the local decls produced the identical output, as does
- * hoisting the `lbl_8029CFAC * x` multiply into its own statement
+ * hoisting the `3.1415927f * x` multiply into its own statement
  * ahead of everything else, even before `args` itself is declared) -
  * genuinely not reachable from statement order; likely MWCC's own
  * latency-driven scheduler always issuing the multi-instruction
@@ -4489,7 +4483,7 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, void *s
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `inner = ((void*)stack[-2])->unk74`. Calls
  * `SwitchAnimChannel(stack[-2], stack[-1])`, then sets `inner->unkc0` to -1,
- * `inner->unkc4` to `lbl_8029CFB4`, and sets bit 0x40000000 of
+ * `inner->unkc4` to 1.0f, and sets bit 0x40000000 of
  * `inner->unk0`.
  */
 void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack) {
@@ -4500,7 +4494,7 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack)
 
     {
         s32 negone = -1;
-        f32 c = lbl_8029CFB4;
+        f32 c = 1.0f;
 
         *(s32 *) ((u8 *) inner + 0xc0) = negone;
         *(f32 *) ((u8 *) inner + 0xc4) = c;
@@ -4526,7 +4520,7 @@ void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stac
 
     {
         s32 negone = -1;
-        f32 c = lbl_8029CFB4;
+        f32 c = 1.0f;
 
         *(s32 *) ((u8 *) inner + 0xc0) = negone;
         *(f32 *) ((u8 *) inner + 0xc4) = c;
@@ -5419,11 +5413,3 @@ void OpIncrementCounterByte0x141(ActorEventRecord *record, void *stack) {
 void OpResetCounterByte0x141(ActorEventRecord *record, void *stack) {
     g_scriptCounter = 0;
 }
-
-/* This unit owns the pool 0x8029CF98-0x8029CFD8; its constants are defined after their users, which load them as retail does. */
-const f32 kActorEventFloatZero = 0.0f;
-const f32 lbl_8029CF9C = 1e-07f;
-const f32 lbl_8029CFA0 = -0.5235988f;
-const f32 lbl_8029CFA4 = 0.5235988f;
-const f32 lbl_8029CFA8 = 0.5f;
-const f32 lbl_8029CFB4 = 1.0f;
