@@ -1139,7 +1139,7 @@ config.libs = [
             Object(Matching, "game/SetSharedFloatField0x8.c"),
             Object(NonMatching, "game/SceneViewModes.c"),
             Object(NonMatching, "game/CharacterSelect.c"),
-            Object(NonMatching, "game/SortLevelTransitionPlayers.c"),  # 14/31 real word diffs, add-then-displacement vs offset-then-indexed register-tiebreak - see file's own doc comment for what was tried.
+            Object(Matching, "game/SortLevelTransitionPlayers.c"),
             Object(NonMatching, "game/CompareLevelTransitionParamRecords.c"),
             Object(NonMatching, "game/ActorCode36.c"),
             Object(Matching, "game/UpdateFollowMotion.c"),

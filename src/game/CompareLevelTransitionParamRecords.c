@@ -13,7 +13,7 @@
  * (_compare_function) CompareLevelTransitionParamRecords)`) - a plain
  * signed-32-bit subtraction of both 0x24-byte records' own `+0xC` field.
  */
-s32 CompareLevelTransitionParamRecords(const void *elem1, const void *elem2) {
+int CompareLevelTransitionParamRecords(const void *elem1, const void *elem2) {
     return *(s32 *) ((u8 *) elem1 + 0xC) - *(s32 *) ((u8 *) elem2 + 0xC);
 }
 

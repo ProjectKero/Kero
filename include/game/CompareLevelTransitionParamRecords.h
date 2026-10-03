@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 CompareLevelTransitionParamRecords(const void *elem1, const void *elem2);
+int CompareLevelTransitionParamRecords(const void *elem1, const void *elem2);
 
 #endif
