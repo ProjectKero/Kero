@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <dolphin/gx/GXStruct.h>
 
 /* ShapeRecord.flags */
 #define SHAPE_RECORD_DISABLED 0x1 /* left out of a model's bounds and vertex buffer */
@@ -41,6 +42,14 @@ typedef struct ShapeSkinVertex {
     S16Vec normal; /* 0x0C: 14 fraction bits */
     u16 pad12;
 } ShapeSkinVertex; /* size 0x14 */
+
+/* One vertex of a primitive with SHAPE_PRIMITIVE_HAS_COLOR. */
+typedef struct ShapeColorVertex {
+    Vec pos;       /* 0x00 */
+    S16Vec normal; /* 0x0C: 14 fraction bits */
+    u16 pad12;
+    GXColor color; /* 0x14 */
+} ShapeColorVertex; /* size 0x18 */
 
 /* One variable-size primitive of a shape: a bounding box, the texture it is
  * drawn with, and its vertices. `size` is its whole byte size, so the next

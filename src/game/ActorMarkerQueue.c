@@ -6,13 +6,9 @@
 #include "game/Mtx44Identity.h"
 #include "game/DrawEngineFlush.h"
 #include "game/OctreeCollision.h"
-
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/OctreeNode.h"
+#include "game/AlignedMtx44.h"
+#include "game/fabsf.h"
 #include "game/PsVec.h"
 #include "game/ActorMarkerQueue.h"
 #include "game/GetTextureCacheSlot.h"
@@ -23,378 +19,138 @@
 #include "game/macros.h"
 
 
+/* Sends one clipped vertex: position, normal, and as its texture coordinate
+ * the offset from `center` along `side` and `across`, mapped from
+ * [-scale, scale] to [1, 0] (`step` is 0.5 / scale). */
+static inline void SendMarkerVertex(ClipVertex *v, Vec *center, Vec *side, Vec *across, f32 step) {
+    Vec rel;
+    f32 s;
+    f32 t;
 
-
-extern const f32 lbl_8029ED18;
-
-
-extern const f32 lbl_8029ED1C;
-
-
-extern const f32 lbl_8029ED20;
-
-/* Real signature unconfirmed beyond arg count/types (derived from this
- * function's own call site: 4 live registers - r3/r4/r5/r6 - none
- * reloaded between setup and the `bl`). SetGqr6AndCullOctree itself is a tiny,
- * already-independently-decompiled-elsewhere GQR6-setup-then-forward
- * wrapper that touches only r3/LR (see this file's own top comment) -
- * it transparently forwards every argument to still-undecompiled
- * CullOctreeMeshFaces, so the REAL argument count/types belong to that
- * function, not this one. Presumed to tessellate the 5 corner
- * records into `vertexBuf`'s own vertex-record list (it's the only
- * thing that could plausibly explain `vertexBuf->unk8`/`unk14` being
- * populated immediately after this call with no other write in
- * between). */
+    GXPosition3f32(v->pos.x, v->pos.y, v->pos.z);
+    GXNormal3s16(v->normal.x, v->normal.y, v->normal.z);
+    SubVec(&rel, &v->pos, center);
+    t = DotVec(&rel, across);
+    s = DotVec(&rel, side);
+    GXTexCoord2f32(step * -s + 0.5f, step * -t + 0.5f);
+}
 
 /**
  * @note Address: 0x800ADB64
  * @note Size: 0x460
- * @note Match: 100% (fuzzy)
+ * @note Match: 99.59% (fuzzy)
  *
- * No-ops if g_scene->0x1c is NULL. Otherwise:
+ * Draws `node`'s ground marker: the octree mesh faces within `scale` of
+ * the node, clipped and textured as a decal. Does nothing without a scene
+ * octree (g_scene->field0x1C).
  *
- * 1. Picks 2 unit-length 3D direction vectors A/B (both sharing a common
- *    Y component, `lbl_8029ED18`) from `node`'s own float fields:
- *      A = normalize(|node->0x54| >= |node->0x60|
- *                     ? (node->0x5c, ED18, node->0x64)
- *                     : (node->0x50, ED18, node->0x58))
- *      B = normalize(node->0x44, ED18, node->0x4c)
- * 2. Builds a local list of 5 four-float "corner" records from A/B and
- *    `node`'s own +0x38 (right.x/right.y) / +0x40 (up) fields, using
- *    `scale` (this function's own 3rd argument) as a radius.
- * 3. Resets `vertexBuf`'s own +8 (count) to 0, then hands the 5 corner
- *    records to SetGqr6AndCullOctree (see that extern's own comment - real
- *    argument count/types belong to still-undecompiled CullOctreeMeshFaces,
- *    which this transparently forwards to) along with `g_scene
- *    ->0x1c` and `vertexBuf` itself; tessellates the corners into
- *    concrete draw commands appended to `vertexBuf`'s own +0x14 list and
- *    `vertexBuf`'s own +8 count (in WORDS, not shape count).
- * 4. If that produced any words, sets up a default channel matrix/TEV
- *    state (Mtx44Identity + SetChannelMtx(0, ...), then 3 TEV stage-7
- *    params + FlushChannelState) and drains `vertexBuf`'s own +0x14
- *    list: each entry is a kind word (3=triangle, 4=quad) followed by
- *    that many 0x14-byte vertex records (3 f32 position + 3 raw s16
- *    attributes), streamed straight to the GX FIFO via
- *    GXBegin(GX_TRIANGLES/GX_QUADS, GX_VTXFMT7, ...). Per vertex, 2 more
- *    f32 values are computed and appended after the position/attribute
- *    writes - a radial fade/gradient value along each of the 2 basis
- *    directions:
- *      rel = (record.x - right.x, record.y - right.y, record.z - up)
- *      out_A = lbl_8029ED20 - step * DOT(rel, A)
- *      out_B = lbl_8029ED20 - step * DOT(rel, B)
- *    where `step = lbl_8029ED20 / scale`, computed once before the
- *    drain loop.
+ * The decal's two horizontal axes are `node`'s rot[0] and whichever of
+ * rot[1]/rot[2] is closer to horizontal, flattened and normalized. The
+ * five clip planes keep what lies within `scale` of the node along both
+ * axes and no more than `scale` above it; SetGqr6AndCullOctree appends the faces inside them
+ * to `faces` as a vertex count (3 or 4) followed by that many
+ * ClipVertex records. Those are streamed to GX in vertex format 7
+ * (f32 position, s16 normal, f32 texture coordinates) under an identity
+ * channel matrix.
+ *
+ * `planes` has room for six: retail's frame is 0x10 bytes larger than five
+ * planes need, and the sixth slot is never written. NonMatching: `node`
+ * and the face index `i` swap callee-saved registers (r30/r31); everything
+ * else matches.
  */
-ASM void DrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale)
-{
-#ifdef __MWERKS__ // clang-format off
-    nofralloc
+void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale) {
+    Vec side;
+    Vec across;
+    AlignedMtx44 mtx;
+    Plane planes[6];
+    s32 i;
+    s32 *cursor;
+    s32 count;
+    s32 kind;
+    s32 j;
+    f32 step;
 
-    clrlwi   r11, r1, 28
-    mr       r12, r1
-    subfic   r11, r11, -0x120
-    stwux    r1, r1, r11
-    mflr     r0
-    stw      r0, 0x4(r12)
-    stfd     f31, -0x10(r12)
-    psq_st   f31, -0x8(r12), 0, 0
-    stfd     f30, -0x20(r12)
-    psq_st   f30, -0x18(r12), 0, 0
-    stmw     r27, -0x34(r12)
-    lwz      r5, g_scene(r0)
-    fmr      f31, f1
-    mr       r27, r3
-    mr       r30, r4
-    lwz      r0, 0x1c(r5)
-    cmplwi   r0, 0x0
-    beq      done
+    if (g_scene->field0x1C == NULL) {
+        return;
+    }
 
-    lfs      f0, 0x54(r30)
-    lfs      f1, 0x60(r30)
-    ps_abs   f0, f0
-    ps_abs   f1, f1
-    fcmpo    cr0, f0, f1
-    cror     2, 1, 2
-    bne      pick_b_branch
+    if (fabsf(node->rot[1].y) >= fabsf(node->rot[2].y)) {
+        side.x = node->rot[2].x;
+        side.y = 0.0f;
+        side.z = node->rot[2].z;
+        across.x = node->rot[0].x;
+        across.y = 0.0f;
+        across.z = node->rot[0].z;
+    } else {
+        side.x = node->rot[1].x;
+        side.y = 0.0f;
+        side.z = node->rot[1].z;
+        across.x = node->rot[0].x;
+        across.y = 0.0f;
+        across.z = node->rot[0].z;
+    }
+    NormalizeVec3(&side);
+    NormalizeVec3(&across);
 
-    lfs      f0, 0x5c(r30)
-    lfs      f1, lbl_8029ED18(r0)
-    stfs     f0, 0x34(r1)
-    stfs     f1, 0x38(r1)
-    lfs      f0, 0x64(r30)
-    stfs     f0, 0x3c(r1)
-    lfs      f0, 0x44(r30)
-    stfs     f0, 0x28(r1)
-    stfs     f1, 0x2c(r1)
-    lfs      f0, 0x4c(r30)
-    stfs     f0, 0x30(r1)
-    b        after_ab
+    planes[0].normal.x = -side.x;
+    planes[0].normal.y = -side.y;
+    planes[0].normal.z = -side.z;
+    planes[1].normal.x = -across.x;
+    planes[1].normal.y = -across.y;
+    planes[1].normal.z = -across.z;
+    planes[2].normal.x = side.x;
+    planes[2].normal.y = side.y;
+    planes[2].normal.z = side.z;
+    planes[3].normal.x = across.x;
+    planes[3].normal.y = across.y;
+    planes[3].normal.z = across.z;
+    planes[4].normal.x = 0.0f;
+    planes[4].normal.y = -1.0f;
+    planes[4].normal.z = 0.0f;
+    planes[0].d = scale - DotVec(&planes[0].normal, &node->pos);
+    planes[1].d = scale - DotVec(&planes[1].normal, &node->pos);
+    planes[2].d = scale - DotVec(&planes[2].normal, &node->pos);
+    planes[3].d = scale - DotVec(&planes[3].normal, &node->pos);
+    planes[4].d = scale - DotVec(&planes[4].normal, &node->pos);
 
-pick_b_branch:
-    lfs      f0, 0x50(r30)
-    lfs      f1, lbl_8029ED18(r0)
-    stfs     f0, 0x34(r1)
-    stfs     f1, 0x38(r1)
-    lfs      f0, 0x58(r30)
-    stfs     f0, 0x3c(r1)
-    lfs      f0, 0x44(r30)
-    stfs     f0, 0x28(r1)
-    stfs     f1, 0x2c(r1)
-    lfs      f0, 0x4c(r30)
-    stfs     f0, 0x30(r1)
+    faces->count = 0;
+    SetGqr6AndCullOctree(g_scene->field0x1C, 5, planes, faces);
+    count = faces->count;
+    if (count <= 0) {
+        return;
+    }
 
-after_ab:
-    addi     r3, r1, 0x34
-    bl       NormalizeVec3
-    addi     r3, r1, 0x28
-    bl       NormalizeVec3
+    cursor = (s32 *) faces->data;
+    Mtx44Identity(mtx.m);
+    SetChannelMtx(0, mtx.m);
+    ClearVtxDesc(GX_VTXFMT7);
+    SetVtxAttr(GX_VTXFMT7, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT7, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT7, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
+    FlushChannelState();
+    step = 0.5f / scale;
 
-    lfs      f11, 0x34(r1)
-    addi     r5, r1, 0x80
-    lfs      f12, 0x38(r1)
-    li       r0, 0x0
-    lfs      f8, 0x3c(r1)
-    fneg     f7, f11
-    lfs      f13, 0x28(r1)
-    fneg     f6, f12
-    lfs      f30, 0x2c(r1)
-    fneg     f5, f8
-    lfs      f10, 0x30(r1)
-    lfs      f1, lbl_8029ED18(r0)
-    fneg     f4, f13
-    fneg     f3, f30
-    lfs      f0, lbl_8029ED1C(r0)
-    fneg     f2, f10
-    stfs     f5, 0x88(r1)
-    mr       r6, r27
-    stfs     f8, 0xa8(r1)
-    psq_l    f5, 0x8(r5), 1, 0
-    li       r4, 0x5
-    stfs     f2, 0x98(r1)
-    psq_l    f9, 0xa8(r1), 1, 0
-    stfs     f10, 0xb8(r1)
-    psq_l    f8, 0x98(r1), 1, 0
-    stfs     f1, 0xc8(r1)
-    psq_l    f10, 0xb8(r1), 1, 0
-    stfs     f7, 0x80(r1)
-    psq_l    f7, 0xc8(r1), 1, 0
-    stfs     f6, 0x84(r1)
-    stfs     f4, 0x90(r1)
-    psq_l    f2, 0x0(r5), 0, 0
-    stfs     f3, 0x94(r1)
-    stfs     f11, 0xa0(r1)
-    psq_l    f3, 0x90(r1), 0, 0
-    stfs     f12, 0xa4(r1)
-    stfs     f13, 0xb0(r1)
-    psq_l    f4, 0xa0(r1), 0, 0
-    stfs     f30, 0xb4(r1)
-    stfs     f1, 0xc0(r1)
-    psq_l    f6, 0xb0(r1), 0, 0
-    stfs     f0, 0xc4(r1)
-    psq_l    f1, 0x38(r30), 0, 0
-    psq_l    f11, 0xc0(r1), 0, 0
-    ps_mul   f2, f2, f1
-    psq_l    f0, 0x40(r30), 1, 0
-    ps_mul   f3, f3, f1
-    ps_mul   f4, f4, f1
-    ps_mul   f6, f6, f1
-    ps_mul   f11, f11, f1
-    ps_madd  f5, f5, f0, f2
-    ps_madd  f8, f8, f0, f3
-    ps_madd  f9, f9, f0, f4
-    ps_madd  f10, f10, f0, f6
-    ps_madd  f7, f7, f0, f11
-    ps_sum0  f2, f5, f2, f2
-    ps_sum0  f3, f8, f3, f3
-    ps_sum0  f6, f10, f6, f6
-    fsubs    f0, f31, f2
-    ps_sum0  f4, f9, f4, f4
-    fsubs    f3, f31, f3
-    fsubs    f1, f31, f6
-    stfs     f0, 0x8c(r1)
-    ps_sum0  f11, f7, f11, f11
-    fsubs    f2, f31, f4
-    stfs     f3, 0x9c(r1)
-    fsubs    f0, f31, f11
-    stfs     f1, 0xbc(r1)
-    stfs     f2, 0xac(r1)
-    stfs     f0, 0xcc(r1)
-    stw      r0, 0x8(r27)
-    lwz      r3, g_scene(r0)
-    lwz      r3, 0x1c(r3)
-    bl       SetGqr6AndCullOctree
-    lwz      r28, 0x8(r27)
-    cmpwi    r28, 0x0
-    ble      done
-
-    lwz      r29, 0x14(r27)
-    addi     r3, r1, 0x40
-    bl       Mtx44Identity
-    addi     r4, r1, 0x40
-    li       r3, 0x0
-    bl       SetChannelMtx
-    li       r3, 0x7
-    bl       ClearVtxDesc
-    li       r3, 0x7
-    li       r4, 0x9
-    li       r5, 0x1
-    li       r6, 0x1
-    li       r7, 0x4
-    li       r8, 0x0
-    bl       SetVtxAttr
-    li       r3, 0x7
-    li       r4, 0xa
-    li       r5, 0x1
-    li       r6, 0x0
-    li       r7, 0x3
-    li       r8, 0x0
-    bl       SetVtxAttr
-    li       r3, 0x7
-    li       r4, 0xd
-    li       r5, 0x1
-    li       r6, 0x1
-    li       r7, 0x4
-    li       r8, 0x0
-    bl       SetVtxAttr
-    bl       FlushChannelState
-    lfs      f0, lbl_8029ED20(r0)
-    li       r31, 0x0
-    fdivs    f31, f0, f31
-    b        loop_check
-
-loop_top:
-    lwz      r27, 0x0(r29)
-    addi     r29, r29, 0x4
-    cmpwi    r27, 0x4
-    beq      quad_case
-    bge      loop_advance
-    cmpwi    r27, 0x3
-    bge      tri_case
-    b        loop_advance
-
-tri_case:
-    li       r3, 0x90
-    li       r4, 0x7
-    li       r5, 0x3
-    bl       GXBegin
-    li       r0, 0x3
-    lfs      f2, lbl_8029ED20(r0)
-    lis      r5, 0xcc01
-    mtctr    r0
-
-tri_loop:
-    lfs      f3, 0x8(r29)
-    lfs      f1, 0x4(r29)
-    lfs      f0, 0x0(r29)
-    stfs     f0, -0x8000(r5)
-    stfs     f1, -0x8000(r5)
-    stfs     f3, -0x8000(r5)
-    lha      r4, 0x10(r29)
-    lha      r3, 0xe(r29)
-    lha      r0, 0xc(r29)
-    sth      r0, -0x8000(r5)
-    sth      r3, -0x8000(r5)
-    sth      r4, -0x8000(r5)
-    psq_l    f3, 0x0(r29), 0, 0
-    psq_l    f0, 0x38(r30), 0, 0
-    psq_l    f1, 0x8(r29), 1, 0
-    addi     r29, r29, 0x14
-    ps_sub   f3, f3, f0
-    psq_l    f0, 0x40(r30), 1, 0
-    psq_l    f4, 0x34(r1), 0, 0
-    ps_sub   f1, f1, f0
-    psq_l    f0, 0x28(r1), 0, 0
-    ps_mul   f6, f3, f4
-    psq_l    f5, 0x3c(r1), 1, 0
-    ps_mul   f4, f3, f0
-    psq_l    f0, 0x30(r1), 1, 0
-    ps_madd  f5, f1, f5, f6
-    psq_st   f1, 0x24(r1), 1, 0
-    ps_madd  f0, f1, f0, f4
-    psq_st   f3, 0x1c(r1), 0, 0
-    ps_sum0  f6, f5, f6, f6
-    ps_sum0  f4, f0, f4, f4
-    fneg     f1, f6
-    fneg     f0, f4
-    fmadds   f1, f31, f1, f2
-    fmadds   f0, f31, f0, f2
-    stfs     f1, -0x8000(r5)
-    stfs     f0, -0x8000(r5)
-    bdnz     tri_loop
-    b        loop_advance
-
-quad_case:
-    li       r3, 0x80
-    li       r4, 0x7
-    li       r5, 0x4
-    bl       GXBegin
-    li       r0, 0x4
-    lfs      f2, lbl_8029ED20(r0)
-    lis      r5, 0xcc01
-    mtctr    r0
-
-quad_loop:
-    lfs      f3, 0x8(r29)
-    lfs      f1, 0x4(r29)
-    lfs      f0, 0x0(r29)
-    stfs     f0, -0x8000(r5)
-    stfs     f1, -0x8000(r5)
-    stfs     f3, -0x8000(r5)
-    lha      r4, 0x10(r29)
-    lha      r3, 0xe(r29)
-    lha      r0, 0xc(r29)
-    sth      r0, -0x8000(r5)
-    sth      r3, -0x8000(r5)
-    sth      r4, -0x8000(r5)
-    psq_l    f3, 0x0(r29), 0, 0
-    psq_l    f0, 0x38(r30), 0, 0
-    psq_l    f1, 0x8(r29), 1, 0
-    addi     r29, r29, 0x14
-    ps_sub   f3, f3, f0
-    psq_l    f0, 0x40(r30), 1, 0
-    psq_l    f4, 0x34(r1), 0, 0
-    ps_sub   f1, f1, f0
-    psq_l    f0, 0x28(r1), 0, 0
-    ps_mul   f6, f3, f4
-    psq_l    f5, 0x3c(r1), 1, 0
-    ps_mul   f4, f3, f0
-    psq_l    f0, 0x30(r1), 1, 0
-    ps_madd  f5, f1, f5, f6
-    psq_st   f1, 0x18(r1), 1, 0
-    ps_madd  f0, f1, f0, f4
-    psq_st   f3, 0x10(r1), 0, 0
-    ps_sum0  f6, f5, f6, f6
-    ps_sum0  f4, f0, f4, f4
-    fneg     f1, f6
-    fneg     f0, f4
-    fmadds   f1, f31, f1, f2
-    fmadds   f0, f31, f0, f2
-    stfs     f1, -0x8000(r5)
-    stfs     f0, -0x8000(r5)
-    bdnz     quad_loop
-
-loop_advance:
-    mulli    r0, r27, 0x14
-    srwi     r0, r0, 2
-    add      r31, r0, r31
-    addi     r31, r31, 0x1
-
-loop_check:
-    cmpw     r31, r28
-    blt      loop_top
-
-done:
-    lwz      r10, 0x0(r1)
-    psq_l    f31, -0x8(r10), 0, 0
-    lfd      f31, -0x10(r10)
-    psq_l    f30, -0x18(r10), 0, 0
-    lfd      f30, -0x20(r10)
-    lmw      r27, -0x34(r10)
-    lwz      r0, 0x4(r10)
-    mtlr     r0
-    mr       r1, r10
-    blr
-#endif // clang-format on
+    for (i = 0; i < count; i += kind * sizeof(ClipVertex) / sizeof(s32) + 1) {
+        kind = *cursor++;
+        switch (kind) {
+        case 3:
+            GXBegin(GX_TRIANGLES, GX_VTXFMT7, 3);
+            for (j = 0; j < 3; j++) {
+                SendMarkerVertex((ClipVertex *) cursor, &node->pos, &side, &across, step);
+                cursor += sizeof(ClipVertex) / sizeof(s32);
+            }
+            GXEnd();
+            break;
+        case 4:
+            GXBegin(GX_QUADS, GX_VTXFMT7, 4);
+            for (j = 0; j < 4; j++) {
+                SendMarkerVertex((ClipVertex *) cursor, &node->pos, &side, &across, step);
+                cursor += sizeof(ClipVertex) / sizeof(s32);
+            }
+            GXEnd();
+            break;
+        }
+    }
 }
 
 /**
@@ -421,7 +177,7 @@ done:
  *    - kind 3 or 12 with `node->unk10 & 3` of 2 or 3: the node's
  *      sphere or capsule shape's radius.
  *    - kind 3 or 12 otherwise: the largest component of the node's
- *      +0x2C minus +0x20 extent, times lbl_8029ED20.
+ *      +0x2C minus +0x20 extent, times 0.5f.
  *    - kind 4: `node->unk74->unk80`.
  *    - any other kind: `scale` keeps its previous value (retail reads it
  *      uninitialized for a leading entry of that kind too).
@@ -457,16 +213,16 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
 
         walk = (u8 *) queue;
         for (i = 0; i < queue->count; i++) {
-            u8 *node = *(u8 **) (walk + 0x58);
-            u8 kind = node[0x16];
+            Actor *node = *(Actor **) (walk + 0x58);
+            u8 kind = node->type;
 
             switch (kind) {
             case 3:
             case 0xC: {
-                switch (*(s32 *) (node + 0x10) & 3) {
+                switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
                 case 2:
                 case 3: {
-                    u16 shapeIndex = *(u16 *) (node + 0x14);
+                    u16 shapeIndex = node->shapeIndex;
                     ShapeRecord *shape = g_scene->shapeTable->entries[shapeIndex].shape;
 
                     scale = shape->radius;
@@ -475,19 +231,19 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
                 default: {
                     Vec size;
 
-                    SubVec(&size, (Vec *) (node + 0x2C), (Vec *) (node + 0x20));
+                    SubVec(&size, &node->extentMax, &node->extentMin);
                     scale = MAX(size.x, size.y);
                     if (scale < size.z) {
                         scale = size.z;
                     }
-                    scale *= lbl_8029ED20;
+                    scale *= 0.5f;
                     break;
                 }
                 }
                 break;
             }
             case 4:
-                scale = *(f32 *) (*(u8 **) (node + 0x74) + 0x80);
+                scale = *(f32 *) ((u8 *) node->extraData + 0x80);
                 break;
             }
 

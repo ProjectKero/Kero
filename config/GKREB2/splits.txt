@@ -201,6 +201,7 @@ game/ActorEventHandlerCluster_8002F1E8.c:
 
 game/ActorAlloc.c:
 	.text       start:0x8002F2F0 end:0x8002F8D8
+	.sdata2     start:0x8029D010 end:0x8029D018
 
 game/Motion.c:
 	.text       start:0x8002F8D8 end:0x8003268C
@@ -1123,6 +1124,7 @@ game/Scene.c:
 
 game/ActorMarkerQueue.c:
 	.text       start:0x800ADB64 end:0x800AE184
+	.sdata2     start:0x8029ED18 end:0x8029ED28
 
 game/QueueActorMarkerNode.c:
 	.text       start:0x800AE184 end:0x800AE1AC

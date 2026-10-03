@@ -14,163 +14,36 @@
 #include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "doom/z_zone.h"
+#include "game/PsVec.h"
+#include "game/macros.h"
 
-extern const f32 lbl_8029D010;
-extern const f32 lbl_8029D014;
 
-
-/* A primitive vertex without its optional color: position, then a normal
- * quantized to 1/16384 (GQR6). */
-typedef struct BlendVertex {
-    Vec pos;
-    S16Vec normal;
-} BlendVertex;
 
 /**
  * @note Address: 0x8002F2F0
  * @note Size: 0x1B4
+ * @note Match: 100.00% (fuzzy)
  *
  * Returns the vertices of `from` blended toward `to` by `t`: `from`'s or
  * `to`'s own vertices at the ends of the range, otherwise `dst` filled
  * with the lerped positions and normals (colors copied from `from`), in
  * which case `from`'s bounds are refitted to the blended positions.
  *
- * Hand-written paired-single code: it keeps the bounds in paired-single
- * registers across the loop and folds them with ps_sel, which MWCC for
- * GameCube has no C spelling for. The C below is the portable equivalent.
+ * The bounds stay in paired-single registers for the whole loop and are
+ * widened with ps_sub/ps_sel, so each vertex is one asm block on register
+ * variables: a PsPair passed through C assignments is copied with fmr,
+ * which moves only ps0 and would drop the y lanes. The loop is written out
+ * once per vertex layout, as in retail. Other compilers take the scalar
+ * version below.
  */
-#ifdef __MWERKS__
-asm void *BlendShapePrimitiveVertices(register void *dst, register ShapePrimitive *from,
-                                      register ShapePrimitive *to, register f32 t) {
-    // clang-format off
-    nofralloc
-    fmr        f8, f1
-    lfs        f0, lbl_8029D010(r0)
-    fcmpo      cr0, f8, f0
-    cror       eq, lt, eq
-    bne        notLow
-    addi       r3, r4, 0x30
-    blr
-notLow:
-    lfs        f0, lbl_8029D014(r0)
-    fcmpo      cr0, f8, f0
-    cror       eq, gt, eq
-    bne        blend
-    addi       r3, r5, 0x30
-    blr
-blend:
-    la         r6, g_emptyBoundsSeed(r0)
-    lhz        r0, 0xc(r4)
-    psq_l      f2, 0x0(r6), 0, 0
-    psq_l      f0, 0x8(r6), 0, 0
-    rlwinm.    r0, r0, 0, 30, 30
-    ps_mr      f3, f2
-    ps_mr      f1, f0
-    bne        withColor
-    mr         r6, r3
-    addi       r7, r4, 0x30
-    addi       r8, r5, 0x30
-    li         r5, 0
-    b          plainTest
-plainLoop:
-    psq_l      f4, 0x0(r7), 0, 0
-    psq_l      f6, 0x0(r8), 0, 0
-    psq_l      f5, 0x8(r7), 1, 0
-    psq_l      f7, 0x8(r8), 1, 0
-    ps_sub     f6, f6, f4
-    ps_sub     f7, f7, f5
-    ps_madds0  f6, f6, f8, f4
-    ps_madds0  f7, f7, f8, f5
-    ps_sub     f4, f0, f6
-    psq_st     f6, 0x0(r6), 0, 0
-    ps_sub     f5, f1, f7
-    psq_st     f7, 0x8(r6), 1, 0
-    ps_sel     f0, f4, f6, f0
-    ps_sub     f4, f2, f6
-    ps_sel     f1, f5, f7, f1
-    ps_sub     f5, f3, f7
-    ps_sel     f2, f4, f2, f6
-    ps_sel     f3, f5, f3, f7
-    psq_l      f4, 0xc(r7), 0, 6
-    psq_l      f5, 0x10(r7), 1, 6
-    psq_l      f6, 0xc(r8), 0, 6
-    psq_l      f7, 0x10(r8), 1, 6
-    ps_sub     f6, f6, f4
-    ps_sub     f7, f7, f5
-    ps_madds0  f6, f6, f8, f4
-    ps_madds0  f7, f7, f8, f5
-    psq_st     f6, 0xc(r6), 0, 6
-    psq_st     f7, 0x10(r6), 1, 6
-    addi       r6, r6, 0x14
-    addi       r7, r7, 0x14
-    addi       r8, r8, 0x14
-    addi       r5, r5, 1
-plainTest:
-    lhz        r0, 0x1c(r4)
-    cmpw       r5, r0
-    blt        plainLoop
-    b          storeBounds
-withColor:
-    mr         r6, r3
-    addi       r7, r4, 0x30
-    addi       r8, r5, 0x30
-    li         r5, 0
-    b          colorTest
-colorLoop:
-    psq_l      f4, 0x0(r7), 0, 0
-    psq_l      f6, 0x0(r8), 0, 0
-    psq_l      f5, 0x8(r7), 1, 0
-    psq_l      f7, 0x8(r8), 1, 0
-    ps_sub     f6, f6, f4
-    ps_sub     f7, f7, f5
-    ps_madds0  f6, f6, f8, f4
-    ps_madds0  f7, f7, f8, f5
-    ps_sub     f4, f0, f6
-    psq_st     f6, 0x0(r6), 0, 0
-    ps_sub     f5, f1, f7
-    psq_st     f7, 0x8(r6), 1, 0
-    ps_sel     f0, f4, f6, f0
-    ps_sub     f4, f2, f6
-    ps_sel     f1, f5, f7, f1
-    ps_sub     f5, f3, f7
-    ps_sel     f2, f4, f2, f6
-    ps_sel     f3, f5, f3, f7
-    psq_l      f4, 0xc(r7), 0, 6
-    psq_l      f5, 0x10(r7), 1, 6
-    psq_l      f6, 0xc(r8), 0, 6
-    psq_l      f7, 0x10(r8), 1, 6
-    ps_sub     f6, f6, f4
-    ps_sub     f7, f7, f5
-    ps_madds0  f6, f6, f8, f4
-    ps_madds0  f7, f7, f8, f5
-    psq_st     f6, 0xc(r6), 0, 6
-    psq_st     f7, 0x10(r6), 1, 6
-    addi       r8, r8, 0x18
-    addi       r5, r5, 1
-    lwz        r0, 0x14(r7)
-    addi       r7, r7, 0x18
-    stw        r0, 0x14(r6)
-    addi       r6, r6, 0x18
-colorTest:
-    lhz        r0, 0x1c(r4)
-    cmpw       r5, r0
-    blt        colorLoop
-storeBounds:
-    psq_st     f0, 0x0(r4), 0, 0
-    psq_st     f1, 0x8(r4), 1, 0
-    psq_st     f2, 0x10(r4), 0, 0
-    psq_st     f3, 0x18(r4), 1, 0
-    blr
-    // clang-format on
-}
-#else
-void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitive *to, f32 t) {
-    u8 *out;
-    u8 *srcA;
-    u8 *srcB;
-    s32 stride;
-    f32 minX, minY, minZ;
-    f32 maxX, maxY, maxZ;
+#ifdef __MWERKS__ // clang-format off
+void *BlendShapePrimitiveVertices(register void *dst, register ShapePrimitive *from, register ShapePrimitive *to,
+                                  register f32 t) {
+    register PsPair minXY;
+    register PsPair minZ;
+    register PsPair maxXY;
+    register PsPair maxZ;
+    register f32 *seed;
     s32 i;
 
     if (t <= 0.0f) {
@@ -180,64 +53,163 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
         return to->vertices;
     }
 
-    out = dst;
-    srcA = (u8 *) from->vertices;
-    srcB = (u8 *) to->vertices;
-    stride = (from->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 0x18 : 0x14;
-    minX = g_emptyBoundsSeed[2];
-    minY = g_emptyBoundsSeed[3];
-    minZ = g_emptyBoundsSeed[2];
-    maxX = g_emptyBoundsSeed[0];
-    maxY = g_emptyBoundsSeed[1];
-    maxZ = g_emptyBoundsSeed[0];
+    seed = g_emptyBoundsSeed;
+    asm {
+        psq_l maxXY, 0(seed), 0, 0
+        psq_l minXY, 8(seed), 0, 0
+        ps_mr maxZ, maxXY
+        ps_mr minZ, minXY
+    }
+    if (!(from->flags & SHAPE_PRIMITIVE_HAS_COLOR)) {
+        register ShapeSkinVertex *out = dst;
+        register ShapeSkinVertex *a = (ShapeSkinVertex *) from->vertices;
+        register ShapeSkinVertex *b = (ShapeSkinVertex *) to->vertices;
+        register PsPair axy;
+        register PsPair az;
+        register PsPair bxy;
+        register PsPair bz;
+
+        for (i = 0; i < from->vertexCount; i++) {
+            asm {
+                psq_l     axy, ShapeSkinVertex.pos(a), 0, 0
+                psq_l     bxy, ShapeSkinVertex.pos(b), 0, 0
+                psq_l     az, ShapeSkinVertex.pos.z(a), 1, 0
+                psq_l     bz, ShapeSkinVertex.pos.z(b), 1, 0
+                ps_sub    bxy, bxy, axy
+                ps_sub    bz, bz, az
+                ps_madds0 bxy, bxy, t, axy
+                ps_madds0 bz, bz, t, az
+                ps_sub    axy, minXY, bxy
+                psq_st    bxy, ShapeSkinVertex.pos(out), 0, 0
+                ps_sub    az, minZ, bz
+                psq_st    bz, ShapeSkinVertex.pos.z(out), 1, 0
+                ps_sel    minXY, axy, bxy, minXY
+                ps_sub    axy, maxXY, bxy
+                ps_sel    minZ, az, bz, minZ
+                ps_sub    az, maxZ, bz
+                ps_sel    maxXY, axy, maxXY, bxy
+                ps_sel    maxZ, az, maxZ, bz
+                psq_l     axy, ShapeSkinVertex.normal(a), 0, 6
+                psq_l     az, ShapeSkinVertex.normal.z(a), 1, 6
+                psq_l     bxy, ShapeSkinVertex.normal(b), 0, 6
+                psq_l     bz, ShapeSkinVertex.normal.z(b), 1, 6
+                ps_sub    bxy, bxy, axy
+                ps_sub    bz, bz, az
+                ps_madds0 bxy, bxy, t, axy
+                ps_madds0 bz, bz, t, az
+                psq_st    bxy, ShapeSkinVertex.normal(out), 0, 6
+                psq_st    bz, ShapeSkinVertex.normal.z(out), 1, 6
+            }
+            out++;
+            a++;
+            b++;
+        }
+    } else {
+        register ShapeColorVertex *out = dst;
+        register ShapeColorVertex *a = (ShapeColorVertex *) from->vertices;
+        register ShapeColorVertex *b = (ShapeColorVertex *) to->vertices;
+        register PsPair axy;
+        register PsPair az;
+        register PsPair bxy;
+        register PsPair bz;
+
+        for (i = 0; i < from->vertexCount; i++) {
+            asm {
+                psq_l     axy, ShapeColorVertex.pos(a), 0, 0
+                psq_l     bxy, ShapeColorVertex.pos(b), 0, 0
+                psq_l     az, ShapeColorVertex.pos.z(a), 1, 0
+                psq_l     bz, ShapeColorVertex.pos.z(b), 1, 0
+                ps_sub    bxy, bxy, axy
+                ps_sub    bz, bz, az
+                ps_madds0 bxy, bxy, t, axy
+                ps_madds0 bz, bz, t, az
+                ps_sub    axy, minXY, bxy
+                psq_st    bxy, ShapeColorVertex.pos(out), 0, 0
+                ps_sub    az, minZ, bz
+                psq_st    bz, ShapeColorVertex.pos.z(out), 1, 0
+                ps_sel    minXY, axy, bxy, minXY
+                ps_sub    axy, maxXY, bxy
+                ps_sel    minZ, az, bz, minZ
+                ps_sub    az, maxZ, bz
+                ps_sel    maxXY, axy, maxXY, bxy
+                ps_sel    maxZ, az, maxZ, bz
+                psq_l     axy, ShapeColorVertex.normal(a), 0, 6
+                psq_l     az, ShapeColorVertex.normal.z(a), 1, 6
+                psq_l     bxy, ShapeColorVertex.normal(b), 0, 6
+                psq_l     bz, ShapeColorVertex.normal.z(b), 1, 6
+                ps_sub    bxy, bxy, axy
+                ps_sub    bz, bz, az
+                ps_madds0 bxy, bxy, t, axy
+                ps_madds0 bz, bz, t, az
+                psq_st    bxy, ShapeColorVertex.normal(out), 0, 6
+                psq_st    bz, ShapeColorVertex.normal.z(out), 1, 6
+            }
+            out->color = a->color;
+            out++;
+            a++;
+            b++;
+        }
+    }
+    asm {
+        psq_st minXY, ShapePrimitive.min(from), 0, 0
+        psq_st minZ, ShapePrimitive.min.z(from), 1, 0
+        psq_st maxXY, ShapePrimitive.max(from), 0, 0
+        psq_st maxZ, ShapePrimitive.max.z(from), 1, 0
+    }
+    return dst;
+}
+#else // clang-format on
+void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitive *to, f32 t) {
+    BOOL hasColor = (from->flags & SHAPE_PRIMITIVE_HAS_COLOR) != 0;
+    s32 stride = hasColor ? sizeof(ShapeColorVertex) : sizeof(ShapeSkinVertex);
+    u8 *out = dst;
+    u8 *srcA = (u8 *) from->vertices;
+    u8 *srcB = (u8 *) to->vertices;
+    Vec min;
+    Vec max;
+    s32 i;
+
+    if (t <= 0.0f) {
+        return from->vertices;
+    }
+    if (t >= 1.0f) {
+        return to->vertices;
+    }
+
+    min.x = min.z = g_emptyBoundsSeed[2];
+    min.y = g_emptyBoundsSeed[3];
+    max.x = max.z = g_emptyBoundsSeed[0];
+    max.y = g_emptyBoundsSeed[1];
 
     for (i = 0; i < from->vertexCount; i++) {
-        BlendVertex *va = (BlendVertex *) srcA;
-        BlendVertex *vb = (BlendVertex *) srcB;
-        BlendVertex *vo = (BlendVertex *) out;
-        Vec pos;
+        ShapeSkinVertex *va = (ShapeSkinVertex *) srcA;
+        ShapeSkinVertex *vb = (ShapeSkinVertex *) srcB;
+        ShapeSkinVertex *vo = (ShapeSkinVertex *) out;
 
-        pos.x = va->pos.x + t * (vb->pos.x - va->pos.x);
-        pos.y = va->pos.y + t * (vb->pos.y - va->pos.y);
-        pos.z = va->pos.z + t * (vb->pos.z - va->pos.z);
-        vo->pos = pos;
-        vo->normal.x = (s16) (va->normal.x + t * (vb->normal.x - va->normal.x));
-        vo->normal.y = (s16) (va->normal.y + t * (vb->normal.y - va->normal.y));
-        vo->normal.z = (s16) (va->normal.z + t * (vb->normal.z - va->normal.z));
-        if (stride == 0x18) {
-            *(u32 *) (out + 0x14) = *(u32 *) (srcA + 0x14);
+        vo->pos.x = va->pos.x + (vb->pos.x - va->pos.x) * t;
+        vo->pos.y = va->pos.y + (vb->pos.y - va->pos.y) * t;
+        vo->pos.z = va->pos.z + (vb->pos.z - va->pos.z) * t;
+        vo->normal.x = (s16) (va->normal.x + (vb->normal.x - va->normal.x) * t);
+        vo->normal.y = (s16) (va->normal.y + (vb->normal.y - va->normal.y) * t);
+        vo->normal.z = (s16) (va->normal.z + (vb->normal.z - va->normal.z) * t);
+        if (hasColor) {
+            ((ShapeColorVertex *) out)->color = ((ShapeColorVertex *) srcA)->color;
         }
 
-        if (pos.x <= minX) {
-            minX = pos.x;
-        }
-        if (pos.y <= minY) {
-            minY = pos.y;
-        }
-        if (pos.z <= minZ) {
-            minZ = pos.z;
-        }
-        if (pos.x >= maxX) {
-            maxX = pos.x;
-        }
-        if (pos.y >= maxY) {
-            maxY = pos.y;
-        }
-        if (pos.z >= maxZ) {
-            maxZ = pos.z;
-        }
+        min.x = MIN(min.x, vo->pos.x);
+        min.y = MIN(min.y, vo->pos.y);
+        min.z = MIN(min.z, vo->pos.z);
+        max.x = MAX(max.x, vo->pos.x);
+        max.y = MAX(max.y, vo->pos.y);
+        max.z = MAX(max.z, vo->pos.z);
 
         out += stride;
         srcA += stride;
         srcB += stride;
     }
 
-    from->min.x = minX;
-    from->min.y = minY;
-    from->min.z = minZ;
-    from->max.x = maxX;
-    from->max.y = maxY;
-    from->max.z = maxZ;
+    from->min = min;
+    from->max = max;
     return dst;
 }
 #endif
@@ -257,7 +229,7 @@ void ReleasePoolNodeFromScene(s32 arg0) {
 /**
  * @note Address: 0x8002F4D0
  * @note Size: 0x68
- * @note Match: 97.69% (fuzzy)
+ * @note Match: 98.46% (fuzzy)
  *
  * Same AllocActor(8, initData, -1) shape as the already-landed
  * game/AllocActorWithBytes.c, but hardcoding a fixed
@@ -270,12 +242,11 @@ void ReleasePoolNodeFromScene(s32 arg0) {
  *
  * NonMatching: real logic/control-flow/offsets confirmed via disasm
  * cross-check (branch-free, matches instruction-for-instruction in
- * shape). 14/26 real word diffs, a register-allocation tie: retail
+ * shape). 8/26 words differ, a register-allocation tie: retail
  * keeps `actor` (r3) live across both +0x74 re-fetches and reuses the
- * SAME register (r5) for both fetches; this compile picks a fresh
- * register for the first fetch and clobbers `actor`'s own register for
- * the second. Tried hoisting the 2 float constants into named locals
- * (closed a separate, real early-vs-late-load ordering gap) but the
+ * SAME register (r5) for both fetches; this compile clobbers `actor`'s
+ * own register for the second. Hoisting the 2 float constants into named
+ * locals closed a separate early-vs-late-load ordering gap, but the
  * fetch-register tie itself persisted. Not chased further.
  */
 void AllocActorType8Kind12(s32 initData) {
@@ -285,8 +256,8 @@ void AllocActorType8Kind12(s32 initData) {
 
     extra = (ActorType8Kind12Data *) actor->extraData;
     extra->kind = 0x12;
-    a = lbl_8029D010;
-    b = lbl_8029D014;
+    a = 0.0f;
+    b = 1.0f;
     extra = (ActorType8Kind12Data *) actor->extraData;
     extra->unk5 = 0;
     extra->unk8 = a;
@@ -337,9 +308,9 @@ void AppendMotionFrame(void *actor, u16 frame, f32 duration, s32 mode) {
  * @note Match: 100% (fuzzy)
  *
  * Initializes a record pointed to by arg0's own +0x74 field: clears
- * its +5 byte, sets +8/+0xC f32 fields from 2 shared constants (and
+ * its +5 byte, sets +8/+0xC f32 fields to 0.0f/1.0f (and
  * +0x14 to the same value as +8), sets +6 s16 to 0x2000, and clears
- * +0x28 s16/+0x25/+0x24 bytes. The lbl_8029D014 load needs its own
+ * +0x28 s16/+0x25/+0x24 bytes. The 1.0f load needs its own
  * named local (`value2`) declared before `record`/`value`, with the
  * load itself positioned right after the +5 byte clear, to match
  * retail's real instruction order.
@@ -347,10 +318,10 @@ void AppendMotionFrame(void *actor, u16 frame, f32 duration, s32 mode) {
 void ResetMotionPlayback(void *arg0) {
     f32 value2;
     void *record = ((Actor *) arg0)->extraData;
-    f32 value = lbl_8029D010;
+    f32 value = 0.0f;
 
     *((s8 *)record + 5) = 0;
-    value2 = lbl_8029D014;
+    value2 = 1.0f;
     *(f32 *)((u8 *)record + 8) = value;
     *(f32 *)((u8 *)record + 0xC) = value2;
     *(s16 *)((u8 *)record + 6) = 0x2000;
@@ -466,7 +437,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         *(void **) (ctxExtra + 0x18) = actor;
         *(u16 *) (ctxExtra + 2) = idx;
         *(u16 *) (ctxExtra + 0) = idx;
-        *(f32 *) (ctxExtra + 4) = lbl_8029D010;
+        *(f32 *) (ctxExtra + 4) = 0.0f;
         *(s32 *) (ctxExtra + 0xc) = 0;
         *(s32 *) (ctxExtra + 0x10) = 0;
         arg->flags |= 0x04000000;
@@ -484,9 +455,9 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         /* Loaded once here and reused for every later same-value store in
          * this straight-line common section (matches retail's own f1
          * register reuse across all 3 of these writes) - distinct from
-         * the SEPARATE lbl_8029D010 read inside the `kind == 0xC` branch
+         * the SEPARATE 0.0f load inside the `kind == 0xC` branch
          * above, which only executes conditionally. */
-        f32 constA = lbl_8029D010;
+        f32 constA = 0.0f;
         u16 idx2;
 
         newExtra->unkC4 = constA;
@@ -500,7 +471,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
             ActorType8Kind12Data *newExtra2 = (ActorType8Kind12Data *) actor->extraData;
             newExtra2->unk5 = 0;
             newExtra2->unk8 = constA;
-            newExtra2->unkC = lbl_8029D014;
+            newExtra2->unkC = 1.0f;
             newExtra2->unk6 = 0x2000;
             newExtra2->unk28 = 0;
             newExtra2->unk25 = 0;
