@@ -84,9 +84,9 @@ u8 lbl_80250130[264] = {
  */
 s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     Mtx44 mtx;
-    s32 var_r24, var_r25, var_r26_2, var_r27_2, var_r28, var_r30;
     s32 var_r24_2, var_r24_3, var_r3;
     PadTriggerPopupItem *var_r25_2, *var_r26, *var_r27;
+    s32 var_r24, var_r25, var_r26_2, var_r27_2, var_r28, var_r30;
     u8 temp_r0_2;
 
     Mtx44Identity(mtx);
