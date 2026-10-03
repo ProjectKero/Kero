@@ -143,7 +143,7 @@ SoundTestSfx g_soundTestSfx[1] = {
 /**
  * @note Address: 0x800C6888
  * @note Size: 0x14C
- * @note Match: 77.05% (fuzzy)
+ * @note Match: 99.94% (fuzzy)
  *
  * Update handler for game state 6 (sound test debug menu). Real 1-arg
  * signature (s32 elapsedFrames) - was void(void), a stale placeholder
@@ -165,9 +165,7 @@ SoundTestSfx g_soundTestSfx[1] = {
  * DrawScreenFadeOverlay establishes) and calls
  * RestoreRenderState/FinishFrameCopy.
  *
- * NonMatching: every confirmed-named callee/global/branch matches disasm
- * exactly; the 2 name tables' real full extent/element type aren't
- * independently confirmed - not chased further.
+ * NonMatching: only the two format strings' pool symbols.
  */
 void UpdateSoundTestState(s32 elapsedFrames) {
     SoundTestState *soundTestState = g_soundTestState;
@@ -179,20 +177,23 @@ void UpdateSoundTestState(s32 elapsedFrames) {
         SetTextRenderState();
         DrawFullscreenGradientQuad(0x32645AFF, 0x1E5046FF);
 
-        if (*((u8 *) soundTestState + 0x18) == 0) {
-            s32 index = *(s16 *) ((u8 *) soundTestState + 0x1a);
+        switch (soundTestState->tab) {
+        case 0: {
             char buf[256];
 
             SetFontAtlas(0);
-            sprintf(buf, "SFX %3d:%s", index, g_soundTestSfx[index].name);
+            sprintf(buf, "SFX %3d:%s", soundTestState->sfxIndex, g_soundTestSfx[soundTestState->sfxIndex].name);
             DrawMultilineText(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
-        } else if (*((u8 *) soundTestState + 0x18) == 1) {
-            s32 index = *(s16 *) ((u8 *) soundTestState + 0x1c);
+            break;
+        }
+        case 1: {
             char buf[256];
 
             SetFontAtlas(0);
-            sprintf(buf, "VOX %3d:%s", index, g_soundTestTrackNames[index]);
+            sprintf(buf, "VOX %3d:%s", soundTestState->voxIndex, g_soundTestTrackNames[soundTestState->voxIndex]);
             DrawMultilineText(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
+            break;
+        }
         }
     }
 
