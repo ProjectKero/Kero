@@ -646,7 +646,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *  4. Restores render state, then if `ctx->0x20` (a byte-range value) is
  *     nonzero, draws a cursor/selection-pulse highlight (3 quads tinted
  *     `0xFFFFFF | (u8)ctx->0x20` as alpha) around the message-channel-
- *     bound icon at render-slot indices 5/6/7.
+ *     bound icon: the shapes of actors 9 and 10.
  *  5. If `0 <= ctx->0x3c < 480.0f` and `ctx->0x20 != 0`, loops the 50
  *     grid slots again and, for every slot whose own +0xC "growth"
  *     field lands within (-640, 640), fires 2 `DrawMultilineText`
@@ -657,23 +657,26 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     (`DrawScreenFadeOverlay`/`DrawFadeState`) gated by their own flag bytes
  *     (`g_screenFadeOverlay`/`g_fadeState`), then finishes the frame.
  *
- * NonMatching: register allocation, a frame 0x30 bytes larger than
- * retail's, and a swapped f1/f2 pair through the rsqrt refinement.
+ * NonMatching: register allocation, a swapped f1/f2 pair through the
+ * rsqrt refinement, and retail computes the flash quad's address as
+ * base + 0 then + 0x10.
  */
 void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     TexturedRect *base = g_bottleCapGalleryRects; /* kept live the whole function - real disasm holds this in one register (r31) from entry to return, same convention as game/DrawBottleCapGalleryPanel.c */
     s32 i;
+    BottleCapSlot *slot;
 
     ResetRenderState();
     SetTextRenderState();
     DrawBottleCapGalleryPanel(ctx);
 
     if (ctx->flashAlpha != 0) {
-        u32 flashColor = 0x28780A00U | (u8) ctx->flashAlpha;
+        u32 flashColor;
 
         SetTexturedBlendState();
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
+        flashColor = 0x28780A00U | (u8) ctx->flashAlpha;
         SetTevPresetA(1);
         DrawColoredQuad(&base[1], 1, flashColor);
     }
@@ -683,28 +686,30 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     SetRenderOption(RENDER_OPTION_0x8B, g_scene->field0x08);
 
     if (ctx->titleX > -5.0f) {
-        SceneView *view = g_scene->activeView;
+        Scene *scene = g_scene;
+        SceneView *view = scene->activeView;
         Mtx44 identA; /* built once, never mutated - passed as every DrawShapeNode call's constant 4th arg below */
 
         SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
         UpdateSceneViewPlanes(view);
-        ClearDepthSortedDrawList(g_scene->drawStream);
+        ClearDepthSortedDrawList(scene->drawStream);
         Mtx44Identity(identA);
 
-        for (i = 0; i < 0x32; i++) {
-            BottleCapSlot *slot = &ctx->slots[i];
-            f32 slotX = slot->x;
-
-            if ((slotX > -3.5f) && (slotX < 3.5f)) {
+        slot = ctx->slots;
+        for (i = 0; i < 0x32; i++, slot++) {
+            if ((slot->x > -3.5f) && (slot->x < 3.5f)) {
                 Mtx44 identB;
                 AlignedMtx44 rowMtx;
                 f32 axisVec[3];
-                f32 dx = view->camera.eye.x - slotX;
-                f32 dy = view->camera.eye.z - 2.5f;
-                f32 distSq = (dx * dx) + (dy * dy);
+                f32 dx;
+                f32 dy;
+                f32 distSq;
                 Actor *targetActor;
 
                 Mtx44Identity(identB);
+                dy = view->camera.eye.z - 2.5f;
+                dx = view->camera.eye.x - slot->x;
+                distSq = (dx * dx) + (dy * dy);
 
                 if (distSq != 0.0f) {
                     f32 rsqrt = RsqrtNewtonRaphson3(distSq);
@@ -719,8 +724,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
                 identB[2][0] = -dx;
                 identB[2][2] = -dy;
 
-                axisVec[0] = slot->scale;
-                axisVec[1] = slot->scale;
+                axisVec[0] = axisVec[1] = slot->scale;
                 axisVec[2] = 1.0f;
 
                 ConcatMtx44(rowMtx.m, slot->modelMtx, identB);
@@ -729,49 +733,43 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
                 targetActor = slot->model;
                 if (targetActor != NULL) {
-                    targetActor->pos.x = slotX;
+                    targetActor->pos.x = slot->x;
                     targetActor->pos.z = 2.5f;
                     targetActor->pos.y = ctx->titleX;
                     Mtx44ToMtx33(identB, targetActor->rotMtx);
-                    DrawShapeNode(view, targetActor, g_scene->shapeTable, identA);
+                    DrawShapeNode(view, targetActor, scene->shapeTable, identA);
                 }
 
                 {
                     Actor *spotlightActor = g_actorTable[19];
 
-                    spotlightActor->pos.x = slotX;
+                    spotlightActor->pos.x = slot->x;
                     spotlightActor->pos.z = 2.5f;
                     spotlightActor->pos.y = ctx->titleX;
                     Mtx44ToMtx33(identB, spotlightActor->rotMtx);
-                    DrawShapeNode(g_scene->activeView, spotlightActor, g_scene->shapeTable, identA);
+                    DrawShapeNode(scene->activeView, spotlightActor, scene->shapeTable, identA);
                 }
             }
         }
 
-        DrawDepthSortedDrawList(g_scene->activeView, g_scene->drawStream);
+        DrawDepthSortedDrawList(scene->activeView, scene->drawStream);
     }
 
     SetTextRenderState();
 
     if (ctx->infoAlpha != 0) {
         u32 cursorColor = 0xFFFFFF00U | (u8) ctx->infoAlpha;
-        void *countHolder;
-        u16 count;
-        void *item;
+        ShapeRecord *shape;
 
-        countHolder = g_actorTable[5];
-        count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) g_scene->shapeTable + count * 8;
+        shape = g_scene->shapeTable->entries[g_actorTable[9]->param2].shape;
         EnableBlendingB();
-        BindTextTexture(M2C_FIELD(item, ShapeRecord **, 8)->firstPrimitive.textureId);
+        BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
         DrawColoredQuadOffset(&base[0x67], 1, cursorColor, 0x1E0, 0x120);
 
-        countHolder = g_actorTable[6];
-        count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) g_scene->shapeTable + count * 8;
+        shape = g_scene->shapeTable->entries[g_actorTable[10]->param2].shape;
         EnableBlendingB();
-        BindTextTexture(M2C_FIELD(item, ShapeRecord **, 8)->firstPrimitive.textureId);
+        BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
         DrawColoredQuadOffset(&base[0x68], 1, cursorColor, 0x20, 0x20);
         DrawColoredQuadOffset(&base[0x69], 1, cursorColor, 0x220, 0x20);
@@ -782,20 +780,13 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         !(ctx->titleY > 480.0f)) {
         SetFontAtlas(0);
 
-        for (i = 0; i < 0x32; i++) {
-            BottleCapSlot *slot = &ctx->slots[i];
-            f32 growth = slot->y;
-
-            if ((growth > -640.0f) && (growth < 640.0f)) {
-                BottleCapEntry *entry = &g_activeBottleCapTable[i];
-                s32 x = (s32) (426.0f + ctx->titleY - 80.0f);
-
-                DrawMultilineText((s32) (85.0f + growth), x, 0x12, 0x15, 2,
-                                          entry->name, (u32) -1);
-
-                x = (s32) (380.0f + ctx->titleY);
-                DrawMultilineText((s32) (85.0f + growth), x, 0x12, 0x15, 2,
-                                          entry->desc, (u32) -1);
+        slot = ctx->slots;
+        for (i = 0; i < 0x32; i++, slot++) {
+            if ((slot->y > -640.0f) && (slot->y < 640.0f)) {
+                DrawMultilineText((s32) (85.0f + slot->y), (s32) (426.0f + ctx->titleY - 80.0f), 0x12, 0x15, 2,
+                                  g_activeBottleCapTable[i].name, (u32) -1);
+                DrawMultilineText((s32) (85.0f + slot->y), (s32) (380.0f + ctx->titleY), 0x12, 0x15, 2,
+                                  g_activeBottleCapTable[i].desc, (u32) -1);
             }
         }
     }
