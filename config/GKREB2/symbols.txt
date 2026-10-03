@@ -7792,7 +7792,6 @@ border = .rodata:0x80164528; // type:object size:0x4C scope:local
 g_gameStates = .data:0x80164600; // type:object size:0x114 scope:global
 lbl_80164714 = .data:0x80164714; // type:object size:0x18
 @231 = .data:0x8016472C; // type:object size:0x2C scope:local
-gap_05_80164758_data = .data:0x80164758; // type:object size:0x8 scope:local
 g_characterVoiceBanks = .data:0x80164760; // type:object size:0x14
 g_championStateHandlers = .data:0x80164774; // type:object size:0x30
 lbl_801647A4 = .data:0x801647A4; // type:object size:0x20
