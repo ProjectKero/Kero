@@ -211,7 +211,7 @@ extern const f32 lbl_8029EA0C; /* stick-byte normalize divisor */
  * the scaled timer multiplies as `timer * const` in ours, `const * timer`
  * there.
  */
-s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
+s32 UpdateAttractModeTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     void *actor = g_scene->activeView;
     u32 mask = 0;
     u8 *ctx = (u8 *) ctx_;
@@ -323,7 +323,7 @@ s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
  * at a different address, so likely the same source pattern instantiated for
  * a different struct/table rather than a true "sibling" function.
  */
-s32 TryClaimFlaggedSlot2(void *ctx) {
+s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
     u8 *slot = (u8 *) ctx;
 
     if (slot[2] == 0) {
@@ -346,7 +346,7 @@ s32 TryClaimFlaggedSlot2(void *ctx) {
  * @note Address: 0x80094F40
  * @note Size: 0x254
  *
- * `lbl_8016E77C[6]`, attract mode's scene view camera phase: the same code
+ * `g_attractModePhaseHandlers[6]`, attract mode's scene view camera phase: the same code
  * as stroke play's UpdateStrokePlayCameraPhase (game/UpdateStrokePlayCameraPhase.c)
  * without the lbl_8029C154 flag. State 0 claims scene view 1, marks the
  * active player's actors and takes them off their parents, points the view
@@ -356,7 +356,7 @@ s32 TryClaimFlaggedSlot2(void *ctx) {
  * its state 8. States 2 and 3 only run the clock at `ctx+0x77C`. Always
  * returns -1.
  */
-s32 UpdateAttractModeCameraPhase(void *ctx_, void *pad, f32 dt) {
+s32 UpdateAttractModeCameraPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
     void *scene = g_scene;
@@ -446,7 +446,7 @@ s32 UpdateAttractModeCameraPhase(void *ctx_, void *pad, f32 dt) {
  * @note Size: 0x1A0
  * @note Match: 100.00% (fuzzy)
  *
- * `lbl_8016E77C[5]` - Attract Mode's own dispatch-table slot 5, called as
+ * `g_attractModePhaseHandlers[5]` - Attract Mode's own dispatch-table slot 5, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx` actually read,
  * matching game/UpdateAttractModeRetryPhase.c's own dead-2nd/3rd-arg shape).
  *
@@ -486,7 +486,7 @@ s32 UpdateAttractModeCameraPhase(void *ctx_, void *pad, f32 dt) {
  * Retail re-reads `ctx->704`/`ctx->708` at every use; caching them in
  * locals costs an extra callee-saved register.
  */
-s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateAttractModeDialogPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     s32 language = GetLanguage();
 
@@ -813,7 +813,7 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
  * @note Size: 0x68
  * @note Match: 100.00% (fuzzy)
  *
- * `lbl_8016E77C[4]` - Attract Mode's own dispatch-table slot 4, called as
+ * `g_attractModePhaseHandlers[4]` - Attract Mode's own dispatch-table slot 4, called as
  * `(ctx, pad, dt)` like every sibling entry (see game/LevelStateUpdateAttractMode.c's
  * own typedef comment) though only `ctx` is actually read here.
  *
@@ -835,7 +835,7 @@ void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
  * Always returns 0; the success path returns from inside its else branch,
  * the bail-out path falls through to the final return.
  */
-s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateAttractModeRetryPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
 
     if (StartNewGameSetup() == 0) {
@@ -863,7 +863,7 @@ s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * @note Address: 0x80095BFC
  * @note Size: 0x944
  *
- * `lbl_8016E77C[3]`, attract mode's twin of stroke play's
+ * `g_attractModePhaseHandlers[3]`, attract mode's twin of stroke play's
  * DispatchStrokePlayAimReaction (game/DispatchStrokePlayAimReaction.c): the
  * per-frame reaction to where the thrown frog (`anim`) is. Differences from
  * that one: no reset of the frog's 0x114 field, the camera swing in state 6
@@ -873,7 +873,7 @@ s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * Only the pool symbol names differ from retail (the pool entries are
  * `lbl_8029E9D8..EA6C` there, `@N` in ours).
  */
-s32 DispatchAttractModeAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
+s32 DispatchAttractModeAimReaction(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
     PlayerState *rec = &lv->playerStates[lv->activePlayer];
@@ -1160,7 +1160,7 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
  * @note Address: 0x80096540
  * @note Size: 0x17C
  *
- * `lbl_8016E77C[2]`, attract mode's power phase and the twin of stroke
+ * `g_attractModePhaseHandlers[2]`, attract mode's power phase and the twin of stroke
  * play's UpdateStrokePlayPowerPhase (game/UpdateStrokePlayPowerPhase.c): the
  * first call arms the oscillating power meter at `ctx->0x468`. With no pad
  * the meter stops by itself once it passes the selected course's target
@@ -1173,7 +1173,7 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
  * NonMatching: retail tests the step byte as `u8` with two sign extensions
  * and leaves the raw byte in the record pointer when the step is 4 or more.
  */
-s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateAttractModePowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     PlayerRecord *players = (PlayerRecord *) ctx_;
 
@@ -1236,7 +1236,7 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * @note Size: 0x828
  * @note Match: 98.17% (fuzzy)
  *
- * `lbl_8016E77C[1]`, attract mode's aim phase and the twin of stroke play's
+ * `g_attractModePhaseHandlers[1]`, attract mode's aim phase and the twin of stroke play's
  * SetupStrokePlayAimTurnState (game/SetupStrokePlayAimTurnState.c), without
  * the tutorial throw kinds. The first call poses the frog's parts for
  * aiming, sets up the aim and the scene view and previews the throw. With no
@@ -1250,7 +1250,7 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
  *
  * NonMatching: register numbering only.
  */
-s32 SetupAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
+s32 SetupAimTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
     LevelData *lv = (LevelData *) ctx_;
     SceneView *view;
@@ -1401,7 +1401,7 @@ extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
  *
- * `lbl_8016E77C[0]`, attract mode's turn setup and the twin of stroke play's
+ * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
  * scripted throw kinds: the launch comes from the selected course's record
  * in `g_levelTable` (found through the shuffled course list at
@@ -1413,7 +1413,7 @@ extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
  * NonMatching: register numbering, plus one redundant `extsb` retail does
  * when it tests the step byte twice.
  */
-s32 SetupBallisticPowerTurnState(void *ctx_, PadSlot *pad) {
+s32 SetupBallisticPowerTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
@@ -1678,7 +1678,6 @@ s32 SetupBallisticPowerTurnState(void *ctx_, PadSlot *pad) {
     return -1;
 }
 
-extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
 
 /* 0x800A4FA8 is the SAME already-landed DrawQuadAtCorners this call site's
  * own m2c translation mis-rendered with a spurious 7th float argument (a
@@ -1708,7 +1707,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * standing "does real hole-by-hole scoring hide here" question: NO. This
  * is the SAME generic per-"kind" claim/aim/resolve mini state machine
  * already independently found elsewhere in this codebase (the
- * `lbl_8016E4BC`/`lbl_8016C458` table family, confirmed shared with
+ * `g_strokePlayPhaseHandlers`/`lbl_8016C458` table family, confirmed shared with
  * Champion mode's own per-item dispatch) - slot 8 (the already-landed
  * `TryClaimFlaggedSlot2`) is the generic "claim this target" step;
  * slot 7 (real name `UpdateSuddenDeathThrowResult`, was `fn_80069BE0`,
@@ -1759,7 +1758,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * storage itself (see include/game/FrontEndPhase.h's own FrontEndPhase
  * precedent for the same convention). */
 typedef enum AttractSubstate {
-    ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own lbl_8016E4BC[1] (SetupStrokePlayAimTurnState) */
+    ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own g_strokePlayPhaseHandlers[1] (SetupStrokePlayAimTurnState) */
     ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to ApplyAttractAimInput */
     ATTRACT_SUBSTATE_UNKNOWN_2 = 2,      /* UpdateAttractModePowerPhase - real purpose not confirmed beyond its own file's writeup */
     ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* DispatchAttractModeAimReaction - real purpose not confirmed beyond its own file's writeup */
@@ -1767,10 +1766,9 @@ typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */
     ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* UpdateAttractModeCameraPhase - a render-slot/child-actor sub-state machine; real role not confirmed */
     ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* UpdateSuddenDeathThrowResult (was fn_80069BE0) - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
-    ATTRACT_SUBSTATE_CLAIM = 8,          /* TryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the lbl_8016E4BC/lbl_8016C458 table family */
+    ATTRACT_SUBSTATE_CLAIM = 8,          /* TryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the g_strokePlayPhaseHandlers/lbl_8016C458 table family */
     ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared lbl_8016E7A4 row/col remap */
 } AttractSubstate;
-typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
 
 /**
  * @note Address: 0x800977A8
@@ -1790,7 +1788,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  *    message is pending.
  *
  * 2) The per-state dispatch goes through Attract Mode's OWN, separate,
- *    smaller table (`lbl_8016E77C`, 10 entries, see the typedef comment
+ *    smaller table (`g_attractModePhaseHandlers`, 10 entries, see the typedef comment
  *    above) with a simpler 3-arg call shape - not champion's
  *    `g_championStateHandlers` table.
  *
@@ -1879,7 +1877,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  */
 void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     u8 *ctx = (u8 *) g_levelData;
-    LevelSubStateFnSD *table = (LevelSubStateFnSD *) &lbl_8016E77C;
+    LevelPhaseHandler *table = g_attractModePhaseHandlers;
     s32 i;
     f32 accumStep = 0.1f;
     f32 shakeScale = 0.3f;
@@ -1904,7 +1902,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             PadSlot *activePad = (activeSlot == -1) ? NULL
                 : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
-            s32 newState = table[ctx[0]](ctx, activePad, (1.0f / 30.0f));
+            s32 newState = table[ctx[0]]((LevelData *) ctx, activePad, (1.0f / 30.0f));
 
             if (newState >= 0 && newState != ctx[0]) {
                 ctx[1] = ctx[0];

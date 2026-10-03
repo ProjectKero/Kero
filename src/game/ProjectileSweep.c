@@ -96,7 +96,7 @@
  * "IsAiming", not "shot in flight" as an earlier draft of this comment
  * assumed. Where that bit actually gets set/cleared (which per-state
  * handler enters/exits the aiming sub-state) is NOT yet located - grep
- * for `LevelSubStateFn` dispatch table entries touching `ctx + 4` for the
+ * for LevelPhaseHandler table entries touching `ctx + 4` for the
  * next lead. If confirmed, this function (and the ctx+4 field itself)
  * should be renamed accordingly instead of kept as DrawChampionAimRibbon.
  *

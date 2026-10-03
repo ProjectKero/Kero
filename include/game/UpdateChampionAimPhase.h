@@ -2,8 +2,9 @@
 #define _GAME_UPDATECHAMPIONAIMPHASE
 
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/GameSystem.h"
 
-s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt);
+s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt);
 
 #endif

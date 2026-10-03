@@ -169,7 +169,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * @note Match: 85.86% (fuzzy)
  *
  * Attract Mode's slot-7 per-"kind" sub-state handler (an entry of
- * the `lbl_8016E77C` table) - by far the largest of the 10 entries. Runs while the active
+ * the `g_attractModePhaseHandlers` table) - by far the largest of the 10 entries. Runs while the active
  * player's throw-result caption/board is on screen (see
  * game/LevelStateUpdateAttractMode.c's own top comment): first
  * accumulates the active pad's own analog-stick tilt into a persistent
@@ -307,7 +307,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * `ninja build/GKREB2/report.json` to confirm the real aggregate
  * `fuzzy_match_percent` moved as expected.
  */
-s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
+s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
     u8 *sub = (u8 *) ctx + 0x808;
     PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
     u32 mask = pad->trg;

@@ -2,7 +2,9 @@
 #define _GAME_UPDATESTROKEPLAYTRANSITIONPHASE
 
 #include <dolphin/types.h>
+#include "game/GameSystem.h"
+#include "game/GameState.h"
 
-s32 UpdateStrokePlayTransitionPhase(void *ctx_, f32 dt);
+s32 UpdateStrokePlayTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt);
 
 #endif

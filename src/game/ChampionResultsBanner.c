@@ -392,7 +392,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
  * load, frees both blocks, asks for a frame-time reset and returns 0xA.
  * Otherwise it returns -1 (stay).
  */
-s32 TeardownChampionTexBindingCache(void *ctx_) {
+s32 TeardownChampionTexBindingCache(LevelData *ctx_, PadSlot *pad, f32 dt) {
     void *entry;
     u8 *src;
     u8 *ctx = (u8 *) ctx_;
@@ -492,7 +492,7 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
  * own size/local-variable count, not chased further given the function's
  * scale.
  */
-s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
+s32 UpdateChampionResultsBannerSequencer(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     u8 *scratch = *(u8 **) (ctx + 0x5EC);
 

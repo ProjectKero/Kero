@@ -340,7 +340,7 @@ typedef enum GameStateIndex {
                                        *    remembers is this reused, randomly-seeded byte, not a deliberate
                                        *    demo character picker.
                                        *  - Always Hole 1/Turn 1, never advancing: nothing in this state's own
-                                       *    update loop or its 10-entry `lbl_8016E77C` dispatch table (see
+                                       *    update loop or its 10-entry `g_attractModePhaseHandlers` dispatch table (see
                                        *    game/LevelStateUpdateAttractMode.c's own extern comment) increments a
                                        *    hole/turn counter. The table's own slot 4 (`UpdateAttractModeRetryPhase`) "advances"
                                        *    by calling `StartNewGameSetup` AGAIN and re-entering this whole state
@@ -435,7 +435,7 @@ typedef enum GameStateIndex {
                                        *    computation as it flies, plus assorted landing/bounce sound-and-VFX
                                        *    reactions) - confirms this cluster's shared "claim/aim/resolve" shape
                                        *    yet again, no new power-bar lead (no auto-moving-bar/stop-button logic
-                                       *    anywhere in it either). ALL 10 of `lbl_8016E77C`'s dispatch slots are
+                                       *    anywhere in it either). ALL 10 of `g_attractModePhaseHandlers`'s dispatch slots are
                                        *    now landed as real source - none of them hide the real power-bar/
                                        *    stop-button mechanic (see the RETRACTED note above for the "hold the
                                        *    stick" false lead).
@@ -542,14 +542,14 @@ typedef enum GameStateIndex {
                                        * immediate exit.
                                        *
                                        * CAVEAT RESOLVED 2026-09-05: state 0x10's own separate 10-entry per-state
-                                       * dispatch table (`lbl_8016E77C`, see game/LevelStateUpdateAttractMode.c's
+                                       * dispatch table (`g_attractModePhaseHandlers`, see game/LevelStateUpdateAttractMode.c's
                                        * own extern comment and game/sweep_data/sweep_data_8016A5F8.c's own
                                        * definition/comment for the full disasm writeup) is now decoded enough to
                                        * answer the open question: NONE of its 10 entries implement hole-by-hole
                                        * win detection or any player-vs-player score comparison. All 10 are the
                                        * SAME generic "per-target-kind" claim/aim/resolve mini state machine
                                        * already independently characterized elsewhere in this codebase (the
-                                       * `lbl_8016E4BC`/`lbl_8016C458` table family in sweep_data_8016A5F8.c,
+                                       * `g_strokePlayPhaseHandlers`/`lbl_8016C458` table family in sweep_data_8016A5F8.c,
                                        * confirmed reused by Champion mode's own per-item dispatch too) - i.e. the
                                        * generic "claim a lily-pad target, aim, resolve the throw's score/combo
                                        * bonus, show a caption+SFX pair, then move on" mechanic every mode shares,
@@ -629,10 +629,10 @@ typedef enum GameStateIndex {
                                        * `g_nextGameStateIndex`/`g_gameStateFlags` write anywhere in this
                                        * function) - unlike Attract Mode, this state does NOT auto-bail on input,
                                        * i.e. it runs real, played-out gameplay rather than a skippable preview.
-                                       * The per-frame substate dispatch goes through `lbl_8016E4BC`, the SAME
+                                       * The per-frame substate dispatch goes through `g_strokePlayPhaseHandlers`, the SAME
                                        * generic "claim a lily-pad target, aim, resolve the throw's score/combo,
                                        * show a caption+SFX pair" mini state machine family Attract Mode's own
-                                       * separate `lbl_8016E77C` table is a documented sibling of - i.e. the
+                                       * separate `g_attractModePhaseHandlers` table is a documented sibling of - i.e. the
                                        * actual per-throw gameplay tick is the SAME shared mechanic every mode
                                        * uses, not something StrokePlay-specific.
                                        *
@@ -651,8 +651,8 @@ typedef enum GameStateIndex {
                                        * found in these 3 functions: no per-player running-total-score field, no
                                        * "have we played 4 holes yet" check, no highest-score/most-holes-won
                                        * comparison, and no 2-player-only gating anywhere in init/update/exit.
-                                       * The per-throw dispatch table (`lbl_8016E4BC`) was independently confirmed
-                                       * (same method as Attract Mode's own `lbl_8016E77C`) to hold only the
+                                       * The per-throw dispatch table (`g_strokePlayPhaseHandlers`) was independently confirmed
+                                       * (same method as Attract Mode's own `g_attractModePhaseHandlers`) to hold only the
                                        * generic per-throw scoring/feedback mini state machine, not match-level
                                        * bookkeeping. Best-supported conclusion: whatever real per-hole win/total
                                        * tallying exists for ANY mode (Champion included - Champion's own exit,
@@ -1175,7 +1175,7 @@ typedef struct LevelData {
             PlayerState playerStates[4]; /* 0x14 */
         };
         struct {
-            u8 subState;        /* 0x00: the phase table slot (lbl_8016E4BC etc.) the level is in */
+            u8 subState;        /* 0x00: the phase table slot (g_strokePlayPhaseHandlers etc.) the level is in */
             u8 pad01;
             u8 phaseFrames;     /* 0x02: frames in the phase; 0 on its first call */
             u8 pad03;
@@ -1208,6 +1208,14 @@ typedef struct LevelData {
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
     u8 pad85F1[0x86B0 - 0x85F1];
 } LevelData;
+
+struct PadSlot;
+
+/* One phase of a level mode, an entry of the Champion, Stroke Play and
+ * Attract Mode phase tables: called every frame with the level, the active
+ * player's pad (NULL for none) and the frame time; returns the phase to run
+ * next. */
+typedef s32 (*LevelPhaseHandler)(LevelData *level, struct PadSlot *pad, f32 dt);
 
 extern LevelData *g_levelData;
 

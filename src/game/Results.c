@@ -207,7 +207,7 @@ extern u32 lbl_8016998C[6]; /* see game/sweep_data/sweep_data_801696EC.c - reall
  * game/sweep_data/sweep_data_8016A5F8.c's own `g_resultsPhaseHandlers` definition) -
  * same "claim a substate handler by a small state-index byte" family as
  * Champion/Attract Mode/Stroke Play's own per-mode dispatch tables
- * (`g_championStateHandlers`/`lbl_8016E4BC`/`lbl_8016E77C`), but scoped to the
+ * (`g_championStateHandlers`/`g_strokePlayPhaseHandlers`/`g_attractModePhaseHandlers`), but scoped to the
  * results/ranking screen's own substates (not identified per entry yet). */
 typedef s32 (*ResultsSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
 

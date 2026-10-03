@@ -2,7 +2,9 @@
 #define GAME_SWEEP_DATA_FN_80094BFC
 
 #include <dolphin/types.h>
+#include "game/GameSystem.h"
+#include "game/GameState.h"
 
-s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt);
+s32 UpdateAttractModeTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt);
 
 #endif

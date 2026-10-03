@@ -94,6 +94,8 @@
 #include "game/OrbitSceneViewCamera.h"
 #include "game/sweep/fn_80010130.h"
 #include "game/UpdateStrokePlayPowerPhase.h"
+#include "game/TryClaimFlaggedSlot.h"
+#include "game/AutoAdvanceStrokePlayThrowResult.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/SettleYOnGround.h"
@@ -229,7 +231,7 @@
 
 /* Shared per-throw aim/resolve micro-state byte, see
  * game/StateByte8029C142Cluster.c - independent of `ctx[0]`, the outer
- * per-frame `lbl_8016E4BC`-table dispatch selector read by
+ * per-frame `g_strokePlayPhaseHandlers`-table dispatch selector read by
  * UpdateLevelStateStrokePlay. */
 
 
@@ -258,49 +260,25 @@ extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the g_strokePlay
 
 
 
-
-
-
-
-
-
-/* Attract Mode's own 10-entry per-state dispatch (game/
- * LevelStateUpdateAttractMode.c's `LevelSubStateFnSD`) is a SEPARATE,
- * smaller table (`lbl_8016E77C`) sharing the SAME generic "claim a lily-pad
- * target, aim, resolve the throw's score/combo, show a caption+SFX pair"
- * mini state machine family as THIS table (`lbl_8016E4BC`) - see that
- * file's own top comment for the ground-truth-disasm-confirmed per-slot
- * writeup (slot 8 = `TryClaimFlaggedSlot`/`TryClaimFlaggedSlot2`,
- * slot 7/9 = per-throw score/combo resolve and land-wait, etc). StrokePlay's
- * own update dispatches through THIS table directly (ctx[0] indexes
- * `lbl_8016E4BC[ctx[0]]`, ALWAYS called with the SAME 3-arg
- * `(ctx, activePad, dt)` shape - confirmed via ground-truth disasm across
- * all 3 branches below, including the `GetActiveWidgetRecordMask()!=0` one,
- * which m2c's own raw output mis-renders as a different 4/5-arg call by
- * confusing the table-address computation for an extra argument register)
- * - NOT through its own separate table the way Attract Mode is, and NOT
- * through Champion's own `g_championStateHandlers` table either (game/
- * LevelStateUpdate.c). This is the SAME generic per-throw gameplay tick
- * used broadly across the game's frog-throwing minigame content - real
- * hole/stroke win-condition tracking, if it exists at all, is NOT inside
- * these 10 entries (same conclusion already reached for Attract Mode's own
- * table - see that file's top comment for the full per-slot ground truth). */
-typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
-
-
-
 u8 lbl_8016E4A8[20] = {
     0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E,
     0x0E, 0x0C, 0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F,
     0x0F, 0x12, 0x16, 0x17,
 };
 
-u8 lbl_8016E4BC[40] = {
-    0x80, 0x09, 0x2E, 0xF0, 0x80, 0x09, 0x20, 0x00,
-    0x80, 0x09, 0x1E, 0x3C, 0x80, 0x09, 0x14, 0x60,
-    0x80, 0x09, 0x10, 0x80, 0x80, 0x09, 0x04, 0x20,
-    0x80, 0x09, 0x01, 0xFC, 0x80, 0x09, 0x3C, 0x88,
-    0x80, 0x09, 0x01, 0xD0, 0x80, 0x08, 0xFE, 0x64,
+/* Stroke play's phases, indexed by LevelData.subState
+ * (UpdateLevelStateStrokePlay). */
+LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
+    SetupStrokePlayTurnState,
+    SetupStrokePlayAimTurnState,
+    UpdateStrokePlayPowerPhase,
+    DispatchStrokePlayAimReaction,
+    AdvanceStrokePlayTurn,
+    UpdateStrokePlayDialogPhase,
+    UpdateStrokePlayCameraPhase,
+    AutoAdvanceStrokePlayThrowResult,
+    TryClaimFlaggedSlot,
+    UpdateStrokePlayTransitionPhase,
 };
 
 /* u8[4][3]: row/column shape RECOVERED via a fresh full-.text accessor
@@ -446,7 +424,7 @@ extern u8 lbl_8029C141;
  * @note Address: 0x8008FE64
  * @note Size: 0x36C
  *
- * `lbl_8016E4BC[9]`, stroke play's twin of attract mode's
+ * `g_strokePlayPhaseHandlers[9]`, stroke play's twin of attract mode's
  * UpdateAttractModeTransitionPhase: sets the background tint for the
  * course's planet, aims the camera at the landed throw, waits, then plays
  * the camera curve picked by the course's kind/sub-kind (lbl_8016E4E4)
@@ -457,7 +435,7 @@ extern u8 lbl_8029C141;
  * `timer * const` in ours (`fmuls f31, f1, f0`) and `const * timer` in
  * retail; writing it the other way moves the loads instead.
  */
-s32 UpdateStrokePlayTransitionPhase(void *ctx_, f32 dt) {
+s32 UpdateStrokePlayTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     void *actor = g_scene->activeView;
     u32 mask = 0;
     u8 *ctx = (u8 *) ctx_;
@@ -579,7 +557,7 @@ s32 UpdateStrokePlayTransitionPhase(void *ctx_, f32 dt) {
  * clears the byte at +0xE, and returns 0xA (claimed); otherwise returns -1
  * (already claimed).
  */
-s32 TryClaimFlaggedSlot(void *ctx) {
+s32 TryClaimFlaggedSlot(LevelData *ctx, PadSlot *pad, f32 dt) {
     u8 *slot = (u8 *) ctx;
 
     if (slot[2] == 0) {
@@ -594,7 +572,7 @@ s32 TryClaimFlaggedSlot(void *ctx) {
  * @note Address: 0x800901FC
  * @note Size: 0x224
  *
- * `lbl_8016E4BC[6]`, a stroke play phase that frames the active player with
+ * `g_strokePlayPhaseHandlers[6]`, a stroke play phase that frames the active player with
  * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
  * claims scene view 1, takes the active player's actors off their parents
  * (SetActorReactionKindAndSwitchAnim on each non-NULL one), points the view
@@ -603,7 +581,7 @@ s32 TryClaimFlaggedSlot(void *ctx) {
  * reached byte 0xC. State 1 waits for the player's actor to reach its state
  * 8. States 2 and 3 only run the clock at `ctx+0x77C`. Always returns -1.
  */
-s32 UpdateStrokePlayCameraPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateStrokePlayCameraPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
     void *scene = g_scene;
@@ -688,7 +666,7 @@ s32 UpdateStrokePlayCameraPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * Retail re-reads `ctx->704`/`ctx->708` at every use; caching them in
  * locals costs an extra callee-saved register.
  */
-s32 UpdateStrokePlayDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateStrokePlayDialogPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     s32 language = GetLanguage();
 
@@ -1075,7 +1053,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
  * @note Size: 0x3E0
  * @note Match: 99.17% (fuzzy)
  *
- * `lbl_8016E4BC[4]`, stroke play's "advance to the next turn" phase: the twin
+ * `g_strokePlayPhaseHandlers[4]`, stroke play's "advance to the next turn" phase: the twin
  * of AdvanceChampionTurn. It advances on any pad press, on the 0x800 flag
  * of `ctx->4`, or once `ctx[2]` has counted past 0x5A frames.
  *
@@ -1090,7 +1068,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
  * instead of retail's add + stb, and two registers are numbered differently;
  * the switch-free body is otherwise instruction-identical.
  */
-s32 AdvanceStrokePlayTurn(void *ctx_, PadSlot *pad) {
+s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
 
@@ -1137,7 +1115,7 @@ s32 AdvanceStrokePlayTurn(void *ctx_, PadSlot *pad) {
  * @note Address: 0x80091460
  * @note Size: 0x9DC
  *
- * `lbl_8016E4BC[3]`, stroke play's twin of attract mode's
+ * `g_strokePlayPhaseHandlers[3]`, stroke play's twin of attract mode's
  * DispatchAttractModeAimReaction: the per-frame reaction to where the
  * thrown frog (`anim`) is. On its first call it saves the frog's position and
  * basis at `ctx+0x780`, picks a reaction kind (a sweep launch, a random lob,
@@ -1148,7 +1126,7 @@ s32 AdvanceStrokePlayTurn(void *ctx_, PadSlot *pad) {
  * view camera: follow it, rebound after it, rank its position, or swing the
  * view around it.
  */
-s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
+s32 DispatchStrokePlayAimReaction(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
     PlayerState *rec = &lv->playerStates[lv->activePlayer];
@@ -1423,7 +1401,7 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
  * @note Size: 0x1C4
  * @note Match: 100% (fuzzy)
  *
- * `lbl_8016E4BC[2]`, stroke play's POWER phase: the same state as
+ * `g_strokePlayPhaseHandlers[2]`, stroke play's POWER phase: the same state as
  * UpdateChampionPowerPhase and attract mode's UpdateAttractModePowerPhase. The first call
  * arms the oscillating power meter at `ctx->0x468` (see
  * InitAspectRatioStructAndPlaySound) and picks the random level the
@@ -1438,7 +1416,7 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
  * confirm and cancel with the 0x40 and 0x20 buttons. Throw kind 6 has no
  * meter and leaves the phase running (-1).
  */
-s32 UpdateStrokePlayPowerPhase(void *ctx_, PadSlot *pad) {
+s32 UpdateStrokePlayPowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     PlayerRecord *players = (PlayerRecord *) ctx_;
 
@@ -1518,7 +1496,7 @@ s32 UpdateStrokePlayPowerPhase(void *ctx_, PadSlot *pad) {
  * @note Address: 0x80092000
  * @note Size: 0xEF0
  *
- * `lbl_8016E4BC[1]`, stroke play's aim phase and the twin of attract mode's
+ * `g_strokePlayPhaseHandlers[1]`, stroke play's aim phase and the twin of attract mode's
  * SetupAimTurnState (game/AttractMode.c). `g_strokePlayThrowKind` is the
  * throw the phase is demonstrating (kinds 4, 10 to 13 and 18 inject fake pad
  * input for the tutorial throws); with none (0) the phase does nothing.
@@ -1533,7 +1511,7 @@ s32 UpdateStrokePlayPowerPhase(void *ctx_, PadSlot *pad) {
  * overview, 0x100 to the throw view, 0x400 beeps; the stick pans the
  * camera.
  */
-s32 SetupStrokePlayAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
+s32 SetupStrokePlayAimTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
     Scene *scene = g_scene;
@@ -1907,7 +1885,7 @@ static inline void SetStrokePlayScriptedShot(u8 *ctx, Actor *anim, f32 teeX, f32
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
  *
- * `lbl_8016E4BC[0]`, stroke play's turn setup, twin of attract mode's
+ * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
  * (`g_strokePlayThrowKind` 0). On its first call it ends the previous turn
  * (restoring the frog's saved pose, counting the turn and picking the next
@@ -1924,7 +1902,7 @@ static inline void SetStrokePlayScriptedShot(u8 *ctx, Actor *anim, f32 teeX, f32
  * scene in r31, the pad in r30 and the context in r29, and numbers the
  * texture loop's pointers from r19 up; declaration order does not move them.
  */
-s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
+s32 SetupStrokePlayTurnState(LevelData *ctx_, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
@@ -2221,14 +2199,14 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
  * @note Size: 0xD8
  * @note Match: 100% (TRUE)
  *
- * `lbl_8016E4BC[7]`, stroke play's throw result phase. With a pad it just
+ * `g_strokePlayPhaseHandlers[7]`, stroke play's throw result phase. With a pad it just
  * runs UpdateSuddenDeathThrowResult. Without one it runs it on a zeroed pad
  * that the throw kind (`g_strokePlayThrowKind`) presses for it: kind 15 presses
  * 0x100 and 16 presses 0x200, both resetting the kind, kind 14 only resets
  * it, and kind 17 resets it and ends the phase with 1 without running the
  * update.
  */
-s32 AutoAdvanceStrokePlayThrowResult(void *ctx, PadSlot *pad, f32 dt) {
+s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
     PadSlot fakePad;
 
     if (pad != NULL) {
@@ -2278,7 +2256,7 @@ done:
  *    shared helper, `IsLevelMessageHoldingDispatch` (game/DismissLevelMessageOnStart.c) -
  *    same reset-combo mask (0x1600), same 5 terminal states (5/7/8/9/0xA).
  *
- * 3) Dispatches through `lbl_8016E4BC`, the SAME generic per-"kind"
+ * 3) Dispatches through `g_strokePlayPhaseHandlers`, the SAME generic per-"kind"
  *    claim/aim/resolve table Attract Mode's own separate table is a sibling
  *    of (see the typedef comment above) - ALWAYS the same 3-arg
  *    `(ctx, activePad, dt)` `bctrl` shape (confirmed via disasm across all
@@ -2336,7 +2314,7 @@ done:
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     u8 *ctx = (u8 *) g_levelData;
-    LevelSubStateFn *table = (LevelSubStateFn *) lbl_8016E4BC;
+    LevelPhaseHandler *table = g_strokePlayPhaseHandlers;
     s32 i;
 
     for (i = 0; i < elapsedFrames; i++) {
@@ -2365,7 +2343,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 s32 newState;
 
                 if (activeSlot == -1) {
-                    newState = table[ctx[0]](ctx, NULL, 0.033333335f);
+                    newState = table[ctx[0]]((LevelData *) ctx, NULL, 0.033333335f);
                 } else if (GetActiveWidgetRecordMask() != 0) {
                     /* Temporarily zero the active pad's own held/trg fields
                      * for the duration of this ONE call only (saved before,
@@ -2377,12 +2355,12 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
                     activePad->trg = 0;
                     activePad->held = 0;
-                    newState = table[ctx[0]](ctx, activePad, 0.033333335f);
+                    newState = table[ctx[0]]((LevelData *) ctx, activePad, 0.033333335f);
 
                     activePad->held = savedHeld;
                     activePad->trg = savedTrg;
                 } else {
-                    newState = table[ctx[0]](ctx, activePad, 0.033333335f);
+                    newState = table[ctx[0]]((LevelData *) ctx, activePad, 0.033333335f);
                 }
 
                 if (newState >= 0 && newState != ctx[0]) {

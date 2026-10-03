@@ -51,7 +51,7 @@
 /* Accessor search done: no `bl` call or direct load/store found referencing
  * this object directly, but it is byte-identical to this file's own
  * lbl_8016E4A8 above (see that table's comment, and the neighboring
- * lbl_8016E77C dispatch-table comment) - real evidence this is the same
+ * g_attractModePhaseHandlers dispatch-table comment) - real evidence this is the same
  * per-"kind" dispatch-slot-selector table shape reused verbatim. Left
  * opaque - no further field shape confirmed. */
 u8 lbl_8016E728[0x14] = {
@@ -93,52 +93,24 @@ u8 lbl_8016E758[0x14] = {
  */
 TexturedRect lbl_8016E76C = { 0, 0, 128, 64, 0, 0, 16384, 16384 };
 
-/* Real 10-slot per-kind dispatch table, same shape/role as lbl_8016E4BC
-   above (see that table's own comment): slot 8 (0-based) is again the one
-   independently confirmed entry, this kind's own TryClaimFlaggedSlot2
-   (s32 (void*)). The other 9 slots are unresolved fn_ addresses; left
-   `void*`-typed for the same reason.
-
-   This is THE table game/LevelStateUpdateAttractMode.c's own
-   UpdateLevelStateAttractMode dispatches through every elapsed frame
-   (its own `lbl_8016E77C` extern, called with the `(ctx, activePad, dt)`
-   shape documented there) - RESOLVED 2026-09-05: a project investigation
-   into whether Attract Mode's real hole-by-hole win-tracking rule
-   ("first player to win one hole wins the game") hides in this table's 10
-   entries found NO such logic anywhere in them (ground-truth disasm of all
-   10 real targets) - every entry is this same generic per-"kind"
-   claim/aim/resolve mini state machine, not match-level scoring. See
-   game/LevelStateUpdateAttractMode.c's own updated extern comment and
-   include/game/GameState.h's GAME_STATE_ATTRACT_MODE enum comment for the
-   full per-slot writeup (slot 7/0x80069BE0's 14-way caption+SFX outcome
-   dispatch, slot 4/0x80095B94's StartNewGameSetup re-invocation, etc). */
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-} lbl_8016E77C = {
-    (void*)((u8*)SetupBallisticPowerTurnState),
-    (void*)((u8*)SetupAimTurnState),
-    (void*)((u8*)UpdateAttractModePowerPhase),
-    (void*)((u8*)DispatchAttractModeAimReaction),
-    (void*)((u8*)UpdateAttractModeRetryPhase),
-    (void*)((u8*)UpdateAttractModeDialogPhase),
-    (void*)((u8*)UpdateAttractModeCameraPhase),
-    (void*)((u8*)UpdateSuddenDeathThrowResult),
-    (void*)((u8*)TryClaimFlaggedSlot2),
-    (void*)((u8*)UpdateAttractModeTransitionPhase)
+/* Attract mode's phases, indexed by LevelData.subState
+ * (UpdateLevelStateAttractMode). */
+LevelPhaseHandler g_attractModePhaseHandlers[10] = {
+    SetupBallisticPowerTurnState,
+    SetupAimTurnState,
+    UpdateAttractModePowerPhase,
+    DispatchAttractModeAimReaction,
+    UpdateAttractModeRetryPhase,
+    UpdateAttractModeDialogPhase,
+    UpdateAttractModeCameraPhase,
+    UpdateSuddenDeathThrowResult,
+    TryClaimFlaggedSlot2,
+    UpdateAttractModeTransitionPhase,
 };
 
 /* u8[4][3]: same real row/column shape as lbl_8016E4E4 above (see that
  * table's own comment) - UpdateAttractModeTransitionPhase (this "kind"'s own Update
- * handler, per lbl_8016E77C's slot-9 entry two tables up) reproduces the
+ * handler, per g_attractModePhaseHandlers's slot-9 entry two tables up) reproduces the
  * IDENTICAL disasm shape at 0x80094d1c-0x80094d40 (`mulli r5,r0,3` row
  * stride, `lbzx` row+col byte read, forwarded into
  * game/ResolveRelOffsetEntry.c's `ResolveRelOffsetEntry`) - and the byte
@@ -153,7 +125,7 @@ u8 lbl_8016E7A4[4][3] = {
 
 /* struct { u8 r, g, b, a; }[8]: RE-DERIVED via a fresh full-.text accessor
  * search (the old "no accessor found" verdict above was wrong - narrower
- * window missed it). SetupBallisticPowerTurnState (per lbl_8016E77C's own slot-0 entry two
+ * window missed it). SetupBallisticPowerTurnState (per g_attractModePhaseHandlers's own slot-0 entry two
  * tables up) materializes this object's address into r22
  * (0x80097290-0x800972a8) as `base + clampedIndex*4` (`slwi r5,r5,2` - real
  * 4-byte row stride, 0x20/4 = 8 rows exactly), then copies bytes 0/1/2 of

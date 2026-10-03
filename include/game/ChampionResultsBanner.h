@@ -2,7 +2,9 @@
 #define _GAME_CHAMPIONRESULTSBANNER
 
 #include <dolphin/types.h>
+#include "game/GameSystem.h"
+#include "game/GameState.h"
 
-s32 TeardownChampionTexBindingCache(void *ctx_);
+s32 TeardownChampionTexBindingCache(LevelData *ctx_, PadSlot *pad, f32 dt);
 
 #endif

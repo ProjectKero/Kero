@@ -424,15 +424,6 @@ typedef struct { u32 a, b, c; } WordTriple;
  * fade/alpha multiplier applied to a base RGBA color at ctx+0x440) by
  * this same {255.0, 255.0} pair before the quantized byte store. */
 
-/* Per-champion-state "tick" handler dispatched through g_championStateHandlers,
- * indexed by the current state byte (g_levelData[0]) - confirmed via the
- * `lwzx`+`mtctr`+`bctrl` sequence and its exact 4-argument shape (ctx, the
- * active player's PadSlot* or NULL, the table pointer ITSELF as a 3rd
- * argument - unusual but matches the raw disasm exactly, not an m2c
- * artifact -, and the shared per-frame dt). Several handlers take fewer
- * arguments (UpdateSuddenDeathThrowResult is also called directly with
- * three), which is why the table itself stays void *. */
-typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
 
 u32 gap_05_80164758_data[2] = {
     0x00000000, 0x00000000,
@@ -443,19 +434,19 @@ u8 g_characterVoiceBanks[20] = {
     0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F, 0x0F, 0x12, 0x16, 0x17,
 };
 
-void *g_championStateHandlers[12] = {
-    (void*)SetupLevelStateTurn,
-    (void*)UpdateChampionAimPhase,
-    (void*)UpdateChampionPowerPhase,
-    (void*)UpdateChampionSwingPhase,
-    (void*)AdvanceChampionTurn,
-    (void*)UpdateChampionDialogPhase,
-    (void*)fn_80008A8C,
-    (void*)UpdateSuddenDeathThrowResult,
-    (void*)UpdateChampionResultsBannerSequencer,
-    (void*)TeardownChampionTexBindingCache,
-    (void*)UpdateChampionResultsTransitionPhase,
-    (void*)UpdateChampionCompletionPhase,
+LevelPhaseHandler g_championStateHandlers[12] = {
+    SetupLevelStateTurn,
+    UpdateChampionAimPhase,
+    UpdateChampionPowerPhase,
+    UpdateChampionSwingPhase,
+    AdvanceChampionTurn,
+    UpdateChampionDialogPhase,
+    fn_80008A8C,
+    UpdateSuddenDeathThrowResult,
+    UpdateChampionResultsBannerSequencer,
+    TeardownChampionTexBindingCache,
+    UpdateChampionResultsTransitionPhase,
+    UpdateChampionCompletionPhase,
 };
 
 u16 lbl_801647A4[16] = {
@@ -2029,13 +2020,9 @@ void SetLevelSubState(s32 newState) {
  * @note Size: 0x104
  * @note Match: 100% (fuzzy)
  *
- * `LevelSubStateFn table[11]` (game/LevelStateUpdate.c's own `table` at
- * `g_championStateHandlers`, indexed directly by `g_levelData[0]`) - reached
- * purely through that data table's indirect `bctrl` dispatch, no direct
- * `bl` caller. Real signature is `LevelSubStateFn`
- * (`s32 (*)(void*, PadSlot*, void*, f32)`, see game/LevelStateUpdate.c);
- * only `ctx` (arg0) and `dt` (arg3, float) are read - `pad`/`table` are
- * dead.
+ g_championStateHandlers[6], reached only through UpdateLevelState's
+ * dispatch, so it has the LevelPhaseHandler signature; it reads only the
+ * level and `dt`.
  *
  * Two-phase per-frame body, gated by `ctx+2` (the "phase" scratch byte
  * `SetLevelSubState` zeroes on every sub-state transition):
@@ -2067,7 +2054,7 @@ void SetLevelSubState(s32 newState) {
  * value, which never itself drives a sub-state transition (per
  * `UpdateLevelState`'s own dispatch rules).
  */
-s32 UpdateChampionCompletionPhase(void *arg0, PadSlot *pad, void *table, f32 dt) {
+s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) arg0;
 
     if (ctx[2] == 0) {
@@ -2107,11 +2094,8 @@ s32 UpdateChampionCompletionPhase(void *arg0, PadSlot *pad, void *table, f32 dt)
  * `ActorEventHandlerCluster_*` op handlers scatter position/rotation
  * into - see game/ActorEventHandlerCluster_80028138.c's own top comment
  * for the same scatter idiom, though this function's own scatter order
- * is row-major, not that file's column-major shape). Called `(ctx, dt)`
- * - no `pad`/`table`, matching this cluster's established convention of
- * writing only the params a given state actually reads (see
- * game/fn_80008A8C.c's own top comment for the same 2-arg pattern off
- * the same 4-arg `LevelSubStateFn`).
+ * is row-major, not that file's column-major shape). A LevelPhaseHandler
+ * that never reads `pad`.
  *
  * A per-player pad-event mask (`mask`, OR'd across every connected
  * player's own assigned pad slot - the SAME "OR across all active
@@ -2183,7 +2167,7 @@ s32 UpdateChampionCompletionPhase(void *arg0, PadSlot *pad, void *table, f32 dt)
  * pairs its loads and stores differently. `ctx`'s per-player/per-course
  * sub-structs are still raw offsets.
  */
-s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
+s32 UpdateChampionResultsTransitionPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     void *actor = g_scene->activeView;
     u32 mask = 0;
     u8 *ctx = (u8 *) ctx_;
@@ -2377,7 +2361,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
  * instead of folding the `+0x24` field offset into an indexed `lwzx` load,
  * matching retail's instruction shape exactly.
  */
-s32 fn_80008A8C(void *ctx_, f32 dt) {
+s32 fn_80008A8C(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     void *scene = g_scene;
     u8 *playerBase;
@@ -2459,7 +2443,7 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
  *
  * `g_championStateHandlers`'s own state 5 - Champion mode's per-turn UI-dialog
  * setup/poll/teardown state (called `(ctx)`, no `pad`/`dt`). Same overall
- * shape as game/UpdateAttractModeDialogPhase.c's own Attract Mode sibling (`lbl_8016E77C[
+ * shape as game/UpdateAttractModeDialogPhase.c's own Attract Mode sibling (`g_attractModePhaseHandlers[
  * 5]`), reusing several of the same callees.
  *
  * On the first call for this state (`ctx->2 == 0`): allocates a widget
@@ -2496,7 +2480,7 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
  * retail has `li`+`and`), and each `mode` branch requests its own
  * transition rather than sharing it after the `if`/`else`, as retail does.
  */
-s32 UpdateChampionDialogPhase(void *ctx_) {
+s32 UpdateChampionDialogPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
 
     if (ctx[2] == 0) {
@@ -3082,7 +3066,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
  * (retail's 8-way Duff's device vs. our plain loop); not chased further
  * given it's a genuine compiler-unrolling artifact, not a logic gap.
  */
-s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
+s32 AdvanceChampionTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     s32 mask = 0;
     PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
@@ -3141,11 +3125,9 @@ s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
  * @note Match: 92.62% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 3 - Champion mode's real "SWING" phase,
- * called through the same `LevelSubStateFn` shape as every sibling slot in
- * this table (`(ctx, pad, table, dt)`, see game/LevelStateUpdate.c's own
- * typedef) - `pad`/`table` are genuinely dead here (never touched by the
- * real prologue), but `dt` IS live (`fmr f28, f1` at function entry,
- * consumed later by the trail-fade-in timer in the `arg0->4 & 0x20` block).
+ a LevelPhaseHandler like every slot of that table. `pad` is never read,
+ * but `dt` is (`fmr f28, f1` at entry, for the trail fade-in timer in the
+ * `arg0->4 & 0x20` block).
  *
  * CONFIRMS THE OUTCOME-RESOLUTION THEORY: on first entry for this
  * sub-state (`ctx->2 == 0`), after snapshotting the target's own `anim`
@@ -3229,7 +3211,7 @@ s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
  * this project's own established convention for this dispatch-table
  * cluster.
  */
-s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
+s32 UpdateChampionSwingPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     void *actor = g_scene->activeView;
     PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
@@ -3579,7 +3561,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
  * `g_championStateHandlers`'s own state 2 - Champion mode's real "POWER" phase:
  * this is the state that arms the throw-power meter the user described
  * (a bar that auto-moves and is stopped by a button press). Called as
- * `(ctx, pad)` - no `dt` arg, unlike the Attract Mode `lbl_8016E77C`
+ * `(ctx, pad)` - no `dt` arg, unlike the Attract Mode `g_attractModePhaseHandlers`
  * table's own 3-arg `(ctx, pad, dt)` shape.
  *
  * On the first call for this state (`ctx->2 == 0`): same first-frame
@@ -3629,7 +3611,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
  * (`&ctx[ctx[0xE]*0xA0]`) - all compile byte-identical to the current
  * form. A pure instruction-selection tie-break, not chased further.
  */
-s32 UpdateChampionPowerPhase(void *ctx_, PadSlot *pad) {
+s32 UpdateChampionPowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
 
     if (ctx[2] == 0) {
@@ -3776,7 +3758,7 @@ s32 UpdateChampionPowerPhase(void *ctx_, PadSlot *pad) {
  * cluster - not independently confirmed. NonMatching first pass - not
  * chased to byte parity given this function's size.
  */
-s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
+s32 UpdateChampionAimPhase(LevelData *ctx_, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
     SceneView *marker;
     u8 *ctx = (u8 *) ctx_;
@@ -4284,7 +4266,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  * the `lbl_80262718` extern-type bug this file shares with several
  * siblings (a stray `void *` instead of the real `u8[0x3C0]` array).
  */
-s32 SetupLevelStateTurn(void *arg0, void *arg1) {
+s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
     u16 sp1C;
     f32 sp10[4];
     f32 sp8, spC;
@@ -4607,7 +4589,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 88.81% (fuzzy)
+ * @note Match: 88.99% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in
@@ -4631,7 +4613,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * PAD_BUTTON_B - same mask MainLoop's own reset-button check uses) or an
  * already-terminal state (5/7/8/9/0xA) to decide whether to
  * skip the per-state dispatch this frame. Otherwise dispatches through
- * the `LevelSubStateFn` table above by the current state byte, applies
+ * g_championStateHandlers by the current state byte, applies
  * any returned state transition (`ctx[1]=oldState`, `ctx[0]=newState`,
  * `ctx[2]=0`, `ctx[0x70C]=0.0f`), and - for every state except 8/9 - runs
  * the "live gameplay tick": a still-unnamed per-level timer
@@ -4750,7 +4732,7 @@ void UpdateLevelState(s32 elapsedFrames) {
      * game/ShopMenuGrid.c already established - kept function-local rather
      * than mismatching SetupLevelStateTurn's own void* view above. */
     u8 *ctx = (u8 *) g_levelData;
-    LevelSubStateFn *table = (LevelSubStateFn *) g_championStateHandlers;
+    LevelPhaseHandler *table = g_championStateHandlers;
     s32 i;
 
     for (i = 0; i < elapsedFrames; i++) {
@@ -4795,7 +4777,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             if (!skipDispatch) {
                 PadSlot *activePad = (activeSlot == -1) ? NULL
                     : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
-                s32 newState = table[ctx[0]](ctx, activePad, table, (1.0f / 30.0f));
+                s32 newState = table[ctx[0]]((LevelData *) ctx, activePad, (1.0f / 30.0f));
 
                 if (newState >= 0 && newState != ctx[0]) {
                     ctx[1] = ctx[0];

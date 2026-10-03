@@ -2,8 +2,9 @@
 #define _GAME_ADVANCESTROKEPLAYTURN
 
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/GameSystem.h"
 
-s32 AdvanceStrokePlayTurn(void *ctx_, PadSlot *pad);
+s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt);
 
 #endif

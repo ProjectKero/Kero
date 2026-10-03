@@ -71,13 +71,13 @@
  * any press, exactly like a classic GameCube attract loop.
  *
  * CAVEAT RESOLVED 2026-09-05: state 0x10's own separate 10-entry per-state
- * dispatch table (`lbl_8016E77C`) has now been decoded enough (ground-truth
+ * dispatch table (`g_attractModePhaseHandlers`) has now been decoded enough (ground-truth
  * disasm of all 10 real targets - see include/game/GameState.h's own
  * updated enum comment for the full per-slot writeup) to confirm it does
  * NOT hide real hole-by-hole scoring: every entry is the same generic
  * "claim a lily-pad target, aim, resolve the throw's score/combo, show a
  * caption+SFX pair" mini state machine already independently characterized
- * elsewhere in this codebase (the `lbl_8016E4BC` table family in
+ * elsewhere in this codebase (the `g_strokePlayPhaseHandlers` table family in
  * sweep_data_8016A5F8.c, shared with Champion mode's own per-item
  * dispatch), not anything Attract-Mode-specific or match-level. This
  * conclusion is now closed, not just the best-supported reading. */

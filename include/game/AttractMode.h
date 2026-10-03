@@ -2,14 +2,18 @@
 #define _GAME_ATTRACTMODE
 
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/GameSystem.h"
 
-s32 DispatchAttractModeAimReaction(void *ctx_, PadSlot *pad, f32 dt);
-s32 SetupAimTurnState(void *ctx_, PadSlot *pad, f32 dt);
-s32 SetupBallisticPowerTurnState(void *ctx_, PadSlot *pad);
-s32 UpdateAttractModeCameraPhase(void *ctx_, void *pad, f32 dt);
-s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt);
-s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt);
-s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt);
+s32 DispatchAttractModeAimReaction(LevelData *ctx_, PadSlot *pad, f32 dt);
+s32 SetupAimTurnState(LevelData *ctx_, PadSlot *pad, f32 dt);
+s32 SetupBallisticPowerTurnState(LevelData *ctx_, PadSlot *pad, f32 dt);
+s32 UpdateAttractModeCameraPhase(LevelData *ctx_, PadSlot *pad, f32 dt);
+s32 UpdateAttractModeDialogPhase(LevelData *ctx_, PadSlot *pad, f32 dt);
+s32 UpdateAttractModePowerPhase(LevelData *ctx_, PadSlot *pad, f32 dt);
+s32 UpdateAttractModeRetryPhase(LevelData *ctx_, PadSlot *pad, f32 dt);
+
+/* Attract mode's phase table (sweep_data_8016E728.c). */
+extern LevelPhaseHandler g_attractModePhaseHandlers[10];
 
 #endif
