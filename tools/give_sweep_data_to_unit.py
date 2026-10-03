@@ -271,6 +271,11 @@ if moved:
     typed = {}
     for a, d in moved:
         t = declared_type(d[2], utext)
+        # a definition naming other symbols holds addresses (function or
+        # data pointers): rewriting it from the bytes would drop them
+        words = set(re.findall(r'\b[A-Za-z_]\w*\b', '\n'.join(lines[d[0]:d[1] + 1])))
+        if words - {d[2], 'void', 'const', 'static', 'struct', 'u8', 's8', 'u16', 's16', 'u32', 's32', 'f32'} - set(ELEMENTS):
+            t = None
         if t:
             typed[d[2]] = typed_definition(d[2], t[0], t[1], a)
     for a, d in moved:
