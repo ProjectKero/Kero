@@ -28,7 +28,7 @@
 #include "game/TickActorCode11.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/SetTextureKeyframeFlags.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AppendTextureKeyframe.h"
 #include "game/LinkActorPair.h"
 #include "game/AllocActorWithBytes.h"

@@ -49,8 +49,7 @@
 #include "game/AllocActor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/FastSqrt.h"
-#include "game/OctreeCollision.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/StartActorEvent.h"
 
 

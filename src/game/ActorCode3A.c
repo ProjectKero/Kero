@@ -30,7 +30,7 @@
 #include "game/ActorType58ExtraData.h"
 #include "game/BindStateTexture.h"
 #include "game/MTRandom.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ShapeRecord.h"
 #include "game/InitActorCode3A.h"
 

@@ -8,7 +8,7 @@
 #include "game/SpawnMeshParticleBurstActor.h"
 #include "game/AllocActor.h"
 #include "game/MTRandom.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SuppressShapeDraw.h"
 #include "game/Scene.h"
 

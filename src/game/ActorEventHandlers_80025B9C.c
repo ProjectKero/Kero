@@ -4,7 +4,6 @@
 #include "game/EndingState.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
-#include <dolphin/mtx.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/BuildRotationMatrices.h"
@@ -148,7 +147,7 @@
 #include "game/SetIndirectFloatField0x2C.h"
 #include "game/OpSetSceneLightEnabled.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorExtraDataFloats0x1C0x200x24.h"
 #include "game/BuildShapePathExtraData.h"
 #include "game/OpConfigureActorFromCtx.h"
@@ -3348,7 +3347,7 @@ void OpInitUvRotateMotion(ActorEventRecord *record, void *stack) {
  * Real signature takes 2 params - the first is genuinely dead (retail never
  * touches r3, only reads r4), the classic K&R shape seen elsewhere in this
  * project. If the slot pointer at ctx-0x10 is non-NULL, calls
- * InitCtxSubtypeAndAllocExtraData(slot, ACTOR_CODE_36) (game/RenderSlotFlags.h), BuildShapePathExtraData(slot) (still
+ * InitCtxSubtypeAndAllocExtraData(slot, ACTOR_CODE_36), BuildShapePathExtraData(slot) (still
  * auto-blob passthrough, not independently landed), then
  * SetActorExtraDataFloats0x1C0x200x24(slot, ctx-0xC, ctx-8, ctx-4)
  * (game/SetActorExtraDataFloats0x1C0x200x24.c) forwarding 3 floats located
@@ -4197,7 +4196,7 @@ void OpSetMotionTracks(ActorEventRecord *record, void *stack) {
  *
  * Allocates via AllocActor(8, source's field -0xC, -1); on success, writes 2
  * bytes from the source's own fields -8/-4 into the new object's ctx+0x74
- * sub-struct (same nested pattern as ConfigureActor) at offsets
+ * sub-struct at offsets
  * 4/5, then always stores the (possibly NULL) result into ctx+0x10. The
  * ctx+0x74 sub-struct pointer must be re-read fresh before each of the 2 byte
  * stores (retail does), not cached in a local (same "always re-fetch" tell as

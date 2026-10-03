@@ -5,7 +5,7 @@
 #include "game/SpawnActorCode26.h"
 #include "game/Actor.h"
 #include "game/AllocActor.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SnapActorToGroundHeight.h"
 
 /**

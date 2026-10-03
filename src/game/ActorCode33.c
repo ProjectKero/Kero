@@ -28,7 +28,7 @@
 #include "game/SinPoly.h"
 #include "game/ActorCode.h"
 #include "game/LinkAlphaFollower.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"

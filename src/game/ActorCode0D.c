@@ -45,7 +45,7 @@
 #include "game/ActorCode.h"
 #include "game/ActorCode13ExtraData.h"
 #include "game/AllocActor.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/InitActorCode0D.h"
 #include "game/TurnBasisToward.h"
 

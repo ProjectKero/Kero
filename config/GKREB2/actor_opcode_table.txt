@@ -384,10 +384,10 @@
 369 RequestVsSetupTransition
 370 OpForwardCurrentPlayerIndex
 371 OpGetActorExtraDataFloatField0x2C
-372 OpForwardConfigureActor
+372 OpInitActorCode41
 373 OpIsInLocalRadius
 374 OpIsInLocalBox
-375 OpSetActorExtraDataIntField0x28
+375 OpSetActorCode41Catcher
 376 OpAppendS32RingBufferEntry
 377 OpAppendActorExtraDataIntArray0x22C
 378 OpForwardSpawnParams

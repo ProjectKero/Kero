@@ -34,7 +34,7 @@
 
 #include "game/AddCannonPart.h"
 #include "game/ActorCode.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/InitActorCode3B.h"
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */

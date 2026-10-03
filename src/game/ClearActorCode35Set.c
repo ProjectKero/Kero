@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/InitActorCode35.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 
 /**
  * @note Address: 0x8008699C

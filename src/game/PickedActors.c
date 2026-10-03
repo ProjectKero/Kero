@@ -50,7 +50,7 @@
 #include "game/LoadPickedActors.h"
 #include "game/ResetPickedActorsSettled.h"
 #include "game/ActorCode.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/FlagParentGroup.h"
 
 

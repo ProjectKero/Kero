@@ -6,7 +6,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/OctreeCollision.h"
 #include "game/SpawnMarkerDecalSlot.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Scene.h"
 #include "game/SpawnGimmickModels.h"
 #include "game/InitGimmickModel.h"

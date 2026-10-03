@@ -55,7 +55,7 @@
 #include "game/TickActorCode06.h"
 #include "game/TickActorCode0C.h"
 #include "game/TickAimCurve.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 extern u8 kStrShipDb[];
 extern u8 kStrSaveDb[];
 extern u8 kStrIce1Db[];

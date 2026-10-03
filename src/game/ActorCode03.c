@@ -28,7 +28,7 @@
 #include "game/ActorCode.h"
 #include "game/FlagParentGroup.h"
 #include "game/MTRandom.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
 #include "game/InitActorCode03.h"
 

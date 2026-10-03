@@ -47,7 +47,7 @@
 #include "game/DrawItemListSetup.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RefreshDrawItemListField0x18.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ShapeRecord.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/InitSwitch.h"

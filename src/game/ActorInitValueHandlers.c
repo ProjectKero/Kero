@@ -280,7 +280,7 @@
 #include "game/OpStartCloseOrbitCamera.h"
 #include "game/OpSettleYOnGround.h"
 #include "game/OpForwardConditionalExtraDataField0x78.h"
-#include "game/OpForwardConfigureActor.h"
+#include "game/OpInitActorCode41.h"
 #include "game/OpForwardCounterByte0x141.h"
 #include "game/OpForwardCurrentPlayerIndex.h"
 #include "game/OpForwardEndingStateByte.h"
@@ -409,7 +409,7 @@
 #include "game/OpRequestCourseSelectTransitionOut.h"
 #include "game/OpLookupAndStoreFieldPair.h"
 #include "game/OpSetActorExtraDataByteField0x25.h"
-#include "game/OpSetActorExtraDataIntField0x28.h"
+#include "game/OpSetActorCode41Catcher.h"
 #include "game/OpAppendS32RingBufferEntry.h"
 #include "game/OpAppendActorExtraDataIntArray0x22C.h"
 #include "game/OpLoadPickedActors.h"
@@ -913,10 +913,10 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     RequestVsSetupTransition, /* 0x271 */
     OpForwardCurrentPlayerIndex, /* 0x272 */
     OpGetActorExtraDataFloatField0x2C, /* 0x273 */
-    OpForwardConfigureActor, /* 0x274 */
+    OpInitActorCode41, /* 0x274 */
     OpIsInLocalRadius, /* 0x275 */
     OpIsInLocalBox, /* 0x276 */
-    OpSetActorExtraDataIntField0x28, /* 0x277 */
+    OpSetActorCode41Catcher, /* 0x277 */
     OpAppendS32RingBufferEntry, /* 0x278 */
     OpAppendActorExtraDataIntArray0x22C, /* 0x279 */
     OpForwardSpawnParams, /* 0x27A */

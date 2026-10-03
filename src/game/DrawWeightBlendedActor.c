@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include "game/DrawWeightBlendedActor.h"
 #include <dolphin/gx.h>
-#include <dolphin/gx.h>
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Message.h"
 #include "game/TevStageSetters.h"
 #include "game/SetChannelMtx.h"
@@ -32,8 +31,7 @@
  * @note Size: 0xCB4
  * @note Match: 90.74% (fuzzy)
  *
- * Real slot pointer `slot = *(void **) (ctx + 0x74)` (same ctx+0x74
- * pattern as game/RenderSlotMotion.c/game/RenderSlotFlags.c). Binds a
+ * Real slot pointer `slot = *(void **) (ctx + 0x74)`. Binds a
  * texture: if `slot->4 != 1`, or `slot->4 == 1` and `slot->8` (s16) is
  * -1, binds `widget->0xE`; otherwise binds `(s32) slot->8` itself (real
  * disasm - the compare value stays live in the argument register, not a

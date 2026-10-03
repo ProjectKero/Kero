@@ -919,15 +919,9 @@ game/IsInLocalBox.c:
 game/IsInLocalRadius.c:
 	.text       start:0x8009987C end:0x80099944
 
-game/TickActorCode41.c:
-	.text       start:0x80099944 end:0x80099C44
+game/ActorCode41.c:
+	.text       start:0x80099944 end:0x80099CA0
 	.sdata2     start:0x8029EAD8 end:0x8029EAF0
-
-game/SetActorExtraDataIntField0x28.c:
-	.text       start:0x80099C44 end:0x80099C50
-
-game/RenderSlotFlags.c:
-	.text       start:0x80099C50 end:0x80099CA0
 
 game/DrawTiledScrollBackground.c:
 	.text       start:0x80099CA0 end:0x80099F2C

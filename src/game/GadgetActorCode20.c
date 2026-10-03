@@ -57,7 +57,6 @@
  * call sites are still undecompiled - decompiling StartFadeMotion would
  * likely settle the exact registration convention (and the `r4`
  * 1-vs-2 meaning) for this whole cluster. */
-#include <dolphin/types.h>
 #include "game/TriggerGadgetEffect.h"
 #include <dolphin/mtx.h>
 #include "game/ActorStateContext.h"
@@ -78,7 +77,7 @@
 #include "game/ActorCode.h"
 #include "game/AllocActorWithBytes.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorFlag0x20000000AndClearExtraDataByte0x12.h"
 #include "game/InitActorCode20.h"
 

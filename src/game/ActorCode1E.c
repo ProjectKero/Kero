@@ -34,7 +34,7 @@
 #include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
 #include "game/ActorCode.h"
 #include "game/InitActorCode1E.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 
 

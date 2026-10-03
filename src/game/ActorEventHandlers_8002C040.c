@@ -6,12 +6,11 @@
 #include <game/GameState.h>
 #include <dolphin/mtx.h>
 #include "game/ResolveRelOffsetEntry.h"
-#include <dolphin/mtx.h>
 #include "game/ActorCounterByte0x32.h"
 #include "game/AllocTask.h"
 #include "game/ApplySpawnTemplateToTask.h"
 #include "game/InterpolateEasedValue.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/MtxRowConcat.h"
 #include "game/ReleasePoolNodeFromScene.h"
@@ -20,7 +19,7 @@
 #include "game/GetActorExtraDataIntField0x24.h"
 #include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
-#include "game/SetActorExtraDataIntField0x28.h"
+#include "game/ActorCode41.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/AllocActorType8Kind12.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
@@ -55,7 +54,7 @@
 #include "game/OpReleaseActorPoolNode.h"
 #include "game/OpStartCloseOrbitCamera.h"
 #include "game/OpSettleYOnGround.h"
-#include "game/OpForwardConfigureActor.h"
+#include "game/OpInitActorCode41.h"
 #include "game/OpForwardExtraDataFloatField0x2C.h"
 #include "game/OpAppendActorCode40Record.h"
 #include "game/OpHandOverSceneView.h"
@@ -65,7 +64,7 @@
 #include "game/OpSpawnMarkerDecalSlot.h"
 #include "game/OpInitActorCode3A.h"
 #include "game/OpSetActorExtraDataShortField0x28.h"
-#include "game/OpSetActorExtraDataIntField0x28.h"
+#include "game/OpSetActorCode41Catcher.h"
 #include "game/OpInitActorCode37Link.h"
 #include "game/OpTryPickUpItem.h"
 #include "game/OpForwardValueToDestField0x10_1.h"
@@ -552,12 +551,12 @@ void OpApplyActorFlagAndSetExtraDataShortField0x1C(ActorEventRecord *record, voi
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target is now landed as game/
- * SetActorExtraDataIntField0x28.c's SetActorExtraDataIntField0x28.
+ * independent pointer. Target is game/ActorCode41.c's
+ * SetActorCode41Catcher.
  */
-void OpSetActorExtraDataIntField0x28(ActorEventRecord *dest, void *stackRaw) {
+void OpSetActorCode41Catcher(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorExtraDataIntField0x28((Actor *) stack[-2], stack[-1]);
+    SetActorCode41Catcher((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -627,14 +626,13 @@ void OpIsInLocalRadius(ActorEventRecord *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: forwards 2 argSlots (a pointer and a value) into the
- * already-named ConfigureActor, storing its return in
- * dest->result. Reached only through g_actorEventOpcodeTable. True
- * 100%. Graduated out of the sweep pile.
+ * Event-forwarder: forwards 2 argSlots (an actor and a value) into
+ * InitActorCode41, storing its return in dest->result. Reached only
+ * through g_actorEventOpcodeTable.
  */
-void OpForwardConfigureActor(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorCode41(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) ConfigureActor((void *) stack[-2], stack[-1]);
+    dest->result = (s32) InitActorCode41((Actor *) stack[-2], stack[-1]);
 }
 
 /**

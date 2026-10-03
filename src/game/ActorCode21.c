@@ -25,7 +25,7 @@
 #include "game/FireActorMovementEvent.h"
 #include "game/SetActorExtraDataByteField0x25.h"
 #include "game/AllocActor.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/BuildBasisFromDirection.h"
 #include "game/InitActorCode21.h"

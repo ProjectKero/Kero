@@ -36,7 +36,7 @@
 #include "game/TickActorCode06.h"
 #include "game/TickActorCode0C.h"
 #include "game/TickAimCurve.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Message.h"
 #include "game/LanguagePreviewStrings.h"
 #include "game/LocalizedText.h"

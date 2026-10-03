@@ -31,7 +31,7 @@
 #include "game/ActorType8SequenceExtraData.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/FlagAncestorGroups.h"
 #include "game/InitActorCode08.h"
 

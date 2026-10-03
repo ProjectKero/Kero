@@ -4,7 +4,7 @@
 #include "game/Actor.h"
 #include "game/ActorCode29ExtraData.h"
 #include "game/AllocActor.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 
 /**
  * @note Address: 0x80074248

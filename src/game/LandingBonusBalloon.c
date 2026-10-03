@@ -22,7 +22,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/RotateVectors.h"
 #include "game/StartTurningActor.h"
 #include "game/ActorEventRecord.h"

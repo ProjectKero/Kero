@@ -12,11 +12,12 @@
 #include "game/SetActorStateAndForward.h"
 #include "game/SharedConstants.h"
 #include "game/StartActorEvent.h"
-#include "game/TickActorCode41.h"
+#include "game/ActorCode41.h"
+#include "game/ActorCode.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/TransformPoint.h"
 #include "game/AbandonGroundMovement.h"
 #include "game/HitComboTarget.h"
-
 
 /**
  * @note Address: 0x80099944
@@ -129,4 +130,35 @@ void TickActorCode41(Scene *scene, Actor *actor) {
         extra->state = 0;
         break;
     }
+}
+
+/**
+ * @note Address: 0x80099C44
+ * @note Size: 0xC
+ *
+ * Sets the actor the pad hands the player to. Reached through
+ * OpSetActorCode41Catcher in g_actorEventOpcodeTable.
+ */
+void SetActorCode41Catcher(Actor *actor, Actor *catcher) {
+    ActorCode41ExtraData *extra = actor->extraData;
+
+    extra->catcher = catcher;
+}
+
+/**
+ * @note Address: 0x80099C50
+ * @note Size: 0x50
+ *
+ * Makes `actor` a code 0x41 pad: allocates its extra data, stores `param`
+ * and starts it in state 4, so its first tick resets it. Returns `actor`.
+ * Reached through OpInitActorCode41 in g_actorEventOpcodeTable.
+ */
+Actor *InitActorCode41(Actor *actor, s32 param) {
+    ActorCode41ExtraData *extra;
+
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_41);
+    extra = actor->extraData;
+    extra->param = param;
+    extra->state = 4;
+    return actor;
 }

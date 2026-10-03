@@ -19,7 +19,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/AbandonGroundMovement.h"
 #include "game/ActorCode.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/BindLinkedSecondTexture.h"
 #include "game/BindLinkedFirstTexture.h"
 #include "game/InitActorCode37Link.h"

@@ -39,7 +39,7 @@
 #include "game/AppendTextureKeyframe.h"
 #include "game/ClearActorExtraDataFlag0x2At0x22.h"
 #include "game/InitActorExtraDataForCode1F.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/AddTextureKeyframe.h"
 

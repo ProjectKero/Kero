@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/ActorType10ExtraData.h"
 #include "game/AllocActor.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SpawnActorCopy.h"
 
 /**

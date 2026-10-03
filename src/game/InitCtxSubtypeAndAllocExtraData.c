@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/MeshBurstGroupsSize.h"
 #include "game/InitActorExtraDataForCode1F.h"
@@ -10,15 +10,9 @@
  * @note Size: 0x244
  * @note Match: 100% (fuzzy)
  *
- * Shared "set up ctx's type/subtype fields and allocate its +0x74 extra
- * data buffer by code" dispatcher - ~31 real call sites project-wide,
- * spanning both real `Actor*` contexts (game/InitActorCode1E.c,
- * game/InitActorCollisionShapeAndLevelExitCallback.c,
- * game/SpawnMeshParticleBurstActor.c, ...) and render-slot contexts
- * (game/ConfigureRenderSlotFromCtx.c, game/RenderSlotFlags.c,
- * game/RenderSlotMotion.c) - both families share the same +0x10/+0x16/
- * +0x17/+0x74 field layout this function touches, kept as a raw `void *`
- * to match the header both families already include.
+ * Shared "set up the actor's type/subtype fields and allocate its extra
+ * data buffer by code" dispatcher, called by each actor code's init
+ * (InitActorCode41 and the rest).
  *
  * Unconditionally sets `ctx`'s own +0x16 byte to the constant 0xC and its
  * +0x17 byte to (u8)`code` - NOTE: this project's `include/game/Actor.h`

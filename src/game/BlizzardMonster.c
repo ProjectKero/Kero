@@ -34,7 +34,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/InitActorCode1C.h"
 #include "game/ReleaseActorPoolNode.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 
 

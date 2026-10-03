@@ -483,7 +483,7 @@ void ResetActorSubStateAt0x10(Actor *ctx) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Same ctx+0x74 render-slot pattern as ConfigureActor: ORs
+ * Through the actor's extra data (include/game/RenderSlot.h): ORs
  * `flags` into a u16 at slot+0x56; if bit 0 of `flags` is set, also
  * resets the slot's own +0x10/+0x14 floats to 0.0f and
  * clears a byte at +0x50.

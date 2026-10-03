@@ -11,7 +11,7 @@
 #include "game/FlagParentGroup.h"
 #include "game/MTRandom.h"
 #include "game/OctreeCollision.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SpawnActorCode0F.h"
 
 

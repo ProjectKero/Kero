@@ -52,7 +52,7 @@
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/AppendColorKeyframe.h"
 #include "game/AppendTextureKeyframe.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Mtx33ToMtx44.h"
 #include "game/PsVec.h"
 #include "game/ResetActorSubStateAt0x10.h"

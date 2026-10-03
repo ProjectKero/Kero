@@ -32,7 +32,7 @@
 #include "game/MTRandomFloat.h"
 #include "game/OctreeCollision.h"
 #include "game/ReleaseActorPoolNode.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 
 /**

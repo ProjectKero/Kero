@@ -49,7 +49,7 @@
 #include "game/BindActorEventRecord.h"
 #include "game/FlagParentGroup.h"
 #include "game/LevelTransitionParams.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/FlagAncestorGroups.h"
 #include "game/InitLilyPad.h"
 

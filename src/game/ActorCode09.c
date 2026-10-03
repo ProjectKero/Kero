@@ -42,7 +42,7 @@
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/InitActorCode09.h"
 

@@ -13,7 +13,7 @@
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/StartTimedSequence.h"
 #include "game/ActorCode.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/AppendActorCode40Record.h"
 #include "game/ActorCode39ExtraData.h"

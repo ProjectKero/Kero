@@ -2,7 +2,7 @@
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/LinkMirroredActorPair.h"
 
 

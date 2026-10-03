@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/RenderSlot.h"
 
 /**
@@ -8,8 +8,7 @@
  * @note Size: 0xF0
  * @note Match: 100% (fuzzy)
  *
- * Same ctx+0x74 nested render-slot pattern as ConfigureActor
- * (game/RenderSlotFlags.c) - see include/game/RenderSlot.h. Calls
+ * Through the actor's extra data (include/game/RenderSlot.h). Calls
  * InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_04), then writes 4 caller-supplied floats into the slot's
  * own motionA/motionC/motionD/motionB fields (+0x38/+0x3C/+0x40/ +0x44 =
  * a/c/d/b, not the call's own a/b/c/d order - confirmed by disasm, not

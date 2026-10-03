@@ -34,7 +34,6 @@
  * byte-exact match confirmed by objdiff against the retail DOL. Names,
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
-#include <dolphin/types.h>
 #include "game/DrawPulledShapePrimitiveFlagged.h"
 #include "game/DrawPulledShapePrimitive.h"
 #include "game/DrawDentedShapePrimitiveFlagged.h"
@@ -85,7 +84,7 @@
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GetSceneTextureId.h"
-#include "game/RenderSlotFlags.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/InitActorCode06.h"
 
 
