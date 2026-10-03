@@ -10,24 +10,34 @@
 #include "game/TransposeMtx44InPlace.h"
 #include "game/sweep_data/DrawSpriteNode.h"
 
-/* A sprite's texture rectangle: the left and right texture coordinates and the two rows. */
+/* A sprite cell's texture rectangle. */
 typedef struct SpriteUvRow {
-    s16 left;
-    s16 top;
-    s16 pad4;
-    s16 bottom;
-    s16 right;
-    u8 pad0A[6];
+    s16 uv[4][2]; /* (u, v) corners: (u0, v0), (u0, v1), (u1, v0), (u1, v1) */
 } SpriteUvRow;
 
-/* The vertical offset of each animation frame (4 bytes per frame). */
+/* How far each animation frame moves the texture rectangle. */
 typedef struct SpriteFrameOffset {
-    s16 pad0;
-    s16 offset;
+    s16 du;
+    s16 dv;
 } SpriteFrameOffset;
 
-extern SpriteUvRow lbl_801688D8[8];
-extern SpriteFrameOffset lbl_80168958[4];
+SpriteUvRow g_spriteCellUvs[8] = {
+    { { { 0x0000, 0x0000 }, { 0x0000, 0x0100 }, { 0x0080, 0x0000 }, { 0x0080, 0x0100 } } },
+    { { { 0x0080, 0x0000 }, { 0x0080, 0x0100 }, { 0x0100, 0x0000 }, { 0x0100, 0x0100 } } },
+    { { { 0x0100, 0x0000 }, { 0x0100, 0x0100 }, { 0x0180, 0x0000 }, { 0x0180, 0x0100 } } },
+    { { { 0x0180, 0x0000 }, { 0x0180, 0x0100 }, { 0x0200, 0x0000 }, { 0x0200, 0x0100 } } },
+    { { { 0x0200, 0x0000 }, { 0x0200, 0x0100 }, { 0x0280, 0x0000 }, { 0x0280, 0x0100 } } },
+    { { { 0x0280, 0x0000 }, { 0x0280, 0x0100 }, { 0x0300, 0x0000 }, { 0x0300, 0x0100 } } },
+    { { { 0x0300, 0x0000 }, { 0x0300, 0x0100 }, { 0x0380, 0x0000 }, { 0x0380, 0x0100 } } },
+    { { { 0x0380, 0x0000 }, { 0x0380, 0x0100 }, { 0x0400, 0x0000 }, { 0x0400, 0x0100 } } },
+};
+
+SpriteFrameOffset g_spriteFrameOffsets[4] = {
+    { 0x0000, 0x0000 },
+    { 0x0000, 0x0100 },
+    { 0x0000, 0x0200 },
+    { 0x0000, 0x0000 },
+};
 
 /**
  * @note Address: 0x8004D2A0
@@ -38,9 +48,9 @@ extern SpriteFrameOffset lbl_80168958[4];
  * node's matrix, binds the texture of `item` and draws one textured quad
  * through indexed vertices. The quad is the face record just past `item`'s
  * vertex array; its four vertex indices go out with the texture coordinates
- * that the extra data's row (+0x24) of lbl_801688D8 selects, the columns
+ * that the extra data's row (+0x24) of g_spriteCellUvs selects, the columns
  * swapped when the byte at +0x22 is set, and rows offset by the entry (+0x20)
- * of lbl_80168958. Real struct names are unconfirmed - kept as raw offsets.
+ * of g_spriteFrameOffsets. Real struct names are unconfirmed - kept as raw offsets.
  *
  * NonMatching: scheduling only - retail looks up the frame offset before the
  * sprite row.
@@ -71,16 +81,16 @@ void DrawSpriteNode(Actor *node, void *item) {
     vertices = prim->vertices;
     face = (u16 *) ((u8 *) vertices + prim->vertexCount * 0x18);
     if (extra[0x22] == 0) {
-        left = lbl_801688D8[*(u16 *) (extra + 0x24)].left;
-        right = lbl_801688D8[*(u16 *) (extra + 0x24)].right;
+        left = g_spriteCellUvs[*(u16 *) (extra + 0x24)].uv[0][0];
+        right = g_spriteCellUvs[*(u16 *) (extra + 0x24)].uv[2][0];
     } else {
-        right = lbl_801688D8[*(u16 *) (extra + 0x24)].left;
-        left = lbl_801688D8[*(u16 *) (extra + 0x24)].right;
+        right = g_spriteCellUvs[*(u16 *) (extra + 0x24)].uv[0][0];
+        left = g_spriteCellUvs[*(u16 *) (extra + 0x24)].uv[2][0];
     }
-    frame = lbl_80168958[*(u16 *) (extra + 0x20)].offset;
-    row = &lbl_801688D8[*(u16 *) (extra + 0x24)];
-    top = frame + row->top;
-    bottom = frame + row->bottom;
+    frame = g_spriteFrameOffsets[*(u16 *) (extra + 0x20)].dv;
+    row = &g_spriteCellUvs[*(u16 *) (extra + 0x24)];
+    top = frame + row->uv[0][1];
+    bottom = frame + row->uv[1][1];
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 3, 1, 4, 0);
     SetVtxAttr(0, 0xA, 3, 0, 3, 0);

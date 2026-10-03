@@ -831,7 +831,7 @@ game/TickAimCurve.c:
 	.data       start:0x80168888 end:0x801688C8
 
 game/sweep_data/sweep_data_801688C8.c:
-	.data       start:0x801688C8 end:0x80168968
+	.data       start:0x801688C8 end:0x801688D8
 
 game/TrailDecalPrimitiveHook.c:
 	.text       start:0x8004CC7C end:0x8004CF58
@@ -844,6 +844,7 @@ game/SetActorExtraDataVec3Field0x54.c:
 
 game/DrawSpriteNode.c:
 	.text       start:0x8004D2A0 end:0x8004D4B8
+	.data       start:0x801688D8 end:0x80168968
 
 game/fn_8004D4B8.c:
 	.text       start:0x8004D4B8 end:0x8004D530
