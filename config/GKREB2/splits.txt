@@ -1506,9 +1506,6 @@ game/TickActorCode28.c:
 	.text       start:0x80078E10 end:0x800798BC
 	.data       start:0x8016CD18 end:0x8016CD78
 
-game/sweep_data/sweep_data_8016CD78.c:
-	.data       start:0x8016CD78 end:0x8016CF60
-
 game/SetActorExtraDataFlag0x2At0x21.c:
 	.text       start:0x800798BC end:0x800798E0
 
@@ -1530,7 +1527,11 @@ thp/THPDraw.c:
 
 thp/THPPlayer.c:
 	.text       start:0x8007ACD8 end:0x8007C4D4
+	.data       start:0x8016CD78 end:0x8016CE78
 	.sdata2     start:0x8029E360 end:0x8029E378
+
+game/sweep_data/sweep_data_8016CE78.c:
+	.data       start:0x8016CE78 end:0x8016CF60
 
 game/DrawBalloonString.c:
 	.text       start:0x8007C4D4 end:0x8007CA00
