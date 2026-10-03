@@ -16,13 +16,14 @@
 #include "game/DvdAssetPaths.h"
 #include "game/SpawnSceneModel.h"
 #include "game/MathConstants.h"
+#include "game/AlignedMtx44.h"
 
 
 
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 93.05% (fuzzy)
+ * @note Match: 94.85% (fuzzy)
  *
  * Sets up a CatalogDisplay for one screen layout (`mode`, 0-4):
  * 1) Resets the scene's fourth view to an eye at (0, 0.5, -1.4) with an
@@ -44,7 +45,7 @@
 void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     SceneView *view = &g_scene->views[3];
     Vec unitScale;
-    Mtx44 rotate;
+    AlignedMtx44 rotate;
     s32 i;
 
     unitScale = lbl_8014A2B0;
@@ -59,7 +60,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     view->camera.forward.y = 0.0f;
     view->camera.forward.z = 1.0f;
     view->status = 0;
-    RotYXZToMtx44(rotate, -0.5f, PI_F, 0.0f);
+    RotYXZToMtx44(rotate.m, -0.5f, PI_F, 0.0f);
 
     for (i = 0; i < 15; i++) {
         CatalogEntry *entry = &catalog->frogs[i];

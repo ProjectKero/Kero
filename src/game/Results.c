@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/AlignedMtx44.h"
 #include <dolphin/gx.h>
 #include "game/DrawEngineFlush.h"
 #include "game/DrawFloatUvRectQuad.h"
@@ -1893,7 +1894,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 79.96% (fuzzy)
+ * @note Match: 82.07% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
@@ -1990,18 +1991,18 @@ void InitResultsState(void) {
         Actor *rec = SpawnCharacterActor(tmpl->kind);
 
         if (rec != NULL) {
-            Mtx44 rotMtx;
+            AlignedMtx44 rotMtx;
 
-            RotYToMtx44(rotMtx, tmpl->yRotation);
-            rec->basisRow0.x = rotMtx[0][0];
-            rec->basisRow0.y = rotMtx[0][1];
-            rec->basisRow0.z = rotMtx[0][2];
-            rec->basisRow1.x = rotMtx[1][0];
-            rec->basisRow1.y = rotMtx[1][1];
-            rec->basisRow1.z = rotMtx[1][2];
-            rec->basisRow2.x = rotMtx[2][0];
-            rec->basisRow2.y = rotMtx[2][1];
-            rec->basisRow2.z = rotMtx[2][2];
+            RotYToMtx44(rotMtx.m, tmpl->yRotation);
+            rec->basisRow0.x = rotMtx.m[0][0];
+            rec->basisRow0.y = rotMtx.m[0][1];
+            rec->basisRow0.z = rotMtx.m[0][2];
+            rec->basisRow1.x = rotMtx.m[1][0];
+            rec->basisRow1.y = rotMtx.m[1][1];
+            rec->basisRow1.z = rotMtx.m[1][2];
+            rec->basisRow2.x = rotMtx.m[2][0];
+            rec->basisRow2.y = rotMtx.m[2][1];
+            rec->basisRow2.z = rotMtx.m[2][2];
             rec->pos.x = tmpl->x;
             rec->pos.y = tmpl->y;
             rec->pos.z = tmpl->z;

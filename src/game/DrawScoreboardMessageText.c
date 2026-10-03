@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/AlignedMtx44.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/SelectScreenState.h"
 #include <dolphin/mtx.h>
@@ -61,7 +62,7 @@ TexturedRect lbl_802501E8[5] = {
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 84.88% (fuzzy)
+ * @note Match: 85.95% (fuzzy)
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
  * `arg0->style` (0-11) to pick which per-style
@@ -81,16 +82,16 @@ TexturedRect lbl_802501E8[5] = {
  * own data blob kept as raw offset casts, not independently confirmed.
  */
 s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
-    Mtx44 mtx;
+    AlignedMtx44 mtx;
     s32 var_r24_2, var_r24_3, var_r3;
     PadTriggerPopupItem *var_r25_2, *var_r26, *var_r27;
     s32 var_r24, var_r25, var_r26_2, var_r27_2, var_r28, var_r30;
     u8 temp_r0_2;
 
-    Mtx44Identity(mtx);
-    mtx[3][0] = (f32) arg0->pos.x;
-    mtx[3][1] = (f32) arg0->pos.y;
-    SetChannelMtx(0, mtx);
+    Mtx44Identity(mtx.m);
+    mtx.m[3][0] = (f32) arg0->pos.x;
+    mtx.m[3][1] = (f32) arg0->pos.y;
+    SetChannelMtx(0, mtx.m);
     BindTextTexture(arg1);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
@@ -229,8 +230,8 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         }
     }
 
-    Mtx44Identity(mtx);
-    SetChannelMtx(0, mtx);
+    Mtx44Identity(mtx.m);
+    SetChannelMtx(0, mtx.m);
     return 1;
 }
 

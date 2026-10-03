@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/AlignedMtx44.h"
 #include "game/BottleCapGallery.h"
 #include "game/Color4f.h"
 #include "game/FadeColors.h"
@@ -615,7 +616,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 76.48% (fuzzy)
+ * @note Match: 78.10% (fuzzy)
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * top-level per-frame update+draw routine - called from
@@ -656,16 +657,8 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     (`DrawScreenFadeOverlay`/`DrawFadeState`) gated by their own flag bytes
  *     (`g_screenFadeOverlay`/`g_fadeState`), then finishes the frame.
  *
- * NonMatching (74.4% fuzzy, ninja build/GKREB2/report.json 2026-09-05):
- * control flow, field offsets and call arguments cross-checked directly
- * against ground-truth disasm (not just m2c's guess, which can't decode
- * the paired-single rsqrt at all). Remaining gap is register-allocation/
- * stack-frame-shape residual (retail uses a dynamic-stack-alignment
- * prologue for its larger frame; our smaller frame doesn't need one) plus
- * a swapped f1/f2 register pair through the whole rsqrt refinement -
- * logic-identical, not chased further. Real struct/field names for the
- * gallery's own `ctx` context and its 0xA0-byte grid slot record are
- * still largely unconfirmed beyond the offsets named above.
+ * NonMatching: register allocation, a frame 0x30 bytes larger than
+ * retail's, and a swapped f1/f2 pair through the rsqrt refinement.
  */
 void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     TexturedRect *base = lbl_8016DA20; /* kept live the whole function - real disasm holds this in one register (r31) from entry to return, same convention as game/DrawBottleCapGalleryPanel.c */
@@ -704,7 +697,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
             if ((slotX > -3.5f) && (slotX < 3.5f)) {
                 Mtx44 identB;
-                Mtx44 rowMtx;
+                AlignedMtx44 rowMtx;
                 f32 axisVec[3];
                 f32 dx = view->camera.eye.x - slotX;
                 f32 dy = view->camera.eye.z - 2.5f;
@@ -721,17 +714,17 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
                 /* Embed the normalized 2D (dx,dy) offset directly as the
                  * X/Z basis rows of a rotation matrix - no trig needed. */
-                M2C_FIELD(identB, f32 *, 0x00) = -dy; /* row0.x */
-                M2C_FIELD(identB, f32 *, 0x08) = dx;  /* row0.z */
-                M2C_FIELD(identB, f32 *, 0x20) = -dx; /* row2.x */
-                M2C_FIELD(identB, f32 *, 0x28) = -dy; /* row2.z */
+                identB[0][0] = -dy;
+                identB[0][2] = dx;
+                identB[2][0] = -dx;
+                identB[2][2] = -dy;
 
                 axisVec[0] = slot->scale;
                 axisVec[1] = slot->scale;
                 axisVec[2] = 1.0f;
 
-                ConcatMtx44(rowMtx, slot->modelMtx, identB);
-                ConcatMtx44(identB, rowMtx, slot->spin);
+                ConcatMtx44(rowMtx.m, slot->modelMtx, identB);
+                ConcatMtx44(identB, rowMtx.m, slot->spin);
                 ScaleMtx44ByAxisVec(identB, axisVec);
 
                 targetActor = slot->model;
