@@ -18,6 +18,6 @@ typedef struct fn_8004EA90_Params {
 
 extern fn_8004EA90_Params lbl_80263AF0;
 
-void fn_8004EA90(Actor *a, Actor *b, Actor *c, Actor *d, Actor *e, f32 f, f32 g);
+void fn_8004EA90(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g);
 
 #endif

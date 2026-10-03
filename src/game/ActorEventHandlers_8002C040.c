@@ -3205,7 +3205,7 @@ void OpSetActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, voi
 /**
  * @note Address: 0x8002E974
  * @note Size: 0x74
- * @note Match: 92.90% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards g_actorTable[stack[-N]-1] for N=7,6,4,3,2 plus stack[-5] and
  * stack[-1] (both reinterpreted as floats) to fn_8004EA90. No result
@@ -3227,8 +3227,9 @@ void OpSetActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, voi
 void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8004EA90(g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1], g_actorTable[argStack[-4] - 1],
-                g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], *(f32 *) &argStack[-5], *(f32 *) &argStack[-1]);
+    fn_8004EA90(g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1], *(f32 *) &argStack[-5],
+                g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1],
+                *(f32 *) &argStack[-1]);
 }
 
 /**
