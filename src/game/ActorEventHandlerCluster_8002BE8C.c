@@ -2,9 +2,9 @@
 #include <game/ActorEventRecord.h>
 #include "game/ActorCounterByte0x1D_1.h"
 #include "game/SetActorSubStateAnglesAt0x58.h"
-#include "game/fn_80035474.h"
-#include "game/fn_80035498.h"
-#include "game/fn_80035574.h"
+#include "game/IsActorCode06InSecondPose.h"
+#include "game/AnimateActorCode06ToFirstPose.h"
+#include "game/AnimateActorCode06ToSecondPose.h"
 #include "game/InitActorCode06.h"
 #include "game/CountActorChainLength.h"
 #include "game/ResolveRelOffsetEntry.h"
@@ -23,14 +23,14 @@
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Calls fn_80035474(stack[-1]) and stores the result into dest->result
+ * Calls IsActorCode06InSecondPose(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardValueToDestField0x10_13(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_80035474(stack[-1]);
+    dest->result = IsActorCode06InSecondPose(stack[-1]);
 }
 
 /**
@@ -38,12 +38,12 @@ void OpForwardValueToDestField0x10_13(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_80035574 (same shape as OpForwardActorInitValue,
+ * Forwards to AnimateActorCode06ToSecondPose (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue25(ActorEventRecord *unused, void *ctx) {
-    fn_80035574(*(Actor **) ((u8 *) ctx - 4));
+    AnimateActorCode06ToSecondPose(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -51,12 +51,12 @@ void OpForwardActorInitValue25(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_80035498 (same shape as OpForwardActorInitValue,
+ * Forwards to AnimateActorCode06ToFirstPose (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue26(ActorEventRecord *unused, void *ctx) {
-    fn_80035498(*(Actor **) ((u8 *) ctx - 4));
+    AnimateActorCode06ToFirstPose(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**

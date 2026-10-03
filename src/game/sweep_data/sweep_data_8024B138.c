@@ -87,7 +87,7 @@
 #include "game/UpdateSceneViewOverhead.h"
 #include "game/UpdateSceneViewIdle.h"
 #include "game/sweep_data/UpdateMusicStreamState.h"
-#include "game/sweep_data/fn_80032EF8.h"
+#include "game/sweep_data/DrawParticleTexturedQuads.h"
 #include "game/sweep_data/DrawParticleLines.h"
 #include "game/DrawParticleQuads.h"
 #include "game/DrawParticleTaskQuads.h"
@@ -169,9 +169,9 @@ extern CurveKey lbl_8024AF28[];
 extern CurveKey lbl_8024AFD8[];
 extern CurveKey lbl_8024B088[];
 #include "game/DrawPulledShapePrimitive.h"
-#include "game/fn_80033378.h"
+#include "game/DrawPulledShapePrimitiveFlagged.h"
 #include "game/DrawDentedShapePrimitive.h"
-#include "game/fn_800343F0.h"
+#include "game/DrawDentedShapePrimitiveFlagged.h"
 #include "game/DrawWeightBlendedActor.h"
 #include "game/DrawAltShapePrimitive.h"
 #include "game/fn_8008C654.h"

@@ -50,12 +50,12 @@
 
 TexturedRect lbl_8016BE78 = { 0, 0, 640, 480, 0, 0, 16384, -4096 };
 
-TexturedRect lbl_8016BE88[2] = {
+TexturedRect g_stackedPanelRects[2] = {
     { 0, 0, 224, 48, 0, 9216, 7168, 15360 },
     { 0, 0, 224, 40, 7168, 9216, 14336, 14336 },
 };
 
-TexturedRect lbl_8016BEA8 = { 0, 0, 216, 88, 2816, 10240, 9728, 15872 };
+TexturedRect g_stackedPanelTextRect = { 0, 0, 216, 88, 2816, 10240, 9728, 15872 };
 
 TexturedRect g_smallFrameRects[3] = {
     { 1, 1, 24, 55, 11808, 128, 12544, 7040 },
@@ -85,7 +85,7 @@ TexturedRect g_wideFrameRects[3] = {
     { 0, 0, 368, 32, 0, 5120, 11776, 9216 },
 };
 
-TexturedRect lbl_8016BF88[2] = {
+TexturedRect g_wideFrameTextRects[2] = {
     { 0, 0, 6, 6, 16160, 64, 16352, 448 },
     { 0, 0, 360, 80, 0, 0, 11520, 5120 },
 };
@@ -99,7 +99,7 @@ TexturedRect g_splitFrameRects[6] = {
     { 0, 0, 32, 32, 13568, 5120, 14592, 9216 },
 };
 
-TexturedRect lbl_8016C008[10] = {
+TexturedRect g_splitFrameTextRects[10] = {
     { 0, 0, 6, 6, 16160, 64, 16352, 448 },
     { 0, 0, 228, 80, 0, 5120, 7296, 10240 },
     { 0, 0, 8, 64, 15360, 0, 15616, 8192 },
@@ -153,11 +153,11 @@ TexturedRect lbl_8016C278 = { 0, 0, 64, 64, 12288, 0, 16384, 8192 };
 TexturedRect lbl_8016C288 = { 0, 0, 48, 56, 14848, 12800, 16384, 16384 };
 
 ThrowMarkerEntry g_throwMarkerDraws[8] = {
-    { fn_8006CA88, fn_8006CAF4 },
+    { DrawStackedPanelText, DrawStackedPanel },
     { DrawFrameWithIconWhenSet, DrawSmallFrame },
     { DrawFrameWithIconUnlessOne, DrawSmallFrame },
-    { fn_8006C68C, DrawWideFrame },
-    { fn_8006C4F0, DrawSplitFrame },
+    { DrawWideFrameText, DrawWideFrame },
+    { DrawSplitFrameText, DrawSplitFrame },
     { DrawOffsetQuadWithScroll, NULL },
     { DrawWindowFrame, DrawWindowFrameCopy },
     { DrawAlphaBlendedOffsetQuad, NULL },
@@ -1373,7 +1373,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
  *
  * Calls SetTevPresetB(1), then draws `lbl_8016C148` via
  * DrawQuadOffsetXY(&lbl_8016C148, 1, (s32)(b[0]+a->0x8a8),
- * (s32)(b[4]+a->0x8b8)) - a version of fn_8006CA88 that also adds a scroll/camera-style offset (`a`'s own
+ * (s32)(b[4]+a->0x8b8)) - a version of DrawStackedPanelText that also adds a scroll/camera-style offset (`a`'s own
  * +0x8a8/+0x8b8 floats) to the base position (`b`) before truncating -
  * similar offset family to this file's own DrawAlphaBlendedOffsetQuad
  * (+0x888/+0x898). One of g_throwMarkerDraws' entries.
@@ -1497,19 +1497,19 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
  * @note Match: 100.00% (fuzzy)
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading
- * it). Calls SetTevPresetB(1), then draws `lbl_8016C008[0]` via
+ * it). Calls SetTevPresetB(1), then draws `g_splitFrameTextRects[0]` via
  * DrawQuadAtCorners with corners offset from the truncated
  * (round-toward-zero) x/y read from `b[0]`/`b[4]` (x+0x12,y+0xc,
- * x+0xd0,y+0x44), then draws `lbl_8016C008[1]` via DrawQuadOffsetXY
+ * x+0xd0,y+0x44), then draws `g_splitFrameTextRects[1]` via DrawQuadOffsetXY
  * using the same x/y unmodified. One of g_throwMarkerDraws' entries.
  */
-void fn_8006C4F0(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
 
     SetTevPresetB(1);
-    DrawQuadAtCorners(&lbl_8016C008[0], 1, x + 0x12, y + 0xc, x + 0xd0, y + 0x44);
-    DrawQuadOffsetXY(&lbl_8016C008[1], 1, x, y);
+    DrawQuadAtCorners(&g_splitFrameTextRects[0], 1, x + 0x12, y + 0xc, x + 0xd0, y + 0x44);
+    DrawQuadOffsetXY(&g_splitFrameTextRects[1], 1, x, y);
 }
 
 /**
@@ -1548,20 +1548,20 @@ void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * @note Size: 0x90
  * @note Match: 100.00% (fuzzy)
  *
- * Byte-shape twin of fn_8006C4F0:
+ * Byte-shape twin of DrawSplitFrameText:
  * `a` is dead. Calls SetTevPresetB(1), then draws
- * `lbl_8016BF88[0]` via DrawQuadAtCorners with corners offset from the
+ * `g_wideFrameTextRects[0]` via DrawQuadAtCorners with corners offset from the
  * truncated (round-toward-zero) x/y read from `b[0]`/`b[4]`
- * (x+0x12,y+0xc,x+0x157,y+0x44), then draws `lbl_8016BF88[1]` via
+ * (x+0x12,y+0xc,x+0x157,y+0x44), then draws `g_wideFrameTextRects[1]` via
  * DrawQuadOffsetXY using the same x/y unmodified. One of g_throwMarkerDraws' entries.
  */
-void fn_8006C68C(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+void DrawWideFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
 
     SetTevPresetB(1);
-    DrawQuadAtCorners(&lbl_8016BF88[0], 1, x + 0x12, y + 0xc, x + 0x157, y + 0x44);
-    DrawQuadOffsetXY(&lbl_8016BF88[1], 1, x, y);
+    DrawQuadAtCorners(&g_wideFrameTextRects[0], 1, x + 0x12, y + 0xc, x + 0x157, y + 0x44);
+    DrawQuadOffsetXY(&g_wideFrameTextRects[1], 1, x, y);
 }
 
 /**
@@ -1657,17 +1657,17 @@ void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * @note Match: 100.00% (fuzzy)
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading it).
- * Calls SetTevPresetB(1), then draws `lbl_8016BEA8` via
- * DrawQuadOffsetXY(&lbl_8016BEA8, 1, (s32)b[0], (s32)b[4]) - the 2
+ * Calls SetTevPresetB(1), then draws `g_stackedPanelTextRect` via
+ * DrawQuadOffsetXY(&g_stackedPanelTextRect, 1, (s32)b[0], (s32)b[4]) - the 2
  * float-to-int truncated (round-toward-zero) offsets read from `b`.
  * One of g_throwMarkerDraws' entries.
  */
-void fn_8006CA88(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+void DrawStackedPanelText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 dx = (s32) b[0];
     s32 dy = (s32) b[4];
 
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016BEA8, 1, dx, dy);
+    DrawQuadOffsetXY(&g_stackedPanelTextRect, 1, dx, dy);
 }
 
 /**
@@ -1677,17 +1677,17 @@ void fn_8006CA88(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading it).
  * Calls SetTevPresetB(1), then draws both rects of
- * `lbl_8016BE88` (a 2-element array) via DrawQuadOffsetXY, each with
+ * `g_stackedPanelRects` (a 2-element array) via DrawQuadOffsetXY, each with
  * the same truncated (round-toward-zero) offsets read from `b[0]`/
  * `b[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
  */
-void fn_8006CAF4(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 dx = (s32) b[0];
     s32 dy = (s32) b[4];
 
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016BE88[0], 1, dx, dy);
-    DrawQuadOffsetXY(&lbl_8016BE88[1], 1, dx, dy + 0x30);
+    DrawQuadOffsetXY(&g_stackedPanelRects[0], 1, dx, dy);
+    DrawQuadOffsetXY(&g_stackedPanelRects[1], 1, dx, dy + 0x30);
 }
 
 /**

@@ -15,7 +15,7 @@
  * @note Size: 0xEC
  * @note Match: 100% (fuzzy)
  *
- * A NodeHandleDrawFn (entry 0 of lbl_8024FCA0): before the node's own
+ * A NodeHandleDrawFn (entry 0 of g_nodeHandleDrawFns): before the node's own
  * primitive is drawn, an extra-data kind other than 0 or 5 whose flag bits 0
  * and 2 (extraData+0x24) are clear first draws the shape of the node it
  * points at (+0x40) through DrawBillboardNodePrimitive with Z updates off, once, and marks

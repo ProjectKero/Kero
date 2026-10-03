@@ -32,9 +32,9 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "game/fn_80033378.h"
+#include "game/DrawPulledShapePrimitiveFlagged.h"
 #include "game/DrawPulledShapePrimitive.h"
-#include "game/fn_800343F0.h"
+#include "game/DrawDentedShapePrimitiveFlagged.h"
 #include "game/DrawDentedShapePrimitive.h"
 #include "game/Actor.h"
 #include "game/MathConstants.h"
@@ -47,10 +47,10 @@
 #include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataShortField0x28.h"
-#include "game/fn_80035498.h"
-#include "game/fn_80036DFC.h"
-#include "game/fn_80035574.h"
-#include "game/fn_80036E50.h"
+#include "game/AnimateActorCode06ToFirstPose.h"
+#include "game/OnActorCode06FirstPoseReached.h"
+#include "game/AnimateActorCode06ToSecondPose.h"
+#include "game/OnActorCode06SecondPoseReached.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -64,7 +64,7 @@
 #include "game/TickActorCode06TryPull.h"
 #include "game/TickActorCode06TryGrabPlayerState6.h"
 #include "game/TickActorCode06TryGrab.h"
-#include "game/fn_80036C98.h"
+#include "game/LiftPlayerOntoActorCode06.h"
 #include "game/CosPoly.h"
 #include "game/ResetWalkerForLaunch.h"
 
@@ -137,7 +137,7 @@ extern const f32 lbl_8029D140;
  *
  * Not called via any `bl`/`b` in the retail .text (confirmed via a full
  * scan) - its only reference in the whole retail DOL is a raw `.long`
- * entry in a 20-slot function-pointer table (`lbl_8024FC50`, index 14,
+ * entry in a 20-slot function-pointer table (`g_particleItemDrawFns`, index 14,
  * .data), i.e. this is a per-"kind" callback invoked through an indirect
  * call whose owning dispatch site isn't yet located. Unlike its
  * geographic siblings game/fn_80032AC0.c/StepTextureKeyframeMotion.c/fn_80032DE4.c
@@ -146,7 +146,7 @@ extern const f32 lbl_8029D140;
  * function takes 3 POINTER arguments and its own first argument (`r3`)
  * is entirely dead - never read anywhere in the body (confirmed via
  * disasm: every `bl` site sets `r3` itself beforehand). Real signature:
- * `void fn_80032EF8(void *unused, void *node, void *state)`.
+ * `void DrawParticleTexturedQuads(void *unused, void *node, void *state)`.
  *
  * `state` (3rd arg) owns a small entries table, read the same way the
  * sibling cluster's own `EntryWalkTimer`/`fn_80032D40_Sub` do: an s16
@@ -220,7 +220,7 @@ extern const f32 lbl_8029D140;
  * (Gekko paired-single corner-offset math + raw WGPIPE vertex writes),
  * not translatable to plain C.
  */
-ASM void fn_80032EF8(void *unused, void *node, void *state)
+ASM void DrawParticleTexturedQuads(void *unused, void *node, void *state)
 {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
@@ -539,7 +539,7 @@ done:
 #endif // clang-format on
 }
 
-s32 fn_80033378(Actor *node, void *item) {
+s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
 
     return 0;
 
@@ -755,7 +755,7 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
     }
 }
 
-s32 fn_800343F0(Actor *node, void *item) {
+s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 
     return 0;
 
@@ -982,7 +982,7 @@ void SetActorExtraDataFloatField0x78(Actor *actor, f32 value) {
  * (-proc gekko -O4,p -fp_contract on) produces ordinary scalar
  * instructions in both cases - MWCC does NOT auto-synthesize
  * ps_rsqrte/ps_muls1/psq_l from scalar C here. Only this refinement
- * needs a real hand-transcribed asm block; see fn_800353D8's own doc
+ * needs a real hand-transcribed asm block; see SetActorCode06LaunchParams's own doc
  * comment below for why the rest of the file doesn't. */
 static inline f32 RsqrtNR3(register f32 x) {
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
@@ -1041,10 +1041,10 @@ static inline f32 RsqrtNR3(register f32 x) {
  * final 8 stores (0x78-0x98) are already byte-IDENTICAL, and the
  * diffs are confined to the delta/setup computation and RsqrtNR3's
  * own inlined body. Tried reordering RsqrtNR3's `nr`/`est`/`scratch`/
- * `result` locals and adding explicit `register` to fn_800353D8's own
+ * `result` locals and adding explicit `register` to SetActorCode06LaunchParams's own
  * locals - no effect on either. Not chased further.
  */
-void fn_800353D8(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5, f32 farg6) {
+void SetActorCode06LaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5, f32 farg6) {
     f32 dy = farg1 - *(f32 *) ((u8 *) outer + 0x40);
     f32 dx = farg0 - *(f32 *) ((u8 *) outer + 0x38);
     void *sub = *(void **) ((u8 *) outer + 0x74);
@@ -1069,7 +1069,7 @@ void fn_800353D8(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg
  * Reads the actor's own extra-data +0x1C byte and returns 1 if it is
  * >= 7, else 0. Real field meaning unconfirmed.
  */
-s32 fn_80035474(void *actor) {
+s32 IsActorCode06InSecondPose(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     u8 state = *((u8 *) extraData + 0x1C);
     return state >= 7;
@@ -1084,12 +1084,12 @@ s32 fn_80035474(void *actor) {
  * drops the 0x40 flag of the actor at +0x80 and sets it on this one,
  * releases the actor at +0x84, gives that actor three history entries (ids
  * from +0x8C, +0x8A and +0x88 with kind 3 and times 1/6, 1/3 and 0),
- * installs fn_80036DFC as its callback with this actor as its owner
+ * installs OnActorCode06FirstPoseReached as its callback with this actor as its owner
  * (extraData+0xC8/+0xCC) and sets its short field 0x28 to 1. Real struct
  * names past the offsets used here are unconfirmed - kept as raw offset
  * casts.
  */
-void fn_80035498(Actor *actor) {
+void AnimateActorCode06ToFirstPose(Actor *actor) {
     u8 *extra = (u8 *) actor->extraData;
 
     if (extra[0x1C] != 0) {
@@ -1106,7 +1106,7 @@ void fn_80035498(Actor *actor) {
         AppendMotionFrame(other, *(u16 *) (extra + 0x8C), lbl_8029D0A4, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8A), lbl_8029D0A8, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x88), lbl_8029D088, 3);
-        *(void **) (otherExtra + 0xC8) = fn_80036DFC;
+        *(void **) (otherExtra + 0xC8) = OnActorCode06FirstPoseReached;
         *(Actor **) (otherExtra + 0xCC) = actor;
         SetActorExtraDataShortField0x28(other, 1);
     }
@@ -1117,12 +1117,12 @@ void fn_80035498(Actor *actor) {
  * @note Size: 0xDC
  * @note Match: 100% (fuzzy)
  *
- * fn_80035498's twin for the other state (byte extraData+0x1C not 7): the
+ * AnimateActorCode06ToFirstPose's twin for the other state (byte extraData+0x1C not 7): the
  * same hand-over with the history entries in the opposite order (ids from
- * +0x88, +0x8A and +0x8C with times 1/3, 1/6 and 0) and fn_80036E50 as the
+ * +0x88, +0x8A and +0x8C with times 1/3, 1/6 and 0) and OnActorCode06SecondPoseReached as the
  * callback.
  */
-void fn_80035574(Actor *actor) {
+void AnimateActorCode06ToSecondPose(Actor *actor) {
     u8 *extra = (u8 *) actor->extraData;
 
     if (extra[0x1C] != 7) {
@@ -1139,7 +1139,7 @@ void fn_80035574(Actor *actor) {
         AppendMotionFrame(other, *(u16 *) (extra + 0x88), lbl_8029D0A8, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8A), lbl_8029D0A4, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8C), lbl_8029D088, 3);
-        *(void **) (otherExtra + 0xC8) = fn_80036E50;
+        *(void **) (otherExtra + 0xC8) = OnActorCode06SecondPoseReached;
         *(Actor **) (otherExtra + 0xCC) = actor;
         SetActorExtraDataShortField0x28(other, 1);
     }
@@ -1466,7 +1466,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             fn_8002F588(temp_r28);
             AppendMotionFrame(temp_r28, body->frames[0][2], (1.0f / 30.0f), 3);
             AppendMotionFrame(temp_r28, body->frames[0][2], 0.0f, 3);
-            temp_r31_4->callback = fn_80036C98;
+            temp_r31_4->callback = LiftPlayerOntoActorCode06;
             temp_r31_4->callbackArg = actor;
             SetActorExtraDataShortField0x28(temp_r28, 1);
             break;
@@ -1926,7 +1926,7 @@ void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
  * @note Size: 0x164
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_80036E50, a state entry of the actor whose extraData holds
+ * Sibling of OnActorCode06SecondPoseReached, a state entry of the actor whose extraData holds
  * a pair of linked actors (+0x80, +0x84): raises the level's player by a
  * fixed amount above `actor`, starts the actor's event 0xD from the index
  * in extraData+0xA8, moves the 0x40 flag from the first linked actor to
@@ -1934,9 +1934,9 @@ void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
  * time values are constants, the ids come from extraData+0x8C..0xA2),
  * zeroes its +0xC8 word and sets its short field 0x28 to 1. Real struct
  * names are unconfirmed - kept as raw offsets, like the neighbouring
- * functions. The leading parameter is dead (as in fn_80036E50).
+ * functions. The leading parameter is dead (as in OnActorCode06SecondPoseReached).
  */
-void fn_80036C98(MotionFrames *seq, void *arg) {
+void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg) {
     u8 *extra;
     Actor *player;
     Actor *first;
@@ -1980,20 +1980,20 @@ void fn_80036C98(MotionFrames *seq, void *arg) {
  * sequence) - 18/22-instruction residual (matching total instruction
  * COUNT), accepted as an honest tiebreak.
  *
- * Sibling of this file's own fn_80036E50, given `a`'s own +0x74
+ * Sibling of this file's own OnActorCode06SecondPoseReached, given `a`'s own +0x74
  * substruct (`sub`): zeros `sub->0x84->0x74`'s own +0xc8/+0xcc fields,
  * clears bit 0x40 on `a`'s own +0x10 flags word, sets bit 0x40 on
  * `sub->0x80`'s own +0x10 flags word, sets `sub`'s own +0x1c byte to
- * 0 (not 7 like fn_80036E50), replaces the low 6 bits of `a`'s own
+ * 0 (not 7 like OnActorCode06SecondPoseReached), replaces the low 6 bits of `a`'s own
  * +0x1b byte with 2 (keeping its own top 2 bits), and copies `sub`'s
  * own +0x88 halfword into `a`'s own +0x14 field. Was previously
  * unclaimed; no real caller found via static analysis - may be reached
  * via a still-unidentified indirect call. Real signature has a dead
- * leading s32 param, matching fn_80036E50's own shape (confirmed via
+ * leading s32 param, matching OnActorCode06SecondPoseReached's own shape (confirmed via
  * disasm - the body only ever reads r4, never r3). Real struct/field
  * names unconfirmed - kept as raw offsets.
  */
-void fn_80036DFC(s32 unused, void *a) {
+void OnActorCode06FirstPoseReached(s32 unused, void *a) {
     u8 *aB = (u8 *) a;
     u8 *sub = *(void **) (aB + 0x74);
     u8 *inner = *(void **) (sub + 0x84);
@@ -2027,7 +2027,7 @@ void fn_80036DFC(s32 unused, void *a) {
  * body only ever reads r4, never r3). Real struct/field names
  * unconfirmed - kept as raw offsets.
  */
-void fn_80036E50(s32 unused, void *a) {
+void OnActorCode06SecondPoseReached(s32 unused, void *a) {
     u8 *aB = (u8 *) a;
     u8 *sub = *(void **) (aB + 0x74);
     u8 *inner = *(void **) (sub + 0x84);

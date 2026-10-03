@@ -6,7 +6,7 @@
 Runs tools/rename_symbols.py (symbols.txt, the actor opcode table and every
 whole-word use in src/ and include/), then for each pair:
 - include/game/OLD.h -> include/game/NEW.h (git mv), its include guard and
-  every `#include "game/OLD.h"`;
+  every `#include "game/OLD.h"` (likewise under include/game/sweep_data/);
 - src/game/OLD.c -> src/game/NEW.c, its configure.py Object() and its
   splits.txt section header.
 Refuses a NEW name already in symbols.txt or already used in src/include.
@@ -39,15 +39,17 @@ def main():
     subprocess.run([sys.executable, 'tools/rename_symbols.py'] + ['%s=%s' % tuple(p) for p in pairs], check=True)
     files = subprocess.run(['git', 'ls-files', 'src', 'include'], capture_output=True, text=True).stdout.split()
     for old, new in pairs:
-        h_old, h_new = 'include/game/%s.h' % old, 'include/game/%s.h' % new
-        if os.path.exists(h_old):
+        for d in ('game', 'game/sweep_data'):
+            h_old, h_new = 'include/%s/%s.h' % (d, old), 'include/%s/%s.h' % (d, new)
+            if not os.path.exists(h_old):
+                continue
             subprocess.run(['git', 'mv', h_old, h_new], check=True)
             s = open(h_new, encoding='latin-1', newline='').read()
-            s = re.sub(r'\b(_?GAME_)%s\b' % re.escape(old.upper()), lambda m: m.group(1) + new.upper(), s)
+            s = re.sub(r'\b(_?GAME_(?:SWEEP_DATA_)?)%s\b' % re.escape(old.upper()), lambda m: m.group(1) + new.upper(), s)
             open(h_new, 'w', encoding='latin-1', newline='').write(s)
             for f in files:
                 if f.endswith(('.c', '.h')) and os.path.exists(f):
-                    sub_file(f, '"game/%s.h"' % old, '"game/%s.h"' % new)
+                    sub_file(f, '"%s/%s.h"' % (d, old), '"%s/%s.h"' % (d, new))
         c_old, c_new = 'src/game/%s.c' % old, 'src/game/%s.c' % new
         if os.path.exists(c_old):
             subprocess.run(['git', 'mv', c_old, c_new], check=True)

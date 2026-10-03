@@ -34,7 +34,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
     switch (node->treeState) {
     case 5:
         view->lastDrawnNode = node;
-        lbl_8024FC50[((DrawItemHeader *) draw->item)->kind](view, draw->owner, draw->item);
+        g_particleItemDrawFns[((DrawItemHeader *) draw->item)->kind](view, draw->owner, draw->item);
         break;
     case 10:
         if (draw->item != NULL) {
@@ -77,10 +77,10 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         }
         node = draw->owner;
         if (node->flags & 0x04000000) {
-            lbl_8024FCA0[node->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](
+            g_nodeHandleDrawFns[node->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](
                 node, draw->item, draw->vertices);
         } else {
-            lbl_8024FBD0[node->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](node,
+            g_nodeItemDrawFns[node->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](node,
                                                                                                        draw->item);
         }
         break;

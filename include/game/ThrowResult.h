@@ -20,14 +20,14 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
 void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth);
 void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth);
-void fn_8006C4F0(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
-void fn_8006C68C(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawWideFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
-void fn_8006CA88(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
-void fn_8006CAF4(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawStackedPanelText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 
 #endif

@@ -149,7 +149,7 @@ s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, 
                     SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
                     mtxLoaded = TRUE;
                 }
-                lbl_8024FBD0[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
+                g_nodeItemDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
             }
             drawn++;
         }
@@ -199,7 +199,7 @@ static inline void BuildNodeViewCorners(SceneView *view, Actor *node, Vec *corne
  *
  * Draws the items of the particle node `node` straight away, when its box
  * is not wholly outside the view: each live item through its kind's
- * lbl_8024FC50 handler, twice when it is flagged for both depths.
+ * g_particleItemDrawFns handler, twice when it is flagged for both depths.
  */
 void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
     Vec corners[8];
@@ -214,13 +214,13 @@ void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
             if (item != NULL && (item->kind != 0 || item->unk38 != 0)) {
                 if (item->drawFlags & (PARTICLE_ITEM_AT_MIN_Z | PARTICLE_ITEM_AT_MAX_Z)) {
                     if (item->drawFlags & PARTICLE_ITEM_AT_MIN_Z) {
-                        lbl_8024FC50[item->kind](view, node, item);
+                        g_particleItemDrawFns[item->kind](view, node, item);
                     }
                     if (item->drawFlags & PARTICLE_ITEM_AT_MAX_Z) {
-                        lbl_8024FC50[item->kind](view, node, item);
+                        g_particleItemDrawFns[item->kind](view, node, item);
                     }
                 } else {
-                    lbl_8024FC50[item->kind](view, node, item);
+                    g_particleItemDrawFns[item->kind](view, node, item);
                 }
             }
         }
@@ -515,7 +515,7 @@ static inline BOOL FaceMeshHidesFocus(Actor *node, ShapeRecord *mesh, s32 focusA
 
 /* Draws one primitive of a shape node: a translucent or faded one is
  * queued depth-sorted at its centre, any other drawn straight away through
- * the node's lbl_8024FBD0 handler (loading the node's matrix first if
+ * the node's g_nodeItemDrawFns handler (loading the node's matrix first if
  * `*mtxLoaded` is not yet set). */
 static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimitive *prim,
                                         BOOL *mtxLoaded, Vec *centre) {
@@ -528,7 +528,7 @@ static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimi
             SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
             *mtxLoaded = TRUE;
         }
-        lbl_8024FBD0[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
+        g_nodeItemDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
     }
 }
 

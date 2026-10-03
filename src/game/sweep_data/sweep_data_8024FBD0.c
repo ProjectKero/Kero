@@ -87,7 +87,7 @@
 #include "game/UpdateSceneViewOverhead.h"
 #include "game/UpdateSceneViewIdle.h"
 #include "game/sweep_data/UpdateMusicStreamState.h"
-#include "game/sweep_data/fn_80032EF8.h"
+#include "game/sweep_data/DrawParticleTexturedQuads.h"
 #include "game/sweep_data/DrawParticleLines.h"
 #include "game/DrawParticleQuads.h"
 #include "game/DrawParticleTaskQuads.h"
@@ -150,9 +150,9 @@
 #pragma force_active on
 
 #include "game/DrawPulledShapePrimitive.h"
-#include "game/fn_80033378.h"
+#include "game/DrawPulledShapePrimitiveFlagged.h"
 #include "game/DrawDentedShapePrimitive.h"
-#include "game/fn_800343F0.h"
+#include "game/DrawDentedShapePrimitiveFlagged.h"
 #include "game/DrawWeightBlendedActor.h"
 #include "game/DrawAltShapePrimitive.h"
 #include "game/fn_8008C654.h"
@@ -166,10 +166,10 @@
  * draws it with item flag bit 3 set; NULL means the kind has no flagged
  * variant. The flagged handlers of kinds 1 and 2 return 0 (retail mixed
  * return types in this table), hence their casts. */
-NodeItemDrawFn lbl_8024FBD0[32] = {
+NodeItemDrawFn g_nodeItemDrawFns[32] = {
     DrawShapePrimitive, DrawShapePrimitiveFlagged,
-    DrawPulledShapePrimitive, (NodeItemDrawFn) fn_80033378,
-    DrawDentedShapePrimitive, (NodeItemDrawFn) fn_800343F0,
+    DrawPulledShapePrimitive, (NodeItemDrawFn) DrawPulledShapePrimitiveFlagged,
+    DrawDentedShapePrimitive, (NodeItemDrawFn) DrawDentedShapePrimitiveFlagged,
     DrawSpriteNode, NULL,
     DrawWeightBlendedActor, NULL,
     DrawJitteredShapePrimitive, NULL,
@@ -187,7 +187,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
 
 /* Per-item-kind draw handlers for particle node items (DrawParticleNode,
  * DrawDepthSortedDraws, DrawLevelEffectActors). */
-ParticleItemDrawFn lbl_8024FC50[20] = {
+ParticleItemDrawFn g_particleItemDrawFns[20] = {
     DrawParticleChannelQuads,
     DrawParticleLines,
     DrawParticleBlades,
@@ -202,7 +202,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     DrawGlowRings,
     DrawFadingParticleItem,
     DrawParticleColorQuads,
-    fn_80032EF8,
+    DrawParticleTexturedQuads,
     DrawParticleTaskQuads,
     DrawParticleQuads,
     DrawParticleBillboards,
@@ -210,9 +210,9 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     DrawParticleSpinQuads
 };
 
-/* lbl_8024FBD0's counterpart for nodes with flags bit 0x04000000, which
+/* g_nodeItemDrawFns's counterpart for nodes with flags bit 0x04000000, which
  * also pass the draw handle. */
-NodeHandleDrawFn lbl_8024FCA0[6] = {
+NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
     DrawShapePrimitiveWithVertices, DrawAltShapePrimitive,
     fn_8005FBEC, NULL,
     fn_8008C654, NULL,

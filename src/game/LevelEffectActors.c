@@ -50,19 +50,19 @@ void DrawLevelEffectActors(LevelData *level, Scene *scene) {
         if (actor != NULL && (actor->flags & 0x40) == 0) {
             item = actor->particleItems[0];
             if (item != NULL) {
-                lbl_8024FC50[item->kind](scene->activeView, actor, item);
+                g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
             }
             item = actor->particleItems[1];
             if (item != NULL) {
-                lbl_8024FC50[item->kind](scene->activeView, actor, item);
+                g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
             }
             item = actor->particleItems[2];
             if (item != NULL) {
-                lbl_8024FC50[item->kind](scene->activeView, actor, item);
+                g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
             }
             item = actor->particleItems[3];
             if (item != NULL) {
-                lbl_8024FC50[item->kind](scene->activeView, actor, item);
+                g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
             }
         }
     }
