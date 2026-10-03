@@ -35,12 +35,12 @@ static inline void TurnPlayerTowardTarget(void *ctx_, s32 playerIndex) {
 
     model = players[playerIndex].field0x18[0];
     SetActorRotFromMtxColumns(model, look);
-    ScaleAddVec(&model->pos, &model->rot[0], lbl_8029E8C0, &model->pos);
+    ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
     i = 0;
     while ((model = players[playerIndex].field0x18[i + 1]) != NULL && i < 2) {
         i++;
         SetActorRotFromMtxColumns(model, look);
-        ScaleAddVec(&model->pos, &model->rot[0], lbl_8029E8C0, &model->pos);
+        ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
     }
 }
 

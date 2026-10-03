@@ -1766,58 +1766,13 @@ game/TickActorCode3C.c:
 game/InitTargetLockState.c:
 	.text       start:0x8008FDF4 end:0x8008FE64
 
-game/UpdateStrokePlayTransitionPhase.c:
-	.text       start:0x8008FE64 end:0x800901D0
-
-game/TryClaimFlaggedSlot.c:
-	.text       start:0x800901D0 end:0x800901FC
-
-game/UpdateStrokePlayCameraPhase.c:
-	.text       start:0x800901FC end:0x80090420
-
-game/UpdateStrokePlayDialogPhase.c:
-	.text       start:0x80090420 end:0x800905C0
-
-game/PickStrokePlayKinds.c:
-	.text       start:0x800905C0 end:0x800907C0
-
-game/ApplyStrokePlayAimInput.c:
-	.text       start:0x800907C0 end:0x80091080
-
-game/AdvanceStrokePlayTurn.c:
-	.text       start:0x80091080 end:0x80091460
-
-game/DispatchStrokePlayAimReaction.c:
-	.text       start:0x80091460 end:0x80091E3C
-	.data       start:0x8016E510 end:0x8016E58C
-
-game/UpdateStrokePlayPowerPhase.c:
-	.text       start:0x80091E3C end:0x80092000
-	.data       start:0x8016E58C end:0x8016E5E4
-
-game/sweep_data/sweep_data_8016E5E4.c:
-	.data       start:0x8016E5E4 end:0x8016E728
+game/StrokePlay.c:
+	.text       start:0x8008FE64 end:0x80094BFC
+	.data       start:0x8016E510 end:0x8016E728
+	.sdata2     start:0x8029E898 end:0x8029E9D8
 
 game/sweep_data/sweep_data_8016E728.c:
 	.data       start:0x8016E728 end:0x8016E7D0
-
-game/SetupStrokePlayAimTurnState.c:
-	.text       start:0x80092000 end:0x80092EF0
-
-game/SetupStrokePlayTurnState.c:
-	.text       start:0x80092EF0 end:0x80093C88
-
-game/AutoAdvanceStrokePlayThrowResult.c:
-	.text       start:0x80093C88 end:0x80093D60
-
-game/StrokePlayLevelState.c:
-	.text       start:0x80093D60 end:0x80094AD0
-
-game/fn_80094AD0.c:
-	.text       start:0x80094AD0 end:0x80094BD0
-
-game/StateByte8029C142Cluster.c:
-	.text       start:0x80094BD0 end:0x80094BFC
 
 game/AttractMode.c:
 	.text       start:0x80094BFC end:0x8009888C

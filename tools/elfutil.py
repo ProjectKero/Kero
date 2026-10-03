@@ -1141,6 +1141,22 @@ def split_c_top_level(text: str):
             continue
 
         if brace_depth == 0:
+            if c == "#" and not _re.sub(r"/\*.*?\*/|//[^\n]*", "", text[top_start:i], flags=_re.S).strip():
+                # a directive runs to the first newline not continued by a
+                # backslash; braces inside a multi-line #define are its own
+                j = i
+                while True:
+                    j = text.find("\n", j)
+                    if j == -1:
+                        j = n
+                        break
+                    if text[:j].rstrip("\r").endswith("\\"):
+                        j += 1
+                        continue
+                    break
+                emit(min(j + 1, n), "directive")
+                i = min(j + 1, n)
+                continue
             if c == "{":
                 brace_depth = 1
                 i += 1

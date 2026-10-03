@@ -33,20 +33,9 @@ extern const f32 lbl_8029D858;
 extern const f32 lbl_8029D85C;
 /* stroke play's copies of attract mode's 0.5f and 0.1f (StrokePlayLevelState,
  * UpdateStrokePlayDialogPhase) */
-extern const f32 lbl_8029E8B8;
 /* stroke play's own 0.0f and 1.0f (StrokePlayLevelState, ApplyStrokePlayAimInput) */
-extern const f32 kStateFieldC150Zero;
-extern const f32 lbl_8029E8B4;
-extern const f32 lbl_8029E8BC;
-extern const f32 lbl_8029E8C0; /* -0.5f: how far a turned part steps along its x axis */
 /* stroke play power meter: the random target scale 0.05f * rand + 0.93f, the 0.02f stop margin and the
  * per-throw-kind level the meter auto-stops at when no pad is steering (UpdateStrokePlayPowerPhase) */
-extern const f32 lbl_8029E904; /* 0.05f */
-extern const f32 lbl_8029E938; /* 0.93f */
-extern const f32 lbl_8029E93C; /* 0.97088f */
-extern const f32 lbl_8029E940; /* 0.9f */
-extern const f32 lbl_8029E944; /* 0.99f */
-extern const f32 lbl_8029E948; /* 0.02f */
 /* Champion mode's own constants (ChampionLevelState and its phases, ApplyChampionAimInput) */
 extern const f32 lbl_8029C8C0; /* 0.2f */
 extern const f32 lbl_8029C8D4; /* 74.0f: stick deflection for full input */
@@ -289,64 +278,6 @@ extern const f32 lbl_8029E5C4;
 extern const f32 lbl_8029E610;
 extern const f32 lbl_8029E614;
 extern const f32 lbl_8029E7A0;
-extern const f32 lbl_8029E89C;
-extern const f32 lbl_8029E8A0;
-extern const f32 lbl_8029E8A4;
-extern const f32 lbl_8029E8AC;
-extern const f32 lbl_8029E8B0;
-extern const f32 lbl_8029E898;
-extern const f32 lbl_8029E8DC; /* 0.125f: pi/8 per second of turn */
-extern const f32 lbl_8029E8F8;
-extern const f32 lbl_8029E8FC;
-extern const f32 lbl_8029E900;
-extern const f32 lbl_8029E908;
-extern const f32 lbl_8029E90C;
-extern const f32 lbl_8029E910;
-extern const f32 lbl_8029E914;
-extern const f32 lbl_8029E918;
-extern const f32 lbl_8029E91C;
-extern const f32 lbl_8029E920;
-extern const f32 lbl_8029E924;
-extern const f32 lbl_8029E928;
-extern const f32 lbl_8029E92C;
-extern const f32 lbl_8029E930;
-extern const f32 lbl_8029E934; /* "state 6" countdown cap, matches game/LevelStateUpdate.c's own lbl_8029C90C */
-extern const f32 lbl_8029E8C4;
-extern const f32 lbl_8029E8C8;
-extern const f32 lbl_8029E8CC;
-extern const f32 lbl_8029E94C;
-extern const f32 lbl_8029E95C;
-extern const f32 lbl_8029E960;
-extern const f32 lbl_8029E964;
-extern const f32 lbl_8029E968;
-extern const f32 lbl_8029E96C;
-extern const f32 lbl_8029E970;
-extern const f32 lbl_8029E974;
-extern const f32 lbl_8029E978;
-extern const f32 lbl_8029E97C;
-extern const f32 lbl_8029E980;
-extern const f32 lbl_8029E984;
-extern const f32 lbl_8029E988;
-extern const f32 lbl_8029E98C;
-extern const f32 lbl_8029E990;
-extern const f32 lbl_8029E994;
-extern const f32 lbl_8029E998;
-extern const f32 lbl_8029E99C;
-extern const f32 lbl_8029E9A0;
-extern const f32 lbl_8029E9A4;
-extern const f32 lbl_8029E9A8;
-extern const f32 lbl_8029E9AC;
-extern const f32 lbl_8029E9B0;
-extern const f32 lbl_8029E9B4;
-extern const f32 lbl_8029E9B8;
-extern const f32 lbl_8029E9BC;
-extern const f32 lbl_8029E9C0;
-extern const f32 lbl_8029E9C4;
-extern const f32 lbl_8029E9C8;
-extern const f32 lbl_8029E9CC;
-extern const f32 lbl_8029E9D0;
-extern const f32 lbl_8029E8D0;
-extern const f32 lbl_8029E8D4;
 extern const f32 lbl_8029ED48;
 extern const f32 kCapBandSlack; /* 0.0001f: how far inside a capsule's top cap the Y band reaches */
 extern const f32 kSweepTwo; /* 2.0f: the collision code's own copy */
