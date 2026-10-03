@@ -49,8 +49,8 @@
 void *LoadLevelThread(void *arg) {
     LevelData *lv = arg;
     Scene *scene = g_scene;
-    CourseTemplateEntry *entry;
     s32 i;
+    CourseTemplateEntry *entry;
 
     OSInitFastCast();
     SetDvdReadMode(0);

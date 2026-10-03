@@ -1764,10 +1764,10 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
  * NonMatching: register numbering only (world and the row loops' counters).
  */
 void DrawWorldHubCourseList(WorldHubState *state) {
-    WorldHubWorld *world;
-    s32 slideX;
     s32 y;
     s32 i;
+    s32 slideX;
+    WorldHubWorld *world;
     f32 blend;
 
     slideX = 322.0f * (1.0f - GetHermiteWeight01(state->orientationBlend));

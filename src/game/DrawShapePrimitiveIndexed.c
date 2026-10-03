@@ -53,8 +53,8 @@ void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
 void DrawIndexedTriangles(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
     u8 *data;
-    u16 *uvs;
     u16 *indices;
+    u16 *uvs;
     s32 i;
 
     ClearVtxDesc(GX_VTXFMT0);

@@ -775,8 +775,8 @@ void *SwapActivePlayerActor(s32 kind, void *newChannel) {
  */
 void PointAimAt(Vec *target) {
     LevelData *lv = g_levelData;
-    SceneView *view;
     u8 *rec;
+    SceneView *view;
     Actor *frog;
 
     lv->aimPoint = *target;
@@ -2202,11 +2202,11 @@ s32 UpdateChampionCompletionPhase(void *arg0, PadSlot *pad, void *table, f32 dt)
  * sub-structs are still raw offsets.
  */
 s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
+    void *actor = g_scene->activeView;
+    u32 mask = 0;
     u8 *ctx = (u8 *) ctx_;
     s32 count = ctx[0xC];
     u8 *player = ctx;
-    void *actor = g_scene->activeView;
-    u32 mask = 0;
 
     for (; count > 0; count--) {
         s8 slot = *(s8 *) (player + 0x91);
@@ -3819,10 +3819,10 @@ s32 UpdateChampionPowerPhase(void *ctx_, PadSlot *pad) {
  * chased to byte parity given this function's size.
  */
 s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
     void *scene = g_scene;
-    void *rec = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
     SceneView *marker;
+    u8 *ctx = (u8 *) ctx_;
+    void *rec = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
 
     if ((u8) M2C_FIELD(ctx, u8 *, 2) == 0) {
         void *channel = M2C_FIELD(rec, void **, 0x10);

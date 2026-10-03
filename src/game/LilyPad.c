@@ -549,8 +549,8 @@ void fn_8005128C(void *actor, f32 horizontalSpeed, f32 verticalSpeed) {
  * register-allocation tie not controllable from C source.
  */
 s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
-    LilyPadState *state = &((LilyPadExtraData *) target->extraData)->state;
     RenderSlotExtraData *playerExtra = g_levelData->player->extraData;
+    LilyPadState *state = &((LilyPadExtraData *) target->extraData)->state;
 
     state->armed = 1;
     playerExtra->pose = 7;

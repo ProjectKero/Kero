@@ -1252,10 +1252,10 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
  */
 s32 SetupAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
-    u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
-    u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
     SceneView *view;
+    u8 *ctx = (u8 *) ctx_;
+    u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
 
     if (ctx[2] == 0) {
         SceneView *aimView;

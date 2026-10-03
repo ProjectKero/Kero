@@ -151,9 +151,9 @@ ActorEventInstruction g_actorEventLowOpcodeTable[56] = {
 s32 UpdateActorEventRecords(void *owner) {
     u8 *ownerBytes;
     ActorEventRecord *record;
+    s32 i;
     s32 activeCount;
     BOOL anyFinished;
-    s32 i;
 
     anyFinished = FALSE;
     i = 0;

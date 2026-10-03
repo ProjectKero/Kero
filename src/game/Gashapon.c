@@ -407,10 +407,10 @@ void UpdateGashaponState(s32 arg) {
  */
 void RunGashaponFrames(void *state_, s32 frames) {
     GashaponState *state = (GashaponState *) state_;
-    SaveSlotData *save = g_currentSaveSlot;
     f32 one = 1.0f;
     f32 scrollStep = 0.0078125f;
     s32 step;
+    SaveSlotData *save = g_currentSaveSlot;
 
     for (step = 0; step < frames; step++) {
         if (step > 0) {

@@ -353,9 +353,9 @@ void fn_80055B60(void *table, s32 index, Actor *actor) {
  */
 s32 fn_80055CF8(void *a) {
     u8 *aB = (u8 *) a;
-    u8 *dest = *(void **) aB;
     s32 v1 = *(s32 *) (aB + 0x1c);
     s32 v2 = *(s32 *) (aB + 0x20);
+    u8 *dest = *(void **) aB;
 
     *(s32 *) (dest + 0x20) = v1;
     *(s32 *) (dest + 0x24) = v2;

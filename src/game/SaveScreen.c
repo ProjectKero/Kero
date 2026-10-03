@@ -2507,8 +2507,8 @@ void ExitSaveScreenState(void) {
  * and the sub-asset copy loop's cursors are numbered differently).
  */
 void InitSaveScreenState(void) {
-    Scene *scene = g_scene;
     SaveSlotSelectState *state;
+    Scene *scene = g_scene;
     void *buffer;
     s32 sizeOut;
 

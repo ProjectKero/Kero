@@ -2007,8 +2007,8 @@ void ExitResultsState(void) {
 void InitResultsState(void) {
     ResultsScreenContext *ctx;
     void *scene = g_scene;
-    void *viewport = ((Scene *) scene)->activeView;
     s32 layoutBase;
+    void *viewport = ((Scene *) scene)->activeView;
     s32 i;
 
     g_resultsScreenContext = Z_Malloc(0x14D8);

@@ -2308,8 +2308,8 @@ void DrawPicwickItemsTab(void *state_) {
  */
 void DrawPicwickFrogsTab(void *state) {
     u8 *saveSlot = (u8 *) g_currentSaveSlot;
-    u32 backdropColor;
     s32 i;
+    u32 backdropColor;
     u8 cursor;
     u8 frogId;
 

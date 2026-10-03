@@ -26,8 +26,8 @@
  * displacements, and numbers the count and state registers differently.
  */
 void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *stack) {
-    u8 *state = (u8 *) g_currentSaveSlot;
     s32 count = 0;
+    u8 *state = (u8 *) g_currentSaveSlot;
     s32 i;
     s32 base;
 

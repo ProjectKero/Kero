@@ -6831,9 +6831,9 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
  * them.
  */
 void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     void *cachedHit = *(void **) (obj + 4);
+    u8 *self = (u8 *) arg0;
 
     *(s32 *) (obj + 0x1C) = 0;
     *(s32 *) (obj + 8) = 0;
@@ -7975,8 +7975,8 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
  */
 s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     u8 *extra = (u8 *) actor->extraData;
-    MotionSweep *sweep = *(MotionSweep **) (extra + 0x110);
     s32 bias;
+    MotionSweep *sweep = *(MotionSweep **) (extra + 0x110);
 
 
     sweep->angle = lbl_8029CAD4;
@@ -8296,8 +8296,8 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
  */
 void FireActorMovementEvent(Actor *actor, s32 b) {
     u8 *sub = (u8 *) actor->extraData;
-    s32 newPhase = -1;
     u32 flags = (*(u32 *) sub & 0x9FFFDFF8) | 0x10000000;
+    s32 newPhase = -1;
 
     sub[0x7B] = sub[0x7A];
     sub[0x7A] = (u8) b;

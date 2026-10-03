@@ -1867,8 +1867,8 @@ s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel) {
  */
 void UpdateSaveSlotSelectState(s32 elapsedFrames) {
     SaveSlotSelectPhaseHandler *handlers;
-    SaveSlotSelectState *item = g_saveSlotSelectState;
     s32 i;
+    SaveSlotSelectState *item = g_saveSlotSelectState;
 
     item->pulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);
     if (item->pulsePhase > (12.0f * PI_F)) {
