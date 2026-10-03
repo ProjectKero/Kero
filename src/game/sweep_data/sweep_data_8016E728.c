@@ -113,7 +113,7 @@ LevelPhaseHandler g_attractModePhaseHandlers[10] = {
  * handler, per g_attractModePhaseHandlers's slot-9 entry two tables up) reproduces the
  * IDENTICAL disasm shape at 0x80094d1c-0x80094d40 (`mulli r5,r0,3` row
  * stride, `lbzx` row+col byte read, forwarded into
- * game/ResolveRelOffsetEntry.c's `ResolveRelOffsetEntry`) - and the byte
+ * game/ActorEventVM.c's `ResolveRelOffsetEntry`) - and the byte
  * content is byte-for-byte identical to lbl_8016E4E4 too, confirming this
  * is the same shared table shape reused per "kind", not a coincidence. */
 u8 lbl_8016E7A4[4][3] = {

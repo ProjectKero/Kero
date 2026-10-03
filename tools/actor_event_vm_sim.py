@@ -55,9 +55,7 @@ from collections import deque
 
 # REAL indices, read directly from the raw table bytes at .data:0x8025EDD8
 # (56 x 4-byte function pointers), cross-referenced against every handler's
-# own already-landed C source body (see game/ActorEventLowOpCluster_*.c,
-# game/OpDecrementActorEventArgSlotIndex.c, game/OpSetActorEventFlag0x80.c,
-# game/MaybeCopyIndexedField0x2C.c, game/OpStringEquals's own file, etc).
+# own already-landed C source body (game/ActorEventVM.c).
 LOW_OPS = {
     0: ('lin', 0, 'OpNop'),
     1: ('lin', 0, 'OpAddAlt'),

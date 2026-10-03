@@ -8,14 +8,14 @@
 
 /* Real struct confirmed via ground-truth disasm of the dispatch function
  * UpdateActorEventRecords (0x80134E70, now landed as real C - see
- * game/UpdateActorEventRecords.c) that drives BOTH of two separate
+ * game/ActorEventVM.c) that drives BOTH of two separate
  * handler tables: an array of these records lives at some owner+0x530
  * (count at owner+0x52E, a u16), each stride 0x42C. If code<0x100 it
  * calls a DIFFERENT, smaller 56-entry table at .data:0x8025EDD8 (real
  * bounds confirmed via a raw table-bytes scan: entries 0-54 are real
  * code pointers, entry 55 is a null terminator/sentinel) with `dest`
- * only (no `stack`) - this is what game/OpDecrementActorEventArgSlotIndex.c
- * (index 28) and game/OpSetActorEventFlag0x80.c (index 46) actually are -
+ * only (no `stack`) - this is what OpStringEquals (index 28) and
+ * OpSetActorEventFlag0x80 (index 46, both game/ActorEventVM.c) actually are -
  * NOT entries of the 508-entry g_actorEventOpcodeTable table below,
  * despite their function addresses being real. If code>=0x100, it calls
  * g_actorEventOpcodeTable[code-0x100](record, &record->argSlots[argSlotIndex])

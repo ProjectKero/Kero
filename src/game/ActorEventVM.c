@@ -582,7 +582,7 @@ void OpSetBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
  * Tests bit `stack[-1] & 7` of byte `stack[-1] >> 3` in
  * record->bitFieldArray, storing the raw masked byte (0 or the tested
  * bit's value) into record->result. Read-only - unlike
- * game/OpClearBitFlagInRecordArray1.c's OpClearBitFlagInRecordArray1,
+ * game/ActorEventVM.c's OpClearBitFlagInRecordArray1,
  * this sibling never writes back to bitFieldArray.
  */
 void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *stack) {
@@ -922,7 +922,7 @@ void CopyIndexedField0x2C(ActorEventRecord *self) {
  * new top in place (`argSlots[idx-1] += argSlots[idx]`), then
  * decrements argSlotIndex - the plain-add sibling of
  * OpShiftRightArithmetic/OpShiftLeft in
- * game/ActorEventLowOpCluster_80135394.c.
+ * game/ActorEventVM.c.
  */
 void OpAdd(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
@@ -939,7 +939,7 @@ void OpAdd(ActorEventRecord *dest) {
  * A "compound-assign through reference" stack-VM opcode: pops 2 argSlots
  * values - `target` (one below top) and `rhs` (top). `target` is itself a
  * reference (same local-vs-global split as OpPushIndirect in
- * game/ActorEventLowOpCluster_80135394.c: < 0x1000 selects a local argSlots
+ * game/ActorEventVM.c: < 0x1000 selects a local argSlots
  * index, >= 0x1000 selects an index into owner-relative `field0x1C`), and
  * this opcode XORs `rhs` INTO whatever `target` refers to, in place - no
  * result is pushed, argSlotIndex drops by 2 (both operands consumed).
@@ -1232,7 +1232,7 @@ void OpPushLocalRef(ActorEventRecord *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * The same as OpPushImmediate32 (game/ActorEventLowOpCluster_80135394.c):
+ * The same as OpPushImmediate32 (game/ActorEventVM.c):
  * pushes the 32-bit immediate in the next two code words.
  */
 void OpPushImmediateWord(ActorEventRecord *dest) {
@@ -1502,7 +1502,7 @@ void OpGreaterThan(ActorEventRecord *dest) {
  *
  * Binary bitwise XOR: pops 2 argSlots values, XORs them, stores in
  * place of the new top - the plain (non-indirect-reference) sibling of
- * OpXorAssignIndirect in game/ActorEventLowOpCluster_80135768.c.
+ * OpXorAssignIndirect in game/ActorEventVM.c.
  */
 void OpXor(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
@@ -1663,7 +1663,7 @@ void OpMultiply(ActorEventRecord *dest) {
  * @note Match: 100% (fuzzy)
  *
  * Pops the top and adds it to the new top: a second ADD opcode,
- * written as a pop rather than as OpAdd (game/ActorEventLowOpCluster_80135768.c)
+ * written as a pop rather than as OpAdd (game/ActorEventVM.c)
  * is, so it compiles differently.
  */
 void OpAddAlt(ActorEventRecord *dest) {

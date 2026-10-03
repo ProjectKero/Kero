@@ -1,7 +1,7 @@
 /* Real definition of g_actorEventOpcodeTable[508] - the actor-event
  * bytecode dispatcher's real 508-entry "code >= 0x100" handler table (see
  * include/game/ActorEventRecord.h for the full dispatcher mechanism this
- * table drives, and game/UpdateActorEventRecords.c for the dispatch call
+ * table drives, and game/ActorEventVM.c for the dispatch call
  * site: g_actorEventOpcodeTable[code-0x100](record,
  * &record->argSlots[argSlotIndex])). Each entry is labelled with the
  * opcode that selects it (ACTOR_OP_BASE + index), so an opcode seen in a

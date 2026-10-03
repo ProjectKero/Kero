@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Real canonical signature - see game/BindActorEventRecord.c's own doc comment.
+/* Real canonical signature - see game/ActorEventVM.c's own doc comment.
  * `b` indexes a shared type table (base+4), so it's a small int, not a
  * pointer; `c`/`d` are stored verbatim into the claimed slot and are
  * genuinely pointers at some real call sites, small int codes at

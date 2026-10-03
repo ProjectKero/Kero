@@ -290,7 +290,7 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
  * `row_base + col` (col from a second byte field at offset 0x2cf) - 0xC/3
  * = 4 rows exactly. That looked-up byte is then shifted left 2 and used to
  * index yet another table before being forwarded into
- * game/ResolveRelOffsetEntry.c's `ResolveRelOffsetEntry(s32 a, s32 b)` -
+ * game/ActorEventVM.c's `ResolveRelOffsetEntry(s32 a, s32 b)` -
  * this project's confirmed real relative-offset-table resolver (see
  * kero_resolvereloffsetentry memory), consistent with the pre-existing
  * finding here. lbl_8016E7A4 later in this file is the SAME code shape
@@ -2601,7 +2601,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  *    per-scene sub-struct `StartActorEvent`/`BindActorEventRecord`'s own dispatch
  *    shape already reads elsewhere (see game/FinishHitReaction.c/
  *    game/UpdateWobbleSpring.c), allocated via
- *    game/AllocActorEventRecords.c's own 0x530-byte header + N*0x42C
+ *    game/ActorEventVM.c's own 0x530-byte header + N*0x42C
  *    per-actor records - so this writes into a small fixed slot table
  *    inside that sub-struct's OWN header (index 0 of a `+0x4EC` array,
  *    well before the per-actor records start at `+0x530`). Real semantic

@@ -794,8 +794,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  * project-wide (game/CharacterSelectState.c, game/SaveSlotSelectState.c,
  * game/InitSaveScreenState.c, game/UpdateCourseSelectSelection.c,
  * game/UpdateAttractModeDialogPhase.c, game/fn_8006F690.c, and the 2
- * table-driven actor-event callers game/ActorEventHandlerCluster_80135220.c /
- * game/ActorEventLowOpCluster_80135394.c).
+ * table-driven actor-event callers in game/ActorEventVM.c).
  *
  * Claims the first free record in the manager (NULL if all `count` are
  * in use), zeroes it and sets it up as a `cols` x `rows` glyph grid at
