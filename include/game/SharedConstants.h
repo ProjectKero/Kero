@@ -16,9 +16,6 @@ extern const f32 lbl_8029EE48; /* 1.2f */
 extern f32 kQuarter;
 extern const f32 kHitReactionTimerZero;
 extern const f32 kZeroInitDefault; /* 0.0f: the camera and effect setup code's zero */
-extern const f32 lbl_8029C9AC;
-extern const f32 lbl_8029C9D8;
-extern const f32 lbl_8029CA20;
 extern const f32 lbl_8029CAD4;
 extern const f32 lbl_8029CAE4;
 extern const f32 lbl_8029CB0C;
@@ -67,8 +64,6 @@ extern const f32 kSpawnChildTimerZero;
 extern const f32 kTwoPointFive;
 extern const f32 kWobbleResetZero; /* 0.0f */
 extern const f32 kZeroPointFiveInitDefault;
-extern const f32 lbl_8029CA1C;
-extern const f32 lbl_8029CA5C;
 extern const f32 lbl_8029CA84;
 extern const f32 lbl_8029CA88;
 extern const f32 lbl_8029CAD0;
@@ -272,17 +267,6 @@ extern const f32 lbl_8029E33C;
 extern const f32 lbl_8029E340;
 extern const f32 lbl_8029E344;
 
-extern const f32 lbl_8029C9C0;
-extern const f32 lbl_8029C9C4;
-extern const f32 lbl_8029C9F4;
-extern const f32 lbl_8029C9F8;
-extern const f32 lbl_8029C9FC;
-extern const f32 lbl_8029CA00;
-extern const f32 lbl_8029CA04;
-extern const f32 lbl_8029CA08;
-extern const f32 lbl_8029CA0C;
-extern const f32 lbl_8029CA10;
-extern const f32 lbl_8029CA14;
 
 
 
@@ -338,13 +322,6 @@ extern const f32 lbl_8029E2EC;
 extern const f32 lbl_8029E2F4;
 extern const f32 lbl_8029E2F8;
 
-extern const f32 lbl_8029C9A8;
-extern const f32 lbl_8029C9B0;
-extern const f32 lbl_8029C9B4;
-extern const f32 lbl_8029C9B8;
-extern const f32 lbl_8029C9BC;
-extern const f32 lbl_8029C9C8;
-extern const f32 lbl_8029C9CC;
 
 extern const f32 lbl_8029E298;
 extern const f32 lbl_8029E29C;

@@ -1,27 +1,462 @@
 #include <dolphin/types.h>
+#include <dolphin/gx.h>
+#include "game/DrawEngineFlush.h"
+#include "game/DrawFloatUvRectQuad.h"
+#include "game/DrawPlayerColorRings.h"
+#include "game/FloatSplitUtil.h"
+#include "game/Fmodf.h"
+#include "game/Message.h"
+#include "game/MessageChannelParams.h"
+#include "game/RenderPipelineState.h"
+#include "game/SetTaskManagerSlot.h"
+#include "game/SharedConstants.h"
+#include "game/TevStageSetters.h"
+#include "game/ParticleTexCoords.h"
+#include <stdio.h>
+#include "game/GetLanguage.h"
+#include "game/DrawText.h"
+#include "game/BindTextRenderState.h"
+#include "game/DrawFormattedLevelMessage.h"
+#include "game/TextureCacheEntry.h"
+#include "game/DrawIndexedLevelBox.h"
+#include "game/ResourceSlotTable.h"
+#include "game/GameStates_3.h"
 #include "game/GameState.h"
+#include "game/SetSlotOption.h"
+#include "game/DrawChampionTurnIntro.h"
+
+
+/* Texture coordinates of the digit atlas cell `c` columns along, in the
+ * fixed-point units of FloatUvUvCorners (the cell is 4096 wide), written the
+ * long way round as retail does. */
+#define DIGIT_CELL_U0(c) ((s16) ((s32) ((c) << 0x14) / 256))
+#define DIGIT_CELL_U1(c) ((s16) ((s32) ((((c) << 6) + 0x40) << 0xE) / 256))
+#include "game/ScaleRecord.h"
+#include "game/DrawScaleRecordQuadRuns.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
-#include "game/Message.h"
-#include "game/RenderPipelineState.h"
-#include "game/DrawEngineFlush.h"
 #include "game/game.h"
-#include "game/SetSlotOption.h"
-#include "game/GetLanguage.h"
-#include "game/FloatSplitUtil.h"
-#include "game/DrawFloatUvRectQuad.h"
 #include "game/SinPoly.h"
-#include "game/DrawPlayerColorRings.h"
-#include "game/DrawChampionTurnIntro.h"
-#include "game/DrawScaleRecordQuadRuns.h"
-#include "game/ScaleRecord.h"
 #include "game/fn_800A1BE0.h"
 #include "game/SetScaleRecordType.h"
 #include "game/GetScaleRecordType.h"
-#include "game/GameStates_3.h"
-#include "game/SharedConstants.h"
 #include "game/SaveSlotState.h"
 #include "game/MathConstants.h"
+#include "game/JitteredWaves.h"
+#include "game/UpdateSlotModeIntegrator.h"
+/* Auto-integrated by tools/m2c_sweep.py: every function below is a
+ * byte-exact match confirmed by objdiff against the retail DOL. Names,
+ * types, and locals are m2c's raw guesses, not verified - treat every
+ * "fn_"/"lbl_" here as an unconfirmed placeholder. */
+#include <dolphin/types.h>
+#include "game/PlayUISound.h"
+#include "doom/z_zone.h"
+#include <string.h>
+#include "game/DvdAssetPaths.h"
+#include "game/LoadDvdAssetEntry.h"
+#include "game/UpdateTexBindingCacheFade.h"
+#include "game/GetCoursePlanetIndex.h"
+#include "game/LoadLevelTextureSets.h"
+
+
+
+/* Texture entry k of the level context (0xC bytes each from +0x488). */
+#define LEVEL_TEX(k) ((TextureCacheEntry *) (level + 0x488 + (k) * sizeof(TextureCacheEntry)))
+
+
+extern u32 lbl_80166400[8];
+
+/* A small per-`b` (0/1) sprintf argument table (.sdata). Declared without
+ * a size: retail forms its address with lis/addi, as MWCC does only when it
+ * can't assume the object is small data. */
+extern s32 lbl_8029BCC0[];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+extern void *lbl_80167534[5]; /* one catalog path per variant */
+
+/* One ring: it grows from nothing at `phase` 0 to 96 across at 1, staying
+ * opaque for the first three quarters of that and fading out over the rest. */
+static inline void DrawColorRing(u32 *packed, f32 phase, f32 centreY, f32 depth) {
+    FloatUvRect rect;
+    s16 *uv = (s16 *) lbl_8024FAA0;
+    f32 half;
+
+    if (phase < 0.75f) {
+        ((u8 *) packed)[3] = 0xFF;
+    } else {
+        ((u8 *) packed)[3] = (s32) (255.0f * (4.0f * (1.0f - phase)));
+    }
+    half = 48.0f * phase;
+    rect.x0 = 55.0f - half;
+    rect.y0 = centreY - half;
+    rect.x1 = 55.0f + half;
+    rect.y1 = centreY + half;
+    rect.uv.corners.u0 = uv[4];
+    rect.uv.corners.v0 = uv[5];
+    rect.uv.corners.u1 = uv[10];
+    rect.uv.corners.v1 = uv[11];
+    DrawColoredFloatUvRectQuad(&rect, *packed, depth);
+}
+
+/**
+ * @note Address: 0x8000D4C4
+ * @note Size: 0x4C4
+ *
+ * Draws three rings, a third of a cycle (`time` over three seconds) apart,
+ * each growing and fading as DrawColorRing says, on the left of the screen at
+ * a height that rises with `fade` below 1. The ring colour is entry `slot`
+ * of the player colour table; slot 0 is the rainbow instead, blending
+ * between the table's entries 1-7 as `time` runs through them (seven in
+ * seven seconds).
+ *
+ * NonMatching: retail copies the four texture coordinates before the alpha test and the colour blend is scheduled differently.
+ */
+void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
+    u32 packed = lbl_80166400[slot];
+    f32 phaseTime;
+    f32 centreY;
+    f32 phase;
+
+    if (slot == 0) {
+        s32 index;
+        f32 frac = SplitFloatToInt(&index, Fmodf(time, 7.0f));
+        u32 from = lbl_80166400[1 + index];
+        u32 to;
+        u8 *a;
+        u8 *b;
+        u8 *out;
+
+        index = index + 1;
+        if (index >= 7) {
+            index = 0;
+        }
+        to = lbl_80166400[1 + index];
+        a = (u8 *) &from;
+        b = (u8 *) &to;
+        out = (u8 *) &packed;
+        out[0] = (s32) (frac * b[0] + (1.0f - frac) * a[0]);
+        out[1] = (s32) (frac * b[1] + (1.0f - frac) * a[1]);
+        out[2] = (s32) (frac * b[2] + (1.0f - frac) * a[2]);
+    }
+    BindTextTexture(-1);
+    SetTexObjByIndex(0, GetTaskManagerSlotId(0));
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
+    SetChannelParams(0, 9, 0, 1);
+    SetChannelParams(2, 9, 0, 1);
+    DisableTexCoordGen(0, 0, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    ClearVtxDesc(GX_VTXFMT0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 0xE);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+    FlushChannelState();
+
+    phaseTime = Fmodf(time, 3.0f);
+    if (fade < 1.0f) {
+        centreY = 100.0f * (1.0f - fade) + 418.0f;
+    } else {
+        centreY = 418.0f;
+    }
+    phase = phaseTime / 3.0f;
+    DrawColorRing(&packed, phase, centreY, depth);
+    phaseTime = phaseTime + 1.0f;
+    if (phaseTime >= 3.0f) {
+        phaseTime -= 3.0f;
+    }
+    phase = phaseTime / 3.0f;
+    DrawColorRing(&packed, phase, centreY, depth);
+    phaseTime = phaseTime + 1.0f;
+    if (phaseTime >= 3.0f) {
+        phaseTime -= 3.0f;
+    }
+    phase = phaseTime / 3.0f;
+    DrawColorRing(&packed, phase, centreY, depth);
+}
+
+/**
+ * @note Address: 0x8000D988
+ * @note Size: 0xE4
+ *
+ * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `b < 0`
+ * check reads the raw incoming register with no `extsb`, and its
+ * `GetLanguage()` call has no `clrlwi` before it - both narrower types
+ * inserted spurious truncations. Called once per frame from
+ * `UpdateLevelState` as `DrawFormattedLevelMessage(ctx[
+ * 0x861B], (s8) ctx[0x861A])`. A no-op unless `b >= 0`. Formats a
+ * message string via `sprintf` using the current language's format
+ * string (`lbl_8016A0A0[lang*3+0]`) and `lbl_8029BCC0[b]`, draws it,
+ * then draws the current language's fixed line-1/line-2 text
+ * (`lbl_8016A0A0[lang*3+1]`/`[lang*3+2]`) - the line-2 draw is skipped
+ * when that language's own line-2 string is empty (first byte 0). The
+ * 2nd `DrawText` arg (`0xF2F264FF`, an integer packed-color value, same
+ * at all 3 call sites) is loaded into a GPR, not an FPU register -
+ * confirmed via disasm that `DrawText`'s real signature has a plain
+ * `s32 colorArg` 2nd parameter, not a float.
+ */
+void DrawFormattedLevelMessage(s32 a, s32 b) {
+    char buf[0x100];
+    s32 lang;
+
+    if (b < 0) {
+        return;
+    }
+
+    lang = GetLanguage();
+    BindTextRenderState();
+
+    sprintf(buf, lbl_8016A0A0[lang * 3 + 0], lbl_8029BCC0[b]);
+    DrawText(buf, 0xF2F264FF, 1.0f, 320.0f, 140.0f);
+    DrawText(lbl_8016A0A0[lang * 3 + 1], 0xF2F264FF, 1.0f, 320.0f, 160.0f);
+    if (lbl_8016A0A0[lang * 3 + 2][0] != 0) {
+        DrawText(lbl_8016A0A0[lang * 3 + 2], 0xF2F264FF, 1.0f, 320.0f, 180.0f);
+    }
+}
+
+/**
+ * @note Address: 0x8000DA6C
+ * @note Size: 0xB4
+ * @note Match: 100% (fuzzy)
+ *
+ * Every caller passes `b` (the level states a byte of their context, the
+ * world hub -1), but it is never read.
+ * Lazily kicks a resource load (`GetResourceSlot(8)` -> `LoadTextureCacheEntry`) the
+ * first time `IsResourceSlotLoaded(8)` reports not-yet-loaded, then always sets
+ * up a fixed TEV/texture render state and draws the `a`'th
+ * `lbl_801662F8` rect via `DrawFloatUvRectQuad`.
+ *
+ * `BindTextTexture`'s argument is `GetResourceSlotBinding(8)`'s
+ * OWN return value (real retail never sets up a fresh `r3` between the
+ * 2 calls, letting the first call's return value fall straight through
+ * as the second's argument) - not 2 independent calls, confirmed via
+ * disasm.
+ */
+void DrawIndexedLevelBox(u32 a, s8 b) {
+    if (IsResourceSlotLoaded(8) == 0) {
+        LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
+    }
+
+    BindTextTexture(GetResourceSlotBinding(8));
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
+
+    DrawFloatUvRectQuad(&lbl_801662F8[a], 1.0f);
+}
+
+/* Binds `texture` for the next UI quad: alpha blended, the texture's color
+ * and alpha taken as they are. */
+static inline void BindBlendedUiTexture(s32 texture) {
+    BindTextTexture(texture);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
+    SetChannelParams(0, 8, 1);
+    SetChannelParams(2, 8, 1);
+    FlushChannelState();
+}
+
+/* Sets the corners of the atlas cell for digit `d`: the digits 1-4 and 5-8
+ * are two rows of four cells, 9 and 0 start a third. */
+static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
+    if (d > 0 && d < 5) {
+        s32 column = d - 1;
+
+        uv->v0 = 0;
+        uv->v1 = 0x1492;
+        uv->u0 = DIGIT_CELL_U0(column);
+        uv->u1 = DIGIT_CELL_U1(column);
+    } else if (d > 0 && d < 9) {
+        s32 column = d - 5;
+
+        uv->v0 = 0x1492;
+        uv->v1 = 0x2924;
+        uv->u0 = DIGIT_CELL_U0(column);
+        uv->u1 = DIGIT_CELL_U1(column);
+    } else {
+        s32 column = 0x40 & -((d == 0) & 1);
+
+        uv->v0 = 0x2924;
+        uv->v1 = 0x3DB6;
+        uv->u0 = (s16) ((s32) (column << 0xE) / 256);
+        uv->u1 = (s16) ((s32) ((column + 0x40) << 0xE) / 256);
+    }
+}
+
+/**
+ * @note Address: 0x8000DB20
+ * @note Size: 0x66C
+ *
+ * The champion overlay's draw for state 6, the start of a turn (the state
+ * SetupLevelStateTurn enters): a banner with the active player's portrait,
+ * faded in and out by `ctx->0x8604` (up to 1 over its first second, back
+ * down over the last one after 4), a number row that is the player's
+ * `rec->0` turn count for turns below 8 (drawn as an atlas cell), and the
+ * decimal digits of `ctx->0x2CC` (the bonus that counts down by 100 each
+ * turn), least significant first, right to left.
+ *
+ * NonMatching: the base pointer and the rect copies are scheduled differently (retail keeps the layout blob base in one saved register and edits the stack copy in place).
+ */
+void DrawChampionTurnIntro(void *ctx_, void *rec_) {
+    u8 *ctx = (u8 *) ctx_;
+    u8 *rec = (u8 *) rec_;
+    u8 *widgetBase = (u8 *) lbl_80164988;
+    f32 fade = 1.0f;
+    f32 phase = *(f32 *) (ctx + 0x8604);
+    u32 color;
+    FloatUvRect rect;
+    FloatUvRect *src;
+    u16 bonus;
+    u8 *digitRect;
+
+    if (phase < fade) {
+        fade = phase;
+    } else if (phase > 4.0f) {
+        fade = 5.0f - phase;
+    }
+    color = (u8) (s32) (255.0f * fade) | 0xFFFFFF00;
+
+    BindTextTexture(*(s32 *) (ctx + 0x4A8));
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
+    SetChannelParams(0, 8, 1);
+    SetChannelParams(2, 8, 1);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+    FlushChannelState();
+    src = (FloatUvRect *) (widgetBase + 0x390 + *(u16 *) (*(u8 **) (*(u8 **) (rec + 4) + 0x74) + 0x78) * 0x18);
+    rect = *src;
+    rect.x0 = 183.0f;
+    rect.y0 = 58.0f;
+    rect.x1 = 267.0f;
+    rect.y1 = 130.0f;
+    DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
+
+    BindBlendedUiTexture(*(s32 *) (ctx + 0x49C));
+    src = (FloatUvRect *) (widgetBase + 0x60 + 0x138);
+    rect = *src;
+    rect.x0 = 188.0f;
+    rect.y0 = 122.0f;
+    rect.x1 = 268.0f;
+    rect.y1 = 194.0f;
+    DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
+
+    if (rec[0] < 8) {
+        BindBlendedUiTexture(*(s32 *) (ctx + 0x4CC));
+        DrawColoredFloatUvRectQuad((FloatUvRect *) (widgetBase + 0x18E0), color, 1.0f);
+        BindBlendedUiTexture(*(s32 *) (ctx + 0x4B4));
+        rect = *(FloatUvRect *) (widgetBase + 0x18E0 + 0x18);
+        {
+            u8 turn = rec[0];
+
+            if (turn < 4) {
+                rect.uv.corners.v0 = 0;
+                rect.uv.corners.v1 = 0x1492;
+                rect.uv.corners.u0 = DIGIT_CELL_U0(turn);
+                rect.uv.corners.u1 = DIGIT_CELL_U1(turn);
+            } else {
+                s32 column = turn - 4;
+
+                rect.uv.corners.v0 = 0x1492;
+                rect.uv.corners.v1 = 0x2924;
+                rect.uv.corners.u0 = DIGIT_CELL_U0(column);
+                rect.uv.corners.u1 = DIGIT_CELL_U1(column);
+            }
+        }
+        DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
+    } else {
+        BindBlendedUiTexture(*(s32 *) (ctx + 0x4B4));
+    }
+
+    bonus = *(u16 *) (ctx + 0x2CC);
+    digitRect = widgetBase + 0x18E0 + 0x90;
+    do {
+        digitRect -= 0x18;
+        rect = *(FloatUvRect *) digitRect;
+        SetDigitUv(&rect.uv.corners, bonus % 10);
+        DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
+        bonus /= 10;
+    } while (bonus > 0);
+}
+
+/**
+ * @note Address: 0x8000E18C
+ * @note Size: 0x218
+ * @note Match: 100% (TRUE)
+ *
+ * Draws the quads of the ScaleRecord at ctx+0x85F4 (its animated corners
+ * from EvaluateScaleRecordCorners) in two runs with `texture` bound: the
+ * first `countA` quads take their UVs from `uvA` and the next `countB` from
+ * `uvB`, all at depth `depth`.
+ */
+void DrawScaleRecordQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth) {
+    f32 corners[50][8];
+    f32 *quad;
+    s32 i;
+
+    EvaluateScaleRecordCorners(*(ScaleRecord **) ((u8 *) ctx + 0x85F4), corners[0]);
+    BindTextTexture(texture);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
+    GXBegin(GX_QUADS, GX_VTXFMT0, (countA + countB) * 4);
+    quad = corners[0];
+    for (i = 0; i < countA; i++) {
+        GXPosition3f32(quad[0], quad[1], depth);
+        GXTexCoord2s16(uvA->u0, uvA->v0);
+        GXPosition3f32(quad[2], quad[3], depth);
+        GXTexCoord2s16(uvA->u1, uvA->v0);
+        GXPosition3f32(quad[4], quad[5], depth);
+        GXTexCoord2s16(uvA->u1, uvA->v1);
+        GXPosition3f32(quad[6], quad[7], depth);
+        GXTexCoord2s16(uvA->u0, uvA->v1);
+        quad += 8;
+        uvA++;
+    }
+    for (i = 0; i < countB; i++) {
+        GXPosition3f32(quad[0], quad[1], depth);
+        GXTexCoord2s16(uvB->u0, uvB->v0);
+        GXPosition3f32(quad[2], quad[3], depth);
+        GXTexCoord2s16(uvB->u1, uvB->v0);
+        GXPosition3f32(quad[4], quad[5], depth);
+        GXTexCoord2s16(uvB->u1, uvB->v1);
+        GXPosition3f32(quad[6], quad[7], depth);
+        GXTexCoord2s16(uvB->u0, uvB->v1);
+        quad += 8;
+        uvB++;
+    }
+    GXEnd();
+}
 
 /* real body TBD - shares this TU (`DrawChampionOverlay` never calls it, but the
  * dispatch-table caller `fn_801212F4`-adjacent code and this whole
@@ -62,7 +497,7 @@
  * confirmed by every one of this file's own 6 call sites: each one's own
  * extra m2c-guessed float "arguments" are exactly the same values already
  * written into `dst`'s own stack-rect fields a few lines earlier, and
- * `dt` is consistently the shared `lbl_8029C9AC` per-frame constant
+ * `dt` is consistently the shared `1.0f` per-frame constant
  * (even at the one call site, the "no active player" loop variant, where
  * an unrelated dead register - `sp21C` - briefly sits ahead of it). */
 
@@ -92,22 +527,22 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 
     rect.y0 += yShift;
     rect.y1 += yShift;
-    cx = lbl_8029CA1C * (rect.x0 + rect.x1);
-    cy = lbl_8029CA1C * (rect.y0 + rect.y1);
-    hx = lbl_8029CA1C * (rect.x1 - rect.x0) * scale;
-    hy = lbl_8029CA1C * (rect.y1 - rect.y0) * scale;
-    grey = (s32) (lbl_8029C9C0 * scale);
+    cx = 0.5f * (rect.x0 + rect.x1);
+    cy = 0.5f * (rect.y0 + rect.y1);
+    hx = 0.5f * (rect.x1 - rect.x0) * scale;
+    hy = 0.5f * (rect.y1 - rect.y0) * scale;
+    grey = (s32) (255.0f * scale);
     rect.x0 = cx - hx;
     rect.x1 = cx + hx;
     rect.y0 = cy - hy;
     rect.y1 = cy + hy;
-    DrawColoredFloatUvRectQuad(&rect, (grey << 24) | ((grey & 0xFF) << 16) | ((grey & 0xFF) << 8) | 0xFF, lbl_8029C9AC);
+    DrawColoredFloatUvRectQuad(&rect, (grey << 24) | ((grey & 0xFF) << 16) | ((grey & 0xFF) << 8) | 0xFF, 1.0f);
 }
 
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 64.53% (fuzzy)
+ * @note Match: 66.17% (fuzzy)
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
  * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`UpdateLevelStateAttractMode`
@@ -153,7 +588,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  * artifact (see e.g. `game/LevelStateUpdate.c`'s own
  * `SplitFloatToInt` note) - real disasm at this function's own first
  * `DrawFloatUvRectQuad` call site (0x8000E4E0) confirms `f1` (the single real FPR
- * arg) is never touched between the earlier `lfs f1,lbl_8029C9AC` and the
+ * arg) is never touched between the earlier `lfs f1,1.0f` and the
  * `bl`, in BOTH the "already at target" and "still interpolating"
  * branches - trimmed to 2 real args everywhere below.
  *
@@ -571,24 +1006,24 @@ void DrawChampionOverlay(void *ctx) {
     if ((temp_r4 != 0xA) && (temp_r4 != 8)) {
         temp_r3 = M2C_FIELD(ctx, s32 *, 4);
         if (temp_r3 & 0x80000000) {
-            var_f31 = SinPoly(PI_F * M2C_FIELD(ctx, f32 *, 0x474) * lbl_8029CA1C);
+            var_f31 = SinPoly(PI_F * M2C_FIELD(ctx, f32 *, 0x474) * 0.5f);
         } else if (temp_r3 & 0x200) {
-            var_f31 = SinPoly(PI_F * M2C_FIELD(ctx, f32 *, 0x8610) * lbl_8029CA1C);
+            var_f31 = SinPoly(PI_F * M2C_FIELD(ctx, f32 *, 0x8610) * 0.5f);
         } else {
-            var_f31 = lbl_8029CA20;
+            var_f31 = 0.0f;
         }
-        if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000000) && (var_f31 > lbl_8029CA20)) {
+        if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000000) && (var_f31 > 0.0f)) {
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x490));
             SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
             ClearVtxDesc(0);
             SetVtxAttr(0, 9, 1, 1, 4, 0);
             SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
             FlushChannelState();
-            if (lbl_8029C9AC == var_f31) {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase, lbl_8029C9AC);
+            if (1.0f == var_f31) {
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase, 1.0f);
             } else {
                 rec204.y0 = M2C_FIELD(widgetBase, f32 *, 4);
-                temp_f3 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
+                temp_f3 = 100.0f * (1.0f - var_f31);
                 rec204.y1 = M2C_FIELD(widgetBase, f32 *, 0xC);
                 temp_f2 = rec204.y0 + temp_f3;
                 rec204.x0 = M2C_FIELD(widgetBase, f32 *, 0);
@@ -600,7 +1035,7 @@ void DrawChampionOverlay(void *ctx) {
                 DrawFloatUvRectQuad(&rec204, temp_f3);
             }
             temp_f4 = M2C_FIELD(ctx, f32 *, 0x468);
-            if (temp_f4 > lbl_8029CA20) {
+            if (temp_f4 > 0.0f) {
                 rec234.uv.words[0] = M2C_FIELD(widgetBase, s32 *, 0x28);
                 rec234.x0 = M2C_FIELD(widgetBase, f32 *, 0x18);
                 rec234.x1 = M2C_FIELD(widgetBase, f32 *, 0x20);
@@ -609,11 +1044,11 @@ void DrawChampionOverlay(void *ctx) {
                 rec234.y1 = M2C_FIELD(widgetBase, f32 *, 0x24);
                 rec234.x1 = (464.0f * temp_f4) + rec234.x0;
                 rec234.uv.words[1] = (s16) ((16384.0f * (464.0f * temp_f4) * (1.0f / 512.0f)) + (f32) (s16) rec234.uv.words[0]);
-                if (lbl_8029C9AC == var_f31) {
-                    DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
+                if (1.0f == var_f31) {
+                    DrawFloatUvRectQuad(&rec234, 1.0f);
                 } else {
                     rec1EC.y0 = M2C_FIELD(widgetBase, f32 *, 0x1C);
-                    temp_f3_2 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
+                    temp_f3_2 = 100.0f * (1.0f - var_f31);
                     rec1EC.y1 = M2C_FIELD(widgetBase, f32 *, 0x24);
                     temp_f2_2 = rec1EC.y0 + temp_f3_2;
                     rec1EC.x0 = M2C_FIELD(widgetBase, f32 *, 0x18);
@@ -634,12 +1069,12 @@ void DrawChampionOverlay(void *ctx) {
             temp_f3_3 = 446.0f * M2C_FIELD(ctx, f32 *, 0x468);
             rec234.x0 += temp_f3_3;
             rec234.x1 += temp_f3_3;
-            if (lbl_8029C9AC == var_f31) {
-                DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
+            if (1.0f == var_f31) {
+                DrawFloatUvRectQuad(&rec234, 1.0f);
             } else {
                 rec1D4.y0 = M2C_FIELD(widgetBase, f32 *, 0x34);
                 rec1D4.y1 = M2C_FIELD(widgetBase, f32 *, 0x3C);
-                temp_f3_4 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
+                temp_f3_4 = 100.0f * (1.0f - var_f31);
                 temp_f2_3 = rec1D4.y0 + temp_f3_4;
                 rec1D4.x0 = rec234.x0;
                 rec1D4.x1 = rec234.x1;
@@ -651,11 +1086,11 @@ void DrawChampionOverlay(void *ctx) {
             }
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x49C));
             FlushChannelState();
-            if (lbl_8029C9AC == var_f31) {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60, lbl_8029C9AC);
+            if (1.0f == var_f31) {
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60, 1.0f);
             } else {
                 rec1BC.y0 = M2C_FIELD(widgetBase, f32 *, 0x64);
-                temp_f3_5 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
+                temp_f3_5 = 100.0f * (1.0f - var_f31);
                 rec1BC.y1 = M2C_FIELD(widgetBase, f32 *, 0x6C);
                 temp_f2_4 = rec1BC.y0 + temp_f3_5;
                 rec1BC.x0 = M2C_FIELD(widgetBase, f32 *, 0x60);
@@ -669,7 +1104,7 @@ void DrawChampionOverlay(void *ctx) {
             if (M2C_FIELD(ctx, s32 *, 4) & 0x40000000) {
                 var_f1 = 0.05f + M2C_FIELD(ctx, f32 *, 0x484);
                 /* fcmpo + `cror eq,gt,eq` merges gt into eq -> real test is >= */
-                if (var_f1 >= lbl_8029C9B8) {
+                if (var_f1 >= 100.0f) {
                     var_f1 = 99.99f;
                 }
                 temp_f28 = SplitFloatToInt(&sp8, var_f1);
@@ -688,11 +1123,11 @@ void DrawChampionOverlay(void *ctx) {
                     rec234.y1 = temp_r5_2;
                     rec234.uv.words[0] = (s16) rec234.uv.words[0] + (s16) temp_r4_2;
                     rec234.uv.words[1] = (s16) rec234.uv.words[1] + (s16) temp_r4_2;
-                    if (lbl_8029C9AC == var_f31) {
-                        DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
+                    if (1.0f == var_f31) {
+                        DrawFloatUvRectQuad(&rec234, 1.0f);
                     } else {
                         rec1A4.y0 = temp_r7;
-                        temp_f3_6 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
+                        temp_f3_6 = 100.0f * (1.0f - var_f31);
                         rec1A4.y1 = temp_r5_2;
                         temp_f2_5 = rec1A4.y0 + temp_f3_6;
                         rec1A4.x0 = temp_r8;
@@ -719,11 +1154,11 @@ void DrawChampionOverlay(void *ctx) {
                 rec234.y1 = temp_r5_4;
                 rec234.uv.words[0] = (s16) rec234.uv.words[0] + (s16) temp_r0;
                 rec234.uv.words[1] = (s16) rec234.uv.words[1] + (s16) temp_r0;
-                if (lbl_8029C9AC == var_f31) {
-                    DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
+                if (1.0f == var_f31) {
+                    DrawFloatUvRectQuad(&rec234, 1.0f);
                 } else {
                     rec18C.y0 = temp_r4_3;
-                    temp_f3_7 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
+                    temp_f3_7 = 100.0f * (1.0f - var_f31);
                     rec18C.y1 = temp_r5_4;
                     temp_f2_6 = rec18C.y0 + temp_f3_7;
                     rec18C.x0 = temp_r7_2;
@@ -750,11 +1185,11 @@ void DrawChampionOverlay(void *ctx) {
                 rec234.y1 = temp_r5_5;
                 rec234.uv.words[0] = (s16) rec234.uv.words[0] + (s16) temp_r4_5;
                 rec234.uv.words[1] = (s16) rec234.uv.words[1] + (s16) temp_r4_5;
-                if (lbl_8029C9AC == var_f31) {
-                    DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
+                if (1.0f == var_f31) {
+                    DrawFloatUvRectQuad(&rec234, 1.0f);
                 } else {
                     rec174.y0 = temp_r7_3;
-                    temp_f3_8 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
+                    temp_f3_8 = 100.0f * (1.0f - var_f31);
                     rec174.y1 = temp_r5_5;
                     temp_f2_7 = rec174.y0 + temp_f3_8;
                     rec174.x0 = temp_r8_2;
@@ -765,12 +1200,12 @@ void DrawChampionOverlay(void *ctx) {
                     rec174.y1 += temp_f3_8;
                     DrawFloatUvRectQuad(&rec174, temp_f3_8);
                 }
-                if (lbl_8029C9AC == var_f31) {
-                    DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x1B0, lbl_8029C9AC);
+                if (1.0f == var_f31) {
+                    DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x1B0, 1.0f);
                 } else {
                     temp_r7_4 = (f32 *) (widgetBase + 0x60);
                     rec15C.y0 = M2C_FIELD(temp_r7_4, f32 *, 0x1B4);
-                    temp_f3_9 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
+                    temp_f3_9 = 100.0f * (1.0f - var_f31);
                     temp_r6_4 = M2C_FIELD(temp_r7_4, f32 *, 0x1B0);
                     rec15C.y1 = M2C_FIELD(temp_r7_4, f32 *, 0x1BC);
                     temp_f2_8 = rec15C.y0 + temp_f3_9;
@@ -793,9 +1228,9 @@ void DrawChampionOverlay(void *ctx) {
             SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
             FlushChannelState();
         }
-        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x90, lbl_8029C9AC);
-        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x120, lbl_8029C9AC);
-        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x108, lbl_8029C9AC);
+        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x90, 1.0f);
+        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x120, 1.0f);
+        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x108, 1.0f);
         var_f1_2 = 0.05f + M2C_FIELD(temp_r30, f32 *, 0x6C);
         /* fcmpo + `cror eq,gt,eq` merges gt into eq -> real test is >= */
         if (var_f1_2 >= 1000.0f) {
@@ -817,7 +1252,7 @@ void DrawChampionOverlay(void *ctx) {
             rec144.y1 = temp_r5_7;
             rec144.uv.words[0] = temp_r4_8;
             rec144.uv.words[1] = (s16) rec144.uv.words[1] + (s16) temp_r9_2;
-            DrawFloatUvRectQuad(&rec144, lbl_8029C9AC);
+            DrawFloatUvRectQuad(&rec144, 1.0f);
             sp8 %= 0x64;
             goto block_45;
         }
@@ -838,7 +1273,7 @@ block_45:
             rec12C.y1 = temp_r5_9;
             rec12C.uv.words[0] = temp_r4_9;
             rec12C.uv.words[1] = (s16) rec12C.uv.words[1] + (s16) temp_r9_3;
-            DrawFloatUvRectQuad(&rec12C, lbl_8029C9AC);
+            DrawFloatUvRectQuad(&rec12C, 1.0f);
             sp8 %= 0xA;
         }
         temp_r5_10 = (f32 *) (widgetBase + 0x60);
@@ -856,7 +1291,7 @@ block_45:
         rec114.y1 = temp_r5_11;
         rec114.uv.words[0] = temp_r4_11;
         rec114.uv.words[1] = (s16) rec114.uv.words[1] + (s16) temp_r4_10;
-        DrawFloatUvRectQuad(&rec114, lbl_8029C9AC);
+        DrawFloatUvRectQuad(&rec114, 1.0f);
         temp_r5_12 = (f32 *) (widgetBase + 0x60);
         recFC.uv.words[0] = M2C_FIELD(temp_r5_12, s32 *, 0x100);
         temp_r8_5 = M2C_FIELD(temp_r5_12, f32 *, 0xF0);
@@ -874,8 +1309,8 @@ block_45:
         recFC.y1 = temp_r5_13;
         recFC.uv.words[0] = temp_r4_12;
         recFC.uv.words[1] = (s16) recFC.uv.words[1] + (s16) temp_r9_4;
-        DrawFloatUvRectQuad(&recFC, lbl_8029C9AC);
-        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x168, lbl_8029C9AC);
+        DrawFloatUvRectQuad(&recFC, 1.0f);
+        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x168, 1.0f);
         temp_f1 = M2C_FIELD(ctx, f32 *, 0x2F4);
         if (temp_f1 < 0.1f) {
             sp8 = 0;
@@ -902,7 +1337,7 @@ block_45:
             recE4.y1 = temp_r5_15;
             recE4.uv.words[0] = temp_r4_13;
             recE4.uv.words[1] = (s16) recE4.uv.words[1] + (s16) temp_r0_3;
-            DrawFloatUvRectQuad(&recE4, lbl_8029C9AC);
+            DrawFloatUvRectQuad(&recE4, 1.0f);
         }
         if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
             temp_f29 = 11.0f;
@@ -993,23 +1428,23 @@ loop_62:
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
         FlushChannelState();
         if ((s16) g_gameStateIndex != 0x11) {
-            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x138, lbl_8029C9AC);
+            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x138, 1.0f);
             temp_r3_2 = M2C_FIELD(temp_r30, u8 *, 0);
             if ((s32) (temp_r3_2 + 1) < 8) {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r3_2 + 0x1B) * 0x18), lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r3_2 + 0x1B) * 0x18), 1.0f);
             } else {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x210, lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x210, 1.0f);
             }
-            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x18, lbl_8029C9AC);
+            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x18, 1.0f);
             if ((u8) M2C_FIELD(ctx, u8 *, 0x85F1) == 1) {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x30, lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x30, 1.0f);
             } else {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x48, lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x48, 1.0f);
             }
             temp_r4_18 = M2C_FIELD(g_currentSaveSlot, u8 *, 0x41);
-            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r4_18 + 0x17) * 0x18), lbl_8029C9AC);
+            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r4_18 + 0x17) * 0x18), 1.0f);
         }
-        if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > lbl_8029CA20)) {
+        if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > 0.0f)) {
             DrawPlayerColorRings(ctx, M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B), g_scene->elapsedTime, 1.1f, var_f31);
         }
         BindTextTexture(M2C_FIELD(ctx, s32 *, 0x4A8));
@@ -1030,11 +1465,11 @@ loop_62:
                 shifted.x1 += 12.0f;
 
                 if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47E)) {
-                    DrawScaledColoredQuad(&shifted, yShift, (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + lbl_8029CA5C);
+                    DrawScaledColoredQuad(&shifted, yShift, (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + 0.8f);
                 } else if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47F)) {
-                    DrawScaledColoredQuad(&shifted, yShift, -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - lbl_8029C9AC));
+                    DrawScaledColoredQuad(&shifted, yShift, -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - 1.0f));
                 } else {
-                    DrawScaledColoredQuad(&shifted, yShift, lbl_8029CA5C);
+                    DrawScaledColoredQuad(&shifted, yShift, 0.8f);
                 }
             }
         } else {
@@ -1042,18 +1477,18 @@ loop_62:
 
             for (i = 0; i < (s32) M2C_FIELD(ctx, u8 *, 0xC); i++) {
                 FloatUvRect *icon = (FloatUvRect *) (widgetBase + 0x390 + (M2C_FIELD(M2C_FIELD(M2C_FIELD(ctx, void **, 0x18 + i * 0xA0), void **, 0x74), u16 *, 0x78) * 0x18));
-                f32 yShift = lbl_8029C9CC * (f32) i;
+                f32 yShift = 48.0f * (f32) i;
 
                 if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47E)) {
-                    DrawScaledColoredQuad(icon, yShift, (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + lbl_8029CA5C);
+                    DrawScaledColoredQuad(icon, yShift, (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + 0.8f);
                 } else if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47F)) {
-                    DrawScaledColoredQuad(icon, yShift, -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - lbl_8029C9AC));
+                    DrawScaledColoredQuad(icon, yShift, -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - 1.0f));
                 } else {
-                    DrawScaledColoredQuad(icon, yShift, lbl_8029CA5C);
+                    DrawScaledColoredQuad(icon, yShift, 0.8f);
                 }
             }
         }
-        if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > lbl_8029CA20)) {
+        if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > 0.0f)) {
             BindTextTexture(*((u8 *) ctx + (((M2C_FIELD(M2C_FIELD(M2C_FIELD((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), void **, 0x24), void **, 0x74), u16 *, 0x78) + 0xD) * 0xC) + 0x490)));
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
@@ -1063,11 +1498,11 @@ loop_62:
             SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
             FlushChannelState();
             temp_r0_6 = M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B);
-            if (lbl_8029C9AC == var_f31) {
-                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x570 + (temp_r0_6 * 0x18), lbl_8029C9AC);
+            if (1.0f == var_f31) {
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x570 + (temp_r0_6 * 0x18), 1.0f);
             } else {
                 temp_r7_13 = widgetBase + 0x570 + (temp_r0_6 * 0x18);
-                temp_f3_23 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
+                temp_f3_23 = 100.0f * (1.0f - var_f31);
                 recC.y0 = M2C_FIELD(temp_r7_13, f32 *, 4);
                 temp_r6_14 = M2C_FIELD(temp_r7_13, f32 *, 0);
                 recC.y1 = M2C_FIELD(temp_r7_13, f32 *, 0xC);
@@ -1084,7 +1519,7 @@ loop_62:
             }
         }
         if (M2C_FIELD(ctx, s32 *, 4) & 0x04000000) {
-            temp_r22 = (s32) (lbl_8029C9D8 * g_scene->elapsedTime);
+            temp_r22 = (s32) (2.0f * g_scene->elapsedTime);
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x514));
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
@@ -1095,16 +1530,16 @@ loop_62:
             SetVtxAttr(0, 9, 1, 1, 4, 0);
             SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
             FlushChannelState();
-            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0), lbl_8029C9AC, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x18), lbl_8029C9AC, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x30), lbl_8029C9AC, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x48), lbl_8029C9AC, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x60), lbl_8029C9AC, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0), 1.0f, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x18), 1.0f, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x30), 1.0f, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x48), 1.0f, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x60), 1.0f, 522.0f, 185.0f);
             if (temp_r22 & 1) {
-                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x78), lbl_8029C9AC, 522.0f, 185.0f);
-                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x90), lbl_8029C9AC, 522.0f, 185.0f);
-                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0xA8), lbl_8029C9AC, 522.0f, 185.0f);
-                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0xC0), lbl_8029C9AC, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x78), 1.0f, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x90), 1.0f, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0xA8), 1.0f, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0xC0), 1.0f, 522.0f, 185.0f);
             }
         }
     }
@@ -1118,25 +1553,25 @@ loop_62:
             SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 1, 0);
         }
         temp_r3_3 = GetLanguage() * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(FloatUvUvCorners **) (widgetBase + 0x7C0 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0x7C0 + temp_r3_3), s32 *, 4), lbl_8029C9AC);
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(FloatUvUvCorners **) (widgetBase + 0x7C0 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0x7C0 + temp_r3_3), s32 *, 4), 1.0f);
         break;
     case 3:
         if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 3) {
             SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 3, 0);
         }
         temp_r3_4 = GetLanguage() * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4E8, *(FloatUvUvCorners **) (widgetBase + 0x640 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0x640 + temp_r3_4), s32 *, 4), lbl_8029C9AC);
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4E8, *(FloatUvUvCorners **) (widgetBase + 0x640 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0x640 + temp_r3_4), s32 *, 4), 1.0f);
         break;
     case 2:
         if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 2) {
             SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 2, 0);
         }
         temp_r3_5 = GetLanguage() * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(FloatUvUvCorners **) (widgetBase + 0xA20 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0xA20 + temp_r3_5), s32 *, 4), lbl_8029C9AC);
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(FloatUvUvCorners **) (widgetBase + 0xA20 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0xA20 + temp_r3_5), s32 *, 4), 1.0f);
         break;
     case 4:
         temp_r3_6 = GetLanguage() * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4DC, *(FloatUvUvCorners **) (widgetBase + 0xBB8 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0xBB8 + temp_r3_6), s32 *, 4), lbl_8029C9AC);
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4DC, *(FloatUvUvCorners **) (widgetBase + 0xBB8 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0xBB8 + temp_r3_6), s32 *, 4), 1.0f);
         break;
     case 10:
         temp_r27 = M2C_FIELD(ctx, s32 *, 0x5E0);
@@ -1183,8 +1618,294 @@ loop_62:
         temp_r3_7 = temp_r30_2 * 0x28;
         temp_r8_8 = widgetBase + 0x1758;
         temp_r4_27 = sp8 * 8;
-        DrawScaleRecordQuadRuns(ctx, temp_r27, var_r5, var_r6_2, *(FloatUvUvCorners **) (temp_r8_8 + (temp_r3_7 + temp_r4_27)), M2C_FIELD((temp_r8_8 + temp_r3_7 + temp_r4_27), s32 *, 4), lbl_8029C9AC);
+        DrawScaleRecordQuadRuns(ctx, temp_r27, var_r5, var_r6_2, *(FloatUvUvCorners **) (temp_r8_8 + (temp_r3_7 + temp_r4_27)), M2C_FIELD((temp_r8_8 + temp_r3_7 + temp_r4_27), s32 *, 4), 1.0f);
         break;
     }
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+}
+
+/**
+ * @note Address: 0x8000FF00
+ * @note Size: 0x20
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets ctx+0x1D to 1 if `mode` is non-zero, else 2.
+ */
+void SetSlotModeFlag(void *ctx, s32 mode) {
+    if (mode != 0) {
+        *(s8 *) ((u8 *) ctx + 0x1D) = 1;
+        return;
+    }
+    *(s8 *) ((u8 *) ctx + 0x1D) = 2;
+}
+
+/**
+ * @note Address: 0x8000FF20
+ * @note Size: 0x210
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Called once per frame from `UpdateLevelState` as `UpdateSlotModeIntegrator(ctx +
+ * 0x460, lbl_8029C9A0)` (a fixed per-frame delta-time constant). Runs a
+ * small state machine on `ctx`'s own `+0x1D` byte:
+ *
+ * - state 3: integrates `ctx`'s own `+0x8` value by a per-frame `rate`
+ *   read from `ctx`'s own `+0xC` field, scaled up via `SampleJitteredSmoothWave` when
+ *   `g_levelData`'s pending-event-id (`+0x29C`, or -1 if its own `+4`
+ *   word has bit `0x08000000` set - same expression already established
+ *   in game/ActorEventHandlerCluster_80027300.c) is `4` or its `+4` word
+ *   has bit `0x00200000` set, or scaled down by a fixed constant when
+ *   the pending-event-id is `8`. Integrates upward (clamped to
+ *   `1.0f`, resetting `+0x1C`'s direction flag to 0) when
+ *   `ctx`'s own `+0x1C` byte is nonzero, else downward (clamped to
+ *   `0.0f`, setting the flag to 1).
+ * - state 1: integrates `ctx`'s own `+0x14` value upward by a fixed
+ *   `2.0f * dt` rate, clamped to `1.0f` (resetting
+ *   `+0x1D` to 0, i.e. back to the no-op state).
+ * - state 2: same as state 1 but downward, clamped to `0.0f`.
+ * - states 0/4 (and any other value): no-op.
+ *
+ * Independently of the above, integrates `ctx`'s own `+0x18` timer
+ * upward by `2.0f * (2.0f * dt)` while it's still below
+ * `1.0f`, clamping at that bound. Finally, whenever the active
+ * player index changes (`ctx`'s own `+0x1E` mirror vs a fresh read of
+ * `g_levelData`'s own `+0xE` field), saves the old index to `+0x1F`,
+ * updates the `+0x1E` mirror, and resets the `+0x18` timer to
+ * `0.0f` - i.e. a per-player animation timer that restarts on
+ * player switch.
+ *
+ * Every `fcmpo`+`cror(eq,gt,eq)`/`cror(eq,lt,eq)` clamp compare in
+ * retail (which m2c can't decode, emitting `M2C_ERROR`) is a plain
+ * `>=`/`<=` float comparison - confirmed via ground-truth disasm, not a
+ * guess.
+ */
+void UpdateSlotModeIntegrator(void *ctx, f32 dt) {
+    u8 *c = (u8 *) ctx;
+    u8 state = c[0x1D];
+
+    switch (state) {
+    case 3: {
+        f32 rate = *(f32 *) (c + 0xC);
+        u32 flags = g_levelData->flags;
+        s32 pendingId = (flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
+
+        if (pendingId == 4 || (flags & 0x00200000)) {
+            rate = (0.8f * rate)
+                + (rate * SampleJitteredSmoothWave(g_scene->elapsedTime, 0.0f, 0.8f, 0.75f));
+        } else if (pendingId == 8) {
+            rate *= 0.4f;
+        }
+
+        if ((s8) c[0x1C] != 0) {
+            *(f32 *) (c + 8) += rate;
+            if (*(f32 *) (c + 8) >= 1.0f) {
+                *(f32 *) (c + 8) = 1.0f;
+                c[0x1C] = 0;
+            }
+        } else {
+            *(f32 *) (c + 8) -= rate;
+            if (*(f32 *) (c + 8) <= 0.0f) {
+                *(f32 *) (c + 8) = 0.0f;
+                c[0x1C] = 1;
+            }
+        }
+        break;
+    }
+    case 1:
+        *(f32 *) (c + 0x14) += 2.0f * dt;
+        if (*(f32 *) (c + 0x14) >= 1.0f) {
+            *(f32 *) (c + 0x14) = 1.0f;
+            c[0x1D] = 0;
+        }
+        break;
+    case 2:
+        *(f32 *) (c + 0x14) -= 2.0f * dt;
+        if (*(f32 *) (c + 0x14) <= 0.0f) {
+            *(f32 *) (c + 0x14) = 0.0f;
+            c[0x1D] = 0;
+        }
+        break;
+    case 4:
+    case 0:
+    default:
+        break;
+    }
+
+    if (*(f32 *) (c + 0x18) < 1.0f) {
+        *(f32 *) (c + 0x18) = 2.0f * (2.0f * dt) + *(f32 *) (c + 0x18);
+        if (*(f32 *) (c + 0x18) >= 1.0f) {
+            *(f32 *) (c + 0x18) = 1.0f;
+        }
+    }
+
+    if (c[0x1E] != ((u8 *) g_levelData)[0xE]) {
+        c[0x1F] = c[0x1E];
+        c[0x1E] = ((u8 *) g_levelData)[0xE];
+        *(f32 *) (c + 0x18) = 0.0f;
+    }
+}
+
+void fn_80010130(s8 *arg0) {
+
+    arg0[29] = 4;
+
+}
+
+/**
+ * @note Address: 0x8001013C
+ * @note Size: 0xA8
+ * @note Match: 84.12%
+ *
+ * Initializes a struct from a 2-float `src` (width, height): +0x0 =
+ * height, +0x4 = width/height (aspect ratio), +0x8 = a shared constant
+ * (0.0f). Computes +0xc as 2.0f / (k*diff +
+ * 59.999996f), where diff = 1.0f - aspect and k is one of two
+ * different constants (90.0f if aspect > 1.0f, else
+ * 60.0f) - a piecewise-linear fit, likely deriving some
+ * aspect-ratio-dependent scale/FOV factor. Also sets +0x1c=1,
+ * +0x14=1.0f, +0x1d=3, then plays UI sound 0x178. Real struct/
+ * field/constant names are unconfirmed; no caller found yet.
+ *
+ * NonMatching, 84.1% fuzzy (29 raw diffs). `d[0x1c] = 1` is hoisted
+ * right after `threshold = 1.0f` (instead of after the
+ * if/else), and 3 scratch-variable aliases hold the division/if-branch
+ * results - both needed to match retail's real scheduling. All 6
+ * pooled `.sdata2` float constants are declared `extern const` (not
+ * bare externs), per the standing anonymous-vs-named pooled-constant
+ * rule. Residual gap not fully closed - still an opening
+ * float-register-scheduling class of issue, not chased further.
+ */
+void InitAspectRatioStructAndPlaySound(void *dst, void *src) {
+    u8 *d = (u8 *) dst;
+    f32 *s = (f32 *) src;
+    f32 constA20 = 0.0f;
+    f32 aspect;
+    float scratchDiv;
+    f32 threshold;
+    float scratchTerm;
+    f32 *aspectPtr;
+
+    *(f32 *) (d + 0x0) = s[1];
+    threshold = 1.0f;
+    d[0x1c] = 1;
+    scratchDiv = s[1];
+    scratchDiv = s[0] / scratchDiv;
+    *(f32 *) (d + 0x4) = scratchDiv;
+    *(f32 *) (d + 0x8) = constA20;
+    aspectPtr = (f32 *) (d + 0x4);
+    aspect = *aspectPtr;
+    if (aspect > threshold) {
+        scratchTerm = 2.0f / (90.0f * (threshold - aspect) + 59.999996f);
+        *(f32 *) (d + 0xc) = scratchTerm;
+    } else {
+        *(f32 *) (d + 0xc) = 2.0f / (60.0f * (threshold - aspect) + 59.999996f);
+    }
+    *(f32 *) (d + 0x14) = 1.0f;
+    d[0x1d] = 3;
+    PlayUISound(0x178);
+}
+
+/**
+ * @note Address: 0x800101E4
+ * @note Size: 0x54
+ * @note Match: 100% (fuzzy)
+ *
+ * Frees `obj`'s own `+0x5E4` and `+0x5E8` pointer fields (each only if
+ * non-NULL) via Z_Free, then clears both to NULL.
+ */
+void FreeLevelTextureSets(void *obj) {
+    u8 *o = (u8 *) obj;
+
+    if (*(void **) (o + 0x5E4) != NULL) {
+        Z_Free(*(void **) (o + 0x5E4));
+    }
+    if (*(void **) (o + 0x5E8) != NULL) {
+        Z_Free(*(void **) (o + 0x5E8));
+    }
+
+    *(void **) (o + 0x5E4) = NULL;
+    *(void **) (o + 0x5E8) = NULL;
+}
+
+/* Copies the variant's slice `index` (its offset word and the next) over the
+ * default slice: the bytes go where the default slice starts, and the
+ * default slice's end offset follows them. Returns the slice's length. */
+static inline s32 CopyVariantSlice(u32 *catalog, u32 *variantSlice, s32 index) {
+    s32 length = variantSlice[index + 1] - variantSlice[index];
+
+    memcpy((u8 *) catalog + catalog[index], (u8 *) catalog + variantSlice[index], length);
+    catalog[index + 1] = catalog[index] + length;
+    return length;
+}
+
+/**
+ * @note Address: 0x80010238
+ * @note Size: 0x2B0
+ * @note Match: 91.87% (fuzzy)
+ *
+ * Loads the in-level texture sets for `ctx`. The game texture catalog is a
+ * table of offsets (words i and i + 1 bound image i). For a variant above 0
+ * (GetCoursePlanetIndex) that variant's own slice, whose offsets sit at +0x6C + 8 *
+ * variant, is copied over the default one at +0x6C. The catalog is then
+ * shrunk to fit and kept at +0x5E4, and its images become the level's
+ * texture entries (+0x488, 0xC bytes each): entry 2 from the first image,
+ * entries 3-11 from the next nine, 12 from the next, 13-27 from fifteen
+ * more, and entries 0 and 1 from the trimmed slices. The variant's own
+ * catalog (kept at +0x5E8) gives entry 28. Finally the fade values (+0x470
+ * to +0x47F) are reset.
+ *
+ * NonMatching, and not just register numbering: retail's prologue saves five
+ * registers (stmw r27) where this compile saves four, so retail keeps one
+ * more value live across a call. Not found yet; keeping the two trimmed slice
+ * lengths apart, holding the running total in a register and an inline slice
+ * copy did not change the count.
+ */
+void LoadLevelTextureSets(void *ctx) {
+    u8 *level = ctx;
+    s32 size;
+    s32 variant = GetCoursePlanetIndex();
+    u32 *catalog = LoadDvdAssetEntry(&g_gameTexCatPath, &size);
+    u32 *variantSlice;
+    void *variantCatalog;
+    s32 keepFirst;
+    s32 keepSecond;
+    u32 *cursor;
+    s32 i;
+
+    if (catalog != NULL) {
+        if (variant > 0) {
+            variantSlice = catalog + variant * 2;
+            keepFirst = CopyVariantSlice(catalog, variantSlice, 0x6C / 4);
+            size = catalog[0x6C / 4] + keepFirst;
+            keepSecond = CopyVariantSlice(catalog, variantSlice, 0x70 / 4);
+            size += keepSecond;
+        } else {
+            size = catalog[0x74 / 4];
+        }
+        catalog = Z_Realloc(catalog, size);
+        UpdateTexBindingCacheFade(LEVEL_TEX(2), (u8 *) catalog + catalog[1], catalog[2] - catalog[1], 1, 0x520, 0, 0, 0.0f);
+        cursor = catalog;
+        for (i = 0; i < 9; i++, cursor++) {
+            UpdateTexBindingCacheFade(LEVEL_TEX(3 + i), (u8 *) catalog + cursor[2], cursor[3] - cursor[2], 1, 0x520, 0, 0, 0.0f);
+        }
+        UpdateTexBindingCacheFade(LEVEL_TEX(12), (u8 *) catalog + catalog[0x2C / 4], catalog[0x30 / 4] - catalog[0x2C / 4], 1, 0x530, 0, 0, 0.5f);
+        cursor = catalog;
+        for (i = 0; i < 15; i++, cursor++) {
+            UpdateTexBindingCacheFade(LEVEL_TEX(13 + i), (u8 *) catalog + cursor[0x30 / 4], cursor[0x34 / 4] - cursor[0x30 / 4], 1, 0x530, 0, 0, 0.0f);
+        }
+        UpdateTexBindingCacheFade(LEVEL_TEX(0), (u8 *) catalog + catalog[0x6C / 4], catalog[0x70 / 4] - catalog[0x6C / 4], 1, 0x520, 0, 0, 0.0f);
+        UpdateTexBindingCacheFade(LEVEL_TEX(1), (u8 *) catalog + catalog[0x70 / 4], catalog[0x74 / 4] - catalog[0x70 / 4], 1, 0x520, 0, 0, 0.0f);
+    }
+    *(void **) (level + 0x5E4) = catalog;
+    variantCatalog = LoadDvdAssetEntry((char **) &lbl_80167534[GetCoursePlanetIndex()], &size);
+    if (variantCatalog != NULL) {
+        u32 *words = variantCatalog;
+        UpdateTexBindingCacheFade(LEVEL_TEX(28), (u8 *) variantCatalog + words[1], words[2] - words[1], 1, 0x520, 0, 0, 0.0f);
+    }
+    *(void **) (level + 0x5E8) = variantCatalog;
+    *(f32 *) (level + 0x474) = 0.0f;
+    *(u8 *) (level + 0x47D) = 0;
+    *(u8 *) (level + 0x47F) = 0xFF;
+    *(u8 *) (level + 0x47E) = 0xFF;
+    *(f32 *) (level + 0x478) = 0.0f;
+    *(f32 *) (level + 0x470) = 1.0f;
 }

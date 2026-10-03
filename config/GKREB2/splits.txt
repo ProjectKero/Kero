@@ -45,41 +45,9 @@ game/ChampionLevel.c:
 game/GameStates_3_2.c:
 	.data       start:0x80164908 end:0x80166478
 
-game/DrawPlayerColorRings.c:
-	.text       start:0x8000D4C4 end:0x8000D988
-
-game/DrawFormattedLevelMessage.c:
-	.text       start:0x8000D988 end:0x8000DA6C
-
-game/DrawIndexedLevelBox.c:
-	.text       start:0x8000DA6C end:0x8000DB20
-
-game/DrawChampionTurnIntro.c:
-	.text       start:0x8000DB20 end:0x8000E18C
-
-game/DrawScaleRecordQuadRuns.c:
-	.text       start:0x8000E18C end:0x8000E3A4
-
-game/DrawChampionOverlay.c:
-	.text       start:0x8000E3A4 end:0x8000FF00
-
-game/SetSlotModeFlag.c:
-	.text       start:0x8000FF00 end:0x8000FF20
-
-game/UpdateSlotModeIntegrator.c:
-	.text       start:0x8000FF20 end:0x80010130
-
-game/sweep/sweep_80010130.c:
-	.text       start:0x80010130 end:0x8001013C
-
-game/InitAspectRatioStructAndPlaySound.c:
-	.text       start:0x8001013C end:0x800101E4
-
-game/FreeLevelTextureSets.c:
-	.text       start:0x800101E4 end:0x80010238
-
-game/LoadLevelTextureSets.c:
-	.text       start:0x80010238 end:0x800104E8
+game/ChampionDraw.c:
+	.text       start:0x8000D4C4 end:0x800104E8
+	.sdata2     start:0x8029C9A8 end:0x8029CA80
 
 game/UpdateFollowerActor.c:
 	.text       start:0x800104E8 end:0x80010690
