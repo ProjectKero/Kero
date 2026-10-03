@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Give address-named literal-pool symbols the compiler's own `@N` names.
 
-    python tools/literal_pool_names.py [--section .sdata2] [--apply]
+    python tools/literal_pool_names.py [--section .sdata2] [--by-value] [--apply]
 
 MWCC names a unit's anonymous constants (float literals, string literals,
 switch tables) `@N`, local to the object. Where symbols.txt still calls one
@@ -15,6 +15,11 @@ that src/include never mention by name, and that starts where one of our
 local `@N` symbols starts (with the same size), is renamed to that `@N` and
 marked scope:local, like the existing `@N` entries. Without --apply it only
 prints the counts and the units whose pools differ.
+
+--by-value also handles a unit whose pool differs from retail's (literals in
+another order, or one more or fewer): a retail slot whose bytes occur exactly
+once in retail's pool and exactly once in ours, at an `@N` of the same size,
+takes that `@N`.
 """
 import os
 import re
@@ -55,6 +60,7 @@ def main():
     args = sys.argv[1:]
     section = args[args.index('--section') + 1] if '--section' in args else '.sdata2'
     apply = '--apply' in args
+    by_value = '--by-value' in args
     mentioned = set(subprocess.run(['git', 'grep', '-ohwE', r'lbl_[0-9A-F]{8}', '--', 'src', 'include'],
                                    capture_output=True, text=True).stdout.split())
     lbls = {}
@@ -77,7 +83,8 @@ def main():
             continue
         ours, shndx = section_data(src_o, section)
         theirs, _ = section_data(obj_o, section)
-        if ours is None or theirs is None or ours != theirs:
+        same = ours is not None and ours == theirs
+        if ours is None or theirs is None or (not same and not by_value):
             differ.append((unit, len(inside)))
             stats['pool differs'] += len(inside)
             continue
@@ -85,9 +92,20 @@ def main():
         for name, value, size, info, sh, secname in list_symbols(src_o):
             if sh == shndx and name.startswith('@'):
                 locals_[value] = (name, size)
+        if not same:
+            # Key each of our @N by its bytes; drop values that repeat.
+            ours_by_bytes = collections.defaultdict(list)
+            for off, (n, sz) in locals_.items():
+                ours_by_bytes[ours[off:off + sz]].append((n, sz))
+            theirs_count = collections.Counter(theirs[a - start:a - start + lbls[a][1]] for a in inside)
         for a in inside:
             name, size = lbls[a]
-            hit = locals_.get(a - start)
+            if same:
+                hit = locals_.get(a - start)
+            else:
+                key = theirs[a - start:a - start + size]
+                cands = ours_by_bytes.get(key, [])
+                hit = cands[0] if len(cands) == 1 and theirs_count[key] == 1 else None
             if name in mentioned:
                 stats['named in src'] += 1
             elif hit and hit[1] == size:
