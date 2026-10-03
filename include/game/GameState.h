@@ -2,6 +2,7 @@
 #define _GAME_GAMESTATE
 
 #include <dolphin/types.h>
+#include "game/CharacterStats.h"
 #include "game/LevelTransitionParams.h"
 #include "game/Actor.h"
 
@@ -966,7 +967,7 @@ typedef struct PlayerRecord {
     u8 field0x14;   /* read by GetLevelDataValue as event script kind 11 */
     u8 field0x15;   /* visibility/active flag, see comment above */
     u8 field0x16;   /* visibility/active flag, see comment above */
-    u8 field0x17;   /* placement/rank byte, copied to g_levelTransitionParams on exit */
+    u8 field0x17;   /* PlayerState.character */
     /* 3 more actor-object pointers of the exact same kind as `field0x24`
      * below (see this struct's own top comment for the full writeup) -
      * index 0 (+0x18) is dereferenced unconditionally everywhere it's
@@ -1121,20 +1122,25 @@ typedef struct PlayerState {
     u8 field00;              /* 0x00: read by GetLevelDataValue as event script kind 11 */
     u8 active;               /* 0x01 */
     u8 finished;             /* 0x02: set once the player has holed out */
-    u8 rank;                 /* 0x03: placement, copied to g_levelTransitionParams on exit */
-    struct Actor *parts[3];  /* 0x04: [0] always set, [1]/[2] optional */
-    struct Actor *actor;     /* 0x10: the player's actor */
-    struct Actor *childB;    /* 0x14 */
-    u8 pad18[0x24 - 0x18];
-    f32 field24;             /* 0x24 */
-    f32 aimCap;              /* 0x28: the aim angle clamp (ApplyAttractAimInput) */
-    u8 pad2C[0x40 - 0x2C];
+    u8 character;            /* 0x03: the character id (LevelTransitionPlayerRecord.id); the
+                              * exit functions copy it into g_levelTransitionParams.rank */
+    struct Actor *parts[3];  /* 0x04: [0] the character model, [1]/[2] its optional gimmick models */
+    struct Actor *frog;      /* 0x10 */
+    struct Actor *catapult;  /* 0x14 */
+    struct Actor *frogs[3];  /* 0x18: [0] the frog, [1]/[2] the companion frogs */
+    union {
+        CharacterStats stats; /* 0x24: the character's lbl_80168BE8 row */
+        struct {
+            f32 field24;     /* 0x24 */
+            f32 aimCap;      /* 0x28: the aim angle clamp (ApplyAttractAimInput) */
+        };
+    };
     PlayerKindPreset preset; /* 0x40 */
     s32 score;               /* 0x68: score or time, copied to g_levelTransitionParams on exit */
     f32 targetDistance;      /* 0x6C */
-    u8 pad70;
+    u8 field70;              /* 0x70: preset.unk27 or 3 when the turn starts */
     u8 throwOutcomeCode[5];  /* 0x71 */
-    u8 pad76;
+    u8 field76;              /* 0x76 */
     u8 thrownCount;          /* 0x77 */
     u8 field78[3];           /* 0x78 */
     u8 pad7B;
@@ -1147,7 +1153,7 @@ typedef struct PlayerState {
     u8 controlScheme;        /* 0x84 */
     u8 pad85[3];
     s32 field88;             /* 0x88 */
-    u8 pad8C[4];
+    s32 field8C;             /* 0x8C: -1 at spawn */
     f32 field90;             /* 0x90 */
     f32 field94;             /* 0x94 */
     s16 field98;             /* 0x98 */

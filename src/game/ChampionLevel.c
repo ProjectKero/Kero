@@ -94,15 +94,6 @@
 /* Flags every spawned model gets (the catapult lacks 0x20000000). */
 #define SPAWNED_MODEL_FLAGS (0x28020000 | 0x40)
 
-/* The player-record fields this fills, relative to its base at
- * ctx + 0x14 + playerIndex * 0xA0. */
-#define REC_KIND(rec)           (*(u8 *) ((rec) + 0x03))
-#define REC_CHARACTER(rec)      (*(Actor **) ((rec) + 0x04))
-#define REC_FROG(rec)           (*(Actor **) ((rec) + 0x10))
-#define REC_CATAPULT(rec)       (*(Actor **) ((rec) + 0x14))
-#define REC_FROGS(rec)          ((Actor **) ((rec) + 0x18))
-#define REC_STATS(rec)          (*(CharacterStats *) ((rec) + 0x24))
-#define REC_PRESET(rec)         (*(PlayerKindPreset *) ((rec) + 0x40))
 #include "game/PlayUISound.h"
 #include "game/ScaleRecord.h"
 #include "game/SetScaleRecordType.h"
@@ -765,22 +756,22 @@ void *SwapActivePlayerActor(s32 kind, void *newChannel) {
  */
 void PointAimAt(Vec *target) {
     LevelData *lv = g_levelData;
-    u8 *rec;
+    PlayerState *rec;
     SceneView *view;
     Actor *frog;
 
     lv->aimPoint = *target;
     ComputeNormalizedXZDelta(&lv->aimDir, &lv->aimFrom, &lv->aimPoint);
-    rec = (u8 *) lv + lv->activePlayer * 0xA0 + 0x14;
+    rec = &lv->playerStates[lv->activePlayer];
     view = g_scene->activeView;
-    frog = *(Actor **) (rec + 0x10);
+    frog = rec->frog;
     frog->rot[2] = lv->aimDir;
     CrossVec(&frog->rot[1], &frog->rot[2], &frog->rot[0]);
     NormalizeVec3(&frog->rot[0]);
     CrossVec(&frog->rot[2], &frog->rot[0], &frog->rot[1]);
     NormalizeVec3(&frog->rot[1]);
     if (!(lv->flags & 1)) {
-        PlaceAimTurnChildActors(rec, frog, *(Actor **) (rec + 0x14));
+        PlaceAimTurnChildActors(rec, frog, rec->catapult);
     } else {
         PlaceAimTurnChildActors(rec, frog, NULL);
     }
@@ -1050,7 +1041,7 @@ s32 CancelPendingLevelEventId(s32 id) {
  */
 s32 AdvanceThrowResultOutcome(s32 kind) {
     u8 *ctx = (u8 *) g_levelData;
-    u8 *rec = ctx + (*(u8 *) (ctx + 0xE) * 0xA0) + 0x14;
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
 
     if ((kind != 1) && (kind != 2) && (kind != 3)) {
         s32 pending = *(s32 *) (ctx + 0x29C);
@@ -1061,8 +1052,8 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
                 break;
             case 12:
             case 4:
-                *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-                *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[*(u8 *) (rec + 0x67)];
+                *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
+                *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
                 /* Re-read `*(ctx+0x29C)` fresh here rather than reusing
                  * `pending` - r0 (which holds `pending` across the
                  * switch dispatch above) is caller-saved and doesn't
@@ -1092,7 +1083,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
     }
 
     {
-        void *channel = *(void **) (rec + 0x10);
+        void *channel = rec->frog;
         void *target = *(void **) ((u8 *) channel + 0x74);
         if ((*(u16 *) ((u8 *) target + 0x78) == 0xB) && (((u32) (kind - 1) <= 1U) || (kind == 3))) {
             return 1;
@@ -1105,66 +1096,66 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
      * (confirmed via ground-truth disasm) that retail doesn't have. */
     switch (kind) {
     case 1:
-        /* Retail re-reads `*(rec+0x67)` fresh via `lbz` before every
+        /* Retail re-reads `rec->preset.unk27` fresh via `lbz` before every
          * check/decrement instead of caching it in a local (same
          * "don't cache a scalar field" pattern as the `node` fix
          * above) - a cached local here computes the 2nd decrement as
          * `c-2` directly from the pre-decrement value instead of
          * re-reading the just-stored result. */
-        if (*(u8 *) (rec + 0x67) != 0) {
-            *(u8 *) (rec + 0x67) -= 1;
-            if (*(u8 *) (rec + 0x67) != 0) {
-                *(u8 *) (rec + 0x67) -= 1;
+        if (rec->preset.unk27 != 0) {
+            rec->preset.unk27 -= 1;
+            if (rec->preset.unk27 != 0) {
+                rec->preset.unk27 -= 1;
             }
-            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[*(u8 *) (rec + 0x67)];
+            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
+            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
             if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= 1.3f;
             }
             *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
             {
-                void *channel = *(void **) (rec + 0x10);
+                void *channel = rec->frog;
                 fn_80011418(channel, *(void **) ((u8 *) channel + 0x74));
             }
             return 1;
         }
         break;
     case 2:
-        if (*(u8 *) (rec + 0x67) != 0) {
-            *(u8 *) (rec + 0x67) -= 1;
-            if (*(u8 *) (rec + 0x67) != 0) {
-                *(u8 *) (rec + 0x67) -= 1;
-                if (*(u8 *) (rec + 0x67) != 0) {
-                    *(u8 *) (rec + 0x67) -= 1;
-                    if (*(u8 *) (rec + 0x67) != 0) {
-                        *(u8 *) (rec + 0x67) -= 1;
+        if (rec->preset.unk27 != 0) {
+            rec->preset.unk27 -= 1;
+            if (rec->preset.unk27 != 0) {
+                rec->preset.unk27 -= 1;
+                if (rec->preset.unk27 != 0) {
+                    rec->preset.unk27 -= 1;
+                    if (rec->preset.unk27 != 0) {
+                        rec->preset.unk27 -= 1;
                     }
                 }
             }
-            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[*(u8 *) (rec + 0x67)];
+            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
+            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
             if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= 1.3f;
             }
             *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
             {
-                void *channel = *(void **) (rec + 0x10);
+                void *channel = rec->frog;
                 fn_80011418(channel, *(void **) ((u8 *) channel + 0x74));
             }
             return 1;
         }
         break;
     case 3:
-        if (*(u8 *) (rec + 0x67) >= 4U) {
-            *(u8 *) (rec + 0x67) = 3;
-            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
-            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[*(u8 *) (rec + 0x67)];
+        if (rec->preset.unk27 >= 4U) {
+            rec->preset.unk27 = 3;
+            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(20.0f * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
+            *(f32 *) (ctx + 0x300) *= g_throwSpeedScales[rec->preset.unk27];
             if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= 1.3f;
             }
             *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
             {
-                void *channel = *(void **) (rec + 0x10);
+                void *channel = rec->frog;
                 fn_80011418(channel, *(void **) ((u8 *) channel + 0x74));
             }
             return 1;
@@ -1204,7 +1195,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
     case 16:
     case 17:
     case4_12:
-        if (RebuildCourseBasis(*(void **) (rec + 0x10), *(void **) (ctx + 0x298)) != 0) {
+        if (RebuildCourseBasis(rec->frog, *(void **) (ctx + 0x298)) != 0) {
             /* Same "always re-read fresh" pattern as above - retail
              * reloads `*(ctx+0x298)` independently for each of these
              * uses (confirmed: separate `lwz` at every site, even
@@ -1213,7 +1204,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
              * immediately-following field stores with nothing else in
              * between. */
             UnlinkPoolNode(*(void **) (ctx + 0x298));
-            LinkPoolNode(*(void **) (rec + 0x10), *(void **) (ctx + 0x298));
+            LinkPoolNode(rec->frog, *(void **) (ctx + 0x298));
             *(s32 *) (ctx + 0x29C) = kind;
             {
                 Actor *slot = g_actorTable[kind + 0x12A];
@@ -1903,37 +1894,37 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
  */
 void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *entry) {
     u8 *ctx = (u8 *) ctx_;
-    u8 *rec = ctx + playerIndex * 0xA0 + 0x14;
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[playerIndex];
     Actor *actor;
 
-    REC_KIND(rec) = entry->id;
-    REC_STATS(rec) = lbl_80168BE8[entry->id];
-    REC_PRESET(rec) = lbl_80168990[entry->field2];
-    REC_PRESET(rec).unk27 = 3;
-    *(s8 *) (rec + 0x7D) = entry->field8;
-    *(s32 *) (rec + 0x68) = entry->score;
-    *(u8 *) (rec + 0x84) = entry->fieldA;
-    if (*(s8 *) (rec + 0x7D) == -1) {
+    rec->character = entry->id;
+    rec->stats = lbl_80168BE8[entry->id];
+    rec->preset = lbl_80168990[entry->field2];
+    rec->preset.unk27 = 3;
+    rec->padSlotIndex = entry->field8;
+    rec->score = entry->score;
+    rec->controlScheme = entry->fieldA;
+    if (rec->padSlotIndex == -1) {
         g_levelTransitionParams.flags |= 1;
     }
-    *(u8 *) (rec + 0x71) = entry->throwOutcomeCode[0];
-    *(u8 *) (rec + 0x72) = entry->throwOutcomeCode[1];
-    *(u8 *) (rec + 0x73) = entry->throwOutcomeCode[2];
-    *(u8 *) (rec + 0x74) = entry->throwOutcomeCode[3];
-    *(u8 *) (rec + 0x75) = entry->throwOutcomeCode[4];
-    *(u8 *) (rec + 0x76) = 0;
-    *(u8 *) (rec + 0x77) = 0;
-    *(f32 *) (rec + 0x94) = 0.0f;
-    *(f32 *) (rec + 0x90) = 0.0f;
-    *(s16 *) (rec + 0x9C) = 0;
-    *(s16 *) (rec + 0x9A) = 0;
-    *(s16 *) (rec + 0x98) = 0;
-    *(s32 *) (rec + 0x88) = -1;
-    *(s32 *) (rec + 0x8C) = -1;
-    *(u8 *) (rec + 0x7F) = 100;
+    rec->throwOutcomeCode[0] = entry->throwOutcomeCode[0];
+    rec->throwOutcomeCode[1] = entry->throwOutcomeCode[1];
+    rec->throwOutcomeCode[2] = entry->throwOutcomeCode[2];
+    rec->throwOutcomeCode[3] = entry->throwOutcomeCode[3];
+    rec->throwOutcomeCode[4] = entry->throwOutcomeCode[4];
+    rec->field76 = 0;
+    rec->thrownCount = 0;
+    rec->field94 = 0.0f;
+    rec->field90 = 0.0f;
+    rec->field9C = 0;
+    rec->field9A = 0;
+    rec->field98 = 0;
+    rec->field88 = -1;
+    rec->field8C = -1;
+    rec->field7F = 100;
 
-    if ((REC_CHARACTER(rec) = SpawnSceneModel(g_scene, &g_gimmickModels[entry->id].msfPath, g_gimmickModels[entry->id].name)) != NULL) {
-        actor = REC_CHARACTER(rec);
+    if ((rec->parts[0] = SpawnSceneModel(g_scene, &g_gimmickModels[entry->id].msfPath, g_gimmickModels[entry->id].name)) != NULL) {
+        actor = rec->parts[0];
         actor->pos = *(Vec *) (ctx + 0x2D0);
         actor->flags |= SPAWNED_MODEL_FLAGS;
         actor->subtype = 1;
@@ -1942,29 +1933,29 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
         *(f32 *) ((u8 *) actor->extraData + 0x80) = 0.35f;
         *(s16 *) ((u8 *) actor->extraData + 0xE6) = playerIndex;
         SnapActorToGroundHeight(actor);
-        *(Actor **) (rec + 0xC) = NULL;
-        *(Actor **) (rec + 0x8) = NULL;
+        rec->parts[2] = NULL;
+        rec->parts[1] = NULL;
         SpawnAttachedGimmickModels((GimmickPartOwner *) rec, entry->id);
         switch (entry->id) {
         case 9:
-            SetAnimChannelNodeFlag(REC_CHARACTER(rec), 6, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[0], 6, FALSE);
             break;
         case 10:
-            SetAnimChannelNodeFlag(REC_CHARACTER(rec), 6, FALSE);
-            SetAnimChannelNodeFlag(*(Actor **) (rec + 0x8), 6, FALSE);
-            SetAnimChannelNodeFlag(*(Actor **) (rec + 0xC), 6, FALSE);
-            SetAnimChannelNodeFlag(*(Actor **) (rec + 0x8), 5, FALSE);
-            SetAnimChannelNodeFlag(*(Actor **) (rec + 0xC), 5, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[0], 6, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[1], 6, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[2], 6, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[1], 5, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[2], 5, FALSE);
             break;
         }
     }
 
-    if ((REC_FROG(rec) = SpawnSceneModel(g_scene, &lbl_80167700[entry->field2].msfPath, lbl_80167700[entry->field2].name)) != NULL) {
-        actor = REC_FROG(rec);
+    if ((rec->frog = SpawnSceneModel(g_scene, &lbl_80167700[entry->field2].msfPath, lbl_80167700[entry->field2].name)) != NULL) {
+        actor = rec->frog;
         actor->pos = *(Vec *) (ctx + 0x2D0);
         actor->flags |= SPAWNED_MODEL_FLAGS;
         actor->subtype = 2;
-        *(f32 *) ((u8 *) actor->extraData + 0x18) = REC_PRESET(rec).params[0];
+        *(f32 *) ((u8 *) actor->extraData + 0x18) = rec->preset.params[0];
         if (ctx[0x85F0] >= 0x18 && ctx[0x85F0] < 0x1D) {
             *(f32 *) ((u8 *) actor->extraData + 0x18) *= 0.5f;
         }
@@ -1973,17 +1964,17 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
         SnapActorToGroundHeight(actor);
     }
 
-    REC_FROGS(rec)[0] = NULL;
-    REC_FROGS(rec)[1] = NULL;
-    REC_FROGS(rec)[2] = NULL;
+    rec->frogs[0] = NULL;
+    rec->frogs[1] = NULL;
+    rec->frogs[2] = NULL;
     if ((ctx[0x85F1] == 0 || ctx[0x85F1] == 1 || ctx[0x85F1] == 3) && entry->id == 0) {
-        REC_FROGS(rec)[0] = REC_FROG(rec);
-        SpawnCompanionFrog(&REC_FROGS(rec)[1], g_currentSaveSlot->companionPresets[0]);
-        SpawnCompanionFrog(&REC_FROGS(rec)[2], g_currentSaveSlot->companionPresets[1]);
+        rec->frogs[0] = rec->frog;
+        SpawnCompanionFrog(&rec->frogs[1], g_currentSaveSlot->companionPresets[0]);
+        SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->companionPresets[1]);
     }
 
-    if ((REC_CATAPULT(rec) = SpawnSceneModel(g_scene, &g_catapultMsfPath, lbl_80143670)) != NULL) {
-        actor = REC_CATAPULT(rec);
+    if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, lbl_80143670)) != NULL) {
+        actor = rec->catapult;
         actor->pos = *(Vec *) (ctx + 0x2D0);
         actor->flags |= 0x08020000 | 0x40;
         actor->subtype = 0xC;
@@ -2397,17 +2388,17 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
         ActivateSceneView(scene, 1);
 
         if (*(void **) &g_actorTable[6] != NULL) {
-            u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
-            void *childA = *(void **) (rec + 4);
-            void *childB = *(void **) (rec + 0x14);
+            PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+            void *childA = rec->parts[0];
+            void *childB = rec->catapult;
 
             *(s32 *) ((u8 *) childA + 0x10) |= 0x20000000 | 0x40;
             *(s32 *) ((u8 *) childB + 0x10) |= 0x20000000 | 0x40;
-            if (*(void **) (rec + 8) != NULL) {
-                *(s32 *) (*(u8 **) (rec + 8) + 0x10) |= 0x20000000 | 0x40;
+            if (rec->parts[1] != NULL) {
+                *(s32 *) ((u8 *) rec->parts[1] + 0x10) |= 0x20000000 | 0x40;
             }
-            if (*(void **) (rec + 0xC) != NULL) {
-                *(s32 *) (*(u8 **) (rec + 0xC) + 0x10) |= 0x20000000 | 0x40;
+            if (rec->parts[2] != NULL) {
+                *(s32 *) ((u8 *) rec->parts[2] + 0x10) |= 0x20000000 | 0x40;
             }
         }
 
@@ -2714,8 +2705,8 @@ void PickCourseKinds(void) {
  */
 void AimLevelPlayerAlongDirection(void *level, void *ctx) {
     SceneView *view = g_scene->activeView;
-    u8 *player = (u8 *) level + ((u8 *) level)[0xE] * 0xA0 + 0x14;
-    Actor *actor = *(Actor **) (player + 0x10);
+    PlayerState *player = &((LevelData *) level)->playerStates[((LevelData *) level)->activePlayer];
+    Actor *actor = player->frog;
     Vec deltaEye;
     Vec deltaGoal;
     f32 savedY;
@@ -2727,7 +2718,7 @@ void AimLevelPlayerAlongDirection(void *level, void *ctx) {
     CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
     NormalizeVec3(&actor->rot[1]);
     if (!(*(u32 *) ((u8 *) level + 4) & 1)) {
-        PlaceAimTurnChildActors(player, actor, *(void **) (player + 0x14));
+        PlaceAimTurnChildActors(player, actor, player->catapult);
     } else {
         PlaceAimTurnChildActors(player, actor, NULL);
     }
@@ -2991,8 +2982,8 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             *(MotionSweep *) (ctx + 0x300) = trial;
             CollectSweepHits((MotionSweep *) (ctx + 0x300));
             if (fabsf(turnDelta) > kFloatEpsilon) {
-                u8 *rec = ctx + ctx[0xE] * 0xA0 + 0x14;
-                Actor *actor = *(Actor **) (rec + 0x10);
+                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+                Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
@@ -3000,7 +2991,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
                 if (!(*(u32 *) (ctx + 4) & 1)) {
-                    PlaceAimTurnChildActors(rec, actor, *(void **) (rec + 0x14));
+                    PlaceAimTurnChildActors(rec, actor, rec->catapult);
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
                 }
@@ -3240,10 +3231,10 @@ s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
 s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     void *actor = g_scene->activeView;
-    void *rec = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
-    void *anim = M2C_FIELD(rec, void **, 0x10);
-    void *child1 = M2C_FIELD(rec, void **, 0x4);
-    void *childB = M2C_FIELD(rec, void **, 0x14);
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+    void *anim = rec->frog;
+    void *child1 = rec->parts[0];
+    void *childB = rec->catapult;
 
     if ((u8) M2C_FIELD(ctx, u8 *, 2) == 0) {
         s32 kind;
@@ -3262,12 +3253,12 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         M2C_FIELD(actor, u8 *, 0x2F0) = 4U;
 
         if (M2C_FIELD(ctx, s32 *, 4) & 1) {
-            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 5);
-            if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 5);
+            SetActorReactionKindAndSwitchAnim((s32) rec->parts[0], 5);
+            if ((u32) rec->parts[1] != 0U) {
+                SetActorReactionKindAndSwitchAnim((s32) rec->parts[1], 5);
             }
-            if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 5);
+            if ((u32) rec->parts[2] != 0U) {
+                SetActorReactionKindAndSwitchAnim((s32) rec->parts[2], 5);
             }
             kind = 6;
             StartWalkerSweep((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
@@ -3275,12 +3266,12 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         } else if (M2C_FIELD(ctx, f32 *, 0x468) < 0.25f) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
             M2C_FIELD(ctx, s32 *, 4) |= 0x80;
-            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 4);
-            if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 4);
+            SetActorReactionKindAndSwitchAnim((s32) rec->parts[0], 4);
+            if ((u32) rec->parts[1] != 0U) {
+                SetActorReactionKindAndSwitchAnim((s32) rec->parts[1], 4);
             }
-            if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 4);
+            if ((u32) rec->parts[2] != 0U) {
+                SetActorReactionKindAndSwitchAnim((s32) rec->parts[2], 4);
             }
             kind = 4;
             StartRandomLob((Actor *) anim, (MotionSweep *) (ctx + 0x300));
@@ -3301,22 +3292,22 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                  * (or >= 0.95 for the ctx->29C == 8 costume variant). */
                 M2C_FIELD(ctx, f32 *, 0x468) = (f32) 1.0f;
                 M2C_FIELD(ctx, s32 *, 4) |= 0x100;
-                SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 3);
-                if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 3);
+                SetActorReactionKindAndSwitchAnim((s32) rec->parts[0], 3);
+                if ((u32) rec->parts[1] != 0U) {
+                    SetActorReactionKindAndSwitchAnim((s32) rec->parts[1], 3);
                 }
-                if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 3);
+                if ((u32) rec->parts[2] != 0U) {
+                    SetActorReactionKindAndSwitchAnim((s32) rec->parts[2], 3);
                 }
                 kind = 0;
                 soundEvent = 0x130;
             } else {
-                SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 2);
-                if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 2);
+                SetActorReactionKindAndSwitchAnim((s32) rec->parts[0], 2);
+                if ((u32) rec->parts[1] != 0U) {
+                    SetActorReactionKindAndSwitchAnim((s32) rec->parts[1], 2);
                 }
-                if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 2);
+                if ((u32) rec->parts[2] != 0U) {
+                    SetActorReactionKindAndSwitchAnim((s32) rec->parts[2], 2);
                 }
                 kind = 2;
                 soundEvent = 0x12E;
@@ -3325,7 +3316,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         }
 
         {
-            s16 *row = lbl_801693F4[M2C_FIELD(rec, u8 *, 3)];
+            s16 *row = lbl_801693F4[rec->character];
             SetActorExtraDataFields0x114And0x7E(child1, row[kind], row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 100.0f);
@@ -3401,20 +3392,20 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                         if (M2C_FIELD(ctx, s32 *, 4) & 1) {
                             FireActorMovementEvent(anim, 3);
                             PlaySfxAtPositionB(0x144U, (u8 *) childB + 0x38, 100.0f);
-                            if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
-                                InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), 7650.0f, 1939.0f, 255.0f, 0.0f);
+                            if ((s8) rec->padSlotIndex >= 0) {
+                                InitRumbleChannelPattern(g_padRumbleChannels, (s8) rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                             }
                         } else {
                             FireActorMovementEvent(anim, 2);
                             PlaySfxAtPositionB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 100.0f);
-                            if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
+                            if ((s8) rec->padSlotIndex >= 0) {
                                 s32 flags2 = M2C_FIELD(ctx, s32 *, 4);
                                 if (flags2 & 0x80) {
-                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), 7650.0f, 1939.0f, 255.0f, 0.0f);
+                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                                 } else if (flags2 & 0x100) {
-                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), 7650.0f, 768.0f, 255.0f, 0.0f);
+                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) rec->padSlotIndex, 7650.0f, 768.0f, 255.0f, 0.0f);
                                 } else {
-                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), 7650.0f, 1108.0f, 255.0f, 0.0f);
+                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) rec->padSlotIndex, 7650.0f, 1108.0f, 255.0f, 0.0f);
                                 }
                             }
                         }
@@ -3442,10 +3433,10 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                                      * analogous `AddPlayerSlotCounterDelta
                                      * (1, 1)` call - a genuine per-mode
                                      * difference. */
-                                    u8 *slot = (u8 *) g_levelData + (M2C_FIELD((void *) g_levelData, u8 *, 0xE) * 0xA0) + 0x14;
-                                    s32 hitCount = (s32) M2C_FIELD(slot, s16 *, 0x9A) + 1;
+                                    PlayerState *slot = &g_levelData->playerStates[g_levelData->activePlayer];
+                                    s32 hitCount = (s32) slot->field9A + 1;
                                     if (hitCount <= 0xFFFF) {
-                                        M2C_FIELD(slot, u16 *, 0x9A) = (u16) hitCount;
+                                        slot->field9A = (u16) hitCount;
                                     }
                                 }
                                 PlayUISound(0x13C);
@@ -3563,11 +3554,11 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                          * own `+0x10` field. */
                         M2C_FIELD(child1, s32 *, 0x10) |= 0x20000000 | 0x40;
                         M2C_FIELD(childB, s32 *, 0x10) |= 0x20000000 | 0x40;
-                        if (M2C_FIELD(rec, void **, 8) != NULL) {
-                            M2C_FIELD(M2C_FIELD(rec, void **, 8), s32 *, 0x10) |= 0x20000000 | 0x40;
+                        if (rec->parts[1] != NULL) {
+                            M2C_FIELD(rec->parts[1], s32 *, 0x10) |= 0x20000000 | 0x40;
                         }
-                        if (M2C_FIELD(rec, void **, 0xC) != NULL) {
-                            M2C_FIELD(M2C_FIELD(rec, void **, 0xC), s32 *, 0x10) |= 0x20000000 | 0x40;
+                        if (rec->parts[2] != NULL) {
+                            M2C_FIELD(rec->parts[2], s32 *, 0x10) |= 0x20000000 | 0x40;
                         }
                     }
                     return -1;
@@ -3812,43 +3803,43 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     void *scene = g_scene;
     SceneView *marker;
     u8 *ctx = (u8 *) ctx_;
-    void *rec = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
+    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
 
     if ((u8) M2C_FIELD(ctx, u8 *, 2) == 0) {
-        void *channel = M2C_FIELD(rec, void **, 0x10);
-        void *rec2;
+        void *channel = rec->frog;
+        PlayerState *rec2;
         Actor *childA;
         void *childB;
 
-        SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 1);
-        if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 8), 1);
+        SetActorReactionKindAndSwitchAnim((s32) rec->parts[0], 1);
+        if ((u32) rec->parts[1] != 0U) {
+            SetActorReactionKindAndSwitchAnim((s32) rec->parts[1], 1);
         }
-        if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 0xC), 1);
+        if ((u32) rec->parts[2] != 0U) {
+            SetActorReactionKindAndSwitchAnim((s32) rec->parts[2], 1);
         }
 
-        rec2 = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
-        childA = M2C_FIELD(rec2, Actor **, 0x10);
-        childB = M2C_FIELD(rec2, void **, 0x14);
+        rec2 = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+        childA = rec2->frog;
+        childB = rec2->catapult;
 
         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
             PlaceAimTurnChildActors(rec2, childA, childB);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
             SetTargetIdAndFlag(childB, 0);
             FireActorMovementEvent(childA, 1);
-            if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, TRUE);
-                SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 8), 5, FALSE);
+            if ((u8) rec2->character == 0xA) {
+                SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
+                SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
             }
         } else {
             PlaceAimTurnChildActors(rec2, childA, NULL);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
             FireActorMovementEvent(childA, 1);
             SwitchAnimChannel(childA, 0);
-            if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, FALSE);
-                SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 8), 5, TRUE);
+            if ((u8) rec2->character == 0xA) {
+                SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
+                SetAnimChannelNodeFlag(rec2->parts[1], 5, TRUE);
             }
         }
 
@@ -4047,56 +4038,56 @@ tilt_check : {
         s32 flags = M2C_FIELD(ctx, s32 *, 4);
         if (flags & 1) {
             if (M2C_FIELD(ctx, f32 *, 0x484) > 4.0f) {
-                void *rec3 = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
+                PlayerState *rec3 = &((LevelData *) ctx)->playerStates[ctx[0xE]];
                 Actor *childA2;
                 void *childB2;
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (flags & 0xFFFFFFFE);
-                childA2 = M2C_FIELD(rec3, Actor **, 0x10);
-                childB2 = M2C_FIELD(rec3, void **, 0x14);
+                childA2 = rec3->frog;
+                childB2 = rec3->catapult;
                 if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                     PlaceAimTurnChildActors(rec3, childA2, childB2);
                     M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) & 0xDFFFFFBF);
                     SetTargetIdAndFlag(childB2, 0);
                     FireActorMovementEvent(childA2, 1);
-                    if ((u8) M2C_FIELD(rec3, u8 *, 3) == 0xA) {
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 4), 5, TRUE);
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 8), 5, FALSE);
+                    if ((u8) rec3->character == 0xA) {
+                        SetAnimChannelNodeFlag(rec3->parts[0], 5, TRUE);
+                        SetAnimChannelNodeFlag(rec3->parts[1], 5, FALSE);
                     }
                 } else {
                     PlaceAimTurnChildActors(rec3, childA2, NULL);
                     M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) | 0x20000000 | 0x40);
                     FireActorMovementEvent(childA2, 1);
                     SwitchAnimChannel(childA2, 0);
-                    if ((u8) M2C_FIELD(rec3, u8 *, 3) == 0xA) {
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 4), 5, FALSE);
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 8), 5, TRUE);
+                    if ((u8) rec3->character == 0xA) {
+                        SetAnimChannelNodeFlag(rec3->parts[0], 5, FALSE);
+                        SetAnimChannelNodeFlag(rec3->parts[1], 5, TRUE);
                     }
                 }
             }
         } else if (M2C_FIELD(ctx, f32 *, 0x484) < 2.0f) {
-            void *rec4 = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
+            PlayerState *rec4 = &((LevelData *) ctx)->playerStates[ctx[0xE]];
             Actor *childA3;
             void *childB3;
             M2C_FIELD(ctx, s32 *, 4) = (s32) (flags | 1);
-            childA3 = M2C_FIELD(rec4, Actor **, 0x10);
-            childB3 = M2C_FIELD(rec4, void **, 0x14);
+            childA3 = rec4->frog;
+            childB3 = rec4->catapult;
             if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                 PlaceAimTurnChildActors(rec4, childA3, childB3);
                 M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) & 0xDFFFFFBF);
                 SetTargetIdAndFlag(childB3, 0);
                 FireActorMovementEvent(childA3, 1);
-                if ((u8) M2C_FIELD(rec4, u8 *, 3) == 0xA) {
-                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 4), 5, TRUE);
-                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 8), 5, FALSE);
+                if ((u8) rec4->character == 0xA) {
+                    SetAnimChannelNodeFlag(rec4->parts[0], 5, TRUE);
+                    SetAnimChannelNodeFlag(rec4->parts[1], 5, FALSE);
                 }
             } else {
                 PlaceAimTurnChildActors(rec4, childA3, NULL);
                 M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) | 0x20000000 | 0x40);
                 FireActorMovementEvent(childA3, 1);
                 SwitchAnimChannel(childA3, 0);
-                if ((u8) M2C_FIELD(rec4, u8 *, 3) == 0xA) {
-                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 4), 5, FALSE);
-                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 8), 5, TRUE);
+                if ((u8) rec4->character == 0xA) {
+                    SetAnimChannelNodeFlag(rec4->parts[0], 5, FALSE);
+                    SetAnimChannelNodeFlag(rec4->parts[1], 5, TRUE);
                 }
             }
         }
@@ -4349,13 +4340,13 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
         }
         M2C_FIELD(arg0, s32 *, 8) = 0;
         if (M2C_FIELD(arg0, s32 *, 4) & 0x10400000) {
-            void *slotRec;
+            PlayerState *slotRec;
 
             SetScaleRecordType(M2C_FIELD(arg0, ScaleRecord **, 0x85F4), 0, 0);
             M2C_FIELD(arg0, s8 *, 0x778) = 6;
             M2C_FIELD(arg0, f32 *, 0x8604) = (f32) 0.0f;
             if (M2C_FIELD(arg0, s32 *, 4) & 0x20) {
-                Actor *dst = lv->playerStates[lv->activePlayer].actor;
+                Actor *dst = lv->playerStates[lv->activePlayer].frog;
 
                 dst->pos = M2C_FIELD(arg0, Vec *, 0x780);
                 dst->rot[0] = M2C_FIELD(arg0, Vec *, 0x78C);
@@ -4381,30 +4372,30 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     M2C_FIELD(arg0, u8 *, 0x803) = (u8) (M2C_FIELD(arg0, u8 *, 0x803) + 1);
                 }
             }
-            slotRec = ctx + (lv->activePlayer * 0xA0) + 0x14;
+            slotRec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
             ctx[0x77B] = 0;
             {
-                s8 anim = M2C_FIELD(slotRec, u8 *, 0x80);
+                s8 anim = slotRec->field80;
                 if (anim > 0) {
-                    M2C_FIELD(slotRec, u8 *, 0x80) = 0U;
-                    M2C_FIELD(slotRec, s8 *, 0x76) = anim;
-                    M2C_FIELD(slotRec, s8 *, 0x77) = 6;
+                    slotRec->field80 = 0U;
+                    slotRec->field76 = anim;
+                    slotRec->thrownCount = 6;
                     AdvanceThrowResultOutcome(anim);
                 }
             }
-            if ((u8) M2C_FIELD(slotRec, u8 *, 0x7E) != 0) {
+            if ((u8) slotRec->field7E != 0) {
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0x200000);
-                M2C_FIELD(slotRec, u8 *, 0x7E) = 0U;
+                slotRec->field7E = 0U;
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
-            if (((s8) M2C_FIELD(slotRec, u8 *, 0x7D) == -1) && ((s32) M2C_FIELD(slotRec, s32 *, 0x88) != -1)) {
-                BindActorEventRecord(scene->eventRecords, 0, (void *) (s32) M2C_FIELD(arg0, u8 *, 0xE), (void *) (s32) M2C_FIELD(slotRec, u8 *, 3));
+            if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->field88 != -1)) {
+                BindActorEventRecord(scene->eventRecords, 0, (void *) (s32) M2C_FIELD(arg0, u8 *, 0xE), (void *) (s32) slotRec->character);
             }
-            if ((u16) M2C_FIELD(M2C_FIELD(slotRec, void **, 0x10), void **, 0x74) != 0 &&
-                (u16) M2C_FIELD(M2C_FIELD(M2C_FIELD(slotRec, void **, 0x10), void **, 0x74), u16 *, 0x78) == 0xC) {
-                M2C_FIELD(slotRec, s8 *, 0x67) = 3;
+            if ((u16) M2C_FIELD(slotRec->frog, void **, 0x74) != 0 &&
+                (u16) M2C_FIELD(M2C_FIELD(slotRec->frog, void **, 0x74), u16 *, 0x78) == 0xC) {
+                slotRec->preset.unk27 = 3;
             }
         } else {
             AimPlayerAtTarget(arg0, M2C_FIELD(arg0, u8 *, 0xE));
@@ -4496,27 +4487,27 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             }
 
             {
-                void *rec2 = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-                Actor *childA = M2C_FIELD(rec2, Actor **, 0x10);
-                void *childB = M2C_FIELD(rec2, void **, 0x14);
+                PlayerState *rec2 = &((LevelData *) arg0)->playerStates[((LevelData *) arg0)->activePlayer];
+                Actor *childA = rec2->frog;
+                void *childB = rec2->catapult;
 
                 if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                     SetTargetIdAndFlag(childB, 0);
                     FireActorMovementEvent(childA, 1);
-                    if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, TRUE);
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 8), 5, FALSE);
+                    if ((u8) rec2->character == 0xA) {
+                        SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
+                        SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
                     }
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                     FireActorMovementEvent(childA, 1);
                     SwitchAnimChannel(childA, 0);
-                    if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, FALSE);
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 8), 5, TRUE);
+                    if ((u8) rec2->character == 0xA) {
+                        SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
+                        SetAnimChannelNodeFlag(rec2->parts[1], 5, TRUE);
                     }
                 }
 
@@ -4540,7 +4531,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     void *newActor = ActivateSceneView(scene, 0);
                     M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
                     fn_800BDA6C(newActor);
-                    SetupVec3AddPairedSingle(newActor, M2C_FIELD(rec2, void **, 0x10), 0.0f, 1.0f, 0.0f);
+                    SetupVec3AddPairedSingle(newActor, rec2->frog, 0.0f, 1.0f, 0.0f);
                     OrbitSceneViewCamera(newActor, (Vec *) ((u8 *) arg0 + 0x324), TRUE);
 
                     {
@@ -4549,8 +4540,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 
                         M2C_FIELD(arg0, f32 *, 0x310) = (f32) M2C_FIELD(animLink, f32 *, 0x18);
                         M2C_FIELD(arg0, f32 *, 0x30C) = (f32) -0.7853982f;
-                        M2C_FIELD(arg0, f32 *, 0x300) = CalcProjectileSpeed(20.0f * M2C_FIELD(rec2, f32 *, 0x24), M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
-                        M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * g_throwSpeedScales[M2C_FIELD(rec2, u8 *, 0x67)]);
+                        M2C_FIELD(arg0, f32 *, 0x300) = CalcProjectileSpeed(20.0f * rec2->field24, M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
+                        M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * g_throwSpeedScales[rec2->preset.unk27]);
                         {
                             s32 mode = M2C_FIELD(arg0, s32 *, 0x29C);
                             if ((mode == 0xC) || (mode == 4) || (M2C_FIELD(arg0, s32 *, 4) & 0x200000)) {
@@ -4560,7 +4551,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                         M2C_FIELD(arg0, f32 *, 0x304) = (f32) M2C_FIELD(arg0, f32 *, 0x300);
                         M2C_FIELD(arg0, f32 *, 0x388) = (f32) 0.0f;
                         M2C_FIELD(arg0, f32 *, 0x38C) = (f32) 0.0f;
-                        M2C_FIELD(arg0, f32 *, 0x314) = (f32) M2C_FIELD(rec2, f32 *, 0x4C);
+                        M2C_FIELD(arg0, f32 *, 0x314) = (f32) rec2->preset.params[3];
 
                         /* Real delta-vector subtraction feeding
                          * ComputeXZDistance (game/ComputeDistanceHelpers.c) -
@@ -5209,7 +5200,7 @@ void ExitLevelState(void) {
         for (j = 0; j < (s32) ctx[0xC]; j++) {
             PlayerState *player = &((LevelData *) ctx)->playerStates[j];
 
-            rankOut[0xA8] = player->rank;
+            rankOut[0xA8] = player->character;
             rankOut += 1;
             *(s32 *) ((u8 *) timeOut + 0x98) = player->score;
             timeOut = (s32 *) ((u8 *) timeOut + 4);
@@ -5223,7 +5214,7 @@ void ExitLevelState(void) {
         for (count = 0; count < (s32) ctx[0xD]; count++) {
             PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0x10 + count]];
 
-            rankOut[0xA8] = player->rank;
+            rankOut[0xA8] = player->character;
             rankOut += 1;
             *(s32 *) ((u8 *) timeOut + 0x98) = player->score;
             timeOut = (s32 *) ((u8 *) timeOut + 4);
@@ -5239,7 +5230,7 @@ void ExitLevelState(void) {
 
             for (k = 0; k < (s32) ctx[0xC]; k++) {
                 if (player0->finished == 0) {
-                    rankOut[0xA8] = player0->rank;
+                    rankOut[0xA8] = player0->character;
                     *(s32 *) ((u8 *) timeOut + 0x98) = player0->score;
                     break;
                 }

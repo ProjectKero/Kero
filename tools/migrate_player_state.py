@@ -27,8 +27,8 @@ import sys
 
 FIELDS = {
     'field0x14': 'field00', 'field0x15': 'active', 'field0x16': 'finished',
-    'field0x17': 'rank', 'field0x18': 'parts', 'field0x24': 'actor',
-    'field0x28': 'childB', 'field0x38': 'field24', 'field0x3C': 'aimCap',
+    'field0x17': 'character', 'field0x18': 'parts', 'field0x24': 'frog',
+    'field0x28': 'catapult', 'field0x38': 'field24', 'field0x3C': 'aimCap',
     'field0x7C': 'score', 'field0x8C': 'field78', 'field0x92': 'field7E',
     'field0x93': 'field7F', 'field0x94': 'field80', 'field0x9C': 'field88',
 }

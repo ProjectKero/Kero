@@ -413,7 +413,7 @@ s32 UpdateAttractModeCameraPhase(void *ctx_, void *pad, f32 dt) {
     }
 
     case 1: {
-        Actor *frog = lv->playerStates[lv->activePlayer].actor;
+        Actor *frog = lv->playerStates[lv->activePlayer].frog;
 
         if (((u8 *) frog->extraData)[0x7A] == 8) {
             lv->phaseFrames = state + 1;
@@ -1274,7 +1274,7 @@ s32 SetupAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
         *(f32 *) (ctx + 0x468) = kRoundDataField0x3CZero;
         SetSlotModeFlag(ctx + 0x460, 1);
         aimView = ActivateSceneView(scene, 0);
-        SetupVec3AddPairedSingle(aimView, lv->playerStates[lv->activePlayer].actor, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
+        SetupVec3AddPairedSingle(aimView, lv->playerStates[lv->activePlayer].frog, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
         OrbitSceneViewCamera(aimView, (Vec *) (ctx + 0x324), 0);
         CopySceneSlotView(scene, 2, 0);
         if (*(void **) (ctx + 0x378) == NULL) {
@@ -1382,7 +1382,7 @@ s32 SetupAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
     {
         Vec delta;
 
-        SubVec(&delta, (Vec *) (ctx + 0x354), &lv->playerStates[lv->activePlayer].actor->pos);
+        SubVec(&delta, (Vec *) (ctx + 0x354), &lv->playerStates[lv->activePlayer].frog->pos);
         *(f32 *) (ctx + 0x484) = ComputeDistance3D(&delta.x);
     }
     UpdateAimTargetLock(ctx, 4.0f, lbl_8029E9E4);
@@ -2003,7 +2003,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0xE]];
-        g_scene->focusNode = player->actor;
+        g_scene->focusNode = player->frog;
     } else {
         g_scene->focusNode = NULL;
     }
@@ -2219,7 +2219,7 @@ void ExitLevelStateAttractMode(void) {
         for (count = 0; count < (s32) ctx[0xD]; count++) {
             PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0x10 + count]];
 
-            rankOut[0xA8] = player->rank;
+            rankOut[0xA8] = player->character;
             rankOut += 1;
             *(s32 *) ((u8 *) timeOut + 0x98) = player->score;
             timeOut = (s32 *) ((u8 *) timeOut + 4);
@@ -2235,7 +2235,7 @@ void ExitLevelStateAttractMode(void) {
 
             for (k = 0; k < (s32) ctx[0xC]; k++) {
                 if (player0->finished == 0) {
-                    rankOut[0xA8] = player0->rank;
+                    rankOut[0xA8] = player0->character;
                     *(s32 *) ((u8 *) timeOut + 0x98) = player0->score;
                     break;
                 }

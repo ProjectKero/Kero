@@ -395,7 +395,7 @@ void ExitLevelStateStrokePlay(void) {
 
             for (k = 0; k < (s32) ctx[0xC]; k++) {
                 if (player0->finished == 0) {
-                    *rankOut = player0->rank;
+                    *rankOut = player0->character;
                     *timeOut = player0->score;
                     break;
                 }
@@ -665,7 +665,7 @@ s32 UpdateStrokePlayCameraPhase(void *ctx_, PadSlot *pad, f32 dt) {
         break;
     }
     case 1: {
-        Actor *frog = lv->playerStates[lv->activePlayer].actor;
+        Actor *frog = lv->playerStates[lv->activePlayer].frog;
 
         if (((u8 *) frog->extraData)[0x7A] == 8) {
             lv->phaseFrames = state + 1;
@@ -1574,7 +1574,7 @@ s32 SetupStrokePlayAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
         *(f32 *) (ctx + 0x468) = 0.0f;
         SetSlotModeFlag(ctx + 0x460, 1);
         view = ActivateSceneView(scene, 0);
-        SetupVec3AddPairedSingle(view, lv->playerStates[lv->activePlayer].actor, 0.0f, 1.0f, 0.0f);
+        SetupVec3AddPairedSingle(view, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
         OrbitSceneViewCamera(view, (Vec *) (ctx + 0x324), 0);
         CopySceneSlotView(scene, 2, 0);
         if (*(void **) (ctx + 0x378) == NULL) {
@@ -1754,7 +1754,7 @@ s32 SetupStrokePlayAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
             Vec delta;
 
             ApplyStrokePlayAimInput(ctx, view, &buf, dt);
-            SubVec(&delta, (Vec *) (ctx + 0x354), &lv->playerStates[lv->activePlayer].actor->pos);
+            SubVec(&delta, (Vec *) (ctx + 0x354), &lv->playerStates[lv->activePlayer].frog->pos);
             *(f32 *) (ctx + 0x484) = ComputeDistance3D(&delta.x);
             UpdateAimTargetLock(ctx, 4.0f, 2.0f);
             SettleAimParts(rec);
@@ -1876,7 +1876,7 @@ s32 SetupStrokePlayAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
             {
                 Vec delta;
 
-                SubVec(&delta, (Vec *) (ctx + 0x354), &lv->playerStates[lv->activePlayer].actor->pos);
+                SubVec(&delta, (Vec *) (ctx + 0x354), &lv->playerStates[lv->activePlayer].frog->pos);
                 *(f32 *) (ctx + 0x484) = ComputeDistance3D(&delta.x);
             }
             UpdateAimTargetLock(ctx, 4.0f, 2.0f);
@@ -1962,7 +1962,7 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
             *(f32 *) (ctx + 0x8604) = 0.0f;
 
             if (lv->flags & 0x20) {
-                Actor *frog = lv->playerStates[lv->activePlayer].actor;
+                Actor *frog = lv->playerStates[lv->activePlayer].frog;
 
                 frog->pos = *(Vec *) (ctx + 0x780);
                 frog->rot[0] = *(Vec *) (ctx + 0x78C);
@@ -2472,7 +2472,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerState *player = &((LevelData *) ctx)->playerStates[ctx[0xE]];
-        g_scene->focusNode = player->actor;
+        g_scene->focusNode = player->frog;
     } else {
         g_scene->focusNode = NULL;
     }
