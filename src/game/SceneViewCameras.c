@@ -42,8 +42,8 @@
 #include "game/OrbitSceneViewCamera.h"
 #include "game/SetVec3.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/RunTypeDispatchTableLoop.h"
-#include "game/RunPerPlayerTypeDispatchLoop.h"
+#include "game/StepSceneViewFrames.h"
+#include "game/UpdateSceneViews.h"
 #include "game/AlignedQuaternion.h"
 #include "game/LerpVec3.h"
 #include "game/QuatSlerp.h"
@@ -58,6 +58,15 @@
 #include "game/UpdateSceneViewChaseTarget.h"
 #include "game/UpdateSceneViewSpringFollow.h"
 #include "game/UpdateSceneViewOrbitFollow.h"
+#include "game/Nop_800BEB88.h"
+#include "game/Nop_800BE6B8.h"
+#include "game/UpdateSceneViewPathFollow.h"
+#include "game/UpdateSceneViewCornerShot.h"
+#include "game/UpdateSceneViewShake.h"
+#include "game/Nop_80083CBC.h"
+#include "game/UpdateSceneViewBlendOrbit.h"
+#include "game/Nop_80083198.h"
+#include "game/UpdateSceneViewDuel.h"
 
 extern const f32 kSceneViewEpsilon;
 extern const f32 kSceneViewPitchEase;
@@ -129,13 +138,34 @@ extern const f32 kThreePointEight;
 extern const f32 kNegativeTenDegreesInRadians;
 
 
-extern void (*lbl_802500C0[19])(void *, f32); /* real 19-entry function-pointer dispatch table, confirmed via game/sweep_data/sweep_data_8024B138.c's own top comment (found via this exact function's disasm before this function itself was landed) - same table game/RunPerPlayerTypeDispatchLoop.c's own dispatch loop uses. Callee signature's own 2nd (float) argument is inferred from this caller always loading `0.033333335f` into f1 right before every call - not independently confirmed against any landed callee body yet. */
 
 
-extern void (*lbl_802500C0[19])(void *, f32); /* real 19-entry function-pointer dispatch table - see game/RunTypeDispatchTableLoop.c's own extern comment. */
 
 
 extern const f32 lbl_8029EE28; /* 1.0f */
+
+/* The camera modes' per-frame updates, by SceneView::status. */
+SceneViewUpdateFn g_sceneViewUpdaters[19] = {
+    Nop_800BEB88,
+    UpdateSceneViewOrbitFollow,
+    Nop_800BE6B8,
+    UpdateSceneViewSpringFollow,
+    UpdateSceneViewChaseTarget,
+    UpdateFollowSceneViewCamera,
+    UpdateSceneViewPathFollow,
+    UpdateSceneViewFacingUp,
+    UpdateSceneViewSideOrbit,
+    UpdateSceneViewLookAtTarget,
+    UpdateSceneViewSideLook,
+    UpdateSceneViewCornerShot,
+    UpdateSceneViewShake,
+    Nop_80083CBC,
+    UpdateSceneViewTransition,
+    UpdateSceneViewBlendOrbit,
+    Nop_80083198,
+    UpdateSceneViewOrbitFollow,
+    UpdateSceneViewDuel,
+};
 
 void InitActorVec6AndAngleFields(void *actor, f32 *vec6, f32 angle, f32 *vec3) {
     u8 *a = (u8 *) actor;
@@ -795,18 +825,16 @@ void SetupVec3AddPairedSingle(void *actor, void *srcVec, f32 f1, f32 f2, f32 f3)
  * @note Match: 100% (fuzzy)
  *
  * Calls `ctx`'s own `+0x2F0` "type"-byte-selected handler (from the
- * shared 19-entry lbl_802500C0 dispatch table) `a` times in a row,
+ * shared 19-entry g_sceneViewUpdaters dispatch table) `a` times in a row,
  * passing `ctx` and the shared `0.033333335f` constant each time (not
  * the incoming `c` argument, which - like `b` - is never read). Sole
  * callers game/SetupLevelStateTurn.c/game/SetupBallisticPowerTurnState.c both pass `a=0x3C`.
  */
-void RunTypeDispatchTableLoop(void *ctx, s32 a, void *b, f32 c) {
+void StepSceneViewFrames(SceneView *view, s32 frames, void *unused, f32 unused2) {
     s32 i;
 
-    for (i = 0; i < a; i++) {
-        u8 type = *((u8 *) ctx + 0x2F0);
-
-        lbl_802500C0[type]((u8 *) ctx, 0.033333335f);
+    for (i = 0; i < frames; i++) {
+        g_sceneViewUpdaters[view->status](view, 0.033333335f);
     }
 }
 
@@ -818,16 +846,16 @@ void RunTypeDispatchTableLoop(void *ctx, s32 a, void *b, f32 c) {
  * Iterates `scene`'s own 4 player-slot widget sub-records
  * (`+0x70`, stride 0x3A0 - the same layout game/InitScene.c's
  * own top comment establishes), dispatching each one's own `+0x2F0`
- * "type" byte through the shared lbl_802500C0 table (same table game/
- * RunTypeDispatchTableLoop.c uses), passing the sub-record and a shared float from
+ * "type" byte through the shared g_sceneViewUpdaters table (same table game/
+ * StepSceneViewFrames.c uses), passing the sub-record and a shared float from
  * `scene`'s own `+4` field (loaded once, reused for all 4 calls).
  */
-void RunPerPlayerTypeDispatchLoop(Scene *scene) {
+void UpdateSceneViews(Scene *scene) {
     SceneView *view = scene->views;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        lbl_802500C0[view->status](view, scene->frameDt);
+        g_sceneViewUpdaters[view->status](view, scene->frameDt);
         view++;
     }
 }
@@ -899,7 +927,7 @@ void UpdateSceneViewSideLook(SceneView *view, f32 dt) {
  * For a view following an actor: puts the look target at the actor's
  * position plus the view's target offset and re-aims the camera at it.
  */
-void UpdateSceneViewLookAtTarget(SceneView *view) {
+void UpdateSceneViewLookAtTarget(SceneView *view, f32 dt) {
     if (view->followTarget != NULL) {
         AddVec(&view->lookTarget, &view->followTarget->pos, &view->targetOffset);
         SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
@@ -1109,7 +1137,7 @@ void UpdateSceneViewSpringFollow(SceneView *view, f32 dt) {
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_800BE6B8(void) {
+void Nop_800BE6B8(SceneView *view, f32 dt) {
 }
 
 /**

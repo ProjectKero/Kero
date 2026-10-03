@@ -101,7 +101,7 @@
 #include "game/SceneViewHelpers.h"
 #include "game/AimPlayerAtTarget.h"
 #include "game/FindProjectileGroundHits.h"
-#include "game/RunTypeDispatchTableLoop.h"
+#include "game/StepSceneViewFrames.h"
 #include "game/SteerActorWithStick.h"
 #include "game/RenderPipelineState.h"
 #include "game/SaveSlotState.h"
@@ -1407,7 +1407,7 @@ extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
  * in `g_levelTable` (found through the shuffled course list at
  * `lbl_8029C15C`, when the new-game step `lbl_8029BD80` is in 0 to 3), which
  * can override the tee spot, facing, launch angle and speed. It also ends by
- * seeding the camera dispatch loop (RunTypeDispatchTableLoop) and has no
+ * seeding the camera dispatch loop (StepSceneViewFrames) and has no
  * game-state change when everyone has finished.
  *
  * NonMatching: register numbering, plus one redundant `extsb` retail does
@@ -1648,7 +1648,7 @@ s32 SetupBallisticPowerTurnState(void *ctx_, PadSlot *pad) {
                 *(f32 *) (ctx + 0x374) = *(f32 *) (ctx + 0x2E4);
                 *(s32 *) (ctx + 0x294) = 0;
                 ctx[0x85F2] = 0;
-                RunTypeDispatchTableLoop(view, 0x3C, ctx + 0x10000, targetY);
+                StepSceneViewFrames(view, 0x3C, ctx + 0x10000, targetY);
             }
             lv->phaseFrames = lv->phaseFrames + 1;
         }

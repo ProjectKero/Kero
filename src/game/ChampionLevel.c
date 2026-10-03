@@ -198,7 +198,7 @@
 #include "game/SceneViewHelpers.h"
 #include "game/SceneCamera.h"
 #include "game/FindProjectileGroundHits.h"
-#include "game/RunTypeDispatchTableLoop.h"
+#include "game/StepSceneViewFrames.h"
 #include "game/GetEndingStateByte.h"
 #include "game/FloatSplitUtil.h"
 
@@ -4584,7 +4584,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                         M2C_FIELD(arg0, f32 *, 0x374) = (f32) M2C_FIELD(arg0, f32 *, 0x2E4);
                         M2C_FIELD(arg0, s32 *, 0x294) = 0;
                         M2C_FIELD(arg0, s8 *, 0x85F2) = 0;
-                        RunTypeDispatchTableLoop(newActor, 0x3C, (u8 *) arg0 + 0x10000, M2C_FIELD(arg0, f32 *, 0x2E0));
+                        StepSceneViewFrames(newActor, 0x3C, (u8 *) arg0 + 0x10000, M2C_FIELD(arg0, f32 *, 0x2E0));
                         M2C_FIELD(arg0, u8 *, 2) = (u8) (M2C_FIELD(arg0, u8 *, 2) + 1);
                     }
                 }

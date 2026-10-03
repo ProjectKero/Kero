@@ -35,7 +35,7 @@
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/PsVec.h"
-#include "game/RunPerPlayerTypeDispatchLoop.h"
+#include "game/UpdateSceneViews.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/UpdateActorEventRecords.h"
 #include "game/Vec3NormalizeH.h"
@@ -662,7 +662,7 @@ void TickChampionSceneFrame(Scene *scene, f32 dt) {
     if (scene->poolNodeListHead != NULL) {
         TickCollisionTreeSiblings(scene, scene->poolNodeListHead);
     }
-    RunPerPlayerTypeDispatchLoop(scene);
+    UpdateSceneViews(scene);
     UpdateSceneLightFades(scene->lights, scene->frameDt);
 }
 

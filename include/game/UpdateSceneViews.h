@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 
-void RunPerPlayerTypeDispatchLoop(Scene *scene);
+void UpdateSceneViews(Scene *scene);
 
 #endif

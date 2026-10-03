@@ -1414,12 +1414,13 @@ game/PadTriggerPopup.c:
 	.data       start:0x802500B0 end:0x802500C0
 	.sdata2     start:0x8029EDE0 end:0x8029EE00
 
-game/sweep_data/sweep_data_802500C0.c:
-	.data       start:0x802500C0 end:0x80250238
-
 game/SceneViewCameras.c:
 	.text       start:0x800BCB44 end:0x800BEB88
+	.data       start:0x802500C0 end:0x80250130
 	.sdata2     start:0x8029EE60 end:0x8029EE70
+
+game/sweep_data/sweep_data_80250130.c:
+	.data       start:0x80250130 end:0x80250238
 
 game/Nop_800BEB88.c:
 	.text       start:0x800BEB88 end:0x800BEB8C

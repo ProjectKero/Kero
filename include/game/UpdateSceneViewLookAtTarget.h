@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 
-void UpdateSceneViewLookAtTarget(SceneView *view);
+void UpdateSceneViewLookAtTarget(SceneView *view, f32 dt);
 
 #endif

@@ -175,6 +175,11 @@ typedef struct SceneView {
     u8 pad398[0x3A0 - 0x398];
 } SceneView;
 
+/* A camera mode's per-frame update (by SceneView::status). */
+typedef void (*SceneViewUpdateFn)(SceneView *view, f32 dt);
+
+extern SceneViewUpdateFn g_sceneViewUpdaters[19];
+
 /* g_scene->shapeTable: a counted array (AllocCountedWordArray,
  * filled by AppendTableEntry8) of the shape records an actor's `param2`
  * or a Actor's `shapeIndex` selects. */

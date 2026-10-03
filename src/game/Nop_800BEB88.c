@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
 /**
  * @note Address: 0x800BEB88
@@ -7,5 +8,5 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_800BEB88(void) {
+void Nop_800BEB88(SceneView *view, f32 dt) {
 }

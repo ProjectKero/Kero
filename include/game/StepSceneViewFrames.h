@@ -2,7 +2,8 @@
 #define GAME_RUNTYPEDISPATCHTABLELOOP
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-void RunTypeDispatchTableLoop(void *ctx, s32 a, void *b, f32 c);
+void StepSceneViewFrames(SceneView *view, s32 frames, void *unused, f32 unused2);
 
 #endif

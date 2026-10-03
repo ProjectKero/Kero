@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/CornerShot.h"
+#include "game/Scene.h"
 
 /**
  * @note Address: 0x80083178
@@ -32,13 +33,14 @@ void SetSharedFloatField0x4(f32 value) {
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_80083198(void) {
+void Nop_80083198(SceneView *view, f32 dt) {
 }
 
 #include <dolphin/mtx.h>
 #include "game/fn_8008319C.h"
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
+#include "game/Scene.h"
 
 /**
  * @note Address: 0x8008319C
