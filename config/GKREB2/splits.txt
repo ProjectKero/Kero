@@ -3564,18 +3564,9 @@ game/ResetFontAtlas.c:
 game/GetVecTrackLastFrame.c:
 	.text       start:0x80137E2C end:0x80138024
 
-game/fn_80138024.c:
-	.text       start:0x80138024 end:0x80138B30
-
-game/ComputeQuatSplineTangents.c:
-	.text       start:0x80138B30 end:0x80138F60
-
-game/EvaluateQuatTrack.c:
-	.text       start:0x80138F60 end:0x8013935C
-
-game/CurveChannel.c:
-	.text       start:0x8013935C end:0x80139C24
-	.sdata2     start:0x8029FE88 end:0x8029FE98
+game/CurveTracks.c:
+	.text       start:0x80138024 end:0x80139C24
+	.sdata2     start:0x8029FE60 end:0x8029FE98
 
 game/JitteredWaves.c:
 	.text       start:0x80139C24 end:0x8013A4D4
