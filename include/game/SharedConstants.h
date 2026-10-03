@@ -34,7 +34,6 @@ extern f32 g_launcherGrabRadius; /* the launcher gadget's grab radius: 2.0f, sca
 
 
 
-extern const f32 lbl_8029E878;
 
 
 

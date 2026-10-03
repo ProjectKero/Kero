@@ -709,8 +709,7 @@ config.libs = [
             Object(Matching, "game/IndexedElementArray.c"),
             Object(Matching, "game/GameInit.c"),
             Object(NonMatching, "game/Message.c"),  # its .sdata2 constants belong to a pool this split doesn't own
-            Object(Matching, "game/InitTextStringData.c"),
-            Object(NonMatching, "game/InitTextRenderState.c"),  # its .sdata2 pool is shared with the subtitle strings in sweep_data
+            Object(Matching, "game/TextWindow.c"),
             Object(NonMatching, "game/ActorEventVM.c"),
             Object(Matching, "game/sweep_data/sweep_data_8016B698.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016C378.c", extra_cflags=["-sdata 0", "-sdata2 0"]),

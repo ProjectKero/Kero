@@ -76,7 +76,7 @@ extern GlyphTableEntry g_fontGlyphTable1[0xC0];
  * sub-ranges - confirmed by 2 independent real readers of 2 different
  * decompressed buffers: game/Message.c's FlushTextRingSegment1/2 (which
  * read unk4/unk8 and unk8/unkC as a 2-slot ring) and game/
- * InitTextStringData.c's real initializer (which reads unk4/unk8 and
+ * game/TextWindow.c's real initializer (which reads unk4/unk8 and
  * unk8/unkC to carve the g_fontAtlas0/g_fontAtlas1 glyph pixel data out of
  * the same kind of buffer). Named RingBuffer for the first confirmed use;
  * the underlying format is really just this directory-of-offsets shape,
@@ -132,7 +132,7 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt);
 void DrawTextLineById(s32 x, s32 y, void *textId, s32 colorInt);
 
 /* Real per-glyph-quad GX emission shared by DrawTextLine/DrawTextLineById
- * AND game/InitTextRenderState.c's own InitTextRenderState -
+ * AND game/TextWindow.c's own InitTextRenderState -
  * CONFIRMED cross-TU (not just an internal Message.c helper) via that
  * file's own real disasm, a genuine `static`-should-have-been-global bug
  * fixed alongside it. */

@@ -38,7 +38,7 @@ typedef struct TextWindowState {
 /* The subtitle scripts CreateTextWindow plays: per script set, one script
  * per subtitled language (Spanish, French, German, Italian: language ids
  * 2-5), plus a default set. The scripts themselves are in
- * game/InitTextStringData.c. */
+ * game/TextWindow.c. */
 typedef struct SubtitleScriptSet {
     void *langScripts[4];
     u8 unk10[4];

@@ -21,7 +21,7 @@ extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeStat
  * Emits one GX_QUADS textured, colored quad per glyph, starting at
  * (fx, fy) and advancing fx by each glyph's `advance`. Called from
  * DrawTextLine/DrawTextLineById below (which bind the texture and set up
- * the TEV state first) and from game/InitTextRenderState.c. `fc` is
+ * the TEV state first) and from game/TextWindow.c. `fc` is
  * unused. See game/PadTriggerPopup.c's DrawGlyphQuadsForAtlas for the
  * sibling that does its own GX setup.
  */
