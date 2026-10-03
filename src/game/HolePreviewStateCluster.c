@@ -14,7 +14,6 @@
 #include "game/InitTextRenderState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "m2c_macros.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"

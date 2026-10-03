@@ -20,7 +20,6 @@
 #include "game/PsVec.h"
 #include "game/LanguagePreviewStrings.h"
 #include "game/GetLanguage.h"
-#include "m2c_macros.h"
 #include "game/GameState.h"
 #include "game/FrontEndPhase.h"
 #include "game/SetScreenFadeOverlayEasingType.h"

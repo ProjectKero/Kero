@@ -128,7 +128,6 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpSetTaskSizeSpread.h"
 #include "game/OpSetTaskColorSpread.h"
 #include "game/OpSetIndexedTaskRadius.h"
-#include "m2c_macros.h"
 #include "game/OpForwardFloatToIntCast.h"
 #include "game/SetSlotScaleFromIndex.h"
 #include "game/InitActorVec6AndAngleFields.h"

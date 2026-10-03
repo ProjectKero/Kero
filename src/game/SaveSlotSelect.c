@@ -30,7 +30,6 @@
 #include <string.h>
 #include "game/SaveSlotState.h"
 #include "game/InitSoundEngineState.h"
-#include "m2c_macros.h"
 #include <stdio.h>
 #include "game/SaveSlotSelectState.h"
 #include "game/TevStageSetters.h"

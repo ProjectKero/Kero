@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include <game/GameState.h>
-#include "m2c_macros.h"
 #include "game/RequestPicwickTransition.h"
 
 /**

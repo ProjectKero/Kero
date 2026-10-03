@@ -19,7 +19,6 @@
  * stays un-graduated. */
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "m2c_macros.h"
 
 BOOL fn_80039CD0(Actor *node, void *item) {
 

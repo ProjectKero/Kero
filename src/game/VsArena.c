@@ -19,7 +19,6 @@
 #include "game/TickChampionSceneFrame.h"
 #include "game/OverlayFade.h"
 #include "game/MTRandomFloat.h"
-#include "m2c_macros.h"
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/GetNextPadSlot.h"
 #include "game/GetPrevPadSlot.h"

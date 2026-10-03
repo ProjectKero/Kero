@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/RebaseDrawItemTextures.h"
 #include <string.h>
-#include "m2c_macros.h"
 #include "game/ResolveCourseHandle.h"
 #include "game/Scene.h"
 #include "game/ResolvedCourseHandle.h"

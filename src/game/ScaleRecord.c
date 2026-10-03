@@ -8,7 +8,6 @@
 #include "game/ScaleRecord.h"
 #include "game/fn_800A20D8.h"
 #include "game/GetScaleRecordType.h"
-#include "m2c_macros.h"
 #include "game/GetLanguage.h"
 #include "game/SetScaleRecordType.h"
 #include "game/sweep_data/sweep_data_801733B0.h"

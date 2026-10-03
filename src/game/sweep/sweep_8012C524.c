@@ -3,7 +3,6 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 #include "game/fn_8012C524.h"
 
 void fn_8012C524(s32 *poolFirstField, s32 wordArrayPtr) {

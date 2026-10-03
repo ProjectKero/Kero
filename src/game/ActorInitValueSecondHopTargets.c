@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 #include "game/ForwardToSndFXKeyOff.h"
 #include "game/SoundListener.h"
 #include "game/fn_800CBD58.h"

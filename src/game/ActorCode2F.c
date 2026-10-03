@@ -15,7 +15,6 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "m2c_macros.h"
 #include "game/AlignedMtx44.h"
 #include "game/TickActorCode2E.h"
 #include "game/SpawnSfxEmitterActor.h"

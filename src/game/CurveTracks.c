@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
-#include "m2c_macros.h"
 #include "doom/z_zone.h"
 #include "game/QuatSplineKey.h"
 #include "game/QuatMath.h"

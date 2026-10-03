@@ -10,7 +10,6 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/SceneCamera.h"
-#include "m2c_macros.h"
 #include "game/SinCosPoly.h"
 #include "game/SinPoly.h"
 #include "game/RenderPipelineState.h"

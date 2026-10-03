@@ -4,7 +4,6 @@
 #include "game/fn_80011418.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
-#include "m2c_macros.h"
 #include "game/GameState.h"
 #include "game/RewindSnapshotRing.h"
 #include "game/AllocSnapshotRingSlot.h"

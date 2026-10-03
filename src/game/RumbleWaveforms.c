@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 #include "game/ComputeVibrationWaveformEntry3.h"
 #include "game/VibrationWaveformFlags.h"
 #include "game/SinPoly.h"

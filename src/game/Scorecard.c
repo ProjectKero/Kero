@@ -21,7 +21,6 @@
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/TickScorecardState.h"
 #include "game/WorldHubCourse.h"
-#include "m2c_macros.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/ResetScene.h"

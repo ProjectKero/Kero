@@ -58,7 +58,6 @@
  * likely settle the exact registration convention (and the `r4`
  * 1-vs-2 meaning) for this whole cluster. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 #include "game/fn_800603FC.h"
 #include <dolphin/mtx.h>
 #include "game/ActorStateContext.h"

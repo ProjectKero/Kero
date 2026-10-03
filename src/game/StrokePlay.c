@@ -94,7 +94,6 @@
 #include "game/TryClaimFlaggedSlot.h"
 #include "game/AutoAdvanceStrokePlayThrowResult.h"
 #include <string.h>
-#include "m2c_macros.h"
 #include "game/SettleYOnGround.h"
 #include "game/StartThrowResultScreen.h"
 #include "game/AimTurnHelpers.h"
