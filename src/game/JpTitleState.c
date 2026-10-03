@@ -32,7 +32,7 @@
 #include "game/SoundModeByte.h"
 #include "game/StereoMonoModeThunk.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
-#include "game/sweep/fn_800BA768.h"
+#include "game/WidgetRecord.h"
 #include "main.h"
 #include "game/InitJpTitleState.h"
 #include "game/UpdateJpTitleState.h"
@@ -474,7 +474,7 @@ s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
         }
         if (index != old) {
             ctx->menuIndex = index;
-            fn_800BA768(ctx->widget);
+            ClearWidgetRecordText(ctx->widget);
             SetWidgetRecordText(ctx->widget, g_jpTitleMenuTexts[index]);
             sound = 0x177;
         }

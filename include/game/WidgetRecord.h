@@ -80,6 +80,8 @@ typedef struct WidgetRecordManager {
 } WidgetRecordManager;
 
 void SetWidgetRecordText(WidgetRecord *record, char *text);
+void SetWidgetRecordFormattedText(WidgetRecord *record, char *text, WidgetFormatArg *args);
+void ClearWidgetRecordText(WidgetRecord *record);
 
 /* Draws a record's glyphs; DrawActiveWidgetRecords picks one of
  * g_widgetGlyphDrawFns by flags bits 3-4. */

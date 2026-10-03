@@ -85,7 +85,7 @@
 #include "game/OpClearBottleCapUnlocked.h"
 #include "game/OpConfigurePadRepeatOrClear.h"
 #include "game/OpCopySceneLookupFieldsToExtraData.h"
-#include "game/OpCopyArgsAndInvokeHandler.h"
+#include "game/OpShowFormattedEventMessage.h"
 #include "game/OpDispatchActorExtraDataField0x1C.h"
 #include "game/OpSetActorExtraDataFloatField0x68.h"
 #include "game/OpSetActorExtraDataFloatField0x78.h"
@@ -669,7 +669,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpDecrementActorCounterByte0x1D_4, /* 0x17D */
     OpIncrementActorCounterByte0x1D_3, /* 0x17E */
     OpDecrementActorCounterByte0x1D_3, /* 0x17F */
-    OpCopyArgsAndInvokeHandler, /* 0x180 */
+    OpShowFormattedEventMessage, /* 0x180 */
     OpConfigurePadRepeatOrClear, /* 0x181 */
     OpBuildCenteredResolvedArrayDisplayObject, /* 0x182 */
     OpIncrementActorCounterByte0x32, /* 0x183 */

@@ -70,7 +70,7 @@
 #include "game/OpEmpty261.h"
 #include "game/OpEmpty260.h"
 #include "game/MTRandom.h"
-#include "game/sweep_800BA7E8.h"
+#include "game/WidgetRecord.h"
 #include "game/OpSetBitFlagInRecordArray1.h"
 #include "game/SetResultToSmallRandom.h"
 
@@ -626,7 +626,7 @@ void SetResultToSmallRandom(ActorEventRecord *dest, void *stack) {
  * retail's own compile, presumably because both were originally in the
  * same translation unit and hence get to skip the +4 that every
  * cross-TU caller of ResolveRelOffsetEntry itself applies), and
- * calls fn_800BA7E8(*slot, resolved, 0) - `*slot` (the same owner+0x4D8
+ * calls SetWidgetRecordFormattedText(*slot, resolved, NULL) - `*slot` (the same owner+0x4D8
  * object AllocWidgetRecord registered), NOT the resolved offset pointer, is
  * the real arg0; `resolved` is arg1 (cast u32); arg2 is a literal 0.
  * Reached only through g_actorEventOpcodeTable, entry 0 (no direct
@@ -647,7 +647,7 @@ void OpInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *s
         record->flags1 |= 0x10;
         record->flags2 |= 0xC0;
         widget->flags |= 0x8000;
-        fn_800BA7E8(widget, (u32) resolved, 0);
+        SetWidgetRecordFormattedText(widget, resolved, NULL);
     }
 }
 
@@ -812,7 +812,7 @@ void OpInitOwnerHandleClearFlagAndForwardResolvedOffset(ActorEventRecord *dest) 
         dest->flags1 |= 0x10;
         dest->flags2 |= 0xC0;
         widget->flags &= ~0x8000;
-        fn_800BA7E8(widget, (u32) resolved, 0);
+        SetWidgetRecordFormattedText(widget, resolved, NULL);
     }
 
     dest->argSlotIndex -= 1;

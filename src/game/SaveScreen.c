@@ -56,7 +56,7 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/Movie.h"
 #include "game/TypewriterText.h"
-#include "game/sweep/fn_800BA768.h"
+#include "game/WidgetRecord.h"
 
 #include "game/DrawSaveScreenTextCrawl.h"
 #include "game/MathConstants.h"
@@ -2272,7 +2272,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * own first-tick flag - see WaitAndFadeSaveScreenTransition.c/UpdateSaveScreenActorState.c's own use of
  * both), updates the shared hint/message widget at `state->widget`
  * whenever `state->messageKind` (current message kind) differs from
- * `state->prevMessageKind` (the last-applied one) via fn_800BA768 +
+ * `state->prevMessageKind` (the last-applied one) via ClearWidgetRecordText +
  * SetWidgetRecordText(widget, lbl_80169B4C[GetLanguage()]
  * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
  * when messageKind is 0 - runs the message box per-frame tick
@@ -2337,7 +2337,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         }
 
         if (state->messageKind != state->prevMessageKind) {
-            fn_800BA768(state->widget);
+            ClearWidgetRecordText(state->widget);
             if (state->messageKind > 0) {
                 SetWidgetRecordText(state->widget, lbl_80169B4C[GetLanguage()][state->messageKind - 1]);
                 state->widget->flags &= ~4;

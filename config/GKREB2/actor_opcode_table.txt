@@ -140,7 +140,7 @@
 125 OpDecrementActorCounterByte0x1D_4
 126 OpIncrementActorCounterByte0x1D_3
 127 OpDecrementActorCounterByte0x1D_3
-128 OpCopyArgsAndInvokeHandler
+128 OpShowFormattedEventMessage
 129 OpConfigurePadRepeatOrClear
 130 OpBuildCenteredResolvedArrayDisplayObject
 131 OpIncrementActorCounterByte0x32

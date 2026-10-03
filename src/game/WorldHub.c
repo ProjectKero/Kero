@@ -66,7 +66,7 @@
 #include "game/LanguageStringTables.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
-#include "game/sweep/fn_800BA768.h"
+#include "game/WidgetRecord.h"
 #include "game/SetWidgetRecordCellSize.h"
 #include "game/QuatSlerp.h"
 #include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
@@ -1551,7 +1551,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
         }
     }
     if (state->currentWorldIndex != state->targetWorldIndex) {
-        fn_800BA768(state->cursorWidget);
+        ClearWidgetRecordText(state->cursorWidget);
         sound = 0x177;
     }
     if (sound >= 0) {

@@ -62,7 +62,7 @@
 #include "game/SaveSlotState.h"
 #include "m2c_macros.h"
 #include "game/LanguageStringTables.h"
-#include "game/sweep/fn_800BA768.h"
+#include "game/WidgetRecord.h"
 #include "game/SetWidgetRecordCellSize.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/FadeColors.h"
@@ -339,7 +339,7 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * already reads to pick which of the 2 highlight-pulse quad pairs
  * (lbl_8016D8E0[0]/[3] vs [1]/[2]) to draw, i.e. an UP/DOWN tab toggle for
  * a second on-screen panel. Either the tab toggle OR a just-started move
- * plays UI sound 0x177 (fn_800BA768(state->widget) also runs on a
+ * plays UI sound 0x177 (ClearWidgetRecordText(state->widget) also runs on a
  * just-started move, real purpose unconfirmed).
  *
  * NonMatching, not yet byte-diffed against retail.
@@ -507,7 +507,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 
         if (state->selectedIndex != state->targetIndex) {
             soundId = 0x177;
-            fn_800BA768(state->widget);
+            ClearWidgetRecordText(state->widget);
         }
 
         if (soundId != -1) {

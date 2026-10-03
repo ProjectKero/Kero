@@ -99,7 +99,7 @@ Actor *g_actorTable[640]; /* was u8 g_actorTable[0xA00] - real element type is s
 ResolvedCourseHandle g_resolvedCourseHandle; /* was u8 lbl_80262718[0x3C0] - see include/game/ResolvedCourseHandle.h */
 FontAtlasContext g_fontAtlas0; /* was lbl_802626E8[0x30] */
 FontAtlasContext g_fontAtlas1; /* was lbl_802626B8[0x30] - real type include/game/Message.h, see game/Message.c's own comment */
-s32 lbl_80262678[16];
+WidgetFormatArg g_eventMessageArgs[16];
 LevelTransitionParams g_levelTransitionParams; /* was u8 g_levelTransitionParams[0xAC] - see include/game/LevelTransitionParams.h */
 WorldHubCourse g_generatedCourse;
 ScreenFadeOverlay g_screenFadeOverlay;

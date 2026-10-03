@@ -314,74 +314,41 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
     GXEnd();
 }
 
-/* Auto-integrated by tools/m2c_sweep.py: every function below is a
- * byte-exact match confirmed by objdiff against the retail DOL. Names,
- * types, and locals are m2c's raw guesses, not verified - treat every
- * "fn_"/"lbl_" here as an unconfirmed placeholder. */
-
-/* INVESTIGATED, not graduated (2026-09 sweep-depth pass): 11 bl callers
- * (0x80045828/0x80082954/0x8008495c/0x8009b664/0x8009b95c/0x8009bcd4/
- * 0x8009bf98/0x8009c1d8/0x8009c42c/0x8009d4f0/0x8009f438), all still
- * undecompiled, no independently-landed context to borrow. Likely a
- * SIBLING of game/DrawableQuadSetters.c's own cluster (see that file's
- * comment for the full writeup, now graduated - a callback-driven
- * drawable quad object whose draw callback binds a texture via
- * game/MessageTextureCache.c's real BindTextTexture and draws it with
- * DrawQuad): this function zeroes a pixel-sized buffer at +0x24 (memset,
- * size = +0x10 * +0x11 * 4 - i.e. "cell width" * "cell height" * 4
- * bytes/pixel, the same +0x10/+0x11 fields DrawableQuadSetters.c's own
- * SetWidgetRecordCellSize uses to compute an aligned row stride) and touches the
- * SAME +0x20 flags halfword that cluster's CreateResultsWidget caller also sets
- * a bit in (clears bit 0x200 here vs sets bit 0x400 there - different
- * bits, same field, consistent with 2 different init/reset paths for the
- * same struct type rather than 2 different structs). +0x24 is confirmed
- * to be a POINTER (memset's own target, not inline storage) to a
- * separately-allocated CPU-side pixel buffer sized in whole 4-byte
- * (RGBA8-shaped) pixels - consistent with a small dynamically-rendered
- * texture (e.g. a glyph/text cache tile) rather than a generic geometry
- * buffer, reinforcing DrawableQuadSetters.c's "message/text-cache
- * texture" reading over an earlier, weaker "render-target" guess.
- * Checked against game/GetTextureCacheSlot.h's own message-tex-cache
- * slot layout (base+index*0x24+0x14, a tight 0x24-byte stride) - NOT the
- * same struct, since this function's own field 0x82 access requires a
- * struct considerably larger than 0x24 bytes; a distinct, larger
- * "drawable tile" struct that happens to serve a similar purpose.
- * Not confirmed as literally the same struct/caller chain as
- * DrawableQuadSetters.c's cluster though - fn_800BA768's own 11 callers
- * are a disjoint set from CreateResultsWidget, and none are decompiled yet. */
-void fn_800BA768(void *arg0) {
-    memset((void *) M2C_FIELD(arg0, s32 *, 0x24), 0, M2C_FIELD(arg0, u8 *, 0x10) * M2C_FIELD(arg0, u8 *, 0x11) * 4);
-
-    M2C_FIELD(arg0, u8 *, 0x12) = (u8) M2C_FIELD(arg0, u8 *, 0x14);
-
-    M2C_FIELD(arg0, s16 *, 0x82) = (s16) (M2C_FIELD(arg0, u8 *, 0x14) * M2C_FIELD(arg0, s16 *, 0x18));
-
-    M2C_FIELD(arg0, s8 *, 0x13) = 0;
-
-    M2C_FIELD(arg0, u16 *, 0x20) = (u16) (M2C_FIELD(arg0, u16 *, 0x20) & 0xFFFFFDFF);
-
-    M2C_FIELD(arg0, s32 *, 0x34) = 0;
-
-    M2C_FIELD(arg0, s32 *, 0x30) = 0;
-
-    M2C_FIELD(arg0, s16 *, 0x2E) = 0;
-
-    M2C_FIELD(arg0, s16 *, 0x2C) = 0;
-
+/**
+ * @note Address: 0x800BA768
+ * @note Size: 0x80
+ * @note Match: 100% (fuzzy)
+ *
+ * Empties `record`'s text: clears the glyph grid, puts the cursor at the
+ * start of the first line and drops the current and queued text.
+ */
+void ClearWidgetRecordText(WidgetRecord *record) {
+    memset(record->glyphs, 0, record->cols * record->rows * 4);
+    record->col = record->indentCol;
+    record->lineWidth = record->indentCol * record->measureCellWidth;
+    record->row = 0;
+    record->flags &= ~0x200;
+    record->savedText = NULL;
+    record->text = NULL;
+    record->savedTextPos = 0;
+    record->textPos = 0;
 }
 
-/* Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
- * objdiff against the retail DOL. Real name/struct layout unconfirmed -
- * treat "fn_"/arg0 as placeholders, not verified beyond the offsets this
- * function itself touches. */
-void fn_800BA7E8(void *arg0, u32 arg1, s32 arg2) {
-    *(s32 *) ((u8 *) arg0 + 0x28) = arg2;
-    if (*(u32 *) ((u8 *) arg0 + 0x30) != 0) {
-        *(u32 *) ((u8 *) arg0 + 0x34) = arg1;
-        *(s16 *) ((u8 *) arg0 + 0x2E) = 0;
+/**
+ * @note Address: 0x800BA7E8
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * SetWidgetRecordText with the arguments for the text's format codes.
+ */
+void SetWidgetRecordFormattedText(WidgetRecord *record, char *text, WidgetFormatArg *args) {
+    record->formatArgs = args;
+    if (record->text != NULL) {
+        record->savedText = text;
+        record->savedTextPos = 0;
     } else {
-        *(u32 *) ((u8 *) arg0 + 0x30) = arg1;
-        *(s16 *) ((u8 *) arg0 + 0x2C) = 0;
+        record->text = text;
+        record->textPos = 0;
     }
 }
 
@@ -700,8 +667,8 @@ void NewWidgetTextLine(WidgetRecord *record) {
  *
  * SetWidgetRecordCellSize's own +0x10/+0x11 ("cell width/height" multiplier bytes)
  * and the aligned stride it computes into +4/+6 are shared with game/
- * sweep/sweep_800BA768.c's fn_800BA768 (same 2 offsets, same roles) -
- * see that file's own comment; fn_800BA768's callers are a disjoint set
+ * sweep/sweep_800BA768.c's ClearWidgetRecordText (same 2 offsets, same roles) -
+ * see that file's own comment; ClearWidgetRecordText's callers are a disjoint set
  * from CreateResultsWidget's, so it's not confirmed to be literally the same
  * struct, just very likely a sibling/cousin type using the same layout
  * convention.
