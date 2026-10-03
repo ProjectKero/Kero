@@ -167,19 +167,19 @@ SceneViewUpdateFn g_sceneViewUpdaters[19] = {
     UpdateSceneViewDuel,
 };
 
-void InitActorVec6AndAngleFields(void *actor, f32 *vec6, f32 angle, f32 *vec3) {
-    u8 *a = (u8 *) actor;
+void InitActorVec6AndAngleFields(SceneView *view, Vec *eye, f32 angle, Vec *target) {
+    u8 *a = (u8 *) view;
     f32 *yAxis = &g_unitAxes->x;
     f32 stack[12];
 
-    *(Word2 *) (a + 0x350) = *(Word2 *) vec6;
+    *(Word2 *) (a + 0x350) = *(Word2 *) eye;
     yAxis += 3;
-    *(s32 *) (a + 0x358) = *(s32 *) ((u8 *) vec6 + 8);
+    *(s32 *) (a + 0x358) = *(s32 *) &eye->z;
 
     *(Word2 *) (a + 0x35C) = *(Word2 *) a;
     *(s32 *) (a + 0x364) = *(s32 *) (a + 8);
 
-    SetDirectionBasisLookAt((DirectionBasis *) stack, (Vec *) vec6, (Vec *) vec3, (Vec *) yAxis);
+    SetDirectionBasisLookAt((DirectionBasis *) stack, eye, target, (Vec *) yAxis);
     Mtx33ToQuat((Quaternion *) (a + 0x380), *(Mtx33 *) stack);
     Mtx33ToQuat((Quaternion *) (a + 0x370), *(Mtx33 *) (a + 0xC));
 

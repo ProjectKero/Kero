@@ -3017,20 +3017,16 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
  */
 void OpInitActorVec6AndAngleFields(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
-    f32 vec[6];
-    Scene *mgr;
-    void *actor;
+    Vec target;
+    Vec eye;
 
-    vec[0] = listF[-6];
-    vec[1] = listF[-5];
-    vec[2] = listF[-4];
-    vec[3] = listF[-3];
-    vec[4] = listF[-2];
-    vec[5] = listF[-1];
-
-    mgr = g_scene;
-    actor = mgr->activeView;
-    InitActorVec6AndAngleFields(actor, vec, listF[-7], &vec[3]);
+    eye.x = listF[-6];
+    eye.y = listF[-5];
+    eye.z = listF[-4];
+    target.x = listF[-3];
+    target.y = listF[-2];
+    target.z = listF[-1];
+    InitActorVec6AndAngleFields(g_scene->activeView, &eye, listF[-7], &target);
 }
 
 /**
