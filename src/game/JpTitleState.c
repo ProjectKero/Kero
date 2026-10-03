@@ -53,12 +53,68 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/game.h"
 #include "game/FlushMessageTextureCacheEntry.h"
+#include "game/sweep_data/sweep_data_80143640.h"
 
 
 typedef s32 (*JpTitlePhaseFunc)(void *ctx, PadSlot *pad, f32 dt);
 
+/* The title screen's phases, by its state byte. */
+JpTitlePhaseFunc g_jpTitlePhaseHandlers[6] = {
+    UpdateJpTitleMenuPhase,
+    UpdateJpTitleFadeToHubPhase,
+    UpdateJpTitleMoviePhase,
+    UpdateJpTitleMoviePhase,
+    UpdateJpTitleFadeToVsSetupPhase,
+    UpdateJpTitleOptionsPhase,
+};
 
-extern JpTitlePhaseFunc g_jpTitlePhaseHandlers[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
+/* The three menu lines' text. */
+char *g_jpTitleMenuTexts[3] = {
+    lbl_8014A8D0,
+    lbl_8014A908,
+    lbl_8014A944,
+};
+
+/* The title menu's quads, and the options screen's. */
+TexturedRect g_jpTitleMenuRects[0xb] = {
+    { 0, 0, 128, 64, 11008, 512, 15104, 4608 },
+    { 168, 73, 472, 129, 0, 0, 9728, 3584 },
+    { 192, 161, 448, 209, 0, 3584, 8192, 6656 },
+    { 240, 216, 400, 256, 0, 9728, 5120, 12288 },
+    { 238, 265, 406, 313, 5120, 9728, 10496, 12800 },
+    { 192, 161, 448, 209, 0, 6656, 8192, 9728 },
+    { 240, 216, 400, 256, 0, 12288, 5120, 14848 },
+    { 238, 265, 406, 313, 5120, 12800, 10496, 15872 },
+    { 96, 336, 128, 416, 8192, 3584, 9216, 8704 },
+    { 128, 336, 144, 416, 9216, 3584, 9728, 8704 },
+    { 512, 336, 544, 416, 9728, 3584, 10752, 8704 },
+};
+
+TexturedRect g_jpTitleOptionsRects[0x17] = {
+    { 0, 0, 112, 56, 8192, 9898, 15360, 12288 },
+    { 208, 65, 432, 129, 0, 0, 14336, 2730 },
+    { 84, 166, 204, 206, 0, 6144, 7680, 7850 },
+    { 103, 208, 183, 248, 8192, 7850, 13312, 9557 },
+    { 84, 250, 204, 290, 7680, 6144, 15360, 7850 },
+    { 288, 166, 408, 206, 0, 2730, 7680, 4437 },
+    { 288, 166, 408, 206, 7680, 2730, 15360, 4437 },
+    { 438, 166, 558, 206, 0, 4437, 7680, 6144 },
+    { 438, 166, 558, 206, 7680, 4437, 15360, 6144 },
+    { 315, 208, 379, 248, 0, 9557, 4096, 11264 },
+    { 315, 208, 379, 248, 0, 7850, 4096, 9557 },
+    { 467, 208, 531, 248, 4096, 9557, 8192, 11264 },
+    { 467, 208, 531, 248, 4096, 7850, 8192, 9557 },
+    { 315, 250, 379, 290, 0, 9557, 4096, 11264 },
+    { 315, 250, 379, 290, 0, 7850, 4096, 9557 },
+    { 467, 250, 531, 290, 4096, 9557, 8192, 11264 },
+    { 467, 250, 531, 290, 4096, 7850, 8192, 9557 },
+    { 96, 313, 128, 393, 8192, 12629, 10240, 16042 },
+    { 128, 313, 144, 393, 10240, 12629, 11264, 16042 },
+    { 512, 313, 544, 393, 11264, 12629, 13312, 16042 },
+    { 40, 160, 88, 216, 13312, 12629, 16384, 15018 },
+    { 0, 0, 128, 40, 0, 12970, 8192, 14677 },
+    { 255, 398, 383, 438, 0, 11264, 8192, 12970 },
+};
 
 /**
  * @note Address: 0x80081D94
