@@ -25,7 +25,7 @@ extern u8 lbl_8029BD30[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 83.83% (fuzzy)
+ * @note Match: 85.20% (fuzzy)
  *
  * Per-frame state machine for the actor kind game/InitActorCode29.c's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/
@@ -138,13 +138,17 @@ void TickActorCode26(void *a, Actor *self) {
                 *(f32 *) (extra + 0x20) = 0.0f;
             }
         } else if (*(f32 *) (extra + 0x20) > 8.0f) {
-            if (*(u32 *) extra & 0x80000000U) {
+            u8 *ownerExtra = (u8 *) owner->extraData;
+
+            /* Retail stores the masked flags back, clearing every bit but
+             * 0x80000000. */
+            if (*(u32 *) ownerExtra &= 0x80000000U) {
                 u32 r = MTRandomSmall() % 3;
 
-                extra[0xc0] = lbl_8029BD30[r];
+                *(s32 *) (ownerExtra + 0xc0) = lbl_8029BD30[r];
                 extra[0x24] = 5;
             } else {
-                *(u32 *) extra |= 0x40000000;
+                *(u32 *) ownerExtra |= 0x40000000;
             }
         }
         break;
