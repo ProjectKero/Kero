@@ -376,7 +376,7 @@ s32 GetActorExtraDataShortField0x20(Actor *actor) {
  * found any) and keeps its position as its home.
  *
  * NonMatching: byte-identical code; the only difference is the relocation
- * of the int-to-float bias constant (retail's shared lbl_8029D580 vs this
+ * of the int-to-float bias constant (retail's shared @374 vs this
  * compile's own local copy).
  */
 void InitActorCode03(Actor *actor, s32 kind, s32 c) {

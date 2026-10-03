@@ -74,7 +74,7 @@ void DrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32
  *
  * NonMatching by 1 real relocation: the s32->f32 casts on x/y/size all
  * share MWCC's standard int-to-double bias constant, which retail
- * references as a named .sdata2 symbol (`lbl_8029F3E8`) but this compile
+ * references as a named .sdata2 symbol (`@209`) but this compile
  * instead pools as its own local anonymous literal (`@75`) - same bit
  * pattern, different symbol/address, so the raw bytes at that one `lfd`
  * differ even though every instruction and every other operand is

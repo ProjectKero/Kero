@@ -13,7 +13,7 @@ typedef struct ActorCode3AExtraData {
     u8 pad00[0x1C];
     Actor *held;            /* 0x1C: the actor it holds */
     f32 timer;              /* 0x20: seconds in the current state */
-    f32 age;                /* 0x24: seconds since it was built, flags the actor 0x100 after lbl_8029E854 */
+    f32 age;                /* 0x24: seconds since it was built, flags the actor 0x100 after 3.0f */
     u8 state;               /* 0x28: 0 moving to the next waypoint, 1 holding, 2 carrying, 3 to 6 releasing, 7 picking the next waypoint */
     s8 cur;                 /* 0x29: the waypoint it is leaving */
     s8 next;                /* 0x2A: the waypoint it moves to */

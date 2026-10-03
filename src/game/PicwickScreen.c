@@ -675,7 +675,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  *
  * Separately, a genuinely unexplained real reference (29x `4503601774854144.0`,
  * an f64 in .sdata2 holding the classic signed-int-to-double magic-bias
- * constant 0x4330000080000000, plus 7x a sibling `lbl_8029DBC0` holding
+ * constant 0x4330000080000000, plus 7x a sibling `@677` holding
  * the unsigned variant 0x4330000000000000) appears throughout every mode
  * including OPTIONS - this file's own (f32)(M2C_FIELD(...u16...)) casts
  * DO already compile to the identical bias-trick instruction sequence

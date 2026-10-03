@@ -53,7 +53,7 @@ typedef Vec CourseZoneRecord;
 /**
  * Shared "resolved course handle" blob (real backing storage:
  * game/DolphinRuntimeState.c, .bss, 0x3C0 = 960 bytes; was an opaque
- * `u8 lbl_80262718[0x3C0]` byte array). Holds the CURRENTLY SELECTED
+ * `u8 g_resolvedCourseHandle[0x3C0]` byte array). Holds the CURRENTLY SELECTED
  * course's resolved gameplay/scenery/fog parameters - populated by
  * GAME_STATE_WORLD_HUB's own init (game/WorldHubStateInit.c) and
  * consumed throughout actual gameplay by every level-state family (Champion
@@ -84,7 +84,7 @@ typedef Vec CourseZoneRecord;
  *    game/FinishHitReaction.c/game/ObjectTriggerCheck.c's own `trigger`-id
  *    argument. Named from game/DispatchActorMovementState.c's own already-landed doc
  *    comment, which explicitly calls this "the level's hazard sound slot"
- *    (`lbl_80262718.0x6A`) and gates a hazard-collision accumulator on it
+ *    (`g_resolvedCourseHandle.0x6A`) and gates a hazard-collision accumulator on it
  *    being set; ANOTHER consumer's own file-local comment independently
  *    guesses "hint seen flag" for the same field, but the shared shape
  *    reused verbatim by 10 gameplay-unrelated call sites (attract mode,

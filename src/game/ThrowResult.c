@@ -269,7 +269,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * pass was independently verified correct via disasm. `tools/permuter_run.py`
  * (PERM_LINESWAP-style search) is the recommended next tool for this
  * specific residual class rather than further hand-tracing, given this
- * function's size (0x1494 bytes). `lbl_8029DF00`/`lbl_8029DF08` (real
+ * function's size (0x1494 bytes). `@483`/`@485` (real
  * `double`s, exactly 2^52 and 2^52+2^31 - the classic "magic-double
  * integer-to-float" bias constants) are used by retail's own
  * `MTRandom() & 0x7FFF` -> float conversions inside the per-slot init
@@ -1737,7 +1737,7 @@ void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  *
  * Steps 3 independent accumulators forward by `dt` in fixed
  * `0.033333335f` (~1/30s) increments, each running until its own
- * accumulator drops to `0.0f` (0.0f):
+ * accumulator drops to 0.0f:
  * 1. Every tick, calls `TickApproachIntegratorWidget` on 5 approach-integrators (0x10
  *    bytes apart) in each of 9 groups (0x50 bytes apart) starting at
  *    `ctx+0x558` - a 9x5 grid of value-approach integrators.

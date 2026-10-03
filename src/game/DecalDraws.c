@@ -108,7 +108,7 @@ void DrawOctreeDecal(OctreeDecal *decal) {
  * paired-single GX callee of game/LevelStateUpdate.c's own UpdateLevelState
  * (see that file's own top comment; called right before the sibling
  * DrawChampionAimRibbon as `DrawChampionTrailMarkerDecal(trail, ctx+0x318, ctx+0x354, ctx+0x360,
- * packed, lbl_8029C8DC)`).
+ * packed, 1.0f)`).
  *
  * First builds an orthonormal decal-projection basis from `a`/`b`/`c`: a
  * "right" axis via Gram-Schmidt (`normalize(delta - c*dot(c,delta))` where

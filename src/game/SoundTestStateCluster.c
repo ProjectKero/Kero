@@ -249,7 +249,7 @@ void UpdateSoundTestState(s32 elapsedFrames) {
  *    combined flag word).
  *
  * Every iteration ends with the same `AdvanceScreenFadeOverlay(&g_screenFadeOverlay,
- * lbl_8029F10C)` tick every other landed *State function in this project
+ * 0.03333334f)` tick every other landed *State function in this project
  * performs.
  *
  * NonMatching: real logic 100% confirmed (every call/global/branch matches

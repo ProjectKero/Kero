@@ -185,7 +185,7 @@ f32 g_orbitRingParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f, 3
  * it hits the six sparks against the level player when the player is above
  * the hub and not in the state flagged 0x80: a spark within its own radius of
  * the player runs HitComboTarget. Then it runs the ring's state (`unkDA`):
- * 0 idles, turning the ring and, after lbl_8029DE18 seconds, letting the top
+ * 0 idles, turning the ring and, after 3.0f seconds, letting the top
  * actor be touched; 2, 3 and 5 are the StepOrbitRing states for turning up,
  * spinning and slowing; 4 waits; 6 ends the catch and puts the actor away;
  * 7 turns the ring while the level player is there; 8 turns it up while
@@ -330,8 +330,8 @@ void TickActorCode22(Scene *scene, Actor *actor) {
  * @note Size: 0x334
  *
  * StepOrbitRingSpin's counterpart in which the spin slows to a stop: the
- * angle falls from g_orbitRingParams[1] to 0 over lbl_8029DE20 seconds (then the
- * state ends and the ring goes to state 8). Once it is down to lbl_8029DE24
+ * angle falls from g_orbitRingParams[1] to 0 over 0.2f seconds (then the
+ * state ends and the ring goes to state 8). Once it is down to 0.3f
  * the held actor is let go: its drop point is set to where it is
  * relative to the centre (flat), normalised, and ResetWalkerForLaunch
  * launches it. Then the ring and the held actor are turned as in
@@ -418,9 +418,9 @@ s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, ActorCode22ExtraData *extr
  *
  * A state of the orbit ring in which it spins about `axis` while the held
  * actor is carried round with it: the angle grows with the state's timer
- * (up to g_orbitRingParams[1] at lbl_8029DE20 seconds, where the state ends and
+ * (up to g_orbitRingParams[1] at 0.2f seconds, where the state ends and
  * the ring goes to state 4). The ring, the hub, the sparks and the spare are
- * moved by the matrix of that turn about the centre (lifted by lbl_8029DDFC),
+ * moved by the matrix of that turn about the centre (lifted by 3.8f),
  * and so is the held actor, which takes the turned `heldPos` and `heldBasis`. Returns 1 when the state is over.
  *
  * NonMatching: retail reads g_orbitRingParams[1] before the matrix setup, this build after it.
@@ -583,11 +583,11 @@ s32 StepOrbitRingTurn(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
  * @note Match: 100.00% (fuzzy)
  *
  * Turns the orbit ring of `extra` by `angle`. The hub and the spare take the
- * centre position raised by lbl_8029DDFC (the spare by lbl_8029DE10 more) and
+ * centre position raised by 3.8f (the spare by 0.48f more) and
  * face along `angle`. Each of the six ring actors is put on a circle round the
  * centre, a sixth of a turn after the one before, and faced along `angle`; its
  * spark, unless it is flagged 0x20000000, goes to the same spot (raised by
- * lbl_8029DE10) with a tilt of its own.
+ * 0.48f) with a tilt of its own.
  */
 void TurnOrbitRing(ActorCode22ExtraData *extra, f32 angle) {
     AlignedMtx44 orbit;

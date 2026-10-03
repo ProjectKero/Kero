@@ -162,7 +162,7 @@ f32 noise2(f32 x, f32 y) {
  * table (g_noiseGradient3, only the 4th of its 4 float columns read here).
  *
  * @note Match: 99.75% (fuzzy) - byte-identical but for one relocation
- * (retail's own lbl_8029FE50 vs this compile's own anonymous local
+ * (retail's own @92 vs this compile's own anonymous local
  * copy of the same int-to-float bias-double constant); same pre-
  * existing, not-yet-claimable gap noise2 above already has (the pool
  * still has other undecompiled auto_ blob siblings - see

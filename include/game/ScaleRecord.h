@@ -64,14 +64,14 @@
  *    own doc comment) - AllocScaleRecord itself always seeds both to
  *    `kScaleOne` (1.0f); `SetScaleRecordType` does the same at the top of every
  *    recognized case, then frequently overwrites them again afterward with
- *    a per-(type,language) constant or fallback pair (`lbl_8029EC70`/
- *    `lbl_8029EC74`/`lbl_8029EC78`/`lbl_8029EC80`/.../`kTextBannerLanguageScales`-derived
+ *    a per-(type,language) constant or fallback pair (`72.0f`/
+ *    `128.0f`/`112.0f`/`160.0f`/.../`kTextBannerLanguageScales`-derived
  *    values, or left at 1.0f for several types). No confirmed reader
  *    anywhere in the project - only ever written.
  *  - unk10/unk14: a further f32 pair, ALWAYS written together right after
  *    scaleX/scaleY by every recognized `SetScaleRecordType` case (usually
- *    `lbl_8029EC68`/`lbl_8029EC6C`, but e.g. `lbl_8029EC88`/`lbl_8029EC88`
- *    for types 15-20, or `lbl_8029EC7C` for type 3's language-2 branch) -
+ *    `320.0f`/`240.0f`, but e.g. `0.0f`/`0.0f`
+ *    for types 15-20, or `290.0f` for type 3's language-2 branch) -
  *    a real, confirmed-written per-type constant pair, but with NO
  *    confirmed reader anywhere in the project - real semantic meaning
  *    unconfirmed (kept `unk10`/`unk14`, not padding, matching this

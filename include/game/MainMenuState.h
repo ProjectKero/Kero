@@ -71,7 +71,7 @@ struct FrontEndState;
  * entries anywhere in its body. The real connection between
  * UpdateSaveSlotSelectState and the Memory Card Manager widget almost
  * certainly runs through UpdateSaveSlotSelectState's OWN separate
- * per-`phase`-byte dispatch table instead (`lbl_8016EFF0`, 18 real
+ * per-`phase`-byte dispatch table instead (`g_saveSlotSelectPhaseHandlers`, 18 real
  * `void*` entries - see include/game/SaveSlotSelectState.h's own top
  * comment) - not yet independently confirmed since neither
  * UpdateSaveSlotSelectState nor that table's own 18 callees are

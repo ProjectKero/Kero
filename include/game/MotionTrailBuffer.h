@@ -6,7 +6,7 @@
 /**
  * Global scratch "motion trail / marker history" buffer (real backing
  * storage: game/DolphinRuntimeState.c, .bss, 0x130 bytes; was an opaque
- * `u8 lbl_802639C0[0x130]` byte array). Entirely zeroed in one shot by
+ * `u8 g_motionTrailBuffer[0x130]` byte array). Entirely zeroed in one shot by
  * `OpResetTrailBufferAndComputeScale` (game/ActorEventHandlerCluster_8002E934.c)
  * at the start of each Champion-mode ball/marker sub-state sequence
  * (`TickAimCurve`'s own phase 0, game/TickAimCurve.c) - every counter below
@@ -27,7 +27,7 @@
  * 3 differently-sized regions, not 3 unrelated designs.
  *
  * Every field below is confirmed via a project-wide audit (2026-09-16) of
- * every file that reads/writes a `lbl_802639C0` byte offset directly, PLUS
+ * every file that reads/writes a `g_motionTrailBuffer` byte offset directly, PLUS
  * ground-truth disasm of `OpAppendMotionTrailHistoryEntries` (0x8002EDF4),
  * `OpAppendTrailBufferEntry` (0x8002EFD0), and `TickAimCurve`'s own case
  * 0/case 7 blocks (0x8004C60C-0x8004C650, 0x8004C464-0x8004C4B0):
@@ -56,7 +56,7 @@
  *    +0x64"), pairKindB gets an independent second lookup's kind. Read
  *    back by `TickAimCurve`'s case 0, forwarded as the `kind` argument to
  *    3 `AppendMotionFrame` calls against
- *    `temp_r30->0x3C`'s own history (with `lbl_8029D500`/`lbl_8029D504`
+ *    `temp_r30->0x3C`'s own history (with `0.5f`/`0.0f`
  *    as the scaled-time argument instead of a stored time field, since
  *    these are one-shot marker-pair kind ids, not a counted array).
  *  - entryKinds2/entryTimes2 (+0x66/+0xC8, 5 entries each): a second
@@ -81,7 +81,7 @@
  *    reader.
  *  - entryCount2 (+0x74): u16 counter for the `entryKinds2`/`entryTimes2`
  *    pair above (see `OpAppendMotionTrailHistoryEntries`'s block 2).
- *  - distanceScale (+0x78): f32, `lbl_8029D004 / lbl_8029D008` - a
+ *  - distanceScale (+0x78): f32, `0.4575f / 57.6000061` - a
  *    computed distance-normalization divisor, set once by
  *    `OpResetTrailBufferAndComputeScale` right after the memset. Read
  *    back by `TickAimCurve`'s case 0 as `ComputeDistance3D(dst) /

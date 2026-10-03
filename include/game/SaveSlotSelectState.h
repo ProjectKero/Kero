@@ -27,7 +27,7 @@ typedef struct SaveCardFile {
  * both InitSaveSlotSelectState (the "PLAY WHICH GAME?" slot picker, game
  * states SAVE_SLOT_SELECT and SAVE_SLOT_DELETE) and InitSaveScreenState
  * (GAME_STATE_SAVE_SCREEN). Each screen's update runs a phase-handler table
- * indexed by `phase` (lbl_8016EFF0 for the slot picker,
+ * indexed by `phase` (g_saveSlotSelectPhaseHandlers for the slot picker,
  * g_saveScreenStateHandlers for the save screen); every handler receives
  * this block. Most of it is the Memory Card work space: the scanned card
  * directory, the CARD work area, the card worker thread's stack and the

@@ -968,10 +968,10 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * (game/UpdateCourseSelectTransitionOut.c); any other line -> stays in
  * this same hint-menu family at substep 1.
  *
- * `lbl_80262718` is declared here as its real `u8[0x3C0]` array type (see
+ * `g_resolvedCourseHandle` is declared here as its real `u8[0x3C0]` array type (see
  * game/WorldHubStateInit.c's own extern comment), not a bare `void
- * *lbl_80262718;` scalar - a scalar declaration is SDA-eligible and makes
- * MWCC address `&lbl_80262718` via `li r3, lbl_80262718@sda21` instead of
+ * *g_resolvedCourseHandle;` scalar - a scalar declaration is SDA-eligible and makes
+ * MWCC address `&g_resolvedCourseHandle` via `li r3, g_resolvedCourseHandle@sda21` instead of
  * retail's real `lis`/`addi` full-address pair.
  */
 s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
@@ -1941,7 +1941,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
  *
  * NonMatching: register numbering only (the scene view and the planet
  * loop's counters), plus the (f32) cast's int-to-float bias constant,
- * which retail takes from the TU's pool (lbl_8029D388).
+ * which retail takes from the TU's pool (@912).
  */
 void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     SceneView *view;

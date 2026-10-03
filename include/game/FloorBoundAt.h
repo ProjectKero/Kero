@@ -10,7 +10,7 @@
 
 /* The height the surfaces around `pos` allow: the floor when only a floor
  * is found, the ceiling when only a ceiling is found, and when both are
- * found the ceiling unless it is more than lbl_8029CAF4 above `pos`
+ * found the ceiling unless it is more than 0.6f above `pos`
  * (then the floor). With no surface found it is `pos` itself. Uses
  * `probe` as scratch for the lookup. */
 static inline f32 FloorBoundAt(GroundProbe *probe, Vec *pos) {

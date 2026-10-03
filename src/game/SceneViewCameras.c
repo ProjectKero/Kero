@@ -174,7 +174,7 @@ void StartSceneViewCloseOrbit(SceneView *view, Actor *target) {
  * @note Size: 0x100
  *
  * Unless `view` is already following (status 1), points it at `target`:
- * the look target sits lbl_8029EE18 above the target's position, or on
+ * the look target sits 0.2f above the target's position, or on
  * it when `atTarget` is set. Also resets the follow tuning fields.
  */
 void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {

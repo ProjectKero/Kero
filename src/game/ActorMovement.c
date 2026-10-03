@@ -1481,7 +1481,7 @@ void *FindCorridorGround(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *
  *
  * The re-search block calls FindNearestNodeAndStoreResult against
  * `g_scene->field0x1C`'s own collision tree, defaulting the found
- * distance to `lbl_8029CAE0` on a miss and OR-ing flag bit 0x10 in on a
+ * distance to `-3.402823e+38f` on a miss and OR-ing flag bit 0x10 in on a
  * hit. It copies `pos`'s own 3 words into a local scratch struct and
  * runs FindSurfacesAboveAndBelow against it, OR-ing its own low 2 result bits into the
  * same flag word as a 2-bit "which refinement rule" code. Codes 0/1/2
@@ -3841,7 +3841,7 @@ static inline void ApplyMovementTextureFrame(u8 *obj, u8 *owner) {
  * surface texture at the matching frame. Each frame it follows the ground
  * (RefineActorGroundY); when that finds nothing it launches the trail marker from the
  * actor's own record (event 0xD), and after the state timer (obj->0x10)
- * passes lbl_8029CAE4 it hands off to event 4.
+ * passes 1.0f it hands off to event 4.
  */
 void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
@@ -6918,7 +6918,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
  * a fade-out "trail marker" record (SimulateProjectileLanding/CollectSweepHits, same
  * record shape as game/DrawChampionAimRibbon.c's own trail-ribbon spawn) and
  * signals a state advance; otherwise re-derives a "remaining distance"
- * unit vector (NormalizeVec3) and a `lbl_8029CAE4/dt`-scaled delta into
+ * unit vector (NormalizeVec3) and a `1.0f/dt`-scaled delta into
  * `arg1->0xac/0xb0/0xb4`, then dispatches the corresponding collision
  * probe (FindNodeHitBySweep, with a second PushSweepEndOutOfNode refinement against any
  * hit node) that rotates `arg1->0x104` into world space first.
@@ -7062,7 +7062,7 @@ fallback:
  * within `0.0f` of self's own Y (tracking the closest
  * non-qualifying one as a fallback), storing the result back as the
  * new cursor; then does the SAME "advance to the next corridor node,
- * normalize the remaining delta, scale by `lbl_8029CAE4/dt`" step as
+ * normalize the remaining delta, scale by `1.0f/dt`" step as
  * UpdateCorridorFollowMovementState's own corridor-advance block. Also computes (via
  * GetAttachPointPositions/ComputeNormalizedDelta, both out of this pass's scope) a
  * rotation axis as the cross product of 2 opaque outputs, and if
@@ -7837,7 +7837,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
  * @note Size: 0x7C
  * @note Match: 100% (fuzzy)
  *
- * `obj = a->0x74`. Sets obj->0x7A to 7, obj->0xC4 to lbl_8029CAE4, and
+ * `obj = a->0x74`. Sets obj->0x7A to 7, obj->0xC4 to 1.0f, and
  * updates obj's own flags word (obj+0): clears bits 0x60002227, sets
  * bit 0x10000000 always, bit 0x40000000 only if `arg5` is 0, and bit
  * 0x800 always. If `arg4` isn't -1, calls SwitchAnimChannel(a, arg4)
@@ -7879,7 +7879,7 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
  * dispatcher - reached from 70+ call sites project-wide. Shifts
  * `actor->extraData`'s own +0x7A "current event" byte into +0x7B
  * ("previous event"), stores `b` into +0x7A, resets +0xC4 to
- * `lbl_8029CAE4`, then recomputes +0x0's own 32-bit flags word
+ * `1.0f`, then recomputes +0x0's own 32-bit flags word
  * (masking off bits 0x60002007 and setting bit 0x10000000) before the
  * `switch`. Each case ORs in its own additional flag bits and/or picks
  * a `newPhase` value (default -1, "leave `SwitchAnimChannel`

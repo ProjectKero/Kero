@@ -69,8 +69,8 @@ MusicStreamState g_musicStreamState; /* was u8 g_musicStreamState[0x70] - see in
 AmbientSoundChannelState g_ambientSoundChannelState[8];
 Plane g_octreeHitPlane;
 Vec g_skinnedVertices[0x100]; /* real type confirmed via game/BlendVertexSkinningWeights.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
-OSThread g_cardWorkerThread; /* was lbl_80268A28[0x318] - real OSThread struct (sizeof matches exactly), the background card-job worker started by StartCardWorkerThread */
-CardWorkerState g_cardWorkerState; /* was lbl_802689C0[0x68] - real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */
+OSThread g_cardWorkerThread; /* real OSThread struct (sizeof matches exactly), the background card-job worker started by StartCardWorkerThread */
+CardWorkerState g_cardWorkerState; /* real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */
 u32 g_maybeDvdDriverState[0x10CA];
 SaveDataBuffer g_saveDataBuffer;
 LinkedActorList g_linkedActorList;
@@ -91,14 +91,14 @@ TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/g
 TimedEventPhaseLogs g_timedEventPhaseLogs;
 TimedEventLog3C g_timedEventPhaseLog; /* was u8 g_timedEventPhaseLog[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed; reset via game/ResetTimedEventPhaseLogs.c, appended to via game/AppendTimedEventPhaseLogEntry.c (the mirror of g_timedEventLog's own game/AppendTimedEventLogEntry.c forwarder). */
 ActorCode11Config g_actorCode11Config;
-MotionTrailBuffer g_motionTrailBuffer; /* was u8 lbl_802639C0[0x130] - see include/game/MotionTrailBuffer.h */
+MotionTrailBuffer g_motionTrailBuffer; /* was u8 g_motionTrailBuffer[0x130] - see include/game/MotionTrailBuffer.h */
 SweepQuery g_sweepQuery;
 Vec g_polygonScratch[64];
 u8 g_drawItemListCopy[0x28];
 Actor *g_actorTable[640]; /* was u8 g_actorTable[0xA00] - real element type is s32 (a render-slot/actor handle), confirmed via every caller's own independently-declared `extern s32 g_actorTable[]`/`[640]` (15+ files, several with an explicit "640-entry render-slot-handle array" comment) and the real ×4-scaled indexing confirmed via disasm at game/ActorEventHandlerCluster_8002E934.c's own call sites (`slwi r0,r0,2` before the array access) - a u8 declaration here was never actually consistent with any real caller. Same total byte size (640*4 == 0xA00), zero layout change. */
-ResolvedCourseHandle g_resolvedCourseHandle; /* was u8 lbl_80262718[0x3C0] - see include/game/ResolvedCourseHandle.h */
-FontAtlasContext g_fontAtlas0; /* was lbl_802626E8[0x30] */
-FontAtlasContext g_fontAtlas1; /* was lbl_802626B8[0x30] - real type include/game/Message.h, see game/Message.c's own comment */
+ResolvedCourseHandle g_resolvedCourseHandle; /* was u8 g_resolvedCourseHandle[0x3C0] - see include/game/ResolvedCourseHandle.h */
+FontAtlasContext g_fontAtlas0;
+FontAtlasContext g_fontAtlas1; /* real type include/game/Message.h, see game/Message.c's own comment */
 WidgetFormatArg g_eventMessageArgs[16];
 LevelTransitionParams g_levelTransitionParams; /* was u8 g_levelTransitionParams[0xAC] - see include/game/LevelTransitionParams.h */
 WorldHubCourse g_generatedCourse;

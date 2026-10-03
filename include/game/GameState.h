@@ -323,7 +323,7 @@ typedef enum GameStateIndex {
                                        *  - Pulsing "DEMO" watermark: CONFIRMED 2026-09-10.
                                        *    `UpdateLevelStateAttractMode`'s own draw path has one quad draw
                                        *    with NO Champion-mode equivalent at all - a fixed-position corner quad
-                                       *    (`lbl_8029EA80..8029EA8C`) whose half-size pulses every frame as
+                                       *    (the four pool floats at 0x8029EA80..0x8029EA8C) whose half-size pulses every frame as
                                        *    `pulse = 1.0f - shakeScale * fabsf(SinPoly(timeAccum, dt))`,
                                        *    i.e. exactly the `base + constant*abs(sin(timer))` pulsing shape the
                                        *    user independently described watching in-game, BEFORE being told this
@@ -332,8 +332,8 @@ typedef enum GameStateIndex {
                                        *    (`g_attractModeTime`, ticked every elapsed frame) are consistent with a
                                        *    sine-style oscillator. The quad's own real screen position, worked out
                                        *    from the 4 real retail float constants read directly from orig/
-                                       *    GKREB2's DOL (`lbl_8029EA88`=150.0/`lbl_8029EA8C`=370.0 center,
-                                       *    `lbl_8029EA80`=32.0/`lbl_8029EA84`=128.0 max pulse half-extents), comes
+                                       *    GKREB2's DOL (150.0/370.0 center,
+                                       *    32.0/128.0 max pulse half-extents), comes
                                        *    out to screen X~22-278 / Y~338-402 (assuming 640x480 - left ~3-43%
                                        *    across, ~70-84% down) - matching the user's own independent
                                        *    description (given before being told these numbers) of the watermark
@@ -437,7 +437,7 @@ typedef enum GameStateIndex {
                                        * landed `UpdateShotMeter` (game/UpdateShotMeter.c), called unconditionally every
                                        * frame from `UpdateLevelState` regardless of per-turn state: its own
                                        * `case 3` genuinely ping-pongs `g_levelData+0x468` between confirmed real
-                                       * bounds `lbl_8029CA20` (0.0f) and `lbl_8029C9AC` (1.0f), flipping direction
+                                       * bounds 0.0f and 1.0f, flipping direction
                                        * at each bound - a real bounded bidirectional bar, not a one-shot ramp.
                                        * The stop button freezes it via the already-landed, TRUE-100%-confirmed
                                        * `LockShotMeterPower` (`src/game/sweep/sweep_80010130.c` - a trivial 3-instruction
@@ -456,9 +456,9 @@ typedef enum GameStateIndex {
                                        * into one of 4 real outcome "kinds" via disasm-confirmed thresholds (both
                                        * compile as `fcmpo`+`cror eq,gt,eq`, i.e. real `>=` tests, cross-checked
                                        * at 0x8000A2E8/0x8000A2F4):
-                                       *   - power < 0.25 (`lbl_8029C92C`): THE REAL "TRIPPING/WEAK" OUTCOME -
+                                       *   - power < 0.25: THE REAL "TRIPPING/WEAK" OUTCOME -
                                        *     kind 4, sound event 0x12F, `StartRandomLob`.
-                                       *   - power >= 0.98 (`lbl_8029C940`, or >= 0.95/`lbl_8029C944` for a
+                                       *   - power >= 0.98 (or >= 0.95 for a
                                        *     costume variant where `g_levelData+0x29C == 8`) AND a 2nd gate
                                        *     (`+0x300 >= +0x304`, target already resolved): THE REAL
                                        *     "POWERED-UP" OUTCOME - kind 0, sound event 0x130, `+0x468` clamped

@@ -317,7 +317,7 @@ void SetActorExtraDataFloats0x1C0x200x24(Actor *actor, f32 x, f32 y, f32 z) {
  * at +0x30), +0x24 the number of lists.
  *
  * NonMatching: byte-identical code; the only difference is the relocation of
- * the int-to-float bias constant (retail's shared lbl_8029E600 vs this
+ * the int-to-float bias constant (retail's shared @590 vs this
  * compile's own local copy).
  */
 void BuildShapePathExtraData(Actor *actor) {

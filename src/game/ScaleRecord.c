@@ -215,7 +215,7 @@ void EvaluateScaleRecordCorners(ScaleRecord *record, f32 *out) {
  * Adds `farg0` into `*arg0`, but only if `arg0` is non-NULL - a
  * null-safe float accumulator. Confirmed caller is
  * game/LevelStateUpdate.c, which passes a pointer read from
- * `ctx+0x85F4` and the per-frame delta time (lbl_8029C9A0).
+ * `ctx+0x85F4` and the per-frame delta time (0.03333334f).
  */
 void AccumulateOptionalFloat(f32 *arg0, f32 farg0) {
     if (arg0 != NULL) {

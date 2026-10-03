@@ -2734,9 +2734,9 @@ void OpInitActorCode20(ActorEventRecord *record, void *stack) {
  * finding as game/ForwardScaledAngleParams1.c). Remaining gap has 2
  * independent parts: (1) the int-to-double magic constant resolves to
  * this TU's own anonymous pooled double instead of retail's real named
- * global (lbl_8029CFF8, .sdata2) - the exact same class of gap as
+ * global (@646, .sdata2) - the exact same class of gap as
  * game/FloatSplitUtil.c's documented one; re-tried that file's own
- * union-based `hi=0x43300000/lo=x^0x80000000/result=u.d-lbl_8029CFF8`
+ * union-based `hi=0x43300000/lo=x^0x80000000/result=u.d-@646`
  * fix here too and it regressed just as badly (9->21 raw diffs, 96->100
  * bytes) for the same reason documented there (MWCC's fp_contract
  * fusion of the double-subtract-then-narrow into one `fsubs` is

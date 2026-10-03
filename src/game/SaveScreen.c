@@ -1804,7 +1804,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
      * g_fadeState's own base addresses together right here
      * (immediately before the loop), not at function entry - same
      * placement game/SaveSlotSelectState.c's own UpdateSaveSlotSelectState
-     * documents for its identical lbl_8016EFF0/g_screenFadeOverlay/
+     * documents for its identical g_saveSlotSelectPhaseHandlers/g_screenFadeOverlay/
      * g_fadeState triple. */
     handlers = g_saveScreenStateHandlers;
 

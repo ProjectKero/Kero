@@ -276,7 +276,7 @@ void TickActorCode0D(Scene *scene, Actor *actor) {
  * the loop length), the carrier is moved there, and its basis is turned to
  * face along the move once that is long enough. Returns 0.
  *
- * NonMatching: the (f32) int conversion constant lives in the unit's shared pool (lbl_8029D430), and retail lays the loop's invariant setup (count * 4 + 0xB8, the zero for the wrapped segment) after the function's last block instead of before the loop.
+ * NonMatching: the (f32) int conversion constant lives in the unit's shared pool (@324), and retail lays the loop's invariant setup (count * 4 + 0xB8, the zero for the wrapped segment) after the function's last block instead of before the loop.
  */
 s32 UpdateSplineCarrierState(Scene *scene, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
     f32 t;

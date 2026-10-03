@@ -710,7 +710,7 @@ static void round_decimal(decimal* dec, int new_length)
  *
  * Byte-identical except one relocation-name-only diff on the pooled 0.0
  * double constant used by `if (num < 0)` below (retail: a real cross-
- * referenceable address `lbl_8029F8C0`; our standalone-TU compile: its own
+ * referenceable address `0.0`; our standalone-TU compile: its own
  * local anonymous `@N`-numbered .sdata2 pool entry holding the same value).
  * Same accepted, not-further-closable-from-C-source class already
  * documented for MSL/ansi_fp.c/frexp.c/ldexp.c's own pooled FP literals -

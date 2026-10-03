@@ -311,7 +311,7 @@ void TriggerGadgetEffect(Actor *a) {
  *
  * NonMatching: the launch speed lands in a different float register, and the
  * int-to-float bias constant is this compile's own copy (retail shares
- * lbl_8029DC28).
+ * @368).
  */
 s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra) {
     AlignedMtx44 yawMtx;
@@ -561,7 +561,7 @@ void SetGadgetPointTier(void *actor, s32 index) {
  * Returns `actor`.
  *
  * NonMatching: byte-identical code; the only difference is the relocation of
- * the int-to-float bias constant (retail's shared lbl_8029DC28 vs this
+ * the int-to-float bias constant (retail's shared @368 vs this
  * compile's own local copy).
  */
 Actor *InitActorCode20(Actor *actor, Actor *partner) {

@@ -326,7 +326,7 @@ typedef struct RenderState {
     u8 pad6C9[0x6CB - 0x6C9];
     /* GXSetFog's params, all CONFIRMED via FlushChannelState
      * (pendingRenderFlags bit 0x100): when fogEnable is 0, the real call
-     * uses SDK-default constants (lbl_8029FDC0/lbl_8029FDC8, "no fog")
+     * uses SDK-default constants (0.0f/1.0f, "no fog")
      * instead of these fields. */
     u8 fogEnable;    /* RenderOptionCode 48 (0x30), shared with case 0x1C */
     f32 fogStartZ;   /* RenderOptionCode 36 (0x24) */

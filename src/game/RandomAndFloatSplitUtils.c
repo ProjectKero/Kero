@@ -203,11 +203,11 @@ f32 SplitFloatToInt(s32 *intPart, f32 x) {
 /* 99.67% - the only diff is the `4330...` int-to-float conversion-helper
  * magic constant MWCC auto-generates for `(f32)(s32)x` resolving to this
  * TU's own pooled label (@7) instead of retail's real global
- * (lbl_802A0068, .sdata2:0x802A0068). All 3 functions in this file share
+ * (@170, .sdata2:0x802A0068). All 3 functions in this file share
  * the identical diff since they all do the same conversion.
  *
  * NOT a partial-TU-reconstruction artifact (an earlier version of this
- * comment wrongly assumed that) - lbl_802A0068's address comes directly
+ * comment wrongly assumed that) - @170's address comes directly
  * from dtk parsing retail's own orig_main.dol bytes (confirmed: read the
  * real 8 bytes there, they're the exact 0x4330000080000000 bias pattern),
  * so it's independent of how complete our own reconstruction is. Tried

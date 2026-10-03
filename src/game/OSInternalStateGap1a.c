@@ -66,7 +66,7 @@
 RingBuffer *g_textStringData;
 RingBuffer *g_fontAtlasData;
 void *g_songBankBuffer;
-u8 g_ambientSoundFadeTimer;  /* was lbl_8029C1B0 */
+u8 g_ambientSoundFadeTimer;
 static u8 sAlignPad19[0x4];
 SoundTestState *g_soundTestState;
 static u8 sAlignPad18[0x4];
@@ -142,8 +142,8 @@ static u8 sAlignPad1a;
 u8 g_pendingPlayMode;
 static u8 sAlignPad0[0x4];
 Vec *g_groundHitPosition;
-u32 g_frameStartRetraceCount;  /* was lbl_8029C084, size 0x4 */
-u32 g_retraceCount;  /* was lbl_8029C080, size 0x4 */
+u32 g_frameStartRetraceCount;  /* size 0x4 */
+u32 g_retraceCount;  /* size 0x4 */
 s8 g_frameTimeNeedsReset;
 u8 g_unusedBootFlag1;
 u8 g_unusedBootFlag0;
@@ -152,4 +152,4 @@ Scene *g_scene;
 u16 g_pendingStageIndex;
 BOOL g_use60HzUpdate;  /* size 0x4 */
 PadRumbleTable *g_padRumbleChannels;
-GameSettings g_gameSettings;  /* was lbl_8029C060, real: {soundModeOffset, soundConfigByte0/1/2, language, pad6[2]} - see include/game/GameSettings.h */
+GameSettings g_gameSettings;  /* real: {soundModeOffset, soundConfigByte0/1/2, language, pad6[2]} - see include/game/GameSettings.h */

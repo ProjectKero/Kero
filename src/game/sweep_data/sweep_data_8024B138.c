@@ -666,7 +666,7 @@ CurveKey g_textBannerCurves71Keys93[4] = {
    "groupCount==1" entry has groupId==0 (a real "standalone/ungrouped"
    marker). This is the same 4-consecutive-variant shape that
    game/GetGlobalStateField.c's CreateTextWindow (0x800CEC48, confirmed
-   via find_address_taken_refs against lbl_802572A0 in
+   via find_address_taken_refs against g_subtitleScripts in
    sweep_data_802530E8.c) selects a per-language pointer from via
    `base + entry*20 + language*4` - strong circumstantial evidence
    groupCount/groupId is this table's OWN per-asset language-variant
@@ -1080,7 +1080,7 @@ CurveKey g_textBannerCurves72Keys38[4] = {
    "groupCount==1" entry has groupId==0 (a real "standalone/ungrouped"
    marker). This is the same 4-consecutive-variant shape that
    game/GetGlobalStateField.c's CreateTextWindow (0x800CEC48, confirmed
-   via find_address_taken_refs against lbl_802572A0 in
+   via find_address_taken_refs against g_subtitleScripts in
    sweep_data_802530E8.c) selects a per-language pointer from via
    `base + entry*20 + language*4` - strong circumstantial evidence
    groupCount/groupId is this table's OWN per-asset language-variant

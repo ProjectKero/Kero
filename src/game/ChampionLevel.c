@@ -1173,7 +1173,7 @@ s32 AdvanceThrowResultOutcome(s32 kind) {
  * axes, zeroes the result's y and normalises it into `out`, returning 1
  * when that has a length. Returns 0 when neither stick is tilted.
  *
- * NonMatching only for the int-to-float bias double (lbl_8029C8E8), which
+ * NonMatching only for the int-to-float bias double (@597), which
  * lives in a pool shared with the neighbouring functions.
  */
 s32 GetStickWorldDirection(Vec *out) {
@@ -4128,7 +4128,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  * kept as raw M2C_FIELD offset casts, not independently confirmed.
  * NonMatching first pass - not chased to byte parity given this
  * function's size. See game/UpdateCourseSelectHintSubmenu.c for
- * the `lbl_80262718` extern-type bug this file shares with several
+ * the `g_resolvedCourseHandle` extern-type bug this file shares with several
  * siblings (a stray `void *` instead of the real `u8[0x3C0]` array).
  */
 s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {

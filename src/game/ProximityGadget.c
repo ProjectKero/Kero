@@ -234,7 +234,7 @@ void TickActorCode29(Scene *scene, Actor *actor) {
  * the speed (+0xA4) is above 1e-07f. Returns 1 while still going.
  *
  * NonMatching: the int-to-float bias constant is this compile's own copy
- * (retail's shared lbl_8029E0F8), and retail walks pathB's segment times
+ * (retail's shared @425), and retail walks pathB's segment times
  * with a pointer into the data itself (`p = extra + segment * 4`, offset
  * 0x1D8 in each load) where this compile adds 0x1D8 once.
  */

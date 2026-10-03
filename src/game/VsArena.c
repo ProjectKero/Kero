@@ -461,7 +461,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
  *      it directly. Fixed by computing the new value into an explicit
  *      local once and reusing it for both the store-back and the
  *      `anyInput |=`.
- * Once the 0x50-byte lbl_802502B0 blob was split into its real tables
+ * Once the 0x50-byte g_vsDefaultFrog blob was split into its real tables
  * (g_vsDefaultFrog, g_vsNextDefaultCharacter, g_vsStockedItemCounts,
  * g_vsDoneMenuIcons) and the slot positions were read from g_vsSlotPos,
  * MWCC hoists the file's data base exactly as retail does.

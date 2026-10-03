@@ -64,7 +64,7 @@ static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData
  * (position and basis rows) as StartTimedSequence does.
  *
  * NonMatching: register numbering and where the index is re-read, plus the
- * int-to-float bias constants (retail's shared lbl_8029E7A8/lbl_8029E7B0 vs
+ * int-to-float bias constants (retail's shared @228/@230 vs
  * this compile's own copies).
  */
 void TickTimedSequence(Scene *scene, Actor *actor) {
@@ -105,7 +105,7 @@ void TickTimedSequence(Scene *scene, Actor *actor) {
  * scaled. Real struct names are unconfirmed.
  *
  * NonMatching: byte-identical code; the only difference is the relocation
- * of the int-to-float bias constant (retail's shared lbl_8029E7A8 vs this
+ * of the int-to-float bias constant (retail's shared @228 vs this
  * compile's own local copy).
  */
 void StartTimedSequence(Actor *actor, Actor *parent, Vec *offset) {
