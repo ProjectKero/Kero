@@ -1322,16 +1322,10 @@ thp/THPPlayer.c:
 game/sweep_data/sweep_data_8016CE78.c:
 	.data       start:0x8016CE78 end:0x8016CF50
 
-game/DrawBalloonString.c:
-	.text       start:0x8007C4D4 end:0x8007CA00
-	.data       start:0x8016CF50 end:0x8016CF60
-
-game/TurningActor.c:
-	.text       start:0x8007CA00 end:0x8007CD00
-
-game/TickLandingBonusBalloon.c:
-	.text       start:0x8007CD00 end:0x8007D2A0
-	.data       start:0x8016CF60 end:0x8016CF90
+game/LandingBonusBalloon.c:
+	.text       start:0x8007C4D4 end:0x8007D2A0
+	.data       start:0x8016CF50 end:0x8016CF90
+	.sdata2     start:0x8029E378 end:0x8029E3C0
 
 game/sweep_data/sweep_data_8016CF90.c:
 	.data       start:0x8016CF90 end:0x8016D660

@@ -1380,9 +1380,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/DrawBalloonString.c"),
-            Object(Matching, "game/TurningActor.c"),
-            Object(NonMatching, "game/TickLandingBonusBalloon.c"),
+            Object(NonMatching, "game/LandingBonusBalloon.c"),
             Object(Matching, "game/GetActorExtraDataFloatField0x2C.c"),
             Object(Matching, "game/SetActorExtraDataByteField0x23AndSubState.c"),
             Object(Matching, "game/GetActorSubStateFlagByte.c"),
