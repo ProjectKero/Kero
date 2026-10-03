@@ -2040,7 +2040,7 @@ void DrawPicwickScreenFrame(void *state) {
 /**
  * @note Address: 0x8005E0DC
  * @note Size: 0x164
- * @note Match: 98.76% (fuzzy)
+ * @note Match: 99.21% (fuzzy)
  *
  * The Picwick screen's backdrop: three texture sheets drawn one after the
  * other. The first sheet (render slot 4) gets the two header quads and the

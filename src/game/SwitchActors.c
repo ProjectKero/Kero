@@ -153,6 +153,7 @@ static inline void SetGlowAlpha(GXColor *color, u8 alpha) {
 /**
  * @note Address: 0x800788B4
  * @note Size: 0x38C
+ * @note Match: 90.72% (fuzzy)
  *
  * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
  * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
@@ -548,6 +549,7 @@ void TickActorCode28(ActorTick *tick, Actor *actor) {
 /**
  * @note Address: 0x800794F0
  * @note Size: 0x3CC
+ * @note Match: 100.00% (fuzzy)
  *
  * Poses code 0x28's two swing nodes about `pos`. Most states shake the first
  * node by noise and tilt it from the same noise; state 5 swings it by a

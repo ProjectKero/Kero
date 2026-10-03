@@ -3056,7 +3056,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009F24
  * @note Size: 0x1E8
- * @note Match: 94.88% (fuzzy)
+ * @note Match: 97.99% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 4 - Champion mode's per-turn "advance
  * to next turn" gate (called `(ctx, pad)`, no `dt`).

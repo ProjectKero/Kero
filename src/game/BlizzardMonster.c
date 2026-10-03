@@ -102,6 +102,7 @@ void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDe
 /**
  * @note Address: 0x80058320
  * @note Size: 0xA0
+ * @note Match: 98.25% (fuzzy)
  *
  * Adds a launch row to the Blizzard Monster (event op OpAddActorCode1CLaunch):
  * the unit direction from the monster to (x, z) turned a quarter (as

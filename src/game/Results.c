@@ -1494,7 +1494,7 @@ s32 fn_80071020(void *a, void *b) {
 /**
  * @note Address: 0x800710A4
  * @note Size: 0x24C
- * @note Match: 92.39% (fuzzy)
+ * @note Match: 93.38% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
  * screen's own Z_Malloc'd 0x14D8-byte context blob (see

@@ -593,7 +593,7 @@ void InitCharacterSelectState(void) {
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 61.78% (fuzzy)
+ * @note Match: 62.32% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */

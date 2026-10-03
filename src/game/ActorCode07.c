@@ -194,6 +194,7 @@ static inline void SwellActorCode7(ActorTick *tick, Actor *actor, ActorCode7Body
 /**
  * @note Address: 0x80037710
  * @note Size: 0x38C
+ * @note Match: 96.41% (fuzzy)
  *
  * State 1 of a code 7 actor: the player is held (its state 7) and eased
  * towards the actor (or, while the actor's child is in its state 3, towards
@@ -386,6 +387,7 @@ void IncrementActorCounterByte0x32(Actor *actor) {
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
+ * @note Match: 92.56% (fuzzy)
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the

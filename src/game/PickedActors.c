@@ -558,7 +558,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x80085AD4
  * @note Size: 0x2B0
- * @note Match: 98.77% (fuzzy)
+ * @note Match: 99.61% (fuzzy)
  *
  * The spiderweb's hit handler: a frog that lands within the web's reach
  * sinks into the nearest ring point, which starts the web pressing. The web
