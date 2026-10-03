@@ -5103,7 +5103,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8000CDA8
  * @note Size: 0x2A8
- * @note Match: 91.13% (fuzzy)
+ * @note Match: 92.98% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `exit`, called with no live arguments
  * read (matches the sibling `InitLevelState`'s own `void` signature).
@@ -5254,18 +5254,13 @@ void ExitLevelState(void) {
              * rather than advancing to the next player - see this
              * function's own top comment. */
             PlayerRecord *player0 = (PlayerRecord *) ctx;
-            s32 remaining = ctx[0xC];
-            if (remaining > 0) {
-                for (;;) {
-                    if (player0->field0x16 == 0) {
-                        rankOut[0xA8] = player0->field0x17;
-                        *(s32 *) ((u8 *) timeOut + 0x98) = player0->field0x7C;
-                        break;
-                    }
-                    remaining -= 1;
-                    if (remaining == 0) {
-                        break;
-                    }
+            s32 k;
+
+            for (k = 0; k < (s32) ctx[0xC]; k++) {
+                if (player0->field0x16 == 0) {
+                    rankOut[0xA8] = player0->field0x17;
+                    *(s32 *) ((u8 *) timeOut + 0x98) = player0->field0x7C;
+                    break;
                 }
             }
             rankOut += 1;
