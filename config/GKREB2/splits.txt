@@ -1028,63 +1028,10 @@ game/Mtx44Mtx33Convert.c:
 game/Nop_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
 
-game/UpdateSuddenDeathThrowResult.c:
-	.text       start:0x80069BE0 end:0x8006B074
+game/ThrowResult.c:
+	.text       start:0x80069BE0 end:0x8006DC00
 	.data       start:0x8016C2D8 end:0x8016C348
-
-game/DrawAttractModeThrowMarkerBoard.c:
-	.text       start:0x8006B074 end:0x8006BC50
-
-game/DrawAlphaBlendedOffsetQuad.c:
-	.text       start:0x8006BC50 end:0x8006BD98
-
-game/DrawWindowFrame.c:
-	.text       start:0x8006BD98 end:0x8006C4F0
-
-game/sweep_data/fn_8006C4F0.c:
-	.text       start:0x8006C4F0 end:0x8006C580
-
-game/sweep_data/DrawSplitFrame.c:
-	.text       start:0x8006C580 end:0x8006C68C
-
-game/sweep_data/fn_8006C68C.c:
-	.text       start:0x8006C68C end:0x8006C71C
-
-game/sweep_data/DrawWideFrame.c:
-	.text       start:0x8006C71C end:0x8006C7D4
-
-game/sweep_data/DrawFrameWithIconUnlessOne.c:
-	.text       start:0x8006C7D4 end:0x8006C8D0
-
-game/sweep_data/DrawFrameWithIconWhenSet.c:
-	.text       start:0x8006C8D0 end:0x8006C9C8
-
-game/sweep_data/DrawSmallFrame.c:
-	.text       start:0x8006C9C8 end:0x8006CA88
-
-game/sweep_data/fn_8006CA88.c:
-	.text       start:0x8006CA88 end:0x8006CAF4
-
-game/sweep_data/fn_8006CAF4.c:
-	.text       start:0x8006CAF4 end:0x8006CB7C
-
-game/TickChannelApproachValues.c:
-	.text       start:0x8006CB7C end:0x8006CCF0
-
-game/StartThrowResultScreen.c:
-	.text       start:0x8006CCF0 end:0x8006CE34
-
-game/ResetThrowResultLayoutPhases.c:
-	.text       start:0x8006CE34 end:0x8006D49C
-
-game/CopyPlayerCustomization.c:
-	.text       start:0x8006D49C end:0x8006D57C
-
-game/InitThrowResultScreen.c:
-	.text       start:0x8006D57C end:0x8006D70C
-
-game/ResetThrowResultBoardLayout.c:
-	.text       start:0x8006D70C end:0x8006DC00
+	.sdata2     start:0x8029DE88 end:0x8029DF88
 
 game/ActorExtraDataGroup.c:
 	.text       start:0x8006DC00 end:0x8006DE64

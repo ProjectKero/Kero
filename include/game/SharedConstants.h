@@ -189,7 +189,6 @@ extern const f32 lbl_8029DC14; /* 180.0f */
 extern const f32 lbl_8029DC1C; /* 10.0f */
 extern const f32 lbl_8029DC20; /* pi / 2 */
 extern const f32 lbl_8029DC6C;
-extern const f32 lbl_8029DEE8;
 extern const f32 lbl_8029E290;
 extern const f32 lbl_8029E578;
 extern const f32 lbl_8029E580;
