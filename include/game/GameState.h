@@ -9,6 +9,7 @@
 #include "game/CatalogDisplay.h"
 #include "game/ThrowResultScreen.h"
 #include "game/TextureCacheEntry.h"
+#include "game/ActorSnapshot.h"
 
 /* Per-slot function-pointer types for g_gameStates' entries - one per
  * dispatch slot, each matching the real per-slot calling convention
@@ -1255,11 +1256,12 @@ typedef struct LevelData {
     f32 field77C;               /* 0x77C */
     Vec swingStartPos;          /* 0x780: the thrown frog's position when the swing began */
     Vec swingStartRot[3];       /* 0x78C: and its rotation rows */
-    struct ActorSnapshot *snapshots; /* 0x7B0: a 0x1000-byte ring (Z_Malloc) */
-    u8 pad7B4[0x800 - 0x7B4];
-    u8 field800;                /* 0x800 */
-    u8 pad801;
-    u8 field802;                /* 0x802 */
+    struct ActorSnapshot *snapshots; /* 0x7B0: a ring of 64 (Z_Malloc), filled by PushActorSnapshot */
+    u8 pad7B4[0x7C0 - 0x7B4];
+    ActorSnapshot fallbackSnapshot; /* 0x7C0: restored when the ring has nothing to give back */
+    u8 snapshotHead;            /* 0x800: where PushActorSnapshot writes next */
+    u8 snapshotTail;            /* 0x801: where AllocSnapshotRingSlot takes the next one back */
+    u8 snapshotCount;           /* 0x802: how many are held, at most 64 */
     u8 field803;                /* 0x803 */
     u8 pad804[0x808 - 0x804];
     ThrowResultScreen throwResult; /* 0x808 */

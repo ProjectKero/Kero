@@ -77,7 +77,7 @@ void fn_8006E1CC(s32 a, s32 b, void *ctx) {
             p->markTicks = (u32) ((player[0x93] * 0x5A) / 100);
         }
     } else {
-        rec = ((void **) ((u8 *) g_levelData + 0x2BC))[idx];
+        rec = g_levelData->pads[idx];
         if (rec != NULL && p->marked == 0 && (*(u32 *) ((u8 *) rec + 4) & 0x100)) {
             p->markTicks = accum;
             p->marked = 1;

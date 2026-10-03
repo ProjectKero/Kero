@@ -588,7 +588,7 @@ void RewindActorSnapshot(void *anim, s32 rank) {
     u8 *sub = *(u8 **) (extraData + 0x110);
     u32 raw = *(u16 *) (sub + 0x7E);
     s32 maxRank = (s32) (raw >> 3) - 1;
-    void *slot;
+    ActorSnapshot *slot;
 
     if (maxRank < 0) {
         maxRank = 0;
@@ -597,12 +597,12 @@ void RewindActorSnapshot(void *anim, s32 rank) {
         rank = maxRank;
     }
 
-    SaveActorSnapshot((ActorSnapshot *) ((u8 *) g_levelData + 0x7C0), (Actor *) anim, (RenderSlotExtraData *) extraData);
+    SaveActorSnapshot(&g_levelData->fallbackSnapshot, (Actor *) anim, (RenderSlotExtraData *) extraData);
     RewindSnapshotRing(rank + 1);
 
     slot = AllocSnapshotRingSlot();
     if (slot != NULL) {
-        RestoreActorSnapshot((ActorSnapshot *) slot, (Actor *) anim, (RenderSlotExtraData *) extraData);
+        RestoreActorSnapshot(slot, (Actor *) anim, (RenderSlotExtraData *) extraData);
         *(u32 *) extraData |= 0x80;
     }
 }
@@ -1805,7 +1805,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, f32 *pos, f32 wei
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 92.65% (fuzzy)
+ * @note Match: 92.72% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -1852,13 +1852,13 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     u8 *obj = (u8 *) arg1;
 
     if (arg1->flags & 0x80) {
-        s32 slot = (s32) AllocSnapshotRingSlot();
+        ActorSnapshot *slot = AllocSnapshotRingSlot();
 
-        if (slot != 0) {
-            RestoreActorSnapshot((ActorSnapshot *) slot, (Actor *) arg0, (RenderSlotExtraData *) arg1);
+        if (slot != NULL) {
+            RestoreActorSnapshot(slot, arg0, arg1);
             arg1->flags |= 0x80;
         } else {
-            RestoreActorSnapshot((ActorSnapshot *) ((u8 *) g_levelData + 0x7C0), (Actor *) arg0, (RenderSlotExtraData *) arg1);
+            RestoreActorSnapshot(&g_levelData->fallbackSnapshot, arg0, arg1);
         }
 
         {

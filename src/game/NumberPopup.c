@@ -99,6 +99,7 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
 /**
  * @note Address: 0x80052168
  * @note Size: 0x630
+ * @note Match: 95.72% (fuzzy)
  *
  * The depth-sorted draw QueueCallbackNodeDraw queues for a number popup:
  * a quad per glyph, facing the camera at the parent node's position (scaled
@@ -140,7 +141,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    BindTextTexture(*(s32 *) ((u8 *) g_levelData + 0x490 + ((popup->signFlags & 1) + 3) * 0xC));
+    BindTextTexture(g_levelData->textures[(popup->signFlags & 1) + 3].boundIndex);
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u8 *AllocSnapshotRingSlot(void);
+struct ActorSnapshot *AllocSnapshotRingSlot(void);
 
 #endif

@@ -1229,14 +1229,14 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
                 u8 code2 = player2[i + 0x73];
                 if (code2 != 0) {
                     s32 dx = (i - 4) * 0x43;
-                    u8 *texSlot = (u8 *) g_levelData + ((code2 + 0xC) * 0xC) + 0x488;
+                    TextureCacheEntry *texSlot = &g_levelData->textures[code2 + 0xC];
                     s32 x = (s32) ctx->pairs[4][0].current + dx;
                     s32 y = (s32) ctx->pairs[4][1].current;
 
                     EnableBlendingA();
                     BindTextTexture(level->textures[2].boundIndex);
                     EnableBlendingA();
-                    BindTextTexture(*(s32 *) (texSlot + 8));
+                    BindTextTexture(texSlot->boundIndex);
                     SetTevPresetB(1);
                     DrawQuadAtCorners(&lbl_8016C278, 1, x - 0x31, y + 9, x + 7, y + 0x41);
                 }

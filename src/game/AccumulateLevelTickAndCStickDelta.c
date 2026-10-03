@@ -55,7 +55,7 @@ void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, void *ctx) {
     /* Real retail re-reads the global here rather than reusing `ctx`
      * (both hold the same value at every real call site, but this is
      * confirmed via disasm, not a guess). */
-    pad = ((PadSlot **) ((u8 *) g_levelData + 0x2BC))[activeSlot];
+    pad = g_levelData->pads[activeSlot];
     if (pad == NULL) {
         return;
     }

@@ -1252,7 +1252,7 @@ s32 GetStickWorldDirection(Vec *out) {
     }
     zero = 0.0f;
     i = 0;
-    pad = ((PadSlot **) ((u8 *) g_levelData + 0x2BC))[player->padSlotIndex];
+    pad = g_levelData->pads[player->padSlotIndex];
     do {
         if (i == 0) {
             stick.x = (f32) pad->prevStickX / 74.0f;
@@ -1301,40 +1301,37 @@ s32 GetStickWorldDirection(Vec *out) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * A ring-buffer "pop" allocator: `g_levelData`'s own `+0x7B0` array pointer,
- * `+0x800` read cursor, and `+0x801` write cursor together form a 64-slot,
- * 0x40-byte-stride pool. Returns 0 if the array pointer is NULL or the
- * cursors are equal (empty), otherwise returns the slot at the write cursor
- * and advances it (wrapping mod 0x40).
+ * Takes back the snapshot at snapshotTail and advances it, or returns NULL
+ * if there is no ring or the tail has caught up with snapshotHead.
  *
- * The `+0x7B0` array-pointer load is split into its own `static inline`
+ * The ring pointer load is split into its own `static inline`
  * helper, and `g_levelData` is assigned into an otherwise-unused-until-reused
- * local (`result`) right before the `arr != NULL` check - both are
+ * local (`level`) right before the `ring != NULL` check - both are
  * permuter-found register-allocator perturbations with no confirmed semantic
  * basis in retail's real source; removing either one individually regresses
  * the match. Purely a codegen artifact, not evidence of retail's real source
  * shape.
  */
-static inline u8 *LoadRingBufferArray(void) {
-    return *(u8 **) ((u8 *) g_levelData + 0x7B0);
+static inline ActorSnapshot *LoadRingBufferArray(void) {
+    return g_levelData->snapshots;
 }
 
-u8 *AllocSnapshotRingSlot(void) {
-    u8 *result;
-    u8 *arr = LoadRingBufferArray();
-    result = (u8 *) g_levelData;
+ActorSnapshot *AllocSnapshotRingSlot(void) {
+    LevelData *level;
+    ActorSnapshot *ring = LoadRingBufferArray();
+    level = g_levelData;
 
-    if (arr != NULL) {
-        u8 readIdx = *((u8 *) result + 0x800);
-        u8 writeIdx = *((u8 *) g_levelData + 0x801);
+    if (ring != NULL) {
+        u8 head = level->snapshotHead;
+        u8 tail = g_levelData->snapshotTail;
 
-        if (writeIdx != readIdx) {
-            result = arr + writeIdx * 0x40;
-            *((u8 *) g_levelData + 0x801) = (writeIdx + 1) & 0x3F;
-            return result;
+        if (tail != head) {
+            ring += tail;
+            g_levelData->snapshotTail = (tail + 1) & 0x3F;
+            return ring;
         }
     }
-    return 0;
+    return NULL;
 }
 
 /**
@@ -1342,28 +1339,21 @@ u8 *AllocSnapshotRingSlot(void) {
  * @note Size: 0x50
  * @note Match: 100.00% (fuzzy)
  *
- * If the ring buffer's own array pointer (`g_levelData+0x7B0`, same
- * ring buffer as this file's own AllocSnapshotRingSlot) is NULL, returns 0.
- * Otherwise clamps `a` to at most `g_levelData+0x802` (a maximum-
- * distance threshold), computes `readIdx - a` (the ring buffer's own
- * `+0x800` read cursor minus the clamped distance) wrapped into
- * `[0, 0x40)`, and stores that back into the ring buffer's own write
- * cursor (`+0x801`) - effectively rewinding the write cursor to
- * reserve `a` slots behind the read cursor. Always returns 1 on the
- * non-NULL path. Was previously unclaimed, address-contiguous right
- * after AllocSnapshotRingSlot; sole real caller at 0x80011554, itself still
- * fully unclaimed.
+ * Moves the snapshot ring's tail to `a` entries (at most snapshotCount)
+ * behind its head, so AllocSnapshotRingSlot gives back the pose from `a`
+ * pushes ago. Returns 0 if there is no ring, else 1. Called by
+ * RewindActorSnapshot.
  */
 s32 RewindSnapshotRing(s32 a) {
     if (LoadRingBufferArray() != NULL) {
-        u8 minDist = *((u8 *) g_levelData + 0x802);
+        u8 held = g_levelData->snapshotCount;
         s32 dist = a;
 
-        if (dist > minDist) {
-            dist = minDist;
+        if (dist > held) {
+            dist = held;
         }
 
-        dist = *((u8 *) g_levelData + 0x800) - dist;
+        dist = g_levelData->snapshotHead - dist;
         if (dist < 0) {
             dist += 0x40;
         }
@@ -1371,7 +1361,7 @@ s32 RewindSnapshotRing(s32 a) {
             dist -= 0x40;
         }
 
-        *((u8 *) g_levelData + 0x801) = (u8) dist;
+        g_levelData->snapshotTail = (u8) dist;
 
         return 1;
     }
@@ -1451,28 +1441,27 @@ void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraDat
 /**
  * @note Address: 0x80007420
  * @note Size: 0x144
- * @note Match: 99.44% (fuzzy)
+ * @note Match: 98.46% (fuzzy)
  *
- * Adds the pose of `actor` to the level's snapshot ring buffer
- * (g_levelData+0x7B0, 64 entries, write cursor +0x800, fill count +0x802)
- * when it is the actor the level tracks (+0x294): SaveActorSnapshot's body
- * written into the next entry.
+ * Adds the pose of `actor` to the level's snapshot ring (64 entries) when it
+ * is the level's player: SaveActorSnapshot's body written into the entry at
+ * snapshotHead.
  *
- * NonMatching: register numbering only (the write cursor and the level
- * pointer swap r5/r7/r8).
+ * NonMatching: register numbering only (the level pointer and the ring swap
+ * r6/r7).
  */
 void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra) {
-    u8 *level = (u8 *) g_levelData;
-    ActorSnapshot *ring = *(ActorSnapshot **) (level + 0x7B0);
+    LevelData *level = g_levelData;
+    ActorSnapshot *ring = level->snapshots;
 
-    if (ring != NULL && *(Actor **) (level + 0x294) == actor) {
-        u8 writeIndex = level[0x800];
+    if (ring != NULL && level->player == actor) {
+        u8 writeIndex = level->snapshotHead;
         Mtx44 m;
 
-        level[0x800] = (writeIndex + 1) & 0x3F;
         ring += writeIndex;
-        if (level[0x802] < 0x40) {
-            level[0x802]++;
+        level->snapshotHead = (writeIndex + 1) & 0x3F;
+        if (level->snapshotCount < 0x40) {
+            level->snapshotCount++;
         }
         ring->pose = extra->pose;
         ring->animIndex = extra->animIndex;
@@ -3346,8 +3335,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 case 1:
                     if (IsModelAnimPastMarker(child1) == 1) {
                         M2C_FIELD(ctx, void **, 0x7B0) = Z_Malloc(0x1000U);
-                        M2C_FIELD(ctx, u8 *, 0x802) = 0;
-                        M2C_FIELD(ctx, u8 *, 0x800) = 0;
+                        level->snapshotCount = 0;
+                        level->snapshotHead = 0;
                         M2C_FIELD(ctx, void **, 0x294) = anim;
                         SetTargetIdAndFlag(childB, 1);
                         if (level->flags & 1) {

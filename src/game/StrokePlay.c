@@ -1244,8 +1244,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         case 1:
             if (IsModelAnimPastMarker(child1) == 1) {
                 level->snapshots = Z_Malloc(0x1000);
-                level->field802 = 0;
-                level->field800 = 0;
+                level->snapshotCount = 0;
+                level->snapshotHead = 0;
                 level->player = anim;
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & 1) {

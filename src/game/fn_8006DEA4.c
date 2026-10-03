@@ -61,7 +61,7 @@ TexturedRect lbl_8016C348[0x3] = {
  * separately at each site.
  */
 void fn_8006DEA4(void) {
-    TextureCacheEntry *tex = (TextureCacheEntry *) ((u8 *) g_levelData + 0x4F4);
+    TextureCacheEntry *tex = &g_levelData->textures[9];
     LevelTickState *state = &g_levelTickState;
     s32 quadCount;
 

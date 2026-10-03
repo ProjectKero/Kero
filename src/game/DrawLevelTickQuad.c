@@ -52,7 +52,7 @@ void DrawLevelTickQuad(void) {
     s32 preset;
     ConfigState *cfg;
 
-    entry = (TextureCacheEntry *) ((u8 *) g_levelData + 0x500);
+    entry = &g_levelData->textures[10];
 
     if (g_levelData == NULL) {
         return;

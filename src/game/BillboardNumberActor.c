@@ -148,9 +148,9 @@ Vec g_billboardThreeDigitPositionsSmall[10] ATTRIBUTE_ALIGN(32) = {
 
 
 
-/* The level's number textures (g_levelData +0x4AC and +0x4B8): the glyph
- * sheet for positive numbers and the one for negative numbers. */
-#define LEVEL_NUMBER_TEXTURE(index) (((TextureCacheEntry *) ((u8 *) g_levelData + 0x4AC))[index])
+/* The level's number textures: the glyph sheet for positive numbers and
+ * the one for negative numbers. */
+#define LEVEL_NUMBER_TEXTURE(index) (g_levelData->textures[3 + (index)])
 
 /* Binds `texture` and sets up blended, unlit drawing of position-indexed,
  * directly textured glyph quads. */
