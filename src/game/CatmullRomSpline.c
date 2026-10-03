@@ -20,7 +20,7 @@
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
- * @note Match: 67.60% (fuzzy)
+ * @note Match: 91.75% (fuzzy)
  *
  * A real 4-argument `(count, points, out, t) -> out` looping
  * Catmull-Rom spline sample: splits `t` into a whole segment index and
@@ -44,48 +44,47 @@
  *   b3 =  0.5t^3 - 0.5t^2
  * writing `b0*p[i0] + b1*p[i1] + b2*p[i2] + b3*p[i3]` into `out` (one
  * BlendVec4, accumulated in paired-single registers as retail does) and
- * returning `out`. Was previously unclaimed; no real caller found via static
- * analysis. Real name/field types beyond the confirmed math are
- * unconfirmed - `points` is an array of Vec3s.
+ * returning `out`. Retail picks the four points before the weights and
+ * keeps the wrapped segment in a register (`segment`), since `whole`'s
+ * address is taken.
  *
- * NonMatching: the index arithmetic and the weights' constant loads (retail
- * reads shared named pool constants) schedule differently.
+ * NonMatching: retail reads two of the weights from shared named pool
+ * constants (kHermiteOne/kHermiteTwo), which also shifts the scheduling.
  */
-void *EvaluateLoopingCatmullRomSpline(s32 count, void *points, void *out, f32 t) {
+Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t) {
     s32 whole;
     f32 local = SplitFloatToInt(&whole, t);
     f32 t2;
     f32 t3;
-    s32 i0, i1, i2, i3;
+    s32 i3;
+    s32 segment;
     Vec *p0, *p1, *p2, *p3;
     f32 b0, b1, b2, b3;
 
     if (whole > count) {
         whole %= count;
     }
+    segment = whole;
 
-    i1 = whole;
-    i0 = ((whole > 0) ? whole : count) - 1;
-    i2 = (whole < count) ? (whole + 1) : 0;
-    if (whole >= count - 2) {
-        i3 = (whole - count) + 2;
+    p0 = &points[((segment > 0) ? segment : count) - 1];
+    p1 = &points[segment];
+    p2 = &points[(segment < count) ? (segment + 1) : 0];
+    if (segment >= count - 2) {
+        i3 = (segment - count) + 2;
     } else {
-        i3 = whole + 2;
+        i3 = segment + 2;
     }
+    p3 = &points[i3];
 
     t2 = local * local;
     t3 = t2 * local;
-    p0 = (Vec *) ((u8 *) points + i0 * 0xc);
-    p1 = (Vec *) ((u8 *) points + i1 * 0xc);
-    p2 = (Vec *) ((u8 *) points + i2 * 0xc);
-    p3 = (Vec *) ((u8 *) points + i3 * 0xc);
 
     b0 = (-0.5f * local + t2) - (0.5f * t3);
     b1 = (1.0f - (2.5f * t2)) + (1.5f * t3);
     b2 = (0.5f * local + 2.0f * t2) - (1.5f * t3);
     b3 = -0.5f * t2 + 0.5f * t3;
 
-    BlendVec4((Vec *) out, p0, b0, p1, b1, p2, b2, p3, b3);
+    BlendVec4(out, p0, b0, p1, b1, p2, b2, p3, b3);
 
     return out;
 }

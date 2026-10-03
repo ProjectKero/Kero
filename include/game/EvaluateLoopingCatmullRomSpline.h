@@ -2,7 +2,8 @@
 #define GAME_EVALUATELOOPINGCATMULLROMSPLINE
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
-void *EvaluateLoopingCatmullRomSpline(s32 count, void *points, void *out, f32 t);
+Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t);
 
 #endif
