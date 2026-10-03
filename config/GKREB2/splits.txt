@@ -1575,7 +1575,7 @@ game/VsSetupWizard.c:
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 
 game/sweep_data/sweep_data_8016D680.c:
-	.data       start:0x8016D680 end:0x8016E1E0
+	.data       start:0x8016D680 end:0x8016DA20
 
 game/JpTitleState.c:
 	.text       start:0x80081D94 end:0x80082ECC
@@ -1696,6 +1696,7 @@ game/BottleCapState_2.c:
 
 game/BottleCapGallery.c:
 	.text       start:0x8008AF9C end:0x8008C654
+	.data       start:0x8016DA20 end:0x8016E1E0
 	.sdata2     start:0x8029E700 end:0x8029E7A0
 
 game/sweep/sweep_8008C654.c:
