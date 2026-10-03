@@ -2,6 +2,7 @@
 #define _GAME_BUILDNODEWORLDTOLOCALMTX
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
 /* Builds a Actor's own world-to-local inverse-transform Mtx44 -
  * see game/BuildNodeWorldToLocalMtx.c's own doc comment. Shared by 8 real
