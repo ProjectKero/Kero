@@ -717,8 +717,8 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             if (i != (s32) wizard->slotCursor) {
                 f32 spread = wizard->slotScale[i].current;
                 f32 center = 226.0f + itemProgress;
-                f32 dx = 48.0f * spread;
                 f32 dy = 40.0f * spread;
+                f32 dx = 48.0f * spread;
 
                 DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
                 spread = wizard->slotScale[i].current;
