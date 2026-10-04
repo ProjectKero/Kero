@@ -19,7 +19,7 @@ typedef enum ActorCode {
     ACTOR_CODE_09 = 0x09,
     ACTOR_CODE_0A = 0x0A,
     ACTOR_CODE_0B = 0x0B,
-    ACTOR_CODE_0C = 0x0C,
+    ACTOR_CODE_SNAKE = 0x0C,
     ACTOR_CODE_0D = 0x0D,
     ACTOR_CODE_0F = 0x0F,
     ACTOR_CODE_11 = 0x11,

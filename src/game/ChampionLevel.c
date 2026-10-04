@@ -3990,7 +3990,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  * via `CalcProjectileRange`, refined against the real target distance
  * (`ComputeXZDistance`) using `SinCosPoly` and a 3-iteration
  * high-precision paired-single rsqrt refine (same `kRsqrtNRCoeffs`
- * idiom as game/TickActorCode0C.c) when the unadjusted range overshoots,
+ * idiom as game/TickSnake.c) when the unadjusted range overshoots,
  * clamped against a stored max (`arg0->0x304`) unless a "free aim" flag
  * (`arg0->4 & 1`) is set, in which case an alternate power-search loop
  * (`FindProjectileGroundHits`, capped by `arg0->0x37C`) nudges the aim angle down by

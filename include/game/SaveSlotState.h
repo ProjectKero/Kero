@@ -101,11 +101,11 @@ typedef struct SaveSlotData {
     u16 championWins;   /* +0x88 - Champion holes won, up to 40; 20 and 40 unlock Bottle Caps 0x2C and 0x2B */
     u16 purchaseCount;  /* +0x8A - shop purchases, up to 50; the 50th unlocks Bottle Cap 0x2F */
     u8 pad8C[2];
-    u16 field8E;        /* +0x8E - counted up to 50 when a hit reaction on a type-3 actor
-                         * finishes (ActorMovement); the 50th unlocks Bottle Cap 0x12 */
-    u16 field90;        /* +0x90 - counted up to 50 on each ActorCode0C launch; the 50th
-                         * unlocks Bottle Cap 0x14 */
-    u16 webBounceCount; /* +0x92 - spiderweb launches, counted up to 50; the 50th unlocks UnlockBottleCap(0x13) */
+    u16 fliesEaten;     /* +0x8E - flies eaten (UpdateJumpToFlyMovementState), up to 50;
+                         * the 50th unlocks Bottle Cap 0x12 (#19 Fly) */
+    u16 snakeEscapes;   /* +0x90 - frogs shaken free of the snake (TickSnake), up to 50;
+                         * the 50th unlocks Bottle Cap 0x14 (#21 Snake) */
+    u16 webBounceCount; /* +0x92 - spiderweb launches, counted up to 50; the 50th unlocks Bottle Cap 0x13 (#20 Spider & Web) */
     u8 pad94[0xB6 - 0x94];
     u8 bgmVolume; /* +0xB6 - see include/game/GameSettings.h; also read as
                     * a bitmask/nonzero-boolean by a couple of actor-event

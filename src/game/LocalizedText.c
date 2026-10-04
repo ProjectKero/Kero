@@ -34,7 +34,7 @@
 #include "game/DrawFormattedLevelMessage.h"
 #include "game/SaveSlotSelectDraw.h"
 #include "game/TickActorCode06.h"
-#include "game/TickActorCode0C.h"
+#include "game/TickSnake.h"
 #include "game/TickAimCurve.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Message.h"

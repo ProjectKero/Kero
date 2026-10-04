@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-s32 TickActorCode0C(Scene *scene, Actor *actor);
+s32 TickSnake(Scene *scene, Actor *actor);
 
 #endif

@@ -6498,10 +6498,10 @@ finish_hit_reaction:
                     PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
                     EatFly(hitNode);
                     {
-                        u16 count4 = g_currentSaveSlot->field8E;
+                        u16 count4 = g_currentSaveSlot->fliesEaten;
                         if (count4 < 0x32U) {
-                            g_currentSaveSlot->field8E = (u16) (count4 + 1);
-                            if (g_currentSaveSlot->field8E >= 0x32U) {
+                            g_currentSaveSlot->fliesEaten = (u16) (count4 + 1);
+                            if (g_currentSaveSlot->fliesEaten >= 0x32U) {
                                 UnlockBottleCap(0x12);
                             }
                         }

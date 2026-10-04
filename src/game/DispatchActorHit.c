@@ -14,7 +14,7 @@
 #include "game/TickActorCode08.h"
 #include "game/TickActorCode09.h"
 #include "game/sweep_data/TickActorCode0A.h"
-#include "game/TickActorCode0C.h"
+#include "game/TickSnake.h"
 #include "game/TickActorCode0F.h"
 #include "game/TickActorCode0D.h"
 #include "game/TickActorCode11.h"
@@ -106,7 +106,7 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return HitActorCode07(target, mover, moverPos);
     case 9:
         return ResetActorCounterByte0x1DToOne(target, mover, moverPos);
-    case ACTOR_CODE_0C:
+    case ACTOR_CODE_SNAKE:
         return CheckAndMarkSlotFlag(target, mover, moverPos);
     case ACTOR_CODE_LILY_PAD:
         return HitLilyPad(target, mover, moverPos);
@@ -183,8 +183,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_0A:
         TickActorCode0A(scene, actor);
         break;
-    case ACTOR_CODE_0C:
-        TickActorCode0C(scene, actor);
+    case ACTOR_CODE_SNAKE:
+        TickSnake(scene, actor);
         break;
     case ACTOR_CODE_0F:
         TickActorCode0F(scene, actor);

@@ -891,7 +891,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * their established call shapes elsewhere in the project; ResetWalkerForLaunch's
  * real arity is confirmed here as 4 args (ptr, s32, f32, f32) via all 4
  * of its call sites in this function - see include/game/ResetWalkerForLaunch.h
- * (RESOLVED 2026-09-18: game/TickActorCode0C.c's own case-9 call site had a
+ * (RESOLVED 2026-09-18: game/TickSnake.c's own case-9 call site had a
  * genuine m2c bug, not a real per-call-site 6-arg variant - its extra
  * `dst`/`&kRsqrtNRCoeffs` args were stale live registers from an
  * unrelated preceding computation, confirmed via disasm at that call

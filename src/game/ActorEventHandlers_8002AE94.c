@@ -45,7 +45,7 @@
 #include "game/SetActorExtraDataFloatField0x68.h"
 #include "game/SetActorSubStateAnglesAt0x6C.h"
 #include "game/SpawnActorCode0F.h"
-#include "game/InitActorCode0C.h"
+#include "game/InitSnake.h"
 #include "game/SetLilyPadTextures.h"
 #include "game/SetLilyPadLaunch.h"
 #include "game/HitLilyPad.h"
@@ -823,12 +823,12 @@ void OpIncrementActorCounterByte0x1D_3(ActorEventRecord *unused, void *ctx) {
  * @note Match: 100.00% (fuzzy)
  *
  * Event-forwarder: forwards 3 int argSlots, the `stack` pointer
- * itself, and 2 float argSlots into InitActorCode0C, storing its return
+ * itself, and 2 float argSlots into InitSnake, storing its return
  * in dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardSpawnParams1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) InitActorCode0C((void *) stack[-5], (void *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) InitSnake((void *) stack[-5], (void *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

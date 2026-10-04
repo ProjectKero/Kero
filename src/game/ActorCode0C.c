@@ -34,16 +34,16 @@
 #endif
 
 /* Not yet decompiled (still an auto blob) - real 18-entry sub-state
- * dispatch handler for state 17 (TickActorCode0C's switch). */
+ * dispatch handler for state 17 (TickSnake's switch). */
 /* Not yet decompiled (still an auto blob) - real sub-state handler for
  * state 12. */
 
 #include "game/OctreeCollision.h"
 #include "game/BindActorEventRecord.h"
 #include "game/SaveSlotState.h"
-#include "game/TickActorCode0C.h"
+#include "game/TickSnake.h"
 #include "game/ActorCode.h"
-#include "game/ActorCode0CState.h"
+#include "game/SnakeState.h"
 #include "game/MotionSweep.h"
 #include "game/AllocActor.h"
 #include "game/DolphinRuntimeState.h"
@@ -51,7 +51,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/StartActorEvent.h"
 #include "game/ActorCounterByte0x1D_3.h"
-#include "game/InitActorCode0C.h"
+#include "game/InitSnake.h"
 
 
 
@@ -294,6 +294,11 @@ s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0xADC
  * @note Match: 92.01% (fuzzy)
  *
+ * Tick callback of the snake (actor code 0xC): it bites a frog that comes
+ * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
+ * C stick (state 6: up to 5 rounds of the input check), then lets it go with
+ * a launch (state 9), counting one more escape toward Bottle Cap #21 "Snake".
+ *
  * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
  * to below as `sub`, real struct shape not independently confirmed):
  * dispatches on `sub[0x1C]` (0-17, the switch table's 18 entries) unless `sub[0x1D]`
@@ -326,9 +331,9 @@ s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
  * game/sweep_data/sweep_data_80167448.c's own jump-table data) plus
  * ground-truth disasm of the 3 paired-single blocks m2c can't decode.
  */
-s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
-    ActorCode0CExtraData *sub = arg1->extraData;
-    ActorCode0CState *st = &sub->state;
+s32 TickSnake(Scene *arg0, Actor *arg1) {
+    SnakeExtraData *sub = arg1->extraData;
+    SnakeState *st = &sub->state;
 
     if (sub->state.field01 == 0) {
         switch (st->state) {
@@ -644,10 +649,10 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                 ResetWalkerForLaunch(actor, 0, st->launchSpeed, st->launchLift);
                 st->field05 = 0U;
                 {
-                    u16 count = g_currentSaveSlot->field90;
+                    u16 count = g_currentSaveSlot->snakeEscapes;
                     if (count < 0x32U) {
                         count++;
-                        g_currentSaveSlot->field90 = count;
+                        g_currentSaveSlot->snakeEscapes = count;
                         if (count >= 0x32U) {
                             UnlockBottleCap(0x14);
                         }
@@ -819,7 +824,7 @@ static inline void SpawnBurstOnTarget(Actor *target, s32 value) {
  * @note Size: 0x64C
  * @note Match: 96.85% (fuzzy)
  *
- * Sub-state 12 of ACTOR_CODE_0C, waiting for the level to be clear of its
+ * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
  * the frame time and, once it is out, makes the target burst into pieces.
  * Most of the time (a draw under 0.7f) the target is set on the
@@ -832,7 +837,7 @@ static inline void SpawnBurstOnTarget(Actor *target, s32 value) {
  * NonMatching: register numbering, and retail reads the state's target again
  * where this keeps the first read.
  */
-void TickPieceBurstWait(Scene *scene, Actor *actor, ActorCode0CState *state) {
+void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     Actor *target = state->target;
     RenderSlotExtraData *targetExtra = target->extraData;
     f32 dx;
@@ -910,7 +915,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, ActorCode0CState *state) {
  * @note Size: 0x398
  * @note Match: 97.69% (fuzzy)
  *
- * Starts the burst of pieces (ACTOR_CODE_38) of ACTOR_CODE_0C's sub-state 17:
+ * Starts the burst of pieces (ACTOR_CODE_38) of ACTOR_CODE_SNAKE's sub-state 17:
  * the target actor starts its second animation (held at its end) and loses
  * its 0x40 flag, a sound plays, and a burst actor is made on the target's
  * extents, position and scale. Its 64 pieces start half a unit from the
@@ -919,7 +924,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, ActorCode0CState *state) {
  * second timer. Then the target is moved two units to the player's side of
  * it, turned to face the player (flat), and the pad's event is started.
  */
-void SpawnPieceBurst(Scene *scene, Actor *actor, ActorCode0CState *state) {
+void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     Actor *target = state->target;
     Actor *player = g_levelData->player;
     RenderSlotExtraData *targetExtra = target->extraData;
@@ -1038,7 +1043,7 @@ void IncrementActorCounterByte0x1D_3(Actor *actor) {
  * @note Size: 0x140
  * @note Match: 100% (fuzzy)
  *
- * Calls InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_0C), then initializes arg1's own +0x74 substruct:
+ * Calls InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_SNAKE), then initializes arg1's own +0x74 substruct:
  * clears +0x1C, caches arg0/arg2/farg0/farg1 into +0x24/+0x2C/+0x34/+0x38,
  * sets fixed +0x3C/+0x40 constants (3.0f/-1.0f), copies 3 f32 fields from
  * arg0 (+0x38/+0x3C/+0x40 -> +0x44/+0x48/+0x4C), and sets +0x50 to
@@ -1048,13 +1053,13 @@ void IncrementActorCounterByte0x1D_3(Actor *actor) {
  * default). Returns arg1. Real struct/field names and function name
  * unconfirmed.
  */
-void *InitActorCode0C(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
+void *InitSnake(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     void *sub;
     void *outer;
     u16 kind;
 
     outer = *(void **) ((u8 *) arg0 + 0x74);
-    InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_0C);
+    InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_SNAKE);
     sub = *(void **) ((u8 *) arg1 + 0x74);
     *(s8 *) ((u8 *) sub + 0x1C) = 0;
     *(void **) ((u8 *) sub + 0x24) = arg0;

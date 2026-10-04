@@ -53,7 +53,7 @@
 #pragma force_active on
 
 #include "game/TickActorCode06.h"
-#include "game/TickActorCode0C.h"
+#include "game/TickSnake.h"
 #include "game/TickAimCurve.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 extern u8 kStrShipDb[];

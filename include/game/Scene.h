@@ -254,7 +254,7 @@ typedef struct Scene {
      * from poolNodeListHead above - passed as the first argument to
      * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/SetGqr6AndCullOctree across ~16 files
      * (e.g. game/UpdateGroundLedgeProbeMovementState.c, game/UpdateCorridorGroundNormalMovementState.c, game/UpdateSwingCorridorMovementState.c,
-     * game/TickActorCode06.c, game/TickActorCode0C.c, game/NewGameSetup.c,
+     * game/TickActorCode06.c, game/TickSnake.c, game/NewGameSetup.c,
      * game/SetupBallisticPowerTurnState.c); also directly dereferences its own +0x370
      * field in a couple of these. Set by game/LoadStateScene.c (the per-
      * course/state actor-data loader) to a newly-built "owner" node
