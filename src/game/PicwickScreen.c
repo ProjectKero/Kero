@@ -511,7 +511,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
- * @note Match: 87.23% (fuzzy)
+ * @note Match: 87.32% (fuzzy)
  *
  * The Picwick screen's (game state 4, see GAME_STATE_PICWICK in
  * include/game/GameState.h - the hub-world companion character
@@ -745,6 +745,13 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * `state+0xB6`/`+0xB7` re-read (same fresh-read pattern, applied to the
  * OPTIONS tab).
  *
+ * CURRENT STATE: ours saves six GPRs (stmw r26) where retail saves four.
+ * In the stock-list block of mode 2, retail re-reads state->stockCursor
+ * (lbz 0x7E2) at every use and keeps only the two layout bases in r30/r31;
+ * ours caches the cursor in a seventh register. `--` / `-= 1` spellings of
+ * the decrement there were worse (1225 -> 1291 mismatches).
+ *
+ * OLDER NOTE, from before that regressed:
  * KNOWN REMAINING GAP, not yet root-caused: `saveSlot` and `inputBits`
  * still occupy `r30`/`r31` instead of retail's real `r29`/`r30` (`state`
  * itself IS correctly `r28`, confirmed byte-exact) - a pure register-
@@ -766,8 +773,8 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  */
 void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
     u32 held;
-    s32 inputBits;
     SaveSlotData *saveSlot;
+    s32 inputBits;
     s32 x, y;
     u8 mode;
 
