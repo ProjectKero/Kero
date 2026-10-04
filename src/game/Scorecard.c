@@ -632,7 +632,7 @@ void ExitScorecardState(void) {
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 96.08% (fuzzy)
+ * @note Match: 96.09% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `game/ScorecardState.c`'s

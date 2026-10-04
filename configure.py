@@ -1093,7 +1093,7 @@ config.libs = [
             Object(Matching, "game/BottleCapTableJapanese.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/LoadResultsDemoArchive.c"),
             Object(Matching, "game/SetActorExtraDataByteField0x27.c"),
-            Object(NonMatching, "game/SeedPreviewTransitionParams.c"),
+            Object(Matching, "game/SeedPreviewTransitionParams.c"),
             Object(NonMatching, "game/ActorCode2F.c"),
             Object(Matching, "game/AppendPairedTimedEvent.c"),
             Object(Matching, "game/ResetTimedEventLog.c"),

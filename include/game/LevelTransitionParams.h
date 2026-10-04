@@ -78,7 +78,7 @@ typedef struct {
                * 2-player Match Play round. Also the qsort comparator field
                * in game/SortLevelTransitionPlayers.c and the "weight" field
                * OpSelectLevelTransitionCandidates ranks candidates by. */
-    u8 holeResults[4]; /* +0x10..+0x13 (record-relative), absolute
+    s8 holeResults[4]; /* +0x10..+0x13 (record-relative), absolute
                * +0x14..+0x17 for player 0 / +0x38..+0x3B for player 1 -
                * CONFIRMED (game/ScorecardStateInit.c's own doc comment) as a
                * persistent per-hole win/lose/tie history for a 2-player
