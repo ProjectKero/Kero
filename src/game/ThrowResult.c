@@ -295,9 +295,9 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * `fuzzy_match_percent` moved as expected.
  */
 s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
+    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
     ThrowResultScreen *board = &ctx->throwResult;
     u8 *sub = (u8 *) board;
-    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
     u32 mask = pad->trg;
     s8 stickX = pad->prevStickX;
     s8 stickY = pad->prevStickY;
