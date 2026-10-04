@@ -29,7 +29,7 @@
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 90.74% (fuzzy)
+ * @note Match: 91.39% (fuzzy)
  *
  * Real slot pointer `slot = *(void **) (ctx + 0x74)`. Binds a
  * texture: if `slot->4 != 1`, or `slot->4 == 1` and `slot->8` (s16) is
@@ -74,22 +74,19 @@
 void DrawWeightBlendedActor(Actor *node, void *item) {
     u8 *slot = node->extraData;
     u8 *w = (u8 *) item;
-    s32 (*cb)(void *, void *) = *(s32 (**)(void *, void *)) ((u8 *) node + 0x78);
+    s32 (*cb)(void *, void *);
     s32 weightCount;
+    s16 texId;
 
-    if (*(s32 *) (slot + 4) != 1) {
-        BindTextTexture(*(u16 *) (w + 0xE));
+    if ((s32) *(u8 *) (slot + 4) == 1 && (texId = *(s16 *) (slot + 8)) != -1) {
+        BindTextTexture(texId);
     } else {
-        s16 texId = *(s16 *) (slot + 8);
-        if (texId == -1) {
-            BindTextTexture(*(u16 *) (w + 0xE));
-        } else {
-            BindTextTexture(texId);
-        }
+        BindTextTexture(*(u16 *) (w + 0xE));
     }
 
+    cb = *(s32 (**)(void *, void *)) ((u8 *) node + 0x78);
     if (cb == NULL || cb(node, item) != 0) {
-        if (*(s32 *) (slot + 4) == 1) {
+        if ((s32) *(u8 *) (slot + 4) == 1) {
             g_renderState.unk6EB = g_renderState.unk6EB | 1;
             SetChannelMtx(6, (f32 (*)[4]) (slot + 0x50));
             DisableTexCoordGen(0, 0, 4, 0x1E);
