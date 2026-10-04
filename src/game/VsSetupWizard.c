@@ -757,8 +757,8 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 
                 DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
                 spread = wizard->slotScale[i].current;
-                dx = 48.0f * spread;
                 dy = 40.0f * spread;
+                dx = 48.0f * spread;
                 DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[i]], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
             }
         }
