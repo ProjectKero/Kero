@@ -155,7 +155,7 @@ void DrawJpTitleState(JpTitleState *ctx) {
                 TexturedRect *lit = &row[5];
                 TexturedRect pulsed;
                 f32 centerX = 0.5f * (f32) (lit->x1 + lit->x0);
-                f32 centerY = 0.5f * (f32) (lit->y0 + lit->y1);
+                f32 centerY = 0.5f * (f32) (lit->y1 + lit->y0);
 
                 pulsed.x0 = (s16) (1.2f * ((f32) lit->x0 - centerX) + centerX);
                 pulsed.x1 = (s16) (1.2f * ((f32) lit->x1 - centerX) + centerX);
