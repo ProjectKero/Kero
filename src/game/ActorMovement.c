@@ -5474,8 +5474,8 @@ ledge_search:
                 SubVecXZ(&dir, &arg0->pos, &arg1->unkEC);
                 if (NormalizeVec3(&dir) > 1e-07f) {
                     if (DotVec(&dir, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
-                        arg1->unkF8.x = -dir.x;
                         arg1->unkF8.y = -dir.y;
+                        arg1->unkF8.x = -dir.x;
                         arg1->unkF8.z = -dir.z;
                     } else {
                         arg1->unkF8 = dir;

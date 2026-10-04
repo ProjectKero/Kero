@@ -1771,8 +1771,8 @@ void InitShopState(void) {
         for (i = 0; i < 8; i++) {
             ((u32 *) &ctx->textLists[1])[i] = ((u32 *) fontGlobal)[i];
         }
-        ctx->textLists[0].items = &fontGlobal->item;
         ctx->textLists[1].items = &fontGlobal->item;
+        ctx->textLists[0].items = &fontGlobal->item;
         ctx->textLists[0].unk18 = 0x5DA4FFFF;
         ctx->textLists[1].unk18 = 0xAFAFFF;
     }

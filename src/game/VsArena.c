@@ -1782,7 +1782,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 78.84% (fuzzy)
+ * @note Match: 78.87% (fuzzy)
  *
  * Draws the GET READY item-shop screen for one player of
  * UpdateVsArenaSetupState's own VsArenaSetupState wizard (states 6-9,
@@ -1948,8 +1948,8 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     }
 
     if (state->doneMenuFade.alpha != 0) {
-        u8 *columnIds = g_vsDoneMenuIcons[0];
         s32 y = 0xB0;
+        u8 *columnIds = g_vsDoneMenuIcons[0];
 
         renderSlot = g_actorTable[5];
         icon = GetRenderSlotIcon(renderSlot);

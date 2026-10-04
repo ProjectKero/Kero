@@ -2456,7 +2456,7 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 83.29% (fuzzy)
+ * @note Match: 83.35% (fuzzy)
  *
  * Sphere-vs-oriented-bounding-box collision test (query point = the
  * local-space origin after transforming `b`'s 8 corners into `a`'s own
@@ -2517,8 +2517,8 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
     for (i = 0; i < 12; i++) {
         register Vec *vtxB = &pts[g_boxEdgePairs[i].v1];
         register Vec *vtxA = &pts[g_boxEdgePairs[i].v0];
-        f32 bottom = a1->extentMin.y;
         f32 top = a1->extentMax.y;
+        f32 bottom = a1->extentMin.y;
         s32 hit;
 
         if (vtxA->y < bottom && vtxB->y < bottom) {

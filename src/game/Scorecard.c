@@ -339,7 +339,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
 /**
  * @note Address: 0x80075838
  * @note Size: 0x738
- * @note Match: 99.63% (fuzzy)
+ * @note Match: 99.68% (fuzzy)
  *
  * Runs `elapsedFrames` ticks of the scorecard screen (game state 9). Each tick
  * reads the four pads (any button pressed counts, and the screen moves on by
@@ -590,8 +590,8 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames, TexturedRect *
                     g_pendingStageIndex = 0;
                     break;
                 }
-                g_nextGameStateIndex = GAME_STATE_LOGO;
                 g_gameStateFlags |= 0x1000;
+                g_nextGameStateIndex = GAME_STATE_LOGO;
             }
             break;
         }

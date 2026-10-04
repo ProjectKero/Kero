@@ -1440,7 +1440,7 @@ void TickActorCode06TryPull(Scene *scene, Actor *actor, ActorCode6Body *body) {
 /**
  * @note Address: 0x800367B4
  * @note Size: 0x270
- * @note Match: 96.85% (fuzzy)
+ * @note Match: 96.97% (fuzzy)
  *
  * State handler of TickActorCode06 for its state 3: with no player the actor
  * goes back to state 0 and the callbacks of its child are dropped; otherwise
@@ -1468,8 +1468,8 @@ void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Bo
     } else if (actor == NULL) {
         near = 0;
     } else {
-        f32 dz = player->pos.z - actor->pos.z;
         f32 dx = player->pos.x - actor->pos.x;
+        f32 dz = player->pos.z - actor->pos.z;
         f32 dy = player->pos.y - actor->pos.y;
         f32 distSq = dx * dx + dz * dz;
         u8 *actorExtra = (u8 *) actor->extraData;
@@ -1526,7 +1526,7 @@ void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Bo
 /**
  * @note Address: 0x80036A24
  * @note Size: 0x274
- * @note Match: 98.31% (fuzzy)
+ * @note Match: 98.44% (fuzzy)
  *
  * State handler of TickActorCode06 for its state 0: the same reach test as
  * TickActorCode06TryGrabPlayerState6, but a player in reach is grabbed at once (state 4 when the
@@ -1542,8 +1542,8 @@ void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
         } else if (actor == NULL) {
             near = 0;
         } else {
-            f32 dz = player->pos.z - actor->pos.z;
             f32 dx = player->pos.x - actor->pos.x;
+            f32 dz = player->pos.z - actor->pos.z;
             f32 dy = player->pos.y - actor->pos.y;
             f32 distSq = dx * dx + dz * dz;
             u8 *actorExtra = (u8 *) actor->extraData;

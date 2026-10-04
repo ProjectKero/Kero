@@ -182,8 +182,8 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
                     in[2][0] = s;
                     in[2][1] = -s;
                     in[2][2] = 0.0f;
-                    in[3][0] = -s;
                     in[3][1] = -s;
+                    in[3][0] = -s;
                     in[3][2] = 0.0f;
                 }
                 if (((ParticleTask *) item)->flags & 0x20) {

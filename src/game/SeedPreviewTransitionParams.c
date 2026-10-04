@@ -22,7 +22,7 @@
  *
  * Only confirmed caller: game/OpRequestScorecardTransition.c.
  *
- * @note Match: 99.45% (fuzzy)
+ * @note Match: 99.99% (fuzzy)
  * own `bge`-range compare tree) plus courseIndex-computation placement
  * closed the dispatch-shape and most scheduling gaps found on first
  * landing (was 80.12%). 15/121 insns remain: a register-role swap
@@ -54,8 +54,8 @@ void SeedPreviewTransitionParams(s32 mode) {
         g_levelTransitionParams.playerCount = 2;
         g_levelTransitionParams.courseIndex = (u8) (MTRandom() % 21);
         g_levelTransitionParams.players[0].holeResults[0] = 1;
-        g_levelTransitionParams.players[0].holeResults[1] = 0;
         g_levelTransitionParams.players[1].holeResults[0] = 0xFF;
+        g_levelTransitionParams.players[0].holeResults[1] = 0;
         g_levelTransitionParams.players[1].holeResults[1] = 0;
         g_levelTransitionParams.players[0].holeResults[2] = 0xFF;
         g_levelTransitionParams.players[1].holeResults[2] = 1;

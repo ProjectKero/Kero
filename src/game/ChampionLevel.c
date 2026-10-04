@@ -2919,7 +2919,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 94.94% (fuzzy)
+ * @note Match: 95.28% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 3 - Champion mode's real "SWING" phase,
  a LevelPhaseHandler like every slot of that table. `pad` is never read,
@@ -3002,8 +3002,8 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * retail's.
  */
 s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    PlayerState *rec = &level->playerStates[level->activePlayer];
     SceneView *view = g_scene->activeView;
+    PlayerState *rec = &level->playerStates[level->activePlayer];
     Actor *frog = rec->frog;
     Actor *childB = rec->catapult;
     Actor *child1 = rec->parts[0];
