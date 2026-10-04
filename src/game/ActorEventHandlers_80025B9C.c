@@ -4968,7 +4968,7 @@ void OpShowFormattedEventMessage(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029D6C
  * @note Size: 0xF0
- * @note Match: 91.75% (fuzzy)
+ * @note Match: 92.00% (fuzzy)
  *
  * Entry 130 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -5003,7 +5003,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *s
     s32 count = resArr[0];
     s32 *p = &resArr[1];
     s32 i;
-    s32 half;
+    s16 half;
 
     for (i = 0; i < count; i++) {
         s32 val = *p;
