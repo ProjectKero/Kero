@@ -4,7 +4,8 @@ python tools/try_body.py FILE UNIT FUNC VARIANTFILE
     VARIANTFILE holds whole bodies separated by lines '===='.
 python tools/try_body.py FILE UNIT FUNC --decl-orders [--max N]
     Tries every order of the function's leading declarations (the lines
-    before its first blank line) in which each declaration still follows
+    before its first blank line; a comma list like `s32 a, b;` counts as
+    one declaration per name) in which each declaration still follows
     the ones its initializer names; at most N orders (default 720).
 
 Either form takes `--score NAME` to diff NAME instead of FUNC: FUNC is
@@ -41,10 +42,30 @@ def score():
     return (int(m.group(1)), int(m.group(2))) if m else (999, 0)
 
 
+def split_declarators(line):
+    """`    u16 a, *b = f(x, y), c;` -> one declaration line per name, so a
+    comma list can be permuted name by name. A line that is not a plain
+    comma declaration is returned unchanged."""
+    m = re.match(r'(\s+(?:const\s+)?\w+)\s+(.*);$', line)
+    if not m or ',' not in m.group(2) or any(c in m.group(2) for c in '{}"\''):
+        return [line]
+    parts, depth, cur = [], 0, ''
+    for ch in m.group(2):
+        depth += ch in '([' ; depth -= ch in ')]'
+        if ch == ',' and depth == 0:
+            parts.append(cur)
+            cur = ''
+        else:
+            cur += ch
+    parts.append(cur)
+    return ['%s %s;' % (m.group(1), part.strip()) for part in parts]
+
+
 def decl_orders(body, limit):
     lines = body.split('\n')
     n = lines.index('') if '' in lines else 0
     decls, rest = lines[:n], lines[n:]
+    decls = [d for line in decls for d in split_declarators(line)]
     decl_re = r'\s+(?:const\s+)?\w+[\s\*]+\w+\s*(?:\[[^\]]*\])*(?:\s*=[^;]*)?(?:\s*,\s*\**\s*\w+\s*(?:\[[^\]]*\])*(?:\s*=[^;,]*)?)*;$'
     if len(decls) < 2 or any(not re.match(decl_re, d) for d in decls):
         sys.exit('no single-line declaration block at the top of %s' % func)
