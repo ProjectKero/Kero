@@ -678,8 +678,8 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
         case SHOP_GRID_MODE_IDLE: /* idle - awaiting input */
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x17B);
-                g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             } else if (inputBits & PAD_BUTTON_X) {
                 PlayUISound(0x187);
                 g_picwickFromShop = 1;
