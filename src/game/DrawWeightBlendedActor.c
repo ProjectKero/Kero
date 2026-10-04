@@ -29,7 +29,7 @@
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 91.39% (fuzzy)
+ * @note Match: 91.26% (fuzzy)
  *
  * Real slot pointer `slot = *(void **) (ctx + 0x74)`. Binds a
  * texture: if `slot->4 != 1`, or `slot->4 == 1` and `slot->8` (s16) is
@@ -76,12 +76,16 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
     u8 *w = (u8 *) item;
     s32 (*cb)(void *, void *);
     s32 weightCount;
-    s16 texId;
 
-    if ((s32) *(u8 *) (slot + 4) == 1 && (texId = *(s16 *) (slot + 8)) != -1) {
-        BindTextTexture(texId);
-    } else {
+    if ((s32) *(u8 *) (slot + 4) != 1) {
         BindTextTexture(*(u16 *) (w + 0xE));
+    } else {
+        s16 texId = *(s16 *) (slot + 8);
+        if (texId == -1) {
+            BindTextTexture(*(u16 *) (w + 0xE));
+        } else {
+            BindTextTexture(texId);
+        }
     }
 
     cb = *(s32 (**)(void *, void *)) ((u8 *) node + 0x78);
