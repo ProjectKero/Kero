@@ -34,6 +34,7 @@
 #include "game/RenderSlotAnim.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/RenderSlotKeyTable.h"
+#include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/InitActorFromTemplate.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/AllocActorFromKey.h"
@@ -572,7 +573,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
  */
 Actor *AllocActorFromKey(char **msfPath, char *key) {
     Scene *mgr = g_scene;
-    void *link;
+    ParsedBlobHeader *link;
     Actor *actor;
     RenderSlotExtraData *extraData;
     RawWords3 vecA;
@@ -580,8 +581,8 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
 
     link = LookupRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, key, &vecA, &vecB);
     if (link != NULL) {
-        AnimSkeleton *rec = LookupRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, (u32 *) ((u8 *) link + 0x50));
-        *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
+        AnimSkeleton *rec = LookupRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, link->skeletonData);
+        *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
     } else {
         s32 size;
         u8 *blob = (u8 *) LoadDvdAssetEntry(msfPath, &size);
@@ -594,8 +595,8 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
             if (link != NULL) {
                 s32 off2b = *(s32 *) (blob + 8);
                 s32 off3 = *(s32 *) (blob + 0xc);
-                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, blob + off2b, off3 - off2b, (u32 *) ((u8 *) link + 0x50));
-                *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
+                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, blob + off2b, off3 - off2b, link->skeletonData);
+                *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
             }
 
             Z_Free(blob);

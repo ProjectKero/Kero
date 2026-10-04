@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotKeyTable.h"
+#include "game/ParseResourceBlobAndComputeBounds.h"
 #include <string.h>
 
 /**
@@ -10,7 +11,7 @@
  * on a match copies the node's two bounds vectors to `outVecA`/`outVecB`
  * and returns its data, else returns NULL.
  */
-void *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *outVecA, void *outVecB) {
+ParsedBlobHeader *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *outVecA, void *outVecB) {
     s32 hash = RENDER_SLOT_KEY_HASH(key);
     RenderSlotKeyNode *node = table->linkBuckets[((u32) hash >> 3) & 0xF];
 

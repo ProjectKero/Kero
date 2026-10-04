@@ -12,13 +12,13 @@
  * Heap-copies `data`, takes the table's next node and builds its skeleton
  * from the copy with BuildAnimSkeleton; if that succeeds, links the node
  * into its record bucket under `key` (the string must outlive the table),
- * writes the skeleton data to `outValue` and returns the node's skeleton,
+ * writes the skeleton data to `outData` and returns the node's skeleton,
  * like LookupRenderSlotKeyRecordSlow. Returns NULL if either step fails.
  *
  * NonMatching: register numbering only (`copy` and `dataSize` swap
  * r27/r31; r0/r4 in the key hash sum).
  */
-AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, u32 *outValue) {
+AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void **outData) {
     void *copy = Z_Malloc(dataSize);
     RenderSlotKeyNode *node;
     void *result;
@@ -48,7 +48,7 @@ AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const cha
     node->next = table->recordBuckets[node->bucketIndex];
     table->recordBuckets[node->bucketIndex] = node;
 
-    *outValue = (u32) node->data;
+    *outData = node->data;
     return &node->body.skeleton;
 
 fail:

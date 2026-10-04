@@ -68,7 +68,7 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
             Z_Free(data);
             data = InflateArchiveSection(archive, index + 1, sizePtr);
             if (data != NULL) {
-                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(scene->renderSlotLookupTable, key, data, *sizePtr, (u32 *) ((u8 *) link + 0x50));
+                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(scene->renderSlotLookupTable, key, data, *sizePtr, link->skeletonData);
 
                 *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
                 Z_Free(data);

@@ -16,7 +16,7 @@
  *
  * NonMatching: register numbering only (r0/r3 in the key hash sum).
  */
-void *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
+ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
     RenderSlotKeyNode *node;
     void *result;
     s32 hash;
