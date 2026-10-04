@@ -53,7 +53,7 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
 /**
  * @note Address: 0x80039CD8
  * @note Size: 0x234
- * @note Match: 86.59% (fuzzy)
+ * @note Match: 86.77% (fuzzy)
  *
  * Tick of a mesh particle burst: counts its timer up and releases the actor
  * once it reaches the duration. Otherwise, for every particle of every group,

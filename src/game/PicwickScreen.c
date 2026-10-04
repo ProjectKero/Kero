@@ -2032,7 +2032,7 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
 /**
  * @note Address: 0x8005E240
  * @note Size: 0x4FC
- * @note Match: 95.43% (fuzzy)
+ * @note Match: 95.65% (fuzzy)
  *
  * Draws the Picwick screen's ITEMS tab, faded by its accumulator at
  * state + 0x24: the tab's two header quads, then one icon per stocked item

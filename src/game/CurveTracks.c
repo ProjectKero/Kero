@@ -250,7 +250,7 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
 /**
  * @note Address: 0x80138B30
  * @note Size: 0x430
- * @note Match: 92.57% (fuzzy)
+ * @note Match: 92.64% (fuzzy)
  *
  * Fills in the tangents of a rotation spline key, Kochanek-Bartels style but on
  * quaternions. The logs of the rotation from the key to its previous and to its

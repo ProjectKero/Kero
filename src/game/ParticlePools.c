@@ -128,7 +128,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
 /**
  * @note Address: 0x8003B7EC
  * @note Size: 0x49C
- * @note Match: 94.72% (fuzzy)
+ * @note Match: 94.85% (fuzzy)
  *
  * Builds the wave pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepWavePool is the callback), links it to
@@ -956,7 +956,7 @@ s32 UpdateRibbonPool(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003D7C4
  * @note Size: 0x488
- * @note Match: 94.63% (fuzzy)
+ * @note Match: 94.77% (fuzzy)
  *
  * Builds the noise pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepNoisePool is the callback), links it to

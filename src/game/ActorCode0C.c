@@ -109,7 +109,7 @@
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 93.49% (fuzzy)
+ * @note Match: 93.52% (fuzzy)
  *
  * Per-frame update of a burst of 64 pieces thrown from another actor (the
  * burst takes that actor's extents, and each piece moves `speed` along its

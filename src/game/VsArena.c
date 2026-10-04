@@ -1509,7 +1509,7 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
- * @note Match: 92.72% (fuzzy)
+ * @note Match: 92.74% (fuzzy)
  *
  * Draws the player rows of the VS arena setup (tab 1), faded by that
  * tab's glow: the header, then for each of the four rows its label and a

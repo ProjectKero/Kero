@@ -2544,7 +2544,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 93.14% (fuzzy)
+ * @note Match: 93.60% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of game/LevelStateAttractMode.c's own InitLevelStateAttractMode

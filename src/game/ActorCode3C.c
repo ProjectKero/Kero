@@ -48,7 +48,7 @@
 /**
  * @note Address: 0x8008F4C8
  * @note Size: 0x460
- * @note Match: 95.30% (fuzzy)
+ * @note Match: 95.41% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
