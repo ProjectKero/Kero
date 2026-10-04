@@ -175,7 +175,7 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 89.61% (fuzzy)
+ * @note Match: 89.69% (fuzzy)
  *
  * Shatters `source`'s shape: allocates a type-3 actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -193,11 +193,11 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
 Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 drag, f32 gravity) {
     ShapeRecord *shape = g_scene->shapeTable->entries[source->shapeIndex].shape;
     u16 primitiveCount = shape->primitiveCount;
-    Actor *burst;
     MeshBurstExtraData *extra;
     MeshBurstGroup *group;
     ShapePrimitive *prim;
     u16 groupsLeft;
+    Actor *burst;
 
     if ((s32) primitiveCount == 0) {
         return 0;
