@@ -739,8 +739,8 @@ s32 FindBestTimePlayer(void) {
     ActorEventRecordManager *records;
     s32 best;
     s32 i;
-    s32 bestTime;
     s32 tied;
+    s32 bestTime;
     s32 count;
     s32 order[4];
     s32 a;
