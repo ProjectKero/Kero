@@ -721,8 +721,8 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                      * costing a real callee-saved register it doesn't
                      * need (confirmed via ground-truth disasm - retail
                      * only needs 4 callee-saved GPRs total here). */
-                    remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
                     thisOne = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[curSlot] - 1;
+                    remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
                     if (thisOne < 0) {
                         kind2 = 4;
                     } else if (thisOne < 3) {
