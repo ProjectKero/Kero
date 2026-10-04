@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXStruct.h>
+#include "game/SkinnedMeshEntry.h"
 
 /* ShapeRecord.flags */
 #define SHAPE_RECORD_DISABLED 0x1 /* left out of a model's bounds and vertex buffer */
@@ -106,6 +107,7 @@ typedef struct ShapeRecord {
     union {
         ShapePrimitive firstPrimitive; /* 0x20 */
         ShapeFaceMesh faceMesh;        /* 0x20 */
+        SkinnedMeshEntry skinnedMesh;  /* 0x20: a model's collision mesh (SHAPE_RECORD_DISABLED), skinned or not */
     };
 } ShapeRecord;
 

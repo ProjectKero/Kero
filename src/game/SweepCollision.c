@@ -271,131 +271,57 @@ s32 ClipSegmentAgainstAabbPlanes(Actor *node, Vec *start, Vec *end) {
     return tFar < kCollisionFltMax;
 }
 
-/* game/TestSweepVsFaceWithComputedNormal.c - tests `a` against the face `cur` describes, using
- * `arrBase`'s 0xc-stride record array for the face's vertex positions. */
-
 /**
  * @note Address: 0x800B2928
  * @note Size: 0x1C4
- * @note Match: 78.5% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Part of the same previously-unclaimed 33-function cluster (see
- * game/SegmentHitsPlane.c). Shares `a`'s struct layout and the
- * BuildNodeWorldToLocalMtx/TransformPoints call pair with game/TestSweepVsFaceMesh.c/TestSweepVsFacePlaneAndPolygonAlt.c
- * (`a->0x4` = a margin/radius float, `a->0x28` = 2 input points transformed
- * by `b`'s orientation into `a->0xb8`/`a->0xc4`), but here `entry` is always
- * caller-resolved (never NULL-looked-up like TestSweepVsFaceMesh.c's own `entryIn`).
- *
- * `entry` is a small header: u16 count @+2, array of u16-count `record`
- * pointers @+4 (4-byte stride). For each record whose `+0xc` flag byte has
- * bit 0 set, `self` = record+0x20 (fields, now confirmed via
- * game/BlendVertexSkinningWeights.c's own decompilation: u16 @0 = skin-point count N,
- * Vec[N] @0x10 = rest-pose local positions, u16 @8 = byte length of the
- * variable-length blend-weight stream that follows the point array -
- * doubling as the nonzero flag selecting which branch below runs). If
- * `self->8` is nonzero, BlendVertexSkinningWeights skins `self`'s N points (weighted
- * multi-bone blend, see that file's own comment) into `g_skinnedVertices`
- * (confirmed real type `Vec[]`, NOT a lookup table - this file's own
- * previous guess before BlendVertexSkinningWeights was decompiled) and computes their
- * AABB into a local 6-float buffer (min/max-ish per axis); `arrBase`
- * becomes `g_skinnedVertices`'s address, i.e. the just-skinned points. Otherwise
- * `arrBase` = self+0x10 (the raw rest-pose Vec[] itself, used unskinned)
- * and the bounds buffer is left holding whatever BlendVertexSkinningWeights last wrote on
- * an earlier iteration (see note below).
- *
- * The 6-float bounds buffer is then used for an unusual short-circuit
- * overlap test against `a`'s transformed/margin-expanded position - not a
- * clean per-axis AABB test: reject if (x+m < b0), or ((x-m > b3) AND
- * (y+m < b1)), or ((y-m > b4) AND (z+m < b2)), or (z-m > b5). This exact
- * branch shape (skip the next axis' lower-bound check entirely unless the
- * previous axis' upper bound was exceeded) is confirmed via full
- * instruction cross-check against ground-truth disasm, not a plain source
- * cascade our compile reproduces automatically - see residual note.
- *
- * On overlap, walks `self`'s inner record count calling TestSweepVsFaceWithComputedNormal(a, cur,
- * arrBase) per sub-record (cur is a u16-length-prefixed array, same
- * length-prefixed stepping idiom as TestSweepVsFacePlaneAndPolygon.c/TestSweepVsFacePlaneAndPolygonAlt.c), returning
- * 1 on the first hit. Returns 0 if every entry/record/sub-record fails.
- *
- * NonMatching (raw_bytes_match: ~77 real diffs, retail 452 bytes vs our 440):
- * TestSweepVsFaceWithComputedNormal and PoseActorSkeleton are not independently landed (real logic here
- * calls into them as opaque externs only), and BlendVertexSkinningWeights (now landed,
- * see game/BlendVertexSkinningWeights.c) is itself a plain-scalar-C rewrite of dense
- * paired-single SIMD rather than a byte-match, so no byte-match was
- * attempted here either. Control flow and every field offset are fully
- * confirmed correct via full instruction cross-check against ground-truth
- * disasm.
- * Two real residuals even in isolation: (1) retail hoists `entry`'s count
- * field and a raw walking pointer (`entry+4`, +=4 per iteration) once
- * before the loop and keeps them live in r30/r31 for its whole duration,
- * while this compile re-fetches the count from memory every iteration and
- * still uses a `void **` index instead of a pure incrementing walk -
- * tried an explicit `rec++` walk with no effect, a real MWCC register-
- * pressure/loop-shape gap, not chased further given the size of the
- * remaining unclaimed cluster. (2) `a`/`b`/`entry` land in different
- * non-volatile registers than retail (r26/r25/r24 there vs r26/r24/r27
- * here) - a register-numbering tie-break of the same class documented in
- * kero_return_type_register_perturbation, not a logic gap. One real
- * residual even in isolation: ground-truth disasm shows the 6-float bounds
- * buffer read (in the overlap test) is NEVER written on the `self->8 == 0`
- * path - retail relies on it still holding a prior iteration's BlendVertexSkinningWeights
- * output (or, on a first iteration whose first qualifying record takes
- * this path, genuinely uninitialized stack). Reproduced as a plain
- * uninitialized local to match retail's real (likely latent) behavior
- * rather than inventing a fabricated default. A decomp-permuter run
- * (~2800+ iterations, -j 8, GC/2.7 + `-use_lmw_stmw on`) found an
- * improved-but-nonzero score (1575 vs base 2005) without reaching an
- * exact match - a real, not-yet-closed residual, not confirmed
- * unfixable given the run length.
+ * Sweeps the segment in `ctx` (srcPoints, moved into `b`'s local space)
+ * against the collision meshes of `b`'s model (`entry`, its parsed blob):
+ * every SHAPE_RECORD_DISABLED record whose mesh, skinned to the current
+ * pose when it has blend weights, has a bounding box the sweep's start
+ * reaches within ctx->threshold. The box test skips an axis's lower bound
+ * unless the previous axis's upper bound failed (TestSweepVsStaticMeshEntry
+ * tests all six). An unskinned mesh leaves `bounds` holding the last
+ * skinned one's box, as retail does. Returns 1 on the first face hit.
  */
 s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeader *entry) {
-    u8 *e = (u8 *) entry;
     AlignedMtx44 mtx;
     f32 bounds[6];
-    void **rec;
-    u16 count;
     s32 i;
 
     BuildNodeWorldToLocalMtx(mtx.m, b);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
     PoseActorSkeleton(b, FALSE);
 
-    count = entry->recordCount;
-    rec = (void **) (e + 4);
+    for (i = 0; i < entry->recordCount; i++) {
+        ShapeRecord *record = entry->recordTable[i];
 
-    for (i = 0; i < count; i++, rec++) {
-        u8 *record = (u8 *) *rec;
-
-        if (*(u8 *) (record + 0xc) & 1) {
-            u8 *self = record + 0x20;
-            void *arrBase;
-            u16 *cur;
+        if (record->flags & SHAPE_RECORD_DISABLED) {
+            SkinnedMeshEntry *mesh = &record->skinnedMesh;
+            Vec *vertices;
             s32 j;
+            u16 *face;
 
-            if (*(u16 *) (self + 8) != 0) {
-                arrBase = g_skinnedVertices;
-                BlendVertexSkinningWeights((SkinnedMeshEntry *) self, bounds, g_skinnedVertices);
-                cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 8) + 0x10);
+            if (mesh->blendStreamByteLen != 0) {
+                vertices = g_skinnedVertices;
+                BlendVertexSkinningWeights(mesh, bounds, g_skinnedVertices);
+                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->blendStreamByteLen);
             } else {
-                arrBase = self + 0x10;
-                cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 2) * 0xc + 0x10);
+                vertices = mesh->positions;
+                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->normalCount * sizeof(Vec));
             }
 
             {
-                f32 x = ctx->transformedPoints[0].x;
-                f32 y = ctx->transformedPoints[0].y;
-                f32 z = ctx->transformedPoints[0].z;
-                f32 m = ctx->threshold;
-
-                if (!((x + m) < bounds[0]) &&
-                    (!((x - m) > bounds[3]) || !((y + m) < bounds[1])) &&
-                    (!((y - m) > bounds[4]) || !((z + m) < bounds[2])) &&
-                    !((z - m) > bounds[5])) {
-                    for (j = 0; j < *(u16 *) (self + 4); j++) {
-                        if (TestSweepVsFaceWithComputedNormal(ctx, cur, arrBase) != 0) {
+                if (!(ctx->transformedPoints[0].x + ctx->threshold < bounds[0]) &&
+                    (!(ctx->transformedPoints[0].x - ctx->threshold > bounds[3]) || !(ctx->transformedPoints[0].y + ctx->threshold < bounds[1])) &&
+                    (!(ctx->transformedPoints[0].y - ctx->threshold > bounds[4]) || !(ctx->transformedPoints[0].z + ctx->threshold < bounds[2])) &&
+                    !(ctx->transformedPoints[0].z - ctx->threshold > bounds[5])) {
+                    for (j = 0; j < mesh->faceCount; j++) {
+                        if (TestSweepVsFaceWithComputedNormal(ctx, face, vertices) != 0) {
                             return 1;
                         }
-                        cur = &cur[cur[0] + 1];
+                        face = &face[face[0] + 1];
                     }
                 }
             }
@@ -412,105 +338,47 @@ s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHead
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
- * @note Match: 81.36% (fuzzy)
+ * @note Match: 92.67% (fuzzy)
  *
- * Part of the same previously-unclaimed 33-function cluster. Called by
- * game/TestSweepVsSkinnedMeshEntry.c as `TestSweepVsFaceWithComputedNormal(a, cur, arrBase)` per sub-record.
- * `cur` is a face header: u16 vertex count @0, u16 vertex-index array @2
- * into `arrBase`'s 0xc-stride record array - same layout as
- * game/TestSweepVsFacePlaneAndPolygon.c's own `node`/`arrBase`, except here the face normal
- * isn't passed in - it's computed fresh from the face's first 3 listed
- * vertices via the now-landed game/ComputeTriangleNormal.c (a real
- * cross-product-from-3-points + normalize helper).
+ * TestSweepVsFacePlaneAndPolygon for a mesh entry's face (the sweep in
+ * ctx->transformedPoints) whose normal is not stored: it is computed from
+ * the face's first three vertices. The start may be at most
+ * kSweepBehindFaceEpsilon behind the plane; the push goes to ctx->delta.
  *
- * `a` is the same shared struct as game/TestSweepVsFaceMesh.c/TestSweepVsFacePlaneAndPolygonAlt.c/
- * game/TestSweepVsSkinnedMeshEntry.c (`a->4` = margin/threshold, `a->0xb8`/`a->0xc4` = the
- * 2 points game/TestSweepVsSkinnedMeshEntry.c's own TransformPoints call transformed into it,
- * `a->0xa0` = a "remaining sweep" output vector, same convention as
- * game/TestSweepVsFacePlaneAndPolygon.c's `record->0x10`). Tests `a->0xb8` against the new
- * face plane with a fixed epsilon front-face cull (reject if
- * dot(a->0xb8 - vtx0, normal) < kSweepBehindFaceEpsilon), then `a->0xc4` against
- * `a->4`'s margin (reject if dot(a->0xc4 - vtx0, normal) > margin) - same
- * 2-point plane-band test as game/TestSweepVsFacePlaneAndPolygon.c's dotB/dotA, just against
- * a fixed epsilon instead of a per-record threshold for the first point.
- * Sweeps `a->0xc4` back along the normal onto the plane (`hit`), then runs
- * the identical dominant-axis-drop 2D point-in-polygon test against the
- * face's vertex list as game/TestSweepVsFacePlaneAndPolygon.c/TestSweepVsFacePlaneAndPolygonAlt.c (same axis-table
- * lookup, same cross-product winding test). On full success, writes
- * `normal * (margin - dot2)` to `a->0xa0`/`a->0xa8` and returns 1.
- *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
- *
- * RE-VERIFIED (this session): a full instruction-by-instruction trace against
- * ground-truth disasm (tools/elfutil.py, orig/GKREB2/sys/main.dol @
- * 0x800B2AEC-0x800B2DB8) found no logic bugs - every branch condition, field
- * offset, the exact cross-product term order/signs, and the "copy cur to
- * prev before overwriting cur" loop shape (same convention as
- * game/TestSweepVsFacePlaneAndPolygon.c's own documented finding) all match retail exactly.
- * The dot1/dot2/hit math is now hand-transcribed as real Gekko paired-single
- * asm islands (kero_ps_math_asm_blocks convention, matching
- * game/TestSweepVsFacePlaneAndPolygon.c/game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's own use of the same
- * PS_DOT_MADD_SUM0 tail) - each block independently reloads `v0`/`normal`
- * rather than reproducing retail's own cross-block register reuse (retail
- * keeps v0.xy/z and normal.xy/z live in registers across all 3 math blocks;
- * this port re-derives them per block, same tradeoff already accepted at
- * game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's own posA/posB blocks). The axis-selection
- * (ax/ay/az) and point-in-polygon loop remain plain scalar C, confirmed to
- * already match retail's own real scalar-register shape there (retail
- * itself reloads normal.x/y/z as 3 separate scalar `lfs` for this part,
- * not a paired-single read).
- *
- * NonMatching: real logic and control flow confirmed correct via full
- * instruction cross-check against ground-truth disasm. game/ComputeTriangleNormal.c
- * is landed but not yet byte-matched itself, so no byte-match attempted for
- * the call site feeding into this function; the 3 paired-single math blocks
- * are real paired-single now but don't reproduce retail's specific
- * cross-block register-reuse choice (see above) or its 2 dead spill stores
- * per dot block (a real but functionally inert scheduling artifact, not
- * reproduced here) - not chased further given the size of the remaining
- * unclaimed cluster.
+ * NonMatching: register allocation.
  */
-s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
-    SweepQueryContext *ctx = (SweepQueryContext *) a;
-    u8 *arr = (u8 *) arrBase;
-    u16 *c = (u16 *) cur;
-    u16 count = c[0];
-    u16 *idxArr = c + 1;
-    Vec *v0 = (Vec *) (arr + idxArr[0] * 0xc);
-    Vec *v1 = (Vec *) (arr + idxArr[1] * 0xc);
-    Vec *v2 = (Vec *) (arr + idxArr[2] * 0xc);
-    f32 normal[4] __attribute__((aligned(8)));
-    f32 *p1 = (f32 *) &ctx->transformedPoints[0];
-    f32 *p2 = (f32 *) &ctx->transformedPoints[1];
-    f32 dot1, dot2;
+s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *vertices) {
+    s32 count = face[0];
+    u16 *idxArr = face + 1;
+    Vec *v0 = &vertices[idxArr[0]];
+    Vec *v1 = &vertices[idxArr[1]];
+    Vec *v2 = &vertices[idxArr[2]];
+    Vec hit;
     Vec delta;
-    f32 hit[4] __attribute__((aligned(8)));
+    Vec normal;
+    f32 dotA, dotB;
     f32 ax, ay, az;
     s32 axis, axisA, axisB;
-    f32 prevX, prevY;
-    u16 lastIdx;
-    f32 *lastVtx;
-    s32 i;
 
-    ComputeTriangleNormal((Vec *) normal, v0, v1, v2);
+    ComputeTriangleNormal(&normal, v0, v1, v2);
 
-    SubVec(&delta, (Vec *) p1, v0);
-    dot1 = DotVec(&delta, (Vec *) normal);
-    if (dot1 < kSweepBehindFaceEpsilon) {
+    SubVec(&delta, &ctx->transformedPoints[0], v0);
+    dotA = DotVec(&delta, &normal);
+    if (dotA < kSweepBehindFaceEpsilon) {
         return 0;
     }
 
-    SubVec(&delta, (Vec *) p2, v0);
-    dot2 = DotVec(&delta, (Vec *) normal);
-    if (dot2 > ctx->threshold) {
+    SubVec(&delta, &ctx->transformedPoints[1], v0);
+    dotB = DotVec(&delta, &normal);
+    if (dotB > ctx->threshold) {
         return 0;
     }
 
-    ScaleAddVec((Vec *) hit, (Vec *) normal, -dot2, (Vec *) p2);
+    ScaleAddVec(&hit, &normal, -dotB, &ctx->transformedPoints[1]);
 
-    ax = fabsf(normal[0]);
-    ay = fabsf(normal[1]);
-    az = fabsf(normal[2]);
+    ax = fabsf(normal.x);
+    ay = fabsf(normal.y);
+    az = fabsf(normal.z);
 
     if (ax > ay) {
         axis = (ax > az) ? 0 : 2;
@@ -520,7 +388,7 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
         axis = 2;
     }
 
-    if (normal[axis] > kSegmentIntersectZero) {
+    if ((&normal.x)[axis] > kSegmentIntersectZero) {
         axisB = g_planeAxisPairs[axis * 2 + 0];
         axisA = g_planeAxisPairs[axis * 2 + 1];
     } else {
@@ -528,68 +396,21 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
         axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
-    lastIdx = idxArr[count - 1];
-    lastVtx = (f32 *) (arr + lastIdx * 0xc);
-    prevX = lastVtx[axisB];
-    prevY = lastVtx[axisA];
-
-    for (i = 0; i < count; i++) {
-        f32 *vtx = (f32 *) (arr + idxArr[i] * 0xc);
-        f32 curX = vtx[axisB];
-        f32 curY = vtx[axisA];
-        f32 cross = (curX - prevX) * (hit[axisA] - prevY) -
-                    (curY - prevY) * (hit[axisB] - prevX);
-
-        if (cross > kSegmentIntersectEpsilon) {
-            return 0;
-        }
-
-        prevX = curX;
-        prevY = curY;
+    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
+        ScaleVec(&ctx->delta, &normal, ctx->threshold - dotB);
+        return 1;
     }
-
-    ScaleVec(&ctx->delta, (Vec *) normal, ctx->threshold - dot2);
-
-    return 1;
+    return 0;
 }
 
 /**
  * @note Address: 0x800B2DB8
  * @note Size: 0x1BC
- * @note Match: 86.30% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Part of the same previously-unclaimed 33-function cluster. Exact
- * structural twin of game/TestSweepVsSkinnedMeshEntry.c - same `a`/`b`/`entry` signature,
- * same entry array-of-record-pointers iteration, same BlendVertexSkinningWeights-or-
- * direct `arrBase`/bounds resolution - but here the 6-float bounds buffer
- * is used for a plain, clean per-axis AABB overlap test (6 independent
- * reject checks: `x+m < b0`, `x-m > b3`, `y+m < b1`, `y-m > b4`,
- * `z+m < b2`, `z-m > b5`) rather than TestSweepVsSkinnedMeshEntry.c's unusual corner-
- * clipped short-circuit test. Confirms that odd shape in TestSweepVsSkinnedMeshEntry.c is
- * real (not a disasm misread) since this sibling, sharing every other
- * byte-for-byte structural detail, uses the straightforward version.
- *
- * NonMatching (raw_bytes_match: retail 444 bytes vs our 440, 67/118
- * instructions differ): TestSweepVsFaceWithComputedNormal and PoseActorSkeleton are not independently
- * landed, and BlendVertexSkinningWeights (now landed, see game/BlendVertexSkinningWeights.c) is a
- * plain-scalar-C rewrite of dense paired-single SIMD rather than a
- * byte-match, so no byte-match was attempted here either. Real logic and
- * control flow confirmed correct via full instruction cross-check against
- * ground-truth disasm. Same 2 residuals as game/TestSweepVsSkinnedMeshEntry.c: retail
- * hoists a raw walking pointer for `entry`'s record array once before the
- * loop instead of re-deriving it from an index each iteration, and
- * `a`/`b`/`entry` land in different non-volatile registers (r26/r24/r27
- * there vs r26/r25/r24 here) - both register/loop-shape tie-breaks, not
- * logic gaps. Also same residual as game/TestSweepVsSkinnedMeshEntry.c: the 6-float
- * bounds buffer is never written on the `self->8 == 0` path - reproduced
- * as a plain uninitialized local to match retail's real behavior. A
- * decomp-permuter run (~5300 iterations, -j 8, GC/2.7 + `-use_lmw_stmw
- * on`) found an improved-but-nonzero score (1015 vs base 1540) without
- * reaching an exact match - a real, not-yet-closed residual, not
- * confirmed unfixable given the run length.
+ * TestSweepVsSkinnedMeshEntry with the plain six-sided box test.
  */
 s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeader *entry) {
-    u8 *e = (u8 *) entry;
     AlignedMtx44 mtx;
     f32 bounds[6];
     s32 i;
@@ -599,37 +420,32 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
     PoseActorSkeleton(b, FALSE);
 
     for (i = 0; i < entry->recordCount; i++) {
-        u8 *record = ((u8 **) (e + 4))[i];
+        ShapeRecord *record = entry->recordTable[i];
 
-        if (*(u8 *) (record + 0xc) & 1) {
-            u8 *self = record + 0x20;
-            void *arrBase;
-            u16 *cur;
+        if (record->flags & SHAPE_RECORD_DISABLED) {
+            SkinnedMeshEntry *mesh = &record->skinnedMesh;
+            Vec *vertices;
             s32 j;
+            u16 *face;
 
-            if (*(u16 *) (self + 8) != 0) {
-                arrBase = g_skinnedVertices;
-                BlendVertexSkinningWeights((SkinnedMeshEntry *) self, bounds, g_skinnedVertices);
-                cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 8) + 0x10);
+            if (mesh->blendStreamByteLen != 0) {
+                vertices = g_skinnedVertices;
+                BlendVertexSkinningWeights(mesh, bounds, g_skinnedVertices);
+                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->blendStreamByteLen);
             } else {
-                arrBase = self + 0x10;
-                cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 2) * 0xc + 0x10);
+                vertices = mesh->positions;
+                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->normalCount * sizeof(Vec));
             }
 
             {
-                f32 x = ctx->transformedPoints[0].x;
-                f32 y = ctx->transformedPoints[0].y;
-                f32 z = ctx->transformedPoints[0].z;
-                f32 m = ctx->threshold;
-
-                if (!((x + m) < bounds[0]) && !((x - m) > bounds[3]) &&
-                    !((y + m) < bounds[1]) && !((y - m) > bounds[4]) &&
-                    !((z + m) < bounds[2]) && !((z - m) > bounds[5])) {
-                    for (j = 0; j < *(u16 *) (self + 4); j++) {
-                        if (TestSweepVsFaceWithComputedNormal(ctx, cur, arrBase) != 0) {
+                if (!(ctx->transformedPoints[0].x + ctx->threshold < bounds[0]) && !(ctx->transformedPoints[0].x - ctx->threshold > bounds[3]) &&
+                    !(ctx->transformedPoints[0].y + ctx->threshold < bounds[1]) && !(ctx->transformedPoints[0].y - ctx->threshold > bounds[4]) &&
+                    !(ctx->transformedPoints[0].z + ctx->threshold < bounds[2]) && !(ctx->transformedPoints[0].z - ctx->threshold > bounds[5])) {
+                    for (j = 0; j < mesh->faceCount; j++) {
+                        if (TestSweepVsFaceWithComputedNormal(ctx, face, vertices) != 0) {
                             return 1;
                         }
-                        cur = &cur[cur[0] + 1];
+                        face = &face[face[0] + 1];
                     }
                 }
             }
