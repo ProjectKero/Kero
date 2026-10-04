@@ -2014,7 +2014,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 92.15% (fuzzy)
+ * @note Match: 92.64% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
@@ -2161,8 +2161,7 @@ void InitResultsState(void) {
 
     g_resultsScreenContext->unk03 = g_levelTransitionParams.field3;
     view = scene->activeView;
-    /* one word store clears status, unk2F1 and field0x2F2 */
-    *(s32 *) &view->status = 0;
+    view->status = 0;
     SetVec3(&view->camera.eye, 0.0f, 1.2f, -4.5f);
     ResetSceneViewCameraAxes(view);
 

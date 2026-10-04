@@ -2231,7 +2231,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 94.53% (fuzzy)
+ * @note Match: 95.10% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME
@@ -2434,7 +2434,7 @@ void InitLevelStateAttractMode(void) {
         TurnSlot7ToRandomHeading(ctx, -1, flags, actorObj);
     }
 
-    *(s32 *) (ctx + 0x2CC) = 0x5DC;
+    level->field2CC = 0x5DC;
     InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
     scene->activeView->status = 1;
     SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f,
