@@ -2279,8 +2279,7 @@ void InitVsSetupState(void) {
     w->scoringChoices[0].alpha.target = c4A4;
     w->scoringChoices[0].alpha.current = c4A4;
     w->scoringChoices[0].alpha.rate = c4AC;
-    w->scoringChoices[0].alpha.threshold = c494;
-    w->scoringChoices[1].scale.target = c494;
+    w->scoringChoices[1].scale.target = w->scoringChoices[0].alpha.threshold = c494;
     w->scoringChoices[1].scale.current = c494;
     w->scoringChoices[1].scale.rate = c4AC;
     w->scoringChoices[1].scale.threshold = c4DC;
