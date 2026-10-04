@@ -219,7 +219,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 84.98% (fuzzy)
+ * @note Match: 85.74% (fuzzy)
  *
  * The real "drawing half" of GAME_STATE_VS_SETUP's wizard - see
  * game/VsSetupState.c's own top comment for the full trace confirming this,
@@ -363,7 +363,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
     if (wizard->panelX[1].current < 640.0f && wizard->panelX[1].current > -640.0f) {
         f32 base = wizard->panelX[1].current;
         s32 i;
-        u8 counter; /* real but observably-dead loop counter, see below */
+        s32 counter; /* real but observably-dead loop counter, see below */
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x11], 1, (s32) (231.0f + base), 0x1d);
         DrawQuadAtCorners(&g_vsSetupWizardRects[2], 1, (s32) (65.0f + base), 0x11, (s32) (156.0f + (65.0f + base)), 0x39);
@@ -480,7 +480,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
-            u8 itemId = wizard->itemEnabled[i];
+            s32 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
                 u16 gx = g_vsWizardIconPos[i].x;
@@ -507,7 +507,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
-            u8 itemId = wizard->itemEnabled[i];
+            s32 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
                 u16 gx = g_vsWizardIconPos[i].x;
@@ -534,7 +534,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
-            u8 itemId = wizard->itemEnabled[i];
+            s32 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
                 u16 gx = g_vsWizardIconPos[i].x;
@@ -561,7 +561,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
-            u8 itemId = wizard->itemEnabled[i];
+            s32 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
                 u16 gx = g_vsWizardIconPos[i].x;
