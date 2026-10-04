@@ -151,6 +151,87 @@ def hoist_inits(body):
     return out
 
 
+def scope_decls(body, limit):
+    """One variant per mode: every uninitialised `T name;` of the leading
+    declaration block moves to the start of the innermost block that holds
+    all its uses ('all'), and a second variant that moves only the names
+    used inside a single block nested at least one level deep ('top')."""
+    lines = body.split('\n')
+    lead = 0
+    while lead < len(lines):
+        text = lines[lead].strip()
+        if text == '' or text.startswith('//'):
+            lead += 1
+        elif text.startswith('/*'):
+            while '*/' not in lines[lead]:
+                lead += 1
+            lead += 1
+        else:
+            break
+    n = lead
+    while n < len(lines) and lines[n] != '':
+        n += 1
+    decls = {}
+    for k in range(lead, n):
+        m = re.match(r'^    ((?:const\s+)?\w+[\s\*]+(\w+));\s*(/\*.*\*/)?$', lines[k])
+        if m and '=' not in lines[k]:
+            decls[m.group(2)] = k
+    # block stacks per line
+    stacks = []
+    stack = []
+    nid = 0
+    for i, line in enumerate(lines):
+        stacks.append(list(stack))
+        opens = line.count('{') - 0
+        closes = line.count('}')
+        # a line like "} else {" closes then opens
+        for ch in line:
+            if ch == '}':
+                if stack:
+                    stack.pop()
+            elif ch == '{':
+                nid += 1
+                stack.append((nid, i))
+        stacks[i] = list(stack)
+    out = []
+    moves = {}
+    for name, k in decls.items():
+        uses = [i for i in range(n, len(lines)) if re.search(r'\b%s\b' % re.escape(name), lines[i])]
+        if not uses:
+            continue
+        common = None
+        for i in uses:
+            st = [b for b in stacks[i]]
+            common = st if common is None else [a for a, b in zip(common, st) if a == b]
+        if not common:
+            continue
+        blk = common[-1]
+        opener = lines[blk[1]]
+        if not opener.rstrip().endswith('{') or blk[1] < n:
+            continue
+        moves.setdefault(blk[1], []).append((name, k))
+    if not moves:
+        return []
+    new = list(lines)
+    inserts = {}
+    removed = set()
+    for opener_idx, items in moves.items():
+        indent = re.match(r'^(\s*)', lines[opener_idx]).group(1) + '    '
+        for name, k in sorted(items, key=lambda x: x[1]):
+            decl = lines[k].strip()
+            inserts.setdefault(opener_idx, []).append(indent + decl)
+            removed.add(k)
+    res = []
+    for i, line in enumerate(lines):
+        if i in removed:
+            continue
+        res.append(line)
+        if i in inserts:
+            res.extend(inserts[i])
+    out.append('\n'.join(res))
+    return out
+
+
 def split_and(body, limit):
     """Variants that turn `if (A && B) { X }` (no else) into
     `if (A) { if (B) { X } }`, and the reverse for a directly nested pair."""
@@ -461,6 +542,11 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--scope-decls':
+    variants = scope_decls(orig, 1)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)

@@ -546,7 +546,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 97.16% (fuzzy)
+ * @note Match: 97.43% (fuzzy)
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -561,18 +561,13 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
  */
 BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                               OctreeBuildQuad *quads, OctreeVertex *vertices) {
-    OctreeBuildQuad swapQuad;
     u32 triCounts[8];
     u32 quadCounts[8];
-    OctreeBuildTri swapTri;
     Vec center;
     Vec min;
     Vec max;
     OctreeBuildTri *tri;
-    OctreeBuildTri *search;
     OctreeBuildQuad *quad;
-    OctreeBuildQuad *searchQuad;
-    OctreeNode *child;
     u32 j;
     s32 octant;
     s32 i;
@@ -620,11 +615,13 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 
     tri = tris;
     for (octant = 0; octant < 7; octant++) {
+        OctreeBuildTri *search;
         search = tri + triCounts[octant];
         for (j = 0; j < triCounts[octant]; tri++, j++) {
             if (tri->octant != octant) {
                 for (; search < tris + triCount; search++) {
                     if (search->octant == octant) {
+                        OctreeBuildTri swapTri;
                         swapTri = *tri;
                         *tri = *search;
                         *search = swapTri;
@@ -636,11 +633,13 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     }
     quad = quads;
     for (octant = 0; octant < 7; octant++) {
+        OctreeBuildQuad *searchQuad;
         searchQuad = quad + quadCounts[octant];
         for (j = 0; j < quadCounts[octant]; quad++, j++) {
             if (quad->octant != octant) {
                 for (; searchQuad < quads + quadCount; searchQuad++) {
                     if (searchQuad->octant == octant) {
+                        OctreeBuildQuad swapQuad;
                         swapQuad = *quad;
                         *quad = *searchQuad;
                         *searchQuad = swapQuad;
@@ -661,6 +660,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     quad = quads;
     for (i = 0; i < 8; i++) {
         if (triCounts[i] != 0 || quadCounts[i] != 0) {
+            OctreeNode *child;
             child = PushIndexedElement(root->nodePool);
             if (child == NULL) {
                 return FALSE;
