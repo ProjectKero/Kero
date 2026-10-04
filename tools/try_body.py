@@ -151,6 +151,52 @@ def hoist_inits(body):
     return out
 
 
+def invert_ifs(body, limit):
+    """Variants that turn `if (a OP b) { X } else { Y }` into
+    `if (a !OP b) { Y } else { X }` for one plain if/else with a single
+    relational condition."""
+    neg = {'==': '!=', '!=': '==', '<': '>=', '>=': '<', '>': '<=', '<=': '>'}
+    lines = body.split('\n')
+    cond_re = re.compile(r'^([^&|()!?]+?) (==|!=|<=|>=|<|>) ([^&|()!?]+)$')
+    out = []
+
+    def delta(line):
+        return line.count('{') - line.count('}')
+    for i, line in enumerate(lines):
+        m = re.match(r'^(\s*)if \((.+)\) \{$', line)
+        if not m:
+            continue
+        indent, cond = m.group(1), m.group(2)
+        c = cond_re.match(cond)
+        if not c:
+            continue
+        depth = 1
+        j = i + 1
+        else_at = None
+        end = None
+        while j < len(lines):
+            d = delta(lines[j])
+            if depth == 1 and lines[j] == indent + '} else {':
+                else_at = j
+            depth += d
+            if depth == 0:
+                end = j
+                break
+            if d != 0 and depth == 1 and lines[j] != indent + '} else {' and else_at is None and lines[j].startswith(indent + '}'):
+                break
+            j += 1
+        if else_at is None or end is None or lines[end] != indent + '}':
+            continue
+        if_body = lines[i + 1:else_at]
+        else_body = lines[else_at + 1:end]
+        new_cond = '%s %s %s' % (c.group(1), neg[c.group(2)], c.group(3))
+        new = lines[:i] + [indent + 'if (%s) {' % new_cond] + else_body + [indent + '} else {'] + if_body + [indent + '}'] + lines[end + 1:]
+        out.append('\n'.join(new))
+        if len(out) >= limit:
+            break
+    return out
+
+
 def add_casts(body, limit):
     """Variants that put `(s32) ` before the left operand of one comparison
     against a number (the signed-compare idiom)."""
@@ -349,6 +395,12 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--invert-ifs':
+    limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 30
+    variants = invert_ifs(orig, limit)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)

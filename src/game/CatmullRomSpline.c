@@ -21,7 +21,7 @@
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
- * @note Match: 91.75% (fuzzy)
+ * @note Match: 94.04% (fuzzy)
  *
  * A real 4-argument `(count, points, out, t) -> out` looping
  * Catmull-Rom spline sample: splits `t` into a whole segment index and
@@ -70,10 +70,10 @@ Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t) {
     p0 = &points[((segment > 0) ? segment : count) - 1];
     p1 = &points[segment];
     p2 = &points[(segment < count) ? (segment + 1) : 0];
-    if (segment >= count - 2) {
-        i3 = (segment - count) + 2;
-    } else {
+    if (segment < count - 2) {
         i3 = segment + 2;
+    } else {
+        i3 = (segment - count) + 2;
     }
     p3 = &points[i3];
 
