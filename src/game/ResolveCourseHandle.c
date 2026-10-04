@@ -20,6 +20,7 @@
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
+ * @note Match: 96.85% (fuzzy)
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
@@ -50,8 +51,8 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     ResolvedCourseHandle *ch = &g_resolvedCourseHandle;
     s32 rawSize;
     void *raw;
-    u32 indexBias;
     u32 bindingIndexBias;
+    u32 indexBias;
     u32 shapeTableGeneration;
     s32 i;
 

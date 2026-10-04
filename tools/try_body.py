@@ -63,9 +63,19 @@ def split_declarators(line):
 
 def decl_orders(body, limit):
     lines = body.split('\n')
+    # leading blank lines and comments stay where they are
     lead = 0
-    while lead < len(lines) and lines[lead] == '':
-        lead += 1
+    while lead < len(lines):
+        text = lines[lead].strip()
+        if text == '' or text.startswith('//'):
+            lead += 1
+        elif text.startswith('/*'):
+            while '*/' not in lines[lead]:
+                lead += 1
+            lead += 1
+        else:
+            break
+    lead_text = '\n'.join(lines[:lead])
     lines = lines[lead:]
     n = lines.index('') if '' in lines else 0
     decls, rest = lines[:n], lines[n:]
@@ -89,7 +99,7 @@ def decl_orders(body, limit):
     for p in itertools.permutations(range(len(decls))):
         pos = {k: i for i, k in enumerate(p)}
         if list(p) != list(range(len(decls))) and all(pos[j] < pos[i] for i in p for j in needs[i]):
-            out.append('\n' * lead + '\n'.join([decls[k] for k in p] + rest))
+            out.append(('%s\n' % lead_text if lead else '') + '\n'.join([decls[k] for k in p] + rest))
             if len(out) >= limit:
                 break
     return out
@@ -103,6 +113,9 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
 else:
     variants = [b.strip('\n') for b in open(sys.argv[4]).read().split('\n====\n')]
 best = (score(), orig)
