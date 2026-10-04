@@ -74,7 +74,7 @@ typedef struct RenderSlotExtraData {
     Vec unkEC;       /* 0xEC */
     Vec unkF8;       /* 0xF8: copied (and normalised) into the launch part's aim */
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
-    struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWalkerSweep, StartJumpToward) */
+    struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWalkerSweep, StartJumpToFly) */
     u16 markerSfx;   /* 0x114: the sound played when the animation reaches unk7E, 0xFFFF once it has */
     u8 pad116[0x118 - 0x116];
     struct PlayerKindPreset *preset; /* 0x118: the player's kind preset, set when its turn starts */

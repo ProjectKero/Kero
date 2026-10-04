@@ -21,7 +21,7 @@
 #include "game/SnapActorToGroundHeight.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/StartActorEvent.h"
-#include "game/StartJumpToward.h"
+#include "game/StartJumpToFly.h"
 #include "game/TickFly.h"
 #include "game/Vec3NormalizeH.h"
 #include "perlin/noise.h"
@@ -164,7 +164,7 @@ void DrawFlySprite(Actor *node, void *item) {
  * @note Match: 100.00% (fuzzy)
  *
  * The frog lost the fly it was jumping for (its movement event 8/0x1E, or
- * UpdateHitReactionMovementState leaving pose 0x1F without eating it): stops
+ * UpdateJumpToFlyMovementState leaving pose 0x1F without eating it): stops
  * the fly's buzz, puts it back where it was placed (FlyExtraData.home) and
  * sets it hovering again (settled and state cleared), so it can catch a frog
  * again.
@@ -249,7 +249,7 @@ static inline s32 FrogInFlyReach(Actor *actor) {
  * moves to 3.0f from the frog (lifted a little above any ground) and hovers
  * there, event 1 runs, the frog is held in pose 7 (SetActorStateAndForward)
  * and the state is 1. State 1 holds the frog 1.0f seconds, then makes it jump
- * to the fly with StartJumpToward (state 4, settled); the frog eats it on
+ * to the fly with StartJumpToFly (state 4, settled); the frog eats it on
  * arrival (EatFly). State 2, set by EatFly, fades: after 0.5f seconds event 3
  * runs, the fly is flagged 0x20000000 and the state is 4.
  *
@@ -299,7 +299,7 @@ void TickFly(Scene *scene, Actor *actor) {
     case 1:
         extra->holdTimer = extra->holdTimer + scene->frameDt;
         if (extra->holdTimer >= 1.0f) {
-            StartJumpToward(extra->frog, actor);
+            StartJumpToFly(extra->frog, actor);
             extra->settled = 1;
             extra->state = 4;
         }
@@ -324,7 +324,7 @@ void TickFly(Scene *scene, Actor *actor) {
  * @note Size: 0x94
  * @note Match: 100.00% (fuzzy)
  *
- * The frog has reached the fly and eats it (UpdateHitReactionMovementState,
+ * The frog has reached the fly and eats it (UpdateJumpToFlyMovementState,
  * after sound 0x159; that caller also counts flies eaten toward Bottle Cap
  * #19, "Fly"): stops the fly's buzz, hides it, runs its event 2, and restarts
  * its clock in state 2 so TickFly fades it out.

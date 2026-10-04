@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void StartJumpToward(Actor *actor, Actor *target);
+void StartJumpToFly(Actor *actor, Actor *target);
 
 #endif

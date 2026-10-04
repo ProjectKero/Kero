@@ -66,7 +66,7 @@
 #include "game/SimulateProjectileLanding.h"
 #include "game/CalcProjectileRange.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/UpdateHitReactionMovementState.h"
+#include "game/UpdateJumpToFlyMovementState.h"
 #include "game/PoolNodeList.h"
 #include "game/ResolvedCourseHandle.h"
 
@@ -296,7 +296,7 @@
 #include "game/ActorStateContext.h"
 #include "game/Atan2Poly.h"
 #include "game/FastSqrt.h"
-#include "game/StartJumpToward.h"
+#include "game/StartJumpToFly.h"
 #include "game/StartRandomLob.h"
 #include "game/ResetWalkerForLaunch.h"
 #include "game/StartWalkerSweep.h"
@@ -1724,7 +1724,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         UpdateTexturedSurfaceRollMovementState(arg0, arg1, farg0);
         break;
     case 31:
-        UpdateHitReactionMovementState(arg0, arg1, farg0);
+        UpdateJumpToFlyMovementState(arg0, arg1, farg0);
         break;
     case 25:
         UpdateGroundLedgeProbeMovementState(arg0, arg1, farg0);
@@ -5999,7 +5999,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
  * 2026-09-10 (extern-cleanup sweep): GetIndexedElement now via
  * the real game/GetIndexedElementPtr.h (u32 index, was locally s32) -
  * 76.1% -> 76.45% fuzzy (a register-allocation shift elsewhere in this
- * function, not a logic difference; game/UpdateHitReactionMovementState.c's own sibling
+ * function, not a logic difference; game/UpdateJumpToFlyMovementState.c's own sibling
  * call site regressed slightly when tried the same way, so it was kept
  * on its own local extern instead - see that file's own comment).
  *
@@ -6377,61 +6377,30 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
  * @note Size: 0xB4C
  * @note Match: 92.64% (fuzzy)
  *
- * "Hit reaction" state handler for this cluster - unlike its siblings
- * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
- * probes the ground/ledge search helpers directly; it instead dispatches
- * on the movement record's own `+0xBC` sub-state:
- * - 0: waits for `+0x10` (an accumulated timer) to reach `+0x14`, then
- *   ends the reaction (SwitchAnimChannel(0x17)), clears the corridor-follow
- *   flag bits, and spawns a fade-out trail marker from the corridor's
- *   own `+0x110` marker record (same SimulateProjectileLanding/CollectSweepHits shape as
- *   game/DrawChampionAimRibbon.c's own trail-ribbon spawn).
- * - 5 or 23: once `+0xB8` clears a threshold, advances the corridor
- *   cursor (same `+0x110` track descriptor as this cluster's other
- *   members) and either searches nearby track nodes for a hit reaction
- *   partner (`GetIndexedElement` + `TestPointVsActor`/
- *   `TestVerticalProbeVsActor`, same shape as
- *   game/UpdateCorridorFallbackSearchMovementState.c's own fallback search) or, once no partner is
- *   found, ticks a marker record (GetAttachPointPositions/ComputeNormalizedDelta) and - once
- *   `+0x3c` clears `+0xF0` - finishes the hit reaction on the cached
- *   `+4` hit node (PlaySfxAtPositionB/EatFly),
- *   bumping the current save slot's own hit-reaction counter
- *   (`+0x8E`, capped at 0x32) and firing `UnlockBottleCap(0x12)` once it
- *   saturates.
- * - default: re-derives the actor's own lean/normal fields via
- *   CrossVec, an independent copy of the same computation game/UpdateCorridorGroundNormalMovementState.c/
- *   UpdateCorridorFallbackSearchMovementState.c already have.
+ * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
+ * once the fly has held the frog for a second; supportNode is the fly). Runs
+ * on animIndex (+0xBC):
+ * - 0: the crouch. Plays the anim until unk10 reaches unk14 (0.7f), then
+ *   switches to the jump anim (0x17), sets the sweep's landing and the
+ *   jump is under way.
+ * - 5 or 23 (the jump): until animTime (+0xB8) reaches 0xE9 the jump plays on
+ *   as in default below. After that the frog follows its sweep path,
+ *   testing what it passes (FindNodeHitBySweep/DispatchActorHit); reaching
+ *   the fly, or dropping below where it started with a fly still targeted,
+ *   eats it: sound 0x159, EatFly, one more fly in the save slot's +0x8E count
+ *   (Bottle Cap #19, "Fly", at 50), and the frog falls on (pose 0xC rising,
+ *   0xD falling). Missing it, it searches the path ahead for something to
+ *   land on (TestPointVsActor/TestVerticalProbeVsActor) and re-levels.
+ * - default: advances the anim and, from animTime 0xD8, moves the frog
+ *   8 path points a frame along the sweep, turning it to face its motion.
  *
- * At the very end, unconditionally forwards the movement record's own
- * cached `+4` hit node to ReleaseFly if it's still a live "kind 12,
- * sub 3" node and the `+0x10` "already forwarded" flag isn't set yet.
+ * Leaving pose 0x1F without having eaten the fly releases it (ReleaseFly).
  *
- * NonMatching first pass, 74.8% fuzzy: every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/UpdateHitReactionMovementState.s) via m2c plus a full manual
- * disasm read; not byte-tuned given the function's size - see
- * game/UpdateGroundLedgeProbeMovementState.c's own doc comment for the class of residual
- * expected.
- *
- * 2026-09-10: fixed a real K&R-short-call bug (same as game/UpdateCorridorFallbackSearchMovementState.c,
- * see its own comment for the full account) at both of this file's own
- * `AxisAngleToMtx44` call sites - each was missing its real 3rd argument
- * (`angle`), silently relying on register-liveness for it; fixed to
- * capture `GetReflectionAngle()`'s own return value and forward it explicitly.
- *
- * 2026-09-18: `GetReflectionAngle` is a real 1-arg function
- * (game/GetReflectionAngle.c) - both of this file's 2 call sites had
- * their own already-computed `dot` local sitting right there, silenced
- * with `(void) dot;` instead of being forwarded. Fixed both.
- *
- * 2026-09-18: fixed the same dropped-args bug as
- * game/UpdateCorridorFallbackSearchMovementState.c's own 2026-09-18 fix
- * (see its comment for the full ground-truth-disasm account): this
- * file's own `TestVerticalProbeVsActor(...)` call carried 2 dead
- * extra trailing float args the real 5-arg function never reads. Dropped
- * them.
+ * NonMatching: register allocation and block order; the logic follows
+ * retail, including case 5/23 falling through to default before 0xE9 (the
+ * frog freezes as the jump anim starts if it does not).
  */
-void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     Actor *cachedHit = arg1->supportNode;
 
     arg1->groundNode = 0;
@@ -6654,8 +6623,11 @@ finish_hit_reaction:
                     }
                 }
             }
+            break;
         }
-        break;
+        /* Before frame 0xE9 the jump animation plays on like any other: fall
+         * through and advance it. */
+        /* fallthrough */
 
     default:
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
@@ -7574,7 +7546,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
  *
  * NonMatching: retail lays the no-ground block (seated = 0) after the cached-ground block, ours puts it right after the nearest-node block, and the FPR numbering of the third cross-product temps (f30/f31 against f28/f29) follows from that.
  */
-void StartJumpToward(Actor *actor, Actor *target) {
+void StartJumpToFly(Actor *actor, Actor *target) {
     RenderSlotExtraData *extra = actor->extraData;
     MotionSweep *part;
     Vec diff;
@@ -7827,7 +7799,7 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
 /**
  * @note Address: 0x800224DC
  * @note Size: 0x23C
- * @note Match: 94.08% (fuzzy)
+ * @note Match: 99.93% (fuzzy)
  *
  * The movement-state cluster's shared "fire event `b` on `actor`"
  * dispatcher - reached from 70+ call sites project-wide. Shifts
@@ -7855,14 +7827,14 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
  * real future register-tiebreak/permuter target.
  */
 void FireActorMovementEvent(Actor *actor, s32 b) {
-    u8 *sub;
-    u32 flags = (*(u32 *) sub & 0x9FFFDFF8) | 0x10000000;
+    u8 *sub = (u8 *) actor->extraData;
+    u32 flags;
     s32 newPhase = -1;
 
-    sub = (u8 *) actor->extraData;
     sub[0x7B] = sub[0x7A];
     sub[0x7A] = (u8) b;
     *(f32 *) (sub + 0xC4) = 1.0f;
+    flags = (*(u32 *) sub & 0x9FFFDFF8) | 0x10000000;
 
     switch (b) {
     case 6:
