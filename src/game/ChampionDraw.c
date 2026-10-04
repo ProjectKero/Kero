@@ -1333,7 +1333,7 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 94.63% (fuzzy)
+ * @note Match: 94.83% (fuzzy)
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
@@ -1353,8 +1353,8 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     u32 color;
     FloatUvRect rect;
     FloatUvRect *src;
-    s32 bonus;
     FloatUvRect *digitRect;
+    s32 bonus;
 
     if (phase < fade) {
         fade = phase;

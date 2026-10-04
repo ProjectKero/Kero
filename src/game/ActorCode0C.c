@@ -817,7 +817,7 @@ static inline void SpawnBurstOnTarget(Actor *target, s32 value) {
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 96.60% (fuzzy)
+ * @note Match: 96.85% (fuzzy)
  *
  * Sub-state 12 of ACTOR_CODE_0C, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
@@ -835,9 +835,9 @@ static inline void SpawnBurstOnTarget(Actor *target, s32 value) {
 void TickPieceBurstWait(Scene *scene, Actor *actor, ActorCode0CState *state) {
     Actor *target = state->target;
     RenderSlotExtraData *targetExtra = target->extraData;
-    f32 lenSq;
     f32 dx;
     f32 dz;
+    f32 lenSq;
     f32 targetX;
     f32 targetZ;
 

@@ -110,7 +110,7 @@ u8 g_ringUvRows[304] = {
 /**
  * @note Address: 0x800AB21C
  * @note Size: 0x51C
- * @note Match: 96.69% (fuzzy)
+ * @note Match: 97.05% (fuzzy)
  *
  * Draw callback of a BladeTask: each live particle is a flat blade (a quad
  * `width` wide and `length` long) standing `radius` from the emitter on a ring
@@ -134,8 +134,8 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     s32 fogWasOn;
     u8 colorA[4];
     u8 colorB[4];
-    s32 i;
     BladeParticle *p;
+    s32 i;
 
     if (((BladeTask *) item)->liveCount > 0) {
         SetRenderOption(RENDER_OPTION_CULL_MODE, 0);

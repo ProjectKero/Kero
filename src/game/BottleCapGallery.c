@@ -617,7 +617,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 96.93% (fuzzy)
+ * @note Match: 97.00% (fuzzy)
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * top-level per-frame update+draw routine - called from
@@ -664,8 +664,8 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  */
 void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     TexturedRect *base = g_bottleCapGalleryRects; /* kept live the whole function - real disasm holds this in one register (r31) from entry to return, same convention as game/DrawBottleCapGalleryPanel.c */
-    s32 i;
     BottleCapSlot *slot;
+    s32 i;
 
     ResetRenderState();
     SetTextRenderState();

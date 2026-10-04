@@ -2101,7 +2101,7 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
 /**
  * @note Address: 0x800C4CA4
  * @note Size: 0x1A4
- * @note Match: 89.28% (fuzzy)
+ * @note Match: 89.70% (fuzzy)
  *
  * GAME_STATE_VS_ARENA (20)'s real exit handler - see game/GameStates.c's
  * own dispatch table. If the VsArenaSetupState's own +0x42 byte is
@@ -2127,8 +2127,8 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
  * NonMatching: register numbering and the order of a few stores.
  */
 void ExitVsArenaState(void) {
-    VsArenaSetupState *state = g_vsArenaSetupState;
     SaveSlotData *slot = g_currentSaveSlot;
+    VsArenaSetupState *state = g_vsArenaSetupState;
 
     if (state->unk42 != 0) {
         s32 i;

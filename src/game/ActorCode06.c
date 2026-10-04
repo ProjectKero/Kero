@@ -91,7 +91,7 @@
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 95.81% (fuzzy)
+ * @note Match: 95.92% (fuzzy)
  *
  * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
  * one per live particle (age >= 0), in the particle's own color (quantized
@@ -113,9 +113,9 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
     f32 sinA;
     s32 fogWasOn;
     u8 quantized[4];
-    s32 i;
-    BurstParticle *p;
     void *owner;
+    BurstParticle *p;
+    s32 i;
 
     if (pool->filled > 0) {
         GetInverseViewRotation(item, node, viewMtx.m);
