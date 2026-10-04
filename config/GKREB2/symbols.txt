@@ -7878,7 +7878,6 @@ g_championBlinkRects = .data:0x80166328; // type:object size:0xD8
 g_playerRingColors = .data:0x80166400; // type:object size:0x20
 @835 = .data:0x80166420; // type:object size:0x2C scope:local
 g_unitAxes = .data:0x80166450; // type:object size:0x24 data:float
-g_championDrawUnusedWord = .data:0x80166474; // type:object size:0x4 data:4byte
 @15 = .data:0x80166478; // type:object size:0x1C scope:local
 @1486 = .data:0x80166498; // type:object size:0x88 scope:local
 @7664 = .data:0x80166520; // type:object size:0x88 scope:local

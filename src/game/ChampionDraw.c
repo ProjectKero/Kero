@@ -1118,20 +1118,6 @@ u32 g_playerRingColors[8] = {
 };
 
 
-u32 gap_05_8016644C_data[1] = {
-    0x00000000,
-};
-
-Vec g_unitAxes[3] = {
-    { 1.0f, 0.0f, 0.0f },
-    { 0.0f, 1.0f, 0.0f },
-    { 0.0f, 0.0f, 1.0f },
-};
-
-#pragma explicit_zero_data on
-u32 g_championDrawUnusedWord = 0;
-#pragma explicit_zero_data reset
-
 static inline void DrawColorRing(u32 *packed, f32 phase, f32 centreY, f32 depth) {
     FloatUvRect rect;
     s16 *uv = (s16 *) g_ringUvRows;

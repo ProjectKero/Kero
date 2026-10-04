@@ -996,6 +996,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "game/ChampionDraw.c"),
+            Object(Matching, "game/UnitAxes.c"),
             Object(NonMatching, "game/ActorWalker.c"),
             Object(NonMatching, "game/ActorMovement.c"),
             Object(Matching, "game/SetActorReactionKindAndSwitchAnim.c"),
