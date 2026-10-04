@@ -444,8 +444,8 @@ Actor *InitActorCode07(Actor *actor, Actor *link, s32 event, s32 childKind, s32 
     body->unk38 = -0.6f;
     body->unk44 = 0.0f;
     body->unk40 = 0.0f;
-    body->unk3C = 0.0f;
     body->state = 0;
+    body->unk3C = 0.0f;
     body->unk15 = 0;
     body->used = 0;
     body->event = event;
