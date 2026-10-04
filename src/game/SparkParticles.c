@@ -179,18 +179,9 @@ void StopSparkleBurst(void) {
  * unconfirmed.
  */
 
-/* Permuter-found register-allocation perturbation (the volatile reads of
- * arg0's first two words, including the dead first `w0` read), needed to
- * keep the function below byte-exact - not confirmed to reflect retail's
- * real source shape. */
-static inline volatile u32 PermReadS32(void *arg0) {
-    return *(s32 *) arg0;
-}
-
 s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
     Actor *outer;
     u8 *inner;
-    s32 w0, w1, w2;
     u16 *flagsPtr;
     f32 b;
     f32 a;
@@ -198,15 +189,9 @@ s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
     outer = g_levelData->sparkNode;
     if (outer != NULL) {
         inner = (u8 *) outer->particleItems[3];
-        w0 = PermReadS32(arg0);
-        w1 = PermReadS32((u8 *) arg0 + 4);
-        w0 = *(s32 *) arg0;
+        *(Vec *) (inner + 0x88) = *(Vec *) arg0;
         a = 0.0f;
-        *(s32 *) (inner + 0x88) = w0;
         b = 180.0f;
-        *(s32 *) (inner + 0x8C) = w1;
-        w2 = *(s32 *) ((u8 *) arg0 + 8);
-        *(s32 *) (inner + 0x90) = w2;
         flagsPtr = (u16 *) (inner + 0x18);
 
         *(f32 *) (inner + 0x44) = farg0;
@@ -362,34 +347,10 @@ s32 IsSparkleGlowActive(void) {
     return 0;
 }
 
-static inline s32 ReadS32At(void *base, s32 offset) {
-    return *(s32 *) ((u8 *) base + offset);
-}
-
 /**
  * @note Address: 0x8004F8B4
  * @note Size: 0x9C
- * @note Match: 99.69% (fuzzy); NonMatching, 9/39 instructions differing.
- *   Improved from 95.59% (25/39 differing) by applying the same 2 levers
- *   that closed game/StartSparkleGlow.c's analogous residual: wrapping the
- *   first 2 of the 3 `pos` word reads in the same shared `static inline
- *   ReadS32At` helper (leaving the 3rd raw, matching StartSparkleGlow's own
- *   pattern - wrapping all 3 was also tried and made no further
- *   difference) and declaring the 3 leading float locals in REVERSE order
- *   (`f32 c, b, a;` instead of `a, b, c;`) - this alone got `inner` onto
- *   retail's real r6 (previously wrongly reusing `outer`'s r5) and closed
- *   16/25 raw-word diffs. What remains is 2 swapped-register-pair ties,
- *   the same class of residual StartSparkleGlow already has a confirmed
- *   permuter plateau on: (1) `w0`/`w1` (the 2 leading `pos` words) land
- *   in r5/r0 with the offsets swapped relative to retail (retail: r5=
- *   pos+0x0, r0=pos+0x4; ours: r5=pos+0x4, r0=pos+0x0) despite matching
- *   source statement/declaration order - tried swapping both; (2) the
- *   null-actor branch's `e`/`f` pooled-float loads land in swapped FPRs
- *   (f0/f1) despite already matching retail's real e-then-f load order.
- *   Ran decomp-permuter (genetic, `-j 18`, ~20 min / plateaued at score
- *   20 within the first minute and never improved across 29 explored
- *   candidates) - consistent with StartSparkleGlow's own confirmed-plateau
- *   story on the identical residual shape; not chased further.
+ * @note Match: 100.00% (fuzzy)
  *
  * Same the level's sparkNode "maybe absent" pointer idiom and same +0x70
  * sub-object as game/StartSparkleGlow.c. If present, copies `pos`'s own 3
@@ -410,21 +371,15 @@ s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
     Actor *outer = g_levelData->sparkNode;
     void *inner;
     u16 flags;
-    s32 w0, w1, w2;
     f32 c, b, a;
 
     if (outer != NULL) {
         inner = (u8 *) outer->particleItems[2];
 
-        w0 = ReadS32At(pos, 0x0);
-        w1 = ReadS32At(pos, 0x4);
+        *(Vec *) ((u8 *) inner + 0x88) = *(Vec *) pos;
         a = 0.0f;
-        *(s32 *) ((u8 *) inner + 0x88) = w0;
         b = 0.5f;
-        *(s32 *) ((u8 *) inner + 0x8C) = w1;
         c = 2.0f;
-        w2 = *(s32 *) ((u8 *) pos + 0x8);
-        *(s32 *) ((u8 *) inner + 0x90) = w2;
 
         *(f32 *) ((u8 *) inner + 0x48) = a;
         *(f32 *) ((u8 *) inner + 0x44) = farg0;
