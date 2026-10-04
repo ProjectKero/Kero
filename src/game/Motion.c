@@ -580,7 +580,7 @@ static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *u
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 79.59% (fuzzy)
+ * @note Match: 79.67% (fuzzy)
  *
  * How fast a texture-scrolling surface carries a point: `link` is the pair
  * link (ACTOR_CODE_18) of a node whose model has a scrolling texture, `quadIndex`
@@ -651,8 +651,8 @@ s32 GetScrollSurfaceVelocity(Actor *node, ActorPairEffectExtraData *link, Vec *p
     p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
     p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
     p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
-    uv0 = uvs[quad->uv0];
     uv1 = uvs[quad->uv1];
+    uv0 = uvs[quad->uv0];
     uv2 = uvs[quad->uv2];
     uv3 = uvs[quad->uv3];
 

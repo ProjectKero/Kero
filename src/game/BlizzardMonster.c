@@ -228,7 +228,7 @@ s32 ResetActorCounterByte0x1EToOne_2(Actor *target, Actor *mover, Vec *moverPos)
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 97.17% (fuzzy)
+ * @note Match: 97.38% (fuzzy)
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickActorCode1CIdle),
@@ -356,8 +356,8 @@ s32 TickActorCode1C(Scene *scene, Actor *actor) {
     layer = body->funnelA.copy;
     SinCosPoly(&sinA, &cosA, 11.0f * dt);
     {
-        f32 z = layer->rot[0].z;
         f32 x = layer->rot[0].x;
+        f32 z = layer->rot[0].z;
 
         layer->rot[0].x = x * cosA + z * sinA;
         layer->rot[0].z = z * cosA - x * sinA;

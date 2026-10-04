@@ -5266,7 +5266,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 93.12% (fuzzy)
+ * @note Match: 93.16% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -5591,8 +5591,8 @@ collision_tail:
             }
 
             if (hitNode != NULL) {
-                u8 state = arg1->pose;
                 s32 skip = 0;
+                u8 state = arg1->pose;
 
                 if (state == 8 || state == 7) {
                     skip = 1;

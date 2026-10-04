@@ -540,7 +540,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 93.55% (fuzzy)
+ * @note Match: 93.60% (fuzzy)
  *
  * Per-frame update of a lily pad, which works like a see-saw: the frog lands
  * on one end and is flung from it (ACTOR_CODE_LILY_PAD). Its state
@@ -656,8 +656,8 @@ s32 TickLilyPad(Scene *scene, Actor *actor) {
                 }
                 BindActorEventRecord(g_scene->eventRecords, state->eventIndex, actor, (void *) 1);
             } else {
-                f32 x = state->dirX;
                 f32 z = state->dirZ;
+                f32 x = state->dirX;
 
                 SinCosPoly(&sine, &cosine, turn);
                 state->dirX = x * cosine + z * sine;
