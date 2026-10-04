@@ -185,14 +185,19 @@ def scope_decls(body, limit):
         opens = line.count('{') - 0
         closes = line.count('}')
         # a line like "} else {" closes then opens
+        use_state = None
         for ch in line:
             if ch == '}':
                 if stack:
                     stack.pop()
             elif ch == '{':
+                if use_state is None:
+                    use_state = list(stack)
                 nid += 1
                 stack.append((nid, i))
-        stacks[i] = list(stack)
+        # a use in an `if (...) {` / `} else if (...) {` condition belongs to
+        # the enclosing block, not the one the line opens
+        stacks[i] = use_state if use_state is not None else list(stack)
     out = []
     moves = {}
     for name, k in decls.items():
