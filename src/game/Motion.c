@@ -91,7 +91,7 @@ static inline void BuildNodeFrame(f32 m[16], Actor *node) {
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 96.72% (fuzzy)
+ * @note Match: 97.00% (fuzzy)
  *
  * The per-frame callback of scripted-motion nodes (treeState 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
@@ -115,7 +115,7 @@ static inline void BuildNodeFrame(f32 m[16], Actor *node) {
  * and the frame matrices of kinds 9 and 11, which share one helper where
  * retail has two copies. Its jump table is this unit's own .data.
  */
-void UpdateMotionNode(Scene *scene, Actor *node) {
+s32 UpdateMotionNode(Scene *scene, Actor *node) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
 
     switch (state->kind) {
@@ -494,6 +494,7 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
         break;
     }
     }
+    return 0;
 }
 
 /**

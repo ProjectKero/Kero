@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void UpdateMotionNode(Scene *scene, Actor *node);
+s32 UpdateMotionNode(Scene *scene, Actor *node);
 
 #endif
