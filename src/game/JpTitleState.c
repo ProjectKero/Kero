@@ -526,7 +526,7 @@ s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
- * @note Match: 88.02% (fuzzy)
+ * @note Match: 96.57% (fuzzy)
  *
  * Update handler for game state 12 (the JP title screen) - real 1-arg signature
  * (s32 elapsedFrames), also used directly as this loop's own trip count
@@ -583,7 +583,10 @@ void UpdateJpTitleState(s32 elapsedFrames) {
     for (i = 0; i < elapsedFrames; i++) {
         s32 newState;
 
-        blob->wrapCounter = (blob->wrapCounter + 1) % 0x780;
+        blob->wrapCounter = blob->wrapCounter + 1;
+        if (blob->wrapCounter >= 0x780) {
+            blob->wrapCounter = 0;
+        }
 
         if (i == 0) {
             g_padStatus = UpdatePadSystem(0);

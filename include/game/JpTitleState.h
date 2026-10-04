@@ -17,7 +17,7 @@ typedef struct JpTitleState {
     u8 menuIndex;           /* 0x03 - highlighted entry of the main menu */
     u8 optionIndex;         /* 0x04 - highlighted entry of the options menu */
     u8 option[3];           /* 0x05 - options menu toggles: stereo sound (the sound mode byte reads 0), then bits 1 and 2 of the save slot flags */
-    u32 wrapCounter;        /* 0x08 - frame counter, wraps at 0x780 */
+    s32 wrapCounter;        /* 0x08 - frame counter, wraps at 0x780 */
     f32 timer;              /* 0x0C */
     WidgetRecord *widget;   /* 0x10 - the menu's text panel */
     u8 pad14[4];            /* 0x14 */

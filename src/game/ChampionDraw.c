@@ -1321,7 +1321,7 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
         uv->u0 = DIGIT_CELL_U0(column);
         uv->u1 = DIGIT_CELL_U1(column);
     } else {
-        s32 column = 0x40 & -((d == 0) & 1);
+        s32 column = 0x40 & -(d == 0);
 
         uv->v0 = 0x2924;
         uv->v1 = 0x3DB6;
