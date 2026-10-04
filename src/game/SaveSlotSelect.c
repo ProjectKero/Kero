@@ -835,9 +835,9 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
  * phase 13 to write the file, no (or a missing card) to phase 0.
  */
 s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
-    s32 sp10;
-    s32 spC;
-    s32 sp8;
+    s32 popupAnswer;
+    s32 sectorSize;
+    s32 memSize;
     s32 temp_r29_2;
     s32 temp_r3_2;
     s32 var_r29;
@@ -862,7 +862,7 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         arg0->subStep = 1U;
     }
     var_r29 = -1;
-    temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
+    temp_r3_2 = CARDProbeEx(0, &memSize, &sectorSize);
     switch (temp_r3_2) {
     case -1:
         var_r3 = 0;
@@ -876,8 +876,8 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         break;
     case 0:
         var_r3 = 1;
-        arg0->cardMemSize[0] = sp8;
-        arg0->cardSectorSize[0] = spC;
+        arg0->cardMemSize[0] = memSize;
+        arg0->cardSectorSize[0] = sectorSize;
         break;
     default:
         var_r3 = 0;
@@ -886,8 +886,8 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     if ((var_r3 != 1) && (var_r3 != 0)) {
         var_r29 = 0;
     }
-    if ((var_r29 == -1) && (GetPadTriggerPopupResult(arg0->popup, &sp10) != 0)) {
-        if (sp10 == 0) {
+    if ((var_r29 == -1) && (GetPadTriggerPopupResult(arg0->popup, &popupAnswer) != 0)) {
+        if (popupAnswer == 0) {
             temp_r4_2 = arg0->cursor;
             var_r29 = 0xD;
             g_saveDataBuffer.usedSlotMask = g_saveDataBuffer.usedSlotMask & ~(1 << temp_r4_2);
@@ -1034,9 +1034,9 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
  * message 14 on failure; no goes to phase 7 with flag 0x20000.
  */
 s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
-    s32 sp10;
-    s32 spC;
-    s32 sp8;
+    s32 popupAnswer;
+    s32 sectorSize;
+    s32 memSize;
     s32 temp_r28_2;
     s32 temp_r3_2;
     s32 temp_r3_4;
@@ -1063,7 +1063,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
         arg0->subStep = 1;
         break;
     case 1:
-        temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
+        temp_r3_2 = CARDProbeEx(0, &memSize, &sectorSize);
         switch (temp_r3_2) {
         case -1:
             var_r3 = 0;
@@ -1077,8 +1077,8 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
             break;
         case 0:
             var_r3 = 1;
-            arg0->cardMemSize[0] = sp8;
-            arg0->cardSectorSize[0] = spC;
+            arg0->cardMemSize[0] = memSize;
+            arg0->cardSectorSize[0] = sectorSize;
             break;
         default:
             var_r3 = 0;
@@ -1087,8 +1087,8 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
         if ((var_r3 >= 2) || (var_r3 < 0)) {
             var_r31 = 0;
         }
-        if ((var_r31 == -1) && (GetPadTriggerPopupResult(arg0->popup, &sp10) != 0)) {
-            if (sp10 == 0) {
+        if ((var_r31 == -1) && (GetPadTriggerPopupResult(arg0->popup, &popupAnswer) != 0)) {
+            if (popupAnswer == 0) {
                 arg0->subStep = arg0->subStep + 1;
             } else {
                 var_r31 = 7;
@@ -1135,9 +1135,9 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
  * to phase 2, no - or a card that changed - to phase 0.
  */
 s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
-    s32 sp10;
-    s32 spC;
-    s32 sp8;
+    s32 popupAnswer;
+    s32 sectorSize;
+    s32 memSize;
     s32 temp_r28_2;
     s32 temp_r3_2;
     s32 var_r31;
@@ -1159,7 +1159,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
         arg0->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
         arg0->subStep = 1;
     }
-    temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
+    temp_r3_2 = CARDProbeEx(0, &memSize, &sectorSize);
     switch (temp_r3_2) {
     case -1:
         var_r3 = 0;
@@ -1173,8 +1173,8 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
         break;
     case 0:
         var_r3 = 1;
-        arg0->cardMemSize[0] = sp8;
-        arg0->cardSectorSize[0] = spC;
+        arg0->cardMemSize[0] = memSize;
+        arg0->cardSectorSize[0] = sectorSize;
         break;
     default:
         var_r3 = 0;
@@ -1183,8 +1183,8 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
     if ((var_r3 != 0) && (arg0->cardStatus != var_r3)) {
         var_r31 = 0;
     }
-    if ((var_r31 == -1) && (GetPadTriggerPopupResult(arg0->popup, &sp10) != 0)) {
-        if (sp10 == 0) {
+    if ((var_r31 == -1) && (GetPadTriggerPopupResult(arg0->popup, &popupAnswer) != 0)) {
+        if (popupAnswer == 0) {
             var_r31 = 2;
         } else {
             var_r31 = 0;
@@ -1288,8 +1288,8 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
  * g_currentSaveSlot at it.
  */
 s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
-    s32 spC;
-    s32 sp8;
+    s32 sectorSize;
+    s32 memSize;
     s16 temp_r0;
     s32 temp_r3;
     s32 temp_r3_2;
@@ -1348,7 +1348,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         arg0->cursor = (u8) var_r4;
         PlayUISound(0x177);
     }
-    temp_r3 = CARDProbeEx(0, &sp8, &spC);
+    temp_r3 = CARDProbeEx(0, &memSize, &sectorSize);
     switch (temp_r3) {
     case -1:
         var_r3 = 0;
@@ -1362,8 +1362,8 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         break;
     case 0:
         var_r3 = 1;
-        arg0->cardMemSize[0] = sp8;
-        arg0->cardSectorSize[0] = spC;
+        arg0->cardMemSize[0] = memSize;
+        arg0->cardSectorSize[0] = sectorSize;
         break;
     default:
         var_r3 = 0;
