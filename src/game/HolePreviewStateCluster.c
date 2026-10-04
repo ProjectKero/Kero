@@ -582,7 +582,7 @@ void ExitHolePreviewState(void) {
 /**
  * @note Address: 0x800C6708
  * @note Size: 0x180
- * @note Match: 89.11% (fuzzy)
+ * @note Match: 97.92% (fuzzy)
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
  * state's own 0x40-byte context (Z_Malloc, stored to g_holePreviewState,
@@ -607,18 +607,18 @@ void ExitHolePreviewState(void) {
  * InitSoundTestState) - not chased further.
  */
 void InitHolePreviewState(void) {
-    SaveSlotData *saveSlot;
+    Scene *scene = g_scene;
     void *ctx = Z_Malloc(0x40);
 
     memset(ctx, 0, 0x40);
-    g_holePreviewState = ctx;
     *(f32 *) ((u8 *) ctx + 0x1c) = 20.0f;
+    g_holePreviewState = ctx;
 
-    ResetScene(g_scene);
+    ResetScene(scene);
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    LoadStateScene(g_scene, &g_stateAssetTable[50], FALSE, NULL);
+    LoadStateScene(scene, &g_stateAssetTable[50], FALSE, NULL);
     SetSyncDvdRead();
 
     {
@@ -634,10 +634,9 @@ void InitHolePreviewState(void) {
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
-    saveSlot = g_currentSaveSlot;
-    ForwardOneArgToSetSoundModeByte(!(saveSlot->flags & 1));
-    SetBgmVolume(saveSlot->bgmVolume);
-    SetSeVolume(saveSlot->seVolume);
+    ForwardOneArgToSetSoundModeByte((g_currentSaveSlot->flags & 1) ^ 1);
+    SetBgmVolume(g_currentSaveSlot->bgmVolume);
+    SetSeVolume(g_currentSaveSlot->seVolume);
 
     SetAmbientSoundChannel(0, 3);
     ConfigurePadRepeatState(0x1f, 0xf, 8, 4);
