@@ -2511,7 +2511,7 @@ void ExitPicwickState(void) {
 /**
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
- * @note Match: 82.38% (fuzzy)
+ * @note Match: 86.94% (fuzzy)
  *
  * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
  * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
@@ -2685,42 +2685,68 @@ void InitPicwickState(void) {
     /* The five stock slots, placed without a size. */
     {
     f32 w;
-    w = (f32) g_picwickLayout.stock[0].x;
-    state->stockX[0].target = w;
-    state->stockX[0].current = w;
-    w = (f32) g_picwickLayout.stock[0].y;
-    state->stockY[0].target = w;
-    state->stockY[0].current = w;
-    w = (f32) g_picwickLayout.stock[1].x;
-    state->stockX[1].target = w;
-    state->stockX[1].current = w;
-    w = (f32) g_picwickLayout.stock[1].y;
-    state->stockY[1].target = w;
-    state->stockY[1].current = w;
-    w = (f32) g_picwickLayout.stock[2].x;
-    state->stockX[2].target = w;
-    state->stockX[2].current = w;
-    w = (f32) g_picwickLayout.stock[2].y;
-    state->stockY[2].target = w;
-    state->stockY[2].current = w;
-    w = (f32) g_picwickLayout.stock[3].x;
-    state->stockX[3].target = w;
-    state->stockX[3].current = w;
-    w = (f32) g_picwickLayout.stock[3].y;
-    state->stockY[3].target = w;
-    state->stockY[3].current = w;
-    w = (f32) g_picwickLayout.stock[4].x;
-    state->stockX[4].target = w;
-    state->stockX[4].current = w;
-    w = (f32) g_picwickLayout.stock[4].y;
-    state->stockY[4].target = w;
-    state->stockY[4].current = w;
+    for (i = 0; i < 5; i++) {
+        w = (f32) g_picwickLayout.stock[i].x;
+        state->stockX[i].target = w;
+        state->stockX[i].current = w;
+        w = (f32) g_picwickLayout.stock[i].y;
+        state->stockY[i].target = w;
+        state->stockY[i].current = w;
+    }
     }
 
     /* The frogs, the same way. */
     {
     f32 origin = 1.0f;
-    for (i = 0; i < 13; i++) {
+    v = (f32) g_picwickLayout.frogs[0].x;
+    state->frogX[0].target = v;
+    state->frogX[0].current = v;
+    v = (f32) g_picwickLayout.frogs[0].y;
+    state->frogY[0].target = v;
+    state->frogY[0].current = v;
+    state->frogScale[0].target = origin;
+    state->frogScale[0].current = origin;
+    v = (f32) g_picwickLayout.frogs[1].x;
+    state->frogX[1].target = v;
+    state->frogX[1].current = v;
+    v = (f32) g_picwickLayout.frogs[1].y;
+    state->frogY[1].target = v;
+    state->frogY[1].current = v;
+    state->frogScale[1].target = origin;
+    state->frogScale[1].current = origin;
+    v = (f32) g_picwickLayout.frogs[2].x;
+    state->frogX[2].target = v;
+    state->frogX[2].current = v;
+    v = (f32) g_picwickLayout.frogs[2].y;
+    state->frogY[2].target = v;
+    state->frogY[2].current = v;
+    state->frogScale[2].target = origin;
+    state->frogScale[2].current = origin;
+    v = (f32) g_picwickLayout.frogs[3].x;
+    state->frogX[3].target = v;
+    state->frogX[3].current = v;
+    v = (f32) g_picwickLayout.frogs[3].y;
+    state->frogY[3].target = v;
+    state->frogY[3].current = v;
+    state->frogScale[3].target = origin;
+    state->frogScale[3].current = origin;
+    v = (f32) g_picwickLayout.frogs[4].x;
+    state->frogX[4].target = v;
+    state->frogX[4].current = v;
+    v = (f32) g_picwickLayout.frogs[4].y;
+    state->frogY[4].target = v;
+    state->frogY[4].current = v;
+    state->frogScale[4].target = origin;
+    state->frogScale[4].current = origin;
+    v = (f32) g_picwickLayout.frogs[5].x;
+    state->frogX[5].target = v;
+    state->frogX[5].current = v;
+    v = (f32) g_picwickLayout.frogs[5].y;
+    state->frogY[5].target = v;
+    state->frogY[5].current = v;
+    state->frogScale[5].target = origin;
+    state->frogScale[5].current = origin;
+    for (i = 6; i < 13; i++) {
         v = (f32) g_picwickLayout.frogs[i].x;
         state->frogX[i].target = v;
         state->frogX[i].current = v;
@@ -2733,18 +2759,12 @@ void InitPicwickState(void) {
     }
 
     /* The three party slots, placed without a size. */
-    state->partyX[0].target = (f32) g_picwickLayout.party[0].x;
-    state->partyX[0].current = (f32) g_picwickLayout.party[0].x;
-    state->partyY[0].target = (f32) g_picwickLayout.party[0].y;
-    state->partyY[0].current = (f32) g_picwickLayout.party[0].y;
-    state->partyX[1].target = (f32) g_picwickLayout.party[1].x;
-    state->partyX[1].current = (f32) g_picwickLayout.party[1].x;
-    state->partyY[1].target = (f32) g_picwickLayout.party[1].y;
-    state->partyY[1].current = (f32) g_picwickLayout.party[1].y;
-    state->partyX[2].target = (f32) g_picwickLayout.party[2].x;
-    state->partyX[2].current = (f32) g_picwickLayout.party[2].x;
-    state->partyY[2].target = (f32) g_picwickLayout.party[2].y;
-    state->partyY[2].current = (f32) g_picwickLayout.party[2].y;
+    for (i = 0; i < 3; i++) {
+        state->partyX[i].target = (f32) g_picwickLayout.party[i].x;
+        state->partyX[i].current = (f32) g_picwickLayout.party[i].x;
+        state->partyY[i].target = (f32) g_picwickLayout.party[i].y;
+        state->partyY[i].current = (f32) g_picwickLayout.party[i].y;
+    }
 
     FadeUpOverlay(&state->tabPanels[1], 1.0f);
     FadeUpOverlay(&state->tabIcons[1], 1.0f);
