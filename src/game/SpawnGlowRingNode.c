@@ -26,9 +26,9 @@ Actor *SpawnGlowRingNode(void) {
             task->bounds = node;
             task->flags = PARTICLE_TASK_PAUSED;
             task->liveCount = 0;
-            task->field0C = 0xB;
+            task->kind = 0xB;
         }
-        node->particleItems[0] = (struct ParticleItem *) task;
+        node->particleTasks[0] = (struct ParticleTask *) task;
         node->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
     }
     return node;

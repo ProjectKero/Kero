@@ -33,7 +33,7 @@ typedef struct ParticleTask {
     u32 texture;            /* 0x04: -1 until ResolveTaskManagerTexture finds the task's texture */
     u16 textureName;        /* 0x08 */
     u16 vertexArray;        /* 0x0A: which texture-coordinate row the quad draws use */
-    u16 field0C;            /* 0x0C: set by the event script ops that spawn the task */
+    u16 kind;               /* 0x0C: g_particleItemDrawFns index; the event script ops that spawn the task set it */
     s16 count;              /* 0x0E */
     s32 (*tick)(void *task, f32 dt); /* 0x10 */
     s32 (*hook)(struct ParticleTask *task, TaskParticle *particle, f32 dt); /* 0x14: returns 0 to retire the particle */
@@ -75,6 +75,8 @@ typedef struct ParticleTask {
 #define PARTICLE_TASK_PAUSED 0x4                /* spawn nothing; the unspent emission keeps adding up */
 #define PARTICLE_TASK_ROTATE_VELOCITY 0x10      /* turn each spawn velocity by `transform` */
 #define PARTICLE_TASK_FIXED_POS 0x60            /* either bit: `pos` is left as it is, not copied from `bounds` */
+#define PARTICLE_TASK_AT_MIN_Z 0x80             /* a node's task is drawn at the depth of the node's world-bounds min z */
+#define PARTICLE_TASK_AT_MAX_Z 0x100            /* ...and/or at its max z (without either, at its centre) */
 #define PARTICLE_TASK_CONE_EDGE 0x400           /* spawn on the cone's edge, not inside it */
 #define PARTICLE_TASK_JITTER_ALONG_VELOCITY 0x800 /* offset a spawn along its velocity by `radius`, not randomly */
 #define PARTICLE_TASK_NOISE_DRIFT 0x1000        /* drift particles with noise1 of their x and z */

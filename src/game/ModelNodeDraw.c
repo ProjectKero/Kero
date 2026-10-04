@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ParticleTask.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include <dolphin/mtx.h>
 #include "game/ClipFocusSegmentToBox.h"
@@ -204,20 +205,20 @@ static inline void BuildNodeViewCorners(SceneView *view, Actor *node, Vec *corne
  */
 void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
     Vec corners[8];
-    ParticleItem *item;
+    ParticleTask *item;
     s32 i;
 
     BuildNodeViewCorners(view, node, corners);
     if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
         for (i = 0; i < 4; i++) {
-            item = node->particleItems[i];
+            item = node->particleTasks[i];
 
-            if (item != NULL && (item->kind != 0 || item->unk38 != 0)) {
-                if (item->drawFlags & (PARTICLE_ITEM_AT_MIN_Z | PARTICLE_ITEM_AT_MAX_Z)) {
-                    if (item->drawFlags & PARTICLE_ITEM_AT_MIN_Z) {
+            if (item != NULL && (item->kind != 0 || item->liveCount != 0)) {
+                if (item->flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
+                    if (item->flags & PARTICLE_TASK_AT_MIN_Z) {
                         g_particleItemDrawFns[item->kind](view, node, item);
                     }
-                    if (item->drawFlags & PARTICLE_ITEM_AT_MAX_Z) {
+                    if (item->flags & PARTICLE_TASK_AT_MAX_Z) {
                         g_particleItemDrawFns[item->kind](view, node, item);
                     }
                 } else {
@@ -231,17 +232,17 @@ void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
 /* Queues `item` on the view's depth-sorted draws: at the depth its flags
  * pick from the node's world bounds (computed once, on first use), or at
  * the node's centre. */
-static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleItem *item, Vec *boundsMin,
+static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleTask *item, Vec *boundsMin,
                                      Vec *boundsMax, Vec *centre) {
-    if (item != NULL && (item->kind != 0 || item->unk38 > 0)) {
-        if (item->drawFlags & (PARTICLE_ITEM_AT_MIN_Z | PARTICLE_ITEM_AT_MAX_Z)) {
-            if (item->drawFlags & PARTICLE_ITEM_AT_MIN_Z) {
+    if (item != NULL && (item->kind != 0 || item->liveCount > 0)) {
+        if (item->flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
+            if (item->flags & PARTICLE_TASK_AT_MIN_Z) {
                 if (3.4028235e+38f == boundsMin->z) {
                     ResolveNodeAabb(node, boundsMin, boundsMax);
                 }
                 AddDepthSortedDrawNoVertices(view->drawStream, boundsMin->z, node, item);
             }
-            if (item->drawFlags & PARTICLE_ITEM_AT_MAX_Z) {
+            if (item->flags & PARTICLE_TASK_AT_MAX_Z) {
                 if (-3.4028235e+38f == boundsMax->z) {
                     ResolveNodeAabb(node, boundsMin, boundsMax);
                 }
@@ -272,10 +273,10 @@ void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused) {
         boundsMin.z = 3.4028235e+38f;
         boundsMax.z = -3.4028235e+38f;
         TransformPoint(&centre, &node->pos, view->viewMtx);
-        QueueParticleItem(view, node, node->particleItems[0], &boundsMin, &boundsMax, &centre);
-        QueueParticleItem(view, node, node->particleItems[1], &boundsMin, &boundsMax, &centre);
-        QueueParticleItem(view, node, node->particleItems[2], &boundsMin, &boundsMax, &centre);
-        QueueParticleItem(view, node, node->particleItems[3], &boundsMin, &boundsMax, &centre);
+        QueueParticleItem(view, node, node->particleTasks[0], &boundsMin, &boundsMax, &centre);
+        QueueParticleItem(view, node, node->particleTasks[1], &boundsMin, &boundsMax, &centre);
+        QueueParticleItem(view, node, node->particleTasks[2], &boundsMin, &boundsMax, &centre);
+        QueueParticleItem(view, node, node->particleTasks[3], &boundsMin, &boundsMax, &centre);
     }
 }
 

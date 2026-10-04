@@ -239,16 +239,16 @@ void SetActorCode3CParticleFade(void *owner, void *dst, f32 scale) {
  */
 s32 IsActorCode3CEmitterIdle(void *ctx) {
     Actor *emitter = ((Actor *) ctx)->child;
-    ParticleItem *item;
+    ParticleTask *item;
 
     if (emitter == NULL) {
         return 1;
     }
-    item = emitter->particleItems[0];
+    item = emitter->particleTasks[0];
     if (item == NULL) {
         return 1;
     }
-    return item->unk38 == 0;
+    return item->liveCount == 0;
 }
 
 /**
@@ -262,14 +262,14 @@ s32 IsActorCode3CEmitterIdle(void *ctx) {
  */
 s32 PauseActorCode3CEmitter(void *ctx) {
     Actor *emitter = ((Actor *) ctx)->child;
-    ParticleItem *item;
+    ParticleTask *item;
 
     if (emitter == NULL) {
         return 0;
     }
-    item = emitter->particleItems[0];
+    item = emitter->particleTasks[0];
     if (item != NULL) {
-        item->drawFlags |= PARTICLE_ITEM_STOPPED;
+        item->flags |= PARTICLE_TASK_PAUSED;
     }
     return 0;
 }
@@ -318,9 +318,9 @@ s32 TickActorCode3C(Scene *scene, Actor *actor) {
             emitter->flags |= ACTOR_FLAG_DYNAMIC;
             carrier = AllocActor(5, (u32) emitter, -1);
             if (self->kind == -1) {
-                carrier->particleItems[0] = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
+                carrier->particleTasks[0] = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
             } else {
-                carrier->particleItems[0] = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
+                carrier->particleTasks[0] = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
             }
             carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
             carrier->flags |= ACTOR_FLAG_DYNAMIC;

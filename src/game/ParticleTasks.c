@@ -364,7 +364,7 @@ f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
 /**
  * @note Address: 0x80136918
  * @note Size: 0x700
- * @note Match: 98.28% (fuzzy)
+ * @note Match: 99.98% (fuzzy)
  *
  * Runs a ParticleTask as an emitter. Its own tick, if it has one, goes first
  * (a negative result ends the task and returns 0, zero skips the rest);
@@ -378,13 +378,11 @@ f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
  * and a velocity picked inside the spawn cone and scaled by a drawn speed.
  * Returns 0 if the task's tick ended it, 1 otherwise.
  *
- * NonMatching: retail stores the emitter's velocity (position change over dt)
- * unscaled before scaling it in place, where SubScaleVec stores once; and the
- * task and spawn count swap r30/r31.
+ * NonMatching: one fused multiply-add, in spareRate, has its operands the other
+ * way round (retail multiplies the spread by 0.5f with the spread first).
  */
-s32 UpdateParticleEmitter(void *arg0, f32 dt) {
+s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
     s32 spawn;
-    ParticleTask *task = (ParticleTask *) arg0;
     s32 i;
     f32 owed;
     TaskParticle *p;

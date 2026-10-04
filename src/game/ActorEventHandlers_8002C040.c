@@ -388,7 +388,7 @@ void OpForwardFourIntsAndSevenShortFields1(ActorEventRecord *record, void *stack
  * @note Size: 0x88
  * @note Match: 100.00% (fuzzy)
  *
- * Sets the selected tasks' field0C to argSlots[-1] (index -1: all four).
+ * Sets the selected tasks' kind to argSlots[-1] (index -1: all four).
  */
 void OpSetTaskField0C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -399,11 +399,11 @@ void OpSetTaskField0C(ActorEventRecord *dest, void *stackRaw) {
     if (index == -1) {
         for (i = 0; i < 4; i++) {
             if (owner->tasks[i] != NULL) {
-                owner->tasks[i]->field0C = stack[-1];
+                owner->tasks[i]->kind = stack[-1];
             }
         }
     } else if (owner->tasks[index] != NULL) {
-        owner->tasks[index]->field0C = stack[-1];
+        owner->tasks[index]->kind = stack[-1];
     }
 }
 
@@ -1201,7 +1201,7 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
 
                 task->textureName = shape->firstPrimitive.textureId;
             }
-            task->field0C = 0xF;
+            task->kind = 0xF;
         }
     }
 }

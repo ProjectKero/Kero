@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ParticleTask.h"
 #include "game/Actor.h"
 #include "game/SharedConstants.h"
 #include "game/AllocActor.h"
@@ -110,8 +111,8 @@ Actor *SpawnActorCode08Emitter(Actor *a, f32 value) {
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->flags |= ACTOR_FLAG_DYNAMIC;
     shadow = AllocActor(5, (u32) actor, -1);
-    *(s32 *) ((u8 *) shadow + 0x68) = (s32) AllocParticleTask(shadow, 0, 0x20, &actor->pos, actor);
-    *(s32 *) ((u8 *) shadow + 0x6C) = (s32) AllocParticleTask(shadow, 1, 0x40, &actor->pos, actor);
+    shadow->particleTasks[0] = AllocParticleTask(shadow, 0, 0x20, &actor->pos, actor);
+    shadow->particleTasks[1] = AllocParticleTask(shadow, 1, 0x40, &actor->pos, actor);
     shadow->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     shadow->flags |= ACTOR_FLAG_DYNAMIC;
     InitActorSubStateType3(actor, value, PauseEmitterTasks, AreEmitterTasksIdle);
@@ -125,29 +126,26 @@ Actor *SpawnActorCode08Emitter(Actor *a, f32 value) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Reads arg0+0x8's own 2 sibling fields (+0x68/+0x6C), summing each
- * one's own +0x38 s32 field. Returns 1 if arg0+0x8 is NULL or the
- * summed total is 0, else 0. Real struct/field names unconfirmed, no
- * caller found yet.
+ * Sums how many particles the owner's child's first two tasks (the shadow's
+ * two particleTasks) still have live. Returns 1 if there is no child or the
+ * total is 0, else 0. No caller found yet.
  */
 s32 AreEmitterTasksIdle(void *arg0) {
-    void *ptr;
-    void *a;
-    void *b;
-    s32 total;
+    Actor *emitter = ((Actor *) arg0)->child;
+    ParticleTask *a;
+    ParticleTask *b;
+    s32 total = 0;
 
-    ptr = *(void **) ((u8 *) arg0 + 8);
-    total = 0;
-    if (ptr == NULL) {
+    if (emitter == NULL) {
         return 1;
     }
-    a = *(void **) ((u8 *) ptr + 0x68);
+    a = emitter->particleTasks[0];
     if (a != NULL) {
-        total = *(s32 *) ((u8 *) a + 0x38);
+        total = a->liveCount;
     }
-    b = *(void **) ((u8 *) ptr + 0x6C);
+    b = emitter->particleTasks[1];
     if (b != NULL) {
-        total += *(s32 *) ((u8 *) b + 0x38);
+        total += b->liveCount;
     }
     return !total;
 }
@@ -157,24 +155,22 @@ s32 AreEmitterTasksIdle(void *arg0) {
  * @note Size: 0x4C
  * @note Match: 100.00% (fuzzy)
  *
- * Reads arg0+0x8's own 2 sibling fields (+0x68 and +0x6C) and sets bit 0x4 of
- * each one's own +0x18 u16 field when non-NULL. Real struct/field names
- * unconfirmed.
+ * Pauses the owner's child's first two particle tasks (PARTICLE_TASK_PAUSED).
  */
 s32 PauseEmitterTasks(void *ctx) {
     Actor *emitter = ((Actor *) ctx)->child;
-    ParticleItem *item;
+    ParticleTask *item;
 
     if (emitter == NULL) {
         return 0;
     }
-    item = emitter->particleItems[0];
+    item = emitter->particleTasks[0];
     if (item != NULL) {
-        item->drawFlags |= PARTICLE_ITEM_STOPPED;
+        item->flags |= PARTICLE_TASK_PAUSED;
     }
-    item = emitter->particleItems[1];
+    item = emitter->particleTasks[1];
     if (item != NULL) {
-        item->drawFlags |= PARTICLE_ITEM_STOPPED;
+        item->flags |= PARTICLE_TASK_PAUSED;
     }
     return 0;
 }

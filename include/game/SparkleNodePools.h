@@ -5,7 +5,7 @@
 #include "game/Actor.h"
 
 /* The four particle pools of the sparkle node SpawnSparkleNode builds (its
- * `particleItems`): a light pool of 0x20 particles, then three glow pools.
+ * `particleTasks`): a light pool of 0x20 particles, then three glow pools.
  * All are tasks that begin with the node that owns them, then the fields
  * below; only what that builder writes is named. */
 

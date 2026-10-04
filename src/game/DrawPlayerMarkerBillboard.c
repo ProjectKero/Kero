@@ -128,10 +128,10 @@ void DrawPlayerMarkerBillboard(LevelData *level, Actor *actor, s32 playerIndex) 
  * preset's configure hook on it. No caller has been found (a table or
  * indirect call not yet identified, or dead code).
  */
-void *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
-    void *task = AllocTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
+ParticleTask *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
+    ParticleTask *task = AllocTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
 
-    *(Actor **) task = bounds;
+    task->bounds = bounds;
 
     if (g_particleTaskKinds[kind].configure != NULL) {
         g_particleTaskKinds[kind].configure(task);

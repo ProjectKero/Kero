@@ -576,7 +576,7 @@ s32 TickLilyPad(Scene *scene, Actor *actor) {
                     marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     marker->flags |= ACTOR_FLAG_DYNAMIC;
                     carrier = AllocActor(5, (u32) marker, -1);
-                    carrier->particleItems[0] = AllocParticleTask(carrier, 2, 0x200, &marker->pos, marker);
+                    carrier->particleTasks[0] = AllocParticleTask(carrier, 2, 0x200, &marker->pos, marker);
                     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     carrier->flags |= ACTOR_FLAG_DYNAMIC;
                     InitActorSubStateType3(marker, 1.0f, SetChainedFieldFlag3, IsChainedFieldClear3);
@@ -634,7 +634,7 @@ s32 TickLilyPad(Scene *scene, Actor *actor) {
                 marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 marker->flags |= ACTOR_FLAG_DYNAMIC;
                 carrier = AllocActor(5, (u32) marker, -1);
-                carrier->particleItems[0] = AllocParticleTask(carrier, 4, 0x200, &marker->pos, marker);
+                carrier->particleTasks[0] = AllocParticleTask(carrier, 4, 0x200, &marker->pos, marker);
                 carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 carrier->flags |= ACTOR_FLAG_DYNAMIC;
                 state->follower = marker;
@@ -748,7 +748,7 @@ void LaunchFromLilyPad(Scene *scene, Actor *actor, LilyPadState *state) {
     marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     marker->flags |= ACTOR_FLAG_DYNAMIC;
     carrier = AllocActor(5, (u32) marker, -1);
-    carrier->particleItems[0] = AllocParticleTask(carrier, 3, 0x200, &marker->pos, marker);
+    carrier->particleTasks[0] = AllocParticleTask(carrier, 3, 0x200, &marker->pos, marker);
     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     carrier->flags |= ACTOR_FLAG_DYNAMIC;
     InitActorSubStateType3(marker, 1.0f, SetChainedFieldFlag2, IsChainedFieldClear2);

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ParticleTask.h"
 #include "game/GameState.h"
 #include "game/StopSparkleBurst.h"
 #include "game/SharedConstants.h"
@@ -153,7 +154,7 @@ void StopSparkleBurst(void) {
     Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
-        u8 *inner = (u8 *) temp->particleItems[3];
+        u8 *inner = (u8 *) temp->particleTasks[3];
         u16 flags = *(u16 *) (inner + 0x18);
 
         if (!(flags & 4)) {
@@ -188,7 +189,7 @@ s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
 
     outer = g_levelData->sparkNode;
     if (outer != NULL) {
-        inner = (u8 *) outer->particleItems[3];
+        inner = (u8 *) outer->particleTasks[3];
         *(Vec *) (inner + 0x88) = *(Vec *) arg0;
         a = 0.0f;
         b = 180.0f;
@@ -283,7 +284,7 @@ s32 StartSparkleGlow(void *actor, f32 farg0) {
     f32 d, c, b, a;
 
     if (outer != NULL) {
-        inner = (u8 *) outer->particleItems[2];
+        inner = (u8 *) outer->particleTasks[2];
 
         *(Vec *) ((u8 *) inner + 0x88) = *(Vec *) ((u8 *) actor + 0x38);
         a = 0.0f;
@@ -320,11 +321,11 @@ void StopSparkleGlow(void) {
     Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
-        ParticleItem *glow = temp->particleItems[2];
-        u16 flags = glow->drawFlags;
+        ParticleTask *glow = temp->particleTasks[2];
+        u16 flags = glow->flags;
 
-        if (!(flags & PARTICLE_ITEM_STOPPED)) {
-            glow->drawFlags = flags | PARTICLE_ITEM_STOPPED;
+        if (!(flags & PARTICLE_TASK_PAUSED)) {
+            glow->flags = flags | PARTICLE_TASK_PAUSED;
         }
     }
 }
@@ -341,7 +342,7 @@ s32 IsSparkleGlowActive(void) {
     Actor *node;
 
     node = g_levelData->sparkNode;
-    if ((node != NULL) && !(node->particleItems[2]->drawFlags & PARTICLE_ITEM_STOPPED)) {
+    if ((node != NULL) && !(node->particleTasks[2]->flags & PARTICLE_TASK_PAUSED)) {
         return 1;
     }
     return 0;
@@ -374,7 +375,7 @@ s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
     f32 c, b, a;
 
     if (outer != NULL) {
-        inner = (u8 *) outer->particleItems[2];
+        inner = (u8 *) outer->particleTasks[2];
 
         *(Vec *) ((u8 *) inner + 0x88) = *(Vec *) pos;
         a = 0.0f;
@@ -485,7 +486,7 @@ s32 StartSparkleFlash(Actor *actor) {
     Actor *outer = g_levelData->sparkNode;
 
     if (outer != NULL) {
-        u8 *inner = (u8 *) outer->particleItems[1];
+        u8 *inner = (u8 *) outer->particleTasks[1];
 
         *(Vec *) (inner + 0x88) = actor->pos;
         *(f32 *) (inner + 0x44) = 0.75f;
@@ -800,7 +801,7 @@ BOOL SpawnSpark(f32 *v) {
     s32 i;
 
     if (node != NULL) {
-        pool = (SparkPool *) node->particleItems[0];
+        pool = (SparkPool *) node->particleTasks[0];
         p = pool->particles;
         for (i = pool->count; i > 0; i--, p++) {
             if (p->age >= 0.0f) {
@@ -889,7 +890,7 @@ s32 StepSparkPoolParticles(void *task, f32 dt) {
  * @note Match: 99.48% (fuzzy)
  *
  * Builds the sparkle node: a type-5 actor whose four particle items (its
- * `particleItems`) are pools allocated as tasks. The first is a light pool
+ * `particleTasks`) are pools allocated as tasks. The first is a light pool
  * of 0x20 particles (kind 7) ticked by StepSparkPoolParticles, each particle starting
  * out unused (its age set to -1.0f). The other three are glow pools
  * with 0x80, 0x80 and 0x40 slots (the first is kind 0xC; the last two are
@@ -934,7 +935,7 @@ Actor *SpawnSparkleNode(void) {
                 (*particle)[0] = -1.0f;
             }
         }
-        node->particleItems[0] = (ParticleItem *) light;
+        node->particleTasks[0] = (ParticleTask *) light;
 
         glow = AllocTask(0x80, NULL, TickSparkleFlash, 0, 0x70);
         if (glow != NULL) {
@@ -963,7 +964,7 @@ Actor *SpawnSparkleNode(void) {
             glow->flags |= 0x44;
             glow->kind = 0xC;
         }
-        node->particleItems[1] = (ParticleItem *) glow;
+        node->particleTasks[1] = (ParticleTask *) glow;
 
         glow = AllocTask(0x80, NULL, TickSparkleGlow, (s32) PullSparkleGlowParticles, 0x70);
         if (glow != NULL) {
@@ -991,7 +992,7 @@ Actor *SpawnSparkleNode(void) {
             glow->unkA = 0xD;
             glow->flags |= 0x44;
         }
-        node->particleItems[2] = (ParticleItem *) glow;
+        node->particleTasks[2] = (ParticleTask *) glow;
 
         glow = AllocTask(0x40, NULL, TickSparkleBurst, (s32) FadeSparkleBurstTail, 0x70);
         if (glow != NULL) {
@@ -1020,7 +1021,7 @@ Actor *SpawnSparkleNode(void) {
             glow->unkA = 0x1F;
             glow->flags |= 0x44;
         }
-        node->particleItems[3] = (ParticleItem *) glow;
+        node->particleTasks[3] = (ParticleTask *) glow;
 
         node->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         node->flags |= ACTOR_FLAG_DEFER_DRAW;

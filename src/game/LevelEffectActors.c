@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ParticleTask.h"
 #include "game/LevelEffectActors.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
@@ -43,24 +44,24 @@ void ReleaseLevelEffectActors(LevelData *level, Scene *scene) {
 void DrawLevelEffectActors(LevelData *level, Scene *scene) {
     s32 i;
     Actor *actor;
-    ParticleItem *item;
+    ParticleTask *item;
 
     for (i = 0; i < 4; i++) {
         actor = g_levelData->effectActors[i];
         if (actor != NULL && (actor->flags & ACTOR_FLAG_HIDDEN) == 0) {
-            item = actor->particleItems[0];
+            item = actor->particleTasks[0];
             if (item != NULL) {
                 g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
             }
-            item = actor->particleItems[1];
+            item = actor->particleTasks[1];
             if (item != NULL) {
                 g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
             }
-            item = actor->particleItems[2];
+            item = actor->particleTasks[2];
             if (item != NULL) {
                 g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
             }
-            item = actor->particleItems[3];
+            item = actor->particleTasks[3];
             if (item != NULL) {
                 g_particleItemDrawFns[item->kind](scene->activeView, actor, item);
             }
@@ -101,10 +102,10 @@ Actor *GetLevelEffectActor(s32 idx) {
         actor = AllocActorSlot(g_scene->actorPool);
         g_levelData->effectActors[idx] = actor;
         actor->type = 5;
-        actor->particleItems[3] = NULL;
-        actor->particleItems[2] = NULL;
-        actor->particleItems[1] = NULL;
-        actor->particleItems[0] = NULL;
+        actor->particleTasks[3] = NULL;
+        actor->particleTasks[2] = NULL;
+        actor->particleTasks[1] = NULL;
+        actor->particleTasks[0] = NULL;
     }
     return actor;
 }

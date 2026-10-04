@@ -63,7 +63,7 @@ s32 ShowGlowRingsAt(Vec *pos, f32 unused) {
     Actor *node = g_levelData->glowRingNode;
 
     if (node != NULL) {
-        ParticleTask *task = (ParticleTask *) node->particleItems[0];
+        ParticleTask *task = node->particleTasks[0];
 
         task->pos = *pos;
         task->timer = 2.0f;
@@ -123,12 +123,12 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
     f32 blend;
     s32 fog;
 
-    if (((ParticleItem *) rawItem)->timer > 0.0f) {
-        age = 0.5f * (2.0f - ((ParticleItem *) rawItem)->timer);
+    if (((ParticleTask *) rawItem)->timer > 0.0f) {
+        age = 0.5f * (2.0f - ((ParticleTask *) rawItem)->timer);
         Mtx44Identity(mtx.m);
-        mtx.m[3][0] = ((ParticleItem *) rawItem)->pos.x;
-        mtx.m[3][1] = ((ParticleItem *) rawItem)->pos.y;
-        mtx.m[3][2] = ((ParticleItem *) rawItem)->pos.z;
+        mtx.m[3][0] = ((ParticleTask *) rawItem)->pos.x;
+        mtx.m[3][1] = ((ParticleTask *) rawItem)->pos.y;
+        mtx.m[3][2] = ((ParticleTask *) rawItem)->pos.z;
         SetChannelMtx(0, mtx.m);
         fog = SetActorTexturedBlendState(rawItem);
         fade = EvaluatePackedCurve(data->rings[0].fade, 4, age);

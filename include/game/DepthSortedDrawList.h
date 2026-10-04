@@ -34,26 +34,6 @@ typedef struct DrawItemHeader {
     u16 kind; /* +0x0C */
 } DrawItemHeader;
 
-/* One of a particle node's items (Actor.particleItems). */
-typedef struct ParticleItem {
-    u8 unk00[0xC];
-    u16 kind;      /* +0x0C: g_particleItemDrawFns index, as DrawItemHeader.kind */
-    u8 unk0E[0xA];
-    u16 drawFlags; /* +0x18: PARTICLE_ITEM_* */
-    u8 unk1A[0x1E];
-    s32 unk38;     /* +0x38: an item of kind 0 is only drawn while this is set */
-    u8 unk3C[8];
-    f32 timer;     /* +0x44: DrawGlowRings draws only while this is above zero */
-    u8 unk48[0x40];
-    Vec pos;       /* +0x88 */
-} ParticleItem;
-
-/* ParticleItem.drawFlags: draw the item at the depth of the node's
- * world-bounds min z, max z, or both (without either, at its centre). */
-#define PARTICLE_ITEM_STOPPED 0x4 /* the emitter is stopped (pause hooks set it) */
-#define PARTICLE_ITEM_AT_MIN_Z 0x80
-#define PARTICLE_ITEM_AT_MAX_Z 0x100
-
 /* Per-render-kind draw handlers, indexed by (render kind * 2 + item
  * flag bit 3); see DrawDepthSortedDraws. */
 typedef void (*NodeItemDrawFn)(Actor *node, void *item);

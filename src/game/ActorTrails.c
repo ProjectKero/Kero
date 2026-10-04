@@ -21,7 +21,7 @@
 #include <dolphin/mtx.h>
 #include "game/PsVec.h"
 #include "game/Scene.h"
-#include "game/TrailPool.h"
+#include "game/ParticleTask.h"
 #include "game/TickActorTrailPools.h"
 #include "game/ActorTrails.h"
 
@@ -231,15 +231,12 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
  * that table.
  */
 s32 StepActorTrailTasks(Scene *scene, Actor *actor) {
-    u8 *elem = (u8 *) actor;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (*(void **) (elem + 0x68) != NULL) {
-            UpdateParticleEmitter(*(void **) (elem + 0x68), scene->frameDt);
+        if (actor->particleTasks[i] != NULL) {
+            UpdateParticleEmitter(actor->particleTasks[i], scene->frameDt);
         }
-
-        elem += 4;
     }
     return 0;
 }
@@ -270,7 +267,7 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
     actor->vecB.y = -FLT_MAX;
     actor->vecB.z = -FLT_MAX;
     for (i = 0; i < 4; i++) {
-        TrailPool *pool = *(TrailPool **) ((u8 *) actor + i * 4 + 0x68);
+        ParticleTask *pool = actor->particleTasks[i];
 
         if (pool != NULL) {
             if (pool->flags & 0x20) {

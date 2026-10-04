@@ -2614,7 +2614,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, 
 
         task->vertexArray = (u16) tmpl->vertexArray;
         task->bounds = (Actor *) owner;
-        task->field0C = (u16) listI[-1];
+        task->kind = (u16) listI[-1];
     }
 }
 

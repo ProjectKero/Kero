@@ -138,7 +138,7 @@ void AddActorCode1CLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angleDeg)
  * the index instead.
  */
 void SetParticleRotateHook(Actor *node, s32 index) {
-    ParticleTask *task = (ParticleTask *) node->particleItems[index];
+    ParticleTask *task = node->particleTasks[index];
 
     task->hook = RotateParticleAboutEmitter;
 }
