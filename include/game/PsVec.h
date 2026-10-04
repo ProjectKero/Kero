@@ -1006,6 +1006,19 @@ PSVEC_INLINE PsPair PsLoadS16PairGQR6(register s16 *src, s32 fracBits) {
 #endif
 }
 
+/* *src dequantized through GQR6 (a one-element load), which must be set to
+ * PSVEC_GQR_S16(fracBits) */
+PSVEC_INLINE f32 PsLoadS16GQR6(register s16 *src, s32 fracBits) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 v;
+
+    asm { psq_l v, 0(src), 1, 6 }
+    return v;
+#else // clang-format on
+    return (f32) src[0] / (1 << fracBits);
+#endif
+}
+
 /* dst[0..1] = v quantized through GQR6, which must be set to
  * PSVEC_GQR_S16(fracBits) */
 PSVEC_INLINE void PsStoreS16PairGQR6(register s16 *dst, register PsPair v, s32 fracBits) {
