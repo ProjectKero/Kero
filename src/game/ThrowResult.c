@@ -1061,7 +1061,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 93.83% (fuzzy)
+ * @note Match: 94.00% (fuzzy)
  *
  * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
  * while the active player's sub-state is 7 (the throw-result caption that
@@ -1210,7 +1210,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         /* The active player's stocked items. */
         player = &g_levelData->playerStates[g_levelData->activePlayer];
         for (i = 0; i < 5; i++) {
-            u8 code = player->stockedItems[i];
+            s32 code = player->stockedItems[i];
             if (code != 0) {
                 s32 x, y;
 
@@ -1257,7 +1257,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         {
             PlayerState *player2 = &g_levelData->playerStates[g_levelData->activePlayer];
             for (i = 5; i < 8; i++) {
-                u8 code2 = player2->frogIds[i - 5];
+                s32 code2 = player2->frogIds[i - 5];
                 if (code2 != 0) {
                     s32 dx = (i - 4) * 0x43;
                     TextureCacheEntry *texSlot = &g_levelData->textures[code2 + 0xC];
