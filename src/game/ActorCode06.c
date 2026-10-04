@@ -490,9 +490,9 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
 void DrawDentedShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     ActorCode6Body *body = &((ActorCode6ExtraData *) node->extraData)->body;
-    f32 depth = body->pull;
-    f32 centerX = body->pullX;
     f32 centerZ = body->pullZ;
+    f32 centerX = body->pullX;
+    f32 depth = body->pull;
     s32 i;
 
     BindTextTexture(prim->textureId);
