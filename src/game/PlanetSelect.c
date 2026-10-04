@@ -514,7 +514,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 98.72% (fuzzy)
+ * @note Match: 99.47% (fuzzy)
  *
  * See game/PlanetSelectState.h for the full writeup.
  */
@@ -547,11 +547,11 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
          * human player's pad. */
         input = 0;
         heldOr = 0;
-        for (i = 0; i < (s8) g_levelTransitionParams.playerCount; i++) {
+        for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
             s8 padSlot = g_levelTransitionParams.players[i].padSlot;
             if (padSlot >= 0) {
-                input |= state->pads[(u32) padSlot]->trg;
-                heldOr |= state->pads[(u32) padSlot]->held;
+                input |= state->pads[padSlot]->trg;
+                heldOr |= state->pads[padSlot]->held;
             }
         }
 
