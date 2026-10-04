@@ -283,10 +283,20 @@ void *RotXToMtx44(Mtx44 dst, f32 angle) {
  * NonMatching: register numbering only (float registers in the 9-cell fill).
  */
 void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
-    f32 c1, s1, c2, s2, c3, s3;
-    f32 s2s3, c2s3, c2c3, s2c3;
-    f32 negC2s3, negS2c3;
-    f32 zero, one;
+    f32 c1;
+    f32 s1;
+    f32 c2;
+    f32 s2;
+    f32 c3;
+    f32 s3;
+    f32 s2s3;
+    f32 c2s3;
+    f32 s2c3;
+    f32 c2c3;
+    f32 negC2s3;
+    f32 negS2c3;
+    f32 zero;
+    f32 one;
 
     SinCosPoly(&s1, &c1, xAngle);
     SinCosPoly(&s2, &c2, yAngle);
