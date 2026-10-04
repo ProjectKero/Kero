@@ -7,7 +7,7 @@
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Resets 2 s32 globals (g_actorCode03KindOneCount/g_actorCode03KindTwoCount) to 0. Sole
+ * Resets 2 s32 globals (g_flyKind1Count/g_flyKind2Count) to 0. Sole
  * confirmed caller is ResetLevelExitState (game/ResetLevelExitGlobals.c),
  * called unconditionally as the first step of ExitLevelState
  * (game/LevelStateExit.c). Real per-global meaning unconfirmed. True
@@ -17,8 +17,8 @@
  * before being re-fused here on address-contiguity grounds).
  */
 void ResetLevelExitFlags(void) {
-    g_actorCode03KindOneCount = 0;
-    g_actorCode03KindTwoCount = 0;
+    g_flyKind1Count = 0;
+    g_flyKind2Count = 0;
 }
 
 /**

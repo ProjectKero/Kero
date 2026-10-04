@@ -98,7 +98,7 @@
 #include "game/DrawActorCode0FCurveStrip.h"
 #include "game/UpdateSceneViewPathFollow.h"
 #include "game/sweep_data/DrawQuadBatchNode.h"
-#include "game/sweep_data/DrawSpriteNode.h"
+#include "game/sweep_data/DrawFlySprite.h"
 #include "game/sweep_data/DrawFadingParticleItem.h"
 #include "game/DrawParticleGlintQuads.h"
 #include "game/DrawParticleColorQuads.h"

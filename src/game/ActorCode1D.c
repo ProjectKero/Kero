@@ -90,7 +90,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, ActorCode1DExtraD
  * @note Match: 100% (fuzzy)
  *
  * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
- * FinishHitReaction (game/FinishHitReaction.c): same extra-data
+ * EatFly (game/EatFly.c): same extra-data
  * sub-struct, same g_scene->{0x44,0x48} access shape, and the same
  * StartActorEvent(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
  * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched

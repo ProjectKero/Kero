@@ -39,7 +39,7 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
 /**
  * @note Address: 0x801370B8
  * @note Size: 0x30C
- * @note Match: 41.05% (fuzzy)
+ * @note Match: 49.44% (fuzzy)
  *
  * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
  * game's permutation and gradient tables, each corner's at3 done as a

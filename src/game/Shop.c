@@ -367,7 +367,7 @@ void UpdateShopState(s32 arg) {
 /**
  * @note Address: 0x80063F84
  * @note Size: 0x16FC
- * @note Match: 91.64% (fuzzy)
+ * @note Match: 91.65% (fuzzy)
  *
  * The Shop screen's (game state 5) real per-frame update core - called
  * directly from `UpdateShopState` (game/ShopStateUpdate.c) as

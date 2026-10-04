@@ -1,16 +1,16 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/SetActorExtraDataAngle0x14FromDegrees.h"
-#include "game/InitActorCode03.h"
+#include "game/InitFly.h"
 
-#include "game/GetActorExtraDataShortField0x20.h"
+#include "game/GetFlyKind.h"
 #include "game/LoadPickedActors.h"
 #include "game/InitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpLoadPickedActors.h"
-#include "game/OpForwardValueToDestField0x10_6.h"
+#include "game/OpGetFlyKind.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/OpForwardActorExtraDataAngle0x14FromDegrees.h"
-#include "game/OpInitActorCode3.h"
+#include "game/OpInitFly.h"
 #include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
 
 
@@ -62,12 +62,12 @@ void OpInitActorCollisionShapeAndLevelExitCallback(ActorEventRecord *record, voi
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is now landed as
- * game/GetActorExtraDataShortField0x20.c's
- * GetActorExtraDataShortField0x20 (formerly fn_8004D99C).
+ * game/GetFlyKind.c's
+ * GetFlyKind (formerly fn_8004D99C).
  */
-void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
+void OpGetFlyKind(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = GetActorExtraDataShortField0x20((Actor *) stack[-1]);
+    dest->result = GetFlyKind((Actor *) stack[-1]);
 }
 
 /**
@@ -79,13 +79,13 @@ void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * g_actorTable[stack[-3]-1] (a render slot handle, see
  * OpGetActor in game/ActorEventHandlerCluster_80029A40.c),
- * stack[-2], stack[-1] (all raw ints) to InitActorCode03 (target not
+ * stack[-2], stack[-1] (all raw ints) to InitFly (target not
  * independently landed). No result stored.
  */
-void OpInitActorCode3(ActorEventRecord *record, void *stack) {
+void OpInitFly(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    InitActorCode03(g_actorTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
+    InitFly(g_actorTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
 }
 
 /**

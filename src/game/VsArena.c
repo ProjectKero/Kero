@@ -417,7 +417,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 89.69% (fuzzy)
+ * @note Match: 89.73% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a

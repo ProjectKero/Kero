@@ -6,7 +6,7 @@
 #include "game/TickMeshParticleBurst.h"
 #include "game/TickSpiderwebTrampoline.h"
 #include "game/TickAttachedProjectile.h"
-#include "game/TickActorCode03.h"
+#include "game/TickFly.h"
 #include "game/TickActorType4Swing.h"
 #include "game/TickAimCurve.h"
 #include "game/TickActorCode06.h"
@@ -159,8 +159,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_13:
         TickAttachedProjectile(scene, actor);
         break;
-    case ACTOR_CODE_03:
-        TickActorCode03(scene, actor);
+    case ACTOR_CODE_FLY:
+        TickFly(scene, actor);
         break;
     case ACTOR_CODE_04:
         TickActorType4Swing(scene, actor);

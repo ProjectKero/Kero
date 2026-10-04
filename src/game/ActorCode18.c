@@ -74,7 +74,7 @@ static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time) {
 /**
  * @note Address: 0x800561B0
  * @note Size: 0x51C
- * @note Match: 90.59% (fuzzy)
+ * @note Match: 90.71% (fuzzy)
  *
  * Draws a shape primitive that has no vertex colors and one set of separate
  * texture coordinates (DrawShapePrimitive's SHAPE_PRIMITIVE_SEPARATE_UVS path),
@@ -227,7 +227,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
 /**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
- * @note Match: 95.36% (fuzzy)
+ * @note Match: 95.72% (fuzzy)
  *
  * Draws a shape primitive that has no vertex colors (kind 6 of the node-item
  * draw table), its triangles and then its quads, with a shimmering alpha: each

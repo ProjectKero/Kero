@@ -70,7 +70,7 @@ static inline void GetBarycentric(Vec *p, Vec *e1, Vec *e2, f32 *u, f32 *v) {
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 91.68% (fuzzy)
+ * @note Match: 92.38% (fuzzy)
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and

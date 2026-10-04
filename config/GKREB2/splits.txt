@@ -329,7 +329,7 @@ game/AimCurve.c:
 game/SetActorExtraDataVec3Field0x54.c:
 	.text       start:0x8004D254 end:0x8004D2A0
 
-game/ActorCode03.c:
+game/Fly.c:
 	.text       start:0x8004D2A0 end:0x8004DB48
 	.data       start:0x801688D8 end:0x80168968
 	.sbss       start:0x8029C0B0 end:0x8029C0B8

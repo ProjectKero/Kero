@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-s32 GetActorExtraDataShortField0x20(Actor *actor);
+s32 GetFlyKind(Actor *actor);
 
 #endif

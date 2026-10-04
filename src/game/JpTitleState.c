@@ -121,7 +121,7 @@ TexturedRect g_jpTitleOptionsRects[0x17] = {
 /**
  * @note Address: 0x80081D94
  * @note Size: 0x41C
- * @note Match: 90.17% (fuzzy)
+ * @note Match: 96.25% (fuzzy)
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
  * tiled background. Phases other than 5 show the main menu: the title banner

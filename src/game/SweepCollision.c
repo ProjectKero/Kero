@@ -458,7 +458,7 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
 /**
  * @note Address: 0x800B2F74
  * @note Size: 0x12C
- * @note Match: 94.91% (fuzzy)
+ * @note Match: 95.24% (fuzzy)
  *
  * Sweeps `actor` from its position to `target` against the faces of
  * `node`'s collision face mesh (ShapeFaceMesh: face normals follow the
@@ -3429,7 +3429,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B76C8
  * @note Size: 0x148
- * @note Match: 83.45% (fuzzy)
+ * @note Match: 83.63% (fuzzy)
  *
  * `b`'s own `+0x3c` field (Y) must lie within `a`'s Y band,
  * `[a->0x24 + a->0x3c, a->0x30 + a->0x3c]` (returns 0 immediately if it is

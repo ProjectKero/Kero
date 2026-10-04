@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void FinishHitReaction(Actor *hitNode);
+void EatFly(Actor *hitNode);
 
 #endif

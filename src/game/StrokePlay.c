@@ -101,7 +101,7 @@
 #include "game/SetupStrokePlayAimTurnState.h"
 
 #include <stdlib.h>
-#include "game/AdvanceThrowResultOutcome.h"
+#include "game/UseStockedItem.h"
 #include "game/CalcProjectileRange.h"
 #include "game/FastSqrt.h"
 #include "game/GetTextureCacheSlot.h"
@@ -1896,7 +1896,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     rec->field80 = 0;
                     rec->field76 = countdown;
                     rec->thrownCount = 6;
-                    AdvanceThrowResultOutcome(countdown);
+                    UseStockedItem(countdown);
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
@@ -2579,7 +2579,7 @@ void ExitLevelStateStrokePlay(void) {
  *    (0x80134AC8, size 0x20) writes 4 s16 values into a stride-8 record at
  *    `base + index*8 + 0x4EC` - `g_scene->0x44` is the SAME
  *    per-scene sub-struct `StartActorEvent`/`BindActorEventRecord`'s own dispatch
- *    shape already reads elsewhere (see game/FinishHitReaction.c/
+ *    shape already reads elsewhere (see game/EatFly.c/
  *    game/UpdateWobbleSpring.c), allocated via
  *    game/ActorEventVM.c's own 0x530-byte header + N*0x42C
  *    per-actor records - so this writes into a small fixed slot table

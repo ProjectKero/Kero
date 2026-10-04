@@ -3094,7 +3094,7 @@ void OpForwardAxisAngleToSceneRotation(ActorEventRecord *owner, void *stack) {
  *
  * Real first arg (r3) is dead - truncates the s32 at `end`-4 into
  * g_scene->0xC's own +0x2F0 byte field. Same g_scene global as
- * game/FinishHitReaction.c.
+ * game/EatFly.c.
  */
 void OpSetGameContextByte0x2F0(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;

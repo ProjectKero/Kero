@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 AdvanceThrowResultOutcome(s32 kind);
+s32 UseStockedItem(s32 kind);
 
 #endif

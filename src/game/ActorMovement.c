@@ -161,7 +161,7 @@
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SceneCamera.h"
 /* StartActorEvent.h - real header (confirmed via other real callers
- * FinishHitReaction.c/ObjectTriggerCheck.c). Ground-truth disasm at both
+ * EatFly.c/ObjectTriggerCheck.c). Ground-truth disasm at both
  * of this file's own call sites (0x80017178/0x800174d0) confirms retail
  * really does pass the `g_resolvedCourseHandle.hazardSoundSlot` s16 value already being read
  * for the surrounding `!= 0` gate as the real 2nd argument, plus a 3rd
@@ -213,8 +213,8 @@
 #include "game/IsSparkleGlowActive.h"
 #include "game/UpdateCorridorFallbackSearchMovementState.h"
 #include "game/UnlockBottleCap.h"
-#include "game/FinishHitReaction.h"
-#include "game/DrawActorCode03Sprite.h"
+#include "game/EatFly.h"
+#include "game/ReleaseFly.h"
 
 #include "game/GetAttachPointPositions.h" /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
 
@@ -3941,7 +3941,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 94.06% (fuzzy)
+ * @note Match: 94.08% (fuzzy)
  *
  * Movement state of a walker swinging along a corridor. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -6394,7 +6394,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
  *   game/UpdateCorridorFallbackSearchMovementState.c's own fallback search) or, once no partner is
  *   found, ticks a marker record (GetAttachPointPositions/ComputeNormalizedDelta) and - once
  *   `+0x3c` clears `+0xF0` - finishes the hit reaction on the cached
- *   `+4` hit node (PlaySfxAtPositionB/FinishHitReaction),
+ *   `+4` hit node (PlaySfxAtPositionB/EatFly),
  *   bumping the current save slot's own hit-reaction counter
  *   (`+0x8E`, capped at 0x32) and firing `UnlockBottleCap(0x12)` once it
  *   saturates.
@@ -6403,7 +6403,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
  *   UpdateCorridorFallbackSearchMovementState.c already have.
  *
  * At the very end, unconditionally forwards the movement record's own
- * cached `+4` hit node to DrawActorCode03Sprite if it's still a live "kind 12,
+ * cached `+4` hit node to ReleaseFly if it's still a live "kind 12,
  * sub 3" node and the `+0x10` "already forwarded" flag isn't set yet.
  *
  * NonMatching first pass, 74.8% fuzzy: every field offset, branch, and call argument
@@ -6527,7 +6527,7 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 finish_hit_reaction:
                     hitNode = arg1->supportNode;
                     PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
-                    FinishHitReaction(hitNode);
+                    EatFly(hitNode);
                     {
                         u16 count4 = g_currentSaveSlot->field8E;
                         if (count4 < 0x32U) {
@@ -6721,7 +6721,7 @@ finish_hit_reaction:
         && cachedHit != NULL
         && (s32) cachedHit->type == 0xC
         && cachedHit->subtype == 3) {
-        DrawActorCode03Sprite(cachedHit);
+        ReleaseFly(cachedHit);
     }
 }
 
@@ -7844,11 +7844,11 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
  *
  * Two cases forward to sibling helpers: case 8/30 re-reads
  * `extraData->0x4` (a secondary node pointer) and forwards it to
- * `DrawActorCode03Sprite` when it's a live "kind 0xC, sub 3" node; cases 9/10
+ * `ReleaseFly` when it's a live "kind 0xC, sub 3" node; cases 9/10
  * call `PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f)`.
  * `extraData`'s own struct beyond the offsets read/written here is not
  * independently confirmed - kept as raw offset casts on a `u8 *sub`,
- * same convention as game/DrawActorCode03Sprite.c.
+ * same convention as game/ReleaseFly.c.
  *
  * NonMatching: remaining gap is confined to a real r30/r31
  * register-role tie in the tail - not chased further this pass, a
@@ -7891,7 +7891,7 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
         Actor *node = *(Actor **) (sub + 4);
         if (node != NULL && node->type == 0xC &&
             node->subtype == 3) {
-            DrawActorCode03Sprite(node);
+            ReleaseFly(node);
         }
         break;
     }

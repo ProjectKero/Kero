@@ -389,7 +389,7 @@ void IncrementActorCounterByte0x32(Actor *actor) {
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
- * @note Match: 92.68% (fuzzy)
+ * @note Match: 93.23% (fuzzy)
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the

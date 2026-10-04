@@ -743,7 +743,7 @@ typedef struct PlayerKindPreset {
     u8 unk25;
     u8 unk26;
     /* 0x27: 0 in the table; SwapActivePlayerActor sets the player's copy to 3 (kind
-     * 0xB keeps a byte from the record instead) and AdvanceThrowResultOutcome counts it
+     * 0xB keeps a byte from the record instead) and UseStockedItem counts it
      * down, indexing the 8-entry g_throwSpeedScales scale table with it. */
     u8 unk27;
 } PlayerKindPreset;

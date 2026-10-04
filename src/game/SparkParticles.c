@@ -568,7 +568,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8004FC60
  * @note Size: 0x218
- * @note Match: 96.49% (fuzzy)
+ * @note Match: 96.60% (fuzzy)
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
  * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB

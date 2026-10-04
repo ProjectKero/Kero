@@ -302,7 +302,7 @@ typedef struct Scene {
      * == 4 * 0x42C == 0x10B0 bytes, released via ResetActorEventRecords in
      * game/ResetScene.c). Read via
      * `StartActorEvent(g_scene->eventRecords, trigger->0x18, ...)` at
-     * ~240 combined call sites (e.g. game/FinishHitReaction.c,
+     * ~240 combined call sites (e.g. game/EatFly.c,
      * game/TickAimCurve.c). */
     ActorEventRecordManager *eventRecords;
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride

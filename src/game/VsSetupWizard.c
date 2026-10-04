@@ -615,7 +615,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 96.25% (fuzzy)
+ * @note Match: 97.24% (fuzzy)
  *
  * Real sibling of game/DrawVsSetupWizard.c's own DrawVsSetupWizard
  * (called there as `DrawVsSetupWizardItemTrackPanel(wizard)`, same wizard record `w` - see that
@@ -811,7 +811,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 93.28% (fuzzy)
+ * @note Match: 93.34% (fuzzy)
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
@@ -1771,7 +1771,7 @@ void FillVsPickList(LevelTransitionPlayerRecord *player) {
 /**
  * @note Address: 0x80081290
  * @note Size: 0x184
- * @note Match: 90.10% (fuzzy)
+ * @note Match: 90.36% (fuzzy)
  *
  * Turns pad `slot`'s stick tilt into phantom d-pad bits (1 left, 2 right,
  * 4 down, 8 up), the same accumulate-past-a-threshold idiom as the hole
@@ -1980,7 +1980,7 @@ void ExitVsSetupState(void) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 96.18% (fuzzy)
+ * @note Match: 96.78% (fuzzy)
  *
  * Real init for GAME_STATE_VS_SETUP (state 13, "VS SETTINGS") - allocates
  * the 0x9170-byte wizard record read/written throughout

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void DrawSpriteNode(Actor *node, void *item);
+void DrawFlySprite(Actor *node, void *item);
 
 #endif

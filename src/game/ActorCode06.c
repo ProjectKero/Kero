@@ -479,7 +479,7 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 88.30% (fuzzy)
+ * @note Match: 88.50% (fuzzy)
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a code-6 actor's model, dented where the player stands on

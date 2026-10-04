@@ -163,7 +163,7 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
 /**
  * @note Address: 0x80069340
  * @note Size: 0x338
- * @note Match: 92.62% (fuzzy)
+ * @note Match: 92.81% (fuzzy)
  *
  * Draws a four-sided open tube of quads (both faces) turned 90 degrees per
  * side: `from` and `to` are {top height, outer radius, bottom height, inner

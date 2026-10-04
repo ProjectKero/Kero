@@ -30,7 +30,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/GetLevelDataValue.h"
 #include "game/AddPlayerSlotFloatDelta.h"
-#include "game/AdvanceThrowResultOutcome.h"
+#include "game/UseStockedItem.h"
 #include "game/CalcProjectileRange.h"
 #include "game/SetThrowKindTexture.h"
 #include "game/SnapActorToAttachPoints.h"
@@ -911,57 +911,27 @@ s32 CancelPendingLevelEventId(s32 id) {
 /**
  * @note Address: 0x80006AA4
  * @note Size: 0x498
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Attract Mode throw-result "advance to outcome `kind`" step - called by
- * fn_80069BE0 (Attract Mode's slot-7 dispatch handler) with the +0x71
- * per-throw outcome code (4-17), or with a small handful of other
- * internal codes (0-3) meaning "cancel"/"rewind the pending swap".
+ * Uses stocked item `kind` (1-18, the g_stockedItemTable* order: 1 Frog-Fuel
+ * ... 6 FlyDar, 11 Fly-Bye ...) on the active player's frog; returns 1 when it
+ * takes effect. Called from the throw-result item menu (ThrowResult.c) with
+ * PlayerState.stockedItems[slot], which already holds item + 1.
  *
- * If a PREVIOUS outcome swap is still pending (`g_levelData+0x29C >= 0`,
- * i.e. an earlier call installed a value there that hasn't been
- * "confirmed" yet) and `kind` isn't 1/2/3, this finalizes it first: kind
- * 5 restores a saved value, kinds 4/12 recompute a fade-speed value via
- * `CalcProjectileSpeed` scaled by `g_throwSpeedScales[unk67]` (and again by
- * `1.3f` under a couple of extra conditions), then always resets
- * the pending flag and un/re-links the caption actor's pool node.
+ * An item already in effect (level->pendingEvent >= 0) is finished first:
+ * 5 restores a saved value, 4/12 recompute the sweep speed, and the item
+ * icon actor (level->partner) is unlinked. Items 1-3 (the Fuel items) lower
+ * the frog's preset.unk27 by 2, 4 or down to 3 and recompute the sweep speed;
+ * they do nothing on a model-kind-0xB frog. Every other item attaches the item
+ * icon actor to the frog, showing the shape of g_actorTable[kind + 0x12A],
+ * and stays in effect as level->pendingEvent = kind, which the gameplay code
+ * tests (e.g. FrogInFlyReach in Fly.c: FlyDar widens a fly's reach, Fly-Bye
+ * turns it off). 4/12 (Jump-Pump, Frocket) also speed the sweep up 1.3 times.
  *
- * Kinds 1/2/3 are a 3-level "cancel/rewind" - each decrements the
- * record's own countdown byte (`+0x67`) by 1, 2, or (kind 3) forces it to
- * 3 if it was already >= 4, recomputing the same fade-speed value and
- * forwarding it to the channel's own target via `SetThrowKindTexture`.
- *
- * Every other in-range kind (4, 6-17; 5 first restores a saved value,
- * 4/12 first re-scale by `1.3f`) re-links the caption Actor
- * pool node (`g_levelData+0x298`) onto the record's own channel, stores
- * `kind` into `g_levelData+0x29C` (the "pending outcome" flag consumed
- * above), then MIRRORS one of 14 consecutive pre-existing render-slot
- * handles (`g_actorTable[kind + 0x12A]`, i.e. slots 302-315, one per
- * outcome code 4-17) onto the caption actor: copies that slot's own
- * shape index (`+0x14`) so the live caption actor now draws
- * whichever pre-composed per-outcome message/caption shape matches
- * `kind`, then copies that shape's min/max bounds into the caption
- * actor's +0x20..+0x34. This is the real mechanism
- * behind game/LevelStateUpdateAttractMode.c's own caption/texture draw
- * (binding the caption shape's texture) - the ACTUAL text was already
- * composed once (at level-init time, into one of the 14 pre-spawned
- * per-outcome Actors) using this project's normal message/font-atlas
- * pipeline (see game/Message.c); this function only re-points which of
- * those 14 pre-composed captions the live overlay currently mirrors. The
- * bytecode-driven actor-event spawn call that originally populated
- * `g_actorTable[302..315]` with those 14 Actors (and the real message-ID
- * argument each one was composed with) was NOT found in any already-
- * decompiled C source during this investigation - it is very likely
- * embedded in Attract Mode's own actor-event script data (a binary
- * bytecode stream, not a literal array), so the literal caption STRING
- * for each of the 14 codes could not be independently recovered from
- * static analysis alone within this pass.
- *
- * Real struct shapes not independently confirmed - kept as raw offset
- * casts, same convention as game/LevelStateUpdateAttractMode.c's own top
- * comment.
+ * Real struct shapes past the fields used are unconfirmed - kept as raw offset
+ * casts.
  */
-s32 AdvanceThrowResultOutcome(s32 kind) {
+s32 UseStockedItem(s32 kind) {
     LevelData *level = g_levelData;
     u8 *ctx = (u8 *) level;
     PlayerState *rec = &level->playerStates[level->activePlayer];
@@ -3995,7 +3965,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 92.19% (fuzzy)
+ * @note Match: 92.21% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -4008,7 +3978,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  * wrapping via `arg0->0xC`, skipping slots whose own +0x16 byte is 0),
  * updates several per-slot timing/caption fields, and (if the new active
  * slot's own animation state was 6) starts a caption-hide-then-show
- * sequence via `AdvanceThrowResultOutcome`. Then re-flags every OTHER slot's own
+ * sequence via `UseStockedItem`. Then re-flags every OTHER slot's own
  * render-state bits (`0xDFFFFFBF` clear on the active slot's 4 child
  * pointers, `0x20000040` set on every other slot's own 4 child pointers)
  * and, for the newly active slot, sets up a targeting reticle/marker
@@ -4111,7 +4081,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     slotRec->field80 = 0U;
                     slotRec->field76 = anim;
                     slotRec->thrownCount = 6;
-                    AdvanceThrowResultOutcome(anim);
+                    UseStockedItem(anim);
                 }
             }
             if ((u8) slotRec->field7E != 0) {

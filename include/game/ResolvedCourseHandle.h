@@ -81,7 +81,7 @@ typedef Vec CourseZoneRecord;
  *    11 files (the aim/turn dispatch cluster, Attract Mode, Stroke Play,
  *    and both course-select hint-menu substeps) - the SAME "event/hit-
  *    reaction id" shape `StartActorEvent` already documents for
- *    game/FinishHitReaction.c/game/ObjectTriggerCheck.c's own `trigger`-id
+ *    game/EatFly.c/game/ObjectTriggerCheck.c's own `trigger`-id
  *    argument. Named from game/DispatchActorMovementState.c's own already-landed doc
  *    comment, which explicitly calls this "the level's hazard sound slot"
  *    (`g_resolvedCourseHandle.0x6A`) and gates a hazard-collision accumulator on it

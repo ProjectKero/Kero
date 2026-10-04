@@ -85,7 +85,7 @@
 70 SetSlotScaleFromIndex
 71 OpForwardFloatToIntCast
 72 OpAllocRenderSlotEntry
-73 OpInitActorCode3
+73 OpInitFly
 74 OpAppendToFieldArray
 75 OpInitActorCollisionShapeAndLevelExitCallback
 76 OpForwardRenderSlotMotionFromSlot
@@ -293,7 +293,7 @@
 278 OpSetFiveFloatGlobalFields
 279 OpForwardOneLookupWithResult1
 280 OpForwardTwoValues18
-281 OpForwardValueToDestField0x10_6
+281 OpGetFlyKind
 282 OpForwardTwoValues19
 283 OpForwardValueToDestField0x10_7
 284 OpResetConfigStateByte

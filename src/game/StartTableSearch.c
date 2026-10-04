@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x800988F8
  * @note Size: 0x164
- * @note Match: 89.53% (fuzzy)
+ * @note Match: 89.58% (fuzzy)
  *
  * Starts a search of a table of `stride`-word records (the first word of the
  * table is its size in words; each record has a position at +4, +8, +0xC)

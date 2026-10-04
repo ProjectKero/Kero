@@ -580,7 +580,7 @@ static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *u
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 79.67% (fuzzy)
+ * @note Match: 79.81% (fuzzy)
  *
  * How fast a texture-scrolling surface carries a point: `link` is the pair
  * link (ACTOR_CODE_18) of a node whose model has a scrolling texture, `quadIndex`

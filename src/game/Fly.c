@@ -8,11 +8,11 @@
 #include "game/SetChannelMtx.h"
 #include "game/ShapeRecord.h"
 #include "game/TransposeMtx44InPlace.h"
-#include "game/sweep_data/DrawSpriteNode.h"
+#include "game/sweep_data/DrawFlySprite.h"
 #include "game/Scene.h"
 #include "game/PoolNodeList.h"
 #include <dolphin/mtx.h>
-#include "game/ActorCode3ExtraData.h"
+#include "game/FlyExtraData.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/GameState.h"
 #include "game/PsVec.h"
@@ -22,7 +22,7 @@
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/StartActorEvent.h"
 #include "game/StartJumpToward.h"
-#include "game/TickActorCode03.h"
+#include "game/TickFly.h"
 #include "game/Vec3NormalizeH.h"
 #include "perlin/noise.h"
 #include "game/ActorCode.h"
@@ -30,25 +30,25 @@
 #include "game/MTRandom.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
-#include "game/InitActorCode03.h"
-#include "game/DrawActorCode03Sprite.h"
-#include "game/FinishHitReaction.h"
-#include "game/GetActorExtraDataShortField0x20.h"
+#include "game/InitFly.h"
+#include "game/ReleaseFly.h"
+#include "game/EatFly.h"
+#include "game/GetFlyKind.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
-s32 g_actorCode03KindOneCount;
-s32 g_actorCode03KindTwoCount;
+s32 g_flyKind1Count;
+s32 g_flyKind2Count;
 
 
 
-/* A sprite cell's texture rectangle. */
+/* A fly sprite cell's texture rectangle: one wing-beat frame. */
 typedef struct SpriteUvRow {
     s16 uv[4][2]; /* (u, v) corners: (u0, v0), (u0, v1), (u1, v0), (u1, v1) */
 } SpriteUvRow;
 
 
 
-/* How far each animation frame moves the texture rectangle. */
+/* How far each fly kind moves the texture rectangle (its own sprite row). */
 typedef struct SpriteFrameOffset {
     s16 du;
     s16 dv;
@@ -56,7 +56,7 @@ typedef struct SpriteFrameOffset {
 
 
 
-SpriteUvRow g_spriteCellUvs[8] = {
+SpriteUvRow g_flyFrameUvs[8] = {
     { { { 0x0000, 0x0000 }, { 0x0000, 0x0100 }, { 0x0080, 0x0000 }, { 0x0080, 0x0100 } } },
     { { { 0x0080, 0x0000 }, { 0x0080, 0x0100 }, { 0x0100, 0x0000 }, { 0x0100, 0x0100 } } },
     { { { 0x0100, 0x0000 }, { 0x0100, 0x0100 }, { 0x0180, 0x0000 }, { 0x0180, 0x0100 } } },
@@ -69,7 +69,7 @@ SpriteUvRow g_spriteCellUvs[8] = {
 
 
 
-SpriteFrameOffset g_spriteFrameOffsets[4] = {
+SpriteFrameOffset g_flyKindUvOffsets[4] = {
     { 0x0000, 0x0000 },
     { 0x0000, 0x0100 },
     { 0x0000, 0x0200 },
@@ -78,24 +78,6 @@ SpriteFrameOffset g_spriteFrameOffsets[4] = {
 
 
 
-/**
- * @note Address: 0x8004D4B8
- * @note Size: 0x78
- * @note Match: 96.39% (fuzzy)
- *
- * Same node release as FinishHitReaction: if ctx->0x74's +0x40
- * pool-node handle is set, releases it back to the scene's actor pool
- * and clears it. Then
- * unconditionally copies sub's own +0x30/+0x34 field pair (adjacent, and
- * genuinely copied together as a single 8-byte struct - retail loads
- * both before storing either) into ctx's own +0x38/+0x3c fields, copies
- * sub's own +0x38 field into ctx's own +0x40, and zeroes sub's own
- * +0x23/+0x26 bytes. 2 bl callers found (0x8001fa24, 0x800225b0),
- * neither independently landed yet - real name/purpose (a HitReaction-
- * cluster sibling given the shared node-release shape and nearby
- * address, but with a reset-to-zero rather than FinishHitReaction's
- * mark-as-2 ending) not confirmed.
- */
 typedef struct { u32 a; u32 b; } U32Pair;
 
 /**
@@ -103,18 +85,17 @@ typedef struct { u32 a; u32 b; } U32Pair;
  * @note Size: 0x218
  * @note Match: 98.32% (fuzzy)
  *
- * Draw callback of a node whose extra data picks a sprite: positions the
- * node's matrix, binds the texture of `item` and draws one textured quad
- * through indexed vertices. The quad is the face record just past `item`'s
- * vertex array; its four vertex indices go out with the texture coordinates
- * that the extra data's row (+0x24) of g_spriteCellUvs selects, the columns
- * swapped when the byte at +0x22 is set, and rows offset by the entry (+0x20)
- * of g_spriteFrameOffsets. Real struct names are unconfirmed - kept as raw offsets.
+ * Draw callback of a fly: a camera-facing sprite at the fly's position. Binds
+ * the texture of `item` and draws one textured quad through indexed vertices
+ * (the face record just past `item`'s vertex array). The texture rectangle is
+ * the wing-beat frame (FlyExtraData.frame, +0x24) of g_flyFrameUvs, its columns
+ * swapped when the fly is mirrored (+0x22), moved down to the fly kind's row
+ * (+0x20) by g_flyKindUvOffsets. Kept as raw offsets.
  *
  * NonMatching: scheduling only - retail looks up the frame offset before the
  * sprite row.
  */
-void DrawSpriteNode(Actor *node, void *item) {
+void DrawFlySprite(Actor *node, void *item) {
     u8 *extra = (u8 *) ((Actor *) node)->extraData;
     ShapePrimitive *prim = (ShapePrimitive *) item;
     AlignedMtx44 mtx;
@@ -140,14 +121,14 @@ void DrawSpriteNode(Actor *node, void *item) {
     vertices = prim->vertices;
     face = (u16 *) ((u8 *) vertices + prim->vertexCount * 0x18);
     if (extra[0x22] == 0) {
-        left = g_spriteCellUvs[*(u16 *) (extra + 0x24)].uv[0][0];
-        right = g_spriteCellUvs[*(u16 *) (extra + 0x24)].uv[2][0];
+        left = g_flyFrameUvs[*(u16 *) (extra + 0x24)].uv[0][0];
+        right = g_flyFrameUvs[*(u16 *) (extra + 0x24)].uv[2][0];
     } else {
-        right = g_spriteCellUvs[*(u16 *) (extra + 0x24)].uv[0][0];
-        left = g_spriteCellUvs[*(u16 *) (extra + 0x24)].uv[2][0];
+        right = g_flyFrameUvs[*(u16 *) (extra + 0x24)].uv[0][0];
+        left = g_flyFrameUvs[*(u16 *) (extra + 0x24)].uv[2][0];
     }
-    frame = g_spriteFrameOffsets[*(u16 *) (extra + 0x20)].dv;
-    row = &g_spriteCellUvs[*(u16 *) (extra + 0x24)];
+    frame = g_flyKindUvOffsets[*(u16 *) (extra + 0x20)].dv;
+    row = &g_flyFrameUvs[*(u16 *) (extra + 0x24)];
     top = frame + row->uv[0][1];
     bottom = frame + row->uv[1][1];
     ClearVtxDesc(0);
@@ -177,7 +158,18 @@ void DrawSpriteNode(Actor *node, void *item) {
     GXEnd();
 }
 
-void DrawActorCode03Sprite(void *ctx) {
+/**
+ * @note Address: 0x8004D4B8
+ * @note Size: 0x78
+ * @note Match: 100.00% (fuzzy)
+ *
+ * The frog lost the fly it was jumping for (its movement event 8/0x1E, or
+ * UpdateHitReactionMovementState leaving pose 0x1F without eating it): stops
+ * the fly's buzz, puts it back where it was placed (FlyExtraData.home) and
+ * sets it hovering again (settled and state cleared), so it can catch a frog
+ * again.
+ */
+void ReleaseFly(void *ctx) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);
     void *node = *(void **) ((u8 *) sub + 0x40);
 
@@ -191,32 +183,33 @@ void DrawActorCode03Sprite(void *ctx) {
     *(u8 *) ((u8 *) sub + 0x26) = 0;
 }
 
-/* Whether the level player is landing on the pad: standing (pose 6), not in
- * state 0x80, no round ending, between 5.0f under the pad top and the
- * top, and within a radius of it on the ground (wider on pending event 6, never
- * on event 0xB). */
-static inline s32 PlayerLandsOnPad(Actor *actor) {
-    Actor *player = g_levelData->player;
+/* Whether the level's frog comes within the fly's reach: in pose 6, without
+ * flag 0x80, no round ending (level flags 0x820), less than 5.0f below the
+ * fly, and within 3.0f of it on the ground. The active item (pendingEvent, see
+ * UseStockedItem) changes the reach: FlyDar (6) widens it 1.5 times, Fly-Bye
+ * (0xB) turns it off. */
+static inline s32 FrogInFlyReach(Actor *actor) {
+    Actor *frog = g_levelData->player;
 
-    if (player == NULL) {
+    if (frog == NULL) {
         return 0;
     }
     if (g_levelData->flags & 0x820) {
         return 0;
     }
     {
-        RenderSlotExtraData *playerExtra = player->extraData;
+        RenderSlotExtraData *frogExtra = frog->extraData;
 
-        if (playerExtra->pose == 6) {
-            ActorCode3ExtraData *self;
+        if (frogExtra->pose == 6) {
+            FlyExtraData *self;
             f32 top;
 
             self = actor->extraData;
-            if (playerExtra->flags & 0x80) {
+            if (frogExtra->flags & 0x80) {
                 return 0;
             }
             top = self->home.y;
-            if (top - 5.0f < player->pos.y && player->pos.y < top) {
+            if (top - 5.0f < frog->pos.y && frog->pos.y < top) {
                 s32 pending;
 
                 if (g_levelData->flags & 0x08000000) {
@@ -224,7 +217,7 @@ static inline s32 PlayerLandsOnPad(Actor *actor) {
                 } else {
                     pending = g_levelData->pendingEvent;
                 }
-                if (pending != 0xB && playerExtra->pose == 6) {
+                if (pending != 0xB && frogExtra->pose == 6) {
                     f32 radiusSq = 9.0f;
                     f32 dx;
                     f32 dz;
@@ -232,8 +225,8 @@ static inline s32 PlayerLandsOnPad(Actor *actor) {
                     if (pending == 6) {
                         radiusSq *= 2.25f;
                     }
-                    dx = player->pos.x - actor->pos.x;
-                    dz = player->pos.z - actor->pos.z;
+                    dx = frog->pos.x - actor->pos.x;
+                    dz = frog->pos.z - actor->pos.z;
                     if (dz * dz + dx * dx < radiusSq) {
                         return 1;
                     }
@@ -249,26 +242,26 @@ static inline s32 PlayerLandsOnPad(Actor *actor) {
  * @note Size: 0x3D8
  * @note Match: 97.58% (fuzzy)
  *
- * Tick callback of a code 3 actor, a floating pad. Its clock runs on and,
- * until it has thrown the player, the pad bobs: the frame comes from the
- * clock, its x from noise and its y from an easing curve. State 0 waits for
- * the level player to land on it (PlayerLandsOnPad): the landing sound for
- * its kind is started, the pad notes where it is (lifted a little if the
- * ground is below), event 1 runs, the player is held (SetActorStateAndForward)
- * and the state is 1. State 1 holds the player 1.0f seconds, then
- * throws it with StartJumpToward (state 4, settled). State 2 fades: after
- * 0.5f seconds event 3 runs, the pad is flagged 0x20000000 and the
- * state is 4.
+ * Tick callback of a fly (actor code 3). Its clock runs on and, until the
+ * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
+ * x from noise and its y from an easing curve. State 0 waits for the frog to
+ * come within reach (FrogInFlyReach): the buzz for its kind starts, the fly
+ * moves to 3.0f from the frog (lifted a little above any ground) and hovers
+ * there, event 1 runs, the frog is held in pose 7 (SetActorStateAndForward)
+ * and the state is 1. State 1 holds the frog 1.0f seconds, then makes it jump
+ * to the fly with StartJumpToward (state 4, settled); the frog eats it on
+ * arrival (EatFly). State 2, set by EatFly, fades: after 0.5f seconds event 3
+ * runs, the fly is flagged 0x20000000 and the state is 4.
  *
- * NonMatching: register numbering only (retail keeps the tick in r29 and the actor in r30, and reuses r29 for the player in state 0).
+ * NonMatching: register numbering only (retail keeps the tick in r29 and the actor in r30, and reuses r29 for the frog in state 0).
  */
-void TickActorCode03(Scene *scene, Actor *actor) {
-    ActorCode3ExtraData *extra = actor->extraData;
+void TickFly(Scene *scene, Actor *actor) {
+    FlyExtraData *extra = actor->extraData;
     f32 ease;
 
-    extra->unk28 = extra->unk28 + scene->frameDt;
-    ease = EvaluateEasingCurve(3, extra->unk28, 1.0f) - 0.5f;
-    extra->frame = g_actorCode03FrameCycle[(s32) (extra->unk28 / 0.0125f) & 0xF];
+    extra->clock = extra->clock + scene->frameDt;
+    ease = EvaluateEasingCurve(3, extra->clock, 1.0f) - 0.5f;
+    extra->frame = g_flyFrameCycle[(s32) (extra->clock / 0.0125f) & 0xF];
     if (extra->settled == 0) {
         actor->pos.z = extra->home.z;
         actor->pos.x = 0.5f * noise2(actor->pos.x, actor->pos.y) + extra->home.x;
@@ -276,8 +269,8 @@ void TickActorCode03(Scene *scene, Actor *actor) {
     }
     switch (extra->state) {
     case 0:
-        if (PlayerLandsOnPad(actor)) {
-            Actor *player = g_levelData->player;
+        if (FrogInFlyReach(actor)) {
+            Actor *frog = g_levelData->player;
             Vec dir;
 
             if (extra->kind == 0) {
@@ -287,9 +280,9 @@ void TickActorCode03(Scene *scene, Actor *actor) {
             } else if (extra->kind == 2) {
                 extra->emitter = SpawnSfxEmitterActor(0x167, actor, 20.0f);
             }
-            SubVecXZ(&dir, &actor->pos, &player->pos);
+            SubVecXZ(&dir, &actor->pos, &frog->pos);
             NormalizeVec3(&dir);
-            ScaleAddVec(&actor->pos, &dir, 3.0f, &player->pos);
+            ScaleAddVec(&actor->pos, &dir, 3.0f, &frog->pos);
             if (SnapActorToGroundHeight(actor)) {
                 actor->pos.y = actor->pos.y + 2.5f;
             }
@@ -297,8 +290,8 @@ void TickActorCode03(Scene *scene, Actor *actor) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
             }
-            SetActorStateAndForward(player, -1, 1);
-            extra->held = player;
+            SetActorStateAndForward(frog, -1, 1);
+            extra->frog = frog;
             extra->holdTimer = 0.0f;
             extra->state = 1;
         }
@@ -306,14 +299,14 @@ void TickActorCode03(Scene *scene, Actor *actor) {
     case 1:
         extra->holdTimer = extra->holdTimer + scene->frameDt;
         if (extra->holdTimer >= 1.0f) {
-            StartJumpToward(extra->held, actor);
+            StartJumpToward(extra->frog, actor);
             extra->settled = 1;
             extra->state = 4;
         }
         break;
     case 2:
-        extra->unk28 = extra->unk28 + scene->frameDt;
-        if (extra->unk28 >= 0.5f) {
+        extra->clock = extra->clock + scene->frameDt;
+        if (extra->clock >= 0.5f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
             }
@@ -331,13 +324,12 @@ void TickActorCode03(Scene *scene, Actor *actor) {
  * @note Size: 0x94
  * @note Match: 100.00% (fuzzy)
  *
- * If the actor's extra-data +0x40 pool-node handle is set, releases it
- * back to the scene's actor pool and clears it. Always ORs bit 0x40 into
- * the actor's flags, and if bit 0x800000 is also set, dispatches event
- * 2 for the actor through StartActorEvent. Finishes by resetting the
- * extra-data +0x28 float to zero and the +0x26 byte to 2.
+ * The frog has reached the fly and eats it (UpdateHitReactionMovementState,
+ * after sound 0x159; that caller also counts flies eaten toward Bottle Cap
+ * #19, "Fly"): stops the fly's buzz, hides it, runs its event 2, and restarts
+ * its clock in state 2 so TickFly fades it out.
  */
-void FinishHitReaction(Actor *ctx) {
+void EatFly(Actor *ctx) {
     void *sub = ctx->extraData;
     void *node = *(void **) ((u8 *) sub + 0x40);
 
@@ -358,11 +350,9 @@ void FinishHitReaction(Actor *ctx) {
  * @note Size: 0xC
  * @note Match: 100.00% (fuzzy)
  *
- * Reads a u16 from the actor's own extra-data buffer at +0x20. Reached
- * only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002F1E8.c.
+ * The fly's kind (0-2), for the event scripts (OpGetFlyKind).
  */
-s32 GetActorExtraDataShortField0x20(Actor *actor) {
+s32 GetFlyKind(Actor *actor) {
     void *extraData = actor->extraData;
     return *(u16 *) ((u8 *) extraData + 0x20);
 }
@@ -372,45 +362,46 @@ s32 GetActorExtraDataShortField0x20(Actor *actor) {
  * @note Size: 0x1A0
  * @note Match: 98.85% (fuzzy)
  *
- * Sets up an actor with extra data code 3: flags 0x20020 set, the low six
- * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2,
- * 1-2 give 1 (and count one more in g_actorCode03KindOneCount), 3-9 give 0, and either
- * counter above 8 forces 3-9. Stores the kind, `c` and a random 0-3, resets
- * the actor's vectors, snaps it to the ground (lifting it a little if that
- * found any) and keeps its position as its home.
+ * Sets up `actor` as a fly (actor code 3): flags 0x20020 set, the low six
+ * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2
+ * (1 in 10), 1-2 give 1 (and count one more in g_flyKind1Count), 3-9 give 0,
+ * and either counter above 8 forces 3-9. Nothing ever increments
+ * g_flyKind2Count. Stores the kind, `mirrored` and a random clock of 0-3,
+ * sets a 0.25f bounding box, snaps it to the ground (lifting it a little if
+ * that found any) and keeps its position as its home.
  *
  * NonMatching: byte-identical code; the only difference is the relocation
  * of the int-to-float bias constant (retail's shared @374 vs this
  * compile's own local copy).
  */
-void InitActorCode03(Actor *actor, s32 kind, s32 c) {
-    ActorCode3ExtraData *extra;
+void InitFly(Actor *actor, s32 kind, s32 mirrored) {
+    FlyExtraData *extra;
     s32 pick;
 
     actor->unk1B_lo = 3;
     actor->flags |= ACTOR_FLAG_MARKER | 0x20;
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_03);
-    extra = (ActorCode3ExtraData *) actor->extraData;
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_FLY);
+    extra = (FlyExtraData *) actor->extraData;
     if (kind == 3) {
         pick = MTRandomSmall() % 10;
-        if (g_actorCode03KindOneCount > 8) {
+        if (g_flyKind1Count > 8) {
             pick = 3;
         }
-        if (g_actorCode03KindTwoCount > 8) {
+        if (g_flyKind2Count > 8) {
             pick = 3;
         }
         if (pick == 0) {
             kind = 2;
         } else if (pick >= 1 && pick < 3) {
             kind = 1;
-            g_actorCode03KindOneCount += 1;
+            g_flyKind1Count += 1;
         } else if (pick >= 3 && pick < 10) {
             kind = 0;
         }
     }
-    extra->unk28 = (f32) (MTRandomSmall() & 3);
+    extra->clock = (f32) (MTRandomSmall() & 3);
     extra->kind = kind;
-    extra->unk22 = c;
+    extra->mirrored = mirrored;
     extra->state = 0;
     actor->vecB.x = 0.125f;
     actor->vecB.y = 0.125f;

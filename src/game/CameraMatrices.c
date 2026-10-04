@@ -274,7 +274,7 @@ void *RotXToMtx44(Mtx44 dst, f32 angle) {
 /**
  * @note Address: 0x801421E8
  * @note Size: 0x148
- * @note Match: 98.90% (fuzzy)
+ * @note Match: 99.09% (fuzzy)
  *
  * Builds the rotation matrix that turns by `zAngle` about Z, then
  * `xAngle` about X, then `yAngle` about Y (row vectors: RotZ * RotX *

@@ -778,7 +778,7 @@ config.libs = [
             Object(NonMatching, "game/WorldHub.c"),
             Object(NonMatching, "game/ActorCode0C.c"),
             Object(NonMatching, "game/AimCurve.c"),
-            Object(NonMatching, "game/ActorCode03.c"),
+            Object(NonMatching, "game/Fly.c"),
             Object(Matching, "game/ResetLevelExitGlobalsGroupB.c"),
             Object(NonMatching, "game/TickActorCode0A.c"),
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),

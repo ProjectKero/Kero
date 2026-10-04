@@ -702,7 +702,7 @@ BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
  * forwarded to StartActorEvent. Then: clears bit 0x4 of `a`'s own flags,
  * and if bit 0x800000 is set, dispatches via
  * StartActorEvent(g_scene->eventRecords, a->unk18, a, leftoverValue)
- * (same call shape as game/FinishHitReaction.c's own dispatch, but with
+ * (same call shape as game/EatFly.c's own dispatch, but with
  * a computed 4th arg instead of a literal). Sets bit 0x40 on the
  * substruct's own +0x1F byte, plays sound 0x168 at `a`'s own +0x38
  * position (via PlaySfxAtPositionB), marks the substruct's own +0x1E

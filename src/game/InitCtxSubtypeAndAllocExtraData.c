@@ -52,7 +52,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_SPIDERWEB_TRAMPOLINE:
         size = 0x58;
         break;
-    case ACTOR_CODE_03:
+    case ACTOR_CODE_FLY:
         size = 0x44;
         break;
     case ACTOR_CODE_04:

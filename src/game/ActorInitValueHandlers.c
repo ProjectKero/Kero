@@ -112,7 +112,7 @@
 #include "game/OpStartSceneLightFade.h"
 #include "game/OpSetGadgetHandoffLaunchSpeed.h"
 #include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
-#include "game/OpInitActorCode3.h"
+#include "game/OpInitFly.h"
 #include "game/OpInitOrbitRing.h"
 #include "game/OpForwardSixLookups1.h"
 #include "game/OpForwardThreeLookupsOneFloatClampNegative1.h"
@@ -449,7 +449,7 @@
 #include "game/OpForwardValueToDestField0x10_3.h"
 #include "game/OpForwardValueToDestField0x10_4.h"
 #include "game/OpForwardValueToDestField0x10_5.h"
-#include "game/OpForwardValueToDestField0x10_6.h"
+#include "game/OpGetFlyKind.h"
 #include "game/OpForwardValueToDestField0x10_7.h"
 #include "game/OpForwardValueToDestField0x10_8.h"
 #include "game/OpForwardValueToDestField0x10_9.h"
@@ -614,7 +614,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     SetSlotScaleFromIndex, /* 0x146 */
     OpForwardFloatToIntCast, /* 0x147 */
     OpAllocRenderSlotEntry, /* 0x148 */
-    OpInitActorCode3, /* 0x149 */
+    OpInitFly, /* 0x149 */
     OpAppendToFieldArray, /* 0x14A */
     OpInitActorCollisionShapeAndLevelExitCallback, /* 0x14B */
     OpForwardRenderSlotMotionFromSlot, /* 0x14C */
@@ -822,7 +822,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetFiveFloatGlobalFields, /* 0x216 */
     OpForwardOneLookupWithResult1, /* 0x217 */
     OpForwardTwoValues18, /* 0x218 */
-    OpForwardValueToDestField0x10_6, /* 0x219 */
+    OpGetFlyKind, /* 0x219 */
     OpForwardTwoValues19, /* 0x21A */
     OpForwardValueToDestField0x10_7, /* 0x21B */
     OpResetConfigStateByte, /* 0x21C */

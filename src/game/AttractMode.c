@@ -91,7 +91,7 @@
 #include "game/RenderSlotAnim.h"
 #include "game/CalcProjectileRange.h"
 #include "game/GetTextureCacheSlot.h"
-#include "game/AdvanceThrowResultOutcome.h"
+#include "game/UseStockedItem.h"
 #include "game/SetScaleRecordType.h"
 #include "game/OctreeCollision.h"
 #include "game/SceneViewHelpers.h"
@@ -1510,7 +1510,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     rec->field80 = 0;
                     rec->field76 = countdown;
                     rec->thrownCount = 6;
-                    AdvanceThrowResultOutcome(countdown);
+                    UseStockedItem(countdown);
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
@@ -1722,10 +1722,10 @@ extern f32 g_attractShakeX;
  * and picks one of only 4 shared SFX ids via 2 identical internal jump
  * tables - real per-throw feedback, not a match-level win check. The
  * actual on-screen CAPTION text is not composed there either: its own
- * `AdvanceThrowResultOutcome` callee just re-points the live caption Actor at one of 14
+ * `UseStockedItem` callee just re-points the live caption Actor at one of 14
  * pre-existing, pre-composed per-outcome caption Actors
  * (`g_actorTable[code+0x12A]`) - the literal caption strings could not be
- * recovered from static analysis alone (see AdvanceThrowResultOutcome.c's own comment
+ * recovered from static analysis alone (see UseStockedItem.c's own comment
  * for the full mechanism and why). Slot 9 (0x80094BFC) waits for the
  * throw to land then picks the next per-kind table via the shared
  * `g_attractZoneEntries` row/col remap; slot 4 (0x80095B94) re-invokes

@@ -8,7 +8,7 @@
 #include "game/ResetThrowResultLayoutPhase2.h"
 #include "game/ResetThrowResultLayoutPhase1.h"
 #include "game/SwapActivePlayerActor.h"
-#include "game/AdvanceThrowResultOutcome.h"
+#include "game/UseStockedItem.h"
 #include "game/Scene.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/RenderPipelineState.h"
@@ -166,7 +166,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
- * @note Match: 90.56% (fuzzy)
+ * @note Match: 90.66% (fuzzy)
  *
  * Attract Mode's slot-7 per-"kind" sub-state handler (an entry of
  * the `g_attractModePhaseHandlers` table) - by far the largest of the 10 entries. Runs while the active
@@ -206,7 +206,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * (game/sweep_data/sweep_data_80143640.c's own `"#1 Scooter"`-style
  * entries) was found anywhere in this function or its 5 callees either.
  *
- * The actual on-screen CAPTION text is not composed here: `AdvanceThrowResultOutcome`
+ * The actual on-screen CAPTION text is not composed here: `UseStockedItem`
  * (called with the same +0x71 outcome code) is what re-points the live
  * caption Actor (`g_levelData+0x298`) at one of 14 pre-existing,
  * pre-composed per-outcome caption Actors (`g_actorTable[code+0x12A]`,
@@ -244,7 +244,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * function-scope `u8 *c = (u8*)ctx;` local (used for `c[0xE]`-style active-
  * player-index lookups in 9 separate spots throughout the function,
  * including 3 spots reached only after multiple intervening
- * `PlayUISound`/`AdvanceThrowResultOutcome`/`MTRandom` calls) forced MWCC to keep it
+ * `PlayUISound`/`UseStockedItem`/`MTRandom` calls) forced MWCC to keep it
  * alive in a callee-saved GPR for the ENTIRE function just for those late
  * reuses. Retail instead re-reads `g_levelData` (the real global backing
  * this data, per this file's own top comment) FRESH at each of those
@@ -675,7 +675,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 s32 i;
 
                 PlayUISound(0x131);
-                AdvanceThrowResultOutcome(player->stockedItems[idx]);
+                UseStockedItem(player->stockedItems[idx]);
                 if (player->thrownCount > idx) {
                     player->thrownCount -= 1;
                     board->pairs[7][0].target = (f32) (((player->thrownCount - 1) * 0x43) + 9);
@@ -748,7 +748,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             case 1: {
                 f32 pos;
 
-                AdvanceThrowResultOutcome(player->stockedItems[slot]);
+                UseStockedItem(player->stockedItems[slot]);
                 player->thrownCount = board->field00C + 1;
                 pos = (f32) ((board->field00C * 0x43) + 9);
                 board->pairs[7][0].target = pos;
@@ -774,15 +774,15 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             }
             case 2:
                 PlayUISound(0x178);
-                AdvanceThrowResultOutcome(0);
+                UseStockedItem(0);
                 player->thrownCount = 0;
                 board->fades[1].target = 0.0f;
                 board->fades[1].rate = 0.4f;
                 break;
             case 3:
                 PlayUISound(0x178);
-                AdvanceThrowResultOutcome(0);
-                AdvanceThrowResultOutcome(((u8 *) player)[board->field00C + 0x71]);
+                UseStockedItem(0);
+                UseStockedItem(((u8 *) player)[board->field00C + 0x71]);
                 player->thrownCount = board->field00C + 1;
                 board->pairs[7][0].target = (f32) ((board->field00C * 0x43) + 9);
                 board->pairs[7][0].rate = 0.4f;

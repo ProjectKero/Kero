@@ -723,7 +723,7 @@ s32 AwardRandomBonus(void) {
 /**
  * @note Address: 0x8006FA00
  * @note Size: 0x168
- * @note Match: 96.37% (fuzzy)
+ * @note Match: 96.53% (fuzzy)
  *
  * Finds the player with the best (largest) time among the level's players,
  * stores it in the results screen (`bestTimePlayer`) and returns it, or returns -1
