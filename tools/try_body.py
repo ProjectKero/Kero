@@ -200,6 +200,7 @@ def scope_decls(body, limit):
         stacks[i] = use_state if use_state is not None else list(stack)
     out = []
     moves = {}
+    wraps = {}
     for name, k in decls.items():
         uses = [i for i in range(n, len(lines)) if re.search(r'\b%s\b' % re.escape(name), lines[i])]
         if not uses:
@@ -212,14 +213,43 @@ def scope_decls(body, limit):
             continue
         blk = common[-1]
         opener = lines[blk[1]]
-        if not opener.rstrip().endswith('{') or blk[1] < n or re.match(r'^\s*switch \(', opener):
-            continue  # never declare straight into a switch body
+        if not opener.rstrip().endswith('{') or blk[1] < n:
+            continue
+        if re.match(r'^\s*switch \(', opener):
+            # never declare straight into a switch body: wrap the one case
+            # that holds every use in a braced block and declare there
+            sw_indent = re.match(r'^(\s*)', opener).group(1)
+            lab = re.compile(r'^' + re.escape(sw_indent) + r'(case\b[^:]*|default):\s*(/\*.*\*/)?\s*$')
+            first, last = min(uses), max(uses)
+            start = None
+            for i in range(first, blk[1], -1):
+                if lab.match(lines[i]):
+                    start = i
+                    break
+            if start is None:
+                continue
+            end = start + 1
+            while end < len(lines) and not lab.match(lines[end]) and lines[end] != sw_indent + '}':
+                end += 1
+            if last >= end:
+                continue
+            wraps.setdefault(start, [end, []])[1].append((name, k))
+            continue
         moves.setdefault(blk[1], []).append((name, k))
-    if not moves:
+    if not moves and not wraps:
         return []
     new = list(lines)
     inserts = {}
     removed = set()
+    # case wraps: `case N:` -> `case N: {`, declarations, body indented, `}`
+    reindent = set()
+    closers = {}
+    for start, (end, items) in wraps.items():
+        indent = re.match(r'^(\s*)', lines[start]).group(1) + '    '
+        for name, k in sorted(items, key=lambda x: x[1]):
+            inserts.setdefault(start, []).append(indent + lines[k].strip())
+            removed.add(k)
+        closers[end - 1] = re.match(r'^(\s*)', lines[start]).group(1)
     for opener_idx, items in moves.items():
         indent = re.match(r'^(\s*)', lines[opener_idx]).group(1) + '    '
         for name, k in sorted(items, key=lambda x: x[1]):
@@ -230,9 +260,13 @@ def scope_decls(body, limit):
     for i, line in enumerate(lines):
         if i in removed:
             continue
+        if i in wraps:
+            line = re.sub(r':(\s*(?:/\*.*\*/)?\s*)$', r': {\1', line, count=1)
         res.append(line)
         if i in inserts:
             res.extend(inserts[i])
+        if i in closers:
+            res.append(closers[i] + '}')
     out.append('\n'.join(res))
     return out
 
