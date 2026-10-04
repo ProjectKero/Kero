@@ -90,10 +90,10 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     f32 time;
     u8 *vertices;
-    u8 *uvTable;
-    u16 *stream;
     s32 triangleCount;
     s32 quadCount;
+    u16 *stream;
+    u8 *uvTable;
     s32 i;
 
     SetGQR6(PSVEC_GQR6_FIXED14);
