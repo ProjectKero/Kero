@@ -986,7 +986,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
             r = MTRandom() & 0x7FFF;
             f2 = (f32) r;
-            board->slots[7][1].rate = (kDEB8 * f2) + kDE90;
+            board->slots[7][1].rate = (f2 * kDEB8) + kDE90;
             board->slots[7][2].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
             board->slots[7][4].target = kDEB4;
         } else if (mask & PAD_BUTTON_A) {
