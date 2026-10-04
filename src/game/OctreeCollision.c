@@ -106,7 +106,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             if (dist < 0.0f) {
                 continue;
             }
-            if (!(approach + dist < query->radius)) {
+            if (!(dist + approach < query->radius)) {
                 continue;
             }
             depth = dist + approach;
