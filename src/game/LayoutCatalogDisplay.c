@@ -23,7 +23,7 @@
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 94.85% (fuzzy)
+ * @note Match: 94.89% (fuzzy)
  *
  * Sets up a CatalogDisplay for one screen layout (`mode`, 0-4):
  * 1) Resets the scene's fourth view to an eye at (0, 0.5, -1.4) with an
@@ -138,7 +138,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     catalog->hand = SpawnSceneModel(g_scene, &g_handMsfPath, "hand");
     {
         Actor *hand = catalog->hand;
-        hand->flags &= ~0x6; /* dead: fully overwritten by the next line */
+        hand->flags &= ~0x60000000; /* dead: fully overwritten by the next line */
         hand->flags = 0x18000040;
         hand->scale.z = 15.0f;
         hand->scale.y = 15.0f;

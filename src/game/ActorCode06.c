@@ -1652,7 +1652,7 @@ void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg) {
 /**
  * @note Address: 0x80036DFC
  * @note Size: 0x54
- * @note Match: 83.57% (fuzzy)
+ * @note Match: 87.52% (fuzzy)
  *
  * NonMatching: register-allocation tiebreak plus a rlwimi-vs-2-
  * instruction bit-merge codegen choice for the +0x1b field (tried an
@@ -1674,21 +1674,19 @@ void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg) {
  * names unconfirmed - kept as raw offsets.
  */
 void OnActorCode06FirstPoseReached(s32 unused, void *a) {
-    u8 *aB = (u8 *) a;
-    u8 *sub = *(void **) (aB + 0x74);
-    u8 *inner = *(void **) (sub + 0x84);
-    u8 *other = *(void **) (sub + 0x80);
+    Actor *actor = (Actor *) a;
+    ActorCode6Body *body = &((ActorCode6ExtraData *) actor->extraData)->body;
+    ActorType8Kind12Data *childExtra = (ActorType8Kind12Data *) body->child->extraData;
 
-    inner = *(void **) (inner + 0x74);
-    *(s32 *) (inner + 0xc8) = 0;
-    *(s32 *) (inner + 0xcc) = 0;
+    childExtra->callback = NULL;
+    childExtra->callbackArg = NULL;
 
-    *(s32 *) (aB + 0x10) &= ~0x40;
-    *(s32 *) (other + 0x10) |= 0x40;
+    actor->flags &= ~0x40;
+    body->copy->flags |= 0x40;
 
-    sub[0x1c] = 0;
-    aB[0x1b] = (u8) ((aB[0x1b] & 0xC0) | 2);
-    *(u16 *) (aB + 0x14) = *(u16 *) (sub + 0x88);
+    body->state = 0;
+    actor->unk1B_lo = 2;
+    actor->shapeIndex = body->frames[0][0];
 }
 
 /**

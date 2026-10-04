@@ -90,7 +90,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 89.81% (fuzzy)
+ * @note Match: 89.82% (fuzzy)
  *
  * The aiming curve's per-frame update (Champion mode's rainbow spline that
  * ends in a target decal where the frog will land): advances the phase
@@ -133,10 +133,8 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
     case 8: {
         LevelData *levelData = g_levelData;
         if (levelData->player != NULL) {
-            u16 flags;
             ResetMotionPlayback(mark->trailA);
-            flags = mark->flags & 0xFE01;
-            mark->flags = flags;
+            mark->flags &= ~0x1FE;
             mark->phase = 0U;
             return;
         }
