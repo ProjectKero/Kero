@@ -488,8 +488,8 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
  * still unclaimed.
  */
 void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
-    f32 spC;
-    f32 sp8;
+    f32 cosAngle;
+    f32 sinAngle;
     f32 speed;
     f32 oldPhase1;
     f32 wobbleA;
@@ -513,9 +513,9 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
         countdown = arg2->dist;
         wobbleA = arg2->dirX;
         wobbleB = arg2->dirZ;
-        SinCosPoly(&sp8, &spC, speed * angleMul);
-        arg2->dirX = (f32) ((wobbleA * spC) + (wobbleB * sp8));
-        arg2->dirZ = (f32) ((wobbleB * spC) - (wobbleA * sp8));
+        SinCosPoly(&sinAngle, &cosAngle, speed * angleMul);
+        arg2->dirX = (f32) ((wobbleA * cosAngle) + (wobbleB * sinAngle));
+        arg2->dirZ = (f32) ((wobbleB * cosAngle) - (wobbleA * sinAngle));
         player->pos.x = (f32) ((arg2->dirX * countdown) + arg1->pos.x);
         player->pos.z = (f32) ((arg2->dirZ * countdown) + arg1->pos.z);
         {

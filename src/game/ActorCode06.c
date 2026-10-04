@@ -919,10 +919,10 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * register rotation).
  */
 s32 TickActorCode06(Scene *scene, Actor *actor) {
-    f32 sp14;
-    f32 sp10;
-    f32 spC;
-    f32 sp8;
+    f32 groundY;
+    f32 pullStep; /* also receives the ground height from FindNearestNodeAndStoreResult */
+    f32 sinAngle;
+    f32 cosAngle;
     f32 temp_f0;
     f32 temp_f0_2;
     f32 temp_f0_3;
@@ -997,8 +997,8 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 < 0.0f) {
                 body->unk20 = 1.0f;
-                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &temp_r31->pos, &sp14) != 0) {
-                    temp_r31->pos.y = sp14;
+                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &temp_r31->pos, &groundY) != 0) {
+                    temp_r31->pos.y = groundY;
                 }
                 ResetWalkerForLaunch(temp_r31, 0, 2.0f, -1.0f);
                 temp_r31_2 = body->child;
@@ -1017,7 +1017,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 2);
             } else {
                 temp_f0 = body->pull;
-                sp14 = temp_f0;
+                groundY = temp_f0;
                 body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
                 temp_r31->pos.y = (f32) (temp_r31->pos.y + (body->pull - temp_f0));
             }
@@ -1079,20 +1079,20 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
         case 4:
             temp_f0_3 = scene->frameDt * body->unk60;
             temp_r31_3 = g_levelData->player;
-            sp10 = temp_f0_3;
+            pullStep = temp_f0_3;
             temp_f1_2 = body->pull;
             temp_f2 = body->unk60;
             if ((temp_f0_3 + temp_f1_2) >= temp_f2) {
                 var_r0_2 = 1;
-                sp10 = temp_f2 - temp_f1_2;
+                pullStep = temp_f2 - temp_f1_2;
             } else {
                 var_r0_2 = 0;
             }
-            body->pull = (f32) (body->pull + sp10);
-            temp_r31_3->pos.y = (f32) (temp_r31_3->pos.y - sp10);
+            body->pull = (f32) (body->pull + pullStep);
+            temp_r31_3->pos.y = (f32) (temp_r31_3->pos.y - pullStep);
             if (var_r0_2 != 0) {
-                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &temp_r31_3->pos, &sp10) != 0) {
-                    temp_r31_3->pos.y = sp10;
+                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &temp_r31_3->pos, &pullStep) != 0) {
+                    temp_r31_3->pos.y = pullStep;
                 }
                 ResetWalkerForLaunch(temp_r31_3, 0, body->unk5C, -1.0f);
                 body->unk02 = 0U;
@@ -1295,12 +1295,12 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             if ((u8) body->unk03 != 0) {
                 temp_r3_7 = temp_r31_7->extraData;
                 temp_r29 = temp_r3_7->sweep;
-                SinCosPoly(&spC, &sp8, RANDOM_SPREAD(body->unk14));
+                SinCosPoly(&sinAngle, &cosAngle, RANDOM_SPREAD(body->unk14));
                 temp_f3_6 = body->launchDirZ;
                 temp_f4_3 = body->launchDirX;
-                temp_r29->anchor.x = (f32) ((temp_f4_3 * sp8) - (temp_f3_6 * spC));
+                temp_r29->anchor.x = (f32) ((temp_f4_3 * cosAngle) - (temp_f3_6 * sinAngle));
                 temp_r29->anchor.y = 0.0f;
-                temp_r29->anchor.z = (f32) ((temp_f3_6 * sp8) + (temp_f4_3 * spC));
+                temp_r29->anchor.z = (f32) ((temp_f3_6 * cosAngle) + (temp_f4_3 * sinAngle));
                 temp_f1_9 = (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
                 var_f31 += (body->unk18 / 16384.0f) * temp_f1_9;
                 var_f30 += RANDOM_SPREAD(body->unk1C);

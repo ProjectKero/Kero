@@ -2042,9 +2042,9 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     }
 
     if (state->menuInputLocked != 0) {
-        s32 sp8 = (s32) panelColor;
+        s32 barColor = (s32) panelColor;
 
-        DrawVsArenaPromptBar(state, 1, &sp8, state->tabGlow[4 + playerIndex].alpha);
+        DrawVsArenaPromptBar(state, 1, &barColor, state->tabGlow[4 + playerIndex].alpha);
     }
 }
 

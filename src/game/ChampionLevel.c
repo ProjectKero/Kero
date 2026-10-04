@@ -4043,9 +4043,9 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  * siblings (a stray `void *` instead of the real `u8[0x3C0]` array).
  */
 s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
-    u16 sp1C;
+    u16 hitSteps;
     Vec aimDelta;
-    f32 sp8, spC;
+    f32 sinTmp, cosTmp;
     s32 var_r4, var_r5, var_r6, var_r22, var_r28;
     u8 var_r5_2;
     PlayerState *var_r3;
@@ -4288,10 +4288,10 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                             if (CalcProjectileRange(arg0->sweep.speed, arg0->sweep.angle, arg0->sweep.gravityScale) > dist) {
                                 f32 dz, cosVal, sinVal, gate;
 
-                                SinCosPoly(&sp8, &spC, -arg0->sweep.angle);
+                                SinCosPoly(&sinTmp, &cosTmp, -arg0->sweep.angle);
                                 dz = arg0->aimTarget.y - arg0->aimFrom.y;
-                                cosVal = spC;
-                                sinVal = sp8;
+                                cosVal = cosTmp;
+                                sinVal = sinTmp;
                                 gate = 2.0f * ((cosVal * (dist * sinVal)) - (cosVal * (dz * cosVal)));
 
                                 if (gate > 0.0f) {
@@ -4308,7 +4308,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                                                 if (arg0->sweep.path == NULL) {
                                                     arg0->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                                 }
-                                                if ((FindProjectileGroundHits(&arg0->sweep, &arg0->sweep.landing, &sp1C) > 0) && ((s32) sp1C < (s16) arg0->sweep.apexStep)) {
+                                                if ((FindProjectileGroundHits(&arg0->sweep, &arg0->sweep.landing, &hitSteps) > 0) && ((s32) hitSteps < (s16) arg0->sweep.apexStep)) {
                                                     var_r22 = 0;
                                                     arg0->sweep.angle = (f32) (arg0->sweep.angle - 0.17453294f);
                                                 }
@@ -5007,7 +5007,7 @@ void InitLevelState(void) {
     u8 *ctx;
     s32 courseIndex;
     s32 tableIndex;
-    s32 sp10;
+    s32 assetSize;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
@@ -5053,14 +5053,14 @@ void InitLevelState(void) {
             break;
         }
 
-        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&g_levelStateAssetPaths[tableIndex], &sp10);
+        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&g_levelStateAssetPaths[tableIndex], &assetSize);
         if (*(u32 *) (ctx + 0x5F0) != 0) {
             break;
         }
         ctx[0] = 9;
         /* fallthrough */
     case 9:
-        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&g_levelStateAssetPaths[6], &sp10);
+        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&g_levelStateAssetPaths[6], &assetSize);
         break;
     }
 
