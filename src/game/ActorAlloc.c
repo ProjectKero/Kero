@@ -350,7 +350,7 @@ void ReleaseActorPoolNode(void **nodeRef) {
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 76.20% (fuzzy)
+ * @note Match: 94.23% (fuzzy)
  *
  * Allocates a new 8-byte actor via AllocActor(8, ctx, -1) (the same
  * "linked helper actor" shape as game/AllocActorType8Kind12.c/
@@ -476,8 +476,8 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     {
         s32 i;
         for (i = 0; i < (s32) count; i++) {
-            orMask |= prim->flags & 2;
             sum += prim->vertexCount;
+            orMask |= prim->flags & 2;
             prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
         }
     }

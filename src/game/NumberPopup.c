@@ -322,7 +322,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
 /**
  * @note Address: 0x800529E4
  * @note Size: 0x4EC
- * @note Match: 87.59% (fuzzy)
+ * @note Match: 87.60% (fuzzy)
  *
  * Spawns a number popup (an actor of type 10 whose extra data holds one
  * quad per glyph): `value` as decimal digits, at least `minDigits` of them
@@ -355,8 +355,8 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     actor->rot[2].z = 1.0f;
     actor->rot[1].y = 1.0f;
     actor->rot[0].x = 1.0f;
-    actor->rot[0].y = 0.0f;
     actor->rot[0].z = 0.0f;
+    actor->rot[0].y = 0.0f;
     actor->rot[1].x = 0.0f;
     actor->rot[1].z = 0.0f;
     actor->rot[2].y = 0.0f;

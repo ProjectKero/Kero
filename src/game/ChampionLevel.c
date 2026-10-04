@@ -1515,7 +1515,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
 /**
  * @note Address: 0x80007774
  * @note Size: 0x414
- * @note Match: 87.48% (fuzzy)
+ * @note Match: 87.50% (fuzzy)
  *
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/
@@ -1590,8 +1590,8 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
     points[2][0] = left;
     points[2][1] = bottom;
     points[2][2] = -1e-05f;
-    points[3][0] = right;
     points[3][1] = bottom;
+    points[3][0] = right;
     points[3][2] = -1e-05f;
 
     TransformPoints(channelMtx.m, points, points, 4);

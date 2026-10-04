@@ -1536,7 +1536,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 86.10% (fuzzy)
+ * @note Match: 86.15% (fuzzy)
  *
  * Sweep-vs-quad-footprint collision resolve, the 3rd of the shape tests
  * game/ResolveActorSweepCollision.c's driver dispatches into (siblings:
@@ -1641,8 +1641,8 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
             f32 refX = *(f32 *) (ref + 0x38);
             f32 cross;
 
-            refOffZ = refZ - cur[2];
             refOffX = refX - cur[0];
+            refOffZ = refZ - cur[2];
             cross = edgeX * refOffZ + (-edgeZ) * refOffX;
             if (cross < kSegmentIntersectZero) {
                 continue;
@@ -2456,7 +2456,7 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 82.96% (fuzzy)
+ * @note Match: 83.29% (fuzzy)
  *
  * Sphere-vs-oriented-bounding-box collision test (query point = the
  * local-space origin after transforming `b`'s 8 corners into `a`'s own
@@ -2515,8 +2515,8 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
     TransformPoints(mtx.m, pts, b, 8);
 
     for (i = 0; i < 12; i++) {
-        register Vec *vtxA = &pts[g_boxEdgePairs[i].v0];
         register Vec *vtxB = &pts[g_boxEdgePairs[i].v1];
+        register Vec *vtxA = &pts[g_boxEdgePairs[i].v0];
         f32 bottom = a1->extentMin.y;
         f32 top = a1->extentMax.y;
         s32 hit;

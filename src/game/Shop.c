@@ -1619,7 +1619,7 @@ void ExitShopState(void) {
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 80.17% (fuzzy)
+ * @note Match: 80.72% (fuzzy)
  *
  * The Shop screen's (game state 5) real `init` entry point -
  * `g_gameStates[GAME_STATE_SHOP].init` (game/GameState.h). Was a
@@ -1860,8 +1860,8 @@ void InitShopState(void) {
     ctx->money = saveSlot->money;
     ctx->items[0].kind = 1;
     ctx->items[0].price = 0x3E8;
-    ctx->items[0].count = saveSlot->itemCounts[1];
     ctx->items[1].kind = 0;
+    ctx->items[0].count = saveSlot->itemCounts[1];
     ctx->items[1].price = 0x1F4;
     ctx->items[1].count = saveSlot->itemCounts[0];
     ctx->items[2].kind = 2;

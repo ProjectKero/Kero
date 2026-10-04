@@ -61,7 +61,7 @@ static BOOL IsAboveRingTop(ActorCode22ExtraData *extra, Actor *player) {
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 85.54% (fuzzy)
+ * @note Match: 85.72% (fuzzy)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * ActorCode22ExtraData.h): `target` is the hub, a ring member or the top
@@ -97,8 +97,8 @@ s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
         return 0;
     }
     if (ring->unkDA == 0 || ring->unkDA == 2) {
-        u8 pose = moverExtra->pose;
         s32 eligible = 1;
+        u8 pose = moverExtra->pose;
 
         closeToRing = 0;
         if (pose != 0xE && pose != 6) {
