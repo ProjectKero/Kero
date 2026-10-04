@@ -856,7 +856,7 @@ void IncrementActorCounterByte0x1E_2(Actor *actor) {
 /**
  * @note Address: 0x80051DF4
  * @note Size: 0x148
- * @note Match: 87.05% (fuzzy)
+ * @note Match: 93.50% (fuzzy)
  *
  * Sets up a type 0x12 actor: allocates its extra data, clears its counters,
  * stores the two ints and two floats it is given and starts its fade
@@ -888,18 +888,12 @@ Actor *InitLilyPad(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
     extra->state.speedSpread = 0.0f;
     extra->state.angleSpread = 0.0f;
     course = g_levelTransitionParams.courseIndex;
-    if (course < 20) {
-        if (course < 16 && course >= 12) {
-            extra->state.courseGroup = 1;
-        } else {
-            extra->state.courseGroup = 0;
-        }
-    } else if (course < 28) {
-        if (course < 24) {
-            extra->state.courseGroup = 2;
-        } else {
-            extra->state.courseGroup = 3;
-        }
+    if (course >= 12 && course < 16) {
+        extra->state.courseGroup = 1;
+    } else if (course >= 20 && course < 24) {
+        extra->state.courseGroup = 2;
+    } else if (course >= 24 && course < 28) {
+        extra->state.courseGroup = 3;
     } else {
         extra->state.courseGroup = 0;
     }
