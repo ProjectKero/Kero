@@ -7,6 +7,10 @@ python tools/try_body.py FILE UNIT FUNC --decl-orders [--max N]
     before its first blank line) in which each declaration still follows
     the ones its initializer names; at most N orders (default 720).
 
+Either form takes `--score NAME` to diff NAME instead of FUNC: FUNC is
+then typically a static inline helper and NAME a function it is inlined
+into.
+
 UNIT is the object path under build/GKREB2/src without .o (game/Foo). A
 variant that does not compile scores 999. FILE is left holding the best
 body (the original unless one scored fewer mismatches)."""
@@ -16,6 +20,7 @@ import subprocess
 import sys
 
 path, unit, func = sys.argv[1:4]
+scored = sys.argv[sys.argv.index('--score') + 1] if '--score' in sys.argv else func
 
 
 def rd():
@@ -30,7 +35,7 @@ def wr(s, crlf):
 def score():
     if subprocess.run('ninja build/GKREB2/src/%s.o' % unit, shell=True, capture_output=True).returncode:
         return (999, 0)
-    out = subprocess.run('python tools/elfutil.py diff build/GKREB2/obj/%s.o build/GKREB2/src/%s.o %s' % (unit, unit, func),
+    out = subprocess.run('python tools/elfutil.py diff build/GKREB2/obj/%s.o build/GKREB2/src/%s.o %s' % (unit, unit, scored),
                          shell=True, capture_output=True, text=True).stdout
     m = re.search(r'(\d+) mismatches of (\d+)', out)
     return (int(m.group(1)), int(m.group(2))) if m else (999, 0)

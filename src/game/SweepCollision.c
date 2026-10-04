@@ -104,10 +104,41 @@ extern u8 g_planeAxisPairs[8];
 
 
 
+/* A face vertex projected onto the two axes a face test keeps once the
+ * normal's dominant axis is dropped: `b` is the first of the pair, `a` the
+ * second (see g_planeAxisPairs). */
 typedef struct AxisPair {
     f32 b;
     f32 a;
 } AxisPair;
+
+/* Whether `point`, projected onto axes `axisA`/`axisB`, lies inside the
+ * convex face whose vertices are `vertices[idxArr[0..count)]`: it must not
+ * be more than kSegmentIntersectEpsilon outside any edge. */
+static inline s32 PointInsideFace(Vec *vertices, u16 *idxArr, s32 count, s32 axisA, s32 axisB, Vec *point) {
+    f32 pointB = (&point->x)[axisB];
+    f32 pointA = (&point->x)[axisA];
+    AxisPair prev;
+    AxisPair cur;
+    f32 *last = &vertices[idxArr[count - 1]].x;
+    s32 i;
+
+    cur.b = last[axisB];
+    cur.a = last[axisA];
+    for (i = 0; i < count; i++) {
+        f32 *vtx = &vertices[idxArr[i]].x;
+        f32 curB = vtx[axisB];
+        f32 curA = vtx[axisA];
+
+        prev = cur;
+        cur.b = curB;
+        cur.a = curA;
+        if ((curB - prev.b) * (pointA - prev.a) - (curA - prev.a) * (pointB - prev.b) > kSegmentIntersectEpsilon) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 
 /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c
@@ -645,7 +676,7 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
     face = (u16 *) (normal + normalCount);
 
     for (i = 0; i < shape->faceMesh.faceCount; i++) {
-        if (TestSweepVsFacePlaneAndPolygon(&record, face, vertices, &normal->x) != 0) {
+        if (TestSweepVsFacePlaneAndPolygon(&record, face, vertices, normal) != 0) {
             found = 1;
             AddVec(hitPosOut, &record.srcPoints[1], &record.delta0);
             record.srcPoints[1] = *hitPosOut;
@@ -664,79 +695,47 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
 /**
  * @note Address: 0x800B30A0
  * @note Size: 0x230
- * @note Match: 82.14% (fuzzy)
+ * @note Match: 97.21% (fuzzy)
  *
- * Called once per face-record by game/AccumulateSweepAgainstFaceRecordList.c's loop as
- * `TestSweepVsFacePlaneAndPolygon(record, node, arrBase, cur)`. `record` (built by the
- * caller) carries a threshold at `+4` and two query points: `+0x28`
- * (`posA`, copied from the caller's `b->0x38`) and `+0x34` (`posB`, the
- * caller's running accumulated position `c`). `node` is a per-face
- * header: a u16 vertex count at `+0`, followed by a u16 vertex-index
- * array at `+2` (indices into `arrBase`'s 0xc-stride record array,
- * co-located with TestPointInsideConvexFaceRegion.c/TestSweepVsFaceMesh.c's own arrBase). `cur` is
- * that same face's plane normal, stored as a plain 3-float Vec3 at the
- * memory AccumulateSweepAgainstFaceRecordList.c's caller-side cursor advanced to.
+ * Tests the sweep from ctx->srcPoints[0] to [1] against one face of a
+ * mesh: `face` is its u16 vertex count followed by indices into
+ * `vertices`, `normal` its plane normal. The sweep's end must be no more
+ * than ctx->threshold in front of the plane and its start no more than
+ * that behind it, and the end, dropped onto the plane, must lie inside the
+ * face (PointInsideFace). On a hit writes the push `normal * (threshold -
+ * dotB)` to ctx->delta0 and returns 1.
  *
- * Tests whether the segment from `posA` to `posB` crosses this face's
- * plane within `threshold` of the face's first listed vertex (dot(posB
- * - vtx0, normal) must not exceed +threshold; dot(posA - vtx0, normal)
- * must not fall below -threshold - a segment/plane-band overlap test),
- * then finds the segment/plane intersection point (`posB` swept back by
- * `dotB` along `normal`) and runs a classic dominant-axis-drop 2D
- * point-in-polygon test against the face's vertex list (cross-product
- * sign test between consecutive vertex-list edges and the intersection
- * point, winding-corrected by the normal's sign along its own dominant
- * axis). Returns 0 immediately on any failing test. On full success,
- * writes `normal * (threshold - dotB)` to `record->0x10` (a "remaining
- * sweep" vector AccumulateSweepAgainstFaceRecordList.c's own AccumulateRecordOutput folds
- * back into the running position) and returns 1.
- *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
- *
- * Written with the PsVec helpers (SubVec/DotVec/ScaleAddVec/ScaleVec), as
- * retail's inlined paired-single math is: both threshold dots spill their
- * delta to a stack Vec, `hit = posB - dotB * normal` is one ScaleAddVec, and
- * the final store is a ScaleVec into `record->0x10`. The edge loop keeps the
- * previous vertex's projected pair as a struct copied from the current one at
- * the top of each iteration (retail's lwz/stw pair copy). NonMatching: the
- * remaining gap is register allocation.
+ * NonMatching: register allocation, and retail walks the index list
+ * through a copy of `idxArr`.
  */
-s32 TestSweepVsFacePlaneAndPolygon(void *record, void *node, void *arrBase, void *cur) {
-    SweepQueryContext *ctx = (SweepQueryContext *) record;
-    u8 *arr = (u8 *) arrBase;
-    u16 *face = (u16 *) node;
-    u16 count = face[0];
+s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
+    s32 count = face[0];
     u16 *idxArr = face + 1;
-    f32 *normal = (f32 *) cur;
-    Vec *v0 = (Vec *) (arr + idxArr[0] * 0xc);
+    f32 *n = &normal->x;
+    Vec *v0 = &vertices[idxArr[0]];
     Vec hit;
     Vec delta;
-    f32 dotA, dotB, threshold;
+    f32 dotA, dotB;
     f32 ax, ay, az;
     s32 axis, axisA, axisB;
-    AxisPair prev;
-    AxisPair cur2;
-    s32 inside = 1;
-    s32 i;
 
     SubVec(&delta, &ctx->srcPoints[1], v0);
-    dotB = DotVec(&delta, (Vec *) normal);
-    threshold = ctx->threshold;
-    if (dotB > threshold) {
+    dotB = DotVec(&delta, normal);
+    if (dotB > ctx->threshold) {
         return 0;
     }
 
     SubVec(&delta, &ctx->srcPoints[0], v0);
-    dotA = DotVec(&delta, (Vec *) normal);
-    if (dotA < -threshold) {
+    dotA = DotVec(&delta, normal);
+    if (dotA < -ctx->threshold) {
         return 0;
     }
 
-    ScaleAddVec(&hit, (Vec *) normal, -dotB, &ctx->srcPoints[1]);
+    ScaleAddVec(&hit, normal, -dotB, &ctx->srcPoints[1]);
 
-    ax = fabsf(normal[0]);
-    ay = fabsf(normal[1]);
-    az = fabsf(normal[2]);
+    ax = fabsf(n[0]);
+    ay = fabsf(n[1]);
+    az = fabsf(n[2]);
 
     if (ax > ay) {
         axis = (ax > az) ? 0 : 2;
@@ -746,7 +745,7 @@ s32 TestSweepVsFacePlaneAndPolygon(void *record, void *node, void *arrBase, void
         axis = 2;
     }
 
-    if (normal[axis] > kSegmentIntersectZero) {
+    if (n[axis] > kSegmentIntersectZero) {
         axisB = g_planeAxisPairs[axis * 2 + 0];
         axisA = g_planeAxisPairs[axis * 2 + 1];
     } else {
@@ -754,29 +753,8 @@ s32 TestSweepVsFacePlaneAndPolygon(void *record, void *node, void *arrBase, void
         axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
-    cur2.b = ((f32 *) (arr + idxArr[count - 1] * 0xc))[axisB];
-    cur2.a = ((f32 *) (arr + idxArr[count - 1] * 0xc))[axisA];
-
-    for (i = 0; i < count; i++) {
-        f32 *vtx = (f32 *) (arr + idxArr[i] * 0xc);
-        f32 curB = vtx[axisB];
-        f32 curA = vtx[axisA];
-        f32 cross;
-
-        prev = cur2;
-        cross = (curB - prev.b) * (((f32 *) &hit)[axisA] - prev.a) -
-                (curA - prev.a) * (((f32 *) &hit)[axisB] - prev.b);
-        cur2.b = curB;
-        cur2.a = curA;
-
-        if (cross > kSegmentIntersectEpsilon) {
-            inside = 0;
-            break;
-        }
-    }
-
-    if (inside) {
-        ScaleVec(&ctx->delta0, (Vec *) normal, ctx->threshold - dotB);
+    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
+        ScaleVec(&ctx->delta0, normal, ctx->threshold - dotB);
         return 1;
     }
     return 0;
@@ -1086,67 +1064,44 @@ s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
 /**
  * @note Address: 0x800B3D4C
  * @note Size: 0x244
- * @note Match: 79.86% (fuzzy)
+ * @note Match: 91.99% (fuzzy)
  *
- * Called once per face-record by game/TestSweepVsFaceMesh.c's loop as
- * `TestSweepVsFacePlaneAndPolygonAlt(record, header, arrBase, normalPtr)` (TestSweepVsFaceMesh's own
- * `cur`/`node` cursors, passed in swapped roles compared to
- * AccumulateSweepAgainstFaceRecordList.c/TestSweepVsFacePlaneAndPolygon.c's calling convention - here the SECOND
- * argument is the vertex-list header and the FOURTH is the face
- * normal). Otherwise an exact structural twin of game/TestSweepVsFacePlaneAndPolygon.c:
- * same segment(posA->posB)-vs-face-plane band test (here `record+0xb8`/
- * `record+0xc4` instead of TestSweepVsFacePlaneAndPolygon's `record+0x28`/`record+0x34` -
- * the two threshold tests are also emitted in the opposite order, not a
- * real difference) followed by the same dominant-axis-drop 2D point-in-
- * polygon test, writing its "remaining sweep" output to `record+0xa0`
- * instead of TestSweepVsFacePlaneAndPolygon's `record+0x10` (matching TestSweepVsFaceMesh.c's own
- * delta-output field). See game/TestSweepVsFacePlaneAndPolygon.c's doc comment for the
- * full algorithm writeup - not repeated here.
+ * TestSweepVsFacePlaneAndPolygon for the segment in ctx->transformedPoints
+ * (TestSweepVsFaceMesh's local-space sweep): the start is tested first,
+ * the first vertex is looked up again for the end's test, and the push
+ * goes to ctx->delta.
  *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
- *
- * Same body as TestSweepVsFacePlaneAndPolygon, written with the PsVec helpers;
- * the two dot tests run in the other order here (posA against -threshold,
- * then posB against +threshold), and the first vertex is looked up again for
- * the second test, as retail does. NonMatching: the remaining gap is register
- * allocation.
+ * NonMatching: register allocation.
  */
-s32 TestSweepVsFacePlaneAndPolygonAlt(void *record, void *node, void *arrBase, void *cur) {
-    SweepQueryContext *ctx = (SweepQueryContext *) record;
-    u8 *arr = (u8 *) arrBase;
-    u16 *face = (u16 *) node;
-    u16 count = face[0];
+s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
+    s32 count = face[0];
     u16 *idxArr = face + 1;
-    f32 *normal = (f32 *) cur;
-    Vec *v0 = (Vec *) (arr + idxArr[0] * 0xc);
+    f32 *n = &normal->x;
+    Vec *v0 = &vertices[idxArr[0]];
     Vec hit;
     Vec delta;
     f32 dotA, dotB, threshold;
     f32 ax, ay, az;
     s32 axis, axisA, axisB;
-    AxisPair prev;
-    AxisPair cur2;
-    s32 inside = 1;
-    s32 i;
 
     threshold = ctx->threshold;
     SubVec(&delta, &ctx->transformedPoints[0], v0);
-    dotA = DotVec(&delta, (Vec *) normal);
+    dotA = DotVec(&delta, normal);
     if (dotA < -threshold) {
         return 0;
     }
 
-    SubVec(&delta, &ctx->transformedPoints[1], (Vec *) (arr + idxArr[0] * 0xc));
-    dotB = DotVec(&delta, (Vec *) normal);
+    SubVec(&delta, &ctx->transformedPoints[1], &vertices[idxArr[0]]);
+    dotB = DotVec(&delta, normal);
     if (dotB > ctx->threshold) {
         return 0;
     }
 
-    ScaleAddVec(&hit, (Vec *) normal, -dotB, &ctx->transformedPoints[1]);
+    ScaleAddVec(&hit, normal, -dotB, &ctx->transformedPoints[1]);
 
-    ax = fabsf(normal[0]);
-    ay = fabsf(normal[1]);
-    az = fabsf(normal[2]);
+    ax = fabsf(n[0]);
+    ay = fabsf(n[1]);
+    az = fabsf(n[2]);
 
     if (ax > ay) {
         axis = (ax > az) ? 0 : 2;
@@ -1156,7 +1111,7 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(void *record, void *node, void *arrBase, v
         axis = 2;
     }
 
-    if (normal[axis] > kSegmentIntersectZero) {
+    if (n[axis] > kSegmentIntersectZero) {
         axisB = g_planeAxisPairs[axis * 2 + 0];
         axisA = g_planeAxisPairs[axis * 2 + 1];
     } else {
@@ -1164,29 +1119,8 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(void *record, void *node, void *arrBase, v
         axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
-    cur2.b = ((f32 *) (arr + idxArr[count - 1] * 0xc))[axisB];
-    cur2.a = ((f32 *) (arr + idxArr[count - 1] * 0xc))[axisA];
-
-    for (i = 0; i < count; i++) {
-        f32 *vtx = (f32 *) (arr + idxArr[i] * 0xc);
-        f32 curB = vtx[axisB];
-        f32 curA = vtx[axisA];
-        f32 cross;
-
-        prev = cur2;
-        cross = (curB - prev.b) * (((f32 *) &hit)[axisA] - prev.a) -
-                (curA - prev.a) * (((f32 *) &hit)[axisB] - prev.b);
-        cur2.b = curB;
-        cur2.a = curA;
-
-        if (cross > kSegmentIntersectEpsilon) {
-            inside = 0;
-            break;
-        }
-    }
-
-    if (inside) {
-        ScaleVec(&ctx->delta, (Vec *) normal, ctx->threshold - dotB);
+    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
+        ScaleVec(&ctx->delta, normal, ctx->threshold - dotB);
         return 1;
     }
     return 0;
@@ -3296,62 +3230,80 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     return 0;
 }
 
+/* Whether the segment from rec->transformedPoints[0] to [1] ends within
+ * rec->threshold in front of the face (first vertex `face[1]`, plane
+ * `normal`) and its end, dropped onto the plane, lies inside the face. */
+static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal) {
+    s32 count = face[0];
+    u16 *idxArr = face + 1;
+    Vec proj;
+    Vec delta;
+    f32 dotA, dotB;
+    f32 ax, ay, az;
+    s32 axis, axisA, axisB;
+
+    SubVec(&delta, &rec->transformedPoints[0], &vertices[face[1]]);
+    dotA = DotVec(&delta, normal);
+    if (dotA < kSegmentIntersectZero) {
+        return 0;
+    }
+
+    SubVec(&delta, &rec->transformedPoints[1], &vertices[idxArr[0]]);
+    dotB = DotVec(&delta, normal);
+    if (dotB > rec->threshold) {
+        return 0;
+    }
+
+    ScaleAddVec(&proj, normal, -dotB, &rec->transformedPoints[1]);
+
+    ax = fabsf(normal->x);
+    ay = fabsf(normal->y);
+    az = fabsf(normal->z);
+
+    if (ax > ay) {
+        axis = (ax > az) ? 0 : 2;
+    } else if (ay > az) {
+        axis = 1;
+    } else {
+        axis = 2;
+    }
+
+    if ((&normal->x)[axis] > kSegmentIntersectZero) {
+        axisB = g_planeAxisPairs[axis * 2 + 0];
+        axisA = g_planeAxisPairs[axis * 2 + 1];
+    } else {
+        axisA = g_planeAxisPairs[axis * 2 + 0];
+        axisB = g_planeAxisPairs[axis * 2 + 1];
+    }
+
+    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &proj)) {
+        return 1;
+    }
+    return 0;
+}
+
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 73.90% (fuzzy)
+ * @note Match: 97.38% (fuzzy)
  *
- * Tests a segment (`record`'s cached `posA`/`posB`, see
- * game/ResolveActorSweepCollision.c's own doc comment for this shared
- * `record`/`sweep` layout) against a collision face mesh. Dispatched
- * from TestPointVsActor both for face-flagged nodes (`shape`
- * passed as NULL: uses `node`'s own shape) and for each mesh of a shape
- * table entry's face mesh chain (`shape` passed directly).
+ * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
+ * against a collision face mesh: `node`'s own shape, or `shape` when it is
+ * one of a shape table entry's face meshes. Every face is tested
+ * (SegmentHitsFace); a hit makes `node` the record's winner. Returns
+ * whether any face was hit.
  *
- * Builds `node`'s world-to-local matrix (BuildNodeWorldToLocalMtx), transforms the
- * segment endpoints into `record+0xb8`/`record+0xc4` (posA/posB), caches
- * their delta at `record+0xa0..0xa8` (the same field
- * game/ResolveActorSweepCollision.c's own doc comment calls `faceDelta`),
- * then runs an early-out plane/AABB clip via the already-landed
- * game/ClipSegmentAgainstAabbPlanes.c.
- *
- * Walks every face of the mesh
- * (same normal/face co-iteration idiom as game/TestSweepVsFaceMesh.c/
- * game/AccumulateSweepAgainstFaceRecordList.c). For each face:
- *   - rejects the face if `dot(posA - vtx0, normal) < 0` or
- *     `dot(posB - vtx0, normal) > threshold` (`record`'s own `+0x4`
- *     field) - `vtx0` is the face's own first listed vertex, same
- *     shared-`vtx0`-for-both-tests convention as
- *     game/TestSweepVsFacePlaneAndPolygonWithThreshold.c.
- *   - otherwise projects `posB` onto the face plane along its own
- *     normal (`posB + normal * -dotB`) and runs the SAME dominant-
- *     axis-drop point-in-polygon edge test as
- *     game/TestSweepVsFacePlaneAndPolygonWithThreshold.c (shared
- *     `g_planeAxisPairs` axis table, same cross-product-per-edge loop, same
- *     `kSegmentIntersectEpsilon` tolerance) against the PROJECTED point
- *     rather than a moving sweep.
- *   - on a full pass, sets `record->0x08 = node` (the same "winner node"
- *     field game/ResolveActorSweepCollision.c/game/TestPointVsActor.c
- *     both use) and marks a running hit flag - processing continues
- *     through every remaining face rather than returning early.
- *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
- * NonMatching: the deltas, dots and the plane projection use the PsVec
- * helpers (SubVec/DotVec/ScaleAddVec) as retail's paired-single code does.
- * Remaining gap: retail keeps fewer saved GPRs (stw r29-r31, no stmw) and
- * spills the last-vertex coordinates through the stack inside the edge loop.
+ * NonMatching: register allocation, and ours saves one more GPR.
  */
-s32 TestSegmentVsFaceNode(SweepQueryContext *rec, void *node, ShapeRecord *shape) {
-    Actor *n = (Actor *) node;
+s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shape) {
     AlignedMtx44 mtx;
     Vec *vertices, *faceNormal;
     u16 *face;
-    u16 faceCount;
-    s32 hit = 0;
+    s32 hit;
     s32 i;
 
     if (shape == NULL) {
-        shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
+        shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
     }
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
@@ -3365,86 +3317,16 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, void *node, ShapeRecord *shape
     vertices = shape->faceMesh.vertices;
     faceNormal = vertices + shape->faceMesh.vertexCount;
     face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
-    faceCount = shape->faceMesh.faceCount;
 
-    for (i = 0; i < faceCount; i++) {
-        u16 vtxCount = face[0];
-        u16 *idxArr = face + 1;
-        f32 *normal = &faceNormal->x;
-        f32 *vtx0 = &vertices[idxArr[0]].x;
-        Vec delta;
-        f32 dotA;
-        s32 faceHit = 0;
-
-        SubVec(&delta, &rec->transformedPoints[0], (Vec *) vtx0);
-        dotA = DotVec(&delta, (Vec *) normal);
-
-        if (!(dotA < kSegmentIntersectZero)) {
-            f32 dotB;
-
-            SubVec(&delta, &rec->transformedPoints[1], (Vec *) vtx0);
-            dotB = DotVec(&delta, (Vec *) normal);
-
-            if (!(dotB > rec->threshold)) {
-                f32 ax = fabsf(normal[0]);
-                f32 ay = fabsf(normal[1]);
-                f32 az = fabsf(normal[2]);
-                s32 axis, axisA, axisB;
-                Vec proj;
-                f32 lastA, lastB;
-                u16 lastIdx;
-                f32 *lastVtx;
-                s32 j;
-
-                ScaleAddVec(&proj, (Vec *) normal, -dotB, &rec->transformedPoints[1]);
-
-                if (ax > ay) {
-                    axis = (ax > az) ? 0 : 2;
-                } else if (ay > az) {
-                    axis = 1;
-                } else {
-                    axis = 2;
-                }
-
-                if (normal[axis] > kSegmentIntersectZero) {
-                    axisB = g_planeAxisPairs[axis * 2 + 0];
-                    axisA = g_planeAxisPairs[axis * 2 + 1];
-                } else {
-                    axisA = g_planeAxisPairs[axis * 2 + 0];
-                    axisB = g_planeAxisPairs[axis * 2 + 1];
-                }
-
-                lastIdx = idxArr[vtxCount - 1];
-                lastVtx = &vertices[lastIdx].x;
-                lastB = lastVtx[axisB];
-                lastA = lastVtx[axisA];
-
-                faceHit = 1;
-                for (j = 0; j < vtxCount; j++) {
-                    f32 *vtx = &vertices[idxArr[j]].x;
-                    f32 curB = vtx[axisB];
-                    f32 curA = vtx[axisA];
-                    f32 edgeB = curB - lastB;
-                    f32 edgeA = curA - lastA;
-                    f32 cross = edgeB * ((&proj.x)[axisA] - lastA) - edgeA * ((&proj.x)[axisB] - lastB);
-
-                    if (cross > kSegmentIntersectEpsilon) {
-                        faceHit = 0;
-                        break;
-                    }
-                    lastB = curB;
-                    lastA = curA;
-                }
-            }
-        }
-
-        if (faceHit) {
+    hit = 0;
+    for (i = 0; i < shape->faceMesh.faceCount; i++) {
+        if (SegmentHitsFace(rec, vertices, face, faceNormal)) {
             rec->winnerNode = node;
             hit = 1;
         }
 
         faceNormal++;
-        face += vtxCount + 1;
+        face += face[0] + 1;
     }
 
     return hit != 0;

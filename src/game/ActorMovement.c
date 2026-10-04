@@ -2914,7 +2914,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 88.97% (fuzzy)
+ * @note Match: 88.98% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -3428,8 +3428,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             } else {
                 AdvanceAnimTimerAndEvaluate(arg0, farg0);
                 {
-                    Vec out;
-                    s32 r = RefineActorGroundY(arg0, arg1, &out, arg1->rootPos.z);
+                    s32 r = RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
                     if (r == 0x10) {
                         arg1->markerSfx = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
                     } else {
@@ -3454,8 +3453,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
     } else {
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
         {
-            Vec out;
-            s32 r = RefineActorGroundY(arg0, arg1, &out, arg1->rootPos.z);
+            s32 r = RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
             if (r == 0x10) {
                 arg1->markerSfx = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
             } else {
