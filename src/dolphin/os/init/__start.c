@@ -3,6 +3,7 @@
 #include <dolphin/os/OSCache.h>
 #include "__os.h"
 #include <dolphin/os/OSReset.h>
+#include <dolphin/os/OSLinkSymbols.h>
 #include "dolphin/db.h"
 
 #if defined(__MWERKS__)
@@ -13,7 +14,6 @@
 #define SECTION_INIT
 #endif
 
-SECTION_INIT extern char _stack_addr[];
 SECTION_INIT extern char _SDA_BASE_[];
 SECTION_INIT extern char _SDA2_BASE_[];
 

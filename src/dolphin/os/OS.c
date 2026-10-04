@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <dolphin/exi.h>
 #include <dolphin/os.h>
+#include <dolphin/os/OSLinkSymbols.h>
 #include <dolphin/si.h>
 #include <dolphin/db.h>
 
@@ -66,11 +67,6 @@ OSExecParams __OSRebootParams;
 
 extern u32 __DVDLongFileNameFlag;
 extern u32 __PADSpec;
-
-// defined in link script
-extern u8 __ArenaLo[];
-extern char _stack_addr[];
-extern u8 __ArenaHi[];
 
 static OSBootInfo* BootInfo;
 static u32* BI2DebugFlag;

@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <dolphin/os.h>
+#include <dolphin/os/OSLinkSymbols.h>
 
 #include "__os.h"
 
@@ -65,10 +66,6 @@
         }                                             \
         (queue)->head = __next;                       \
     } while(0);
-
-// defined in linkscript
-extern u8 _stack_end[];
-extern u8 _stack_addr[];
 
 static OSThreadQueue RunQueue[32];
 static OSThread IdleThread;
