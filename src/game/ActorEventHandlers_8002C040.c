@@ -3549,7 +3549,7 @@ void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EDF4
  * @note Size: 0x130
- * @note Match: 79.53% (fuzzy)
+ * @note Match: 84.84% (fuzzy)
  *
  * Two independent, separately-gated blocks writing into
  * g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):
@@ -3580,7 +3580,7 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
 
     if (argStack[-3] >= 0) {
         u16 counter = g_motionTrailBuffer.ringCounter;
-        s32 prevIdx = (counter > 0) ? counter - 1 : 0;
+        u16 prevIdx = (counter > 0) ? counter - 1 : 0;
         MotionTrailBufferEntry *cur = &g_motionTrailBuffer.ring[counter];
         MotionTrailBufferEntry *prev = &g_motionTrailBuffer.ring[prevIdx];
         u32 color = ((argStack[-6] & 0xFF) << 24) | ((argStack[-5] & 0xFF) << 16) | ((argStack[-4] & 0xFF) << 8) | 0xFF;
