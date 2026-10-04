@@ -151,6 +151,26 @@ def hoist_inits(body):
     return out
 
 
+def add_casts(body, limit):
+    """Variants that put `(s32) ` before the left operand of one comparison
+    against a number (the signed-compare idiom)."""
+    pat = re.compile(r'(?<![\w\)\]])((?:[A-Za-z_][\w\.\->\[\]]*)) (==|!=|<=|>=|<|>) (-?\d[\w\.]*|0x[0-9A-Fa-f]+)')
+    lines = body.split('\n')
+    out = []
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith(('/*', '*', '//')):
+            continue
+        for m in pat.finditer(line):
+            if line[:m.start()].rstrip().endswith(')') and False:
+                continue
+            new = list(lines)
+            new[i] = line[:m.start(1)] + '(s32) ' + line[m.start(1):]
+            out.append('\n'.join(new))
+            if len(out) >= limit:
+                return out
+    return out
+
+
 def drop_casts(body, limit):
     """Variants that remove one scalar cast `(s32) ` / `(u8) ` / `(f32) ` ..."""
     pat = re.compile(r'\((?:s8|u8|s16|u16|s32|u32|f32|int|u64|s64)\) ')
@@ -329,6 +349,12 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--add-casts':
+    limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 40
+    variants = add_casts(orig, limit)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)

@@ -2511,7 +2511,7 @@ void ExitPicwickState(void) {
 /**
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
- * @note Match: 86.94% (fuzzy)
+ * @note Match: 87.03% (fuzzy)
  *
  * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
  * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
@@ -2596,7 +2596,7 @@ void InitPicwickState(void) {
         f32 k1 = 0.0f;
         u32 j;
 
-        for (j = 0; j < 0x71; j++) {
+        for (j = 0; (s32) j < 0x71; j++) {
             state->tweens[j].target = k1;
             state->tweens[j].current = k1;
             state->tweens[j].rate = k1;

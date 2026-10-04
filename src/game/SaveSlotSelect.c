@@ -739,7 +739,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
         SetChannelParams(0, 9, 0, 1);
         SetChannelParams(2, 9, 0, 1);
 
-        if (slot->kdMagic == 0x4B44) {
+        if ((s32) slot->kdMagic == 0x4B44) {
             u32 minutes = slot->playSeconds / 60;
 
             labelY = 75.0f + frame->y0;

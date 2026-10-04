@@ -1771,7 +1771,7 @@ void FillVsPickList(LevelTransitionPlayerRecord *player) {
 /**
  * @note Address: 0x80081290
  * @note Size: 0x184
- * @note Match: 89.54% (fuzzy)
+ * @note Match: 90.10% (fuzzy)
  *
  * Turns pad `slot`'s stick tilt into phantom d-pad bits (1 left, 2 right,
  * 4 down, 8 up), the same accumulate-past-a-threshold idiom as the hole
@@ -1811,7 +1811,7 @@ s32 StickToPhantomDpad(VsSetupWizard *wizard, s32 slot) {
             input |= 4;
         }
         w->stickYAccum[slot] = stickY + w->stickYAccum[slot] + 0x1E;
-    } else if (stickY > 0x1E) {
+    } else if ((s32) stickY > 0x1E) {
         if (w->stickYAccum[slot] == 0) {
             input |= 8;
         }

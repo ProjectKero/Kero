@@ -22,7 +22,7 @@
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 93.48% (fuzzy)
+ * @note Match: 93.88% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * struct-repacking allocator: given a source array `arg2` of `arg0`
@@ -195,7 +195,7 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
                 s32 i;
                 AxisAngle axisAngle;
 
-                if (angle < 0.0f) {
+                if ((s32) angle < 0.0f) {
                     dst[0].angle = -angle;
                     dst[0].axis.x = -dst[0].axis.x;
                     dst[0].axis.y = -dst[0].axis.y;

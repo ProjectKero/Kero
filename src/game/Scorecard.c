@@ -171,7 +171,7 @@ extern const s32 g_zeroWord; /* real zero constant, used only to seed a stack-lo
 /**
  * @note Address: 0x80074C78
  * @note Size: 0x590
- * @note Match: 91.65% (fuzzy)
+ * @note Match: 91.89% (fuzzy)
  *
  * Draws the ranking scorecard (view mode 0): a row for each player with the
  * place, the score's digits and the portrait, and the pointer and markers
@@ -240,7 +240,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
-    if (ctx->playerCount != 0) {
+    if ((s32) ctx->playerCount != 0) {
         SetTevPresetB(1);
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
             DrawQuadAtCorners(&rects[2 + ctx->playerId[i]], 1, (s32) (342.0f + sprite->x.current),

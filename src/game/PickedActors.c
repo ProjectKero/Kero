@@ -786,7 +786,7 @@ void PushCandidateActor(Actor *actor) {
 /**
  * @note Address: 0x8008647C
  * @note Size: 0x1A8
- * @note Match: 86.82% (fuzzy)
+ * @note Match: 94.00% (fuzzy)
  *
  * Empties the candidate pool of PushCandidateActor and loads g_pickedActors with the
  * actors of the `count` render slot handles that start at 1-based slot
@@ -798,7 +798,7 @@ void PushCandidateActor(Actor *actor) {
 void LoadPickedActors(s32 firstSlot, s32 count) {
     s32 i;
 
-    for (i = 0; i < 30; i++) {
+    for (i = 0; (s32) i < 30; i++) {
         g_candidateActors[i] = NULL;
     }
     g_candidateCount = 0;

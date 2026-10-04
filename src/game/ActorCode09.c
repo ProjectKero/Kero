@@ -339,7 +339,7 @@ s32 ResetActorCounterByte0x1DToOne(Actor *target, Actor *mover, Vec *moverPos) {
 s32 TickActorCode09(Scene *scene, Actor *actor) {
     ActorCode9ExtraData *extra = actor->extraData;
 
-    if (extra->busy == 0) {
+    if ((s32) extra->busy == 0) {
         switch (extra->phase) {
         case 0: {
             Actor *player = g_levelData->player;

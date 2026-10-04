@@ -1251,7 +1251,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         AttractCourse *entry;
         f32 target;
 
-        if (g_attractCourseStep < 0 || (s8) g_attractCourseStep >= 4) {
+        if (g_attractCourseStep < 0 || (s8) (s32) g_attractCourseStep >= 4) {
             entry = NULL;
         } else {
             entry = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];

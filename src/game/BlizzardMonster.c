@@ -698,7 +698,7 @@ static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, Act
 /**
  * @note Address: 0x80059090
  * @note Size: 0x614
- * @note Match: 99.85% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Makes `owner` a code 0x1C actor: the Blizzard Monster of the ice stage
  * (the only stage using it is ice2): a tornado with one big eye and a
@@ -725,7 +725,7 @@ Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param) {
     body->pose = 0;
     body->prevPose = 0;
     body->launchCount = 0;
-    for (i = 0; i < 19; i++) {
+    for (i = 0; (s32) i < 19; i++) {
         shapeActor = g_actorTable[slots->shapes[i] - 1];
         body->shapes[i] = shapeActor->param2;
     }
