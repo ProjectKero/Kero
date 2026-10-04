@@ -2014,7 +2014,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 92.03% (fuzzy)
+ * @note Match: 92.15% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
@@ -2197,8 +2197,8 @@ void InitResultsState(void) {
     AttachMessageTextureCacheEntry(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, 1, 1.5f, 0.01f, 0.0f, 2.5f);
     SetFadeStateEasing(&g_fadeState, 1);
-    g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_fadeState.flags |= 1;
+    g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_resultsScreenContext->bestTimePlayer = -1;
     LoadResultsDemoArchive(g_resultsScreenContext);
 

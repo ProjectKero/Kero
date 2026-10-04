@@ -30,7 +30,7 @@ static inline BOOL IsNearCompareActor(u8 *sub, Actor *target) {
 /**
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
- * @note Match: 87.43% (fuzzy)
+ * @note Match: 87.94% (fuzzy)
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `self`'s
  * own `extraData->0x1c` state byte (0-9). No-ops entirely if `extraData->0x1d`
@@ -218,8 +218,8 @@ void TickActorCode0A(void *a, Actor *self) {
         ResetWalkerForLaunch((Actor *) ctx, 0, 4.5f, -1.3f);
         sub[0x1c] = 0;
         *(f32 *) (sub + 0x34) = 0.0f;
-        sub[0x20] = 0;
         owner->flags &= ~ACTOR_FLAG_SOLID;
+        sub[0x20] = 0;
         break;
     }
     case 9: {

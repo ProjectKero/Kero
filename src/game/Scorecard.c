@@ -632,7 +632,7 @@ void ExitScorecardState(void) {
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 95.96% (fuzzy)
+ * @note Match: 95.97% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `game/ScorecardState.c`'s
@@ -976,8 +976,8 @@ void InitScorecardState(void) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorEnd.c = kFadeColorBlackTransparentScorecard;
         colorStart.c = kFadeColorBlackOpaqueScorecard;
+        colorEnd.c = kFadeColorBlackTransparentScorecard;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }

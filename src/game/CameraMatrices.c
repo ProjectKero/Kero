@@ -94,6 +94,7 @@ BOOL SetDirectionBasisLookAt(DirectionBasis *basis, Vec *eye, Vec *target, Vec *
 /**
  * @note Address: 0x80141CD0
  * @note Size: 0x2D0
+ * @note Match: 99.00% (fuzzy)
  *
  * Builds a view matrix at `eye` facing `target`: the unit forward
  * direction, `up` made perpendicular to it (falling back to the Y axis,
@@ -125,8 +126,8 @@ BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up) {
         ScaleAddVec(&upPerp, &forward, -forward.y, &axis);
         length = ComputeDistance3D(&upPerp.x);
         if (1e-07f > length) {
-            axis.z = 1.0f;
             axis.x = 0.0f;
+            axis.z = 1.0f;
             axis.y = 0.0f;
             ScaleAddVec(&upPerp, &forward, -forward.y, &axis);
             length = ComputeDistance3D(&upPerp.x);

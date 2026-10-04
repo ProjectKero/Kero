@@ -919,6 +919,7 @@ s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x8009B8C4
  * @note Size: 0x3BC
+ * @note Match: 100.00% (fuzzy)
  *
  * Save slot select phase 8: asks whether to delete the card's
  * "RibbitKing" save file. Step 0 finds the file (phase 0 if it's gone),
@@ -975,8 +976,8 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
                 result = 7;
                 state->newSaveFile = 1;
                 pages = (length + 0x1FFF) >> 13;
-                state->savedSlotCount = 0;
                 pagesLeft = 4 - pages;
+                state->savedSlotCount = 0;
                 if (GetConfigField0x38() >= 1) {
                     if (GetConfigFieldRatio0x34Over0x3C() >= pagesLeft) {
                         state->messageKind = 0;

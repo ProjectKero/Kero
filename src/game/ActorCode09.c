@@ -317,6 +317,7 @@ s32 ResetActorCounterByte0x1DToOne(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
+ * @note Match: 92.05% (fuzzy)
  *
  * Tick callback of a code 9 actor, a gadget that takes the level player and
  * sends it along a track. While `busy` is set nothing runs. Phase 0 waits for
@@ -385,8 +386,8 @@ s32 TickActorCode09(Scene *scene, Actor *actor) {
             f32 length;
 
             dir.x = -player->rot[2].x;
-            dir.y = 0.0f;
             dir.z = -player->rot[2].z;
+            dir.y = 0.0f;
             length = FastSqrt(dz * dz + (dx * dx + dy * dy));
             StartWalkerLaunch(player, &dir, 20.0f * length, -0.1f);
             extra->phase = 2;

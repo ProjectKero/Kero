@@ -1621,7 +1621,7 @@ static void StandUpright(Actor *actor) {
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 91.84% (fuzzy)
+ * @note Match: 91.87% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -1927,8 +1927,8 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             }
 
             if (hitNode != NULL) {
-                u8 state = arg1->pose;
                 s32 skip = 0;
+                u8 state = arg1->pose;
 
                 if (state == 8 || state == 7) {
                     skip = 1;
@@ -2914,7 +2914,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 88.98% (fuzzy)
+ * @note Match: 88.99% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -3327,8 +3327,8 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 atEnd = 1;
                 node = arr->data + (arr->count - 1) * 0xC;
             } else {
-                track->pathCursor = cursor + 8;
                 node = arr->data + cursor * 0xC;
+                track->pathCursor = cursor + 8;
 
                 if (arg1->flags & 4) {
                     if (*(f32 *) (node + 4) <= arg0->pos.y) {
@@ -3687,7 +3687,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 94.48% (fuzzy)
+ * @note Match: 94.52% (fuzzy)
  *
  * The movement state that walks the corridor towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3753,8 +3753,8 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
     }
 
     if (hitNode != NULL) {
-        u8 state = arg1->pose;
         s32 skip = 0;
+        u8 state = arg1->pose;
 
         if (state == 8 || state == 7) {
             skip = 1;
@@ -4317,7 +4317,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 89.92% (fuzzy)
+ * @note Match: 89.99% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -4513,8 +4513,8 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         }
 
         if (hitNode != NULL) {
-            u8 state = arg1->pose;
             s32 skip = 0;
+            u8 state = arg1->pose;
 
             if (state == 8 || state == 7) {
                 skip = 1;
@@ -4543,7 +4543,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 96.05% (fuzzy)
+ * @note Match: 96.11% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -4747,8 +4747,8 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 }
 
                 if (hitNode != NULL) {
-                    u8 state = arg1->pose;
                     s32 skip = 0;
+                    u8 state = arg1->pose;
 
                     if (state == 8 || state == 7) {
                         skip = 1;
@@ -4779,7 +4779,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 95.33% (fuzzy)
+ * @note Match: 95.36% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -5142,8 +5142,8 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 }
 
                 if (hitNode != NULL) {
-                    u8 state = arg1->pose;
                     s32 skip = 0;
+                    u8 state = arg1->pose;
 
                     if (state == 8 || state == 7) {
                         skip = 1;
@@ -5266,7 +5266,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 93.08% (fuzzy)
+ * @note Match: 93.12% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -5562,8 +5562,8 @@ collision_tail:
             }
 
             if (hitNode != NULL) {
-                u8 state = arg1->pose;
                 s32 skip = 0;
+                u8 state = arg1->pose;
 
                 if (state == 8 || state == 7) {
                     skip = 1;
@@ -5616,7 +5616,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 92.55% (fuzzy)
+ * @note Match: 92.58% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -5736,8 +5736,8 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                 }
 
                 if (hitNode != NULL) {
-                    u8 state = arg1->pose;
                     s32 skip = 0;
+                    u8 state = arg1->pose;
 
                     if (state == 8 || state == 7) {
                         skip = 1;
@@ -5952,7 +5952,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 94.53% (fuzzy)
+ * @note Match: 94.57% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -6168,8 +6168,8 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
             }
 
             if (hitNode != NULL) {
-                u8 state = arg1->pose;
                 s32 skip = 0;
+                u8 state = arg1->pose;
 
                 if (state == 8 || state == 7) {
                     skip = 1;
@@ -6375,7 +6375,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 92.62% (fuzzy)
+ * @note Match: 92.64% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -6514,8 +6514,8 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             }
 
             if (hitNode != NULL) {
-                u8 state = arg1->pose;
                 s32 skip = 0;
+                u8 state = arg1->pose;
 
                 if (state == 8 || state == 7) {
                     skip = 1;
@@ -6997,7 +6997,7 @@ fallback:
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 90.59% (fuzzy)
+ * @note Match: 90.65% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -7180,8 +7180,8 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
         }
 
         if (hitNode != NULL) {
-            u8 state = arg1->pose;
             s32 skip = 0;
+            u8 state = arg1->pose;
 
             if (state == 8 || state == 7) {
                 skip = 1;
@@ -7562,6 +7562,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
 /**
  * @note Address: 0x80021B30
  * @note Size: 0x4B8
+ * @note Match: 96.88% (fuzzy)
  *
  * Starts an actor on a jump toward `target`. The actor's basis is re-seated
  * on the ground it stands on (the cached ground record, or the nearest node
@@ -7620,8 +7621,8 @@ void StartJumpToward(Actor *actor, Actor *target) {
     }
 
     {
-        f32 rise = 0.1f + target->pos.y - actor->pos.y;
         f32 flat = 9.81f * part->gravityScale;
+        f32 rise = 0.1f + target->pos.y - actor->pos.y;
         f32 vy;
 
         if (rise < 0.5f) {

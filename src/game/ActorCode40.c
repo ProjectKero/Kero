@@ -238,7 +238,7 @@ static BOOL HasRootMotion(RenderSlotExtraData *extra) {
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 96.61% (fuzzy)
+ * @note Match: 96.65% (fuzzy)
  *
  * The tick of ACTOR_CODE_39, the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -308,8 +308,8 @@ void TickActorCode39(Scene *scene, Actor *actor) {
                 u8 pose;
 
                 ScaleAddVec(&ahead, &state->owner->rot[2], 1.2f, &state->owner->pos);
-                dx = player->pos.x - ahead.x;
                 dz = player->pos.z - ahead.z;
+                dx = player->pos.x - ahead.x;
                 if (dz * dz + dx * dx < 1.44f && ((pose = ((RenderSlotExtraData *) player->extraData)->pose) == 0x13 || pose == 0x11)) {
                     near = TRUE;
                 } else {

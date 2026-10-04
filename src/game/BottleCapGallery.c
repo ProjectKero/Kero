@@ -328,7 +328,7 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
 /**
  * @note Address: 0x8008B248
  * @note Size: 0x7E8
- * @note Match: 95.55% (fuzzy)
+ * @note Match: 95.59% (fuzzy)
  *
  * The gallery's input for one frame, from `pad`'s newly pressed buttons plus
  * a press made by tilting the left stick past 0x1E and holding it (the
@@ -398,8 +398,8 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
     switch (gallery->mode) {
     case BOTTLE_CAP_GALLERY_LEAVE:
         if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
-            g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             return;
         }
         return;

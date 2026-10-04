@@ -1329,6 +1329,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800363A8
  * @note Size: 0x40C
+ * @note Match: 90.37% (fuzzy)
  *
  * State handler of TickActorCode06: while the level has a player and no
  * input lock, tests whether the player is within a flat radius that depends
@@ -1405,8 +1406,8 @@ void TickActorCode06TryPull(Scene *scene, Actor *actor, ActorCode6Body *body) {
             }
         }
         if (near) {
-            f32 dz = actor->pos.z - player->pos.z;
             f32 dx = actor->pos.x - player->pos.x;
+            f32 dz = actor->pos.z - player->pos.z;
             f32 inv = FastInvSqrt(dx * dx + dz * dz);
             ActorType8Kind12Data *childExtra;
 

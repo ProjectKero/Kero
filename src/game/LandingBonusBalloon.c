@@ -354,7 +354,7 @@ void InitTurningActor(Actor *node) {
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
- * @note Match: 98.94% (fuzzy)
+ * @note Match: 98.97% (fuzzy)
  *
  * Tick of a code 0x31 actor, the landing bonus balloon (InitGimmickModel).
  * 0: armed and the level's player (a kind-6 carriable the level lets act)
@@ -395,8 +395,8 @@ void TickLandingBonusBalloon(Scene *scene, Actor *actor) {
                 probe.z = extra->home.z;
                 radiusSq = extra->radius * extra->radius;
                 if (SquareDistVec(&player->pos, &probe) <= 2.0f * radiusSq) {
-                    f32 dx = player->pos.x - actor->pos.x;
                     f32 dz = player->pos.z - actor->pos.z;
+                    f32 dx = player->pos.x - actor->pos.x;
 
                     if (dz * dz + dx * dx <= radiusSq) {
                         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {

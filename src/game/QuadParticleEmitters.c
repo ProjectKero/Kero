@@ -734,7 +734,7 @@ s32 SetMessageBlendState(void *ctx) {
 /**
  * @note Address: 0x80039784
  * @note Size: 0x430
- * @note Match: 97.61% (fuzzy)
+ * @note Match: 98.31% (fuzzy)
  *
  * The emitter callback of a delayed emitter: counts `delay` down by `dt` and,
  * while it is still above zero, does nothing. After that it steps its live
@@ -760,8 +760,8 @@ s32 UpdateDelayedEmitter(void *arg0, f32 dt) {
     if (remaining > 0.0f) {
         return 0;
     }
-    spawn = 0;
     p = emitter->particles;
+    spawn = 0;
     for (i = spawn; i < emitter->count; i++, p++) {
         if (p->age < 0.0f) {
             continue;

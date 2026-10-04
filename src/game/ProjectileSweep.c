@@ -84,7 +84,7 @@
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 90.31% (fuzzy)
+ * @note Match: 92.01% (fuzzy)
  *
  * User-confirmed real visual identity (2026-09-06): this draws the rainbow
  * shot-AIMING preview ribbon - visible only while actively aiming a shot,
@@ -210,8 +210,8 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             FlushChannelState();
 
             params.v[1] = 1.0f;
-            params.v[0] = sweep->ribbonHue;
             params.v[2] = 1.0f;
+            params.v[0] = sweep->ribbonHue;
             params.v[3] = 0.0f;
             fadeStep = 0.25f / (f32) count; /* real single fdivs, computed once after the setup calls */
             fadeFrac = 0.25f;

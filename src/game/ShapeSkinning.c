@@ -23,7 +23,7 @@
 /**
  * @note Address: 0x8012B7E4
  * @note Size: 0x2F0
- * @note Match: 93.83% (fuzzy)
+ * @note Match: 93.88% (fuzzy)
  *
  * Poses the render slot's skeleton at its current animation time and builds
  * the matrix that takes it from model space to the world: a correction that
@@ -41,8 +41,8 @@
  */
 s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOOL skipRootAdjust) {
     RenderSlotExtraData *slot = actor->extraData;
-    ParsedBlobHeader *model = slot->link;
     AnimSkeleton *skeleton = slot->skeleton;
+    ParsedBlobHeader *model = slot->link;
     s32 anim;
     AlignedMtx44 bone;
     AlignedMtx44 world;

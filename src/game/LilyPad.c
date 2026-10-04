@@ -176,8 +176,8 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
                     in[0][0] = -s;
                     in[0][1] = s;
                     in[0][2] = 0.0f;
-                    in[1][0] = s;
                     in[1][1] = s;
+                    in[1][0] = s;
                     in[1][2] = 0.0f;
                     in[2][0] = s;
                     in[2][1] = -s;
@@ -540,7 +540,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 93.28% (fuzzy)
+ * @note Match: 93.55% (fuzzy)
  *
  * Per-frame update of a lily pad, which works like a see-saw: the frog lands
  * on one end and is flung from it (ACTOR_CODE_LILY_PAD). Its state
@@ -593,8 +593,8 @@ s32 TickLilyPad(Scene *scene, Actor *actor) {
             player = g_levelData->player;
             limit = actor->pos.y - 0.5f;
             if (player->pos.y <= limit) {
-                f32 dz = actor->pos.z - player->pos.z;
                 f32 dx = actor->pos.x - player->pos.x;
+                f32 dz = actor->pos.z - player->pos.z;
                 f32 inv;
 
                 player->pos.y = limit;
@@ -692,7 +692,7 @@ s32 TickLilyPad(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80051824
  * @note Size: 0x368
- * @note Match: 98.33% (fuzzy)
+ * @note Match: 98.86% (fuzzy)
  *
  * The launch step of the pad: puts the frog on the pad (a little above it) and
  * flings it toward the target. The throw direction is the flat direction to
@@ -702,8 +702,8 @@ s32 TickLilyPad(Scene *scene, Actor *actor) {
  * orbit emitter (if any) its clearing hooks and sets the cooldown going.
  */
 void LaunchFromLilyPad(Scene *scene, Actor *actor, LilyPadState *state) {
-    Actor *pad = state->pad;
     Actor *player = g_levelData->player;
+    Actor *pad = state->pad;
     MotionSweep *part = ((RenderSlotExtraData *) player->extraData)->sweep;
     Actor *marker;
     Actor *carrier;

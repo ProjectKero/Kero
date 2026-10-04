@@ -430,7 +430,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 97.71% (fuzzy)
+ * @note Match: 97.73% (fuzzy)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -446,8 +446,8 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
  */
 BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                                 OctreeBuildQuad *quads) {
-    OctreeBuildTri *tri = tris;
     OctreeBuildQuad *quad = quads;
+    OctreeBuildTri *tri = tris;
     OctreeVertex *vertices;
     u32 *remap = root->vertexRemap;
     u64 slotMask;

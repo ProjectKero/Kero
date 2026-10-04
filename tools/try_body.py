@@ -35,11 +35,11 @@ def wr(s, crlf):
 
 def score():
     if subprocess.run('ninja build/GKREB2/src/%s.o' % unit, shell=True, capture_output=True).returncode:
-        return (999, 0)
+        return (10**9, 0)
     out = subprocess.run('python tools/elfutil.py diff build/GKREB2/obj/%s.o build/GKREB2/src/%s.o %s' % (unit, unit, scored),
                          shell=True, capture_output=True, text=True).stdout
     m = re.search(r'(\d+) mismatches of (\d+)', out)
-    return (int(m.group(1)), int(m.group(2))) if m else (999, 0)
+    return (int(m.group(1)), int(m.group(2))) if m else (10**9, 0)
 
 
 def split_declarators(line):

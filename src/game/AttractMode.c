@@ -658,7 +658,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 93.40% (fuzzy)
+ * @note Match: 93.44% (fuzzy)
  *
  * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
  * and ApplyStrokePlayAimInput (without the click sounds); called from
@@ -699,8 +699,8 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
         mag = ComputeDistance3D(stick);
 
         if (mag > 0.0f) {
-            f32 charge = ctx_->aimCharge;
             f32 power = ctx_->sweep.speed;
+            f32 charge = ctx_->aimCharge;
             f32 maxPower = ctx_->sweep.maxSpeed;
             f32 scaledCharge;
 
@@ -1777,7 +1777,7 @@ typedef enum AttractSubstate {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 89.50% (fuzzy)
+ * @note Match: 90.05% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
@@ -1992,8 +1992,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             for (k = 0; k < 4; k++) {
                 PadSlot *pad = ctx->pads[k];
                 if (pad != NULL && (pad->trg & 0x1F70)) {
-                    g_nextGameStateIndex = GAME_STATE_FRONT_END;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_FRONT_END;
                 }
             }
         }

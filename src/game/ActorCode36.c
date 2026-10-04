@@ -151,7 +151,7 @@ void TickActorCode36(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 85.92% (fuzzy)
+ * @note Match: 86.18% (fuzzy)
  *
  * One step of the player riding `path` (TickActorCode36): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -170,8 +170,8 @@ void TickActorCode36(Scene *scene, Actor *actor) {
  * is scheduled differently (16 bytes over).
  */
 void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
-    RenderSlotExtraData *playerExtra = player->extraData;
     s32 index = path->index;
+    RenderSlotExtraData *playerExtra = player->extraData;
     Vec *start = &path->stretches[index].center;
     f32 length;
     f32 progress;

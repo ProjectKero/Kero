@@ -615,7 +615,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 94.53% (fuzzy)
+ * @note Match: 95.38% (fuzzy)
  *
  * Real sibling of game/DrawVsSetupWizard.c's own DrawVsSetupWizard
  * (called there as `DrawVsSetupWizardItemTrackPanel(wizard)`, same wizard record `w` - see that
@@ -695,8 +695,8 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
         {
             u8 sel = wizard->slotCursor;
             f32 spread = wizard->slotScale[sel].current;
-            f32 dx = 48.0f * spread;
             f32 dy = 40.0f * spread;
+            f32 dx = 48.0f * spread;
             f32 selProgress = progress + (f32) (sel * 0x60);
             f32 center = 274.0f + selProgress;
 

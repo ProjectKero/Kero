@@ -228,6 +228,7 @@ s32 ResetActorCounterByte0x1EToOne_2(Actor *target, Actor *mover, Vec *moverPos)
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
+ * @note Match: 97.17% (fuzzy)
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickActorCode1CIdle),
@@ -274,8 +275,8 @@ s32 TickActorCode1C(Scene *scene, Actor *actor) {
             } else {
                 s32 near;
                 f32 groundY = actor->pos.y;
-                f32 playerY = player->pos.y;
                 f32 dx = player->pos.x - actor->pos.x;
+                f32 playerY = player->pos.y;
                 f32 dz = player->pos.z - actor->pos.z;
 
                 if (playerY < groundY - 0.5f) {
@@ -541,6 +542,7 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
+ * @note Match: 97.01% (fuzzy)
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height
@@ -570,8 +572,8 @@ void TickActorCode1CIdle(Scene *scene, Actor *actor, ActorCode1CBody *body) {
         }
         if (playerReady) {
             f32 groundY = actor->pos.y;
-            f32 playerY = player->pos.y;
             f32 dx = player->pos.x - actor->pos.x;
+            f32 playerY = player->pos.y;
             f32 dz = player->pos.z - actor->pos.z;
 
             if (playerY < groundY - 0.5f) {

@@ -140,7 +140,7 @@ f32 GetShapeVertexHeight(Actor *actor, s32 index) {
 /**
  * @note Address: 0x800851E0
  * @note Size: 0x2D0
- * @note Match: 98.63% (fuzzy)
+ * @note Match: 98.66% (fuzzy)
  *
  * Presses the spiderweb's ring point `spoke` down to `depth` and drags the
  * rest of the ring's points with it, each by the share of `depth` that its
@@ -212,8 +212,8 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
     NormalizeVec3(&normal);
     VecToS16VecGQR6(&vertices[0].normal, &normal);
 
-    ringStart = 0;
     ringEnd = 8;
+    ringStart = 0;
     for (ring = 0; ring < 3; ring++, ringStart += 8, ringEnd += 8) {
         s32 index = ringStart;
         s32 innerIndex = (ring - 1) * 8;

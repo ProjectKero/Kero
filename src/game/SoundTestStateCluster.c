@@ -213,7 +213,7 @@ void UpdateSoundTestState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800C69D4
  * @note Size: 0x3EC
- * @note Match: 92.59% (fuzzy)
+ * @note Match: 92.71% (fuzzy)
  *
  * The sound-test debug menu's own input/scroll handler - called once per
  * elapsed frame by UpdateSoundTestState (game/UpdateSoundTestState.c)
@@ -357,8 +357,8 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
                 state->sfxHandle = 0;
             }
             state->tab = 0xFF;
-            g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
         } else {
             if (!(held & PAD_BUTTON_A) && state->sfxHandle != 0) {
                 AlsoForwardToSndFXKeyOff(state->sfxHandle);

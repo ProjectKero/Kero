@@ -3995,7 +3995,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 92.16% (fuzzy)
+ * @note Match: 92.19% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -4067,8 +4067,8 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             arg0->snapshots = NULL;
         }
         if ((u8) arg0->finishedCount == (u8) arg0->playerCount) {
-            g_nextGameStateIndex = GAME_STATE_SCORECARD;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_SCORECARD;
             return -1;
         }
         arg0->aimKeysHeld = 0;

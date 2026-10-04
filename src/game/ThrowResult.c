@@ -1061,7 +1061,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 93.81% (fuzzy)
+ * @note Match: 93.83% (fuzzy)
  *
  * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
  * while the active player's sub-state is 7 (the throw-result caption that
@@ -1289,8 +1289,8 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         SetFontAtlas(0);
         slot = ctx->field00C;
         player = &g_levelData->playerStates[g_levelData->activePlayer];
-        a = player->thrownCount - 1;
         b = player->stockedItems[slot] - 1;
+        a = player->thrownCount - 1;
         if (b < 0) {
             kind = 4;
         } else if (b < 3) {
