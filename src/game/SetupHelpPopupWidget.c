@@ -53,9 +53,9 @@ PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCa
     PadTriggerPopupRecord *node = AllocPadTriggerPopupRecord();
     s16 boxX;
     s16 boxY;
-    s32 recordCursor;
-    s32 lineCount;
     char **table;
+    s32 lineCount;
+    s32 recordCursor;
     u32 lineStateMask;
     s32 i;
 
