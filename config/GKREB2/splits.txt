@@ -1588,10 +1588,7 @@ dolphin/os/OSAlloc.c:
 dolphin/os/OSArena.c:
 	.text       start:0x800D0364 end:0x800D03B0
 	.sdata      start:0x8029BE10 end:0x8029BE18
-	.sbss       start:0x8029C218 end:0x8029C21C
-
-game/OSInternalStateGap1c.c:
-	.sbss       start:0x8029C21C end:0x8029C220
+	.sbss       start:0x8029C218 end:0x8029C220
 
 dolphin/os/OSAudioSystem.c:
 	.text       start:0x800D03B0 end:0x800D0644
@@ -2162,10 +2159,7 @@ dolphin/exi/EXIBios.c:
 	.data       start:0x8025AC30 end:0x8025AD40
 	.bss        start:0x8026FE70 end:0x8026FF30
 	.sdata      start:0x8029BF58 end:0x8029BF60
-	.sbss       start:0x8029C558 end:0x8029C55C
-
-game/OSInternalStateGap6b.c:
-	.sbss       start:0x8029C55C end:0x8029C560
+	.sbss       start:0x8029C558 end:0x8029C560
 
 dolphin/exi/EXIUart.c:
 	.text       start:0x80100E4C end:0x80101420

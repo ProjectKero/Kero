@@ -970,8 +970,6 @@ config.libs = [
             Object(Matching, "game/SetUnlockFlag.c"),
             Object(Matching, "game/PersistentGameState.c"),
             Object(Matching, "game/DolphinRuntimeState.c"),
-            Object(Matching, "game/OSInternalStateGap1c.c"),
-            Object(Matching, "game/OSInternalStateGap6b.c"),
             Object(Matching, "game/ClassifyAabbCorners.c"),
             Object(Matching, "game/BuildNodeWorldAabbCorners.c"),
             Object(Matching, "game/ReleasePoolNode.c"),
