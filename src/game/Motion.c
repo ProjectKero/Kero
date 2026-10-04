@@ -600,7 +600,9 @@ static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *u
  * reuses the same registers for each edge's 1/dt in both triangles, so its
  * edge helpers are shaped differently from these. Also open: our fabsf
  * (ps_abs in place) copies dt through the stack and a frsp where retail's
- * ps_abs writes a second register. The goto structure (no `inside` flag)
+ * ps_abs writes a second register. A register-local ps_abs (not in place) does
+ * write a second register but still stores dt and re-rounds it (frsp); the
+ * __fabsf/__fabs intrinsics emit fabs, not ps_abs. The goto structure (no `inside` flag)
  * gained 1.3 points; a TriangleWeights helper with out-pointers lost 7.
  */
 s32 GetScrollSurfaceVelocity(Actor *node, ActorPairEffectExtraData *link, Vec *pos, s32 quadIndex, Vec *out) {
