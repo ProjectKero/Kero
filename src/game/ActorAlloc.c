@@ -350,7 +350,7 @@ void ReleaseActorPoolNode(void **nodeRef) {
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 75.78% (fuzzy)
+ * @note Match: 76.20% (fuzzy)
  *
  * Allocates a new 8-byte actor via AllocActor(8, ctx, -1) (the same
  * "linked helper actor" shape as game/AllocActorType8Kind12.c/
@@ -412,7 +412,7 @@ void ReleaseActorPoolNode(void **nodeRef) {
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     Actor *actor = AllocActor(8, (u32) arg, -1);
-    s32 kind = arg->treeState;
+    u8 kind = arg->treeState;
     ActorType8Kind12Data *newExtra = (ActorType8Kind12Data *) actor->extraData;
     ShapeRecord *shape;
     ShapePrimitive *prim;
