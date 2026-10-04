@@ -239,7 +239,7 @@ TexturedRect g_bottleCapGalleryRects[0x7c] = {
 /**
  * @note Address: 0x8008AF9C
  * @note Size: 0x2AC
- * @note Match: 98.95% (fuzzy)
+ * @note Match: 99.30% (fuzzy)
  *
  * Steps the Bottle Cap gallery `frames` times. The spin counter moves on once
  * per call and the selection is remembered. Each frame it reads the four
@@ -291,7 +291,7 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
             if (gallery->infoAlpha < 0xFF) {
                 gallery->infoAlpha = gallery->infoAlpha + 0x33;
             }
-        } else if (gallery->infoAlpha != 0) {
+        } else if ((s32) gallery->infoAlpha != 0) {
             gallery->infoAlpha = gallery->infoAlpha - 0x33;
         }
 

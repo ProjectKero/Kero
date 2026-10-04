@@ -2012,7 +2012,7 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
- * @note Match: 98.68% (fuzzy)
+ * @note Match: 98.97% (fuzzy)
  *
  * NonMatching: same reordered-loads-vs-stores shape as the sibling
  * ResetThrowResultLayoutPhase2 above (confirmed via a truly standalone
@@ -2169,7 +2169,7 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
 
     {
         LevelData *level = g_levelData;
-        u8 thrownCount = level->playerStates[level->activePlayer].thrownCount;
+        s32 thrownCount = level->playerStates[level->activePlayer].thrownCount;
 
         if (thrownCount != 0) {
             f32 v = (f32) (((thrownCount - 1) * 0x43) + 9);
