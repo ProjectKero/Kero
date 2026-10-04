@@ -20,9 +20,7 @@
 
 /* Same 0x18 record shape as FloatUvRect: 4 f32 screen-space corners +
  * 8 trailing bytes that DrawFloatUvRectQuad reads as s16 UV halfwords
- * (the defining TU, game/sweep_data/sweep_data_8016A5F8.c, still keeps
- * them opaque bytes - its initializer values are implausible as f32s,
- * consistent with s16 UVs). */
+ * (as f32s their initializer values would be implausible). */
 
 /* One particle effect preset: its tick, the configure hook run on the new
  * task, and the task's userData. */

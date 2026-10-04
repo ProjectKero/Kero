@@ -1702,9 +1702,8 @@ extern f32 g_attractShakeX;
  *
  * RESOLVED 2026-09-05: ground-truth disasm of all 10 real targets
  * (SetupBallisticPowerTurnState/800966BC/80096540/80095BFC/80095B94/80095194/80094F40/
- * 80069BE0/TryClaimFlaggedSlot2/80094BFC, defined at .data:0x8016E77C
- * in game/sweep_data/sweep_data_8016A5F8.c - see that file's own comment
- * for the real struct-of-function-pointers initializer) answers the
+ * 80069BE0/TryClaimFlaggedSlot2/80094BFC, defined at the top of this
+ * file) answers the
  * standing "does real hole-by-hole scoring hide here" question: NO. This
  * is the SAME generic per-"kind" claim/aim/resolve mini state machine
  * already independently found elsewhere in this codebase (the

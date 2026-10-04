@@ -79,7 +79,7 @@
  * "claim a lily-pad target, aim, resolve the throw's score/combo, show a
  * caption+SFX pair" mini state machine already independently characterized
  * elsewhere in this codebase (the `g_strokePlayPhaseHandlers` table family in
- * sweep_data_8016A5F8.c, shared with Champion mode's own per-item
+ * StrokePlay.c and AttractMode.c, shared with Champion mode's own per-item
  * dispatch), not anything Attract-Mode-specific or match-level. This
  * conclusion is now closed, not just the best-supported reading. */
 

@@ -514,14 +514,12 @@ typedef enum GameStateIndex {
                                        * immediate exit.
                                        *
                                        * CAVEAT RESOLVED 2026-09-05: state 0x10's own separate 10-entry per-state
-                                       * dispatch table (`g_attractModePhaseHandlers`, see game/LevelStateUpdateAttractMode.c's
-                                       * own extern comment and game/sweep_data/sweep_data_8016A5F8.c's own
-                                       * definition/comment for the full disasm writeup) is now decoded enough to
+                                       * dispatch table (`g_attractModePhaseHandlers`, defined in game/AttractMode.c) is now decoded enough to
                                        * answer the open question: NONE of its 10 entries implement hole-by-hole
                                        * win detection or any player-vs-player score comparison. All 10 are the
                                        * SAME generic "per-target-kind" claim/aim/resolve mini state machine
                                        * already independently characterized elsewhere in this codebase (the
-                                       * `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family in sweep_data_8016A5F8.c,
+                                       * `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family (StrokePlay.c, AttractMode.c),
                                        * confirmed reused by Champion mode's own per-item dispatch too) - i.e. the
                                        * generic "claim a lily-pad target, aim, resolve the throw's score/combo
                                        * bonus, show a caption+SFX pair, then move on" mechanic every mode shares,

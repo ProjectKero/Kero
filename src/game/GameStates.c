@@ -18,8 +18,7 @@
    gets its own local `extern void Name(void);` forward declaration in this
    file only (never included elsewhere), since only its ADDRESS is used
    here, matching this project's own established convention for this exact
-   situation (see game/sweep_data/sweep_data_8016A5F8.c's own block of
-   `extern void fn_XXXX(void);` declarations for the same reason). Where a
+   situation. Where a
    target already has a real, independently-decompiled signature elsewhere
    in the project (e.g. UpdateFrontEndState(s32) in
    game/FrontEnd.c), this file's own local placeholder

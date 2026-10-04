@@ -18,17 +18,6 @@ struct VsSetupWizard;
  * one large per-wizard record; the true struct type hasn't been landed
  * yet) and the number of active players as `b`.
  *
- * Read via m2c against build/GKREB2/asm/auto_01_8007D718_text.s (this
- * function's own real ground-truth disasm - not yet a standalone
- * Object() in configure.py, still folded into that unclaimed auto
- * span) plus build/GKREB2/asm/game/sweep_data/sweep_data_8016A5F8.s for
- * its switch table (7 entries,
- * matching the 6 confirmed sub-states below plus one fallthrough/tail
- * case). Not yet compiled/verified byte-for-byte - this is an honest
- * partial landing (real address/size/behavior confirmed, no attempt at
- * a byte-matching decompile yet given the function's size and the
- * amount of still-unnamed struct state it touches).
- *
  * A single state byte at offset +0x30 of `a` drives 6 confirmed
  * sub-states, i.e. this ONE function is the real shared driver for
  * every screen in the VS setup flow, not just VS SETTINGS:

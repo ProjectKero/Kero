@@ -2126,8 +2126,8 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
  * own extern comment for the full identity writeup. */
 
 /* Opaque atlas-rect-ish tables - real callers/shapes already surveyed in
- * game/sweep_data/sweep_data_8016A5F8.c's own top comments (this
- * function is one of the real callers that survey found: BindTextTexture,
+ * the data's original survey (this function is one of the real callers it
+ * found: BindTextTexture,
  * DrawColoredQuad(Offset)/DrawQuadOffsetXY, SetTevPresetA,
  * EnableBlendingB, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
  * TexturedRect arrays - see that file's own current definitions. */

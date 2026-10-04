@@ -484,7 +484,7 @@ game/ActorCode21.c:
 	.data       start:0x8016B678 end:0x8016B698
 	.sdata2     start:0x8029DC68 end:0x8029DC90
 
-game/sweep_data/sweep_data_8016B698.c:
+game/StockedItemTableJapanese.c:
 	.data       start:0x8016B698 end:0x8016B738
 
 game/DrawTimedShapeNode.c:
@@ -584,7 +584,7 @@ game/DrawLevelTickMeter.c:
 	.text       start:0x8006DEA4 end:0x8006E1CC
 	.data       start:0x8016C348 end:0x8016C378
 
-game/sweep_data/sweep_data_8016C378.c:
+game/FontBindingDesc.c:
 	.data       start:0x8016C378 end:0x8016C3C0
 
 game/LatchPlayerPressTick.c:
@@ -626,7 +626,7 @@ game/Gashapon.c:
 	.data       start:0x8016C628 end:0x8016C938
 	.sdata2     start:0x8029E020 end:0x8029E0E0
 
-game/sweep_data/sweep_data_8016C938.c:
+game/FrogRosterTableJapanese.c:
 	.data       start:0x8016C938 end:0x8016C9B0
 
 game/ProximityGadget.c:
@@ -749,7 +749,7 @@ game/JpTitleState.c:
 	.data       start:0x8016D680 end:0x8016D8C8
 	.sdata2     start:0x8029E4E8 end:0x8029E508
 
-game/sweep_data/sweep_data_8016D8C8.c:
+game/CornerShotState.c:
 	.data       start:0x8016D8C8 end:0x8016D8E0
 
 game/UpdateSceneViewCornerShot.c:
@@ -850,7 +850,7 @@ game/ActorCode40.c:
 	.data       start:0x8016E1E0 end:0x8016E208
 	.sdata2     start:0x8029E7A0 end:0x8029E7F8
 
-game/sweep_data/sweep_data_8016E208.c:
+game/BottleCapTableJapanese.c:
 	.data       start:0x8016E208 end:0x8016E460
 
 game/BuildSideBasisFromDirection.c:
