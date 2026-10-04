@@ -3455,11 +3455,13 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     f32 hiThresh = a1->extentMax.y;
     f32 base = a1->pos.y;
     f32 val = b1->pos.y;
-    Vec *vertices, *faceNormal;
+    Vec *vertices;
     u16 *face;
+    Vec *faceNormal;
     Vec pt;
     AlignedMtx44 mtx;
-    s32 i, count;
+    s32 i;
+    s32 count;
 
     if (val > hiThresh + base) {
         return 0;
