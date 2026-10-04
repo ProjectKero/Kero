@@ -923,24 +923,24 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
     f32 pullStep; /* also receives the ground height from FindNearestNodeAndStoreResult */
     f32 sinAngle;
     f32 cosAngle;
-    f32 temp_f0;
-    f32 temp_f0_2;
+    f32 pull2;
+    f32 pull3;
     f32 temp_f0_3;
     f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f1_3;
+    f32 pull4;
+    f32 pull5;
     f32 temp_f1_4;
     f32 temp_f1_8;
     f32 temp_f1_9;
     f32 temp_f2;
     f32 temp_f2_2;
     f32 temp_f30;
-    f32 temp_f3_4;
+    f32 pull6;
     f32 temp_f3_5;
-    f32 temp_f3_6;
+    f32 launchDirZ2;
     f32 temp_f4;
     f32 temp_f4_2;
-    f32 temp_f4_3;
+    f32 launchDirX2;
     f32 temp_f5_2;
     f32 temp_f6;
     f32 temp_f6_3;
@@ -953,101 +953,101 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
     s32 var_r0_3;
     s32 var_r0_4;
     s32 var_r3;
-    u8 temp_r0;
-    Actor *temp_r28;
-    MotionSweep *temp_r29;
+    u8 state2;
+    Actor *child2;
+    MotionSweep *sweep2;
     ActorCode6Body *body;
-    Actor *temp_r31;
-    Actor *temp_r31_2;
-    Actor *temp_r31_3;
-    ActorType8Kind12Data *temp_r31_4;
-    Actor *temp_r31_5;
-    Actor *temp_r31_6;
-    Actor *temp_r31_7;
-    Actor *temp_r3;
-    ActorType8Kind12Data *temp_r3_2;
-    ActorCode6ExtraData *temp_r3_3;
-    ActorType8Kind12Data *temp_r3_4;
-    ActorType8Kind12Data *temp_r3_5;
-    Actor *temp_r3_6;
-    RenderSlotExtraData *temp_r3_7;
-    Actor *temp_r4;
-    Actor *temp_r4_2;
-    Actor *temp_r4_3;
-    Actor *temp_r4_4;
-    Actor *temp_r4_5;
-    Actor *temp_r4_6;
+    Actor *player3;
+    Actor *child3;
+    Actor *player4;
+    ActorType8Kind12Data *extraData2;
+    Actor *player5;
+    Actor *player6;
+    Actor *player7;
+    Actor *player2;
+    ActorType8Kind12Data *extraData3;
+    ActorCode6ExtraData *extraData4;
+    ActorType8Kind12Data *extraData5;
+    ActorType8Kind12Data *extraData6;
+    Actor *player8;
+    RenderSlotExtraData *extraData7;
+    Actor *copy2;
+    Actor *copy3;
+    Actor *copy4;
+    Actor *copy5;
+    Actor *player9;
+    Actor *copy6;
     ActorCode6ExtraData *extra;
-    ActorType8Kind12Data *temp_r5_2;
+    ActorType8Kind12Data *extraData8;
     MotionSweep *temp_r5_3;
-    Actor *temp_r6;
+    Actor *copy7;
 
     extra = actor->extraData;
     body = &extra->body;
     if ((u8) extra->body.field01 == 0) {
-        temp_r0 = body->state;
-        switch (temp_r0) {
+        state2 = body->state;
+        switch (state2) {
         case 0:
             TickActorCode06TryGrab(scene, actor, body);
             break;
         case 1:
-            temp_r31 = g_levelData->player;
+            player3 = g_levelData->player;
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 < 0.0f) {
                 body->unk20 = 1.0f;
-                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &temp_r31->pos, &groundY) != 0) {
-                    temp_r31->pos.y = groundY;
+                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &player3->pos, &groundY) != 0) {
+                    player3->pos.y = groundY;
                 }
-                ResetWalkerForLaunch(temp_r31, 0, 2.0f, -1.0f);
-                temp_r31_2 = body->child;
-                temp_r4 = body->copy;
+                ResetWalkerForLaunch(player3, 0, 2.0f, -1.0f);
+                child3 = body->child;
+                copy2 = body->copy;
                 body->state = 0x15U;
-                temp_r4->flags = (temp_r4->flags & ~ACTOR_FLAG_HIDDEN);
+                copy2->flags = (copy2->flags & ~ACTOR_FLAG_HIDDEN);
                 actor->flags = (actor->flags | ACTOR_FLAG_HIDDEN);
-                ResetMotionPlayback(temp_r31_2);
-                AppendMotionFrame(temp_r31_2, body->frames[0][0], 0.2f, 3);
-                AppendMotionFrame(temp_r31_2, body->frames[0][4], 0.1f, 3);
-                AppendMotionFrame(temp_r31_2, body->frames[0][3], 0.2f, 3);
-                AppendMotionFrame(temp_r31_2, body->frames[0][0], 0.0f, 3);
-                SetActorExtraDataShortField0x28(temp_r31_2, 1);
+                ResetMotionPlayback(child3);
+                AppendMotionFrame(child3, body->frames[0][0], 0.2f, 3);
+                AppendMotionFrame(child3, body->frames[0][4], 0.1f, 3);
+                AppendMotionFrame(child3, body->frames[0][3], 0.2f, 3);
+                AppendMotionFrame(child3, body->frames[0][0], 0.0f, 3);
+                SetActorExtraDataShortField0x28(child3, 1);
                 body->state = 2U;
                 body->unk02 = 0U;
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 2);
             } else {
-                temp_f0 = body->pull;
-                groundY = temp_f0;
+                pull2 = body->pull;
+                groundY = pull2;
                 body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
-                temp_r31->pos.y = (f32) (temp_r31->pos.y + (body->pull - temp_f0));
+                player3->pos.y = (f32) (player3->pos.y + (body->pull - pull2));
             }
             break;
         case 2:
-            temp_r3 = g_levelData->player;
-            if (temp_r3 == NULL) {
+            player2 = g_levelData->player;
+            if (player2 == NULL) {
                 body->state = 0U;
-                temp_r4_2 = body->copy;
-                temp_r3_2 = body->child->extraData;
-                temp_r3_2->callback = NULL;
-                temp_r3_2->callbackArg = NULL;
+                copy3 = body->copy;
+                extraData3 = body->child->extraData;
+                extraData3->callback = NULL;
+                extraData3->callbackArg = NULL;
                 actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                temp_r4_2->flags = (temp_r4_2->flags | ACTOR_FLAG_HIDDEN);
+                copy3->flags = (copy3->flags | ACTOR_FLAG_HIDDEN);
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x12);
             } else {
                 body->unk20 = (f32) (body->unk20 - scene->frameDt);
-                if (temp_r3 == NULL) {
+                if (player2 == NULL) {
                     var_r0 = 0;
                 } else if (actor == NULL) {
                     var_r0 = 0;
                 } else {
-                    temp_f1 = temp_r3->pos.z - actor->pos.z;
-                    temp_f4 = temp_r3->pos.x - actor->pos.x;
-                    temp_r3_3 = actor->extraData;
+                    temp_f1 = player2->pos.z - actor->pos.z;
+                    temp_f4 = player2->pos.x - actor->pos.x;
+                    extraData4 = actor->extraData;
                     temp_f6 = (temp_f4 * temp_f4) + (temp_f1 * temp_f1);
-                    temp_r3_3->body.unk60 = 0.2f;
-                    if (temp_r3_3->body.unk60 < 0.0f) {
-                        temp_r3_3->body.unk60 = 0.0f;
+                    extraData4->body.unk60 = 0.2f;
+                    if (extraData4->body.unk60 < 0.0f) {
+                        extraData4->body.unk60 = 0.0f;
                     }
                     var_r3 = 0;
-                    if (((temp_r3->pos.y - actor->pos.y) < 0.2f) && (RefineSqrt3(temp_f6) < 2.3f)) {
+                    if (((player2->pos.y - actor->pos.y) < 0.2f) && (RefineSqrt3(temp_f6) < 2.3f)) {
                         var_r3 = 1;
                     }
                     var_r0 = var_r3 != 0;
@@ -1056,17 +1056,17 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                     body->unk20 = 0.0f;
                     body->pull = 0.0f;
                     body->state = 3U;
-                    temp_r6 = body->copy;
-                    temp_r5_2 = body->child->extraData;
-                    temp_r5_2->callback = NULL;
-                    temp_r5_2->callbackArg = NULL;
+                    copy7 = body->copy;
+                    extraData8 = body->child->extraData;
+                    extraData8->callback = NULL;
+                    extraData8->callbackArg = NULL;
                     actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                    temp_r6->flags = (temp_r6->flags | ACTOR_FLAG_HIDDEN);
+                    copy7->flags = (copy7->flags | ACTOR_FLAG_HIDDEN);
                     PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
                     BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 3);
                 } else {
-                    temp_f0_2 = body->pull;
-                    body->pull = (f32) -((0.2f * temp_f0_2) - temp_f0_2);
+                    pull3 = body->pull;
+                    body->pull = (f32) -((0.2f * pull3) - pull3);
                 }
             }
             break;
@@ -1075,23 +1075,23 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             break;
         case 4:
             temp_f0_3 = scene->frameDt * body->unk60;
-            temp_r31_3 = g_levelData->player;
+            player4 = g_levelData->player;
             pullStep = temp_f0_3;
-            temp_f1_2 = body->pull;
+            pull4 = body->pull;
             temp_f2 = body->unk60;
-            if ((temp_f0_3 + temp_f1_2) >= temp_f2) {
+            if ((temp_f0_3 + pull4) >= temp_f2) {
                 var_r0_2 = 1;
-                pullStep = temp_f2 - temp_f1_2;
+                pullStep = temp_f2 - pull4;
             } else {
                 var_r0_2 = 0;
             }
             body->pull = (f32) (body->pull + pullStep);
-            temp_r31_3->pos.y = (f32) (temp_r31_3->pos.y - pullStep);
+            player4->pos.y = (f32) (player4->pos.y - pullStep);
             if (var_r0_2 != 0) {
-                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &temp_r31_3->pos, &pullStep) != 0) {
-                    temp_r31_3->pos.y = pullStep;
+                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &player4->pos, &pullStep) != 0) {
+                    player4->pos.y = pullStep;
                 }
-                ResetWalkerForLaunch(temp_r31_3, 0, body->unk5C, -1.0f);
+                ResetWalkerForLaunch(player4, 0, body->unk5C, -1.0f);
                 body->unk02 = 0U;
                 body->unk20 = 1.0f;
                 body->state = 5U;
@@ -1100,28 +1100,28 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             }
             break;
         case 5:
-            temp_f1_3 = body->pull;
-            body->pull = (f32) -((0.3f * temp_f1_3) - temp_f1_3);
+            pull5 = body->pull;
+            body->pull = (f32) -((0.3f * pull5) - pull5);
             if (body->pull < 0.01f) {
                 body->state = 6U;
-                temp_r4_3 = body->copy;
-                temp_r3_4 = body->child->extraData;
-                temp_r3_4->callback = NULL;
-                temp_r3_4->callbackArg = NULL;
+                copy4 = body->copy;
+                extraData5 = body->child->extraData;
+                extraData5->callback = NULL;
+                extraData5->callbackArg = NULL;
                 actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                temp_r4_3->flags = (temp_r4_3->flags | ACTOR_FLAG_HIDDEN);
+                copy4->flags = (copy4->flags | ACTOR_FLAG_HIDDEN);
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 6);
             }
             break;
         case 6:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 0U;
-                temp_r4_4 = body->copy;
-                temp_r3_5 = body->child->extraData;
-                temp_r3_5->callback = NULL;
-                temp_r3_5->callbackArg = NULL;
+                copy5 = body->copy;
+                extraData6 = body->child->extraData;
+                extraData6->callback = NULL;
+                extraData6->callbackArg = NULL;
                 actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                temp_r4_4->flags = (temp_r4_4->flags | ACTOR_FLAG_HIDDEN);
+                copy5->flags = (copy5->flags | ACTOR_FLAG_HIDDEN);
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x13);
             } else {
                 TickActorCode06TryGrab(scene, actor, body);
@@ -1131,41 +1131,41 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             TickActorCode06TryPull(scene, actor, body);
             break;
         case 12:
-            temp_r4_5 = g_levelData->player;
-            temp_r4_5->flags = (s32) (temp_r4_5->flags | ACTOR_FLAG_HIDDEN);
+            player9 = g_levelData->player;
+            player9->flags = (s32) (player9->flags | ACTOR_FLAG_HIDDEN);
             body->unk40 = 0.0f;
             body->state = 0xFU;
-            temp_r4_6 = body->copy;
-            temp_r28 = body->child;
-            temp_r31_4 = temp_r28->extraData;
-            temp_r4_6->flags = (temp_r4_6->flags & ~ACTOR_FLAG_HIDDEN);
+            copy6 = body->copy;
+            child2 = body->child;
+            extraData2 = child2->extraData;
+            copy6->flags = (copy6->flags & ~ACTOR_FLAG_HIDDEN);
             actor->flags = (actor->flags | ACTOR_FLAG_HIDDEN);
-            ResetMotionPlayback(temp_r28);
-            AppendMotionFrame(temp_r28, body->frames[0][2], (1.0f / 30.0f), 3);
-            AppendMotionFrame(temp_r28, body->frames[0][2], 0.0f, 3);
-            temp_r31_4->callback = LiftPlayerOntoActorCode06;
-            temp_r31_4->callbackArg = actor;
-            SetActorExtraDataShortField0x28(temp_r28, 1);
+            ResetMotionPlayback(child2);
+            AppendMotionFrame(child2, body->frames[0][2], (1.0f / 30.0f), 3);
+            AppendMotionFrame(child2, body->frames[0][2], 0.0f, 3);
+            extraData2->callback = LiftPlayerOntoActorCode06;
+            extraData2->callbackArg = actor;
+            SetActorExtraDataShortField0x28(child2, 1);
             break;
         case 13:
-            temp_r31_5 = g_levelData->player;
-            if (temp_r31_5 == NULL) {
+            player5 = g_levelData->player;
+            if (player5 == NULL) {
                 body->state = 7U;
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x14);
             } else {
                 body->unk40 = DecayRelease(body->unk40, scene->frameDt);
-                body->pull = (f32) ((temp_r31_5->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
+                body->pull = (f32) ((player5->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
                 if (body->unk40 <= 0.0f) {
                     body->unk40 = 0.0f;
-                    if (temp_r31_5 == NULL) {
+                    if (player5 == NULL) {
                         var_r0_3 = 0;
                     } else if (actor == NULL) {
                         var_r0_3 = 0;
                     } else {
-                        temp_f1_4 = temp_r31_5->pos.z - actor->pos.z;
-                        temp_f5_2 = temp_r31_5->pos.x - actor->pos.x;
+                        temp_f1_4 = player5->pos.z - actor->pos.z;
+                        temp_f5_2 = player5->pos.x - actor->pos.x;
                         temp_f30 = (temp_f5_2 * temp_f5_2) + (temp_f1_4 * temp_f1_4);
-                        temp_f2_2 = temp_r31_5->pos.y - actor->pos.y;
+                        temp_f2_2 = player5->pos.y - actor->pos.y;
                         if (temp_f2_2 > 5.8f) {
                             var_f0 = -0.0f;
                         } else if (temp_f2_2 < 0.0f) {
@@ -1201,38 +1201,38 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             }
             break;
         case 8:
-            temp_r31_6 = g_levelData->player;
+            player6 = g_levelData->player;
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 < 0.0f) {
-                temp_r5_3 = ((RenderSlotExtraData *) temp_r31_6->extraData)->sweep;
+                temp_r5_3 = ((RenderSlotExtraData *) player6->extraData)->sweep;
                 body->unk20 = 0.0f;
                 temp_r5_3->anchor.x = (f32) -temp_r5_3->anchor.x;
                 temp_r5_3->anchor.z = (f32) -temp_r5_3->anchor.z;
-                ResetWalkerForLaunch(temp_r31_6, 0, 2.0f, -0.7f);
+                ResetWalkerForLaunch(player6, 0, 2.0f, -0.7f);
                 body->state = 9U;
                 body->unk02 = 0U;
                 PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xB);
             }
-            temp_f3_4 = body->pull;
+            pull6 = body->pull;
             body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
-            temp_r31_6->pos.y = (f32) (temp_r31_6->pos.y + (body->pull - temp_f3_4));
+            player6->pos.y = (f32) (player6->pos.y + (body->pull - pull6));
             break;
         case 9:
-            temp_r3_6 = g_levelData->player;
-            if (temp_r3_6 == NULL) {
+            player8 = g_levelData->player;
+            if (player8 == NULL) {
                 body->state = 7U;
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x15);
             } else {
-                if (temp_r3_6 == NULL) {
+                if (player8 == NULL) {
                     var_r0_4 = 0;
                 } else if (actor == NULL) {
                     var_r0_4 = 0;
                 } else {
-                    temp_f1_8 = temp_r3_6->pos.z - actor->pos.z;
-                    temp_f4_2 = temp_r3_6->pos.x - actor->pos.x;
+                    temp_f1_8 = player8->pos.z - actor->pos.z;
+                    temp_f4_2 = player8->pos.x - actor->pos.x;
                     temp_f6_3 = (temp_f4_2 * temp_f4_2) + (temp_f1_8 * temp_f1_8);
-                    temp_f3_5 = temp_r3_6->pos.y - actor->pos.y;
+                    temp_f3_5 = player8->pos.y - actor->pos.y;
                     if (temp_f3_5 > 0.6f) {
                         var_f0_2 = -0.0f;
                     } else if (temp_f3_5 < 0.0f) {
@@ -1282,26 +1282,26 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             }
             break;
         case 19:
-            temp_r31_7 = g_levelData->player;
+            player7 = g_levelData->player;
             body->state = 0x14U;
-            temp_r31_7->pos.y = (f32) (6.8f + actor->pos.y);
-            temp_r31_7->flags = (s32) (temp_r31_7->flags & ~ACTOR_FLAG_HIDDEN);
+            player7->pos.y = (f32) (6.8f + actor->pos.y);
+            player7->flags = (s32) (player7->flags & ~ACTOR_FLAG_HIDDEN);
             var_f30 = body->unk10;
             var_f31 = body->unk0C;
             if ((u8) body->unk03 != 0) {
-                temp_r3_7 = temp_r31_7->extraData;
-                temp_r29 = temp_r3_7->sweep;
+                extraData7 = player7->extraData;
+                sweep2 = extraData7->sweep;
                 SinCosPoly(&sinAngle, &cosAngle, RANDOM_SPREAD(body->unk14));
-                temp_f3_6 = body->launchDirZ;
-                temp_f4_3 = body->launchDirX;
-                temp_r29->anchor.x = (f32) ((temp_f4_3 * cosAngle) - (temp_f3_6 * sinAngle));
-                temp_r29->anchor.y = 0.0f;
-                temp_r29->anchor.z = (f32) ((temp_f3_6 * cosAngle) + (temp_f4_3 * sinAngle));
+                launchDirZ2 = body->launchDirZ;
+                launchDirX2 = body->launchDirX;
+                sweep2->anchor.x = (f32) ((launchDirX2 * cosAngle) - (launchDirZ2 * sinAngle));
+                sweep2->anchor.y = 0.0f;
+                sweep2->anchor.z = (f32) ((launchDirZ2 * cosAngle) + (launchDirX2 * sinAngle));
                 temp_f1_9 = (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
                 var_f31 += (body->unk18 / 16384.0f) * temp_f1_9;
                 var_f30 += RANDOM_SPREAD(body->unk1C);
             }
-            ResetWalkerForLaunch(temp_r31_7, 0, var_f31, var_f30);
+            ResetWalkerForLaunch(player7, 0, var_f31, var_f30);
             body->unk02 = 0U;
             break;
         case 20:

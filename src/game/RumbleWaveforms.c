@@ -63,7 +63,7 @@ void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
  */
 void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
     f32 temp_f0;
-    f32 temp_f1;
+    f32 value2;
 
     temp_f0 = arg0->level - farg0;
     arg0->level = temp_f0;
@@ -83,12 +83,12 @@ void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
             arg0->value = 0.0f;
         }
     }
-    temp_f1 = arg0->value;
-    if (temp_f1 <= arg0->bound) {
+    value2 = arg0->value;
+    if (value2 <= arg0->bound) {
         arg0->output = 0;
         return;
     }
-    arg0->output = (u8) temp_f1;
+    arg0->output = (u8) value2;
 }
 
  /* 0.0f */

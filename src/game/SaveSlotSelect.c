@@ -791,8 +791,8 @@ s32 SaveSlotPhaseHold16(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * message 11.
  */
 s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
-    s32 temp_r3_2;
-    u8 temp_r3;
+    s32 getCardWorkerResult;
+    u8 prevPhase2;
 
     if (arg0->subStep == 0) {
         arg0->flags = arg0->flags & ~0x26;
@@ -807,13 +807,13 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
         SubmitCardWriteByNameJob(0, &arg0->cardStat, &arg0->cardFile);
         arg0->subStep = 1;
     }
-    temp_r3_2 = GetCardWorkerResult();
-    switch (temp_r3_2) {
+    getCardWorkerResult = GetCardWorkerResult();
+    switch (getCardWorkerResult) {
     case 0:
         arg0->messageKind = 0;
         g_resetHandled = FALSE;
-        temp_r3 = arg0->prevPhase;
-        return (temp_r3 == 0xC) ? 0 : 2;
+        prevPhase2 = arg0->prevPhase;
+        return (prevPhase2 == 0xC) ? 0 : 2;
     case -3:
         g_resetHandled = FALSE;
         arg0->messageKind = 1;
@@ -843,9 +843,9 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 temp_r3_2;
     s32 var_r29;
     s32 var_r3;
-    s32 temp_r4_2;
+    s32 cursor2;
     WidgetRecord *widget;
-    WidgetRecord *temp_r3_3;
+    WidgetRecord *widget2;
     s32 temp_r4;
 
     if (arg0->subStep == 0) {
@@ -889,17 +889,17 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     }
     if ((var_r29 == -1) && (GetPadTriggerPopupResult(arg0->popup, &popupAnswer) != 0)) {
         if (popupAnswer == 0) {
-            temp_r4_2 = arg0->cursor;
+            cursor2 = arg0->cursor;
             var_r29 = 0xD;
-            g_saveDataBuffer.usedSlotMask = g_saveDataBuffer.usedSlotMask & ~(1 << temp_r4_2);
-            g_saveDataBuffer.slots[temp_r4_2].kdMagic = 0;
+            g_saveDataBuffer.usedSlotMask = g_saveDataBuffer.usedSlotMask & ~(1 << cursor2);
+            g_saveDataBuffer.slots[cursor2].kdMagic = 0;
         } else {
             var_r29 = 0;
         }
     }
     if (var_r29 != -1) {
-        temp_r3_3 = arg0->widget;
-        temp_r3_3->flags = temp_r3_3->flags | 4;
+        widget2 = arg0->widget;
+        widget2->flags = widget2->flags | 4;
         ReleasePadTriggerPopupRecord(arg0->popup);
         arg0->popup = NULL;
     }
@@ -1041,23 +1041,23 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
     s32 memSize;
     s32 temp_r28_2;
     s32 temp_r3_2;
-    s32 temp_r3_4;
+    s32 getCardWorkerResult;
     s32 var_r31;
     s32 var_r3;
     s32 temp_r4;
-    u8 temp_r0;
+    u8 subStep2;
     WidgetRecord *widget;
-    WidgetRecord *temp_r5;
+    WidgetRecord *widget2;
 
     var_r31 = -1;
-    temp_r0 = arg0->subStep;
-    switch ((s32) temp_r0) {
+    subStep2 = arg0->subStep;
+    switch ((s32) subStep2) {
     case 0:
         ClearWidgetRecordText(arg0->widget);
         SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][1]);
-        temp_r5 = arg0->widget;
-        temp_r4 = temp_r5->flags & ~4;
-        temp_r5->flags = (u16) temp_r4;
+        widget2 = arg0->widget;
+        temp_r4 = widget2->flags & ~4;
+        widget2->flags = (u16) temp_r4;
         arg0->prevMessageKind = 0;
         arg0->messageKind = 0;
         arg0->flags = arg0->flags & ~7;
@@ -1110,8 +1110,8 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
         arg0->subStep = arg0->subStep + 1;
         break;
     case 3:
-        temp_r3_4 = GetCardWorkerResult();
-        switch (temp_r3_4) {
+        getCardWorkerResult = GetCardWorkerResult();
+        switch (getCardWorkerResult) {
         case -1:
             break;
         case 0:
@@ -1145,16 +1145,16 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
     s32 var_r31;
     s32 var_r3;
     s32 temp_r4;
-    WidgetRecord *temp_r3_3;
-    WidgetRecord *temp_r5;
+    WidgetRecord *widget2;
+    WidgetRecord *widget3;
 
     var_r31 = -1;
     if (arg0->subStep == 0) {
         ClearWidgetRecordText(arg0->widget);
         SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][8]);
-        temp_r5 = arg0->widget;
-        temp_r4 = temp_r5->flags & ~4;
-        temp_r5->flags = (u16) temp_r4;
+        widget3 = arg0->widget;
+        temp_r4 = widget3->flags & ~4;
+        widget3->flags = (u16) temp_r4;
         arg0->prevMessageKind = 0;
         arg0->messageKind = 0;
         arg0->flags = arg0->flags & ~7;
@@ -1193,8 +1193,8 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
         }
     }
     if (var_r31 != -1) {
-        temp_r3_3 = arg0->widget;
-        temp_r3_3->flags = temp_r3_3->flags | 4;
+        widget2 = arg0->widget;
+        widget2->flags = widget2->flags | 4;
         ReleasePadTriggerPopupRecord(arg0->popup);
         arg0->popup = NULL;
     }
@@ -1292,18 +1292,18 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
 s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 sectorSize;
     s32 memSize;
-    s16 temp_r0;
+    s16 messageKind2;
     s32 temp_r3;
-    s32 temp_r3_2;
+    s32 trg2;
     s32 var_r4;
-    s32 temp_r5;
+    s32 trg3;
     s32 var_r3;
     s64 temp_ret;
-    u8 temp_r5_2;
+    u8 newSaveFile2;
 
     if (arg0->subStep == 0) {
-        temp_r0 = arg0->messageKind;
-        switch (temp_r0) {
+        messageKind2 = arg0->messageKind;
+        switch (messageKind2) {
         case 4:
             arg0->flags = arg0->flags | 0x10000;
             arg0->newSaveFile = 1U;
@@ -1332,12 +1332,12 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         }
         arg0->subStep = arg0->subStep + 1;
     }
-    temp_r5 = pad->trg;
+    trg3 = pad->trg;
     var_r4 = 0;
-    if (temp_r5 & 0x400001) {
+    if (trg3 & 0x400001) {
         var_r4 = -1;
     }
-    if (temp_r5 & 0x800002) {
+    if (trg3 & 0x800002) {
         var_r4 = 1;
     }
     if (var_r4 != 0) {
@@ -1379,15 +1379,15 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         return -1;
     }
     arg0->showHelpOverlay = 0;
-    temp_r3_2 = pad->trg;
-    if (temp_r3_2 & 0x200) {
+    trg2 = pad->trg;
+    if (trg2 & 0x200) {
         return 3;
     }
-    if (temp_r3_2 & 0x100) {
-        s32 temp_r29;
+    if (trg2 & 0x100) {
+        s32 cursor2;
 
-        temp_r29 = arg0->cursor;
-        g_currentSaveSlot = &g_saveDataBuffer.slots[temp_r29];
+        cursor2 = arg0->cursor;
+        g_currentSaveSlot = &g_saveDataBuffer.slots[cursor2];
         if (arg0->cardStatus != 1) {
             arg0->newSaveFile = 1U;
         }
@@ -1405,7 +1405,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
             g_saveDataBuffer.createdTime = temp_ret;
             g_saveDataBuffer.saveId = MTRandom();
         }
-        if (!(g_saveDataBuffer.usedSlotMask & (1 << temp_r29))) {
+        if (!(g_saveDataBuffer.usedSlotMask & (1 << cursor2))) {
             memset(g_currentSaveSlot, 0, 0x100);
             g_currentSaveSlot->leadFrog = 0;
             g_currentSaveSlot->partyFrogs[0] = 1;
@@ -1428,16 +1428,16 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         } else {
             g_currentSaveSlot->flags = g_currentSaveSlot->flags & ~1;
         }
-        g_saveDataBuffer.usedSlotMask = g_saveDataBuffer.usedSlotMask | (1 << temp_r29);
-        g_saveDataBuffer.selectedSlot = temp_r29;
+        g_saveDataBuffer.usedSlotMask = g_saveDataBuffer.usedSlotMask | (1 << cursor2);
+        g_saveDataBuffer.selectedSlot = cursor2;
         g_saveDataBuffer.language = g_gameSettings.language;
         g_playTimeSaveSlot = g_currentSaveSlot;
-        temp_r5_2 = arg0->newSaveFile;
-        if ((temp_r5_2 == 0) && (arg0->cardStatus == 1)) {
+        newSaveFile2 = arg0->newSaveFile;
+        if ((newSaveFile2 == 0) && (arg0->cardStatus == 1)) {
             g_saveDataBuffer.isNewFile = 0U;
             return 2;
         }
-        g_saveDataBuffer.isNewFile = temp_r5_2;
+        g_saveDataBuffer.isNewFile = newSaveFile2;
         if ((arg0->flags & 0x1F0000) || (arg0->cardStatus != 1)) {
             return 0xF;
         }
@@ -1551,23 +1551,23 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
  * phase 6, else to phase 7 with a message about the free space.
  */
 s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
-    s32 temp_r3;
-    s32 temp_r3_2;
+    s32 getCardWorkerResult;
+    s32 getConfigField0x64;
 
     if (arg0->subStep == 0) {
         SubmitCardScanRecordsJob(0, arg0->records);
         arg0->subStep = 1;
     }
-    temp_r3 = GetCardWorkerResult();
-    switch (temp_r3) {
+    getCardWorkerResult = GetCardWorkerResult();
+    switch (getCardWorkerResult) {
     case -3:
         arg0->messageKind = 1;
     default:
         return 0;
     case 0:
-        temp_r3_2 = GetConfigField0x64();
-        if (temp_r3_2 > 0) {
-            arg0->recordCount = temp_r3_2;
+        getConfigField0x64 = GetConfigField0x64();
+        if (getConfigField0x64 > 0) {
+            arg0->recordCount = getConfigField0x64;
             return 6;
         }
         if (GetConfigField0x38() >= 2) {
@@ -1593,14 +1593,14 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  * else a message and phase 0, 7 or 9.
  */
 s32 SaveSlotPhaseMountCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
-    s32 temp_r3;
+    s32 getCardWorkerResult;
 
     if (arg0->subStep == 0) {
         SubmitCardMountJob(0, arg0->workArea);
         arg0->subStep = 1;
     }
-    temp_r3 = GetCardWorkerResult();
-    switch (temp_r3) {
+    getCardWorkerResult = GetCardWorkerResult();
+    switch (getCardWorkerResult) {
     case 0:
         arg0->messageKind = 0;
         arg0->cardMounted = 1;
@@ -1778,7 +1778,7 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
  * Phase 0.
  */
 s32 SaveSlotPhaseInit(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
-    s32 temp_r3;
+    s32 getCardWorkerResult;
     s32 var_r3;
 
     if (arg0->subStep == 0) {
@@ -1801,15 +1801,15 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         arg0->subStep = 1;
     }
     if (arg0->cardMounted != 0) {
-        temp_r3 = GetCardWorkerResult();
-        if (temp_r3 != -1) {
-            if (temp_r3 < -1) {
-                if (temp_r3 == -3) {
+        getCardWorkerResult = GetCardWorkerResult();
+        if (getCardWorkerResult != -1) {
+            if (getCardWorkerResult < -1) {
+                if (getCardWorkerResult == -3) {
                     goto block_10;
                 }
                 goto block_11;
             }
-            if (temp_r3 < 1) {
+            if (getCardWorkerResult < 1) {
 block_10:
                 arg0->cardMounted = 0;
             } else {

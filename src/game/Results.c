@@ -531,12 +531,12 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
  */
 
 void FreeResultsWidget(void) {
-    ResultsScreenContext *temp_r31;
+    ResultsScreenContext *resultsScreenContext;
 
-    temp_r31 = g_resultsScreenContext;
-    if (temp_r31->widget != NULL) {
-        FreeRecordHeapBuffers(temp_r31->widget);
-        temp_r31->widget = NULL;
+    resultsScreenContext = g_resultsScreenContext;
+    if (resultsScreenContext->widget != NULL) {
+        FreeRecordHeapBuffers(resultsScreenContext->widget);
+        resultsScreenContext->widget = NULL;
     }
 }
 
@@ -580,27 +580,27 @@ void FreeResultsWidget(void) {
  */
 
 void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    ResultsScreenContext *temp_r31;
-    WidgetRecord *temp_r6;
+    ResultsScreenContext *resultsScreenContext;
+    WidgetRecord *widget2;
     f32 f1, f2;
 
-    temp_r31 = g_resultsScreenContext;
-    if (temp_r31->widget != NULL) {
-        FreeRecordHeapBuffers(temp_r31->widget);
-        temp_r31->widget = NULL;
+    resultsScreenContext = g_resultsScreenContext;
+    if (resultsScreenContext->widget != NULL) {
+        FreeRecordHeapBuffers(resultsScreenContext->widget);
+        resultsScreenContext->widget = NULL;
     }
-    temp_r31->widget = AllocWidgetRecord(arg0, arg1, arg2, arg3);
+    resultsScreenContext->widget = AllocWidgetRecord(arg0, arg1, arg2, arg3);
     f1 = 0.5f;
     f2 = f1;
-    temp_r31->widget->flags |= 0x400;
-    SetWidgetRecordPivot(temp_r31->widget, f1, f2);
-    SetWidgetRecordTick(temp_r31->widget, TickResultsQuadWidget, 0x10, 0);
-    temp_r31->widget->color = 0x80FF;
-    temp_r6 = temp_r31->widget;
-    temp_r6->textOffsetX = 0;
-    temp_r6->textOffsetY = 0xA;
-    temp_r31->widget->boxWidth = 0xC0;
-    temp_r31->widget->boxHeight = 0x50;
+    resultsScreenContext->widget->flags |= 0x400;
+    SetWidgetRecordPivot(resultsScreenContext->widget, f1, f2);
+    SetWidgetRecordTick(resultsScreenContext->widget, TickResultsQuadWidget, 0x10, 0);
+    resultsScreenContext->widget->color = 0x80FF;
+    widget2 = resultsScreenContext->widget;
+    widget2->textOffsetX = 0;
+    widget2->textOffsetY = 0xA;
+    resultsScreenContext->widget->boxWidth = 0xC0;
+    resultsScreenContext->widget->boxHeight = 0x50;
 }
 
 /**

@@ -85,15 +85,15 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     s32 var_r24_2;
     s32 var_r24_3;
     s32 var_r3;
-    PadTriggerPopupItem *var_r25_2;
-    PadTriggerPopupItem *var_r26;
-    PadTriggerPopupItem *var_r27;
+    PadTriggerPopupItem *items2;
+    PadTriggerPopupItem *items3;
+    PadTriggerPopupItem *items4;
     s32 var_r25;
     s32 var_r24;
     s32 var_r26_2;
     s32 var_r27_2;
     s32 var_r28;
-    u8 temp_r0_2;
+    u8 style2;
     s32 var_r30;
 
     Mtx44Identity(mtx.m);
@@ -106,15 +106,15 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     DrawNineSliceFrame(&g_scoreboardFrames[arg0->style], 2, arg0->style < 3 ? 0 : -1);
 
-    var_r27 = arg0->items;
+    items4 = arg0->items;
     var_r24 = 0;
     var_r28 = 0x33;
     while (var_r24 < (s32) arg0->itemCount) {
-        u8 entryKind = var_r27->icon;
+        u8 entryKind = items4->icon;
         if ((s32) entryKind > 0) {
             DrawQuadOffsetXY(&g_scoreboardEntryKindRects[entryKind - 1], 1, 0x2E, var_r28);
         }
-        var_r27 += 1;
+        items4 += 1;
         var_r28 += 0x18;
         var_r24 += 1;
     }
@@ -187,20 +187,20 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         break;
     }
 
-    var_r26 = arg0->items;
+    items3 = arg0->items;
     var_r30 = -1;
     var_r24_3 = 0;
     while (var_r24_3 < (s32) arg0->itemCount) {
-        if (var_r26->flags & 1) {
+        if (items3->flags & 1) {
             var_r3 = arg0->disabledColor;
         } else {
             var_r3 = arg0->textColor;
         }
-        DrawTextGlyphs((u32) var_r3, var_r26->text, 0x12, (f32) var_r24_2, (f32) var_r25, 1.0f);
-        if (var_r26->flags & 8) {
+        DrawTextGlyphs((u32) var_r3, items3->text, 0x12, (f32) var_r24_2, (f32) var_r25, 1.0f);
+        if (items3->flags & 8) {
             var_r30 = var_r24_3;
         }
-        var_r26 += 1;
+        items3 += 1;
         var_r25 += 0x18;
         var_r24_3 += 1;
     }
@@ -208,8 +208,8 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    temp_r0_2 = arg0->style;
-    if ((temp_r0_2 >= 3U) && (temp_r0_2 < 0xAU)) {
+    style2 = arg0->style;
+    if ((style2 >= 3U) && (style2 < 0xAU)) {
         TextureCacheEntry *entry = &g_selectScreenState.courseSelect->texCache[3];
         if (entry->handle == -1) {
             LoadTextureCacheEntry(entry, 1, 0x430);
@@ -223,15 +223,15 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         }
         if (arg0->style >= 6U) {
             var_r27_2 = 0;
-            var_r25_2 = arg0->items;
+            items2 = arg0->items;
             var_r26_2 = 0;
             while (var_r27_2 < (s32) arg0->itemCount) {
-                if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << var_r25_2->id)) {
+                if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << items2->id)) {
                     DrawQuadOffsetY(&g_scoreboardRowRects[3], 1, var_r26_2);
                 } else {
                     DrawQuadOffsetY(&g_scoreboardRowRects[4], 1, var_r26_2);
                 }
-                var_r25_2 += 1;
+                items2 += 1;
                 var_r26_2 += 0x18;
                 var_r27_2 += 1;
             }
