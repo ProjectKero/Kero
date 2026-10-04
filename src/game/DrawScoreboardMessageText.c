@@ -61,7 +61,7 @@ TexturedRect g_scoreboardRowRects[5] = {
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 86.00% (fuzzy)
+ * @note Match: 86.03% (fuzzy)
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
  * `arg0->style` (0-11) to pick which per-style
@@ -88,8 +88,8 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     PadTriggerPopupItem *var_r25_2;
     PadTriggerPopupItem *var_r26;
     PadTriggerPopupItem *var_r27;
-    s32 var_r24;
     s32 var_r25;
+    s32 var_r24;
     s32 var_r26_2;
     s32 var_r27_2;
     s32 var_r28;
