@@ -919,10 +919,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     VsWizardIcon *pickIcon;
     VsWizardIconPos *gridIconPos;
     VsWizardIconPos *pickIconPos;
-    VsWizardIcon *lastPickIcon;
     VsWizardIcon *gridIcon;
-    VsWizardIcon *pickedGridIcon;
     VsWizardIconPos *iconPosBase;
+    VsWizardIcon *lastPickIcon;
+    VsWizardIcon *pickedGridIcon;
     VsWizardIcon *listIcon;
 
     rowIndex = 0;
