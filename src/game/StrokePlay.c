@@ -1811,7 +1811,7 @@ static inline void SetStrokePlayScriptedShot(u8 *ctx, Actor *anim, f32 teeX, f32
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.61% (fuzzy)
+ * @note Match: 97.62% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -2078,8 +2078,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 magY = -magY;
             }
         } else {
-            magX = 0;
-            magY = 0;
+            magX = magY = 0;
         }
         SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, g_scene->activeView);
     }

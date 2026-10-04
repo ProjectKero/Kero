@@ -1442,7 +1442,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 98.99% (fuzzy)
+ * @note Match: 99.01% (fuzzy)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
@@ -1677,8 +1677,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 magY = -magY;
             }
         } else {
-            magX = 0;
-            magY = 0;
+            magX = magY = 0;
         }
         SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, g_scene->activeView);
     }

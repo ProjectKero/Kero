@@ -2012,7 +2012,7 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
- * @note Match: 98.97% (fuzzy)
+ * @note Match: 99.12% (fuzzy)
  *
  * NonMatching: same reordered-loads-vs-stores shape as the sibling
  * ResetThrowResultLayoutPhase2 above (confirmed via a truly standalone
@@ -2175,8 +2175,7 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
             f32 v = (f32) (((thrownCount - 1) * 0x43) + 9);
             sub->fades[1].target = 1.0f;
             sub->fades[1].rate = 0.4f;
-            sub->pairs[7][0].target = v;
-            sub->pairs[7][0].current = v;
+            sub->pairs[7][0].current = sub->pairs[7][0].target = v;
         } else {
             sub->fades[1].target = 0.0f;
             sub->fades[1].rate = 0.3f;

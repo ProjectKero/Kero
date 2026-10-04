@@ -151,6 +151,24 @@ def hoist_inits(body):
     return out
 
 
+def chain_assign(body, limit):
+    """Variants that merge two adjacent `a = v;` / `b = v;` statements with
+    the same plain right side into `b = a = v;` (or `a = b = v;`)."""
+    pat = re.compile(r'^(\s+)([A-Za-z_][\w\.\->\[\]\*\(\) ]*?) = ([^;(=]+);\s*$')
+    lines = body.split('\n')
+    out = []
+    for i in range(len(lines) - 1):
+        a, b = pat.match(lines[i]), pat.match(lines[i + 1])
+        if not a or not b or a.group(1) != b.group(1) or a.group(3) != b.group(3) or a.group(2) == b.group(2):
+            continue
+        for first, second in ((a, b), (b, a)):
+            new = lines[:i] + ['%s%s = %s = %s;' % (a.group(1), second.group(2), first.group(2), a.group(3))] + lines[i + 2:]
+            out.append('\n'.join(new))
+        if len(out) >= limit:
+            break
+    return out
+
+
 def invert_ifs(body, limit):
     """Variants that turn `if (a OP b) { X } else { Y }` into
     `if (a !OP b) { Y } else { X }` for one plain if/else with a single
@@ -395,6 +413,12 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--chain-assign':
+    limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 30
+    variants = chain_assign(orig, limit)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)
