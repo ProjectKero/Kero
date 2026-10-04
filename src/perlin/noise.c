@@ -84,8 +84,6 @@ f32 noise3(f32 x, f32 y, f32 z) {
     r1.y = ry0;
     r1.z = rz0;
     sx = s_curve(rx0);
-    sy = s_curve(ry0);
-    sz = s_curve(rz0);
     q = &g_noiseGradient3[b00]; u = DotVec(&r0, &q->dir);
     q = &g_noiseGradient3[b10]; v = DotVec(&r1, &q->dir);
     a = lerp(sx, u, v);
@@ -94,6 +92,7 @@ f32 noise3(f32 x, f32 y, f32 z) {
     q = &g_noiseGradient3[b01]; u = DotVec(&r0, &q->dir);
     q = &g_noiseGradient3[b11]; v = DotVec(&r1, &q->dir);
     b = lerp(sx, u, v);
+    sy = s_curve(ry0);
     c = lerp(sy, a, b);
     r0.y = ry0;
     r1.y = ry0;
@@ -108,6 +107,7 @@ f32 noise3(f32 x, f32 y, f32 z) {
     q = &g_noiseGradient3[b11 + 1]; v = DotVec(&r1, &q->dir);
     b = lerp(sx, u, v);
     d = lerp(sy, a, b);
+    sz = s_curve(rz0);
     return lerp(sz, c, d);
 }
 
