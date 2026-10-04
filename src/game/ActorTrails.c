@@ -32,16 +32,15 @@ typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
  * dispatch path in TickCollisionTreeSiblings' switch but would read 1 past the
  * table's own end, an existing retail quirk transcribed as-is, not
  * fixed here). NULL slots mean "no callback for this treeState".
- * UpdateModelActor, UpdateMotionNode and TickPositionedSoundEmitter are
- * cast: retail compiled them as void (they fall off the end without
- * setting r3), while the others return 0 and the dispatcher ignores the
- * result. */
+ * UpdateMotionNode and TickPositionedSoundEmitter are cast: retail
+ * compiled them as void (they fall off the end without setting r3), while
+ * the others return 0 and the dispatcher ignores the result. */
 
 ActorTypeCallback g_actorTypeCallbacks[13] = {
     NULL,
     TreeStateCallbackNoop1,
     TreeStateCallbackNoop2,
-    (ActorTypeCallback) UpdateModelActor,
+    UpdateModelActor,
     TickActorTrailPools,
     StepActorTrailTasks,
     NULL,

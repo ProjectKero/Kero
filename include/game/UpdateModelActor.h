@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void UpdateModelActor(Scene *scene, Actor *actor);
+s32 UpdateModelActor(Scene *scene, Actor *actor);
 
 #endif

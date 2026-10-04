@@ -13,6 +13,7 @@
 /**
  * @note Address: 0x80022B8C
  * @note Size: 0x130
+ * @note Match: 86.64% (fuzzy)
  *
  * The per-frame callback of render-slot nodes (treeState 4, entry 3 of the
  * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)
@@ -20,13 +21,14 @@
  * share updaters (UpdateActorWalker, UpdateFollowerActor), 2 is the movement state
  * machine, 3/5 switch to animation 0 if one is set, 6/7 only advance the
  * animation timer, and 8-12 are the posed slot's own steps. Poses 0 and 4
- * and any outside 0-15 do nothing.
+ * and any outside 0-15 do nothing. Returns 0 (retail's li r3, 0 before the
+ * epilogue), like the other treeState callbacks.
  *
  * NonMatching: retail also saves f31 (unused in the body) and stores the
  * callee-saved GPRs in another order; no source form found that
  * reserves it. Its jump table is this unit's own .data.
  */
-void UpdateModelActor(Scene *scene, Actor *actor) {
+s32 UpdateModelActor(Scene *scene, Actor *actor) {
     RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
     BOOL advanceTimer = FALSE;
 
@@ -71,4 +73,5 @@ void UpdateModelActor(Scene *scene, Actor *actor) {
     if (advanceTimer) {
         AdvanceAnimTimerAndEvaluate(actor, scene->frameDt);
     }
+    return 0;
 }
