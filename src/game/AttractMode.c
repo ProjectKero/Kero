@@ -658,7 +658,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 93.18% (fuzzy)
+ * @note Match: 93.40% (fuzzy)
  *
  * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
  * and ApplyStrokePlayAimInput (without the click sounds); called from
@@ -682,8 +682,8 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
     s32 padBits;
     BOOL anyDelta = FALSE;
     f32 angleDelta = 0.0f;
-    f32 stickDelta = 0.0f;
     f32 powerDelta = 0.0f;
+    f32 stickDelta = 0.0f;
 
     view->unk2F1 &= ~2;
 

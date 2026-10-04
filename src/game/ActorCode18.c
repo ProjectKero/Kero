@@ -227,7 +227,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
 /**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
- * @note Match: 95.29% (fuzzy)
+ * @note Match: 95.36% (fuzzy)
  *
  * Draws a shape primitive that has no vertex colors (kind 6 of the node-item
  * draw table), its triangles and then its quads, with a shimmering alpha: each
@@ -248,10 +248,10 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     u32 tint;
     u8 *vertices;
     u16 *stream;
-    s32 triangleCount;
     s32 quadCount;
     s32 stride;
     s32 i;
+    s32 triangleCount;
 
     SetGQR6(PSVEC_GQR6_FIXED14);
     GetChannelMtx(1, cameraMtx.m);

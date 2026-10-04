@@ -6732,7 +6732,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 93.76% (fuzzy)
+ * @note Match: 94.15% (fuzzy)
  *
  * The corridor-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateCorridorFollowQuickMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -6747,8 +6747,8 @@ finish_hit_reaction:
  * probe sweep.
  */
 void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
+    u8 *self = (u8 *) arg0;
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
@@ -7215,7 +7215,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 94.12% (fuzzy)
+ * @note Match: 94.51% (fuzzy)
  *
  * The corridor-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateCorridorFollowDelayedMovementState without the entry sound. Past the threshold it
@@ -7229,8 +7229,8 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
  * probe sweep.
  */
 void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
+    u8 *self = (u8 *) arg0;
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
