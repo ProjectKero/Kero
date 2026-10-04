@@ -8,6 +8,8 @@
 #include "thp/THPPlayer.h"
 #include <dolphin/thp.h>
 
+THPPlayer *g_thpPlayer;
+
 /* The sample's THPPlayer.c, changed by the game: the player is allocated
  * by THPPlayerInit and passed to every call (the AI and VI callbacks find
  * it in g_thpPlayer), the sample's file-scope state lives in it, and the

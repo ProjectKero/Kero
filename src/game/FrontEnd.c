@@ -73,6 +73,8 @@
 #include "game/DrawBootSplashBackground.h"
 #include "game/SetGameLanguage.h"
 
+FrontEndState *g_frontEndState;
+
 FrontEndPhaseHandler g_frontEndPhaseHandlers[10] = {
     RunFrontEndLoadSequence, /* FRONT_END_PHASE_LOAD_SEQUENCE */
     FrontEndForwardToTitleScreen, /* FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN */

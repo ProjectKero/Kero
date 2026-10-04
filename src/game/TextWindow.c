@@ -16,6 +16,10 @@
 #include "game/InitTextRenderState.h"
 #include "game/UpdateTextScrollTimer.h"
 
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+RingBuffer *g_textStringData;
+RingBuffer *g_fontAtlasData;
+
 /* Real DVD-asset handles: real address+size confirmed via disasm (see this
  * file's own top comment below). */
 extern u8 g_textStringBlob[];

@@ -45,6 +45,8 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/ExitSoundTestState.h"
 
+SoundTestState *g_soundTestState;
+
 
 /* The Sound Test's track names, by track. */
 char *g_soundTestTrackNames[78] = {

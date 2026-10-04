@@ -3,6 +3,10 @@
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/Actor.h"
 
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+Actor *g_currentActor;
+void *g_currentActorExtra;
+
 
 /* The handlers below are called only from fn_8002DB84/OpForwardLookupToSetCurrentActorContext (still
  * undecompiled), themselves confirmed g_actorEventOpcodeTable dispatch

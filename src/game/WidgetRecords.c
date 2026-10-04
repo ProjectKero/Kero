@@ -49,6 +49,8 @@
 #include "game/SetWidgetRecordPivot.h"
 #include "game/SetWidgetRecordPosition.h"
 
+WidgetRecordManager *g_widgetRecordManager;
+
 #if defined(__MWERKS__)
 #define ASM asm
 #else

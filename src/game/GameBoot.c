@@ -33,6 +33,7 @@
 #include "main.h"
 #include <dolphin/pad.h>
 #include "game/GameSettings.h"
+#include "game/WorldHubCourse.h"
 #include "game/GameState.h"
 #include "game/SaveSlotState.h"
 #include "game/InitTextStringData.h"
@@ -42,6 +43,29 @@
 #include "game/UpdateAmbientSoundChannelAndMusicStream.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/MTRandom.h"
+
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+u32 g_frameStartRetraceCount;
+u32 g_retraceCount;
+s8 g_frameTimeNeedsReset;
+u8 g_unusedBootFlag1;
+u8 g_unusedBootFlag0;
+u32 g_resetComboHoldCounter;
+Scene *g_scene;
+u16 g_pendingStageIndex;
+BOOL g_use60HzUpdate;
+PadRumbleTable *g_padRumbleChannels;
+GameSettings g_gameSettings;
+BOOL g_bootSaveLoaded;
+volatile BOOL g_resetHandled;
+BOOL g_useAsyncDvdRead;
+BOOL g_resetButtonPressed;
+volatile BOOL g_resetInProgress;
+volatile BOOL g_frameUpdateSuspended;
+s32 g_textClearColor;
+WorldHubCourse *g_activeCourse;
+SaveSlotData *g_playTimeSaveSlot;
+SaveSlotData *g_currentSaveSlot;
 
 /* The language each boot language-select choice sets (cursor 0 -> 1,
  * cursor 1 -> 2). Wrapped in a struct so the local copy is one

@@ -56,6 +56,15 @@
 #include "game/InitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/PushCandidateActor.h"
 
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+s32 g_pickedLoadCount[2];
+s32 g_pickedCount;
+Actor *g_pickedActors[2];
+s32 g_candidateCount;
+s32 g_pickedIndex[2];
+Actor *g_currentSpiderweb;
+s32 g_pickedActorsSettled;
+
 
 
 /* Real names/values confirmed via direct retail .sdata2 byte reads (same

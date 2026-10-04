@@ -31,6 +31,10 @@
 #include "game/UpdateEndingState.h"
 #include "game/ExitEndingState.h"
 
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+u8 g_endingVariant;
+void *g_endingState;
+
 /* When each banner of the first variant starts to scroll (seconds). */
 f32 g_endingStartTimes0[14] = {
     0.0f, 3.3666668f, 5.3333335f, 7.4666667f,

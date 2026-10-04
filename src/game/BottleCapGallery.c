@@ -73,6 +73,8 @@
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawDepthSortedDrawList.h"
 
+BottleCapGallery *g_bottleCapState;
+
 
 
 

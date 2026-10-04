@@ -146,6 +146,8 @@
 #include "game/ShiftAndStoreHistoryByte.h"
 #include "game/UpdateResultsState.h"
 
+ResultsScreenContext *g_resultsScreenContext;
+
 
 
 extern u8 g_resultsBonusPoints[8]; /* bonus points of each of the five categories */

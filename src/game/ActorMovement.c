@@ -305,6 +305,8 @@
 #include "game/InvokeMarker.h"
 #include "game/PickRewindRank.h"
 
+Vec *g_groundHitPosition;
+
 
 
 

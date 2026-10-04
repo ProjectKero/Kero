@@ -58,6 +58,8 @@
 #include "game/Color4f.h"
 #include "game/InitVsArenaState.h"
 
+VsArenaSetupState *g_vsArenaSetupState;
+
 /* The fade-in pair InitVsArenaState copies: opaque black to clear. */
 const Color4f kFadeColorBlackOpaqueVsArena = {0.0f, 0.0f, 0.0f, 1.0f};
 const Color4f kFadeColorBlackTransparentVsArena = {0.0f, 0.0f, 0.0f, 0.0f};

@@ -4,6 +4,14 @@
 #include "game/AcquireSoundChannel.h"
 #include "game/ReleaseSoundChannel.h"
 #include "game/SetSoundChannelVolume.h"
+#include "game/DvdAssetPaths.h"
+#include "game/SongBank.h"
+#include "game/LoadDvdAssetEntry.h"
+
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in
+ * reverse order. */
+void *g_songBankBuffer;
+u8 g_ambientSoundFadeTimer;
 
 /* RESOLVED 2026-09-04: g_ambientSoundChannelState is a real 8-entry array
  * (see include/game/AmbientSoundChannelState.h for the full derivation via
@@ -86,4 +94,38 @@ void SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs) {
  */
 void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
     g_ambientSoundChannelState[0].requestedChannelPlus1 = (s8) channelPlusOne;
+}
+
+/* 16 consecutive 8-byte metadata records read alongside songs.pack's own
+ * offset table (1 per song) - real per-field meaning not confirmed, see
+ * game/SongBank.h's own top comment. */
+extern SongBankSourceEntry g_songBankSources[0x10];
+
+/**
+ * @note Address: 0x800CBB88
+ * @note Size: 0x9C
+ * @note Match: 100% (fuzzy)
+ *
+ * The music/song-bank loader. See game/SongBank.h for the full writeup. Sole
+ * known caller: game/GameBoot.c's boot-sequence switch, case 6 (run once at
+ * boot).
+ */
+void LoadSongBank(void) {
+    s32 size;
+    SongBankSourceEntry *table = g_songBankSources;
+    s32 i;
+    u8 *buf;
+
+    InitSongBankTable(0x10);
+
+    buf = (u8 *) LoadDvdAssetEntry(&g_songsPackPath, &size);
+    if (buf != NULL) {
+        u32 *offsets = (u32 *) buf;
+
+        for (i = 0; i < 0x10; i++, table++) {
+            SetSongBankEntry(i, table->groupId, table->songId, buf + offsets[i + 1]);
+        }
+    }
+
+    g_songBankBuffer = buf;
 }

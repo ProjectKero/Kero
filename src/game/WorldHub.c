@@ -117,6 +117,8 @@
 #include "game/MathConstants.h"
 #include "game/RequestCourseSelectTransitionOut.h"
 
+SelectScreenState g_selectScreenState;
+
 #define WORLD_HUB_PLANET_SLOT 5
 #define WORLD_HUB_WORLD_COUNT 5
 

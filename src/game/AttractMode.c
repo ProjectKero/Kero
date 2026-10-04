@@ -177,6 +177,10 @@
 #include "game/UpdateSuddenDeathThrowResult.h"
 #include "game/UpdateAttractModeTransitionPhase.h"
 
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+u16 g_attractCourseOrder[6];
+f32 g_attractModeTime;
+
 u8 g_attractCharacterPicks[20] = {
     0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E, 0x0E, 0x0C,
     0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F, 0x0F, 0x12, 0x16, 0x17,

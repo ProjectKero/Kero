@@ -140,6 +140,8 @@
 #include "game/RunGashaponFrames.h"
 #include "game/DolphinRuntimeState.h"
 
+GashaponState *g_gashaponState;
+
 /* Both still-unclaimed 1-arg siblings, called only with `state` from the
  * 2 switches below - real bodies not independently decompiled yet. */
 

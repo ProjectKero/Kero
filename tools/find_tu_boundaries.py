@@ -4,7 +4,8 @@
     python tools/find_tu_boundaries.py [--section .data] [--all]
 
 MWCC pads the end of each translation unit's data sections to 8 bytes, so a
-small all-zero dtk `gap_` object that ends on an 8-byte boundary usually
+small all-zero dtk `gap_` object that starts 4-aligned (more padding than
+the usual 4-byte object alignment) and ends on an 8-byte boundary usually
 marks where one retail unit's section ends and the next one's starts. A gap
 like that at the very end of a unit's range only confirms a boundary
 splits.txt already has; one in the MIDDLE of a range says the range holds
@@ -107,7 +108,9 @@ def main():
             if not name.startswith("gap_") or size >= 8 or not is_zero(values):
                 continue
             end = addr + size
-            if end % 8:
+            # A gap that starts 4-aligned is more padding than MWCC's usual
+            # 4-byte object alignment explains.
+            if end % 8 or addr % 4:
                 continue
             at_end = any(e == end for s, e in sections.get(sec, []))
             if at_end and not show_all:

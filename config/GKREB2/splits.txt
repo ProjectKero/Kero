@@ -29,6 +29,7 @@ game/UpdateCardBootLoad.c:
 game/GameBoot.c:
 	.text       start:0x800059C0 end:0x80006238
 	.data       start:0x8016472C end:0x80164758
+	.sbss       start:0x8029C038 end:0x8029C088
 	.sdata2     start:0x8029C8A0 end:0x8029C8C0
 
 game/ChampionLevel.c:
@@ -58,6 +59,7 @@ game/GameStates_2.c:
 game/ActorMovement.c:
 	.text       start:0x800112CC end:0x80022718
 	.data       start:0x80166498 end:0x801665A8
+	.sbss       start:0x8029C088 end:0x8029C090
 	.sdata2     start:0x8029CAC8 end:0x8029CBC0
 
 game/ActorTrails.c:
@@ -74,6 +76,7 @@ game/GameStates_4.c:
 
 game/LogoState.c:
 	.text       start:0x80022CBC end:0x80022DB0
+	.sbss       start:0x8029C090 end:0x8029C098
 
 game/FrontEndPhases.c:
 	.text       start:0x80022DB0 end:0x80022DEC
@@ -81,6 +84,7 @@ game/FrontEndPhases.c:
 game/FrontEnd.c:
 	.text       start:0x80022DEC end:0x80025B60
 	.data       start:0x80166658 end:0x80166C58
+	.sbss       start:0x8029C098 end:0x8029C0A0
 	.sdata2     start:0x8029CBC8 end:0x8029CC20
 
 game/ActorInitValueHandlers.c:
@@ -228,6 +232,7 @@ game/CountActorChainLength.c:
 
 game/ActorCode07.c:
 	.text       start:0x80037164 end:0x80037D54
+	.sbss       start:0x8029C0A0 end:0x8029C0A8
 	.sdata2     start:0x8029D148 end:0x8029D198
 
 game/DrawParticleLines.c:
@@ -287,6 +292,7 @@ game/WorldHubPauseMenu.c:
 game/WorldHub.c:
 	.text       start:0x80043D4C end:0x8004769C
 	.data       start:0x80168500 end:0x80168768
+	.sbss       start:0x8029C0A8 end:0x8029C0B0
 	.sdata2     start:0x8029D380 end:0x8029D408
 
 game/RenderSlotPose.c:
@@ -326,6 +332,7 @@ game/SetActorExtraDataVec3Field0x54.c:
 game/ActorCode03.c:
 	.text       start:0x8004D2A0 end:0x8004DB48
 	.data       start:0x801688D8 end:0x80168968
+	.sbss       start:0x8029C0B0 end:0x8029C0B8
 	.sdata2     start:0x8029D548 end:0x8029D588
 
 game/ResetLevelExitGlobalsGroupB.c:
@@ -403,6 +410,7 @@ game/ParticleQuads.c:
 
 game/ActorCode18.c:
 	.text       start:0x800561B0 end:0x8005731C
+	.sbss       start:0x8029C0B8 end:0x8029C0C0
 	.sdata2     start:0x8029DA38 end:0x8029DA70
 
 game/BuildAndFlushActorChildren.c:
@@ -458,6 +466,7 @@ game/PicwickState_2.c:
 game/PicwickScreen.c:
 	.text       start:0x8005B4A8 end:0x8005FBEC
 	.data       start:0x8016A868 end:0x8016B398
+	.sbss       start:0x8029C0C0 end:0x8029C0C8
 	.sdata2     start:0x8029DB88 end:0x8029DBF0
 
 game/DrawShapeAfterLinkedBillboard.c:
@@ -480,6 +489,7 @@ game/ResetTimedEventLogSet.c:
 game/BillboardNumberActor.c:
 	.text       start:0x80060F38 end:0x800628AC
 	.data       start:0x8016B3E0 end:0x8016B678
+	.sbss       start:0x8029C0C8 end:0x8029C0D0
 	.sdata2     start:0x8029DC38 end:0x8029DC68
 
 game/ActorCode21.c:
@@ -504,6 +514,7 @@ game/LayoutGlyphCells.c:
 game/Shop.c:
 	.text       start:0x80063D0C end:0x80066AFC
 	.data       start:0x8016B738 end:0x8016BBF0
+	.sbss       start:0x8029C0D0 end:0x8029C0D8
 	.sdata2     start:0x8029DCD0 end:0x8029DDD8
 
 game/DrawLevelTickQuad.c:
@@ -622,11 +633,13 @@ game/LoadResultsDemoArchive.c:
 game/Results.c:
 	.text       start:0x8006EF64 end:0x80071B94
 	.data       start:0x8016C3C0 end:0x8016C628
+	.sbss       start:0x8029C0D8 end:0x8029C0E0
 	.sdata2     start:0x8029DFC8 end:0x8029E020
 
 game/Gashapon.c:
 	.text       start:0x80071B94 end:0x80073530
 	.data       start:0x8016C628 end:0x8016C938
+	.sbss       start:0x8029C0E0 end:0x8029C0E8
 	.sdata2     start:0x8029E020 end:0x8029E0E0
 
 game/FrogRosterTableJapanese.c:
@@ -648,6 +661,7 @@ game/ActorCode2A.c:
 
 game/SetCurrentActorContext.c:
 	.text       start:0x800747FC end:0x8007487C
+	.sbss       start:0x8029C0E8 end:0x8029C0F0
 
 game/ResetSpawnParamRecordCluster.c:
 	.text       start:0x8007487C end:0x800748C0
@@ -665,6 +679,7 @@ game/ScorecardStateUpdate.c:
 game/Scorecard.c:
 	.text       start:0x80074C78 end:0x800767B8
 	.data       start:0x8016CCD0 end:0x8016CCF0
+	.sbss       start:0x8029C0F0 end:0x8029C0F8
 	.sdata2     start:0x8029E140 end:0x8029E258
 
 game/SeedPreviewTransitionParams.c:
@@ -713,6 +728,7 @@ thp/THPDraw.c:
 thp/THPPlayer.c:
 	.text       start:0x8007ACD8 end:0x8007C4D4
 	.data       start:0x8016CD78 end:0x8016CE78
+	.sbss       start:0x8029C0F8 end:0x8029C100
 	.sdata2     start:0x8029E360 end:0x8029E378
 
 game/LandingBonusBalloon.c:
@@ -745,11 +761,13 @@ game/VsSetupState.c:
 game/VsSetupWizard.c:
 	.text       start:0x8007D718 end:0x80081D94
 	.data       start:0x8016CF90 end:0x8016D680
+	.sbss       start:0x8029C100 end:0x8029C108
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 
 game/JpTitleState.c:
 	.text       start:0x80081D94 end:0x80082ECC
 	.data       start:0x8016D680 end:0x8016D8C8
+	.sbss       start:0x8029C108 end:0x8029C110
 	.sdata2     start:0x8029E4E8 end:0x8029E508
 
 game/CornerShotState.c:
@@ -785,6 +803,7 @@ game/CompareLevelTransitionParamRecords.c:
 
 game/PickedActors.c:
 	.text       start:0x800851B8 end:0x800867B0
+	.sbss       start:0x8029C110 end:0x8029C138
 	.sdata2     start:0x8029E578 end:0x8029E5D8
 
 game/HitActorCode35.c:
@@ -843,6 +862,7 @@ game/BottleCapState_2.c:
 game/BottleCapGallery.c:
 	.text       start:0x8008AF9C end:0x8008C654
 	.data       start:0x8016DA20 end:0x8016E1E0
+	.sbss       start:0x8029C138 end:0x8029C140
 	.sdata2     start:0x8029E700 end:0x8029E7A0
 
 game/DrawShapePrimitiveWithVerticesBlended.c:
@@ -882,11 +902,13 @@ game/InitTargetLockState.c:
 game/StrokePlay.c:
 	.text       start:0x8008FE64 end:0x80094BFC
 	.data       start:0x8016E4A8 end:0x8016E728
+	.sbss       start:0x8029C140 end:0x8029C158
 	.sdata2     start:0x8029E898 end:0x8029E9D8
 
 game/AttractMode.c:
 	.text       start:0x80094BFC end:0x8009888C
 	.data       start:0x8016E728 end:0x8016E850
+	.sbss       start:0x8029C158 end:0x8029C168
 	.sdata2     start:0x8029E9D8 end:0x8029EA90
 
 game/AttractCourseTable.c:
@@ -927,6 +949,7 @@ game/SaveSlotSelect.c:
 	.text       start:0x80099F2C end:0x8009DB04
 	.rodata     start:0x8014C840 end:0x8014C898
 	.data       start:0x8016EFF0 end:0x8016F3C0
+	.sbss       start:0x8029C168 end:0x8029C170
 	.sdata2     start:0x8029EAF0 end:0x8029EB28
 
 game/ForwardActorResultFromGameStateSaveScreen.c:
@@ -943,6 +966,7 @@ game/Ending.c:
 	.text       start:0x8009F950 end:0x800A0280
 	.rodata     start:0x8014C8E8 end:0x8014C908
 	.data       start:0x80172D20 end:0x80173040
+	.sbss       start:0x8029C170 end:0x8029C178
 	.sdata2     start:0x8029EB68 end:0x8029EC08
 
 game/ChampionResultsBanner.c:
@@ -1125,11 +1149,7 @@ game/AllocActorMarkerQueue.c:
 game/main.c:
 	.text       start:0x800AE2D4 end:0x800AE6E0
 	.rodata     start:0x8014C9E8 end:0x8014CA00
-	.sbss       start:0x8029C048 end:0x8029C060
 	.sdata2     start:0x8029ED28 end:0x8029ED38
-
-game/OSInternalStateGap1a.c:
-	.sbss       start:0x8029C060 end:0x8029C1C0
 
 game/StartDvdDriveStatusThread.c:
 	.text       start:0x800AE6E0 end:0x800AE754
@@ -1355,6 +1375,7 @@ game/TextureCacheFade.c:
 
 game/ResourceSlotTable.c:
 	.text       start:0x800B9A98 end:0x800B9C20
+	.sbss       start:0x8029C178 end:0x8029C188
 
 game/NopCluster_800B9C20.c:
 	.text       start:0x800B9C20 end:0x800B9C2C
@@ -1362,6 +1383,7 @@ game/NopCluster_800B9C20.c:
 game/WidgetRecords.c:
 	.text       start:0x800B9C2C end:0x800BB8B4
 	.data       start:0x8024FFF0 end:0x802500B0
+	.sbss       start:0x8029C188 end:0x8029C190
 	.sdata2     start:0x8029EDA0 end:0x8029EDE0
 
 game/DrawPadTriggerPopupNone.c:
@@ -1370,6 +1392,7 @@ game/DrawPadTriggerPopupNone.c:
 game/PadTriggerPopup.c:
 	.text       start:0x800BB8B8 end:0x800BCB44
 	.data       start:0x802500B0 end:0x802500C0
+	.sbss       start:0x8029C190 end:0x8029C198
 	.sdata2     start:0x8029EDE0 end:0x8029EE00
 
 game/SceneViewCameras.c:
@@ -1406,6 +1429,7 @@ game/VsArena.c:
 	.text       start:0x800C07FC end:0x800C5A2C
 	.rodata     start:0x8014CA00 end:0x8014CA20
 	.data       start:0x802502B0 end:0x80250DA8
+	.sbss       start:0x8029C198 end:0x8029C1A0
 	.sdata2     start:0x8029EEB0 end:0x8029EF60
 
 game/OverlayFade.c:
@@ -1416,6 +1440,7 @@ game/HolePreviewStateCluster.c:
 	.text       start:0x800C5ABC end:0x800C6888
 	.rodata     start:0x8014CA20 end:0x8014CA40
 	.data       start:0x80250DA8 end:0x80250F88
+	.sbss       start:0x8029C1A0 end:0x8029C1A8
 	.sdata2     start:0x8029EF70 end:0x8029EFA0
 
 game/SoundTestStateCluster.c:
@@ -1423,6 +1448,7 @@ game/SoundTestStateCluster.c:
 	.rodata     start:0x8014CA40 end:0x8014CC08
 	.data       start:0x80250F88 end:0x802510C0
 	.sdata      start:0x8029BDD8 end:0x8029BDE0
+	.sbss       start:0x8029C1A8 end:0x8029C1B0
 	.sdata2     start:0x8029EFA0 end:0x8029F120
 
 game/sweep_data/sweep_data_8014CC08.c:
@@ -1441,10 +1467,8 @@ game/ForwardTwoValuesHandlerCluster_800CB970.c:
 	.text       start:0x800CB970 end:0x800CBA54
 
 game/AmbientSoundChannel.c:
-	.text       start:0x800CBA54 end:0x800CBB88
-
-game/LoadSongBank.c:
-	.text       start:0x800CBB88 end:0x800CBC24
+	.text       start:0x800CBA54 end:0x800CBC24
+	.sbss       start:0x8029C1B0 end:0x8029C1B8
 
 game/ForwardTwoValues35Target.c:
 	.text       start:0x800CBC24 end:0x800CBC44
@@ -1526,6 +1550,7 @@ game/TextWindow.c:
 	.text       start:0x800CE7A8 end:0x800CEBF4
 	.rodata     start:0x80158178 end:0x801638B0
 	.data       start:0x80252260 end:0x80257520
+	.sbss       start:0x8029C1B8 end:0x8029C1C0
 	.sdata2     start:0x8029F3F0 end:0x8029F758
 
 game/SetTextWindowBuffer.c:

@@ -195,6 +195,18 @@
 #include "game/InitLevelStateStrokePlay.h"
 #include "game/UpdateLevelStateStrokePlay.h"
 
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+u8 g_strokePlaySelected;
+u8 g_strokePlayAngleVariant;
+u8 g_strokePlayCameraStarted;
+f32 g_strokePlayPhaseTime;
+f32 g_strokePlayFrozenPower;
+u8 g_strokePlayRampUp;
+f32 g_strokePlayRamp;
+u8 g_strokePlayThrowKind;
+u8 g_scriptCounter;
+u8 g_useEventTick;
+
 /* stroke play's own copies of the aim constants */
 
 /* Not yet decompiled sibling function living in this same auto blob

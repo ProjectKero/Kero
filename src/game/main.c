@@ -24,12 +24,6 @@ void main(void)
 }
 
 /* Defined in reverse address order: MWCC lays out .sbss backwards. */
-BOOL g_bootSaveLoaded;
-volatile BOOL g_resetHandled;
-BOOL g_useAsyncDvdRead;
-BOOL g_resetButtonPressed;
-volatile BOOL g_resetInProgress;
-volatile BOOL g_frameUpdateSuspended;
 
 /* actual object is a 0x4328-byte DVD driver state block; only index[1] is
  * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a

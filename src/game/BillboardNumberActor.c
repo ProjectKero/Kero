@@ -52,6 +52,8 @@
 #include "game/InitActorExtraDataForCode1F.h"
 #include "game/MTRandom.h"
 
+f32 g_texMtxRotateTime;
+
 
 Vec g_billboardGlyphPositions[8] ATTRIBUTE_ALIGN(32) = {
     {-0.3753903f, 0.013258249f, 0.0f},

@@ -72,6 +72,10 @@
 #include "game/ExitPicwickState.h"
 #include "game/InitPicwickState.h"
 
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+u8 g_picwickFromShop;
+PicwickScreen *g_picwickState;
+
 /* Widget-highlight animation rate/position constants - same shared-constant
  * idiom as game/PicwickState.c/game/UpdateVsArenaSetupState.c (a small pool
  * of f32 statics reused across many widgets' rate/threshold fields). */

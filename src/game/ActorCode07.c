@@ -38,6 +38,10 @@
 #include "game/SetActorSubStateAnglesAt0x58.h"
 #include "game/SetActorSubStateDirAndAngleAt0x48.h"
 
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+Actor *g_actorCode07Sfx;
+ActorCode7Body *g_actorCode07ActiveBody;
+
 /**
  * @note Address: 0x80037164
  * @note Size: 0x20

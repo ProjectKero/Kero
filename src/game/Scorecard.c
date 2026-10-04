@@ -40,6 +40,8 @@
 #include "game/ExitScorecardState.h"
 #include "game/InitScorecardState.h"
 
+ScorecardContext *g_scorecardContext;
+
 
 
 

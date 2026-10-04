@@ -4,6 +4,8 @@
 #include "game/InitLogoState.h"
 #include "game/UpdateLogoState.h"
 
+u8 g_pendingPlayMode;
+
 /**
  * @note Address: 0x80022CBC
  * @note Size: 0xE4

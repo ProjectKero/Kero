@@ -953,7 +953,6 @@ config.libs = [
             Object(NonMatching, "game/OctreeCollision.c"),  # ClipPolygonAgainstPlane (GQR6 normal lerp) and register allocation
             Object(Matching, "game/ForwardTwoValuesHandlerCluster_800CB970.c"),
             Object(Matching, "game/AmbientSoundChannel.c"),
-            Object(Matching, "game/LoadSongBank.c"),
             Object(Matching, "game/AmbientSoundChannel_2.c"),
             Object(Matching, "game/LoadAndPlayAmbientTrackFromDvd.c"),
             Object(Matching, "game/StopAmbientTrack.c"),
@@ -971,7 +970,6 @@ config.libs = [
             Object(Matching, "game/SetUnlockFlag.c"),
             Object(Matching, "game/PersistentGameState.c"),
             Object(Matching, "game/DolphinRuntimeState.c"),
-            Object(Matching, "game/OSInternalStateGap1a.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
             Object(Matching, "game/OSInternalStateGap1c.c"),
             Object(Matching, "game/OSInternalStateGap6b.c"),
             Object(Matching, "game/ClassifyAabbCorners.c"),

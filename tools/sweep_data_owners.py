@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plans moving src/game/sweep_data/ objects into the code units that own them.
 
-    python tools/sweep_data_owners.py [--section .data] [--verbose]
+    python tools/sweep_data_owners.py [--section .data] [--verbose] [--catchall REGEX]
 
 Retail links each translation unit's .data (and .rodata, .bss, ...) in the
 same order as its .text, so the objects of a sweep_data range are the data
@@ -61,6 +61,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--section', default='.data')
     ap.add_argument('--verbose', action='store_true')
+    ap.add_argument('--catchall', default='/sweep_data/',
+                    help='regex for the catch-all units to plan (default: the sweep_data files)')
     args = ap.parse_args()
     sec = args.section
 
@@ -69,8 +71,9 @@ def main():
     for unit, s, a, b in splits:
         if s == '.text':
             text_start.setdefault(unit, a)
-    sweep = [(a, b, u) for u, s, a, b in splits if s == sec and '/sweep_data/' in u]
-    owned = [(a, b, u) for u, s, a, b in splits if s == sec and '/sweep_data/' not in u]
+    catchall = re.compile(args.catchall)
+    sweep = [(a, b, u) for u, s, a, b in splits if s == sec and catchall.search(u)]
+    owned = [(a, b, u) for u, s, a, b in splits if s == sec and not catchall.search(u)]
 
     objs = [o for o in load_objects() if o[3] == sec]
     by_name = {o[2]: o for o in objs}
@@ -90,7 +93,7 @@ def main():
         if unit.startswith('auto_'):
             continue
         names = referenced_names(path)
-        if '/sweep_data/' in unit:
+        if catchall.search(unit):
             continue
         for n in names:
             if n in by_name and sweep_file(by_name[n][0]):

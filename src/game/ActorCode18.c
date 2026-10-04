@@ -35,6 +35,8 @@
 #include "game/InitActorLink.h"
 #include "game/RenderSlotLink.h"
 
+f32 g_uvJitterScratch[2];
+
 
 
 

@@ -5,6 +5,11 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/ResetResourceSlotToUnloaded.h"
 
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+s32 g_resourceSlotCount;
+TextureCacheEntry *g_resourceSlotTable;
+void *g_resourceSlotBlob;
+
 /**
  * @note Address: 0x800B9A98
  * @note Size: 0x14

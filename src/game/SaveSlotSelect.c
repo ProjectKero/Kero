@@ -86,6 +86,8 @@
 #include "game/StereoMonoModeThunk.h"
 #include "game/MathConstants.h"
 
+SaveSlotSelectState *g_saveSlotSelectState;
+
 /* The save picker's fades: in from black (InitSaveSlotSelectState) and out
  * to black (WaitAndFadeSaveSlotSelectTransition). File-scope constants:
  * retail pools them ahead of the unit's strings, in this order. */

@@ -35,6 +35,10 @@
 #include "game/FinishHitReaction.h"
 #include "game/GetActorExtraDataShortField0x20.h"
 
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+s32 g_actorCode03KindOneCount;
+s32 g_actorCode03KindTwoCount;
+
 
 
 /* A sprite cell's texture rectangle. */

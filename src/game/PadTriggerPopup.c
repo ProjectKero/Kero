@@ -18,6 +18,8 @@
 #include "game/PlayUISound.h"
 #include "game/TextureCacheEntry.h"
 
+PadTriggerPopupManager *g_padTriggerPopupManager;
+
 extern FontAtlasContext *g_activeFontAtlas;
 
 /* The popup draw functions, indexed by a record's kind: DrawPadTriggerPopup and

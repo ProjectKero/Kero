@@ -62,6 +62,8 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/ExitHolePreviewState.h"
 
+HolePreviewState *g_holePreviewState;
+
 /* The fade-in pair InitHolePreviewState copies: opaque black to clear. */
 const Color4f kHolePreviewFadeColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
 const Color4f kHolePreviewFadeColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};

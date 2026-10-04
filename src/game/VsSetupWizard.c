@@ -65,6 +65,8 @@
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/MathConstants.h"
 
+VsSetupWizard *g_vsSetupState;
+
 
 /* Real ground-truth-disasm-confirmed sibling of this function, living right
  * after it in the same still-unclaimed auto blob (0x8007E94C, size 0xBF8) -

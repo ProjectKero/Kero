@@ -61,6 +61,8 @@
 #include "game/InitShopState.h"
 #include "game/UpdateShopState.h"
 
+ShopState *g_shopState;
+
 /* Where the shop camera looks for each of the three tabs. */
 Vec g_shopTabCameraTargets[3] = {
     { 0.303439975f, 0.710000038f, -0.0700000003f },

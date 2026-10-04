@@ -55,6 +55,8 @@
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 
+JpTitleState *g_jpTitleState;
+
 
 typedef s32 (*JpTitlePhaseFunc)(void *ctx, PadSlot *pad, f32 dt);
 
