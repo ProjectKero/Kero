@@ -651,8 +651,8 @@ s32 AwardRandomBonus(void) {
     s32 category;
     s32 winner;
     s32 bonus;
-    s32 value;
     u8 *digit;
+    s32 value;
 
     leader[4] = -1;
     leader[3] = -1;

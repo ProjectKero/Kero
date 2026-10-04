@@ -130,9 +130,9 @@ s32 TickActorCode38(Scene *scene, Actor *actor) {
     f32 cosine;
     f32 sine;
     f32 dt = scene->frameDt;
-    f32 bend = -5.0f * dt;
     f32 bendSteep = -1.5f * dt;
     f32 slow = 0.7f * dt;
+    f32 bend = -5.0f * dt;
     BurstPiece *piece = extra->pieces;
     s32 i;
 

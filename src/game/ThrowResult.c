@@ -1448,8 +1448,8 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     s32 x3;
     s32 left;
     s32 right;
-    s32 top;
     s32 bottom;
+    s32 top;
     s32 lower;
     f32 edge;
 
@@ -1497,8 +1497,8 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
     s32 x3;
     s32 left;
     s32 right;
-    s32 top;
     s32 bottom;
+    s32 top;
     s32 lower;
     f32 edge;
 

@@ -71,8 +71,8 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
     f32 gravityStep;
     MeshBurstGroup *group;
     MeshBurstParticle *particle;
-    u16 groups;
     u16 n;
+    u16 groups;
     f32 vx;
     f32 vy;
     f32 vz;

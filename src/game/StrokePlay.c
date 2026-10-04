@@ -2695,9 +2695,9 @@ void InitLevelStateStrokePlay(void) {
     LevelData *level;
     CourseTemplateEntry *tmpl;
     u8 *ctx;
-    s32 i;
     s32 channel;
     Scene *scene;
+    s32 i;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 

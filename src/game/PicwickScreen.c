@@ -2045,11 +2045,11 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
  */
 void DrawPicwickItemsTab(PicwickScreen *state_) {
     u8 *state = (u8 *) state_;
-    SaveSlotData *saveSlot = g_currentSaveSlot;
     u32 color;
-    s32 i;
     u8 *rec;
     PicwickPoint *pos;
+    s32 i;
+    SaveSlotData *saveSlot = g_currentSaveSlot;
 
     {
         Actor *slot = g_actorTable[5];

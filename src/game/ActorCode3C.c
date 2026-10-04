@@ -48,6 +48,7 @@
 /**
  * @note Address: 0x8008F4C8
  * @note Size: 0x460
+ * @note Match: 95.30% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
@@ -63,10 +64,10 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
     f32 in[4][3];
     f32 out[4][3];
-    Actor *owner = **(Actor ***) node;
     s32 fogWasOn;
-    s32 i;
     TaskParticle *p;
+    Actor *owner = **(Actor ***) node;
+    s32 i;
 
     if (((ParticleTask *) item)->liveCount > 0) {
         RenderSlotExtraData *ownerExtra;

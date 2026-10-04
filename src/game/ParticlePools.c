@@ -150,9 +150,9 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
     f32 sinA;
     f32 cosA;
     f32 angle;
-    f32 hueStep;
     f32 angleStep;
     f32 radius;
+    f32 hueStep;
     s32 i;
 
     pool = AllocTask(p->count, NULL, StepWavePool, 0, 0x18);
@@ -978,9 +978,9 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
     f32 sinA;
     f32 cosA;
     f32 angle;
-    f32 hueStep;
     f32 angleStep;
     f32 radius;
+    f32 hueStep;
     s32 i;
 
     pool = AllocTask(p->count, NULL, StepNoisePool, 0, 0x18);

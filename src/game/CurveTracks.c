@@ -273,8 +273,8 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
     AlignedQuaternion nextLog;
     AlignedQuaternion prevLog;
     f32 prevScale;
-    f32 nextScale;
     f32 oneMinusContinuity;
+    f32 nextScale;
 
     if (prev != NULL) {
         if (key->angle > 6.2831755f) {

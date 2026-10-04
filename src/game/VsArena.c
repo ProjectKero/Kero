@@ -1526,8 +1526,8 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     ShapeRecord *icon;
     s32 *rowY;
     s32 row;
-    s32 col;
     s32 y;
+    s32 col;
 
     icon = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
