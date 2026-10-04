@@ -61,7 +61,7 @@ TexturedRect g_scoreboardRowRects[5] = {
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 85.95% (fuzzy)
+ * @note Match: 86.00% (fuzzy)
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
  * `arg0->style` (0-11) to pick which per-style
@@ -82,10 +82,19 @@ TexturedRect g_scoreboardRowRects[5] = {
  */
 s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     AlignedMtx44 mtx;
-    s32 var_r24_2, var_r24_3, var_r3;
-    PadTriggerPopupItem *var_r25_2, *var_r26, *var_r27;
-    s32 var_r24, var_r25, var_r26_2, var_r27_2, var_r28, var_r30;
+    s32 var_r24_2;
+    s32 var_r24_3;
+    s32 var_r3;
+    PadTriggerPopupItem *var_r25_2;
+    PadTriggerPopupItem *var_r26;
+    PadTriggerPopupItem *var_r27;
+    s32 var_r24;
+    s32 var_r25;
+    s32 var_r26_2;
+    s32 var_r27_2;
+    s32 var_r28;
     u8 temp_r0_2;
+    s32 var_r30;
 
     Mtx44Identity(mtx.m);
     mtx.m[3][0] = (f32) arg0->pos.x;
