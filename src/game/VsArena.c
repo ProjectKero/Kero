@@ -1782,7 +1782,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 78.87% (fuzzy)
+ * @note Match: 84.47% (fuzzy)
  *
  * Draws the GET READY item-shop screen for one player of
  * UpdateVsArenaSetupState's own VsArenaSetupState wizard (states 6-9,
@@ -1861,7 +1861,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  */
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     f32 tabValue = state->tabGlow[4 + playerIndex].level;
-    u32 panelColor = (u8) (s32) (255.0f * tabValue) | 0xFFFFFF00;
+    s32 panelColor = (u8) (s32) (255.0f * tabValue) | 0xFFFFFF00;
     u32 leftColor, rightColor;
     void *renderSlot;
     ShapeRecord *icon;
@@ -2042,9 +2042,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     }
 
     if (state->menuInputLocked != 0) {
-        s32 barColor = (s32) panelColor;
-
-        DrawVsArenaPromptBar(state, 1, &barColor, state->tabGlow[4 + playerIndex].alpha);
+        DrawVsArenaPromptBar(state, 1, &panelColor, state->tabGlow[4 + playerIndex].alpha);
     }
 }
 
