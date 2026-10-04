@@ -63,25 +63,33 @@ def split_declarators(line):
 
 def decl_orders(body, limit):
     lines = body.split('\n')
+    lead = 0
+    while lead < len(lines) and lines[lead] == '':
+        lead += 1
+    lines = lines[lead:]
     n = lines.index('') if '' in lines else 0
     decls, rest = lines[:n], lines[n:]
     decls = [d for line in decls for d in split_declarators(line)]
+
+    def code(d):
+        # a declaration line without its trailing /* comment */
+        return re.sub(r'\s*/\*.*\*/\s*$', '', d)
     decl_re = r'\s+(?:const\s+)?\w+[\s\*]+\w+\s*(?:\[[^\]]*\])*(?:\s*=[^;]*)?(?:\s*,\s*\**\s*\w+\s*(?:\[[^\]]*\])*(?:\s*=[^;,]*)?)*;$'
-    if len(decls) < 2 or any(not re.match(decl_re, d) for d in decls):
+    if len(decls) < 2 or any(not re.match(decl_re, code(d)) for d in decls):
         sys.exit('no single-line declaration block at the top of %s' % func)
 
     def declared(d):
         # every name a declaration line introduces (`u16 a, *b = x, c;`)
-        rest = re.sub(r'^\s+(?:const\s+)?\w+', '', d.rstrip(';'))
+        rest = re.sub(r'^\s+(?:const\s+)?\w+', '', code(d).rstrip(';'))
         return [re.search(r'(\w+)\s*(?:\[[^\]]*\])*\s*$', part.split('=', 1)[0]).group(1) for part in rest.split(',')]
     names = [declared(d) for d in decls]
-    needs = [{j for j, ns in enumerate(names) if j != i and '=' in d
-              and any(re.search(r'\b%s\b' % n, d.split('=', 1)[1]) for n in ns)} for i, d in enumerate(decls)]
+    needs = [{j for j, ns in enumerate(names) if j != i and '=' in code(d)
+              and any(re.search(r'\b%s\b' % n, code(d).split('=', 1)[1]) for n in ns)} for i, d in enumerate(decls)]
     out = []
     for p in itertools.permutations(range(len(decls))):
         pos = {k: i for i, k in enumerate(p)}
         if list(p) != list(range(len(decls))) and all(pos[j] < pos[i] for i in p for j in needs[i]):
-            out.append('\n'.join([decls[k] for k in p] + rest))
+            out.append('\n' * lead + '\n'.join([decls[k] for k in p] + rest))
             if len(out) >= limit:
                 break
     return out
