@@ -2032,7 +2032,7 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
 /**
  * @note Address: 0x8005E240
  * @note Size: 0x4FC
- * @note Match: 95.65% (fuzzy)
+ * @note Match: 96.97% (fuzzy)
  *
  * Draws the Picwick screen's ITEMS tab, faded by its accumulator at
  * state + 0x24: the tab's two header quads, then one icon per stocked item
@@ -2119,16 +2119,16 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
         u8 item = *((u8 *) saveSlot + 0x19 + state_->stockCursor);
 
         if (item != 0) {
-            DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, g_activeStockedItemTable[item - 1].name, *(u32 *) &state_->tabPanels[1].alpha | 0xFA420000 | 0x9500);
-            DrawMultilineText(0x41, 0x189, 0x12, 0x15, 0, g_activeStockedItemTable[*((u8 *) saveSlot + 0x19 + state_->stockCursor) - 1].desc, *(u32 *) &state_->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
+            DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, g_activeStockedItemTable[item - 1].name, state_->tabPanels[1].alpha | 0xFA420000 | 0x9500);
+            DrawMultilineText(0x41, 0x189, 0x12, 0x15, 0, g_activeStockedItemTable[*((u8 *) saveSlot + 0x19 + state_->stockCursor) - 1].desc, state_->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
         }
     }
     if (state_->mode == 3) {
         u8 held = state_->itemCursor;
 
         if (saveSlot->itemCounts[held] != 0) {
-            DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, g_activeStockedItemTable[held].name, *(u32 *) &state_->tabPanels[1].alpha | 0xFA420000 | 0x9500);
-            DrawMultilineText(0x41, 0x189, 0x12, 0x17, 0, g_activeStockedItemTable[state_->itemCursor].desc, *(u32 *) &state_->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
+            DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, g_activeStockedItemTable[held].name, state_->tabPanels[1].alpha | 0xFA420000 | 0x9500);
+            DrawMultilineText(0x41, 0x189, 0x12, 0x17, 0, g_activeStockedItemTable[state_->itemCursor].desc, state_->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
         }
     }
 }
@@ -2336,7 +2336,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
 /**
  * @note Address: 0x8005EA24
  * @note Size: 0x46C
- * @note Match: 84.23% (fuzzy)
+ * @note Match: 83.88% (fuzzy)
  *
  * Draws the Picwick screen's OPTIONS tab, faded by its accumulator at
  * state + 0x2C: the tab's header quads (the tab strip sheet), three framed
@@ -2427,7 +2427,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
 
     if (state->mode == 6 && state->optionRow < 4) {
         SetFontAtlas(0);
-        DrawMultilineText(0x41, 0x174, 0x12, 0x14, 1, ((const char **) g_activeVsSetupStringTable)[1 + state->optionRow], *(u32 *) &state->tabPanels[2].alpha | 0x7D0000 | 0xFC00);
+        DrawMultilineText(0x41, 0x174, 0x12, 0x14, 1, ((const char **) g_activeVsSetupStringTable)[1 + state->optionRow], state->tabPanels[2].alpha | 0x7D0000 | 0xFC00);
     }
 }
 

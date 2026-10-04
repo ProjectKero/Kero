@@ -632,7 +632,7 @@ void ExitScorecardState(void) {
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 95.97% (fuzzy)
+ * @note Match: 96.08% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `game/ScorecardState.c`'s
@@ -951,8 +951,7 @@ void InitScorecardState(void) {
     {
         SceneView *view = ((Scene *) scene)->activeView;
 
-        /* one word store clears status, unk2F1 and field0x2F2 */
-        *(s32 *) &view->status = 0;
+        view->status = 0;
         SetVec3(&view->camera.eye, zeroFloat, 0.5f, -1.4f);
         view->camera.right.x = 1.0f;
         view->camera.right.y = zeroFloat;
