@@ -247,8 +247,8 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     Vec eye;
     u32 tint;
     u16 *stream;
-    u8 *vertices;
     s32 quadCount;
+    u8 *vertices;
     s32 stride;
     s32 i;
     s32 triangleCount;
