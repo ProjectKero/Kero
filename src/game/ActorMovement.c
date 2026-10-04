@@ -7688,7 +7688,7 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
 /**
  * @note Address: 0x80022108
  * @note Size: 0x164
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Resets the walker state at `actor->extraData` for a new launch: clears
  * +0x44, sets +0x45 to the byte at +0x25 of the record at +0x118 plus a
@@ -7721,7 +7721,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
         CollectSweepHits(sweep);
     }
     sweep->pathCursor = 0;
-    FireActorMovementEvent(actor, ((-flag | flag) >> 31) + 10);
+    FireActorMovementEvent(actor, flag != 0 ? 9 : 10);
     CancelPendingLevelEventId(9);
     g_levelData->flags &= ~1;
 }

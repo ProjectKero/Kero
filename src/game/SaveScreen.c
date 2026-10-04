@@ -2385,7 +2385,7 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
             state->messageKind = 3;
             return 9;
         }
-        return ((s32) (-(s32) g_saveDataBuffer.isNewFile | g_saveDataBuffer.isNewFile) >> 0x1F) + 9;
+        return g_saveDataBuffer.isNewFile != 0 ? 8 : 9;
 
     case -4:
         return 8;

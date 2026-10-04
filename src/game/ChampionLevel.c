@@ -2919,7 +2919,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 93.68% (fuzzy)
+ * @note Match: 93.78% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 3 - Champion mode's real "SWING" phase,
  a LevelPhaseHandler like every slot of that table. `pad` is never read,
@@ -3106,7 +3106,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     {
         s32 flags = (s32) level->flags;
-        if ((flags & 0x80000000) && (level->shot.mode == 0)) {
+        if ((flags & 0x80000000) && ((s32) level->shot.mode == 0)) {
             level->flags = (s32) (flags & 0x7FFFFFFF);
         }
     }
@@ -3449,7 +3449,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 96.49% (fuzzy)
+ * @note Match: 96.59% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -3603,9 +3603,9 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (pad == NULL) {
-        s32 flags;
+        u32 flags;
         level->phaseTime = (f32) (level->phaseTime + dt);
-        flags = (s32) level->flags;
+        flags = level->flags;
         if (!(flags & 0x1000) && (level->phaseTime > 3.0f)) {
             return 2;
         }
@@ -4357,7 +4357,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 93.37% (fuzzy)
+ * @note Match: 93.99% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in
@@ -4628,7 +4628,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             activeRecord = level->pads[activeSlot];
             GetLanguage();
 
-            if (level->messageKind == 0 && (activeRecord->trg & 0x1000)) {
+            if ((s32) level->messageKind == 0 && (activeRecord->trg & 0x1000)) {
                 level->messageShown = 0;
                 OnLevelMessageClosed(0);
                 SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor,
@@ -4644,7 +4644,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
-    if (level->subState >= 1 && level->subState < 5) {
+    if ((s32) level->subState < 5 && (s32) level->subState >= 1) {
         g_scene->focusNode = level->playerStates[level->activePlayer].frog;
     } else {
         g_scene->focusNode = NULL;
@@ -4766,10 +4766,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         if (level->messageShown != 0) {
             DrawFormattedLevelMessage(level->messageParam, level->messageArg);
 
-            {
-                u8 v = level->messageKind;
-                DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, level->messageArg);
-            }
+            DrawIndexedLevelBox(level->messageKind >= 3, level->messageArg);
 
             if (level->subState != 9 && level->subState != 8) {
                 DrawActivePadTriggerPopupRecords();

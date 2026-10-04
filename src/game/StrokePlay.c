@@ -2131,7 +2131,7 @@ done:
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 83.37% (fuzzy)
+ * @note Match: 83.75% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -2438,10 +2438,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     if (level->messageShown != 0) {
         DrawFormattedLevelMessage(level->messageParam, level->messageArg);
-        {
-            u8 v = level->messageKind;
-            DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, level->messageArg);
-        }
+        DrawIndexedLevelBox(level->messageKind >= 3, level->messageArg);
     }
 
     RestoreRenderState();

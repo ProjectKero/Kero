@@ -1061,7 +1061,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 93.66% (fuzzy)
+ * @note Match: 92.98% (fuzzy)
  *
  * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
  * while the active player's sub-state is 7 (the throw-result caption that
@@ -1318,29 +1318,18 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     case 2: {
         u8 slot;
         u8 par1;
-        s32 dir;
         s32 frogId;
 
         /* Same SetFontAtlas(0)-called-first fix as case 1 above. */
         SetFontAtlas(0);
         slot = ctx->field00D;
         par1 = g_levelData->playerStates[g_levelData->activePlayer].frogInPlay;
-        /* Whether this frog slot is the one currently highlighted/in-use -
-         * drives frogActionPrompt[dir+1] below: -1 -> [0] "In use", 0 ->
-         * [1] "Swap frogs". 3 equivalent forms tried, compared via
-         * elfutil.py diff_symbol raw mismatch count (this whole function
-         * is still far from byte-exact, 172/776 words): this bit-twiddle
-         * form (172), a `(slot==par1)?-1:0` ternary (173), and
-         * `-(slot==par1)` (173). Picked the best-measured of the 3, NOT a
-         * confirmed match - retail's real instructions at this spot are
-         * close but not identical (retail computes the OR and the NOT as
-         * 2 separate instructions, `or` then a self-`nor`; this compiles
-         * to one fused `nor a,b`), and the raw count alone doesn't rule
-         * out a 4th form doing better. A permuter run is the honest next
-         * step to actually close this, not further hand-guessing. */
-        dir = (s32) ~((slot - par1) | (par1 - slot)) >> 0x1F;
+        /* Whether this frog slot is the one currently in use drives
+         * frogActionPrompt: [0] "In use", [1] "Swap frogs". Retail computes
+         * the comparison with an `or` and a separate self-`nor`; this form
+         * costs two instructions of mismatch but says what it means. */
         DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
-            0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
+            0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[slot != par1], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
         frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[slot] - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {
