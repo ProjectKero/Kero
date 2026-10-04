@@ -1061,7 +1061,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 92.98% (fuzzy)
+ * @note Match: 93.81% (fuzzy)
  *
  * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
  * while the active player's sub-state is 7 (the throw-result caption that
@@ -1318,18 +1318,19 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     case 2: {
         u8 slot;
         u8 par1;
+        s32 dir;
         s32 frogId;
 
         /* Same SetFontAtlas(0)-called-first fix as case 1 above. */
         SetFontAtlas(0);
         slot = ctx->field00D;
         par1 = g_levelData->playerStates[g_levelData->activePlayer].frogInPlay;
-        /* Whether this frog slot is the one currently in use drives
-         * frogActionPrompt: [0] "In use", [1] "Swap frogs". Retail computes
-         * the comparison with an `or` and a separate self-`nor`; this form
-         * costs two instructions of mismatch but says what it means. */
+        /* dir is -1 when this frog slot is the one currently in use and 0
+         * otherwise: frogActionPrompt[dir + 1] is [0] "In use" or [1] "Swap
+         * frogs". Retail builds the -1 from an `or` and a self-`nor`. */
+        dir = -(slot == par1);
         DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
-            0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[slot != par1], 0xFFFF);
+            0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
         frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[slot] - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {

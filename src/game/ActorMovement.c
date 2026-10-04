@@ -1306,7 +1306,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
         }
 
         {
-            u16 sel2 = obj->markerSfx & 0xFF00;
+            s32 sel2 = obj->markerSfx & 0xFF00;
             s32 idx;
 
             switch (sel2) {
@@ -3845,7 +3845,7 @@ static inline void ApplyMovementTextureFrame(u8 *obj, u8 *owner) {
 /**
  * @note Address: 0x80018EF0
  * @note Size: 0x2E4
- * @note Match: 95.32% (fuzzy)
+ * @note Match: 95.64% (fuzzy)
  *
  * The ball's state while it rolls along a surface that carries a texture
  * animation. On entry (flag 0x800) it settles onto the node it touches,
@@ -3867,9 +3867,9 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
         arg1->flags = flags & ~0x800;
 
         {
-            void *hit = arg1->contact;
+            Actor *hit = arg1->contact;
 
-            if (hit != NULL && *(u8 *) ((u8 *) hit + 0x16) == 0xC) {
+            if (hit != NULL && (s32) hit->type == 0xC) {
                 DispatchActorHit(hit, arg0, &arg0->pos);
             }
         }
@@ -5266,7 +5266,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 92.67% (fuzzy)
+ * @note Match: 93.08% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -5447,7 +5447,7 @@ ledge_search:
             NormalizeVec3(&arg0->rot[2]);
 
             if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
-                u16 sel = arg1->markerSfx & 0xFF00;
+                s32 sel = arg1->markerSfx & 0xFF00;
                 f32 var_f27;
 
                 if (sel == 0x200 || sel == 0x800 || sel == 0xA00) {
@@ -5490,7 +5490,7 @@ ledge_search:
 
 state_switch:
     {
-        u16 sel = arg1->markerSfx & 0xFF00;
+        s32 sel = arg1->markerSfx & 0xFF00;
         switch (sel) {
         case 0x400:
             FireActorMovementEvent(arg0, 0x1C);
@@ -5513,7 +5513,7 @@ state_switch:
                 AbandonGroundMovement(arg0, arg1);
             }
             if (IsSparkleGlowActive() != 0) {
-                u16 sel2 = arg1->markerSfx & 0xFF00;
+                s32 sel2 = arg1->markerSfx & 0xFF00;
                 if ((sel2 != 0x200 && sel2 != 0x800) || dirSq < 0.1f) {
                     StopSparkleGlow();
                 }
@@ -5539,8 +5539,8 @@ collision_tail:
             AddVec(&sp1CVec, &arg1->unkEC, &arg1->probeOffset);
 
             if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sp8Vec, &sp1CVec, &sp8Vec, arg1->modelScale) != 0) {
-                void *hit = *(void **) &sp8Vec;
-                u8 kind = *(u8 *) ((u8 *) hit + 0x16);
+                Actor *hit = *(Actor **) &sp8Vec;
+                u8 kind = hit->type;
 
                 switch (kind) {
                 case 12: {
@@ -5712,8 +5712,8 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                     AddVec(&sp18Vec, &arg1->unkEC, &arg1->probeOffset);
 
                     if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sp8Vec, &sp18Vec, &sp8Vec, arg1->modelScale) != 0) {
-                        void *hit = *(void **) &sp8Vec;
-                        u8 kind = *(u8 *) ((u8 *) hit + 0x16);
+                        Actor *hit = *(Actor **) &sp8Vec;
+                        u8 kind = hit->type;
 
                         switch (kind) {
                         case 12: {
@@ -5863,7 +5863,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
 
         {
             s32 hitEvent = TryCorridorJump(arg0, arg1, arg1->markerSfx);
-            u16 sel = arg1->markerSfx & 0xFF00;
+            s32 sel = arg1->markerSfx & 0xFF00;
             s32 code;
 
             switch (sel) {
@@ -6144,8 +6144,8 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 AddVec(&spCVec, &arg1->unkEC, &arg1->probeOffset);
 
                 if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &spCVec, &spCVec, &sp40Vec, arg1->modelScale) != 0) {
-                    void *hit = *(void **) &spCVec;
-                    u8 kind = *(u8 *) ((u8 *) hit + 0x16);
+                    Actor *hit = *(Actor **) &spCVec;
+                    u8 kind = hit->type;
 
                     switch (kind) {
                     case 12: {
@@ -6375,7 +6375,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 92.53% (fuzzy)
+ * @note Match: 92.62% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -6432,7 +6432,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
  * them.
  */
 void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    void *cachedHit = arg1->supportNode;
+    Actor *cachedHit = arg1->supportNode;
 
     arg1->groundNode = 0;
     arg1->contact = 0;
@@ -6490,8 +6490,8 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 AddVec(&sp48Vec, &arg1->unkEC, &arg1->probeOffset);
 
                 if (FindNodeHitBySweep(arg0, (Actor **) &sp8Vec, &sp48Vec, &sp8Vec, arg1->modelScale) != 0) {
-                    void *hit = *(void **) &sp8Vec;
-                    u8 kind = *(u8 *) ((u8 *) hit + 0x16);
+                    Actor *hit = *(Actor **) &sp8Vec;
+                    u8 kind = hit->type;
 
                     switch (kind) {
                     case 12: {
@@ -6719,8 +6719,8 @@ finish_hit_reaction:
 
     if (arg1->pose != 0x1F && !(arg1->flags & 0x10)
         && cachedHit != NULL
-        && *(u8 *) ((u8 *) cachedHit + 0x16) == 0xC
-        && *(u8 *) ((u8 *) cachedHit + 0x17) == 3) {
+        && (s32) cachedHit->type == 0xC
+        && cachedHit->subtype == 3) {
         DrawActorCode03Sprite(cachedHit);
     }
 }
@@ -7158,7 +7158,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
         vecB[2] = sweepStart.z;
 
         if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            u8 kind = *(u8 *) ((u8 *) hit + 0x16);
+            u8 kind = hit->type;
 
             switch (kind) {
             case 12: {
@@ -7886,9 +7886,9 @@ void FireActorMovementEvent(Actor *actor, s32 b) {
         break;
     case 8:
     case 0x1E: {
-        void *node = *(void **) (sub + 4);
-        if (node != NULL && *(u8 *) ((u8 *) node + 0x16) == 0xC &&
-            *(u8 *) ((u8 *) node + 0x17) == 3) {
+        Actor *node = *(Actor **) (sub + 4);
+        if (node != NULL && node->type == 0xC &&
+            node->subtype == 3) {
             DrawActorCode03Sprite(node);
         }
         break;
