@@ -839,8 +839,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 PlayUISound(0x188);
                 state->mode = 0;
                 if (g_picwickFromShop != 0) {
-                    g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_SHOP;
                 } else {
                     g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
