@@ -2014,7 +2014,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 91.82% (fuzzy)
+ * @note Match: 92.03% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
@@ -2182,7 +2182,7 @@ void InitResultsState(void) {
     SetSyncDvdRead();
 
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-        u8 costume = g_resultsCostumes[g_levelTransitionParams.players[i].id];
+        s32 costume = g_resultsCostumes[g_levelTransitionParams.players[i].id];
 
         if (FindAmbientTrackChannel(g_sfxBanks[costume].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, costume);

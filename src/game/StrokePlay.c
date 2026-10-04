@@ -687,7 +687,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
- * @note Match: 97.88% (fuzzy)
+ * @note Match: 98.31% (fuzzy)
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
@@ -715,7 +715,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
     BOOL changed = FALSE;
     LevelData *level = (LevelData *) ctx;
     u32 held = pad->held;
-    u32 buttons = held & 0xFF0FFFFF;
+    s32 buttons = held & 0xFF0FFFFF;
     Vec stick;
     f32 tilt;
 
@@ -2131,7 +2131,7 @@ done:
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 83.75% (fuzzy)
+ * @note Match: 83.73% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -2330,7 +2330,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
-    if (level->subState >= 1 && level->subState < 5) {
+    if ((s32) level->subState < 5 && (s32) level->subState >= 1) {
         PlayerState *player = &level->playerStates[level->activePlayer];
         g_scene->focusNode = player->frog;
     } else {
@@ -2541,7 +2541,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 93.60% (fuzzy)
+ * @note Match: 96.28% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of game/LevelStateAttractMode.c's own InitLevelStateAttractMode
@@ -2789,7 +2789,7 @@ void InitLevelStateStrokePlay(void) {
 
     /* Load each player's character voice bank unless it is already loaded. */
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-        u8 pick = g_strokePlayCharacterPicks[((u8 *) &g_levelTransitionParams)[4 + i]];
+        s32 pick = g_strokePlayCharacterPicks[g_levelTransitionParams.players[i].id];
         if (FindAmbientTrackChannel(g_sfxBanks[pick].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
         }

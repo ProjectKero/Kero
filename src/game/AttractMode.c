@@ -1777,7 +1777,7 @@ typedef enum AttractSubstate {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 89.52% (fuzzy)
+ * @note Match: 89.50% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
@@ -2001,7 +2001,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
-    if (level->subState >= 1 && level->subState < 5) {
+    if ((s32) level->subState < 5 && (s32) level->subState >= 1) {
         PlayerState *player = &level->playerStates[level->activePlayer];
         g_scene->focusNode = player->frog;
     } else {
@@ -2230,7 +2230,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 91.82% (fuzzy)
+ * @note Match: 94.23% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME
@@ -2410,7 +2410,7 @@ void InitLevelStateAttractMode(void) {
 
     /* Load each player's character voice bank unless it is already loaded. */
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-        u8 pick = g_attractCharacterPicks[((u8 *) &g_levelTransitionParams)[4 + i]];
+        s32 pick = g_attractCharacterPicks[g_levelTransitionParams.players[i].id];
         if (FindAmbientTrackChannel(g_sfxBanks[pick].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
         }
