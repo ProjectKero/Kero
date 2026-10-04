@@ -587,11 +587,11 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
     f32 angle;
     f32 sine;
     f32 cosine;
-    s16 step;
-    s16 u;
-    s32 pass;
     u32 cull;
     s32 segment;
+    s32 pass;
+    s16 u;
+    s16 step;
 
     rgba[3] = (s32) (255.0f * (1.0f - fade));
     for (pass = 0; pass < 2; pass++) {
