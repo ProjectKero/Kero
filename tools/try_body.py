@@ -151,6 +151,41 @@ def hoist_inits(body):
     return out
 
 
+def swap_stmts(body, limit):
+    """Variants that swap two adjacent single-line assignment statements
+    `lhs = rhs;` (same indentation, no calls, no shared names between one's
+    left side and the other's text)."""
+    lines = body.split('\n')
+    pat = re.compile(r'^(\s+)([A-Za-z_][\w\.\->\[\]\*\(\) ]*?) (=|\+=|-=|\*=|\|=|&=) ([^;(]*);\s*$')
+
+    def names(t):
+        return set(re.findall(r'[A-Za-z_]\w*', t))
+    out = []
+    for i in range(len(lines) - 1):
+        a, b = pat.match(lines[i]), pat.match(lines[i + 1])
+        if not a or not b or a.group(1) != b.group(1):
+            continue
+        if a.group(2) == b.group(2):
+            continue
+        la, lb = names(a.group(2)), names(b.group(2))
+        ta, tb = names(a.group(2) + ' ' + a.group(4)), names(b.group(2) + ' ' + b.group(4))
+        # a plain scalar left side is a dependence if the other line mentions it
+        if a.group(2).isidentifier() and a.group(2) in tb:
+            continue
+        if b.group(2).isidentifier() and b.group(2) in ta:
+            continue
+        if not a.group(2).isidentifier() and (names(a.group(2)) & names(b.group(4))):
+            continue
+        if not b.group(2).isidentifier() and (names(b.group(2)) & names(a.group(4))):
+            continue
+        new = list(lines)
+        new[i], new[i + 1] = lines[i + 1], lines[i]
+        out.append('\n'.join(new))
+        if len(out) >= limit:
+            break
+    return out
+
+
 def decl_orders(body, limit):
     lines = body.split('\n')
     # leading blank lines and comments stay where they are
@@ -203,6 +238,12 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--swap-stmts':
+    limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 60
+    variants = swap_stmts(orig, limit)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)

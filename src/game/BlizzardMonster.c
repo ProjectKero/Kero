@@ -146,7 +146,7 @@ void SetParticleRotateHook(Actor *node, s32 index) {
 /**
  * @note Address: 0x800583DC
  * @note Size: 0x64
- * @note Match: 94.12% (fuzzy)
+ * @note Match: 94.72% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Registered
  * as a callback-pointer via game/SetParticleRotateHook.c (that file's own +0x14
@@ -196,8 +196,8 @@ s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 d
 
     {
         f32 vz = particle->velocity.z;
-        f32 vx = particle->velocity.x;
         f32 newVx = vz * s;
+        f32 vx = particle->velocity.x;
         f32 newVz = vx * s;
 
         newVx = vx * c + newVx;

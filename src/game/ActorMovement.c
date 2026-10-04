@@ -716,7 +716,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
 /**
  * @note Address: 0x80011944
  * @note Size: 0x264
- * @note Match: 96.09% (fuzzy)
+ * @note Match: 96.12% (fuzzy)
  *
  * Ground lookup for `actor` that also reports a hit on the octree's own
  * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
@@ -749,8 +749,8 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
     s32 bits;
 
     probe.pos = ((Actor *) actor)->pos;
-    hit = NULL;
     code = 0;
+    hit = NULL;
     root = g_scene->field0x1C;
     leaves = CollectLeavesInBox(root, (Vec *) ((u8 *) obj + 0xEC), &probe.pos);
     if (leaves != NULL) {

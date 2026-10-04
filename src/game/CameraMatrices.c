@@ -273,6 +273,7 @@ void *RotXToMtx44(Mtx44 dst, f32 angle) {
 /**
  * @note Address: 0x801421E8
  * @note Size: 0x148
+ * @note Match: 98.90% (fuzzy)
  *
  * Builds the rotation matrix that turns by `zAngle` about Z, then
  * `xAngle` about X, then `yAngle` about Y (row vectors: RotZ * RotX *
@@ -292,8 +293,8 @@ void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 
     s2s3 = s2 * s3;
     c2s3 = c2 * s3;
-    c2c3 = c2 * c3;
     s2c3 = s2 * c3;
+    c2c3 = c2 * c3;
     negC2s3 = -c2s3;
     zero = 0.0f;
     negS2c3 = -s2c3;
@@ -318,6 +319,7 @@ void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 /**
  * @note Address: 0x80142330
  * @note Size: 0x144
+ * @note Match: 98.89% (fuzzy)
  *
  * Builds the rotation matrix that turns by `yAngle` about Y, then
  * `xAngle` about X, then `zAngle` about Z (row vectors: RotY * RotX *
@@ -336,8 +338,8 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 
     s2s3 = s2 * s3;
     c2s3 = c2 * s3;
-    c2c3 = c2 * c3;
     s2c3 = s2 * c3;
+    c2c3 = c2 * c3;
     zero = 0.0f;
     one = 1.0f;
 

@@ -1439,6 +1439,7 @@ void TickActorCode06TryPull(Scene *scene, Actor *actor, ActorCode6Body *body) {
 /**
  * @note Address: 0x800367B4
  * @note Size: 0x270
+ * @note Match: 96.85% (fuzzy)
  *
  * State handler of TickActorCode06 for its state 3: with no player the actor
  * goes back to state 0 and the callbacks of its child are dropped; otherwise
@@ -1495,8 +1496,8 @@ void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Bo
             body->pull = 0.0f;
         }
         {
-            f32 ax = body->unk24;
             f32 az = body->unk28;
+            f32 ax = body->unk24;
             f32 hx = actor->rot[2].x;
             f32 hz = actor->rot[2].z;
 
@@ -1524,6 +1525,7 @@ void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Bo
 /**
  * @note Address: 0x80036A24
  * @note Size: 0x274
+ * @note Match: 98.31% (fuzzy)
  *
  * State handler of TickActorCode06 for its state 0: the same reach test as
  * TickActorCode06TryGrabPlayerState6, but a player in reach is grabbed at once (state 4 when the
@@ -1568,8 +1570,8 @@ void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
                 body->pull = 0.0f;
             }
             {
-                f32 ax = body->unk24;
                 f32 az = body->unk28;
+                f32 ax = body->unk24;
                 f32 hx = actor->rot[2].x;
                 f32 hz = actor->rot[2].z;
 

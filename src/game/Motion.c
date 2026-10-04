@@ -725,6 +725,7 @@ combine:
 /**
  * @note Address: 0x80031980
  * @note Size: 0x1A4
+ * @note Match: 98.90% (fuzzy)
  *
  * Shifts the texture coordinates of every shape under the target of the
  * scroll motion held by `motionNode` (the same children UpdateTreeScrollMotion
@@ -739,8 +740,8 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
     Actor *target = (Actor *) state->target;
 
     if (target != NULL) {
-        Actor *child = target->child;
         ShapeTable *shapes = g_scene->shapeTable;
+        Actor *child = target->child;
 
         for (; child != NULL; child = child->next) {
             if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {

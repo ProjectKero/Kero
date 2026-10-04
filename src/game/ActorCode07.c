@@ -389,7 +389,7 @@ void IncrementActorCounterByte0x32(Actor *actor) {
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
- * @note Match: 92.56% (fuzzy)
+ * @note Match: 92.68% (fuzzy)
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the
@@ -431,8 +431,8 @@ Actor *InitActorCode07(Actor *actor, Actor *link, s32 event, s32 childKind, s32 
         }
         body->next = linkBody->next;
         linkBody->next = actor;
-        dz = actor->pos.z - link->pos.z;
         dx = actor->pos.x - link->pos.x;
+        dz = actor->pos.z - link->pos.z;
         inv = FastInvSqrt(dx * dx + dz * dz);
         body->dirX = dx * inv;
         body->dirZ = dz * inv;

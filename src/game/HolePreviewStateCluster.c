@@ -309,8 +309,8 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
             if (state->pendingAction == 1) {
                 s32 argList[2];
                 memset(&g_levelTransitionParams, 0, 0xAC);
-                argList[0] = 1;
                 argList[1] = 1;
+                argList[0] = 1;
                 OpStartChampionOrStrokePlayPreset(NULL, &argList[1]);
             } else {
                 memset(&g_levelTransitionParams, 0, 0xAC);

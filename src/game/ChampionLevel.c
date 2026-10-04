@@ -677,7 +677,7 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
- * @note Match: 97.69% (fuzzy)
+ * @note Match: 97.81% (fuzzy)
  *
  * Points the active player's aim at `target`: the point is kept as
  * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,
@@ -700,8 +700,8 @@ void PointAimAt(Vec *target) {
 
     lv->aimPoint = *target;
     ComputeNormalizedXZDelta(&lv->aimDir, &lv->aimFrom, &lv->aimPoint);
-    rec = &lv->playerStates[lv->activePlayer];
     view = g_scene->activeView;
+    rec = &lv->playerStates[lv->activePlayer];
     frog = rec->frog;
     frog->rot[2] = lv->aimDir;
     CrossVec(&frog->rot[1], &frog->rot[2], &frog->rot[0]);

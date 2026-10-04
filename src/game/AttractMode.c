@@ -2477,7 +2477,7 @@ void InitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800985CC
  * @note Size: 0x1EC
- * @note Match: 99.27% (fuzzy)
+ * @note Match: 99.33% (fuzzy)
  *
  * Starts attract mode, one step per call; returns 0 once all four steps
  * are done. Step 0 sets up g_levelTransitionParams for a one-player game
@@ -2535,8 +2535,8 @@ s32 StartNewGameSetup(void) {
         randomValue = MTRandomSmall();
         startHole = g_attractStartHoles[randomValue % 0x1B];
 
-        g_levelTransitionParams.players[0].padSlot = -1;
         g_levelTransitionParams.players[0].unk1 = 0;
+        g_levelTransitionParams.players[0].padSlot = -1;
         g_levelTransitionParams.players[0].unk9 = 0;
         g_levelTransitionParams.players[0].id = startHole;
         g_levelTransitionParams.players[0].field2 = g_attractRivalByHole[startHole];

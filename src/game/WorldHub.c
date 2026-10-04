@@ -1577,6 +1577,7 @@ s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80044F3C
  * @note Size: 0x290
+ * @note Match: 99.09% (fuzzy)
  *
  * World hub phase 10: starts the Champion mode course picked on the hub.
  * The first time through (field0x14F clear) it makes the course active:
@@ -1625,8 +1626,8 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     g_currentSaveSlot->courseHole = 0;
     g_pendingStageIndex = g_activeCourse->holes[0].stage;
     SetupChampionCourseHole(g_activeCourse, 0, 0);
-    g_nextGameStateIndex = GAME_STATE_LOGO;
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+    g_nextGameStateIndex = GAME_STATE_LOGO;
     return -1;
 }
 

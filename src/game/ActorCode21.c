@@ -217,7 +217,7 @@ s32 TickGadgetRide(Scene *scene, Actor *actor, GadgetStateExtraData *extra) {
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
- * @note Match: 97.93% (fuzzy)
+ * @note Match: 98.02% (fuzzy)
  *
  * State 0 of the gadget: waits for the level player to walk up to either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit
@@ -240,8 +240,8 @@ s32 TickGadgetWaitForPlayer(Scene *scene, Actor *actor, GadgetStateExtraData *ex
             f32 dx;
             f32 dz;
 
-            dx = player->pos.x - extra->endB.x;
             dz = player->pos.z - extra->endB.z;
+            dx = player->pos.x - extra->endB.x;
             if (dz * dz + dx * dx < 1.0f) {
                 taken = 1;
                 if (extra->trigger->flags & 0x800000) {
