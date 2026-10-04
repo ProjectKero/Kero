@@ -967,7 +967,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             board->slots[5][1].rate = (kDEB8 * f2) + kDE90;
             r = MTRandom() & 0x7FFF;
             f4 = (f32) r;
-            f2 = (kDEB8 * f4) + kDE90;
+            f2 = (f4 * kDEB8) + kDE90;
             board->slots[5][2].rate = f2;
             board->slots[5][4].target = kDEB4;
             board->slots[6][1].target = kDEF8;
