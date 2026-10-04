@@ -867,7 +867,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 85.81% (fuzzy)
+ * @note Match: 86.14% (fuzzy)
  *
  * Per-frame update for one of `actor`'s own sub-states (a byte at
  * actor+0x74+0x1C, gated by a "paused" flag at actor+0x74+0x1D): a
@@ -948,8 +948,6 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
     f32 var_f0_2;
     f32 var_f30;
     f32 var_f31;
-    s32 temp_cr0_eq;
-    s32 temp_cr0_eq_2;
     s32 var_r0;
     s32 var_r0_2;
     s32 var_r0_3;
@@ -1024,8 +1022,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             break;
         case 2:
             temp_r3 = g_levelData->player;
-            temp_cr0_eq = temp_r3 == NULL;
-            if (temp_cr0_eq != 0) {
+            if (temp_r3 == NULL) {
                 body->state = 0U;
                 temp_r4_2 = body->copy;
                 temp_r3_2 = body->child->extraData;
@@ -1036,7 +1033,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x12);
             } else {
                 body->unk20 = (f32) (body->unk20 - scene->frameDt);
-                if (temp_cr0_eq != 0) {
+                if (temp_r3 == NULL) {
                     var_r0 = 0;
                 } else if (actor == NULL) {
                     var_r0 = 0;
@@ -1223,12 +1220,11 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             break;
         case 9:
             temp_r3_6 = g_levelData->player;
-            temp_cr0_eq_2 = temp_r3_6 == NULL;
-            if (temp_cr0_eq_2 != 0) {
+            if (temp_r3_6 == NULL) {
                 body->state = 7U;
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x15);
             } else {
-                if (temp_cr0_eq_2 != 0) {
+                if (temp_r3_6 == NULL) {
                     var_r0_4 = 0;
                 } else if (actor == NULL) {
                     var_r0_4 = 0;
