@@ -653,8 +653,8 @@ s32 GetScrollSurfaceVelocity(Actor *node, ActorPairEffectExtraData *link, Vec *p
     p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
     uv1 = uvs[quad->uv1];
     uv0 = uvs[quad->uv0];
-    uv2 = uvs[quad->uv2];
     uv3 = uvs[quad->uv3];
+    uv2 = uvs[quad->uv2];
 
     ax = p1->x - p0->x;
     az = p1->z - p0->z;
