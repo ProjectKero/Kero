@@ -82,19 +82,19 @@ TexturedRect g_scoreboardRowRects[5] = {
  */
 s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     AlignedMtx44 mtx;
-    s32 var_r24_2;
-    s32 var_r24_3;
-    s32 var_r3;
+    s32 textX;
+    s32 itemIndex;
+    s32 glyphColor;
     PadTriggerPopupItem *items2;
     PadTriggerPopupItem *items3;
     PadTriggerPopupItem *items4;
-    s32 var_r25;
-    s32 var_r24;
-    s32 var_r26_2;
-    s32 var_r27_2;
-    s32 var_r28;
+    s32 textY;
+    s32 entryRow;
+    s32 barY;
+    s32 barIndex;
+    s32 entryY;
     u8 style2;
-    s32 var_r30;
+    s32 highlightedItem;
 
     Mtx44Identity(mtx.m);
     mtx.m[3][0] = (f32) arg0->pos.x;
@@ -107,16 +107,16 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     DrawNineSliceFrame(&g_scoreboardFrames[arg0->style], 2, arg0->style < 3 ? 0 : -1);
 
     items4 = arg0->items;
-    var_r24 = 0;
-    var_r28 = 0x33;
-    while (var_r24 < (s32) arg0->itemCount) {
+    entryRow = 0;
+    entryY = 0x33;
+    while (entryRow < (s32) arg0->itemCount) {
         u8 entryKind = items4->icon;
         if ((s32) entryKind > 0) {
-            DrawQuadOffsetXY(&g_scoreboardEntryKindRects[entryKind - 1], 1, 0x2E, var_r28);
+            DrawQuadOffsetXY(&g_scoreboardEntryKindRects[entryKind - 1], 1, 0x2E, entryY);
         }
         items4 += 1;
-        var_r28 += 0x18;
-        var_r24 += 1;
+        entryY += 0x18;
+        entryRow += 1;
     }
 
     SetFontAtlas(0);
@@ -124,32 +124,32 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     case 2:
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        var_r24_2 = 0x48;
-        var_r25 = 0x35;
+        textX = 0x48;
+        textY = 0x35;
         break;
     case 3:
         DrawNineSliceTitleOrnaments(0x7C, 0xB, 0x93, 4, 0x128, 0xB, 0x10B, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         DrawTextGlyphs(0x1E6173FF, g_scoreboardTitleTexts[GetLanguage()], 0x12, 196.0f, 11.0f, 1.0f);
-        var_r24_2 = 0x4D;
-        var_r25 = 0x38;
+        textX = 0x4D;
+        textY = 0x38;
         break;
     case 4:
         DrawNineSliceTitleOrnaments(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         DrawTextGlyphs(0x1E6173FF, g_helpPopupTexts5[GetLanguage()][3], 0x12, (f32) (g_scoreboardHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f);
-        var_r24_2 = 0x4D;
-        var_r25 = 0x38;
+        textX = 0x4D;
+        textY = 0x38;
         break;
     case 5:
         DrawNineSliceTitleOrnaments(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         DrawTextGlyphs(0x1E6173FF, g_helpPopupTexts5[GetLanguage()][4], 0x12, 75.0f, 11.0f, 1.0f);
-        var_r24_2 = 0x80;
-        var_r25 = 0x38;
+        textX = 0x80;
+        textY = 0x38;
         break;
     case 6:
     case 7:
@@ -158,16 +158,16 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         DrawTextGlyphs(0x1E6173FF, g_scoreboardStyleTexts[arg0->style - 6], 0x12, 161.0f, 11.0f, 1.0f);
-        var_r24_2 = 0x64;
-        var_r25 = 0x38;
+        textX = 0x64;
+        textY = 0x38;
         break;
     case 9:
         DrawNineSliceTitleOrnaments(0x59, 0xB, 0x70, 4, 0x117, 0xB, 0xFA, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         DrawTextGlyphs(0x1E6173FF, g_scoreboardStyleTexts[3], 0x12, 152.0f, 11.0f, 1.0f);
-        var_r24_2 = 0x64;
-        var_r25 = 0x38;
+        textX = 0x64;
+        textY = 0x38;
         break;
     case 10:
     case 11:
@@ -176,33 +176,33 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         DrawTextGlyphs(0x1E6173FF, (char *) g_scoreboardInfoTexts[GetLanguage()], 0x12, (f32) (g_scoreboardInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f);
-        var_r24_2 = 0x1F;
-        var_r25 = 0x30;
+        textX = 0x1F;
+        textY = 0x30;
         break;
     default:
-        var_r24_2 = 0x61;
-        var_r25 = 0x35;
+        textX = 0x61;
+        textY = 0x35;
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         break;
     }
 
     items3 = arg0->items;
-    var_r30 = -1;
-    var_r24_3 = 0;
-    while (var_r24_3 < (s32) arg0->itemCount) {
+    highlightedItem = -1;
+    itemIndex = 0;
+    while (itemIndex < (s32) arg0->itemCount) {
         if (items3->flags & 1) {
-            var_r3 = arg0->disabledColor;
+            glyphColor = arg0->disabledColor;
         } else {
-            var_r3 = arg0->textColor;
+            glyphColor = arg0->textColor;
         }
-        DrawTextGlyphs((u32) var_r3, items3->text, 0x12, (f32) var_r24_2, (f32) var_r25, 1.0f);
+        DrawTextGlyphs((u32) glyphColor, items3->text, 0x12, (f32) textX, (f32) textY, 1.0f);
         if (items3->flags & 8) {
-            var_r30 = var_r24_3;
+            highlightedItem = itemIndex;
         }
         items3 += 1;
-        var_r25 += 0x18;
-        var_r24_3 += 1;
+        textY += 0x18;
+        itemIndex += 1;
     }
 
     ClearVtxDesc(0);
@@ -217,23 +217,23 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         BindTextTexture(entry->boundIndex);
         FlushChannelState();
         if (arg0->style == 5) {
-            DrawQuadOffsetXY(&g_scoreboardRowRects[0], 1, 0x29, var_r30 * 0x18);
+            DrawQuadOffsetXY(&g_scoreboardRowRects[0], 1, 0x29, highlightedItem * 0x18);
         } else {
-            DrawQuadOffsetY(&g_scoreboardRowRects[0], 1, var_r30 * 0x18);
+            DrawQuadOffsetY(&g_scoreboardRowRects[0], 1, highlightedItem * 0x18);
         }
         if (arg0->style >= 6U) {
-            var_r27_2 = 0;
+            barIndex = 0;
             items2 = arg0->items;
-            var_r26_2 = 0;
-            while (var_r27_2 < (s32) arg0->itemCount) {
+            barY = 0;
+            while (barIndex < (s32) arg0->itemCount) {
                 if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << items2->id)) {
-                    DrawQuadOffsetY(&g_scoreboardRowRects[3], 1, var_r26_2);
+                    DrawQuadOffsetY(&g_scoreboardRowRects[3], 1, barY);
                 } else {
-                    DrawQuadOffsetY(&g_scoreboardRowRects[4], 1, var_r26_2);
+                    DrawQuadOffsetY(&g_scoreboardRowRects[4], 1, barY);
                 }
                 items2 += 1;
-                var_r26_2 += 0x18;
-                var_r27_2 += 1;
+                barY += 0x18;
+                barIndex += 1;
             }
         }
     }

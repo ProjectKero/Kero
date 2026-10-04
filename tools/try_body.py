@@ -212,8 +212,8 @@ def scope_decls(body, limit):
             continue
         blk = common[-1]
         opener = lines[blk[1]]
-        if not opener.rstrip().endswith('{') or blk[1] < n:
-            continue
+        if not opener.rstrip().endswith('{') or blk[1] < n or re.match(r'^\s*switch \(', opener):
+            continue  # never declare straight into a switch body
         moves.setdefault(blk[1], []).append((name, k))
     if not moves:
         return []

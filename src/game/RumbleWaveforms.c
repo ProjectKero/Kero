@@ -62,12 +62,12 @@ void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
  * it's at/below the +0x1C bound.
  */
 void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
-    f32 temp_f0;
+    f32 newLevel;
     f32 value2;
 
-    temp_f0 = arg0->level - farg0;
-    arg0->level = temp_f0;
-    if (temp_f0 <= 0.0f) {
+    newLevel = arg0->level - farg0;
+    arg0->level = newLevel;
+    if (newLevel <= 0.0f) {
         arg0->flags.kind = 0;
         arg0->value = 0.0f;
     } else if (arg0->direction == 0) {
@@ -113,19 +113,19 @@ void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
  * struct-subscript rewrite of that access regressed further, reverted).
  */
 void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0) {
-    f32 temp_f0;
-    f32 temp_f0_2;
+    f32 newValue;
+    f32 newLevel;
 
-    temp_f0 = arg0->value - arg0->rateDown * farg0;
-    arg0->value = temp_f0;
-    if (temp_f0 <= 0.0f) {
+    newValue = arg0->value - arg0->rateDown * farg0;
+    arg0->value = newValue;
+    if (newValue <= 0.0f) {
         arg0->value = 0.0f;
         arg0->flags.kind = 0;
         arg0->rateUp = 0.0f;
     } else {
-        temp_f0_2 = arg0->level - farg0;
-        arg0->level = temp_f0_2;
-        if (temp_f0_2 <= 0.0f) {
+        newLevel = arg0->level - farg0;
+        arg0->level = newLevel;
+        if (newLevel <= 0.0f) {
             arg0->direction = (u8) (arg0->direction == 0);
             /* Variable-offset loads (arg0 + direction*4 + 8 / +0x1C) - not fixed
              * fields, so they stay raw. */

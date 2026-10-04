@@ -4047,13 +4047,11 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
     Vec aimDelta;
     f32 sinTmp;
     f32 cosTmp;
-    s32 var_r4;
-    s32 var_r5;
-    s32 var_r6;
-    s32 var_r22;
-    u8 var_r5_2;
-    PlayerState *var_r3;
-    s32 var_r28;
+    s32 playerIndex;
+    s32 landingBlocked;
+    u8 field803Value;
+    PlayerState *playerCursor;
+    s32 primitiveIndex;
     ShapePrimitive *prim;
 
     Scene *scene = g_scene;
@@ -4133,13 +4131,13 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             AimPlayerAtTarget(arg0, arg0->activePlayer);
         }
 
-        var_r3 = arg0->playerStates;
-        var_r4 = 0;
+        playerCursor = arg0->playerStates;
+        playerIndex = 0;
         arg0->field710 = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
-        for (; var_r4 < lv->playerCount; var_r4++) {
-            PlayerState *cur = var_r3;
+        for (; playerIndex < lv->playerCount; playerIndex++) {
+            PlayerState *cur = playerCursor;
 
-            if (var_r4 == lv->activePlayer) {
+            if (playerIndex == lv->activePlayer) {
                 cur->parts[0]->flags &= ~(0x20000000 | 0x40);
                 if (cur->parts[1] != NULL) {
                     cur->parts[1]->flags &= ~(0x20000000 | 0x40);
@@ -4160,7 +4158,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             }
             /* The fifth child is flagged for every slot, the current one too. */
             cur->catapult->flags |= 0x20000000 | 0x40;
-            var_r3 = cur + 1;
+            playerCursor = cur + 1;
         }
 
         {
@@ -4182,22 +4180,22 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             }
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
-            var_r5_2 = arg0->field803;
+            field803Value = arg0->field803;
             if (g_actorTable[6] != NULL) {
                 Actor *entry = g_actorTable[6];
                 ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
-                s32 slot5 = var_r5_2;
+                s32 slot5 = field803Value;
 
                 prim = &shape->firstPrimitive;
                 if (slot5 > 7) {
                     slot5 = 7;
                 }
-                var_r28 = 0;
+                primitiveIndex = 0;
                 {
                     u8 *src = (u8 *) g_championSlotColors + (slot5 * 4);
-                    while (var_r28 < (s32) shape->primitiveCount) {
+                    while (primitiveIndex < (s32) shape->primitiveCount) {
                         DrawItemList *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-                        var_r28 += 1;
+                        primitiveIndex += 1;
                         slotTex->defaultChanColor.rgba.r = src[0];
                         slotTex->defaultChanColor.rgba.g = src[1];
                         slotTex->defaultChanColor.rgba.b = src[2];
@@ -4289,7 +4287,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         }
 
                         for (;;) {
-                            var_r22 = 1;
+                            landingBlocked = 1;
                             if (CalcProjectileRange(arg0->sweep.speed, arg0->sweep.angle, arg0->sweep.gravityScale) > dist) {
                                 f32 dz, cosVal, sinVal, gate;
 
@@ -4314,11 +4312,11 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                                                     arg0->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                                 }
                                                 if ((FindProjectileGroundHits(&arg0->sweep, &arg0->sweep.landing, &hitSteps) > 0) && ((s32) hitSteps < (s16) arg0->sweep.apexStep)) {
-                                                    var_r22 = 0;
+                                                    landingBlocked = 0;
                                                     arg0->sweep.angle = (f32) (arg0->sweep.angle - 0.17453294f);
                                                 }
                                             }
-                                            if (var_r22 == 0) {
+                                            if (landingBlocked == 0) {
                                                 continue;
                                             }
                                             break;
@@ -4326,7 +4324,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                                     }
                                 }
                             }
-                            if (var_r22 == 0) {
+                            if (landingBlocked == 0) {
                                 continue;
                             }
                             break;

@@ -5448,15 +5448,15 @@ ledge_search:
 
             if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
                 s32 sel = arg1->markerSfx & 0xFF00;
-                f32 var_f27;
+                f32 fallAccel;
 
                 if (sel == 0x200 || sel == 0x800 || sel == 0xA00) {
-                    var_f27 = 0.8f * (-9.81f * arg1->scale);
+                    fallAccel = 0.8f * (-9.81f * arg1->scale);
                 } else {
-                    var_f27 = -9.81f * arg1->scale;
+                    fallAccel = -9.81f * arg1->scale;
                 }
 
-                spProbe.y = var_f27;
+                spProbe.y = fallAccel;
                 spProbe.x = 0.0f;
                 spProbe.z = 0.0f;
                 {

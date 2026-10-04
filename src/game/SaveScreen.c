@@ -2091,8 +2091,8 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
  * else 2.
  */
 s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 getCardWorkerResult;
-    s32 var_r3;
+    s32 workerResult;
+    s32 nextState;
 
     if (state->subStep == 0) {
         state->flags &= 0xFFF0FFFF;
@@ -2110,15 +2110,15 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         state->subStep = 1;
     }
     if (state->cardMounted != 0) {
-        getCardWorkerResult = GetCardWorkerResult();
-        if (getCardWorkerResult != -1) {
-            if (getCardWorkerResult < -1) {
-                if (getCardWorkerResult == -3) {
+        workerResult = GetCardWorkerResult();
+        if (workerResult != -1) {
+            if (workerResult < -1) {
+                if (workerResult == -3) {
                     goto block_10;
                 }
                 goto block_11;
             }
-            if (getCardWorkerResult < 1) {
+            if (workerResult < 1) {
 block_10:
                 state->cardMounted = 0;
             } else {
@@ -2127,11 +2127,11 @@ block_11:
             }
         }
     }
-    var_r3 = 2;
+    nextState = 2;
     if (state->cardMounted != 0) {
-        var_r3 = -1;
+        nextState = -1;
     }
-    return var_r3;
+    return nextState;
 }
 
 /* SubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
