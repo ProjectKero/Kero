@@ -417,8 +417,7 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
  * for table 3, the animation frame moves on. The task's bounds are grown to
  * hold each particle. Returns how many were stepped.
  */
-s32 StepQuadParticles(void *arg0, f32 dt) {
-    QuadParticleTask *task = (QuadParticleTask *) arg0;
+s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
     register Actor *bounds;
     register f32 minXY;
     register f32 minZ;

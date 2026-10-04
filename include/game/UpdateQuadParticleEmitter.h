@@ -7,6 +7,6 @@
 s32 UpdateQuadParticleEmitter(void *task, f32 dt);
 
 /* Steps its particles; AllocTask takes it as userData too. */
-s32 StepQuadParticles(void *task, f32 dt);
+s32 StepQuadParticles(struct QuadParticleTask *task, f32 dt);
 
 #endif
