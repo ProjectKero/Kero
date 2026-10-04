@@ -1815,7 +1815,7 @@ s32 StickToPhantomDpad(VsSetupWizard *wizard, s32 slot) {
         if (w->stickYAccum[slot] == 0) {
             input |= 8;
         }
-        w->stickYAccum[slot] = (stickY + w->stickYAccum[slot]) - 0x1E;
+        w->stickYAccum[slot] = (w->stickYAccum[slot] + stickY) - 0x1E;
     } else {
         w->stickYAccum[slot] = 0;
     }
