@@ -509,8 +509,7 @@ loop_316:
         state->pads[2] = UpdatePadSystem(2);
         state->pads[3] = UpdatePadSystem(3);
         state->unk10 = 0;
-        anyInput = 0;
-        anyHeld = 0;
+        anyInput = anyHeld = 0;
         for (playerIndex = 0; playerIndex < 5; playerIndex++) {
             playerInput[playerIndex] = 0;
             playerHeld[playerIndex] = 0;
