@@ -392,7 +392,7 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
 s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     LevelData *lv = (LevelData *) level;
     void *scene = g_scene;
-    u8 state = lv->phaseFrames;
+    s32 state = lv->phaseFrames;
 
     switch (state) {
     case 0: {

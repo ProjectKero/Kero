@@ -145,6 +145,7 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x8004869C
  * @note Size: 0x454
+ * @note Match: 94.79% (fuzzy)
  *
  * Tick callback of a code 0x0D actor, a gadget that carries an actor along a
  * looping spline; its extra data is the SplineCarrierContext the state
@@ -168,7 +169,7 @@ void TickActorCode0D(Scene *scene, Actor *actor) {
     f32 t;
     f32 time;
     s32 wrapped;
-    s32 count;
+    u32 count;
     s32 i;
     Vec spline;
     Vec diff;

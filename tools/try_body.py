@@ -151,6 +151,39 @@ def hoist_inits(body):
     return out
 
 
+def retype_locals(body, limit):
+    """Variants that change the type of one integer local of the leading
+    declaration block: narrow types become s32, s32 becomes u32, u32 becomes
+    s32."""
+    alt = {'u8': 's32', 's8': 's32', 'u16': 's32', 's16': 's32', 's32': 'u32', 'u32': 's32', 'int': 'u32'}
+    lines = body.split('\n')
+    lead = 0
+    while lead < len(lines):
+        text = lines[lead].strip()
+        if text == '' or text.startswith('//'):
+            lead += 1
+        elif text.startswith('/*'):
+            while '*/' not in lines[lead]:
+                lead += 1
+            lead += 1
+        else:
+            break
+    n = lead
+    while n < len(lines) and lines[n] != '':
+        n += 1
+    out = []
+    for k in range(lead, n):
+        m = re.match(r'^(\s+)(u8|s8|u16|s16|s32|u32|int)(\s+\w+\s*(?:=[^,;]*)?;.*)$', lines[k])
+        if not m:
+            continue
+        new = list(lines)
+        new[k] = '%s%s%s' % (m.group(1), alt[m.group(2)], m.group(3))
+        out.append('\n'.join(new))
+        if len(out) >= limit:
+            break
+    return out
+
+
 def swap_operands(body, limit):
     """Variants that swap the two operands of one `a * b` or `a + b` whose
     operands are plain names, numbers or field paths. The swap is exact
@@ -279,6 +312,12 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--retype-locals':
+    limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 30
+    variants = retype_locals(orig, limit)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)

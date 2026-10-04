@@ -625,7 +625,7 @@ s32 IsResultsMessageFinished(void) {
 /**
  * @note Address: 0x8006F794
  * @note Size: 0x26C
- * @note Match: 88.15% (fuzzy)
+ * @note Match: 89.47% (fuzzy)
  *
  * Awards a random bonus. Finds the player leading each of the five
  * per-player stats (two floats and three shorts, strictly greater than the
@@ -643,7 +643,7 @@ s32 AwardRandomBonus(void) {
     f32 bestB = 0.0f;
     s32 bestD = 0;
     s32 found = 0;
-    s32 i = 0;
+    u32 i = 0;
     f32 bestA = bestB;
     s32 bestC = bestD;
     s32 bestE = 0;

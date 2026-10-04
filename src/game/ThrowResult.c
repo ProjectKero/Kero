@@ -1420,7 +1420,7 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
 /**
  * @note Address: 0x8006BD98
  * @note Size: 0x3AC
- * @note Match: 94.29% (fuzzy)
+ * @note Match: 94.42% (fuzzy)
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
@@ -1437,7 +1437,7 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     s32 y2;
     s32 x3;
     s32 left;
-    s32 right;
+    u32 right;
     s32 bottom;
     s32 top;
     s32 lower;
@@ -1475,7 +1475,7 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
 /**
  * @note Address: 0x8006C144
  * @note Size: 0x3AC
- * @note Match: 94.21% (fuzzy)
+ * @note Match: 94.42% (fuzzy)
  *
  * A byte-identical copy of DrawWindowFrame; the other table entry.
  */
@@ -1486,7 +1486,7 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
     s32 y2;
     s32 x3;
     s32 left;
-    s32 right;
+    u32 right;
     s32 bottom;
     s32 top;
     s32 lower;

@@ -101,7 +101,7 @@ typedef struct { u32 a; u32 b; } U32Pair;
 /**
  * @note Address: 0x8004D2A0
  * @note Size: 0x218
- * @note Match: 96.39% (fuzzy)
+ * @note Match: 98.32% (fuzzy)
  *
  * Draw callback of a node whose extra data picks a sprite: positions the
  * node's matrix, binds the texture of `item` and draws one textured quad
@@ -123,7 +123,7 @@ void DrawSpriteNode(Actor *node, void *item) {
     SpriteUvRow *row;
     s16 left;
     s16 right;
-    s16 frame;
+    s32 frame;
     s32 top;
     s32 bottom;
 

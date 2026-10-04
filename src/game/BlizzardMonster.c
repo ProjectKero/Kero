@@ -698,6 +698,7 @@ static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, Act
 /**
  * @note Address: 0x80059090
  * @note Size: 0x614
+ * @note Match: 99.85% (fuzzy)
  *
  * Makes `owner` a code 0x1C actor: the Blizzard Monster of the ice stage
  * (the only stage using it is ice2): a tornado with one big eye and a
@@ -713,7 +714,7 @@ Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param) {
     u8 *extra;
     ActorCode1CBody *body;
     Actor *shapeActor;
-    s32 i;
+    u32 i;
 
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_BLIZZARD_MONSTER);
     extra = (u8 *) owner->extraData;

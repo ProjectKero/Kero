@@ -2101,7 +2101,7 @@ void InitVsSetupState(void) {
     u8 *grid;
     VsWizardIcon *icon;
     s32 i;
-    u8 saveFlags32;
+    s32 saveFlags32;
     u8 saveFlags33;
     f32 c494, c4AC, c3C8, c4D4, c4A8, c49C, c4DC, c4A4, c3F4, c4E0;
 
