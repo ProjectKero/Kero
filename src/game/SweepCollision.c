@@ -1192,39 +1192,10 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(void *record, void *node, void *arrBase, v
     return 0;
 }
 
-/* not independently landed - real signature/behavior unconfirmed. Called
- * here a 2nd time right before the final world-space commit, mirroring
- * game/ResolveActorSweepCollision.c's own identical (mtx, node) re-derive-transform call
- * right after a face hit - presumably produces the inverse/reverse
- * transform needed to map the local-space hit point this function solves
- * for back out to world space. */
-
-/**
- * @note Address: 0x800B3F90
- * @note Size: 0x558
- * @note Match: 69.65% (fuzzy)
- *
- * Tests a vertical probe at `pos` against `node` by its shape (the low two
- * flag bits): the probe is a segment from `pos.y + threshold` down to
- * `pos.y - 1`, moved into the node's local space. Boxes (0 and 1) and
- * capsules (3) test the segment against the top plane (CrossesTopPlane);
- * a box then also needs the crossing point inside its top face (a 4-edge
- * cross-product test) and a capsule inside its radius. A sphere (2)
- * solves the segment against the sphere's quadratic. On a hit the contact
- * point in `out` (which also holds the local-space point while it is being
- * tested) is moved back to world space and 1 is returned. `unused` is
- * never read. Sphere hits write `out` unconditionally; the plane cases
- * skip the write when `out` is NULL.
- *
- * NonMatching: retail keeps the delta and the probe start in registers
- * across the plane test and the loop, where the DotVec / ScaleAddVec
- * helpers reload them from the stack, and its frame is larger.
- */
-/* Whether the probe segment (`posB` to `posB + delta`, in the node's local
+/* Whether the probe segment (`start` to `start + delta`, in the node's local
  * space) crosses the node's top plane going down; on a hit stores the
- * crossing point in `out`. Retail has this inlined in both the box and the
- * capsule cases. */
-static inline s32 CrossesTopPlane(f32 top, Vec *delta, Vec *posB, f32 *out) {
+ * crossing point in `out`. */
+static inline s32 CrossesTopPlane(f32 top, Vec *delta, Vec *start, Vec *out) {
     Plane plane;
     f32 denom;
     f32 t;
@@ -1240,103 +1211,149 @@ static inline s32 CrossesTopPlane(f32 top, Vec *delta, Vec *posB, f32 *out) {
     if (denom > kSegmentIntersectZero) {
         return 0;
     }
-    t = -(plane.d + DotVec(posB, &plane.normal)) / denom;
+    t = -(plane.d + DotVec(start, &plane.normal)) / denom;
     if (t <= kSegmentIntersectZero || t >= kSegmentIntersectOne) {
         return 0;
     }
     if (out != NULL) {
-        ScaleAddVec((Vec *) out, delta, t, posB);
+        ScaleAddVec(out, delta, t, start);
     }
     return 1;
 }
 
-s32 TestVerticalProbeVsActor(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
-    Actor *n = (Actor *) node;
+/* An {x, z} point of the top face */
+typedef struct PairXZ {
+    f32 x;
+    f32 z;
+} PairXZ;
+
+/* Whether `p`, a point on the box's top plane, lies inside its top face:
+ * walks the face's four corners and fails on the first edge `p` is not to
+ * the left of. */
+static inline s32 TopFaceContains(Actor *node, Vec *p) {
+    Vec corners[4];
+    PairXZ point;
+    PairXZ cur;
+    PairXZ prev;
+    f32 edge[2];
+    f32 toPoint[2];
+    s32 k;
+
+    corners[0].x = node->extentMin.x;
+    corners[0].y = node->extentMax.y;
+    corners[0].z = node->extentMax.z;
+    corners[1].x = node->extentMax.x;
+    corners[1].y = node->extentMax.y;
+    corners[1].z = node->extentMax.z;
+    corners[2].x = node->extentMax.x;
+    corners[2].y = node->extentMax.y;
+    corners[2].z = node->extentMin.z;
+    corners[3].x = node->extentMin.x;
+    corners[3].y = node->extentMax.y;
+    corners[3].z = node->extentMin.z;
+    point.x = p->x;
+    point.z = p->z;
+    cur.x = corners[3].x;
+    cur.z = corners[3].z;
+    for (k = 0; k < 4; k++) {
+        prev = cur;
+        cur.x = corners[k].x;
+        cur.z = corners[k].z;
+        SubFloat2(toPoint, &point.x, &prev.x);
+        SubFloat2(edge, &cur.x, &prev.x);
+        if (CrossFloat2(edge, toPoint) >= kSegmentIntersectZero) {
+            break;
+        }
+    }
+    return k >= 4;
+}
+
+/* Where the probe segment first enters the node's sphere (its AABB's centre
+ * plus its shape radius), if it does so before its far end: writes the
+ * entry point to `out`. `centre` is scratch for the sphere's centre. */
+static inline s32 ProbeHitsSphere(Actor *node, Vec *start, Vec *delta, Vec *centre, Vec *out) {
+    Vec toCentre;
+    ShapeRecord *shape;
+    f32 radius, lenSq, dot, distSq, t;
+
+    MidpointVec(centre, &node->extentMin, &node->extentMax);
+    AddVecInPlace(centre, &node->pos);
+    SubVec(&toCentre, centre, start);
+    shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+    radius = shape->radius;
+    lenSq = DotVec(delta, delta);
+    dot = DotVec(&toCentre, delta);
+    distSq = DotVec(&toCentre, &toCentre);
+    t = lenSq * (radius * radius) - (lenSq * distSq - dot * dot);
+    if (t >= kSegmentIntersectZero) {
+        t = (dot - FastSqrt(t)) / lenSq;
+        if (t < kSegmentIntersectOne) {
+            ScaleAddVec(out, delta, t, start);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x800B3F90
+ * @note Size: 0x558
+ * @note Match: 90.82% (fuzzy)
+ *
+ * Tests a vertical probe at `pos` against `node` by its shape (the low two
+ * flag bits): the probe is a segment from `pos.y + threshold` down to
+ * `pos.y - 1`, moved into the node's local space. Boxes (0 and 1) and
+ * capsules (3) test the segment against the top plane (CrossesTopPlane);
+ * a box then also needs the crossing point inside its top face and a
+ * capsule inside its radius. A sphere (2) solves the segment against the
+ * sphere's quadratic, reusing the probe's far end as the centre. On a hit
+ * the contact point in `out` (which also holds the local-space point while
+ * it is being tested) is moved back to world space and 1 is returned.
+ * `self` is never read. Sphere hits write `out` unconditionally; the plane
+ * cases skip the write when `out` is NULL.
+ *
+ * NonMatching: retail allocates the delta and probe pairs to f4-f7 (ours
+ * f3-f6) and keeps the plane's 0.0f in f3; it also shares one stack slot
+ * for the box and capsule cases' planes and schedules the sphere case's
+ * shape lookup earlier.
+ */
+s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 threshold) {
     Vec probes[2];
     Vec delta;
     AlignedMtx44 mtx;
     s32 hit = 0;
 
-    probes[0].x = pos[0];
-    probes[0].y = pos[1] + threshold;
-    probes[0].z = pos[2];
-    probes[1].x = pos[0];
-    probes[1].y = pos[1] - kSegmentIntersectOne;
-    probes[1].z = pos[2];
+    probes[0].x = pos->x;
+    probes[0].y = pos->y + threshold;
+    probes[0].z = pos->z;
+    probes[1].x = pos->x;
+    probes[1].y = pos->y - kSegmentIntersectOne;
+    probes[1].z = pos->z;
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
     TransformPoints(mtx.m, probes, probes, 2);
     SubVec(&delta, &probes[1], &probes[0]);
 
-    switch (n->flags & 3) {
+    switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
     case 0:
     case 1:
-        /* types 0/1: the box's top face, a 4-edge cross-product test */
-        if (CrossesTopPlane(n->extentMax.y, &delta, &probes[0], out)) {
-            f32 cornerX[4];
-            f32 cornerZ[4];
-            f32 prevX, prevZ;
-            s32 k;
-            s32 inside = 1;
-
-            cornerX[0] = n->extentMin.x;
-            cornerX[1] = n->extentMax.x;
-            cornerX[2] = n->extentMax.x;
-            cornerX[3] = n->extentMin.x;
-            cornerZ[0] = n->extentMax.z;
-            cornerZ[1] = n->extentMax.z;
-            cornerZ[2] = n->extentMin.z;
-            cornerZ[3] = n->extentMin.z;
-            prevX = cornerX[3];
-            prevZ = cornerZ[3];
-            for (k = 0; k < 4; k++) {
-                f32 edgeX = cornerX[k] - prevX;
-                f32 edgeZ = cornerZ[k] - prevZ;
-                f32 cross = edgeX * (out[2] - prevZ) - edgeZ * (out[0] - prevX);
-
-                if (cross >= kSegmentIntersectZero) {
-                    inside = 0;
-                    break;
-                }
-                prevX = cornerX[k];
-                prevZ = cornerZ[k];
-            }
-            hit = inside;
+        if (CrossesTopPlane(node->extentMax.y, &delta, &probes[0], out)) {
+            hit = TopFaceContains(node, out);
         }
         break;
     case 3:
-        if (CrossesTopPlane(n->extentMax.y, &delta, &probes[0], out)) {
-            ShapeRecord *shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
+        if (CrossesTopPlane(node->extentMax.y, &delta, &probes[0], out)) {
+            ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
             f32 radius = shape->radius;
+            f32 x = out->x;
+            f32 z = out->z;
 
-            hit = (out[0] * out[0] + out[2] * out[2]) < (radius * radius);
+            hit = z * z + x * x < radius * radius;
         }
         break;
-    case 2: {
-        Vec center;
-        Vec toCenter;
-        ShapeRecord *shape;
-        f32 radius, lenSq, dot, distSq, disc;
-
-        MidpointVec(&center, &n->extentMin, &n->extentMax);
-        AddVecInPlace(&center, &n->pos);
-        SubVec(&toCenter, &center, &probes[0]);
-        shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
-        radius = shape->radius;
-        lenSq = DotVec(&delta, &delta);
-        dot = DotVec(&toCenter, &delta);
-        distSq = DotVec(&toCenter, &toCenter);
-        disc = lenSq * (radius * radius) - (lenSq * distSq - dot * dot);
-        if (disc >= kSegmentIntersectZero) {
-            f32 t = (dot - FastSqrt(disc)) / lenSq;
-
-            if (t < kSegmentIntersectOne) {
-                ScaleAddVec((Vec *) out, &delta, t, &probes[0]);
-                hit = 1;
-            }
-        }
+    case 2:
+        hit = ProbeHitsSphere(node, &probes[0], &delta, &probes[1], out);
         break;
-    }
     }
 
     if (hit) {

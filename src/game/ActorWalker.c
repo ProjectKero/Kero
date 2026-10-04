@@ -129,7 +129,7 @@ void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
     switch (extra->pose) {
     case 0:
         extra->animTime = 0;
-        RefineActorGroundY(actor, extra, &actor->pos.x, extra->rootPos.z);
+        RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
         break;
     case 1:
         AdvanceAnimTimerAndEvaluate(actor, delta);

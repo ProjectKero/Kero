@@ -202,6 +202,45 @@ PSVEC_INLINE void SubScaleFloat4(register f32 *dst, register f32 *a, register f3
 #endif
 }
 
+/* dst = a - b on two-float pairs */
+PSVEC_INLINE void SubFloat2(register f32 *dst, register f32 *a, register f32 *b) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 ap;
+    register f32 bp;
+
+    asm {
+        psq_l  bp, 0(b), 0, 0
+        psq_l  ap, 0(a), 0, 0
+        ps_sub ap, ap, bp
+        psq_st ap, 0(dst), 0, 0
+    }
+#else // clang-format on
+    dst[0] = a[0] - b[0];
+    dst[1] = a[1] - b[1];
+#endif
+}
+
+/* a[0] * b[1] - a[1] * b[0]: the 2D cross product of two pairs */
+PSVEC_INLINE f32 CrossFloat2(register f32 *a, register f32 *b) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 ap;
+    register f32 bp;
+    register f32 t;
+
+    asm {
+        psq_l      ap, 0(a), 0, 0
+        psq_l      bp, 0(b), 0, 0
+        ps_merge10 bp, bp, bp
+        ps_mul     ap, ap, bp
+        ps_merge10 t, ap, ap
+        ps_sub     ap, ap, t
+    }
+    return ap;
+#else // clang-format on
+    return a[0] * b[1] - a[1] * b[0];
+#endif
+}
+
 /* dst = {a.x - b.x, 0, a.z - b.z}: single-element loads fill y with 1.0
  * on both sides, so y subtracts to zero. */
 PSVEC_INLINE void SubVecXZ(register Vec *dst, register Vec *a, register Vec *b) {
