@@ -595,8 +595,8 @@ loop_316:
                         f32 offRate = 0.2f;
                         f32 onTarget = 1.2f;
                         f32 onRate = 0.3f;
-                        readyCount = 0;
                         slotIndex = 0;
+                        readyCount = 0;
                         state->widgets[state->joinedPlayerCount].target = offTarget;
                         state->widgets[state->joinedPlayerCount].rate = offRate;
                         state->widgets[state->joinedPlayerCount + 4].target = offTarget;
