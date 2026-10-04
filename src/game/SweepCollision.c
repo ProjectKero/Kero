@@ -471,10 +471,13 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
     Scene *mgr = g_scene;
     SweepQueryContext record;
     s32 i;
-    u16 idx, vertexCount, normalCount;
-    Vec *vertices, *normal;
-    u16 *face;
+    u16 idx;
+    u16 vertexCount;
+    u16 normalCount;
     ShapeRecord *shape;
+    Vec *normal;
+    u16 *face;
+    Vec *vertices;
     s32 found = 0;
 
     record.self = actor;
