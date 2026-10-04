@@ -1393,7 +1393,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
 /**
  * @note Address: 0x800B4A04
  * @note Size: 0x334
- * @note Match: 88.66% (fuzzy)
+ * @note Match: 88.71% (fuzzy)
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
  * tests game/ResolveActorSweepCollision.c's driver dispatches into (sibling of
@@ -1472,7 +1472,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         f32 overlap = (nodeSelf->pos.y + nodeSelf->extentMax.y) - freshOtherY;
 
         if (overlap < kSweepMaxStepUp) {
-            ctx->srcPoints[1].y = freshOtherY + overlap;
+            ctx->srcPoints[1].y = overlap + freshOtherY;
             SubVec(&ctx->delta0, &ctx->srcPoints[1], &((Actor *) ctx->self)->pos);
             return 0;
         }

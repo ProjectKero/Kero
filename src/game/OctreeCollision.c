@@ -70,7 +70,7 @@ static inline void GetBarycentric(Vec *p, Vec *e1, Vec *e2, f32 *u, f32 *v) {
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 90.58% (fuzzy)
+ * @note Match: 91.68% (fuzzy)
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and
@@ -150,7 +150,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             if (dist < 0.0f) {
                 continue;
             }
-            if (!(approach + dist < query->radius)) {
+            if (!(dist + approach < query->radius)) {
                 continue;
             }
             depth = dist + approach;

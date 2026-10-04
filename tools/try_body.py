@@ -151,6 +151,47 @@ def hoist_inits(body):
     return out
 
 
+def swap_operands(body, limit):
+    """Variants that swap the two operands of one `a * b` or `a + b` whose
+    operands are plain names, numbers or field paths. The swap is exact
+    (commutative) and only offered where the neighbouring operators cannot
+    regroup the expression."""
+    operand = r'(?:[A-Za-z_][\w\.\->\[\]]*|\d[\w\.]*)'
+    pat = re.compile(r'(%s) ([*+]) (%s)' % (operand, operand))
+    lines = body.split('\n')
+    out = []
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith(('/*', '*', '//')):
+            continue
+        for m in pat.finditer(line):
+            op = m.group(2)
+            before = line[:m.start()].rstrip()
+            after = line[m.end():].lstrip()
+            c0 = before[-1:] if before else '('
+            c1 = after[:1] if after else ';'
+            if before.endswith('return'):
+                c0 = '('
+            ok0 = c0 in '(=,<>?:{'
+            ok1 = c1 in ');,<>?:]'
+            if op == '*':
+                ok0 = ok0 or c0 in '+-'
+                ok1 = ok1 or c1 in '+-'
+            else:
+                ok1 = ok1 or c1 in '+-'
+            if c0 == '=' and before.endswith(('==', '!=', '<=', '>=')):
+                pass
+            if not (ok0 and ok1):
+                continue
+            if m.group(1) == m.group(3):
+                continue
+            new = list(lines)
+            new[i] = line[:m.start()] + '%s %s %s' % (m.group(3), op, m.group(1)) + line[m.end():]
+            out.append('\n'.join(new))
+            if len(out) >= limit:
+                return out
+    return out
+
+
 def swap_stmts(body, limit):
     """Variants that swap two adjacent single-line assignment statements
     `lhs = rhs;` (same indentation, no calls, no shared names between one's
@@ -238,6 +279,12 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--swap-operands':
+    limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 60
+    variants = swap_operands(orig, limit)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)

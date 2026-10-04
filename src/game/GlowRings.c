@@ -201,7 +201,7 @@ static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
         GXPosition3f32(outer * sine, topY, outer * cosine);
         GXColor4u8(top[0], top[1], top[2], top[3]);
         GXTexCoord2s16(row[4], row[5]);
-        GXPosition3f32(inner * sine, topY, inner * cosine);
+        GXPosition3f32(sine * inner, topY, inner * cosine);
         GXColor4u8(top[0], top[1], top[2], top[3]);
         GXTexCoord2s16(row[0], row[1]);
         GXPosition3f32(inner * sine, bottomY, inner * cosine);

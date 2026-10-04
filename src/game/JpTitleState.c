@@ -121,7 +121,7 @@ TexturedRect g_jpTitleOptionsRects[0x17] = {
 /**
  * @note Address: 0x80081D94
  * @note Size: 0x41C
- * @note Match: 86.37% (fuzzy)
+ * @note Match: 90.17% (fuzzy)
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
  * tiled background. Phases other than 5 show the main menu: the title banner
@@ -154,7 +154,7 @@ void DrawJpTitleState(JpTitleState *ctx) {
             if (i == ctx->menuIndex) {
                 TexturedRect *lit = &row[5];
                 TexturedRect pulsed;
-                f32 centerX = 0.5f * (f32) (lit->x0 + lit->x1);
+                f32 centerX = 0.5f * (f32) (lit->x1 + lit->x0);
                 f32 centerY = 0.5f * (f32) (lit->y0 + lit->y1);
 
                 pulsed.x0 = (s16) (1.2f * ((f32) lit->x0 - centerX) + centerX);

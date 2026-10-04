@@ -7520,7 +7520,7 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 /**
  * @note Address: 0x80021A18
  * @note Size: 0x118
- * @note Match: 99.71% (fuzzy)
+ * @note Match: 99.86% (fuzzy)
  *
  * Sets up the walker sweep record at extraData+0x110 for a launch along
  * `dir`: clears its angle and +0x8C, stores the normalised direction in
@@ -7548,7 +7548,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     extra->unkF8 = sweep->anchor;
     extra->poseRepeats = 0;
     bias = (MTRandomSmall() & 1) - 1;
-    extra->unk45 = extra->preset->unk25 + bias;
+    extra->unk45 = bias + extra->preset->unk25;
     extra->unkEC = actor->pos;
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         CollectSweepHits(sweep);

@@ -53,7 +53,7 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
 /**
  * @note Address: 0x80039CD8
  * @note Size: 0x234
- * @note Match: 87.58% (fuzzy)
+ * @note Match: 87.97% (fuzzy)
  *
  * Tick of a mesh particle burst: counts its timer up and releases the actor
  * once it reaches the duration. Otherwise, for every particle of every group,
@@ -96,7 +96,7 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
             particle->velocity.x = vx;
             particle->velocity.y = vy;
             particle->velocity.z = vz;
-            particle->corners[0].pos.x += vx * dt;
+            particle->corners[0].pos.x += dt * vx;
             particle->corners[0].pos.y += vy * dt;
             particle->corners[0].pos.z += vz * dt;
             particle->corners[1].pos.x += vx * dt;

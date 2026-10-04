@@ -163,7 +163,7 @@ void DrawBoundTextureQuad(LevelData *level) {
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 80.49% (fuzzy)
+ * @note Match: 80.52% (fuzzy)
  *
  * Called from LevelStateUpdate.c's own `ctx[0] == 8` draw case. Per the
  * data-side investigation already recorded in game/sweep_data/
@@ -331,7 +331,7 @@ void DrawScrollingNameBannerPair(LevelData *level) {
 
         aHalf = g_characterNameplateHalfWidths[rank1][0];
         bHalf = g_characterNameplateHalfWidths[rank1][1];
-        sum = aHalf + bHalf;
+        sum = bHalf + aHalf;
         pair[0] = (f32) sum;
         pair[1] = 428.0f;
         lang = GetLanguage();

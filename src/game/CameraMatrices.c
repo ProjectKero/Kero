@@ -363,6 +363,7 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 /**
  * @note Address: 0x80142474
  * @note Size: 0x108
+ * @note Match: 99.39% (fuzzy)
  *
  * Builds the rotation of `angle` radians about the unit `axis` (the
  * standard axis-angle matrix) into `dst` and returns `dst`.
@@ -384,7 +385,7 @@ Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
     yz = axis->y * axis->z;
     txy = t * xy;
     tyz = t * yz;
-    xs = axis->x * s;
+    xs = s * axis->x;
     tzx = t * zx;
     dst[0][0] = t * xx + c;
     dst[0][1] = txy + zs;
