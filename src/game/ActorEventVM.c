@@ -325,7 +325,7 @@ ActorEventInstruction g_actorEventLowOpcodeTable[56] = {
 /**
  * @note Address: 0x80134E70
  * @note Size: 0x204
- * @note Match: 99.88% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The real dispatcher for both g_actorEventOpcodeTable tables (see
  * include/game/ActorEventRecord.h's mechanism writeup - this is the
@@ -357,14 +357,13 @@ s32 UpdateActorEventRecords(void *owner) {
     u8 *ownerBytes;
     ActorEventRecord *record;
     s32 i;
-    s32 activeCount;
+    s32 activeCount = 0;
     BOOL anyFinished;
 
     anyFinished = FALSE;
     i = 0;
     ownerBytes = (u8 *) owner;
     record = (ActorEventRecord *)(ownerBytes + 0x530);
-    activeCount = 0;
     for (; i < (s32) *(u16 *)(ownerBytes + 0x52E); i++, record = (ActorEventRecord *)((u8 *) record + 0x42C)) {
         if (record->codes == NULL) {
             continue;

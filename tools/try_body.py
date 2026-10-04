@@ -102,6 +102,55 @@ def defer_inits(body):
     return out
 
 
+def hoist_inits(body):
+    """Variants that merge one leading `name = expr;` statement into the
+    declaration `T name;` of the block above it (only when `expr` names no
+    other local, so the order of evaluation cannot change)."""
+    lines = body.split('\n')
+    lead = 0
+    while lead < len(lines):
+        text = lines[lead].strip()
+        if text == '' or text.startswith('//'):
+            lead += 1
+        elif text.startswith('/*'):
+            while '*/' not in lines[lead]:
+                lead += 1
+            lead += 1
+        else:
+            break
+    n = lead
+    while n < len(lines) and lines[n] != '':
+        n += 1
+    decls = {}
+    for k in range(lead, n):
+        m = re.match(r'^    ((?:const\s+)?\w+[\s\*]+(\w+));\s*(/\*.*\*/)?$', lines[k])
+        if m:
+            decls[m.group(2)] = k
+    local_names = set(decls)
+    for k in range(lead, n):
+        m = re.match(r'^\s+(?:const\s+)?\w+[\s\*]+(\w+)\s*=', lines[k])
+        if m:
+            local_names.add(m.group(1))
+    out = []
+    j = n
+    while j < len(lines) and lines[j] == '':
+        j += 1
+    while j < len(lines):
+        m = re.match(r'^    (\w+) = ([^;]*);$', lines[j])
+        if not m or m.group(1) not in decls:
+            break
+        name, expr = m.group(1), m.group(2)
+        if not any(re.search(r'\b%s\b' % re.escape(x), expr) for x in local_names):
+            new = list(lines)
+            dl = decls[name]
+            dm = re.match(r'^    ((?:const\s+)?\w+[\s\*]+\w+);(\s*/\*.*\*/)?$', lines[dl])
+            new[dl] = '    %s = %s;%s' % (dm.group(1), expr, dm.group(2) or '')
+            del new[j]
+            out.append('\n'.join(new))
+        j += 1
+    return out
+
+
 def decl_orders(body, limit):
     lines = body.split('\n')
     # leading blank lines and comments stay where they are
@@ -154,6 +203,11 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--hoist-inits':
+    variants = hoist_inits(orig)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)
