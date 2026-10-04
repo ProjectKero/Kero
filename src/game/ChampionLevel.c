@@ -4295,7 +4295,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                                 dz = arg0->aimTarget.y - arg0->aimFrom.y;
                                 cosVal = cosTmp;
                                 sinVal = sinTmp;
-                                gate = 2.0f * ((cosVal * (dist * sinVal)) - (cosVal * (dz * cosVal)));
+                                gate = 2.0f * ((cosVal * (dist * sinVal)) - (cosVal * (cosVal * dz)));
 
                                 if (gate > 0.0f) {
                                     f32 num = (9.81f * arg0->sweep.gravityScale);
