@@ -925,34 +925,34 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
     f32 cosAngle;
     f32 pull2;
     f32 pull3;
-    f32 temp_f0_3;
-    f32 temp_f1;
+    f32 pullAmount;
+    f32 dz;
     f32 pull4;
     f32 pull5;
-    f32 temp_f1_4;
-    f32 temp_f1_8;
-    f32 temp_f1_9;
-    f32 temp_f2;
-    f32 temp_f2_2;
-    f32 temp_f30;
+    f32 dz2;
+    f32 dz3;
+    f32 randomOffset;
+    f32 maxPull;
+    f32 dy2;
+    f32 distSq2;
     f32 pull6;
-    f32 temp_f3_5;
+    f32 dy3;
     f32 launchDirZ2;
-    f32 temp_f4;
-    f32 temp_f4_2;
+    f32 dx;
+    f32 dx3;
     f32 launchDirX2;
-    f32 temp_f5_2;
-    f32 temp_f6;
-    f32 temp_f6_3;
-    f32 var_f0;
-    f32 var_f0_2;
-    f32 var_f30;
-    f32 var_f31;
-    s32 var_r0;
-    s32 var_r0_2;
-    s32 var_r0_3;
-    s32 var_r0_4;
-    s32 var_r3;
+    f32 dx2;
+    f32 distSq;
+    f32 distSq3;
+    f32 grabReach;
+    f32 grabReach2;
+    f32 savedUnk10;
+    f32 savedUnk0C;
+    s32 inRange;
+    s32 inRange2;
+    s32 inRange3;
+    s32 inRange4;
+    s32 hit;
     u8 state2;
     Actor *child2;
     MotionSweep *sweep2;
@@ -979,7 +979,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
     Actor *copy6;
     ActorCode6ExtraData *extra;
     ActorType8Kind12Data *extraData8;
-    MotionSweep *temp_r5_3;
+    MotionSweep *playerSweep;
     Actor *copy7;
 
     extra = actor->extraData;
@@ -1034,25 +1034,25 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             } else {
                 body->unk20 = (f32) (body->unk20 - scene->frameDt);
                 if (player2 == NULL) {
-                    var_r0 = 0;
+                    inRange = 0;
                 } else if (actor == NULL) {
-                    var_r0 = 0;
+                    inRange = 0;
                 } else {
-                    temp_f1 = player2->pos.z - actor->pos.z;
-                    temp_f4 = player2->pos.x - actor->pos.x;
+                    dz = player2->pos.z - actor->pos.z;
+                    dx = player2->pos.x - actor->pos.x;
                     extraData4 = actor->extraData;
-                    temp_f6 = (temp_f4 * temp_f4) + (temp_f1 * temp_f1);
+                    distSq = (dx * dx) + (dz * dz);
                     extraData4->body.unk60 = 0.2f;
                     if (extraData4->body.unk60 < 0.0f) {
                         extraData4->body.unk60 = 0.0f;
                     }
-                    var_r3 = 0;
-                    if (((player2->pos.y - actor->pos.y) < 0.2f) && (RefineSqrt3(temp_f6) < 2.3f)) {
-                        var_r3 = 1;
+                    hit = 0;
+                    if (((player2->pos.y - actor->pos.y) < 0.2f) && (RefineSqrt3(distSq) < 2.3f)) {
+                        hit = 1;
                     }
-                    var_r0 = var_r3 != 0;
+                    inRange = hit != 0;
                 }
-                if (var_r0 == 0) {
+                if (inRange == 0) {
                     body->unk20 = 0.0f;
                     body->pull = 0.0f;
                     body->state = 3U;
@@ -1074,20 +1074,20 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             TickActorCode06TryGrabPlayerState6(scene, actor, body);
             break;
         case 4:
-            temp_f0_3 = scene->frameDt * body->unk60;
+            pullAmount = scene->frameDt * body->unk60;
             player4 = g_levelData->player;
-            pullStep = temp_f0_3;
+            pullStep = pullAmount;
             pull4 = body->pull;
-            temp_f2 = body->unk60;
-            if ((temp_f0_3 + pull4) >= temp_f2) {
-                var_r0_2 = 1;
-                pullStep = temp_f2 - pull4;
+            maxPull = body->unk60;
+            if ((pullAmount + pull4) >= maxPull) {
+                inRange2 = 1;
+                pullStep = maxPull - pull4;
             } else {
-                var_r0_2 = 0;
+                inRange2 = 0;
             }
             body->pull = (f32) (body->pull + pullStep);
             player4->pos.y = (f32) (player4->pos.y - pullStep);
-            if (var_r0_2 != 0) {
+            if (inRange2 != 0) {
                 if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &player4->pos, &pullStep) != 0) {
                     player4->pos.y = pullStep;
                 }
@@ -1158,34 +1158,34 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 if (body->unk40 <= 0.0f) {
                     body->unk40 = 0.0f;
                     if (player5 == NULL) {
-                        var_r0_3 = 0;
+                        inRange3 = 0;
                     } else if (actor == NULL) {
-                        var_r0_3 = 0;
+                        inRange3 = 0;
                     } else {
-                        temp_f1_4 = player5->pos.z - actor->pos.z;
-                        temp_f5_2 = player5->pos.x - actor->pos.x;
-                        temp_f30 = (temp_f5_2 * temp_f5_2) + (temp_f1_4 * temp_f1_4);
-                        temp_f2_2 = player5->pos.y - actor->pos.y;
-                        if (temp_f2_2 > 5.8f) {
-                            var_f0 = -0.0f;
-                        } else if (temp_f2_2 < 0.0f) {
-                            var_f0 = -0.0f;
-                        } else if (temp_f2_2 < 0.9f) {
-                            var_f0 = 0.45f;
-                        } else if (temp_f2_2 > 5.2f) {
-                            var_f0 = 0.95f - ((0.36f * (temp_f2_2 - 5.2f)) / 0.6f);
-                        } else if (temp_f2_2 > 3.7f) {
-                            var_f0 = 0.95f;
+                        dz2 = player5->pos.z - actor->pos.z;
+                        dx2 = player5->pos.x - actor->pos.x;
+                        distSq2 = (dx2 * dx2) + (dz2 * dz2);
+                        dy2 = player5->pos.y - actor->pos.y;
+                        if (dy2 > 5.8f) {
+                            grabReach = -0.0f;
+                        } else if (dy2 < 0.0f) {
+                            grabReach = -0.0f;
+                        } else if (dy2 < 0.9f) {
+                            grabReach = 0.45f;
+                        } else if (dy2 > 5.2f) {
+                            grabReach = 0.95f - ((0.36f * (dy2 - 5.2f)) / 0.6f);
+                        } else if (dy2 > 3.7f) {
+                            grabReach = 0.95f;
                         } else {
-                            var_f0 = 0.45f + ((0.5f * (temp_f2_2 - 0.9f)) / 2.8f);
+                            grabReach = 0.45f + ((0.5f * (dy2 - 0.9f)) / 2.8f);
                         }
-                        if ((RefineSqrt3(temp_f30) < var_f0)) {
-                            var_r0_3 = 1;
+                        if ((RefineSqrt3(distSq2) < grabReach)) {
+                            inRange3 = 1;
                         } else {
-                            var_r0_3 = 0;
+                            inRange3 = 0;
                         }
                     }
-                    if (var_r0_3 == 0) {
+                    if (inRange3 == 0) {
                         body->state = 0xEU;
                         BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 9);
                     }
@@ -1204,10 +1204,10 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             player6 = g_levelData->player;
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 < 0.0f) {
-                temp_r5_3 = ((RenderSlotExtraData *) player6->extraData)->sweep;
+                playerSweep = ((RenderSlotExtraData *) player6->extraData)->sweep;
                 body->unk20 = 0.0f;
-                temp_r5_3->anchor.x = (f32) -temp_r5_3->anchor.x;
-                temp_r5_3->anchor.z = (f32) -temp_r5_3->anchor.z;
+                playerSweep->anchor.x = (f32) -playerSweep->anchor.x;
+                playerSweep->anchor.z = (f32) -playerSweep->anchor.z;
                 ResetWalkerForLaunch(player6, 0, 2.0f, -0.7f);
                 body->state = 9U;
                 body->unk02 = 0U;
@@ -1225,28 +1225,28 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x15);
             } else {
                 if (player8 == NULL) {
-                    var_r0_4 = 0;
+                    inRange4 = 0;
                 } else if (actor == NULL) {
-                    var_r0_4 = 0;
+                    inRange4 = 0;
                 } else {
-                    temp_f1_8 = player8->pos.z - actor->pos.z;
-                    temp_f4_2 = player8->pos.x - actor->pos.x;
-                    temp_f6_3 = (temp_f4_2 * temp_f4_2) + (temp_f1_8 * temp_f1_8);
-                    temp_f3_5 = player8->pos.y - actor->pos.y;
-                    if (temp_f3_5 > 0.6f) {
-                        var_f0_2 = -0.0f;
-                    } else if (temp_f3_5 < 0.0f) {
-                        var_f0_2 = -0.0f;
+                    dz3 = player8->pos.z - actor->pos.z;
+                    dx3 = player8->pos.x - actor->pos.x;
+                    distSq3 = (dx3 * dx3) + (dz3 * dz3);
+                    dy3 = player8->pos.y - actor->pos.y;
+                    if (dy3 > 0.6f) {
+                        grabReach2 = -0.0f;
+                    } else if (dy3 < 0.0f) {
+                        grabReach2 = -0.0f;
                     } else {
-                        var_f0_2 = 2.1f - ((1.5f * temp_f3_5) / 0.6f);
+                        grabReach2 = 2.1f - ((1.5f * dy3) / 0.6f);
                     }
-                    if ((RefineSqrt3(temp_f6_3) < var_f0_2)) {
-                        var_r0_4 = 1;
+                    if ((RefineSqrt3(distSq3) < grabReach2)) {
+                        inRange4 = 1;
                     } else {
-                        var_r0_4 = 0;
+                        inRange4 = 0;
                     }
                 }
-                if (var_r0_4 == 0) {
+                if (inRange4 == 0) {
                     body->state = 0xAU;
                     BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xC);
                 }
@@ -1286,8 +1286,8 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             body->state = 0x14U;
             player7->pos.y = (f32) (6.8f + actor->pos.y);
             player7->flags = (s32) (player7->flags & ~ACTOR_FLAG_HIDDEN);
-            var_f30 = body->unk10;
-            var_f31 = body->unk0C;
+            savedUnk10 = body->unk10;
+            savedUnk0C = body->unk0C;
             if ((u8) body->unk03 != 0) {
                 extraData7 = player7->extraData;
                 sweep2 = extraData7->sweep;
@@ -1297,11 +1297,11 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 sweep2->anchor.x = (f32) ((launchDirX2 * cosAngle) - (launchDirZ2 * sinAngle));
                 sweep2->anchor.y = 0.0f;
                 sweep2->anchor.z = (f32) ((launchDirZ2 * cosAngle) + (launchDirX2 * sinAngle));
-                temp_f1_9 = (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
-                var_f31 += (body->unk18 / 16384.0f) * temp_f1_9;
-                var_f30 += RANDOM_SPREAD(body->unk1C);
+                randomOffset = (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
+                savedUnk0C += (body->unk18 / 16384.0f) * randomOffset;
+                savedUnk10 += RANDOM_SPREAD(body->unk1C);
             }
-            ResetWalkerForLaunch(player7, 0, var_f31, var_f30);
+            ResetWalkerForLaunch(player7, 0, savedUnk0C, savedUnk10);
             body->unk02 = 0U;
             break;
         case 20:
