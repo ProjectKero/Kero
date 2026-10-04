@@ -292,7 +292,7 @@ s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 91.69% (fuzzy)
+ * @note Match: 92.01% (fuzzy)
  *
  * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
  * to below as `sub`, real struct shape not independently confirmed):
@@ -561,7 +561,7 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                 s32 tblIdx = obj->animTime;
                 u8 slot = st->counter;
                 s32 wordIdx = slot * 2;
-                SetConfigStateWord((s8) g_configStateIndex, wordIdx + ((u32) tblIdx < 750U));
+                SetConfigStateWord(g_configStateIndex, wordIdx + ((u32) tblIdx < 750U));
             }
             if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 if ((u8) st->field02 == 0) {

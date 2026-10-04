@@ -2919,7 +2919,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 94.08% (fuzzy)
+ * @note Match: 94.94% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 3 - Champion mode's real "SWING" phase,
  a LevelPhaseHandler like every slot of that table. `pad` is never read,
@@ -3141,7 +3141,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             FireActorMovementEvent(frog, 3);
                             PlaySfxAtPositionB(0x144U, &childB->pos, 100.0f);
                             if ((s8) rec->padSlotIndex >= 0) {
-                                InitRumbleChannelPattern(g_padRumbleChannels, (s8) rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
+                                InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                             }
                         } else {
                             FireActorMovementEvent(frog, 2);

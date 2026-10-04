@@ -151,6 +151,23 @@ def hoist_inits(body):
     return out
 
 
+def drop_casts(body, limit):
+    """Variants that remove one scalar cast `(s32) ` / `(u8) ` / `(f32) ` ..."""
+    pat = re.compile(r'\((?:s8|u8|s16|u16|s32|u32|f32|int|u64|s64)\) ')
+    lines = body.split('\n')
+    out = []
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith(('/*', '*', '//')):
+            continue
+        for m in pat.finditer(line):
+            new = list(lines)
+            new[i] = line[:m.start()] + line[m.end():]
+            out.append('\n'.join(new))
+            if len(out) >= limit:
+                return out
+    return out
+
+
 def retype_locals(body, limit):
     """Variants that change the type of one integer local of the leading
     declaration block: narrow types become s32, s32 becomes u32, u32 becomes
@@ -312,6 +329,12 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--drop-casts':
+    limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 40
+    variants = drop_casts(orig, limit)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)

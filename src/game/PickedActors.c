@@ -244,7 +244,7 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 82.00% (fuzzy)
+ * @note Match: 83.49% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature confirmed via both real argument registers (r3=texId, f1=
@@ -386,7 +386,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
         for (j = 0; j < 4; j++) {
             fan->unk4 = 0;
             fan->unk2 = (u16) (idx + 1);
-            fan->unk0 = (idx != 7) ? (u16) (idx + 2) : 1;
+            fan->unk0 = (idx != 7) ? (idx + 2) : 1;
             fan++;
             idx++;
         }

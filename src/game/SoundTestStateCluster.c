@@ -213,7 +213,7 @@ void UpdateSoundTestState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800C69D4
  * @note Size: 0x3EC
- * @note Match: 92.71% (fuzzy)
+ * @note Match: 93.31% (fuzzy)
  *
  * The sound-test debug menu's own input/scroll handler - called once per
  * elapsed frame by UpdateSoundTestState (game/UpdateSoundTestState.c)
@@ -297,7 +297,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
         flags = (s32) pad0->trg;
         held = pad0->held;
 
-        if ((s8) pad0->prevStickX < -0x1E) {
+        if (pad0->prevStickX < -0x1E) {
             if (state->horizAccel == 0) {
                 flags |= 1;
             }

@@ -540,7 +540,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 93.60% (fuzzy)
+ * @note Match: 94.21% (fuzzy)
  *
  * Per-frame update of a lily pad, which works like a see-saw: the frog lands
  * on one end and is flung from it (ACTOR_CODE_LILY_PAD). Its state
@@ -580,7 +580,7 @@ s32 TickLilyPad(Scene *scene, Actor *actor) {
                     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     carrier->flags |= ACTOR_FLAG_DYNAMIC;
                     InitActorSubStateType3(marker, 1.0f, SetChainedFieldFlag3, IsChainedFieldClear3);
-                    if ((s32) state->courseGroup == 1) {
+                    if (state->courseGroup == 1) {
                         PlaySfxAtPositionB(0x14E, &actor->pos, 20.0f);
                     }
                     playerExtra->pose = 8;

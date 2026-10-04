@@ -1215,6 +1215,7 @@ static inline AttractCourse *GetAttractCourseEntry(s8 step) {
 /**
  * @note Address: 0x80096540
  * @note Size: 0x17C
+ * @note Match: 97.79% (fuzzy)
  *
  * `g_attractModePhaseHandlers[2]`, attract mode's power phase and the twin of stroke
  * play's UpdateStrokePlayPowerPhase (game/UpdateStrokePlayPowerPhase.c): the
@@ -1250,7 +1251,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         AttractCourse *entry;
         f32 target;
 
-        if ((s8) g_attractCourseStep < 0 || (s8) g_attractCourseStep >= 4) {
+        if (g_attractCourseStep < 0 || (s8) g_attractCourseStep >= 4) {
             entry = NULL;
         } else {
             entry = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
@@ -1441,7 +1442,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 98.80% (fuzzy)
+ * @note Match: 98.99% (fuzzy)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
@@ -1462,7 +1463,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     AttractCourse *cfg;
 
     if (lv->phaseFrames == 0) {
-        if ((s8) g_attractCourseStep < 0) {
+        if (g_attractCourseStep < 0) {
             cfg = NULL;
         } else if ((s8) g_attractCourseStep >= 4) {
             cfg = NULL;
@@ -2230,7 +2231,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 94.23% (fuzzy)
+ * @note Match: 94.53% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME
@@ -2347,7 +2348,7 @@ void InitLevelStateAttractMode(void) {
     /* Optional "already-shuffled" round-data feed from NewGameSetup.c's
      * own multi-tick "start a new game" sequence - only live when this
      * level was entered via that exact flow. */
-    if ((s8) g_attractCourseStep >= 0 && (s8) g_attractCourseStep < 4) {
+    if (g_attractCourseStep >= 0 && (s8) g_attractCourseStep < 4) {
         AttractCourse *entry = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
         Actor *frog = level->playerStates[0].frog;
 

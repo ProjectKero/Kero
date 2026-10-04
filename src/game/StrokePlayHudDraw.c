@@ -269,7 +269,7 @@ void DrawStrokePlayPopupNone(PadTriggerPopupRecord *record, s32 textureId, f32 o
 /**
  * @note Address: 0x80099170
  * @note Size: 0x5D4
- * @note Match: 88.21% (fuzzy)
+ * @note Match: 88.28% (fuzzy)
  *
  * The draw function of Stroke Play popup kind 0 (g_strokePlayPopupDrawFns):
  * like DrawPadTriggerPopup it lays the visible items out as rows `lineHeight`
@@ -372,7 +372,7 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetFontAtlas(0);
-        DrawMultilineText((s32) pos.x, (s32) y + 6, 0x12, 0x18, 1, record->items[i].text,
+        DrawMultilineText((s32) pos.x, y + 6, 0x12, 0x18, 1, record->items[i].text,
                           (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
     }
 }
