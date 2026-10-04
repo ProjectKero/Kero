@@ -724,7 +724,7 @@ void SetAndAppendActorExtraDataByte0x25And0x28(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80049DC0
  * @note Size: 0x88
- * @note Match: 98.24% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Appends `b` (a Vec3) into a 0xc-byte-stride array at `a`'s own
  * extra-data buffer +0xEC, indexed by the byte counter at +0x21. Then,
@@ -753,7 +753,7 @@ void AppendActorCode0DSecondPathPoint(s32 a, Vec *b, f32 c) {
         ((f32 *) (extraData + 0x17c))[extraData[0x21]] = c;
     } else {
         idx = extraData[0x21];
-        ((f32 *) (extraData + 0x17c))[idx] = c + ((f32 *) (extraData + 0x178))[idx];
+        ((f32 *) (extraData + 0x178))[idx + 1] = c + ((f32 *) (extraData + 0x178))[idx];
     }
 
     extraData[0x21] = extraData[0x21] + 1;
