@@ -917,7 +917,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
 /**
  * @note Address: 0x80011DD0
  * @note Size: 0x34C
- * @note Match: 96.20% (fuzzy)
+ * @note Match: 96.39% (fuzzy)
  *
  * How far along the actor's facing (rot[2]) the ground stays under it, as a
  * fraction of `reach`: the distance runs from its movement kind's distance
@@ -936,9 +936,9 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
     f32 fraction;
     f32 step;
     f32 distance;
-    OctreeRoot *root;
     s32 bits;
     s32 found;
+    OctreeRoot *root;
     s32 i;
 
     limit = g_frogKindMovementParams[extra->modelKind].unk08;

@@ -607,7 +607,7 @@ static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) 
 /**
  * @note Address: 0x800C99F0
  * @note Size: 0x544
- * @note Match: 98.74% (fuzzy)
+ * @note Match: 99.04% (fuzzy)
  *
  * Returns the face of `leaf` (triangles, then quads) nearest to `point`
  * whose plane distance beats |*outDist| and whose projection of `point`
@@ -619,10 +619,10 @@ static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) 
 OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
     f32 best = fabsf(*outDist);
     OctreeFace *found = NULL;
-    OctreeFace *face;
     Vec *verts[4];
     Vec proj;
     s32 i;
+    OctreeFace *face;
 
     face = leaf->tris;
     for (i = 0; i < leaf->triCount; i++, face++) {

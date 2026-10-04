@@ -175,7 +175,7 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003851C
  * @note Size: 0x3F4
- * @note Match: 97.16% (fuzzy)
+ * @note Match: 97.45% (fuzzy)
  *
  * Draw callback of a QuadParticleTask: every live particle is a quad facing
  * the camera, `size` either side of its position (turned by `angle` when that
@@ -194,8 +194,8 @@ void DrawParticleQuads(SceneView *view, Actor *node, void *item) {
     f32 out[4][3];
     u32 packed;
     s32 fogWasOn;
-    s32 i;
     QuadParticle *p;
+    s32 i;
 
     if (((QuadParticleTask *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);

@@ -180,6 +180,7 @@ f32 g_orbitRingParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f, 3
 /**
  * @note Address: 0x80067A94
  * @note Size: 0x524
+ * @note Match: 97.57% (fuzzy)
  *
  * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
  * it hits the six sparks against the level player when the player is above
@@ -200,8 +201,8 @@ void TickActorCode22(Scene *scene, Actor *actor) {
     Actor *player = g_levelData->player;
     f32 reach = extra->spark[0]->vecB.x * extra->spark[0]->scale.x;
     f32 reachSquared = reach * reach;
-    ActorCode22ExtraData *walk = extra;
     s32 i;
+    ActorCode22ExtraData *walk = extra;
 
     if (player != NULL && IsAboveRingTop(extra, player)) {
         if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {

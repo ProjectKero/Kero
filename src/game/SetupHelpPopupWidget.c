@@ -27,6 +27,7 @@ static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s
 /**
  * @note Address: 0x800BFC14
  * @note Size: 0x680
+ * @note Match: 99.21% (fuzzy)
  *
  * Allocates a help popup (AllocPadTriggerPopupRecord) and fills it for
  * `flags` (0-16): each kind picks a screen position, a style and a
@@ -50,11 +51,12 @@ static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s
  */
 PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCacheEntry *resourceSlot) {
     PadTriggerPopupRecord *node = AllocPadTriggerPopupRecord();
-    s16 boxX, boxY;
-    s32 lineCount;
+    s16 boxX;
+    s16 boxY;
     s32 recordCursor;
-    u32 lineStateMask;
+    s32 lineCount;
     char **table;
+    u32 lineStateMask;
     s32 i;
 
     if (node != NULL) {

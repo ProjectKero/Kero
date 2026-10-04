@@ -375,6 +375,7 @@ s32 TickActorCode1C(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800588B0
  * @note Size: 0x34C
+ * @note Match: 98.84% (fuzzy)
  *
  * State 2 of the Blizzard Monster: swirls the player around itself while
  * lifting it, pulling its distance towards 1 and turning its direction by
@@ -391,8 +392,8 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
     f32 sinR;
     Actor *player = g_levelData->player;
     f32 dt = scene->frameDt;
-    f32 step;
     f32 ring;
+    f32 step;
     f32 frac;
     f32 oldDirX;
     f32 oldDirZ;

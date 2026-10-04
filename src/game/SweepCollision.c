@@ -3001,7 +3001,7 @@ static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *fa
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 97.38% (fuzzy)
+ * @note Match: 97.43% (fuzzy)
  *
  * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
  * against a collision face mesh: `node`'s own shape, or `shape` when it is
@@ -3013,10 +3013,11 @@ static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *fa
  */
 s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shape) {
     AlignedMtx44 mtx;
-    Vec *vertices, *faceNormal;
+    Vec *vertices;
+    Vec *faceNormal;
     u16 *face;
-    s32 hit;
     s32 i;
+    s32 hit;
 
     if (shape == NULL) {
         shape = g_scene->shapeTable->entries[node->shapeIndex].shape;

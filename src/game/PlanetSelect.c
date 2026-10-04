@@ -119,8 +119,8 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
     s32 current;
     s32 i;
     Actor *slot;
-    Vec axis;
     Vec dir;
+    Vec axis;
     AlignedMtx44 rot;
     AlignedMtx44 tilt;
 

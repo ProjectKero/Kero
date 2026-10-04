@@ -526,7 +526,7 @@ s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
- * @note Match: 96.57% (fuzzy)
+ * @note Match: 97.33% (fuzzy)
  *
  * Update handler for game state 12 (the JP title screen) - real 1-arg signature
  * (s32 elapsedFrames), also used directly as this loop's own trip count
@@ -572,8 +572,8 @@ s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * state-machine clusters) - not chased further.
  */
 void UpdateJpTitleState(s32 elapsedFrames) {
-    JpTitleState *blob = g_jpTitleState;
     s32 i;
+    JpTitleState *blob = g_jpTitleState;
 
     blob->timer += (f32) elapsedFrames * 0.033333335f; /* real 1/30-per-frame rate, confirmed via direct DOL float read */
     if (blob->timer > (12.0f * PI_F)) { /* real ~12*pi wrap threshold, confirmed via direct DOL float read */

@@ -86,7 +86,7 @@
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 98.30% (fuzzy)
+ * @note Match: 98.33% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's
@@ -104,8 +104,8 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
     u32 packed;
     f32 sinA;
     f32 cosA;
-    u8 color[4];
     s32 fogWasOn;
+    u8 color[4];
     s32 i;
     TaskParticle *p;
 

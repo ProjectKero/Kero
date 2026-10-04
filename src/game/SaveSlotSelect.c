@@ -538,6 +538,7 @@ s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
+ * @note Match: 99.34% (fuzzy)
  *
  * Draws the save slot select screen: a vertical gradient over the whole
  * screen, the scrolling tiled background, the four slots
@@ -554,8 +555,8 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     TexturedRect tile;
     s32 phase;
     s32 xScroll;
-    s32 x;
     s32 y;
+    s32 x;
     s32 i;
 
     SetFontAtlas(0);

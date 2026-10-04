@@ -58,7 +58,7 @@
 /**
  * @note Address: 0x8003B620
  * @note Size: 0x1CC
- * @note Match: 96.34% (fuzzy)
+ * @note Match: 96.70% (fuzzy)
  *
  * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
  * mode 0 runs BuildNoisePool, 2 BuildRibbonPool and 4 BuildWavePool on it with
@@ -75,11 +75,11 @@
 void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
     TrailPoolParams *p = (TrailPoolParams *) params;
     TrailPool *pool;
-    TrailParticle *particle;
     s32 i;
-    u32 packedC;
-    u32 packedB;
+    TrailParticle *particle;
     u32 packedA;
+    u32 packedB;
+    u32 packedC;
 
     switch (mode) {
     case 0:
@@ -830,7 +830,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003D300
  * @note Size: 0x4C4
- * @note Match: 97.66% (fuzzy)
+ * @note Match: 97.69% (fuzzy)
  *
  * The task callback of a RibbonPool. Every live ribbon ages by `dt` (a ribbon
  * past its lifetime is freed), grows by its length and width rates and has its
@@ -848,9 +848,9 @@ s32 UpdateRibbonPool(void *arg0, f32 dt) {
     RibbonParticle *particles = pool->particles;
     Actor *bounds = pool->bounds;
     RibbonParticle *p;
-    s32 live;
     s32 spawn;
     s32 i;
+    s32 live;
     f32 owed;
     f32 age;
 

@@ -159,7 +159,7 @@ u64 CollectOctreeLeavesInFrustum(SceneView *view, OctreeNode *node, OctreeNode *
 /**
  * @note Address: 0x800A7970
  * @note Size: 0x388
- * @note Match: 97.50% (fuzzy)
+ * @note Match: 97.72% (fuzzy)
  *
  * Draws the static scene mesh under `root`: collects the render nodes in
  * view, then for each draw slot any of them uses binds the slot's texture,
@@ -173,9 +173,9 @@ u64 CollectOctreeLeavesInFrustum(SceneView *view, OctreeNode *node, OctreeNode *
 void DrawOctreeMesh(OctreeRoot *root, SceneView *view) {
     u64 slotMask;
     OctreeNode *leaves;
+    s32 slot;
     s32 texGenCount;
     u64 bit;
-    s32 slot;
     s32 i;
 
     if (root->node.slotMask != 0) {
