@@ -31,6 +31,17 @@ typedef struct LocalMotionTarget {
     f32 scalar;      /* 0x28: kind 1's field of view */
 } LocalMotionTarget;
 
+struct MotionCallback;
+
+/* Called by a kind 26 motion each frame with the target's first word and the block. */
+typedef void (*MotionCallbackFn)(void *arg, struct MotionCallback *block);
+
+/* The block of a callback (kind 26) motion at MotionNodeState + 0x10. */
+typedef struct MotionCallback {
+    u8 pad00[0x24];
+    MotionCallbackFn callback; /* 0x24: called with the target's first word and this block */
+} MotionCallback;
+
 /* The block of a fade (kind 27) motion at MotionNodeState + 0x10. */
 struct MotionFade;
 
@@ -174,6 +185,7 @@ typedef struct MotionNodeState {
             u8 pad2C[0x44];
             f32 durations[1]; /* 0x70, indexed */
         } sequence;
+        MotionCallback call; /* kind 26 */
         MotionFade fade;     /* kind 27 */
         MotionFrames frames; /* kind 18 */
         MotionKeyframes keys; /* kind 17 */
