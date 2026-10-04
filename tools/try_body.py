@@ -151,6 +151,54 @@ def hoist_inits(body):
     return out
 
 
+def split_and(body, limit):
+    """Variants that turn `if (A && B) { X }` (no else) into
+    `if (A) { if (B) { X } }`, and the reverse for a directly nested pair."""
+    lines = body.split('\n')
+    out = []
+
+    def delta(line):
+        return line.count('{') - line.count('}')
+
+    def block_end(i, indent):
+        depth = 1
+        j = i + 1
+        while j < len(lines):
+            depth += delta(lines[j])
+            if depth == 0:
+                return j
+            j += 1
+        return None
+    for i, line in enumerate(lines):
+        m = re.match(r'^(\s*)if \((.+)\) \{$', line)
+        if not m:
+            continue
+        indent, cond = m.group(1), m.group(2)
+        end = block_end(i, indent)
+        if end is None or lines[end] != indent + '}':
+            continue
+        # forward: split a single top-level &&
+        if cond.count('&&') == 1 and '||' not in cond and cond.count('(') == cond.count(')') and ('(' not in cond or True):
+            a, b = [x.strip() for x in cond.split('&&')]
+            if a.count('(') == a.count(')') and b.count('(') == b.count(')') and not lines[end + 1:end + 2][0:1] == [indent + '} else {']:
+                nxt = lines[end + 1] if end + 1 < len(lines) else ''
+                if not nxt.startswith(indent + 'else'):
+                    body_lines = ['    ' + l if l else l for l in lines[i + 1:end]]
+                    new = lines[:i] + [indent + 'if (%s) {' % a, indent + '    if (%s) {' % b] + body_lines + [indent + '    }', indent + '}'] + lines[end + 1:]
+                    out.append('\n'.join(new))
+        # reverse: if (A) { if (B) { ... } }
+        inner = re.match(r'^' + re.escape(indent) + r'    if \((.+)\) \{$', lines[i + 1]) if i + 1 < len(lines) else None
+        if inner and lines[end - 1] == indent + '    }' and block_end(i + 1, indent + '    ') == end - 1:
+            nxt = lines[end + 1] if end + 1 < len(lines) else ''
+            if not nxt.startswith(indent + 'else') and '&&' not in cond and '||' not in cond and '||' not in inner.group(1):
+                body_lines = [l[4:] if l.startswith('    ') else l for l in lines[i + 2:end - 1]]
+                new = lines[:i] + [indent + 'if (%s && %s) {' % (cond, inner.group(1))] + body_lines + [indent + '}'] + lines[end + 1:]
+                out.append('\n'.join(new))
+        if len(out) >= limit:
+            break
+    return out
+
+
 def chain_assign(body, limit):
     """Variants that merge two adjacent `a = v;` / `b = v;` statements with
     the same plain right side into `b = a = v;` (or `a = b = v;`)."""
@@ -413,6 +461,12 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--split-and':
+    limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 30
+    variants = split_and(orig, limit)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)
