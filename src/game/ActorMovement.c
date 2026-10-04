@@ -3719,14 +3719,14 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
     EnsureProbeOffset(arg0, arg1);
 
     {
-        Vec sp3C;
-        Vec sp30;
+        Vec sweepStart;
+        Vec sweepEnd;
         Actor *swept;
 
-        AddVec(&sp30, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sp3C, &arg1->unkEC, &arg1->probeOffset);
+        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+        AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
 
-        if (FindNodeHitBySweep((Actor *) arg0, &swept, &sp3C, &sp30, arg1->modelScale) != 0) {
+        if (FindNodeHitBySweep((Actor *) arg0, &swept, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
             switch (swept->treeState) {
             case 12: {
                 s32 r = DispatchActorHit((Actor *) swept, arg0, &pos);
@@ -5390,20 +5390,20 @@ void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1,
             if ((arg0->pos.y - spProbe.y) > 0.5f) {
 ledge_search:
                 {
-                    Vec sp64, sp70;
+                    Vec boxMin, boxMax;
 
-                    AddVec(&sp64, &arg0->pos, &arg0->extentMin);
-                    AddVec(&sp70, &arg0->pos, &arg0->extentMax);
+                    AddVec(&boxMin, &arg0->pos, &arg0->extentMin);
+                    AddVec(&boxMax, &arg0->pos, &arg0->extentMax);
 
                     {
                         void *actorNode = g_scene->field0x1C;
-                        OctreeNode *boxList = CollectLeavesInBox(actorNode, &sp64, &sp70);
+                        OctreeNode *boxList = CollectLeavesInBox(actorNode, &boxMin, &boxMax);
                         if (boxList != NULL) {
-                            f32 spC;
-                            u8 *ledge = FindNearestFaceInLeaves(actorNode, boxList, &arg0->pos, &spC);
+                            f32 ledgeDist;
+                            u8 *ledge = FindNearestFaceInLeaves(actorNode, boxList, &arg0->pos, &ledgeDist);
                             if (ledge != NULL
                                 && *(f32 *) (ledge + 4) <= 0.70710677f
-                                && spC < 0.5f) {
+                                && ledgeDist < 0.5f) {
                                 arg1->unkF8.x = *(f32 *) (ledge + 0);
                                 arg1->unkF8.y = 0.0f;
                                 arg1->unkF8.z = *(f32 *) (ledge + 8);
@@ -5532,14 +5532,14 @@ collision_tail:
         EnsureProbeOffset(arg0, arg1);
 
         {
-            Vec sp8Vec, sp1CVec;
+            Vec sweepEnd, sweepStart;
             void *hitNode = NULL;
 
-            AddVec(&sp8Vec, &arg1->probeOffset, &arg0->pos);
-            AddVec(&sp1CVec, &arg1->unkEC, &arg1->probeOffset);
+            AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+            AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
 
-            if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sp8Vec, &sp1CVec, &sp8Vec, arg1->modelScale) != 0) {
-                Actor *hit = *(Actor **) &sp8Vec;
+            if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sweepEnd, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                Actor *hit = *(Actor **) &sweepEnd;
                 u8 kind = hit->type;
 
                 switch (kind) {
@@ -5578,13 +5578,13 @@ collision_tail:
                     }
 
                     {
-                        Vec sp24Vec, sp30Vec;
+                        Vec pushEnd, pushStart;
 
-                        AddVec(&sp24Vec, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&sp30Vec, &arg1->unkEC, &arg1->probeOffset);
+                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
+                        AddVec(&pushStart, &arg1->unkEC, &arg1->probeOffset);
 
-                        if (PushSweepEndOutOfNode(hitNode, arg0, &sp30Vec, &sp24Vec, arg1->modelScale) != 0) {
-                            SubVec(&arg0->pos, &sp24Vec, &arg1->probeOffset);
+                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
+                            SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
                         }
                     }
                 }
@@ -5706,13 +5706,13 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                 }
 
                 {
-                    Vec sp8Vec, sp18Vec;
+                    Vec sweepEnd, sweepStart;
 
-                    AddVec(&sp8Vec, &arg1->probeOffset, &arg0->pos);
-                    AddVec(&sp18Vec, &arg1->unkEC, &arg1->probeOffset);
+                    AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+                    AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
 
-                    if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sp8Vec, &sp18Vec, &sp8Vec, arg1->modelScale) != 0) {
-                        Actor *hit = *(Actor **) &sp8Vec;
+                    if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sweepEnd, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                        Actor *hit = *(Actor **) &sweepEnd;
                         u8 kind = hit->type;
 
                         switch (kind) {
@@ -5982,7 +5982,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
  * 2026-09-10: fixed a real K&R-short-call bug found via the extern-
  * scanner (a caller passing fewer real args than the callee takes,
  * silently relying on register-liveness for the rest - see
- * kero_no_kr_functions memory): `AxisAngleToMtx44(mtx, sp170)` was
+ * kero_no_kr_functions memory): `AxisAngleToMtx44(mtx, attachAxis)` was
  * missing its real 3rd argument entirely (`angle`) - `GetReflectionAngle()`'s
  * own f32 RETURN value IS that argument, the same established pattern
  * already fixed in game/DrawItemListSetup.c's own BindDrawItemTexture. Fixed
@@ -6006,7 +6006,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
  * 2026-09-18: fixed a real dropped-args bug found via
  * tools/scan_scattered_externs.py's sibling-disagreement report: this
  * file's own `TestVerticalProbeVsActor(...)` call carried 2 extra
- * trailing float args (`sp1CVec.z, sp1CVec.x`) that the real 5-arg
+ * trailing float args (`probePos.z, probePos.x`) that the real 5-arg
  * function (game/TestVerticalProbeVsActor.c) never reads -
  * confirmed dead-weight by ground-truth disasm at this exact call site
  * (retail only ever sets up r3-r6/f1 before the `bl`, never f2/f3) and by
@@ -6018,7 +6018,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
     u8 *obj = (u8 *) arg1;
     s32 atEnd = 0;
     u8 *node;
-    Vec sp64;
+    Vec corridorPos;
 
     *(s32 *) (obj + 0x1C) = 0;
     arg1->contact = NULL;
@@ -6055,12 +6055,12 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
         }
     }
 
-    sp64 = *(Vec *) node;
+    corridorPos = *(Vec *) node;
 
     if (atEnd) {
         f32 dot;
 
-        arg0->pos = sp64;
+        arg0->pos = corridorPos;
 
         dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
         if (dot > 0.9f) {
@@ -6092,26 +6092,26 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
         }
     }
 
-    arg0->pos = sp64;
+    arg0->pos = corridorPos;
 
     {
-        Vec sp170; /* GetAttachPointPositions's own out-record; reused below as the tangent-rotate's own dst and then as AxisAngleToMtx44's own axis-angle input - genuinely one persistent buffer in retail, not 3 separate locals */
-        Vec basis; /* sp188 */
-        Vec delta; /* sp17c */
+        Vec attachAxis; /* GetAttachPointPositions's own out-record; reused below as the tangent-rotate's own dst and then as AxisAngleToMtx44's own axis-angle input - genuinely one persistent buffer in retail, not 3 separate locals */
+        Vec basis;
+        Vec delta;
 
-        GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &sp170, 0);
-        ComputeNormalizedDelta(&basis, &sp170, &delta);
+        GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &attachAxis, 0);
+        ComputeNormalizedDelta(&basis, &attachAxis, &delta);
 
         SubVec(&delta, &arg0->pos, &arg1->unkEC);
         if (!(NormalizeVec3(&delta) < 1e-07f)) {
             Mtx44 mtx;
 
-            CrossVec(&basis, &delta, &sp170);
-            NormalizeVec3(&sp170);
+            CrossVec(&basis, &delta, &attachAxis);
+            NormalizeVec3(&attachAxis);
             {
                 f32 dot = DotVec(&basis, &delta);
                 f32 angle = GetReflectionAngle(dot);
-                AxisAngleToMtx44(mtx, &sp170, angle);
+                AxisAngleToMtx44(mtx, &attachAxis, angle);
             }
             TransformAndNormalizeVectors(mtx, &arg0->rot[0], &arg0->rot[0], 3);
         }
@@ -6138,13 +6138,13 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 EnsureProbeOffset(arg0, arg1);
             }
             {
-                Vec spCVec, sp40Vec;
+                Vec sweepStart, sweepEnd;
 
-                AddVec(&sp40Vec, &arg1->probeOffset, &arg0->pos);
-                AddVec(&spCVec, &arg1->unkEC, &arg1->probeOffset);
+                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+                AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
 
-                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &spCVec, &spCVec, &sp40Vec, arg1->modelScale) != 0) {
-                    Actor *hit = *(Actor **) &spCVec;
+                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sweepStart, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                    Actor *hit = *(Actor **) &sweepStart;
                     u8 kind = hit->type;
 
                     switch (kind) {
@@ -6184,12 +6184,12 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                             EnsureProbeOffset(arg0, arg1);
                         }
                         {
-                            Vec sp58Vec, sp64Vec;
+                            Vec pushStart, pushEnd;
 
-                            AddVec(&sp64Vec, &arg1->probeOffset, &arg0->pos);
-                            AddVec(&sp58Vec, &arg1->unkEC, &arg1->probeOffset);
-                            if (PushSweepEndOutOfNode(hitNode, arg0, &sp58Vec, &sp64Vec, arg1->modelScale) != 0) {
-                                SubVec(&arg0->pos, &sp64Vec, &arg1->probeOffset);
+                            AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
+                            AddVec(&pushStart, &arg1->unkEC, &arg1->probeOffset);
+                            if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
+                                SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
                             }
                         }
                         FireActorMovementEvent(arg0, 0x17); return;
@@ -6218,14 +6218,14 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                         EnsureProbeOffset(arg0, arg1);
                     }
                     {
-                        Vec sp28Vec;
-                        AddVec(&sp28Vec, &arg1->probeOffset, (Vec *) candidate);
+                        Vec probePoint;
+                        AddVec(&probePoint, &arg1->probeOffset, (Vec *) candidate);
 
                         {
                             void *n = *(void **) ((u8 *) candidate + 0x90);
                             for (; n != NULL; n = *(void **) ((u8 *) n + 0x1C)) {
                                 if ((*(s32 *) ((u8 *) n + 0x10) & 4) &&
-                                    TestPointVsActor(arg0, n, &sp28Vec, arg1->modelScale) != 0) {
+                                    TestPointVsActor(arg0, n, &probePoint, arg1->modelScale) != 0) {
                                     matched = n;
                                     goto found_match;
                                 }
@@ -6259,10 +6259,10 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                     }
 
                     {
-                        Vec sp10Vec, sp1CVec;
+                        Vec probeOut, probePos;
 
-                        AddVec(&sp1CVec, &arg1->probeOffset, (Vec *) candidate);
-                        probeResult = TestVerticalProbeVsActor(hitNode, arg0, &sp1CVec, &sp10Vec, 1.0f);
+                        AddVec(&probePos, &arg1->probeOffset, (Vec *) candidate);
+                        probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f);
                     }
 
                     if (probeResult != 0) {
@@ -6283,7 +6283,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                     }
 
                     {
-                        s32 r = ProbePathGroundAhead(arg0, arg1, 0x18, &sp64, 0);
+                        s32 r = ProbePathGroundAhead(arg0, arg1, 0x18, &corridorPos, 0);
                         if (r != 2) {
                             return;
                         }
@@ -6292,7 +6292,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 }
 
                 if (ACTOR_IS_PROBED_SOLID(*(u32 *) ((u8 *) hitNode + 0x10))) {
-                    switch (ProbePathGroundAhead(arg0, arg1, 0x18, &sp64, 0)) {
+                    switch (ProbePathGroundAhead(arg0, arg1, 0x18, &corridorPos, 0)) {
                     case 1:
                         FireActorMovementEvent(arg0, 0xE);
                         return;
@@ -6306,7 +6306,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 return;
             }
 
-            switch (ProbePathGroundAhead(arg0, arg1, 0x18, &sp64, 0)) {
+            switch (ProbePathGroundAhead(arg0, arg1, 0x18, &corridorPos, 0)) {
             case 2:
             event_10:
                 FireActorMovementEvent(arg0, 0x10);
@@ -6317,14 +6317,14 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 void *found = NULL;
                 OctreeNode *list;
 
-                if (GroundHeightAbove(&sp64, &best) && best < arg0->pos.y) {
+                if (GroundHeightAbove(&corridorPos, &best) && best < arg0->pos.y) {
                     goto event_10;
                 }
 
                 actorNode = g_scene->field0x1C;
-                list = CollectLeavesInBox(actorNode, &arg0->pos, (Vec *) &sp64);
+                list = CollectLeavesInBox(actorNode, &arg0->pos, (Vec *) &corridorPos);
                 if (list != NULL) {
-                    found = FindNearestFaceInLeaves(actorNode, list, &sp64, NULL);
+                    found = FindNearestFaceInLeaves(actorNode, list, &corridorPos, NULL);
                 }
 
                 if (found != NULL) {
@@ -6484,13 +6484,13 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             }
 
             {
-                Vec sp8Vec, sp48Vec;
+                Vec sweepEnd, sweepStart;
 
-                AddVec(&sp8Vec, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sp48Vec, &arg1->unkEC, &arg1->probeOffset);
+                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+                AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
 
-                if (FindNodeHitBySweep(arg0, (Actor **) &sp8Vec, &sp48Vec, &sp8Vec, arg1->modelScale) != 0) {
-                    Actor *hit = *(Actor **) &sp8Vec;
+                if (FindNodeHitBySweep(arg0, (Actor **) &sweepEnd, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                    Actor *hit = *(Actor **) &sweepEnd;
                     u8 kind = hit->type;
 
                     switch (kind) {
@@ -6567,13 +6567,13 @@ finish_hit_reaction:
                         EnsureProbeOffset(arg0, arg1);
                     }
                     {
-                        Vec sp30Vec;
-                        AddVec(&sp30Vec, &arg1->probeOffset, (Vec *) candidate);
+                        Vec probePoint;
+                        AddVec(&probePoint, &arg1->probeOffset, (Vec *) candidate);
                         {
                             void *n = *(void **) ((u8 *) candidate + 0x90);
                             for (; n != NULL; n = *(void **) ((u8 *) n + 0x1C)) {
                                 if ((*(s32 *) ((u8 *) n + 0x10) & 4) &&
-                                    TestPointVsActor(arg0, n, &sp30Vec, arg1->modelScale) != 0) {
+                                    TestPointVsActor(arg0, n, &probePoint, arg1->modelScale) != 0) {
                                     matched = n;
                                     goto found_partner;
                                 }
@@ -6603,9 +6603,9 @@ finish_hit_reaction:
                             EnsureProbeOffset(arg0, arg1);
                         }
                         {
-                            Vec sp18Vec, sp24Vec;
-                            AddVec(&sp24Vec, &arg1->probeOffset, (Vec *) candidate2);
-                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &sp24Vec, &sp18Vec, 1.0f);
+                            Vec probeOut, probePos;
+                            AddVec(&probePos, &arg1->probeOffset, (Vec *) candidate2);
+                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f);
                         }
 
                         if (probeResult != 0) {
@@ -6626,22 +6626,22 @@ finish_hit_reaction:
                         }
                     }
                 } else {
-                    Vec sp190;
+                    Vec attachAxis;
                     Vec basis;
                     Vec delta;
 
-                    GetAttachPointPositions(arg0, 2, g_trackSegmentPoints, &sp190, 0);
-                    ComputeNormalizedDelta(&basis, &sp190, &delta);
+                    GetAttachPointPositions(arg0, 2, g_trackSegmentPoints, &attachAxis, 0);
+                    ComputeNormalizedDelta(&basis, &attachAxis, &delta);
 
                     SubVec(&delta, &arg0->pos, &arg1->unkEC);
                     if (!(NormalizeVec3(&delta) < 1e-07f)) {
                         Mtx44 mtx4;
-                        CrossVec(&basis, &delta, &sp190);
-                        NormalizeVec3(&sp190);
+                        CrossVec(&basis, &delta, &attachAxis);
+                        NormalizeVec3(&attachAxis);
                         {
                             f32 dot = DotVec(&basis, &delta);
                             f32 angle = GetReflectionAngle(dot);
-                            AxisAngleToMtx44(mtx4, &sp190, angle);
+                            AxisAngleToMtx44(mtx4, &attachAxis, angle);
                         }
                         TransformAndNormalizeVectors(mtx4, &arg0->rot[0], &arg0->rot[0], 3);
                     }
@@ -6693,22 +6693,22 @@ finish_hit_reaction:
             arg0->pos = *(Vec *) node;
 
             {
-                Vec sp190b;
+                Vec attachAxis2;
                 Vec basis;
                 Vec delta;
 
-                GetAttachPointPositions(arg0, 2, g_trackSegmentPoints, &sp190b, 0);
-                ComputeNormalizedDelta(&basis, &sp190b, &delta);
+                GetAttachPointPositions(arg0, 2, g_trackSegmentPoints, &attachAxis2, 0);
+                ComputeNormalizedDelta(&basis, &attachAxis2, &delta);
 
                 SubVec(&delta, &arg0->pos, &arg1->unkEC);
                 if (!(NormalizeVec3(&delta) < 1e-07f)) {
                     Mtx44 mtx5;
-                    CrossVec(&basis, &delta, &sp190b);
-                    NormalizeVec3(&sp190b);
+                    CrossVec(&basis, &delta, &attachAxis2);
+                    NormalizeVec3(&attachAxis2);
                     {
                         f32 dot = DotVec(&basis, &delta);
                         f32 angle = GetReflectionAngle(dot);
-                        AxisAngleToMtx44(mtx5, &sp190b, angle);
+                        AxisAngleToMtx44(mtx5, &attachAxis2, angle);
                     }
                     TransformAndNormalizeVectors(mtx5, &arg0->rot[0], &arg0->rot[0], 3);
                 }
