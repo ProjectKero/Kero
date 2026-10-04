@@ -2529,7 +2529,7 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 97.82% (fuzzy)
+ * @note Match: 98.25% (fuzzy)
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2557,7 +2557,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
     BOOL changed = FALSE;
     LevelData *level = (LevelData *) ctx;
     u32 held = pad->held;
-    u32 buttons = held & 0xFF0FFFFF;
+    s32 buttons = held & 0xFF0FFFFF;
     Vec stick;
     f32 tilt;
 
