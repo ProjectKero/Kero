@@ -1782,7 +1782,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 84.47% (fuzzy)
+ * @note Match: 85.34% (fuzzy)
  *
  * Draws the GET READY item-shop screen for one player of
  * UpdateVsArenaSetupState's own VsArenaSetupState wizard (states 6-9,
@@ -1890,7 +1890,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     DrawColoredQuadAtCorners(&g_vsShopRects[7], 1, panelColor,
                               (s32) (-100.0f * state->widgets[12].current) + 0x81, (s32) (-28.0f * state->widgets[12].current) + 0x90,
                               (s32) (100.0f * state->widgets[12].current) + 0x81, (s32) (28.0f * state->widgets[12].current) + 0x90);
-    DrawColoredQuadAtCorners(&g_vsShopRects[state->characterCursor[playerIndex] + 8], 1, panelColor,
+    DrawColoredQuadAtCorners(&g_vsShopRects[state->doneMenuCursor[playerIndex] + 8], 1, panelColor,
                               (s32) (56.0f * state->widgets[12].current) + 0x81, (s32) (-15.0f * state->widgets[12].current) + 0x90,
                               (s32) (88.0f * state->widgets[12].current) + 0x81, (s32) (17.0f * state->widgets[12].current) + 0x90);
 
