@@ -366,7 +366,8 @@ void SetCannonRange(Actor *cannon, f32 range) {
  * struct/field names unconfirmed - kept as raw offsets.
  *
  * NonMatching: the scheduler swaps two of the paired-single loads (f2 and f0)
- * in the ASM block whichever order they are written in.
+ * of ScaleAddVec (the same swap occurred with the loads written out in an
+ * ASM block, in every order of the four loads).
  */
 void AddCannonPart(register s32 a, register s32 b, register f32 c) {
     u8 *aBytes = (u8 *) a;
@@ -378,23 +379,7 @@ void AddCannonPart(register s32 a, register s32 b, register f32 c) {
 
     bExtraData = *(void **) ((u8 *) b + 0x74);
 
-#ifdef __MWERKS__ // clang-format off
-    {
-        register u8 *pExtraData = extraData;
-        register u8 *pABytes = aBytes;
-        register u8 *pBExtraData = bExtraData;
-        ASM {
-            psq_l      f3, 0x70(pExtraData), 0, 0
-            psq_l      f1, 0x38(pABytes), 0, 0
-            psq_l      f2, 0x78(pExtraData), 1, 0
-            psq_l      f0, 0x40(pABytes), 1, 0
-            ps_madds0  f3, f3, c, f1
-            ps_madds0  f2, f2, c, f0
-            psq_st     f3, 0x20(pBExtraData), 0, 0
-            psq_st     f2, 0x28(pBExtraData), 1, 0
-        }
-    }
-#endif // clang-format on
+    ScaleAddVec((Vec *) (bExtraData + 0x20), (Vec *) (extraData + 0x70), c, (Vec *) (aBytes + 0x38));
 
     idx = (s8) extraData[0x64];
     ((s16 *) (extraData + 0x4c))[idx] = *(s16 *) (bExtraData + 0x1c);
