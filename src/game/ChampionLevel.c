@@ -2919,7 +2919,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 93.78% (fuzzy)
+ * @note Match: 94.08% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 3 - Champion mode's real "SWING" phase,
  a LevelPhaseHandler like every slot of that table. `pad` is never read,
@@ -3002,11 +3002,11 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * retail's.
  */
 s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    SceneView *view = g_scene->activeView;
     PlayerState *rec = &level->playerStates[level->activePlayer];
+    SceneView *view = g_scene->activeView;
     Actor *frog = rec->frog;
-    Actor *child1 = rec->parts[0];
     Actor *childB = rec->catapult;
+    Actor *child1 = rec->parts[0];
 
     if ((u8) level->phaseFrames == 0) {
         s32 kind;
@@ -3995,7 +3995,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 92.13% (fuzzy)
+ * @note Match: 92.16% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -4045,10 +4045,15 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
     u16 hitSteps;
     Vec aimDelta;
-    f32 sinTmp, cosTmp;
-    s32 var_r4, var_r5, var_r6, var_r22, var_r28;
+    f32 sinTmp;
+    f32 cosTmp;
+    s32 var_r4;
+    s32 var_r5;
+    s32 var_r6;
+    s32 var_r22;
     u8 var_r5_2;
     PlayerState *var_r3;
+    s32 var_r28;
     ShapePrimitive *prim;
 
     Scene *scene = g_scene;
