@@ -383,8 +383,8 @@ f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
  * task and spawn count swap r30/r31.
  */
 s32 UpdateParticleEmitter(void *arg0, f32 dt) {
-    ParticleTask *task = (ParticleTask *) arg0;
     s32 spawn;
+    ParticleTask *task = (ParticleTask *) arg0;
     s32 i;
     f32 owed;
     TaskParticle *p;
