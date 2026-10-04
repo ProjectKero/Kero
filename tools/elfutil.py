@@ -980,7 +980,11 @@ def diff_symbol(target_path: str, base_path: str, symbol: str, full: bool = Fals
     )
     import json
 
-    data = json.load(open(out_path))
+    try:
+        with open(out_path) as fh:
+            data = json.load(fh)
+    finally:
+        os.remove(out_path)
 
     def instrs(side):
         for sym in data[side]["symbols"]:
