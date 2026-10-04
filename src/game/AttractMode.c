@@ -2230,7 +2230,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 91.28% (fuzzy)
+ * @note Match: 91.82% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME
@@ -2300,8 +2300,8 @@ void InitLevelStateAttractMode(void) {
     LevelData *level;
     CourseTemplateEntry *tmpl;
     u8 *ctx;
-    s32 i;
     Scene *scene;
+    s32 i;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 

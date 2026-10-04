@@ -706,7 +706,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 82.51% (fuzzy)
+ * @note Match: 82.64% (fuzzy)
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
@@ -724,8 +724,8 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     AlignedMtx44 mtx;
     ShapeRecord *shape;
     f32 scale;
-    f32 posX;
     f32 posY;
+    f32 posX;
 
     shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
     EnableBlendingB();

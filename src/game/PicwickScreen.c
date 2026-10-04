@@ -2336,7 +2336,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
 /**
  * @note Address: 0x8005EA24
  * @note Size: 0x46C
- * @note Match: 83.49% (fuzzy)
+ * @note Match: 83.70% (fuzzy)
  *
  * Draws the Picwick screen's OPTIONS tab, faded by its accumulator at
  * state + 0x2C: the tab's header quads (the tab strip sheet), three framed
@@ -2353,8 +2353,8 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
     u32 color;
     s32 i;
     TexturedRect *quad;
-    TexturedRect *capLeft;
     TexturedRect *capRight;
+    TexturedRect *capLeft;
 
     {
         Actor *slot = g_actorTable[5];

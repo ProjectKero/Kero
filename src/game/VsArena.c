@@ -1590,7 +1590,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3668
  * @note Size: 0x3A0
- * @note Match: 87.54% (fuzzy)
+ * @note Match: 87.60% (fuzzy)
  *
  * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
  * glow. The x of each slot comes from g_vsJoinSlotX's row for
@@ -1613,8 +1613,8 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     ShapeRecord *icon;
     s32 i;
     s32 cursor;
-    s32 left;
     s32 right;
+    s32 left;
     f32 grow;
 
     icon = GetRenderSlotIcon(g_actorTable[4]);
