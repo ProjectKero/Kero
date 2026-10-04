@@ -4243,8 +4243,8 @@ tail:
         }
 
         if (hitNode != NULL) {
-            u8 state = arg1->pose;
             s32 skip = 0;
+            u8 state = arg1->pose;
 
             if (state == 8 || state == 7) {
                 skip = 1;
