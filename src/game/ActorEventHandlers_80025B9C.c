@@ -2846,7 +2846,7 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80028290
  * @note Size: 0x64
- * @note Match: 78.80% (fuzzy)
+ * @note Match: 83.76% (fuzzy)
  *
  * Entry 379 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Script arguments
@@ -2860,6 +2860,7 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
 void OpStartCameraTransition(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
     Vec points[2];
+    f32 time = listF[-7];
 
     points[0].x = listF[-6];
     points[0].y = listF[-5];
@@ -2867,7 +2868,7 @@ void OpStartCameraTransition(ActorEventRecord *record, void *stack) {
     points[1].x = listF[-3];
     points[1].y = listF[-2];
     points[1].z = listF[-1];
-    StartSceneViewTransition(g_scene->activeView, &points[0], listF[-7], &points[1]);
+    StartSceneViewTransition(g_scene->activeView, &points[0], time, &points[1]);
 }
 
 /**
