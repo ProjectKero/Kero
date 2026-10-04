@@ -162,7 +162,7 @@ TaskManager *AllocTaskManager(s32 count) {
 /**
  * @note Address: 0x80136544
  * @note Size: 0x358
- * @note Match: 99.07% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Steps every live particle of `task` (age not negative) by `dt` seconds. A
  * particle that has reached its lifetime is retired (age -1). Otherwise its
@@ -180,8 +180,7 @@ TaskManager *AllocTaskManager(s32 count) {
  * spelling; it is one asm block on the loop's register variables, as in
  * SkinShapePrimitive.
  */
-s32 StepParticleTask(void *arg0, f32 dt) {
-    ParticleTask *task = (ParticleTask *) arg0;
+s32 StepParticleTask(ParticleTask *task, f32 dt) {
     register Actor *bounds;
     f32 zero;
     f32 pull;
