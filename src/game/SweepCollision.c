@@ -1431,235 +1431,135 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, vo
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 79.64% (fuzzy)
+ * @note Match: 97.91% (fuzzy)
  *
- * Sweep(posA->posB)-vs-face-plane-and-polygon test, same family as
- * game/TestSweepVsFacePlaneAndPolygon.c/game/TestSweepVsFacePlaneAndPolygonAlt.c (record+0xb8/+0xc4 posA/posB,
- * dominant-axis-drop point-in-polygon test against the face's vertex list
- * via `header`/`arrBase`), but with real differences confirmed via full
- * instruction cross-check against ground-truth disasm:
+ * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
+ * as a circle of radius `threshold`: the sweep's start must be in front of
+ * the plane and its end less than `threshold` in front of it, and the end,
+ * dropped onto the plane, must lie inside the face, where an edge that
+ * runs mostly along world Y may be missed by up to `threshold`. Two
+ * candidates are tried: the end itself and the end raised by
+ * kSweepCandidateOffsetScale along g_unitAxes[1] (whose homogeneous lane
+ * also adds that scale to its dot); when both pass, the one with the
+ * smaller dot wins. A hit earlier than rec->bestFraction records its
+ * fraction and writes the push `normal * (threshold - dotB)` (y zeroed) to
+ * rec->delta.
  *
- * - The plane-band "thickness" is a genuine 5th (float, passed in f1)
- *   parameter `threshold` instead of a record field. The posA side is
- *   tested against a fixed 0.0f (not -threshold): `dot(posA-vtx0, normal)
- *   < 0` rejects outright. Only the posB side is tested against
- *   `threshold`.
- * - The point-in-polygon edge test's cross-product tolerance escape uses
- *   `threshold` itself - an exact `cross^2 < threshold^2 * edgeLenSq`
- *   perpendicular-distance-vs-radius test (no sqrt needed) - instead of
- *   TestSweepVsFacePlaneAndPolygonAlt's fixed tiny epsilon: a genuine swept-circle-of-radius-
- *   `threshold` vs polygon-edge test. Retail only attempts this escape for
- *   edges where the world-Y-ish projected axis (whichever of axisA/axisB
- *   equals index 1) is also the edge's dominant delta component; this
- *   falls out naturally here too since axisA/axisB can never both be 1
- *   (they're the two axes NOT dropped, so if the dropped `axis` is 1
- *   neither can match and the escape is correctly never taken).
- *
- * CORRECTED FINDING (this file's own earlier analysis pass was wrong
- * about this): retail's real posB-side plane-distance test is genuinely a
- * DUAL-CANDIDATE check, not a same-value-twice redundancy. It evaluates
- * `dot(posB - vtx0, normal)` twice - once "plain", and once with
- * `g_unitAxes[1]` (the shared axis table's Y-axis unit vector, `{0,1,0}`
- * - NOT the `{0,0,0}` this file previously claimed; re-verified via a
- * direct byte read of the real retail DOL, see the table's own comment
- * above) scaled by 1.53 added to the position before
- * dotting. The two results are compared against `threshold` independently
- * (a 2-bit pass/fail mask, not an AND/OR of one shared condition), and
- * BOTH candidates that pass get their own full run through the
- * point-in-polygon edge loop below (using a per-candidate position -
- * `posB` for the plain candidate, `posB + {0, 1.53f,
- * 0}` for the 2nd - substituted everywhere the loop reads `posB[axisA]`/
- * `posB[axisB]`), independently clearing that candidate's mask bit on the
- * first edge it fails (not aborting the whole function). If the function
- * still has zero surviving candidates after both runs, it returns 0; if
- * exactly one survives, its own dot value is used for the final
- * time-of-impact fraction; if BOTH survive, retail picks whichever of the
- * two dot values is SMALLER (the earlier/more conservative time-of-impact)
- * before computing the final fraction and output. This is a real,
- * observable second collision candidate (effectively testing whether the
- * segment's impact point, if considered ~1.53 units "higher" along the
- * face's own Y-axis-table entry, would also register a valid hit) that
- * this port previously dropped entirely - a genuine gameplay-affecting
- * bug, not a redundant no-op. The dot-product math for the 2nd candidate
- * also carries one more confirmed real quirk: retail's compiled
- * paired-single code additionally leaks a stray `+1.53f`
- * constant into the 2nd dot value (traced instruction-by-instruction: the
- * corner-offset vector's own homogeneous-w=1.0 SIMD load filler, normally
- * cancelled out when subtracting two matching position deltas, has no
- * partner subtraction to cancel against here, so it survives into the
- * final `ps_madd`+`ps_sum0` fold unchanged) - so the real 2nd dot is
- * `dot(posB + {0,scale,0} - vtx0, normal) + scale`, not the "textbook"
- * corner-offset dot a naive reading of the macro would produce. Confirmed
- * via 2 independent re-derivations of the same real instruction sequence.
- *
- * - On success, computes a time-of-impact fraction
- *   `t = (dotA - threshold) / (dotA - dotB)` (using whichever candidate's
- *   dot value survived/was selected above) and only commits it if it
- *   improves (`<`) a running best-so-far value kept in `record->0xc`
- *   (continuous-sweep "earliest hit" accumulator, presumably initialized
- *   by the caller before a batch of these calls) - unlike TestSweepVsFacePlaneAndPolygonAlt,
- *   which writes its output unconditionally. The output vector at
- *   `record->0xa0/0xa4/0xa8` is `normal * (threshold - dotB)` with the Y
- *   component forced to 0.0f (same ground-plane-only convention as
- *   ResolveCircleOverlapXZ.c/SegmentHitsPlane.c).
- *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
- *
- * UPDATED: full disasm of this function's own real dotA computation
- * (tools/elfutil.py disasm_dol against orig/GKREB2/sys/main.dol,
- * 0x800B4620-0x800B4738) confirms it's genuine Gekko paired-single -
- * `{posA.x,posA.y}`/`{vtx0.x,vtx0.y}` each loaded as one `psq_l` pair, the
- * z component loaded separately via a single-element `psq_l ..., 1, 0`
- * (which fills ps1 with 1.0 - the same "homogeneous w=1.0" convention as
- * game/TestVerticalProbeVsActor.c's own confirmed bias terms), the
- * whole {x,y} and {z,1.0} pairs subtracted via 2 `ps_sub`, then dotted
- * with `normal` via `ps_mul`+`ps_madd`+`ps_sum0` (the same fold idiom as
- * game/SegmentHitsPlane.c/game/TestSphereVsOrientedBoxNode.c's own dot
- * asm islands) - the 1.0 fillers cancel out in the `ps_sub` step (both
- * operands of each z-subtraction carry the identical filler), so no bias
- * survives into the final dot. The "plain" dotB candidate is identical in
- * shape (also hand-transcribed as an asm island below). The 2nd ("corner")
- * candidate's math is scalar C here instead of asm, both because it's a
- * genuinely different (non-shared) instruction sequence per-candidate (see
- * the dual-candidate finding above) and because its own quirk (the leaked
- * `+1.53f` constant) is far clearer written out
- * explicitly than hand-transcribed as another bespoke asm island.
- *
- * NonMatching: the edge loop now follows retail's shape (the previous
- * vertex kept as a pointer, both deltas before the edges, early-fail
- * branches instead of flags); what remains is register allocation and the
- * scheduling of the paired-single dot products.
+ * NonMatching: register allocation.
  */
-s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, void *header, f32 *normal, f32 threshold) {
-    u8 *rec = (u8 *) record;
-    u8 *arr = (u8 *) arrBase;
-    u16 *hdr = (u16 *) header;
-    u16 count = hdr[0];
-    u16 *idxArr = hdr + 1;
-    f32 *vtx0 = (f32 *) (arr + idxArr[0] * 0xc);
-    f32 *posA = (f32 *) (rec + 0xb8);
-    f32 *posB = (f32 *) (rec + 0xc4);
-    f32 dotA, dotB;
-    f32 dots[2];
+s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold) {
+    s32 count = face[0];
+    u16 *idxArr = face + 1;
+    f32 *n = &normal->x;
+    Vec cand[2];
     Vec deltaA;
-    Vec deltaB;
-    Vec deltaC;
-    f32 absN[3];
+    Vec push;
+    f32 dots[2];
+    f32 dotA, dotB;
     f32 thresholdSq;
     s32 axis, axisA, axisB;
     s32 mask;
     s32 i;
     f32 t;
-    Vec candPos[2];
 
-    SubVec(&deltaA, (Vec *) posA, (Vec *) vtx0);
-    dotA = DotVec(&deltaA, (Vec *) normal);
+    SubVec(&deltaA, &rec->transformedPoints[0], &vertices[face[1]]);
+    dotA = DotVec(&deltaA, normal);
     if (dotA < kSegmentIntersectZero) {
         return 0;
     }
 
-    /* Candidate 0: plain posB. Candidate 1: posB raised along
-     * g_unitAxes[1] (the shared axis table's Y-axis unit vector) by
-     * kSweepCandidateOffsetScale; its dot also carries that scale as the
-     * homogeneous w lane of the offset (see the doc comment above). */
-    SubVec(&deltaB, (Vec *) posB, (Vec *) (arr + idxArr[0] * 0xc));
-    ScaleAddVec(&deltaC, &g_unitAxes[1], kSweepCandidateOffsetScale, &deltaB);
-    dots[0] = DotVec(&deltaB, (Vec *) normal);
-    dots[1] = DotVecBias(&deltaC, (Vec *) normal, kSweepCandidateOffsetScale);
+    /* Candidate 0: the sweep's end. Candidate 1: the end raised along
+     * g_unitAxes[1] by kSweepCandidateOffsetScale; its dot also carries
+     * that scale as the homogeneous w lane of the offset. */
+    SubVec(&cand[0], &rec->transformedPoints[1], &vertices[idxArr[0]]);
+    ScaleAddVec(&cand[1], &g_unitAxes[1], kSweepCandidateOffsetScale, &cand[0]);
+    dots[0] = DotVec(&cand[0], normal);
+    dots[1] = DotVec(&cand[1], normal);
 
     mask = (dots[0] < threshold) | ((dots[1] < threshold) << 1);
-    if (mask == 0) {
-        return 0;
-    }
+    if (mask != 0) {
+        thresholdSq = threshold * threshold;
+        deltaA.x = fabsf(n[0]);
+        deltaA.y = fabsf(n[1]);
+        deltaA.z = fabsf(n[2]);
 
-    thresholdSq = threshold * threshold;
-    absN[0] = fabsf(normal[0]);
-    absN[1] = fabsf(normal[1]);
-    absN[2] = fabsf(normal[2]);
-
-    if (absN[0] > absN[1]) {
-        axis = (absN[0] > absN[2]) ? 0 : 2;
-    } else if (absN[1] > absN[2]) {
-        axis = 1;
-    } else {
-        axis = 2;
-    }
-
-    if (normal[axis] > kSegmentIntersectZero) {
-        axisB = g_planeAxisPairs[axis * 2 + 0];
-        axisA = g_planeAxisPairs[axis * 2 + 1];
-    } else {
-        axisA = g_planeAxisPairs[axis * 2 + 0];
-        axisB = g_planeAxisPairs[axis * 2 + 1];
-    }
-
-    candPos[0] = *(Vec *) posB;
-    ScaleAddVec(&candPos[1], &g_unitAxes[1], kSweepCandidateOffsetScale, &candPos[0]);
-
-    for (i = 0; i < 2; i++) {
-        f32 *pos = (f32 *) &candPos[i];
-        f32 posB_ = pos[axisB];
-        f32 posA_ = pos[axisA];
-        f32 *last;
-        s32 j;
-
-        if (!(mask & (1 << i))) {
-            continue;
+        if (deltaA.x > deltaA.y) {
+            axis = (deltaA.x > deltaA.z) ? 0 : 2;
+        } else if (deltaA.y > deltaA.z) {
+            axis = 1;
+        } else {
+            axis = 2;
         }
 
-        last = (f32 *) (arr + idxArr[count - 1] * 0xc);
-        for (j = 0; j < count; j++) {
-            f32 *cur = (f32 *) (arr + idxArr[j] * 0xc);
-            f32 dB = posB_ - last[axisB];
-            f32 dA = posA_ - last[axisA];
-            f32 edgeB = cur[axisB] - last[axisB];
-            f32 edgeA = cur[axisA] - last[axisA];
-            f32 cross = dA * edgeB + -dB * edgeA;
+        if (n[axis] > kSegmentIntersectZero) {
+            axisB = g_planeAxisPairs[axis * 2 + 0];
+            axisA = g_planeAxisPairs[axis * 2 + 1];
+        } else {
+            axisA = g_planeAxisPairs[axis * 2 + 0];
+            axisB = g_planeAxisPairs[axis * 2 + 1];
+        }
 
-            last = cur;
-            if (cross > kSegmentIntersectZero) {
-                /* Outside this edge: survive only within `threshold` of it,
-                 * and only for an edge running mostly along world Y. */
-                if (axis != 1) {
-                    if (axisB == 1) {
-                        if (fabsf(edgeB) > fabsf(edgeA)
-                            && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
-                            continue;
+        cand[0] = rec->transformedPoints[1];
+        ScaleAddVec(&cand[1], &g_unitAxes[1], kSweepCandidateOffsetScale, &cand[0]);
+
+        for (i = 0; i < 2; i++) {
+            if (mask & (1 << i)) {
+                f32 *pos = &cand[i].x;
+                f32 posB_ = pos[axisB];
+                f32 posA_ = pos[axisA];
+                f32 *last = &vertices[idxArr[count - 1]].x;
+                s32 j;
+
+                for (j = 0; j < count; j++) {
+                    f32 *cur = &vertices[idxArr[j]].x;
+                    f32 dB = posB_ - last[axisB];
+                    f32 dA = posA_ - last[axisA];
+                    f32 edgeB = cur[axisB] - last[axisB];
+                    f32 edgeA = cur[axisA] - last[axisA];
+                    f32 cross = -dB * edgeA + dA * edgeB;
+
+                    last = cur;
+                    if (cross > kSegmentIntersectZero) {
+                        /* Outside this edge: survive only within `threshold` of it,
+                         * and only for an edge running mostly along world Y. */
+                        if (axis != 1) {
+                            if (axisB == 1) {
+                                if (fabsf(edgeB) > fabsf(edgeA)
+                                    && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
+                                    continue;
+                                }
+                            } else if (axisA == 1) {
+                                if (fabsf(edgeA) > fabsf(edgeB)
+                                    && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
+                                    continue;
+                                }
+                            }
                         }
-                    } else if (axisA == 1) {
-                        if (fabsf(edgeA) > fabsf(edgeB)
-                            && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
-                            continue;
-                        }
+                        mask &= ~(1 << i);
+                        break;
                     }
                 }
-                mask &= ~(1 << i);
-                break;
             }
         }
-    }
 
-    if (mask == 0) {
-        return 0;
-    }
+        if (mask != 0) {
+            if (mask == 3) {
+                mask = (dots[0] < dots[1]) ? 0 : 1;
+            } else {
+                mask = mask - 1;
+            }
+            dotB = dots[mask];
 
-    if (mask == 3) {
-        mask = (dots[0] < dots[1]) ? 0 : 1;
-    } else {
-        mask = mask - 1;
-    }
-    dotB = dots[mask];
-
-    t = (dotA - threshold) / (dotA - dotB);
-    if (t < *(f32 *) (rec + 0xc)) {
-        Vec push;
-
-        *(f32 *) (rec + 0xc) = t;
-        push.x = normal[0];
-        push.y = kSegmentIntersectZero; /* Y forced to 0 */
-        push.z = normal[2];
-        ScaleVec((Vec *) (rec + 0xa0), &push, threshold - dotB);
-        return 1;
+            t = (dotA - threshold) / (dotA - dotB);
+            if (t < rec->bestFraction) {
+                rec->bestFraction = t;
+                push.x = n[0];
+                push.y = kSegmentIntersectZero;
+                push.z = n[2];
+                ScaleVec(&rec->delta, &push, threshold - dotB);
+                return 1;
+            }
+        }
     }
 
     return 0;
@@ -2357,7 +2257,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             for (i = 0; i < shape->faceMesh.faceCount; i++) {
                 u16 len;
 
-                if (TestSweepVsFacePlaneAndPolygonWithThreshold(&sweep, vertices, face, &faceNormal->x, threshold) != 0) {
+                if (TestSweepVsFacePlaneAndPolygonWithThreshold(&sweep, vertices, face, faceNormal, threshold) != 0) {
                     anyFaceHit = 1;
                     sweep.winnerNode = node;
                 }

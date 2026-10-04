@@ -478,32 +478,6 @@ PSVEC_INLINE f32 DotQuat(register Quaternion *a, register Quaternion *b) {
 #endif
 }
 
-/* a . b plus `w`, folded in at the paired-single stage: the z lane carries
- * `w` in its second half, so it joins y*y before the final ps_sum0, as in
- * retail's homogeneous-w dot where the w lane survives. */
-PSVEC_INLINE f32 DotVecBias(register Vec *a, register Vec *b, register f32 w) {
-#ifdef __MWERKS__ // clang-format off
-    register f32 axy;
-    register f32 az;
-    register f32 bxy;
-    register f32 bz;
-
-    asm {
-        psq_l      axy, 0(a), 0, 0
-        psq_l      bxy, 0(b), 0, 0
-        psq_l      az, 8(a), 1, 0
-        psq_l      bz, 8(b), 1, 0
-        ps_mul     axy, axy, bxy
-        ps_merge00 az, az, w
-        ps_madd    az, az, bz, axy
-        ps_sum0    axy, az, axy, axy
-    }
-    return axy;
-#else // clang-format on
-    return (a->z * b->z + a->x * b->x) + (w + a->y * b->y);
-#endif
-}
-
 /* proj = n * (v . n); dst = v - proj */
 PSVEC_INLINE void RejectVec(register Vec *dst, register Vec *proj, register Vec *v, register Vec *n) {
 #ifdef __MWERKS__ // clang-format off
