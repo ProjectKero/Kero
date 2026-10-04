@@ -50,7 +50,7 @@ static inline AnimBoneTrack *AllocAnimBoneTracks(s32 count) {
 /**
  * @note Address: 0x8012A628
  * @note Size: 0x2C8
- * @note Match: 98.68% (fuzzy)
+ * @note Match: 99.21% (fuzzy)
  *
  * Builds `skeleton` from the skeleton data `data`: allocates its bones and
  * a track per bone per animation (each matrix starting as identity), links
@@ -65,9 +65,9 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
     AlignedMtx44 axisSwap;
     AnimBone *bones;
     AnimBoneTrack *tracks;
-    u8 *cursor;
     s32 j;
     s32 i;
+    u8 *cursor;
 
     Mtx44Identity(axisSwap.m);
     axisSwap.m[1][1] = axisSwap.m[2][2] = 0.0f;

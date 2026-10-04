@@ -2472,7 +2472,7 @@ void PickCourseKinds(void) {
 /**
  * @note Address: 0x8000942C
  * @note Size: 0x238
- * @note Match: 98.75% (fuzzy)
+ * @note Match: 98.77% (fuzzy)
  *
  * Aims the actor of the level's current player along the sweep's heading: it becomes its
  * third basis row, the first is that crossed with the second and the second
@@ -2490,8 +2490,8 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
     SceneView *view = g_scene->activeView;
     PlayerState *player = &level->playerStates[level->activePlayer];
     Actor *actor = player->frog;
-    Vec deltaEye;
     Vec deltaGoal;
+    Vec deltaEye;
     f32 savedY;
     f32 distance;
 

@@ -392,7 +392,7 @@ void AddCannonPart(register s32 a, register s32 b, register f32 c) {
 /**
  * @note Address: 0x8008EA6C
  * @note Size: 0x108
- * @note Match: 99.0% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Gives `actor` extraData subtype 0x3B and the 0x20 flag, and fills its
  * extra data: `value` (+0x6C), zeroes (+0x68, +0x7C, +0x64), 7 at +0x65 and
@@ -405,9 +405,9 @@ Actor *InitActorCode3B(Actor *actor, f32 value, s32 yaw, s32 pitch) {
     Mtx44 yawMtx;
     Mtx44 pitchMtx;
     Mtx44 combined;
-    u8 *extra;
     s16 storedPitch;
     s16 storedYaw;
+    u8 *extra;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_3B);
     extra = (u8 *) actor->extraData;
