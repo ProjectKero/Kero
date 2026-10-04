@@ -27,8 +27,8 @@
 s32 StartTableSearch(LevelData *level, u32 *table, s32 stride, f32 angle, f32 range) {
     f32 cosine = CosPoly(angle);
     f32 *entry;
-    s32 found = 0;
     s32 i;
+    s32 found = 0;
     Vec facing;
     Vec offset;
     u16 cursor;
