@@ -148,7 +148,7 @@
 #include "game/OpOrActorExtraDataFlagBits.h"
 #include "game/OpOrChainElementField.h"
 #include "game/OpOrChainElementFieldAlt.h"
-#include "game/OpOrSoundEngineField.h"
+#include "game/OpSetGimmickSeenBits.h"
 #include "game/OpPlayUISoundAndShowLocalizedMessage.h"
 #include "game/OpReadSoundEngineField.h"
 #include "game/OpReadTableField.h"
@@ -457,7 +457,7 @@
 #include "game/OpGetActorExtraDataField.h"
 #include "game/OpGetActorExtraDataField2.h"
 #include "game/OpGetIndirectU16ArrayField0x46.h"
-#include "game/OpGetIndirectU16ArrayField0x94.h"
+#include "game/OpGetGimmickSeenBits.h"
 #include "game/OpGetSlotByteField0x84.h"
 #include "game/OpIncrementCounterByte0x141.h"
 #include "game/OpInitActorExtraDataPositionFields.h"
@@ -971,8 +971,8 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpUnlockBottleCapAndAdvanceMilestone, /* 0x2AB */
     OpClearBottleCapUnlocked, /* 0x2AC */
     OpTestBottleCapUnlocked, /* 0x2AD */
-    OpOrSoundEngineField, /* 0x2AE */
-    OpGetIndirectU16ArrayField0x94, /* 0x2AF */
+    OpSetGimmickSeenBits, /* 0x2AE */
+    OpGetGimmickSeenBits, /* 0x2AF */
     OpSetMessageTexCacheSlotField0x8, /* 0x2B0 */
     OpSetProjectileVelocity, /* 0x2B1 */
     OpSetActorSubStateAnglesAt0x44, /* 0x2B2 */

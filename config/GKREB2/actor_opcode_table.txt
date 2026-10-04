@@ -442,8 +442,8 @@
 427 OpUnlockBottleCapAndAdvanceMilestone
 428 OpClearBottleCapUnlocked
 429 OpTestBottleCapUnlocked
-430 OpOrSoundEngineField
-431 OpGetIndirectU16ArrayField0x94
+430 OpSetGimmickSeenBits
+431 OpGetGimmickSeenBits
 432 OpSetMessageTexCacheSlotField0x8
 433 OpSetProjectileVelocity
 434 OpSetActorSubStateAnglesAt0x44

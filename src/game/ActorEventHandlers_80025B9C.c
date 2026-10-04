@@ -62,7 +62,7 @@
 #include "game/OpForwardActorInitValueWithResolvedOffset.h"
 #include "game/OpForwardActorInitValueWithResolvedOffsetAlt.h"
 #include "game/OpForwardFourValues1.h"
-#include "game/OpGetIndirectU16ArrayField0x94.h"
+#include "game/OpGetGimmickSeenBits.h"
 #include "game/OpUnlockBottleCapAndAdvanceMilestone.h"
 #include "game/ResultsScreenContext.h"
 #include "game/UnlockBottleCap.h"
@@ -281,7 +281,7 @@
 #include "game/OpOrActorExtraDataFlagBits.h"
 #include "game/OpOrChainElementField.h"
 #include "game/OpOrChainElementFieldAlt.h"
-#include "game/OpOrSoundEngineField.h"
+#include "game/OpSetGimmickSeenBits.h"
 #include "game/OpPlaceFollowViewEye.h"
 #include "game/OpPlayUISoundAndShowLocalizedMessage.h"
 #include "game/OpReadSoundEngineField.h"
@@ -1269,14 +1269,13 @@ void OpForwardFourValues1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Reads g_currentSaveSlot's own u16 array element at index `stack[-1]+74`
- * (byte offset 0x94) into dest->result, or 0 if g_currentSaveSlot is NULL.
+ * Script opcode 431: the save slot's gimmickSeen[stack[-1]] bits (0 without
+ * a save slot). The course scripts test these to award gimmick Bottle Caps.
  */
-void OpGetIndirectU16ArrayField0x94(ActorEventRecord *dest, void *stackRaw) {
+void OpGetGimmickSeenBits(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (g_currentSaveSlot != NULL) {
-        u16 *arr = (u16 *) g_currentSaveSlot;
-        dest->result = arr[stack[-1] + 74];
+        dest->result = g_currentSaveSlot->gimmickSeen[stack[-1]];
     } else {
         dest->result = 0;
     }
@@ -1287,21 +1286,18 @@ void OpGetIndirectU16ArrayField0x94(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Entry 430 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Same
- * g_currentSaveSlot-indirect-u16-array shape as
- * OpGetIndirectU16ArrayField0x94 above, but OR-in-place: if
- * g_currentSaveSlot is non-NULL, ORs `stack[-1]` into its own element at
- * `stack[-2]`'s own +0x94 u16 (index `stack[-2]+74`), then writes the
- * combined value to dest->result; otherwise dest->result is 0.
+ * Script opcode 430: ORs the bits `stack[-1]` into the save slot's
+ * gimmickSeen[stack[-2]] and returns the result (0 without a save slot).
+ * The course scripts call it as each gimmick event is seen.
  */
-void OpOrSoundEngineField(ActorEventRecord *record, void *stack) {
+void OpSetGimmickSeenBits(ActorEventRecord *record, void *stack) {
+    SaveSlotData *slot = g_currentSaveSlot;
 
-    if (g_currentSaveSlot != NULL) {
-        u8 *elemBase = (u8 *) g_currentSaveSlot + ((s32 *) stack)[-2] * 2;
-        s32 val = *(u16 *) (elemBase + 0x94) | ((s32 *) stack)[-1];
+    if (slot != NULL) {
+        s32 i = ((s32 *) stack)[-2];
+        s32 val = slot->gimmickSeen[i] | ((s32 *) stack)[-1];
 
-        *(u16 *) (elemBase + 0x94) = (u16) val;
+        slot->gimmickSeen[i] = (u16) val;
         record->result = (u16) val;
     } else {
         record->result = 0;

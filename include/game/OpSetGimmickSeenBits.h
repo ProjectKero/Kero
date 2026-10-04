@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpOrSoundEngineField(ActorEventRecord *record, void *stack);
+void OpSetGimmickSeenBits(ActorEventRecord *record, void *stack);
 
 #endif
