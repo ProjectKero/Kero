@@ -246,8 +246,8 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     AlignedMtx44 worldToLocal;
     Vec eye;
     u32 tint;
-    u8 *vertices;
     u16 *stream;
+    u8 *vertices;
     s32 quadCount;
     s32 stride;
     s32 i;
