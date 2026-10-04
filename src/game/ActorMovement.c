@@ -7826,7 +7826,7 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
 /**
  * @note Address: 0x800224DC
  * @note Size: 0x23C
- * @note Match: 92.80% (fuzzy)
+ * @note Match: 94.08% (fuzzy)
  *
  * The movement-state cluster's shared "fire event `b` on `actor`"
  * dispatcher - reached from 70+ call sites project-wide. Shifts
@@ -7854,10 +7854,11 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
  * real future register-tiebreak/permuter target.
  */
 void FireActorMovementEvent(Actor *actor, s32 b) {
-    u8 *sub = (u8 *) actor->extraData;
+    u8 *sub;
     u32 flags = (*(u32 *) sub & 0x9FFFDFF8) | 0x10000000;
     s32 newPhase = -1;
 
+    sub = (u8 *) actor->extraData;
     sub[0x7B] = sub[0x7A];
     sub[0x7A] = (u8) b;
     *(f32 *) (sub + 0xC4) = 1.0f;

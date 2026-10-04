@@ -23,7 +23,7 @@
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 94.89% (fuzzy)
+ * @note Match: 95.58% (fuzzy)
  *
  * Sets up a CatalogDisplay for one screen layout (`mode`, 0-4):
  * 1) Resets the scene's fourth view to an eye at (0, 0.5, -1.4) with an
@@ -43,12 +43,13 @@
  * to a jump table, and an if/else-if chain compiled further from retail.
  */
 void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
-    SceneView *view = &g_scene->views[3];
+    SceneView *view;
     Vec unitScale;
     AlignedMtx44 rotate;
     s32 i;
 
     unitScale = kCatalogItemScale;
+    view = &g_scene->views[3];
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
     view->camera.right.x = 1.0f;
     view->camera.right.y = 0.0f;

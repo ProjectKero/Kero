@@ -194,6 +194,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *b
 /**
  * @note Address: 0x80037240
  * @note Size: 0x4D0
+ * @note Match: 97.33% (fuzzy)
  *
  * Per-frame update of a code 7 actor, one of a list of them that hand the
  * player on. `state` runs 0 waiting (the actor swells while the player is
@@ -206,9 +207,10 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *b
 s32 TickActorCode07(Scene *scene, Actor *actor) {
     f32 sinV;
     f32 cosV;
-    u8 *extra = (u8 *) actor->extraData;
+    u8 *extra;
     ActorCode7Body *body = (ActorCode7Body *) (extra + 0x1C);
 
+    extra = (u8 *) actor->extraData;
     if (extra[0x32] == 0) {
         switch (body->state) {
         case 0: {

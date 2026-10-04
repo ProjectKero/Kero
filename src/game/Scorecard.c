@@ -171,7 +171,7 @@ extern const s32 g_zeroWord; /* real zero constant, used only to seed a stack-lo
 /**
  * @note Address: 0x80074C78
  * @note Size: 0x590
- * @note Match: 91.29% (fuzzy)
+ * @note Match: 91.65% (fuzzy)
  *
  * Draws the ranking scorecard (view mode 0): a row for each player with the
  * place, the score's digits and the portrait, and the pointer and markers
@@ -183,7 +183,7 @@ extern const s32 g_zeroWord; /* real zero constant, used only to seed a stack-lo
  */
 void DrawScorecardRanking(ScorecardContext *ctx) {
     TexturedRect *rects = g_scorecardRects;
-    TexturedRect *marks = &g_scorecardRects[0x1F];
+    TexturedRect *marks;
     ShapeRecord *shape;
     s32 i;
     ScorecardSprite *sprite;
@@ -206,6 +206,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
+    marks = &g_scorecardRects[0x1F];
     DrawQuadAtCorners(&marks[1], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
                       (s32) (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
                       (s32) (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),

@@ -61,6 +61,47 @@ def split_declarators(line):
     return ['%s %s;' % (m.group(1), part.strip()) for part in parts]
 
 
+def defer_inits(body):
+    """Variants that split one `T name = expr;` of the leading declaration
+    block into `T name;` plus `name = expr;` placed just before the first
+    top-level statement that uses `name`."""
+    lines = body.split('\n')
+    lead = 0
+    while lead < len(lines):
+        text = lines[lead].strip()
+        if text == '' or text.startswith('//'):
+            lead += 1
+        elif text.startswith('/*'):
+            while '*/' not in lines[lead]:
+                lead += 1
+            lead += 1
+        else:
+            break
+    n = lead
+    while n < len(lines) and lines[n] != '':
+        n += 1
+    out = []
+    for k in range(lead, n):
+        m = re.match(r'^(\s+)((?:const\s+)?\w+[\s\*]+(\w+))\s*=\s*([^;]*);\s*(/\*.*\*/)?\s*$', lines[k])
+        if not m or ',' in m.group(4) or '{' in m.group(4):
+            continue
+        indent, decl, name, expr = m.group(1), m.group(2), m.group(3), m.group(4)
+        if indent != '    ':
+            continue
+        use = None
+        for j in range(n, len(lines)):
+            if re.search(r'\b%s\b' % re.escape(name), lines[j]):
+                use = j
+                break
+        if use is None or use == n or not lines[use].startswith('    ') or lines[use].startswith('     '):
+            continue
+        new = list(lines)
+        new[k] = '%s%s;' % (indent, decl)
+        new.insert(use, '%s%s = %s;' % (indent, name, expr))
+        out.append('\n'.join(new))
+    return out
+
+
 def decl_orders(body, limit):
     lines = body.split('\n')
     # leading blank lines and comments stay where they are
@@ -113,6 +154,11 @@ orig = m.group(2)
 if sys.argv[4] == '--decl-orders':
     limit = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 720
     variants = decl_orders(orig, limit)
+    if '--parse-only' in sys.argv:
+        print('variants', len(variants))
+        sys.exit(0)
+elif sys.argv[4] == '--defer-inits':
+    variants = defer_inits(orig)
     if '--parse-only' in sys.argv:
         print('variants', len(variants))
         sys.exit(0)
