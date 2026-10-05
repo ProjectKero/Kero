@@ -4,6 +4,7 @@
 #include "game/AddFrozoComboTarget.h"
 #include "game/SpawnFrozo.h"
 #include "game/Actor.h"
+#include "game/FrozoExtraData.h"
 #include "game/AllocActor.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SnapActorToGroundHeight.h"
@@ -27,34 +28,31 @@
  * The slot table is indexed from a base with its offset added,
  * `((u32 *) (extra + 0x28))[index]`, with `index` declared first.
  *
- * First-time decompile of a previously fully-unclaimed gap; real
- * struct/field names beyond the confirmed `Actor.extraData` field are
- * unconfirmed - kept as raw offsets, same bar as this project's other
- * sibling clusters (game/HitActorCode13.c).
+ * First-time decompile of a previously fully-unclaimed gap.
  */
 void AddFrozoComboTarget(s32 a, s32 b) {
     s32 index = 0;
-    u8 *extra = *(u8 **) ((u8 *) a + 0x74);
+    FrozoExtraData *extra = ((Actor *) a)->extraData;
 
-    if (*(u32 *) (extra + 0x28) != 0) {
+    if (extra->comboTargets[0] != NULL) {
         index = 1;
-        if (*(u32 *) (extra + 0x2c) != 0) {
+        if (extra->comboTargets[1] != NULL) {
             index = 2;
-            if (*(u32 *) (extra + 0x30) != 0) {
+            if (extra->comboTargets[2] != NULL) {
                 index = 3;
-                if (*(u32 *) (extra + 0x34) != 0) {
+                if (extra->comboTargets[3] != NULL) {
                     index = 4;
-                    if (*(u32 *) (extra + 0x38) != 0) {
+                    if (extra->comboTargets[4] != NULL) {
                         index = 5;
-                        if (*(u32 *) (extra + 0x3c) != 0) {
+                        if (extra->comboTargets[5] != NULL) {
                             index = 6;
-                            if (*(u32 *) (extra + 0x40) != 0) {
+                            if (extra->comboTargets[6] != NULL) {
                                 index = 7;
-                                if (*(u32 *) (extra + 0x44) != 0) {
+                                if (extra->comboTargets[7] != NULL) {
                                     index = 8;
-                                    if (*(u32 *) (extra + 0x48) != 0) {
+                                    if (extra->comboTargets[8] != NULL) {
                                         index = 9;
-                                        if (*(u32 *) (extra + 0x4c) != 0) {
+                                        if (extra->comboTargets[9] != NULL) {
                                             index = 10;
                                         }
                                     }
@@ -67,7 +65,7 @@ void AddFrozoComboTarget(s32 a, s32 b) {
         }
     }
 
-    ((u32 *) (extra + 0x28))[index] = (u32) b;
+    extra->comboTargets[index] = (Actor *) b; /* index 10 lands on `model` */
 }
 
 /**
@@ -82,17 +80,17 @@ void AddFrozoComboTarget(s32 a, s32 b) {
  */
 Actor *SpawnFrozo(Actor *a) {
     Actor *newActor = AllocActor(3, (u32) a, -1);
-    u8 *owner;
-    u8 *extra;
+    Actor *owner;
+    FrozoExtraData *extra;
 
     InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_FROZO);
-    extra = (u8 *) newActor->extraData;
-    extra[0x24] = 1;
-    *(Actor **) (extra + 0x50) = a;
+    extra = newActor->extraData;
+    extra->state = 1;
+    extra->model = a;
 
-    owner = *(u8 **) (extra + 0x50);
-    ScaleAddVec((Vec *) (extra + 0x54), (Vec *) (owner + 0x5C), 2.0f, (Vec *) (owner + 0x38));
-    owner = *(u8 **) (extra + 0x50);
+    owner = extra->model;
+    ScaleAddVec(&extra->grabPoint, &owner->rot[2], 2.0f, &owner->pos);
+    owner = extra->model;
 
     SnapActorToGroundHeight(owner);
 

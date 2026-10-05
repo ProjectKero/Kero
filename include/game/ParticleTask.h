@@ -64,7 +64,10 @@ typedef struct ParticleTask {
     Vec prevPos;            /* 0x7C: pos when the emitter last ran */
     Vec pos;                /* 0x88: the emitter's position */
     u8 pad94[0xA0 - 0x94];
-    Mtx44 transform;        /* 0xA0: turns spawn velocities (PARTICLE_TASK_ROTATE_VELOCITY) */
+    union {
+        Mtx44 transform;    /* 0xA0: turns spawn velocities (PARTICLE_TASK_ROTATE_VELOCITY) */
+        struct Actor *follow; /* 0xA0: the sparkle tasks' actor, whose position `pos` tracks (TickSparkleBurst) */
+    };
     f32 colorStart[4];      /* 0xE0 */
     f32 colorSpread[4];     /* 0xF0 */
     f32 colorEnd[4];        /* 0x100: the color at the end of the lifetime */

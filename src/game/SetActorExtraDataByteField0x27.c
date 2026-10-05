@@ -4,6 +4,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorExtraDataByteField0x27.h"
 #include "game/Actor.h"
+#include "game/ActorCode2AExtraData.h"
 
 #include "game/SpawnMarkerDecalSlot.h"
 #include "game/NotifyActorSoundEvent.h"
@@ -18,8 +19,8 @@
  * reached only through g_actorEventOpcodeTable.
  */
 void SetActorExtraDataByteField0x27(Actor *actor, s32 value) {
-    void *extraData = actor->extraData;
-    *(s8 *) ((u8 *) extraData + 0x27) = value;
+        ActorCode2AExtraData *extraData = actor->extraData;
+    extraData->table = value;
 }
 
 /**
@@ -35,11 +36,10 @@ void SetActorExtraDataByteField0x27(Actor *actor, s32 value) {
  * real purpose/event meaning not confirmed, hence the Maybe prefix.
  */
 void NotifyActorSoundEvent(Actor *ctx) {
-    void *extraData;
-
+        ActorCode2AExtraData *extraData;
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_2A);
     extraData = ctx->extraData;
-    *(s8 *) ((u8 *) extraData + 0x24) = 4;
-    *(s8 *) ((u8 *) extraData + 0x27) = 0;
+    extraData->state = 4;
+    extraData->table = 0;
     SpawnMarkerDecalSlot((void *) g_scene->octree, ctx, ctx->scale.x);
 }

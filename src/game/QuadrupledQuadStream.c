@@ -11,28 +11,28 @@
  * fields per record (POS/NRM/CLR0/TEX0, all GX_INDEX16), each written
  * 4 times.
  */
-void *DrawQuadrupledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawQuadrupledQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, count * 4);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        data += 8;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[3]);
+        data += 4;
     }
     GXEnd();
     return data;

@@ -1001,9 +1001,9 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
  * args.
  */
 void SetActorExtraDataFloatFields0x3CAnd0x40(Actor *actor, f32 a, f32 b) {
-    void *extraData = actor->extraData;
-    *(f32 *) ((u8 *) extraData + 0x3C) = a;
-    *(f32 *) ((u8 *) extraData + 0x40) = b;
+    SnakeExtraData *extraData = actor->extraData;
+    extraData->state.launchSpeed = a;
+    extraData->state.launchLift = b;
 }
 
 /**
@@ -1018,8 +1018,8 @@ void SetActorExtraDataFloatFields0x3CAnd0x40(Actor *actor, f32 a, f32 b) {
  * game/ActorEventHandlerCluster_8002B608.c.
  */
 void DecrementActorCounterByte0x1D_3(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] -= 1;
+    SnakeExtraData *extraData = actor->extraData;
+    extraData->state.field01 -= 1;
 }
 
 /**
@@ -1033,8 +1033,8 @@ void DecrementActorCounterByte0x1D_3(Actor *actor) {
  * via game/ActorEventHandlerCluster_8002B608.c.
  */
 void IncrementActorCounterByte0x1D_3(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] += 1;
+    SnakeExtraData *extraData = actor->extraData;
+    extraData->state.field01 += 1;
 }
 
 /**
@@ -1053,39 +1053,39 @@ void IncrementActorCounterByte0x1D_3(Actor *actor) {
  * unconfirmed.
  */
 void *InitSnake(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
-    void *sub;
-    void *outer;
+    SnakeExtraData *sub;
+    RenderSlotExtraData *outer;
     u16 kind;
 
-    outer = *(void **) ((u8 *) arg0 + 0x74);
+    outer = ((Actor *) arg0)->extraData;
     InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_SNAKE);
-    sub = *(void **) ((u8 *) arg1 + 0x74);
-    *(s8 *) ((u8 *) sub + 0x1C) = 0;
-    *(void **) ((u8 *) sub + 0x24) = arg0;
-    *(s32 *) ((u8 *) sub + 0x2C) = arg2;
-    *(f32 *) ((u8 *) sub + 0x34) = farg0;
-    *(f32 *) ((u8 *) sub + 0x38) = farg1;
-    *(f32 *) ((u8 *) sub + 0x3C) = 3.0f;
-    *(f32 *) ((u8 *) sub + 0x40) = -1.0f;
-    *(f32 *) ((u8 *) sub + 0x44) = *(f32 *) ((u8 *) arg0 + 0x38);
-    *(f32 *) ((u8 *) sub + 0x48) = *(f32 *) ((u8 *) arg0 + 0x3C);
-    *(f32 *) ((u8 *) sub + 0x4C) = *(f32 *) ((u8 *) arg0 + 0x40);
-    *(f32 *) ((u8 *) sub + 0x50) = 10.0f * MTRandomFloat() + 2.0f;
-    *(s32 *) ((u8 *) arg0 + 0x10) |= 0x40;
-    *(s32 *) ((u8 *) arg1 + 0x10) |= 4;
-    kind = *(u16 *) ((u8 *) outer + 0x78);
+    sub = ((Actor *) arg1)->extraData;
+    sub->state.state = 0;
+    sub->state.target = arg0;
+    sub->state.eventIndex = arg2;
+    sub->state.unk18 = farg0;
+    sub->state.unk1C = farg1;
+    sub->state.launchSpeed = 3.0f;
+    sub->state.launchLift = -1.0f;
+    sub->state.home.x = ((Actor *) arg0)->pos.x;
+    sub->state.home.y = ((Actor *) arg0)->pos.y;
+    sub->state.home.z = ((Actor *) arg0)->pos.z;
+    sub->state.timer = 10.0f * MTRandomFloat() + 2.0f;
+    ((Actor *) arg0)->flags |= 0x40;
+    ((Actor *) arg1)->flags |= 4;
+    kind = outer->modelKind;
     switch (kind) {
     case 11:
-        *(s32 *) ((u8 *) sub + 0x30) = 0x821432FF;
+        sub->state.burstValue = 0x821432FF;
         break;
     case 12:
-        *(s32 *) ((u8 *) sub + 0x30) = 0xC3C6C8FF;
+        sub->state.burstValue = 0xC3C6C8FF;
         break;
     case 15:
-        *(s32 *) ((u8 *) sub + 0x30) = 0x464646FF;
+        sub->state.burstValue = 0x464646FF;
         break;
     default:
-        *(s32 *) ((u8 *) sub + 0x30) = 0x148232FF;
+        sub->state.burstValue = 0x148232FF;
         break;
     }
     return arg1;

@@ -292,12 +292,12 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
  */
 s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     void *raw = Z_Malloc(0x45C);
-    u8 *entry = (u8 *) raw;
-    Vec *extentMin = (Vec *) (entry + 0x0);
-    Vec *extentMax = (Vec *) (entry + 0x10);
-    Vec *extentMinCopy = (Vec *) (entry + 0x20);
-    Vec *extentMaxCopy = (Vec *) (entry + 0x30);
-    Vec *zeroVec = (Vec *) (entry + 0x50);
+    ShapeRecord *entry = raw;
+    Vec *extentMin = &entry->min;
+    Vec *extentMax = &entry->max;
+    Vec *extentMinCopy = &entry->firstPrimitive.min;
+    Vec *extentMaxCopy = &entry->firstPrimitive.max;
+    Vec *zeroVec = &entry->firstPrimitive.vertices[0].pos;
     ShapeVertex *vtx;
     FanIndexEntry *fan;
     QuadIndexPair *quad;
@@ -307,14 +307,15 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
 
     memset(raw, 0xFF, 0x45C);
 
-    fan = (FanIndexEntry *) (entry + 0x36c);
-    quad = (QuadIndexPair *) (entry + 0x39c);
+    /* After the 33 vertices: the triangle and quad counts, then their index streams. */
+    fan = (FanIndexEntry *) ((u16 *) &entry->firstPrimitive.vertices[33] + 2);
+    quad = (QuadIndexPair *) (fan + 8);
 
     diag = 4.0f / FastSqrt(2.0f);
 
-    *(u8 *) (entry + 0xc) = 0x40;
-    *(u8 *) (entry + 0xd) = 1;
-    *(u16 *) (entry + 0xe) = 1;
+    entry->flags = SHAPE_RECORD_HEAP_OWNED;
+    entry->unkD = 1;
+    entry->primitiveCount = 1;
 
     extentMax->x = diag;
     extentMax->y = 0.0f;
@@ -324,38 +325,38 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     extentMin->y = -diag * 0.5f;
     extentMin->z = -diag;
 
-    *(f32 *) (entry + 0x1c) = scale;
+    entry->radius = scale;
 
     *extentMinCopy = *extentMin;
     *extentMaxCopy = *extentMax;
 
-    *(u16 *) (entry + 0x2c) = 5;
-    *(u16 *) (entry + 0x2e) = (u16) texId;
-    *(u16 *) (entry + 0x3c) = 0x21;
-    *(u16 *) (entry + 0x3e) = 0x7a;
-    *(u16 *) (entry + 0x4a) = 0x20;
-    *(u32 *) (entry + 0x40) = 0x43c;
+    entry->firstPrimitive.flags = 5;
+    entry->firstPrimitive.textureId = (u16) texId;
+    entry->firstPrimitive.vertexCount = 0x21;
+    entry->firstPrimitive.unk1E = 0x7a;
+    entry->firstPrimitive.triangleCount = 0x20;
+    entry->firstPrimitive.size = 0x43c;
 
-    *(u32 *) (entry + 0x44) = 0;
-    *(u16 *) (entry + 0x48) = 0;
-    *(u8 *) (entry + 0x4c) = 1;
-    *(u8 *) (entry + 0x4d) = 1;
-    *(u16 *) (entry + 0x4e) = 0;
-    *(u16 *) (entry + 0x368) = 8;
-    *(u16 *) (entry + 0x36a) = 0x18;
+    entry->firstPrimitive.unk24 = 0;
+    entry->firstPrimitive.uvCount = 0;
+    entry->firstPrimitive.unk2C = 1;
+    entry->firstPrimitive.uvSetCount = 1;
+    entry->firstPrimitive.unk2E = 0;
+    ((u16 *) &entry->firstPrimitive.vertices[33])[0] = 8;
+    ((u16 *) &entry->firstPrimitive.vertices[33])[1] = 0x18;
 
     zeroVec->x = 0.0f;
     zeroVec->y = 0.0f;
     zeroVec->z = 0.0f;
 
-    *(u16 *) (entry + 0x66) = 0x200;
-    *(u16 *) (entry + 0x64) = 0x200;
-    *(u16 *) (entry + 0x5c) = 0;
-    *(u16 *) (entry + 0x5e) = 0x4000;
-    *(u16 *) (entry + 0x60) = 0;
-    *(u16 *) (entry + 0x62) = 0;
+    entry->firstPrimitive.vertices[0].v = 0x200;
+    entry->firstPrimitive.vertices[0].u = 0x200;
+    entry->firstPrimitive.vertices[0].normal.x = 0;
+    entry->firstPrimitive.vertices[0].normal.y = 0x4000;
+    entry->firstPrimitive.vertices[0].normal.z = 0;
+    entry->firstPrimitive.vertices[0].pad12 = 0;
 
-    vtx = (ShapeVertex *) (entry + 0x68);
+    vtx = &entry->firstPrimitive.vertices[1];
 
     for (ring = 0; ring < 4; ring++) {
         f32 ringFactor = 0.25f * (f32) (ring + 1);
@@ -722,8 +723,8 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * g_actorEventOpcodeTable.
  */
 s32 GetActorExtraDataShortField0x2E(Actor *actor) {
-    void *extraData = actor->extraData;
-    return *(u16 *) ((u8 *) extraData + 0x2E);
+    SpiderwebExtraData *extraData = actor->extraData;
+    return extraData->picked;
 }
 
 /**
@@ -735,8 +736,7 @@ s32 GetActorExtraDataShortField0x2E(Actor *actor) {
  * whose short flag at extraData+0x2E is not yet 1), records the drawn index
  * and marks the candidate, moves the next picked actor onto the candidate's
  * position with its 0x40 flag cleared, snaps it to the ground and restarts
- * its animation 0. Real struct names past the offsets used here are
- * unconfirmed - kept as raw offset casts.
+ * its animation 0.
  */
 void PlaceActorsAtRandomCandidates(s32 count) {
     s32 i;
@@ -745,15 +745,15 @@ void PlaceActorsAtRandomCandidates(s32 count) {
     for (i = 0; i < count; i++) {
         Actor *candidate;
         s32 pick;
-        u8 *candidateExtra;
+        SpiderwebExtraData *candidateExtra;
         Actor *placed;
         s32 n;
 
         do {
             pick = MTRandomSmall() % g_candidateCount;
             candidate = g_candidateActors[pick];
-            candidateExtra = (u8 *) candidate->extraData;
-        } while (*(u16 *) (candidateExtra + 0x2E) == 1);
+            candidateExtra = candidate->extraData;
+        } while (candidateExtra->picked == 1);
         n = g_pickedCount;
         g_pickedIndex[n] = pick;
         placed = g_pickedActors[n];
@@ -762,7 +762,7 @@ void PlaceActorsAtRandomCandidates(s32 count) {
         placed->flags &= ~ACTOR_FLAG_HIDDEN;
         SnapActorToGroundHeight(placed);
         SwitchAnimChannel(placed, 0);
-        *(u16 *) (candidateExtra + 0x2E) = 1;
+        candidateExtra->picked = 1;
     }
 }
 
@@ -910,17 +910,17 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     Actor *node = (Actor *) actor;
     ShapeTable *table = g_scene->shapeTable;
     u16 shapeIdx = node->shapeIndex;
-    void *extra;
+    SpiderwebExtraData *extra;
     ShapeRecord *shape = table->entries[shapeIdx].shape;
 
-    *(void **) ((u8 *) actor + 0x78) = (void *) ResetPickedActorsSettled;
+    node->callback = (ActorDrawHook) ResetPickedActorsSettled;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE);
 
-    extra = *(void **) ((u8 *) actor + 0x74);
-    *(f32 *) ((u8 *) extra + 0x28) = b;
-    *(f32 *) ((u8 *) extra + 0x44) = c;
-    *(u16 *) ((u8 *) extra + 0x2e) = 0;
-    *(u16 *) ((u8 *) extra + 0x56) = 3;
+    extra = node->extraData;
+    extra->radius = b;
+    extra->launchPower = c;
+    extra->picked = 0;
+    extra->state = SPIDERWEB_DONE;
 
     {
         s32 cached = g_ringShapeIndex;
@@ -952,8 +952,8 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     FlagParentGroup(actor);
 
     {
-        f32 storedB = *(f32 *) ((u8 *) extra + 0x28);
+        f32 storedB = extra->radius;
 
-        *(f32 *) ((u8 *) extra + 0x38) = storedB * 0.25f + 3.1415927f * storedB / 8.0f;
+        extra->normalY = storedB * 0.25f + 3.1415927f * storedB / 8.0f;
     }
 }

@@ -20,7 +20,7 @@ typedef struct ActorPairEffectExtraData {
     struct Actor *first;   /* 0x20 */
     struct Actor *second;  /* 0x24: the one it scales */
     f32 timer;             /* 0x28 */
-    u8 pad2C[2];
+    u16 unk2C;             /* 0x2C: cleared by InitActorLink */
     u8 state;              /* 0x2E: 1 while running */
     u8 pad2F;
     Vec direction;         /* 0x30: what the scale is applied along */

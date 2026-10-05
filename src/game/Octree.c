@@ -35,10 +35,6 @@
 
 
 
-typedef struct Word2Pair {
-    u32 lo, hi;
-} Word2Pair;
-
 /* Classifies the 8 box corners against the view's 6 planes: 1 if all are
  * inside, -1 if all are outside one plane, else 0. */
 /* The vertex decoders AddShapeToOctreeMesh reads shape primitives with. */
@@ -1068,16 +1064,16 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
  * `src` into `dest`, then returns `src` advanced past them.
  */
 void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
-    u8 *d = (u8 *) dest;
-    u8 *s = (u8 *) src;
+    OctreeVertex *d = dest;
+    OctreePackedColorVertex *s = src;
 
-    *(Vec *) d = *(Vec *) s;
-    *(Vec *) (d + 0xC) = *(Vec *) (s + 0xC);
-    *(u32 *) (d + 0x18) = *(u32 *) (s + 0x18);
-    *(u32 *) (d + 0x1C) = *(u32 *) (s + 0x1C);
-    *(u32 *) (d + 0x20) = *(u32 *) (s + 0x20);
+    d->pos = s->pos;
+    *(Vec *) &d->normal = *(Vec *) &s->normal; /* the normal and the color */
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    *(u32 *) d->texCoords[1] = *(u32 *) s->texCoords[1];
+    *(u32 *) d->texCoords[2] = *(u32 *) s->texCoords[2];
 
-    return s + 0x24;
+    return s + 1;
 }
 
 /**
@@ -1092,17 +1088,17 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
  * advanced past the consumed bytes.
  */
 void *DecodeOctreeVertexColorUv2(void *dest, void *src) {
-    u8 *d = (u8 *) dest;
-    u8 *s = (u8 *) src;
+    OctreeVertex *d = dest;
+    OctreePackedColorVertex *s = src;
 
-    *(Vec *) d = *(Vec *) s;
-    *(Vec *) (d + 0xC) = *(Vec *) (s + 0xC);
-    *(u32 *) (d + 0x18) = *(u32 *) (s + 0x18);
-    *(u32 *) (d + 0x1C) = *(u32 *) (s + 0x1C);
-    *(u16 *) (d + 0x22) = 0;
-    *(u16 *) (d + 0x20) = 0;
+    d->pos = s->pos;
+    *(Vec *) &d->normal = *(Vec *) &s->normal; /* the normal and the color */
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    *(u32 *) d->texCoords[1] = *(u32 *) s->texCoords[1];
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
 
-    return s + 0x20;
+    return &s->texCoords[2];
 }
 
 /**
@@ -1117,18 +1113,18 @@ void *DecodeOctreeVertexColorUv2(void *dest, void *src) {
  * `src` advanced past the consumed bytes.
  */
 void *DecodeOctreeVertexColorUv1(void *dest, void *src) {
-    u8 *d = (u8 *) dest;
-    u8 *s = (u8 *) src;
+    OctreeVertex *d = dest;
+    OctreePackedColorVertex *s = src;
 
-    *(Vec *) d = *(Vec *) s;
-    *(Vec *) (d + 0xC) = *(Vec *) (s + 0xC);
-    *(u32 *) (d + 0x18) = *(u32 *) (s + 0x18);
-    *(u16 *) (d + 0x22) = 0;
-    *(u16 *) (d + 0x20) = 0;
-    *(u16 *) (d + 0x1E) = 0;
-    *(u16 *) (d + 0x1C) = 0;
+    d->pos = s->pos;
+    *(Vec *) &d->normal = *(Vec *) &s->normal; /* the normal and the color */
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
+    d->texCoords[1][1] = 0;
+    d->texCoords[1][0] = 0;
 
-    return s + 0x1C;
+    return &s->texCoords[1];
 }
 
 /**
@@ -1143,19 +1139,19 @@ void *DecodeOctreeVertexColorUv1(void *dest, void *src) {
  * advanced past the consumed bytes.
  */
 void *DecodeOctreeVertexColorUv0(void *dest, void *src) {
-    u8 *d = (u8 *) dest;
-    u8 *s = (u8 *) src;
+    OctreeVertex *d = dest;
+    OctreePackedColorVertex *s = src;
 
-    *(Vec *) d = *(Vec *) s;
-    *(Vec *) (d + 0xC) = *(Vec *) (s + 0xC);
-    *(u16 *) (d + 0x22) = 0;
-    *(u16 *) (d + 0x20) = 0;
-    *(u16 *) (d + 0x1E) = 0;
-    *(u16 *) (d + 0x1C) = 0;
-    *(u16 *) (d + 0x1A) = 0;
-    *(u16 *) (d + 0x18) = 0;
+    d->pos = s->pos;
+    *(Vec *) &d->normal = *(Vec *) &s->normal; /* the normal and the color */
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
+    d->texCoords[1][1] = 0;
+    d->texCoords[1][0] = 0;
+    d->texCoords[0][1] = 0;
+    d->texCoords[0][0] = 0;
 
-    return s + 0x18;
+    return &s->texCoords[0];
 }
 
 /**
@@ -1172,16 +1168,16 @@ void *DecodeOctreeVertexColorUv0(void *dest, void *src) {
  * Returns `src` advanced past the consumed bytes.
  */
 void *DecodeOctreeVertexUv3(void *dest, void *src) {
-    u8 *d = (u8 *) dest;
-    u8 *s = (u8 *) src;
+    OctreeVertex *d = dest;
+    OctreePackedVertex *s = src;
 
-    *(Vec *) d = *(Vec *) s;
-    *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
-    *(u32 *) (d + 0x18) = *(u32 *) (s + 0x14);
-    *(u32 *) (d + 0x1C) = *(u32 *) (s + 0x18);
-    *(u32 *) (d + 0x20) = *(u32 *) (s + 0x1C);
+    d->pos = s->pos;
+    d->normal = s->normal;
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    *(u32 *) d->texCoords[1] = *(u32 *) s->texCoords[1];
+    *(u32 *) d->texCoords[2] = *(u32 *) s->texCoords[2];
 
-    return s + 0x20;
+    return s + 1;
 }
 
 /**
@@ -1199,17 +1195,17 @@ void *DecodeOctreeVertexUv3(void *dest, void *src) {
  * advanced past the consumed bytes.
  */
 void *DecodeOctreeVertexUv2(void *dest, void *src) {
-    u8 *d = (u8 *) dest;
-    u8 *s = (u8 *) src;
+    OctreeVertex *d = dest;
+    OctreePackedVertex *s = src;
 
-    *(Vec *) d = *(Vec *) s;
-    *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
-    *(u32 *) (d + 0x18) = *(u32 *) (s + 0x14);
-    *(u32 *) (d + 0x1C) = *(u32 *) (s + 0x18);
-    *(u16 *) (d + 0x22) = 0;
-    *(u16 *) (d + 0x20) = 0;
+    d->pos = s->pos;
+    d->normal = s->normal;
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    *(u32 *) d->texCoords[1] = *(u32 *) s->texCoords[1];
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
 
-    return s + 0x1C;
+    return &s->texCoords[2];
 }
 
 /**
@@ -1227,18 +1223,18 @@ void *DecodeOctreeVertexUv2(void *dest, void *src) {
  * consumed bytes.
  */
 void *DecodeOctreeVertexUv1(void *dest, void *src) {
-    u8 *d = (u8 *) dest;
-    u8 *s = (u8 *) src;
+    OctreeVertex *d = dest;
+    OctreePackedVertex *s = src;
 
-    *(Vec *) d = *(Vec *) s;
-    *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
-    *(u32 *) (d + 0x18) = *(u32 *) (s + 0x14);
-    *(u16 *) (d + 0x22) = 0;
-    *(u16 *) (d + 0x20) = 0;
-    *(u16 *) (d + 0x1E) = 0;
-    *(u16 *) (d + 0x1C) = 0;
+    d->pos = s->pos;
+    d->normal = s->normal;
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
+    d->texCoords[1][1] = 0;
+    d->texCoords[1][0] = 0;
 
-    return s + 0x18;
+    return &s->texCoords[1];
 }
 
 /**
@@ -1256,19 +1252,19 @@ void *DecodeOctreeVertexUv1(void *dest, void *src) {
  * advanced past the consumed bytes.
  */
 void *DecodeOctreeVertexUv0(void *dest, void *src) {
-    u8 *d = (u8 *) dest;
-    u8 *s = (u8 *) src;
+    OctreeVertex *d = dest;
+    OctreePackedVertex *s = src;
 
-    *(Vec *) d = *(Vec *) s;
-    *(Word2Pair *) (d + 0xC) = *(Word2Pair *) (s + 0xC);
-    *(u16 *) (d + 0x22) = 0;
-    *(u16 *) (d + 0x20) = 0;
-    *(u16 *) (d + 0x1E) = 0;
-    *(u16 *) (d + 0x1C) = 0;
-    *(u16 *) (d + 0x1A) = 0;
-    *(u16 *) (d + 0x18) = 0;
+    d->pos = s->pos;
+    d->normal = s->normal;
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
+    d->texCoords[1][1] = 0;
+    d->texCoords[1][0] = 0;
+    d->texCoords[0][1] = 0;
+    d->texCoords[0][0] = 0;
 
-    return s + 0x14;
+    return &s->texCoords[0];
 }
 
 /**

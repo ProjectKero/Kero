@@ -143,10 +143,10 @@ void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
  * @note Match: 100.00% (fuzzy)
  */
 void SetTargetIdAndFlag(void *ctx, s8 id) {
-    void *sub = *(void **) ((u8 *) ctx + 0x74);
+    RenderSlotExtraData *sub = ((Actor *) ctx)->extraData;
 
-    *(s8 *) ((u8 *) sub + 0x7A) = id;
-    *(s32 *) ((u8 *) sub + 0) |= 0x50000000;
+    sub->pose = id;
+    sub->flags |= 0x50000000;
     SwitchAnimChannel(ctx, 0);
 }
 
@@ -419,14 +419,14 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
  * indirection like the g_actorEventOpcodeTable-siblings in this same family -
  * see
  * game/InitActorExtraDataPositionFields.c/game/SetActorExtraDataFloatField0xC.c)
- * and writes 2 fields into its extra-data buffer: a 16-bit field at +0x114
- * and an 8-bit field at +0x7E.
+ * and writes 2 fields of its RenderSlotExtraData: markerSfx (+0x114)
+ * and markerTime (+0x7E).
  */
 void SetActorExtraDataFields0x114And0x7E(void *actor, s16 field0x114, s16 field0x7E) {
     void *extraData = ((Actor *) actor)->extraData;
 
-    *(s16 *) ((u8 *) extraData + 0x114) = field0x114;
-    *(s8 *) ((u8 *) extraData + 0x7E) = field0x7E;
+    ((RenderSlotExtraData *) extraData)->markerSfx = field0x114;
+    ((RenderSlotExtraData *) extraData)->markerTime = field0x7E;
 }
 
 /**

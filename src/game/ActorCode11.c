@@ -5,6 +5,7 @@
 #include "game/InitActorCode11Config.h"
 #include "game/Actor.h"
 #include "game/ActorCode11ExtraData.h"
+#include "game/MotionNodeState.h"
 #include "game/SetMovementPose.h"
 #include "game/GameState.h"
 #include "game/HitActorCode16.h"
@@ -129,8 +130,8 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
                     StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 1);
                 }
                 extra->state = 1;
-                *(u16 *) ((u8 *) extra->markerB->extraData + 0x2E) &= 0xFFFE;
-                *(u16 *) ((u8 *) extra->markerC->extraData + 0x2E) &= 0xFFFE;
+                ((MotionNodeState *) extra->markerB->extraData)->u.keys.flags &= 0xFFFE;
+                ((MotionNodeState *) extra->markerC->extraData)->u.keys.flags &= 0xFFFE;
                 extra->hitPos.x = mover->pos.x;
                 extra->hitPos.y = mover->pos.y;
                 extra->hitPos.z = mover->pos.z;
@@ -198,8 +199,8 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
                 StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
             }
             extra->state = 1;
-            *(u16 *) ((u8 *) extra->partA->extraData + 0x2E) &= ~1;
-            *(u16 *) ((u8 *) extra->partB->extraData + 0x2E) &= ~1;
+            ((MotionNodeState *) extra->partA->extraData)->u.keys.flags &= ~1;
+            ((MotionNodeState *) extra->partB->extraData)->u.keys.flags &= ~1;
             extra->riderStart.x = mover->pos.x;
             extra->riderStart.y = mover->pos.y;
             extra->riderStart.z = mover->pos.z;
@@ -221,22 +222,15 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Binds texture cache slot 0 (via SetTexObjByIndex, the same texture-cache
- * bind helper game/SetActorTexturedBlendState.c calls on its own
- * texture-id field) from a nested actor's extra-data +0x32 s16 field:
- * `actor+8` is dereferenced to get a sub-object, whose own extra-data
- * (*(void**)(sub+0x74)) +0x32 supplies the texture cache index. Always
- * returns 1. NOTE: `actor` here dereferences +8 AS A POINTER, which
- * conflicts with game/Actor.h's own `unk08` (a confirmed real s32
- * SCALAR elsewhere, forwarded to an ActorEventRecord's own `result`) -
- * `actor` is likely NOT a genuine base `Actor*` here (or the unk08
- * finding needs re-examination); kept as raw offset casts, not
- * converted to `Actor*`, pending that investigation.
+ * The draw hook LinkActorPair gives the code 0x16 actor: binds texture
+ * slot 0 to the current item texture (u.keys.out0) of the texture keyframe
+ * child LinkActorPair hung on it (Actor.child, the AllocActorWithBytes
+ * kind 0x11 actor). Always returns 1.
  */
 BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
-    void *sub = *(void **) ((u8 *) actor + 8);
-    void *extraData = *(void **) ((u8 *) sub + 0x74);
-    SetTexObjByIndex(0, *(s16 *) ((u8 *) extraData + 0x32));
+    Actor *sub = actor->child;
+    MotionNodeState *extraData = sub->extraData;
+    SetTexObjByIndex(0, extraData->u.keys.out0);
     return 1;
 }
 
@@ -254,10 +248,10 @@ BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
  * Always returns 1. No decompiled `bl` caller found yet.
  */
 BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *actor, void *item) {
-    void *extraData = ((Actor *) actor)->extraData;
-    void *sub = *(void **) ((u8 *) extraData + 0x90);
-    void *subExtraData = *(void **) ((u8 *) sub + 0x74);
-    SetTexObjByIndex(0, *(s16 *) ((u8 *) subExtraData + 0x32));
+    ActorCode11ExtraData *extraData = actor->extraData;
+    Actor *sub = extraData->markerB;
+    MotionNodeState *subExtraData = sub->extraData;
+    SetTexObjByIndex(0, subExtraData->u.keys.out0);
     return 1;
 }
 
@@ -279,10 +273,10 @@ void TickActorCode11(Scene *scene, Actor *actor) {
     Mtx44 turnHome;
     Vec point;
     ActorCode11ExtraData *extra = (ActorCode11ExtraData *) actor->extraData;
-    u8 *markerExtra = (u8 *) extra->partner->child->extraData;
+    MotionNodeState *markerExtra = extra->partner->child->extraData;
 
-    if (*(s16 *) (markerExtra + 0x36) == 0) {
-        *(f32 *) (markerExtra + 0x10) = *(f32 *) (markerExtra + 0x14);
+    if (markerExtra->u.keys.index == 0) {
+        markerExtra->u.keys.timer = markerExtra->u.keys.thresholds[0];
     }
     switch (extra->state) {
     case 1: {
@@ -414,31 +408,31 @@ void TickActorCode11(Scene *scene, Actor *actor) {
  *  - Returns `b` (unused by both real callers).
  */
 Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
-    u8 *extraData;
+    ActorCode11ExtraData *extraData;
     Actor *newActor1;
 
     InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_11);
-    extraData = (u8 *) b->extraData;
+    extraData = b->extraData;
     InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_16);
 
     c->parent = b;
 
-    *(u8 *) (extraData + 0x20) = 0;
-    *(u16 *) (extraData + 0x22) = 0;
+    extraData->state = 0;
+    extraData->flags = 0;
 
-    *(f32 *) (extraData + 0x30) = b->rot[0].x;
-    *(f32 *) (extraData + 0x34) = b->rot[0].y;
-    *(f32 *) (extraData + 0x38) = b->rot[0].z;
-    *(f32 *) (extraData + 0x3c) = b->rot[1].x;
-    *(f32 *) (extraData + 0x40) = b->rot[1].y;
-    *(f32 *) (extraData + 0x44) = b->rot[1].z;
-    *(f32 *) (extraData + 0x48) = b->rot[2].x;
-    *(f32 *) (extraData + 0x4c) = b->rot[2].y;
-    *(f32 *) (extraData + 0x50) = b->rot[2].z;
-    *(f32 *) (extraData + 0x2c) = b->pos.y;
+    extraData->basis[0].x = b->rot[0].x;
+    extraData->basis[0].y = b->rot[0].y;
+    extraData->basis[0].z = b->rot[0].z;
+    extraData->basis[1].x = b->rot[1].x;
+    extraData->basis[1].y = b->rot[1].y;
+    extraData->basis[1].z = b->rot[1].z;
+    extraData->basis[2].x = b->rot[2].x;
+    extraData->basis[2].y = b->rot[2].y;
+    extraData->basis[2].z = b->rot[2].z;
+    extraData->unk2C = b->pos.y;
 
-    *(Actor **) (extraData + 0x84) = c;
-    *(f32 *) (extraData + 0x88) = d;
+    extraData->partner = c;
+    extraData->unk88 = d;
 
     b->callback = BindTextureFromNestedActorExtraDataField0x32_2;
     c->callback = BindTextureFromNestedActorExtraDataField0x32_1;
@@ -451,7 +445,7 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
     AppendTextureKeyframe(newActor1, g_actorCode11Config.actors[0]->param2, g_actorCode11Config.scale, 0);
     AppendTextureKeyframe(newActor1, g_actorCode11Config.actors[1]->param2,
                 2.0f * g_actorCode11Config.scale, 0);
-    *(Actor **) (extraData + 0x90) = newActor1;
+    extraData->markerB = newActor1;
 
     c = AllocActorWithBytes(c, 0x11, 0);
     AddTextureKeyframe(c);
@@ -460,10 +454,10 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
                 2.0f * g_actorCode11Config.scale, 0);
     AppendTextureKeyframe(c, g_actorCode11Config.actors[4]->param2,
                 3.0f * g_actorCode11Config.scale, 0);
-    *(Actor **) (extraData + 0x94) = c;
+    extraData->markerC = c;
 
-    SetTextureKeyframeFlags(*(Actor **) (extraData + 0x90), 1);
-    SetTextureKeyframeFlags(*(Actor **) (extraData + 0x94), 1);
+    SetTextureKeyframeFlags(extraData->markerB, 1);
+    SetTextureKeyframeFlags(extraData->markerC, 1);
 
     return b;
 }

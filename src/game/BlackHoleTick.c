@@ -66,50 +66,50 @@
  * @note Match: 100% (TRUE)
  */
 s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *targetExtra = target->extraData;
-    void *linkedNode = *(void **) (targetExtra + 0x1c);
-    u8 *linkedExtra = *(u8 **) ((u8 *) linkedNode + 0x74);
+    BlackHoleTagExtraData *targetExtra = target->extraData;
+    Actor *linkedNode = targetExtra->hole;
+    BlackHoleExtraData *linkedExtra = linkedNode->extraData;
 
     if (g_levelData->flags & 0x820) {
         return 0;
     }
 
-    if (linkedExtra[0x25] == 0) {
-        u8 *moverExtra = mover->extraData;
+    if (linkedExtra->state == 0) {
+        RenderSlotExtraData *moverExtra = mover->extraData;
 
-        if (!(*(u32 *) moverExtra & 0x80)) {
+        if (!(moverExtra->flags & 0x80)) {
             Actor *other;
             Vec delta1;
             Vec delta2;
 
-            *(void **) (linkedExtra + 0x1c) = mover;
-            *(Vec *) (linkedExtra + 0x34) = ((Actor *) mover)->pos;
+            linkedExtra->object = mover;
+            linkedExtra->from = ((Actor *) mover)->pos;
 
             SetMovementPose((Actor *) mover, 8);
-            SwitchAnimChannel((Actor *) *(void **) (linkedExtra + 0x1c), 0x10);
+            SwitchAnimChannel(linkedExtra->object, 0x10);
 
-            other = *(Actor **) (linkedExtra + 0x44);
-            SubVec(&delta1, (Vec *) (linkedExtra + 0x34), &other->pos);
+            other = linkedExtra->dest;
+            SubVec(&delta1, &linkedExtra->from, &other->pos);
             NormalizeVec3(&delta1);
 
-            SubVec(&delta2, (Vec *) (linkedExtra + 0x34), (Vec *) (moverExtra + 0xEC));
+            SubVec(&delta2, &linkedExtra->from, &moverExtra->unkEC);
             NormalizeVec3(&delta2);
 
-            CrossVec(&delta1, &delta2, (Vec *) (linkedExtra + 0x28));
+            CrossVec(&delta1, &delta2, &linkedExtra->axis);
 
-            NormalizeVec3((Vec *) (linkedExtra + 0x28));
+            NormalizeVec3(&linkedExtra->axis);
 
             PlaySfxAtPositionB(0xD4, &target->pos, 50.0f);
 
             {
-                Actor *other2 = *(Actor **) (linkedExtra + 0x44);
+                Actor *other2 = linkedExtra->dest;
                 if (other2->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, other2->unk18, (void *) other2, 0);
                 }
             }
 
-            linkedExtra[0x24] |= 1;
-            linkedExtra[0x25] = 1;
+            linkedExtra->flags |= 1;
+            linkedExtra->state = 1;
             return 1;
         }
     }

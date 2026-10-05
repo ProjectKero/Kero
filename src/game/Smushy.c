@@ -66,11 +66,11 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
  * `pitchDeg*0.017453292f`, `value`, and `yawDeg*0.017453292f` respectively.
  */
 void SetActorSubStateAnglesAt0x44(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
-    void *sub = ctx->extraData;
+    SmushyExtraData *sub = ctx->extraData;
 
-    *(f32 *) ((u8 *) sub + 0x44) = 0.017453292f * pitchDeg;
-    *(f32 *) ((u8 *) sub + 0x48) = value;
-    *(f32 *) ((u8 *) sub + 0x4C) = 0.017453292f * yawDeg;
+    sub->state.spreadDir = 0.017453292f * pitchDeg;
+    sub->state.spreadSpeed = value;
+    sub->state.spreadAngle = 0.017453292f * yawDeg;
 }
 
 /**
@@ -83,10 +83,10 @@ void SetActorSubStateAnglesAt0x44(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDe
  */
 void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed) {
     f32 scaledVerticalSpeed = 0.017453292f * -verticalSpeed;
-    void *extraData = actor->extraData;
+    SmushyExtraData *extraData = actor->extraData;
 
-    *(f32 *) ((u8 *) extraData + 0x3C) = horizontalSpeed;
-    *(f32 *) ((u8 *) extraData + 0x40) = scaledVerticalSpeed;
+    extraData->state.launchSpeed = horizontalSpeed;
+    extraData->state.launchAngle = scaledVerticalSpeed;
 }
 
 /**

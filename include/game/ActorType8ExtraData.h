@@ -80,7 +80,11 @@ typedef struct ActorType8Kind12Data {
     f32 unkC4;  /* 0xC4: same value as unk8, AllocChildActorWithShapeRecordBuffer.c only */
     MotionFrameFn callback; /* 0xC8: MotionFrames.onFrame of the block at 0x10 */
     void *callbackArg; /* 0xCC: its onFrameArg */
-    struct Actor *decal; /* 0xD0: the decal actor InitFrogLauncher hangs on the marker's carrier */
+    union {
+        struct Actor *decal; /* 0xD0: the decal actor InitFrogLauncher hangs on the marker's carrier */
+        void *backLink;      /* 0xD0: InitBlackHolePair and InitBubbleGhost point their shape child
+                              * back at themselves here (the actor, the extra data) */
+    };
     u8 pad_end[0x4C];
 } ActorType8Kind12Data; /* size 0x120 */
 

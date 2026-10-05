@@ -1,6 +1,9 @@
 #include <dolphin/types.h>
 #include "game/sweep_data/TickActorCode0A.h"
 #include "game/Actor.h"
+#include "game/ActorType10ExtraData.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/MotionSweep.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/BindActorEventRecord.h"
@@ -14,8 +17,8 @@
 /* True when the compare-actor at `sub+0x2c` exists and `target` is within
  * 6.0 units of it on the ground plane. Retail inlines this into states 0
  * and 1 separately. */
-static inline BOOL IsNearCompareActor(u8 *sub, Actor *target) {
-    Actor *cmp = *(Actor **) (sub + 0x2c);
+static inline BOOL IsNearCompareActor(ActorType10ExtraData *sub, Actor *target) {
+    Actor *cmp = sub->nearActor;
     f32 dz, dx, distSq;
 
     if (target == NULL || cmp == NULL) {
@@ -54,11 +57,10 @@ static inline BOOL IsNearCompareActor(u8 *sub, Actor *target) {
  * `+0x24` becomes a countdown for state 7).
  * State 7: counts `+0x24` down by `delta`; once it reaches 0,
  * advances to state 8 and dispatches event 8.
- * State 8: computes the normalized owner-to-target direction into
- * the owner's own extraData `+0x110` sub-object's own `+0x24/+0x28/
- * +0x2c` Vec3 (rsqrt Newton-Raphson, same idiom as game/
- * HitActorCode13.c), calls `ResetWalkerForLaunch` on it, resets this state
- * machine back to state 0, and clears 2 owner flag bits.
+ * State 8: moves on to state 9, aims the player's sweep (its
+ * RenderSlotExtraData.sweep anchor) along the source-to-player direction
+ * on the ground plane, relaunches the player (ResetWalkerForLaunch),
+ * clears recoverTime and holdPlayer and makes the source non-solid.
  * State 9: no-ops if a target is already active; otherwise clears an
  * owner extraData flag, switches its anim channel to 0, integrates
  * `+0x34` by `delta`, and once it exceeds 2.0 (gated on the owner's
@@ -69,22 +71,19 @@ static inline BOOL IsNearCompareActor(u8 *sub, Actor *target) {
  * clears `extraData->0x1e`, and if `+0x20` is set, stores 8 into
  * `g_levelData`'s own current-target extraData `+0x7a`.
  *
- * First-time decompile of a previously fully-unclaimed gap; real
- * struct/field names beyond the confirmed Actor fields are
- * unconfirmed - kept as raw offsets, same bar as this project's other
- * opaque-cluster first cuts. NonMatching, honest first cut: control
+ * First-time decompile of a previously fully-unclaimed gap. NonMatching, honest first cut: control
  * flow/callees/constants confirmed against disasm, exact register/
  * branch shape not chased given the function's size.
  */
 void TickActorCode0A(void *a, Actor *self) {
-    u8 *sub = (u8 *) self->extraData;
-    f32 delta = *(f32 *) ((u8 *) a + 0x4);
+    ActorType10ExtraData *sub = self->extraData;
+    f32 delta = ((Scene *) a)->frameDt;
     u8 state;
 
-    if (sub[0x1d] != 0) {
+    if (sub->paused != 0) {
         goto tail;
     }
-    state = sub[0x1c];
+    state = sub->state;
     if (state > 9) {
         goto tail;
     }
@@ -99,17 +98,17 @@ void TickActorCode0A(void *a, Actor *self) {
         if (g_levelData->flags & 0x820) {
             break;
         }
-        if (*(u8 *) ((u8 *) target->extraData + 0x7a) != 6) {
+        if (((RenderSlotExtraData *) target->extraData)->pose != 6) {
             break;
         }
         if (IsNearCompareActor(sub, target)) {
-            Actor *owner = *(Actor **) (sub + 0x28);
+            Actor *owner = sub->source;
 
-            *(u32 *) owner->extraData |= 0x40000000;
-            *(u8 *) ((u8 *) target->extraData + 0x7a) = 8;
-            sub[0x1c] = 2;
-            sub[0x20] = 1;
-            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 1);
+            ((RenderSlotExtraData *) owner->extraData)->flags |= 0x40000000;
+            ((RenderSlotExtraData *) target->extraData)->pose = 8;
+            sub->state = 2;
+            sub->holdPlayer = 1;
+            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 1);
         }
         break;
     }
@@ -120,136 +119,139 @@ void TickActorCode0A(void *a, Actor *self) {
             break;
         }
         if (g_levelData->flags & 0x820) {
-            sub[0x1c] = 0;
+            sub->state = 0;
             break;
         }
-        if (*(u8 *) ((u8 *) target->extraData + 0x7a) != 6) {
+        if (((RenderSlotExtraData *) target->extraData)->pose != 6) {
             break;
         }
         if (IsNearCompareActor(sub, target)) {
-            Actor *owner = *(Actor **) (sub + 0x28);
+            Actor *owner = sub->source;
 
-            *(u32 *) owner->extraData |= 0x40000000;
-            *(u8 *) ((u8 *) target->extraData + 0x7a) = 8;
-            sub[0x1c] = 2;
-            sub[0x20] = 1;
-            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 1);
+            ((RenderSlotExtraData *) owner->extraData)->flags |= 0x40000000;
+            ((RenderSlotExtraData *) target->extraData)->pose = 8;
+            sub->state = 2;
+            sub->holdPlayer = 1;
+            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 1);
         } else {
-            sub[0x1c] = 0;
+            sub->state = 0;
         }
         break;
     }
     case 2:
-        sub[0x1c] = 3;
+        sub->state = 3;
         PlaySfxAtPositionB(0x126, &self->pos, 50.0f);
-        BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 2);
+        BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 2);
         break;
     case 3: {
-        Actor *owner = *(Actor **) (sub + 0x28);
-        u8 *ownerExtra = (u8 *) owner->extraData;
+        Actor *owner = sub->source;
+        RenderSlotExtraData *ownerExtra = owner->extraData;
 
-        *(u32 *) ownerExtra |= 0x40000000;
+        ownerExtra->flags |= 0x40000000;
         SwitchAnimChannel(owner, 0);
-        sub[0x1f] = 0;
-        sub[0x1c] = 4;
-        BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 3);
+        sub->sfxPlayed = 0;
+        sub->state = 4;
+        BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 3);
         break;
     }
     case 4: {
-        Actor *owner = *(Actor **) (sub + 0x28);
-        u8 *ownerExtra = (u8 *) owner->extraData;
+        Actor *owner = sub->source;
+        RenderSlotExtraData *ownerExtra = owner->extraData;
 
-        if (sub[0x1f] == 0 && *(u32 *) (ownerExtra + 0xb8) > 0x14a) {
-            sub[0x1f] = 1;
+        if (sub->sfxPlayed == 0 && ownerExtra->animTime > 0x14a) {
+            sub->sfxPlayed = 1;
             PlaySfxAtPositionB(0x127, &self->pos, 50.0f);
         }
-        if (*(u32 *) (ownerExtra + 0xb8) >= 0x3e8) {
-            sub[0x1c] = 5;
-            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 4);
+        if (ownerExtra->animTime >= 0x3e8) {
+            sub->state = 5;
+            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 4);
         }
         break;
     }
     case 5: {
-        Actor *owner = *(Actor **) (sub + 0x28);
-        u8 *ownerExtra = (u8 *) owner->extraData;
+        Actor *owner = sub->source;
+        RenderSlotExtraData *ownerExtra = owner->extraData;
 
-        if (*(u32 *) (ownerExtra + 0xb8) >= 0x7d0) {
-            sub[0x1c] = 6;
-            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 5);
+        if (ownerExtra->animTime >= 0x7d0) {
+            sub->state = 6;
+            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 5);
         }
         break;
     }
     case 6: {
-        Actor *owner = *(Actor **) (sub + 0x28);
-        u8 *ownerExtra = (u8 *) owner->extraData;
+        Actor *owner = sub->source;
+        RenderSlotExtraData *ownerExtra = owner->extraData;
 
-        if (*(u32 *) (ownerExtra + 0xb8) >= 0xbb8) {
+        if (ownerExtra->animTime >= 0xbb8) {
             PlaySfxAtPositionB(0x160, &self->pos, 50.0f);
-            *(f32 *) (sub + 0x24) = 0.5f;
-            sub[0x1c] = 7;
-            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 6);
+            sub->countdown = 0.5f;
+            sub->state = 7;
+            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 6);
         }
         break;
     }
     case 7: {
-        *(f32 *) (sub + 0x24) = *(f32 *) (sub + 0x24) - delta;
-        if (!(*(f32 *) (sub + 0x24) > 0.0f)) {
-            sub[0x1c] = 8;
-            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 8);
+        sub->countdown = sub->countdown - delta;
+        if (!(sub->countdown > 0.0f)) {
+            sub->state = 8;
+            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 8);
         }
         break;
     }
     case 8: {
-        Actor *owner = *(Actor **) (sub + 0x28);
+        Actor *owner = sub->source;
         Actor *target = g_levelData->player;
-        u8 *ownerExtra = (u8 *) owner->extraData;
-        void *ctx = *(void **) (ownerExtra + 0x110);
-        f32 dz = target->pos.z - owner->pos.z;
-        f32 dx = target->pos.x - owner->pos.x;
-        f32 distSq = dz * dz + dx * dx;
+        RenderSlotExtraData *targetExtra = target->extraData;
+        MotionSweep *ctx = targetExtra->sweep;
+        f32 dz;
+        f32 dx;
+        f32 distSq;
 
+        sub->state = 9;
+        dz = target->pos.z - owner->pos.z;
+        dx = target->pos.x - owner->pos.x;
+        distSq = dz * dz + dx * dx;
         if (distSq != 0.0f) {
-            f32 dist = FastSqrt(distSq);
+            f32 inv = FastInvSqrt(distSq);
 
-            *(f32 *) ((u8 *) ctx + 0x24) = dx / dist;
-            *(f32 *) ((u8 *) ctx + 0x28) = 0.0f;
-            *(f32 *) ((u8 *) ctx + 0x2c) = dz / dist;
+            ctx->anchor.x = dx * inv;
+            ctx->anchor.y = 0.0f;
+            ctx->anchor.z = dz * inv;
         }
-        ResetWalkerForLaunch((Actor *) ctx, 0, 4.5f, -1.3f);
-        sub[0x1c] = 0;
-        *(f32 *) (sub + 0x34) = 0.0f;
+        ResetWalkerForLaunch(target, 0, 4.5f, -1.3f);
+        sub->recoverTime = 0.0f;
         owner->flags &= ~ACTOR_FLAG_SOLID;
-        sub[0x20] = 0;
+        sub->holdPlayer = 0;
         break;
     }
     case 9: {
         Actor *target = g_levelData->player;
         Actor *owner;
-        u8 *ownerExtra;
+        RenderSlotExtraData *ownerExtra;
 
         if (target != NULL) {
             break;
         }
-        owner = *(Actor **) (sub + 0x28);
-        ownerExtra = (u8 *) owner->extraData;
-        if (*(u32 *) ownerExtra & 1) {
-            *(u32 *) ownerExtra &= ~0x40000000;
+        owner = sub->source;
+        ownerExtra = owner->extraData;
+        if (ownerExtra->flags & 1) {
+            ownerExtra->flags &= ~0x40000000;
             SwitchAnimChannel(owner, 0);
         }
-        *(f32 *) (sub + 0x34) += delta;
-        if (ownerExtra[0x7a] == 0 && *(f32 *) (sub + 0x34) > 2.0f) {
+        sub->recoverTime += delta;
+        if (ownerExtra->pose == 0 && sub->recoverTime > 2.0f) {
             owner->flags |= ACTOR_FLAG_SOLID;
-            sub[0x1c] = 0;
-            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 7);
+            sub->state = 0;
+            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 7);
         }
         break;
     }
     }
 
 tail:
-    AdvanceAnimTimerAndEvaluate(*(void **) (sub + 0x28), delta);
-    sub[0x1e] = 0;
-    if (sub[0x20] != 0) {
-        *(u8 *) ((u8 *) (g_levelData->player)->extraData + 0x7a) = 8;
+    AdvanceAnimTimerAndEvaluate(sub->source, delta);
+    sub->unk1E = 0;
+    if (sub->holdPlayer != 0) {
+        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
     }
 }

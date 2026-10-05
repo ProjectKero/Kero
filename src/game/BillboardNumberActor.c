@@ -167,11 +167,6 @@ typedef struct BillboardMtx {
 
 
 
-/* The byte at +0x1f: bit 0 is one flag, the upper seven bits another set. */
-typedef struct Fn62350Flags {
-    u8 upper : 7;
-    u8 first : 1;
-} Fn62350Flags;
 
 
 
@@ -570,16 +565,15 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
  * @note Size: 0x16C
  * @note Match: 100% (fuzzy)
  *
- * Draw callback of a node whose extra data is a small state block: loads the
+ * Draw callback of a code 0x1F node (ActorCode1FExtraData): loads the
  * node's model matrix (position, plus its scale when it has one) and, unless
- * the block's mode byte (+0x1E) is 1, draws it through DrawShapePrimitiveSeparateUvs. When
- * node flag 0x80000 is set, render slot 47 exists and bit 0 of the block's
- * flags word (+0x14) is set, also draws that slot's shape once more turned
- * by the block's roll (+0x48) about Z. Real struct names are unconfirmed -
- * kept as raw offsets.
+ * its `state` is 1, draws it through DrawShapePrimitiveSeparateUvs. When
+ * node flag 0x80000 is set, render slot 47 exists and bit 0 of `bits` is
+ * set, also draws that slot's shape once more turned by `flickerAngle`
+ * about Z.
  */
 void DrawBillboardShape(Actor *node, void *item) {
-    u8 *extra = (u8 *) ((Actor *) node)->extraData;
+    ActorCode1FExtraData *extra = (ActorCode1FExtraData *) ((Actor *) node)->extraData;
     AlignedMtx44 mtx;
     AlignedMtx44 roll;
     ShapeRecord *shape;
@@ -597,14 +591,14 @@ void DrawBillboardShape(Actor *node, void *item) {
     mtx.m[3][1] = node->pos.y;
     mtx.m[3][2] = node->pos.z;
     SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
-    if (extra[0x1E] != 1) {
+    if (extra->state != 1) {
         DrawShapePrimitiveSeparateUvs(node, item);
         if (node->flags & 0x80000) {
             slot = g_actorTable[47];
-            if (slot != NULL && (*(u32 *) (extra + 0x14) & 1)) {
+            if (slot != NULL && (extra->bits & 1)) {
                 shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
                 GetTextureCacheSlot(g_renderState.texBindingCache, shape->firstPrimitive.textureId);
-                RotZToMtx44(roll.m, *(f32 *) (extra + 0x48));
+                RotZToMtx44(roll.m, extra->flickerAngle);
                 ConcatMtx44(roll.m, roll.m, mtx.m);
                 SetChannelMtxMirrored(0, roll.m, node->flags & ACTOR_FLAG_SCALED);
                 DrawShapePrimitive(slot, &shape->firstPrimitive);
@@ -708,19 +702,19 @@ BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
  * position (via PlaySfxAtPositionB), marks the substruct's own +0x1E
  * byte as 1, and resets its own +0x2C float to 0. Was previously
  * unclaimed, address-contiguous right after this file's own
- * ApplySharedTexMtxTexGen; no real caller found via static analysis. Real
- * struct/field names past the confirmed Actor/Scene fields
- * unconfirmed - kept as raw offsets.
+ * ApplySharedTexMtxTexGen; no real caller found via static analysis. The
+ * substruct is the target's ActorCode1FExtraData (+0x1C phase, +0x1E
+ * state, +0x1F mode bits, +0x2C timer).
  */
 s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *sub = (u8 *) target->extraData;
+    ActorCode1FExtraData *sub = (ActorCode1FExtraData *) target->extraData;
     Actor *actor = target;
 
-    if (sub[0x1e] == 0) {
+    if (sub->state == 0) {
         s32 leftover;
 
-        if (sub[0x1f] & 1) {
-            s16 stride = *(s16 *) (sub + 0x1c);
+        if (sub->unk1F_lo) {
+            s16 stride = sub->phase;
             u8 counter = g_levelData->field77B;
 
             counter = (u8) ((counter + 1) * stride - 1);
@@ -735,11 +729,11 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
             u8 counter = g_levelData->field77B;
 
             if (counter != 0) {
-                s16 stride = *(s16 *) (sub + 0x1c);
-                *(s16 *) (sub + 0x1c) = (s16) (stride * (counter + 1));
+                s16 stride = sub->phase;
+                sub->phase = (s16) (stride * (counter + 1));
             }
 
-            leftover = *(s16 *) (sub + 0x1c);
+            leftover = sub->phase;
         }
 
         actor->flags &= ~ACTOR_FLAG_SOLID;
@@ -748,12 +742,12 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
             StartActorEvent(g_scene->eventRecords, actor->unk18, actor, leftover);
         }
 
-        ((Fn62350Flags *) (sub + 0x1f))->upper |= 0x20;
+        sub->mode |= 0x20;
 
         PlaySfxAtPositionB(0x168, &actor->pos, 50.0f);
 
-        sub[0x1e] = 1;
-        *(f32 *) (sub + 0x2c) = 0.0f;
+        sub->state = 1;
+        sub->timer = 0.0f;
     }
 
     return 0;
@@ -877,7 +871,7 @@ void TickActorCode1F(Scene *scene, Actor *actor) {
  */
 BOOL IsActorCounterByte0x1EZero(Actor *actor) {
     void *extraData = actor->extraData;
-    return *(u8 *) ((u8 *) extraData + 0x1E) == 0;
+    return ((ActorCode1FExtraData *) extraData)->state == 0;
 }
 
 /**
@@ -891,7 +885,7 @@ BOOL IsActorCounterByte0x1EZero(Actor *actor) {
  */
 void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
     void *extraData = actor->extraData;
-    *(s16 *) ((u8 *) extraData + 0x1C) = value;
+    ((ActorCode1FExtraData *) extraData)->phase = value;
 }
 
 /**
@@ -913,9 +907,9 @@ void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
 void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor) {
     void *extraData = actor->extraData;
 
-    if (((*(u8 *) ((u8 *) extraData + 0x1F) >> 1) & 0x30) != 0x30) {
-        *(s8 *) ((u8 *) extraData + 0x1E) = 0;
-        *(f32 *) ((u8 *) extraData + 0x2C) = 0.0f;
+    if ((((ActorCode1FExtraData *) extraData)->mode & 0x30) != 0x30) {
+        ((ActorCode1FExtraData *) extraData)->state = 0;
+        ((ActorCode1FExtraData *) extraData)->timer = 0.0f;
         actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         actor->flags |= ACTOR_FLAG_SOLID;
     }
@@ -933,12 +927,12 @@ void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor) {
  * ApplySharedTexMtxTexGen.
  */
 void InitActorExtraDataForCode1F(Actor *node) {
-    u8 *extra = (u8 *) node->extraData;
+    ActorCode1FExtraData *extra = (ActorCode1FExtraData *) node->extraData;
 
-    *(s16 *) (extra + 0x1C) = (MTRandomSmall() & 7) * 10;
-    *(Vec *) (extra + 0x20) = node->pos;
-    *(Vec *) (extra + 0x30) = node->scale;
-    extra[0x1E] = 0;
+    extra->phase = (MTRandomSmall() & 7) * 10;
+    extra->base = node->pos;
+    extra->scaleBase = node->scale;
+    extra->state = 0;
     node->drawKind = 9;
     node->flags |= 0x10200020;
     ((Actor *) node)->callback = ApplySharedTexMtxTexGen;

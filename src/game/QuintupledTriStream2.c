@@ -16,27 +16,27 @@
  * order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
  * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *DrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        data += 6;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        data += 3;
     }
     GXEnd();
     return data;
@@ -53,24 +53,24 @@ void *DrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
  * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *DrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        data += 6;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        data += 3;
     }
     GXEnd();
     return data;
@@ -87,21 +87,21 @@ void *DrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * MWCC's own -O4 auto-unroller doubles the body into retail's
  * mtctr/bdnz main+remainder pair.
  */
-void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        data += 6;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        data += 3;
     }
     GXEnd();
     return data;
@@ -118,18 +118,18 @@ void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * own -O4 auto-unroller doubles the body into retail's mtctr/bdnz
  * main+remainder pair.
  */
-void *DrawUnrolledDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawUnrolledDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        data += 6;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        data += 3;
     }
     GXEnd();
     return data;

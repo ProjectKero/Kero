@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void OnSlimySecondPoseReached(s32 unused, void *a);
+struct MotionFrames;
+
+void OnSlimySecondPoseReached(struct MotionFrames *seq, void *a);
 
 #endif

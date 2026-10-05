@@ -35,7 +35,7 @@ typedef struct ActorType51ExtraData {
     s32 words[4];          /* 0x50: packed colours; [1] to [3] are faded between by the states */
     Mtx44 mtx;             /* 0x60: the texture scroll matrix (channel 6), identity but for the scroll in m[2][1] */
     s32 texture;           /* 0xA0: texture id of the actor's shape */
-    u8 padA4[0xAC - 0xA4];
+    s32 textures[2];       /* 0xA4: the two textures `flip` picks between */
     s32 flip;              /* 0xAC: which of the two textures at 0xA4 is bound */
     Vec home;              /* 0xB0: where it was placed */
     GXColor color;         /* 0xBC: the faded colour */

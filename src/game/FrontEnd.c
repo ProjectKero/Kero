@@ -409,8 +409,8 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     BindTextTexture(cache->boundIndex);
 
     blobPtr = (u8 *) g_renderState.drawItemList;
-    sub = *(u8 **) (blobPtr + 0x20);
-    sub[5] = 0;
+    sub = (u8 *) ((DrawItemList *) blobPtr)->items;
+    ((DrawItemRecord *) sub)->unk5 = 0;
     SetDrawItemList(NULL);
     SetDrawItemList(blobPtr);
 

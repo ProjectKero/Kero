@@ -25,12 +25,17 @@ typedef struct ActorCode7Body {
     f32 unk28;                    /* 0x28 */
     f32 dirX;                     /* 0x2C */
     f32 dirZ;                     /* 0x30 */
-    f32 unk34;                    /* 0x34 */
-    f32 unk38;                    /* 0x38 */
-    f32 unk3C;                    /* 0x3C */
-    f32 unk40;                    /* 0x40 */
-    f32 unk44;                    /* 0x44 */
+    f32 launchSpeed;              /* 0x34: ResetWalkerForLaunch's speed for the throw */
+    f32 launchAngle;              /* 0x38: and its angle */
+    f32 aimSpread;                /* 0x3C: random spread of the throw direction, radians */
+    f32 speedSpread;              /* 0x40 */
+    f32 angleSpread;              /* 0x44: radians */
 } ActorCode7Body;
+
+typedef struct TinyTeeExtraData {
+    u8 pad00[0x1C];
+    ActorCode7Body body;          /* 0x1C */
+} TinyTeeExtraData;
 
 extern ActorCode7Body *g_actorCode07ActiveBody;
 extern Actor *g_actorCode07Sfx;

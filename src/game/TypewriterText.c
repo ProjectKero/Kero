@@ -3,6 +3,7 @@
 #include <string.h>
 #include "game/TypewriterText.h"
 #include "game/InterpolateEasedValue.h"
+#include "game/ParticleTask.h"
 #include "game/AccumulateCosineEasedRate.h"
 #include "game/SinPoly.h"
 #include "game/CosPoly.h"
@@ -19,17 +20,18 @@
  * @note Size: 0x74
  * @note Match: 100.00% (fuzzy)
  *
- * Eased interpolation: t = SinPoly(pi/2 * out[1] / out[0]), then writes
- * ctx+0x68 + (ctx+0x70 - ctx+0x68) * t into out[2]. Always returns 1.
- * Reached only through a task's callback slot.
+ * A ParticleTask hook (installed by OpInstallEasedValueInterpolator):
+ * t = SinPoly(pi/2 * particle lifetime / age) - retail divides in that
+ * order - then sets the particle's size to the task's size + (sizeEnd -
+ * size) * t. Always returns 1.
  */
 s32 InterpolateEasedValue(void *ctx, f32 *out) {
-    f32 start = *(f32 *) ((u8 *) ctx + 0x68);
-    f32 eased = SinPoly((PI_F / 2.0f) * (out[1] / out[0]));
-    f32 end = *(f32 *) ((u8 *) ctx + 0x70);
+    f32 start = ((ParticleTask *) ctx)->size;
+    f32 eased = SinPoly((PI_F / 2.0f) * (((TaskParticle *) out)->lifetime / ((TaskParticle *) out)->age));
+    f32 end = ((ParticleTask *) ctx)->sizeEnd;
 
     f32 delta = end - start;
-    out[2] = delta * eased + start;
+    ((TaskParticle *) out)->size = delta * eased + start;
     return 1;
 }
 

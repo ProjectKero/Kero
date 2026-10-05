@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/BubbleGhostExtraData.h"
+#include "game/ActorType8ExtraData.h"
 #include "game/ActorEventRecord.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/AppendMotionFrame.h"
@@ -246,13 +247,13 @@ s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade) {
     Actor *other;
 
     fade->target->flags &= ~4;
-    other = *(Actor **) ((u8 *) fade->target->extraData + 0x40);
-    *(u16 *) ((u8 *) other->extraData + 0x24) |= 4;
+    other = ((BubbleGhostPartnerExtraData *) fade->target->extraData)->owner;
+    ((BubbleGhostExtraData *) other->extraData)->flags |= 4;
     return 0;
 }
 
 s32 OnBubbleGhostEffectFaded(MotionFade *fade) {
-    Actor *other = *(Actor **) ((u8 *) fade->target->extraData + 0x40);
+    Actor *other = ((BubbleGhostExtraData *) fade->target->extraData)->partner;
 
     other->flags &= ~ACTOR_FLAG_HIDDEN;
     return 0;
@@ -274,18 +275,18 @@ s32 OnBubbleGhostEffectFaded(MotionFade *fade) {
  * caller confirmed (game/ActorEventHandlerCluster_8002DC24.c).
  */
 void TriggerBubbleGhostEffect(Actor *a) {
-    u8 *tr = a->extraData;
+    BubbleGhostExtraData *tr = a->extraData;
 
-    ConfigureActorSubStateEffect(*(void **) (tr + 0x44), a, 2, 1.0f);
-    StartFadeMotion(*(void **) (tr + 0x44), 2, NULL);
+    ConfigureActorSubStateEffect(tr->effectA, a, 2, 1.0f);
+    StartFadeMotion(tr->effectA, 2, NULL);
     PlaySfxAtPositionB(0xff, &a->pos, 15.0f);
 
-    tr[0x27] = tr[0x27] + 1;
+    tr->pointColumn = tr->pointColumn + 1;
 
-    if (tr[0x27] < 4) {
-        tr[0x26] = 8;
+    if (tr->pointColumn < 4) {
+        tr->state = 8;
     } else {
-        tr[0x26] = 9;
+        tr->state = 9;
     }
 }
 
@@ -494,20 +495,20 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
  * verified claim about retail's real source text.
  */
 void SetSubFieldsAndClampGap(void *a, s32 c, s32 d, f32 x, f32 y) {
-    u8 *sub = *(u8 **) ((u8 *) a + 0x74);
+    BubbleGhostExtraData *sub = ((Actor *) a)->extraData;
     f32 threshold = 1e-07f;
     f32 gap = y - x;
-    f32 *xDest = (f32 *) (sub + 0x34);
+    f32 *xDest = &sub->minSpeed;
 
-    *(u16 *) (sub + 0x2c) = c;
-    *(u16 *) (sub + 0x2e) = d;
+    sub->launchYaw = c;
+    sub->yawSpread = d;
     *xDest = x;
     if ((!x) && (!x) && (!x)) {
     }
     if (gap < threshold) {
         y = 0.5f + x;
     }
-    *(f32 *) (sub + 0x30) = y;
+    sub->maxSpeed = y;
 }
 
 /**
@@ -535,10 +536,10 @@ void SetVec3State0xCC(f32 x, f32 y, f32 z) {
  * SetActorExtraDataShortField0x1C for the actor at extraData+0x40.
  */
 void SetBubbleGhostPointTier(void *actor, s32 index) {
-    u8 *extraData = *(u8 **) ((u8 *) actor + 0x74);
+    BubbleGhostExtraData *extraData = ((Actor *) actor)->extraData;
 
-    extraData[0x28] = index;
-    SetActorExtraDataShortField0x1C(*(Actor **) (extraData + 0x40), kBubbleGhostPointTable[extraData[0x28]][0]);
+    extraData->tier = index;
+    SetActorExtraDataShortField0x1C(extraData->partner, kBubbleGhostPointTable[extraData->tier][0]);
 }
 
 /**
@@ -562,13 +563,13 @@ void SetBubbleGhostPointTier(void *actor, s32 index) {
  */
 Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     BubbleGhostExtraData *extra;
-    u8 *linkedExtra;
+    ActorType8Kind12Data *linkedExtra;
     BubbleGhostPartnerExtraData *partnerExtra;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_GHOST);
     extra = (BubbleGhostExtraData *) actor->extraData;
     extra->child = AllocChildActorWithShapeRecordBuffer(actor);
-    linkedExtra = (u8 *) extra->linked->extraData;
+    linkedExtra = extra->linked->extraData;
     extra->home = actor->pos;
     extra->partner = partner;
     extra->timer = 0.0f;
@@ -577,7 +578,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     extra->pointColumn = 0;
     extra->tier = 0;
     SetActorExtraDataShortField0x1C(extra->partner, kBubbleGhostPointTable[extra->tier][0]);
-    *(BubbleGhostExtraData **) (linkedExtra + 0xD0) = extra;
+    linkedExtra->backLink = extra;
     actor->unk1B_lo = 1;
     partner->flags |= ACTOR_FLAG_HIDDEN;
     extra->launchYaw = 0;

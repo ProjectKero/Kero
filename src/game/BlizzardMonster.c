@@ -88,11 +88,11 @@ void TickActorCode1CFace(MotionFrames *seq, void *arg);
  * game/ActorEventHandlerCluster_8002BCB4.c's OpSetActorSubStateAnglesAt0x80.
  */
 void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
-    void *sub = ctx->extraData;
+    BlizzardMonsterExtraData *sub = ctx->extraData;
 
-    *(f32 *) ((u8 *) sub + 0x80) = DEG_TO_RAD(1.0f) * pitchDeg;
-    *(f32 *) ((u8 *) sub + 0x84) = value;
-    *(f32 *) ((u8 *) sub + 0x88) = DEG_TO_RAD(1.0f) * yawDeg;
+    sub->body.aimSpread = DEG_TO_RAD(1.0f) * pitchDeg;
+    sub->body.speedSpread = value;
+    sub->body.angleSpread = DEG_TO_RAD(1.0f) * yawDeg;
 }
 
 /**
@@ -106,7 +106,7 @@ void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDe
  * picks one of these rows at random for the swirl state's launch.
  */
 void AddActorCode1CLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angleDeg) {
-    ActorCode1CBody *body = (ActorCode1CBody *) ((u8 *) monster->extraData + 0x1C);
+    ActorCode1CBody *body = &((BlizzardMonsterExtraData *) monster->extraData)->body;
     f32 dx = x - monster->pos.x;
     f32 dz = z - monster->pos.z;
     f32 inv = FastInvSqrt(dx * dx + dz * dz);
@@ -237,8 +237,8 @@ s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos) {
 s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
     f32 sinA;
     f32 cosA;
-    u8 *extra = (u8 *) actor->extraData;
-    ActorCode1CBody *body = (ActorCode1CBody *) (extra + 0x1C);
+    BlizzardMonsterExtraData *extra = actor->extraData;
+    ActorCode1CBody *body = &extra->body;
     Actor *player;
     Actor *layer;
     f32 dt;
@@ -431,7 +431,7 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
         f32 spreadA;
         f32 spreadB;
 
-        SinCosPoly(&sinR, &cosR, RANDOM_SPREAD(body->unk64));
+        SinCosPoly(&sinR, &cosR, RANDOM_SPREAD(body->aimSpread));
         az = body->dirZ;
         nx = -body->dirX;
         body->state = 3;
@@ -440,8 +440,8 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
         launchDir.x = az * cosR - nx * sinR;
         launchDir.z = nx * cosR + az * sinR;
         body->mode = 3;
-        spreadA = RANDOM_SPREAD(body->unk68);
-        spreadB = RANDOM_SPREAD(body->unk6C);
+        spreadA = RANDOM_SPREAD(body->speedSpread);
+        spreadB = RANDOM_SPREAD(body->angleSpread);
         StartWalkerLaunch(player, &launchDir, body->unk5C + spreadA, body->unk60 + spreadB);
         BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 3);
         body->unk08 = 0;
@@ -708,14 +708,14 @@ static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, Act
  * from, `param` is kept and a sound emitter is started.
  */
 Actor *InitBlizzardMonster(Actor *owner, ActorCode1CSlots *slots, s32 param) {
-    u8 *extra;
+    BlizzardMonsterExtraData *extra;
     ActorCode1CBody *body;
     Actor *shapeActor;
     u32 i;
 
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_BLIZZARD_MONSTER);
-    extra = (u8 *) owner->extraData;
-    body = (ActorCode1CBody *) (extra + 0x1C);
+    extra = owner->extraData;
+    body = &extra->body;
     body->paused = 0;
     body->unk02 = 0;
     body->mode = 0;

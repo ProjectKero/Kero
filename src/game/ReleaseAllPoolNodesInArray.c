@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ReleaseAllPoolNodesInArray.h"
+#include "game/ActorPool.h"
 #include "doom/z_zone.h"
 
 extern void (*g_poolNodeReleaseHook)(void *node);
@@ -48,28 +49,28 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * reproduces retail's exact assignment.
  */
 void ReleaseAllPoolNodesInArray(void *ctx) {
-    u8 *pool;
+    ActorPool *pool;
     s32 i;
-    u8 *node = (u8 *) ctx + 0x10;
+    Actor *node = ((ActorPool *) ctx)->slots;
 
-    for (i = 0; i < *(s32 *) ((u8 *) ctx + 8); node += 0x80, i++) {
-        if (*(u8 *) (node + 0x16) != 0) {
-            pool = *(u8 **) (node + 0xC);
+    for (i = 0; i < ((ActorPool *) ctx)->highWater; node++, i++) {
+        if (node->type != 0) {
+            pool = node->poolBackLink;
 
             if (g_poolNodeReleaseHook != NULL) {
                 g_poolNodeReleaseHook(node);
             }
-            if (*(void **) (node + 0x74) != NULL) {
-                if ((*(u32 *) (node + 0x10) & 0x80000000) == 0) {
-                    Z_Free(*(void **) (node + 0x74));
-                    *(void **) (node + 0x74) = NULL;
+            if (node->extraData != NULL) {
+                if ((node->flags & 0x80000000) == 0) {
+                    Z_Free(node->extraData);
+                    node->extraData = NULL;
                 }
             }
-            *(u8 *) (node + 0x16) = 0;
-            *(s32 *) (node + 0x1C) = *(s32 *) (pool + 0xC);
-            *(s32 *) (pool + 0xC) = (s32) node;
+            node->type = 0;
+            node->freeListNext = pool->freeList;
+            pool->freeList = node;
         }
     }
-    *(s32 *) ((u8 *) ctx + 8) = 0;
-    *(s32 *) ((u8 *) ctx + 0xC) = 0;
+    ((ActorPool *) ctx)->highWater = 0;
+    ((ActorPool *) ctx)->freeList = NULL;
 }

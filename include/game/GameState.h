@@ -887,7 +887,7 @@ typedef struct LevelData {
     CatalogDisplay catalog;     /* 0x1164: frog and item texts for the level's panels */
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
     u8 playMode;                /* 0x85F1: g_levelTransitionParams.exitReason when the level starts; 1 = Champion */
-    u8 field85F2;               /* 0x85F2 */
+    u8 field85F2;               /* 0x85F2: IncrementStickyErrorCounter counts to 3 here, then sets flag 0x20 */
     u8 pad85F3;
     struct ScaleRecord *scaleRecord; /* 0x85F4 */
     void **field85F8;           /* 0x85F8 */

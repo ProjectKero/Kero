@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode35ExtraData.h"
 #include "game/ActorCode.h"
 #include "game/InitActorCode35.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -15,7 +16,7 @@
  */
 void InitActorCode35(Actor *actor) {
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_35);
-    *((u8 *) actor->extraData + 0x20) = 3;
+    ((ActorCode35ExtraData *) actor->extraData)->state = 3;
     g_actorCode35Set.actors[g_actorCode35Set.count++] = actor;
 }
 

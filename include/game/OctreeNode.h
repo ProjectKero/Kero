@@ -23,6 +23,22 @@ typedef struct OctreeVertex {
     /* +0x18 */ s16 texCoords[3][2];
 } OctreeVertex;
 
+/* A vertex as the octree's vertex stream packs it (g_octreeVertexDecoders):
+ * the position and normal, a color for the formats that have one, then as
+ * many texture coordinate pairs as the format has (only those are present). */
+typedef struct OctreePackedColorVertex {
+    /* +0x00 */ Vec pos;
+    /* +0x0C */ OctreeNormal normal;
+    /* +0x14 */ GXColor color;
+    /* +0x18 */ s16 texCoords[3][2];
+} OctreePackedColorVertex;
+
+typedef struct OctreePackedVertex {
+    /* +0x00 */ Vec pos;
+    /* +0x0C */ OctreeNormal normal;
+    /* +0x14 */ s16 texCoords[3][2];
+} OctreePackedVertex;
+
 /* A vertex as the decal clip carries it. */
 typedef struct ClipVertex {
     Vec pos;

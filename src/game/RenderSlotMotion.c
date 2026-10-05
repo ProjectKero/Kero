@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/RenderSlot.h"
@@ -26,22 +27,22 @@ void InitActorMotion(void *ctx, f32 a, f32 b, f32 c, f32 d) {
     RenderSlot *slot;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_04);
-    slot = *(RenderSlot **) ((u8 *) ctx + 0x74);
+    slot = ((Actor *) ctx)->extraData;
     slot->unk34 = 0;
     slot->motionA = a;
     slot->motionC = c;
     slot->motionD = d;
     slot->motionB = b;
 
-    *(s32 *) ((u8 *) ctx + 0x10) |= 0x20;
+    ((Actor *) ctx)->flags |= 0x20;
 
-    slot->motionSync[0] = *(f32 *) ((u8 *) ctx + 0x44);
-    slot->motionSync[1] = *(f32 *) ((u8 *) ctx + 0x48);
-    slot->motionSync[2] = *(f32 *) ((u8 *) ctx + 0x4C);
-    slot->motionSync[3] = *(f32 *) ((u8 *) ctx + 0x50);
-    slot->motionSync[4] = *(f32 *) ((u8 *) ctx + 0x54);
-    slot->motionSync[5] = *(f32 *) ((u8 *) ctx + 0x58);
-    slot->motionSync[6] = *(f32 *) ((u8 *) ctx + 0x5C);
-    slot->motionSync[7] = *(f32 *) ((u8 *) ctx + 0x60);
-    slot->motionSync[8] = *(f32 *) ((u8 *) ctx + 0x64);
+    slot->motionSync[0] = ((Actor *) ctx)->rot[0].x;
+    slot->motionSync[1] = ((Actor *) ctx)->rot[0].y;
+    slot->motionSync[2] = ((Actor *) ctx)->rot[0].z;
+    slot->motionSync[3] = ((Actor *) ctx)->rot[1].x;
+    slot->motionSync[4] = ((Actor *) ctx)->rot[1].y;
+    slot->motionSync[5] = ((Actor *) ctx)->rot[1].z;
+    slot->motionSync[6] = ((Actor *) ctx)->rot[2].x;
+    slot->motionSync[7] = ((Actor *) ctx)->rot[2].y;
+    slot->motionSync[8] = ((Actor *) ctx)->rot[2].z;
 }

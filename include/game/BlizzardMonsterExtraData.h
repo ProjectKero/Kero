@@ -45,9 +45,9 @@ typedef struct ActorCode1CBody {
     f32 unk58;              /* 0x58 */
     f32 unk5C;              /* 0x5C */
     f32 unk60;              /* 0x60 */
-    f32 unk64;              /* 0x64 */
-    f32 unk68;              /* 0x68 */
-    f32 unk6C;              /* 0x6C */
+    f32 aimSpread;          /* 0x64: random spread of the launch direction, radians */
+    f32 speedSpread;        /* 0x68 */
+    f32 angleSpread;        /* 0x6C: radians */
     ActorCode1CPart face;   /* 0x70 */
     ActorCode1CPart funnelB; /* 0x80 */
     ActorCode1CPart funnelA; /* 0x90 */
@@ -67,6 +67,12 @@ typedef struct ActorCode1CBody {
     u8 padF6[2];
     s32 param;              /* 0xF8: the caller's third argument */
 } ActorCode1CBody;
+
+/* Actor.extraData of code 0x1C (InitBlizzardMonster). */
+typedef struct BlizzardMonsterExtraData {
+    u8 pad00[0x1C];
+    ActorCode1CBody body; /* 0x1C */
+} BlizzardMonsterExtraData;
 
 /* Slots (1-based g_actorTable indices) InitBlizzardMonster turns into body->shapes. */
 typedef struct ActorCode1CSlots {

@@ -125,7 +125,7 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
         }
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        BindTextTexture(*(u16 *) ((u8 *) owner + 0xA4));
+        BindTextTexture(((SlimyExtraData *) owner)->body.texture);
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -652,8 +652,8 @@ void DrawDentedShapePrimitive(Actor *node, void *item) {
  * game/SetActorExtraData*Field*.c siblings.
  */
 void SetActorExtraDataFloatField0x78(Actor *actor, f32 value) {
-    void *extraData = actor->extraData;
-    *(f32 *) ((u8 *) extraData + 0x78) = value;
+    SlimyExtraData *extraData = actor->extraData;
+    extraData->body.unk5C = value;
 }
 
 static f32 DecayRelease(f32 t, f32 dt) {
@@ -729,20 +729,20 @@ static inline f32 RsqrtNR3(register f32 x) {
  * locals - no effect on either. Not chased further.
  */
 void SetSlimyLaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5, f32 farg6) {
-    f32 dy = farg1 - *(f32 *) ((u8 *) outer + 0x40);
-    f32 dx = farg0 - *(f32 *) ((u8 *) outer + 0x38);
-    void *sub = *(void **) ((u8 *) outer + 0x74);
+    f32 dy = farg1 - ((Actor *) outer)->pos.z;
+    f32 dx = farg0 - ((Actor *) outer)->pos.x;
+    SlimyExtraData *sub = ((Actor *) outer)->extraData;
     f32 scale = DEG_TO_RAD(1.0f);
     f32 rsqrt = RsqrtNR3(dx * dx + dy * dy);
 
-    *(f32 *) ((u8 *) sub + 0x20) = dx * rsqrt;
-    *(f32 *) ((u8 *) sub + 0x24) = dy * rsqrt;
-    *(f32 *) ((u8 *) sub + 0x28) = farg2;
-    *(f32 *) ((u8 *) sub + 0x2C) = scale * -farg3;
-    *(f32 *) ((u8 *) sub + 0x34) = farg5;
-    *(f32 *) ((u8 *) sub + 0x30) = scale * farg4;
-    *(f32 *) ((u8 *) sub + 0x38) = scale * farg6;
-    *(u8 *) ((u8 *) sub + 0x1F) = 1;
+    sub->body.launchDirX = dx * rsqrt;
+    sub->body.launchDirZ = dy * rsqrt;
+    sub->body.unk0C = farg2;
+    sub->body.unk10 = scale * -farg3;
+    sub->body.unk18 = farg5;
+    sub->body.unk14 = scale * farg4;
+    sub->body.unk1C = scale * farg6;
+    sub->body.unk03 = 1;
 }
 
 /**
@@ -754,8 +754,8 @@ void SetSlimyLaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3,
  * >= 7, else 0. Real field meaning unconfirmed.
  */
 s32 IsSlimyInSecondPose(void *actor) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
-    u8 state = *((u8 *) extraData + 0x1C);
+    SlimyExtraData *extraData = ((Actor *) actor)->extraData;
+    u8 state = extraData->body.state;
     return state >= 7;
 }
 
@@ -769,29 +769,27 @@ s32 IsSlimyInSecondPose(void *actor) {
  * releases the actor at +0x84, gives that actor three history entries (ids
  * from +0x8C, +0x8A and +0x88 with kind 3 and times 1/6, 1/3 and 0),
  * installs OnSlimyFirstPoseReached as its callback with this actor as its owner
- * (extraData+0xC8/+0xCC) and sets its short field 0x28 to 1. Real struct
- * names past the offsets used here are unconfirmed - kept as raw offset
- * casts.
+ * (extraData+0xC8/+0xCC) and sets its short field 0x28 to 1.
  */
 void AnimateSlimyToFirstPose(Actor *actor) {
-    u8 *extra = (u8 *) actor->extraData;
+    SlimyExtraData *extra = actor->extraData;
 
-    if (extra[0x1C] != 0) {
-        u8 *otherExtra;
-        Actor *other = *(Actor **) (extra + 0x84);
-        Actor *first = *(Actor **) (extra + 0x80);
+    if (extra->body.state != 0) {
+        ActorType8Kind12Data *otherExtra;
+        Actor *other = extra->body.child;
+        Actor *first = extra->body.copy;
 
-        otherExtra = (u8 *) other->extraData;
+        otherExtra = other->extraData;
 
-        extra[0x1C] = 0x15;
+        extra->body.state = 0x15;
         first->flags &= ~ACTOR_FLAG_HIDDEN;
         actor->flags |= ACTOR_FLAG_HIDDEN;
         ResetMotionPlayback(other);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x8C), 0.16666667f, 3);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x8A), 0.33333334f, 3);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x88), 0.0f, 3);
-        *(void **) (otherExtra + 0xC8) = OnSlimyFirstPoseReached;
-        *(Actor **) (otherExtra + 0xCC) = actor;
+        AppendMotionFrame(other, extra->body.frames[0][2], 0.16666667f, 3);
+        AppendMotionFrame(other, extra->body.frames[0][1], 0.33333334f, 3);
+        AppendMotionFrame(other, extra->body.frames[0][0], 0.0f, 3);
+        otherExtra->callback = OnSlimyFirstPoseReached;
+        otherExtra->callbackArg = actor;
         SetActorExtraDataShortField0x28(other, 1);
     }
 }
@@ -807,24 +805,24 @@ void AnimateSlimyToFirstPose(Actor *actor) {
  * callback.
  */
 void AnimateSlimyToSecondPose(Actor *actor) {
-    u8 *extra = (u8 *) actor->extraData;
+    SlimyExtraData *extra = actor->extraData;
 
-    if (extra[0x1C] != 7) {
-        u8 *otherExtra;
-        Actor *other = *(Actor **) (extra + 0x84);
-        Actor *first = *(Actor **) (extra + 0x80);
+    if (extra->body.state != 7) {
+        ActorType8Kind12Data *otherExtra;
+        Actor *other = extra->body.child;
+        Actor *first = extra->body.copy;
 
-        otherExtra = (u8 *) other->extraData;
+        otherExtra = other->extraData;
 
-        extra[0x1C] = 0x15;
+        extra->body.state = 0x15;
         first->flags &= ~ACTOR_FLAG_HIDDEN;
         actor->flags |= ACTOR_FLAG_HIDDEN;
         ResetMotionPlayback(other);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x88), 0.33333334f, 3);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x8A), 0.16666667f, 3);
-        AppendMotionFrame(other, *(u16 *) (extra + 0x8C), 0.0f, 3);
-        *(void **) (otherExtra + 0xC8) = OnSlimySecondPoseReached;
-        *(Actor **) (otherExtra + 0xCC) = actor;
+        AppendMotionFrame(other, extra->body.frames[0][0], 0.33333334f, 3);
+        AppendMotionFrame(other, extra->body.frames[0][1], 0.16666667f, 3);
+        AppendMotionFrame(other, extra->body.frames[0][2], 0.0f, 3);
+        otherExtra->callback = OnSlimySecondPoseReached;
+        otherExtra->callbackArg = actor;
         SetActorExtraDataShortField0x28(other, 1);
     }
 }
@@ -1468,14 +1466,14 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
         f32 dz = player->pos.z - actor->pos.z;
         f32 dy = player->pos.y - actor->pos.y;
         f32 distSq = dx * dx + dz * dz;
-        u8 *actorExtra = (u8 *) actor->extraData;
+        SlimyExtraData *actorExtra = actor->extraData;
         f32 dist;
         s32 reached;
 
-        *(f32 *) (actorExtra + 0x7C) = 0.2f;
+        actorExtra->body.unk60 = 0.2f;
         dist = FastSqrt(distSq);
-        if (*(f32 *) (actorExtra + 0x7C) < 0.0f) {
-            *(f32 *) (actorExtra + 0x7C) = 0.0f;
+        if (actorExtra->body.unk60 < 0.0f) {
+            actorExtra->body.unk60 = 0.0f;
         }
         reached = 0;
         if (dy < 0.2f && dist < 2.3f) {
@@ -1484,7 +1482,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
         near = reached != 0;
     }
     if (near) {
-        u8 *playerExtra = (u8 *) player->extraData;
+        RenderSlotExtraData *playerExtra = player->extraData;
 
         body->unk24 = player->pos.x - actor->pos.x;
         body->unk28 = player->pos.z - actor->pos.z;
@@ -1501,15 +1499,15 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
             body->pullZ = az * hz + ax * hx;
             body->pullX = ax * hz - az * hx;
         }
-        if (playerExtra[0x7A] == 6) {
+        if (playerExtra->pose == 6) {
             if (body->pull < 0.0f) {
                 body->pull = 0.0f;
             } else if (body->pull > body->unk60) {
                 body->pull = body->unk60;
             }
-            playerExtra[0x7A] = 8;
+            playerExtra->pose = 8;
             body->unk02 = 1;
-            *(u32 *) playerExtra |= 0x10000000;
+            playerExtra->flags |= 0x10000000;
             SwitchAnimChannel(player, 0);
             body->unk4C = 1.5f;
             body->state = 1;
@@ -1542,14 +1540,14 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
             f32 dz = player->pos.z - actor->pos.z;
             f32 dy = player->pos.y - actor->pos.y;
             f32 distSq = dx * dx + dz * dz;
-            u8 *actorExtra = (u8 *) actor->extraData;
+            SlimyExtraData *actorExtra = actor->extraData;
             f32 dist;
             s32 reached;
 
-            *(f32 *) (actorExtra + 0x7C) = 0.2f;
+            actorExtra->body.unk60 = 0.2f;
             dist = FastSqrt(distSq);
-            if (*(f32 *) (actorExtra + 0x7C) < 0.0f) {
-                *(f32 *) (actorExtra + 0x7C) = 0.0f;
+            if (actorExtra->body.unk60 < 0.0f) {
+                actorExtra->body.unk60 = 0.0f;
             }
             reached = 0;
             if (dy < 0.2f && dist < 2.3f) {
@@ -1558,7 +1556,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
             near = reached != 0;
         }
         if (near) {
-            u8 *playerExtra = (u8 *) player->extraData;
+            RenderSlotExtraData *playerExtra = player->extraData;
 
             body->unk24 = player->pos.x - actor->pos.x;
             body->unk28 = player->pos.z - actor->pos.z;
@@ -1575,8 +1573,8 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
                 body->pullZ = az * hz + ax * hx;
                 body->pullX = ax * hz - az * hx;
             }
-            if (playerExtra[0x44] == 0) {
-                playerExtra[0x7A] = 8;
+            if (playerExtra->poseRepeats == 0) {
+                playerExtra->pose = 8;
                 body->state = 4;
                 body->unk02 = 1;
                 PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
@@ -1588,9 +1586,9 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
             } else if (body->pull > body->unk60) {
                 body->pull = body->unk60;
             }
-            playerExtra[0x7A] = 8;
+            playerExtra->pose = 8;
             body->unk02 = 1;
-            *(u32 *) playerExtra |= 0x10000000;
+            playerExtra->flags |= 0x10000000;
             SwitchAnimChannel(player, 0);
             body->unk4C = 1.5f;
             body->state = 1;
@@ -1605,46 +1603,43 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
  * @note Size: 0x164
  * @note Match: 100% (fuzzy)
  *
- * Sibling of OnSlimySecondPoseReached, a state entry of the actor whose extraData holds
- * a pair of linked actors (+0x80, +0x84): raises the level's player by a
- * fixed amount above `actor`, starts the actor's event 0xD from the index
- * in extraData+0xA8, moves the 0x40 flag from the first linked actor to
- * `actor`, releases the second and queues eight history entries on it (the
- * time values are constants, the ids come from extraData+0x8C..0xA2),
- * zeroes its +0xC8 word and sets its short field 0x28 to 1. Real struct
- * names are unconfirmed - kept as raw offsets, like the neighbouring
- * functions. The leading parameter is dead (as in OnSlimySecondPoseReached).
+ * A MotionFrames callback (onFrameArg is the Slimy actor): raises the
+ * level's player by a fixed amount above `actor`, starts the actor's event
+ * 0xD from body.param, shows the copy and hides `actor` (ACTOR_FLAG_HIDDEN), restarts the
+ * child's frame sequence with eight entries from the pose shapes, clears
+ * the child's callback and sets its short field 0x28 to 1. The leading
+ * parameter is unused (as in OnSlimySecondPoseReached).
  */
 void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
-    u8 *extra;
+    SlimyExtraData *extra;
     Actor *player;
     Actor *first;
-    u8 *secondExtra;
+    ActorType8Kind12Data *secondExtra;
     Actor *second;
     Actor *actor = arg;
 
-    extra = (u8 *) actor->extraData;
+    extra = actor->extraData;
 
     player = g_levelData->player;
     player->pos.y = 4.0f + actor->pos.y;
-    extra[0x1C] = 0x10;
-    *(f32 *) (extra + 0x3C) = 3.0f;
-    BindActorEventRecord(g_scene->eventRecords, *(s32 *) (extra + 0xA8), actor, (void *) 0xD);
-    first = *(Actor **) (extra + 0x80);
-    second = *(Actor **) (extra + 0x84);
-    secondExtra = (u8 *) second->extraData;
+    extra->body.state = 0x10;
+    extra->body.unk20 = 3.0f;
+    BindActorEventRecord(g_scene->eventRecords, extra->body.param, actor, (void *) 0xD);
+    first = extra->body.copy;
+    second = extra->body.child;
+    secondExtra = second->extraData;
     first->flags &= ~ACTOR_FLAG_HIDDEN;
     actor->flags |= ACTOR_FLAG_HIDDEN;
     ResetMotionPlayback(second);
-    AppendMotionFrame(second, *(u16 *) (extra + 0x8C), 2.8333333f, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0x9E), 0.16666667f, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0x9E), 0.06666667f, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), 0.16666667f, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0xA2), 0.13333334f, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), 0.23333333f, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0xA0), 0.4f, 3);
-    AppendMotionFrame(second, *(u16 *) (extra + 0x8C), 0.0f, 3);
-    *(s32 *) (secondExtra + 0xC8) = 0;
+    AppendMotionFrame(second, extra->body.frames[0][2], 2.8333333f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][4], 0.16666667f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][4], 0.06666667f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][5], 0.16666667f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][6], 0.13333334f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][5], 0.23333333f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][5], 0.4f, 3);
+    AppendMotionFrame(second, extra->body.frames[0][2], 0.0f, 3);
+    secondExtra->callback = NULL;
     SetActorExtraDataShortField0x28(second, 1);
 }
 
@@ -1659,20 +1654,13 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
  * sequence) - 18/22-instruction residual (matching total instruction
  * COUNT), accepted as an honest tiebreak.
  *
- * Sibling of this file's own OnSlimySecondPoseReached, given `a`'s own +0x74
- * substruct (`sub`): zeros `sub->0x84->0x74`'s own +0xc8/+0xcc fields,
- * clears bit 0x40 on `a`'s own +0x10 flags word, sets bit 0x40 on
- * `sub->0x80`'s own +0x10 flags word, sets `sub`'s own +0x1c byte to
- * 0 (not 7 like OnSlimySecondPoseReached), replaces the low 6 bits of `a`'s own
- * +0x1b byte with 2 (keeping its own top 2 bits), and copies `sub`'s
- * own +0x88 halfword into `a`'s own +0x14 field. Was previously
- * unclaimed; no real caller found via static analysis - may be reached
- * via a still-unidentified indirect call. Real signature has a dead
- * leading s32 param, matching OnSlimySecondPoseReached's own shape (confirmed via
- * disasm - the body only ever reads r4, never r3). Real struct/field
- * names unconfirmed - kept as raw offsets.
+ * The MotionFrames callback AnimateSlimyToFirstPose installs on the child
+ * (onFrameArg is the Slimy actor): clears the child's callback, clears flag
+ * 0x40 on the actor and sets it on the copy, resets body.state to 0, sets the actor's
+ * low 0x1B bits to 2 and its shape to the first pose's first frame. The
+ * leading parameter is unused (only r4 is read).
  */
-void OnSlimyFirstPoseReached(s32 unused, void *a) {
+void OnSlimyFirstPoseReached(MotionFrames *seq, void *a) {
     Actor *actor = (Actor *) a;
     SlimyBody *body = &((SlimyExtraData *) actor->extraData)->body;
     ActorType8Kind12Data *childExtra = (ActorType8Kind12Data *) body->child->extraData;
@@ -1693,32 +1681,28 @@ void OnSlimyFirstPoseReached(s32 unused, void *a) {
  * @note Size: 0x48
  * @note Match: 100.00% (fuzzy)
  *
- * Given `a`'s own +0x74 substruct (`sub`): zeros `sub->0x84->0x74`'s
- * own +0xc8/+0xcc fields, clears bit 0x40 on `a`'s own +0x10 flags
- * word, sets bit 0x40 on `sub->0x80`'s own +0x10 flags word, sets
- * `sub`'s own +0x1c byte to 7, and copies `sub`'s own +0x8c halfword
- * into `a`'s own +0x14 field. Was previously unclaimed; no real caller
- * (direct `bl` or function-pointer table) found via static analysis -
- * may be reached via a still-unidentified indirect call. Real
- * signature has a dead leading s32 param (confirmed via disasm - the
- * body only ever reads r4, never r3). Real struct/field names
- * unconfirmed - kept as raw offsets.
+ * The MotionFrames callback AnimateSlimyToSecondPose installs on the child
+ * (onFrameArg is the Slimy actor): clears the child's callback, clears
+ * flag 0x40 on the actor and sets it on the copy, sets body.state to 7 and the
+ * actor's shape to frames[0][2]. The leading parameter is unused (only r4
+ * is read).
  */
-void OnSlimySecondPoseReached(s32 unused, void *a) {
-    u8 *aB = (u8 *) a;
-    u8 *sub = *(void **) (aB + 0x74);
-    u8 *inner = *(void **) (sub + 0x84);
-    u8 *other = *(void **) (sub + 0x80);
+void OnSlimySecondPoseReached(MotionFrames *seq, void *a) {
+    Actor *aB = a;
+    SlimyExtraData *sub = aB->extraData;
+    Actor *child = sub->body.child;
+    Actor *other = sub->body.copy;
+    ActorType8Kind12Data *inner;
 
-    inner = *(void **) (inner + 0x74);
-    *(s32 *) (inner + 0xc8) = 0;
-    *(s32 *) (inner + 0xcc) = 0;
+    inner = child->extraData;
+    inner->callback = NULL;
+    inner->callbackArg = NULL;
 
-    *(s32 *) (aB + 0x10) &= ~0x40;
-    *(s32 *) (other + 0x10) |= 0x40;
+    aB->flags &= ~0x40;
+    other->flags |= 0x40;
 
-    sub[0x1c] = 7;
-    *(u16 *) (aB + 0x14) = *(u16 *) (sub + 0x8c);
+    sub->body.state = 7;
+    aB->param2 = sub->body.frames[0][2];
 }
 
 /**
@@ -1737,8 +1721,8 @@ void OnSlimySecondPoseReached(s32 unused, void *a) {
  * following it in retail).
  */
 void DecrementActorCounterByte0x1D_1(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] -= 1;
+    SlimyExtraData *extraData = actor->extraData;
+    extraData->body.field01 -= 1;
 }
 
 /**
@@ -1752,8 +1736,8 @@ void DecrementActorCounterByte0x1D_1(Actor *actor) {
  * g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002BE8C.c.
  */
 void IncrementActorCounterByte0x1D_1(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] += 1;
+    SlimyExtraData *extraData = actor->extraData;
+    extraData->body.field01 += 1;
 }
 
 /**

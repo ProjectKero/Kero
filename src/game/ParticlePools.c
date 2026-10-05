@@ -94,7 +94,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
     case 3:
         pool = AllocTask(p->taskCount, NULL, UpdateTrailPoolEmitter, 0, 0x50);
         if (pool != NULL) {
-            ((TrailPool **) ((u8 *) owner + 0x68))[index] = pool;
+            ((TrailPool **) owner->particleTasks)[index] = pool;
             pool->bounds = (Actor *) owner;
             pool->flags = 0;
             pool->emitRate = p->unk4;
@@ -157,7 +157,7 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
 
     pool = AllocTask(p->count, NULL, StepWavePool, 0, 0x18);
     if (pool != NULL) {
-        ((WavePool **) ((u8 *) owner + 0x68))[index] = pool;
+        ((WavePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
         pool->vertexArray = p->vertexArray;
         pool->flags |= 0x180;
@@ -683,7 +683,7 @@ void BuildRibbonPool(Actor *owner, s32 index, void *params) {
 
     pool = AllocTask(p->taskCount, NULL, UpdateRibbonPool, 0, 0x80);
     if (pool != NULL) {
-        ((RibbonPool **) ((u8 *) owner + 0x68))[index] = pool;
+        ((RibbonPool **) owner->particleTasks)[index] = pool;
         pool->bounds = (Actor *) owner;
         pool->flags = 0;
         pool->emitRate = p->unk4;
@@ -985,7 +985,7 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
 
     pool = AllocTask(p->count, NULL, StepNoisePool, 0, 0x18);
     if (pool != NULL) {
-        ((NoisePool **) ((u8 *) owner + 0x68))[index] = pool;
+        ((NoisePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
         pool->vertexArray = p->vertexArray;
         pool->flags |= 0x180;

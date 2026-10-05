@@ -373,7 +373,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     entry = popup->entries;
     popup->count = 0;
     popup->timer = 0.0f;
-    popup->pad08 = 0.0f;
+    popup->unk08 = 0.0f;
     popup->state = 0;
 
     if (value < 0) {
@@ -432,30 +432,26 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Writes actor's extra-data buffer (ctx->0x74)'s own +0x0/+0x2/+0x4/+0x8
- * fields (mode byte, a zeroed byte, and 2 verbatim floats). When mode == 1,
- * additionally resets ctx's own +0x68/+0x6C/+0x70 and the extra-data buffer's
- * own +0xC field to 0.0f (a pooled zero constant, same .sdata2 address other
- * confirmed zero-reset sites in this project use) and sets bit 0x10000000 in
- * ctx's own +0x10 flags word. Part of the SpawnParamsN family (see
+ * Writes the actor's FadeSequenceExtraData kind (`b`), state (0), timer
+ * (`c`) and unk08 (`d`). When kind == 1, additionally zeroes the actor's
+ * scale and the extra data's phase and sets bit 0x10000000 in its flags. Part of the SpawnParamsN family (see
  * game/ForwardSpawnParams1-6.c) - sole caller:
- * game/ActorEventHandlerCluster_8002B608.c's OpForwardSpawnParams6. Real
- * field/parameter meaning beyond the offsets/shape unconfirmed.
+ * game/ActorEventHandlerCluster_8002B608.c's OpForwardSpawnParams6.
  */
 void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
-    void *ctx = (void *) a;
-    void *extraData = *(void **) ((u8 *) ctx + 0x74);
+    Actor *ctx = (Actor *) a;
+    FadeSequenceExtraData *extraData = ctx->extraData;
 
-    *(u8 *) extraData = (u8) b;
-    *(f32 *) ((u8 *) extraData + 4) = c;
-    *(f32 *) ((u8 *) extraData + 8) = d;
-    *(u8 *) ((u8 *) extraData + 2) = 0;
+    extraData->kind = (u8) b;
+    extraData->timer = c;
+    extraData->unk08 = d;
+    extraData->state = 0;
 
     if (b == 1) {
-        *(f32 *) ((u8 *) ctx + 0x70) = 0.0f;
-        *(f32 *) ((u8 *) ctx + 0x6C) = 0.0f;
-        *(f32 *) ((u8 *) ctx + 0x68) = 0.0f;
-        *(f32 *) ((u8 *) extraData + 0xC) = 0.0f;
-        *(u32 *) ((u8 *) ctx + 0x10) |= 0x10000000;
+        ctx->scale.z = 0.0f;
+        ctx->scale.y = 0.0f;
+        ctx->scale.x = 0.0f;
+        extraData->phase = 0.0f;
+        ctx->flags |= 0x10000000;
     }
 }

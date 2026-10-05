@@ -13,21 +13,21 @@
  * MWCC's own -O4 auto-unroller doubles the body into retail's
  * mtctr/bdnz main+remainder pair.
  */
-void *DrawUnrolledTripledSmallTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawUnrolledTripledSmallTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        data += 6;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        data += 3;
     }
     GXEnd();
     return data;

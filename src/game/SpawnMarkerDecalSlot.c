@@ -2,6 +2,9 @@
 #include "game/SpawnMarkerDecalSlot.h"
 #include "game/IndexedElementArray.h"
 #include "game/OctreeCollision.h"
+#include "game/OctreeNode.h"
+#include "game/Scene.h"
+#include "game/Actor.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -25,33 +28,30 @@ f32 g_markerDecalCorners[20] = {
  * @note Size: 0x1B4
  * @note Match: 81.59% (fuzzy)
  *
- * Appends a new "marker decal" slot to `arg0`'s own fixed-capacity
- * (0x40) array at +0x3a0 (stride 0x1c, count at +0x39c) - a NO-OP if
- * already full. Looks up `arg1->0x14` (an index, u16) into `arg0`'s
- * own +0x2d8 table (stride >= 0x10, only the +8 field is read here) to
- * find `entry`, whose own +0x2e (u16) seeds the new slot's +0x14. Lazily
- * allocates an IndexedElementArray via CreateIndexedElementArray(4, 0x200, 0x100) -
+ * Appends a new decal to the octree root `arg0`'s fixed-capacity (64)
+ * `decals` array - a NO-OP if already full. Looks up the actor `arg1`'s
+ * `shapeIndex` in the root's shapeTable, and the shape's first primitive's
+ * textureId seeds the new decal's textureId. Allocates an
+ * IndexedElementArray via CreateIndexedElementArray(4, 0x200, 0x100) -
  * same allocator/args as game/FlushActorMarkerQueue.c's own
- * `trail` local - into the slot's +0x18.
+ * `trail` local - into the decal's `vertices`.
  *
  * If that allocation succeeds, computes 5 "corner delta" values into
  * the shared `g_markerDecalCorners` scratch buffer: for each of 5 fixed
  * template corners (real content not confirmed - likely a symmetric
  * footprint/basis, same role as DrawActorMarkerGeometry.c's own
  * local `corners[10]`), dots the template's xyz against
- * {arg1->0x38, arg1->0x3c, arg1->0x40} (the query actor's own forward-ish
- * basis vector) and stores `farg0 - dot` back into each group's 4th
+ * the actor's `pos` and stores `farg0 - dot` back into each group's 4th
  * float. Hands that buffer to SetGqr6AndCullOctree (real 4-arg signature already
  * confirmed elsewhere in this project - m2c guessed a bogus 14-argument
  * call here from live-but-unused registers at this specific call site,
  * a real instance of the over-guessing bug class this project's own
  * playbook warns about) along with the slot's own vertex-record list
- * (`+0x18`, freshly (re)allocated above).
+ * (`vertices`, freshly allocated above).
  *
- * If that produced any vertex-record words (`list->0x8 > 0`), commits
- * the new slot: caches `arg1`'s own position (+0x38/+0x3c/+0x40) and a
- * back-pointer to `arg1` plus `farg0` itself into the slot, marks
- * `arg1`'s own +0x10 flags bit 0x40 (a "marker already spawned" latch,
+ * If that produced any vertex-record words (`list->count > 0`), commits
+ * the new decal: caches the actor's position, a back-pointer to it and
+ * `farg0` (as `radius`), marks the actor's flags bit 0x40 (a "marker already spawned" latch,
  * plausibly), increments the slot count, and returns 1. Otherwise frees
  * the just-allocated (but empty) list via FreeIndexedElementArray
  * and returns 0 (also the return value whenever the slot array is
@@ -66,9 +66,7 @@ f32 g_markerDecalCorners[20] = {
  * that this whole gap is NOT related to the neighboring sound-test menu
  * cluster it happens to sit next to in address space.
  *
- * `arg0`/`arg1`'s real struct names beyond the confirmed offsets are
- * unconfirmed - kept as raw offsets, same convention as every other
- * first-time decompile in this project. m2c can't decode the
+ * m2c can't decode the
  * paired-single dot-product math (ps_mul/ps_madd/ps_sum0); the
  * straight-line, branch-free block is hand-transcribed as a real asm
  * island instead (matching this project's established ps_math_asm_blocks
@@ -78,20 +76,20 @@ f32 g_markerDecalCorners[20] = {
  * flow/fields/callees confirmed correct via disasm.
  */
 s32 SpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
-    u8 *a0 = (u8 *) arg0;
-    u8 *a1 = (u8 *) arg1;
-    s32 count = *(s32 *) (a0 + 0x39c);
+    OctreeRoot *a0 = (OctreeRoot *) arg0;
+    Actor *a1 = (Actor *) arg1;
+    s32 count = a0->decalCount;
 
     if (count < 0x40) {
-        u8 *table = *(u8 **) (a0 + 0x2d8);
-        u16 idx = *(u16 *) (a1 + 0x14);
-        u8 *entry = *(u8 **) (table + idx * 8 + 8);
-        u8 *ctx = a0 + count * 0x1c + 0x3a0;
-        void *list;
+        ShapeTable *table = a0->shapeTable;
+        u16 idx = a1->shapeIndex;
+        ShapeRecord *entry = table->entries[idx].shape;
+        OctreeDecal *ctx = &a0->decals[count];
+        IndexedElementArray *list;
 
-        *(u16 *) (ctx + 0x14) = *(u16 *) (entry + 0x2e);
-        *(void **) (ctx + 0x18) = CreateIndexedElementArray(4, 0x200, 0x100);
-        list = *(void **) (ctx + 0x18);
+        ctx->textureId = entry->firstPrimitive.textureId;
+        ctx->vertices = CreateIndexedElementArray(4, 0x200, 0x100);
+        list = ctx->vertices;
 
         if (list != NULL) {
             f32 dot0, dot1, dot2, dot3, dot4;
@@ -146,20 +144,20 @@ s32 SpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
 
             SetGqr6AndCullOctree(arg0, 5, (Plane *) g_markerDecalCorners, list);
 
-            if (*(s32 *) ((u8 *) list + 8) > 0) {
+            if ((s32) list->count > 0) {
                 SealIndexedElementArray(list, TRUE);
-                *(f32 *) (ctx + 0x0) = *(f32 *) (a1 + 0x38);
-                *(f32 *) (ctx + 0x4) = *(f32 *) (a1 + 0x3c);
-                *(f32 *) (ctx + 0x8) = *(f32 *) (a1 + 0x40);
-                *(void **) (ctx + 0x10) = arg1;
-                *(f32 *) (ctx + 0xc) = farg0;
-                *(s32 *) (a1 + 0x10) |= 0x40;
-                *(s32 *) (a0 + 0x39c) = count + 1;
+                ctx->pos.x = a1->pos.x;
+                ctx->pos.y = a1->pos.y;
+                ctx->pos.z = a1->pos.z;
+                ctx->node = arg1;
+                ctx->radius = farg0;
+                a1->flags |= 0x40;
+                a0->decalCount = count + 1;
                 return 1;
             }
 
             FreeIndexedElementArray(list);
-            *(void **) (ctx + 0x18) = NULL;
+            ctx->vertices = NULL;
         }
     }
 

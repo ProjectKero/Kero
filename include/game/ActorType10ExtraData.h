@@ -6,14 +6,20 @@
 struct Actor;
 
 /* Actor.extraData of the type set up by SpawnActorCopy (InitCtxSubtypeAndAllocExtraData
- * code 0xA): a copy of another actor. Only the fields that function writes are named. */
+ * code 0xA): a copy of another actor, ticked by TickActorCode0A. */
 typedef struct ActorType10ExtraData {
     u8 pad00[0x1C];
-    u8 unk1C;              /* 0x1C */
-    u8 pad1D[0xB];
+    u8 state;              /* 0x1C: TickActorCode0A's state, 0-9 */
+    u8 paused;             /* 0x1D: TickActorCode0A does nothing while it is set */
+    u8 unk1E;              /* 0x1E: cleared every tick */
+    u8 sfxPlayed;          /* 0x1F: set once state 4's sound has played */
+    u8 holdPlayer;         /* 0x20: while set, the player's pose is held at 8 */
+    u8 pad21[3];
+    f32 countdown;         /* 0x24: state 7's countdown, seconds */
     struct Actor *source;  /* 0x28: the actor it copies */
-    s32 unk2C;             /* 0x2C */
-    s32 unk30;             /* 0x30 */
-} ActorType10ExtraData;
+    struct Actor *nearActor; /* 0x2C: SpawnActorCopy's `b`; the player must come within 6 units of it */
+    s32 eventIndex;        /* 0x30: SpawnActorCopy's `c`; the event the states start */
+    f32 recoverTime;       /* 0x34: seconds state 9 has waited */
+} ActorType10ExtraData; /* size 0x38 */
 
 #endif

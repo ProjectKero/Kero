@@ -60,10 +60,7 @@
  * NonMatching: the constant loads and the distance math schedule a little
  * differently.
  *
- * First-time decompile of a previously fully-unclaimed gap; real
- * struct/field names beyond the confirmed `Actor.extraData`/position
- * fields are unconfirmed - kept as raw offsets, same bar as this
- * file's own sibling hit-handler cluster (game/DispatchActorHit.c). Two
+ * First-time decompile of a previously fully-unclaimed gap. Two
  * sibling functions remain unclaimed in the same original blob
  * (0x80053... region) - not landed this pass.
  */
@@ -88,7 +85,7 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
 
             targetExtra = target->extraData;
             targetExtra->spoke = (u16) result;
-            targetExtra->mass = *(f32 *) ((u8 *) mover->extraData + 0x18);
+            targetExtra->mass = ((RenderSlotExtraData *) mover->extraData)->scale;
             targetExtra->depth = -0.5f;
             target->shapeIndex = g_ringTargetShapeIndex;
             targetExtra->timer = 0.0f;
@@ -167,7 +164,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
     case 0:
         break;
     case 1:
-        sub->timer += *(f32 *) ((u8 *) a + 0x4);
+        sub->timer += ((Scene *) a)->frameDt;
         if (sub->sides & 2) {
             sub->timer = 0.0f;
             sub->state = 2;
@@ -181,7 +178,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
         void *tableEntry;
         f32 blended;
 
-        sub->timer += *(f32 *) ((u8 *) a + 0x4);
+        sub->timer += ((Scene *) a)->frameDt;
         cosVal = CosPoly(sub->timer / 0.8f);
         tableEntry = g_scene->shapeTable->entries[b->param2].shape;
 
@@ -261,7 +258,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
 s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
     f32 remaining;
 
-    sub->timer += *(f32 *) ((u8 *) a + 0x4);
+    sub->timer += ((Scene *) a)->frameDt;
     remaining = 2.0f - sub->timer;
 
     if (remaining < 0.0f) {
@@ -293,7 +290,7 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
             attached->pos.y = blended;
             sub->holderPos.y = attached->pos.y;
         } else if (!(b->flags & ACTOR_FLAG_SOLID)) {
-            sub->idleTimer += *(f32 *) ((u8 *) a + 0x4);
+            sub->idleTimer += ((Scene *) a)->frameDt;
             if (sub->idleTimer >= 0.5f) {
                 b->flags |= ACTOR_FLAG_SOLID;
             }

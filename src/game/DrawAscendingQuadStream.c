@@ -13,32 +13,32 @@
  * CLR0/TEX0-TEX4, all GX_INDEX16): each record's 8 u16 fields are
  * emitted an alternating 2/3/2/3/2/3/2/3 number of times.
  */
-void *DrawAscendingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawAscendingQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, count * 4);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        GXTexCoord1x16(*(u16 *) (data + 0xC));
-        GXTexCoord1x16(*(u16 *) (data + 0xC));
-        GXTexCoord1x16(*(u16 *) (data + 0xE));
-        GXTexCoord1x16(*(u16 *) (data + 0xE));
-        GXTexCoord1x16(*(u16 *) (data + 0xE));
-        data += 0x10;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[5]);
+        GXTexCoord1x16(data[5]);
+        GXTexCoord1x16(data[5]);
+        GXTexCoord1x16(data[6]);
+        GXTexCoord1x16(data[6]);
+        GXTexCoord1x16(data[7]);
+        GXTexCoord1x16(data[7]);
+        GXTexCoord1x16(data[7]);
+        data += 8;
     }
     GXEnd();
     return data;
@@ -54,28 +54,28 @@ void *DrawAscendingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via that file's
  * vtxfmt trace.
  */
-void *DrawDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, count * 4);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        GXTexCoord1x16(*(u16 *) (data + 0xC));
-        GXTexCoord1x16(*(u16 *) (data + 0xC));
-        GXTexCoord1x16(*(u16 *) (data + 0xE));
-        GXTexCoord1x16(*(u16 *) (data + 0xE));
-        data += 0x10;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[5]);
+        GXTexCoord1x16(data[5]);
+        GXTexCoord1x16(data[6]);
+        GXTexCoord1x16(data[6]);
+        GXTexCoord1x16(data[7]);
+        GXTexCoord1x16(data[7]);
+        data += 8;
     }
     GXEnd();
     return data;
@@ -91,24 +91,24 @@ void *DrawDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
  * confirmed via that file's vtxfmt trace.
  */
-void *DrawDescendingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawDescendingQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, count * 4);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        GXTexCoord1x16(*(u16 *) (data + 0xC));
-        GXTexCoord1x16(*(u16 *) (data + 0xC));
-        GXTexCoord1x16(*(u16 *) (data + 0xE));
-        data += 0x10;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[5]);
+        GXTexCoord1x16(data[6]);
+        GXTexCoord1x16(data[6]);
+        GXTexCoord1x16(data[7]);
+        data += 8;
     }
     GXEnd();
     return data;

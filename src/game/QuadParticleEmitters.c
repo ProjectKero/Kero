@@ -693,17 +693,17 @@ s32 SetMessageBlendState(void *ctx) {
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
 
-    if (*(u16 *) ((u8 *) ctx + 0xA) == 0) {
-        BindTextTexture(*(u16 *) ((u8 *) ctx + 8));
+    if (((ParticleTask *) ctx)->vertexArray == 0) {
+        BindTextTexture(((ParticleTask *) ctx)->textureName);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
     } else {
         BindTextTexture(-1);
 
-        if ((u32) (*(s32 *) ((u8 *) ctx + 4) + 0x10000) == 0xFFFF) {
-            ResolveTaskManagerTexture(ctx, *(u16 *) ((u8 *) ctx + 8));
+        if ((u32) (((ParticleTask *) ctx)->texture + 0x10000) == 0xFFFF) {
+            ResolveTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);
         }
 
-        SetTexObjByIndex(0, *(s32 *) ((u8 *) ctx + 4));
+        SetTexObjByIndex(0, ((ParticleTask *) ctx)->texture);
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -722,7 +722,7 @@ s32 SetMessageBlendState(void *ctx) {
     }
 
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (*(u16 *) ((u8 *) ctx + 0x18) >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleTask *) ctx)->flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);

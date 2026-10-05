@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <game/Actor.h>
 #include "game/RenderSlotAnim.h"
+#include "game/RenderSlotExtraData.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 
 /**
@@ -26,34 +27,34 @@
  */
 void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind) {
     s32 channelIndex = -1;
-    void *extraData = actor->extraData;
+    RenderSlotExtraData *extraData = actor->extraData;
 
-    *((u8 *) extraData + 0x7A) = (u8) kind;
-    *(u32 *) extraData |= 0x800;
+    extraData->pose = (u8) kind;
+    extraData->flags |= 0x800;
 
     switch (kind) {
     case 0:
-        *(u32 *) extraData &= ~0x40000000;
+        extraData->flags &= ~0x40000000;
         channelIndex = 0;
         break;
     case 1:
-        *(u32 *) extraData &= ~0x40000000;
+        extraData->flags &= ~0x40000000;
         channelIndex = 2;
         break;
     case 2:
-        *(u16 *) ((u8 *) extraData + 0x114) = -1;
+        extraData->markerSfx = -1;
         channelIndex = 3;
         break;
     case 3:
-        *(u16 *) ((u8 *) extraData + 0x114) = -1;
+        extraData->markerSfx = -1;
         channelIndex = 4;
         break;
     case 4:
-        *(u16 *) ((u8 *) extraData + 0x114) = -1;
+        extraData->markerSfx = -1;
         channelIndex = 5;
         break;
     case 5:
-        *(u16 *) ((u8 *) extraData + 0x114) = -1;
+        extraData->markerSfx = -1;
         channelIndex = 6;
         break;
     case 6:

@@ -2091,7 +2091,7 @@ void InitVsSetupState(void) {
     AlignedMtx44 unusedMtx;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
-    u8 *grid;
+    VsWizardIconPos *grid;
     VsWizardIcon *icon;
     s32 i;
     s32 saveFlags32;
@@ -2322,19 +2322,19 @@ void InitVsSetupState(void) {
     w->gridScale.rate = 0.0f;
     w->gridScale.threshold = 0.00078125f;
 
-    grid = (u8 *) g_vsWizardIconPos;
+    grid = g_vsWizardIconPos;
     icon = w->icons;
     for (i = 0; i < 0x59; i++) {
-        f32 gx = (f32) *(u16 *) (grid + 0);
+        f32 gx = (f32) grid->x;
 
         icon->x.target = gx;
         icon->x.current = gx;
         icon->x.rate = 0.0f;
         icon->x.threshold = 1.0f;
         {
-            f32 gy = (f32) *(u16 *) (grid + 2);
+            f32 gy = (f32) grid->y;
 
-            grid += 4;
+            grid++;
             icon->y.target = gy;
             icon->y.current = gy;
         }

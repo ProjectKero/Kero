@@ -2,6 +2,7 @@
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/AllocCounted128ByteArray.h"
+#include "game/ActorPool.h"
 
 /**
  * @note Address: 0x8012CCFC
@@ -22,7 +23,7 @@ void *AllocCounted128ByteArray(s32 count) {
 
     if (buf != NULL) {
         memset(buf, 0, size);
-        *(s32 *) ((u8 *) buf + 4) = count;
+        ((ActorPool *) buf)->capacity = count; /* the array is an ActorPool */
     }
     return buf;
 }

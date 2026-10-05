@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/LinkPoolNodeToChain.h"
+#include "game/Scene.h"
 
 /**
  * @note Address: 0x8012A4B4
@@ -15,30 +16,29 @@
  * same "leftover live register at return" idiom this project has
  * confirmed multiple times elsewhere for functions m2c mis-typed void).
  *
- * Appends the node at `(base + idx2*8)`'s own +8 field onto the singly-
- * linked list rooted at `(base + idx1*8)`'s own +0xC field (each node's
- * own +0x2C is its "next" pointer) - if that list is empty, sets the
- * root directly instead of walking. Returns the appended node pointer
- * either way. Real struct/field names and array-entry stride beyond
- * this confirmed shape are unconfirmed.
+ * `base` is a ShapeTable: appends shape `idx2` (entries[idx2].shape) to
+ * the end of shape `idx1`'s face mesh chain (entries[idx1].faceMeshes,
+ * linked through faceMesh.next), or makes it the chain if that is empty.
+ * Returns the appended shape either way.
  *
- * The node table is indexed from a base with its offset added,
- * `((u8 **) (base + 8))[idx2 * 2]`, which gives retail's add then
- * displacement load; the node is read before `dest` is formed.
+ * The table is indexed from a base with its offset added,
+ * `((u8 **) (base + 8))[idx2 * 2]` and `base + idx1 * 8` (+0xC), which gives
+ * retail's add then displacement loads (typed ShapeTable indexing does not);
+ * the shape is read before `dest` is formed.
  */
 void *LinkPoolNodeToChain(void *base, s32 idx1, s32 idx2) {
     u8 *node = ((u8 **) ((u8 *) base + 8))[idx2 * 2];
     u8 *dest = (u8 *) base + idx1 * 8;
-    u8 *cur = *(u8 **) (dest + 0xC);
+    ShapeRecord *cur = *(ShapeRecord **) (dest + 0xC); /* entries[idx1].faceMeshes */
 
     if (cur == NULL) {
         *(u8 **) (dest + 0xC) = node;
         return node;
     }
 
-    while (*(u8 **) (cur + 0x2C) != NULL) {
-        cur = *(u8 **) (cur + 0x2C);
+    while (cur->faceMesh.next != NULL) {
+        cur = cur->faceMesh.next;
     }
-    *(u8 **) (cur + 0x2C) = node;
+    cur->faceMesh.next = (ShapeRecord *) node;
     return node;
 }

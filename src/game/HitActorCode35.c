@@ -2,6 +2,7 @@
 #include "game/InitActorCode35.h"
 #include "game/HitActorCode35.h"
 #include "game/Actor.h"
+#include "game/ActorCode35ExtraData.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/StartActorEvent.h"
@@ -28,20 +29,17 @@
  * project's other per-subtype "Update" siblings, e.g. game/
  * TickActorCode0A.c's own doc comment).
  *
- * First-time decompile of a previously fully-unclaimed gap; real
- * struct/field names beyond the confirmed `Actor.extraData`/position
- * fields are unconfirmed - kept as raw offsets, same bar as this
- * project's other sibling hit-handler clusters (game/HitActorCode13.c).
+ * First-time decompile of a previously fully-unclaimed gap.
  */
 s32 HitActorCode35(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *extra = (u8 *) target->extraData;
+    ActorCode35ExtraData *extra = target->extraData;
 
     if (g_levelData->flags & 0x820) {
         return 0;
     }
-    if (extra[0x20] == 0) {
-        *(Actor **) (extra + 0x1c) = mover;
-        extra[0x20] = 1;
+    if (extra->state == 0) {
+        extra->mover = mover;
+        extra->state = 1;
         PlaySfxAtPositionB(0xd8, &mover->pos, 40.0f);
         return 1;
     }
@@ -86,14 +84,11 @@ s32 HitActorCode35(Actor *target, Actor *mover, Vec *moverPos) {
  * exactly (a `u32 flags` temp, `self->flags` written before
  * `extra->0x24`/`extra->0x1c`, `extra->0x20` written LAST, not inline
  * where the value is computed) - both confirmed via rawdiff, no
- * remaining residual. Real struct/field names beyond the confirmed
- * `Actor.flags`/`Actor.unk18`/`Actor.extraData` fields are unconfirmed -
- * kept as raw offsets, same bar as this project's other sibling
- * clusters.
+ * remaining residual.
  */
 void TickActorCode35(void *a, Actor *self) {
-    u8 *extra = (u8 *) self->extraData;
-    u8 state = extra[0x20];
+    ActorCode35ExtraData *extra = self->extraData;
+    u8 state = extra->state;
 
     switch (state) {
     case 1: {
@@ -115,15 +110,15 @@ void TickActorCode35(void *a, Actor *self) {
             }
         }
 
-        *(f32 *) (extra + 0x24) = 0.0f;
-        extra[0x20] = 2;
+        extra->timer = 0.0f;
+        extra->state = 2;
         break;
     }
     case 2: {
         self->flags &= ~ACTOR_FLAG_SOLID;
-        *(f32 *) (extra + 0x24) = *(f32 *) (extra + 0x24) + *(f32 *) ((u8 *) a + 0x4);
+        extra->timer = extra->timer + ((Scene *) a)->frameDt;
 
-        if (*(f32 *) (extra + 0x24) >= 1.5f) {
+        if (extra->timer >= 1.5f) {
             u32 flags;
 
             if (self->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -131,14 +126,14 @@ void TickActorCode35(void *a, Actor *self) {
             }
             flags = self->flags;
             self->flags = flags | 4;
-            *(f32 *) (extra + 0x24) = 0.0f;
-            *(s32 *) (extra + 0x1c) = 0;
-            extra[0x20] = 3;
+            extra->timer = 0.0f;
+            extra->mover = NULL;
+            extra->state = 3;
         }
         break;
     }
     case 3:
-        extra[0x20] = 0;
+        extra->state = 0;
         break;
     case 0:
     default:

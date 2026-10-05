@@ -75,45 +75,44 @@ void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * floats (+0x1C to +0x5C). `owner` becomes draw kind 4 with flag
  * 0x80000000 and its extraData is pointed into the new actor's (at +0x10).
  * For kind 1 (a switch case) that part starts cleared (+0x00, +0x05, +0x08 = -1) with two
- * identity matrices at +0x50 and +0x90. Returns the new actor. Real struct
- * names past the offsets used here are unconfirmed - kept as raw offset
- * casts.
+ * identity matrices at +0x50 and +0x90. Returns the new actor. The block is
+ * MotionNodeState's kind 21 spinner.
  */
 Actor *AttachType8ControllerActor(Actor *owner, s32 kind) {
     Actor *actor = AllocActor(8, (u32) owner, -1);
-    u8 *extra = (u8 *) actor->extraData;
-    u8 *owned;
+    MotionNodeState *extra = actor->extraData;
+    union MotionNodeData *owned;
 
-    extra[4] = 0x15;
-    owned = extra + 0x10;
-    extra[0x14] = (u8) kind;
-    *(f32 *) (extra + 0x1C) = 0.0f;
+    extra->kind = 0x15;
+    owned = &extra->u;
+    extra->u.spinner.running = (u8) kind;
+    extra->u.spinner.timer = 0.0f;
     ((Actor *) owner)->drawKind = 4;
     owner->flags |= 0x80000000;
     owner->extraData = owned;
-    *(f32 *) (extra + 0x20) = 0.5f;
-    *(f32 *) (extra + 0x24) = 0.0f;
-    *(f32 *) (extra + 0x28) = 0.0f;
-    *(f32 *) (extra + 0x2C) = 0.0f;
-    *(f32 *) (extra + 0x30) = 0.0f;
-    *(f32 *) (extra + 0x34) = -0.5f;
-    *(f32 *) (extra + 0x38) = 0.0f;
-    *(f32 *) (extra + 0x3C) = 0.0f;
-    *(f32 *) (extra + 0x40) = 0.0f;
-    *(f32 *) (extra + 0x44) = 0.0f;
-    *(f32 *) (extra + 0x48) = 0.0f;
-    *(f32 *) (extra + 0x4C) = 0.0f;
-    *(f32 *) (extra + 0x50) = 0.5f;
-    *(f32 *) (extra + 0x54) = 0.5f;
-    *(f32 *) (extra + 0x58) = 1.0f;
-    *(f32 *) (extra + 0x5C) = 1.0f;
+    extra->u.spinner.unk20[0][0] = 0.5f;
+    extra->u.spinner.unk20[0][1] = 0.0f;
+    extra->u.spinner.unk20[0][2] = 0.0f;
+    extra->u.spinner.unk20[0][3] = 0.0f;
+    extra->u.spinner.unk20[1][0] = 0.0f;
+    extra->u.spinner.unk20[1][1] = -0.5f;
+    extra->u.spinner.unk20[1][2] = 0.0f;
+    extra->u.spinner.unk20[1][3] = 0.0f;
+    extra->u.spinner.unk20[2][0] = 0.0f;
+    extra->u.spinner.unk20[2][1] = 0.0f;
+    extra->u.spinner.unk20[2][2] = 0.0f;
+    extra->u.spinner.unk20[2][3] = 0.0f;
+    extra->u.spinner.unk20[3][0] = 0.5f;
+    extra->u.spinner.unk20[3][1] = 0.5f;
+    extra->u.spinner.unk20[3][2] = 1.0f;
+    extra->u.spinner.unk20[3][3] = 1.0f;
     switch (kind) {
     case 1:
-        *(s32 *) owned = 0;
-        owned[5] = 0;
-        *(s16 *) (owned + 8) = -1;
-        Mtx44Identity((f32 (*)[4]) (owned + 0x50));
-        Mtx44Identity((f32 (*)[4]) (owned + 0x90));
+        owned->spinner.frames = NULL;
+        owned->spinner.index = 0;
+        owned->spinner.frame = -1;
+        Mtx44Identity(owned->spinner.shown);
+        Mtx44Identity(owned->spinner.spin);
         break;
     }
     return actor;

@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorCode3BExtraData.h"
+#include "game/ActorCode1FExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/BuildSideBasisFromDirection.h"
@@ -301,7 +302,7 @@ static s32 CannonCatchPlayer(Scene *scene, Actor *actor, ActorCode3BExtraData *c
                         ctx->event = StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 0);
                     }
                     for (i = 0; i < ctx->partCount; i++) {
-                        *(s16 *) ((u8 *) ctx->parts[i]->extraData + 0x1C) = ctx->partValues[i];
+                        ((ActorCode1FExtraData *) ctx->parts[i]->extraData)->phase = ctx->partValues[i];
                     }
                     SetMovementPose(player, 8);
                     ctx->held = player;
@@ -370,23 +371,21 @@ void SetCannonRange(Actor *cannon, f32 range) {
  * ASM block, in every order of the four loads).
  */
 void AddCannonPart(register s32 a, register s32 b, register f32 c) {
-    u8 *aBytes = (u8 *) a;
-    u8 *extraData = *(void **) (aBytes + 0x74);
-    s8 idx = (s8) extraData[0x64];
-    u8 *bExtraData;
+    Actor *aBytes = (Actor *) a;
+    ActorCode3BExtraData *extraData = aBytes->extraData;
+    s8 idx = extraData->partCount;
+    ActorCode1FExtraData *bExtraData;
 
-    ((s32 *) (extraData + 0x20))[idx] = b;
+    extraData->parts[idx] = (Actor *) b;
 
-    bExtraData = *(void **) ((u8 *) b + 0x74);
+    bExtraData = ((Actor *) b)->extraData;
 
-    ScaleAddVec((Vec *) (bExtraData + 0x20), (Vec *) (extraData + 0x70), c, (Vec *) (aBytes + 0x38));
+    ScaleAddVec(&bExtraData->base, &extraData->aim, c, &aBytes->pos);
 
-    idx = (s8) extraData[0x64];
-    ((s16 *) (extraData + 0x4c))[idx] = *(s16 *) (bExtraData + 0x1c);
-    /* deliberately using the same flat-offset expression shape as the
-     * +0x20 store above, matching retail's own D-form addressing */
+    idx = extraData->partCount;
+    extraData->partValues[idx] = bExtraData->phase;
 
-    extraData[0x64] = extraData[0x64] + 1;
+    extraData->partCount = extraData->partCount + 1;
 }
 
 /**
@@ -398,8 +397,7 @@ void AddCannonPart(register s32 a, register s32 b, register f32 c) {
  * extra data: `value` (+0x6C), zeroes (+0x68, +0x7C, +0x64), 7 at +0x65 and
  * the two angles in degrees (+0x84 `yaw`, +0x86 `pitch`, both s16). The
  * direction at +0x70 is the third world axis turned by the pitch about X
- * (negated) and then the yaw about Y. Returns `actor`. Real struct names
- * past the offsets used here are unconfirmed - kept as raw offset casts.
+ * (negated) and then the yaw about Y. Returns `actor`.
  */
 Actor *InitActorCode3B(Actor *actor, f32 value, s32 yaw, s32 pitch) {
     Mtx44 yawMtx;
@@ -407,24 +405,24 @@ Actor *InitActorCode3B(Actor *actor, f32 value, s32 yaw, s32 pitch) {
     Mtx44 combined;
     s16 storedPitch;
     s16 storedYaw;
-    u8 *extra;
+    ActorCode3BExtraData *extra;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_3B);
-    extra = (u8 *) actor->extraData;
+    extra = actor->extraData;
     actor->flags |= 0x20;
-    *(f32 *) (extra + 0x6C) = value;
-    *(f32 *) (extra + 0x68) = 0.0f;
-    *(f32 *) (extra + 0x68) = 0.0f;
-    extra[0x65] = 7;
-    extra[0x64] = 0;
-    *(f32 *) (extra + 0x7C) = 0.0f;
-    *(s16 *) (extra + 0x84) = yaw;
-    *(s16 *) (extra + 0x86) = pitch;
-    storedPitch = *(s16 *) (extra + 0x86);
-    storedYaw = *(s16 *) (extra + 0x84);
+    extra->radius = value;
+    extra->timer = 0.0f;
+    extra->timer = 0.0f;
+    extra->state = 7;
+    extra->partCount = 0;
+    extra->range = 0.0f;
+    extra->yaw = yaw;
+    extra->pitch = pitch;
+    storedPitch = extra->pitch;
+    storedYaw = extra->yaw;
     RotXToMtx44(pitchMtx, 3.1415927f * (f32) -storedPitch / 180.0f);
     RotYToMtx44(yawMtx, 3.1415927f * (f32) storedYaw / 180.0f);
     ConcatMtx44(combined, pitchMtx, yawMtx);
-    RotatePoint(extra + 0x70, &g_unitAxes[2], combined);
+    RotatePoint(&extra->aim, &g_unitAxes[2], combined);
     return actor;
 }

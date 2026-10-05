@@ -29,6 +29,7 @@
 #include "game/SetLilyPadLaunch.h"
 #include "game/GameState.h"
 #include "game/LilyPadState.h"
+#include "game/MotionNodeState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/HitLilyPad.h"
 #include "game/ActorCode.h"
@@ -224,16 +225,15 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
  * +0x0/+0x8 fields: `out->0 += b->8 - a->0x40`, `out->8 -= b->0 -
  * a->0x38`. Was previously unclaimed; 6 real call sites confirmed
  * (0x80089300 and 5 siblings), all themselves still fully unclaimed.
- * Real struct/field names unconfirmed - kept as raw offsets.
  */
 void AddPerpendicularXZ(void *a, void *b, void *out) {
-    u8 *aB = (u8 *) a;
-    u8 *bB = (u8 *) b;
-    u8 *outB = (u8 *) out;
-    f32 dz = *(f32 *) (bB + 0) - *(f32 *) (aB + 0x38);
+    Actor *aB = a;
+    Vec *bB = b;
+    Vec *outB = out;
+    f32 dz = bB->x - aB->pos.x;
 
-    *(f32 *) (outB + 0) += *(f32 *) (bB + 8) - *(f32 *) (aB + 0x40);
-    *(f32 *) (outB + 8) -= dz;
+    outB->x += bB->z - aB->pos.z;
+    outB->z -= dz;
 }
 
 /**
@@ -250,29 +250,29 @@ void AddPerpendicularXZ(void *a, void *b, void *out) {
  * caller found yet.
  */
 void SetSplashParticleFade(void *arg0, void *arg1, f32 farg0) {
-    void *sub = *(void **) ((u8 *) arg0 + 0x74);
+    LilyPadExtraData *sub = ((Actor *) arg0)->extraData;
     f32 jitter = 0.2f * MTRandomFloat();
 
-    if (*(u8 *) ((u8 *) sub + 0x1F) == 1) {
-        *(f32 *) ((u8 *) arg1 + 0x40) = 1.0f - jitter;
-        *(f32 *) ((u8 *) arg1 + 0x50) = 0.0f;
-        *(f32 *) ((u8 *) arg1 + 0x44) = 0.95f - jitter;
-        *(f32 *) ((u8 *) arg1 + 0x54) = 0.0f;
-        *(f32 *) ((u8 *) arg1 + 0x48) = 0.85f - jitter;
-        *(f32 *) ((u8 *) arg1 + 0x58) = 0.0f;
-        *(f32 *) ((u8 *) arg1 + 0x4C) = 0.8f;
-        *(f32 *) ((u8 *) arg1 + 0x5C) = -0.19999999f * farg0;
+    if (sub->state.courseGroup == 1) {
+        ((TaskParticle *) arg1)->color[0] = 1.0f - jitter;
+        ((TaskParticle *) arg1)->colorStep[0] = 0.0f;
+        ((TaskParticle *) arg1)->color[1] = 0.95f - jitter;
+        ((TaskParticle *) arg1)->colorStep[1] = 0.0f;
+        ((TaskParticle *) arg1)->color[2] = 0.85f - jitter;
+        ((TaskParticle *) arg1)->colorStep[2] = 0.0f;
+        ((TaskParticle *) arg1)->color[3] = 0.8f;
+        ((TaskParticle *) arg1)->colorStep[3] = -0.19999999f * farg0;
         return;
     }
 
-    *(f32 *) ((u8 *) arg1 + 0x40) = 0.7f - jitter;
-    *(f32 *) ((u8 *) arg1 + 0x50) = 0.0f;
-    *(f32 *) ((u8 *) arg1 + 0x44) = 0.9f - jitter;
-    *(f32 *) ((u8 *) arg1 + 0x54) = 0.0f;
-    *(f32 *) ((u8 *) arg1 + 0x48) = 1.0f - jitter;
-    *(f32 *) ((u8 *) arg1 + 0x58) = 0.0f;
-    *(f32 *) ((u8 *) arg1 + 0x4C) = 0.6f;
-    *(f32 *) ((u8 *) arg1 + 0x5C) = -0.20000002f * farg0;
+    ((TaskParticle *) arg1)->color[0] = 0.7f - jitter;
+    ((TaskParticle *) arg1)->colorStep[0] = 0.0f;
+    ((TaskParticle *) arg1)->color[1] = 0.9f - jitter;
+    ((TaskParticle *) arg1)->colorStep[1] = 0.0f;
+    ((TaskParticle *) arg1)->color[2] = 1.0f - jitter;
+    ((TaskParticle *) arg1)->colorStep[2] = 0.0f;
+    ((TaskParticle *) arg1)->color[3] = 0.6f;
+    ((TaskParticle *) arg1)->colorStep[3] = -0.20000002f * farg0;
 }
 
 /**
@@ -291,15 +291,15 @@ s32 IsChainedFieldClear(void *ctx) {
     void *owner;
     void *sub;
 
-    owner = *(void **) ((u8 *) ctx + 8);
+    owner = ((Actor *) ctx)->child;
     if (owner == NULL) {
         return TRUE;
     }
-    sub = *(void **) ((u8 *) owner + 0x68);
+    sub = ((Actor *) owner)->particleTasks[0];
     if (sub == NULL) {
         return TRUE;
     }
-    return *(s32 *) ((u8 *) sub + 0x38) == 0;
+    return ((ParticleTask *) sub)->liveCount == 0;
 }
 
 /**
@@ -318,13 +318,13 @@ s32 SetChainedFieldFlag(void *ctx) {
     void *owner;
     void *sub;
 
-    owner = *(void **) ((u8 *) ctx + 8);
+    owner = ((Actor *) ctx)->child;
     if (owner == NULL) {
         return 0;
     }
-    sub = *(void **) ((u8 *) owner + 0x68);
+    sub = ((Actor *) owner)->particleTasks[0];
     if (sub != NULL) {
-        *(u16 *) ((u8 *) sub + 0x18) |= 4;
+        ((ParticleTask *) sub)->flags |= 4;
     }
     return 0;
 }
@@ -345,15 +345,15 @@ s32 IsChainedFieldClear2(void *ctx) {
     void *owner;
     void *sub;
 
-    owner = *(void **) ((u8 *) ctx + 8);
+    owner = ((Actor *) ctx)->child;
     if (owner == NULL) {
         return TRUE;
     }
-    sub = *(void **) ((u8 *) owner + 0x68);
+    sub = ((Actor *) owner)->particleTasks[0];
     if (sub == NULL) {
         return TRUE;
     }
-    return *(s32 *) ((u8 *) sub + 0x38) == 0;
+    return ((ParticleTask *) sub)->liveCount == 0;
 }
 
 /**
@@ -372,13 +372,13 @@ s32 SetChainedFieldFlag2(void *ctx) {
     void *owner;
     void *sub;
 
-    owner = *(void **) ((u8 *) ctx + 8);
+    owner = ((Actor *) ctx)->child;
     if (owner == NULL) {
         return 0;
     }
-    sub = *(void **) ((u8 *) owner + 0x68);
+    sub = ((Actor *) owner)->particleTasks[0];
     if (sub != NULL) {
-        *(u16 *) ((u8 *) sub + 0x18) |= 4;
+        ((ParticleTask *) sub)->flags |= 4;
     }
     return 0;
 }
@@ -399,15 +399,15 @@ s32 IsChainedFieldClear3(void *ctx) {
     void *owner;
     void *sub;
 
-    owner = *(void **) ((u8 *) ctx + 8);
+    owner = ((Actor *) ctx)->child;
     if (owner == NULL) {
         return TRUE;
     }
-    sub = *(void **) ((u8 *) owner + 0x68);
+    sub = ((Actor *) owner)->particleTasks[0];
     if (sub == NULL) {
         return TRUE;
     }
-    return *(s32 *) ((u8 *) sub + 0x38) == 0;
+    return ((ParticleTask *) sub)->liveCount == 0;
 }
 
 /**
@@ -426,13 +426,13 @@ s32 SetChainedFieldFlag3(void *ctx) {
     void *owner;
     void *sub;
 
-    owner = *(void **) ((u8 *) ctx + 8);
+    owner = ((Actor *) ctx)->child;
     if (owner == NULL) {
         return 0;
     }
-    sub = *(void **) ((u8 *) owner + 0x68);
+    sub = ((Actor *) owner)->particleTasks[0];
     if (sub != NULL) {
-        *(u16 *) ((u8 *) sub + 0x18) |= 4;
+        ((ParticleTask *) sub)->flags |= 4;
     }
     return 0;
 }
@@ -461,7 +461,7 @@ void SetLilyPadTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
     state->owner = owner;
     found = FindChildActorByType(owner, 0x15);
     if (found != NULL) {
-        *(s16 **) ((u8 *) found->extraData + 0x10) = state->textures;
+        ((MotionNodeState *) found->extraData)->u.spinner.frames = state->textures;
     }
 }
 
@@ -475,8 +475,8 @@ void SetLilyPadTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
  * game/SetActorExtraData*Field*.c siblings.
  */
 void SetActorExtraDataFloatField0x68(Actor *actor, f32 value) {
-    void *extraData = actor->extraData;
-    *(f32 *) ((u8 *) extraData + 0x68) = value;
+    LilyPadExtraData *extraData = actor->extraData;
+    extraData->state.orbitRadius = value;
 }
 
 /**
@@ -495,11 +495,11 @@ void SetActorExtraDataFloatField0x68(Actor *actor, f32 value) {
  * for the others). Real struct/field names unconfirmed.
  */
 void SetActorSubStateAnglesAt0x6C(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
-    void *sub = ctx->extraData;
+    LilyPadExtraData *sub = ctx->extraData;
 
-    *(f32 *) ((u8 *) sub + 0x6C) = 0.017453292f * pitchDeg;
-    *(f32 *) ((u8 *) sub + 0x70) = value;
-    *(f32 *) ((u8 *) sub + 0x74) = 0.017453292f * yawDeg;
+    sub->state.aimSpread = 0.017453292f * pitchDeg;
+    sub->state.speedSpread = value;
+    sub->state.angleSpread = 0.017453292f * yawDeg;
 }
 
 /**
@@ -815,10 +815,10 @@ void TickLilyPadSpiral(Scene *scene, Actor *anchor, LilyPadState *state) {
         player->rot[i].z = z * cosine + x * sine;
     }
     if (state->follower != NULL) {
-        u8 *followerData = (u8 *) state->follower->extraData;
+        MotionNodeState *followerData = state->follower->extraData;
 
-        *(f32 *) (followerData + 0x28) = player->pos.x - anchor->pos.x;
-        *(f32 *) (followerData + 0x30) = player->pos.z - anchor->pos.z;
+        followerData->u.follow.offset.x = player->pos.x - anchor->pos.x;
+        followerData->u.follow.offset.z = player->pos.z - anchor->pos.z;
     }
 }
 

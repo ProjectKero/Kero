@@ -413,7 +413,10 @@ s32 CollectSweepHits(MotionSweep *sweep) {
     }
     pool = (u8 *) g_scene->actorPool;
     node = (Actor *) pool;
-    for (i = 0; i < ((s32 *) pool)[2]; i++) {
+    /* `node` walks from the pool header, 0x10 bytes before slots[i], so
+     * +0x26/+0x20 are slots[i].type/.flags (the typed walk changes the
+     * addressing). */
+    for (i = 0; i < ((ActorPool *) pool)->highWater; i++) {
         if (*(u8 *) ((u8 *) node + 0x26) > 2) {
             *(u32 *) ((u8 *) node + 0x20) &= ~SWEEP_NODE_FLAG_CONTACT;
         }

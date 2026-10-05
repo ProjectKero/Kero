@@ -748,6 +748,8 @@ void PointAimAt(Vec *target) {
  * counter that becomes "sticky" after 3 occurrences.
  */
 void IncrementStickyErrorCounter(void) {
+    /* LevelData.flags (+4) and field85F2; typed access renumbers this unit's
+     * constant labels, which objdiff scores against the callers' relocations */
     u8 *level = (u8 *) g_levelData;
     u32 flags = *(u32 *) (level + 4);
     s32 count;
@@ -1102,18 +1104,18 @@ s32 UseStockedItem(s32 kind) {
                 Actor *slot = g_actorTable[kind + 0x12A];
                 *(u16 *) ((u8 *) (level->itemIcon) + 0x14) = slot->param2;
             }
-            *(u32 *) ((u8 *) (level->itemIcon) + 0x10) &= 0xDFFFFFBF;
+            level->itemIcon->flags &= 0xDFFFFFBF;
             {
-                void *node = level->itemIcon;
-                u16 idx = *(u16 *) ((u8 *) node + 0x14);
+                Actor *node = level->itemIcon;
+                u16 idx = node->shapeIndex;
                 ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-                *(f32 *) ((u8 *) node + 0x20) = shape->min.x;
-                *(f32 *) ((u8 *) node + 0x24) = shape->min.y;
-                *(f32 *) ((u8 *) node + 0x28) = shape->min.z;
-                *(f32 *) ((u8 *) node + 0x2C) = shape->max.x;
-                *(f32 *) ((u8 *) node + 0x30) = shape->max.y;
-                *(f32 *) ((u8 *) node + 0x34) = shape->max.z;
+                node->extentMin.x = shape->min.x;
+                node->extentMin.y = shape->min.y;
+                node->extentMin.z = shape->min.z;
+                node->extentMax.x = shape->max.x;
+                node->extentMax.y = shape->max.y;
+                node->extentMax.z = shape->max.z;
             }
             return 1;
         }
@@ -1715,9 +1717,9 @@ Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
         actor->flags &= ~ACTOR_FLAG_MARKER;
         actor->subtype = 0xE;
         extra = actor->extraData;
-        *(f32 *) (extra + 0x18) = *(f32 *) ((u8 *) owner->actor->extraData + 0x18);
-        *(s16 *) (extra + 0x78) = part;
-        *(f32 *) (extra + 0x80) = *(f32 *) ((u8 *) owner->actor->extraData + 0x80);
+        ((RenderSlotExtraData *) extra)->scale = ((RenderSlotExtraData *) owner->actor->extraData)->scale;
+        ((RenderSlotExtraData *) extra)->modelKind = part;
+        ((RenderSlotExtraData *) extra)->modelScale = ((RenderSlotExtraData *) owner->actor->extraData)->modelScale;
         SpawnAttachedGimmickModels(owner, part);
         return actor;
     }
@@ -1735,8 +1737,8 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
             *slot = actor;
             actor->flags |= SPAWNED_MODEL_FLAGS;
             actor->subtype = 2;
-            *(s16 *) ((u8 *) actor->extraData + 0x78) = preset - 1;
-            *(f32 *) ((u8 *) actor->extraData + 0x80) = 0.1f;
+            ((RenderSlotExtraData *) actor->extraData)->modelKind = preset - 1;
+            ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.1f;
             g_playerKindPresets[preset - 1].unk27 = 3;
         }
     }
@@ -1793,10 +1795,10 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
         actor->subtype = 1;
-        *(f32 *) ((u8 *) actor->extraData + 0x18) = 20.0f;
-        *(s16 *) ((u8 *) actor->extraData + 0x78) = entry->id;
-        *(f32 *) ((u8 *) actor->extraData + 0x80) = 0.35f;
-        *(s16 *) ((u8 *) actor->extraData + 0xE6) = playerIndex;
+        ((RenderSlotExtraData *) actor->extraData)->scale = 20.0f;
+        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->id;
+        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.35f;
+        ((RenderSlotExtraData *) actor->extraData)->playerIndex = playerIndex;
         SnapActorToGroundHeight(actor);
         rec->parts[2] = NULL;
         rec->parts[1] = NULL;
@@ -1820,12 +1822,12 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
         actor->subtype = 2;
-        *(f32 *) ((u8 *) actor->extraData + 0x18) = rec->preset.params[0];
+        ((RenderSlotExtraData *) actor->extraData)->scale = rec->preset.params[0];
         if (level->courseIndex >= 0x18 && level->courseIndex < 0x1D) {
-            *(f32 *) ((u8 *) actor->extraData + 0x18) *= 0.5f;
+            ((RenderSlotExtraData *) actor->extraData)->scale *= 0.5f;
         }
-        *(s16 *) ((u8 *) actor->extraData + 0x78) = entry->field2;
-        *(f32 *) ((u8 *) actor->extraData + 0x80) = 0.1f;
+        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->field2;
+        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.1f;
         SnapActorToGroundHeight(actor);
     }
 
@@ -1843,9 +1845,9 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor->pos = level->startPos;
         actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | 0x40;
         actor->subtype = 0xC;
-        *(f32 *) ((u8 *) actor->extraData + 0x18) = 0.2f;
-        *(s16 *) ((u8 *) actor->extraData + 0x78) = entry->unk9;
-        *(f32 *) ((u8 *) actor->extraData + 0x80) = 0.2f;
+        ((RenderSlotExtraData *) actor->extraData)->scale = 0.2f;
+        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->unk9;
+        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.2f;
         SnapActorToGroundHeight(actor);
     }
 
@@ -2868,8 +2870,8 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            void *obj = level->itemIcon;
-            *(s32 *) ((u8 *) obj + 0x10) |= 0x20000000 | 0x40;
+            Actor *obj = level->itemIcon;
+            obj->flags |= 0x20000000 | 0x40;
         }
         level->activeItem = -1;
 
@@ -4651,7 +4653,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     trail = CreateIndexedElementArray(4, 0x200, 0x100);
                     level->aimTrail = trail;
                 } else {
-                    *(s32 *) ((u8 *) trail + 8) = 0;
+                    ((IndexedElementArray *) trail)->count = 0;
                 }
 
                 if (level->flags & 3) {
@@ -4914,14 +4916,14 @@ void FinishChampionLevelLoad(LevelData *level) {
         slot->basisRow2.y = rotation[2][1];
         slot->basisRow2.z = rotation[2][2];
         FlagParentGroup(slot);
-        *(void **) ((u8 *) slot + 0x78) = (void *) InstallChannel6ScrollMtx;
+        slot->callback = (ActorDrawHook) InstallChannel6ScrollMtx;
     }
 
     level->field2CC = 0x5DC;
     InitThrowResultScreen(&level->throwResult);
     ClearConfigStateHead();
     ClearTimingCountdown();
-    *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 1;
+    scene->activeView->status = 1;
     SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
     level->field8600 = 25.0f;
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {

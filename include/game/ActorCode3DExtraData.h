@@ -15,7 +15,7 @@ typedef struct ActorCode3DExtraData {
     u8 state;       /* 0x24: 0 fades in, 1 holds, 2 fades out, 3 is over */
     u8 unk25;       /* 0x25: cleared every tick */
     u8 pad26[2];
-    Actor *target;  /* 0x28: the actor whose child (+0x30) the glow sits on */
+    struct ActorSwitchExtraData *owner; /* 0x28: the switch; the glow sits on its partA */
     u8 pad2C[3];
     u8 maxAlpha;    /* 0x2F: the alpha at full strength */
     GXColor colorA; /* 0x30 */

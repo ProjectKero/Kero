@@ -17,17 +17,15 @@
  * bits of `a`'s own +0x1B byte with 7, sets bit 0x80000000 of `a`'s own
  * +0x10 flags word, and stores extraData+0x10 (the kind-data payload, see
  * ActorType8ExtraData.h) into `a`'s own +0x74 field. Returns the new actor.
- * Real kind-0x1A data layout beyond the confirmed +0x24 field unconfirmed -
- * kept as a raw offset.
  */
 Actor *AttachActorEffect(Actor *a, void *callback) {
     Actor *obj = AllocActor(8, (u32) a, -1);
     ActorType8ExtraData *sub = (ActorType8ExtraData *) obj->extraData;
-    u8 *extra = (u8 *) sub + 0x10;
+    MotionCallback *extra = &((MotionNodeState *) sub)->u.call;
 
     sub->kind = 0x1a;
     memset(extra, 0, 0x48);
-    *(void **) (extra + 0x24) = callback;
+    extra->callback = (MotionCallbackFn) callback;
 
     a->unk1B_lo = 7;
     a->flags |= 0x80000000;

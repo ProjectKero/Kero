@@ -2,6 +2,8 @@
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/BubbleTowerExtraData.h"
+#include "game/BombExtraData.h"
+#include "game/MotionNodeState.h"
 #include "game/GameState.h"
 #include "game/NormalizeVec3Into.h"
 #include "game/PsVec.h"
@@ -134,7 +136,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             }
             if (!hit) {
                 ring->delay = 0.0f;
-                *(u32 *) ((u8 *) moverExtra + 4) = 0;
+                moverExtra->supportNode = NULL;
                 ring->top->flags &= ~0x100;
                 return 0;
             }
@@ -252,7 +254,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             }
             extra->flags &= ~4;
         }
-        if (*(u32 *) ((u8 *) extra->spare->extraData + 0x1C) == 0) {
+        if (((BombExtraData *) extra->spare->extraData)->target == NULL) {
             if (extra->center->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 3);
             }
@@ -318,7 +320,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         extra->unkDA = 0;
         extra->unk30 = 0.0f;
         extra->flags = 0;
-        *(s16 *) ((u8 *) extra->shadow->extraData + 0x36) = 0;
+        ((MotionNodeState *) extra->shadow->extraData)->u.keys.index = 0;
         extra->top->flags |= 4;
         break;
     }
@@ -533,7 +535,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
                     StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 2);
                 }
                 extra->unkDA = 3;
-                *(s16 *) ((u8 *) extra->shadow->extraData + 0x36) = 0;
+                ((MotionNodeState *) extra->shadow->extraData)->u.keys.index = 0;
                 PlaySfxAtPositionB(0x113, &extra->hub->pos, 20.0f);
             }
             SubVecXZ(&dir, &player->pos, &extra->center->pos);
@@ -741,7 +743,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
         AddTextureKeyframe(extra->shadow);
         AppendTextureKeyframe(extra->shadow, actor->param2, 3.0f, 1);
         AppendTextureKeyframe(extra->shadow, shapeSource->param2, 6.0f, 0);
-        *(u16 *) ((u8 *) extra->shadow->extraData + 0x2E) = 1;
+        ((MotionNodeState *) extra->shadow->extraData)->u.keys.flags = 1;
     }
     extra->emitter = SpawnSfxEmitterActor(0x112, extra->center, 20.0f);
     TurnBubbleTower(extra, 0.03f);

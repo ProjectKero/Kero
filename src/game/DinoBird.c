@@ -738,34 +738,30 @@ void SetAndAppendActorExtraDataByte0x25And0x28(Actor *actor, s32 value) {
  * already used the pre-existing header's real signature.
  *
  * NonMatching: one instruction. The else arm's index is `(u8) idx << 2`
- * (`clrlslwi`) in retail; this build drops the mask. The tables are indexed
- * from bases with their offsets added, `((f32 *) (extraData + 0x17C))[idx]`,
- * as retail's add then displacement accesses need.
+ * (`clrlslwi`) in retail; this build drops the mask.
  */
 void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c) {
-    u8 *extraData = *(void **) ((u8 *) a + 0x74);
+    ActorCode13ExtraData *extraData = ((Actor *) a)->extraData;
     u8 idx;
 
-    ((Vec *) (extraData + 0xec))[extraData[0x21]].x = b->x;
-    ((Vec *) (extraData + 0xec))[extraData[0x21]].y = b->y;
-    ((Vec *) (extraData + 0xec))[extraData[0x21]].z = b->z;
+    extraData->points2[extraData->pointCount2].x = b->x;
+    extraData->points2[extraData->pointCount2].y = b->y;
+    extraData->points2[extraData->pointCount2].z = b->z;
 
-    if (extraData[0x22] == 0) {
-        ((f32 *) (extraData + 0x17c))[extraData[0x21]] = c;
+    if (extraData->pointCount == 0) {
+        extraData->lengths2[extraData->pointCount2] = c;
     } else {
-        idx = extraData[0x21];
-        ((f32 *) (extraData + 0x178))[idx + 1] = c + ((f32 *) (extraData + 0x178))[idx];
+        idx = extraData->pointCount2;
+        extraData->lengths2[idx] = c + extraData->lengths2[idx - 1];
     }
 
-    extraData[0x21] = extraData[0x21] + 1;
+    extraData->pointCount2 = extraData->pointCount2 + 1;
 }
 
 /**
  * @note Address: 0x80049E48
  * @note Size: 0x88
  * @note Match: 100% (fuzzy)
- *
- * Tables are indexed from bases with their offsets added, as in AppendDinoBirdSecondPathPoint.
  *
  * Byte-shape-related twin of this file's own AppendDinoBirdSecondPathPoint, but uses a
  * single shared counter at +0x22 for both arrays: appends `b` (a Vec3)
@@ -779,23 +775,23 @@ void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c) {
  * already used the pre-existing header's real signature.
  */
 void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
-    u8 *extraData = *(void **) ((u8 *) a + 0x74);
+    ActorCode13ExtraData *extraData = ((Actor *) a)->extraData;
     u8 idx;
 
-    ((Vec *) (extraData + 0x2c))[extraData[0x22]].x = b->x;
-    ((Vec *) (extraData + 0x2c))[extraData[0x22]].y = b->y;
-    ((Vec *) (extraData + 0x2c))[extraData[0x22]].z = b->z;
+    extraData->points[extraData->pointCount].x = b->x;
+    extraData->points[extraData->pointCount].y = b->y;
+    extraData->points[extraData->pointCount].z = b->z;
 
-    idx = extraData[0x22];
+    idx = extraData->pointCount;
     if (idx != 0) {
         if (idx == 1) {
-            ((f32 *) (extraData + 0xb8))[idx] = c;
+            extraData->lengths[idx] = c;
         } else {
-            ((f32 *) (extraData + 0xb8))[idx] = c + ((f32 *) (extraData + 0xb4))[idx];
+            extraData->lengths[idx] = c + extraData->lengths[idx - 1];
         }
     }
 
-    extraData[0x22] = extraData[0x22] + 1;
+    extraData->pointCount = extraData->pointCount + 1;
 }
 
 /* Adds a point to the polyline of `actor`, and the length up to it. The
@@ -836,7 +832,7 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_DINO_BIRD);
     extra = (ActorCode13ExtraData *) actor->extraData;
     extra->unk25 = 0xFF;
-    extra->unk21 = 0;
+    extra->pointCount2 = 0;
     extra->unk23 = 0;
     extra->unk1C = 0;
     extra->target = target;

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/InitActorSubStateType3.h"
+#include "game/MotionNodeState.h"
 #include "game/NopActorInitTargetCluster_80087868.h"
 
 
@@ -20,13 +21,13 @@
  * the two hardcoded zeros to r4/r5).
  */
 void InitActorSubStateType3(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear) {
-    void *sub = ctx->extraData;
+    MotionNodeState *sub = ctx->extraData;
 
-    *(s8 *) ((u8 *) sub + 0x10) = 3;
-    *(f32 *) ((u8 *) sub + 0x14) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x18) = value;
-    *(SubStateHook *) ((u8 *) sub + 0x1C) = onStart;
-    *(SubStateHook *) ((u8 *) sub + 0x20) = isClear;
+    sub->u.follow.status = 3;
+    sub->u.follow.elapsed = 0.0f;
+    sub->u.follow.limit = value;
+    *(SubStateHook *) &sub->u.follow.onLimit = onStart;
+    *(SubStateHook *) &sub->u.follow.canFinish = isClear;
 }
 
 /**
@@ -63,6 +64,6 @@ void ApplyActorInitValue35(s32 arg) {
  * per-actor-type dispatch table's forwarding wrappers.
  */
 void SetActorExtraDataByteFlag0x10(void *actor) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
-    *(s8 *) ((u8 *) extraData + 0x10) = 1;
+    MotionNodeState *extraData = ((Actor *) actor)->extraData;
+    extraData->u.follow.status = 1;
 }

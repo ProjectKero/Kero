@@ -85,14 +85,14 @@ s32 ShowGlowRingsAt(Vec *pos, f32 unused) {
  * load scheduling - do not remove it.
  */
 s32 TickFadeOutCountdown(void *self, f32 delta) {
-    u8 *base = (u8 *) self;
-    f32 current = *(f32 *) (base + 0x44);
+    ParticleTask *base = self;
+    f32 current = base->timer;
     f32 floor = 0.0f;
 
     if (current > floor) {
-        *(f32 *) (base + 0x44) = *(f32 *) (base + 0x44) - delta;
-        if (*(f32 *) (base + 0x44) < floor) {
-            *(f32 *) (base + 0x44) = floor;
+        base->timer = base->timer - delta;
+        if (base->timer < floor) {
+            base->timer = floor;
         }
     }
     current++;

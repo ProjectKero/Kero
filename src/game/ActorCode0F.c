@@ -33,25 +33,24 @@ u32 g_actorCode0FRotation[16] = {
  * its mode byte (+0x1C): 0 eases the actor's scale (+0x68, copied to +0x6C
  * and +0x70) toward extraData+0x28; 1 turns its three basis rows through
  * the matrix g_actorCode0FRotation; 2 sets extraData+0x20 to the timer over 0.2.
- * Always returns 0. Real struct names past the offsets used here are
- * unconfirmed - kept as raw offset casts.
+ * Always returns 0.
  *
  * NonMatching: instruction scheduling only (load order of the eased scale
  * and one reload of +0x68 before the +0x70 store).
  */
 s32 TickActorCode0F(Scene *scene, Actor *actor) {
-    u8 *extra = (u8 *) actor->extraData;
+    ActorCode0FExtraData *extra = actor->extraData;
     f32 timer;
     Vec turned;
 
-    *(f32 *) (extra + 0x24) = *(f32 *) (extra + 0x24) - scene->frameDt;
-    timer = *(f32 *) (extra + 0x24);
+    extra->body.unk08 = extra->body.unk08 - scene->frameDt;
+    timer = extra->body.unk08;
     if (timer <= 0.0f) {
         ReleasePoolNode(g_scene->actorPool, actor);
     } else {
-        switch (extra[0x1C]) {
+        switch (extra->body.kind) {
         case 0: {
-            f32 target = *(f32 *) (extra + 0x28);
+            f32 target = extra->body.scale;
             f32 scale = actor->scale.x;
 
             actor->scale.x = 0.03f * (target - scale) + scale;
@@ -67,7 +66,7 @@ s32 TickActorCode0F(Scene *scene, Actor *actor) {
             actor->rot[2] = turned;
             break;
         case 2:
-            *(f32 *) (extra + 0x20) = timer / 0.2f;
+            extra->body.fade = timer / 0.2f;
             break;
         }
     }

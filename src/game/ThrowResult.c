@@ -354,7 +354,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
     case 0:
         if (mask & PAD_BUTTON_B) {
             s32 i;
-            u8 *e;
+            ApproachValue *e;
 
             if ((g_levelData->playerStates[g_levelData->activePlayer].field00 != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
                 /* Retail caches each 2+-use constant here into a local
@@ -370,7 +370,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 f32 kDEB4;
                 f32 kDEB8;
 
-                e = sub + 0x558;
+                e = board->slots[0];
                 board->pairs[0][0].target = -250.0f;
                 board->pairs[0][1].target = 106.0f;
                 kDE90 = 0.1f;
@@ -406,12 +406,12 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 kDEB4 = 0.0f;
                 kDEB8 = 9.155553e-06f;
                 for (i = 0; i < 5; i++) {
-                    *(f32 *) (e + 0x14) = kDEB0;
-                    *(f32 *) (e + 0x24) = kDEB4;
-                    *(f32 *) (e + 0x18) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                    *(f32 *) (e + 0x28) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                    *(f32 *) (e + 0x44) = kDEB4;
-                    e += 0x50;
+                    e[1].target = kDEB0;
+                    e[2].target = kDEB4;
+                    e[1].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                    e[2].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                    e[4].target = kDEB4;
+                    e += 5;
                 }
                 /* Retail re-reads these 2 fresh after the loop instead
                  * of reusing the still-live kDEB4/kDE9C values above -
@@ -489,7 +489,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 /* Retail repeats case 0's whole B handler here, inner
                  * re-test and unreachable two-row layout included. */
                 s32 i;
-                u8 *e;
+                ApproachValue *e;
 
                 if ((g_levelData->playerStates[g_levelData->activePlayer].field00 != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
                     /* Retail caches each 2+-use constant here into a local
@@ -505,7 +505,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     f32 kDEB4;
                     f32 kDEB8;
 
-                    e = sub + 0x558;
+                    e = board->slots[0];
                     board->pairs[0][0].target = -250.0f;
                     board->pairs[0][1].target = 106.0f;
                     kDE90 = 0.1f;
@@ -541,12 +541,12 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     kDEB4 = 0.0f;
                     kDEB8 = 9.155553e-06f;
                     for (i = 0; i < 5; i++) {
-                        *(f32 *) (e + 0x14) = kDEB0;
-                        *(f32 *) (e + 0x24) = kDEB4;
-                        *(f32 *) (e + 0x18) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                        *(f32 *) (e + 0x28) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                        *(f32 *) (e + 0x44) = kDEB4;
-                        e += 0x50;
+                        e[1].target = kDEB0;
+                        e[2].target = kDEB4;
+                        e[1].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                        e[2].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                        e[4].target = kDEB4;
+                        e += 5;
                     }
                     /* Retail re-reads these 2 fresh after the loop instead
                      * of reusing the still-live kDEB4/kDE9C values above -
@@ -590,7 +590,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 board->fades[0].rate = 0.4f;
                 PlayUISound(0x188);
             } else {
-                u8 *e = sub + 0x558;
+                ApproachValue *e = board->slots[0];
                 s32 i;
 
                 /* Same constant-caching pattern as the if-branch above,
@@ -640,12 +640,12 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     board->pairs[6][0].rate = kDEAC;
                 }
                 for (i = 0; i < 5; i++) {
-                    *(f32 *) (e + 0x14) = kDEB0;
-                    *(f32 *) (e + 0x24) = kDEB4;
-                    *(f32 *) (e + 0x18) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                    *(f32 *) (e + 0x28) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                    *(f32 *) (e + 0x44) = kDEB4;
-                    e += 0x50;
+                    e[1].target = kDEB0;
+                    e[2].target = kDEB4;
+                    e[1].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                    e[2].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                    e[4].target = kDEB4;
+                    e += 5;
                 }
             }
         } else if (mask & PAD_BUTTON_A) {
@@ -1088,9 +1088,9 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
  * first loop's x/y conversion.
  */
 void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
-    u8 *actor = (u8 *) g_scene->activeView;
-    f32 boardW = (f32) *(u16 *) (actor + 0x158);
-    f32 boardH = (f32) *(u16 *) (actor + 0x15A);
+    SceneView *actor = g_scene->activeView;
+    f32 boardW = (f32) actor->viewportWidth;
+    f32 boardH = (f32) actor->viewportHeight;
     ThrowMarkerEntry *table;
     PlayerState *player;
     TextureCacheEntry *entry;
@@ -1385,12 +1385,12 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
 void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f32 depth) {
     s32 dx, dy;
 
-    dx = (s32) (arg1[0] + *(f32 *) ((u8 *) arg0 + 0x888));
-    dy = (s32) (arg1[4] + *(f32 *) ((u8 *) arg0 + 0x898));
-    if ((s32) (255.0f * *(f32 *) ((u8 *) arg0 + 0x93C)) != 0) {
+    dx = (s32) (arg1[0] + ((ThrowResultScreen *) arg0)->pairs[3][0].current);
+    dy = (s32) (arg1[4] + ((ThrowResultScreen *) arg0)->pairs[3][1].current);
+    if ((s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) != 0) {
         SetTevPresetA(1);
         DrawColoredQuadOffset(&g_offsetQuadRect, 1,
-            (u8) (s32) (255.0f * *(f32 *) ((u8 *) arg0 + 0x93C)) | 0xFFFFFF00,
+            (u8) (s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) | 0xFFFFFF00,
             dx, dy);
     }
 }
@@ -1408,9 +1408,9 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
  * (+0x888/+0x898). One of g_throwMarkerDraws' entries.
  */
 void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    u8 *aB = (u8 *) a;
-    s32 dx = (s32) (b[0] + *(f32 *) (aB + 0x8a8));
-    s32 dy = (s32) (b[4] + *(f32 *) (aB + 0x8b8));
+    ThrowResultScreen *aB = a;
+    s32 dx = (s32) (b[0] + aB->pairs[4][0].current);
+    s32 dy = (s32) (b[4] + aB->pairs[4][1].current);
 
     SetTevPresetB(1);
     DrawQuadOffsetXY(&g_offsetQuadRect, 1, dx, dy);
@@ -1465,9 +1465,9 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
     DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
-    if ((s32) (255.0f * *(f32 *) ((u8 *) window + 0x94C)) != 0) {
+    if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * *(f32 *) ((u8 *) window + 0x94C)) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
 
@@ -1514,9 +1514,9 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
     DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
     DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
-    if ((s32) (255.0f * *(f32 *) ((u8 *) window + 0x94C)) != 0) {
+    if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * *(f32 *) ((u8 *) window + 0x94C)) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
 
@@ -1758,15 +1758,15 @@ void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
     threshold = 0.0f;
     while (acc > threshold) {
         s32 i = 0;
-        u8 *group = base + 0x558;
+        ApproachValue *group = ctx->slots[0];
 
         for (; i < 9; i++) {
-            TickApproachIntegratorWidget((ApproachValue *) (group + 0x00));
-            TickApproachIntegratorWidget((ApproachValue *) (group + 0x10));
-            TickApproachIntegratorWidget((ApproachValue *) (group + 0x20));
-            TickApproachIntegratorWidget((ApproachValue *) (group + 0x30));
-            TickApproachIntegratorWidget((ApproachValue *) (group + 0x40));
-            group += 0x50;
+            TickApproachIntegratorWidget(&group[0]);
+            TickApproachIntegratorWidget(&group[1]);
+            TickApproachIntegratorWidget(&group[2]);
+            TickApproachIntegratorWidget(&group[3]);
+            TickApproachIntegratorWidget(&group[4]);
+            group += 5;
         }
         acc -= step;
     }
@@ -1776,12 +1776,12 @@ void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
     threshold = 0.0f;
     while (acc > threshold) {
         s32 i = 0;
-        u8 *group = base + 0x828;
+        ApproachValue *group = ctx->pairs[0];
 
         for (; i < 8; i++) {
-            TickApproachIntegratorWidget((ApproachValue *) (group + 0x00));
-            TickApproachIntegratorWidget((ApproachValue *) (group + 0x10));
-            group += 0x20;
+            TickApproachIntegratorWidget(&group[0]);
+            TickApproachIntegratorWidget(&group[1]);
+            group += 2;
         }
         acc -= step;
     }
@@ -1792,12 +1792,12 @@ void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
         f32 blockThreshold = 0.0f;
         while (dt > blockThreshold) {
             s32 i = 0;
-            u8 *entry = base + 0x92C;
+            ApproachValue *entry = ctx->fades;
 
             for (; i < 3; i++) {
-                TickApproachIntegratorWidget((ApproachValue *) entry);
-                base[0x928 + i] = (s8) (scale * *(f32 *) entry);
-                entry += 0x10;
+                TickApproachIntegratorWidget(entry);
+                ctx->fadeAlpha[i] = (s8) (scale * entry->current);
+                entry++;
             }
             dt -= blockStep;
         }
@@ -2061,7 +2061,7 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
 void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
     u8 *s = (u8 *) sub;
     s32 pos;
-    u8 *entry;
+    ApproachValue *entry;
     s32 i;
     f32 kBoardEnd;
     f32 kBoardRestY;
@@ -2110,7 +2110,7 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
     sub->pairs[6][1].rate = kJitterAdd;
     sub->pairs[6][0].rate = kJitterAdd;
 
-    entry = s + 0x558;
+    entry = sub->slots[0];
     pos = 0xB4;
     kA10 = 20.0f;
     kA14 = 247.0f;
@@ -2119,16 +2119,16 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
     kA44 = 255.0f;
     for (i = 0; i < 5; i++) {
         f32 posF = (f32) pos;
-        *(f32 *) (entry + 4) = posF;
-        *(f32 *) (entry + 0) = posF;
-        *(f32 *) (entry + 0x10) = kA10;
-        *(f32 *) (entry + 0x14) = kA14;
-        *(f32 *) (entry + 0x24) = kA24;
-        *(f32 *) (entry + 0x18) = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
-        *(f32 *) (entry + 0x28) = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
-        *(f32 *) (entry + 0x44) = kA44;
+        entry[0].target = posF;
+        entry[0].current = posF;
+        entry[1].current = kA10;
+        entry[1].target = kA14;
+        entry[2].target = kA24;
+        entry[1].rate = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
+        entry[2].rate = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
+        entry[4].target = kA44;
         pos += 0x43;
-        entry += 0x50;
+        entry += 5;
     }
 
     sub->slots[8][0].target = 211.0f + (f32) (sub->field00C * 0x43);
@@ -2276,8 +2276,8 @@ void InitThrowResultScreen(ThrowResultScreen *sub) {
         break;
     }
     ResetThrowResultBoardLayout(sub);
-    *(s32 *) (board + 4) = 0;
-    *(s32 *) board = 0;
+    sub->field004 = 0;
+    sub->field000 = 0;
 }
 
 /**
@@ -2301,7 +2301,7 @@ void InitThrowResultScreen(ThrowResultScreen *sub) {
  */
 void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
     u8 *s = (u8 *) sub;
-    u8 *slot;
+    ApproachValue *slot;
     s32 i;
     f32 x;
 
@@ -2403,59 +2403,59 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
     sub->fadeAlpha[2] = 0;
     sub->fades[0].target = 0.5f;
     sub->fades[0].rate = 0.3f;
-    slot = s + 0x558;
-    for (i = 0; i < 5; i++, slot += 0x50) {
+    slot = sub->slots[0];
+    for (i = 0; i < 5; i++, slot += 5) {
         x = (f32) (0x14 + i * 0x96);
-        *(f32 *) (slot + 0x4) = x;
-        *(f32 *) (slot + 0x0) = x;
-        *(f32 *) (slot + 0x14) = 460.0f;
-        *(f32 *) (slot + 0x10) = 460.0f;
-        *(f32 *) (slot + 0x24) = 0.0f;
-        *(f32 *) (slot + 0x20) = 0.0f;
-        *(f32 *) (slot + 0x34) = 0.0f;
-        *(f32 *) (slot + 0x30) = 0.0f;
-        *(f32 *) (slot + 0x38) = 0.0f;
-        *(f32 *) (slot + 0x28) = 0.0f;
-        *(f32 *) (slot + 0x18) = 0.0f;
-        *(f32 *) (slot + 0x8) = 0.0f;
-        *(f32 *) (slot + 0x1C) = 1.0f;
-        *(f32 *) (slot + 0xC) = 1.0f;
-        *(f32 *) (slot + 0x2C) = 0.015625f;
-        *(f32 *) (slot + 0x3C) = 0.001f;
+        slot[0].target = x;
+        slot[0].current = x;
+        slot[1].target = 460.0f;
+        slot[1].current = 460.0f;
+        slot[2].target = 0.0f;
+        slot[2].current = 0.0f;
+        slot[3].target = 0.0f;
+        slot[3].current = 0.0f;
+        slot[3].rate = 0.0f;
+        slot[2].rate = 0.0f;
+        slot[1].rate = 0.0f;
+        slot[0].rate = 0.0f;
+        slot[1].threshold = 1.0f;
+        slot[0].threshold = 1.0f;
+        slot[2].threshold = 0.015625f;
+        slot[3].threshold = 0.001f;
     }
-    for (; i < 8; i++, slot += 0x50) {
+    for (; i < 8; i++, slot += 5) {
         x = (f32) ((i - 5) * 0x118 + 0x28);
-        *(f32 *) (slot + 0x4) = x;
-        *(f32 *) (slot + 0x0) = x;
-        *(f32 *) (slot + 0x14) = 400.0f;
-        *(f32 *) (slot + 0x10) = 400.0f;
-        *(f32 *) (slot + 0x24) = 0.0f;
-        *(f32 *) (slot + 0x20) = 0.0f;
-        *(f32 *) (slot + 0x44) = 0.0f;
-        *(f32 *) (slot + 0x40) = 0.0f;
-        *(f32 *) (slot + 0x38) = 0.0f;
-        *(f32 *) (slot + 0x28) = 0.0f;
-        *(f32 *) (slot + 0x18) = 0.0f;
-        *(f32 *) (slot + 0x8) = 0.0f;
-        *(f32 *) (slot + 0x4C) = 1.0f;
-        *(f32 *) (slot + 0x1C) = 1.0f;
-        *(f32 *) (slot + 0xC) = 1.0f;
-        *(f32 *) (slot + 0x2C) = 0.015625f;
-        *(f32 *) (slot + 0x3C) = 0.001f;
-        *(f32 *) (slot + 0x48) = 0.3f;
+        slot[0].target = x;
+        slot[0].current = x;
+        slot[1].target = 400.0f;
+        slot[1].current = 400.0f;
+        slot[2].target = 0.0f;
+        slot[2].current = 0.0f;
+        slot[4].target = 0.0f;
+        slot[4].current = 0.0f;
+        slot[3].rate = 0.0f;
+        slot[2].rate = 0.0f;
+        slot[1].rate = 0.0f;
+        slot[0].rate = 0.0f;
+        slot[4].threshold = 1.0f;
+        slot[1].threshold = 1.0f;
+        slot[0].threshold = 1.0f;
+        slot[2].threshold = 0.015625f;
+        slot[3].threshold = 0.001f;
+        slot[4].rate = 0.3f;
     }
-    *(f32 *) (slot + 0x44) = 0.0f;
-    *(f32 *) (slot + 0x40) = 0.0f;
-    *(f32 *) (slot + 0x4C) = 1.0f;
-    *(f32 *) (slot + 0x1C) = 1.0f;
-    *(f32 *) (slot + 0xC) = 1.0f;
-    *(f32 *) (slot + 0x2C) = 0.015625f;
-    *(f32 *) (slot + 0x3C) = 0.001f;
-    *(f32 *) (slot + 0x20) = 0.0f;
-    *(f32 *) (slot + 0x24) = 1.0f;
-    *(f32 *) (slot + 0x18) = 0.3f;
-    *(f32 *) (slot + 0x8) = 0.3f;
-    *(f32 *) (slot + 0x38) = 0.0f;
-    *(f32 *) (slot + 0x28) = 0.1f;
-    *(f32 *) (slot + 0x48) = 0.3f;
+    slot[4].target = 0.0f;
+    slot[4].current = 0.0f;
+    slot[4].threshold = 1.0f;
+    slot[1].threshold = 1.0f;
+    slot[0].threshold = 1.0f;
+    slot[2].threshold = 0.015625f;
+    slot[3].threshold = 0.001f;
+    slot[2].current = 0.0f;
+    slot[2].target = 1.0f;
+    slot[1].rate = 0.3f;
+    slot[0].rate = 0.3f;
+    slot[3].rate = 0.0f;
+    slot[2].rate = 0.1f;
+    slot[4].rate = 0.3f;
 }

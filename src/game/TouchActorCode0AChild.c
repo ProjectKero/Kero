@@ -25,22 +25,19 @@
  * it.
  */
 s32 TouchActorCode0AChild(void *target, void *mover, void *moverPos) {
-    u8 *node = *(u8 **) ((u8 *) target + 8);
-
+        Actor *node = ((Actor *) target)->child;
     while (node != NULL) {
-        if (node[0x16] == 0xC) {
+        if (node->treeState == 0xC) {
             break;
         }
-        node = *(u8 **) (node + 4);
+        node = node->next;
     }
-
     if (node == NULL) {
         return 0;
     }
-
-    switch ((s8) node[0x17]) {
+    switch ((s8) node->subtype) {
     case 0xA:
-        return ResetActorCounterByte0x1EToOne_1((Actor *) node);
+        return ResetActorCounterByte0x1EToOne_1(node);
     }
 
     return 0;

@@ -284,14 +284,13 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
  * each at its point, with a random value and four values integrated from
  * the pool's ranges. Then points the pool's callback at SetBurstPoolOwnerExtents, gives it
  * the shape's bounding box, and marks it filled (state 9, flag 0x20). The
- * shape's point count (+0x20) and list (+0x30) are read as raw offsets: a
- * ShapeRecord's union has no such view.
+ * points are the shape's ShapeFaceMesh vertices.
  *
  * NonMatching: scheduling only - retail interleaves the setup of the point
  * and particle cursors with the count load.
  */
 void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
-    BurstPool *pool = ((BurstPool **) ((u8 *) table + 0x68))[index];
+    BurstPool *pool = ((BurstPool **) ((Actor *) table)->particleTasks)[index];
     ShapeRecord *shape = g_scene->shapeTable->entries[actor->param2].shape;
     Vec *point;
     BurstParticle *p;
@@ -302,7 +301,7 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
     if (pool != NULL && (shape->flags & 1)) {
         count = shape->faceMesh.vertexCount;
         p = pool->particles;
-        point = (Vec *) ((u8 *) shape + 0x30);
+        point = shape->faceMesh.vertices;
         if (count > pool->count) {
             count = pool->count;
         }

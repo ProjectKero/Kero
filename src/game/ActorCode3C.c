@@ -186,17 +186,16 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
  * own +0x0/+0x8 fields into `out`'s own +0x0/+0x8 fields: `out->0 +=
  * b->8 - a->0x40`, `out->8 -= b->0 - a->0x38`. Was previously
  * unclaimed; 4 real call sites confirmed (0x800885f0 and 3 siblings),
- * all themselves still fully unclaimed. Real struct/field names
- * unconfirmed - kept as raw offsets.
+ * all themselves still fully unclaimed.
  */
 void AddPerpendicularXZ3C(void *a, void *b, void *out) {
-    u8 *aB = (u8 *) a;
-    u8 *bB = (u8 *) b;
-    u8 *outB = (u8 *) out;
-    f32 dz = *(f32 *) (bB + 0) - *(f32 *) (aB + 0x38);
+    Actor *aB = a;
+    Vec *bB = b;
+    Vec *outB = out;
+    f32 dz = bB->x - aB->pos.x;
 
-    *(f32 *) (outB + 0) += *(f32 *) (bB + 8) - *(f32 *) (aB + 0x40);
-    *(f32 *) (outB + 8) -= dz;
+    outB->x += bB->z - aB->pos.z;
+    outB->z -= dz;
 }
 
 /**
@@ -212,20 +211,19 @@ void AddPerpendicularXZ3C(void *a, void *b, void *out) {
  * unclaimed, address-contiguous right after this file's own
  * AddPerpendicularXZ3C; 4 real call sites confirmed (0x80088600 and 3 siblings,
  * each immediately following one of AddPerpendicularXZ3C's own 4 call sites),
- * all themselves still fully unclaimed. Real struct/field names
- * unconfirmed - kept as raw offsets.
+ * all themselves still fully unclaimed.
  */
 void SetActorCode3CParticleFade(void *owner, void *dst, f32 scale) {
-    u8 *aB = (u8 *) dst;
+    TaskParticle *aB = dst;
 
-    *(f32 *) (aB + 0x40) = 0.61f;
-    *(f32 *) (aB + 0x50) = 0.0f;
-    *(f32 *) (aB + 0x44) = 0.32f;
-    *(f32 *) (aB + 0x54) = 0.0f;
-    *(f32 *) (aB + 0x48) = 0.11f;
-    *(f32 *) (aB + 0x58) = 0.0f;
-    *(f32 *) (aB + 0x4c) = 1.0f;
-    *(f32 *) (aB + 0x5c) = 0.0f;
+    aB->color[0] = 0.61f;
+    aB->colorStep[0] = 0.0f;
+    aB->color[1] = 0.32f;
+    aB->colorStep[1] = 0.0f;
+    aB->color[2] = 0.11f;
+    aB->colorStep[2] = 0.0f;
+    aB->color[3] = 1.0f;
+    aB->colorStep[3] = 0.0f;
 }
 
 /**

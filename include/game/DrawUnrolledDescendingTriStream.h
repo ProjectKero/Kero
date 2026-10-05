@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *DrawUnrolledDescendingTriStream(GXVtxFmt, s32, u8 *);
+void *DrawUnrolledDescendingTriStream(GXVtxFmt, s32, u16 *);
 
 #endif

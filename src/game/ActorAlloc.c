@@ -267,8 +267,8 @@ Actor *AllocActorType8Kind12(s32 initData) {
  * which forwards 2 raw argSlots values as (actor, value).
  */
 void *SetActorExtraDataShortField0x28(Actor *actor, s32 value) {
-    void *extraData = actor->extraData;
-    *(s16 *) ((u8 *) extraData + 0x28) = value;
+    MotionNodeState *extraData = actor->extraData;
+    extraData->u.frames.repeatsLeft = value;
     return extraData;
 }
 
@@ -306,18 +306,18 @@ void AppendMotionFrame(void *actor, u16 frame, f32 duration, s32 mode) {
  */
 void ResetMotionPlayback(void *arg0) {
     f32 value2;
-    void *record = ((Actor *) arg0)->extraData;
+    MotionNodeState *record = ((Actor *) arg0)->extraData;
     f32 value = 0.0f;
 
-    *((s8 *)record + 5) = 0;
+    record->easing = 0;
     value2 = 1.0f;
-    *(f32 *)((u8 *)record + 8) = value;
-    *(f32 *)((u8 *)record + 0xC) = value2;
-    *(s16 *)((u8 *)record + 6) = 0x2000;
-    *(s16 *)((u8 *)record + 0x28) = 0;
-    *((s8 *)record + 0x25) = 0;
-    *((s8 *)record + 0x24) = 0;
-    *(f32 *)((u8 *)record + 0x14) = value;
+    record->time = value;
+    record->duration = value2;
+    record->flags = MOTION_FLAG_DONE;
+    record->u.frames.repeatsLeft = 0;
+    record->u.frames.count = 0;
+    record->u.frames.index = 0;
+    record->u.frames.blend = value;
 }
 
 /**
@@ -387,11 +387,10 @@ void ReleaseActorPoolNode(void **nodeRef) {
  *
  * The new actor's own kind-0x12 extra-data sub-struct is now real
  * `ActorType8Kind12Data` field access (`include/game/ActorType8ExtraData.h`,
- * cross-referenced against sibling consumer game/AllocActorType8Kind12.c). `ctx`'s
- * own extra-data (`ctxExtra`/`dstExtra` in the body below) and the
- * meaning of ctx's own "type 0xC" byte remain unconfirmed - ctx's actual
- * actor type isn't known here, so its own extra-data struct can't be
- * named yet; kept as raw offset casts.
+ * cross-referenced against sibling consumer game/AllocActorType8Kind12.c). A
+ * coded actor's (treeState 0xC) extra data and the kind-0x12 block at +0x10
+ * share a MotionFrames-shaped head (frame/nextFrame/blend/vertexBuffer/
+ * vertexStride); the coded actor keeps its shape child at +0x18.
  *
  * Confirmed real single-argument signature via ground-truth disasm of
  * the function's own body: the incoming r4 (a second argument some
@@ -422,13 +421,15 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
 
     if (kind == 0xC) {
         u16 idx = arg->shapeIndex;
-        u8 *ctxExtra = arg->extraData;
-        *(void **) (ctxExtra + 0x18) = actor;
-        *(u16 *) (ctxExtra + 2) = idx;
-        *(u16 *) (ctxExtra + 0) = idx;
-        *(f32 *) (ctxExtra + 4) = 0.0f;
-        *(s32 *) (ctxExtra + 0xc) = 0;
-        *(s32 *) (ctxExtra + 0x10) = 0;
+        /* A coded actor's extra data starts with the frame-sequence fields
+         * of a MotionFrames, and keeps its shape child at +0x18. */
+        MotionFrames *ctxExtra = arg->extraData;
+        *(Actor **) ((u8 *) ctxExtra + 0x18) = actor;
+        ctxExtra->nextFrame = idx;
+        ctxExtra->frame = idx;
+        ctxExtra->blend = 0.0f;
+        ctxExtra->vertexBuffer = NULL;
+        ctxExtra->vertexStride = 0;
         arg->flags |= ACTOR_FLAG_MORPH;
     } else {
         arg->extraData = (u8 *) newExtra + 0x10;
@@ -484,10 +485,10 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     if (sum > 0) {
         s32 elemSize = (orMask & 2) ? 0x18 : 0x14;
         void *buf = Z_Malloc(sum * elemSize);
-        u8 *dstExtra = arg->extraData;
-        *(void **) (dstExtra + 0xc) = buf;
+        MotionFrames *dstExtra = arg->extraData;
+        dstExtra->vertexBuffer = buf;
         if (buf != NULL) {
-            *(s32 *) (dstExtra + 0x10) = elemSize;
+            dstExtra->vertexStride = elemSize;
         }
     }
 

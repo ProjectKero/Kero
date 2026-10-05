@@ -184,7 +184,7 @@ void UpdateFadeState(FadeState *fadeState, f32 dt) {
  */
 void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *entry) {
     RenderState *rs;
-    void *slot;
+    DrawItemList *slot;
 
     fadeState->texEntry = entry;
     if (entry != NULL) {
@@ -193,11 +193,11 @@ void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *ent
         }
         rs = &g_renderState;
         slot = GetTextureCacheSlot(rs->texBindingCache, entry->boundIndex);
-        (*(u8 **) ((u8 *) slot + 0x20))[4] = 2;
-        (*(u8 **) ((u8 *) slot + 0x20))[0] = 2;
-        (*(u8 **) ((u8 *) slot + 0x20))[5] = 2;
-        (*(u8 **) ((u8 *) slot + 0x20))[1] = 2;
-        *(u8 *) ((u8 *) slot + 0x1F) = 0x84;
+        slot->items->unk4 = 2;
+        slot->items->type = 2;
+        slot->items->unk5 = 2;
+        slot->items->unk1 = 2;
+        slot->blendFactors = 0x84;
     }
 }
 

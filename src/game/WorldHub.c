@@ -1109,8 +1109,8 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
             s32 tex = GetNodePrimitiveTextureId(g_actorTable[0x4C], id - 0x1A);
 
             if (tex >= 0 && state->msgTexCacheSlot != NULL) {
-                *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
-                    *(s16 *) (*(u8 **) ((u8 *) GetTextureCacheSlot(g_renderState.texBindingCache, tex) + 0x20) + 8);
+                state->msgTexCacheSlot->items->unk8 =
+                    GetTextureCacheSlot(g_renderState.texBindingCache, tex)->items->unk8;
             }
         } else if (obj != NULL) {
             obj->flags &= ~FUV_OBJECT_HIDDEN;
@@ -1132,7 +1132,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
         }
     } else if (id >= 0x1A && id < 0x1D) {
         if (state->msgTexCacheSlot != NULL) {
-            *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) = state->field0x1BC;
+            state->msgTexCacheSlot->items->unk8 = state->field0x1BC;
         }
     } else if (obj != NULL) {
         obj->flags |= FUV_OBJECT_HIDDEN;

@@ -3,6 +3,7 @@
 #include "game/Actor.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/DepthSortedDrawList.h"
+#include "game/RenderSlotExtraData.h"
 #include "game/DrawDepthSortedDraws.h"
 #include "game/DrawShapePrimitiveFlagged.h"
 #include "game/RenderPipelineState.h"
@@ -43,11 +44,11 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         }
         break;
     case 4: {
-        u8 *extra = ((Actor *) node)->extraData;
+        RenderSlotExtraData *extra = ((Actor *) node)->extraData;
 
         if (view->lastDrawnNode != node) {
             view->lastDrawnNode = node;
-            if (*(u32 *) extra & 0x01000000) {
+            if (extra->flags & 0x01000000) {
                 BuildNodeMirroredLocalToWorldMtx(view->modelMtx.m, draw->owner);
                 SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
             } else {
@@ -57,7 +58,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         }
         if (draw->vertices != NULL) {
             g_extraDrawFns[draw->owner->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](
-                *(void **) (extra + 0xD0), draw->item, draw->vertices);
+                extra->link, draw->item, draw->vertices);
         } else if (!(((DrawItemHeader *) draw->item)->kind & 8)) {
             DrawShapePrimitive(draw->owner, draw->item);
         } else {

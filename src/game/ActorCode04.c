@@ -13,6 +13,8 @@
 #include "game/MathConstants.h"
 #include "game/PsVec.h"
 #include "game/ActorType4ExtraData.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/MotionSweep.h"
 #include <dolphin/mtx.h>
 #include "game/BuildRotationMatrices.h"
 #include "game/EvaluateEasingCurve.h"
@@ -72,20 +74,20 @@
  * dot-product compare schedule differ.
  */
 s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *moverExtra = (u8 *) mover->extraData;
-    u8 *targetExtra;
+    RenderSlotExtraData *moverExtra = mover->extraData;
+    ActorType4ExtraData *targetExtra;
 
-    if (*(u32 *) moverExtra & 0x80) {
+    if (moverExtra->flags & 0x80) {
         return 0;
     }
-    targetExtra = (u8 *) target->extraData;
+    targetExtra = target->extraData;
     if (g_levelData->flags & 0x820) {
         return 0;
     }
-    if (*(u16 *) (targetExtra + 0x34) != 0) {
+    if (targetExtra->state != 0) {
         return 0;
     }
-    if (moverExtra[0x7a] != 6 && moverExtra[0x7a] != 14 && moverExtra[0x7a] != 15) {
+    if (moverExtra->pose != 6 && moverExtra->pose != 14 && moverExtra->pose != 15) {
         return 0;
     }
 
@@ -103,9 +105,9 @@ s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
         SubVec(&diff, &mover->pos, &target->pos);
         CrossVec(&g_unitAxes[1], &diff, &axis);
         NormalizeVec3(&axis);
-        *(f32 *) (targetExtra + 0x28) = axis.x;
-        *(f32 *) (targetExtra + 0x2c) = axis.y;
-        *(f32 *) (targetExtra + 0x30) = axis.z;
+        targetExtra->axis.x = axis.x;
+        targetExtra->axis.y = axis.y;
+        targetExtra->axis.z = axis.z;
 
         heading.x = target->rot[0].x;
         heading.y = target->rot[0].y;
@@ -119,25 +121,25 @@ s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
         speed = RandomSign();
         mod5 = MTRandomSmall() % 5;
         jitterDeg = (f32) (mod5 * speed);
-        *(f32 *) (targetExtra + 0x24) = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
+        targetExtra->turn = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
     }
 
     if (target->flags & ACTOR_FLAG_HAS_EVENT) {
         StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
     }
 
-    *(Vec *) (targetExtra + 0x6c) = *(Vec *) (targetExtra + 0x48);
-    *(Vec *) (targetExtra + 0x78) = *(Vec *) (targetExtra + 0x54);
-    *(Vec *) (targetExtra + 0x84) = *(Vec *) (targetExtra + 0x60);
-    *(Vec *) (targetExtra + 0xb4) = mover->pos;
-    *(Vec *) (targetExtra + 0x90) = mover->rot[0];
-    *(Vec *) (targetExtra + 0x9c) = mover->rot[1];
-    *(Vec *) (targetExtra + 0xa8) = mover->rot[2];
+    targetExtra->riderStartRot[0] = targetExtra->baseRot[0];
+    targetExtra->riderStartRot[1] = targetExtra->baseRot[1];
+    targetExtra->riderStartRot[2] = targetExtra->baseRot[2];
+    targetExtra->riderOffset = mover->pos;
+    targetExtra->riderRot[0] = mover->rot[0];
+    targetExtra->riderRot[1] = mover->rot[1];
+    targetExtra->riderRot[2] = mover->rot[2];
 
-    *(f32 *) (targetExtra + 0x20) = 0.0f;
-    *(u16 *) (targetExtra + 0x36) |= 1;
-    *(Actor **) (targetExtra + 0x1c) = mover;
-    *(u16 *) (targetExtra + 0x34) = 1;
+    targetExtra->timer = 0.0f;
+    targetExtra->flags |= 1;
+    targetExtra->rider = mover;
+    targetExtra->state = 1;
     PlaySfxAtPositionB(0x11c, &target->pos, 20.0f);
     return 1;
 }
@@ -220,15 +222,15 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
 
         rider = extra->rider;
         if (extra->flags & 1) {
-            u8 *riderRecord;
+            MotionSweep *riderRecord;
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
             }
-            riderRecord = *(u8 **) ((u8 *) extra->rider->extraData + 0x110);
-            *(f32 *) (riderRecord + 0x24) = rider->rot[2].x;
-            *(f32 *) (riderRecord + 0x28) = 0.0f;
-            *(f32 *) (riderRecord + 0x2C) = rider->rot[2].z;
+            riderRecord = ((RenderSlotExtraData *) extra->rider->extraData)->sweep;
+            riderRecord->anchor.x = rider->rot[2].x;
+            riderRecord->anchor.y = 0.0f;
+            riderRecord->anchor.z = rider->rot[2].z;
             ResetWalkerForLaunch(rider, 0, extra->unk38, -0.7853982f);
             extra->flags &= 0xFFFE;
             extra->rider = NULL;
@@ -318,64 +320,61 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_80053970_text.s). Written as plain scalar C
  * (retail's own real body here is ordinary scalar float math, no
- * paired-single SIMD, confirmed via disasm). Real struct/field names
- * beyond the confirmed `Actor.extraData`/`Actor.flags` fields are
- * unconfirmed - kept as raw offsets, same bar as this project's other
- * sibling clusters (game/HitActorCode13.c).
+ * paired-single SIMD, confirmed via disasm).
  */
 s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
-    u8 *rec = (u8 *) extra;
-    f32 threshold = 7.0f * *(f32 *) (rec + 0x40);
+    ActorType4ExtraData *rec = extra;
+    f32 threshold = 7.0f * rec->settleDuration;
 
-    if (*(f32 *) (rec + 0x20) > threshold) {
-        *(f32 *) (rec + 0x20) = 0.0f;
-        *(u16 *) (rec + 0x34) = 5;
+    if (rec->timer > threshold) {
+        rec->timer = 0.0f;
+        rec->state = 5;
         return 1;
     }
 
     {
-        f32 t = *(f32 *) (rec + 0x20) / *(f32 *) (rec + 0x40);
+        f32 t = rec->timer / rec->settleDuration;
         f32 angle = 3.1415927f * t * 0.5f + 1.5707964f;
 
-        if (angle > 3.1415927f && (*(u16 *) (rec + 0x36) & 1) != 0) {
-            Actor *linked = *(Actor **) (rec + 0x1c);
-            u8 *linkedExtra;
-            u8 *sub;
+        if (angle > 3.1415927f && (rec->flags & 1) != 0) {
+            Actor *linked = rec->rider;
+            RenderSlotExtraData *linkedExtra;
+            MotionSweep *sub;
 
             if (self->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, self->unk18, self, 3);
             }
 
-            linkedExtra = (u8 *) linked->extraData;
-            sub = *(u8 **) (linkedExtra + 0x110);
-            *(f32 *) (sub + 0x24) = *(f32 *) ((u8 *) linked + 0x5c);
-            *(f32 *) (sub + 0x28) = 0.0f;
-            *(f32 *) (sub + 0x2c) = *(f32 *) ((u8 *) linked + 0x64);
-            ResetWalkerForLaunch((Actor *) linked, 0, *(f32 *) (rec + 0x38), -0.7853982f);
-            *(u16 *) (rec + 0x36) &= ~1;
-            *(s32 *) (rec + 0x1c) = 0;
+            linkedExtra = linked->extraData;
+            sub = linkedExtra->sweep;
+            sub->anchor.x = linked->rot[2].x;
+            sub->anchor.y = 0.0f;
+            sub->anchor.z = linked->rot[2].z;
+            ResetWalkerForLaunch(linked, 0, rec->unk38, -0.7853982f);
+            rec->flags &= ~1;
+            rec->rider = NULL;
         }
     }
 
     {
         AlignedMtx44 axisMtx;
-        f32 t2 = *(f32 *) (rec + 0x20) / *(f32 *) (rec + 0x40);
+        f32 t2 = rec->timer / rec->settleDuration;
         f32 s1 = SinPoly(t2);
         f32 s2 = SinPoly(3.1415927f * s1 * 0.5f + 1.5707964f);
-        f32 progress = *(f32 *) (rec + 0x20) / threshold;
-        f32 rotAngle = *(f32 *) (rec + 0x44)
+        f32 progress = rec->timer / threshold;
+        f32 rotAngle = rec->swingAngle
                        * (2.0f * (s2 - 2.0f))
                        * (1.0f - progress);
 
-        AxisAngleToMtx44(axisMtx.m, (Vec *) (rec + 0x28), rotAngle);
-        RotateVectors(axisMtx.m, (u8 *) self + 0x44, rec + 0x6c, 3);
+        AxisAngleToMtx44(axisMtx.m, &rec->axis, rotAngle);
+        RotateVectors(axisMtx.m, self->rot, rec->riderStartRot, 3);
         self->flags |= ACTOR_FLAG_ROTATED;
 
-        if (*(u16 *) (rec + 0x36) & 1) {
+        if (rec->flags & 1) {
             AlignedMtx44 negTranslate;
             AlignedMtx44 posTranslate;
             AlignedMtx44 combined;
-            Actor *linked = *(Actor **) (rec + 0x1c);
+            Actor *linked = rec->rider;
 
             Mtx44Identity(negTranslate.m);
             Mtx44Identity(posTranslate.m);
@@ -389,13 +388,13 @@ s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
             ConcatMtx44(combined.m, negTranslate.m, axisMtx.m);
             ConcatMtx44(negTranslate.m, combined.m, posTranslate.m);
 
-            TransformPoint(&linked->pos.x, rec + 0xb4, negTranslate.m);
-            RotateVectors(negTranslate.m, (u8 *) linked + 0x44, rec + 0x90, 3);
+            TransformPoint(&linked->pos.x, &rec->riderOffset, negTranslate.m);
+            RotateVectors(negTranslate.m, linked->rot, rec->riderRot, 3);
             linked->flags |= ACTOR_FLAG_ROTATED;
         }
     }
 
-    *(f32 *) (rec + 0x20) += *(f32 *) ((u8 *) a + 0x4);
+    rec->timer += ((Scene *) a)->frameDt;
     return 0;
 }
 
