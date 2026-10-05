@@ -83,9 +83,9 @@
  * @note Match: 100% (fuzzy)
  *
  * Writes 4 s16 values into a stride-8 record at `base + index*8 + 0x4EC`.
- * `unused7` is confirmed dead (never read - the real 7th argument this
- * project's sole real call site, game/LevelStateStrokePlay.c, was previously
- * found missing before being added back for signature completeness).
+ * `unused7` is never read, but it is a real parameter: retail's only
+ * caller (InitLevelStateStrokePlay) loads it explicitly (`li r9, 0`), and
+ * dropping it changes that caller's code.
  */
 void WriteS16RecordFields(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32 unused7) {
     EventWidgetRect *record = &((ActorEventRecordManager *) base)->widgetRects[index];

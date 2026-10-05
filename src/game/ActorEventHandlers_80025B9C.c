@@ -3114,7 +3114,7 @@ void OpSetGameContextByte0x2F0(ActorEventRecord *unused, void *endRaw) {
 void OpGetSceneLight(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = (s32) GetSceneLight(g_scene->lights, stack[-1], g_scene);
+    dest->result = (s32) GetSceneLight(g_scene->lights, stack[-1]);
 }
 
 /**
@@ -3821,7 +3821,7 @@ void OpSetNodeSceneLight(ActorEventRecord *dest, void *stackRaw) {
     Actor *node = (Actor *) stack[-2];
     MotionNodeState *slot = node->extraData;
 
-    slot->target = GetSceneLight(g_scene->lights, stack[-1], node);
+    slot->target = GetSceneLight(g_scene->lights, stack[-1]);
     slot->flags = (slot->flags & ~0x0200) | MOTION_FLAG_LOCAL;
 }
 

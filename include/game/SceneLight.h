@@ -38,7 +38,7 @@ void StartSceneLightFade(SceneLightTable *table, s32 index, f32 from, f32 to, f3
 void UpdateSceneLightFades(SceneLightTable *table, f32 dt);
 void SubmitSceneLights(SceneLightTable *table, struct SceneView *view);
 void SetSceneLightEnabled(SceneLightTable *table, s32 index, BOOL enabled);
-SceneLight *GetSceneLight(SceneLightTable *table, s32 index, void *unused);
+SceneLight *GetSceneLight(SceneLightTable *table, s32 index);
 SceneLight *AddSceneLight(SceneLightTable *table);
 void RemoveAllSceneLights(SceneLightTable *table);
 SceneLightTable *AllocSceneLightTable(s32 capacity);

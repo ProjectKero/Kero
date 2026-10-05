@@ -134,10 +134,11 @@ void SetSceneLightEnabled(SceneLightTable *table, s32 index, BOOL enabled) {
  * @note Address: 0x800A62EC
  * @note Size: 0x30
  *
- * Light `index`, or NULL if there's no such light. Both callers pass a
- * third argument that isn't read.
+ * Light `index`, or NULL if there's no such light. (A third argument the
+ * decompilation passed was a leftover register: without it both callers
+ * compile identically.)
  */
-SceneLight *GetSceneLight(SceneLightTable *table, s32 index, void *unused) {
+SceneLight *GetSceneLight(SceneLightTable *table, s32 index) {
     if (index < 0 || index >= table->count) {
         return NULL;
     }
