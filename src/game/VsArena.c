@@ -1578,7 +1578,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3668
  * @note Size: 0x3A0
- * @note Match: 87.60% (fuzzy)
+ * @note Match: 89.59% (fuzzy)
  *
  * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
  * glow. The x of each slot comes from g_vsJoinSlotX's row for
@@ -1600,10 +1600,11 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     s32 color = (u8) (s32) (255.0f * state->tabGlow[2].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 i;
-    s32 cursor;
+    u8 cursor;
     s32 right;
     s32 left;
     f32 grow;
+    s32 w;
 
     icon = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
@@ -1615,11 +1616,12 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     }
 
     cursor = state->activePlayerCursor;
-    grow = state->widgets[cursor + 8].current;
+    w = cursor + 8;
+    grow = state->widgets[w].current;
     left = slotX[cursor] - (s32) (10.0f * grow);
     right = slotX[cursor] + (s32) (10.0f * grow);
     DrawColoredQuadAtCorners(&g_vsEntryRects[0x21], 1, color, left, (s32) (-52.0f * grow) + 0x106, right, (s32) (-28.0f * grow) + 0x106);
-    grow = state->widgets[cursor + 8].current;
+    grow = state->widgets[w].current;
     DrawColoredQuadAtCorners(&g_vsEntryRects[0x22], 1, color, left, (s32) (28.0f * grow) + 0x106, right, (s32) (52.0f * grow) + 0x106);
 
     for (i = 0; i < count; i++) {
@@ -2163,7 +2165,7 @@ void ExitVsArenaState(void) {
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 81.94% (fuzzy)
+ * @note Match: 82.93% (fuzzy)
  *
  * Real init for GAME_STATE_VS_ARENA (state 20) - allocates the
  * 0xD6C-byte VsArenaSetupState record (Z_Malloc(0xD6C), matching
@@ -2399,12 +2401,11 @@ void InitVsArenaState(void) {
     }
 
     for (player = 0; player < 4; player++) {
-        s32 stockedBase = player * 0x11;
         s32 pickedBase = player * 5;
 
         for (item = 0; item < 0x11; item++) {
-            state->widgets[stockedBase + item + 0x15].current = state->widgets[stockedBase + item + 0x15].target = (f32) g_vsSlotPos[item].x;
-            state->widgets[stockedBase + item + 0x6D].current = state->widgets[stockedBase + item + 0x6D].target = (f32) g_vsSlotPos[item].y;
+            state->widgets[(player * 0x11) + item + 0x15].current = state->widgets[(player * 0x11) + item + 0x15].target = (f32) g_vsSlotPos[item].x;
+            state->widgets[(player * 0x11) + item + 0x6D].current = state->widgets[(player * 0x11) + item + 0x6D].target = (f32) g_vsSlotPos[item].y;
         }
         for (item = 0; item < 5; item++) {
             state->widgets[pickedBase + item + 0x59].current = state->widgets[pickedBase + item + 0x59].target = (f32) g_vsSlotPos[0x11 + item].x;
