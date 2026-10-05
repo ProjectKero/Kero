@@ -6221,9 +6221,11 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                         AddVec(&probePoint, &arg1->probeOffset, (Vec *) candidate);
 
                         {
-                            void *n = *(void **) ((u8 *) candidate + 0x90);
-                            for (; n != NULL; n = *(void **) ((u8 *) n + 0x1C)) {
-                                if ((*(s32 *) ((u8 *) n + 0x10) & 4) &&
+                            /* The sweep's touched nodes (retail reads them off the
+                             * sweep, not the path point). */
+                            Actor *n = track->touchedNodes;
+                            for (; n != NULL; n = n->resultNext) {
+                                if ((n->flags & ACTOR_FLAG_SOLID) &&
                                     TestPointVsActor(arg0, n, &probePoint, arg1->modelScale) != 0) {
                                     matched = n;
                                     goto found_match;
@@ -6538,9 +6540,11 @@ finish_hit_reaction:
                         Vec probePoint;
                         AddVec(&probePoint, &arg1->probeOffset, (Vec *) candidate);
                         {
-                            void *n = *(void **) ((u8 *) candidate + 0x90);
-                            for (; n != NULL; n = *(void **) ((u8 *) n + 0x1C)) {
-                                if ((*(s32 *) ((u8 *) n + 0x10) & 4) &&
+                            /* The sweep's touched nodes (retail reads them off the
+                             * sweep, not the path point). */
+                            Actor *n = track2->touchedNodes;
+                            for (; n != NULL; n = n->resultNext) {
+                                if ((n->flags & ACTOR_FLAG_SOLID) &&
                                     TestPointVsActor(arg0, n, &probePoint, arg1->modelScale) != 0) {
                                     matched = n;
                                     goto found_partner;

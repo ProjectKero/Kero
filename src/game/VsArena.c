@@ -1913,12 +1913,17 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         BindTextTexture(icon->firstPrimitive.textureId);
         SetTevPresetA(1);
 
-        for (i = 0; i < 0x11; i++) {
-            if (state->stockedItemCounts[i] != 0) {
-                s32 idx = i + playerIndex * 0x11;
+        {
+            /* Stocked item i's icon is g_vsShopRects[0x26 + i]. */
+            TexturedRect *rect = &g_vsShopRects[0x26];
 
-                DrawColoredQuadOffset(&g_vsShopRects[0x26], 1, leftColor,
-                                      (s32) state->widgets[idx + 0x15].current, (s32) state->widgets[idx + 0x6D].current);
+            for (i = 0; i < 0x11; i++, rect++) {
+                if (state->stockedItemCounts[i] != 0) {
+                    s32 idx = i + playerIndex * 0x11;
+
+                    DrawColoredQuadOffset(rect, 1, leftColor,
+                                          (s32) state->widgets[idx + 0x15].current, (s32) state->widgets[idx + 0x6D].current);
+                }
             }
         }
 
