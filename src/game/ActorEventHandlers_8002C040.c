@@ -123,8 +123,8 @@ typedef struct {
 #include "game/SetActorExtraDataByteField0x23AndSubState.h"
 #include "game/LookupAndStoreFieldPair.h"
 #include "game/SpawnGimmickModels.h"
-#include "game/InitGimmickModel.h"
-#include "game/InitGimmickModelNoDecal.h"
+#include "game/InitMysterySpace.h"
+#include "game/InitMysterySpaceNoDecal.h"
 #include "game/WeightedRollTable.h"
 #include "game/StartSceneViewShake.h"
 #include "game/OpStartTurningActor.h"
@@ -133,7 +133,7 @@ typedef struct {
 #include "game/OpGetActorExtraDataFloatField0x2C.h"
 #include "game/OpForwardParams3_4.h"
 #include "game/OpForwardParams3_5.h"
-#include "game/OpForwardTableLookupByCode.h"
+#include "game/OpInitMysterySpace.h"
 #include "game/OpAddWeightedRollOutcome.h"
 #include "game/OpLinkAlphaFollower.h"
 #include "game/OpLookupAndStoreFieldPair.h"
@@ -1931,9 +1931,9 @@ void OpLookupAndStoreFieldPair(ActorEventRecord *dest, void *stackRaw) {
  * `dest` unused. Looks up g_actorTable[stack[-2]-1] (a 1-indexed
  * lookup table). If list[0] (not a negative ARG offset - a positive read at
  * the call's own base slot) equals 2, forwards the looked-up value to
- * InitGimmickModelNoDecal. Else if list[0] equals 3, looks up a second table entry at
+ * InitMysterySpaceNoDecal. Else if list[0] equals 3, looks up a second table entry at
  * g_actorTable[stack[-3]-1] and forwards both values (second,
- * first) to InitGimmickModel. Either target not independently landed - signatures
+ * first) to InitMysterySpace. Either target not independently landed - signatures
  * are working guesses from this call site (the trailing float param on both
  * is a genuinely-dead extra argument - retail loads *(f32 *) &stack[-1]
  * unconditionally but its value is never otherwise used).
@@ -1943,7 +1943,7 @@ void OpLookupAndStoreFieldPair(ActorEventRecord *dest, void *stackRaw) {
  * (retail keeps the table-minus-4 base pointer in r6 and `code` in r5;
  * caching it here picks the opposite).
  */
-void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
+void OpInitMysterySpace(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 idx1 = stack[-2];
@@ -1951,11 +1951,11 @@ void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
     Actor *v1 = g_actorTable[idx1 - 1];
 
     if (stack[0] == 2) {
-        InitGimmickModelNoDecal(v1, dead);
+        InitMysterySpaceNoDecal(v1, dead);
     } else if (stack[0] == 3) {
         Actor *v2 = g_actorTable[stack[-3] - 1];
 
-        InitGimmickModel(v2, v1, dead);
+        InitMysterySpace(v2, v1, dead);
     }
 }
 

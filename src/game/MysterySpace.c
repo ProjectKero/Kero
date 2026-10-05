@@ -8,7 +8,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/DrawItemListSetup.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/GimmickModelExtraData.h"
+#include "game/MysterySpaceExtraData.h"
 #include "game/Mtx44Identity.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
@@ -33,7 +33,7 @@
 #include "game/Scene.h"
 #include "game/GrabFrog.h"
 #include "game/StartActorEvent.h"
-#include "game/TickLandingBonusBalloon.h"
+#include "game/TickMysterySpace.h"
 #include "game/AbandonGroundMovement.h"
 #include "game/LevelEffectActors.h"
 #include "perlin/noise.h"
@@ -68,7 +68,7 @@ typedef struct BalloonStringVertex {
 
 
 
-/* The texture coordinates of the corners of a landing bonus balloon's string
+/* The texture coordinates of the corners of a Mystery Space's balloon string
  * (DrawBalloonString); the fourth corner reads the entry of the third twice. */
 s16 kBalloonStringUv[8] = {
     0x300, 0x000, 0x400, 0x000, 0x400, 0x400, 0x300, 0x400,
@@ -139,7 +139,7 @@ Vec kGimmickModelOffsets[18] = {
  * @note Size: 0x4F4
  * @note Match: 99.92% (fuzzy)
  *
- * Draws a landing bonus balloon node (kind 11 of the node-item draw table): the
+ * Draws a Mystery Space node (the red ? balloon) (kind 11 of the node-item draw table): the
  * balloon's own primitive, then its string, a ribbon turned to face the camera
  * that runs from the balloon down to the ground below its home. The camera's
  * position is the channel 1 matrix's translation taken back through its
@@ -160,7 +160,7 @@ void DrawBalloonString(Actor *node, void *item) {
     Vec away;
     Vec side;
     Vec normal;
-    GimmickModelExtraData *extra;
+    MysterySpaceExtraData *extra;
     f32 alpha;
     f32 distSq;
 
@@ -356,7 +356,7 @@ void InitTurningActor(Actor *node) {
  * @note Size: 0x5A0
  * @note Match: 98.97% (fuzzy)
  *
- * Tick of a code 0x31 actor, the landing bonus balloon (InitGimmickModel).
+ * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
  * 0: armed and the level's player (a kind-6 carriable the level lets act)
  * lands inside its radius: runs event 0 with a sound, takes hold of the
  * player and goes to 1. 1: waits for that event, runs event 1 and goes to 2.
@@ -374,8 +374,8 @@ void InitTurningActor(Actor *node) {
  * NonMatching: the same instructions as retail; the float registers of the
  * landing test and the jump table (this compile's own copy) differ.
  */
-void TickLandingBonusBalloon(Scene *scene, Actor *actor) {
-    GimmickModelExtraData *extra = actor->extraData;
+void TickMysterySpace(Scene *scene, Actor *actor) {
+    MysterySpaceExtraData *extra = actor->extraData;
     Actor *player;
     Actor *burst;
     Actor *model;

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/Actor.h"
-#include "game/GimmickModelExtraData.h"
+#include "game/MysterySpaceExtraData.h"
 #include "game/AllocActor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/OctreeCollision.h"
@@ -9,8 +9,8 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Scene.h"
 #include "game/SpawnGimmickModels.h"
-#include "game/InitGimmickModel.h"
-#include "game/InitGimmickModelNoDecal.h"
+#include "game/InitMysterySpace.h"
+#include "game/InitMysterySpaceNoDecal.h"
 
 /* Scale applied to every gimmick-model actor spawned by SpawnGimmickModels below. */
 
@@ -56,11 +56,11 @@ void SpawnGimmickModels(void) {
  *
  * @note Match: 100% (fuzzy)
  */
-void InitGimmickModel(Actor *ctx, Actor *link, f32 c) {
-    GimmickModelExtraData *extra;
+void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
+    MysterySpaceExtraData *extra;
     f32 outDist;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_31);
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_MYSTERY_SPACE);
     extra = ctx->extraData;
 
     extra->radius = c;
@@ -74,7 +74,7 @@ void InitGimmickModel(Actor *ctx, Actor *link, f32 c) {
 
     outDist = extra->groundY;
     ctx->vecA.y = -(ctx->pos.y - outDist);
-    ((GimmickModelExtraData *) ctx->extraData)->link = link;
+    ((MysterySpaceExtraData *) ctx->extraData)->link = link;
 
     SpawnMarkerDecalSlot(g_scene->field0x1C, link, 1.05f * c);
 }
@@ -83,16 +83,16 @@ void InitGimmickModel(Actor *ctx, Actor *link, f32 c) {
  * @note Address: 0x8007D4F0
  * @note Size: 0xB8
  *
- * Same subtype-0x31 extra-data init as InitGimmickModel above, minus the
+ * Same subtype-0x31 extra-data init as InitMysterySpace above, minus the
  * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
  * ctx->vecAY (0x24) to the negated y-vs-nearest-node facing delta.
  *
  * @note Match: 100% (fuzzy)
  */
-void InitGimmickModelNoDecal(Actor *ctx, f32 b) {
-    GimmickModelExtraData *extra;
+void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
+    MysterySpaceExtraData *extra;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_31);
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_MYSTERY_SPACE);
     extra = ctx->extraData;
 
     extra->radius = b;

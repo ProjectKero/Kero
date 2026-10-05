@@ -382,7 +382,7 @@
 #include "game/OpInitCloud.h"
 #include "game/OpForwardStartNewGameSetup.h"
 #include "game/OpForwardStartNewGameSetupWithSeed.h"
-#include "game/OpForwardTableLookupByCode.h"
+#include "game/OpInitMysterySpace.h"
 #include "game/OpForwardTableLookupScaledFloat1.h"
 #include "game/OpForwardTableLookupThreeVectors.h"
 #include "game/OpSetVec3State0xCC.h"
@@ -894,7 +894,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardValueToDestField0x10_13, /* 0x25E */
     OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter, /* 0x25F */
     OpSpawnGimmickModels, /* 0x260 */
-    OpForwardTableLookupByCode, /* 0x261 */
+    OpInitMysterySpace, /* 0x261 */
     OpLookupAndStoreFieldPair, /* 0x262 */
     OpSetActorExtraDataByteField0x25, /* 0x263 */
     OpForwardParams3_4, /* 0x264 */

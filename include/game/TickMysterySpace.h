@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void TickLandingBonusBalloon(Scene *scene, Actor *actor);
+void TickMysterySpace(Scene *scene, Actor *actor);
 
 #endif

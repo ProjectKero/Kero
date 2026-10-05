@@ -1108,7 +1108,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/LandingBonusBalloon.c"),
+            Object(NonMatching, "game/MysterySpace.c"),
             Object(Matching, "game/GetActorExtraDataFloatField0x2C.c"),
             Object(Matching, "game/SetActorExtraDataByteField0x23AndSubState.c"),
             Object(Matching, "game/GetActorSubStateFlagByte.c"),

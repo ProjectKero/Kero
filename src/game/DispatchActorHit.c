@@ -35,7 +35,7 @@
 #include "game/TickBlackHole.h"
 #include "game/TickActorCode2D.h"
 #include "game/TickActorCode33.h"
-#include "game/TickLandingBonusBalloon.h"
+#include "game/TickMysterySpace.h"
 #include "game/StartTurningActor.h"
 #include "game/HitActorCode35.h"
 #include "game/TickActorCode36.h"
@@ -248,8 +248,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_33:
         TickActorCode33(scene, actor);
         break;
-    case ACTOR_CODE_31:
-        TickLandingBonusBalloon(scene, actor);
+    case ACTOR_CODE_MYSTERY_SPACE:
+        TickMysterySpace(scene, actor);
         break;
     case ACTOR_CODE_32:
         UpdateTurningActor((Scene *) scene, (Actor *) actor);

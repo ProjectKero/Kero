@@ -365,7 +365,7 @@
 350 OpForwardValueToDestField0x10_13
 351 OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter
 352 OpSpawnGimmickModels
-353 OpForwardTableLookupByCode
+353 OpInitMysterySpace
 354 OpLookupAndStoreFieldPair
 355 OpSetActorExtraDataByteField0x25
 356 OpForwardParams3_4

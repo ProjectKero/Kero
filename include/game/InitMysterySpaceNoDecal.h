@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void InitGimmickModelNoDecal(Actor *ctx, f32 b);
+void InitMysterySpaceNoDecal(Actor *ctx, f32 b);
 
 #endif
