@@ -11,8 +11,8 @@
 #include "game/TickAimCurve.h"
 #include "game/TickSlimy.h"
 #include "game/TickTinyTee.h"
-#include "game/TickActorCode08.h"
-#include "game/TickActorCode09.h"
+#include "game/TickSmushy.h"
+#include "game/TickCloud.h"
 #include "game/sweep_data/TickActorCode0A.h"
 #include "game/TickSnake.h"
 #include "game/TickActorCode0F.h"
@@ -104,8 +104,8 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return HitActorCode13(target, mover, moverPos);
     case 7:
         return HitTinyTee(target, mover, moverPos);
-    case 9:
-        return ResetActorCounterByte0x1DToOne(target, mover, moverPos);
+    case ACTOR_CODE_CLOUD:
+        return HitCloud(target, mover, moverPos);
     case ACTOR_CODE_SNAKE:
         return HitSnake(target, mover, moverPos);
     case ACTOR_CODE_LILY_PAD:
@@ -174,11 +174,11 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_TINY_TEE:
         TickTinyTee(scene, actor);
         break;
-    case ACTOR_CODE_08:
-        TickActorCode08(scene, actor);
+    case ACTOR_CODE_SMUSHY:
+        TickSmushy(scene, actor);
         break;
-    case ACTOR_CODE_09:
-        TickActorCode09(scene, actor);
+    case ACTOR_CODE_CLOUD:
+        TickCloud(scene, actor);
         break;
     case ACTOR_CODE_0A:
         TickActorCode0A(scene, actor);

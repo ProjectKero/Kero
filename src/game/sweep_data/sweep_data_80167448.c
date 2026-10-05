@@ -36,7 +36,7 @@
 #include "game/SongBank.h"
 #include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/DispatchActorTick.h"
-#include "game/TickActorCode08.h"
+#include "game/TickSmushy.h"
 #include "game/TickActorCode0D.h"
 #include "game/sweep_data/TickActorCode0A.h"
 #include "game/OpDispatchLevelDataField.h"

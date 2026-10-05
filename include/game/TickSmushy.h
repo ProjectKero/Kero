@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-s32 TickActorCode08(Scene *scene, Actor *actor);
+s32 TickSmushy(Scene *scene, Actor *actor);
 
 #endif

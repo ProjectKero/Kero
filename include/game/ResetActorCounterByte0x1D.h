@@ -5,6 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-s32 ResetActorCounterByte0x1DToOne(Actor *target, Actor *mover, Vec *moverPos);
+s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif

@@ -66,6 +66,8 @@ NOTES = {
     0x02: 'the spiderweb trampoline; the turf patch under it (shape 116) is its base, the web itself is shape 111',
     0x03: 'a fly: hovers in place; a frog falling past within reach is held 1 s, then jumps to it and eats it (EatFly). Kinds 0-2 are its three variants (normal/Gold/Poison)',
     0x06: 'a Slimy: chewing gum the frog can stand on (it dents) or pull (it bends) (Bottle Cap #30; space3)',
+    0x08: 'a Smushy: grabs a standing frog, plays a timed particle sequence and throws it (Bottle Cap #33; fire4, 16 of them)',
+    0x09: 'a Cloud: a frog that hits it directly is held, then let go; 22 across the planets (Bottle Cap #36)',
     0x07: 'a Tiny Tee: one of a list of them that holds the frog and hands it on to the next (Bottle Cap #26; green2)',
     0x0C: 'the snake: bites a frog that comes near and holds it until the player shakes the C stick (Bottle Cap #21)',
     0x1C: 'the ice stage tornado: holds the frog much like the snake, its script callback counts toward Bottle Cap #25 (ice2)',

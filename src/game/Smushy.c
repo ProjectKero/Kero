@@ -4,12 +4,12 @@
 #include "game/SharedConstants.h"
 #include "game/AllocActor.h"
 #include "game/InitActorSubStateType3.h"
-#include "game/SpawnActorCode08Emitter.h"
+#include "game/SpawnSmushyEmitter.h"
 #include "game/AreEmitterTasksIdle.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/AllocParticleTask.h"
 #include <dolphin/mtx.h>
-#include "game/ActorCode08ExtraData.h"
+#include "game/SmushyExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/FastSqrt.h"
 #include "game/AppendMotionFrame.h"
@@ -25,7 +25,7 @@
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/SetCurrentSlotFlag0x92.h"
 #include "game/SinCosPoly.h"
-#include "game/TickActorCode08.h"
+#include "game/TickSmushy.h"
 #include "game/BindActorEventRecord.h"
 #include "game/ActorCode.h"
 #include "game/ActorType8SequenceExtraData.h"
@@ -33,7 +33,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/FlagAncestorGroups.h"
-#include "game/InitActorCode08.h"
+#include "game/InitSmushy.h"
 #include "game/ActorCounterByte0x1D_2.h"
 #include "game/SetActorSubStateAnglesAt0x44.h"
 #include "game/SetProjectileVelocity.h"
@@ -45,7 +45,7 @@
 
 
 
-static void ThrowPlayerFromGadget(Scene *scene, Actor *actor, ActorCode08State *sub);
+static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 
 
 
@@ -103,7 +103,7 @@ void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed)
  */
 #pragma opt_common_subs off
 
-Actor *SpawnActorCode08Emitter(Actor *a, f32 value) {
+Actor *SpawnSmushyEmitter(Actor *a, f32 value) {
     f32 zero = 0.0f;
     Actor *actor = SpawnPositionedEmitter(a, zero, 1.0f, 0.0f);
     Actor *shadow;
@@ -179,23 +179,23 @@ s32 PauseEmitterTasks(void *ctx) {
  * @note Address: 0x80041CD4
  * @note Size: 0x5BC
  *
- * Tick callback of a code 8 actor, a gadget that grabs the level player, plays
+ * Tick callback of a Smushy (actor code 8, Bottle Cap #33), which grabs the level player, plays
  * a scripted sequence and throws it. While `busy` is set nothing runs.
  * Phase 0 waits for a standing (pose 6) player within 3.0f of the
  * gadget on the ground and takes it (pose 8, `grabbed`, script event 1). Phase 1
  * logs the first part of the sequence on the `log` actor and plays a sound
  * (event 2, phase 2); 2, 3 and 4 count 2.0f, 1.0f and
  * 0.0f seconds, each ending with the next script event; 5 throws the
- * player (ThrowPlayerFromGadget, which goes to phase 6); 6 counts out
+ * player (ThrowFrogFromSmushy, which goes to phase 6); 6 counts out
  * 0.0f and logs the end of the sequence (phase 7); 7 and 8 and 9 wait
  * for the player to be gone or away again (phases 9 and 0), 7 with event 7. Whenever
  * `grabbed` is set the player is kept in pose 8. Returns 0.
  *
  * NonMatching: register numbering only.
  */
-s32 TickActorCode08(Scene *scene, Actor *actor) {
-    ActorCode08ExtraData *extra = actor->extraData;
-    ActorCode08State *sub = &extra->state;
+s32 TickSmushy(Scene *scene, Actor *actor) {
+    SmushyExtraData *extra = actor->extraData;
+    SmushyState *sub = &extra->state;
 
     if (sub->busy == 0) {
         switch (sub->phase) {
@@ -256,7 +256,7 @@ s32 TickActorCode08(Scene *scene, Actor *actor) {
             }
             break;
         case 5:
-            ThrowPlayerFromGadget(scene, actor, sub);
+            ThrowFrogFromSmushy(scene, actor, sub);
             break;
         case 6: {
             Actor *log = sub->log;
@@ -305,7 +305,7 @@ s32 TickActorCode08(Scene *scene, Actor *actor) {
  * @note Address: 0x80042290
  * @note Size: 0x2C8
  *
- * Phase 5 of the gadget: the throw. The phase becomes 6 with 0.46666667f
+ * Phase 5 of a Smushy: the throw. The phase becomes 6 with 0.46666667f
  * seconds on the clock, the sequence is logged on the `log` actor and a sound
  * plays. The player is pushed away from the gadget: the direction from the
  * gadget to it on the ground (straight along z when they coincide), turned by
@@ -316,7 +316,7 @@ s32 TickActorCode08(Scene *scene, Actor *actor) {
  *
  * NonMatching: float register numbering (retail keeps three values in f29 to f31) and the shared-pool conversion constant.
  */
-static void ThrowPlayerFromGadget(Scene *scene, Actor *actor, ActorCode08State *sub) {
+static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     Actor *log = sub->log;
     Actor *player = g_levelData->player;
     MotionSweep *part;
@@ -403,14 +403,14 @@ void IncrementActorCounterByte0x1D_2(Actor *actor) {
  * timers, and queues history entries on the child for the first, fifth and
  * sixth of them. Returns `actor`.
  */
-Actor *InitActorCode08(Actor *actor, s32 *slotIds, s32 c) {
+Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 c) {
     ActorType8SequenceExtraData *extra;
     Actor *child;
 
     actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | ACTOR_FLAG_DYNAMIC;
     actor->unk1B_lo = 0;
     FlagAncestorGroups(actor, 4);
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_08);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SMUSHY);
     child = AllocChildActorWithShapeRecordBuffer(actor);
     extra = (ActorType8SequenceExtraData *) actor->extraData;
     extra->unk1C = 0;

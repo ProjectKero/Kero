@@ -5,7 +5,7 @@
 
 struct Actor;
 
-/* Actor.extraData set up by InitActorCode08 (InitCtxSubtypeAndAllocExtraData code
+/* Actor.extraData set up by InitSmushy (InitCtxSubtypeAndAllocExtraData code
  * 8): a child actor and the render slots of six actors it steps through.
  * Only the fields that function writes are named. */
 typedef struct ActorType8SequenceExtraData {

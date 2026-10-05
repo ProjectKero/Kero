@@ -5,11 +5,11 @@
 #include "game/ActorCounterByte0x1E_1.h"
 #include "game/SetActorSubStateAnglesAt0x44.h"
 #include "game/SetProjectileVelocity.h"
-#include "game/SpawnActorCode08Emitter.h"
-#include "game/InitActorCode08.h"
+#include "game/SpawnSmushyEmitter.h"
+#include "game/InitSmushy.h"
 #include "game/SpawnActorCode0FWithTextures.h"
 #include "game/SpawnScaledActorCopy.h"
-#include "game/InitActorCode09.h"
+#include "game/InitCloud.h"
 #include "game/SpawnActorCopy.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpDecrementActorCounterByte0x1D_4.h"
@@ -20,11 +20,11 @@
 #include "game/OpIncrementActorCounterByte0x1D_2.h"
 #include "game/OpSetActorSubStateAnglesAt0x44.h"
 #include "game/OpSetProjectileVelocity.h"
-#include "game/OpForwardResolvedOffsetCall1.h"
+#include "game/OpInitSmushy.h"
 #include "game/OpSpawnScaledActorCopy.h"
 #include "game/OpSpawnActorCode0FWithTextures.h"
 #include "game/OpForwardSoundParams6.h"
-#include "game/OpForwardSpawnParamsWithChannels.h"
+#include "game/OpInitCloud.h"
 #include "game/OpSpawnActorCopy.h"
 
 
@@ -133,12 +133,12 @@ void OpIncrementActorCounterByte0x1E_1(ActorEventRecord *unused, void *ctx) {
  *
  * Event-forwarder: unpacks 3 int argSlots plus, for the remaining 3
  * argSlots (each treated as a pointer), each one's own +0x14 u16
- * field into InitActorCode09, storing its return in dest->result. Reached
+ * field into InitCloud, storing its return in dest->result. Reached
  * only through g_actorEventOpcodeTable.
  */
-void OpForwardSpawnParamsWithChannels(ActorEventRecord *dest, void *stackRaw) {
+void OpInitCloud(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) InitActorCode09((Actor *) stack[-6], stack[-5], stack[-4],
+    dest->result = (s32) InitCloud((Actor *) stack[-6], stack[-5], stack[-4],
         *(u16 *) ((u8 *) (void *) stack[-3] + 0x14),
         *(u16 *) ((u8 *) (void *) stack[-2] + 0x14),
         *(u16 *) ((u8 *) (void *) stack[-1] + 0x14));
@@ -177,12 +177,12 @@ void OpSetProjectileVelocity(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 1 int argSlot and 1 float argSlot into
- * SpawnActorCode08Emitter, storing its return in dest->result. Reached only through
+ * SpawnSmushyEmitter, storing its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardSoundParams6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) SpawnActorCode08Emitter((Actor *) stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnSmushyEmitter((Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -218,11 +218,11 @@ void OpIncrementActorCounterByte0x1D_2(ActorEventRecord *unused, void *ctx) {
  *
  * Event-forwarder: resolves an argSlot-encoded relative offset against
  * dest->ownerPtr via ResolveRelOffsetEntry, adds 4, and forwards it
- * plus 2 more argSlots into InitActorCode08, storing its return in
+ * plus 2 more argSlots into InitSmushy, storing its return in
  * dest->result - same shape as the OpForwardResolvedOffsetCallN
  * family. Reached only through g_actorEventOpcodeTable.
  */
-void OpForwardResolvedOffsetCall1(ActorEventRecord *dest, void *stackRaw) {
+void OpInitSmushy(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) InitActorCode08((Actor *) stack[-3], (s32 *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4), stack[-1]);
+    dest->result = (s32) InitSmushy((Actor *) stack[-3], (s32 *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4), stack[-1]);
 }

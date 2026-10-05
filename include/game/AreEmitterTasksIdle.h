@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* The two sub-state callbacks SpawnActorCode08Emitter installs. */
+/* The two sub-state callbacks SpawnSmushyEmitter installs. */
 s32 AreEmitterTasksIdle(void *arg0);
 s32 PauseEmitterTasks(void *arg0);
 

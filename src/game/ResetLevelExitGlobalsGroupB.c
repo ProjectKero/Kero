@@ -28,7 +28,7 @@ void ResetFlyKindCounts(void) {
  *
  * Byte-for-byte identical shape to
  * game/ResetActorCounterByte0x1D.c's
- * ResetActorCounterByte0x1DToOne, at the actor extra-data byte
+ * HitCloud, at the actor extra-data byte
  * offset the game/ActorCounterByte0x1E_1.c and _2.c dec/inc pairs
  * operate on: sets the actor's own extra-data +0x1E byte counter to
  * 1, then returns the new value.

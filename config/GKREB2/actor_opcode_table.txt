@@ -118,9 +118,9 @@
 103 OpReleasePoolNodeFromScene
 104 OpSetTaskField0C
 105 OpInitTinyTee
-106 OpForwardResolvedOffsetCall1
+106 OpInitSmushy
 107 OpInitSlimy
-108 OpForwardSpawnParamsWithChannels
+108 OpInitCloud
 109 OpForwardActorInitValue26
 110 OpForwardActorInitValue25
 111 OpSpawnActorCopy

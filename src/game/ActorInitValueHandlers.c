@@ -351,7 +351,7 @@
 #include "game/OpSetVecXYZ.h"
 #include "game/OpSetSceneLightEnabled.h"
 #include "game/OpForwardRenderSlotMotionFromSlot.h"
-#include "game/OpForwardResolvedOffsetCall1.h"
+#include "game/OpInitSmushy.h"
 #include "game/OpInitSlimy.h"
 #include "game/OpInitBlizzardMonster.h"
 #include "game/OpSpawnScaledActorCopy.h"
@@ -379,7 +379,7 @@
 #include "game/OpForwardSpawnParams6.h"
 #include "game/OpInitActorCode3A.h"
 #include "game/OpForwardSpawnParams8.h"
-#include "game/OpForwardSpawnParamsWithChannels.h"
+#include "game/OpInitCloud.h"
 #include "game/OpForwardStartNewGameSetup.h"
 #include "game/OpForwardStartNewGameSetupWithSeed.h"
 #include "game/OpForwardTableLookupByCode.h"
@@ -647,9 +647,9 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpReleasePoolNodeFromScene, /* 0x167 */
     OpSetTaskField0C, /* 0x168 */
     OpInitTinyTee, /* 0x169 */
-    OpForwardResolvedOffsetCall1, /* 0x16A */
+    OpInitSmushy, /* 0x16A */
     OpInitSlimy, /* 0x16B */
-    OpForwardSpawnParamsWithChannels, /* 0x16C */
+    OpInitCloud, /* 0x16C */
     OpForwardActorInitValue26, /* 0x16D */
     OpForwardActorInitValue25, /* 0x16E */
     OpSpawnActorCopy, /* 0x16F */

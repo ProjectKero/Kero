@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *SpawnActorCode08Emitter(Actor *a, f32 value);
+Actor *SpawnSmushyEmitter(Actor *a, f32 value);
 
 #endif

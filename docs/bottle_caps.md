@@ -28,11 +28,11 @@ spills the rest into the high bits of index 0, 1 or 2.
 | 9 + 0 bits 10-15 | 21 instances | #39 Bomb (0x26) | city1 (16) and city4 (5) script-driven model nodes |
 | 10 | 3 | #22 Dino-Bird (0x15) | green4 camera event entries |
 | 11 | 15 | #38 Flying Whale (0x25) | ice3/ice4 camera event entries |
-| 12 + 2 bit 15 | 16 instances | #33 Smushy (0x20) | not traced (fire4) |
+| 12 + 2 bit 15 | 16 instances | #33 Smushy (0x20) | code 0x08 SMUSHY: fire4 passes its routine to OpInitSmushy (16 Smushies) |
 | 13 | 3 | #40 Clod (0x27) | fire3 camera event entries |
 | 14 | 127 | #32 Bubble Ghost (0x1F) | code 0x20 BUBBLE_GHOST: fire1 entries 15-21 |
 | 15 | 15 | #35 Bubble Tower (0x22) | code 0x22 BUBBLE_TOWER: city5 entries 4-7 |
-| 16 + 1 bits 9-15 | 22 instances | #36 Cloud (0x23) | not traced |
+| 16 + 1 bits 9-15 | 22 instances | #36 Cloud (0x23) | code 0x09 CLOUD: passed to OpInitCloud in green1-4 (8), ice2/ice4 (3), fire1-3 (10), city1 (1) |
 
 "Script-driven model" means the placed node's slot is only ever passed to
 generic opcodes (GET_ACTOR, flags), never to an actor-code init.

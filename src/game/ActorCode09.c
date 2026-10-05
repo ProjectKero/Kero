@@ -36,7 +36,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/Scene.h"
 #include "game/StartWalkerLaunch.h"
-#include "game/TickActorCode09.h"
+#include "game/TickCloud.h"
 #include "game/BindActorEventRecord.h"
 #include "game/ActorCode.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
@@ -44,7 +44,7 @@
 #include "game/ReleaseActorPoolNode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorExtraDataShortField0x28.h"
-#include "game/InitActorCode09.h"
+#include "game/InitCloud.h"
 #include "game/ActorCounterByte0x1E_1.h"
 
 
@@ -303,12 +303,10 @@ void StepFlickerTexture(void *owner, u8 *rec, f32 dt) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Sets the actor's own extra-data +0x1D byte counter (same field the
- * game/ActorCounterByte0x1D_N.c cluster decrements/increments) to 1,
- * then returns the new value. No decompiled `bl` caller found yet -
- * real trigger unconfirmed, but the field/shape match is solid.
+ * Touch handler of a Cloud (DispatchActorHit, code 9): marks it touched
+ * (extra data +0x1D = 1) and returns 1.
  */
-s32 ResetActorCounterByte0x1DToOne(Actor *target, Actor *mover, Vec *moverPos) {
+s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *extraData = target->extraData;
     extraData[0x1D] = 1;
     return extraData[0x1D];
@@ -319,7 +317,7 @@ s32 ResetActorCounterByte0x1DToOne(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x5A0
  * @note Match: 92.05% (fuzzy)
  *
- * Tick callback of a code 9 actor, a gadget that takes the level player and
+ * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. Phase 0 waits for
  * a standing (pose 6) player within 3.0f on the ground (kinds other
  * than 0) or, failing that, within 0.8f in 3D: either puts the player
@@ -336,7 +334,7 @@ s32 ResetActorCounterByte0x1DToOne(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * NonMatching: retail reloads the player's extra data after the proximity test (ours reuses the earlier load) and numbers its saved registers differently.
  */
-s32 TickActorCode09(Scene *scene, Actor *actor) {
+s32 TickCloud(Scene *scene, Actor *actor) {
     ActorCode9ExtraData *extra = actor->extraData;
 
     if ((s32) extra->busy == 0) {
@@ -484,11 +482,11 @@ void IncrementActorCounterByte0x1E_1(Actor *actor) {
  * first, second, third; 1: first, third, second; 2: the same order with
  * later times), and gets short field 0x28 set to -1. Returns `actor`.
  */
-Actor *InitActorCode09(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 third) {
+Actor *InitCloud(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 third) {
     ActorCode9ExtraData *extra;
     Actor *child;
 
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_09);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_CLOUD);
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->flags |= ACTOR_FLAG_DYNAMIC;
     actor->flags &= ~ACTOR_FLAG_SOLID;

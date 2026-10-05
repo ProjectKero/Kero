@@ -270,7 +270,7 @@ game/ProjectileSweep.c:
 	.text       start:0x8003E8FC end:0x80041B08
 	.sdata2     start:0x8029D278 end:0x8029D2C8
 
-game/ActorCode08.c:
+game/Smushy.c:
 	.text       start:0x80041B08 end:0x80042700
 	.data       start:0x801684D8 end:0x80168500
 	.sdata2     start:0x8029D2C8 end:0x8029D320
