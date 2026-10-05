@@ -64,7 +64,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_06:
         size = 0xAC;
         break;
-    case ACTOR_CODE_07:
+    case ACTOR_CODE_TINY_TEE:
         size = 0x64;
         break;
     case ACTOR_CODE_08:

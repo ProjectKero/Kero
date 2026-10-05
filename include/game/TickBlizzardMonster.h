@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-s32 TickActorCode1C(Scene *scene, Actor *actor);
+s32 TickBlizzardMonster(Scene *scene, Actor *actor);
 
 #endif

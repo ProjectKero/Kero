@@ -23,7 +23,7 @@
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/AllocActorType8Kind12.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
-#include "game/InitActorCode07.h"
+#include "game/InitTinyTee.h"
 #include "game/UpdateParticleBoxEmitter.h"
 #include "game/UpdateQuadParticleEmitter.h"
 #include "game/SetSceneViewLookAt.h"
@@ -282,7 +282,7 @@ typedef struct {
 #include "game/OpClearActorCode35Set.h"
 #include "game/OpDispatchActorExtraDataField0x1C.h"
 #include "game/OpForwardFiveLookupsTwoFloats1.h"
-#include "game/OpForwardFourIntsAndSevenShortFields1.h"
+#include "game/OpInitTinyTee.h"
 #include "game/OpForwardIntFloatPair1.h"
 #include "game/OpForwardIntVec3Float1.h"
 #include "game/OpForwardIntVec3Float2.h"
@@ -368,14 +368,14 @@ void OpIncrementActorCounterByte0x32(ActorEventRecord *unused, void *ctx) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * stack[-11..-8] raw (4 int args), then each of stack[-7..-4] and
  * stack[-3..-1]'s own +0x14 u16 field (7 more args, 11 total) to
- * InitActorCode07 (signature a working
+ * InitTinyTee (signature a working
  * guess from this call site), and stores the returned value into
  * record->result.
  */
-void OpForwardFourIntsAndSevenShortFields1(ActorEventRecord *record, void *stack) {
+void OpInitTinyTee(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) InitActorCode07(
+    record->result = (s32) InitTinyTee(
         (Actor *) argStack[-11], (Actor *) argStack[-10], argStack[-9], argStack[-8],
         *(u16 *) ((u8 *) argStack[-7] + 0x14), *(u16 *) ((u8 *) argStack[-6] + 0x14),
         *(u16 *) ((u8 *) argStack[-5] + 0x14), *(u16 *) ((u8 *) argStack[-4] + 0x14),

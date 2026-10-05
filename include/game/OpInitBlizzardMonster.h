@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpInitActorCode1C(ActorEventRecord *dest, void *stackRaw);
+void OpInitBlizzardMonster(ActorEventRecord *dest, void *stackRaw);
 
 #endif

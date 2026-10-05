@@ -117,7 +117,7 @@
 102 OpForwardValueToDestField0x10_2
 103 OpReleasePoolNodeFromScene
 104 OpSetTaskField0C
-105 OpForwardFourIntsAndSevenShortFields1
+105 OpInitTinyTee
 106 OpForwardResolvedOffsetCall1
 107 OpInitActorCode6
 108 OpForwardSpawnParamsWithChannels
@@ -245,7 +245,7 @@
 230 OpDecrementActorCounterByte0x1D_1
 231 OpIncrementActorCounterByte0x1D_2
 232 OpDecrementActorCounterByte0x1D_2
-233 OpInitActorCode1C
+233 OpInitBlizzardMonster
 234 OpIncrementActorCounterByte0x1D_5
 235 OpDecrementActorCounterByte0x1D_5
 236 OpSpawnScaledActorCopy

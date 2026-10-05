@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorCode1CExtraData.h"
+#include "game/BlizzardMonsterExtraData.h"
 
-Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param);
+Actor *InitBlizzardMonster(Actor *owner, ActorCode1CSlots *slots, s32 param);
 
 #endif

@@ -7,9 +7,9 @@
 #else
 #define ASM
 #endif
-#include "game/HitActorCode07.h"
+#include "game/HitTinyTee.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/ActorCode7ExtraData.h"
+#include "game/TinyTeeExtraData.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -21,14 +21,14 @@
 #include "game/Scene.h"
 #include "game/SinCosPoly.h"
 #include "game/SpawnSfxEmitterActor.h"
-#include "game/TickActorCode07.h"
+#include "game/TickTinyTee.h"
 #include "game/BindActorEventRecord.h"
 #include "game/ActorCode.h"
 #include "game/ActorType8ExtraData.h"
 #include "game/AppendMotionFrame.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/FlagAncestorGroups.h"
-#include "game/InitActorCode07.h"
+#include "game/InitTinyTee.h"
 #include "game/MTRandomFloat.h"
 #include "game/OctreeCollision.h"
 #include "game/ReleaseActorPoolNode.h"
@@ -139,7 +139,7 @@ void SetActorSubStateDirAndAngleAt0x48(register void *ctx, register f32 targetX,
  * guard). Otherwise sets it to 1, clears the byte at +0x34, puts the mover
  * in pose 7, and returns the (now 1) +0x33 byte fresh-read.
  */
-s32 HitActorCode07(Actor *target, Actor *mover, Vec *moverPos) {
+s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *sub1 = target->extraData;
     RenderSlotExtraData *sub2 = mover->extraData;
 
@@ -196,15 +196,15 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *b
  * @note Size: 0x4D0
  * @note Match: 97.33% (fuzzy)
  *
- * Per-frame update of a code 7 actor, one of a list of them that hand the
+ * Per-frame update of a Tiny Tee (actor code 7, Bottle Cap #26), one of a list of them that hand the
  * player on. `state` runs 0 waiting (the actor swells while the player is
  * near and takes it, once armed, into state 1), 1 holding it
- * (TickActorCode07State1), 2 throwing it (a walker launch along the actor's
+ * (TickTinyTeeHolding), 2 throwing it (a walker launch along the actor's
  * direction turned by a random spread), 3 a one second rest, 4 waiting for
  * the player to leave before it can take it again. While it is the
  * current one of the list its own clock starts the next event every second.
  */
-s32 TickActorCode07(Scene *scene, Actor *actor) {
+s32 TickTinyTee(Scene *scene, Actor *actor) {
     f32 sinV;
     f32 cosV;
     u8 *extra;
@@ -235,7 +235,7 @@ s32 TickActorCode07(Scene *scene, Actor *actor) {
             break;
         }
         case 1:
-            TickActorCode07State1(scene, actor, body);
+            TickTinyTeeHolding(scene, actor, body);
             break;
         case 2: {
             Actor *player = g_levelData->player;
@@ -312,7 +312,7 @@ s32 TickActorCode07(Scene *scene, Actor *actor) {
  * actor the player is eased in until it is within a tenth of a unit and the
  * actor goes to state 2.
  */
-void TickActorCode07State1(Scene *scene, Actor *actor, ActorCode7Body *body) {
+void TickTinyTeeHolding(Scene *scene, Actor *actor, ActorCode7Body *body) {
     Actor *player = g_levelData->player;
     Actor *next = body->next;
     f32 dt = scene->frameDt;
@@ -398,7 +398,7 @@ void IncrementActorCounterByte0x32(Actor *actor) {
  * with the shape indices `shapeA` to `shapeG`. `event` is the event index it
  * starts at each phase and `childKind` a byte of the child's extra data.
  */
-Actor *InitActorCode07(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shapeA, s32 shapeB, s32 shapeC,
+Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shapeA, s32 shapeB, s32 shapeC,
                        s32 shapeD, s32 shapeE, s32 shapeF, s32 shapeG) {
     f32 groundY;
     ActorCode7Body *body;
@@ -412,7 +412,7 @@ Actor *InitActorCode07(Actor *actor, Actor *link, s32 event, s32 childKind, s32 
     actor->scale.y = 1.0f;
     actor->scale.x = 1.0f;
     actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | (ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC);
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_07);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TINY_TEE);
     child = AllocChildActorWithShapeRecordBuffer(actor);
     body = (ActorCode7Body *) ((u8 *) actor->extraData + 0x1C);
     childExtra = (ActorType8Kind12Data *) child->extraData;

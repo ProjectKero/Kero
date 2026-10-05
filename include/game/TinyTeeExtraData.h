@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* The part of the extra data of a code 7 actor (made by InitActorCode07)
+/* The part of the extra data of a code 7 actor (made by InitTinyTee)
  * from +0x1C. Offsets in the comments are from the start of the body. Only
  * the fields the code touches are named. */
 typedef struct ActorCode7Body {
@@ -13,7 +13,7 @@ typedef struct ActorCode7Body {
     u8 pad08[4];
     Actor *child;                 /* 0x0C: its AllocChildActorWithShapeRecordBuffer child */
     s32 event;                    /* 0x10: the event index the actor starts at each phase */
-    u8 state;                     /* 0x14: which phase TickActorCode07 is in */
+    u8 state;                     /* 0x14: which phase TickTinyTee is in */
     u8 unk15;
     u8 paused;                    /* 0x16: nonzero freezes the phases (Increment/DecrementActorCounterByte0x32) */
     u8 armed;                     /* 0x17 */

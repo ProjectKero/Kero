@@ -65,8 +65,9 @@ NAMES = {int(m.group(2), 16): m.group(1) for m in re.finditer(r'ACTOR_CODE_(\w+)
 NOTES = {
     0x02: 'the spiderweb trampoline; the turf patch under it (shape 116) is its base, the web itself is shape 111',
     0x03: 'a fly: hovers in place; a frog falling past within reach is held 1 s, then jumps to it and eats it (EatFly). Kinds 0-2 are its three variants (normal/Gold/Poison)',
+    0x07: 'a Tiny Tee: one of a list of them that holds the frog and hands it on to the next (Bottle Cap #26; green2)',
     0x0C: 'the snake: bites a frog that comes near and holds it until the player shakes the C stick (Bottle Cap #21)',
-    0x1C: 'the ice stage tornado',
+    0x1C: 'the ice stage tornado: holds the frog much like the snake, its script callback counts toward Bottle Cap #25 (ice2)',
     0x1E: 'Chomp: grabs a frog at its lips, holds it, then spits it out (Bottle Cap #27; fire1 awards it)',
     0x20: 'Bubble Ghost: one of a pair; takes the frog, spins it round and throws it out of its partner (Bottle Cap #32; fire1)',
     0x22: 'Bubble Tower: the spinning bubble carousel; its hub, ring and top parts are code 0x24 (Bottle Cap #35; city5)',

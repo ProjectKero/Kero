@@ -8,7 +8,7 @@
 #include "game/SetParticleRotateHook.h"
 #include "game/RotateParticleAboutEmitter.h"
 #include "game/ActorCounterByte0x1E_2.h"
-#include "game/ActorCode1CExtraData.h"
+#include "game/BlizzardMonsterExtraData.h"
 #include "game/CompareConfigStateWords.h"
 #include "game/ConfigState.h"
 #include "game/FastSqrt.h"
@@ -21,7 +21,7 @@
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/StartWalkerLaunch.h"
 #include "game/SceneCamera.h"
-#include "game/TickActorCode1C.h"
+#include "game/TickBlizzardMonster.h"
 #include "game/TickActorCode1CIdle.h"
 #include "game/TickActorCode1CSwirl.h"
 #include "game/UpdateWobbleSpring.h"
@@ -31,7 +31,7 @@
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/AppendMotionFrame.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/InitActorCode1C.h"
+#include "game/InitBlizzardMonster.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorExtraDataShortField0x28.h"
@@ -237,7 +237,7 @@ s32 ResetActorCounterByte0x1EToOne_2(Actor *target, Actor *mover, Vec *moverPos)
  * range and 4 rests. Every frame the funnel layers then spin by turning
  * their basis, and the monster is turned to face the camera.
  */
-s32 TickActorCode1C(Scene *scene, Actor *actor) {
+s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
     f32 sinA;
     f32 cosA;
     u8 *extra = (u8 *) actor->extraData;
@@ -710,7 +710,7 @@ static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, Act
  * g_actorTable slots in `slots` become the shape indices the pieces choose
  * from, `param` is kept and a sound emitter is started.
  */
-Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param) {
+Actor *InitBlizzardMonster(Actor *owner, ActorCode1CSlots *slots, s32 param) {
     u8 *extra;
     ActorCode1CBody *body;
     Actor *shapeActor;

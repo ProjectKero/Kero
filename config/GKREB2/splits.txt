@@ -230,7 +230,7 @@ game/ActorCode06.c:
 game/CountActorChainLength.c:
 	.text       start:0x80037138 end:0x80037164
 
-game/ActorCode07.c:
+game/TinyTee.c:
 	.text       start:0x80037164 end:0x80037D54
 	.sbss       start:0x8029C0A0 end:0x8029C0A8
 	.sdata2     start:0x8029D148 end:0x8029D198

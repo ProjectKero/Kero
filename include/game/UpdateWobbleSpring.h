@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorCode1CExtraData.h"
+#include "game/BlizzardMonsterExtraData.h"
 #include "game/Scene.h"
 
 void UpdateWobbleSpring(Scene *scene, Actor *actor, ActorCode1CBody *body);

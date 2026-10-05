@@ -3,39 +3,53 @@
 Cap indices are 0-based (`UnlockBottleCap(n)` / script
 `ACTOR_OP_UNLOCK_BOTTLE_CAP_AND_ADVANCE_MILESTONE(n)`); the in-game number is
 n + 1. Names are from `g_bottleCapTableEnglish`. Course-script findings come
-from `tools/course_gimmicks.py` over the retail `.db` files (green, ice, space,
-city, fire courses; city2 not yet checked).
+from `tools/course_gimmicks.py` over the retail `.db` files (green, ice,
+space, city and fire courses; city2 not yet checked).
 
-## Gimmick caps (#19-#40)
+## Gimmick caps: `SaveSlotData.gimmickSeen`
 
-| Cap | Name | Awarded by | Actor |
+Every course's scripts carry the same set of per-gimmick helper routines.
+Each takes the bit of one placed instance, ORs it into its
+`gimmickSeen[index]` (OpSetGimmickSeenBits), and unlocks the gimmick's cap
+once every instance's bit is set. A gimmick with more than 15 instances
+spills the rest into the high bits of index 0, 1 or 2.
+
+| Index | Full when | Cap | Actor (how the helper is reached) |
 |---|---|---|---|
-| 0x12 | #19 Fly | C: 50 flies eaten (`SaveSlotData.fliesEaten`, UpdateJumpToFlyMovementState) | code 0x03 FLY |
-| 0x13 | #20 Spider & Web | C: 50 web bounces (`webBounceCount`) | code 0x02 SPIDERWEB_TRAMPOLINE |
-| 0x14 | #21 Snake | C: 50 escapes (`snakeEscapes`, TickSnake) | code 0x0C SNAKE |
-| 0x15 | #22 Dino-Bird | green4 script: `gimmickSeen[10] == 3` | script-driven model |
-| 0x16 | #23 Frog Launcher | city3 script, entry 4 (9 placed nodes, shape 1283) | script-driven model |
-| 0x17 | #24 Salamander | green3/green4 script: `gimmickSeen[2]` bits 0-3 all set | script-driven model |
-| 0x1A | #27 Chomp | fire1 script, entries 22-29 (8 nodes) | code 0x1E CHOMP |
-| 0x1B | #28 Black Hole | space2/space3 script, the pair's two nodes | code 0x2E BLACK_HOLE (tags 0x2F) |
-| 0x1E | #31 Dropsie | ice3 script entry 27: one node at the mountain top | script-driven model |
-| 0x1F | #32 Bubble Ghost | fire1 script, entries 15-21 (7 nodes) | code 0x20 BUBBLE_GHOST |
-| 0x21 | #34 UFO | space3 script, entry 2 (one node) | script-driven model |
-| 0x22 | #35 Bubble Tower | city5 script, entries 4-7 (4 towers) | code 0x22 BUBBLE_TOWER (parts 0x24) |
-| 0x24 | #37 Frozo | ice4 script: `gimmickSeen[8] == 3` | script-driven model |
-| 0x25 | #38 Flying Whale | ice3/ice4 script: `gimmickSeen[11] == 15` | script-driven model |
-| 0x26 | #39 Bomb | city1/city4 script (16 and 5 nodes) | script-driven model |
-| 0x27 | #40 Clod | fire3 script (camera entries 5/6) | not yet tied |
-| 0x10 | #17 Gumbah-Goo | not found yet | |
-| 0x11 | #18 Bubble | space1 script, entry 3 (one node) | script-driven model |
+| 0 | bits 0-1 | #30 Slimies (0x1D) | not traced |
+| 1 | bits 0-2 | #26 Tiny Tees (0x19) | code 0x07 TINY_TEE: green2 passes its routine to OpInitTinyTee |
+| 2 | bits 0-3 | #24 Salamander (0x17) | green3/green4 camera event entries |
+| 3 | 15 | #28 Black Hole (0x1B) | code 0x2E BLACK_HOLE: the pair's event entries (space2/space3) |
+| 4 | 511 | #23 Frog Launcher (0x16) | city3 entry 4, 9 script-driven model nodes |
+| 5 | 7 | #25 Blizzard Monster (0x18) | code 0x1C BLIZZARD_MONSTER: ice2 passes its routine to OpInitBlizzardMonster |
+| 6 | 255 | #27 Chomp (0x1A) | code 0x1E CHOMP: fire1 entries 22-29 |
+| 7 | 15 | #29 Woolly (0x1C) | green1/green2 pass its routine to OpSpawnActorCopy (code 0x0A, a generic copy) |
+| 8 | 3 | #37 Frozo (0x24) | ice4 camera event entries |
+| 9 + 0 bits 10-15 | 21 instances | #39 Bomb (0x26) | city1 (16) and city4 (5) script-driven model nodes |
+| 10 | 3 | #22 Dino-Bird (0x15) | green4 camera event entries |
+| 11 | 15 | #38 Flying Whale (0x25) | ice3/ice4 camera event entries |
+| 12 + 2 bit 15 | 16 instances | #33 Smushy (0x20) | not traced (fire4) |
+| 13 | 3 | #40 Clod (0x27) | fire3 camera event entries |
+| 14 | 127 | #32 Bubble Ghost (0x1F) | code 0x20 BUBBLE_GHOST: fire1 entries 15-21 |
+| 15 | 15 | #35 Bubble Tower (0x22) | code 0x22 BUBBLE_TOWER: city5 entries 4-7 |
+| 16 + 1 bits 9-15 | 22 instances | #36 Cloud (0x23) | not traced |
 
 "Script-driven model" means the placed node's slot is only ever passed to
-generic opcodes (GET_ACTOR, flags), never to an actor-code init: the gimmick
-is animated by its event scripts, not by a C tick. Not yet found: #25 Blizzard
-Monster (likely code 0x1C, the ice stage tornado), #26 Tiny Tees, #29
-Woolly, #30 Slimies, #33 Smushy, #36 Cloud.
+generic opcodes (GET_ACTOR, flags), never to an actor-code init.
 
-## Other caps awarded from C
+## Other gimmick caps
+
+| Cap | Name | Awarded by |
+|---|---|---|
+| 0x11 | #18 Bubble | space1 script entry 3 (one node), unconditionally |
+| 0x12 | #19 Fly | C: 50 flies eaten (`fliesEaten`, UpdateJumpToFlyMovementState); code 0x03 FLY |
+| 0x13 | #20 Spider & Web | C: 50 web bounces (`webBounceCount`); code 0x02 SPIDERWEB_TRAMPOLINE |
+| 0x14 | #21 Snake | C: 50 escapes (`snakeEscapes`, TickSnake); code 0x0C SNAKE |
+| 0x1E | #31 Dropsie | ice3 script entry 27: one node at the mountain top |
+| 0x21 | #34 UFO | space3 script entry 2 (one node) |
+| 0x10 | #17 Gumbah-Goo | not found yet |
+
+## Caps awarded from C for progress
 
 | Cap | Name | Awarded by |
 |---|---|---|

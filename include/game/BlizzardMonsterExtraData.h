@@ -7,7 +7,7 @@
 struct ActorCode1CBody;
 
 /* One animated piece of a code 0x1C actor: a copy of the owner with a shape
- * record buffer child, whose callback (TickActorCode1C*) picks the next
+ * record buffer child, whose callback (TickBlizzardMonster*) picks the next
  * shape index every frame. */
 typedef struct ActorCode1CPart {
     struct ActorCode1CBody *body; /* 0x00 */
@@ -17,7 +17,7 @@ typedef struct ActorCode1CPart {
     u16 step;                     /* 0x0E: where in the current animation it is */
 } ActorCode1CPart;
 
-/* The part of the extra data of code 0x1C (made by InitActorCode1C) from
+/* The part of the extra data of code 0x1C (made by InitBlizzardMonster) from
  * +0x1C. Only the fields the code sets are named; offsets in the comments
  * are from the start of the body. */
 /* One row of launch parameters the script can leave in the body. */
@@ -29,7 +29,7 @@ typedef struct ActorCode1CLaunch {
 } ActorCode1CLaunch;
 
 typedef struct ActorCode1CBody {
-    u8 state;               /* 0x00: the state TickActorCode1C switches on */
+    u8 state;               /* 0x00: the state TickBlizzardMonster switches on */
     u8 paused;              /* 0x01: nonzero freezes the state machine */
     u8 unk02;
     u8 mode;                /* 0x03: which animation the parts play, 0-3; 3 ends by itself and drops back to 0 */
@@ -68,7 +68,7 @@ typedef struct ActorCode1CBody {
     s32 param;              /* 0xF8: the caller's third argument */
 } ActorCode1CBody;
 
-/* Slots (1-based g_actorTable indices) InitActorCode1C turns into body->shapes. */
+/* Slots (1-based g_actorTable indices) InitBlizzardMonster turns into body->shapes. */
 typedef struct ActorCode1CSlots {
     s32 shapes[19];
 } ActorCode1CSlots;

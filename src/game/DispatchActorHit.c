@@ -10,7 +10,7 @@
 #include "game/TickActorType4Swing.h"
 #include "game/TickAimCurve.h"
 #include "game/TickActorCode06.h"
-#include "game/TickActorCode07.h"
+#include "game/TickTinyTee.h"
 #include "game/TickActorCode08.h"
 #include "game/TickActorCode09.h"
 #include "game/sweep_data/TickActorCode0A.h"
@@ -20,7 +20,7 @@
 #include "game/TickActorCode11.h"
 #include "game/TickLilyPad.h"
 #include "game/TickActorCode18.h"
-#include "game/TickActorCode1C.h"
+#include "game/TickBlizzardMonster.h"
 #include "game/TickActorCode1D.h"
 #include "game/TickChomp.h"
 #include "game/TickActorCode1F.h"
@@ -50,7 +50,7 @@
 #include "game/sweep_data/DispatchActorTick.h"
 #include "game/HitComboTarget.h"
 #include "game/CompareAndTriggerHeight.h"
-#include "game/HitActorCode07.h"
+#include "game/HitTinyTee.h"
 #include "game/ResetActorCounterByte0x1D.h"
 #include "game/CheckAndMarkSlotFlag.h"
 #include "game/HitLilyPad.h"
@@ -103,7 +103,7 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     case ACTOR_CODE_13:
         return HitActorCode13(target, mover, moverPos);
     case 7:
-        return HitActorCode07(target, mover, moverPos);
+        return HitTinyTee(target, mover, moverPos);
     case 9:
         return ResetActorCounterByte0x1DToOne(target, mover, moverPos);
     case ACTOR_CODE_SNAKE:
@@ -171,8 +171,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_06:
         TickActorCode06(scene, actor);
         break;
-    case ACTOR_CODE_07:
-        TickActorCode07(scene, actor);
+    case ACTOR_CODE_TINY_TEE:
+        TickTinyTee(scene, actor);
         break;
     case ACTOR_CODE_08:
         TickActorCode08(scene, actor);
@@ -202,7 +202,7 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
         TickActorCode18(scene, actor);
         break;
     case ACTOR_CODE_BLIZZARD_MONSTER:
-        TickActorCode1C(scene, actor);
+        TickBlizzardMonster(scene, actor);
         break;
     case ACTOR_CODE_1D:
         TickActorCode1D(scene, actor);
