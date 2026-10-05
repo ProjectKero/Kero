@@ -289,7 +289,7 @@ s32 g_vsPlayerRowY[4] = { 150, 230, 310, 390 };
 /**
  * @note Address: 0x800C07FC
  * @note Size: 0x1D0
- * @note Match: 95.17% (fuzzy)
+ * @note Match: 95.26% (fuzzy)
  *
  * GAME_STATE_VS_ARENA (20)'s real `update` handler - see game/
  * GameStates.c's own dispatch-table entry. Forwards (state,
@@ -348,11 +348,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
         SetTextRenderState();
         DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
 
-        {
-            Actor *slot = g_actorTable[5];
-
-            shape = g_scene->shapeTable->entries[slot->param2].shape;
-        }
+        shape = GetRenderSlotIcon(g_actorTable[5]);
 
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
