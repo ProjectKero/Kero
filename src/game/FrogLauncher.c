@@ -420,10 +420,9 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
  * tracked kinds gets the texture of the fade's target bound to slot 0.
  * Counts the draw and always returns TRUE.
  *
- * NonMatching: retail computes the four channels of the list color after
- * the four of the material color, keeping the integer conversions and
- * recomputing the products; its frame is 0x10 larger and one more saved
- * register is used.
+ * NonMatching: retail recomputes all eight channel blends (this compile
+ * shares one conversion between the two colors), so its frame is 0x10 larger
+ * and it uses one more saved register.
  */
 BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
     ShapePrimitive *prim = item;

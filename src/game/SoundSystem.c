@@ -402,9 +402,8 @@ void PopSoundGroup(s32 groupId) {
  * then shrinks `data` to end where the samples begin (MusyX has copied
  * them out). Returns the new record's stack index.
  *
- * NonMatching: retail computes the (u16) group id argument before the
- * register saves and moves it into r4 afterwards; ours computes it
- * straight into r4.
+ * NonMatching: retail computes the (u16) group id before the register saves
+ * and moves it into r4 afterwards; ours computes it straight into r4.
  */
 s32 PushSoundGroup(u16 trackId, void *data) {
     SoundGroupData *header = data;

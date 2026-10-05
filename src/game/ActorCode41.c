@@ -57,7 +57,7 @@ static inline BOOL ActorCode41Contains(Actor *actor, Actor *player) {
  * seconds and then hits the catcher with the player (HitComboTarget) and lets
  * the player go. State 3 waits for the player to be gone and 4 resets.
  *
- * NonMatching: the box test is scheduled differently and retail calls HitComboTarget with the catcher, the player and its position (the body reads only the first).
+ * NonMatching: instruction scheduling and register numbering only.
  */
 void TickActorCode41(Scene *scene, Actor *actor) {
     ActorCode41ExtraData *extra = actor->extraData;

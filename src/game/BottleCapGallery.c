@@ -824,7 +824,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 76.74% (fuzzy)
+ * @note Match: 78.85% (fuzzy)
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * background/chrome draw pass - called once per frame from UpdateBottleCapGallery
@@ -915,13 +915,12 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     SetFontAtlas(0);
     {
         u8 *unlockBits = (u8 *) g_currentSaveSlot;
-        BottleCapEntry *entry = &g_activeBottleCapTable[focusedId];
         const char *label;
 
         if (unlockBits[(focusedId >> 3) + 0x32] & (1 << (focusedId & 7))) {
-            label = entry->name; /* unlocked: real name */
+            label = g_activeBottleCapTable[focusedId].name; /* unlocked: real name */
         } else {
-            label = entry->tagline; /* locked: tagline */
+            label = g_activeBottleCapTable[focusedId].tagline; /* locked: tagline */
         }
         DrawMultilineText(0x29, 0x18D, 0x12, 0x18, 1, label, 0x362F2DFFU);
     }

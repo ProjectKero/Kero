@@ -721,10 +721,8 @@ typedef struct GashaponRectSet {
  * channel matrix carrying the same scale and position, the prize name and
  * its description. The channel matrix goes back to a unit scale at the end.
  *
- * NonMatching: retail keeps the address of g_gashaponPanelRects in a saved register for
- * the three quads (adding 0x60 and 0x110 for the second, so the second and
- * third come from g_gashaponRects as one object with the first) and numbers the
- * float registers differently; this compile rebuilds the address each time.
+ * NonMatching: retail adds the field offset (0x60) and the index separately
+ * from the base register; the float registers are numbered differently.
  */
 void DrawGashaponPrizePopup(GashaponState *state) {
     GashaponRectSet *rects = (GashaponRectSet *) g_gashaponPanelRects;

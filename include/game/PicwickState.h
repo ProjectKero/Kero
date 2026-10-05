@@ -7,6 +7,19 @@
 
 struct PadSlot;
 
+/* Where each group of PicwickScreen's overlay fades starts in `fades`. */
+typedef enum PicwickFade {
+    PICWICK_FADE_TAB_PANELS = 0,
+    PICWICK_FADE_TAB_ICONS = 3,
+    PICWICK_FADE_CURSOR = 6,
+    PICWICK_FADE_SOUND_MODE = 7,
+    PICWICK_FADE_BGM_LEVEL = 9,
+    PICWICK_FADE_SE_LEVEL = 13,
+    PICWICK_FADE_VIBRATION = 17,
+    PICWICK_FADE_CONTROLLER_TYPE = 19,
+    PICWICK_FADE_COUNT = 22
+} PicwickFade;
+
 /* The Picwick screen (game state 4: the FROGS/ITEMS/OPTIONS menu), 0x7F4
  * bytes, allocated by InitPicwickState and freed by ExitPicwickState.
  * Every on-screen position is an ApproachValue easing toward where the
@@ -21,7 +34,7 @@ typedef struct PicwickScreen {
     s32 stickRepeatX;              /* 0x014: stick hold timers for the cursor repeat */
     s32 stickRepeatY;              /* 0x018 */
     union {
-        OverlayFade fades[22];     /* 0x01C: every overlay fade below, as one array */
+        OverlayFade fades[PICWICK_FADE_COUNT]; /* 0x01C: every overlay fade below, indexed by PicwickFade */
         struct {
             OverlayFade tabPanels[3];      /* 0x01C: FROGS, ITEMS, OPTIONS contents; the committed tab fades up */
             OverlayFade tabIcons[3];       /* 0x034: the tab bar highlights, by tabCursor */

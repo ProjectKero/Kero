@@ -1056,7 +1056,7 @@ config.libs = [
             Object(NonMatching, "game/ActorCode13.c"),
             Object(Matching, "game/DrawShapePrimitiveListedFlagged.c"),
             Object(NonMatching, "game/DrawShapePrimitiveListed.c"),
-            Object(NonMatching, "game/InvokeOptionalFieldCallback.c"),  # fn_8005A32C: invokes b+0x10's own +0x24 function pointer (if set) with *a. 12/56 raw diffs, all one MWCC constant-offset-folding artifact - see file's own comment.
+            Object(Matching, "game/InvokeOptionalFieldCallback.c"),  # fn_8005A32C: kind 26 of UpdateMotionNode, calls the motion's optional callback.
             Object(Matching, "game/CopyTexBindingCacheEntry.c"),
             Object(Matching, "game/GetSceneTextureId.c"),
             Object(Matching, "game/AttachActorEffect.c"),

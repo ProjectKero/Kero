@@ -136,30 +136,10 @@ TexturedRect g_scorecardRects[50] = {
  * restores render state/finishes the frame copy, the same closing
  * sequence every other top-level state's own `update` uses.
  *
- * NonMatching, 44.9% -> 78.3% fuzzy this pass. Never diffed against
- * retail before this pass; ground-truth disasm cross-check found a real
- * over-eager-draw BUG, not just a register-alloc gap: the render-slot
- * portrait lookup + 9x6 tile-grid draw was running UNCONDITIONALLY (fed
- * by a ternary-selected quad source), when retail actually fully
- * DUPLICATES that whole block once per tab branch and never runs it at
- * all when `ctx+0x18==0`'s OWN copy hasn't been reached yet - i.e. the
- * old code drew the grid/portrait an extra, wrong time on every
- * `tab==0` frame. The tie-banner block is likewise duplicated (2
- * near-identical copies, one per `ctx+0x18==2`/else gating window), not
- * a single call site behind a ternary. decomp-permuter closed 4 more
- * bytes (score 6560 -> 5245): the tab==0 branch's own `packed` local
- * must be a dead, uninitialized declaration with `ctx->scroll` re-read
- * fresh at each loop use (not cached at all), while the tab!=0
- * branch's `packed` must be declared `unsigned int` rather than `u8`
- * despite only ever holding a byte value - both landed via the exact
- * permuter diff structure. Remaining ~36-byte gap (retail needs only 5
- * callee-saved registers across the 2 duplicated grid-draw blocks,
- * this compile needs 8) is a real but not yet chased register-
- * allocation residue. `DrawScorecardRanking`/`DrawScorecardHeadToHead`/
- * `TickScorecardState` (the per-tab draw helpers and the populate step that
- * fills `ctx`'s own dispatch fields) are still undecompiled; `ctx`'s
- * own real field names beyond `+0x18`/`+0x1E`/`+0x1F`/`+0x28`/`+0x2C`
- * cited above are unconfirmed.
+ * NonMatching: three instructions differ, in register allocation across the
+ * two duplicated grid blocks. As in retail, the grid draw and the tie banner
+ * are duplicated per tab branch, the scroll byte is re-read at every use and
+ * the rect table is held in a register from the first call on.
  */
 void UpdateScorecardState(s32 elapsedFrames) {
     TexturedRect *rects = g_scorecardRects;
@@ -175,9 +155,9 @@ void UpdateScorecardState(s32 elapsedFrames) {
         /* CORRECTED 2026-09-06: ground-truth disasm shows the render-slot
          * portrait lookup + 9x6 tile-grid draw is NOT run unconditionally
          * with a ternary-selected quad source - it's fully DUPLICATED,
-         * once per tab branch (tab!=0 draws from &rects[0x10] and
+         * once per tab branch (tab!=0 draws from &g_scorecardRects[0x10] and
          * calls DrawScorecardHeadToHead plus the tie banner below; tab==0 draws from
-         * &rects[0] and calls DrawScorecardRanking with no tie banner at
+         * &g_scorecardRects[0] and calls DrawScorecardRanking with no tie banner at
          * all). The previous pass's single shared loop fed by a ternary
          * quad pointer ran this whole block even when tab==0, a real
          * over-eager-draw bug, not just a register-alloc gap. */

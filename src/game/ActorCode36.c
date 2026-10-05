@@ -151,7 +151,7 @@ void TickActorCode36(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 86.18% (fuzzy)
+ * @note Match: 93.38% (fuzzy)
  *
  * One step of the player riding `path` (TickActorCode36): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -165,9 +165,9 @@ void TickActorCode36(Scene *scene, Actor *actor) {
  * step) when that is more than a few degrees off. The velocity is kept in the
  * player's extra data, and the sliding sound stops with the ride.
  *
- * NonMatching: this keeps one more float saved (the step along the stretch is
- * divided out later than in retail) and the paired-single orientation maths
- * is scheduled differently (16 bytes over).
+ * NonMatching: this keeps one more float saved (the step along the stretch
+ * is divided out later than in retail) and the paired-single orientation
+ * maths is scheduled differently.
  */
 void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     s32 index = path->index;
@@ -224,7 +224,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     ScaleAddVec(&velocity, &anchor, path->pull, &velocity);
     ScaleAddVec(&path->position, &velocity, scene->frameDt, &path->position);
     playerExtra->velocity = velocity;
-    k = index - 1;
+    k = path->index - 1;
     walk = &path->stretches[k];
     out = points;
     for (i = 0; i < 2; i++) {

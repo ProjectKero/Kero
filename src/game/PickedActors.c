@@ -394,14 +394,13 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     }
 
     {
+        s32 hi = 8;
         s32 gap;
         s32 lo = 0;
-        s32 hi = 8;
 
         for (gap = 0; gap < 3; gap++) {
             for (i = 0; i < 4; i++) {
                 s32 v0 = i * 2;
-                s32 v1 = v0 + 1;
 
                 if (v0 == 7) {
                     quad->a.unk0 = (u16) (lo + 1);
@@ -415,16 +414,16 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
                     quad->a.unk6 = (u16) (v0 + lo + 1);
                 }
 
-                if (v1 == 7) {
+                if ((v0 + 1) == 7) {
                     quad->b.unk0 = (u16) (lo + 1);
                     quad->b.unk2 = (u16) (hi + 1);
                     quad->b.unk4 = (u16) (hi + 8);
                     quad->b.unk6 = (u16) (lo + 8);
                 } else {
-                    quad->b.unk0 = (u16) (v1 + lo + 2);
-                    quad->b.unk2 = (u16) (v1 + hi + 2);
-                    quad->b.unk4 = (u16) (v1 + hi + 1);
-                    quad->b.unk6 = (u16) (v1 + lo + 1);
+                    quad->b.unk0 = (u16) ((v0 + 1) + lo + 2);
+                    quad->b.unk2 = (u16) ((v0 + 1) + hi + 2);
+                    quad->b.unk4 = (u16) ((v0 + 1) + hi + 1);
+                    quad->b.unk6 = (u16) ((v0 + 1) + lo + 1);
                 }
 
                 quad++;

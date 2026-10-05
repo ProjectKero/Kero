@@ -450,14 +450,14 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 
         for (i = 0; i < 4; i++) {
             if ((s32) saveSlot->bgmVolume == i) {
-                FadeUpOverlay(&state->fades[i + 9], 0.23333335f);
+                FadeUpOverlay(&state->fades[PICWICK_FADE_BGM_LEVEL + i], 0.23333335f);
             } else {
-                FadeDownOverlay(&state->fades[i + 9], (2.0f / 15.0f));
+                FadeDownOverlay(&state->fades[PICWICK_FADE_BGM_LEVEL + i], (2.0f / 15.0f));
             }
             if ((s32) saveSlot->seVolume == i) {
-                FadeUpOverlay(&state->fades[i + 13], 0.23333335f);
+                FadeUpOverlay(&state->fades[PICWICK_FADE_SE_LEVEL + i], 0.23333335f);
             } else {
-                FadeDownOverlay(&state->fades[i + 13], (2.0f / 15.0f));
+                FadeDownOverlay(&state->fades[PICWICK_FADE_SE_LEVEL + i], (2.0f / 15.0f));
             }
         }
 
@@ -471,9 +471,9 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 
         for (i = 0; i < 3; i++) {
             if ((s32) saveSlot->controllerType == i) {
-                FadeUpOverlay(&state->fades[i + 19], 0.23333335f);
+                FadeUpOverlay(&state->fades[PICWICK_FADE_CONTROLLER_TYPE + i], 0.23333335f);
             } else {
-                FadeDownOverlay(&state->fades[i + 19], (2.0f / 15.0f));
+                FadeDownOverlay(&state->fades[PICWICK_FADE_CONTROLLER_TYPE + i], (2.0f / 15.0f));
             }
         }
 
@@ -2219,23 +2219,11 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
  * offset casts, same convention as game/LevelStateUpdateAttractMode.c's
  * own top comment.
  *
- * NonMatching (first cut) - real control flow/field offsets/call shapes
- * all confirmed via m2c + ground-truth disasm cross-check, not guessed;
- * not yet chased to byte-exact.
+ * NonMatching: instruction scheduling and register numbering only. Retail
+ * re-reads the cursor, the frog id, the roster table and the panel alpha at
+ * every use, and computes the mode-4 lookup as `(table + frogId)[-1]` (the
+ * -1 folds into the -8/-4 load offsets).
  *
- * UPDATE 2026-09-06: 2 real fixes found this pass. (1) A stale
- * `symbols.txt` entry (`fn_800A4CAC`, never renamed when
- * game/DrawColoredQuadAtCorners.c landed under its real name) made
- * retail's own disasm show a DIFFERENT symbol name than this file's
- * real `DrawColoredQuadAtCorners` call at the exact same address -
- * fixed project-wide in symbols.txt, not just here. (2) The mode-4
- * (FROGS browse/pick) name/bio lookup is written `(table + frogId)[-1]`
- * rather than `table[frogId - 1]`: retail computes `table + frogId*8` once
- * and folds the -1 entry into the loads' -8/-4 offsets.
- * fuzzy_match_percent 68.55% -> 69.26% combined (112 -> 111 real word
- * diffs) - a real, if modest, gain; the bulk of the remaining gap is
- * register-allocation churn around these same call sites, not further
- * structural bugs.
  */
 void DrawPicwickFrogsTab(PicwickScreen *state) {
     SaveSlotData *saveSlot = g_currentSaveSlot;

@@ -299,10 +299,10 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, V
     if (count > 0) {
         s32 *cursor = (s32 *) widget->data;
         Mtx44 mtx;
-        s32 texCacheIndex;
         f32 step;
         s32 kind;
         s32 i;
+        s32 texCacheIndex;
         s32 j;
 
         Mtx44Identity(mtx);

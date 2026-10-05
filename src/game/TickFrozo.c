@@ -258,9 +258,7 @@ void TickFrozo(void *a, Actor *self) {
  * `>=2000` (bit `0x2`) - forwards event 4, sets the bit. Returns 1 when
  * it launched the target and 0 otherwise (the only caller ignores it).
  *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80066F40_text.s).
+ * NonMatching: register numbering and the combo-target loop setup.
  */
 s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
     FrozoExtraData *rec = extra;

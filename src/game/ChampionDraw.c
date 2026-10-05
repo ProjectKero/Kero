@@ -1163,8 +1163,8 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     if (slot == 0) {
         s32 index;
         f32 frac = SplitFloatToInt(&index, Fmodf(time, 7.0f));
-        u32 from = g_playerRingColors[1 + index];
         u32 to;
+        u32 from = g_playerRingColors[1 + index];
         u8 *a;
         u8 *b;
         u8 *out;

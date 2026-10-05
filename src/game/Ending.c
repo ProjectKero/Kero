@@ -355,10 +355,7 @@ void ExitEndingState(void) {
  * ambient sound channel (channel 2 if the blob's own variant byte is
  * nonzero, else 0xd).
  *
- * NonMatching: every confirmed-named callee/global matches disasm
- * exactly; UpdateSceneViewProjection's own real role is unconfirmed (kept opaque,
- * same class of gap this project already accepts for the sibling
- * Init*State functions) - not chased further.
+ * NonMatching: instruction scheduling and register numbering only.
  */
 void InitEndingState(void) {
     Scene *scene = g_scene;

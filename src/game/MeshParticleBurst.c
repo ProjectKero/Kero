@@ -60,9 +60,8 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
  * slows its velocity by the drag (and Y by gravity as well), and moves the
  * particle's three points by the new velocity times the frame time. Returns 0.
  *
- * NonMatching: scheduling and register allocation - retail loads a particle's
- * three velocities up front and keeps the zero constant in f5 across the
- * three slowdowns, where the inlined ApproachZero here reloads them.
+ * NonMatching: retail keeps the zero constant in a register across the three
+ * slowdowns, where the inlined ApproachZero here reloads it.
  */
 s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
     MeshBurstExtraData *extra = (MeshBurstExtraData *) actor->extraData;

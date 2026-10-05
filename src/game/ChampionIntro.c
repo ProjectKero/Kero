@@ -161,7 +161,7 @@ void DrawChampionLoadingScreen(LevelData *level) {
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 80.52% (fuzzy)
+ * @note Match: 81.22% (fuzzy)
  *
  * Champion state 8's draw (UpdateChampionCourseIntro): the course intro
  * shown while the course loads on its first hole, built from the planet's
@@ -226,11 +226,11 @@ void DrawChampionLoadingScreen(LevelData *level) {
  * here given the function's size.
  */
 void DrawChampionCourseIntro(LevelData *level) {
-    ChampionIntroBanner *widget = level->introBanner;
     f32 progress;
     f32 ratio;
     u8 rank2;
     u8 rank1;
+    ChampionIntroBanner *widget = level->introBanner;
     LevelTransitionParams *params;
 
     if (widget == NULL) {
@@ -285,15 +285,12 @@ void DrawChampionCourseIntro(LevelData *level) {
                 skip = TRUE;
             } else {
                 f32 x0 = box.x0;
-                f32 y0 = box.y0;
-                f32 x1 = box.x1;
-                f32 y1 = box.y1;
-                f32 midX = 0.5f * (x0 + x1);
-                f32 midY = 0.5f * (y0 + y1);
+                f32 midX = 0.5f * (x0 + box.x1);
+                f32 midY = 0.5f * (box.y0 + box.y1);
                 box.x0 = (weights[0] * (x0 - midX)) + midX;
-                box.x1 = (weights[0] * (x1 - midX)) + midX;
-                box.y0 = (weights[1] * (y0 - midY)) + midY;
-                box.y1 = (weights[1] * (y1 - midY)) + midY;
+                box.x1 = (weights[0] * (box.x1 - midX)) + midX;
+                box.y0 = (weights[1] * (box.y0 - midY)) + midY;
+                box.y1 = (weights[1] * (box.y1 - midY)) + midY;
             }
         }
         if (!skip) {

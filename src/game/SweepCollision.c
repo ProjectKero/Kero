@@ -2156,7 +2156,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 /**
  * @note Address: 0x800B5674
  * @note Size: 0x420
- * @note Match: 84.49% (fuzzy)
+ * @note Match: 89.27% (fuzzy)
  *
  * Right after game/ResolveActorSweepCollision.c's own driver. Walks a singly-linked list
  * of shape nodes (`arg1`, each via its own `+4` "next" field), and for
@@ -2252,8 +2252,8 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
             for (pass = 0; pass < 4; pass++) {
                 f32 d = boxMax.z;          /* same live value every pass - see doc comment */
                 f32 sideA = d + DotVec((Vec *) g_clipPlaneNormals, &pointA);
-                f32 sideB = d + DotVec((Vec *) g_clipPlaneNormals, &pointB);
                 s32 insideA = sideA >= kSegmentIntersectZero;
+                f32 sideB = d + DotVec((Vec *) g_clipPlaneNormals, &pointB);
                 s32 insideB = sideB >= kSegmentIntersectZero;
 
                 if (!insideA && !insideB) {
@@ -3440,8 +3440,8 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
  * face, returns 0 immediately. Returns 1 only if every face's dot is
  * non-negative.
  *
- * NonMatching: control flow and field offsets match; the remaining gap is
- * register allocation and the counted loop retail uses for the face walk.
+ * NonMatching: register allocation, and retail uses a counted loop for the
+ * face walk.
  */
 s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     Actor *a1 = (Actor *) a;

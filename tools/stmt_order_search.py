@@ -237,11 +237,15 @@ def inline_locals(cur, b, e, lines):
         deps = set(re.findall(r'(?<![\w.>])([A-Za-z_]\w*)', expr))
         if any(re.search(r'(?<![\w.>])%s\s*(?:[-+*/|&^]?=(?!=)|\+\+|--)' % d, '\n'.join(lines[i + 1:])) for d in deps):
             continue
+        def code_sub(pat, fn, text):
+            # substitute outside comments only
+            parts = re.split(r'(/\*.*?\*/|//[^\n]*)', text, flags=re.S)
+            return ''.join(x if k % 2 else re.sub(pat, fn, x) for k, x in enumerate(parts))
         if kind == 'ptr':
-            nb = re.sub(r'(?<![\w.>])%s\s*->' % name, lambda _: '(%s).' % expr if not re.match(r'^[\w\.\[\]\->]+$', expr) else expr + '.', rb)
-            nb = re.sub(r'(?<![\w.>])%s\b' % name, lambda _: '&' + expr, nb)
+            nb = code_sub(r'(?<![\w.>])%s\s*->' % name, lambda _: '(%s).' % expr if not re.match(r'^[\w\.\[\]\->]+$', expr) else expr + '.', rb)
+            nb = code_sub(r'(?<![\w.>])%s\b' % name, lambda _: '&' + expr, nb)
         else:
-            nb = re.sub(r'(?<![\w.>])%s\b' % name, lambda _: '(%s)' % expr if not re.match(r'^[\w\.\[\]\->]+$', expr) else expr, rb)
+            nb = code_sub(r'(?<![\w.>])%s\b' % name, lambda _: '(%s)' % expr if not re.match(r'^[\w\.\[\]\->]+$', expr) else expr, rb)
         out.append(cur[:b] + nb + cur[e:])
     return out
 

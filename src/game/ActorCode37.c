@@ -246,9 +246,6 @@ void TickActorCode37(Scene *scene, Actor *actor) {
  * BindLinkedFirstTexture and `partner` with BindLinkedSecondTexture; both get the 0x20 flag and
  * `partner` the 0x800000 one and `owner`'s +0x18 value. The partner is
  * appended to g_linkedActorList and `owner` is returned.
- *
- * NonMatching: instruction scheduling only (retail forms the three symbol
- * addresses together and stores the fixed fields in another order).
  */
 Actor *InitActorCode37Link(Actor *owner, Actor *partner) {
     ActorCode37ExtraData *extra;

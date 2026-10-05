@@ -1546,11 +1546,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
  *     (`+0x5C`/`+0x7C`). Reads as "5 grid-item notification badges", same
  *     caveat as step 2.
  *
- * NonMatching, first-cut: control flow/field-offsets/call-args cross-
- * checked against direct disasm and m2c; the int-to-float loop-counter
- * conversions (retail uses a stack-spill "magic double" trick) are
- * reproduced as plain `(f32)` casts, same accepted class as game/
- * DrawShopGlowPanelsAndReadouts.c's own comment.
+ * NonMatching: register numbering only.
  */
 void DrawShopGridBadges(ShopState *ctx) {
     extern TexturedRect g_shopRects[0x35];

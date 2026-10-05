@@ -1648,12 +1648,6 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * NonMatching: register-allocation tiebreak plus a rlwimi-vs-2-
- * instruction bit-merge codegen choice for the +0x1b field (tried an
- * alternate C form, produced a different but still 2-instruction
- * sequence) - 18/22-instruction residual (matching total instruction
- * COUNT), accepted as an honest tiebreak.
- *
  * The MotionFrames callback AnimateSlimyToFirstPose installs on the child
  * (onFrameArg is the Slimy actor): clears the child's callback, clears flag
  * 0x40 on the actor and sets it on the copy, resets body.state to 0, sets the actor's

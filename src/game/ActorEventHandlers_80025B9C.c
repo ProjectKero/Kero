@@ -1319,26 +1319,8 @@ void OpSetGimmickSeenBits(ActorEventRecord *record, void *stack) {
  * Entry 429 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h).
  *
- * CONFIRMED (2026-09) to be the real "is Bottle Cap #N unlocked?" test -
- * part of the collectible "Bottle Cap" encyclopedia/gallery system (the
- * user-visible in-game name; internal state naming is "Bocap", see
- * game/BottleCapState.c). `g_currentSaveSlot`'s own +0x32 byte array is a
- * 50-bit (7-byte, ceil(50/8)) bitmask, one bit per Bottle Cap ID
- * (0-based, IDs 0-49 correspond to the in-game "#1".."#50" labels found
- * in the 5-language, 50-entry x {name,tagline,description} string table
- * at game/sweep_data/sweep_data_8024B138.c's g_bottleCapTableEnglish (English)/
- * g_bottleCapTableItalian (Italian)/g_bottleCapTableGerman (German)/g_bottleCapTableSpanish (Spanish)/
- * g_bottleCapTableFrench (French) - see that file's own top comment for the full
- * #1-50 identity list and the language-select mechanism
- * (SetLanguageStringTables) that picks one of these 5 tables into
- * g_activeBottleCapTable). This SAME bit array is read directly (inline, not via
- * this Op) by the real gallery screen itself: game/BottleCapState.c's
- * InitBottleCapState (0x8008C3C0, populates all 50 grid slots' "unlocked"
- * flag at init) and game/DrawBottleCapGalleryPanel.c (0x8008BEFC, its
- * own +0x1C4-byte-offset bit-test tests the currently-selected slot's bit
- * to decide whether to show the cap's real name or its locked-state
- * tagline - landed 2026-09-05 as a NonMatching first-cut). See
- * OpUnlockBottleCap below for the real SET side.
+ * NonMatching: register numbering only. Written as a ternary, which gives
+ * retail's `beq`/`b` branch shape.
  *
  * Real logic confirmed via ground-truth disasm: same bit-index shape as
  * OpClearBottleCapUnlocked below / game/ClearBitFlagInRecordArray1.c
@@ -2852,9 +2834,7 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
  * (duration, eye x/y/z, target x/y/z): starts a camera transition of the
  * active view to that eye, looking at that target.
  *
- * NonMatching: retail forms &points[1] first and &points[0] just before
- * the call, keeping `stack` in r4 for the loads; ours forms &points[0]
- * first and copies `stack` to r6.
+ * NonMatching: instruction scheduling and register numbering only.
  */
 void OpStartCameraTransition(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;

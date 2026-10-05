@@ -1486,7 +1486,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
 /**
  * @note Address: 0x80007774
  * @note Size: 0x414
- * @note Match: 87.50% (fuzzy)
+ * @note Match: 99.15% (fuzzy)
  *
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/
@@ -1517,11 +1517,11 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
  * a debug or selection-highlight rect, not a normal textured UI element.
  */
 void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e) {
+    AlignedMtx44 channelMtx;
     AlignedMtx44 camMtx;
     AlignedMtx44 viewMtx;
-    AlignedMtx44 channelMtx;
-    AlignedMtx44 invCam;
     AlignedMtx44 invView;
+    AlignedMtx44 invCam;
     f32 points[4][3];
     f32 scaleX, scaleY;
     s32 centerX, centerY;
@@ -1543,13 +1543,13 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
     ConcatMtx44(channelMtx.m, invCam.m, invView.m);
 
     scaleX = (2.0f * e) / rect->width;
-    scaleY = (2.0f * e) / rect->height;
     centerX = (s32) ((rect->width * 0.5f) + rect->x);
     centerY = (s32) ((rect->height * 0.5f) + rect->y);
+    scaleY = (2.0f * e) / rect->height;
 
     left = scaleX * (a - (f32) centerX);
-    right = scaleX * (c - (f32) centerX);
     top = scaleY * ((f32) centerY - b);
+    right = scaleX * (c - (f32) centerX);
     bottom = scaleY * ((f32) centerY - d);
 
     points[0][0] = left;
@@ -2137,7 +2137,6 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
  * per-save-slot counter (SaveSlotData.unlock3Progress, capped at 10) and, once
  * it reaches 10, fires a real unlock (`SetUnlockFlag(3)`) - a genuine
  * "do this N times" achievement gate.
- *
  */
 s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;

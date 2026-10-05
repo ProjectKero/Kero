@@ -310,7 +310,7 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 77.85% (fuzzy)
+ * @note Match: 79.32% (fuzzy)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -358,7 +358,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
             s32 x;
 
             DrawQuad(&g_resultsRects[1], 1);
-            money = g_currentSaveSlot->money + ctx->moneyCounter;
+            money = g_currentSaveSlot->money + g_resultsScreenContext->moneyCounter;
             if (money > 999999) {
                 money = 999999;
             }
@@ -397,9 +397,8 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                     ScoreDigit *digit = &ctx->tally[player][column];
 
                     if (digit->cur != 0xFF || digit->next != 0xFF) {
-                        f32 roll = digit->roll;
 
-                        if (0.0f == roll && digit->cur != 0xFF) {
+                        if (0.0f == digit->roll && digit->cur != 0xFF) {
                             DrawQuadOffsetXU(rect, 1, (4 - column) * 24, (s16) ((digit->cur << 19) / 512));
                         } else {
                             s32 dx = (4 - column) * 24;
@@ -408,9 +407,9 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                             s32 slide;
                             s32 shift;
 
-                            quad.x0 = rect->x0 + dx;
-                            slide = (s32) (-40.0f * roll);
+                            slide = (s32) (-40.0f * digit->roll);
                             quad.x1 = rect->x1 + dx;
+                            quad.x0 = rect->x0 + dx;
                             shift = slide << 14;
                             for (half = 0; half < 2; half++) {
                                 u8 value = (&digit->cur)[half];
@@ -426,10 +425,10 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                                         quad.y0 = rect->y0;
                                         quad.v0 = rect->v0 - shift / 384;
                                     } else {
-                                        quad.y1 = rect->y1;
+                                        quad.v1 = rect->v1 - shift / 384;
                                         quad.y0 = rect->y0 + slide;
                                         quad.v0 = rect->v0;
-                                        quad.v1 = rect->v1 - shift / 384;
+                                        quad.y1 = rect->y1;
                                     }
                                     if (quad.v0 < quad.v1) {
                                         DrawQuad(&quad, 1);
@@ -1282,7 +1281,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt
 /**
  * @note Address: 0x80070978
  * @note Size: 0x3F0
- * @note Match: 87.37% (fuzzy)
+ * @note Match: 87.84% (fuzzy)
  *
  * Results phase 3: reveals each player's time one digit column at a time,
  * every half second (0.5f), each column rolling up from blank to its
@@ -1291,8 +1290,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt
  * not bit 1); bit 1 is set again once the last column is shown, when the
  * sound stops.
  */
-s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
-    ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
+s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     s32 p;
 
     if (ctx->phaseEntered == 0) {
