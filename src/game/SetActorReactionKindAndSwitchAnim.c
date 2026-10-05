@@ -64,3 +64,8 @@ void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind) {
         SwitchAnimChannel(actor, channelIndex);
     }
 }
+
+/* Alignment padding after the .data of the unit before it. */
+__declspec(section ".data") u32 gap_05_80166494_data[1] = {
+    0x00000000,
+};

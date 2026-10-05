@@ -1093,3 +1093,9 @@ void UpdateTransitionMotion(Actor *node, MotionNodeState *state, f32 dt) {
 f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt) {
     return StepMotionProgress(state, dt);
 }
+
+/* The word between UpdateMotionNode's jump table and the next object;
+ * split out so that jump table can own its .data range. */
+__declspec(section ".data") u32 gap_05_80167DC4_data[1] = {
+    0x00000000,
+};
