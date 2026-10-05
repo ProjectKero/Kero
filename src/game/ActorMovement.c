@@ -47,7 +47,7 @@
 #include "game/ProbeNodeGroundHeight.h"
 
 #include "game/AbandonGroundMovement.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PSMathAsm.h"
 
@@ -301,7 +301,7 @@
 #include "game/ResetWalkerForLaunch.h"
 #include "game/StartWalkerSweep.h"
 #include "game/StartWalkerSweepUnscaled.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/InvokeMarker.h"
 #include "game/PickRewindRank.h"
 
@@ -1278,7 +1278,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
     }
 
     if (g_levelData->flags & 0x20) {
-        FireActorMovementEvent(actor, 6);
+        SetMovementPose(actor, 6);
         return;
     }
 
@@ -1292,16 +1292,16 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
                 u8 *ownerExtra = owner->extraData;
 
                 if (ownerExtra[4] == 0x18) {
-                    FireActorMovementEvent(actor, 0x18);
+                    SetMovementPose(actor, 0x18);
                 }
             } else {
-                FireActorMovementEvent(actor, 6);
+                SetMovementPose(actor, 6);
             }
             return;
         }
 
         if (obj->contact != NULL) {
-            FireActorMovementEvent(actor, 6);
+            SetMovementPose(actor, 6);
             return;
         }
 
@@ -1326,7 +1326,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
             }
 
             if (idx == obj->pose) {
-                FireActorMovementEvent(actor, 6);
+                SetMovementPose(actor, 6);
                 return;
             }
 
@@ -1334,7 +1334,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
                 f32 dot1 = DotVec(&actor->rot[2], &obj->velocity);
 
                 if (fabsf(dot1) < 1e-07f) {
-                    FireActorMovementEvent(actor, 6);
+                    SetMovementPose(actor, 6);
                     return;
                 }
 
@@ -1343,7 +1343,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
                 obj->moveAccel.y = 0.0f;
                 obj->walkRequest = 0.0f;
 
-                FireActorMovementEvent(actor, idx);
+                SetMovementPose(actor, idx);
             }
             return;
 
@@ -1352,7 +1352,7 @@ sel2_no_ground:
                 PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
                 g_levelData->flags |= 0x20;
             }
-            FireActorMovementEvent(actor, 6);
+            SetMovementPose(actor, 6);
             return;
 
 sel2_unrecognized: {
@@ -1361,7 +1361,7 @@ sel2_unrecognized: {
                 f32 zero;
 
                 if (dot2 > 0.8944272f) {
-                    FireActorMovementEvent(actor, 6);
+                    SetMovementPose(actor, 6);
                     return;
                 }
 
@@ -1379,7 +1379,7 @@ sel2_unrecognized: {
                 obj->moveVelocity.x = zero;
                 obj->moveVelocity.y = zero;
                 obj->moveVelocity.z = zero;
-                FireActorMovementEvent(actor, 0x19);
+                SetMovementPose(actor, 0x19);
                 return;
             }
         }
@@ -1677,7 +1677,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         }
 
         {
-            Actor *partner = g_levelData->partner;
+            Actor *partner = g_levelData->itemIcon;
 
             if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
                 SnapToAttachPoints(arg0, partner);
@@ -1770,10 +1770,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
             kind = ProbePathGroundAhead(arg0, arg1, 4, &pos, &hitOut);
             if (kind == 2 || kind == 3) {
-                if (kind == 2 && !(*(u8 *) (*(u8 **) (obj + 0x118) + 0x26) & 2) && (((g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent) != 0xA) && hitOut != NULL && (*(u32 *) ((u8 *) hitOut + 0x10) & 0x1000)) {
-                    FireActorMovementEvent(arg0, 0x12);
+                if (kind == 2 && !(*(u8 *) (*(u8 **) (obj + 0x118) + 0x26) & 2) && (((g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem) != 0xA) && hitOut != NULL && (*(u32 *) ((u8 *) hitOut + 0x10) & 0x1000)) {
+                    SetMovementPose(arg0, 0x12);
                 } else {
-                    FireActorMovementEvent(arg0, 0x11);
+                    SetMovementPose(arg0, 0x11);
                 }
 
                 NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
@@ -1885,7 +1885,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         arg0->pos = moved;
 
         if (arg1->flags & 0x80000000U) {
-            FireActorMovementEvent(arg0, arg1->unk7B);
+            SetMovementPose(arg0, arg1->unk7B);
         }
 
         EnsureProbeOffset(arg0, arg1);
@@ -2002,7 +2002,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
     {
         if (g_levelData->playerStates[g_levelData->activePlayer].frog == arg0) {
-            Actor *partner = g_levelData->partner;
+            Actor *partner = g_levelData->itemIcon;
             s32 nudge = 0;
             u8 diff;
 
@@ -2112,7 +2112,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  * value 0x7F), or bit 0x100 was set and the accumulated slide distance
  * (ComputeDistance3D) exceeds threshold, fires AbandonGroundMovement or spawns a
  * hit-reaction node (CalcProjectileSpeed duration, SimulateProjectileLanding probe,
- * CollectSweepHits spawn, FireActorMovementEvent event 0xA) exactly like
+ * CollectSweepHits spawn, SetMovementPose event 0xA) exactly like
  * UpdateCorridorFollowMovementState's own corridor-advance block.
  *
  * When a ground node is adopted, the tangent frame at self+0x44/+0x5c is
@@ -2306,7 +2306,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 marker->sideAccel = 0.0f;
 
                 if (TryCollectMotionSweep(marker)) {
-                    FireActorMovementEvent(arg0, 0xA);
+                    SetMovementPose(arg0, 0xA);
                 } else {
                     AbandonGroundMovement(arg0, arg1);
                 }
@@ -2395,7 +2395,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                     CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
                     NormalizeVec3(&arg0->rot[0]);
                 }
-                FireActorMovementEvent(arg0, 0x13);
+                SetMovementPose(arg0, 0x13);
                 UpdateSwingRotationMovementState(arg0, arg1, dt);
                 return;
             }
@@ -2528,7 +2528,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
                     CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
                     NormalizeVec3(&arg0->rot[0]);
                 }
-                FireActorMovementEvent(arg0, 0x13);
+                SetMovementPose(arg0, 0x13);
                 UpdateSwingRotationMovementState(arg0, arg1, dt);
                 return;
             }
@@ -2582,7 +2582,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
         }
     } else if (kind == 0x1D && surface != 0x700) {
         if (surface == 0x400) {
-            FireActorMovementEvent(arg0, 0x1C);
+            SetMovementPose(arg0, 0x1C);
         } else {
             f32 speed = ComputeDistance3D(&arg1->moveVelocity.x) / 6.0f;
             Mtx44 mtx;
@@ -2789,7 +2789,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         }
     }
     if (launched != 0) {
-        FireActorMovementEvent(actor, 0xA);
+        SetMovementPose(actor, 0xA);
         launched = 1;
     } else {
         launched = 0;
@@ -2878,7 +2878,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
         }
 
         if ((u32) arg1->animTime >= 0x258U) {
-            FireActorMovementEvent(arg0, 0xC);
+            SetMovementPose(arg0, 0xC);
         }
     } else {
         ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
@@ -2928,7 +2928,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
  * the cached or freshly-queried ground node's normal into `arg0->0x50/
  * 0x54/0x58` (via SeatActorOnGroundNode / SeatActorOnCachedGround), dispatches on the
  * resulting duration bucket (`arg1->0x114`) to either fire a hazard
- * marker callback + FireActorMovementEvent event 6, or AbandonGroundMovement, and returns.
+ * marker callback + SetMovementPose event 6, or AbandonGroundMovement, and returns.
  *
  * Otherwise (the main per-frame path): if none of bits 0x1A are set,
  * advances the corridor cursor exactly like UpdateCorridorFollowVariantMovementState's own corridor-
@@ -3030,7 +3030,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
                     g_levelData->flags |= 0x20;
                 }
-                FireActorMovementEvent(arg0, 6);
+                SetMovementPose(arg0, 6);
                 return;
             }
         }
@@ -3537,7 +3537,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
  * shaped call, same case-1/2/3/default bound select as
  * game/UpdateYWindowMovementState.c's own sibling block) and spawning
  * a splash/impact hit-reaction node into `obj->0x110` (CalcProjectileSpeed
- * duration, SimulateProjectileLanding probe, CollectSweepHits spawn, FireActorMovementEvent event
+ * duration, SimulateProjectileLanding probe, CollectSweepHits spawn, SetMovementPose event
  * 0xB, InitRumbleChannelPattern) - same shared shape as
  * game/UpdateGroundProbeMovementState.c's own sibling block. Returns 2.
  *
@@ -3587,7 +3587,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
         if (g_levelData->flags & 0x08000000) {
             dispatch = -1;
         } else {
-            dispatch = g_levelData->pendingEvent;
+            dispatch = g_levelData->activeItem;
         }
 
         if (dispatch != 0xa) {
@@ -3598,7 +3598,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                 g_levelData->flags &= ~0x04000000;
                 g_levelData->flags |= 0x20;
                 PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
-                FireActorMovementEvent(actor, 0xe);
+                SetMovementPose(actor, 0xe);
             } else {
                 s32 band;
                 f32 bound;
@@ -3661,7 +3661,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                     CollectSweepHits(marker);
                     marker->pathCursor = 0;
 
-                    FireActorMovementEvent(actor, 0xb);
+                    SetMovementPose(actor, 0xb);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
@@ -3679,7 +3679,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
         }
     }
 
-    FireActorMovementEvent(actor, 0x13);
+    SetMovementPose(actor, 0x13);
     UpdateSwingRotationMovementState(actor, obj, farg0);
     return 1;
 }
@@ -3762,7 +3762,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
 
         if (!skip && ACTOR_IS_PROBED_SOLID(*(u32 *) ((u8 *) hitNode + 0x10))) {
             arg1->supportNode = (Actor *) hitNode;
-            FireActorMovementEvent(arg0, 0x17);
+            SetMovementPose(arg0, 0x17);
         }
         return;
     }
@@ -3811,7 +3811,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
                     arg1->supportNode = (Actor *) found;
                     arg1->contact = NULL;
                     StandUpright(arg0);
-                    FireActorMovementEvent(arg0, 0xE);
+                    SetMovementPose(arg0, 0xE);
                 }
             }
 
@@ -3820,7 +3820,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
 
                 if (kind != 0xC && kind != 4) {
                     arg1->supportNode = (Actor *) found;
-                    FireActorMovementEvent(arg0, 0x17);
+                    SetMovementPose(arg0, 0x17);
                 }
             }
             return;
@@ -3878,7 +3878,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
         if (g_levelData->flags & 0x08000000) {
             courseMode = -1;
         } else {
-            courseMode = g_levelData->pendingEvent;
+            courseMode = g_levelData->activeItem;
         }
         if (courseMode == 0xC) {
             slot->field70 = 7;
@@ -3924,13 +3924,13 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
         if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
             CollectSweepHits(marker);
             marker->pathCursor = 0;
-            FireActorMovementEvent(arg0, 0xD);
+            SetMovementPose(arg0, 0xD);
         }
     }
 
     arg1->unk10 = arg1->unk10 + farg0;
     if (arg1->unk10 >= 1.0f) {
-        FireActorMovementEvent(arg0, 4);
+        SetMovementPose(arg0, 4);
     }
 }
 
@@ -4175,7 +4175,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                     arg1->moveAccel.x = 0.0f;
                     arg1->moveAccel.y = 0.0f;
                     arg1->walkRequest = 0.0f;
-                    FireActorMovementEvent(arg0, 0x1B);
+                    SetMovementPose(arg0, 0x1B);
                     return;
                 } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) arg1->markerSfx < 0) {
                     s32 index;
@@ -4194,7 +4194,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                     } else {
                         index = 0x19;
                     }
-                    FireActorMovementEvent(arg0, index);
+                    SetMovementPose(arg0, index);
                     return;
                 } else {
                     AbandonGroundMovement(arg0, arg1);
@@ -4279,7 +4279,7 @@ tail:
                     }
                 } else if (ACTOR_IS_WALL(flags)) {
                     arg1->supportNode = hitNode;
-                    FireActorMovementEvent(arg0, 0x17);
+                    SetMovementPose(arg0, 0x17);
                     return;
                 }
             }
@@ -4357,11 +4357,11 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
     if (arg1->flags & 0x80000000U) {
         if ((s32) arg1->flags & 0x1000) {
-            FireActorMovementEvent(arg0, 0x14);
+            SetMovementPose(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
             return;
         }
-        FireActorMovementEvent(arg0, 0x13);
+        SetMovementPose(arg0, 0x13);
         PlaySfxAtPositionB((arg1->modelKind == 4) + 0x152, &arg0->pos, 100.0f);
     }
 
@@ -4373,13 +4373,13 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, *radius) != 0) {
             arg1->flags |= 0x1000;
             if (arg1->unk10 < 0.5f) {
-                FireActorMovementEvent(arg0, 0x14);
+                SetMovementPose(arg0, 0x14);
                 UpdateSwingCorridorMovementState(arg0, arg1, farg0);
                 return;
             }
         } else if (FindSteppableNodeAhead(arg0, *radius) != 0) {
             arg1->flags |= 0x1000;
-            FireActorMovementEvent(arg0, 0x14);
+            SetMovementPose(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
             return;
         }
@@ -4534,7 +4534,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                     }
                 }
 
-                FireActorMovementEvent(arg0, 0x17);
+                SetMovementPose(arg0, 0x17);
             }
         }
     }
@@ -4621,7 +4621,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         if (bound > arg0->pos.y + arg0->extentMin.y) {
             /* Both sub-paths below fall through into the SAME "build and
              * spawn the trail marker" tail (real disasm: the counter>4
-             * path's FireActorMovementEvent(0xE) is immediately followed by an
+             * path's SetMovementPose(0xE) is immediately followed by an
              * unconditional branch INTO the MTRandomFloat/marker-build
              * code, not a separate exit) - only the extra 0x14D/0xF4
              * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
@@ -4639,7 +4639,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 g_levelData->flags &= 0xFBFFFFFF;
                 g_levelData->flags |= 0x20;
                 PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
-                FireActorMovementEvent(arg0, 0xE);
+                SetMovementPose(arg0, 0xE);
             } else {
                 Vec stickDir;
 
@@ -4679,7 +4679,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 }
 
                 if (launched) {
-                    FireActorMovementEvent(arg0, 0xB);
+                    SetMovementPose(arg0, 0xB);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
@@ -4768,7 +4768,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                             }
                         }
 
-                        FireActorMovementEvent(arg0, 0x17);
+                        SetMovementPose(arg0, 0x17);
                     }
                 }
             }
@@ -4830,11 +4830,11 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         g_levelData->flags &= 0xFBFFFFFF;
         StopSparkleBurst();
         if ((s32) arg1->flags & 0x1000) {
-            FireActorMovementEvent(arg0, 0x14);
+            SetMovementPose(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
             return;
         }
-        FireActorMovementEvent(arg0, 0x13);
+        SetMovementPose(arg0, 0x13);
         UpdateSwingRotationMovementState(arg0, arg1, farg0);
         return;
     }
@@ -4904,7 +4904,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                     if ((s32) g_levelData->flags & 0x08000000) {
                         zone = -1;
                     } else {
-                        zone = g_levelData->pendingEvent;
+                        zone = g_levelData->activeItem;
                     }
 
                     if (zone != 0xA) {
@@ -4916,7 +4916,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                             /* Both sub-paths below fall through into the
                              * SAME "build and spawn the trail marker" tail
                              * (real disasm: the counter>4 path's
-                             * FireActorMovementEvent(0xE) is immediately followed by
+                             * SetMovementPose(0xE) is immediately followed by
                              * an unconditional branch INTO the
                              * MTRandomFloat/marker-build code, not a
                              * separate exit) - only the extra 0x14D/0xF4
@@ -4940,7 +4940,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                                 g_levelData->flags &= 0xFBFFFFFF;
                                 g_levelData->flags |= 0x20;
                                 PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
-                                FireActorMovementEvent(arg0, 0xE);
+                                SetMovementPose(arg0, 0xE);
                             } else {
                                 Vec stickDir;
 
@@ -4979,7 +4979,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                                     launched = 1;
                                 }
                                 if (launched) {
-                                    FireActorMovementEvent(arg0, 0xB);
+                                    SetMovementPose(arg0, 0xB);
                                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                                         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                                     }
@@ -5097,7 +5097,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
             if ((u32) arg1->animTime >= 0x3E7U) {
                 if ((s32) arg1->flags & 0x1000) {
-                    FireActorMovementEvent(arg0, 0x15);
+                    SetMovementPose(arg0, 0x15);
                 } else {
                     arg1->animSpeed = 1.5f;
                 }
@@ -5163,7 +5163,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                             }
                         }
 
-                        FireActorMovementEvent(arg0, 0x17);
+                        SetMovementPose(arg0, 0x17);
                     }
                 }
             }
@@ -5493,13 +5493,13 @@ state_switch:
         s32 sel = arg1->markerSfx & 0xFF00;
         switch (sel) {
         case 0x400:
-            FireActorMovementEvent(arg0, 0x1C);
+            SetMovementPose(arg0, 0x1C);
             break;
         case 0x300:
-            FireActorMovementEvent(arg0, 0x1A);
+            SetMovementPose(arg0, 0x1A);
             break;
         case 0x700:
-            FireActorMovementEvent(arg0, 0x1D);
+            SetMovementPose(arg0, 0x1D);
             break;
         default: {
             f32 dx = arg1->moveAccel.x;
@@ -5600,7 +5600,7 @@ collision_tail:
 
                 if (!skip && ACTOR_IS_PROBED_SOLID(*(u32 *) ((u8 *) hitNode + 0x10))) {
                     RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-                    FireActorMovementEvent(arg0, 6);
+                    SetMovementPose(arg0, 6);
                 }
             }
         }
@@ -5767,7 +5767,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                             }
                         } else if (ACTOR_IS_WALL(*(u32 *) ((u8 *) hitNode + 0x10))) {
                             arg1->supportNode = (Actor *) hitNode;
-                            FireActorMovementEvent(arg0, 0x17);
+                            SetMovementPose(arg0, 0x17);
                             return;
                         }
                     }
@@ -5813,7 +5813,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                 arg1->walkRequest = 0.0f;
 
                 evt = (sel == 0x300) ? 0x1A : ((sel == 0x700) ? 0x1D : 0x1C);
-                FireActorMovementEvent(arg0, evt);
+                SetMovementPose(arg0, evt);
             }
 
             {
@@ -5855,7 +5855,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
         }
 
         if (arg1->markerTime > 4U) {
-            FireActorMovementEvent(arg0, 0x20);
+            SetMovementPose(arg0, 0x20);
             g_levelData->flags &= 0xFBFFFFFF;
             StopSparkleBurst();
             return;
@@ -5901,7 +5901,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             }
 
             if (hitEvent != 0) {
-                FireActorMovementEvent(arg0, 0xA);
+                SetMovementPose(arg0, 0xA);
                 if (arg1->poseRepeats == 1) {
                     StartSparkleGlow(arg0, 0.2f);
                 }
@@ -5914,7 +5914,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                     arg1->moveAccel.x = 0.0f;
                     arg1->moveAccel.y = 0.0f;
                     arg1->walkRequest = 0.0f;
-                    FireActorMovementEvent(arg0, 0x1B);
+                    SetMovementPose(arg0, 0x1B);
                 } else if (sel2 == 0x300 || sel2 == 0x700 || sel2 == 0x400 || (s8) (u8) flags114 < 0) {
                     s32 evt;
 
@@ -5932,7 +5932,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                     } else {
                         evt = 0x19;
                     }
-                    FireActorMovementEvent(arg0, evt);
+                    SetMovementPose(arg0, evt);
                 } else {
                     AbandonGroundMovement(arg0, arg1);
                 }
@@ -6078,7 +6078,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
         CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
         NormalizeVec3(&arg0->rot[2]);
 
-        FireActorMovementEvent(arg0, 0xF); return;
+        SetMovementPose(arg0, 0xF); return;
     }
 
     {
@@ -6121,14 +6121,14 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
         s32 code = FindGroundHeight(arg0, arg1, 0);
         switch (code) {
         case 3:
-            FireActorMovementEvent(arg0, 0xF); return;
+            SetMovementPose(arg0, 0xF); return;
         case 4:
             if (arg1->animIndex == 0x14) {
-                FireActorMovementEvent(arg0, 0x12); return;
+                SetMovementPose(arg0, 0x12); return;
             }
             /* fallthrough */
         case 2:
-            FireActorMovementEvent(arg0, 0x11); return;
+            SetMovementPose(arg0, 0x11); return;
         default:
         case -1: {
             void *hitNode = NULL;
@@ -6192,7 +6192,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                                 SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
                             }
                         }
-                        FireActorMovementEvent(arg0, 0x17); return;
+                        SetMovementPose(arg0, 0x17); return;
                     }
                     goto search_nearby;
                 }
@@ -6279,7 +6279,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                         NormalizeVec3(&arg0->rot[0]);
                         CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
                         NormalizeVec3(&arg0->rot[2]);
-                        FireActorMovementEvent(arg0, 0xE); return;
+                        SetMovementPose(arg0, 0xE); return;
                     }
 
                     {
@@ -6287,17 +6287,17 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                         if (r != 2) {
                             return;
                         }
-                        FireActorMovementEvent(arg0, 0x10); return;
+                        SetMovementPose(arg0, 0x10); return;
                     }
                 }
 
                 if (ACTOR_IS_PROBED_SOLID(*(u32 *) ((u8 *) hitNode + 0x10))) {
                     switch (ProbePathGroundAhead(arg0, arg1, 0x18, &corridorPos, 0)) {
                     case 1:
-                        FireActorMovementEvent(arg0, 0xE);
+                        SetMovementPose(arg0, 0xE);
                         return;
                     case 2:
-                        FireActorMovementEvent(arg0, 0x10);
+                        SetMovementPose(arg0, 0x10);
                         return;
                     default:
                         return;
@@ -6309,7 +6309,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
             switch (ProbePathGroundAhead(arg0, arg1, 0x18, &corridorPos, 0)) {
             case 2:
             event_10:
-                FireActorMovementEvent(arg0, 0x10);
+                SetMovementPose(arg0, 0x10);
                 return;
             case 3: {
                 f32 best;
@@ -6338,7 +6338,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                         arg1->unk60.y = *(f32 *) ((u8 *) found + 4);
                         *(s32 *) (obj + 0x68) = z;
                         arg1->supportNode = NULL;
-                        FireActorMovementEvent(arg0, 0x17);
+                        SetMovementPose(arg0, 0x17);
                         return;
                     }
                 }
@@ -6364,7 +6364,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 NormalizeVec3(&arg0->rot[0]);
                 CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
                 NormalizeVec3(&arg0->rot[2]);
-                FireActorMovementEvent(arg0, 0xE);
+                SetMovementPose(arg0, 0xE);
                 return;
             }
         }
@@ -6591,7 +6591,7 @@ finish_hit_reaction:
                             NormalizeVec3(&arg0->rot[0]);
                             CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
                             NormalizeVec3(&arg0->rot[2]);
-                            FireActorMovementEvent(arg0, 0xE);
+                            SetMovementPose(arg0, 0xE);
                         }
                     }
                 } else {
@@ -6765,7 +6765,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
         }
 
         if ((u32) arg1->animTime >= 0xE9U) {
-            FireActorMovementEvent(arg0, 0xC);
+            SetMovementPose(arg0, 0xC);
         }
 
         {
@@ -6775,7 +6775,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
             if (result == 5) {
                 arg1->unk60 = *g_groundHitPosition;
                 *(s32 *) (obj + 4) = 0;
-                FireActorMovementEvent(arg0, 0x17);
+                SetMovementPose(arg0, 0x17);
             } else if (result >= 0) {
                 arg0->pos.y = hit[0] + arg1->rootPos.z;
             }
@@ -6894,7 +6894,7 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
         if (atEnd) {
             /* Both sub-paths below fall through into the SAME "build and
              * spawn the trail marker" tail (real disasm: the counter>4
-             * path's FireActorMovementEvent(0xE) is immediately followed by an
+             * path's SetMovementPose(0xE) is immediately followed by an
              * unconditional branch INTO the MTRandomFloat/marker-build
              * code, not a separate exit) - only the extra 0x14D/0xF4
              * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
@@ -6910,7 +6910,7 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 g_levelData->flags &= 0xFBFFFFFF;
                 g_levelData->flags |= 0x20;
                 PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
-                FireActorMovementEvent(arg0, 0xE);
+                SetMovementPose(arg0, 0xE);
             } else {
                 Vec stickDir;
 
@@ -6944,7 +6944,7 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 CollectSweepHits(marker);
                 marker->pathCursor = 0;
 
-                FireActorMovementEvent(arg0, 0xB);
+                SetMovementPose(arg0, 0xB);
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                     StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
@@ -7002,7 +7002,7 @@ fallback:
  *
  * Was missing a whole branch (found via disasm re-check): once
  * `obj->0xb8 >= 0x580` (a THIRD threshold above the `>= 0x50c` one
- * already handled), calls `FireActorMovementEvent(self, 0xc)` then
+ * already handled), calls `SetMovementPose(self, 0xc)` then
  * `FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, &localVec, 0)` - if it returns 5, copies
  * the hit position `*g_groundHitPosition` into `obj->0x60`, clears
  * `obj->0x4`, and dispatches event 0x17; if it returns >=0 (but not
@@ -7064,13 +7064,13 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
             f32 hit[3];
             s32 result;
 
-            FireActorMovementEvent(arg0, 0xc);
+            SetMovementPose(arg0, 0xc);
             result = FindGroundHeightWithOctree(arg0, arg1, hit, NULL);
 
             if (result == 5) {
                 arg1->unk60 = *g_groundHitPosition;
                 arg1->supportNode = 0;
-                FireActorMovementEvent(arg0, 0x17);
+                SetMovementPose(arg0, 0x17);
             } else if (result >= 0) {
                 arg0->pos.y = hit[0] + arg1->rootPos.z;
             }
@@ -7174,7 +7174,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
                     }
                 }
 
-                FireActorMovementEvent(arg0, 0x17);
+                SetMovementPose(arg0, 0x17);
             }
         }
     }
@@ -7245,7 +7245,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
         }
 
         if ((u32) arg1->animTime >= 0x14DU) {
-            FireActorMovementEvent(arg0, 0xC);
+            SetMovementPose(arg0, 0xC);
         }
 
         {
@@ -7255,7 +7255,7 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
             if (result == 5) {
                 arg1->unk60 = *g_groundHitPosition;
                 *(s32 *) (obj + 4) = 0;
-                FireActorMovementEvent(arg0, 0x17);
+                SetMovementPose(arg0, 0x17);
             } else if (result >= 0) {
                 arg0->pos.y = hit[0] + arg1->rootPos.z;
             }
@@ -7374,7 +7374,7 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     }
 
     {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
         if (courseState == 0xe) {
             return 0;
         }
@@ -7405,7 +7405,7 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         return 0;
     case 0x700:
     case 0x300: {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
         if (courseState != 0x10) {
             return 0;
         }
@@ -7424,7 +7424,7 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     if (g_levelData->flags & 1) {
         track->speed = track->speed * 0.9f;
     } else {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
         if (courseState == 9) {
             track->speed = track->speed * 0.8f;
         } else {
@@ -7525,7 +7525,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         CollectSweepHits(sweep);
         sweep->pathCursor = 0;
-        FireActorMovementEvent(actor, 13);
+        SetMovementPose(actor, 13);
         return 1;
     }
     return 0;
@@ -7618,7 +7618,7 @@ void StartJumpToFly(Actor *actor, Actor *target) {
     extra->unk14 = 0.7f;
     extra->poseRepeats = 0;
     extra->unk45 = 0;
-    FireActorMovementEvent(actor, 0x1F);
+    SetMovementPose(actor, 0x1F);
 }
 
 /**
@@ -7673,7 +7673,7 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
  * fires event 10 (9 when `flag` is set) on the actor, cancels pending level
  * event 9 and clears bit 0 of g_levelData's flags word (+0x4). Every caller
  * passes 0 for `flag`. Real struct names past the offsets used here are
- * unconfirmed - kept as raw offset casts like game/FireActorMovementEvent.c.
+ * unconfirmed - kept as raw offset casts like game/SetMovementPose.c.
  */
 void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -7694,8 +7694,8 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
         CollectSweepHits(sweep);
     }
     sweep->pathCursor = 0;
-    FireActorMovementEvent(actor, flag != 0 ? 9 : 10);
-    CancelPendingLevelEventId(9);
+    SetMovementPose(actor, flag != 0 ? 9 : 10);
+    CancelActiveItem(9);
     g_levelData->flags &= ~1;
 }
 
@@ -7770,7 +7770,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
  * and sets obj->0xA0/0xA4/0xA8 all to 0.0f. Real struct/field
  * names beyond the confirmed offsets are unconfirmed.
  */
-void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
+void GrabFrog(Actor *a, s32 arg4, s32 arg5) {
     u8 *obj = a->extraData;
     u32 flags;
 
@@ -7826,7 +7826,7 @@ void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
  * register-role tie in the tail - not chased further this pass, a
  * real future register-tiebreak/permuter target.
  */
-void FireActorMovementEvent(Actor *actor, s32 b) {
+void SetMovementPose(Actor *actor, s32 b) {
     u8 *sub = (u8 *) actor->extraData;
     u32 flags;
     s32 newPhase = -1;

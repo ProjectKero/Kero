@@ -52,7 +52,7 @@
 #include "game/CompareAndTriggerHeight.h"
 #include "game/HitTinyTee.h"
 #include "game/ResetActorCounterByte0x1D.h"
-#include "game/CheckAndMarkSlotFlag.h"
+#include "game/HitSnake.h"
 #include "game/HitLilyPad.h"
 #include "game/ActorCounterByte0x1E_2.h"
 #include "game/HitActorCode13.h"
@@ -107,11 +107,11 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     case 9:
         return ResetActorCounterByte0x1DToOne(target, mover, moverPos);
     case ACTOR_CODE_SNAKE:
-        return CheckAndMarkSlotFlag(target, mover, moverPos);
+        return HitSnake(target, mover, moverPos);
     case ACTOR_CODE_LILY_PAD:
         return HitLilyPad(target, mover, moverPos);
     case ACTOR_CODE_BLIZZARD_MONSTER:
-        return ResetActorCounterByte0x1EToOne_2(target, mover, moverPos);
+        return HitBlizzardMonster(target, mover, moverPos);
     case ACTOR_CODE_1F:
     case ACTOR_CODE_42:
         return HitComboTarget(target, mover, moverPos);

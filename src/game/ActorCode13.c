@@ -7,7 +7,7 @@
 #include "game/RingShapeIndices.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/StartActorEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/FindNearestShapePoint.h"
@@ -38,7 +38,7 @@
  * own `extraData`; if its own `+0x0` byte has bit 0x80 set, returns 0
  * (a no-op skip). Otherwise calls FindNearestShapePoint
  * (target, mover's own position) - fails (returns 2) if it returns
- * negative. On success: `FireActorMovementEvent(mover, 8)`, then initializes
+ * negative. On success: `SetMovementPose(mover, 8)`, then initializes
  * `target`'s own `extraData` as an "attached projectile" record: caches
  * `FindNearestShapePoint`'s own return into its own `+0x54`, copies `mover`'s own
  * `extraData->0x18` float into its own `+0x3c`, sets its own `+0x34`/
@@ -84,7 +84,7 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
 
         result = FindNearestShapePoint(target, &mover->pos);
         if (result >= 0) {
-            FireActorMovementEvent(mover, 8);
+            SetMovementPose(mover, 8);
 
             targetExtra = target->extraData;
             targetExtra->spoke = (u16) result;

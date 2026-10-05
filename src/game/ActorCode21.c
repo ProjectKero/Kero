@@ -6,7 +6,7 @@
 #include "game/PsVec.h"
 #include "game/RenderSlotAnim.h"
 #include "game/Scene.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/fabsf.h"
 #include "game/AbandonGroundMovement.h"
 #include "game/TickGadgetRide.h"
@@ -22,7 +22,7 @@
 #include "game/RotateVectors.h"
 #include "game/TransformPoint.h"
 #include "game/UnitAxes.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/SetActorExtraDataByteField0x25.h"
 #include "game/AllocActor.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -88,7 +88,7 @@ void TickGadget(Scene *scene, Actor *actor) {
         carriedExtra = (u8 *) carried->extraData;
         if (*(u32 *) carriedExtra & 0x80000000) {
             *(u32 *) carriedExtra &= 0x40000000;
-            SetActorStateAndForward(carried, 0, -1);
+            GrabFrog(carried, 0, -1);
             extra->state = 6;
         } else {
             AdvanceAnimTimerAndEvaluate(carried, scene->frameDt);
@@ -155,7 +155,7 @@ s32 TickGadgetRide(Scene *scene, Actor *actor, GadgetStateExtraData *extra) {
                 StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 6);
             }
             PlaySfxAtPositionB(0x160, &extra->trigger->pos, 60.0f);
-            FireActorMovementEvent(carried, 8);
+            SetMovementPose(carried, 8);
             SwitchAnimChannel(carried, 0x15);
             carried->pos.y -= 0.1f;
         }
@@ -269,7 +269,7 @@ s32 TickGadgetWaitForPlayer(Scene *scene, Actor *actor, GadgetStateExtraData *ex
                 RotateVectors(basis.m, &extra->trigger->rot[0], g_unitAxes, 3);
                 extra->trigger->flags &= ~0x40;
                 extra->trigger->flags |= ACTOR_FLAG_ROTATED;
-                FireActorMovementEvent(player, 8);
+                SetMovementPose(player, 8);
                 extra->carried = player;
                 extra->unk20 = 0.0f;
                 extra->state = 1;

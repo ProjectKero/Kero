@@ -41,7 +41,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/ResetWalkerForLaunch.h"
 #include "game/RotatePoint.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/StartActorEvent.h"
 #include "game/TickActorCode2D.h"
 #include "game/UnitAxes.h"
@@ -358,7 +358,7 @@ Actor *InitActorCode33(Actor *parent, Actor *actor, Actor51Template *tmpl, Vec *
  * Tick callback of a code 0x2D actor. State 0 waits for the level player,
  * standing (frog state 6), to come within `radius` of `center`: event 0 runs,
  * the marker is hidden, the actor is put at the origin, the player is handed
- * to SetActorStateAndForward and held, and a sound plays. State 1 pulls the
+ * to GrabFrog and held, and a sound plays. State 1 pulls the
  * marker in: after 3.0f seconds it moves along the way from `from` to
  * `center`, events 1-3 run as the time passes their marks, and at
  * 4.0f seconds event 4 runs, a sound plays and the state goes to 2.
@@ -392,7 +392,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
                     actor->pos.x = 100.0f;
                     actor->pos.y = 100.0f;
                     actor->pos.z = 100.0f;
-                    SetActorStateAndForward(player, -1, 1);
+                    GrabFrog(player, -1, 1);
                     extra->held = player;
                     extra->flags |= 1;
                     extra->timer = 0.0f;

@@ -5,7 +5,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/CalcProjectileRange.h"
 #include "game/StartActorEvent.h"
 #include "game/MTRandomFloat.h"
@@ -218,7 +218,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             slot44 = src2;
             slot44->flags |= ACTOR_FLAG_ROTATED;
             mark->flightTime = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
-            FireActorMovementEvent(actor, 8);
+            SetMovementPose(actor, 8);
             actorLink = mark->rainbow->extraData;
             actorLink->flags &= ~1;
             actorLink2 = mark->targetDecal->extraData;

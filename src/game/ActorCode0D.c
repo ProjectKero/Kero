@@ -31,7 +31,7 @@
 #include "game/StartWalkerLaunch.h"
 #include "game/fabsf.h"
 #include "game/SplineCarrier.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/BuildBasisFromDirection.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MTRandom.h"
@@ -602,7 +602,7 @@ s32 UpdateSplineCarrierCatchState(Scene *scene, Actor *actor, SplineCarrierConte
         s32 pick;
 
         ctx->time = ctx->splineA.knots[1];
-        FireActorMovementEvent(ctx->rider, 8);
+        SetMovementPose(ctx->rider, 8);
         ctx->state = 1;
         ctx->splineA.points[0].x = ctx->rider->pos.x;
         ctx->splineA.points[0].y = ctx->rider->pos.y;

@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorCode32ExtraData.h"
+#include "game/BubbleGhostExtraData.h"
 #include "game/Scene.h"
 
-s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra);
+s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extra);
 
 #endif

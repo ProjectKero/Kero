@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetGadgetPointTier(ActorEventRecord *dest, void *stackRaw);
+void OpSetBubbleGhostPointTier(ActorEventRecord *dest, void *stackRaw);
 
 #endif

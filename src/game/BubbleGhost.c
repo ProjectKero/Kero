@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorCode32ExtraData.h"
+#include "game/BubbleGhostExtraData.h"
 #include "game/ActorEventRecord.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/AppendMotionFrame.h"
@@ -8,7 +8,7 @@
 #include "game/ConfigureActorSubStateEffect.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/FadeMotion.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/GadgetPlayerRange.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -21,17 +21,17 @@
 #include "game/SharedConstants.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/StartActorEvent.h"
-#include "game/TickGadgetPairState.h"
+#include "game/TickBubbleGhostPairState.h"
 #include "game/TimedEventLog3C.h"
 #include "game/TimedEventLogSet.h"
 #include "game/TickBubbleGhost.h"
 #include "game/UnitAxes.h"
-#include "game/UpdateGadgetSpinState.h"
+#include "game/UpdateBubbleGhostSpin.h"
 #include "game/GadgetEventLogReplay.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/PsVec.h"
-#include "game/OnGadgetPartnerEffectFaded.h"
-#include "game/SetGadgetPointTier.h"
+#include "game/OnBubbleGhostPartnerEffectFaded.h"
+#include "game/SetBubbleGhostPointTier.h"
 /* INVESTIGATED, not graduated (2026-09 address-taken-scan pass): both
  * functions here are event/state CALLBACKS, never `bl`-called directly
  * - found via a whole-.text `lis`/`addi` pair scan for each function's
@@ -43,8 +43,8 @@
  * the 4 sites) - i.e. `StartFadeMotion(obj, eventOrSlotId, callback)`, a
  * generic event-handler/callback REGISTRATION function (structurally
  * consistent with this project's other ActorEventRecord-style dispatch
- * tables - see kero_actor_event_record_retrofit memory). OnGadgetPartnerEffectFaded
- * sites: 0x800609CC/0x800609D0 and 0x80060B18/0x80060B20. OnGadgetOwnEffectFaded
+ * tables - see kero_actor_event_record_retrofit memory). OnBubbleGhostPartnerEffectFaded
+ * sites: 0x800609CC/0x800609D0 and 0x80060B18/0x80060B20. OnBubbleGhostEffectFaded
  * sites: 0x8005FF78/0x8005FF88 and 0x80060324/0x8006032C. Both
  * callbacks clear/set flag bits on a shared nested struct chain
  * (arg0+0x10, then +0x74, then +0x40) - consistent with a matched
@@ -53,7 +53,7 @@
  * call sites are still undecompiled - decompiling StartFadeMotion would
  * likely settle the exact registration convention (and the `r4`
  * 1-vs-2 meaning) for this whole cluster. */
-#include "game/TriggerGadgetEffect.h"
+#include "game/TriggerBubbleGhostEffect.h"
 #include <dolphin/mtx.h>
 #include "game/ActorStateContext.h"
 #include "game/AlignedMtx44.h"
@@ -86,7 +86,7 @@
 
 
 
-s16 kGadgetPointTable[2][4] = {
+s16 kBubbleGhostPointTable[2][4] = {
     { 150, 100, 70, 50 },
     { 200, 150, 100, 70 },
 };
@@ -98,10 +98,10 @@ s16 kGadgetPointTable[2][4] = {
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), one of a pair (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
- * 0: it waits (the level's player in range of it, TickGadgetPairState's
- * test, takes hold of it); 1-3 are TickGadgetPairState's. 4: the player is
+ * 0: it waits (the level's player in range of it, TickBubbleGhostPairState's
+ * test, takes hold of it); 1-3 are TickBubbleGhostPairState's. 4: the player is
  * eased up to a point above the gadget over the timed log's second time. 5:
- * UpdateGadgetSpinState turns the player round it and sends it out of the
+ * UpdateBubbleGhostSpin turns the player round it and sends it out of the
  * partner. 6 waits one of the logs' times, 7 waits out the cooldown and
  * puts the gadgets back to rest, and 8 waits for the player to leave.
  *
@@ -110,7 +110,7 @@ s16 kGadgetPointTable[2][4] = {
  * the state 8 loop where this keeps the first read.
  */
 void TickBubbleGhost(Scene *scene, Actor *actor) {
-    ActorCode32ExtraData *extra = actor->extraData;
+    BubbleGhostExtraData *extra = actor->extraData;
     Vec delta;
     Actor *player;
     s32 i;
@@ -137,7 +137,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
                 StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
             }
             SwitchAnimChannel(player, 0x10);
-            FireActorMovementEvent(player, 8);
+            SetMovementPose(player, 8);
             extra->grabPos = player->pos;
             extra->flags |= 4;
             return;
@@ -146,7 +146,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             extra->timer = 0.0f;
             extra->state = 2;
             extra->partner->flags |= 4;
-            StartFadeMotion((Actor *) extra->effectA, 2, OnGadgetOwnEffectFaded);
+            StartFadeMotion((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
             StartFadeMotion((Actor *) extra->effectB, 1, NULL);
             extra->flags &= ~4;
             extra->partner->flags |= 0x40;
@@ -156,7 +156,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
     case 1:
     case 2:
     case 3:
-        TickGadgetPairState(scene, actor, extra);
+        TickBubbleGhostPairState(scene, actor, extra);
         break;
     case 8: {
         PlayerState *record = g_levelData->playerStates;
@@ -175,7 +175,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             }
         }
         if (!near && g_levelData->player == NULL) {
-            SetActorExtraDataShortField0x1C(extra->partner, kGadgetPointTable[extra->tier][extra->pointColumn]);
+            SetActorExtraDataShortField0x1C(extra->partner, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);
             extra->state = 7;
             extra->timer = 0.0f;
             ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(extra->partner);
@@ -204,7 +204,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         }
         break;
     case 5:
-        UpdateGadgetSpinState(scene, actor, extra);
+        UpdateBubbleGhostSpin(scene, actor, extra);
         break;
     case 6:
         extra->timer = extra->timer + scene->frameDt;
@@ -232,7 +232,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         if ((extra->flags & 8) && (MTRandomSmall() & 2)) {
             extra->state = 2;
             extra->partner->flags |= 4;
-            StartFadeMotion((Actor *) extra->effectA, 2, OnGadgetOwnEffectFaded);
+            StartFadeMotion((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
             StartFadeMotion((Actor *) extra->effectB, 1, NULL);
             extra->flags &= ~4;
             extra->partner->flags |= 0x40;
@@ -242,7 +242,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
     }
 }
 
-s32 OnGadgetPartnerEffectFaded(MotionFade *fade) {
+s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade) {
     Actor *other;
 
     fade->target->flags &= ~4;
@@ -251,7 +251,7 @@ s32 OnGadgetPartnerEffectFaded(MotionFade *fade) {
     return 0;
 }
 
-s32 OnGadgetOwnEffectFaded(MotionFade *fade) {
+s32 OnBubbleGhostEffectFaded(MotionFade *fade) {
     Actor *other = *(Actor **) ((u8 *) fade->target->extraData + 0x40);
 
     other->flags &= ~ACTOR_FLAG_HIDDEN;
@@ -273,7 +273,7 @@ s32 OnGadgetOwnEffectFaded(MotionFade *fade) {
  * `tr`'s own +0x26 byte to 8 if the counter is still < 4, else 9. Real
  * caller confirmed (game/ActorEventHandlerCluster_8002DC24.c).
  */
-void TriggerGadgetEffect(Actor *a) {
+void TriggerBubbleGhostEffect(Actor *a) {
     u8 *tr = a->extraData;
 
     ConfigureActorSubStateEffect(*(void **) (tr + 0x44), a, 2, 1.0f);
@@ -309,7 +309,7 @@ void TriggerGadgetEffect(Actor *a) {
  * int-to-float bias constant is this compile's own copy (retail shares
  * @368).
  */
-s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra) {
+s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     AlignedMtx44 yawMtx;
     AlignedMtx44 finalMtx;
     AlignedMtx44 axisMtx;
@@ -414,7 +414,7 @@ s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extr
  * (extra data +0x20) counts up, and by its state byte (+0x26) it moves on
  * when the timer reaches the timed log's vec.z (states 2 and 3) or vec.x
  * (state 1): 2 goes to 1; 1 fades the first effect out, hides the actor,
- * starts the second effect fading in with OnGadgetPartnerEffectFaded as its callback,
+ * starts the second effect fading in with OnBubbleGhostPartnerEffectFaded as its callback,
  * shows the partner and plays a sound, going to 3; 3 goes to 0 and returns
  * 1. Otherwise, when the level's player is close on the ground plane (and
  * the level allows it, flags 0x820 clear, with a kind-6 carriable), both
@@ -424,7 +424,7 @@ s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extr
  * NonMatching: register numbering only (f1/f3 in the range test, as in
  * HitActorCode37).
  */
-s32 TickGadgetPairState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra) {
+s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     Actor *player;
     BOOL near;
 
@@ -442,7 +442,7 @@ s32 TickGadgetPairState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra)
             extra->state = 3;
             StartFadeMotion((Actor *) extra->effectA, 1, NULL);
             actor->flags &= ~ACTOR_FLAG_HIDDEN;
-            StartFadeMotion((Actor *) extra->effectB, 2, OnGadgetPartnerEffectFaded);
+            StartFadeMotion((Actor *) extra->effectB, 2, OnBubbleGhostPartnerEffectFaded);
             extra->flags &= ~4;
             extra->partner->flags |= 0x40;
             extra->state = 3;
@@ -463,7 +463,7 @@ s32 TickGadgetPairState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra)
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, 0.5f);
         StartFadeMotion((Actor *) extra->effectA, 2, NULL);
         ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, 0.5f);
-        StartFadeMotion((Actor *) extra->effectB, 2, OnGadgetPartnerEffectFaded);
+        StartFadeMotion((Actor *) extra->effectB, 2, OnBubbleGhostPartnerEffectFaded);
         extra->flags &= ~4;
         extra->state = 8;
         return 1;
@@ -531,14 +531,14 @@ void SetVec3State0xCC(f32 x, f32 y, f32 z) {
  * @note Match: 100% (fuzzy)
  *
  * Stores `index` into the actor extraData's +0x28 byte and forwards row
- * `index`'s first value from kGadgetPointTable (150 or 200) to
+ * `index`'s first value from kBubbleGhostPointTable (150 or 200) to
  * SetActorExtraDataShortField0x1C for the actor at extraData+0x40.
  */
-void SetGadgetPointTier(void *actor, s32 index) {
+void SetBubbleGhostPointTier(void *actor, s32 index) {
     u8 *extraData = *(u8 **) ((u8 *) actor + 0x74);
 
     extraData[0x28] = index;
-    SetActorExtraDataShortField0x1C(*(Actor **) (extraData + 0x40), kGadgetPointTable[extraData[0x28]][0]);
+    SetActorExtraDataShortField0x1C(*(Actor **) (extraData + 0x40), kBubbleGhostPointTable[extraData[0x28]][0]);
 }
 
 /**
@@ -548,7 +548,7 @@ void SetGadgetPointTier(void *actor, s32 index) {
  *
  * Sets up `actor` with extra data code 0x20 as a pairing with `partner`:
  * a child actor, the actor's position as its home, the partner and the
- * point tier (row 0 of kGadgetPointTable, given to the partner), two effect
+ * point tier (row 0 of kBubbleGhostPointTable, given to the partner), two effect
  * actors (one for each of the pair, configured with the timed log's
  * vec.z) and a random 0-4. Both actors get flag 0x40; the partner's extra
  * data is pointed at the second effect's data and back at `actor`. Retail
@@ -561,12 +561,12 @@ void SetGadgetPointTier(void *actor, s32 index) {
  * compile's own local copy).
  */
 Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
-    ActorCode32ExtraData *extra;
+    BubbleGhostExtraData *extra;
     u8 *linkedExtra;
-    GadgetPartnerExtraData *partnerExtra;
+    BubbleGhostPartnerExtraData *partnerExtra;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_GHOST);
-    extra = (ActorCode32ExtraData *) actor->extraData;
+    extra = (BubbleGhostExtraData *) actor->extraData;
     extra->child = AllocChildActorWithShapeRecordBuffer(actor);
     linkedExtra = (u8 *) extra->linked->extraData;
     extra->home = actor->pos;
@@ -576,8 +576,8 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     extra->state = 7;
     extra->pointColumn = 0;
     extra->tier = 0;
-    SetActorExtraDataShortField0x1C(extra->partner, kGadgetPointTable[extra->tier][0]);
-    *(ActorCode32ExtraData **) (linkedExtra + 0xD0) = extra;
+    SetActorExtraDataShortField0x1C(extra->partner, kBubbleGhostPointTable[extra->tier][0]);
+    *(BubbleGhostExtraData **) (linkedExtra + 0xD0) = extra;
     actor->unk1B_lo = 1;
     partner->flags |= ACTOR_FLAG_HIDDEN;
     extra->launchYaw = 0;
@@ -590,7 +590,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     SetActorFlag0x20000000AndClearExtraDataByte0x12(extra->effectB);
     ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
     ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, g_timedEventLogSet.vec.z);
-    partnerExtra = (GadgetPartnerExtraData *) partner->extraData;
+    partnerExtra = (BubbleGhostPartnerExtraData *) partner->extraData;
     partnerExtra->mode = 2;
     partnerExtra->effectData = (u8 *) extra->effectB->extraData + 0x1C;
     partnerExtra->owner = actor;

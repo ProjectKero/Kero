@@ -5,6 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos);
+s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif

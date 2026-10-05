@@ -138,7 +138,7 @@
 #include <math.h>
 #include "game/InvokeMarkerCallbackA.h"
 #include "doom/z_zone.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/StartActorEvent.h"
 #include "game/StartSceneViewCloseOrbit.h"
@@ -896,13 +896,13 @@ void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * If g_levelData's pending-event-id field (+0x29C) equals `id`, clears
- * it to -1 (the "none pending" sentinel) and returns 1; otherwise leaves
- * it alone and returns 0.
+ * Ends stocked item `id` if it is the active one (g_levelData->activeItem,
+ * set by UseStockedItem): sets it to -1 and returns 1; otherwise returns 0.
+ * ResetWalkerForLaunch ends Super-Spring (9) this way.
  */
-s32 CancelPendingLevelEventId(s32 id) {
-    if (g_levelData->pendingEvent == id) {
-        g_levelData->pendingEvent = -1;
+s32 CancelActiveItem(s32 id) {
+    if (g_levelData->activeItem == id) {
+        g_levelData->activeItem = -1;
         return 1;
     }
     return 0;
@@ -918,13 +918,13 @@ s32 CancelPendingLevelEventId(s32 id) {
  * takes effect. Called from the throw-result item menu (ThrowResult.c) with
  * PlayerState.stockedItems[slot], which already holds item + 1.
  *
- * An item already in effect (level->pendingEvent >= 0) is finished first:
+ * An item already in effect (level->activeItem >= 0) is finished first:
  * 5 restores a saved value, 4/12 recompute the sweep speed, and the item
- * icon actor (level->partner) is unlinked. Items 1-3 (the Fuel items) lower
+ * icon actor (level->itemIcon) is unlinked. Items 1-3 (the Fuel items) lower
  * the frog's preset.unk27 by 2, 4 or down to 3 and recompute the sweep speed;
  * they do nothing on a model-kind-0xB frog. Every other item attaches the item
  * icon actor to the frog, showing the shape of g_actorTable[kind + 0x12A],
- * and stays in effect as level->pendingEvent = kind, which the gameplay code
+ * and stays in effect as level->activeItem = kind, which the gameplay code
  * tests (e.g. FrogInFlyReach in Fly.c: FlyDar widens a fly's reach, Fly-Bye
  * turns it off). 4/12 (Jump-Pump, Frocket) also speed the sweep up 1.3 times.
  *
@@ -937,7 +937,7 @@ s32 UseStockedItem(s32 kind) {
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if ((kind != 1) && (kind != 2) && (kind != 3)) {
-        s32 pending = level->pendingEvent;
+        s32 pending = level->activeItem;
         if (pending >= 0) {
             switch (pending) {
             case 5:
@@ -955,13 +955,13 @@ s32 UseStockedItem(s32 kind) {
                  * into an extra callee-saved register (confirmed via
                  * ground-truth disasm: retail reloads via a fresh `lwz`
                  * here instead). */
-                if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
+                if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                     level->sweep.speed *= 1.3f;
                 }
                 level->sweep.maxSpeed = level->sweep.speed;
                 break;
             }
-            level->pendingEvent = -1;
+            level->activeItem = -1;
             /* Retail re-reads `*(ctx+0x298)` fresh at every single use
              * below (confirmed via ground-truth disasm: 3 separate lwz
              * of the same address, not one cached register) rather than
@@ -969,9 +969,9 @@ s32 UseStockedItem(s32 kind) {
              * function, which is what lets `kind` stay resident in one
              * register (r29 in retail) the entire time instead of
              * needing a second callee-saved register. */
-            *(u32 *) ((u8 *) (level->partner) + 0x10) |= 0x20000040;
-            UnlinkPoolNode(level->partner);
-            LinkPoolNode(NULL, level->partner);
+            *(u32 *) ((u8 *) (level->itemIcon) + 0x10) |= 0x20000040;
+            UnlinkPoolNode(level->itemIcon);
+            LinkPoolNode(NULL, level->itemIcon);
         }
     }
 
@@ -1002,7 +1002,7 @@ s32 UseStockedItem(s32 kind) {
             }
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
-            if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
+            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                 level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
@@ -1027,7 +1027,7 @@ s32 UseStockedItem(s32 kind) {
             }
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
-            if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
+            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                 level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
@@ -1043,7 +1043,7 @@ s32 UseStockedItem(s32 kind) {
             rec->preset.unk27 = 3;
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
-            if ((level->pendingEvent == 0xC) || (level->pendingEvent == 4) || (level->flags & 0x200000)) {
+            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                 level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
@@ -1088,7 +1088,7 @@ s32 UseStockedItem(s32 kind) {
     case 16:
     case 17:
     case4_12:
-        if (SnapActorToAttachPoints(rec->frog, level->partner) != 0) {
+        if (SnapActorToAttachPoints(rec->frog, level->itemIcon) != 0) {
             /* Same "always re-read fresh" pattern as above - retail
              * reloads `*(ctx+0x298)` independently for each of these
              * uses (confirmed: separate `lwz` at every site, even
@@ -1096,16 +1096,16 @@ s32 UseStockedItem(s32 kind) {
              * final block below where one load feeds several
              * immediately-following field stores with nothing else in
              * between. */
-            UnlinkPoolNode(level->partner);
-            LinkPoolNode(rec->frog, level->partner);
-            level->pendingEvent = kind;
+            UnlinkPoolNode(level->itemIcon);
+            LinkPoolNode(rec->frog, level->itemIcon);
+            level->activeItem = kind;
             {
                 Actor *slot = g_actorTable[kind + 0x12A];
-                *(u16 *) ((u8 *) (level->partner) + 0x14) = slot->param2;
+                *(u16 *) ((u8 *) (level->itemIcon) + 0x14) = slot->param2;
             }
-            *(u32 *) ((u8 *) (level->partner) + 0x10) &= 0xDFFFFFBF;
+            *(u32 *) ((u8 *) (level->itemIcon) + 0x10) &= 0xDFFFFFBF;
             {
-                void *node = level->partner;
+                void *node = level->itemIcon;
                 u16 idx = *(u16 *) ((u8 *) node + 0x14);
                 ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
@@ -2678,16 +2678,16 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
         }
         if (0.0f != delta) {
             f32 limit = level->playerStates[ctx_->activePlayer].aimCap;
-            s32 pendingEvent;
+            s32 activeItem;
             f32 curve;
             f32 newCurve;
 
             if (g_levelData->flags & 0x08000000) {
-                pendingEvent = -1;
+                activeItem = -1;
             } else {
-                pendingEvent = g_levelData->pendingEvent;
+                activeItem = g_levelData->activeItem;
             }
-            if (pendingEvent == 5) {
+            if (activeItem == 5) {
                 limit = 1.5f;
             }
             curve = ctx_->sweep.sideAccel;
@@ -2819,7 +2819,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
  * reproduced here, kept as a plain loop; real byte-exact match not
  * expected because of this), then clears `rec->75`; either way clears
  * `rec->77`. Always re-flags the active player's own actor
- * (`ctx->298->0x10 |= 0x20000000|0x40`), clears the pending event id
+ * (`ctx->298->0x10 |= 0x20000000|0x40`), clears the active item
  * (`ctx->29C = -1`), and bumps a per-round turn counter (`rec->1`) -
  * once that counter reaches 8 with `rec->2 == 0` (idle), returns 0xB
  * (round complete); otherwise sets a flag bit on `ctx->4` (`0x10000000`)
@@ -2870,10 +2870,10 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            void *obj = level->partner;
+            void *obj = level->itemIcon;
             *(s32 *) ((u8 *) obj + 0x10) |= 0x20000000 | 0x40;
         }
-        level->pendingEvent = -1;
+        level->activeItem = -1;
 
         if ((u8) (rec->active = rec->active + 1) >= 8 && rec->finished == 0) {
             return 0xB;
@@ -3008,7 +3008,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             soundEvent = 0x12F;
         } else {
             f32 threshold = 0.98f;
-            if ((s32) level->pendingEvent == 8) {
+            if ((s32) level->activeItem == 8) {
                 threshold = 0.95f;
             }
 
@@ -3108,13 +3108,13 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         level->player = frog;
                         SetTargetIdAndFlag(childB, 1);
                         if (level->flags & 1) {
-                            FireActorMovementEvent(frog, 3);
+                            SetMovementPose(frog, 3);
                             PlaySfxAtPositionB(0x144U, &childB->pos, 100.0f);
                             if ((s8) rec->padSlotIndex >= 0) {
                                 InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                             }
                         } else {
-                            FireActorMovementEvent(frog, 2);
+                            SetMovementPose(frog, 2);
                             PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) frog->extraData)->modelKind], &childB->pos, 100.0f);
                             if ((s8) rec->padSlotIndex >= 0) {
                                 s32 flags2 = (s32) level->flags;
@@ -3431,7 +3431,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  *
  * On the first call for this state (`ctx->2 == 0`): same first-frame
  * targeting-reticle/aim-trail setup this whole aim/turn subsystem
- * shares (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`FireActorMovementEvent`/
+ * shares (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`SetMovementPose`/
  * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
  * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
  * toggle - and `ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera` for the aim
@@ -3529,7 +3529,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             PlaceAimTurnChildActors(rec2, childA, childB);
             childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
             SetTargetIdAndFlag(childB, 0);
-            FireActorMovementEvent(childA, 1);
+            SetMovementPose(childA, 1);
             if ((u8) rec2->character == 0xA) {
                 SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
                 SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
@@ -3537,7 +3537,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             PlaceAimTurnChildActors(rec2, childA, NULL);
             childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
-            FireActorMovementEvent(childA, 1);
+            SetMovementPose(childA, 1);
             SwitchAnimChannel(childA, 0);
             if ((u8) rec2->character == 0xA) {
                 SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
@@ -3748,7 +3748,7 @@ tilt_check : {
                     PlaceAimTurnChildActors(rec3, childA2, childB2);
                     childB2->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                     SetTargetIdAndFlag(childB2, 0);
-                    FireActorMovementEvent(childA2, 1);
+                    SetMovementPose(childA2, 1);
                     if ((u8) rec3->character == 0xA) {
                         SetAnimChannelNodeFlag(rec3->parts[0], 5, TRUE);
                         SetAnimChannelNodeFlag(rec3->parts[1], 5, FALSE);
@@ -3756,7 +3756,7 @@ tilt_check : {
                 } else {
                     PlaceAimTurnChildActors(rec3, childA2, NULL);
                     childB2->flags |= ACTOR_FLAG_DISABLED | 0x40;
-                    FireActorMovementEvent(childA2, 1);
+                    SetMovementPose(childA2, 1);
                     SwitchAnimChannel(childA2, 0);
                     if ((u8) rec3->character == 0xA) {
                         SetAnimChannelNodeFlag(rec3->parts[0], 5, FALSE);
@@ -3775,7 +3775,7 @@ tilt_check : {
                 PlaceAimTurnChildActors(rec4, childA3, childB3);
                 childB3->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                 SetTargetIdAndFlag(childB3, 0);
-                FireActorMovementEvent(childA3, 1);
+                SetMovementPose(childA3, 1);
                 if ((u8) rec4->character == 0xA) {
                     SetAnimChannelNodeFlag(rec4->parts[0], 5, TRUE);
                     SetAnimChannelNodeFlag(rec4->parts[1], 5, FALSE);
@@ -3783,7 +3783,7 @@ tilt_check : {
             } else {
                 PlaceAimTurnChildActors(rec4, childA3, NULL);
                 childB3->flags |= ACTOR_FLAG_DISABLED | 0x40;
-                FireActorMovementEvent(childA3, 1);
+                SetMovementPose(childA3, 1);
                 SwitchAnimChannel(childA3, 0);
                 if ((u8) rec4->character == 0xA) {
                     SetAnimChannelNodeFlag(rec4->parts[0], 5, FALSE);
@@ -3982,7 +3982,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  * render-state bits (`0xDFFFFFBF` clear on the active slot's 4 child
  * pointers, `0x20000040` set on every other slot's own 4 child pointers)
  * and, for the newly active slot, sets up a targeting reticle/marker
- * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `FireActorMovementEvent`,
+ * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `SetMovementPose`,
  * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
  * (`NormalizeVec3`/`ActivateSceneView`/`ResetSceneViewOrbit`/`SetupVec3AddPairedSingle`/
  * `OrbitSceneViewCamera` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
@@ -4189,7 +4189,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                     SetTargetIdAndFlag(childB, 0);
-                    FireActorMovementEvent(childA, 1);
+                    SetMovementPose(childA, 1);
                     if ((u8) rec2->character == 0xA) {
                         SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
                         SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
@@ -4197,7 +4197,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
                     childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
-                    FireActorMovementEvent(childA, 1);
+                    SetMovementPose(childA, 1);
                     SwitchAnimChannel(childA, 0);
                     if ((u8) rec2->character == 0xA) {
                         SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
@@ -4237,7 +4237,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         arg0->sweep.speed = CalcProjectileSpeed(20.0f * rec2->field24, arg0->sweep.angle, arg0->sweep.gravityScale);
                         arg0->sweep.speed = (f32) (arg0->sweep.speed * g_throwSpeedScales[rec2->preset.unk27]);
                         {
-                            s32 mode = arg0->pendingEvent;
+                            s32 mode = arg0->activeItem;
                             if ((mode == 0xC) || (mode == 4) || (arg0->flags & 0x200000)) {
                                 arg0->sweep.speed = (f32) (arg0->sweep.speed * 1.3f);
                             }
@@ -4891,9 +4891,9 @@ void FinishChampionLevelLoad(LevelData *level) {
 
     level->sparkNode = SpawnSparkleNode();
     level->glowRingNode = SpawnGlowRingNode();
-    level->partner = AllocActor(3, 0, -1);
-    (level->partner)->flags |= 0x20000000 | 0x60;
-    level->pendingEvent = -1;
+    level->itemIcon = AllocActor(3, 0, -1);
+    (level->itemIcon)->flags |= 0x20000000 | 0x60;
+    level->activeItem = -1;
     level->finishedCount = 0;
     level->activePlayer = 0;
     RotYToMtx44(rotation, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));

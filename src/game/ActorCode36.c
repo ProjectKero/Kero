@@ -7,7 +7,7 @@
 #include "game/ComputeNormalizedDelta.h"
 #include "game/ComputeTriangleCross.h"
 #include "game/EvaluateLoopingCatmullRomSpline.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/FloatSplitUtil.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -134,7 +134,7 @@ void TickActorCode36(Scene *scene, Actor *actor) {
                         path->index = i;
                         path->flags |= 1;
                         ((RenderSlotExtraData *) player->extraData)->stateTime = 0.0f;
-                        FireActorMovementEvent(player, 0x1E);
+                        SetMovementPose(player, 0x1E);
                         path->position = player->pos;
                         path->current = player->pos;
                         path->previous = path->current;

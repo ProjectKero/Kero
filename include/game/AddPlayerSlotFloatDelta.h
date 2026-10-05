@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 void AddPlayerSlotFloatDelta(s32 index, f32 delta);
-/* Clears g_levelData's pending event id when it is `id`; returns whether it did. */
-s32 CancelPendingLevelEventId(s32 id);
+/* Ends item `id` if it is the active one (g_levelData->activeItem); returns whether it did. */
+s32 CancelActiveItem(s32 id);
 
 #endif

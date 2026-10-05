@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, void *stackRaw);
+void OpUnlockBottleCap(ActorEventRecord *dest, void *stackRaw);
 
 #endif

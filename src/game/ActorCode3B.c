@@ -7,7 +7,7 @@
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/MtxRowConcat.h"
@@ -270,7 +270,7 @@ static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ct
  * cannon, not in state 0x80, in an airborne pose (9 to 0x15) and within
  * `radius` of it on the ground, the cannon takes it: event 0 runs (kept in
  * `event`), each part extra data is given its value, the player is held
- * (FireActorMovementEvent 8, anim 4 at time 0x2D4), the aim is built from the
+ * (SetMovementPose 8, anim 4 at time 0x2D4), the aim is built from the
  * yaw and pitch, the player is put just under the cannon along it, and the
  * state becomes 1. Returns 1.
  *
@@ -303,7 +303,7 @@ static s32 CannonCatchPlayer(Scene *scene, Actor *actor, ActorCode3BExtraData *c
                     for (i = 0; i < ctx->partCount; i++) {
                         *(s16 *) ((u8 *) ctx->parts[i]->extraData + 0x1C) = ctx->partValues[i];
                     }
-                    FireActorMovementEvent(player, 8);
+                    SetMovementPose(player, 8);
                     ctx->held = player;
                     SeekAnimChannel(player, 4, 0x2D4);
                     pitchDeg = ctx->pitch;

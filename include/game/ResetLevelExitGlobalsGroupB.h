@@ -7,7 +7,7 @@ extern s32 g_flyKind1Count;
 extern s32 g_flyKind2Count;
 #include "game/Actor.h"
 
-void ResetLevelExitFlags(void);
+void ResetFlyKindCounts(void);
 s32 ResetActorCounterByte0x1EToOne_1(Actor *actor);
 
 #endif

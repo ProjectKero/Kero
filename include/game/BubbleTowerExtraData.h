@@ -12,7 +12,7 @@ typedef struct BubbleTowerExtraData {
     Actor *held;        /* 0x1C: the actor the ring is carrying, or NULL */
     f32 timer;          /* 0x20: seconds in the current state */
     f32 delay;          /* 0x24: seconds the idle ring has run, until the top actor is let go of */
-    f32 angle;          /* 0x28: how far the ring is turned, handed to TurnOrbitRing */
+    f32 angle;          /* 0x28: how far the ring is turned, handed to TurnBubbleTower */
     f32 baseAngle;      /* 0x2C: the ring angle the held actor was taken at */
     f32 unk30;          /* 0x30: cleared when the ring is reset */
 

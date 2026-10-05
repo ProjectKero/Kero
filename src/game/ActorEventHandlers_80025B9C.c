@@ -63,7 +63,7 @@
 #include "game/OpForwardActorInitValueWithResolvedOffsetAlt.h"
 #include "game/OpForwardFourValues1.h"
 #include "game/OpGetGimmickSeenBits.h"
-#include "game/OpUnlockBottleCapAndAdvanceMilestone.h"
+#include "game/OpUnlockBottleCap.h"
 #include "game/ResultsScreenContext.h"
 #include "game/UnlockBottleCap.h"
 #include "game/ForwardActorResultFromGameStateSaveScreen.h"
@@ -1331,7 +1331,7 @@ void OpSetGimmickSeenBits(ActorEventRecord *record, void *stack) {
  * own +0x1C4-byte-offset bit-test tests the currently-selected slot's bit
  * to decide whether to show the cap's real name or its locked-state
  * tagline - landed 2026-09-05 as a NonMatching first-cut). See
- * OpUnlockBottleCapAndAdvanceMilestone below for the real SET side.
+ * OpUnlockBottleCap below for the real SET side.
  *
  * Real logic confirmed via ground-truth disasm: same bit-index shape as
  * OpClearBottleCapUnlocked below / game/ClearBitFlagInRecordArray1.c
@@ -1416,7 +1416,7 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *stack) {
  * g_currentSaveSlot+0xF8 (capped at 30), firing
  * SetUnlockFlag(1)/(4)/(6) on crossing 10/20/30.
  */
-void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, void *stackRaw) {
+void OpUnlockBottleCap(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     s32 idx;
     s32 mask;
@@ -1440,18 +1440,18 @@ void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, void *stackRaw
 
     *((u8 *) g_currentSaveSlot + 0x6E) = 1;
 
-    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x1E) {
+    if (g_currentSaveSlot->bottleCapCount >= 0x1E) {
         return;
     }
-    (g_currentSaveSlot->bottleCapMilestoneCount)++;
+    (g_currentSaveSlot->bottleCapCount)++;
 
-    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0xA) {
+    if (g_currentSaveSlot->bottleCapCount >= 0xA) {
         SetUnlockFlag(1);
     }
-    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x14) {
+    if (g_currentSaveSlot->bottleCapCount >= 0x14) {
         SetUnlockFlag(4);
     }
-    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x1E) {
+    if (g_currentSaveSlot->bottleCapCount >= 0x1E) {
         SetUnlockFlag(6);
     }
 }
@@ -1483,18 +1483,18 @@ void UnlockBottleCap(s32 a) {
 
     *((u8 *) g_currentSaveSlot + 0x6E) = 1;
 
-    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x1E) {
+    if (g_currentSaveSlot->bottleCapCount >= 0x1E) {
         return;
     }
-    (g_currentSaveSlot->bottleCapMilestoneCount)++;
+    (g_currentSaveSlot->bottleCapCount)++;
 
-    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0xA) {
+    if (g_currentSaveSlot->bottleCapCount >= 0xA) {
         SetUnlockFlag(1);
     }
-    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x14) {
+    if (g_currentSaveSlot->bottleCapCount >= 0x14) {
         SetUnlockFlag(4);
     }
-    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x1E) {
+    if (g_currentSaveSlot->bottleCapCount >= 0x1E) {
         SetUnlockFlag(6);
     }
 }
@@ -2020,7 +2020,7 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
             break;
         }
     } else {
-        s32 pendingId = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
+        s32 pendingId = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
 
         if (pendingId == 0xF) {
             level = 0;
@@ -2056,7 +2056,7 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Stores `stack[-1]` into the active player's field70 - unless the
- * level's pending event (-1 while flag 0x08000000 is set) is 0xF and
+ * level's active item (-1 while flag 0x08000000 is set) is 0xF (Power-Star) and
  * the existing value is already below it (a min-tracking guard specific
  * to that event).
  */
@@ -2070,7 +2070,7 @@ void OpSetSlotByteField0x70(ActorEventRecord *dest, void *stackRaw) {
     if (flags & 0x08000000) {
         mode = -1;
     } else {
-        mode = g_levelData->pendingEvent;
+        mode = g_levelData->activeItem;
     }
 
     if (mode == 0xF) {
@@ -2137,7 +2137,7 @@ void OpSetLevelSubState6(ActorEventRecord *record, void *stack) {
  * Entry 174 of the 508-entry g_actorEventOpcodeTable dispatch table.
  * Adds `stack[-1]` to the active player's score, clamped to [0, 999999],
  * and returns the new score. A negative amount is dropped while the
- * pending event is 0xF. The g_levelData offsets go through LevelDataPlus:
+ * active item is 0xF (Power-Star). The g_levelData offsets go through LevelDataPlus:
  * retail keeps the record base (g_levelData + activePlayer * 0xA0) across the
  * clamp, which no LevelData-typed form tried reproduces.
  */

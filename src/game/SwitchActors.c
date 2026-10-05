@@ -22,7 +22,7 @@
 #include "game/PlayUISound.h"
 #include "game/PoolNodeList.h"
 #include "game/RewindActorSnapshot.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/StartActorEvent.h"
 #include "game/HitSwitch.h"
 #include "game/ActorCode28ExtraData.h"
@@ -38,7 +38,7 @@
 #include "game/ResetWalkerForLaunch.h"
 #include "perlin/noise.h"
 #include "game/RotatePoint.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/TickActorCode28.h"
 #include "game/SetActorExtraDataFlag0x2At0x21.h"
@@ -299,7 +299,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         extra->partB->flags &= ~4;
         extra->partA->flags |= 0x40;
         extra->partB->flags |= 0x40;
-        FireActorMovementEvent(mover, 8);
+        SetMovementPose(mover, 8);
         extra->presser = mover;
         part = extra->partA;
         if (part->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -363,7 +363,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
 
                     if (dz * dz + dx * dx < 4.0f) {
                         FireActorCode28Event(actor, 0);
-                        SetActorStateAndForward(player, -1, 1);
+                        GrabFrog(player, -1, 1);
                         extra->held = player;
                         creature->pendingAnim = 1;
                     }

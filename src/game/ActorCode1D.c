@@ -2,7 +2,7 @@
 #include "game/Scene.h"
 #include "game/game.h"
 #include "game/SetActorExtraDataByteAsTevColor0.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/StartHitReaction.h"
 #include "game/StartActorEvent.h"
 #include "game/Actor.h"
@@ -98,11 +98,11 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, ActorCode1DExtraD
  * (0x26/0x28/0x40), consistent with a constructor initializing state a
  * destructor doesn't need to clear - but this pairing is a plausible
  * hypothesis, not confirmed. Real extra-data struct/field names and
- * SetActorStateAndForward/StartActorEvent's own semantics are still unconfirmed.
+ * GrabFrog/StartActorEvent's own semantics are still unconfirmed.
  *
  * Sets sub->0x20 = 1, sub->0x24 = 0.0f. If `ctx->flags` bit 0x800000 is set,
  * dispatches via StartActorEvent and stores its result into sub->0x2C. Always
- * sets sub->0x1C = source (arg1), calls SetActorStateAndForward(source, -1, 1),
+ * sets sub->0x1C = source (arg1), calls GrabFrog(source, -1, 1),
  * then ORs bit 0x1 into sub->0x22.
  */
 void StartHitReaction(Actor *ctx, Actor *source) {
@@ -114,7 +114,7 @@ void StartHitReaction(Actor *ctx, Actor *source) {
         sub->event = StartActorEvent(g_scene->eventRecords, ctx->unk18, ctx, 1);
     }
     sub->target = source;
-    SetActorStateAndForward(source, -1, 1);
+    GrabFrog(source, -1, 1);
     sub->flags |= 1;
 }
 
@@ -146,7 +146,7 @@ void TickActorCode1D(Scene *scene, Actor *actor) {
                     extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
                 }
                 extra->target = player;
-                SetActorStateAndForward(player, -1, 1);
+                GrabFrog(player, -1, 1);
                 extra->flags |= 1;
                 if (extra->linked != NULL) {
                     extra->linked->flags |= 0x20000000 | 0x40;

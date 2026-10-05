@@ -6,6 +6,6 @@
 #include "game/BubbleTowerExtraData.h"
 #include "game/Scene.h"
 
-s32 StepOrbitRingTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra);
+s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra);
 
 #endif

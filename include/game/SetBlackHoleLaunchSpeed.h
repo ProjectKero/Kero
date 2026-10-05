@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void SetGadgetHandoffLaunchSpeed(Actor *gadget, f32 speed);
+void SetBlackHoleLaunchSpeed(Actor *gadget, f32 speed);
 
 #endif

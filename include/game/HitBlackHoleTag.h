@@ -13,7 +13,7 @@
  * (target, mover, moverPos) triple every other subtype handler in that
  * dispatcher takes. Links `mover` into target's linked-extraData
  * +0x1c, copies mover's position into +0x34/38/3c, calls
- * FireActorMovementEvent(mover,8)+SwitchAnimChannel(mover,0x10), then does 3
+ * SetMovementPose(mover,8)+SwitchAnimChannel(mover,0x10), then does 3
  * NormalizeVec3(Vec3) direction-vector/blend calls (same idiom as
  * game/HitActorCode04.c/game/TickActorCode26.c's own AxisAngleToMtx44-
  * adjacent code) - see kero_undecompiled_leads memory for the full

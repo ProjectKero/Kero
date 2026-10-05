@@ -8,7 +8,7 @@
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/Scene.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/SharedConstants.h"
 #include "game/StartActorEvent.h"
 #include "game/UnitAxes.h"
@@ -65,7 +65,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
  * 2.54648f away makes the gadget forget its timer and drop flag 0x100.
  * Otherwise a mover in pose 0xE, 0xF or 6, or in an airborne pose (9 to
  * 0x15), is taken: the gadget's basis and the mover's offset are noted, the
- * mover is held by SetActorStateAndForward, put level with the gadget and
+ * mover is held by GrabFrog, put level with the gadget and
  * turned to face along the ground, its new basis is noted too and event 0
  * runs. Returns 1 when it took the mover.
  */
@@ -96,7 +96,7 @@ s32 HitActorCode3A(Actor *target, Actor *mover, Vec *moverPos) {
         extra->gadgetBasis[0] = target->rot[0];
         extra->gadgetBasis[1] = target->rot[1];
         extra->gadgetBasis[2] = target->rot[2];
-        SetActorStateAndForward(mover, 0, 1);
+        GrabFrog(mover, 0, 1);
         extra->held = mover;
         mover->pos.y = target->pos.y;
         mover->rot[2].y = 0.0f;

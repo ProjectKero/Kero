@@ -5,7 +5,7 @@
 #include "game/InitActorCode11Config.h"
 #include "game/Actor.h"
 #include "game/ActorCode11ExtraData.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/GameState.h"
 #include "game/HitActorCode16.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -112,7 +112,7 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
             if (distSq < 4.84f) {
                 Vec heading;
 
-                FireActorMovementEvent(mover, 8);
+                SetMovementPose(mover, 8);
                 extra->hitter = g_levelData->player;
                 extra->timer = 0.0f;
                 heading.x = owner->rot[0].x;
@@ -180,7 +180,7 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
         dx = target->pos.x - mover->pos.x;
         dz = target->pos.z - mover->pos.z;
         if (dz * dz + dx * dx < 4.84f) {
-            FireActorMovementEvent(mover, 8);
+            SetMovementPose(mover, 8);
             extra->rider = g_levelData->player;
             extra->unk24 = 0.0f;
             axis.x = target->rot[0].x;

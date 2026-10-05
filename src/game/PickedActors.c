@@ -12,7 +12,7 @@
 #include "game/CosPoly.h"
 #include "game/FastSqrt.h"
 #include "game/FindNearestShapePoint.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/GameState.h"
 #include "game/GetShapeVertexHeight.h"
 #include "game/HitSpiderwebTrampoline.h"
@@ -509,7 +509,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     if (spoke >= 0) {
         web = target->extraData;
         web->idleTimer = 0.0f;
-        FireActorMovementEvent(mover, 8);
+        SetMovementPose(mover, 8);
         web->holder = mover;
         moverExtra->markerTime = 0;
         web->timer = 0.0f;

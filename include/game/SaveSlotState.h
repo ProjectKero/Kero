@@ -134,7 +134,7 @@ typedef struct SaveSlotData {
     u16 unlock3Progress; /* +0xF6 - bumped (up to 10) by UpdateChampionCameraPhase when a Champion
                           * hole ends with exit reason 1 short of the last hole;
                           * reaching 10 sets unlock flag 3 */
-    u16 bottleCapMilestoneCount; /* +0xF8 - "how many Bottle Caps unlocked
+    u16 bottleCapCount; /* +0xF8 - "how many Bottle Caps unlocked
                                    * so far" milestone counter, capped at
                                    * 30; crossing 10/20/30 fires
                                    * SetUnlockFlag(1)/(4)/(6). See
@@ -222,7 +222,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     OpGetIndirectU16ArrayField0x46): element of a u16-stride array
  *     indexed by `list[-1]+35`.
  *   +0x6E (game/ActorEventHandlerCluster_80026A30.c's
- *     OpUnlockBottleCapAndAdvanceMilestone): a byte set to 1 whenever a
+ *     OpUnlockBottleCap): a byte set to 1 whenever a
  *     new Bottle Cap unlocks - likely a "profile needs saving" dirty
  *     flag, unconfirmed.
  *   +0x70: s32 money/points total - see game/ShopMenuGrid.c's own
@@ -297,7 +297,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  * real Bottle Cap gallery screen itself (game/BottleCapState.c's
  * InitBottleCapState + game/DrawBottleCapGalleryPanel.c, landed
  * 2026-09-05 as a NonMatching first-cut); set by that
- * same file's OpUnlockBottleCapAndAdvanceMilestone (entry 427, the real
+ * same file's OpUnlockBottleCap (entry 427, the real
  * game-wide "unlock cap N" trigger - purely dispatch-table/actor-event-
  * script driven, zero direct .text callers); cleared by
  * OpClearBottleCapUnlocked (entry 428, no confirmed caller). A SEPARATE,

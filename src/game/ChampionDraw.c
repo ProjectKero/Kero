@@ -1920,7 +1920,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
  * @note Match: 100.00% (fuzzy)
  *
  * Steps the shot meter by `dt`: while charging, bounces the power between
- * 0 and 1 at fillRate (wavering on pending event 4 or flags bit 21, slower
+ * 0 and 1 at fillRate (wavering with Jump-Pump (item 4) active or flags bit 21, slower
  * on event 8); while sliding, moves hudSlide to 1 or 0 at two per second
  * and then turns the mode off. swapTime runs up to 1 at four per second
  * and restarts whenever the level's active player changes, remembering
@@ -1933,7 +1933,7 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
     case SHOT_METER_CHARGING: {
         f32 rate = meter->fillRate;
         u32 flags = g_levelData->flags;
-        s32 pendingId = (flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
+        s32 pendingId = (flags & 0x08000000) ? -1 : g_levelData->activeItem;
 
         if (pendingId == 4 || (flags & 0x00200000)) {
             rate = (0.8f * rate)

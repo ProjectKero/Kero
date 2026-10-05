@@ -11,7 +11,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/CalcProjectileRange.h"
 #include "game/ResetWalkerForLaunch.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/RenderSlotAnim.h"
 #include "game/MTRandom.h"
 #include "game/PlayUISound.h"
@@ -45,7 +45,7 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  * caches the target into `extra->0x1c`, and advances to state 2. ONLY
  * on that successful-hit path: forwards event 1 to the owner (if its
  * own flags bit `0x800000` is set), calls
- * `SetActorStateAndForward(target, -1, 1)`, and resets `extra->0x20`
+ * `GrabFrog(target, -1, 1)`, and resets `extra->0x20`
  * to 0 (confirmed via disasm - the whole tail is gated on the hit
  * actually landing, not merely on a target existing).
  *
@@ -134,7 +134,7 @@ void TickActorCode26(void *a, Actor *self) {
                 if ((*(Actor **) (extra + 0x50))->flags & 0x800000) {
                     StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 1);
                 }
-                SetActorStateAndForward(target, -1, 1);
+                GrabFrog(target, -1, 1);
                 *(f32 *) (extra + 0x20) = 0.0f;
             }
         } else if (*(f32 *) (extra + 0x20) > 8.0f) {

@@ -9,7 +9,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/Scene.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/SharedConstants.h"
 #include "game/StartActorEvent.h"
 #include "game/ActorCode41.h"
@@ -65,7 +65,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
                         extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
                     }
                     extra->state = 1;
-                    SetActorStateAndForward(player, -1, 1);
+                    GrabFrog(player, -1, 1);
                     extra->held = player;
                 }
             }

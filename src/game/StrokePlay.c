@@ -63,7 +63,7 @@
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/AimReactionTable.h"
 #include "game/DispatchStrokePlayAimReaction.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/GetReflectionAngle.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/InitRumbleChannelPattern.h"
@@ -866,16 +866,16 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
         }
         if (0.0f != delta) {
             f32 limit = level->playerStates[ctx_->activePlayer].aimCap;
-            s32 pendingEvent;
+            s32 activeItem;
             f32 curve;
             f32 newCurve;
 
             if (g_levelData->flags & 0x08000000) {
-                pendingEvent = -1;
+                activeItem = -1;
             } else {
-                pendingEvent = g_levelData->pendingEvent;
+                activeItem = g_levelData->activeItem;
             }
-            if (pendingEvent == 5) {
+            if (activeItem == 5) {
                 limit = 1.5f;
             }
             curve = ctx_->sweep.sideAccel;
@@ -987,7 +987,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
  * of `ctx->4`, or once `ctx[2]` has counted past 0x5A frames.
  *
  * On advance it drops the player's pending throw from the outcome list,
- * re-flags the player's actor, clears the pending event, bumps the player's
+ * re-flags the player's actor, clears the active item, bumps the player's
  * turn counter and, when that reaches 8 with the player idle, appends the
  * player to the finished list at `g_levelData+0x10`. It then turns the
  * player's frog and its attached parts toward the target (the same turn
@@ -1018,7 +1018,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
         }
 
         *(s32 *) (*(u8 **) (ctx + 0x298) + 0x10) |= 0x20000000 | 0x40;
-        ctx_->pendingEvent = -1;
+        ctx_->activeItem = -1;
 
         {
             if ((u8) (rec->active = rec->active + 1) >= 8 && rec->finished == 0) {
@@ -1094,7 +1094,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             f32 threshold = 0.98f;
 
-            if (level->pendingEvent == 8) {
+            if (level->activeItem == 8) {
                 threshold = 0.95f;
             }
             if (level->sweep.speed >= level->sweep.maxSpeed && level->shot.power >= threshold) {
@@ -1179,13 +1179,13 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->player = anim;
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & 1) {
-                    FireActorMovementEvent(anim, 3);
+                    SetMovementPose(anim, 3);
                     PlaySfxAtPositionB(0x144, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
                 } else {
-                    FireActorMovementEvent(anim, 2);
+                    SetMovementPose(anim, 2);
                     PlaySfxAtPositionB(g_frogKindSfxIds[*(u16 *) ((u8 *) anim->extraData + 0x78)], &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         if (lv->flags & 0x80) {
@@ -1974,7 +1974,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             if (rec->parts[2] != NULL) {
                 SetActorReactionKindAndSwitchAnim(rec->parts[2], 0);
             }
-            FireActorMovementEvent(anim, 0);
+            SetMovementPose(anim, 0);
             lv->flags &= 0xBFFFFFFC;
             view = ActivateSceneView(scene, 0);
             view->status = 1;
@@ -2011,7 +2011,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.angle = -0.7853982f;
             level->sweep.speed = BaseShotSpeed(level, rec);
             level->sweep.speed = level->sweep.speed * g_throwSpeedScales[rec->preset.unk27];
-            if (level->pendingEvent == 0xC) {
+            if (level->activeItem == 0xC) {
                 level->sweep.speed = level->sweep.speed * 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;

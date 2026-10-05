@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/MotionNodeState.h"
 
-s32 OnGadgetPartnerEffectFaded(MotionFade *fade);
-s32 OnGadgetOwnEffectFaded(MotionFade *fade);
+s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade);
+s32 OnBubbleGhostEffectFaded(MotionFade *fade);
 
 #endif

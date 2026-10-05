@@ -10,7 +10,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/CarryExtraData.h"
 #include "game/CalcProjectileRange.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/Fmodf.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -84,7 +84,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     s32 i;
 
                     extra->carried = player;
-                    FireActorMovementEvent(player, 8);
+                    SetMovementPose(player, 8);
                     extra->playerY = player->pos.y;
                     player->pos = extra->owner->pos;
                     extra->flags |= 1;

@@ -7,7 +7,7 @@
 
 /* The state block of a gadget that hands an actor on to the next gadget
  * (TickBlackHole and the handoff states). Only the fields that handler touches are named. */
-typedef struct GadgetHandoffContext {
+typedef struct BlackHoleExtraData {
     u8 pad00[0x1C];
     Actor *object;          /* 0x1C: the actor being handed on, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
@@ -24,6 +24,6 @@ typedef struct GadgetHandoffContext {
     Actor *logB;           /* 0x54: the actor that records the second */
     Actor *partC;           /* 0x58: a third actor of the gadget */
     Actor *effect;          /* 0x5C: the effect actor released when the object is let go, or NULL */
-} GadgetHandoffContext;
+} BlackHoleExtraData;
 
 #endif

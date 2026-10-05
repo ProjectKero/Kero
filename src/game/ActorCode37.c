@@ -5,7 +5,7 @@
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Scene.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/StartActorEvent.h"
 #include "game/TryPickUpItem.h"
 #include "game/HitActorCode37.h"
@@ -67,7 +67,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
             if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 1);
             }
-            FireActorMovementEvent(item, 8);
+            SetMovementPose(item, 8);
             itemExtra->carrier = carrier;
             carrierExtra->carried = item;
             carrierExtra->holding = 1;
@@ -127,7 +127,7 @@ BOOL HitActorCode37(Actor *target, Actor *mover, Vec *moverPos) {
                 if (target->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
                 }
-                FireActorMovementEvent(mover, 8);
+                SetMovementPose(mover, 8);
                 carrierExtra->carried = mover;
                 carrierExtra->holding = 1;
                 course = g_levelData->courseIndex;

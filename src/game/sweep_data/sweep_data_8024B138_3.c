@@ -1271,7 +1271,7 @@ extern char kPigStyFrogBioFr[];
    offset+4); (3) the real per-cap "unlocked" bit is a 50-bit array at
    g_currentSaveSlot's own +0x32 byte offset, tested by
    game/ActorEventHandlerCluster_80026A30.c's OpTestBottleCapUnlocked and
-   set by OpUnlockBottleCapAndAdvanceMilestone (g_actorEventOpcodeTable
+   set by OpUnlockBottleCap (g_actorEventOpcodeTable
    entries 429/427) - see those functions' own comments for the full
    mechanism writeup, including why call sites couldn't be
    cross-referenced (data-driven actor-event script args, not literal

@@ -300,7 +300,7 @@
 285 OpForwardValueToDestField0x10_8
 286 OpSetConfigStateWord
 287 RequestSoundTestTransition
-288 OpSetGadgetPointTier
+288 OpSetBubbleGhostPointTier
 289 OpForwardSetExtraDataFlagBits0x1F
 290 OpForwardFloatTwoValues2
 291 OpForwardTableLookupScaledFloat6
@@ -414,7 +414,7 @@
 399 OpInitUvRotateMotion
 400 OpSetTaskAngleField0x78AndCallbackField0x14
 401 OpApplyAxisAngleRotationToTaskSlots
-402 OpSetGadgetHandoffLaunchSpeed
+402 OpSetBlackHoleLaunchSpeed
 403 OpSetActorExtraDataBitFlag0x1F
 404 OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete
 405 OpSetActorSubStateAnglesAt0x6C
@@ -439,7 +439,7 @@
 424 OpStartSceneView
 425 OpHandOverSceneView
 426 OpNop
-427 OpUnlockBottleCapAndAdvanceMilestone
+427 OpUnlockBottleCap
 428 OpClearBottleCapUnlocked
 429 OpTestBottleCapUnlocked
 430 OpSetGimmickSeenBits

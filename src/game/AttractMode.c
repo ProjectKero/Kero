@@ -60,7 +60,7 @@
 #include "game/SinCosPoly.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PlayUISound.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/ScaleRecord.h"
 #include "game/IsScaleRecordFinished.h"
 #include "game/StartActorEvent.h"
@@ -774,16 +774,16 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
         if (0.0f != delta) {
             PlayerState *player = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
             f32 cap = player->aimCap;
-            s32 pendingEventId;
+            s32 activeItemId;
             f32 cur = ctx_->sweep.sideAccel;
             f32 next;
 
             if (g_levelData->flags & 0x08000000) {
-                pendingEventId = -1;
+                activeItemId = -1;
             } else {
-                pendingEventId = g_levelData->pendingEvent;
+                activeItemId = g_levelData->activeItem;
             }
-            if (pendingEventId == 5) {
+            if (activeItemId == 5) {
                 cap = 1.5f;
             }
 
@@ -970,7 +970,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             f32 threshold = 0.98f;
 
-            if (level->pendingEvent == 8) {
+            if (level->activeItem == 8) {
                 threshold = 0.95f;
             }
             if (level->sweep.speed >= level->sweep.maxSpeed && level->shot.power >= threshold) {
@@ -1055,13 +1055,13 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->player = anim;
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & 1) {
-                    FireActorMovementEvent(anim, 3);
+                    SetMovementPose(anim, 3);
                     PlaySfxAtPositionB(0x144, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
                 } else {
-                    FireActorMovementEvent(anim, 2);
+                    SetMovementPose(anim, 2);
                     PlaySfxAtPositionB(g_frogKindSfxIds[*(u16 *) ((u8 *) anim->extraData + 0x78)], &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         if (lv->flags & 0x80) {
@@ -1582,7 +1582,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             SetCharacterReaction(rec, 0);
-            FireActorMovementEvent(anim, 0);
+            SetMovementPose(anim, 0);
             lv->flags &= 0xBFFFFFFC;
             view = ActivateSceneView(scene, 0);
             view->status = 1;

@@ -23,7 +23,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/FindFirstGroundHit.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/FloatSplitUtil.h"
 #include "game/GameState.h"
 #include "game/GetAttachPointPositions.h"
@@ -494,11 +494,11 @@ static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData
         child->rot[1] = state->owner->rot[1];
         child->rot[2] = state->owner->rot[2];
         player = g_levelData->player;
-        partner = g_levelData->partner;
+        partner = g_levelData->itemIcon;
         if (player != NULL) {
             player->flags &= ~ACTOR_FLAG_HIDDEN;
         }
-        if (g_levelData->pendingEvent != -1) {
+        if (g_levelData->activeItem != -1) {
             partner->flags &= ~ACTOR_FLAG_HIDDEN;
         }
         ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
@@ -547,13 +547,13 @@ static s32 StepActorCode39Carry(Scene *scene, Actor *actor, ActorCode39ExtraData
         ownerExtra->pendingAnim = 2;
         state->flags |= 2;
         SwitchAnimChannel(rider, 0);
-        FireActorMovementEvent(rider, 8);
+        SetMovementPose(rider, 8);
         player = g_levelData->player;
-        partner = g_levelData->partner;
+        partner = g_levelData->itemIcon;
         if (player != NULL) {
             player->flags |= ACTOR_FLAG_HIDDEN;
         }
-        if (g_levelData->pendingEvent != -1) {
+        if (g_levelData->activeItem != -1) {
             partner->flags |= ACTOR_FLAG_HIDDEN;
         }
         if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {

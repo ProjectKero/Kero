@@ -9,15 +9,15 @@ struct Actor;
 /* Actor.extraData of a code 0x20 gadget (InitBubbleGhost): one of a pair,
  * the other being `partner`. The player that steps into range is carried
  * round the gadget (`spin` about `spinAxis`) and let out of `partner`. */
-typedef struct ActorCode32ExtraData {
+typedef struct BubbleGhostExtraData {
     u8 pad00[0x18];
     struct Actor *linked;   /* 0x18: read before it is set here */
     struct Actor *carried;  /* 0x1C: the player it has taken hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
     u16 flags;              /* 0x24: bit 1 cleared each tick, bit 2 the tracker is running, bit 4 the effects are showing, bit 8 built */
     u8 state;               /* 0x26: see TickBubbleGhost */
-    u8 pointColumn;         /* 0x27: column of kGadgetPointTable */
-    u8 tier;                /* 0x28: row of kGadgetPointTable */
+    u8 pointColumn;         /* 0x27: column of kBubbleGhostPointTable */
+    u8 tier;                /* 0x28: row of kBubbleGhostPointTable */
     u8 pad29[3];
     s16 launchYaw;          /* 0x2C: degrees the launch direction is turned about the vertical */
     s16 yawSpread;          /* 0x2E: how far in degrees a random draw may move it */
@@ -34,17 +34,17 @@ typedef struct ActorCode32ExtraData {
     Vec grabPos;            /* 0x60: where the carried player was when it was taken hold of */
     Vec home;               /* 0x6C */
     struct Actor *sfx;      /* 0x78: the looping sound emitter while it spins, or NULL */
-} ActorCode32ExtraData;
+} BubbleGhostExtraData;
 
 /* The extra data of the `partner` InitBubbleGhost pairs with. Only the fields it
  * sets are named. */
-typedef struct GadgetPartnerExtraData {
+typedef struct BubbleGhostPartnerExtraData {
     u8 pad00[0x1F];
     u8 mode : 7;          /* 0x1F, upper seven bits */
     u8 unk1F_0 : 1;
     u8 pad20[0x3C - 0x20];
     void *effectData;     /* 0x3C: the second effect's data (+0x1C) */
     struct Actor *owner;  /* 0x40 */
-} GadgetPartnerExtraData;
+} BubbleGhostPartnerExtraData;
 
 #endif

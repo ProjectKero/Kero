@@ -5,7 +5,7 @@
 #include "game/GameState.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/RandomSign.h"
 #include "game/StartActorEvent.h"
 #include "game/MTRandom.h"
@@ -44,7 +44,7 @@
  * set, or `g_levelData->0x4` has bits `0x820` set, or `target`'s own
  * `extraData->0x34` (u16) is already non-zero, or `mover`'s own
  * `extraData->0x7a` state isn't 6, 14, or 15. Otherwise:
- * `FireActorMovementEvent(mover, 8)`, computes a normalized rotation axis (a real
+ * `SetMovementPose(mover, 8)`, computes a normalized rotation axis (a real
  * Gekko paired-single cross-product shuffle between `mover`'s and
  * `target`'s own position deltas and `g_unitAxes[1]`, same idiom as
  * game/UpdateCorridorFollowMovementStates.c's own documented cross-product
@@ -89,7 +89,7 @@ s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
         return 0;
     }
 
-    FireActorMovementEvent(mover, 8);
+    SetMovementPose(mover, 8);
 
     {
         Vec diff;

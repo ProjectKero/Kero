@@ -16,7 +16,7 @@
  * ResetActorCounterByte0x1EToOne_1 below already landed separately
  * before being re-fused here on address-contiguity grounds).
  */
-void ResetLevelExitFlags(void) {
+void ResetFlyKindCounts(void) {
     g_flyKind1Count = 0;
     g_flyKind2Count = 0;
 }

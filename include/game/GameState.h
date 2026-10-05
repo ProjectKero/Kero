@@ -260,7 +260,7 @@ typedef enum GameStateIndex {
                                        * per-hole re-setup completes, whether this case is rare/
                                        * unreachable in normal play, or whether there's an un-modeled
                                        * early-out - flagged as an open lead, not guessed at. */
-    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCapAndAdvanceMilestone/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/UpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/DrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
+    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCap/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/UpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/DrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
     GAME_STATE_ATTRACT_MODE = 16,     /* RENAMED 2026-09-10 from GAME_STATE_SUDDEN_DEATH: CONFIRMED by the user
                                        * (own memory of playing retail Ribbit King, 2026-09-10) that what this
                                        * cluster had been calling "Attract Mode" is really the game's Attract
@@ -811,7 +811,7 @@ typedef struct LevelData {
             u8 prevSubState;    /* 0x01: subState before the last change */
             u8 phaseFrames;     /* 0x02: frames in the phase; 0 on its first call */
             u8 pad03;
-            u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, 0x08000000 no pending event */
+            u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, 0x08000000 activeItem reads as -1 */
             u32 aimKeysHeld;    /* 0x08: aim keys held since their tick sound played: 1/2 pitch down/up, 4/8 curve */
             u8 playerCount;     /* 0x0C */
             u8 finishedCount;   /* 0x0D */
@@ -821,8 +821,9 @@ typedef struct LevelData {
         };
     };
     struct Actor *player;       /* 0x294: the level player (the frog everything chases); NULL between turns */
-    struct Actor *partner;      /* 0x298: the second player's actor (valid while pendingEvent is not -1) */
-    s32 pendingEvent;           /* 0x29C: the pending event id, -1 for none */
+    struct Actor *itemIcon;     /* 0x298: the active item's icon, attached to the frog (UseStockedItem) */
+    s32 activeItem;             /* 0x29C: the stocked item in effect (1-based, as UseStockedItem's kind;
+                                 * 6 FlyDar, 11 Fly-Bye ...), -1 for none */
     struct Actor *sparkNode;    /* 0x2A0: SpawnSparkleNode's particle node; its first item is the SparkPool */
     struct Actor *glowRingNode; /* 0x2A4: SpawnGlowRingNode's particle node (DrawGlowRings) */
     struct Actor *effectActors[4]; /* 0x2A8: GetLevelEffectActor's lazily allocated actors */

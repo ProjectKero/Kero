@@ -31,7 +31,7 @@
 #include "game/GameState.h"
 #include "game/PlainMtx44.h"
 #include "game/Scene.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/StartActorEvent.h"
 #include "game/TickLandingBonusBalloon.h"
 #include "game/AbandonGroundMovement.h"
@@ -403,7 +403,7 @@ void TickLandingBonusBalloon(Scene *scene, Actor *actor) {
                             extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
                         }
                         PlaySfxAtPositionB(0x176, &actor->pos, 40.0f);
-                        SetActorStateAndForward(player, -1, 1);
+                        GrabFrog(player, -1, 1);
                         extra->target = player;
                         extra->state = 1;
                     }

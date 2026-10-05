@@ -4,7 +4,7 @@
 #include "game/ActorCode2AExtraData.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/EvaluateEasingCurve.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Scene.h"
@@ -177,7 +177,7 @@ s32 TickActorCode2AIdle(Scene *scene, Actor *actor, ActorCode2AExtraData *extra)
                 g_currentActor->pos = point;
                 g_currentActor->flags |= 0x40;
                 *(Vec *) ((u8 *) g_currentActorExtra + 0x20) = point;
-                FireActorMovementEvent(player, 8);
+                SetMovementPose(player, 8);
                 extra->caught = player;
                 extra->zoneIndex = found;
                 extra->timer = 0.0f;

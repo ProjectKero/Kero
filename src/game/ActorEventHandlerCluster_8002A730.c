@@ -15,7 +15,7 @@
  *
  * Forwards 1 int and 1 float argSlots value (float in 2nd position) to
  * InitActorSubStateType3 with 2 hardcoded-zero trailing arguments (same
- * always-zero-arg ABI pattern as game/CheckAndMarkSlotFlag.c).
+ * always-zero-arg ABI pattern as game/HitSnake.c).
  */
 void OpInitActorSubStateType3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

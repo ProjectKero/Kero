@@ -839,7 +839,7 @@ void TickActorCode1F(Scene *scene, Actor *actor) {
                 if (level->flags & 0x08000000) {
                     event = -1;
                 } else {
-                    event = level->pendingEvent;
+                    event = level->activeItem;
                 }
                 if (event != 0xD) {
                     break;

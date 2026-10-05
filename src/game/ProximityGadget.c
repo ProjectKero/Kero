@@ -37,7 +37,7 @@
 #include "game/TurnBasisToward.h"
 #include "game/MTRandom.h"
 #include "game/ProximityGadgetContext.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/UnitAxes.h"
 
 /* The gadget's three attach points {0, 1, 2}: where the carried player is
@@ -295,7 +295,7 @@ s32 MoveActorCode29Owner(Scene *scene, Actor *actor, ActorType41ExtraData *extra
  * for the level player. When the player is standing (pose 6), not in state
  * 0x80, no round is ending (level flags 0x820) and within
  * g_proximityTierRadii[0] of the gadget on the ground, it is caught: held by
- * SetActorStateAndForward, its position noted, the owner actor turned to face
+ * GrabFrog, its position noted, the owner actor turned to face
  * `lookAt` and put just past the player (by -6.927f along the way it faces,
  * raised by 7.327f), the tier worked out (the last of the three radii the player is
  * still inside, 0 if it is only inside the first) and its value taken from `tierValues`, the
@@ -321,7 +321,7 @@ s32 UpdateProximityGadgetState(Scene *scene, void *unused, ProximityGadgetContex
                 Actor *visual;
                 s32 i;
 
-                SetActorStateAndForward(player, -1, 1);
+                GrabFrog(player, -1, 1);
                 ctx->player = player;
                 ctx->caughtPos = player->pos;
                 ctx->caughtPos2 = ctx->caughtPos;

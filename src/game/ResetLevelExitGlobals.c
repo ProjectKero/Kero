@@ -28,14 +28,14 @@
  * @note Match: 100% (fuzzy)
  *
  * Calls ResetPickedActorGlobals (game/ResetLevelExitGlobalsGroupA.c, resets 6 s32
- * globals) then ResetLevelExitFlags (game/ResetLevelExitGlobalsGroupB.c,
+ * globals) then ResetFlyKindCounts (game/ResetLevelExitGlobalsGroupB.c,
  * resets 2 more). Sole caller is ExitLevelState
  * (game/LevelStateExit.c), called unconditionally as its very first
  * step.
  */
 void ResetLevelExitState(void) {
     ResetPickedActorGlobals();
-    ResetLevelExitFlags();
+    ResetFlyKindCounts();
 }
 
 /**

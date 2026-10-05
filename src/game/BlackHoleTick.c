@@ -4,7 +4,7 @@
 #include "game/Scene.h"
 #include "game/RenderSlotAnim.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/HitBlackHoleTag.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/StartActorEvent.h"
@@ -27,10 +27,10 @@
 #include "game/MTRandomFloat.h"
 #include "game/PoolNodeList.h"
 #include "game/ResetWalkerForLaunch.h"
-#include "game/GadgetHandoffContext.h"
+#include "game/BlackHoleExtraData.h"
 #include "game/RotateVectors.h"
 #include "game/SharedConstants.h"
-#include "game/UpdateGadgetHandoffState.h"
+#include "game/UpdateBlackHoleTransfer.h"
 #include "game/HitBlackHole.h"
 
 
@@ -47,7 +47,7 @@
  *
  * Links `mover` into the linked node's own extraData (+0x1c) and
  * caches `mover`'s position into +0x34/+0x38/+0x3c, then calls
- * FireActorMovementEvent(mover, 8) and SwitchAnimChannel(mover, 0x10).
+ * SetMovementPose(mover, 8) and SwitchAnimChannel(mover, 0x10).
  *
  * Computes 2 normalized direction vectors from the cached mover
  * position: one to the linked node's own +0x44 "other" actor's
@@ -85,7 +85,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
             *(void **) (linkedExtra + 0x1c) = mover;
             *(Vec *) (linkedExtra + 0x34) = ((Actor *) mover)->pos;
 
-            FireActorMovementEvent((Actor *) mover, 8);
+            SetMovementPose((Actor *) mover, 8);
             SwitchAnimChannel((Actor *) *(void **) (linkedExtra + 0x1c), 0x10);
 
             other = *(Actor **) (linkedExtra + 0x44);
@@ -129,10 +129,10 @@ s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
  * Tick callback of a code 0x2E actor, a gadget that takes the level player's
  * ball on to a second gadget (`next`) and then lets it go. The state byte picks
  * the step. 1 runs event 1 on the dest actor and starts the handoff (state 2,
- * UpdateGadgetHandoffState); 3 waits for the level player to be gone (state 8);
+ * UpdateBlackHoleTransfer); 3 waits for the level player to be gone (state 8);
  * 4 lowers flag 4 on the gadget's three parts and the next gadget's, starts a
  * sound emitter (kept in `effect`) and goes to 5, the release
- * (UpdateGadgetReleaseState); 6 counts to 1.0f seconds while the dest
+ * (UpdateBlackHoleRelease); 6 counts to 1.0f seconds while the dest
  * actor turns down, then runs event 4 (state 7); 7 waits for the player to be
  * gone (state 8); 8 copies the paired event logs onto the two log actors,
  * raises flag 4 on all six parts again, clears flag 2 and the byte at +0x26
@@ -141,7 +141,7 @@ s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
  * NonMatching: in state 6 retail loads the timer and 1.0f in a different order.
  */
 void TickBlackHole(Scene *scene, Actor *actor) {
-    GadgetHandoffContext *ctx = actor->extraData;
+    BlackHoleExtraData *ctx = actor->extraData;
 
     switch (ctx->state) {
     case 1:
@@ -152,7 +152,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         ctx->state = 2;
         break;
     case 2:
-        UpdateGadgetHandoffState(scene, actor, ctx);
+        UpdateBlackHoleTransfer(scene, actor, ctx);
         break;
     case 3:
         if (g_levelData->player == NULL) {
@@ -160,7 +160,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         }
         break;
     case 4: {
-        GadgetHandoffContext *next;
+        BlackHoleExtraData *next;
 
         ctx->timer = 0.0f;
         ctx->state = 5;
@@ -175,7 +175,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         break;
     }
     case 5:
-        UpdateGadgetReleaseState(scene, actor, ctx);
+        UpdateBlackHoleRelease(scene, actor, ctx);
         break;
     case 6: {
         PlainMtx44 turn;
@@ -207,7 +207,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         }
         break;
     case 8: {
-        GadgetHandoffContext *next;
+        BlackHoleExtraData *next;
         s32 i;
         PairedTimedEventLogs *logs = &g_pairedTimedEventLogs;
         PairedTimedEventLog *log = &logs->log0;
@@ -251,9 +251,9 @@ void TickBlackHole(Scene *scene, Actor *actor) {
  * Otherwise the dest actor turns about its own facing and its basis is
  * re-orthogonalised. Returns 0 until then.
  *
- * Byte-identical to retail; the unit stays NonMatching with UpdateGadgetHandoffState.
+ * Byte-identical to retail; the unit stays NonMatching with UpdateBlackHoleTransfer.
  */
-s32 UpdateGadgetReleaseState(Scene *scene, Actor *actor, GadgetHandoffContext *ctx) {
+s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
     AlignedMtx44 turn;
     Actor *object;
     Vec *basis;
@@ -324,7 +324,7 @@ s32 UpdateGadgetReleaseState(Scene *scene, Actor *actor, GadgetHandoffContext *c
  *
  * NonMatching: retail keeps six callee-saved registers here (the tick and the actor in r26/r27, the basis pointers in r28/r29, the context in r30 and the object in r31) and ours five, so the saved-register numbering and the frame size differ.
  */
-s32 UpdateGadgetHandoffState(Scene *scene, Actor *actor, GadgetHandoffContext *ctx) {
+s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
     AlignedMtx44 settle;
     AlignedMtx44 tilt;
     Vec dir;
@@ -334,7 +334,7 @@ s32 UpdateGadgetHandoffState(Scene *scene, Actor *actor, GadgetHandoffContext *c
     ctx->timer = ctx->timer + scene->frameDt;
     object = ctx->object;
     if (ctx->timer >= 5.0f) {
-        GadgetHandoffContext *next = ctx->next->extraData;
+        BlackHoleExtraData *next = ctx->next->extraData;
 
         next->object = object;
         object->pos = next->dest->pos;

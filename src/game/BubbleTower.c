@@ -7,7 +7,7 @@
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/Scene.h"
-#include "game/SetActorStateAndForward.h"
+#include "game/GrabFrog.h"
 #include "game/SharedConstants.h"
 #include "game/StartActorEvent.h"
 #include "game/Vec3NormalizeH.h"
@@ -22,9 +22,9 @@
 #include "game/OrbitRing.h"
 #include "game/HitBubbleTowerPart.h"
 #include "game/TickBubbleTower.h"
-#include "game/StepOrbitRingSpinDown.h"
-#include "game/StepOrbitRingSpin.h"
-#include "game/StepOrbitRingTurn.h"
+#include "game/StepBubbleTowerSpinDown.h"
+#include "game/StepBubbleTowerSpin.h"
+#include "game/StepBubbleTowerTurn.h"
 #include "game/PlainMtx44.h"
 #include "game/RestoreActorScaleAndFlags.h"
 #include "game/RotateVectors.h"
@@ -74,7 +74,7 @@ static BOOL IsAboveRingTop(BubbleTowerExtraData *extra, Actor *player) {
  * actor's 0x100 flag are cleared and 0 is returned. When it does touch, the
  * ring goes to state 2 holding `mover` (centre event 1), `mover` is put
  * just above the hub, turned to face along the ground towards it and
- * handed to SetActorStateAndForward, and the centre's event 7 runs (and
+ * handed to GrabFrog, and the centre's event 7 runs (and
  * flag 4 is set) unless it is already close to a ring member, when event 6
  * runs instead. Returns 1.
  *
@@ -149,7 +149,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             mover->rot[1] = g_unitAxes[1];
             CrossVec(&mover->rot[1], &mover->rot[2], &mover->rot[0]);
             NormalizeVec3(&mover->rot[0]);
-            SetActorStateAndForward(mover, 0, 1);
+            GrabFrog(mover, 0, 1);
             ring->held = mover;
             for (i = 0; i < 6 && closeToRing == 0; i++) {
                 if (GroundDistanceSquared(&ring->ring[i]->pos, &mover->pos) < 1.44f) {
@@ -173,9 +173,9 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
 }
 
 /* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
- * spin angle StepOrbitRingSpin reaches, [4] how long StepOrbitRingTurn
+ * spin angle StepBubbleTowerSpin reaches, [4] how long StepBubbleTowerTurn
  * runs; the rest are not read. */
-f32 g_orbitRingParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f, 3.5f};
+f32 g_bubbleTowerParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f, 3.5f};
 
 /**
  * @note Address: 0x80067A94
@@ -216,7 +216,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     }
     switch (extra->unkDA) {
     case 0:
-        extra->angle = g_orbitRingParams[0] * scene->frameDt + extra->angle;
+        extra->angle = g_bubbleTowerParams[0] * scene->frameDt + extra->angle;
         if (extra->angle > 6.2831855f) {
             extra->angle = extra->baseAngle = extra->angle - 6.2831855f;
         }
@@ -226,13 +226,13 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
                 extra->top->flags |= 0x100;
             }
         }
-        TurnOrbitRing(extra, extra->angle);
+        TurnBubbleTower(extra, extra->angle);
         break;
     case 2:
-        StepOrbitRingTurn(scene, actor, extra);
+        StepBubbleTowerTurn(scene, actor, extra);
         break;
     case 3:
-        StepOrbitRingSpin(scene, actor, extra);
+        StepBubbleTowerSpin(scene, actor, extra);
         break;
     case 4:
         extra->timer = extra->timer + scene->frameDt;
@@ -242,7 +242,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         }
         break;
     case 5:
-        StepOrbitRingSpinDown(scene, actor, extra);
+        StepBubbleTowerSpinDown(scene, actor, extra);
         break;
     case 6:
         extra->timer = extra->timer + scene->frameDt;
@@ -276,8 +276,8 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         } else {
             Actor *held;
 
-            extra->angle = scene->frameDt * (g_orbitRingParams[0] * EvaluateEasingCurve(3, extra->timer, 1.0f)) + extra->angle;
-            TurnOrbitRing(extra, extra->angle);
+            extra->angle = scene->frameDt * (g_bubbleTowerParams[0] * EvaluateEasingCurve(3, extra->timer, 1.0f)) + extra->angle;
+            TurnBubbleTower(extra, extra->angle);
             held = extra->held;
             if (held != NULL) {
                 PlainMtx44 base;
@@ -306,11 +306,11 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         if (g_levelData->player == NULL) {
             extra->unkDA = 1;
         } else {
-            extra->angle = g_orbitRingParams[0] * scene->frameDt + extra->angle;
+            extra->angle = g_bubbleTowerParams[0] * scene->frameDt + extra->angle;
             if (extra->angle > 6.2831855f) {
                 extra->angle = extra->baseAngle = extra->angle - 6.2831855f;
             }
-            TurnOrbitRing(extra, extra->angle);
+            TurnBubbleTower(extra, extra->angle);
         }
         break;
     case 1:
@@ -330,17 +330,17 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
  * @note Address: 0x80067FB8
  * @note Size: 0x334
  *
- * StepOrbitRingSpin's counterpart in which the spin slows to a stop: the
- * angle falls from g_orbitRingParams[1] to 0 over 0.2f seconds (then the
+ * StepBubbleTowerSpin's counterpart in which the spin slows to a stop: the
+ * angle falls from g_bubbleTowerParams[1] to 0 over 0.2f seconds (then the
  * state ends and the ring goes to state 8). Once it is down to 0.3f
  * the held actor is let go: its drop point is set to where it is
  * relative to the centre (flat), normalised, and ResetWalkerForLaunch
  * launches it. Then the ring and the held actor are turned as in
- * StepOrbitRingSpin. Returns 1 when the state is over.
+ * StepBubbleTowerSpin. Returns 1 when the state is over.
  *
  * NonMatching first cut.
  */
-s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
+s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;
     AlignedMtx44 shift;
     AlignedMtx44 base;
@@ -361,7 +361,7 @@ s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extr
 
         ratio = (left < 0.0f) ? 0.0f : left;
     }
-    angle = g_orbitRingParams[1] * ratio;
+    angle = g_bubbleTowerParams[1] * ratio;
     if (extra->held != NULL) {
         if (ratio <= 0.3f) {
             Vec *drop = &((RenderSlotExtraData *) held->extraData)->sweep->anchor;
@@ -383,7 +383,7 @@ s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extr
     base.m[3][2] = extra->center->pos.z;
     ConcatMtx44(orbit.m, shift.m, turn.m);
     ConcatMtx44(orbit.m, orbit.m, base.m);
-    TurnOrbitRing(extra, extra->angle);
+    TurnBubbleTower(extra, extra->angle);
     RotateVectors(turn.m, &extra->hub->rot[0], extra->hubBasis, 3);
     for (i = 0; i < 6; i++) {
         TransformPoint(&extra->ring[i]->pos, &extra->ring[i]->pos, orbit.m);
@@ -419,14 +419,14 @@ s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extr
  *
  * A state of the orbit ring in which it spins about `axis` while the held
  * actor is carried round with it: the angle grows with the state's timer
- * (up to g_orbitRingParams[1] at 0.2f seconds, where the state ends and
+ * (up to g_bubbleTowerParams[1] at 0.2f seconds, where the state ends and
  * the ring goes to state 4). The ring, the hub, the sparks and the spare are
  * moved by the matrix of that turn about the centre (lifted by 3.8f),
  * and so is the held actor, which takes the turned `heldPos` and `heldBasis`. Returns 1 when the state is over.
  *
- * NonMatching: retail reads g_orbitRingParams[1] before the matrix setup, this build after it.
+ * NonMatching: retail reads g_bubbleTowerParams[1] before the matrix setup, this build after it.
  */
-s32 StepOrbitRingSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
+s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;
     AlignedMtx44 shift;
     AlignedMtx44 base;
@@ -443,7 +443,7 @@ s32 StepOrbitRingSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
         return 1;
     }
     ratio = extra->timer / 0.2f;
-    angle = g_orbitRingParams[1] * ((ratio > 1.0f) ? 1.0f : ratio);
+    angle = g_bubbleTowerParams[1] * ((ratio > 1.0f) ? 1.0f : ratio);
     Mtx44Identity(shift.m);
     base = shift;
     shift.m[3][0] = -extra->center->pos.x;
@@ -455,7 +455,7 @@ s32 StepOrbitRingSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     base.m[3][2] = extra->center->pos.z;
     ConcatMtx44(orbit.m, shift.m, turn.m);
     ConcatMtx44(orbit.m, orbit.m, base.m);
-    TurnOrbitRing(extra, extra->angle);
+    TurnBubbleTower(extra, extra->angle);
     RotateVectors(turn.m, &extra->hub->rot[0], extra->hubBasis, 3);
     for (i = 0; i < 6; i++) {
         TransformPoint(&extra->ring[i]->pos, &extra->ring[i]->pos, orbit.m);
@@ -490,9 +490,9 @@ s32 StepOrbitRingSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
  * @note Size: 0x474
  *
  * A state of the orbit ring while it turns up to speed: the ring angle
- * advances by dt * g_orbitRingParams[0] * (1 - the easing curve of the timer) and
+ * advances by dt * g_bubbleTowerParams[0] * (1 - the easing curve of the timer) and
  * the held actor is carried round the centre with it. Once the timer reaches
- * g_orbitRingParams[4], if the ring holds an actor it keeps the pose of that
+ * g_bubbleTowerParams[4], if the ring holds an actor it keeps the pose of that
  * actor and of the hub, works out the spin axis (perpendicular to the way
  * from the centre to the level player and to the vertical, reversed), takes
  * the level player's pose in the held actor's place and ends the state
@@ -502,7 +502,7 @@ s32 StepOrbitRingSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
  *
  * NonMatching: the cross product of the spin axis is scheduled differently.
  */
-s32 StepOrbitRingTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
+s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     PlainMtx44 base;
     PlainMtx44 turn;
     PlainMtx44 shift;
@@ -512,7 +512,7 @@ s32 StepOrbitRingTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     f32 ease;
 
     extra->timer = extra->timer + scene->frameDt;
-    if (extra->timer >= g_orbitRingParams[4]) {
+    if (extra->timer >= g_bubbleTowerParams[4]) {
         held = extra->held;
         if (held != NULL) {
             Vec dir;
@@ -554,9 +554,9 @@ s32 StepOrbitRingTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
             return 1;
         }
     }
-    ease = 1.0f - EvaluateEasingCurve(3, extra->timer, g_orbitRingParams[4]);
-    extra->angle = scene->frameDt * (g_orbitRingParams[0] * ease) + extra->angle;
-    TurnOrbitRing(extra, extra->angle);
+    ease = 1.0f - EvaluateEasingCurve(3, extra->timer, g_bubbleTowerParams[4]);
+    extra->angle = scene->frameDt * (g_bubbleTowerParams[0] * ease) + extra->angle;
+    TurnBubbleTower(extra, extra->angle);
     held = extra->held;
     if (held != NULL) {
         Mtx44Identity(shift.m);
@@ -590,7 +590,7 @@ s32 StepOrbitRingTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
  * spark, unless it is flagged 0x20000000, goes to the same spot (raised by
  * 0.48f) with a tilt of its own.
  */
-void TurnOrbitRing(BubbleTowerExtraData *extra, f32 angle) {
+void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
     AlignedMtx44 orbit;
     AlignedMtx44 shift;
     AlignedMtx44 base;
@@ -649,17 +649,17 @@ void TurnOrbitRing(BubbleTowerExtraData *extra, f32 angle) {
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Stores the 5 float arguments into the real .data global g_orbitRingParams, in a
+ * Stores the 5 float arguments into the real .data global g_bubbleTowerParams, in a
  * disasm-confirmed non-sequential order: [0]=a, [1]=c, [2]=d, [3]=e, [4]=b.
  * Real per-field meaning unconfirmed - no other consumer of this global found
  * yet.
  */
-void SetFiveFloatGlobalFields(f32 a, f32 b, f32 c, f32 d, f32 e) {
-    g_orbitRingParams[0] = a;
-    g_orbitRingParams[1] = c;
-    g_orbitRingParams[2] = d;
-    g_orbitRingParams[3] = e;
-    g_orbitRingParams[4] = b;
+void SetBubbleTowerParams(f32 a, f32 b, f32 c, f32 d, f32 e) {
+    g_bubbleTowerParams[0] = a;
+    g_bubbleTowerParams[1] = c;
+    g_bubbleTowerParams[2] = d;
+    g_bubbleTowerParams[3] = e;
+    g_bubbleTowerParams[4] = b;
 }
 
 /**
@@ -744,5 +744,5 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
         *(u16 *) ((u8 *) extra->shadow->extraData + 0x2E) = 1;
     }
     extra->emitter = SpawnSfxEmitterActor(0x112, extra->center, 20.0f);
-    TurnOrbitRing(extra, 0.03f);
+    TurnBubbleTower(extra, 0.03f);
 }

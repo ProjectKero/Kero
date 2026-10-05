@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetGadgetHandoffLaunchSpeed(ActorEventRecord *record, void *stack);
+void OpSetBlackHoleLaunchSpeed(ActorEventRecord *record, void *stack);
 
 #endif

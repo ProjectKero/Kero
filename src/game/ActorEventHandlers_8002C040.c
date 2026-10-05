@@ -149,7 +149,7 @@ typedef struct {
 #include "game/ResetTimedEventLog.h"
 #include "game/InitBlackHolePair.h"
 #include "game/InitSwitch.h"
-#include "game/SetGadgetHandoffLaunchSpeed.h"
+#include "game/SetBlackHoleLaunchSpeed.h"
 #include "game/SetActorExtraDataIntField0x74.h"
 #include "game/SetActorExtraDataFlag0x2At0x21.h"
 #include "game/SetActorExtraDataByteField0x27.h"
@@ -163,7 +163,7 @@ typedef struct {
 #include "game/SetSharedFloatField0x4.h"
 #include "game/SetSharedFloatField0x8.h"
 #include "game/SetVec3State0xCC.h"
-#include "game/TriggerGadgetEffect.h"
+#include "game/TriggerBubbleGhostEffect.h"
 #include "game/SetSubFieldsAndClampGap.h"
 #include "game/InitBubbleGhost.h"
 #include "game/AppendTimedEventLog3.h"
@@ -180,7 +180,7 @@ typedef struct {
 #include "game/SetCornerShotBase.h"
 #include "game/SetCornerShotCorner.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
-#include "game/SetGadgetPointTier.h"
+#include "game/SetBubbleGhostPointTier.h"
 #include "game/OpForwardTableLookupScaledFloat2.h"
 #include "game/OpForwardTableLookupScaledFloat3.h"
 #include "game/OpForwardTableLookupScaledFloat4.h"
@@ -197,7 +197,7 @@ typedef struct {
 #include "game/OpForwardTableLookupScaledFloat1.h"
 #include "game/OpSetVec3State0xCC.h"
 #include "game/OpForwardTwoValues18.h"
-#include "game/OpSetGadgetPointTier.h"
+#include "game/OpSetBubbleGhostPointTier.h"
 #include "game/OpSetActorExtraDataShortField0x1C.h"
 #include "game/OpSetActorExtraDataBitFlag0x1F.h"
 #include "game/ResetTimedEventLogSet.h"
@@ -316,7 +316,7 @@ typedef struct {
 #include "game/OpSetActorField0x17AndExtraDataShortField0x56.h"
 #include "game/OpSetCannonRange.h"
 #include "game/OpSetFiveFloatGlobalFields.h"
-#include "game/OpSetGadgetHandoffLaunchSpeed.h"
+#include "game/OpSetBlackHoleLaunchSpeed.h"
 #include "game/OpSetSceneViewLookAt.h"
 #include "game/OpSetSubFieldsAndClampGap.h"
 #include "game/OpSetTaskAngleField0x78AndCallbackField0x14.h"
@@ -2206,12 +2206,12 @@ void ForwardVoidCallToResetTimedEventLog(ActorEventRecord *record, void *stack) 
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Script op: SetGadgetHandoffLaunchSpeed(stack[-2], speed stack[-1]).
+ * Script op: SetBlackHoleLaunchSpeed(stack[-2], speed stack[-1]).
  */
-void OpSetGadgetHandoffLaunchSpeed(ActorEventRecord *record, void *stack) {
+void OpSetBlackHoleLaunchSpeed(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    SetGadgetHandoffLaunchSpeed((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetBlackHoleLaunchSpeed((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -2592,7 +2592,7 @@ void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
  * `record` is unused (dead K&R first param, never referenced). Forwards
  * (3.1415927f*stack[-5])/180.0f, stack[-4] raw, (3.1415927f*
  * stack[-3])/180.0f, stack[-2] raw, stack[-1] raw - all 5 argSlots
- * reinterpreted directly as floats - to SetFiveFloatGlobalFields.
+ * reinterpreted directly as floats - to SetBubbleTowerParams.
  *
  * NOT byte-matched (11 words): retail loads both sdata2 constants
  * up-front before either list value; this compile's -O4 scheduler
@@ -2603,7 +2603,7 @@ void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
 void OpSetFiveFloatGlobalFields(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    SetFiveFloatGlobalFields(PI_F * *(f32 *) &argStack[-5] / 180.0f, *(f32 *) &argStack[-4],
+    SetBubbleTowerParams(PI_F * *(f32 *) &argStack[-5] / 180.0f, *(f32 *) &argStack[-4],
                 PI_F * *(f32 *) &argStack[-3] / 180.0f, *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
@@ -2657,9 +2657,9 @@ void OpAppendTimedEventLogEntry(ActorEventRecord *dest, void *stackRaw) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpSetGadgetPointTier(ActorEventRecord *dest, void *stackRaw) {
+void OpSetBubbleGhostPointTier(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetGadgetPointTier((void *) stack[-2], stack[-1]);
+    SetBubbleGhostPointTier((void *) stack[-2], stack[-1]);
 }
 
 /**
@@ -2668,10 +2668,10 @@ void OpSetGadgetPointTier(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * `owner` is a real argument at the call site but never read here;
- * forwards `stack`'s own field -4 to TriggerGadgetEffect.
+ * forwards `stack`'s own field -4 to TriggerBubbleGhostEffect.
  */
 void OpForwardIntEvent4(ActorEventRecord *owner, void *stack) {
-    TriggerGadgetEffect(((Actor **) stack)[-1]);
+    TriggerBubbleGhostEffect(((Actor **) stack)[-1]);
 }
 
 /**

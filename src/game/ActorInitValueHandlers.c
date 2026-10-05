@@ -110,7 +110,7 @@
 #include "game/OpForwardLookupToSetCurrentActorContext.h"
 #include "game/OpForwardOneLookupWithResult1.h"
 #include "game/OpStartSceneLightFade.h"
-#include "game/OpSetGadgetHandoffLaunchSpeed.h"
+#include "game/OpSetBlackHoleLaunchSpeed.h"
 #include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpInitFly.h"
 #include "game/OpInitBubbleTower.h"
@@ -404,7 +404,7 @@
 #include "game/OpForwardTwoValues19.h"
 #include "game/OpSetActorExtraDataShortField0x28.h"
 #include "game/OpSetConfigStateWord.h"
-#include "game/OpSetGadgetPointTier.h"
+#include "game/OpSetBubbleGhostPointTier.h"
 #include "game/OpForwardTwoValues22.h"
 #include "game/OpRequestCourseSelectTransitionOut.h"
 #include "game/OpLookupAndStoreFieldPair.h"
@@ -514,7 +514,7 @@
 #include "game/OpStoreEventStateByte.h"
 #include "game/OpSwapActorField0x17.h"
 #include "game/OpToggleGameSystemFlag0x400.h"
-#include "game/OpUnlockBottleCapAndAdvanceMilestone.h"
+#include "game/OpUnlockBottleCap.h"
 #include "game/RequestBottleCapTransition.h"
 #include "game/RequestGashaponTransition.h"
 #include "game/RequestPicwickTransition.h"
@@ -829,7 +829,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardValueToDestField0x10_8, /* 0x21D */
     OpSetConfigStateWord, /* 0x21E */
     RequestSoundTestTransition, /* 0x21F */
-    OpSetGadgetPointTier, /* 0x220 */
+    OpSetBubbleGhostPointTier, /* 0x220 */
     OpForwardSetExtraDataFlagBits0x1F, /* 0x221 */
     OpForwardFloatTwoValues2, /* 0x222 */
     OpForwardTableLookupScaledFloat6, /* 0x223 */
@@ -943,7 +943,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpInitUvRotateMotion, /* 0x28F */
     OpSetTaskAngleField0x78AndCallbackField0x14, /* 0x290 */
     OpApplyAxisAngleRotationToTaskSlots, /* 0x291 */
-    OpSetGadgetHandoffLaunchSpeed, /* 0x292 */
+    OpSetBlackHoleLaunchSpeed, /* 0x292 */
     OpSetActorExtraDataBitFlag0x1F, /* 0x293 */
     OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete, /* 0x294 */
     OpSetActorSubStateAnglesAt0x6C, /* 0x295 */
@@ -968,7 +968,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpStartSceneView, /* 0x2A8 */
     OpHandOverSceneView, /* 0x2A9 */
     OpNop, /* 0x2AA */
-    OpUnlockBottleCapAndAdvanceMilestone, /* 0x2AB */
+    OpUnlockBottleCap, /* 0x2AB */
     OpClearBottleCapUnlocked, /* 0x2AC */
     OpTestBottleCapUnlocked, /* 0x2AD */
     OpSetGimmickSeenBits, /* 0x2AE */

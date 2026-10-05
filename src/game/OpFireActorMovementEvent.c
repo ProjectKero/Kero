@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/OpFireActorMovementEvent.h"
 
 
@@ -19,5 +19,5 @@
  */
 void OpFireActorMovementEvent(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    FireActorMovementEvent((Actor *) stack[-2], stack[-1]);
+    SetMovementPose((Actor *) stack[-2], stack[-1]);
 }

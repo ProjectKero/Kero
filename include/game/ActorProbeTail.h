@@ -7,7 +7,7 @@
 #include "game/EnsureProbeOffset.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/PsVec.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/TouchActorCode0AChild.h"
 #include "game/DispatchActorHit.h"
 #include "game/PushSweepEndOutOfNode.h"
@@ -88,7 +88,7 @@ static inline void ActorProbeTail(Actor *actor, RenderSlotExtraData *obj) {
                 }
             }
 
-            FireActorMovementEvent(actor, 0x17);
+            SetMovementPose(actor, 0x17);
         }
     }
 }

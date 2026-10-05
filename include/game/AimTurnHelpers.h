@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/FireActorMovementEvent.h"
+#include "game/SetMovementPose.h"
 #include "game/GameState.h"
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/RenderSlotAnim.h"
@@ -28,11 +28,11 @@ static inline void RefreshAimReticle(u8 *ctx) {
         PlaceAimTurnChildActors(rec, frog, marker);
         marker->flags &= ~(0x20000000 | 0x40);
         SetTargetIdAndFlag(marker, 0);
-        FireActorMovementEvent(frog, 1);
+        SetMovementPose(frog, 1);
     } else {
         PlaceAimTurnChildActors(rec, frog, NULL);
         marker->flags |= 0x20000000 | 0x40;
-        FireActorMovementEvent(frog, 1);
+        SetMovementPose(frog, 1);
         SwitchAnimChannel(frog, 0);
     }
 }
