@@ -39,14 +39,18 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
 /**
  * @note Address: 0x801370B8
  * @note Size: 0x30C
- * @note Match: 49.44% (fuzzy)
+ * @note Match: 61.72% (fuzzy)
  *
  * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
  * game's permutation and gradient tables, each corner's at3 done as a
- * paired-single dot of a stack offset Vec with the gradient.
+ * paired-single dot of a stack offset Vec with the gradient. Retail computes
+ * all eight dots before the lerps, and the first corner's dot before the
+ * second offset Vec is filled.
  *
- * NonMatching: retail needs 4 callee-saved FPRs, this compile 7; the
- * schedule interleaves the dots differently.
+ * NonMatching: instruction scheduling only - same instructions and saved
+ * registers as retail, ordered differently. Statement order was searched
+ * (dependency-respecting greedy moves and random multi-move climbs) to this
+ * plateau; the lerps' order makes no difference.
  */
 f32 noise3(f32 x, f32 y, f32 z) {
     f32 tx = 4096.0f + x;
@@ -55,6 +59,7 @@ f32 noise3(f32 x, f32 y, f32 z) {
     s32 ix = (s32) tx;
     s32 iy = (s32) ty;
     s32 iz = (s32) tz;
+    f32 rx0 = tx - (f32) ix;
     u16 *p = g_noisePermutation;
     s32 bx0 = ix & BM;
     s32 i = p[bx0];
@@ -65,52 +70,49 @@ f32 noise3(f32 x, f32 y, f32 z) {
     s32 b10 = (iz + p[by1]) & BM;
     s32 b01 = (iz + p[by0 + 1]) & BM;
     s32 b11 = (iz + p[by1 + 1]) & BM;
-    f32 rx0 = tx - (f32) ix;
-    f32 rx1 = rx0 - 1.0f;
     f32 ry0 = ty - (f32) iy;
-    f32 ry1 = ry0 - 1.0f;
     f32 rz0 = tz - (f32) iz;
     f32 rz1 = rz0 - 1.0f;
-    NoiseGradient3 *q;
-    f32 sx, sy, sz, a, b, c, d, u, v;
+    f32 ry1 = ry0 - 1.0f;
+    f32 rx1 = rx0 - 1.0f;
+    f32 sx, sy, sz, a, b, c, d;
+    f32 u0, v0, u1, v1, u2, v2, u3, v3;
     Vec r0;
     Vec r1;
 
-    /* r0/r1: offsets from the x0/x1 corners of the current cell edge */
+    sy = s_curve(ry0);
+    sx = s_curve(rx0);
     r0.x = rx0;
     r0.y = ry0;
     r0.z = rz0;
-    r1.x = rx1;
-    r1.y = ry0;
+    u0 = DotVec(&r0, &g_noiseGradient3[b00].dir);
     r1.z = rz0;
-    sx = s_curve(rx0);
-    q = &g_noiseGradient3[b00]; u = DotVec(&r0, &q->dir);
-    q = &g_noiseGradient3[b10]; v = DotVec(&r1, &q->dir);
-    a = lerp(sx, u, v);
-    r0.y = ry1;
+    r1.y = ry0;
+    r1.x = rx1;
+    v0 = DotVec(&r1, &g_noiseGradient3[b10].dir);
     r1.y = ry1;
-    q = &g_noiseGradient3[b01]; u = DotVec(&r0, &q->dir);
-    q = &g_noiseGradient3[b11]; v = DotVec(&r1, &q->dir);
-    b = lerp(sx, u, v);
-    sy = s_curve(ry0);
-    c = lerp(sy, a, b);
+    r0.y = ry1;
+    u1 = DotVec(&r0, &g_noiseGradient3[b01].dir);
+    v1 = DotVec(&r1, &g_noiseGradient3[b11].dir);
     r0.y = ry0;
     r1.y = ry0;
     r0.z = rz1;
     r1.z = rz1;
-    q = &g_noiseGradient3[b00 + 1]; u = DotVec(&r0, &q->dir);
-    q = &g_noiseGradient3[b10 + 1]; v = DotVec(&r1, &q->dir);
-    a = lerp(sx, u, v);
-    r0.y = ry1;
+    u2 = DotVec(&r0, &g_noiseGradient3[b00 + 1].dir);
+    v2 = DotVec(&r1, &g_noiseGradient3[b10 + 1].dir);
     r1.y = ry1;
-    q = &g_noiseGradient3[b01 + 1]; u = DotVec(&r0, &q->dir);
-    q = &g_noiseGradient3[b11 + 1]; v = DotVec(&r1, &q->dir);
-    b = lerp(sx, u, v);
+    r0.y = ry1;
+    u3 = DotVec(&r0, &g_noiseGradient3[b01 + 1].dir);
+    v3 = DotVec(&r1, &g_noiseGradient3[b11 + 1].dir);
+    a = lerp(sx, u0, v0);
+    b = lerp(sx, u1, v1);
+    c = lerp(sy, a, b);
+    a = lerp(sx, u2, v2);
+    b = lerp(sx, u3, v3);
     d = lerp(sy, a, b);
     sz = s_curve(rz0);
     return lerp(sz, c, d);
 }
-
 /**
  * @note Address: 0x801373C4
  * @note Size: 0x15C
