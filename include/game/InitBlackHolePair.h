@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void LinkMirroredActorPair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, Actor *secondAux, Actor *secondTag);
+void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, Actor *secondAux, Actor *secondTag);
 
 #endif

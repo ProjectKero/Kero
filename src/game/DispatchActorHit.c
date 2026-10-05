@@ -22,17 +22,17 @@
 #include "game/TickActorCode18.h"
 #include "game/TickActorCode1C.h"
 #include "game/TickActorCode1D.h"
-#include "game/TickActorCode1E.h"
+#include "game/TickChomp.h"
 #include "game/TickActorCode1F.h"
-#include "game/TickActorCode20.h"
+#include "game/TickBubbleGhost.h"
 #include "game/sweep_data/TickGadget.h"
-#include "game/TickActorCode22.h"
+#include "game/TickBubbleTower.h"
 #include "game/TickActorCode26.h"
 #include "game/TickActorCode29.h"
 #include "game/TickActorCode2A.h"
 #include "game/TickActorCode28.h"
 #include "game/TickActorCode3D.h"
-#include "game/TickActorCode2E.h"
+#include "game/TickBlackHole.h"
 #include "game/TickActorCode2D.h"
 #include "game/TickActorCode33.h"
 #include "game/TickLandingBonusBalloon.h"
@@ -59,10 +59,10 @@
 #include "game/HitActorCode04.h"
 #include "game/HitActorCode11.h"
 #include "game/HitActorCode16.h"
-#include "game/HitActorCode24.h"
+#include "game/HitBubbleTowerPart.h"
 #include "game/HitSwitch.h"
-#include "game/HitActorCode2E.h"
-#include "game/HitActorCode2F.h"
+#include "game/HitBlackHole.h"
+#include "game/HitBlackHoleTag.h"
 #include "game/HitSpiderwebTrampoline.h"
 #include "game/HitActorCode37.h"
 #include "game/HitActorCode3A.h"
@@ -115,17 +115,17 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     case ACTOR_CODE_1F:
     case ACTOR_CODE_42:
         return HitComboTarget(target, mover, moverPos);
-    case ACTOR_CODE_24:
-        return HitActorCode24(target, mover, moverPos);
+    case ACTOR_CODE_BUBBLE_TOWER_PART:
+        return HitBubbleTowerPart(target, mover, moverPos);
     case ACTOR_CODE_25:
         return CompareAndTriggerHeight(target, mover, moverPos);
     case ACTOR_CODE_28:
     case ACTOR_CODE_2C:
         return HitSwitch(target, mover, moverPos);
-    case ACTOR_CODE_2E:
-        return HitActorCode2E(target, mover, moverPos);
-    case ACTOR_CODE_2F:
-        return HitActorCode2F(target, mover, moverPos);
+    case ACTOR_CODE_BLACK_HOLE:
+        return HitBlackHole(target, mover, moverPos);
+    case ACTOR_CODE_BLACK_HOLE_TAG:
+        return HitBlackHoleTag(target, mover, moverPos);
     case ACTOR_CODE_35:
         return HitActorCode35(target, mover, moverPos);
     case ACTOR_CODE_37:
@@ -207,22 +207,22 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_1D:
         TickActorCode1D(scene, actor);
         break;
-    case ACTOR_CODE_1E:
-        TickActorCode1E(scene, actor);
+    case ACTOR_CODE_CHOMP:
+        TickChomp(scene, actor);
         break;
     case ACTOR_CODE_1F:
     case ACTOR_CODE_25:
     case ACTOR_CODE_42:
         TickActorCode1F(scene, actor);
         break;
-    case ACTOR_CODE_20:
-        TickActorCode20(scene, actor);
+    case ACTOR_CODE_BUBBLE_GHOST:
+        TickBubbleGhost(scene, actor);
         break;
     case ACTOR_CODE_21:
         TickGadget(scene, actor);
         break;
-    case ACTOR_CODE_22:
-        TickActorCode22(scene, actor);
+    case ACTOR_CODE_BUBBLE_TOWER:
+        TickBubbleTower(scene, actor);
         break;
     case ACTOR_CODE_26:
         TickActorCode26(scene, actor);
@@ -239,8 +239,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_3D:
         TickActorCode3D(scene, actor);
         break;
-    case ACTOR_CODE_2E:
-        TickActorCode2E(scene, actor);
+    case ACTOR_CODE_BLACK_HOLE:
+        TickBlackHole(scene, actor);
         break;
     case ACTOR_CODE_2D:
         TickActorCode2D(scene, actor);

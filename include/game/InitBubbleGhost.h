@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *InitActorCode20(Actor *actor, Actor *partner);
+Actor *InitBubbleGhost(Actor *actor, Actor *partner);
 
 #endif

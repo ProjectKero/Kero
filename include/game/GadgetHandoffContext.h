@@ -6,7 +6,7 @@
 #include "game/Actor.h"
 
 /* The state block of a gadget that hands an actor on to the next gadget
- * (TickActorCode2E and the handoff states). Only the fields that handler touches are named. */
+ * (TickBlackHole and the handoff states). Only the fields that handler touches are named. */
 typedef struct GadgetHandoffContext {
     u8 pad00[0x1C];
     Actor *object;          /* 0x1C: the actor being handed on, or NULL */

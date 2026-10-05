@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpInitOrbitRing(ActorEventRecord *record, void *stack);
+void OpInitBubbleTower(ActorEventRecord *record, void *stack);
 
 #endif

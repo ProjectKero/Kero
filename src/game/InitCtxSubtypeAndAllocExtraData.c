@@ -112,26 +112,26 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_1D:
         size = 0x44;
         break;
-    case ACTOR_CODE_1E:
+    case ACTOR_CODE_CHOMP:
         size = 0x58;
         break;
     case ACTOR_CODE_1F:
     case ACTOR_CODE_42:
         size = 0x4C;
         break;
-    case ACTOR_CODE_20:
+    case ACTOR_CODE_BUBBLE_GHOST:
         size = 0x7C;
         break;
     case ACTOR_CODE_21:
         size = 0xC0;
         break;
-    case ACTOR_CODE_22:
+    case ACTOR_CODE_BUBBLE_TOWER:
         size = 0xE0;
         break;
     case ACTOR_CODE_23:
         size = 0x0;
         break;
-    case ACTOR_CODE_24:
+    case ACTOR_CODE_BUBBLE_TOWER_PART:
         size = 0x28;
         break;
     case ACTOR_CODE_26:
@@ -152,10 +152,10 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_3D:
         size = 0x3C;
         break;
-    case ACTOR_CODE_2E:
+    case ACTOR_CODE_BLACK_HOLE:
         size = 0x60;
         break;
-    case ACTOR_CODE_2F:
+    case ACTOR_CODE_BLACK_HOLE_TAG:
         size = 0x20;
         break;
     case ACTOR_CODE_2D:

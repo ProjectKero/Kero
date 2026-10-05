@@ -5,6 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos);
+s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif

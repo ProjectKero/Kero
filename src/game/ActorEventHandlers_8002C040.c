@@ -147,7 +147,7 @@ typedef struct {
 #include "game/OpClearWeightedRollTables.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ResetTimedEventLog.h"
-#include "game/LinkMirroredActorPair.h"
+#include "game/InitBlackHolePair.h"
 #include "game/InitSwitch.h"
 #include "game/SetGadgetHandoffLaunchSpeed.h"
 #include "game/SetActorExtraDataIntField0x74.h"
@@ -165,7 +165,7 @@ typedef struct {
 #include "game/SetVec3State0xCC.h"
 #include "game/TriggerGadgetEffect.h"
 #include "game/SetSubFieldsAndClampGap.h"
-#include "game/InitActorCode20.h"
+#include "game/InitBubbleGhost.h"
 #include "game/AppendTimedEventLog3.h"
 #include "game/AppendTimedEventLog2.h"
 #include "game/AppendTimedEventLog1.h"
@@ -201,7 +201,7 @@ typedef struct {
 #include "game/OpSetActorExtraDataShortField0x1C.h"
 #include "game/OpSetActorExtraDataBitFlag0x1F.h"
 #include "game/ResetTimedEventLogSet.h"
-#include "game/InitActorCode1E.h"
+#include "game/InitChomp.h"
 #include "game/AppendTimedEventPhase2.h"
 #include "game/AppendTimedEventPhase1.h"
 #include "game/AppendTimedEventPhase0.h"
@@ -291,7 +291,7 @@ typedef struct {
 #include "game/OpForwardLookupPairResultToActorExtraDataVec3Field0x54.h"
 #include "game/OpForwardLookupToSetCurrentActorContext.h"
 #include "game/OpForwardOneLookupWithResult1.h"
-#include "game/OpForwardSixLookups1.h"
+#include "game/OpInitBlackHolePair.h"
 #include "game/OpForwardThreeLookupsOneFloatClampNegative1.h"
 #include "game/OpForwardThreeLookupsOneFloatClampNegative2.h"
 #include "game/OpForwardTwoLookupsScaledFloat1.h"
@@ -300,12 +300,12 @@ typedef struct {
 #include "game/OpForwardTwoLookupsWithResult1.h"
 #include "game/OpForwardTwoValuesSwitch1.h"
 #include "game/OpGetSceneElementField0x70Component.h"
-#include "game/OpInitActorCode20.h"
+#include "game/OpInitBubbleGhost.h"
 #include "game/OpInitActorCode2D.h"
 #include "game/OpInitActorCode33.h"
 #include "game/OpInitActorCode3B.h"
-#include "game/OpInitActorExtraDataDefaults.h"
-#include "game/OpInitOrbitRing.h"
+#include "game/OpInitChomp.h"
+#include "game/OpInitBubbleTower.h"
 #include "game/OpInitSwitch.h"
 #include "game/OpIsInLocalBox.h"
 #include "game/OpIsInLocalRadius.h"
@@ -2220,12 +2220,12 @@ void OpSetGadgetHandoffLaunchSpeed(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Looks up 6 consecutive table entries g_actorTable[stack[-N]-1] for
- * N=6..1 and forwards all 6 to LinkMirroredActorPair. No result stored.
+ * N=6..1 and forwards all 6 to InitBlackHolePair. No result stored.
  */
-void OpForwardSixLookups1(ActorEventRecord *record, void *stack) {
+void OpInitBlackHolePair(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    LinkMirroredActorPair(g_actorTable[argStack[-6] - 1], g_actorTable[argStack[-5] - 1], g_actorTable[argStack[-4] - 1],
+    InitBlackHolePair(g_actorTable[argStack[-6] - 1], g_actorTable[argStack[-5] - 1], g_actorTable[argStack[-4] - 1],
                 g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
 }
 
@@ -2613,17 +2613,17 @@ void OpSetFiveFloatGlobalFields(ActorEventRecord *record, void *stack) {
  * @note Match: 89.90% (fuzzy)
  *
  * Looks up 17 consecutive table entries g_actorTable[stack[-N]-1] and
- * forwards all of them to InitOrbitRing. Note the real argument order is
+ * forwards all of them to InitBubbleTower. Note the real argument order is
  * NOT a simple descending N=0x11..1 - retail swaps positions 2 and 3
  * (stack[-0xF] then stack[-0x10], not the other way round) confirmed via
  * ground-truth disasm register assignment (r3=table[stack[-0x11]-1],
  * r4=table[stack[-0xF]-1], r5=table[stack[-0x10]-1], r6..r10 then
  * descending, remaining 9 args passed on the stack). No result stored.
  */
-void OpInitOrbitRing(ActorEventRecord *record, void *stack) {
+void OpInitBubbleTower(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    InitOrbitRing(g_actorTable[argStack[-0x11] - 1], g_actorTable[argStack[-0xF] - 1], g_actorTable[argStack[-0x10] - 1],
+    InitBubbleTower(g_actorTable[argStack[-0x11] - 1], g_actorTable[argStack[-0xF] - 1], g_actorTable[argStack[-0x10] - 1],
                 g_actorTable[argStack[-0xE] - 1], g_actorTable[argStack[-0xD] - 1], g_actorTable[argStack[-0xC] - 1],
                 g_actorTable[argStack[-0xB] - 1], g_actorTable[argStack[-0xA] - 1], g_actorTable[argStack[-9] - 1],
                 g_actorTable[argStack[-8] - 1], g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1],
@@ -2707,12 +2707,12 @@ void OpSetVec3State0xCC(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1] to
- * InitActorCode20, storing its return into record->result.
+ * InitBubbleGhost, storing its return into record->result.
  */
-void OpInitActorCode20(ActorEventRecord *record, void *stack) {
+void OpInitBubbleGhost(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) InitActorCode20(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
+    record->result = (s32) InitBubbleGhost(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
 }
 
 /**
@@ -2918,13 +2918,13 @@ void OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(ActorEventRecord
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Forwards g_actorTable[stack[-1]-1] to InitActorCode1E, storing its
+ * Forwards g_actorTable[stack[-1]-1] to InitChomp, storing its
  * return into record->result.
  */
-void OpInitActorExtraDataDefaults(ActorEventRecord *record, void *stack) {
+void OpInitChomp(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) InitActorCode1E(g_actorTable[argStack[-1] - 1]);
+    record->result = (s32) InitChomp(g_actorTable[argStack[-1] - 1]);
 }
 
 /**

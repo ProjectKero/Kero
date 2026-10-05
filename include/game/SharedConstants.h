@@ -25,7 +25,7 @@ extern const f32 kSegmentIntersectOne;
 /* Pool constants (.sdata2) declared by two or more files, hoisted from their local externs. */
 extern const f32 kHalfPi;
 extern const f32 kWobbleResetZero; /* 0.0f */
-extern f32 g_launcherGrabRadius; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
+extern f32 g_chompGrabRadius; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
 
 
 

@@ -6,14 +6,14 @@
 
 struct Actor;
 
-/* Actor.extraData of a code 0x1E actor (InitActorCode1E): a launcher that
+/* Actor.extraData of a code 0x1E actor (InitChomp): a launcher that
  * takes hold of the level's player when it comes close, holds it over the
  * actor for a while and shoots it out. */
-typedef struct ActorCode1EExtraData {
+typedef struct ChompExtraData {
     u8 pad00[0x1C];
     struct Actor *carried;  /* 0x1C: the player it has hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
-    u8 state;               /* 0x24: see TickActorCode1E */
+    u8 state;               /* 0x24: see TickChomp */
     u8 pad25[7];
     u16 flags;              /* 0x2C: bit 1 holding the player, bit 2 the tracker is running */
     u8 pad2E[2];
@@ -26,6 +26,6 @@ typedef struct ActorCode1EExtraData {
     f32 playerY;            /* 0x4C: the player's height when it was taken hold of */
     f32 maxSpeed;           /* 0x50: launch speed ceiling */
     struct Actor *sfx;      /* 0x54: the looping sound emitter, or NULL */
-} ActorCode1EExtraData;
+} ChompExtraData;
 
 #endif

@@ -261,7 +261,7 @@
 246 OpResetTimedEventPhaseLogs
 247 OpForwardTableLookupScaledFloat8
 248 OpForwardTableLookupScaledFloat7
-249 OpInitActorExtraDataDefaults
+249 OpInitChomp
 250 OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50
 251 OpSetScenePositionFromRotatedOffset
 252 OpForwardTableLookupThreeVectors
@@ -274,7 +274,7 @@
 259 OpForwardTableLookupScaledFloat3
 260 OpForwardTableLookupScaledFloat2
 261 OpForwardTableLookupScaledFloat1
-262 OpInitActorCode20
+262 OpInitBubbleGhost
 263 OpForwardLevelTransitionFields0x94
 264 OpSetActorSubStateDirAndAngleAt0x48
 265 OpSetLilyPadLaunch
@@ -289,7 +289,7 @@
 274 OpSetGameContextByte0x38D
 275 RequestShopTransition
 276 OpAppendMotionTrailActor
-277 OpInitOrbitRing
+277 OpInitBubbleTower
 278 OpSetFiveFloatGlobalFields
 279 OpForwardOneLookupWithResult1
 280 OpForwardTwoValues18
@@ -347,7 +347,7 @@
 332 OpAdvanceStateByteAndStorePayload0x150
 333 OpForwardArraySlotField0x94
 334 OpIncrementSoundCategoryCounter
-335 OpForwardSixLookups1
+335 OpInitBlackHolePair
 336 ForwardVoidCallToResetTimedEventLog
 337 OpForwardTwoLookupsScaledFloat1
 338 OpForwardTwoLookupsScaledFloat2

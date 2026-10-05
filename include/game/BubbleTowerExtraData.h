@@ -7,7 +7,7 @@
 
 /* Actor.extraData of code 0x22: a ring of six actors orbiting a centre actor
  * (see OrbitRing.h). */
-typedef struct ActorCode22ExtraData {
+typedef struct BubbleTowerExtraData {
     u8 pad00[0x1C];
     Actor *held;        /* 0x1C: the actor the ring is carrying, or NULL */
     f32 timer;          /* 0x20: seconds in the current state */
@@ -31,7 +31,7 @@ typedef struct ActorCode22ExtraData {
     u8 unkDA;           /* 0xDA */
     u8 padDB;
     Actor *emitter;     /* 0xDC: the sound emitter that follows the centre */
-} ActorCode22ExtraData;
+} BubbleTowerExtraData;
 
 /* Actor.extraData of code 0x24, which the hub, the ring members and the top
  * actor carry: which part of the orbit ring they are. */
@@ -39,7 +39,7 @@ typedef struct ActorCode24ExtraData {
     u8 pad00[0x1C];
     s16 part;                   /* 0x1C: ring index 0-5, -1 for the hub, -2 for the top */
     u8 pad1E[2];
-    ActorCode22ExtraData *ring; /* 0x20 */
+    BubbleTowerExtraData *ring; /* 0x20 */
     Actor *center;              /* 0x24 */
 } ActorCode24ExtraData;
 

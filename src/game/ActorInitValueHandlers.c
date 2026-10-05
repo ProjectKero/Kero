@@ -47,7 +47,7 @@
 #include "game/OpForwardIntFloatPair1.h"
 #include "game/OpLoadCurveChannel.h"
 #include "game/OpSetAnimChannelNodeFlag.h"
-#include "game/OpInitActorExtraDataDefaults.h"
+#include "game/OpInitChomp.h"
 #include "game/OpStepTrailPool.h"
 #include "game/OpInitActorCode33.h"
 #include "game/OpGetGrowStateProgressComplete.h"
@@ -113,8 +113,8 @@
 #include "game/OpSetGadgetHandoffLaunchSpeed.h"
 #include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpInitFly.h"
-#include "game/OpInitOrbitRing.h"
-#include "game/OpForwardSixLookups1.h"
+#include "game/OpInitBubbleTower.h"
+#include "game/OpInitBlackHolePair.h"
 #include "game/OpForwardThreeLookupsOneFloatClampNegative1.h"
 #include "game/OpForwardThreeLookupsOneFloatClampNegative2.h"
 #include "game/OpForwardThreeValues.h"
@@ -124,7 +124,7 @@
 #include "game/OpInitActorCode2D.h"
 #include "game/OpForwardTwoLookupsWithOffsetAndResult1.h"
 #include "game/OpForwardTwoLookupsWithResult1.h"
-#include "game/OpInitActorCode20.h"
+#include "game/OpInitBubbleGhost.h"
 #include "game/OpStartCameraBlendBetweenEyes.h"
 #include "game/OpStartSceneViewDuel.h"
 #include "game/OpForwardTwoValuesSwitch1.h"
@@ -790,7 +790,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpResetTimedEventPhaseLogs, /* 0x1F6 */
     OpForwardTableLookupScaledFloat8, /* 0x1F7 */
     OpForwardTableLookupScaledFloat7, /* 0x1F8 */
-    OpInitActorExtraDataDefaults, /* 0x1F9 */
+    OpInitChomp, /* 0x1F9 */
     OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50, /* 0x1FA */
     OpSetScenePositionFromRotatedOffset, /* 0x1FB */
     OpForwardTableLookupThreeVectors, /* 0x1FC */
@@ -803,7 +803,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardTableLookupScaledFloat3, /* 0x203 */
     OpForwardTableLookupScaledFloat2, /* 0x204 */
     OpForwardTableLookupScaledFloat1, /* 0x205 */
-    OpInitActorCode20, /* 0x206 */
+    OpInitBubbleGhost, /* 0x206 */
     OpForwardLevelTransitionFields0x94, /* 0x207 */
     OpSetActorSubStateDirAndAngleAt0x48, /* 0x208 */
     OpSetLilyPadLaunch, /* 0x209 */
@@ -818,7 +818,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetGameContextByte0x38D, /* 0x212 */
     RequestShopTransition, /* 0x213 */
     OpAppendMotionTrailActor, /* 0x214 */
-    OpInitOrbitRing, /* 0x215 */
+    OpInitBubbleTower, /* 0x215 */
     OpSetFiveFloatGlobalFields, /* 0x216 */
     OpForwardOneLookupWithResult1, /* 0x217 */
     OpForwardTwoValues18, /* 0x218 */
@@ -876,7 +876,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAdvanceStateByteAndStorePayload0x150, /* 0x24C */
     OpForwardArraySlotField0x94, /* 0x24D */
     OpIncrementSoundCategoryCounter, /* 0x24E */
-    OpForwardSixLookups1, /* 0x24F */
+    OpInitBlackHolePair, /* 0x24F */
     ForwardVoidCallToResetTimedEventLog, /* 0x250 */
     OpForwardTwoLookupsScaledFloat1, /* 0x251 */
     OpForwardTwoLookupsScaledFloat2, /* 0x252 */

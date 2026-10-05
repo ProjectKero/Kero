@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardSixLookups1(ActorEventRecord *record, void *stack);
+void OpInitBlackHolePair(ActorEventRecord *record, void *stack);
 
 #endif

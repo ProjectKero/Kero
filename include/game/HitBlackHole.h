@@ -9,6 +9,6 @@
  * Sole confirmed caller: game/DispatchActorHit.c's own dispatch (subtype
  * case 0x2E), called with NO arguments - the only subtype handler in
  * that dispatcher that doesn't take (target, mover, moverPos). */
-s32 HitActorCode2E(Actor *target, Actor *mover, Vec *moverPos);
+s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif

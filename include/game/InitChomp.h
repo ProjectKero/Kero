@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *InitActorCode1E(Actor *ctx);
+Actor *InitChomp(Actor *ctx);
 
 #endif

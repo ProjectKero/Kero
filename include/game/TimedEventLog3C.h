@@ -20,7 +20,7 @@ typedef StepTracker TimedEventLog3C;
  * address-contiguous immediately before g_timedEventLogSet. */
 extern TimedEventLog3C g_timedEventLog;
 
-/* The log TickActorCode1E tracks (game/DolphinRuntimeState.c). */
+/* The log TickChomp tracks (game/DolphinRuntimeState.c). */
 extern TimedEventLog3C g_timedEventPhaseLog;
 
 #endif

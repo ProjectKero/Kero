@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/LinkMirroredActorPair.h"
+#include "game/InitBlackHolePair.h"
 
 
 /**
@@ -11,7 +11,7 @@
  * @note Size: 0x130
  * @note Match: 100% (fuzzy)
  *
- * Sets up two mirrored sides of a pair: `first` (with helper `firstAux` and
+ * Sets up a pair of linked Black Holes (Bottle Cap #28), two mirrored sides: `first` (with helper `firstAux` and
  * the actor `firstTag`) and `second` (with `secondAux` and `secondTag`).
  * `first` and `second` get extraData subtype 0x2E, both sides and their
  * helpers the 0x20 flag, and each side's extra data keeps itself (+0x44),
@@ -22,7 +22,7 @@
  * Real struct names past the offsets used here are unconfirmed - kept as
  * raw offset casts.
  */
-void LinkMirroredActorPair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, Actor *secondAux, Actor *secondTag) {
+void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, Actor *secondAux, Actor *secondTag) {
     u8 *firstExtra;
     u8 *secondExtra;
     u8 *firstLinked;
@@ -30,8 +30,8 @@ void LinkMirroredActorPair(Actor *first, Actor *firstAux, Actor *firstTag, Actor
     u8 *firstTagExtra;
     u8 *secondTagExtra;
 
-    InitCtxSubtypeAndAllocExtraData(first, ACTOR_CODE_2E);
-    InitCtxSubtypeAndAllocExtraData(second, ACTOR_CODE_2E);
+    InitCtxSubtypeAndAllocExtraData(first, ACTOR_CODE_BLACK_HOLE);
+    InitCtxSubtypeAndAllocExtraData(second, ACTOR_CODE_BLACK_HOLE);
     firstExtra = (u8 *) first->extraData;
     secondExtra = (u8 *) second->extraData;
     *(Actor **) (firstExtra + 0x44) = first;
@@ -56,8 +56,8 @@ void LinkMirroredActorPair(Actor *first, Actor *firstAux, Actor *firstTag, Actor
     *(Actor **) (secondExtra + 0x4C) = first;
     firstExtra[0x25] = 8;
     secondExtra[0x25] = 8;
-    InitCtxSubtypeAndAllocExtraData(firstTag, ACTOR_CODE_2F);
-    InitCtxSubtypeAndAllocExtraData(secondTag, ACTOR_CODE_2F);
+    InitCtxSubtypeAndAllocExtraData(firstTag, ACTOR_CODE_BLACK_HOLE_TAG);
+    InitCtxSubtypeAndAllocExtraData(secondTag, ACTOR_CODE_BLACK_HOLE_TAG);
     secondTagExtra = (u8 *) secondTag->extraData;
     firstTagExtra = (u8 *) firstTag->extraData;
     *(Actor **) (firstTagExtra + 0x1C) = first;

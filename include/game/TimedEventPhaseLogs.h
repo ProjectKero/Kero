@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* Four (id, time) logs replayed one per phase by TickActorCode1E. Phases 0-2
+/* Four (id, time) logs replayed one per phase by TickChomp. Phases 0-2
  * each end once the phase timer reaches that log's duration, the running sum
  * of its appended times; the last log has no duration. Appended to by
  * AppendTimedEventPhase0-3, cleared by ResetTimedEventPhaseLogs. */

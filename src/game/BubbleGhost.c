@@ -24,7 +24,7 @@
 #include "game/TickGadgetPairState.h"
 #include "game/TimedEventLog3C.h"
 #include "game/TimedEventLogSet.h"
-#include "game/TickActorCode20.h"
+#include "game/TickBubbleGhost.h"
 #include "game/UnitAxes.h"
 #include "game/UpdateGadgetSpinState.h"
 #include "game/GadgetEventLogReplay.h"
@@ -75,7 +75,7 @@
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorFlag0x20000000AndClearExtraDataByte0x12.h"
-#include "game/InitActorCode20.h"
+#include "game/InitBubbleGhost.h"
 #include "game/SetVec3State0xCC.h"
 
 
@@ -96,7 +96,7 @@ s16 kGadgetPointTable[2][4] = {
  * @note Size: 0x6D0
  * @note Match: 98.31% (fuzzy)
  *
- * Tick of a code 0x20 gadget, one of a pair (InitActorCode20): it turns to
+ * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), one of a pair (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
  * 0: it waits (the level's player in range of it, TickGadgetPairState's
  * test, takes hold of it); 1-3 are TickGadgetPairState's. 4: the player is
@@ -109,7 +109,7 @@ s16 kGadgetPointTable[2][4] = {
  * tick in r29 and the actor in r30), and retail reads g_levelData again after
  * the state 8 loop where this keeps the first read.
  */
-void TickActorCode20(Scene *scene, Actor *actor) {
+void TickBubbleGhost(Scene *scene, Actor *actor) {
     ActorCode32ExtraData *extra = actor->extraData;
     Vec delta;
     Actor *player;
@@ -410,7 +410,7 @@ s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extr
  * @note Size: 0x25C
  * @note Match: 99.8% (fuzzy)
  *
- * Tick of a gadget paired with a partner (see InitActorCode20). Its timer
+ * Tick of a gadget paired with a partner (see InitBubbleGhost). Its timer
  * (extra data +0x20) counts up, and by its state byte (+0x26) it moves on
  * when the timer reaches the timed log's vec.z (states 2 and 3) or vec.x
  * (state 1): 2 goes to 1; 1 fades the first effect out, hides the actor,
@@ -560,12 +560,12 @@ void SetGadgetPointTier(void *actor, s32 index) {
  * the int-to-float bias constant (retail's shared @368 vs this
  * compile's own local copy).
  */
-Actor *InitActorCode20(Actor *actor, Actor *partner) {
+Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     ActorCode32ExtraData *extra;
     u8 *linkedExtra;
     GadgetPartnerExtraData *partnerExtra;
 
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_20);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_GHOST);
     extra = (ActorCode32ExtraData *) actor->extraData;
     extra->child = AllocChildActorWithShapeRecordBuffer(actor);
     linkedExtra = (u8 *) extra->linked->extraData;

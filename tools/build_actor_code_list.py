@@ -67,6 +67,12 @@ NOTES = {
     0x03: 'a fly: hovers in place; a frog falling past within reach is held 1 s, then jumps to it and eats it (EatFly). Kinds 0-2 are its three variants (normal/Gold/Poison)',
     0x0C: 'the snake: bites a frog that comes near and holds it until the player shakes the C stick (Bottle Cap #21)',
     0x1C: 'the ice stage tornado',
+    0x1E: 'Chomp: grabs a frog at its lips, holds it, then spits it out (Bottle Cap #27; fire1 awards it)',
+    0x20: 'Bubble Ghost: one of a pair; takes the frog, spins it round and throws it out of its partner (Bottle Cap #32; fire1)',
+    0x22: 'Bubble Tower: the spinning bubble carousel; its hub, ring and top parts are code 0x24 (Bottle Cap #35; city5)',
+    0x24: 'a part (hub, ring car, top) of a Bubble Tower (0x22)',
+    0x2E: 'Black Hole: one of a linked pair (InitBlackHolePair); each has a code 0x2F tag (Bottle Cap #28; space2/space3)',
+    0x2F: 'the tag actor of a Black Hole (0x2E)',
 }
 
 def identity(c):

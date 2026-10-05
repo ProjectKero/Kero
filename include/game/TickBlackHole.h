@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void TickActorCode2E(Scene *scene, Actor *actor);
+void TickBlackHole(Scene *scene, Actor *actor);
 
 #endif

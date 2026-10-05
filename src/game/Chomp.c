@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorCode1EExtraData.h"
+#include "game/ChompExtraData.h"
 #include "game/ActorEventRecord.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/ActorStateContext.h"
@@ -26,14 +26,14 @@
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/StartActorEvent.h"
 #include "game/StepTracker.h"
-#include "game/TickActorCode1E.h"
+#include "game/TickChomp.h"
 #include "game/TimedEventLog3C.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/UnitAxes.h"
 #include "game/BindActorEventRecord.h"
 #include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
 #include "game/ActorCode.h"
-#include "game/InitActorCode1E.h"
+#include "game/InitChomp.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 
@@ -43,9 +43,9 @@
  * @note Size: 0x7A4
  * @note Match: 97.64% (fuzzy)
  *
- * Tick of a code 0x1E actor (InitActorCode1E), a launcher with a state machine
+ * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
- * of the level's player when the player is within g_launcherGrabRadius of it on the
+ * of the level's player when the player is within g_chompGrabRadius of it on the
  * ground plane and just above it (the player is moved onto it, event 1 and the
  * first log run), state 1. 1: waits the first duration, then plays the second
  * log, starts the tracker and a sound (2). 2: waits the second duration, then
@@ -61,8 +61,8 @@
  * pointer, in other registers (retail holds the tick, the actor, its copy and
  * the log base in r27-r30).
  */
-void TickActorCode1E(Scene *scene, Actor *actor) {
-    ActorCode1EExtraData *extra = actor->extraData;
+void TickChomp(Scene *scene, Actor *actor) {
+    ChompExtraData *extra = actor->extraData;
 
     for (;;) {
         switch (extra->state) {
@@ -78,7 +78,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
                 f32 dx = actor->pos.x - player->pos.x;
                 f32 dz = actor->pos.z - player->pos.z;
 
-                if (dz * dz + dx * dx <= g_launcherGrabRadius * g_launcherGrabRadius
+                if (dz * dz + dx * dx <= g_chompGrabRadius * g_chompGrabRadius
                     && player->pos.y < 1.4f + (2.0f + extra->home.y)
                     && !(((CarriedExtraData *) player->extraData)->flags & 0x80)) {
                     s32 i;
@@ -216,7 +216,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
                 player->pos = actor->pos;
                 extra->carried->pos.y = extra->carried->pos.y + 3.86f;
                 launchDir = g_unitAxes[2];
-                reach = CalcProjectileSpeed(1.2f * g_launcherGrabRadius, -45.0f, part->gravityScale);
+                reach = CalcProjectileSpeed(1.2f * g_chompGrabRadius, -45.0f, part->gravityScale);
                 spread = extra->maxSpeed - reach;
                 random = MTRandomFloat();
                 speed = reach + Fmodf(random, spread);
@@ -290,16 +290,16 @@ void SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s32 a
  * @note Size: 0xC0
  * @note Match: 100.00% (fuzzy)
  *
- * Sets `ctx` up as a code 0x1E launcher (ActorCode1EExtraData): the actor
+ * Sets `ctx` up as a code 0x1E launcher (ChompExtraData): the actor
  * that records its phase logs, the actor itself and its position as home,
- * state 5 (TickActorCode1E puts it at rest), a yaw spread of 0x1E degrees and
+ * state 5 (TickChomp puts it at rest), a yaw spread of 0x1E degrees and
  * a launch speed ceiling of 5.5. When ctx has flag 0x10000000 the grab radius
- * g_launcherGrabRadius is scaled by its X scale. Returns ctx.
+ * g_chompGrabRadius is scaled by its X scale. Returns ctx.
  */
-Actor *InitActorCode1E(Actor *ctx) {
-    ActorCode1EExtraData *extra;
+Actor *InitChomp(Actor *ctx) {
+    ChompExtraData *extra;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_1E);
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_CHOMP);
     extra = ctx->extraData;
     extra->child = AllocChildActorWithShapeRecordBuffer(ctx);
     extra->owner = ctx;
@@ -311,7 +311,7 @@ Actor *InitActorCode1E(Actor *ctx) {
     extra->yawSpread = 0x1E;
     extra->maxSpeed = 5.5f;
     if (ctx->flags & ACTOR_FLAG_SCALED) {
-        g_launcherGrabRadius *= ctx->scale.x;
+        g_chompGrabRadius *= ctx->scale.x;
     }
     ctx->flags |= 0x20;
     return ctx;

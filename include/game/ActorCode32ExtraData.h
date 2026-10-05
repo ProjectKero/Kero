@@ -6,7 +6,7 @@
 
 struct Actor;
 
-/* Actor.extraData of a code 0x20 gadget (InitActorCode20): one of a pair,
+/* Actor.extraData of a code 0x20 gadget (InitBubbleGhost): one of a pair,
  * the other being `partner`. The player that steps into range is carried
  * round the gadget (`spin` about `spinAxis`) and let out of `partner`. */
 typedef struct ActorCode32ExtraData {
@@ -15,7 +15,7 @@ typedef struct ActorCode32ExtraData {
     struct Actor *carried;  /* 0x1C: the player it has taken hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
     u16 flags;              /* 0x24: bit 1 cleared each tick, bit 2 the tracker is running, bit 4 the effects are showing, bit 8 built */
-    u8 state;               /* 0x26: see TickActorCode20 */
+    u8 state;               /* 0x26: see TickBubbleGhost */
     u8 pointColumn;         /* 0x27: column of kGadgetPointTable */
     u8 tier;                /* 0x28: row of kGadgetPointTable */
     u8 pad29[3];
@@ -36,7 +36,7 @@ typedef struct ActorCode32ExtraData {
     struct Actor *sfx;      /* 0x78: the looping sound emitter while it spins, or NULL */
 } ActorCode32ExtraData;
 
-/* The extra data of the `partner` InitActorCode20 pairs with. Only the fields it
+/* The extra data of the `partner` InitBubbleGhost pairs with. Only the fields it
  * sets are named. */
 typedef struct GadgetPartnerExtraData {
     u8 pad00[0x1F];

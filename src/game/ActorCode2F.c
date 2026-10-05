@@ -5,14 +5,14 @@
 #include "game/RenderSlotAnim.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/FireActorMovementEvent.h"
-#include "game/HitActorCode2F.h"
+#include "game/HitBlackHoleTag.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/StartActorEvent.h"
 #include "game/PsVec.h"
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
-#include "game/TickActorCode2E.h"
+#include "game/TickBlackHole.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/ReleaseActorPoolNode.h"
@@ -31,7 +31,7 @@
 #include "game/RotateVectors.h"
 #include "game/SharedConstants.h"
 #include "game/UpdateGadgetHandoffState.h"
-#include "game/HitActorCode2E.h"
+#include "game/HitBlackHole.h"
 
 
 
@@ -65,7 +65,7 @@
  *
  * @note Match: 100% (TRUE)
  */
-s32 HitActorCode2F(Actor *target, Actor *mover, Vec *moverPos) {
+s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *targetExtra = target->extraData;
     void *linkedNode = *(void **) (targetExtra + 0x1c);
     u8 *linkedExtra = *(u8 **) ((u8 *) linkedNode + 0x74);
@@ -116,7 +116,7 @@ s32 HitActorCode2F(Actor *target, Actor *mover, Vec *moverPos) {
     return 0;
 }
 
-s32 HitActorCode2E(Actor *target, Actor *mover, Vec *moverPos) {
+s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
 
     return 0;
 
@@ -140,7 +140,7 @@ s32 HitActorCode2E(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * NonMatching: in state 6 retail loads the timer and 1.0f in a different order.
  */
-void TickActorCode2E(Scene *scene, Actor *actor) {
+void TickBlackHole(Scene *scene, Actor *actor) {
     GadgetHandoffContext *ctx = actor->extraData;
 
     switch (ctx->state) {

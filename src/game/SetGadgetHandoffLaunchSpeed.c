@@ -7,7 +7,7 @@
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Sets the launch speed of the handoff gadget `gadget` (LinkMirroredActorPair
+ * Sets the launch speed of the handoff gadget `gadget` (InitBlackHolePair
  * starts it at 2.0).
  */
 void SetGadgetHandoffLaunchSpeed(Actor *gadget, f32 speed) {

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpInitActorExtraDataDefaults(ActorEventRecord *record, void *stack);
+void OpInitChomp(ActorEventRecord *record, void *stack);
 
 #endif

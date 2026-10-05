@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/Actor.h"
-#include "game/ActorCode22ExtraData.h"
+#include "game/BubbleTowerExtraData.h"
 #include "game/GameState.h"
 #include "game/NormalizeVec3Into.h"
 #include "game/PsVec.h"
@@ -20,8 +20,8 @@
 #include "game/MtxRowConcat.h"
 #include "game/MathConstants.h"
 #include "game/OrbitRing.h"
-#include "game/HitActorCode24.h"
-#include "game/TickActorCode22.h"
+#include "game/HitBubbleTowerPart.h"
+#include "game/TickBubbleTower.h"
 #include "game/StepOrbitRingSpinDown.h"
 #include "game/StepOrbitRingSpin.h"
 #include "game/StepOrbitRingTurn.h"
@@ -52,9 +52,9 @@ static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
 }
 
 /* Whether `player` is above the ring's top actor (with a little margin).
- * A plain static: retail pools its 0.24f here, ahead of HitActorCode24's
- * constants, although its only user is TickActorCode22. */
-static BOOL IsAboveRingTop(ActorCode22ExtraData *extra, Actor *player) {
+ * A plain static: retail pools its 0.24f here, ahead of HitBubbleTowerPart's
+ * constants, although its only user is TickBubbleTower. */
+static BOOL IsAboveRingTop(BubbleTowerExtraData *extra, Actor *player) {
     return 0.24f + extra->top->pos.y < player->pos.y;
 }
 
@@ -64,7 +64,7 @@ static BOOL IsAboveRingTop(ActorCode22ExtraData *extra, Actor *player) {
  * @note Match: 85.72% (fuzzy)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
- * ActorCode22ExtraData.h): `target` is the hub, a ring member or the top
+ * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
  * actor and `mover` whatever touched it. Does nothing while `mover` is in
  * the state flagged 0x80, the level is in a state that stops input (0x820)
  * or the ring is neither idle (0) nor turning up (2), and only a mover in
@@ -81,9 +81,9 @@ static BOOL IsAboveRingTop(ActorCode22ExtraData *extra, Actor *player) {
  * NonMatching: retail keeps the centre point on the stack and unrolls the ring
  * member loop three at a time with a count register.
  */
-s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
+s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;
-    ActorCode22ExtraData *ring = ((ActorCode24ExtraData *) target->extraData)->ring;
+    BubbleTowerExtraData *ring = ((ActorCode24ExtraData *) target->extraData)->ring;
     s32 closeToRing;
     s32 hit;
     Actor *center;
@@ -196,13 +196,13 @@ f32 g_orbitRingParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f, 3
  * pointer, and passes the player and its position to HitComboTarget, which reads
  * only the spark.
  */
-void TickActorCode22(Scene *scene, Actor *actor) {
-    ActorCode22ExtraData *extra = actor->extraData;
+void TickBubbleTower(Scene *scene, Actor *actor) {
+    BubbleTowerExtraData *extra = actor->extraData;
     Actor *player = g_levelData->player;
     f32 reach = extra->spark[0]->vecB.x * extra->spark[0]->scale.x;
     f32 reachSquared = reach * reach;
     s32 i;
-    ActorCode22ExtraData *walk = extra;
+    BubbleTowerExtraData *walk = extra;
 
     if (player != NULL && IsAboveRingTop(extra, player)) {
         if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
@@ -210,7 +210,7 @@ void TickActorCode22(Scene *scene, Actor *actor) {
                 if (SquareDistVec(&walk->spark[0]->pos, &player->pos) < reachSquared) {
                     HitComboTarget(walk->spark[0], player, &player->pos);
                 }
-                walk = (ActorCode22ExtraData *) ((u8 *) walk + 4);
+                walk = (BubbleTowerExtraData *) ((u8 *) walk + 4);
             }
         }
     }
@@ -340,7 +340,7 @@ void TickActorCode22(Scene *scene, Actor *actor) {
  *
  * NonMatching first cut.
  */
-s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
+s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;
     AlignedMtx44 shift;
     AlignedMtx44 base;
@@ -426,7 +426,7 @@ s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, ActorCode22ExtraData *extr
  *
  * NonMatching: retail reads g_orbitRingParams[1] before the matrix setup, this build after it.
  */
-s32 StepOrbitRingSpin(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
+s32 StepOrbitRingSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;
     AlignedMtx44 shift;
     AlignedMtx44 base;
@@ -502,7 +502,7 @@ s32 StepOrbitRingSpin(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
  *
  * NonMatching: the cross product of the spin axis is scheduled differently.
  */
-s32 StepOrbitRingTurn(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
+s32 StepOrbitRingTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     PlainMtx44 base;
     PlainMtx44 turn;
     PlainMtx44 shift;
@@ -590,7 +590,7 @@ s32 StepOrbitRingTurn(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
  * spark, unless it is flagged 0x20000000, goes to the same spot (raised by
  * 0.48f) with a tilt of its own.
  */
-void TurnOrbitRing(ActorCode22ExtraData *extra, f32 angle) {
+void TurnOrbitRing(BubbleTowerExtraData *extra, f32 angle) {
     AlignedMtx44 orbit;
     AlignedMtx44 shift;
     AlignedMtx44 base;
@@ -667,20 +667,20 @@ void SetFiveFloatGlobalFields(f32 a, f32 b, f32 c, f32 d, f32 e) {
  * @note Size: 0x2C4
  * @note Match: 100% (TRUE)
  *
- * Sets up the orbit ring on `actor` (extra data code 0x22). The hub, the six
+ * Sets up a Bubble Tower (Bottle Cap #35) on `actor` (extra data code 0x22). The hub, the six
  * ring actors and the top actor get extra data code 0x24 that says which part
  * of the ring they are; the sparks get code 0x1F. With a `shapeSource` a
  * shadow actor is made that shows the textures of `actor` and `shapeSource`.
  * Finally a sound emitter is started on `actor` and the ring is placed.
  */
-void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, Actor *ring0, Actor *ring1, Actor *ring2, Actor *ring3,
+void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, Actor *ring0, Actor *ring1, Actor *ring2, Actor *ring3,
                  Actor *ring4, Actor *ring5, Actor *spark0, Actor *spark1, Actor *spark2, Actor *spark3, Actor *spark4, Actor *spark5,
                  Actor *top) {
-    ActorCode22ExtraData *extra;
+    BubbleTowerExtraData *extra;
     s32 i;
 
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_22);
-    extra = (ActorCode22ExtraData *) actor->extraData;
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_TOWER);
+    extra = (BubbleTowerExtraData *) actor->extraData;
     extra->center = actor;
     extra->hub = hub;
     extra->spare = spare;
@@ -694,7 +694,7 @@ void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, A
     extra->ring[4] = ring4;
     extra->ring[5] = ring5;
     extra->top = top;
-    InitCtxSubtypeAndAllocExtraData(extra->hub, ACTOR_CODE_24);
+    InitCtxSubtypeAndAllocExtraData(extra->hub, ACTOR_CODE_BUBBLE_TOWER_PART);
     ((ActorCode24ExtraData *) extra->hub->extraData)->part = -1;
     ((ActorCode24ExtraData *) extra->hub->extraData)->ring = extra;
     ((ActorCode24ExtraData *) extra->hub->extraData)->center = actor;
@@ -703,13 +703,13 @@ void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, A
         ActorCode24ExtraData *part;
 
         extra->ring[i]->flags &= ~0x100;
-        InitCtxSubtypeAndAllocExtraData(extra->ring[i], ACTOR_CODE_24);
+        InitCtxSubtypeAndAllocExtraData(extra->ring[i], ACTOR_CODE_BUBBLE_TOWER_PART);
         part = (ActorCode24ExtraData *) extra->ring[i]->extraData;
         part->part = i;
         part->ring = extra;
         part->center = actor;
     }
-    InitCtxSubtypeAndAllocExtraData(extra->top, ACTOR_CODE_24);
+    InitCtxSubtypeAndAllocExtraData(extra->top, ACTOR_CODE_BUBBLE_TOWER_PART);
     ((ActorCode24ExtraData *) extra->top->extraData)->part = -2;
     ((ActorCode24ExtraData *) extra->top->extraData)->ring = extra;
     ((ActorCode24ExtraData *) extra->top->extraData)->center = actor;
