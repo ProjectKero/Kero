@@ -403,7 +403,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     ActorType8Kind12Data *childExtra;
     Actor *child;
 
-    FindNearestNodeAndStoreResult(g_scene->field0x1C, &actor->pos, &groundY);
+    FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &groundY);
     actor->pos.y = groundY;
     actor->unk1B_lo = 0;
     actor->scale.z = 1.0f;

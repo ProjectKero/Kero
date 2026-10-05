@@ -73,7 +73,7 @@ typedef struct OctantBounds {
 extern OctantBounds g_octantBounds[8];
 
 /**
- * A node of a mesh octree: the collision mesh whose root g_scene->field0x1C
+ * A node of a mesh octree: the collision mesh whose root g_scene->octree
  * points to, and the static scene mesh BuildOctree builds (drawn by
  * DrawOctreeMesh). A branch uses `children`. A render node (isRenderLeaf)
  * owns a vertex pool and per-draw-slot face lists for its whole subtree; a

@@ -534,7 +534,7 @@ void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, Index
  * plane and kind in `root` and returns the cached plane, or NULL if no
  * face qualified; `*outDist`, if given, receives the signed distance.
  */
-void *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist) {
+Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist) {
     OctreeNode *node = leaves;
     f32 best = FLT_MAX;
 
@@ -1074,7 +1074,7 @@ s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *
  * success, copies it into the shared `g_octreeHitPlane` plane, caches its kind
  * in `root` and returns that plane; returns NULL on failure.
  */
-void *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
+Plane *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
     FoundNodeResult out;
 
     out.dist = -FLT_MAX;

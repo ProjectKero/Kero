@@ -995,7 +995,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 < 0.0f) {
                 body->unk20 = 1.0f;
-                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &player3->pos, &groundY) != 0) {
+                if (FindNearestNodeAndStoreResult(g_scene->octree, &player3->pos, &groundY) != 0) {
                     player3->pos.y = groundY;
                 }
                 ResetWalkerForLaunch(player3, 0, 2.0f, -1.0f);
@@ -1088,7 +1088,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->pull = (f32) (body->pull + pullStep);
             player4->pos.y = (f32) (player4->pos.y - pullStep);
             if (inRange2 != 0) {
-                if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &player4->pos, &pullStep) != 0) {
+                if (FindNearestNodeAndStoreResult(g_scene->octree, &player4->pos, &pullStep) != 0) {
                     player4->pos.y = pullStep;
                 }
                 ResetWalkerForLaunch(player4, 0, body->unk5C, -1.0f);

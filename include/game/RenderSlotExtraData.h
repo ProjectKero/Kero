@@ -25,7 +25,7 @@ typedef struct RenderSlotExtraData {
     f32 unk14;       /* 0x14 */
     f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */
     struct Actor *groundNode; /* 0x1C: the node the actor was last found standing on (a scrolling surface's, for the scroll-surface movement state) */
-    u8 pad20[0x2C - 0x20];
+    Vec unk20;       /* 0x20: movement state 5 puts the actor here once its replay reaches replayPathEnd */
     union {
         Vec moveVelocity; /* 0x2C: the walker's integrated velocity; copied to `velocity` after each step */
         u32 replayPathEnd; /* 0x2C: movement state 5 walks the sweep path up to this point index */

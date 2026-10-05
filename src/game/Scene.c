@@ -687,8 +687,8 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
  * 4) Fires the course's start event (field50) if it has one, then
  *    `onLoaded`.
  * 5) With `mergeStaticNodes`, folds every static (tree state 3) root
- *    node into one shared AABB collision object stored in field0x1C,
- *    releasing all but the first node; otherwise clears field0x1C.
+ *    node into one shared AABB collision object stored in `octree`,
+ *    releasing all but the first node; otherwise clears `octree`.
  * 6) Detaches flagged nodes, then resets the active view's fog-style
  *    parameters from the course data and invalidates the GX caches.
  *
@@ -763,9 +763,9 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
         if (owner != NULL) {
             BuildOctree(owner);
         }
-        scene->field0x1C = owner;
+        scene->octree = owner;
     } else {
-        scene->field0x1C = NULL;
+        scene->octree = NULL;
     }
 
     if (scene->poolNodeListHead != NULL) {

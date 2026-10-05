@@ -310,7 +310,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
  * and, if it clears a sentinel floor, writes it into `entity`'s own
  * position Y (`entity+0x3c`).
  *
- * Source 1: `g_scene->field0x1C` (a collision/ground-probe context,
+ * Source 1: `g_scene->octree` (a collision/ground-probe context,
  * see that field's own struct comment) is queried via
  * `FindNearestNodeAndStoreResult(ctx, entity+0x38, &candidate)` using the
  * actor's own XYZ position as the query point. On failure (no context, or
@@ -338,7 +338,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
  */
 BOOL SnapActorToGroundHeight(void *entity) {
     u8 *e = (u8 *) entity;
-    void *ctx = g_scene->field0x1C;
+    void *ctx = g_scene->octree;
     f32 candidate;
     GroundProbe probe;
     s32 bits;

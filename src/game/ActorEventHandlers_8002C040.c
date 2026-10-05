@@ -779,7 +779,7 @@ void OpStartSceneLightFade(ActorEventRecord *record, void *stack) {
  */
 void OpSpawnMarkerDecalSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SpawnMarkerDecalSlot((void *) g_scene->field0x1C, (void *) stack[-2], *(f32 *) &stack[-1]);
+    SpawnMarkerDecalSlot((void *) g_scene->octree, (void *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

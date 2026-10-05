@@ -339,7 +339,7 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
     probe.pos = *pos;
     probe.node = (Actor *) actor;
     posY = pos->y;
-    if (g_scene->field0x1C != NULL && FindNearestNodeAndStoreResult(g_scene->field0x1C, &probe.pos, &groundY) != 0 &&
+    if (g_scene->octree != NULL && FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &groundY) != 0 &&
         fabsf(posY - groundY) < 1.0f) {
         best = groundY;
         hasGround = 1;
