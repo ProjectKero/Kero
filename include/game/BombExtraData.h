@@ -7,13 +7,13 @@
 
 struct Actor;
 
-/* Actor.extraData of a code 0x1D actor (InitActorCode1D): it takes hold of the
+/* Actor.extraData of a code 0x1D actor (InitBomb): it takes hold of the
  * level's player when the player is close, swells and flashes, then lets it
  * go launched. */
-typedef struct ActorCode1DExtraData {
+typedef struct BombExtraData {
     u8 pad00[0x1C];
     struct Actor *target;   /* 0x1C: the player it has hold of */
-    u8 state;               /* 0x20: see TickActorCode1D */
+    u8 state;               /* 0x20: see TickBomb */
     u8 tevColor;            /* 0x21: how much the actor's TEV color 0 is lit (SetActorExtraDataByteAsTevColor0) */
     u16 flags;              /* 0x22: bit 1 holding, bit 2 can take hold, 8, 0x10 and 0x20 the swell's events have run */
     f32 timer;              /* 0x24: seconds in the current state */
@@ -24,6 +24,6 @@ typedef struct ActorCode1DExtraData {
     u8 unk3E;               /* 0x3E: cleared every tick */
     u8 pad3F;
     f32 launchSpeed;        /* 0x40: the speed the player is let go at */
-} ActorCode1DExtraData;
+} BombExtraData;
 
 #endif

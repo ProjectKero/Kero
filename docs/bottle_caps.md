@@ -20,12 +20,12 @@ spills the rest into the high bits of index 0, 1 or 2.
 | 1 | bits 0-2 | #26 Tiny Tees (0x19) | code 0x07 TINY_TEE: green2 passes its routine to OpInitTinyTee |
 | 2 | bits 0-3 | #24 Salamander (0x17) | green3/green4 camera event entries |
 | 3 | 15 | #28 Black Hole (0x1B) | code 0x2E BLACK_HOLE: the pair's event entries (space2/space3) |
-| 4 | 511 | #23 Frog Launcher (0x16) | city3 entry 4, 9 script-driven model nodes |
+| 4 | 511 | #23 Frog Launcher (0x16) | code 0x05 FROG_LAUNCHER: city3, its 9 nodes are inited as code 5 |
 | 5 | 7 | #25 Blizzard Monster (0x18) | code 0x1C BLIZZARD_MONSTER: ice2 passes its routine to OpInitBlizzardMonster |
 | 6 | 255 | #27 Chomp (0x1A) | code 0x1E CHOMP: fire1 entries 22-29 |
 | 7 | 15 | #29 Woolly (0x1C) | green1/green2 pass its routine to OpSpawnActorCopy (code 0x0A, a generic copy) |
 | 8 | 3 | #37 Frozo (0x24) | ice4 camera event entries |
-| 9 + 0 bits 10-15 | 21 instances | #39 Bomb (0x26) | city1 (16) and city4 (5) script-driven model nodes |
+| 9 + 0 bits 10-15 | 21 instances | #39 Bomb (0x26) | code 0x1D BOMB: its city1 (16) and city4 (5) nodes are inited as code 0x1D |
 | 10 | 3 | #22 Dino-Bird (0x15) | green4 camera event entries |
 | 11 | 15 | #38 Flying Whale (0x25) | ice3/ice4 camera event entries |
 | 12 + 2 bit 15 | 16 instances | #33 Smushy (0x20) | code 0x08 SMUSHY: fire4 passes its routine to OpInitSmushy (16 Smushies) |

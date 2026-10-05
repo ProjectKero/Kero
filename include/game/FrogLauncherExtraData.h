@@ -6,13 +6,13 @@
 
 struct Actor;
 
-/* AimCurveExtraData.phase */
+/* FrogLauncherExtraData.phase */
 #define AIM_CURVE_WAIT 0
 
-/* Actor.extraData of the aiming curve (ACTOR_CODE_AIM_CURVE, 0x60 bytes), built
- * by InitAimCurve and driven by TickAimCurve: the spline drawn in rainbow
+/* Actor.extraData of the aiming curve (ACTOR_CODE_FROG_LAUNCHER, 0x60 bytes), built
+ * by InitFrogLauncher and driven by TickFrogLauncher: the spline drawn in rainbow
  * colors from the frog to where it will land, ending in a target decal. */
-typedef struct AimCurveExtraData {
+typedef struct FrogLauncherExtraData {
     u8 pad00[0x18];
     struct Actor *trail;     /* 0x18: the child AllocChildActorWithShapeRecordBuffer made for the curve */
     struct Actor *target;    /* 0x1C: the frog it is carrying */
@@ -30,6 +30,6 @@ typedef struct AimCurveExtraData {
     struct Actor *rainbow;   /* 0x4C: the decal that cycles the curve through rainbow colors */
     struct Actor *targetDecal; /* 0x50: the target decal drawn where the frog will land */
     Vec aimPoint;            /* 0x54 */
-} AimCurveExtraData;
+} FrogLauncherExtraData;
 
 #endif

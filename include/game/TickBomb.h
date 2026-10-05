@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void TickActorCode1D(Scene *scene, Actor *actor);
+void TickBomb(Scene *scene, Actor *actor);
 
 #endif

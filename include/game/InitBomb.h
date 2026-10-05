@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void InitActorCode1D(s32 a, f32 b);
+void InitBomb(s32 a, f32 b);
 
 #endif

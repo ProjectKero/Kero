@@ -58,7 +58,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_04:
         size = 0xC0;
         break;
-    case ACTOR_CODE_AIM_CURVE:
+    case ACTOR_CODE_FROG_LAUNCHER:
         size = 0x60;
         break;
     case ACTOR_CODE_SLIMY:
@@ -109,7 +109,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_BLIZZARD_MONSTER:
         size = 0x118;
         break;
-    case ACTOR_CODE_1D:
+    case ACTOR_CODE_BOMB:
         size = 0x44;
         break;
     case ACTOR_CODE_CHOMP:

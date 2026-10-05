@@ -44,7 +44,7 @@
 #include "game/OpForwardActorExtraDataAngle0x14FromDegrees.h"
 #include "game/OpStartSceneViewShake.h"
 #include "game/OpInitUvRotateMotion.h"
-#include "game/OpForwardIntFloatPair1.h"
+#include "game/OpInitBomb.h"
 #include "game/OpLoadCurveChannel.h"
 #include "game/OpSetAnimChannelNodeFlag.h"
 #include "game/OpInitChomp.h"
@@ -106,7 +106,7 @@
 #include "game/OpForwardIntVec3Float2.h"
 #include "game/OpForwardIntVec3Float3.h"
 #include "game/OpForwardIntVec3Float4.h"
-#include "game/OpForwardLookupPairResultToActorExtraDataVec3Field0x54.h"
+#include "game/OpInitFrogLauncher.h"
 #include "game/OpForwardLookupToSetCurrentActorContext.h"
 #include "game/OpForwardOneLookupWithResult1.h"
 #include "game/OpStartSceneLightFade.h"
@@ -618,7 +618,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAppendToFieldArray, /* 0x14A */
     OpInitActorCollisionShapeAndLevelExitCallback, /* 0x14B */
     OpForwardRenderSlotMotionFromSlot, /* 0x14C */
-    OpForwardLookupPairResultToActorExtraDataVec3Field0x54, /* 0x14D */
+    OpInitFrogLauncher, /* 0x14D */
     OpInitActorCode33, /* 0x14E */
     OpAppendTrailBufferEntry, /* 0x14F */
     OpSetTrailBufferPairKindsAndMode, /* 0x150 */
@@ -786,7 +786,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpNop, /* 0x1F2 */
     OpAddActorCode1CLaunch, /* 0x1F3 */
     OpSetParticleRotateHook, /* 0x1F4 */
-    OpForwardIntFloatPair1, /* 0x1F5 */
+    OpInitBomb, /* 0x1F5 */
     OpResetTimedEventPhaseLogs, /* 0x1F6 */
     OpForwardTableLookupScaledFloat8, /* 0x1F7 */
     OpForwardTableLookupScaledFloat7, /* 0x1F8 */

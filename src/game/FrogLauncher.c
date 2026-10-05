@@ -21,7 +21,7 @@
 #include "game/Scene.h"
 #include "game/AppendMotionFrame.h"
 #include "game/MotionTrailBuffer.h"
-#include "game/AimCurveExtraData.h"
+#include "game/FrogLauncherExtraData.h"
 #include "game/ResetWalkerForLaunch.h"
 
 #if defined(__MWERKS__)
@@ -31,7 +31,7 @@
 #endif
 
 #include "game/SetActorExtraDataShortField0x28.h"
-#include "game/TickAimCurve.h"
+#include "game/TickFrogLauncher.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/MathConstants.h"
 #include <dolphin/gx.h>
@@ -58,7 +58,7 @@
 #include "game/RotatePoint.h"
 #include "game/SharedConstants.h"
 #include "game/AddTextureKeyframe.h"
-#include "game/InitAimCurve.h"
+#include "game/InitFrogLauncher.h"
 
 
 /* Not yet decompiled (still an auto blob) - real 3-arg call shape
@@ -92,7 +92,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
  * @note Size: 0x888
  * @note Match: 89.82% (fuzzy)
  *
- * The aiming curve's per-frame update (Champion mode's rainbow spline that
+ * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its aiming curve (a rainbow spline that
  * ends in a target decal where the frog will land): advances the phase
  * timer and steps the `phase` machine. Phase 0 waits for the level's
  * player and, unless the level or the frog's pose says otherwise, aims the
@@ -105,8 +105,8 @@ extern MotionTrailBuffer g_motionTrailBuffer;
  *
  * NonMatching: register allocation, and the paired-single subtracts.
  */
-void TickAimCurve(Scene *arg0, Actor *arg1) {
-    AimCurveExtraData *mark = arg1->extraData;
+void TickFrogLauncher(Scene *arg0, Actor *arg1) {
+    FrogLauncherExtraData *mark = arg1->extraData;
     u16 phase;
 
     mark->timer = (f32) (mark->timer + arg0->frameDt);
@@ -467,7 +467,7 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
  * @note Size: 0x2FC
  * @note Match: 97.41% (fuzzy)
  *
- * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_AIM_CURVE
+ * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
  * fixed offset (rotated by the curve's basis) from the curve, then builds its
  * two decals: the rainbow one plays the color track queued in
@@ -475,8 +475,8 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
  * second list (the texture ids it will bind are noted in trackedKinds). Both
  * decals are started and the curve is returned.
  */
-Actor *InitAimCurve(Actor *curve, Actor *landing) {
-    AimCurveExtraData *aim;
+Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
+    FrogLauncherExtraData *aim;
     Actor *carrierA;
     Actor *carrierB;
     Actor *rainbow;
@@ -489,7 +489,7 @@ Actor *InitAimCurve(Actor *curve, Actor *landing) {
     s32 i;
     u16 texture;
 
-    InitCtxSubtypeAndAllocExtraData(curve, ACTOR_CODE_AIM_CURVE);
+    InitCtxSubtypeAndAllocExtraData(curve, ACTOR_CODE_FROG_LAUNCHER);
     aim = curve->extraData;
     carrierA = AllocChildActorWithShapeRecordBuffer(curve);
     carrierB = AllocChildActorWithShapeRecordBuffer(landing);

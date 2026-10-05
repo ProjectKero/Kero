@@ -321,7 +321,7 @@ game/ActorCode0C.c:
 	.data       start:0x80168840 end:0x80168888
 	.sdata2     start:0x8029D4A8 end:0x8029D500
 
-game/AimCurve.c:
+game/FrogLauncher.c:
 	.text       start:0x8004C3F4 end:0x8004D254
 	.data       start:0x80168888 end:0x801688D8
 	.sdata2     start:0x8029D500 end:0x8029D548
@@ -456,7 +456,7 @@ game/ResetTimedEventPhaseLogs.c:
 game/AppendTimedEventPhaseLogEntry.c:
 	.text       start:0x8005ADF4 end:0x8005AE28
 
-game/ActorCode1D.c:
+game/Bomb.c:
 	.text       start:0x8005AE28 end:0x8005B45C
 	.sdata2     start:0x8029DB58 end:0x8029DB88
 

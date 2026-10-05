@@ -68,6 +68,8 @@ NOTES = {
     0x06: 'a Slimy: chewing gum the frog can stand on (it dents) or pull (it bends) (Bottle Cap #30; space3)',
     0x08: 'a Smushy: grabs a standing frog, plays a timed particle sequence and throws it (Bottle Cap #33; fire4, 16 of them)',
     0x09: 'a Cloud: a frog that hits it directly is held, then let go; 22 across the planets (Bottle Cap #36)',
+    0x05: 'a Frog Launcher: takes the frog and launches it along its aiming curve to a landing spot (Bottle Cap #23; city3, 9 of them)',
+    0x1D: 'a Bomb: holds the frog, swells and flashes for 3 s, then blows it away (Bottle Cap #39; city1 16, city4 5, city5 4)',
     0x07: 'a Tiny Tee: one of a list of them that holds the frog and hands it on to the next (Bottle Cap #26; green2)',
     0x0C: 'the snake: bites a frog that comes near and holds it until the player shakes the C stick (Bottle Cap #21)',
     0x1C: 'the ice stage tornado: holds the frog much like the snake, its script callback counts toward Bottle Cap #25 (ice2)',

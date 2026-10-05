@@ -35,7 +35,7 @@
 #include "game/SaveSlotSelectDraw.h"
 #include "game/TickSlimy.h"
 #include "game/TickSnake.h"
-#include "game/TickAimCurve.h"
+#include "game/TickFrogLauncher.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Message.h"
 #include "game/LanguagePreviewStrings.h"

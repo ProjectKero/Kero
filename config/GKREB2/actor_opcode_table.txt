@@ -89,7 +89,7 @@
 74 OpAppendToFieldArray
 75 OpInitActorCollisionShapeAndLevelExitCallback
 76 OpForwardRenderSlotMotionFromSlot
-77 OpForwardLookupPairResultToActorExtraDataVec3Field0x54
+77 OpInitFrogLauncher
 78 OpInitActorCode33
 79 OpAppendTrailBufferEntry
 80 OpSetTrailBufferPairKindsAndMode
@@ -257,7 +257,7 @@
 242 OpNop
 243 OpAddActorCode1CLaunch
 244 OpSetParticleRotateHook
-245 OpForwardIntFloatPair1
+245 OpInitBomb
 246 OpResetTimedEventPhaseLogs
 247 OpForwardTableLookupScaledFloat8
 248 OpForwardTableLookupScaledFloat7

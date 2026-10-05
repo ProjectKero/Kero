@@ -81,7 +81,7 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
  * value each time. Returns `dst` - retail's own body always sets it
  * (leftover r3), even though both real callers discard it. Was
  * previously unclaimed; 2 real call sites confirmed (game/
- * TickAimCurve.c).
+ * TickFrogLauncher.c).
  */
 Vec *CopyMtx34ToVecRows(Vec *dst, Mtx44 src) {
     dst[0] = *(Vec *) src[0];

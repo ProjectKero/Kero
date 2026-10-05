@@ -303,7 +303,7 @@ typedef struct Scene {
      * game/ResetScene.c). Read via
      * `StartActorEvent(g_scene->eventRecords, trigger->0x18, ...)` at
      * ~240 combined call sites (e.g. game/EatFly.c,
-     * game/TickAimCurve.c). */
+     * game/TickFrogLauncher.c). */
     ActorEventRecordManager *eventRecords;
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride
      * (AllocCounted128ByteArray(0x400) in game/InitScene.c,

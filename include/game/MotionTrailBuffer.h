@@ -9,7 +9,7 @@
  * `u8 g_motionTrailBuffer[0x130]` byte array). Entirely zeroed in one shot by
  * `OpResetTrailBufferAndComputeScale` (game/ActorEventHandlerCluster_8002E934.c)
  * at the start of each Champion-mode ball/marker sub-state sequence
- * (`TickAimCurve`'s own phase 0, game/TickAimCurve.c) - every counter below
+ * (`TickFrogLauncher`'s own phase 0, game/TickFrogLauncher.c) - every counter below
  * starts back at 0 each cycle, so none of them need to survive across
  * cycles.
  *
@@ -17,7 +17,7 @@
  * or scalar-pair "kind id + scaled time" record fed by
  * `g_actorEventOpcodeTable` dispatch handlers in
  * game/ActorEventHandlerCluster_8002E934.c and later drained by
- * `TickAimCurve`'s phase 0/7 handlers into `AppendMotionFrame`
+ * `TickFrogLauncher`'s phase 0/7 handlers into `AppendMotionFrame`
  * (game/AppendMotionFrame.c) calls against 2 specific actors
  * (`temp_r30->0x38`/`temp_r30->0x3C`). Every "time" value across every
  * region is computed the same way at its writer
@@ -29,7 +29,7 @@
  * Every field below is confirmed via a project-wide audit (2026-09-16) of
  * every file that reads/writes a `g_motionTrailBuffer` byte offset directly, PLUS
  * ground-truth disasm of `OpAppendMotionTrailHistoryEntries` (0x8002EDF4),
- * `OpAppendTrailBufferEntry` (0x8002EFD0), and `TickAimCurve`'s own case
+ * `OpAppendTrailBufferEntry` (0x8002EFD0), and `TickFrogLauncher`'s own case
  * 0/case 7 blocks (0x8004C60C-0x8004C650, 0x8004C464-0x8004C4B0):
  *
  *  - entryTimes/entryKinds (+0x00/+0x40, 16 entries each): a parallel
@@ -37,7 +37,7 @@
  *    (indexed by `entryCount`, incremented after each append; retail
  *    re-reads `entryCount` fresh at each use rather than caching it -
  *    matches that function's own doc comment). Drained by
- *    `TickAimCurve`'s case 0 (the `doTransition` block): walks BOTH arrays
+ *    `TickFrogLauncher`'s case 0 (the `doTransition` block): walks BOTH arrays
  *    with 2 independent cursors, one incrementing by `entryTimes`' own
  *    natural 4-byte stride, the other by `entryKinds`' own natural 2-byte
  *    stride (ground-truth-confirmed via disasm at 0x8004C624-0x8004C640 -
@@ -54,7 +54,7 @@
  *    pairKindA and pairKindADup both get the SAME value (that function's
  *    own doc comment already notes storing "the first at +0x60 and
  *    +0x64"), pairKindB gets an independent second lookup's kind. Read
- *    back by `TickAimCurve`'s case 0, forwarded as the `kind` argument to
+ *    back by `TickFrogLauncher`'s case 0, forwarded as the `kind` argument to
  *    3 `AppendMotionFrame` calls against
  *    `temp_r30->0x3C`'s own history (with `0.5f`/`0.0f`
  *    as the scaled-time argument instead of a stored time field, since
@@ -84,8 +84,8 @@
  *  - distanceScale (+0x78): f32, `0.4575f / 57.6000061` - a
  *    computed distance-normalization divisor, set once by
  *    `OpResetTrailBufferAndComputeScale` right after the memset. Read
- *    back by `TickAimCurve`'s case 0 as `ComputeDistance3D(dst) /
- *    distanceScale` (see game/TickAimCurve.c's own top comment for a
+ *    back by `TickFrogLauncher`'s case 0 as `ComputeDistance3D(dst) /
+ *    distanceScale` (see game/TickFrogLauncher.c's own top comment for a
  *    still-open, separately-tracked residual on exactly how retail
  *    computes the numerator this divides).
  *  - ring/ringCounter (+0x7C/+0xC4, 6 entries): a color/time/
@@ -121,9 +121,9 @@
  *    `AppendMotionTrailActor`, TRUE 100% matched - treated as ground truth for this
  *    pair's shape). No bounds check against the structural 9-entry
  *    capacity confirmed at either writer (`AppendMotionTrailActor`) or reader
- *    (`TickAimCurve`'s case 7).
+ *    (`TickFrogLauncher`'s case 7).
  *  - actorEntries (+0xE8, 9 entries): raw `void *` pointers, appended by
- *    `AppendMotionTrailActor`. Drained by `TickAimCurve`'s case 7, which walks BOTH
+ *    `AppendMotionTrailActor`. Drained by `TickFrogLauncher`'s case 7, which walks BOTH
  *    this array and `floatEntries` with a SINGLE cursor incrementing by
  *    their shared 4-byte natural stride (ground-truth-confirmed at
  *    0x8004C47C-0x8004C498 - `addi r27,r27,0x4` - correcting a real bug

@@ -48,7 +48,7 @@ typedef struct fn_80032D40_Sub {
  * called for a given actor. Unlike the geographically adjacent
  * UpdateYawSpinMotion/StepTextureKeyframeMotion/StepKeyframeTimerMotion, this is not itself a case handler
  * of the UpdateMotionNode opcode dispatcher - its sole caller is a loop in
- * InitAimCurve that runs once per newly-spawned actor, walking a
+ * InitFrogLauncher that runs once per newly-spawned actor, walking a
  * `g_motionTrailBuffer` global table and calling
  * `AppendColorKeyframe(newActor, entry->dataPtr, entry->duration)` once per
  * entry.

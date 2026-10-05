@@ -6,7 +6,7 @@
 #include "game/StartHitReaction.h"
 #include "game/StartActorEvent.h"
 #include "game/Actor.h"
-#include "game/ActorCode1DExtraData.h"
+#include "game/BombExtraData.h"
 #include "game/SharedConstants.h"
 #include "game/ActorEventRecord.h"
 #include "game/ActorStateContext.h"
@@ -16,14 +16,14 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PsVec.h"
 #include "game/ResetWalkerForLaunch.h"
-#include "game/TickActorCode1D.h"
+#include "game/TickBomb.h"
 #include "game/Vec3NormalizeH.h"
 
 
 #include "game/RestoreActorScaleAndFlags.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitActorCode1D.h"
+#include "game/InitBomb.h"
 #include "game/ClearActorExtraDataFlag0x2At0x22.h"
 
 
@@ -58,7 +58,7 @@
  * extra-data +0x21 byte. Always returns 1.
  */
 BOOL SetActorExtraDataByteAsTevColor0(Actor *actor, void *item) {
-    ActorCode1DExtraData *extra = ((Actor *) actor)->extraData;
+    BombExtraData *extra = ((Actor *) actor)->extraData;
     SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, extra->tevColor);
     return 1;
 }
@@ -66,7 +66,7 @@ BOOL SetActorExtraDataByteAsTevColor0(Actor *actor, void *item) {
 /* Whether the level's player is close enough for the actor to take hold of
  * it: allowed by the level flags, a kind-6 carriable, within 9.0f
  * squared of the actor, and the actor ready (flag 2). */
-static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, ActorCode1DExtraData *extra) {
+static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *extra) {
     CarriedExtraData *playerExtra;
 
     if (player != NULL) {
@@ -106,7 +106,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, ActorCode1DExtraD
  * then ORs bit 0x1 into sub->0x22.
  */
 void StartHitReaction(Actor *ctx, Actor *source) {
-    ActorCode1DExtraData *sub = ctx->extraData;
+    BombExtraData *sub = ctx->extraData;
 
     sub->state = 1;
     sub->timer = 0.0f;
@@ -123,7 +123,7 @@ void StartHitReaction(Actor *ctx, Actor *source) {
  * @note Size: 0x458
  * @note Match: 100.00% (fuzzy)
  *
- * Tick of a code 0x1D actor (InitActorCode1D): it takes hold of the level's player
+ * Tick of a Bomb (actor code 0x1D, Bottle Cap #39; InitBomb): it takes hold of the level's player
  * when the player gets close (state 0: runs event 1, shows its linked actor,
  * state 1), waits for that event (1) and runs event 2 (2), swells and flashes
  * for 3.0f seconds, easing from its rest scale (running events 3, 4
@@ -133,8 +133,8 @@ void StartHitReaction(Actor *ctx, Actor *source) {
  * is cleared on the way out of every state but 5.
  *
  */
-void TickActorCode1D(Scene *scene, Actor *actor) {
-    ActorCode1DExtraData *extra = actor->extraData;
+void TickBomb(Scene *scene, Actor *actor) {
+    BombExtraData *extra = actor->extraData;
     Actor *player;
 
     switch (extra->state) {
@@ -243,7 +243,7 @@ void TickActorCode1D(Scene *scene, Actor *actor) {
  * unconfirmed beyond the offset/width.
  */
 void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
-    ActorCode1DExtraData *extra = actor->extraData;
+    BombExtraData *extra = actor->extraData;
     extra->flags &= 0xFFFFFFFD;
 }
 
@@ -265,7 +265,7 @@ void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
  * 0x80067d24, itself still fully unclaimed.
  */
 void RestoreActorScaleAndFlags(Actor *actor) {
-    ActorCode1DExtraData *extra = actor->extraData;
+    BombExtraData *extra = actor->extraData;
     Actor *other;
     f32 timerZero = 0.0f;
 
@@ -305,11 +305,11 @@ void RestoreActorScaleAndFlags(Actor *actor) {
  * Only confirmed caller: game/ActorEventHandlers_8002C040.c (forwards
  * an actor-event's stack[-2]/stack[-1]-as-float pair).
  */
-void InitActorCode1D(s32 a, f32 b) {
+void InitBomb(s32 a, f32 b) {
     Actor *ctx = (Actor *) a;
-    ActorCode1DExtraData *extra;
+    BombExtraData *extra;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_1D);
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_BOMB);
     extra = ctx->extraData;
 
     extra->launchSpeed = b;

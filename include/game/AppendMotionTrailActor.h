@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* Queues `actor` with a `time` on g_motionTrailBuffer; TickAimCurve
+/* Queues `actor` with a `time` on g_motionTrailBuffer; TickFrogLauncher
  * drains the queue into the actor history. */
 void AppendMotionTrailActor(Actor *actor, f32 time);
 

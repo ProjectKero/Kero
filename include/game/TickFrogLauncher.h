@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void TickAimCurve(Scene *scene, Actor *actor);
+void TickFrogLauncher(Scene *scene, Actor *actor);
 
 #endif

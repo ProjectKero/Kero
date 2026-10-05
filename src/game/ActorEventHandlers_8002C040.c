@@ -222,7 +222,7 @@ typedef struct {
 #include "game/ResetTimedEventPhaseLogs.h"
 #include "game/RenderSlotLink.h"
 #include "game/InitActorLink.h"
-#include "game/InitActorCode1D.h"
+#include "game/InitBomb.h"
 #include "game/OpForwardParams3_1.h"
 #include "game/OpInitActorLink.h"
 #include "game/OpEmpty471.h"
@@ -239,7 +239,7 @@ typedef struct {
 #include "game/AppendActorCode0DSecondPathPoint.h"
 #include "game/AppendActorCode0DPathPoint.h"
 #include "game/InitActorCode0D.h"
-#include "game/InitAimCurve.h"
+#include "game/InitFrogLauncher.h"
 #include "game/AppendMotionTrailActor.h"
 #include "game/InitActorCode11Config.h"
 #include "game/LinkActorPair.h"
@@ -283,12 +283,12 @@ typedef struct {
 #include "game/OpDispatchActorExtraDataField0x1C.h"
 #include "game/OpForwardFiveLookupsTwoFloats1.h"
 #include "game/OpInitTinyTee.h"
-#include "game/OpForwardIntFloatPair1.h"
+#include "game/OpInitBomb.h"
 #include "game/OpForwardIntVec3Float1.h"
 #include "game/OpForwardIntVec3Float2.h"
 #include "game/OpForwardIntVec3Float3.h"
 #include "game/OpForwardIntVec3Float4.h"
-#include "game/OpForwardLookupPairResultToActorExtraDataVec3Field0x54.h"
+#include "game/OpInitFrogLauncher.h"
 #include "game/OpForwardLookupToSetCurrentActorContext.h"
 #include "game/OpForwardOneLookupWithResult1.h"
 #include "game/OpInitBlackHolePair.h"
@@ -3008,14 +3008,14 @@ void OpResetTimedEventPhaseLogs(ActorEventRecord *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Forwards stack[-2] and stack[-1]-as-float to InitActorCode1D. No result
+ * Forwards stack[-2] and stack[-1]-as-float to InitBomb. No result
  * stored. Reached only through g_actorEventOpcodeTable, entry 245 (no
  * direct `bl` callers found anywhere else in the project).
  */
-void OpForwardIntFloatPair1(ActorEventRecord *record, void *stack) {
+void OpInitBomb(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    InitActorCode1D(argStack[-2], *(f32 *) &argStack[-1]);
+    InitBomb(argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -3683,14 +3683,14 @@ void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * `record` is unused. Looks up g_actorTable[stack[-4]-1] and
- * g_actorTable[stack[-3]-1], forwards them to InitAimCurve, then
+ * g_actorTable[stack[-3]-1], forwards them to InitFrogLauncher, then
  * forwards that return plus a Vec3 (stack[-2], the constant
  * 0.0f, stack[-1]) to SetActorExtraDataVec3Field0x54
  * (game/SetActorExtraDataVec3Field0x54.c).
  */
-void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *stack) {
+void OpInitFrogLauncher(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    Actor *obj = InitAimCurve(g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1]);
+    Actor *obj = InitFrogLauncher(g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1]);
     Vec v;
 
     v.x = *(f32 *) &argStack[-2];

@@ -8,7 +8,7 @@
 #include "game/TickAttachedProjectile.h"
 #include "game/TickFly.h"
 #include "game/TickActorType4Swing.h"
-#include "game/TickAimCurve.h"
+#include "game/TickFrogLauncher.h"
 #include "game/TickSlimy.h"
 #include "game/TickTinyTee.h"
 #include "game/TickSmushy.h"
@@ -21,7 +21,7 @@
 #include "game/TickLilyPad.h"
 #include "game/TickActorCode18.h"
 #include "game/TickBlizzardMonster.h"
-#include "game/TickActorCode1D.h"
+#include "game/TickBomb.h"
 #include "game/TickChomp.h"
 #include "game/TickActorCode1F.h"
 #include "game/TickBubbleGhost.h"
@@ -165,8 +165,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_04:
         TickActorType4Swing(scene, actor);
         break;
-    case ACTOR_CODE_AIM_CURVE:
-        TickAimCurve(scene, actor);
+    case ACTOR_CODE_FROG_LAUNCHER:
+        TickFrogLauncher(scene, actor);
         break;
     case ACTOR_CODE_SLIMY:
         TickSlimy(scene, actor);
@@ -204,8 +204,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_BLIZZARD_MONSTER:
         TickBlizzardMonster(scene, actor);
         break;
-    case ACTOR_CODE_1D:
-        TickActorCode1D(scene, actor);
+    case ACTOR_CODE_BOMB:
+        TickBomb(scene, actor);
         break;
     case ACTOR_CODE_CHOMP:
         TickChomp(scene, actor);

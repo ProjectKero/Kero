@@ -42,7 +42,7 @@ void AppendMotionTrailActor(Actor *actor, f32 time) {
  * game/SetActorExtraDataVec3Field0x18.c, but taking a pointer argument
  * instead of 3 separate argSlots values. Confirmed caller is
  * game/ActorEventHandlerCluster_8002E934.c's
- * OpForwardLookupPairResultToActorExtraDataVec3Field0x54.
+ * OpInitFrogLauncher.
  */
 void SetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec) {
     void *extraData = actor->extraData;

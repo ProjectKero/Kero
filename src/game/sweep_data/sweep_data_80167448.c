@@ -54,7 +54,7 @@
 
 #include "game/TickSlimy.h"
 #include "game/TickSnake.h"
-#include "game/TickAimCurve.h"
+#include "game/TickFrogLauncher.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 extern u8 kStrShipDb[];
 extern u8 kStrSaveDb[];
