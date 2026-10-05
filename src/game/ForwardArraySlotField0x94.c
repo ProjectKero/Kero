@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include <game/GameState.h>
-#include "game/OpForwardArraySlotField0x94.h"
+#include "game/OpArraySlotField0x94.h"
 
 /**
  * @note Address: 0x8002AB8C
@@ -14,7 +14,7 @@
  * through g_actorEventOpcodeTable, entry 333 (no direct `bl` callers
  * found anywhere else in the project).
  */
-void OpForwardArraySlotField0x94(ActorEventRecord *owner, void *stack) {
+void OpArraySlotField0x94(ActorEventRecord *owner, void *stack) {
     s32 index = *(s32 *) ((u8 *) stack - 8);
     s32 value = *(s32 *) ((u8 *) stack - 4);
     g_levelData->playerStates[index].field80 = (u8) value;

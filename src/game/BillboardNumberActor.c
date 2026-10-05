@@ -895,7 +895,7 @@ void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
  *
  * Reached through game/ActorEventHandlerCluster_8002DC24.c's OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete. If a
  * 2-bit sub-field of the actor's own extra-data +0x1F byte (the same
- * byte game/ActorEventHandlerCluster_8002DC24.c's own OpForwardSetExtraDataFlagBits0x1F
+ * byte game/ActorEventHandlerCluster_8002DC24.c's own OpSetExtraDataFlagBits0x1F
  * documents as a `field:7,bit0:1` bitfield - `(byte>>1)&0x30` reads 2
  * bits inside that 7-bit `field`) is not already fully set (!= 0x30):
  * resets the extra-data +0x1E byte counter to 0, sets its own +0x2C

@@ -9,12 +9,12 @@
 #include "game/Scene.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/OpPlayUISound.h"
-#include "game/OpForwardActorInitValue36.h"
+#include "game/OpActorInitValue36.h"
 #include "game/OpSpawnSfxEmitterActor.h"
 #include "game/OpSpawnPositionedSfxEmitterActor.h"
-#include "game/OpForwardSoundParams3.h"
-#include "game/OpForwardSoundParams4.h"
-#include "game/OpForwardSwappedToInvokeSoundFnWithCriticalSection.h"
+#include "game/OpSoundParams3.h"
+#include "game/OpSoundParams4.h"
+#include "game/OpSwappedToInvokeSoundFnWithCriticalSection.h"
 #include "game/OpSetSfxPitchBend.h"
 #include "game/OpSetSfxModulation.h"
 #include "game/OpSetSfxReverb.h"
@@ -60,13 +60,13 @@
 #include "game/OpSetLilyPadLaunch.h"
 #include "game/OpCheckAndMarkSlotFlag.h"
 #include "game/OpHitLilyPad.h"
-#include "game/OpForwardPoolFieldToReleaseNodeChain.h"
+#include "game/OpPoolFieldToReleaseNodeChain.h"
 #include "game/OpSetActorExtraDataFloatFields0x3CAnd0x40.h"
-#include "game/OpForwardSpawnParams1.h"
+#include "game/OpSpawnParams1.h"
 #include "game/OpSpawnActorCode0F.h"
-#include "game/OpForwardSpawnParams3.h"
-#include "game/OpForwardSpawnParams5.h"
-#include "game/OpForwardSpawnParams6.h"
+#include "game/OpSpawnParams3.h"
+#include "game/OpSpawnParams5.h"
+#include "game/OpSpawnParams6.h"
 #include "game/OpSetLilyPadTextures.h"
 #include "game/OpAttachType8ControllerActor.h"
 #include "game/MathConstants.h"
@@ -189,7 +189,7 @@ void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
  * Sibling of game/ForwardSoundParams3.c (same SpawnPositionedSfxEmitterActor callee,
  * fewer args). Reached only through g_actorEventOpcodeTable.
  */
-void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
+void OpSoundParams4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 result = (s32) SpawnPositionedSfxEmitterActor(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
@@ -230,7 +230,7 @@ void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
  * ConfigureSpawnedSfxActor tail call). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSoundParams3(ActorEventRecord *dest, void *stackRaw) {
+void OpSoundParams3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 result = (s32) SpawnSfxEmitterActor(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
@@ -487,7 +487,7 @@ void OpSetSfxVolume(ActorEventRecord *dest, void *stackRaw) {
  * the earlier-landed sound-param forwarders (game/ForwardSoundParams1-6),
  * likely a sibling of the same subsystem.
  */
-void OpForwardSwappedToInvokeSoundFnWithCriticalSection(ActorEventRecord *dest, void *stackRaw) {
+void OpSwappedToInvokeSoundFnWithCriticalSection(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardSwappedToInvokeSoundFnWithCriticalSection(stack[-3], stack[-2], stack[-1]);
 }
@@ -533,7 +533,7 @@ void OpInvokeSoundFnWithCriticalSectionCategory0x40(ActorEventRecord *dest, void
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to PlayUISound (same shape as OpForwardActorInitValue,
+ * Forwards to PlayUISound (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -550,7 +550,7 @@ void OpPlayUISound(ActorEventRecord *unused, void *ctx) {
  * KeyOffSfxVoice, which keys that voice off. Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue36(ActorEventRecord *unused, void *ctx) {
+void OpActorInitValue36(ActorEventRecord *unused, void *ctx) {
     s32 *stack = (s32 *) ctx;
     KeyOffSfxVoice(stack[-1]);
 }
@@ -667,7 +667,7 @@ void OpSetLilyPadLaunch(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to DecrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DCC) (same shape as OpForwardActorInitValue,
+ * Forwards to DecrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DCC) (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -680,7 +680,7 @@ void OpDecrementActorCounterByte0x1E_2(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to IncrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DE0) (same shape as OpForwardActorInitValue,
+ * Forwards to IncrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DE0) (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -698,7 +698,7 @@ void OpIncrementActorCounterByte0x1E_2(ActorEventRecord *unused, void *ctx) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSpawnParams5(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnParams5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) InitLilyPad((Actor *) stack[-5], (Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -712,7 +712,7 @@ void OpForwardSpawnParams5(ActorEventRecord *dest, void *stackRaw) {
  * forwarding to ReleasePoolNodeTree (game/ReleasePoolNodeTree.c)
  * instead.
  */
-void OpForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw) {
+void OpPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ReleasePoolNodeTree(g_scene->actorPool, (void *) stack[-1]);
 }
@@ -726,7 +726,7 @@ void OpForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw
  * float) to a 4-arg target, no result stored. Part of the same SpawnParams
  * family as game/ForwardSpawnParams1-5.c.
  */
-void OpForwardSpawnParams6(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnParams6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetNumberPopupMode(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -742,7 +742,7 @@ void OpForwardSpawnParams6(ActorEventRecord *dest, void *stackRaw) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSpawnParams3(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnParams3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) SpawnNumberPopup(stack[-5], stack[-4], 0, stack[-3], stack[-2], stack[-1]);
 }
@@ -796,7 +796,7 @@ void OpSetActorExtraDataFloatFields0x3CAnd0x40(ActorEventRecord *dest, void *sta
  * @note Size: 0x24
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to DecrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C28C) (same shape as OpForwardActorInitValue,
+ * Forwards to DecrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C28C) (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -809,7 +809,7 @@ void OpDecrementActorCounterByte0x1D_3(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to IncrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C2A0) (same shape as OpForwardActorInitValue,
+ * Forwards to IncrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C2A0) (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -828,7 +828,7 @@ void OpIncrementActorCounterByte0x1D_3(ActorEventRecord *unused, void *ctx) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSpawnParams1(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnParams1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) InitSnake((void *) stack[-5], (void *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

@@ -113,7 +113,7 @@ typedef struct SaveSlotData {
     u8 bgmVolume; /* +0xB6 - see include/game/GameSettings.h; also read as
                     * a bitmask/nonzero-boolean by a couple of actor-event
                     * handlers (game/ActorEventHandlerCluster_80029FFC.c's
-                    * OpForwardAmbientSoundChannelIfEnabled,
+                    * OpAmbientSoundChannelIfEnabled,
                     * game/ActorEventHandlerCluster_8002A358.c's
                     * OpCheckMusicEnabled) - same physical
                     * field, just bit-tested instead of compared as a

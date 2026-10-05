@@ -55,7 +55,7 @@
 #include "game/OpStartCloseOrbitCamera.h"
 #include "game/OpSettleYOnGround.h"
 #include "game/OpInitActorCode41.h"
-#include "game/OpForwardExtraDataFloatField0x2C.h"
+#include "game/OpExtraDataFloatField0x2C.h"
 #include "game/OpAppendActorCode40Record.h"
 #include "game/OpHandOverSceneView.h"
 #include "game/OpStartSceneView.h"
@@ -67,11 +67,11 @@
 #include "game/OpSetActorCode41Catcher.h"
 #include "game/OpInitActorCode37Link.h"
 #include "game/OpTryPickUpItem.h"
-#include "game/OpForwardValueToDestField0x10_1.h"
-#include "game/OpForwardValueToDestField0x10_11.h"
-#include "game/OpForwardValueToDestField0x10_16.h"
-#include "game/OpForwardValueToDestField0x10_19.h"
-#include "game/OpForwardValueToDestField0x10_2.h"
+#include "game/OpValueToDestField0x10_1.h"
+#include "game/OpValueToDestField0x10_11.h"
+#include "game/OpValueToDestField0x10_16.h"
+#include "game/OpValueToDestField0x10_19.h"
+#include "game/OpValueToDestField0x10_2.h"
 #include "game/OpInstallEasedValueInterpolator.h"
 #include "game/OpSetChannelBitField0x102.h"
 #include "game/OpSetTaskCone.h"
@@ -91,7 +91,7 @@
 #include "game/ClearActorCode35Set.h"
 #include "game/InitActorCode35.h"
 #include "game/OpInitActorCode35.h"
-#include "game/OpForwardCurrentPlayerIndex.h"
+#include "game/OpCurrentPlayerIndex.h"
 #include "game/OpSetGameContextByte0x38D.h"
 #include "game/ClassifySlotHeight.h"
 #include "game/EmptyOp348Body.h"
@@ -116,17 +116,17 @@
 #include "game/OpResetTurningActor.h"
 #include "game/OpInitTurningActor.h"
 #include "game/OpGetActorExtraDataFloatField0x2C.h"
-#include "game/OpForwardParams3_4.h"
-#include "game/OpForwardParams3_5.h"
+#include "game/OpParams3_4.h"
+#include "game/OpParams3_5.h"
 #include "game/OpInitMysterySpace.h"
 #include "game/OpAddWeightedRollOutcome.h"
 #include "game/OpLinkAlphaFollower.h"
 #include "game/OpLookupAndStoreFieldPair.h"
 #include "game/OpSetActorExtraDataByteField0x23AndSubState.h"
 #include "game/OpRollWeightedTable.h"
-#include "game/OpForwardValueToDestField0x10_14.h"
-#include "game/OpForwardValueToDestField0x10_4.h"
-#include "game/OpForwardValueToDestField0x10_5.h"
+#include "game/OpValueToDestField0x10_14.h"
+#include "game/OpValueToDestField0x10_4.h"
+#include "game/OpValueToDestField0x10_5.h"
 #include "game/OpSpawnGimmickModels.h"
 #include "game/OpEmpty348.h"
 #include "game/OpClearWeightedRollTables.h"
@@ -139,8 +139,8 @@
 #include "game/SetActorExtraDataFlag0x2At0x21.h"
 #include "game/SetActorExtraDataByteField0x27.h"
 #include "game/SetCurrentActorContext.h"
-#include "game/OpForwardIndexToHelper.h"
-#include "game/OpForwardParams3_3.h"
+#include "game/OpIndexToHelper.h"
+#include "game/OpParams3_3.h"
 #include "game/OpSetActorExtraDataIntField0x74.h"
 #include "game/OpSetActorExtraDataByteField0x27.h"
 #include "game/ResetSpawnParamRecordCluster.h"
@@ -166,22 +166,22 @@
 #include "game/SetCornerShotCorner.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/SetBubbleGhostPointTier.h"
-#include "game/OpForwardTableLookupScaledFloat2.h"
-#include "game/OpForwardTableLookupScaledFloat3.h"
-#include "game/OpForwardTableLookupScaledFloat4.h"
-#include "game/OpForwardActorSoundEventFromSlot.h"
+#include "game/OpTableLookupScaledFloat2.h"
+#include "game/OpTableLookupScaledFloat3.h"
+#include "game/OpTableLookupScaledFloat4.h"
+#include "game/OpActorSoundEventFromSlot.h"
 #include "game/OpSetSharedFloatField0x8.h"
 #include "game/OpSetSharedFloatField0x4.h"
 #include "game/OpAppendTimedEventLogEntry.h"
 #include "game/OpSetCornerShotBase.h"
 #include "game/OpSetCornerShotCorner.h"
 #include "game/OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete.h"
-#include "game/OpForwardIntEvent4.h"
-#include "game/OpForwardSetExtraDataFlagBits0x1F.h"
-#include "game/OpForwardSpawnParams8.h"
-#include "game/OpForwardTableLookupScaledFloat1.h"
+#include "game/OpIntEvent4.h"
+#include "game/OpSetExtraDataFlagBits0x1F.h"
+#include "game/OpSpawnParams8.h"
+#include "game/OpTableLookupScaledFloat1.h"
 #include "game/OpSetVec3State0xCC.h"
-#include "game/OpForwardTwoValues18.h"
+#include "game/OpTwoValues18.h"
 #include "game/OpSetBubbleGhostPointTier.h"
 #include "game/OpSetActorExtraDataShortField0x1C.h"
 #include "game/OpSetActorExtraDataBitFlag0x1F.h"
@@ -195,12 +195,12 @@
 #include "game/InitClod.h"
 #include "game/SetActorExtraDataByteField0x25.h"
 #include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
-#include "game/OpForwardTableLookupScaledFloat5.h"
-#include "game/OpForwardTableLookupScaledFloat6.h"
-#include "game/OpForwardTableLookupScaledFloat7.h"
-#include "game/OpForwardTableLookupScaledFloat8.h"
-#include "game/OpForwardFloatTwoValues2.h"
-#include "game/OpForwardParams3_2.h"
+#include "game/OpTableLookupScaledFloat5.h"
+#include "game/OpTableLookupScaledFloat6.h"
+#include "game/OpTableLookupScaledFloat7.h"
+#include "game/OpTableLookupScaledFloat8.h"
+#include "game/OpFloatTwoValues2.h"
+#include "game/OpParams3_2.h"
 #include "game/OpInitClod.h"
 #include "game/OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
 #include "game/OpSetActorExtraDataByteField0x25.h"
@@ -208,7 +208,7 @@
 #include "game/RenderSlotLink.h"
 #include "game/InitActorLink.h"
 #include "game/InitBomb.h"
-#include "game/OpForwardParams3_1.h"
+#include "game/OpParams3_1.h"
 #include "game/OpInitActorLink.h"
 #include "game/OpEmpty471.h"
 #include "game/InitTaskFromSpawnTemplate.h"
@@ -245,13 +245,13 @@
 #include "game/SinPoly.h"
 #include "game/OpAppendMotionTrailActor.h"
 #include "game/OpStoreIndexedRingEntryAndField.h"
-#include "game/OpForwardRenderSlotMotionFromSlot.h"
-#include "game/OpForwardSlotGroundPosition.h"
+#include "game/OpRenderSlotMotionFromSlot.h"
+#include "game/OpSlotGroundPosition.h"
 #include "game/OpAppendToFieldArray.h"
 #include "game/OpAppendS32RingBufferEntry.h"
 #include "game/OpAppendActorExtraDataIntArray0x22C.h"
 #include "game/OpSetAndAppendActorExtraDataByte0x25And0x28.h"
-#include "game/OpForwardValueToDestField0x10_15.h"
+#include "game/OpValueToDestField0x10_15.h"
 #include "game/OpSpawnSalamanderController.h"
 #include "game/MathConstants.h"
 #include "game/ForwardVoidCallToResetSpawnParamRecordCluster.h"
@@ -269,24 +269,24 @@
 #include "game/OpApplyAxisAngleRotationToTaskSlots.h"
 #include "game/OpClearActorCode35Set.h"
 #include "game/OpDispatchActorExtraDataField0x1C.h"
-#include "game/OpForwardFiveLookupsTwoFloats1.h"
+#include "game/OpFiveLookupsTwoFloats1.h"
 #include "game/OpInitTinyTee.h"
 #include "game/OpInitBomb.h"
-#include "game/OpForwardIntVec3Float1.h"
-#include "game/OpForwardIntVec3Float2.h"
-#include "game/OpForwardIntVec3Float3.h"
-#include "game/OpForwardIntVec3Float4.h"
+#include "game/OpIntVec3Float1.h"
+#include "game/OpIntVec3Float2.h"
+#include "game/OpIntVec3Float3.h"
+#include "game/OpIntVec3Float4.h"
 #include "game/OpInitFrogLauncher.h"
-#include "game/OpForwardLookupToSetCurrentActorContext.h"
+#include "game/OpLookupToSetCurrentActorContext.h"
 #include "game/OpSpawnFrozo.h"
 #include "game/OpInitBlackHolePair.h"
-#include "game/OpForwardThreeLookupsOneFloatClampNegative1.h"
-#include "game/OpForwardThreeLookupsOneFloatClampNegative2.h"
-#include "game/OpForwardTwoLookupsScaledFloat1.h"
-#include "game/OpForwardTwoLookupsScaledFloat2.h"
-#include "game/OpForwardTwoLookupsWithOffsetAndResult1.h"
+#include "game/OpThreeLookupsOneFloatClampNegative1.h"
+#include "game/OpThreeLookupsOneFloatClampNegative2.h"
+#include "game/OpTwoLookupsScaledFloat1.h"
+#include "game/OpTwoLookupsScaledFloat2.h"
+#include "game/OpTwoLookupsWithOffsetAndResult1.h"
 #include "game/OpInitDinoBird.h"
-#include "game/OpForwardTwoValuesSwitch1.h"
+#include "game/OpTwoValuesSwitch1.h"
 #include "game/OpGetSceneElementField0x70Component.h"
 #include "game/OpInitBubbleGhost.h"
 #include "game/OpInitActorCode2D.h"
@@ -326,7 +326,7 @@ static inline Actor *ActorInSlot(s32 slot) {
  * @note Size: 0x24
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to DecrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037A9C) (same shape as OpForwardActorInitValue,
+ * Forwards to DecrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037A9C) (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -339,7 +339,7 @@ void OpDecrementActorCounterByte0x32(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to IncrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037AB0) (same shape as OpForwardActorInitValue,
+ * Forwards to IncrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037AB0) (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -400,7 +400,7 @@ void OpSetTaskField0C(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to ReleasePoolNodeFromScene (same shape as OpForwardActorInitValue,
+ * Forwards to ReleasePoolNodeFromScene (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -418,7 +418,7 @@ void OpReleasePoolNodeFromScene(ActorEventRecord *unused, void *ctx) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_2(ActorEventRecord *dest, void *stackRaw) {
+void OpValueToDestField0x10_2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) AllocActorType8Kind12(stack[-1]);
 }
@@ -479,7 +479,7 @@ void OpAppendMotionFrame(ActorEventRecord *record, void *stack) {
  * @note Size: 0x24
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to ReleaseActorPoolNode (same shape as OpForwardActorInitValue,
+ * Forwards to ReleaseActorPoolNode (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -497,7 +497,7 @@ void OpReleaseActorPoolNode(ActorEventRecord *unused, void *ctx) {
  * as game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_1(ActorEventRecord *dest, void *stackRaw) {
+void OpValueToDestField0x10_1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) AllocChildActorWithShapeRecordBuffer((Actor *) stack[-1]);
 }
@@ -727,7 +727,7 @@ void OpAppendActorCode40Record(ActorEventRecord *dest, void *stackRaw) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_11(ActorEventRecord *dest, void *stackRaw) {
+void OpValueToDestField0x10_11(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) InitActorCode40((Actor *) stack[-1]);
 }
@@ -1356,7 +1356,7 @@ void OpStartCloseOrbitCamera(ActorEventRecord *dest, void *stackRaw) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_19(ActorEventRecord *dest, void *stackRaw) {
+void OpValueToDestField0x10_19(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) GetLevelEffectActor(stack[-1]);
 }
@@ -1401,7 +1401,7 @@ void OpStartSceneView(ActorEventRecord *dest, void *stackRaw) {
  * game/GetActorExtraDataIntField0x24.c's
  * GetActorExtraDataIntField0x24 (formerly fn_8004A698).
  */
-void OpForwardValueToDestField0x10_16(ActorEventRecord *dest, void *stackRaw) {
+void OpValueToDestField0x10_16(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetActorExtraDataIntField0x24((Actor *) stack[-1]);
 }
@@ -1441,7 +1441,7 @@ void OpSetSceneViewLookAt(ActorEventRecord *record, void *stack) {
  * is the actor pointer) into dest->result, truncated to s32. Reached
  * only through g_actorEventOpcodeTable.
  */
-void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
+void OpExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     dest->result = (s32) actor->vecB.x;
@@ -1742,7 +1742,7 @@ void OpClearActorCode35Set(ActorEventRecord *record, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to InitActorCode35 (same shape as OpForwardActorInitValue,
+ * Forwards to InitActorCode35 (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -1759,7 +1759,7 @@ void OpInitActorCode35(ActorEventRecord *unused, void *ctx) {
  * index) into dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardCurrentPlayerIndex(ActorEventRecord *dest, void *stack) {
+void OpCurrentPlayerIndex(ActorEventRecord *dest, void *stack) {
     dest->result = g_levelData->activePlayer;
 }
 
@@ -1799,7 +1799,7 @@ void OpStartSceneViewShake(ActorEventRecord *record, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to StartTurningActor (same shape as OpForwardActorInitValue,
+ * Forwards to StartTurningActor (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -1812,7 +1812,7 @@ void OpStartTurningActor(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to ResetTurningActor (same shape as OpForwardActorInitValue,
+ * Forwards to ResetTurningActor (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -1825,7 +1825,7 @@ void OpResetTurningActor(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to InitTurningActor (same shape as OpForwardActorInitValue,
+ * Forwards to InitTurningActor (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -1856,7 +1856,7 @@ void OpGetActorExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
  * Forwards 3 argSlots values (2 int/pointer, 1 float) to a 3-arg target, no
  * result stored. Target not independently landed.
  */
-void OpForwardParams3_4(ActorEventRecord *dest, void *stackRaw) {
+void OpParams3_4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorPosFromExtraData((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
@@ -1888,7 +1888,7 @@ void OpSetActorExtraDataByteField0x23AndSubState(ActorEventRecord *dest, void *s
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_14(ActorEventRecord *dest, void *stackRaw) {
+void OpValueToDestField0x10_14(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetActorSubStateFlagByte((Actor *) stack[-1]);
 }
@@ -2059,7 +2059,7 @@ void OpInitActorCode33(ActorEventRecord *record, void *stack) {
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is the already-named ClassifySlotHeight.
  */
-void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, void *stackRaw) {
+void OpValueToDestField0x10_5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = ClassifySlotHeight((Actor *) stack[-1]);
 }
@@ -2077,7 +2077,7 @@ void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, void *stackRaw) {
  * variant's getter is now landed as game/GetActorExtraDataIntField0x28.c's
  * GetActorExtraDataIntField0x28.
  */
-void OpForwardValueToDestField0x10_4(ActorEventRecord *dest, void *stackRaw) {
+void OpValueToDestField0x10_4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetActorExtraDataIntField0x28((Actor *) stack[-1]);
 }
@@ -2091,7 +2091,7 @@ void OpForwardValueToDestField0x10_4(ActorEventRecord *dest, void *stackRaw) {
  * SetActorExtraDataFields0x34And0x38 (game/ClassifySlotHeight.c), no
  * result stored.
  */
-void OpForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
+void OpParams3_5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorExtraDataFields0x34And0x38((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
@@ -2132,7 +2132,7 @@ void OpInitActorCode2D(ActorEventRecord *record, void *stack) {
  * until just before its first use - same residual class as
  * game/ActorEventHandlerCluster_8002D488.c.
  */
-void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
+void OpTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
@@ -2148,7 +2148,7 @@ void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
  * AppendPairedTimedEvent0 instead. Same NOT-byte-matched scheduling residual as
  * that file.
  */
-void OpForwardTwoLookupsScaledFloat1(ActorEventRecord *record, void *stack) {
+void OpTwoLookupsScaledFloat1(ActorEventRecord *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
@@ -2174,7 +2174,7 @@ void ForwardVoidCallToResetTimedEventLog(ActorEventRecord *record, void *stack) 
 /* SetActorExtraDataFields0x22And0x60/SetActorExtraDataByteField0x27
  * used to be declared with narrower s16/s8 2nd params here (matching an
  * earlier, too-narrow version of their real headers) because switching
- * straight to that narrower type at OpForwardParams3_3/
+ * straight to that narrower type at OpParams3_3/
  * OpSetActorExtraDataByteField0x27's call sites regressed them from 100% to
  * 81.9%/88.8% fuzzy match - a real extra truncate instruction retail's
  * own bytes don't have (independently re-verified 2026-09 by trying the
@@ -2226,7 +2226,7 @@ void OpInitBlackHolePair(ActorEventRecord *record, void *stack) {
  * forwards `stack`'s own field -4 to SetActorExtraDataFlag0x2At0x21
  * (game/SetActorExtraDataFlag0x2At0x21.c).
  */
-void OpForwardIndexToHelper(ActorEventRecord *owner, void *stack) {
+void OpIndexToHelper(ActorEventRecord *owner, void *stack) {
     SetActorExtraDataFlag0x2At0x21(((Actor **) stack)[-1]);
 }
 
@@ -2259,7 +2259,7 @@ void OpSetActorExtraDataIntField0x74(ActorEventRecord *dest, void *stackRaw) {
  * (game/SetActorExtraDataFlag0x2At0x21.c, real 3-arg signature (Actor *actor,
  * s32 shortValue, f32 floatValue)), no result stored.
  */
-void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
+void OpParams3_3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorExtraDataFields0x22And0x60((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
@@ -2334,7 +2334,7 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *stack) {
  * (game/SetCurrentActorContext.c, real (void *actor) signature). No
  * result stored.
  */
-void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *stack) {
+void OpLookupToSetCurrentActorContext(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetCurrentActorContext(g_actorTable[argStack[-1] - 1]);
@@ -2364,7 +2364,7 @@ void ForwardVoidCallToResetSpawnParamRecordCluster(ActorEventRecord *record, voi
  * float) to a 4-arg target, no result stored. Part of the same SpawnParams
  * family as game/ForwardSpawnParams1-7.c.
  */
-void OpForwardSpawnParams8(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnParams8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendActorCode2ABox(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -2378,7 +2378,7 @@ void OpForwardSpawnParams8(ActorEventRecord *dest, void *stackRaw) {
  * to AppendSquaredValueToFirstList; case 1 forwards the same pair to AppendSquaredValueToSecondList; any
  * other value is a no-op. No result stored.
  */
-void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
+void OpTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     switch (argStack[-3]) {
@@ -2400,7 +2400,7 @@ void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
  * array game/ForwardTableLookupScaledFloat1.c's own comment documents) and
  * forwards it to NotifyActorSoundEvent.
  */
-void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, void *stackRaw) {
+void OpActorSoundEventFromSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     NotifyActorSoundEvent(g_actorTable[stack[-1] - 1]);
 }
@@ -2524,7 +2524,7 @@ void OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(ActorEventRecord *
  * hardcoded constant is inserted instead). Sets actor's extra-data buffer
  * (+0x74)'s own +0x1F byte's 7-bit `field` sub-field to 1.
  */
-void OpForwardSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
+void OpSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
     Actor *actor = ((Actor **) stack)[-1];
     ActorCode1FExtraData *extraData = actor->extraData;
 
@@ -2544,7 +2544,7 @@ void OpForwardSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues18(ActorEventRecord *dest, void *stackRaw) {
+void OpTwoValues18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AddFrozoComboTarget(stack[-2], stack[-1]);
 }
@@ -2649,7 +2649,7 @@ void OpSetBubbleGhostPointTier(ActorEventRecord *dest, void *stackRaw) {
  * `owner` is a real argument at the call site but never read here;
  * forwards `stack`'s own field -4 to TriggerBubbleGhostEffect.
  */
-void OpForwardIntEvent4(ActorEventRecord *owner, void *stack) {
+void OpIntEvent4(ActorEventRecord *owner, void *stack) {
     TriggerBubbleGhostEffect(((Actor **) stack)[-1]);
 }
 
@@ -2727,7 +2727,7 @@ void OpInitBubbleGhost(ActorEventRecord *record, void *stack) {
  * scheduling gap elsewhere in this project. Neither chased further here.
  * Target not independently landed.
  */
-void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
+void OpTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventLog3(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2742,7 +2742,7 @@ void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventLog2 instead.
  */
-void OpForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
+void OpTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventLog2(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2757,7 +2757,7 @@ void OpForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventLog1 instead.
  */
-void OpForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
+void OpTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventLog1(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2772,7 +2772,7 @@ void OpForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventLog0 instead.
  */
-void OpForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw) {
+void OpTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventLog0(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2823,7 +2823,7 @@ void OpSetActorExtraDataByteField0x25(ActorEventRecord *dest, void *stackRaw) {
  * float argument is set up but never read by the callee, a real historical
  * prototype mismatch), no result stored.
  */
-void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
+void OpParams3_2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     SetActorExtraDataIntField0xA4((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
@@ -2871,7 +2871,7 @@ void OpInitClod(ActorEventRecord *dest, void *stackRaw) {
  * Forwards to AppendTimedEventPhaseLogEntry (same shape as
  * game/ActorEventHandlerCluster_8002DC24.c).
  */
-void OpForwardFloatTwoValues2(ActorEventRecord *dest, void *stackRaw) {
+void OpFloatTwoValues2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventPhaseLogEntry(*(f32 *) &stack[-3], stack[-2], stack[-1]);
 }
@@ -2916,7 +2916,7 @@ void OpInitChomp(ActorEventRecord *record, void *stack) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventPhase2 instead.
  */
-void OpForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw) {
+void OpTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventPhase2(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2931,7 +2931,7 @@ void OpForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventPhase1 instead.
  */
-void OpForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw) {
+void OpTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventPhase1(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2946,7 +2946,7 @@ void OpForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventPhase0 instead.
  */
-void OpForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw) {
+void OpTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventPhase0(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2961,7 +2961,7 @@ void OpForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventPhase3 instead.
  */
-void OpForwardTableLookupScaledFloat8(ActorEventRecord *dest, void *stackRaw) {
+void OpTableLookupScaledFloat8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventPhase3(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -3005,7 +3005,7 @@ void OpInitBomb(ActorEventRecord *record, void *stack) {
  * Forwards 3 argSlots values (2 int/pointer, 1 float) to a 3-arg target, no
  * result stored. Target is the already-named real LinkRenderSlot.
  */
-void OpForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
+void OpParams3_1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     LinkRenderSlot((void *) stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }
@@ -3251,7 +3251,7 @@ void OpSetActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, voi
  * alone isn't sufficient evidence elsewhere in this project); this one
  * is a confirmed real plateau, not just an under-tested one.
  */
-void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
+void OpFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     InitActorCode11Config(g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1], *(f32 *) &argStack[-5],
@@ -3268,7 +3268,7 @@ void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
  * g_actorTable[stack[-3]-1], g_actorTable[stack[-2]-1], and stack[-1]
  * as a float to LinkActorPair. No result stored.
  */
-void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *stack) {
+void OpThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *a = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
     Actor *b = ActorInSlot(argStack[-3]);
@@ -3281,10 +3281,10 @@ void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void 
  * @note Size: 0x74
  * @note Match: 100.00% (fuzzy)
  *
- * The same handler as OpForwardThreeLookupsOneFloatClampNegative1, in a
+ * The same handler as OpThreeLookupsOneFloatClampNegative1, in a
  * different g_actorEventOpcodeTable slot.
  */
-void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *stack) {
+void OpThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *a = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
     Actor *b = ActorInSlot(argStack[-3]);
@@ -3320,7 +3320,7 @@ void OpAppendToFieldArray(ActorEventRecord *dest, void *stackRaw) {
  * forwards it to SetSlotVec3Field((Actor *) stack[-4], values,
  * stack[-3]).
  */
-void OpForwardSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
+void OpSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 values[3];
 
@@ -3390,7 +3390,7 @@ void OpStoreIndexedRingEntryAndField(ActorEventRecord *dest, void *stackRaw) {
  * Forwards stack[-5], a Vec3 built from stack[-4..-2], and stack[-1] as a
  * float to AppendSecondTimedPoint. No result stored.
  */
-void OpForwardIntVec3Float1(ActorEventRecord *record, void *stack) {
+void OpIntVec3Float1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 a = argStack[-5];
     Vec v;
@@ -3410,7 +3410,7 @@ void OpForwardIntVec3Float1(ActorEventRecord *record, void *stack) {
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, forwarding to
  * AppendTimedPoint instead.
  */
-void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
+void OpIntVec3Float2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 a = argStack[-5];
     Vec v;
@@ -3430,7 +3430,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1]+0x38
  * to InitActorCode29, storing its return into record->result.
  */
-void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack) {
+void OpTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *source = ActorInSlot(argStack[-2]);
 
@@ -3482,7 +3482,7 @@ void OpSetAndAppendActorExtraDataByte0x25And0x28(ActorEventRecord *dest, void *s
  * Same shape as game/ActorEventHandlerCluster_8002E934.c (stack[-5], Vec3 from stack[-4..-2],
  * stack[-1] as float), forwarding to AppendDinoBirdSecondPathPoint instead.
  */
-void OpForwardIntVec3Float3(ActorEventRecord *record, void *stack) {
+void OpIntVec3Float3(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec v;
 
@@ -3500,7 +3500,7 @@ void OpForwardIntVec3Float3(ActorEventRecord *record, void *stack) {
  *
  * Same shape as game/ActorEventHandlerCluster_8002E934.c, forwarding to AppendDinoBirdPathPoint instead.
  */
-void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
+void OpIntVec3Float4(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec v;
 
@@ -3690,7 +3690,7 @@ void OpInitFrogLauncher(ActorEventRecord *record, void *stack) {
  * forwards it plus 4 already-float argSlots to InitActorMotion,
  * scaling the third one (stack[-3]) by 3.1415927f/180.0f first.
  */
-void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
+void OpRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 scaled = (PI_F * *(f32 *) &stack[-3]) / 180.0f;
 
@@ -3709,7 +3709,7 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
  * variant's getter is now landed as game/GetActorExtraDataShortField0x2E.c's
  * GetActorExtraDataShortField0x2E.
  */
-void OpForwardValueToDestField0x10_15(ActorEventRecord *dest, void *stackRaw) {
+void OpValueToDestField0x10_15(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetActorExtraDataShortField0x2E((Actor *) stack[-1]);
 }

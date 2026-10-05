@@ -9,7 +9,7 @@
 #include "game/OpLoadPickedActors.h"
 #include "game/OpGetFlyKind.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/OpForwardActorExtraDataAngle0x14FromDegrees.h"
+#include "game/OpActorExtraDataAngle0x14FromDegrees.h"
 #include "game/OpInitFly.h"
 #include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
 
@@ -97,7 +97,7 @@ void OpInitFly(ActorEventRecord *record, void *stack) {
  * game/SetActorExtraDataAngle0x14FromDegrees.c's
  * SetActorExtraDataAngle0x14FromDegrees, now landed. No result stored.
  */
-void OpForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack) {
+void OpActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetActorExtraDataAngle0x14FromDegrees((Actor *) argStack[-2], *(f32 *) &argStack[-1]);

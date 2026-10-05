@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/SetSlimyLaunchParams.h"
-#include "game/OpForwardSpawnParams.h"
+#include "game/OpSpawnParams.h"
 
 
 /**
@@ -12,11 +12,11 @@
  * Forwards 8 fields located immediately BEFORE `ctx` (an s32 at -0x20
  * followed by 7 floats spanning -0x1C..-4, i.e. the 0x20 bytes right before
  * this pointer) to SetSlimyLaunchParams (still auto-blob passthrough, not
- * independently landed) - same pattern as OpForwardActorPoolValue. Real
+ * independently landed) - same pattern as OpActorPoolValue. Real
  * struct/field names unconfirmed - shape (id + 7 floats) suggests a
  * spawn/transform parameter block.
  */
-void OpForwardSpawnParams(ActorEventRecord *unused, void *ctx) {
+void OpSpawnParams(ActorEventRecord *unused, void *ctx) {
     SetSlimyLaunchParams(*(s32 *) ((u8 *) ctx - 0x20),
                 *(f32 *) ((u8 *) ctx - 0x1C),
                 *(f32 *) ((u8 *) ctx - 0x18),

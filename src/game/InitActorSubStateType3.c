@@ -40,7 +40,7 @@ void InitActorSubStateType3(Actor *ctx, f32 value, SubStateHook onStart, SubStat
  * ever reads a parameter register), so the callee's own disassembly gives
  * ZERO evidence either way - a prior pass wrongly treated "empty body" as
  * proof of "no parameters." The only real evidence is the sole caller,
- * OpForwardActorInitValue35 (game/ActorEventHandlerCluster_8002A730.c), whose
+ * OpActorInitValue35 (game/ActorEventHandlerCluster_8002A730.c), whose
  * OWN disasm genuinely sets up an argument in r3 before this call - real,
  * confirmed retail behavior. That's evidence FOR a real 1-arg signature, not
  * against one: same "dead-but-real parameter" pattern already established

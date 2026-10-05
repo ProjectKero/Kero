@@ -36,7 +36,7 @@ void OpGetTimingPressError(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to OpForwardActorInitValue
+ * Byte-for-byte identical shape to OpActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to
  * StopTimingCountdown instead - which takes no real argument,
  * so this just discards its own forwarded value.
@@ -68,7 +68,7 @@ void OpSetTimingCountdownStep(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to StartTimingCountdown (same shape as OpForwardActorInitValue,
+ * Forwards to StartTimingCountdown (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */

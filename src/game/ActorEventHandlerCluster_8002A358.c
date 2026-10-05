@@ -10,11 +10,11 @@
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/OpCheckMusicEnabled.h"
 #include "game/OpSetStrokePlayThrowKind.h"
-#include "game/OpForwardStartNewGameSetup.h"
-#include "game/OpForwardStartNewGameSetupWithSeed.h"
+#include "game/OpStartNewGameSetup.h"
+#include "game/OpStartNewGameSetupWithSeed.h"
 #include "game/OpInitTargetLockState.h"
-#include "game/OpForwardUnlockByte0x156.h"
-#include "game/OpForwardValueToDestField0x10_20.h"
+#include "game/OpUnlockByte0x156.h"
+#include "game/OpValueToDestField0x10_20.h"
 #include "game/OpGetStrokePlayThrowKind.h"
 
 
@@ -27,7 +27,7 @@
  * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
  * Reached only through g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_20(ActorEventRecord *dest, void *stackRaw) {
+void OpValueToDestField0x10_20(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = GetStrokePlayGrade(stack[-1]);
@@ -38,7 +38,7 @@ void OpForwardValueToDestField0x10_20(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  *
  * Stores GetStrokePlayThrowKind()'s return value into dest->result (0-arg variant
- * of OpForwardValueToDestField0x10_20).
+ * of OpValueToDestField0x10_20).
  */
 void OpGetStrokePlayThrowKind(ActorEventRecord *dest, void *stack) {
     dest->result = GetStrokePlayThrowKind();
@@ -49,7 +49,7 @@ void OpGetStrokePlayThrowKind(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to SetStrokePlayThrowKind (same shape as OpForwardActorInitValue,
+ * Forwards to SetStrokePlayThrowKind (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -67,7 +67,7 @@ void OpSetStrokePlayThrowKind(ActorEventRecord *unused, void *ctx) {
  * sits address-adjacent to the unlock-flag cluster
  * (game/ApplyUnlockMask.c, game/SetUnlockRecordFlag3.c).
  */
-void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
+void OpUnlockByte0x156(ActorEventRecord *dest, void *stack) {
     extern u8 g_strokePlaySelected;
 
     dest->result = g_strokePlaySelected;
@@ -288,11 +288,11 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
  *
  * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
  * use). Forwards StartNewGameSetup's return value into dest->result.
- * Sibling of OpForwardStartNewGameSetupWithSeed below
+ * Sibling of OpStartNewGameSetupWithSeed below
  * (retail-contiguous, immediately following it) - together they look
  * like plain vs. seeded-order variants of starting a new game.
  */
-void OpForwardStartNewGameSetup(ActorEventRecord *dest, void *stack) {
+void OpStartNewGameSetup(ActorEventRecord *dest, void *stack) {
 
     dest->result = StartNewGameSetup();
 }
@@ -302,11 +302,11 @@ void OpForwardStartNewGameSetup(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Sibling of OpForwardStartNewGameSetup above (retail-contiguous,
+ * Sibling of OpStartNewGameSetup above (retail-contiguous,
  * immediately preceding it): calls SeedNewGameRandomOrder first, then
  * StartNewGameSetup, storing its return value into dest->result.
  */
-void OpForwardStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) {
+void OpStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) {
 
     SeedNewGameRandomOrder();
     dest->result = StartNewGameSetup();

@@ -465,7 +465,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
  *
  * If the results screen has a widget, moves its typewriter cursor to
  * (`col`, `row`), clears flags bit 0x200 and gives it `text`. Called from
- * OpForwardActorInitValueWithResolvedOffset
+ * OpActorInitValueWithResolvedOffset
  * (game/ActorEventHandlers_80025B9C.c). Retail re-reads `context->widget`
  * for every access.
  */

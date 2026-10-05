@@ -11,7 +11,7 @@
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to PreloadMusicTrack (same shape as OpForwardActorInitValue,
+ * Forwards to PreloadMusicTrack (same shape as OpActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */

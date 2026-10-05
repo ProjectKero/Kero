@@ -54,7 +54,7 @@ entry_0:
   02800  0x002a  OpNop
   02801  0x001f  OpEnterFrame 22
   02803  0x0019  OpPushImmediate16 0
-  02805  0x010b  ACTOR_OP_FORWARD_SET_ACTOR_FLAG0X40_FIELD0X16
+  02805  0x010b  ACTOR_OP_SET_ACTOR_FLAG0X40_FIELD0X16
   02806  0x001c  OpDecrementActorEventArgSlotIndex
   02807  0x0019  OpPushImmediate16 0
   02809  0x02c5  ACTOR_OP_CHECK_MUSIC_ENABLED
@@ -63,7 +63,7 @@ entry_0:
   0280C  0x0014  OpJumpRelativeIfZero -> L02815
   0280E  0x0019  OpPushImmediate16 9
   02810  0x0019  OpPushImmediate16 1
-  02812  0x02e1  ACTOR_OP_FORWARD_AMBIENT_SOUND_CHANNEL_IF_ENABLED
+  02812  0x02e1  ACTOR_OP_AMBIENT_SOUND_CHANNEL_IF_ENABLED
   02813  0x001c  OpDecrementActorEventArgSlotIndex
   02814  0x001c  OpDecrementActorEventArgSlotIndex
 L02815:
@@ -120,7 +120,7 @@ L0284E:
   02866  0x001b  OpPushLocalRef 12
   02868  0x0032  OpPushLocal 14
   0286A  0x0019  OpPushImmediate16 1
-  0286C  0x02a6  ACTOR_OP_FORWARD_CONDITIONAL_EXTRA_DATA_FIELD0X78
+  0286C  0x02a6  ACTOR_OP_CONDITIONAL_EXTRA_DATA_FIELD0X78
   0286D  0x001c  OpDecrementActorEventArgSlotIndex
   0286E  0x001c  OpDecrementActorEventArgSlotIndex
   0286F  0x002c  OpPushResult
@@ -137,7 +137,7 @@ L0284E:
   02880  0x0019  OpPushImmediate16 6
   02882  0x0019  OpPushImmediate16 0
   02884  0x0019  OpPushImmediate16 3
-  02886  0x02f4  ACTOR_OP_FORWARD_THREE_VALUES
+  02886  0x02f4  ACTOR_OP_THREE_VALUES
   02887  0x001d  OpDeallocateArgSlots 3
   02889  0x001c  OpDecrementActorEventArgSlotIndex
 L0288A:
@@ -146,7 +146,7 @@ L0288A:
   0288E  0x0011  OpEqual
   0288F  0x0019  OpPushImmediate16 0
   02891  0x0019  OpPushImmediate16 1
-  02893  0x029f  ACTOR_OP_FORWARD_VALUE_TO_DEST_FIELD0X10_17
+  02893  0x029f  ACTOR_OP_VALUE_TO_DEST_FIELD0X10_17
   02894  0x001c  OpDecrementActorEventArgSlotIndex
   02895  0x001c  OpDecrementActorEventArgSlotIndex
   02896  0x002c  OpPushResult
@@ -158,7 +158,7 @@ L0288A:
   0289F  0x0019  OpPushImmediate16 6
   028A1  0x0019  OpPushImmediate16 1
   028A3  0x0019  OpPushImmediate16 3
-  028A5  0x02f4  ACTOR_OP_FORWARD_THREE_VALUES
+  028A5  0x02f4  ACTOR_OP_THREE_VALUES
   028A6  0x001d  OpDeallocateArgSlots 3
   028A8  0x001c  OpDecrementActorEventArgSlotIndex
 L028A9:
@@ -187,7 +187,7 @@ L028BE:
   028CE  0x0023  OpStoreTopToIndirect
   028CF  0x0019  OpPushImmediate16 0
   028D1  0x0019  OpPushImmediate16 1
-  028D3  0x029f  ACTOR_OP_FORWARD_VALUE_TO_DEST_FIELD0X10_17
+  028D3  0x029f  ACTOR_OP_VALUE_TO_DEST_FIELD0X10_17
   028D4  0x001c  OpDecrementActorEventArgSlotIndex
   028D5  0x001c  OpDecrementActorEventArgSlotIndex
   028D6  0x002c  OpPushResult
@@ -216,7 +216,7 @@ L028E6:
 L028F7:
   028F7  0x0019  OpPushImmediate16 0
   028F9  0x0019  OpPushImmediate16 1
-  028FB  0x029f  ACTOR_OP_FORWARD_VALUE_TO_DEST_FIELD0X10_17
+  028FB  0x029f  ACTOR_OP_VALUE_TO_DEST_FIELD0X10_17
   028FC  0x001c  OpDecrementActorEventArgSlotIndex
   028FD  0x001c  OpDecrementActorEventArgSlotIndex
   028FE  0x002c  OpPushResult
@@ -266,7 +266,7 @@ L028F7:
 L02946:
   02946  0x0019  OpPushImmediate16 1
   02948  0x0019  OpPushImmediate16 1
-  0294A  0x029f  ACTOR_OP_FORWARD_VALUE_TO_DEST_FIELD0X10_17
+  0294A  0x029f  ACTOR_OP_VALUE_TO_DEST_FIELD0X10_17
   0294B  0x001c  OpDecrementActorEventArgSlotIndex
   0294C  0x001c  OpDecrementActorEventArgSlotIndex
   0294D  0x002c  OpPushResult
@@ -356,7 +356,7 @@ L029D0:
 L029D2:
   029D2  0x0019  OpPushImmediate16 6
   029D4  0x0019  OpPushImmediate16 1
-  029D6  0x029f  ACTOR_OP_FORWARD_VALUE_TO_DEST_FIELD0X10_17
+  029D6  0x029f  ACTOR_OP_VALUE_TO_DEST_FIELD0X10_17
   029D7  0x001c  OpDecrementActorEventArgSlotIndex
   029D8  0x001c  OpDecrementActorEventArgSlotIndex
   029D9  0x002c  OpPushResult
@@ -364,7 +364,7 @@ L029D2:
   029DC  0x0011  OpEqual
   029DD  0x0019  OpPushImmediate16 6
   029DF  0x0019  OpPushImmediate16 1
-  029E1  0x029f  ACTOR_OP_FORWARD_VALUE_TO_DEST_FIELD0X10_17
+  029E1  0x029f  ACTOR_OP_VALUE_TO_DEST_FIELD0X10_17
   029E2  0x001c  OpDecrementActorEventArgSlotIndex
   029E3  0x001c  OpDecrementActorEventArgSlotIndex
   029E4  0x002c  OpPushResult
@@ -400,7 +400,7 @@ L029D2:
   02A14  0x001b  OpPushLocalRef 3
   02A16  0x0019  OpPushImmediate16 3
   02A18  0x0019  OpPushImmediate16 1
-  02A1A  0x029f  ACTOR_OP_FORWARD_VALUE_TO_DEST_FIELD0X10_17
+  02A1A  0x029f  ACTOR_OP_VALUE_TO_DEST_FIELD0X10_17
   02A1B  0x001c  OpDecrementActorEventArgSlotIndex
   02A1C  0x001c  OpDecrementActorEventArgSlotIndex
   02A1D  0x002c  OpPushResult
@@ -488,7 +488,7 @@ L02A5E:
   02AA7  0x001c  OpDecrementActorEventArgSlotIndex
   02AA8  0x0019  OpPushImmediate16 1
   02AAA  0x0019  OpPushImmediate16 1
-  02AAC  0x02bf  ACTOR_OP_FORWARD_ACTOR_INIT_VALUE
+  02AAC  0x02bf  ACTOR_OP_ACTOR_INIT_VALUE
   02AAD  0x001c  OpDecrementActorEventArgSlotIndex
   02AAE  0x001c  OpDecrementActorEventArgSlotIndex
   02AAF  0x0032  OpPushLocal 3
@@ -539,7 +539,7 @@ L02AE0:
   02AF6  0x001b  OpPushLocalRef 12
   02AF8  0x0032  OpPushLocal 7
   02AFA  0x0019  OpPushImmediate16 1
-  02AFC  0x02a6  ACTOR_OP_FORWARD_CONDITIONAL_EXTRA_DATA_FIELD0X78
+  02AFC  0x02a6  ACTOR_OP_CONDITIONAL_EXTRA_DATA_FIELD0X78
   02AFD  0x001c  OpDecrementActorEventArgSlotIndex
   02AFE  0x001c  OpDecrementActorEventArgSlotIndex
   02AFF  0x002c  OpPushResult
@@ -561,7 +561,7 @@ L02AE0:
   02B1A  0x0032  OpPushLocal 7
   02B1C  0x0032  OpPushLocal 8
   02B1E  0x0019  OpPushImmediate16 3
-  02B20  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02B20  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02B21  0x001d  OpDeallocateArgSlots 3
   02B23  0x001c  OpDecrementActorEventArgSlotIndex
   02B24  0x0013  OpJumpRelative2 -> L02D7D
@@ -580,7 +580,7 @@ L02B26:
   02B3A  0x0032  OpPushLocal 7
   02B3C  0x0032  OpPushLocal 8
   02B3E  0x0019  OpPushImmediate16 3
-  02B40  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02B40  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02B41  0x001d  OpDeallocateArgSlots 3
   02B43  0x001c  OpDecrementActorEventArgSlotIndex
   02B44  0x0013  OpJumpRelative2 -> L02D7D
@@ -599,7 +599,7 @@ L02B46:
   02B5A  0x0032  OpPushLocal 7
   02B5C  0x0032  OpPushLocal 8
   02B5E  0x0019  OpPushImmediate16 3
-  02B60  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02B60  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02B61  0x001d  OpDeallocateArgSlots 3
   02B63  0x001c  OpDecrementActorEventArgSlotIndex
   02B64  0x0013  OpJumpRelative2 -> L02D7D
@@ -618,7 +618,7 @@ L02B66:
   02B7A  0x0032  OpPushLocal 7
   02B7C  0x0032  OpPushLocal 8
   02B7E  0x0019  OpPushImmediate16 3
-  02B80  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02B80  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02B81  0x001d  OpDeallocateArgSlots 3
   02B83  0x001c  OpDecrementActorEventArgSlotIndex
   02B84  0x0013  OpJumpRelative2 -> L02D7D
@@ -637,7 +637,7 @@ L02B86:
   02B9A  0x0032  OpPushLocal 7
   02B9C  0x0032  OpPushLocal 8
   02B9E  0x0019  OpPushImmediate16 3
-  02BA0  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02BA0  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02BA1  0x001d  OpDeallocateArgSlots 3
   02BA3  0x001c  OpDecrementActorEventArgSlotIndex
   02BA4  0x0013  OpJumpRelative2 -> L02D7D
@@ -656,7 +656,7 @@ L02BA6:
   02BBA  0x0032  OpPushLocal 7
   02BBC  0x0032  OpPushLocal 8
   02BBE  0x0019  OpPushImmediate16 3
-  02BC0  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02BC0  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02BC1  0x001d  OpDeallocateArgSlots 3
   02BC3  0x001c  OpDecrementActorEventArgSlotIndex
   02BC4  0x0013  OpJumpRelative2 -> L02D7D
@@ -675,7 +675,7 @@ L02BC6:
   02BDA  0x0032  OpPushLocal 7
   02BDC  0x0032  OpPushLocal 8
   02BDE  0x0019  OpPushImmediate16 3
-  02BE0  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02BE0  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02BE1  0x001d  OpDeallocateArgSlots 3
   02BE3  0x001c  OpDecrementActorEventArgSlotIndex
   02BE4  0x0013  OpJumpRelative2 -> L02D7D
@@ -694,7 +694,7 @@ L02BE6:
   02BFA  0x0032  OpPushLocal 7
   02BFC  0x0032  OpPushLocal 8
   02BFE  0x0019  OpPushImmediate16 3
-  02C00  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02C00  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02C01  0x001d  OpDeallocateArgSlots 3
   02C03  0x001c  OpDecrementActorEventArgSlotIndex
   02C04  0x0013  OpJumpRelative2 -> L02D7D
@@ -713,7 +713,7 @@ L02C06:
   02C1A  0x0032  OpPushLocal 7
   02C1C  0x0032  OpPushLocal 8
   02C1E  0x0019  OpPushImmediate16 3
-  02C20  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02C20  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02C21  0x001d  OpDeallocateArgSlots 3
   02C23  0x001c  OpDecrementActorEventArgSlotIndex
   02C24  0x0013  OpJumpRelative2 -> L02D7D
@@ -732,7 +732,7 @@ L02C26:
   02C3A  0x0032  OpPushLocal 7
   02C3C  0x0032  OpPushLocal 8
   02C3E  0x0019  OpPushImmediate16 3
-  02C40  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02C40  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02C41  0x001d  OpDeallocateArgSlots 3
   02C43  0x001c  OpDecrementActorEventArgSlotIndex
   02C44  0x0013  OpJumpRelative2 -> L02D7D
@@ -753,7 +753,7 @@ L02C46:
   02C5E  0x0001  OpAddAlt
   02C5F  0x0032  OpPushLocal 8
   02C61  0x0019  OpPushImmediate16 3
-  02C63  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02C63  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02C64  0x001d  OpDeallocateArgSlots 3
   02C66  0x001c  OpDecrementActorEventArgSlotIndex
   02C67  0x0013  OpJumpRelative2 -> L02D7D
@@ -888,7 +888,7 @@ L02D1D:
   02D31  0x0032  OpPushLocal 7
   02D33  0x0032  OpPushLocal 8
   02D35  0x0019  OpPushImmediate16 3
-  02D37  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02D37  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02D38  0x001d  OpDeallocateArgSlots 3
   02D3A  0x001c  OpDecrementActorEventArgSlotIndex
   02D3B  0x0013  OpJumpRelative2 -> L02D7D
@@ -907,7 +907,7 @@ L02D3D:
   02D51  0x0032  OpPushLocal 7
   02D53  0x0032  OpPushLocal 8
   02D55  0x0019  OpPushImmediate16 3
-  02D57  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02D57  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02D58  0x001d  OpDeallocateArgSlots 3
   02D5A  0x001c  OpDecrementActorEventArgSlotIndex
   02D5B  0x0013  OpJumpRelative2 -> L02D7D
@@ -926,7 +926,7 @@ L02D5D:
   02D71  0x0032  OpPushLocal 7
   02D73  0x0032  OpPushLocal 8
   02D75  0x0019  OpPushImmediate16 3
-  02D77  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02D77  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02D78  0x001d  OpDeallocateArgSlots 3
   02D7A  0x001c  OpDecrementActorEventArgSlotIndex
   02D7B  0x0013  OpJumpRelative2 -> L02D7D
@@ -974,7 +974,7 @@ L02DB5:
   02DBA  0x001b  OpPushLocalRef 13
   02DBC  0x0032  OpPushLocal 10
   02DBE  0x0019  OpPushImmediate16 1
-  02DC0  0x02a6  ACTOR_OP_FORWARD_CONDITIONAL_EXTRA_DATA_FIELD0X78
+  02DC0  0x02a6  ACTOR_OP_CONDITIONAL_EXTRA_DATA_FIELD0X78
   02DC1  0x001c  OpDecrementActorEventArgSlotIndex
   02DC2  0x001c  OpDecrementActorEventArgSlotIndex
   02DC3  0x002c  OpPushResult
@@ -996,7 +996,7 @@ L02DB5:
   02DDE  0x0032  OpPushLocal 10
   02DE0  0x0032  OpPushLocal 8
   02DE2  0x0019  OpPushImmediate16 3
-  02DE4  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02DE4  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02DE5  0x001d  OpDeallocateArgSlots 3
   02DE7  0x001c  OpDecrementActorEventArgSlotIndex
   02DE8  0x0032  OpPushLocal 10
@@ -1021,7 +1021,7 @@ L02DF4:
   02E08  0x0032  OpPushLocal 10
   02E0A  0x0032  OpPushLocal 8
   02E0C  0x0019  OpPushImmediate16 3
-  02E0E  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02E0E  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02E0F  0x001d  OpDeallocateArgSlots 3
   02E11  0x001c  OpDecrementActorEventArgSlotIndex
   02E12  0x0032  OpPushLocal 10
@@ -1046,7 +1046,7 @@ L02E1E:
   02E32  0x0032  OpPushLocal 10
   02E34  0x0032  OpPushLocal 8
   02E36  0x0019  OpPushImmediate16 3
-  02E38  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02E38  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02E39  0x001d  OpDeallocateArgSlots 3
   02E3B  0x001c  OpDecrementActorEventArgSlotIndex
   02E3C  0x0032  OpPushLocal 10
@@ -1071,7 +1071,7 @@ L02E48:
   02E5C  0x0032  OpPushLocal 10
   02E5E  0x0032  OpPushLocal 8
   02E60  0x0019  OpPushImmediate16 3
-  02E62  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02E62  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02E63  0x001d  OpDeallocateArgSlots 3
   02E65  0x001c  OpDecrementActorEventArgSlotIndex
   02E66  0x0032  OpPushLocal 10
@@ -1096,7 +1096,7 @@ L02E72:
   02E86  0x0032  OpPushLocal 10
   02E88  0x0032  OpPushLocal 8
   02E8A  0x0019  OpPushImmediate16 3
-  02E8C  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02E8C  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02E8D  0x001d  OpDeallocateArgSlots 3
   02E8F  0x001c  OpDecrementActorEventArgSlotIndex
   02E90  0x0032  OpPushLocal 10
@@ -1121,7 +1121,7 @@ L02E9C:
   02EB0  0x0032  OpPushLocal 10
   02EB2  0x0032  OpPushLocal 8
   02EB4  0x0019  OpPushImmediate16 3
-  02EB6  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02EB6  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02EB7  0x001d  OpDeallocateArgSlots 3
   02EB9  0x001c  OpDecrementActorEventArgSlotIndex
   02EBA  0x0032  OpPushLocal 10
@@ -1146,7 +1146,7 @@ L02EC6:
   02EDA  0x0032  OpPushLocal 10
   02EDC  0x0032  OpPushLocal 8
   02EDE  0x0019  OpPushImmediate16 3
-  02EE0  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02EE0  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02EE1  0x001d  OpDeallocateArgSlots 3
   02EE3  0x001c  OpDecrementActorEventArgSlotIndex
   02EE4  0x0032  OpPushLocal 10
@@ -1171,7 +1171,7 @@ L02EF0:
   02F04  0x0032  OpPushLocal 10
   02F06  0x0032  OpPushLocal 8
   02F08  0x0019  OpPushImmediate16 3
-  02F0A  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02F0A  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02F0B  0x001d  OpDeallocateArgSlots 3
   02F0D  0x001c  OpDecrementActorEventArgSlotIndex
   02F0E  0x0032  OpPushLocal 10
@@ -1196,7 +1196,7 @@ L02F1A:
   02F2E  0x0032  OpPushLocal 10
   02F30  0x0032  OpPushLocal 8
   02F32  0x0019  OpPushImmediate16 3
-  02F34  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02F34  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02F35  0x001d  OpDeallocateArgSlots 3
   02F37  0x001c  OpDecrementActorEventArgSlotIndex
   02F38  0x0032  OpPushLocal 10
@@ -1221,7 +1221,7 @@ L02F44:
   02F58  0x0032  OpPushLocal 10
   02F5A  0x0032  OpPushLocal 8
   02F5C  0x0019  OpPushImmediate16 3
-  02F5E  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02F5E  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02F5F  0x001d  OpDeallocateArgSlots 3
   02F61  0x001c  OpDecrementActorEventArgSlotIndex
   02F62  0x0032  OpPushLocal 10
@@ -1250,7 +1250,7 @@ L02F6E:
   02F89  0x0001  OpAddAlt
   02F8A  0x0032  OpPushLocal 8
   02F8C  0x0019  OpPushImmediate16 3
-  02F8E  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  02F8E  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   02F8F  0x001d  OpDeallocateArgSlots 3
   02F91  0x001c  OpDecrementActorEventArgSlotIndex
   02F92  0x0032  OpPushLocal 10
@@ -1427,7 +1427,7 @@ L0308E:
   030A2  0x0032  OpPushLocal 10
   030A4  0x0032  OpPushLocal 8
   030A6  0x0019  OpPushImmediate16 3
-  030A8  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  030A8  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   030A9  0x001d  OpDeallocateArgSlots 3
   030AB  0x001c  OpDecrementActorEventArgSlotIndex
   030AC  0x0032  OpPushLocal 10
@@ -1452,7 +1452,7 @@ L030B8:
   030CC  0x0032  OpPushLocal 10
   030CE  0x0032  OpPushLocal 8
   030D0  0x0019  OpPushImmediate16 3
-  030D2  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  030D2  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   030D3  0x001d  OpDeallocateArgSlots 3
   030D5  0x001c  OpDecrementActorEventArgSlotIndex
   030D6  0x0032  OpPushLocal 10
@@ -1477,7 +1477,7 @@ L030E2:
   030F6  0x0032  OpPushLocal 10
   030F8  0x0032  OpPushLocal 8
   030FA  0x0019  OpPushImmediate16 3
-  030FC  0x010f  ACTOR_OP_FORWARD_THREE_VALUES_WITH_SELF
+  030FC  0x010f  ACTOR_OP_THREE_VALUES_WITH_SELF
   030FD  0x001d  OpDeallocateArgSlots 3
   030FF  0x001c  OpDecrementActorEventArgSlotIndex
   03100  0x0032  OpPushLocal 10
@@ -1507,7 +1507,7 @@ L03125:
 L03168:
   03168  0x0019  OpPushImmediate16 0
   0316A  0x0019  OpPushImmediate16 1
-  0316C  0x029f  ACTOR_OP_FORWARD_VALUE_TO_DEST_FIELD0X10_17
+  0316C  0x029f  ACTOR_OP_VALUE_TO_DEST_FIELD0X10_17
   0316D  0x001c  OpDecrementActorEventArgSlotIndex
   0316E  0x001c  OpDecrementActorEventArgSlotIndex
   0316F  0x002c  OpPushResult
@@ -1557,7 +1557,7 @@ L03168:
 L031B7:
   031B7  0x0019  OpPushImmediate16 1
   031B9  0x0019  OpPushImmediate16 1
-  031BB  0x029f  ACTOR_OP_FORWARD_VALUE_TO_DEST_FIELD0X10_17
+  031BB  0x029f  ACTOR_OP_VALUE_TO_DEST_FIELD0X10_17
   031BC  0x001c  OpDecrementActorEventArgSlotIndex
   031BD  0x001c  OpDecrementActorEventArgSlotIndex
   031BE  0x002c  OpPushResult

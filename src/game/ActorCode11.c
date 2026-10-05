@@ -63,7 +63,7 @@
  *
  * Initializes g_actorCode11Config: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
  * unk00[3]/unk10/unk14/unk18, the five actor handles, and `f`/`g` as
- * scale/unk30. Called by OpForwardFiveLookupsTwoFloats1 with five
+ * scale/unk30. Called by OpFiveLookupsTwoFloats1 with five
  * g_actorTable entries.
  */
 void InitActorCode11Config(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g) {

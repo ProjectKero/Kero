@@ -16,7 +16,7 @@
  * extraData+0x10) - zeroes it, then stores (x, y, z) into its real
  * `posX`/`posY`/`posZ` fields. Real signature/argument roles already
  * confirmed via game/ActorEventHandlerCluster_8002A730.c's own
- * OpForwardSoundParams5 caller (part of the ForwardSoundParamsN family -
+ * OpSoundParams5 caller (part of the ForwardSoundParamsN family -
  * "N ints/floats forwarded to a sound helper" per that file's own comment,
  * consistent with this spawning a positioned sound-emitter actor). Real
  * function name unconfirmed.

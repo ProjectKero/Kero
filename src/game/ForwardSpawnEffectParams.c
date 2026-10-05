@@ -12,8 +12,8 @@
  * Real first arg (r3) is dead - unpacks 5 trailing fields from a
  * stack-relative request block ending at `end` (r4; an s32 at -0x14, then 4
  * f32s at -0x10/-0xC/-8/-4) and forwards them to AddActorCode1CLaunch - same shape as
- * OpForwardSpawnParams (game/ForwardSpawnParams.c) and
- * OpForwardActorInitValue's cluster. AddActorCode1CLaunch not yet identified.
+ * OpSpawnParams (game/ForwardSpawnParams.c) and
+ * OpActorInitValue's cluster. AddActorCode1CLaunch not yet identified.
  */
 void OpAddActorCode1CLaunch(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;

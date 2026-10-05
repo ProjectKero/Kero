@@ -717,7 +717,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * @note Match: 100.00% (fuzzy)
  *
  * Reads a u16 from the actor's own extra-data buffer at +0x2E. Confirmed
- * caller is OpForwardValueToDestField0x10_15
+ * caller is OpValueToDestField0x10_15
  * (game/ActorEventHandlerCluster_8002E934.c), reached only through
  * g_actorEventOpcodeTable.
  */

@@ -497,9 +497,9 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
  *
  * `ctx` is a real `Actor *`, not an unconfirmed "slot" pointer as an earlier
  * pass here guessed: its sole caller (game/
- * ActorEventHandlerCluster_8002D488.c's `OpForwardValueToDestField0x10_5`,
+ * ActorEventHandlerCluster_8002D488.c's `OpValueToDestField0x10_5`,
  * 0x8002D7E8) passes the exact same VM-stack `stack[-1]` value its
- * immediately-adjacent sibling `OpForwardValueToDestField0x10_4` (identical
+ * immediately-adjacent sibling `OpValueToDestField0x10_4` (identical
  * shape) passes to `GetActorExtraDataIntField0x28` below - an
  * independently-confirmed `Actor *` consumer. Reaches into the actor's own
  * extra-data buffer and returns 1 if its float field at +0x2C is <= 9.0f,
@@ -521,7 +521,7 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x28.
- * Confirmed caller is OpForwardValueToDestField0x10_4
+ * Confirmed caller is OpValueToDestField0x10_4
  * (game/ActorEventHandlerCluster_8002D488.c), reached only through
  * g_actorEventOpcodeTable.
  */

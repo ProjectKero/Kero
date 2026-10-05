@@ -8,10 +8,10 @@ Actor *g_currentActor;
 void *g_currentActorExtra;
 
 
-/* The handlers below are called only from fn_8002DB84/OpForwardLookupToSetCurrentActorContext (still
+/* The handlers below are called only from fn_8002DB84/OpLookupToSetCurrentActorContext (still
  * undecompiled), themselves confirmed g_actorEventOpcodeTable dispatch
  * table members (table indices 326/325 respectively, found via raw
- * table-bytes scan - see game/ActorEventHandlerCluster_80026A30.c's OpForwardActorInitValueWithResolvedOffset
+ * table-bytes scan - see game/ActorEventHandlerCluster_80026A30.c's OpActorInitValueWithResolvedOffset
  * for the same table/technique). g_currentActor/g_currentActorExtra are read back by
  * SetActorExtraDataShortField0x1C's own real signature
  * `(void *actor, s16 value)` after being set here - consistent with a
