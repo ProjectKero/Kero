@@ -191,7 +191,7 @@ typedef struct MotionNodeState {
         MotionKeyframes keys; /* kind 17 */
         MotionFollow follow;  /* kind 29 */
         struct {             /* kind 21 */
-            u16 *frames;     /* 0x10: four frame numbers, or NULL */
+            s16 *frames;     /* 0x10: four frame numbers, or NULL */
             u8 running;      /* 0x14: 1 while the matrices are updated */
             s8 index;        /* 0x15: 0 to 3 */
             u8 pad16[2];
