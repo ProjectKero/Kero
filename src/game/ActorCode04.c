@@ -284,7 +284,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
  * state delegates - only caller is this cluster's own state machine
  * (game/TickActorType4Swing.c, not yet landed), tail-called as
  * `TickActorType4Wobble(a, self, extra)` (same `(a, self, extra)` shape as game/
- * TickActorCode26Charge.c's own sibling). `a`'s own `+0x4` is the per-frame delta
+ * TickFrozoSwing.c's own sibling). `a`'s own `+0x4` is the per-frame delta
  * time.
  *
  * Returns 1 ("finished") once `extra->0x20` (a timer) exceeds

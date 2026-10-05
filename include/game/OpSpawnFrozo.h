@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack);
+void OpSpawnFrozo(ActorEventRecord *record, void *stack);
 
 #endif

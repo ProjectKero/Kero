@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void TickActorCode26(void *a, Actor *self);
+void TickFrozo(void *a, Actor *self);
 
 #endif

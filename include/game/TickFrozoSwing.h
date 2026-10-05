@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-s32 TickActorCode26Charge(void *a, Actor *self, void *extra);
+s32 TickFrozoSwing(void *a, Actor *self, void *extra);
 
 #endif

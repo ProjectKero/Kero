@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *SpawnActorCode26(Actor *a);
+Actor *SpawnFrozo(Actor *a);
 
 #endif

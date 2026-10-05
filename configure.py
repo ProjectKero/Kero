@@ -822,8 +822,8 @@ config.libs = [
             Object(Matching, "game/GetConfigStateWord0x4.c"),
             Object(Matching, "game/ResetConfigState.c"),
             Object(Matching, "game/ClearConfigStateHead.c"),
-            Object(NonMatching, "game/TickActorCode26.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
-            Object(Matching, "game/AddActorCode26ComboTarget.c"),
+            Object(NonMatching, "game/TickFrozo.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
+            Object(Matching, "game/AddFrozoComboTarget.c"),
             Object(Matching, "game/CompareAndTriggerHeight.c"),
             Object(NonMatching, "game/BubbleTower.c"),
             Object(NonMatching, "game/GlowRings.c"),

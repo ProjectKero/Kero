@@ -291,7 +291,7 @@
 276 OpAppendMotionTrailActor
 277 OpInitBubbleTower
 278 OpSetFiveFloatGlobalFields
-279 OpForwardOneLookupWithResult1
+279 OpSpawnFrozo
 280 OpForwardTwoValues18
 281 OpGetFlyKind
 282 OpForwardTwoValues19

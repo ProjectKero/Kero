@@ -171,8 +171,8 @@ typedef struct {
 #include "game/AppendTimedEventLog1.h"
 #include "game/AppendTimedEventLog0.h"
 #include "game/AppendTimedEventLogEntry.h"
-#include "game/AddActorCode26ComboTarget.h"
-#include "game/SpawnActorCode26.h"
+#include "game/AddFrozoComboTarget.h"
+#include "game/SpawnFrozo.h"
 #include "game/OrbitRing.h"
 #include "game/AppendActorCode2ABox.h"
 #include "game/AppendSquaredValueToSecondList.h"
@@ -290,7 +290,7 @@ typedef struct {
 #include "game/OpForwardIntVec3Float4.h"
 #include "game/OpInitFrogLauncher.h"
 #include "game/OpForwardLookupToSetCurrentActorContext.h"
-#include "game/OpForwardOneLookupWithResult1.h"
+#include "game/OpSpawnFrozo.h"
 #include "game/OpInitBlackHolePair.h"
 #include "game/OpForwardThreeLookupsOneFloatClampNegative1.h"
 #include "game/OpForwardThreeLookupsOneFloatClampNegative2.h"
@@ -2567,7 +2567,7 @@ void OpForwardSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
  */
 void OpForwardTwoValues18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AddActorCode26ComboTarget(stack[-2], stack[-1]);
+    AddFrozoComboTarget(stack[-2], stack[-1]);
 }
 
 /**
@@ -2575,13 +2575,13 @@ void OpForwardTwoValues18(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Forwards g_actorTable[stack[-1]-1] to SpawnActorCode26, storing its return
+ * Forwards g_actorTable[stack[-1]-1] to SpawnFrozo, storing its return
  * into record->result.
  */
-void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
+void OpSpawnFrozo(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) SpawnActorCode26(g_actorTable[argStack[-1] - 1]);
+    record->result = (s32) SpawnFrozo(g_actorTable[argStack[-1] - 1]);
 }
 
 /**

@@ -123,7 +123,7 @@ void StartHitReaction(Actor *ctx, Actor *source) {
  * @note Size: 0x458
  * @note Match: 100.00% (fuzzy)
  *
- * Tick of a Bomb (actor code 0x1D, Bottle Cap #39; InitBomb): it takes hold of the level's player
+ * Tick of a Bomb (actor code 0x1D, Bottle Cap #39; InitBomb; the course script runs the timing countdown around it): it takes hold of the level's player
  * when the player gets close (state 0: runs event 1, shows its linked actor,
  * state 1), waits for that event (1) and runs event 2 (2), swells and flashes
  * for 3.0f seconds, easing from its rest scale (running events 3, 4

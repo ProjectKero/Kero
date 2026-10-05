@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void AddActorCode26ComboTarget(s32 a, s32 b);
+void AddFrozoComboTarget(s32 a, s32 b);
 
 #endif

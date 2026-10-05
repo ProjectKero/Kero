@@ -108,7 +108,7 @@
 #include "game/OpForwardIntVec3Float4.h"
 #include "game/OpInitFrogLauncher.h"
 #include "game/OpForwardLookupToSetCurrentActorContext.h"
-#include "game/OpForwardOneLookupWithResult1.h"
+#include "game/OpSpawnFrozo.h"
 #include "game/OpStartSceneLightFade.h"
 #include "game/OpSetBlackHoleLaunchSpeed.h"
 #include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
@@ -820,7 +820,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAppendMotionTrailActor, /* 0x214 */
     OpInitBubbleTower, /* 0x215 */
     OpSetFiveFloatGlobalFields, /* 0x216 */
-    OpForwardOneLookupWithResult1, /* 0x217 */
+    OpSpawnFrozo, /* 0x217 */
     OpForwardTwoValues18, /* 0x218 */
     OpGetFlyKind, /* 0x219 */
     OpForwardTwoValues19, /* 0x21A */

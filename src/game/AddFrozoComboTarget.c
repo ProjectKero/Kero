@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/PsVec.h"
-#include "game/AddActorCode26ComboTarget.h"
-#include "game/SpawnActorCode26.h"
+#include "game/AddFrozoComboTarget.h"
+#include "game/SpawnFrozo.h"
 #include "game/Actor.h"
 #include "game/AllocActor.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -32,7 +32,7 @@
  * unconfirmed - kept as raw offsets, same bar as this project's other
  * sibling clusters (game/HitActorCode13.c).
  */
-void AddActorCode26ComboTarget(s32 a, s32 b) {
+void AddFrozoComboTarget(s32 a, s32 b) {
     s32 index = 0;
     u8 *extra = *(u8 **) ((u8 *) a + 0x74);
 
@@ -80,12 +80,12 @@ void AddActorCode26ComboTarget(s32 a, s32 b) {
  * twice its +0x5C vector at +0x54. Then snaps the owner to the ground and
  * returns the new actor. Field names past the position are unconfirmed.
  */
-Actor *SpawnActorCode26(Actor *a) {
+Actor *SpawnFrozo(Actor *a) {
     Actor *newActor = AllocActor(3, (u32) a, -1);
     u8 *owner;
     u8 *extra;
 
-    InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_26);
+    InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_FROZO);
     extra = (u8 *) newActor->extraData;
     extra[0x24] = 1;
     *(Actor **) (extra + 0x50) = a;

@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
-#include "game/TickActorCode26.h"
-#include "game/TickActorCode26Charge.h"
+#include "game/TickFrozo.h"
+#include "game/TickFrozoSwing.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
@@ -27,7 +27,9 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  * @note Size: 0x398
  * @note Match: 86.98% (fuzzy)
  *
- * Per-frame state machine for the actor kind game/InitActorCode29.c's own
+ * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
+ * club swing (TickFrozoSwing) hits its combo targets; the course script runs
+ * the 1-2-3 timing countdown around it. Per-frame state machine for the actor kind game/InitActorCode29.c's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/
  * "owner at +0x50" shape). `a`'s own `+0x4` is the per-frame delta time
  * (same `a` idiom as game/TickActorCode0A.c's own doc comment); `self` is
@@ -63,10 +65,10 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  * `0x80000000`) is clear - forwards event 2 to the owner (same flags-bit
  * `0x100` gate) and clears the target's own low 2-bit sub-field, sets
  * `extra->0xc0` to `0x5`, and advances to state 3 (releases into
- * game/TickActorCode26Charge.c's own launch logic on the next frame's state-3
+ * game/TickFrozoSwing.c's own launch logic on the next frame's state-3
  * dispatch).
  *
- * State 3: tail-calls `TickActorCode26Charge(a, self, extra)` (this file's own
+ * State 3: tail-calls `TickFrozoSwing(a, self, extra)` (this file's own
  * sibling) directly, returning through its own real launch/cooldown
  * logic.
  *
@@ -95,7 +97,7 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  * as raw offsets, same bar as this project's other sibling clusters
  * (game/HitActorCode13.c).
  */
-void TickActorCode26(void *a, Actor *self) {
+void TickFrozo(void *a, Actor *self) {
     u8 *extra = (u8 *) self->extraData;
     u8 state = extra[0x24];
 
@@ -183,7 +185,7 @@ void TickActorCode26(void *a, Actor *self) {
         break;
     }
     case 3:
-        TickActorCode26Charge(a, self, extra);
+        TickFrozoSwing(a, self, extra);
         break;
     case 4: {
         if (g_levelData->player == NULL) {
@@ -232,13 +234,13 @@ void TickActorCode26(void *a, Actor *self) {
  * @note Size: 0x23C
  * @note Match: 82.19% (fuzzy)
  *
- * Only caller is this file's own `TickActorCode26`'s state-3 case (tail
- * call, `TickActorCode26Charge(a, self, extra)`); `a`/`self` (the first 2 params)
+ * Only caller is this file's own `TickFrozo`'s state-3 case (tail
+ * call, `TickFrozoSwing(a, self, extra)`); `a`/`self` (the first 2 params)
  * are both genuinely dead here (never read - same class of gap as this
  * project's other documented dead-argument cases), only `extra` is
  * used. `target` is `extra->0x1c` (cached by state 0/2's own handlers).
  *
- * `owner` is `extra->0x50` (same field as `TickActorCode26`'s own); reads
+ * `owner` is `extra->0x50` (same field as `TickFrozo`'s own); reads
  * `ownerExtra = owner->extraData` and sets bit `0x4000` on its own
  * `+0x0` word unconditionally. If that word's own MSB (`0x80000000`) is
  * SET: computes the XZ delta from `owner` to `target` (as a real Vec3
@@ -266,9 +268,9 @@ void TickActorCode26(void *a, Actor *self) {
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_80066F40_text.s). Real struct/field names
  * beyond the confirmed `Actor.extraData` field are unconfirmed - kept
- * as raw offsets, same bar as this file's own sibling `TickActorCode26`.
+ * as raw offsets, same bar as this file's own sibling `TickFrozo`.
  */
-s32 TickActorCode26Charge(void *a, Actor *self, void *extra) {
+s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
     u8 *rec = (u8 *) extra;
     Actor *target = *(Actor **) (rec + 0x1c);
     Actor *owner = *(Actor **) (rec + 0x50);
