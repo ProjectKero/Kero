@@ -643,7 +643,7 @@ s32 IsResultsMessageFinished(void) {
 s32 AwardRandomBonus(void) {
     s32 leader[5];
     f32 bestB = 0.0f;
-    s32 bestD;
+    s32 bestD = 0;
     f32 bestA = bestB;
     s32 bestC = bestD;
     s32 bestE = 0;
@@ -656,7 +656,6 @@ s32 AwardRandomBonus(void) {
     u8 *digit;
     s32 value;
 
-    bestD = 0;
     leader[4] = -1;
     leader[3] = -1;
     leader[2] = -1;

@@ -328,6 +328,10 @@ def main():
             dm = DECL.match(lines[i])
             if not (o.decl and dm and dm.group(3) and dm.group(2) is None):
                 continue
+            # a later declaration's initializer that reads the variable
+            # must keep seeing it initialized
+            if any(re.search(r'(?<![\w.>])%s\b' % re.escape(dm.group(1)), lines[k]) for k in range(i + 1, nd)):
+                continue
             ind = re.match(r'^(\s*)', lines[i]).group(1)
             declonly = lines[i][:lines[i].index('=')].rstrip() + ';'
             asg = '%s%s = %s;' % (ind, dm.group(1), dm.group(3).strip())
