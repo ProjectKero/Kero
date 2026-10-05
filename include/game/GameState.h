@@ -62,7 +62,7 @@ extern GameStateEntry g_gameStates[23];
  * unreachable in this build. */
 typedef enum GameStateIndex {
     GAME_STATE_FRONT_END = 0,           /* loading screen / boot screen-fade overlay, shared with GameBoot.c */
-    GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
+    GAME_STATE_NOW_LOADING = 1,       /* the "NOW LOADING" screen (game/NowLoadingState.c): routes to whatever g_pendingStageIndex/g_pendingPlayMode queued */
     GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - InitLevelState, UpdateLevelState, ExitLevelState */
     GAME_STATE_WORLD_HUB = 3,         /* The hub between courses (its planet carousel also
                                        * appears in VS mode): a 12-phase state (include/game/WorldHubState.h). It
@@ -242,7 +242,7 @@ typedef enum GameStateIndex {
                                        * (state 3) to pick an opponent; this state only picks a
                                        * planet, which becomes the round's course group. Phases
                                        * run through g_planetSelectPhaseHandlers (pick, then
-                                       * confirm, which hands off to GAME_STATE_LOGO). See
+                                       * confirm, which hands off to GAME_STATE_NOW_LOADING). See
                                        * include/game/PlanetSelectState.h and
                                        * include/game/UpdateVsSetupWizard.h for the 13->14->19->20
                                        * chain.
@@ -272,7 +272,7 @@ typedef enum GameStateIndex {
                                        *
                                        * REAL TRIGGER MECHANISM (2026-09-10, was previously unresolved - see the
                                        * now-corrected game/FrontEndPhases.c top comment): `g_pendingPlayMode` (the
-                                       * byte game/LogoState.c's own router switches on to pick this state vs
+                                       * byte game/NowLoadingState.c's own router switches on to pick this state vs
                                        * GAME_STATE_CHAMPION/GAME_STATE_STROKE_PLAY) is set to 1 in EXACTLY ONE
                                        * place in the whole game - `StartNewGameSetup` (game/NewGameSetup.c). That
                                        * function is reachable ONLY 2 ways, both classic attract-mode idioms, NOT
@@ -550,7 +550,7 @@ typedef enum GameStateIndex {
                                        * own `init` (no win-tracking setup) and game/LevelStateExitAttractMode.c's
                                        * own `exit` (a pure per-player placement/score COPY-OUT into
                                        * `g_levelTransitionParams`, structurally identical to Champion's own exit
-                                       * - no player-vs-player comparison), and game/LogoState.c's own routing
+                                       * - no player-vs-player comparison), and game/NowLoadingState.c's own routing
                                        * into this state (a random course-index check only, no win-count read).
                                        * GAME_STATE_STROKE_PLAY (17) - the one other state sharing this same
                                        * "kind" dispatch-table family - has now ALSO been decompiled (2026-09-05,
@@ -565,7 +565,7 @@ typedef enum GameStateIndex {
                                        * LevelStateExitStrokePlay.c): the enum name "Stroke Play" is CONFIRMED
                                        * correct, not "Match Play" - real, strong evidence this is a deliberately
                                        * selectable alternate mode, not misassigned/cut content:
-                                       * game/LogoState.c's own real `UpdateLogoState` explicitly
+                                       * game/NowLoadingState.c's own real `UpdateNowLoadingState` explicitly
                                        * `switch`es on `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke
                                        * Play) to pick `g_nextGameStateIndex`, and
                                        * game/ActorEventHandlerCluster_8002A358.c's own already-decompiled
@@ -726,10 +726,10 @@ extern s16 g_gameStateIndex;
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 /* The stage the next level/results state loads, a g_stateAssetTable index;
- * UpdateLogoState routes on it (0 = the world hub, 7 = the save screen,
+ * UpdateNowLoadingState routes on it (0 = the world hub, 7 = the save screen,
  * 0x20-0x24 = the award screens, 8 and up = a course). */
 extern u16 g_pendingStageIndex;
-/* How UpdateLogoState starts a course: 1 = attract mode, 2 = Stroke Play,
+/* How UpdateNowLoadingState starts a course: 1 = attract mode, 2 = Stroke Play,
  * anything else = Champion. */
 extern u8 g_pendingPlayMode;
 extern s16 g_prevGameStateIndex;

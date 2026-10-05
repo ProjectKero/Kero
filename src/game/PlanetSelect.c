@@ -223,11 +223,11 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
  * test). On its own first tick (state->unk2==0, reset by the phase change
  * into here) it sets up the shared overlay once; every tick after that it
  * checks whether the elapsed/duration timer has completed, and once it has, queues the actual
- * game-state transition (`g_nextGameStateIndex = GAME_STATE_LOGO`,
+ * game-state transition (`g_nextGameStateIndex = GAME_STATE_NOW_LOADING`,
  * `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`) and leaves this whole state entirely via
  * MainLoop's own pending-transition mechanism - NOT via this handler's own
  * return value, which always stays -1 (this phase never advances
- * g_planetSelectPhaseHandlers's own index again). This is the exact GAME_STATE_LOGO
+ * g_planetSelectPhaseHandlers's own index again). This is the exact GAME_STATE_NOW_LOADING
  * transition site include/game/UpdateVsSetupWizard.h's own top comment
  * already found via an exhaustive scan and flagged as consistent-with but
  * not-yet-traced-to the 14->19 chain - CONFIRMED now to be this function.
@@ -246,7 +246,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
 
     if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-        g_nextGameStateIndex = GAME_STATE_LOGO;
+        g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
     }
 
     return -1;

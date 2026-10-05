@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <game/GameState.h>
-#include "game/ExitLogoState.h"
-#include "game/InitLogoState.h"
-#include "game/UpdateLogoState.h"
+#include "game/ExitNowLoadingState.h"
+#include "game/InitNowLoadingState.h"
+#include "game/UpdateNowLoadingState.h"
 
 u8 g_pendingPlayMode;
 
@@ -15,7 +15,7 @@ u8 g_pendingPlayMode;
  * results (0x20-0x24), and for a course (8 and up) by g_pendingPlayMode
  * to attract mode, Stroke Play or Champion. It reads no input.
  */
-void UpdateLogoState(s32 elapsedFrames) {
+void UpdateNowLoadingState(s32 elapsedFrames) {
 
     switch (g_pendingStageIndex) {
     case 0:
@@ -58,10 +58,10 @@ void UpdateLogoState(s32 elapsedFrames) {
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Resets g_pendingPlayMode (the logo-state routing byte UpdateLogoState
+ * Resets g_pendingPlayMode (the logo-state routing byte UpdateNowLoadingState
  * reads, see its own comment above) to 0.
  */
-void ExitLogoState(void) {
+void ExitNowLoadingState(void) {
 
     g_pendingPlayMode = 0;
 }
@@ -71,8 +71,8 @@ void ExitLogoState(void) {
  * @note Size: 0x4
  *
  * Init for game state 1, a no-op. The state draws nothing and waits for
- * nothing: UpdateLogoState routes to the queued destination on its first
+ * nothing: UpdateNowLoadingState routes to the queued destination on its first
  * tick.
  */
-void InitLogoState(void) {
+void InitNowLoadingState(void) {
 }

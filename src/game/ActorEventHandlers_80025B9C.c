@@ -1895,7 +1895,7 @@ void OpPlayWorldHubMovie(ActorEventRecord *unused, void *ctx) {
  * via ground-truth disasm: if `g_stateAssetTable[stack[-1]]` is non-NULL,
  * stashes `stack[-1]` into g_pendingStageIndex, sets g_gameStateFlags' pending-
  * transition bit (0x1000, see include/game/GameState.h), and requests a
- * transition to GAME_STATE_LOGO via g_nextGameStateIndex. Real
+ * transition to GAME_STATE_NOW_LOADING via g_nextGameStateIndex. Real
  * table/global names unconfirmed.
  */
 void OpRequestGameStateTransition(ActorEventRecord *record, void *stack) {
@@ -1904,7 +1904,7 @@ void OpRequestGameStateTransition(ActorEventRecord *record, void *stack) {
     if (g_stateAssetTable[idx] != NULL) {
         g_pendingStageIndex = idx;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-        g_nextGameStateIndex = GAME_STATE_LOGO;
+        g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
     }
 }
 

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ExitLogoState(void);
+void ExitNowLoadingState(void);
 
 #endif

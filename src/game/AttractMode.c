@@ -2550,7 +2550,7 @@ s32 StartNewGameSetup(void) {
         g_levelTransitionParams.courseIndex = entry->courseIndex;
         g_pendingPlayMode = 1;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-        g_nextGameStateIndex = GAME_STATE_LOGO;
+        g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
     }
     return 1;
 }

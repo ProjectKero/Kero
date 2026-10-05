@@ -1160,7 +1160,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
  * and, once true, reads `state->pendingTransitionKind` to pick the real
  * destination game state (value 3 is a genuine no-op here: the entire
  * dispatch below is skipped that frame, real retail dead-looking but
- * reproduced as-is): 0 -> GAME_STATE_LOGO, 1 -> GAME_STATE_SAVE_SLOT_SELECT,
+ * reproduced as-is): 0 -> GAME_STATE_NOW_LOADING, 1 -> GAME_STATE_SAVE_SLOT_SELECT,
  * 2 -> GAME_STATE_SAVE_SCREEN, 5 -> GAME_STATE_BOTTLE_CAP, any other value
  * (including the one CONFIRMED real caller, 4) -> GAME_STATE_FRONT_END -
  * each sets `g_nextGameStateIndex` and ORs `g_gameStateFlags`'s real 0x1000
@@ -1204,7 +1204,7 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
             break;
         case 0:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-            g_nextGameStateIndex = GAME_STATE_LOGO; /* real literal 1 */
+            g_nextGameStateIndex = GAME_STATE_NOW_LOADING; /* real literal 1 */
             break;
         case 1:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -1627,7 +1627,7 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     g_pendingStageIndex = g_activeCourse->holes[0].stage;
     SetupChampionCourseHole(g_activeCourse, 0, 0);
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-    g_nextGameStateIndex = GAME_STATE_LOGO;
+    g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
     return -1;
 }
 

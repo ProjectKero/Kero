@@ -8,6 +8,6 @@
  * function never reads, to match g_gameStates' own update slot's type
  * (game/GameState.h's GameStateUpdateFunc), so the table can store it
  * without a cast. */
-void UpdateLogoState(s32 elapsedFrames);
+void UpdateNowLoadingState(s32 elapsedFrames);
 
 #endif

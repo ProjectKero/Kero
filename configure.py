@@ -749,7 +749,7 @@ config.libs = [
             Object(NonMatching, "game/DrawShapePrimitiveIndexed.c"),  # DrawIndexedTriangles: register numbering
             Object(NonMatching, "game/SceneViewCameras.c"),
             Object(NonMatching, "game/SaveSlotSelect.c"),
-            Object(Matching, "game/LogoState.c"),
+            Object(Matching, "game/NowLoadingState.c"),
             Object(NonMatching, "game/FrontEnd.c"),  # one retail TU: the front-end menus and hub transition share one .sdata2 pool
             Object(Matching, "game/FrontEndPhases.c"),
             Object(Matching, "game/ActorEventHandlerCluster_8002AC68.c"),

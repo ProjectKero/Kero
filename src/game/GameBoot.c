@@ -89,7 +89,7 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
  * is the ONE-TIME, non-state-machine "language menu right after the boot
  * splash" the user remembers, confirmed by disasm; it is NOT anywhere in
  * the reusable g_gameStates machine, which is why earlier searches through
- * that table (see game/LogoState.c / game/FrontEndPhases.c's own comments)
+ * that table (see game/NowLoadingState.c / game/FrontEndPhases.c's own comments)
  * never found it). All 11 stages now have real names and confirmed
  * behavior - see include/game/GameBoot.h's own BootStage enum.
  *

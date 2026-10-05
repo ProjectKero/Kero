@@ -2556,7 +2556,7 @@ void ExitLevelStateStrokePlay(void) {
  *
  * This state is reached as a genuine, DELIBERATE alternative to Champion
  * mode - NOT an accident of course-index arithmetic the way Attract Mode is.
- * `game/LogoState.c`'s own real `UpdateLogoState` switches on
+ * `game/NowLoadingState.c`'s own real `UpdateNowLoadingState` switches on
  * `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke Play) to pick
  * `g_nextGameStateIndex`, and `game/ActorEventHandlerCluster_8002A358.c`'s
  * own `fn_8002A3EC` (a real, already-decompiled entry of the

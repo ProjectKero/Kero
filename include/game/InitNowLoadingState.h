@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void InitLogoState(void);
+void InitNowLoadingState(void);
 
 #endif

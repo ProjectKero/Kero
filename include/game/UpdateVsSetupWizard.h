@@ -132,15 +132,15 @@ struct VsSetupWizard;
  * and PlanetSelectConfirmPhase, 0x80084260). PlanetSelectConfirmPhase
  * IS the exact store an earlier exhaustive
  * `sth ...,g_nextGameStateIndex@sda21` scan of this whole auto-blob had
- * already found (nextState = 1 = GAME_STATE_LOGO, gated on the same shared
+ * already found (nextState = 1 = GAME_STATE_NOW_LOADING, gated on the same shared
  * `g_screenFadeOverlay` elapsed/duration completion check used project-wide,
  * e.g. game/GameBoot.c's own loading-bar fill) - confirmed via real disasm,
  * not just address-proximity. The remaining 14->19 (HOLE_PREVIEW) link is
  * STILL INFERRED, not directly observed: this project has already
  * independently established that starting a Champion/Stroke-Play/tutorial
- * run routes THROUGH GAME_STATE_LOGO's own central router first (see
+ * run routes THROUGH GAME_STATE_NOW_LOADING's own central router first (see
  * game/ActorEventHandlerCluster_8002A358.c's own
- * `OpStartChampionOrStrokePlayPreset` comment and game/LogoState.c) rather
+ * `OpStartChampionOrStrokePlayPreset` comment and game/NowLoadingState.c) rather
  * than jumping directly to gameplay - so PLANET_SELECT's own confirmed
  * "done picking, continue" edge into LOGO (1) most plausibly ALSO continues
  * on to HOLE_PREVIEW via LOGO's own already-documented

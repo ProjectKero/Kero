@@ -37,21 +37,21 @@
 #include "game/ExitEndingState.h"
 #include "game/ExitHolePreviewState.h"
 #include "game/ExitLevelStateAttractMode.h"
-#include "game/ExitLogoState.h"
+#include "game/ExitNowLoadingState.h"
 #include "game/ExitPicwickState.h"
 #include "game/ExitResultsState.h"
 #include "game/ExitScorecardState.h"
 #include "game/ExitShopState.h"
 #include "game/ExitSoundTestState.h"
 #include "game/InitLevelStateAttractMode.h"
-#include "game/InitLogoState.h"
+#include "game/InitNowLoadingState.h"
 #include "game/InitPicwickState.h"
 #include "game/InitResultsState.h"
 #include "game/InitScorecardState.h"
 #include "game/InitShopState.h"
 #include "game/InitVsArenaState.h"
 #include "game/InitVsSetupState.h"
-#include "game/UpdateLogoState.h"
+#include "game/UpdateNowLoadingState.h"
 #include "game/PlanetSelectState.h"
 #include "game/WorldHubState.h"
 #include "game/HolePreviewState.h"
@@ -130,7 +130,7 @@
  * function reads them. */
 GameStateEntry g_gameStates[23] = {
     {InitFrontEndState, UpdateFrontEndState, ExitFrontEndState}, /* 0 GAME_STATE_FRONT_END */
-    {InitLogoState, UpdateLogoState, ExitLogoState}, /* 1 GAME_STATE_LOGO */
+    {InitNowLoadingState, UpdateNowLoadingState, ExitNowLoadingState}, /* 1 GAME_STATE_NOW_LOADING */
     {InitLevelState, UpdateLevelState, ExitLevelState}, /* 2 GAME_STATE_CHAMPION */
     {InitWorldHubState, UpdateWorldHubState, ExitWorldHubState}, /* 3 GAME_STATE_WORLD_HUB */
     {InitPicwickState, UpdatePicwickState, ExitPicwickState}, /* 4 GAME_STATE_PICWICK */

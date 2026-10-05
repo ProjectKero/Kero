@@ -84,7 +84,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * decompiled this pass (m2c against the ground-truth disasm, then hand-
  * verified instruction-by-instruction): a "start a Champion/Stroke-Play
  * run via a special preset" initializer that routes THROUGH the
- * Logo-state router (see game/LogoState.c/FrontEndPhases.c): stores
+ * Logo-state router (see game/NowLoadingState.c/FrontEndPhases.c): stores
  *
  * CONFIRMED 2026-09-05 (session-crossed with game/LevelState.c's own
  * course-index special-case and game/ResultsStateExit.c's own
@@ -110,12 +110,12 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * whether/how it gates a later skip is unconfirmed). Tutorials are
  * therefore special-cased CONTENT within the normal Champion/Stroke-Play
  * pipeline, not a distinct `g_gameStates` entry - confirmed dead end:
- * `g_pendingStageIndex` values 1-6 (LogoState.c's own router) are unrelated,
+ * `g_pendingStageIndex` values 1-6 (NowLoadingState.c's own router) are unrelated,
  * this path only ever produces 29. Stores
  * `((s32 *) stack)[-1]` (byte) into `g_strokePlaySelected`, sets `g_levelTransitionParams`'s
  * own +0x96 flag bit / +0x2 ring-buffer cursor, zeroes its own +0x4..+0x93
  * block via `memset`, then sets `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 :
- * 0` (LogoState.c's own Attract-Mode/Stroke-Play/Champion selector - 2 =
+ * 0` (NowLoadingState.c's own Attract-Mode/Stroke-Play/Champion selector - 2 =
  * Stroke Play). If `g_strokePlaySelected <= 10`, switches (0..10) to
  * pick +0x94's value (0 or 1) and a local `flag` (1 for cases 0-7, 0
  * for cases 8-10) - +0x95 is always 2 regardless of case. `flag` is left
@@ -133,9 +133,9 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * check), copies `g_currentSaveSlot`'s own +0xC8 byte into 2 places
  * (+0x32/+0xE) and clears its own +0x41 byte, and finally requests the
  * same `g_nextGameStateIndex`/`g_gameStateFlags` transition idiom as
- * OpRequestEndingTransition.c - to `GAME_STATE_LOGO` (1), which reads
+ * OpRequestEndingTransition.c - to `GAME_STATE_NOW_LOADING` (1), which reads
  * `g_pendingStageIndex`/`g_pendingPlayMode` right back to pick the REAL destination
- * (Stroke Play or Champion, since 0x1D=29 falls in LogoState's
+ * (Stroke Play or Champion, since 0x1D=29 falls in NowLoadingState's
  * `g_pendingPlayMode`-switch range - see FrontEndPhases.c's own writeup of this
  * exact routing idiom).
  *
@@ -276,7 +276,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
         g_levelTransitionParams.players[0].fieldA = controllerType;
         g_currentSaveSlot->courseHole = 0;
 
-        g_nextGameStateIndex = GAME_STATE_LOGO;
+        g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     }
 }
