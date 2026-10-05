@@ -1403,7 +1403,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
             g_saveDataBuffer.saveId = MTRandom();
         }
         if (!(g_saveDataBuffer.usedSlotMask & (1 << cursor2))) {
-            memset(g_currentSaveSlot, 0, 0x100);
+            memset(g_currentSaveSlot, 0, sizeof(*g_currentSaveSlot));
             g_currentSaveSlot->leadFrog = 0;
             g_currentSaveSlot->partyFrogs[0] = 1;
             g_currentSaveSlot->kdMagic = 0x4B44;
@@ -2068,7 +2068,7 @@ void InitSaveSlotSelectState(void) {
     SaveSlotSelectState *ctx;
 
     g_currentSaveSlot = NULL;
-    ctx = g_saveSlotSelectState = (SaveSlotSelectState *) Z_Malloc(0x2E39E0);
+    ctx = g_saveSlotSelectState = (SaveSlotSelectState *) Z_Malloc(sizeof(*g_saveSlotSelectState));
 
     if (ctx != NULL) {
         memset(ctx, 0, 0x2DF9E0);

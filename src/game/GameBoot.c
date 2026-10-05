@@ -392,7 +392,7 @@ void MainLoop(void) {
     g_use60HzUpdate = 0;
     g_playTimeSaveSlot = NULL;
     g_currentSaveSlot = 0;
-    memset(&g_levelTransitionParams, 0, 0xAC);
+    memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
     SeedRandomState(0x12B9B0A1);
     InitTextStringData();
     StartDvdDriveStatusThread();

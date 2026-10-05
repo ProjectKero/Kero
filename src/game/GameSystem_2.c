@@ -14,7 +14,7 @@ typedef struct { u32 a, b; } RawButtonPair;
  */
 void InitPadSystem(int unused) {
     PADInit();
-    memset(&PadSlotTable, 0, 0xD0);
+    memset(&PadSlotTable, 0, sizeof(PadSlotTable));
 }
 
 /* PAD_CHAN0_BIT..PAD_CHAN3_BIT, real constant table (byte-verified: raw

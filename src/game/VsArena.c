@@ -2276,9 +2276,9 @@ void InitVsArenaState(void) {
     s32 item;
     s32 i;
 
-    state = Z_Malloc(0xD6C);
+    state = Z_Malloc(sizeof(*state));
     g_vsArenaSetupState = state;
-    memset(state, 0, 0xD6C);
+    memset(state, 0, sizeof(*state));
 
     state->unk98 = 20.0f * MTRandomFloat() + 15.0f;
     state->unk9C = 20.0f * MTRandomFloat() + 15.0f;

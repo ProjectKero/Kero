@@ -1609,7 +1609,7 @@ void InitSaveScreenState(void) {
     s32 sizeOut;
 
     g_resetHandled = FALSE;
-    state = Z_Malloc(0x2E39E0);
+    state = Z_Malloc(sizeof(*state));
     g_saveSlotSelectState = state;
     if (state != NULL) {
         void *actor;

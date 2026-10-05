@@ -2552,9 +2552,9 @@ void InitPicwickState(void) {
     scene = g_scene;
     saveSlot = g_currentSaveSlot;
 
-    state = Z_Malloc(0x7F4);
+    state = Z_Malloc(sizeof(*state));
     g_picwickState = state;
-    memset(state, 0, 0x7F4);
+    memset(state, 0, sizeof(*state));
 
     state->tab = 1;
     state->tabCursor = 1;

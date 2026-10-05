@@ -308,12 +308,12 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
 
             if (state->pendingAction == 1) {
                 s32 argList[2];
-                memset(&g_levelTransitionParams, 0, 0xAC);
+                memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
                 argList[1] = 1;
                 argList[0] = 1;
                 OpStartChampionOrStrokePlayPreset(NULL, &argList[1]);
             } else {
-                memset(&g_levelTransitionParams, 0, 0xAC);
+                memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
                 g_currentSaveSlot->championFlags |= 0x40;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;

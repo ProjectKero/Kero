@@ -896,9 +896,9 @@ void InitGashaponState(void) {
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    state = Z_Malloc(0x788C);
+    state = Z_Malloc(sizeof(*state));
     g_gashaponState = state;
-    memset(state, 0, 0x788C);
+    memset(state, 0, sizeof(*state));
 
     ResetScene(scene);
     ResetFontAtlases();

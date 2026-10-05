@@ -2700,7 +2700,7 @@ void InitLevelStateStrokePlay(void) {
     g_strokePlayThrowKind = 0;
     scene = g_scene;
 
-    level = Z_Malloc(0x86B0);
+    level = Z_Malloc(sizeof(*level));
     ctx = (u8 *) level;
     g_levelData = level;
     memset(ctx, 0, 0x86B0);

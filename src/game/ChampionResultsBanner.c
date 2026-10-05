@@ -484,7 +484,7 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
         level->activePlayer = 0;
         GetCoursePlanetIndex();
 
-        level->bannerTexCache = Z_Malloc(0x68);
+        level->bannerTexCache = Z_Malloc(sizeof(*level->bannerTexCache));
         created = level->bannerTexCache;
         if (created == NULL) {
             Z_Free(level->bannerTexData);
@@ -492,7 +492,7 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
             return 0xA;
         }
 
-        memset(created, 0, 0x68);
+        memset(created, 0, sizeof(*created));
         FlushTextureCacheEntry(&created->textures[0], rec + *(s32 *) (rec + 4), *(s32 *) (rec + 8) - *(s32 *) (rec + 4), 0);
         FlushTextureCacheEntry(&created->textures[2], rec + *(s32 *) (rec + 8), *(s32 *) (rec + 0xC) - *(s32 *) (rec + 8), 0x430);
         FlushTextureCacheEntry(&created->textures[1], rec + *(s32 *) (rec + 0xC), *(s32 *) (rec + 0x10) - *(s32 *) (rec + 0xC), 0x430);

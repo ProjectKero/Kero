@@ -2097,10 +2097,10 @@ void InitVsSetupState(void) {
     s32 saveFlags32;
     u8 saveFlags33;
 
-    w = Z_Malloc(0x9170);
+    w = Z_Malloc(sizeof(*w));
     g_vsSetupState = w;
-    memset(w, 0, 0x9170);
-    memset(&g_levelTransitionParams, 0, 0xAC);
+    memset(w, 0, sizeof(*w));
+    memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
 
     ResetScene(scene);
     ResetFontAtlases();

@@ -1718,9 +1718,9 @@ void InitShopState(void) {
     s32 i;
     u8 unlockStreak;
 
-    ctx = Z_Malloc(0x77C0);
+    ctx = Z_Malloc(sizeof(*ctx));
     g_shopState = ctx;
-    memset(ctx, 0, 0x77C0);
+    memset(ctx, 0, sizeof(*ctx));
 
     ResetScene(scene);
     ResetFontAtlases();

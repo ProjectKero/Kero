@@ -42,7 +42,7 @@ Actor *AllocActorSlot(ActorPool *pool) {
     }
 
     if (slot != NULL) {
-        memset(slot, 0, 0x80);
+        memset(slot, 0, sizeof(*slot));
         slot->subtype = 0xFF;
         slot->scale.x = 1.0f;
         slot->scale.y = 1.0f;

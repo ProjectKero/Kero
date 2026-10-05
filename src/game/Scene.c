@@ -789,7 +789,7 @@ static inline void InitSceneView(SceneView *view) {
     Vec target = g_sceneViewTarget;
     ViewportRect rect;
 
-    memset(view, 0, 0x3A0);
+    memset(view, 0, sizeof(*view));
 
     GetViewportRect(&rect);
     SetSceneViewViewport(view, (s32) rect.width, (s32) rect.height,
@@ -954,10 +954,10 @@ void ResetScene(void *scene) {
  * the default camera (InitSceneView) before copying it to views 1-3.
  */
 Scene *InitScene(void) {
-    Scene *am = (Scene *) Z_Malloc(0xEF0);
+    Scene *am = (Scene *) Z_Malloc(sizeof(*am));
 
     if (am != NULL) {
-        memset(am, 0, 0xEF0);
+        memset(am, 0, sizeof(*am));
 
         am->actorPool = AllocCounted128ByteArray(0x400);
         am->shapeTable = (void *) AllocCountedWordArray(0x200);
@@ -979,13 +979,13 @@ Scene *InitScene(void) {
         SetTexBindingCacheBase(am->texBindingCache);
         SetTexObjCache(am->texObjCache);
 
-        memset(&am->views[0], 0, 0x3A0);
+        memset(&am->views[0], 0, sizeof(am->views[0]));
         am->activeView = &am->views[0];
         InitSceneView(am->activeView);
 
-        memcpy(&am->views[1], &am->views[0], 0x3A0);
-        memcpy(&am->views[2], &am->views[0], 0x3A0);
-        memcpy(&am->views[3], &am->views[0], 0x3A0);
+        memcpy(&am->views[1], &am->views[0], sizeof(am->views[1]));
+        memcpy(&am->views[2], &am->views[0], sizeof(am->views[2]));
+        memcpy(&am->views[3], &am->views[0], sizeof(am->views[3]));
     }
 
     return am;

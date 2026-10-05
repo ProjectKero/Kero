@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/TextureCatalog.h"
 #include "game/AlignedMtx44.h"
 #include <dolphin/gx.h>
 #include "game/DrawEngineFlush.h"
@@ -2091,7 +2092,7 @@ void InitResultsState(void) {
     SceneView *view;
     s32 i;
 
-    g_resultsScreenContext = Z_Malloc(0x14D8);
+    g_resultsScreenContext = Z_Malloc(sizeof(*g_resultsScreenContext));
     memset(g_resultsScreenContext, 0, sizeof(ResultsScreenContext));
     g_resultsScreenContext->phase = 0;
     g_resultsScreenContext->flags = 0x10;
@@ -2167,14 +2168,14 @@ void InitResultsState(void) {
 
     {
         s32 entrySize;
-        s32 *entry = (s32 *) LoadDvdAssetEntry(&g_awardTexCatPath, &entrySize);
+        TextureCatalog *entry = LoadDvdAssetEntry(&g_awardTexCatPath, &entrySize);
 
         if (entry != NULL) {
-            s32 off0 = entry[1];
-            s32 off1 = entry[2];
+            s32 off0 = entry->offsets[0];
+            s32 off1 = entry->offsets[1];
 
-            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[0], (u8 *) entry + off0, entry[2] - off0, 0x530);
-            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[1], (u8 *) entry + off1, entry[3] - off1, 0x530);
+            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[0], (u8 *) entry + off0, entry->offsets[1] - off0, 0x530);
+            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[1], (u8 *) entry + off1, entry->offsets[2] - off1, 0x530);
         }
         g_resultsScreenContext->awardTexBuffer = entry;
     }

@@ -2021,7 +2021,7 @@ void InitFrontEndState(void) {
     Color4f colorEnd;
     Color4f colorStart;
 
-    memset(&g_levelTransitionParams, 0, 0xAC);
+    memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
     ResetScene(g_scene);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
