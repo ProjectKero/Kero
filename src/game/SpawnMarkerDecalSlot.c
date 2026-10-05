@@ -26,7 +26,7 @@ f32 g_markerDecalCorners[20] = {
 /**
  * @note Address: 0x800C6F68
  * @note Size: 0x1B4
- * @note Match: 81.59% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Appends a new decal to the octree root `arg0`'s fixed-capacity (64)
  * `decals` array - a NO-OP if already full. Looks up the actor `arg1`'s
@@ -49,7 +49,7 @@ f32 g_markerDecalCorners[20] = {
  * playbook warns about) along with the slot's own vertex-record list
  * (`vertices`, freshly allocated above).
  *
- * If that produced any vertex-record words (`list->count > 0`), commits
+ * If that produced any vertex-record words (`vertices->count > 0`), commits
  * the new decal: caches the actor's position, a back-pointer to it and
  * `farg0` (as `radius`), marks the actor's flags bit 0x40 (a "marker already spawned" latch,
  * plausibly), increments the slot count, and returns 1. Otherwise frees
@@ -72,8 +72,9 @@ f32 g_markerDecalCorners[20] = {
  * island instead (matching this project's established ps_math_asm_blocks
  * convention), rather than hand-derived as scalar C, since a wrong
  * transcription there is far more likely to silently miscompute than a
- * literal copy of the real instructions. NonMatching - control
- * flow/fields/callees confirmed correct via disasm.
+ * literal copy of the real instructions. Matches once the vertex list is
+ * re-read through `ctx->vertices` and the count bumped in place, as
+ * retail does.
  */
 s32 SpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
     OctreeRoot *a0 = (OctreeRoot *) arg0;
@@ -85,13 +86,11 @@ s32 SpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
         u16 idx = a1->shapeIndex;
         ShapeRecord *entry = table->entries[idx].shape;
         OctreeDecal *ctx = &a0->decals[count];
-        IndexedElementArray *list;
 
         ctx->textureId = entry->firstPrimitive.textureId;
         ctx->vertices = CreateIndexedElementArray(4, 0x200, 0x100);
-        list = ctx->vertices;
 
-        if (list != NULL) {
+        if (ctx->vertices != NULL) {
             f32 dot0, dot1, dot2, dot3, dot4;
 
             {
@@ -142,21 +141,21 @@ s32 SpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
             g_markerDecalCorners[15] = farg0 - dot3;
             g_markerDecalCorners[19] = farg0 - dot4;
 
-            SetGqr6AndCullOctree(arg0, 5, (Plane *) g_markerDecalCorners, list);
+            SetGqr6AndCullOctree(arg0, 5, (Plane *) g_markerDecalCorners, ctx->vertices);
 
-            if ((s32) list->count > 0) {
-                SealIndexedElementArray(list, TRUE);
+            if ((s32) ctx->vertices->count > 0) {
+                SealIndexedElementArray(ctx->vertices, TRUE);
                 ctx->pos.x = a1->pos.x;
                 ctx->pos.y = a1->pos.y;
                 ctx->pos.z = a1->pos.z;
                 ctx->node = arg1;
                 ctx->radius = farg0;
                 a1->flags |= 0x40;
-                a0->decalCount = count + 1;
+                a0->decalCount++;
                 return 1;
             }
 
-            FreeIndexedElementArray(list);
+            FreeIndexedElementArray(ctx->vertices);
             ctx->vertices = NULL;
         }
     }

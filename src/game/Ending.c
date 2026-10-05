@@ -140,7 +140,7 @@ u16 g_endingSizes1[18][2] = {
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 86.38% (fuzzy)
+ * @note Match: 86.61% (fuzzy)
  *
  * Update handler for game state 18 (ending). Forwards the elapsed frames to
  * AdvanceEnding, then, unless frame updates are suspended, resets the render
@@ -177,18 +177,18 @@ void UpdateEndingState(s32 elapsedFrames) {
             count = (blob->variant != 0) ? 0x11 : 0xe;
 
             for (i = 0; i < count; i++) {
-                f32 y = blob->itemY[i];
                 s32 half = size[i][0] >> 1;
+                f32 y = blob->itemY[i];
 
                 DrawQuadAtCorners(&rect[i], 1, 0x140 - half, (s32) y, half + 0x140, (s32) (y + (f32) size[i][1]));
             }
         }
 
         if (!(blob->bannerAlpha < 0.003921569f)) {
-            Actor *entry = g_actorTable[4];
-            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
             u16 *size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
+            Actor *entry = g_actorTable[4];
             s32 half = size[1] >> 1;
+            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
 
             EnableBlendingB();
             BindTextTexture(shape->firstPrimitive.textureId);

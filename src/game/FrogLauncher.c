@@ -410,7 +410,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
 /**
  * @note Address: 0x8004CC7C
  * @note Size: 0x2DC
- * @note Match: 74.33% (fuzzy)
+ * @note Match: 87.02% (fuzzy)
  *
  * A pre-draw hook of a trail decal node's primitives. The decal's fade state
  * is reached through three links of extra data. For the primitive whose
@@ -439,14 +439,15 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
 
         memcpy(&list, slot, DRAW_ITEM_LIST_HEADER_SIZE);
         list.items = slot->items;
-        from = fade->keys[fade->keyIndex];
-        to = fade->keys[fade->keyIndex + 1];
+        i = fade->keyIndex;
+        from = fade->keys[i];
+        to = fade->keys[i + 1];
         mixed.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
         mixed.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
         mixed.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (to.g - from.g));
         mixed.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
-        list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
         list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
+        list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
         list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (to.g - from.g));
         list.defaultChanColor.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
         GXSetChanMatColor(GX_COLOR0, mixed.rgba);

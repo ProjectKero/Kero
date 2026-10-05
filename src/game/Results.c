@@ -264,7 +264,7 @@ FloatUvUvCorners g_resultsAwardUvs[6] = {
 /**
  * @note Address: 0x8006EF64
  * @note Size: 0x170
- * @note Match: 89.18% (fuzzy)
+ * @note Match: 89.29% (fuzzy)
  *
  * The owner hook of the results screen's prompt popup (see
  * UpdateResultsPopupPhase), which takes over the popup's drawing (op 3): one
@@ -276,8 +276,8 @@ FloatUvUvCorners g_resultsAwardUvs[6] = {
 s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     switch (op) {
     case 3: {
-        s32 i;
         s32 y;
+        s32 i;
         PadTriggerPopupItem *item;
 
         BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
@@ -627,7 +627,7 @@ s32 IsResultsMessageFinished(void) {
 /**
  * @note Address: 0x8006F794
  * @note Size: 0x26C
- * @note Match: 89.47% (fuzzy)
+ * @note Match: 90.08% (fuzzy)
  *
  * Awards a random bonus. Finds the player leading each of the five
  * per-player stats (two floats and three shorts, strictly greater than the
@@ -643,12 +643,12 @@ s32 IsResultsMessageFinished(void) {
 s32 AwardRandomBonus(void) {
     s32 leader[5];
     f32 bestB = 0.0f;
-    s32 bestD = 0;
-    s32 found = 0;
-    u32 i = 0;
+    s32 bestD;
     f32 bestA = bestB;
     s32 bestC = bestD;
     s32 bestE = 0;
+    u32 i = 0;
+    s32 found = 0;
     s32 j;
     s32 category;
     s32 winner;
@@ -656,6 +656,7 @@ s32 AwardRandomBonus(void) {
     u8 *digit;
     s32 value;
 
+    bestD = 0;
     leader[4] = -1;
     leader[3] = -1;
     leader[2] = -1;
@@ -841,7 +842,7 @@ s32 GetResultsValue(s32 arg) {
 /**
  * @note Address: 0x8006FC38
  * @note Size: 0x2AC
- * @note Match: 84.60% (fuzzy)
+ * @note Match: 84.68% (fuzzy)
  *
  * Sets the four per-player banner records for the results screen. With `show`
  * clear every record goes back to type 0. Otherwise the players are ranked by
@@ -868,8 +869,8 @@ void AssignResultsPlaceScaleRecords(s32 show) {
         order[3] = 3;
         for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
             for (j = i + 1; j < g_levelTransitionParams.playerCount; j++) {
-                u8 a = order[i];
                 u8 b = order[j];
+                u8 a = order[i];
 
                 if ((u32) g_levelTransitionParams.time[a] < (u32) g_levelTransitionParams.time[b]) {
                     order[i] = b;

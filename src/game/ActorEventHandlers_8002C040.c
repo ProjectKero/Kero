@@ -3073,7 +3073,7 @@ void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E708
  * @note Size: 0x1A8
- * @note Match: 82.12% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Initializes the task OpSpawnTaskWithResolvedOffset just allocated from
  * the resolved spawn template `offset`: copies the template's parameters
@@ -3132,8 +3132,10 @@ void InitTaskFromSpawnTemplate(void *task, void *tmpl) {
     t->colorBEnd[2] = s->colorBEnd[2];
     t->colorBEnd[3] = s->colorBEnd[3];
 
+    /* through `task`, not `t`: retail keeps a second copy of the pointer
+     * for this loop */
     for (i = 0; i < t->count; i++) {
-        t->particles[i].age = -1.0f;
+        ((ParticleEmitter *) task)->particles[i].age = -1.0f;
     }
 }
 
@@ -3530,7 +3532,7 @@ void OpInitDinoBird(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EDF4
  * @note Size: 0x130
- * @note Match: 84.84% (fuzzy)
+ * @note Match: 93.42% (fuzzy)
  *
  * Two independent, separately-gated blocks writing into
  * g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):
@@ -3561,14 +3563,12 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
 
     if (argStack[-3] >= 0) {
         u16 counter = g_motionTrailBuffer.ringCounter;
-        u16 prevIdx = (counter > 0) ? counter - 1 : 0;
-        MotionTrailBufferEntry *cur = &g_motionTrailBuffer.ring[counter];
-        MotionTrailBufferEntry *prev = &g_motionTrailBuffer.ring[prevIdx];
         u32 color = ((argStack[-6] & 0xFF) << 24) | ((argStack[-5] & 0xFF) << 16) | ((argStack[-4] & 0xFF) << 8) | 0xFF;
+        s32 prevIdx = (counter > 0) ? counter - 1 : 0;
 
-        cur->color = color;
-        cur->time = (1.0f / 30.0f) * (f32) argStack[-3];
-        prev->prevCounter = counter;
+        g_motionTrailBuffer.ring[counter].color = color;
+        g_motionTrailBuffer.ring[counter].time = (1.0f / 30.0f) * (f32) argStack[-3];
+        g_motionTrailBuffer.ring[prevIdx].prevCounter = counter;
         g_motionTrailBuffer.ringCounter++;
     }
 

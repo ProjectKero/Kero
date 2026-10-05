@@ -1646,7 +1646,7 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
 /**
  * @note Address: 0x80036DFC
  * @note Size: 0x54
- * @note Match: 87.52% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * NonMatching: register-allocation tiebreak plus a rlwimi-vs-2-
  * instruction bit-merge codegen choice for the +0x1b field (tried an
@@ -1664,12 +1664,13 @@ void OnSlimyFirstPoseReached(MotionFrames *seq, void *a) {
     Actor *actor = (Actor *) a;
     SlimyBody *body = &((SlimyExtraData *) actor->extraData)->body;
     ActorType8Kind12Data *childExtra = (ActorType8Kind12Data *) body->child->extraData;
+    Actor *copy = body->copy;
 
     childExtra->callback = NULL;
     childExtra->callbackArg = NULL;
 
     actor->flags &= ~0x40;
-    body->copy->flags |= 0x40;
+    copy->flags |= 0x40;
 
     body->state = 0;
     actor->unk1B_lo = 2;

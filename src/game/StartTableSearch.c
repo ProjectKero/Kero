@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x800988F8
  * @note Size: 0x164
- * @note Match: 89.58% (fuzzy)
+ * @note Match: 90.20% (fuzzy)
  *
  * Starts a search of a table of `stride`-word records (the first word of the
  * table is its size in words; each record has a position at +4, +8, +0xC)
@@ -26,9 +26,9 @@
  */
 s32 StartTableSearch(LevelData *level, u32 *table, s32 stride, f32 angle, f32 range) {
     f32 cosine = CosPoly(angle);
-    f32 *entry;
     s32 i;
     s32 found = 0;
+    f32 *entry;
     Vec facing;
     Vec offset;
     u16 cursor;

@@ -24,7 +24,12 @@
 #include "game/ForwardToGetMarkerStateBit.h"
 #include <dolphin/types.h>
 #include "game/ForwardToSndRemoveEmitter.h"
-#include "game/SoundGroupStack.h"
+/* game/SoundGroupStack.h is not included: its callers see PushSoundGroup
+ * with an s32 id (they pass the full word unmasked), but the definition
+ * takes a u16 (retail masks it with clrlwi on entry). */
+s32 GetTopSoundGroup(void);
+void PopSoundGroup(s32 groupId);
+s32 PushSoundGroup(u16 trackId, void *data);
 #include "doom/z_zone.h"
 #include "game/AcquireSoundChannel.h"
 #include "game/ReleaseSoundChannel.h"
@@ -401,7 +406,7 @@ void PopSoundGroup(s32 groupId) {
  * register saves and moves it into r4 afterwards; ours computes it
  * straight into r4.
  */
-s32 PushSoundGroup(s32 trackId, void *data) {
+s32 PushSoundGroup(u16 trackId, void *data) {
     SoundGroupData *header = data;
     SoundGroupRecord *record;
     u8 index = g_songBankState.groupStackDepth;

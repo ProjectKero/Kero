@@ -26,7 +26,7 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 86.98% (fuzzy)
+ * @note Match: 88.16% (fuzzy)
  *
  * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs
@@ -101,13 +101,12 @@ void TickFrozo(void *a, Actor *self) {
 
     switch (state) {
     case 0: {
-        Actor *owner = extra->model;
         Actor *target;
         RenderSlotExtraData *targetExtra;
 
         extra->timer += ((Scene *) a)->frameDt;
         if (extra->timer > 1.0f) {
-            owner->flags |= ACTOR_FLAG_SOLID;
+            extra->model->flags |= ACTOR_FLAG_SOLID;
         }
 
         target = g_levelData->player;
@@ -123,7 +122,7 @@ void TickFrozo(void *a, Actor *self) {
 
                 if (dx * dx + dz * dz <= 56.25f) {
                     PlayUISound(0xea);
-                    SwitchAnimChannel(owner, 4);
+                    SwitchAnimChannel(extra->model, 4);
                     extra->target = target;
                     extra->state = 2;
                     result = 1;
@@ -131,14 +130,14 @@ void TickFrozo(void *a, Actor *self) {
             }
 
             if (result != 0) {
-                if ((extra->model)->flags & 0x800000) {
-                    StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 1);
+                if (extra->model->flags & 0x800000) {
+                    StartActorEvent(g_scene->eventRecords, extra->model->unk18, extra->model, 1);
                 }
                 GrabFrog(target, -1, 1);
                 extra->timer = 0.0f;
             }
         } else if (extra->timer > 8.0f) {
-            RenderSlotExtraData *ownerExtra = owner->extraData;
+            RenderSlotExtraData *ownerExtra = extra->model->extraData;
 
             /* Retail stores the masked flags back, clearing every bit but
              * 0x80000000. */
@@ -154,26 +153,24 @@ void TickFrozo(void *a, Actor *self) {
         break;
     }
     case 1: {
-        Actor *owner = extra->model;
-        RenderSlotExtraData *ownerExtra = owner->extraData;
+        RenderSlotExtraData *ownerExtra = extra->model->extraData;
 
         ownerExtra->pendingAnim = 0;
         ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
-        owner->flags |= ACTOR_FLAG_SOLID;
+        extra->model->flags |= ACTOR_FLAG_SOLID;
         extra->swingEvents = 0;
         extra->timer = 0.0f;
         extra->state = 0;
         break;
     }
     case 2: {
-        Actor *owner = extra->model;
-        RenderSlotExtraData *ownerExtra = owner->extraData;
+        RenderSlotExtraData *ownerExtra = extra->model->extraData;
 
         if (ownerExtra->animIndex == 4) {
             ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
-                if ((extra->model)->flags & 0x800000) {
-                    StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 2);
+                if (extra->model->flags & 0x800000) {
+                    StartActorEvent(g_scene->eventRecords, extra->model->unk18, extra->model, 2);
                 }
                 ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 ownerExtra->pendingAnim = 5;
@@ -230,7 +227,7 @@ void TickFrozo(void *a, Actor *self) {
 /**
  * @note Address: 0x800672D8
  * @note Size: 0x23C
- * @note Match: 82.19% (fuzzy)
+ * @note Match: 95.90% (fuzzy)
  *
  * Only caller is this file's own `TickFrozo`'s state-3 case (tail
  * call, `TickFrozoSwing(a, self, extra)`); `a`/`self` (the first 2 params)
@@ -269,8 +266,7 @@ void TickFrozo(void *a, Actor *self) {
 s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
     FrozoExtraData *rec = extra;
     Actor *target = rec->target;
-    Actor *owner = rec->model;
-    RenderSlotExtraData *ownerExtra = owner->extraData;
+    RenderSlotExtraData *ownerExtra = rec->model->extraData;
 
     ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
 
@@ -278,16 +274,16 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
         MotionSweep *sweep = ownerExtra->sweep;
         f32 speed;
 
-        SubVecXZ(&sweep->anchor, &target->pos, &owner->pos);
+        SubVecXZ(&sweep->anchor, &target->pos, &rec->model->pos);
         NormalizeVec3(&sweep->anchor);
         speed = CalcProjectileSpeed(15.0f, -DEG_TO_RAD(55.0f), sweep->gravityScale);
         ResetWalkerForLaunch(target, 0, speed, -DEG_TO_RAD(55.0f));
 
         rec->target = NULL;
-        if ((rec->model)->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 7);
+        if (rec->model->flags & 0x800000) {
+            StartActorEvent(g_scene->eventRecords, rec->model->unk18, rec->model, 7);
         }
-        owner->flags &= ~ACTOR_FLAG_SOLID;
+        rec->model->flags &= ~ACTOR_FLAG_SOLID;
         rec->state = 4;
         g_levelData->flags &= ~0xCU;
         return 1;
@@ -305,8 +301,8 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
             }
         }
 
-        if ((rec->model)->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 5);
+        if (rec->model->flags & 0x800000) {
+            StartActorEvent(g_scene->eventRecords, rec->model->unk18, rec->model, 5);
         }
         PlayUISound(0x160);
         rec->swingEvents |= 0x4;
@@ -314,15 +310,15 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
     }
 
     if (ownerExtra->animTime >= 1000 && !(rec->swingEvents & 0x1)) {
-        if ((rec->model)->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 3);
+        if (rec->model->flags & 0x800000) {
+            StartActorEvent(g_scene->eventRecords, rec->model->unk18, rec->model, 3);
         }
         rec->swingEvents |= 0x1;
     }
 
     if (ownerExtra->animTime >= 2000 && !(rec->swingEvents & 0x2)) {
-        if ((rec->model)->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 4);
+        if (rec->model->flags & 0x800000) {
+            StartActorEvent(g_scene->eventRecords, rec->model->unk18, rec->model, 4);
         }
         rec->swingEvents |= 0x2;
     }

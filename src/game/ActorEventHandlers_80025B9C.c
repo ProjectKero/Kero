@@ -1042,7 +1042,7 @@ void OpOrChainElementFieldAlt(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026864
  * @note Size: 0x1A8
- * @note Match: 80.51% (fuzzy)
+ * @note Match: 82.34% (fuzzy)
  *
  * Entry 482 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -1078,8 +1078,8 @@ void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack) {
     s32 i;
     u8 order[4];
     u8 *readPtr;
-    s8 *dstA;
     s32 *dstB;
+    s8 *dstA;
 
     base->exitReason = src->exitReason;
     base->courseIndex = src->courseIndex;
@@ -1125,9 +1125,9 @@ void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack) {
         }
     }
 
-    readPtr = order;
     dstA = base->rank;
     dstB = base->time;
+    readPtr = order;
 
     for (i = 0; i < base->playerCount; i++) {
         LevelTransitionPlayerRecord *entryK = (LevelTransitionPlayerRecord *) ((u8 *) base->players + *readPtr * 0x24);
@@ -1314,7 +1314,7 @@ void OpSetGimmickSeenBits(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026C40
  * @note Size: 0x4C
- * @note Match: 86.32% (fuzzy)
+ * @note Match: 95.79% (fuzzy)
  *
  * Entry 429 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h).
@@ -1370,13 +1370,7 @@ void OpTestBottleCapUnlocked(ActorEventRecord *record, void *stack) {
     u8 *snd = (u8 *) g_currentSaveSlot;
 
     if (snd != NULL) {
-        s32 result = 1;
-        s32 idx = -1;
-
-        if (!(snd[(listI[-1] >> 3) + 0x32] & (1 << (listI[idx] & 7)))) {
-            result = 0;
-        }
-        record->result = result;
+        record->result = (snd[(listI[-1] >> 3) + 0x32] & (1 << (listI[-1] & 7))) ? 1 : 0;
     } else {
         record->result = 0;
     }
@@ -2851,7 +2845,7 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80028290
  * @note Size: 0x64
- * @note Match: 83.76% (fuzzy)
+ * @note Match: 91.52% (fuzzy)
  *
  * Entry 379 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Script arguments
@@ -2865,13 +2859,14 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
 void OpStartCameraTransition(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
     Vec points[2];
-    f32 time = listF[-7];
+    f32 time;
 
     points[0].x = listF[-6];
     points[0].y = listF[-5];
     points[0].z = listF[-4];
     points[1].x = listF[-3];
     points[1].y = listF[-2];
+    time = listF[-7];
     points[1].z = listF[-1];
     StartSceneViewTransition(g_scene->activeView, &points[0], time, &points[1]);
 }

@@ -1509,7 +1509,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
 /**
  * @note Address: 0x8006631C
  * @note Size: 0x1CC
- * @note Match: 86.92% (fuzzy)
+ * @note Match: 99.91% (fuzzy)
  *
  * The Shop screen's (game state 5) third per-frame draw helper - called
  * from UpdateShopState (game/ShopStateUpdate.c) as
@@ -1555,14 +1555,14 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
 void DrawShopGridBadges(ShopState *ctx) {
     extern TexturedRect g_shopRects[0x35];
 
+    SaveSlotData *save = g_currentSaveSlot;
     u8 tab;
     s32 i;
 
     {
         Actor *countHolder = g_actorTable[4];
         u16 count = countHolder->param2;
-        ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
-        ShapeRecord *shape = entry->shape;
+        ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
     }
@@ -1574,7 +1574,7 @@ void DrawShopGridBadges(ShopState *ctx) {
                       (s32) ctx->cursorY);
 
     for (i = 0; i < 3; i++) {
-        if (g_currentSaveSlot->itemCounts[i] != 0) {
+        if (save->itemCounts[i] != 0) {
             f32 yBaseline = (f32) (0x4C + i * 0x61);
             f32 itemX = ctx->counterOffsetX[i];
             f32 itemY = ctx->counterOffsetY[i];
@@ -1585,7 +1585,7 @@ void DrawShopGridBadges(ShopState *ctx) {
     }
 
     for (i = 0; i < 5; i++) {
-        u8 badge = g_currentSaveSlot->stockedItems[i];
+        u8 badge = save->stockedItems[i];
         if (badge != 0) {
             f32 yBaseline = (f32) (0x42 + i * 0x3D);
             f32 itemX = ctx->stockOffsetX[i];

@@ -238,7 +238,7 @@ void TickActorCode37(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80087FC0
  * @note Size: 0xD8
- * @note Match: 87.07% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Links `partner` (which gets extraData subtype 0x37) to `owner`: the
  * partner's extra data keeps a float, `owner`'s height (+0x24), the value 4
@@ -268,6 +268,6 @@ Actor *InitActorCode37Link(Actor *owner, Actor *partner) {
     owner->flags |= 0x20;
     partner->flags |= 0x20;
     list->actors[list->count] = partner;
-    list->count = list->count + 1;
+    list->count += 1;
     return owner;
 }

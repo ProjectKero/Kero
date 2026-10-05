@@ -1690,9 +1690,9 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
             if (distSq < radiusSq) {
                 f32 invLen = FastInvSqrt(edgeLenSq);
                 f32 invDist = FastInvSqrt(distSq);
+                f32 pushScale = radius * invDist - kSegmentIntersectOne;
                 f32 nX = -edgeZ * invLen;
                 f32 nZ = edgeX * invLen;
-                f32 pushScale = radius * invDist - kSegmentIntersectOne;
                 f32 projRef = nX * refOffX + nZ * refOffZ;
                 f32 dist = nX * dX + nZ * dZ;
 
@@ -3429,7 +3429,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B76C8
  * @note Size: 0x148
- * @note Match: 83.63% (fuzzy)
+ * @note Match: 92.94% (fuzzy)
  *
  * `b`'s own `+0x3c` field (Y) must lie within `a`'s Y band,
  * `[a->0x24 + a->0x3c, a->0x30 + a->0x3c]` (returns 0 immediately if it is
@@ -3461,7 +3461,6 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     Vec pt;
     AlignedMtx44 mtx;
     s32 i;
-    s32 count;
 
     if (val > hiThresh + base) {
         return 0;
@@ -3477,8 +3476,7 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     faceNormal = vertices + shape->faceMesh.vertexCount;
     face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
 
-    count = shape->faceMesh.faceCount;
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < shape->faceMesh.faceCount; i++) {
         Vec delta;
 
         SubVec(&delta, &pt, &vertices[face[1]]);
