@@ -115,7 +115,7 @@ void InitResourceSlotTable(void) {
     g_resourceSlotTable = slot;
 
     for (i = 0; i < g_resourceSlotCount; i++) {
-        slot->image = (TexImageDesc *) ((u8 *) blob + ((s32 *) blob)[i + 1]);
+        slot->image = (TexImageDesc *) ((u8 *) blob + ((s32 *) blob)[i + 1]); // FIXME: make idiomatic
         slot->handle = -1;
         slot->boundIndex = -1;
         slot++;
