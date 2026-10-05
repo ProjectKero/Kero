@@ -194,7 +194,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *b
 /**
  * @note Address: 0x80037240
  * @note Size: 0x4D0
- * @note Match: 97.33% (fuzzy)
+ * @note Match: 97.35% (fuzzy)
  *
  * Per-frame update of a Tiny Tee (actor code 7, Bottle Cap #26), one of a list of them that hand the
  * player on. `state` runs 0 waiting (the actor swells while the player is
@@ -207,11 +207,9 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *b
 s32 TickTinyTee(Scene *scene, Actor *actor) {
     f32 sinV;
     f32 cosV;
-    u8 *extra;
-    ActorCode7Body *body = (ActorCode7Body *) (extra + 0x1C);
+    ActorCode7Body *body = (ActorCode7Body *) ((u8 *) actor->extraData + 0x1C);
 
-    extra = (u8 *) actor->extraData;
-    if (extra[0x32] == 0) {
+    if (body->paused == 0) {
         switch (body->state) {
         case 0: {
             Actor *player = g_levelData->player;

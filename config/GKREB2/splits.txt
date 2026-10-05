@@ -28,7 +28,7 @@ game/UpdateCardBootLoad.c:
 
 game/GameBoot.c:
 	.text       start:0x800059C0 end:0x80006238
-	.data       start:0x8016472C end:0x80164758
+	.data       start:0x8016472C end:0x80164758 align:4
 	.sbss       start:0x8029C038 end:0x8029C088
 	.sdata2     start:0x8029C8A0 end:0x8029C8C0
 
@@ -54,7 +54,7 @@ game/SetActorReactionKindAndSwitchAnim.c:
 	.data       start:0x80166478 end:0x80166494
 
 game/GameStates_2.c:
-	.data       start:0x80166494 end:0x80166498
+	.data       start:0x80166494 end:0x80166498 align:4
 
 game/ActorMovement.c:
 	.text       start:0x800112CC end:0x80022718
@@ -69,10 +69,10 @@ game/ActorTrails.c:
 
 game/UpdateModelActor.c:
 	.text       start:0x80022B8C end:0x80022CBC
-	.data       start:0x80166614 end:0x80166654
+	.data       start:0x80166614 end:0x80166654 align:4
 
 game/GameStates_4.c:
-	.data       start:0x80166654 end:0x80166658
+	.data       start:0x80166654 end:0x80166658 align:4
 
 game/NowLoadingState.c:
 	.text       start:0x80022CBC end:0x80022DB0
@@ -216,7 +216,7 @@ game/Motion.c:
 	.sdata2     start:0x8029D018 end:0x8029D060
 
 game/GameStates_5.c:
-	.data       start:0x80167DC4 end:0x80167DC8
+	.data       start:0x80167DC4 end:0x80167DC8 align:4
 
 game/MotionNodeOps.c:
 	.text       start:0x8003268C end:0x80032EF8
@@ -1056,7 +1056,7 @@ game/LoadPoolNodeTree.c:
 
 game/ScaleRecord.c:
 	.text       start:0x800A1BE0 end:0x800A4B30
-	.data       start:0x8024F954 end:0x8024F9C0
+	.data       start:0x8024F954 end:0x8024F9C0 align:4
 	.sdata2     start:0x8029EC60 end:0x8029ECA0
 
 game/EvaluatePackedCurve.c:
