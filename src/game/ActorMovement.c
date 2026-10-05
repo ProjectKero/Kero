@@ -729,9 +729,14 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
  * `hitOut` (if not NULL) and returns the code.
  *
  * NonMatching: register allocation only - the query point's address
- * (&probe.pos) and the octree root swap r24/r25. Not closed by declaration
- * order (tools/decl_order_search.py), 17k permuter iterations, nor
- * rescoping root/leaves or respelling &probe.pos.
+ * (&probe.pos) and the octree root swap r24/r25. Retail gives `node` the
+ * register `root` had (r25); this compile gives it `leaves`' (r23). Exactly
+ * 100% is reachable with an artificial `Actor *node[1]` (used as node[0]:
+ * MWCC promotes the element after coloring the other locals) plus
+ * `hit = NULL;` before `code = 0;` - not landed, as no natural source form
+ * was found that does the same: not probe.node, block scope, an inline
+ * helper, one variable for root and node, nor any declaration order
+ * (tools/decl_order_search.py, best 45 mismatches).
  */
 s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
     s32 code;
