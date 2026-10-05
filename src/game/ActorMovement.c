@@ -715,7 +715,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
 /**
  * @note Address: 0x80011944
  * @note Size: 0x264
- * @note Match: 96.12% (fuzzy)
+ * @note Match: 99.31% (fuzzy)
  *
  * Ground lookup for `actor` that also reports a hit on the octree's own
  * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
@@ -728,15 +728,15 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
  * otherwise stores the height in `heightOut`, the node it came from in
  * `hitOut` (if not NULL) and returns the code.
  *
- * NonMatching: register allocation - retail keeps the query point's address
- * in a saved register and re-adds obj+0xEC at each use, where this compile
- * holds obj+0xEC in one; and retail's absolute value is a paired-single
- * ps_abs where fabsf compiles to an fabs.
+ * NonMatching: register allocation only - the query point's address
+ * (&probe.pos) and the octree root swap r24/r25. Not closed by declaration
+ * order (tools/decl_order_search.py), 17k permuter iterations, nor
+ * rescoping root/leaves or respelling &probe.pos.
  */
 s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
     s32 code;
-    OctreeNode *leaves;
     OctreeRoot *root;
+    OctreeNode *leaves;
     Actor *node;
     Actor *hit;
     Vec *surface;

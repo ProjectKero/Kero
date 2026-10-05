@@ -12,6 +12,7 @@ usage: python tools/decl_order_sweep.py <unit> <function> [--apply] [--max N]
        where they are unless the initializer mentions no other local.
 """
 import itertools
+import math
 import os
 import random
 import re
@@ -41,7 +42,7 @@ def score(cmd_template, src_text, unit, func, tag):
     r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
     if not os.path.exists(obj):
         return None
-    d = subprocess.run(['python', 'tools/elfutil.py', 'diff', 'build/GKREB2/obj/game/%s.o' % unit, obj, func],
+    d = subprocess.run([sys.executable, 'tools/elfutil.py', 'diff', 'build/GKREB2/obj/game/%s.o' % unit, obj, func],
                        capture_output=True, text=True).stdout
     m = re.search(r'(\d+) mismatches', d)
     for p in (src, obj):
@@ -104,10 +105,17 @@ def main():
 
     base = score(cmd_template, text, unit, func, 'base')
     print('baseline mismatches:', base)
-    perms = list(itertools.permutations(range(len(block))))
-    if len(perms) > cap:
+    if math.factorial(len(block)) <= cap:
+        perms = list(itertools.permutations(range(len(block))))
+    else:
+        # Too many to list (12 declarations are 479M orderings): draw `cap`
+        # random ones instead.
         random.seed(1)
-        perms = random.sample(perms, cap)
+        perms = []
+        for _ in range(cap):
+            order = list(range(len(block)))
+            random.shuffle(order)
+            perms.append(tuple(order))
     best = (base if base is not None else 10 ** 9, tuple(range(len(block))))
     for n, order in enumerate(perms):
         s = score(cmd_template, build(order), unit, func, 'p')

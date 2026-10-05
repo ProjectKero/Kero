@@ -165,6 +165,12 @@ import sys
 import tempfile
 
 
+
+def _tool_path(name):
+    """build/tools/<name>.exe on Windows, build/tools/<name> elsewhere."""
+    exe = os.path.abspath("build/tools/%s.exe" % name)
+    return exe if os.path.exists(exe) else os.path.abspath("build/tools/" + name)
+
 def read_elf_sections(data: bytes):
     """Returns (sections, shstrtab_off). Each section is
     (name_off, type, offset, size, link)."""
@@ -924,7 +930,7 @@ def small_data_addressing_mismatches(report_path="build/GKREB2/report.json"):
     import subprocess
     import tempfile
 
-    dtk = os.path.abspath("build/tools/dtk.exe")
+    dtk = _tool_path("dtk")
     report = json.load(open(report_path))
 
     def addressing(path):
@@ -971,7 +977,7 @@ def diff_symbol(target_path: str, base_path: str, symbol: str, full: bool = Fals
     only mismatches reported are branch instructions, this function
     automatically cross-checks with raw_bytes_match and prints a note; trust
     that note over the instruction-count line above it."""
-    exe = os.path.abspath("build/tools/objdiff-cli.exe")
+    exe = _tool_path("objdiff-cli")
     with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
         out_path = f.name
     subprocess.run(
