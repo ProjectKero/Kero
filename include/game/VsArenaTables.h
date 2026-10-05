@@ -14,11 +14,11 @@ extern TexturedRect g_vsPortraitRects[53];
 extern s16 g_vsJoinSlotX[4][4];
 extern s16 g_vsPickSlotX[4][4];
 extern TexturedRect g_vsEntryRects[46];
-/* g_vsShopRects is one flat table that retail indexes with offsets
- * (g_vsShopRects[cursor + 8], [id + 0x1B]: the offset is added to the index
+/* g_vsArenaRects is one flat table that retail indexes with offsets
+ * (g_vsArenaRects[cursor + 8], [id + 0x1B]: the offset is added to the index
  * before scaling, so these are not separate arrays or struct members).
  * The regions: */
-enum VsShopRect {
+enum VsArenaRect {
     VS_RECT_BACKGROUND = 0,      /* the screens' background tile */
     VS_RECT_BADGE = 1,           /* drawn on every VS screen */
     VS_RECT_RULESET_0 = 2,       /* the ruleset choices */
@@ -38,7 +38,7 @@ enum VsShopRect {
     VS_RECT_COUNT = 0x3A
 };
 
-extern TexturedRect g_vsShopRects[VS_RECT_COUNT];
+extern TexturedRect g_vsArenaRects[VS_RECT_COUNT];
 extern s32 g_vsPlayerRowY[4];
 
 #endif
