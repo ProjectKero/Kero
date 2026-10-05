@@ -29,7 +29,7 @@
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 91.26% (fuzzy)
+ * @note Match: 91.75% (fuzzy)
  *
  * Real slot pointer `slot = *(void **) (ctx + 0x74)`. Binds a
  * texture: if `slot->4 != 1`, or `slot->4 == 1` and `slot->8` (s16) is
@@ -45,24 +45,26 @@
  * real 3rd argument - SetChannelMtx only takes 2), and sets up texcoord
  * gen 0/tev order/tex-order-count for a single texture stage.
  *
- * Then, if `widget->0x2D` (a per-vertex weight/matrix-index count,
- * 0-8) is positive and `widget->0xC` has bit 0x80 set: uses a fixed
- * 0x14-byte vertex stride, registers 2 GXSetArray weight-index arrays
- * (GX_ARRAY 9/0xA) plus one more per weight (0xD..0xD+count-1, each a
- * `count`-byte-stride array over the SAME weight-index column),
- * configuring a TEV stage per weight via SetVtxAttr. Reads a
- * `{u16 triCount; u16 quadCount;}` record immediately after the arrays,
- * then walks `triCount` 0xC-byte vertex records (3 attribute pairs -
+ * Then, if `widget->0x2D` (the texture coordinate count, 0-8) is
+ * positive and `widget->0xC` has bit 0x80 set, the mesh data at
+ * `widget+0x30` is in separate blocks: `widget->0x1C` 0x14-byte
+ * position/normal records (GX arrays 9 and 0xA), then `widget->0x28`
+ * texture coordinate records of `count * 4` bytes (one GX array per
+ * coordinate, 0xD + i, each `i * 4` into the record, with a vertex
+ * format entry per coordinate via SetVtxAttr), then a
+ * `{u16 triCount; u16 quadCount;}` record and the index lists. (The
+ * first decompilation pointed the coordinate arrays at the positions and
+ * read the counts from the start of the coordinate block, drawing
+ * garbage triangles.) It walks `triCount` 0xC-byte vertex records (3 attribute pairs -
  * fields 0/2, 4/6, 8/A, each written as WRITE_VTX_ATTR_PAIR) inside a
  * GX_TRIANGLES batch, then `quadCount` 0x10-byte records (4 attribute
  * pairs - 0/2, 4/6, 8/A, C/E) inside a GX_QUADS batch.
  *
- * If that same top-level condition is false instead: uses a computed
- * byte stride (`count*4+0x14`, saturated to a u8 for GXSetArray) over
- * the same array layout, then the SAME triCount/GX_TRIANGLES (3-pair,
- * 0xC-byte-stride) then quadCount/GX_QUADS (3-pair, not 4 - real
- * disasm advances the quad vertex pointer by only 8 bytes here, not
- * 0x10) walk as above.
+ * Otherwise the records are interleaved: `widget->0x1C` records of
+ * `count*4+0x14` bytes (truncated to a u8 for GXSetArray) hold the
+ * position, normal and coordinates, followed by the same counts; each
+ * vertex is then a single u16 index used for every attribute (triangles
+ * 6 bytes, quads 8).
  *
  * Confirmed via full ground-truth disasm - every field offset, call
  * argument and loop shape checked directly against
@@ -105,16 +107,19 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
         weightCount = *(u8 *) (w + 0x2D);
         if (weightCount > 0 && (*(u16 *) (w + 0xC) & 0x80)) {
             u8 *arrays = w + 0x30;
-            u8 *header = arrays + *(u16 *) (w + 0x1C) * 0x14;
+            u8 *texCoords = arrays + *(u16 *) (w + 0x1C) * 0x14;
+            u8 *header;
             u8 *vtx;
             u16 triCount, quadCount;
             s32 i;
 
             GXSetArray(9, arrays, 0x14);
             GXSetArray(0xA, arrays + 0xC, 0x14);
+            header = texCoords + (*(u16 *) (w + 0x28) * weightCount << 2);
             for (i = 0; i < weightCount; i++) {
                 SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                GXSetArray(i + 0xD, arrays + i * 4, (u8) (weightCount * 4));
+                GXSetArray(i + 0xD, texCoords, (u8) (weightCount * 4));
+                texCoords += 4;
             }
 
             FlushChannelState();
