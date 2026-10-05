@@ -1198,12 +1198,12 @@ static void ApplyPushXZ(register void *point, register void *delta, register f32
  */
 void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, void *point) {
     void **arr = (void **) array;
-    u8 *pt = (u8 *) point;
+    Vec *pt = point;
     s32 i;
 
     for (i = 0; i < count; i++) {
-        u8 *cand = (u8 *) arr[i];
-        u8 *nested;
+        Actor *cand = arr[i];
+        RenderSlotExtraData *nested;
         f32 pushFactor;
         f32 delta[3] __attribute__((aligned(8)));
         f32 dist;
@@ -1212,29 +1212,29 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, vo
         if (cand == NULL) {
             continue;
         }
-        if (cand == (u8 *) self) {
+        if (cand == self) {
             continue;
         }
-        if ((*(u32 *) (cand + 0x10) & 0x20000000) != 0) {
+        if ((cand->flags & 0x20000000) != 0) {
             continue;
         }
 
-        py = *(f32 *) (pt + 4);
-        lo = *(f32 *) (cand + 0x3c);
-        nested = *(u8 **) (cand + 0x74);
+        py = pt->y;
+        lo = cand->pos.y;
+        nested = cand->extraData;
         if (py + y > lo) {
-            hi = lo + *(f32 *) (nested + 0x128);
+            hi = lo + nested->height;
             if (py < hi) {
-                ComputeDeltaXZ(delta, pt, cand + 0x38);
+                ComputeDeltaXZ(delta, pt, &cand->pos);
                 delta[1] = kSegmentIntersectZero;
 
                 dist = ComputeDistance3D(delta);
 
-                combined = *(f32 *) (nested + 0x80) + x;
+                combined = nested->modelScale + x;
                 if (dist < combined) {
                     pushFactor = combined / dist;
 
-                    ApplyPushXZ(pt, delta, pushFactor, cand + 0x38);
+                    ApplyPushXZ(pt, delta, pushFactor, &cand->pos);
                 }
             }
         }
@@ -1606,21 +1606,21 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
  * NonMatching: plain scalar C; BuildNodeWorldAabbCorners isn't landed.
  */
 s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
-    u8 quad[0x38] __attribute__((aligned(16))); /* 4x {x,y,z} corners (0x00-0x2f), pad (0x30), bottomY (0x34) */
+    Vec quad[8] __attribute__((aligned(16))); /* the node's 8 world corners: [0]-[3] the top face, [4]-[7] the bottom */
     u8 scratch[0x40] __attribute__((aligned(16)));
-    u8 *ref = (u8 *) refPos;
-    u8 *p = (u8 *) pos;
+    Actor *ref = refPos;
+    Vec *p = pos;
     f32 posY;
     f32 radiusSq;
     f32 *cur;
     s32 i;
 
     BuildNodeWorldAabbCorners(quad, node, scratch);
-    posY = *(f32 *) (p + 4);
+    posY = p->y;
     radiusSq = radius * radius;
 
-    if ((kCapBandSlack + posY) > *(f32 *) (quad + 4) ||
-        (posY + yPad) < *(f32 *) (quad + 0x34)) {
+    if ((kCapBandSlack + posY) > quad[0].y ||
+        (posY + yPad) < quad[4].y) {
         return 0;
     }
 
@@ -1640,8 +1640,8 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
         }
 
         {
-            f32 refZ = *(f32 *) (ref + 0x40);
-            f32 refX = *(f32 *) (ref + 0x38);
+            f32 refZ = ref->pos.z;
+            f32 refX = ref->pos.x;
             f32 cross;
 
             refOffX = refX - cur[0];
@@ -1652,15 +1652,15 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
             }
         }
 
-        posOffX = *(f32 *) (p + 0) - cur[0];
-        posOffZ = *(f32 *) (p + 8) - cur[2];
+        posOffX = p->x - cur[0];
+        posOffZ = p->z - cur[2];
         edgeLenSq = edgeX * edgeX + edgeZ * edgeZ;
         proj = edgeX * posOffX + edgeZ * posOffZ;
 
         dX = posOffX;
         dZ = posOffZ;
         if (proj < kSegmentIntersectZero ||
-            (proj > edgeLenSq && (dX = *(f32 *) (p + 0) - next[0], dZ = *(f32 *) (p + 8) - next[2], 1))) {
+            (proj > edgeLenSq && (dX = p->x - next[0], dZ = p->z - next[2], 1))) {
             /* before-start (proj<0, corner=cur) or past-end (proj>edgeLenSq,
              * corner=next): the push direction/magnitude is corner-relative
              * (scaled by 1/|d| against the corner, radius*invDist minus the
@@ -1697,8 +1697,8 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
                 f32 dist = nX * dX + nZ * dZ;
 
                 *outT = (projRef - radius) / (projRef - dist);
-                *(f32 *) (p + 0) += dX * pushScale;
-                *(f32 *) (p + 8) += dZ * pushScale;
+                p->x += dX * pushScale;
+                p->z += dZ * pushScale;
                 return 1;
             }
         } else {
@@ -1712,8 +1712,8 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
                 f32 projRef = nX * refOffX + nZ * refOffZ;
 
                 *outT = (projRef - radius) / (projRef - dist);
-                *(f32 *) (p + 0) += nX * (radius - dist);
-                *(f32 *) (p + 8) += nZ * (radius - dist);
+                p->x += nX * (radius - dist);
+                p->z += nZ * (radius - dist);
                 return 1;
             }
         }
@@ -1958,7 +1958,7 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
 s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     f32 sentinel;
     Actor *selfRec = (Actor *) self;
-    u8 *otherRec = (u8 *) other;
+    Vec *otherRec = other;
     f32 qMin[3], qMax[3];
     SweepQueryContext sweep;
     void *head;
@@ -1969,7 +1969,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
      * the flag mask constant) exactly ONCE, before the retry loop even
      * starts, and reuses them for the whole function rather than
      * re-deriving `sweep + CONST` at every use - confirmed via disasm. */
-    u8 *selfPosPtr;
+    Vec *selfPosPtr;
     f32 *posA;
     f32 *posB;
     f32 *contact;
@@ -2005,7 +2005,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     sentinel = kCollisionFltMax;
 
     sweep.self = self;
-    selfPosPtr = (u8 *) &sweep.srcPoints[0];
+    selfPosPtr = &sweep.srcPoints[0];
     posA = (f32 *) &sweep.transformedPoints[0];
     posB = (f32 *) &sweep.transformedPoints[1];
     contact = (f32 *) &sweep.contactPoint;
@@ -2013,9 +2013,9 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     /* retail copies self's cached position as raw words (lwz/stw), not
      * through the FPU - a plain bit-for-bit copy, no arithmetic - so this
      * reproduces that with u32 loads/stores rather than f32 ones. */
-    *(u32 *) selfPosPtr = *(u32 *) &selfRec->pos.x;
-    *(u32 *) (selfPosPtr + 4) = *(u32 *) &selfRec->pos.y;
-    *(u32 *) (selfPosPtr + 8) = *(u32 *) &selfRec->pos.z;
+    *(u32 *) &selfPosPtr->x = *(u32 *) &selfRec->pos.x;
+    *(u32 *) &selfPosPtr->y = *(u32 *) &selfRec->pos.y;
+    *(u32 *) &selfPosPtr->z = *(u32 *) &selfRec->pos.z;
 
     do {
     void *list = head;
@@ -2024,14 +2024,14 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     sweep.bestFraction = sentinel;
     /* same raw-word-copy idiom as self's cache above - other's position is
      * re-read fresh every retry pass but still copied without FP math. */
-    *(u32 *) &sweep.srcPoints[1].x = *(u32 *) (otherRec + 0);
-    *(u32 *) &sweep.srcPoints[1].y = *(u32 *) (otherRec + 4);
-    *(u32 *) &sweep.srcPoints[1].z = *(u32 *) (otherRec + 8);
+    *(u32 *) &sweep.srcPoints[1].x = *(u32 *) &otherRec->x;
+    *(u32 *) &sweep.srcPoints[1].y = *(u32 *) &otherRec->y;
+    *(u32 *) &sweep.srcPoints[1].z = *(u32 *) &otherRec->z;
     /* retail computes this delta straight from `other`/`self->pos`
      * (the ORIGINAL pointers), not from the sweep+0x34.../0x28... cache
      * words just stored above - same value either way, just a different
      * real source address, confirmed via ground-truth disasm. */
-    SubVec(&sweep.delta0, (Vec *) otherRec, &selfRec->pos);
+    SubVec(&sweep.delta0, otherRec, &selfRec->pos);
 
     for (; list != NULL; list = ((Actor *) list)->resultNext) {
         Actor *node = (Actor *) list;
@@ -2148,7 +2148,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 
         result = 1;
         winner->flags |= ACTOR_FLAG_HIT_MARK;
-        *(Vec *) otherRec = sweep.contactPoint;
+        *otherRec = sweep.contactPoint;
     }
     } while (sweep.winnerNode != NULL);
 
@@ -2199,12 +2199,12 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
  * helpers; the remaining gap is register allocation and stack slots.
  */
 s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f32 *segA, f32 *segB) {
-    u8 *out = (u8 *) outList;
+    SweepQuery *out = outList;
     Actor *node;
     AlignedMtx44 mtx;
     f32 corners[8][3];
 
-    *(void **) out = NULL;
+    out->hits = NULL;
 
     for (node = listHead; node != NULL; node = node->next) {
         Vec boxMax;
@@ -2235,9 +2235,9 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
         boxMax.x = boxMax.y = boxMax.z = kCollisionNegFltMax;
         AccumulateCornerExtents(&corners[0][0], &boxMin.x, &boxMax.x);
 
-        if (!(*(f32 *) (out + 0x1c) < boxMin.x) && !(*(f32 *) (out + 0x10) > boxMax.x) &&
-            !(*(f32 *) (out + 0x20) < boxMin.y) && !(*(f32 *) (out + 0x14) > boxMax.y) &&
-            !(*(f32 *) (out + 0x24) < boxMin.z) && !(*(f32 *) (out + 0x18) > boxMax.z)) {
+        if (!(out->boxMax.x < boxMin.x) && !(out->boxMin.x > boxMax.x) &&
+            !(out->boxMax.y < boxMin.y) && !(out->boxMin.y > boxMax.y) &&
+            !(out->boxMax.z < boxMin.z) && !(out->boxMin.z > boxMax.z)) {
             Vec pointA;
             Vec pointB;
             s32 count = 0;
@@ -2278,13 +2278,13 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
             }
 
             if (count >= 4) {
-                node->resultNext = *(Actor **) out;
-                *(void **) out = node;
+                node->resultNext = out->hits;
+                out->hits = node;
             }
         }
     }
 
-    return *(void **) out != NULL;
+    return out->hits != NULL;
 }
 
 /**
@@ -3088,7 +3088,7 @@ s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
     *(f32 *) (record + 0x04) = threshold;
     /* The segment from self's position to `pos`, read by both segment
      * tests and by the box case's TransformPoints. */
-    *(Vec *) (record + 0x28) = *(Vec *) ((u8 *) self + 0x38);
+    *(Vec *) (record + 0x28) = ((Actor *) self)->pos;
     *(Vec *) (record + 0x34) = *pos;
     *(s32 *) (record + 0x08) = 0;
     *(f32 *) (record + 0x0c) = kCollisionFltMax;

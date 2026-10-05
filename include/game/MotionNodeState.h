@@ -72,7 +72,8 @@ typedef struct MotionFrames {
     u16 nextFrame;   /* 0x02: the one after it */
     f32 blend;       /* 0x04: how far it is from frame to nextFrame */
     f32 hold;        /* 0x08: a fixed blend to show instead, or 0 to animate it */
-    u8 pad0C[8];
+    void *vertexBuffer; /* 0x0C: a shape child's skinned vertex buffer (AllocChildActorWithShapeRecordBuffer) */
+    s32 vertexStride;   /* 0x10: its bytes per vertex, 0x14 or 0x18 */
     u8 index;        /* 0x14: the entry that plays next */
     u8 count;        /* 0x15: entries in the sequence, 0 for none */
     u8 armed;        /* 0x16: set when an entry starts, cleared once onFrame has been called */
@@ -128,7 +129,7 @@ typedef struct MotionNodeState {
     u16 flags;       /* 0x06: MOTION_FLAG_* */
     f32 time;        /* 0x08: seconds */
     f32 duration;    /* 0x0C: seconds */
-    union {
+    union MotionNodeData {
         MotionTracks tracks; /* 0x10: kind 0 */
         struct {             /* kind 3 */
             u32 startTick;   /* 0x10: 4800 ticks a second */
@@ -159,7 +160,9 @@ typedef struct MotionNodeState {
             Quaternion last; /* 0x60: where the last step left it */
         } turn;
         struct {             /* kind 20 */
-            u8 pad10[4];
+            u16 unk10;       /* 0x10: cleared by SetActorExtraDataAngle0x14FromDegrees */
+            u8 unk12;        /* 0x12: likewise */
+            u8 pad13;
             f32 rate;        /* 0x14: radians per second about Y */
         } yawSpin;
         struct {             /* kind 22 */
@@ -204,7 +207,8 @@ typedef struct MotionNodeState {
             s16 frame;       /* 0x18 */
             u8 pad1A[2];
             f32 timer;       /* 0x1C: seconds since the last frame change */
-            u8 pad20[0x40];
+            Mtx44 unk20;     /* 0x20: AttachType8ControllerActor fills it with a mapping that
+                              * halves x and y (y flipped) and moves them by 0.5 */
             Mtx44 shown;     /* 0x60: the spin re-centered, for drawing */
             Mtx44 spin;      /* 0xA0: the spin so far */
         } spinner;

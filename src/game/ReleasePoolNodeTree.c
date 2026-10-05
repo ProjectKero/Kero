@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ReleasePoolNodeTree.h"
 #include "game/PoolNodeList.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x800699F0
@@ -26,7 +27,7 @@ void ReleasePoolNodeTree(void *pool, void *node) {
     void *n;
 
     n = (node = node);
-    while ((child = *(void **) ((u8 *) n + 8)) != NULL) {
+    while ((child = ((Actor *) n)->child) != NULL) {
         ReleasePoolNodeTree(pool, child);
     }
     ReleasePoolNode(pool, n);

@@ -2,6 +2,7 @@
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/AllocExtraBuffer.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x8012A2EC
@@ -17,16 +18,16 @@
  * buffer.
  */
 void *AllocExtraBuffer(void *ctx, s32 size, s32 flags) {
-    void *old = *(void **) ((u8 *) ctx + 0x74);
+    void *old = ((Actor *) ctx)->extraData;
 
-    if (old != NULL && (*(u32 *) ((u8 *) ctx + 0x10) & 0x80000000) == 0) {
+    if (old != NULL && (((Actor *) ctx)->flags & 0x80000000) == 0) {
         Z_Free(old);
     }
 
-    *(void **) ((u8 *) ctx + 0x74) = Z_Malloc(size);
-    memset(*(void **) ((u8 *) ctx + 0x74), 0, size);
+    ((Actor *) ctx)->extraData = Z_Malloc(size);
+    memset(((Actor *) ctx)->extraData, 0, size);
 
-    *(u32 *) ((u8 *) ctx + 0x10) = (*(u32 *) ((u8 *) ctx + 0x10) & 0x7FFFFFFF) | (u32) flags;
+    ((Actor *) ctx)->flags = (((Actor *) ctx)->flags & 0x7FFFFFFF) | (u32) flags;
 
-    return *(void **) ((u8 *) ctx + 0x74);
+    return ((Actor *) ctx)->extraData;
 }

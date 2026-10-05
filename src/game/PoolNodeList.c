@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 #include "game/PoolNodeList.h"
 
 /* Real backing storage for g_poolNodeListHead (declared in
@@ -24,33 +25,33 @@ void **g_poolNodeListHead;
  * do-while or goto-based loop) to reproduce retail's real shape.
  */
 void UnlinkPoolNode(void *node) {
-    u8 *n = (u8 *) node;
-    u8 *cur;
-    u8 *owner = *(u8 **) n;
+    Actor *n = node;
+    Actor *cur;
+    Actor *owner = n->parent;
 
     if (owner != NULL) {
-        cur = *(u8 **) (owner + 8);
+        cur = owner->child;
         if (cur == n) {
-            *(u8 **) (owner + 8) = *(u8 **) (n + 4);
+            owner->child = n->next;
         } else {
-            while (cur != NULL && *(u8 **) (cur + 4) != n) {
-                cur = *(u8 **) (cur + 4);
+            while (cur != NULL && cur->next != n) {
+                cur = cur->next;
             }
             if (cur != NULL) {
-                *(u8 **) (cur + 4) = *(u8 **) (n + 4);
+                cur->next = n->next;
             }
         }
     } else if (g_poolNodeListHead != NULL) {
-        cur = *(u8 **) g_poolNodeListHead;
-        while (cur != NULL && *(u8 **) (cur + 4) != n) {
-            cur = *(u8 **) (cur + 4);
+        cur = *(Actor **) g_poolNodeListHead;
+        while (cur != NULL && cur->next != n) {
+            cur = cur->next;
         }
         if (cur != NULL) {
-            *(u8 **) (cur + 4) = *(u8 **) (n + 4);
+            cur->next = n->next;
         }
     }
-    *(u8 **) (n + 4) = NULL;
-    *(u8 **) n = NULL;
+    n->next = NULL;
+    n->parent = NULL;
 }
 
 /**
@@ -72,36 +73,36 @@ void UnlinkPoolNode(void *node) {
  * a flat list).
  */
 void LinkPoolNode(void *owner, void *node) {
-    u8 *n = (u8 *) node;
-    u8 *cur;
+    Actor *n = node;
+    Actor *cur;
 
     if (owner == NULL) {
-        *(u8 **) (n + 4) = NULL;
-        *(u8 **) n = NULL;
+        n->next = NULL;
+        n->parent = NULL;
         if (g_poolNodeListHead != NULL) {
-            cur = *(u8 **) g_poolNodeListHead;
+            cur = *(Actor **) g_poolNodeListHead;
             if (cur == NULL) {
-                *(u8 **) g_poolNodeListHead = n;
+                *(Actor **) g_poolNodeListHead = n;
                 return;
             }
-            *(u8 **) n = cur;
-            cur = *(u8 **) ((u8 *) g_poolNodeListHead[0] + 8);
-            while (*(u8 **) (cur + 4) != NULL) {
-                cur = *(u8 **) (cur + 4);
+            n->parent = cur;
+            cur = ((Actor *) g_poolNodeListHead[0])->child;
+            while (cur->next != NULL) {
+                cur = cur->next;
             }
-            *(u8 **) (cur + 4) = n;
+            cur->next = n;
         }
         return;
     }
 
-    *(u8 **) n = (u8 *) owner;
-    cur = *(u8 **) ((u8 *) owner + 8);
+    n->parent = owner;
+    cur = ((Actor *) owner)->child;
     if (cur != NULL) {
-        while (*(u8 **) (cur + 4) != NULL) {
-            cur = *(u8 **) (cur + 4);
+        while (cur->next != NULL) {
+            cur = cur->next;
         }
-        *(u8 **) (cur + 4) = n;
+        cur->next = n;
     } else {
-        *(u8 **) ((u8 *) owner + 8) = n;
+        ((Actor *) owner)->child = n;
     }
 }

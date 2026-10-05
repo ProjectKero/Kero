@@ -1,14 +1,15 @@
 #include <dolphin/types.h>
 #include "game/CountActorChainLength.h"
+#include "game/Actor.h"
+#include "game/TinyTeeExtraData.h"
 
 /**
  * @note Address: 0x80037138
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Walks a linked list starting at `actor->0x74`, whose "next" pointer for
- * each node lives at `node->0x74`, terminated by a NULL at `node->0x1C`, and
- * returns the number of links walked. Uses an explicit `goto`-based
+ * Counts the tiny tees chained after `actor` through their extra data's
+ * body.next (TinyTeeExtraData, which sits just after this in retail). Uses an explicit `goto`-based
  * loop-rotation shape (address computation and the pointer load kept in
  * genuinely separate blocks that merge at one shared label) rather than a
  * plain while/for loop, which would collapse the "+0x1C then dereference"
@@ -16,20 +17,20 @@
  * 2-instruction-per-site shape.
  */
 s32 CountActorChainLength(void *actor) {
-    void *cur = *(void **) ((u8 *) actor + 0x74);
+    TinyTeeExtraData *cur = ((Actor *) actor)->extraData;
     s32 count = 0;
-    u8 *ptr = (u8 *) cur + 0x1C;
-    void *node;
+    Actor **ptr = &cur->body.next;
+    Actor *node;
 
     goto check;
 
     for (;;) {
-        cur = *(void **) ((u8 *) node + 0x74);
+        cur = node->extraData;
         count++;
-        ptr = (u8 *) cur + 0x1C;
+        ptr = &cur->body.next;
 
     check:
-        node = *(void **) ptr;
+        node = *ptr;
         if (node == NULL) {
             break;
         }

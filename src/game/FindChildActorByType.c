@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/FindChildActorByType.h"
+#include "game/MotionNodeState.h"
 
 /**
  * @note Address: 0x80069974
@@ -14,16 +15,16 @@
  * struct/field/function name unconfirmed; no other caller found yet.
  */
 void *FindChildActorByType(void *owner, s32 kind) {
-    void *node = *(void **) ((u8 *) owner + 8);
+    Actor *node = ((Actor *) owner)->child;
 
     while (node != NULL) {
-        if (*(u8 *) ((u8 *) node + 0x16) == 8) {
-            void *sub = *(void **) ((u8 *) node + 0x74);
-            if (*(u8 *) ((u8 *) sub + 4) == kind) {
+        if (node->treeState == 8) {
+            MotionNodeState *sub = node->extraData;
+            if (sub->kind == kind) {
                 return node;
             }
         }
-        node = *(void **) ((u8 *) node + 4);
+        node = node->next;
     }
 
     return node;

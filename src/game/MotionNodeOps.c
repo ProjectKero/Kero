@@ -255,17 +255,17 @@ s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
  * flags word and always returns 1.
  */
 s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) {
-    void *callback = *(void **) ((u8 *) ctx + 0x78);
-    u8 *sub = *(void **) ((u8 *) actor + 0x74);
+    ActorDrawHook callback = ((Actor *) ctx)->callback;
+    MotionNodeState *sub = ((Actor *) actor)->extraData;
 
-    if (callback != (void *) FadeTargetDrawCallback) {
-        *(void **) (sub + 0x14) = callback;
+    if (callback != FadeTargetDrawCallback) {
+        sub->u.fade.prevDraw = callback;
     }
-    sub[5] = kind;
-    *(f32 *) (sub + 8) = 0.0f;
-    *(f32 *) (sub + 0xC) = duration;
-    *(void **) (sub + 0x20) = ctx;
-    *(s32 *) ((u8 *) actor + 0x10) |= 0x20000000;
+    sub->easing = kind;
+    sub->time = 0.0f;
+    sub->duration = duration;
+    sub->u.fade.target = ctx;
+    ((Actor *) actor)->flags |= 0x20000000;
     return 1;
 }
 
@@ -282,8 +282,8 @@ s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) 
  */
 void SetActorFlag0x20000000AndClearExtraDataByte0x12(void *actor) {
     Actor *a = (Actor *) actor;
-    void *extraData = a->extraData;
-    *(s8 *) ((u8 *) extraData + 0x12) = 0;
+    MotionNodeState *extraData = a->extraData;
+    extraData->u.fade.mode = 0;
     a->flags |= ACTOR_FLAG_DISABLED;
 }
 
@@ -319,13 +319,13 @@ void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
  */
 void SetActorExtraDataAngle0x14FromDegrees(Actor *actor, f32 degrees) {
     f32 radians = 3.1415927f * degrees / 180.0f;
-    void *extraData = actor->extraData;
+    MotionNodeState *extraData = actor->extraData;
 
-    *(u16 *) ((u8 *) extraData + 0x10) = 0;
+    extraData->u.yawSpin.unk10 = 0;
     extraData = actor->extraData;
-    *((u8 *) extraData + 0x12) = 0;
+    extraData->u.yawSpin.unk12 = 0;
     extraData = actor->extraData;
-    *(f32 *) ((u8 *) extraData + 0x14) = radians;
+    extraData->u.yawSpin.rate = radians;
 }
 
 /**
@@ -459,12 +459,12 @@ void AppendColorKeyframe(Actor *arg0, u32 color, f32 duration) {
  * genuine retail redundancy, not an artifact), and +0x54 s16.
  */
 void ResetActorSubStateAt0x10(Actor *ctx) {
-    void *sub = ctx->extraData;
+    EntryWalkTimer *sub = (EntryWalkTimer *) &((MotionNodeState *) ctx->extraData)->u;
 
-    *(s8 *) ((u8 *) sub + 0x51) = 0;
-    *(f32 *) ((u8 *) sub + 0x10) = 0.0f;
-    *(s16 *) ((u8 *) sub + 0x54) = 0;
-    *(f32 *) ((u8 *) sub + 0x10) = 0.0f;
+    sub->entryCount = 0;
+    sub->timer = 0.0f;
+    sub->entryChanged = 0;
+    sub->timer = 0.0f;
 }
 
 /**
@@ -478,23 +478,23 @@ void ResetActorSubStateAt0x10(Actor *ctx) {
  * clears a byte at +0x50.
  */
 void SetActorModelFlags(Actor *ctx, s32 flags) {
-    u8 *slot = ctx->extraData;
+    EntryWalkTimer *slot = (EntryWalkTimer *) &((MotionNodeState *) ctx->extraData)->u;
 
-    *(u16 *) (slot + 0x56) |= flags;
+    slot->flags2 |= flags;
     if (flags & 1) {
         f32 val = 0.0f;
 
-        *(f32 *) (slot + 0x10) = val;
-        *(s8 *) (slot + 0x50) = 0;
-        *(f32 *) (slot + 0x14) = val;
+        slot->timer = val;
+        slot->entryIndex = 0;
+        slot->thresholds[0] = val;
     }
 }
 
 void StepKeyframeTimerMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
-    EntryWalkTimer *ctx = (EntryWalkTimer *) ((u8 *) arg1 + 0x10);
+    EntryWalkTimer *ctx = (EntryWalkTimer *) &arg1->u;
     u8 index;
 
-    if (!(*(u16 *) ((u8 *) arg1 + 0x56) & 1)) {
+    if (!(((EntryWalkTimer *) &arg1->u)->flags2 & 1)) {
         ctx->timer += farg0;
         while (ctx->thresholds1[ctx->entryIndex] < ctx->timer) {
             if (!(ctx->entryIndex + 1 < ctx->entryCount)) {
@@ -502,7 +502,7 @@ void StepKeyframeTimerMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
                     ctx->entryIndex = 0;
                     ctx->timer = 0.0f;
                 } else {
-                    EntryWalkTimer *freshCtx = (EntryWalkTimer *) ((u8 *) ((Actor *) arg0)->extraData + 0x10);
+                    EntryWalkTimer *freshCtx = (EntryWalkTimer *) &((MotionNodeState *) arg0->extraData)->u;
                     freshCtx->flags2 |= 1;
                     freshCtx->timer = 0.0f;
                     freshCtx->entryIndex = 0;

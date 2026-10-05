@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/PoolNodeList.h"
+#include "game/ActorPool.h"
 #include "doom/z_zone.h"
 
 /* Real size 0x8 (symbols.txt) despite holding a single function pointer -
@@ -29,28 +30,28 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * swapped.
  */
 void ReleasePoolNode(void *actorPool, void *node) {
-    u8 *pool;
-    u8 *n = (u8 *) node;
+    ActorPool *pool;
+    Actor *n = node;
 
-    if (*(void **) (n + 8) != NULL) {
+    if (n->child != NULL) {
         return;
     }
 
     UnlinkPoolNode(n);
-    if (*(u8 *) (n + 0x16) != 0) {
-        pool = *(u8 **) (n + 0xC);
+    if (n->type != 0) {
+        pool = n->poolBackLink;
 
         if (g_poolNodeReleaseHook != NULL) {
             g_poolNodeReleaseHook(n);
         }
-        if (*(void **) (n + 0x74) != NULL) {
-            if ((*(u32 *) (n + 0x10) & 0x80000000) == 0) {
-                Z_Free(*(void **) (n + 0x74));
-                *(void **) (n + 0x74) = NULL;
+        if (n->extraData != NULL) {
+            if ((n->flags & 0x80000000) == 0) {
+                Z_Free(n->extraData);
+                n->extraData = NULL;
             }
         }
-        *(u8 *) (n + 0x16) = 0;
-        *(s32 *) (n + 0x1C) = *(s32 *) (pool + 0xC);
-        *(s32 *) (pool + 0xC) = (s32) n;
+        n->type = 0;
+        n->freeListNext = pool->freeList;
+        pool->freeList = n;
     }
 }

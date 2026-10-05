@@ -2,6 +2,7 @@
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/MotionNodeState.h"
 #include "game/BuildFacingBasisMtx44.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
@@ -37,6 +38,7 @@
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/InitActorFromTemplate.h"
 #include "game/MergeAabbTreeRecursive.h"
+#include "game/ActorPool.h"
 #include "game/AllocActorFromKey.h"
 #include "game/RecomputePoolBounds.h"
 #include "game/SnapActorToGroundHeight.h"
@@ -337,17 +339,17 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
  * Always returns TRUE - every known caller discards the result.
  */
 BOOL SnapActorToGroundHeight(void *entity) {
-    u8 *e = (u8 *) entity;
+    Actor *e = entity;
     void *ctx = g_scene->octree;
     f32 candidate;
     GroundProbe probe;
     s32 bits;
 
-    if (ctx == NULL || FindNearestNodeAndStoreResult(ctx, e + 0x38, &candidate) == 0) {
+    if (ctx == NULL || FindNearestNodeAndStoreResult(ctx, &e->pos, &candidate) == 0) {
         candidate = -3.4028235e+38f;
     }
 
-    probe.pos = *(Vec *) (e + 0x38);
+    probe.pos = e->pos;
 
     bits = FindSurfacesAboveAndBelow(&probe) & 3;
 
@@ -384,7 +386,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
     }
 
     if (candidate > -3.4028235e+38f) {
-        *(f32 *) (e + 0x3c) = candidate;
+        e->pos.y = candidate;
     }
 
     return TRUE;
@@ -457,9 +459,9 @@ void PoolNodeReleaseHook(u8 *node) {
     case 3:
     case 0xC:
         if (actor->flags & ACTOR_FLAG_MORPH) {
-            if (*(void **) ((u8 *) actor->extraData + 0xC) != NULL) {
-                Z_Free(*(void **) ((u8 *) actor->extraData + 0xC));
-                *(void **) ((u8 *) actor->extraData + 0xC) = NULL;
+            if (((MotionFrames *) actor->extraData)->vertexBuffer != NULL) {
+                Z_Free(((MotionFrames *) actor->extraData)->vertexBuffer);
+                ((MotionFrames *) actor->extraData)->vertexBuffer = NULL;
             }
         }
         break;
@@ -486,9 +488,9 @@ void PoolNodeReleaseHook(u8 *node) {
         s32 i;
 
         for (i = 0; i < 4; i++, node += 4) {
-            if (*(void **) (node + 0x68) != NULL) {
-                FreeTaskFromPool(*(void **) (node + 0x68));
-                *(void **) (node + 0x68) = NULL;
+            if (((Actor *) node)->particleTasks[0] != NULL) {
+                FreeTaskFromPool(((Actor *) node)->particleTasks[0]);
+                ((Actor *) node)->particleTasks[0] = NULL;
             }
         }
         break;
@@ -571,6 +573,15 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
  * unconditionally, even when `link` is NULL), AllocShapeVertexBuffer(link) if
  * `link` is non-NULL, finishing with SwitchAnimChannel(actor, 0).
  */
+/* The header of an .msf model file: where its model resource and its
+ * skeleton data sit in the file. */
+typedef struct MsfFile {
+    u32 unk00;
+    s32 modelOffset;    /* 0x04 */
+    s32 skeletonOffset; /* 0x08: also the model's end */
+    s32 endOffset;      /* 0x0C: the skeleton's end */
+} MsfFile;
+
 Actor *AllocActorFromKey(char **msfPath, char *key) {
     Scene *mgr = g_scene;
     ParsedBlobHeader *link;
@@ -585,17 +596,17 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
         *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
     } else {
         s32 size;
-        u8 *blob = (u8 *) LoadDvdAssetEntry(msfPath, &size);
+        MsfFile *blob = LoadDvdAssetEntry(msfPath, &size);
 
         if (blob != NULL) {
-            s32 off1 = *(s32 *) (blob + 4);
-            s32 off2 = *(s32 *) (blob + 8);
+            s32 off1 = blob->modelOffset;
+            s32 off2 = blob->skeletonOffset;
 
-            link = InsertRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, key, blob + off1, off2 - off1, &vecA, &vecB);
+            link = InsertRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, key, (u8 *) blob + off1, off2 - off1, &vecA, &vecB);
             if (link != NULL) {
-                s32 off2b = *(s32 *) (blob + 8);
-                s32 off3 = *(s32 *) (blob + 0xc);
-                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, blob + off2b, off3 - off2b, link->skeletonData);
+                s32 off2b = blob->skeletonOffset;
+                s32 off3 = blob->endOffset;
+                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, (u8 *) blob + off2b, off3 - off2b, link->skeletonData);
                 *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
             }
 
@@ -619,8 +630,8 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
         extraData->animSpeed = scale;
     }
     extraData->link = link;
-    extraData->unkE0 = *(u16 *) ((u8 *) link + 0x58);
-    extraData->unkE2 = *(u16 *) ((u8 *) link + 0x5a);
+    extraData->unkE0 = link->firstTexIndex;
+    extraData->unkE2 = link->firstTexBindingIndex;
     if (link != NULL) {
         extraData->vertexBuffer = AllocShapeVertexBuffer(link);
     }
@@ -644,16 +655,16 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
  * swap r5/r7).
  */
 void RecomputePoolBounds(void *pool) {
-    u8 *base = pool;
+    ActorPool *base = pool;
     Actor *node;
     s32 i;
 
-    node = (Actor *) (base + 0x10);
-    for (i = 0; i < *(s32 *) (base + 8); i++, node = (Actor *) ((u8 *) node + 0x80)) {
+    node = base->slots;
+    for (i = 0; i < base->highWater; i++, node++) {
         switch (node->treeState) {
         case 3: {
             u32 flags = node->flags;
-            ShapeRecord *shape = (*(ShapeTable **) base)->entries[node->shapeIndex].shape;
+            ShapeRecord *shape = base->shapeTable->entries[node->shapeIndex].shape;
 
             if (flags & 0x10) {
                 switch (flags & 3) {
@@ -686,8 +697,8 @@ void RecomputePoolBounds(void *pool) {
         }
     }
 
-    node = (Actor *) (base + 0x10);
-    for (i = 0; i < *(s32 *) (base + 8); i++, node = (Actor *) ((u8 *) node + 0x80)) {
+    node = base->slots;
+    for (i = 0; i < base->highWater; i++, node++) {
         if (node->treeState == 2 && node->parent == NULL && node->child != NULL) {
             MergeAabbTreeRecursive(node, node->child);
         }

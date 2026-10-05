@@ -11,6 +11,7 @@
 #include "game/fabsf.h"
 #include "game/PsVec.h"
 #include "game/ActorMarkerQueue.h"
+#include "game/RenderSlotExtraData.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/IndexedElementArray.h"
@@ -198,7 +199,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
 
         walk = (u8 *) queue;
         for (i = 0; i < queue->count; i++) {
-            Actor *node = *(Actor **) (walk + 0x58);
+            Actor *node = ((ActorMarkerQueue *) walk)->nodes[0]; /* walk moves 4 bytes a node */
             u8 kind = node->type;
 
             switch (kind) {
@@ -228,7 +229,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
                 break;
             }
             case 4:
-                scale = *(f32 *) ((u8 *) node->extraData + 0x80);
+                scale = ((RenderSlotExtraData *) node->extraData)->modelScale;
                 break;
             }
 

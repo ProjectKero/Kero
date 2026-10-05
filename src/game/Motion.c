@@ -901,11 +901,12 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
             }
 
             if ((s32) node->parent->treeState == 12) {
-                u16 *shown = (u16 *) node->parent->extraData;
+                /* a coded actor's extra data starts with these MotionFrames fields */
+                MotionFrames *shown = node->parent->extraData;
 
-                shown[0] = seq->frame;
-                shown[1] = seq->nextFrame;
-                *(f32 *) (shown + 2) = seq->blend;
+                shown->frame = seq->frame;
+                shown->nextFrame = seq->nextFrame;
+                shown->blend = seq->blend;
             }
         }
     }
