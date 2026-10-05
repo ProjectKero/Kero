@@ -511,7 +511,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         web->idleTimer = 0.0f;
         SetMovementPose(mover, 8);
         web->holder = mover;
-        moverExtra->markerTime = 0;
+        moverExtra->lavaBounces = 0;
         web->timer = 0.0f;
         web->spoke = spoke;
         web->mass = moverExtra->scale;

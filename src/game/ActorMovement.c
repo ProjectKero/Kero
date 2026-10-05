@@ -1807,7 +1807,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
 
     case 1:
-        arg1->markerTime = 0;
+        arg1->lavaBounces = 0;
         RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
         break;
 
@@ -3591,10 +3591,10 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
         }
 
         if (dispatch != 0xa) {
-            u8 shotCount = obj->markerTime + 1;
-            obj->markerTime = shotCount;
+            u8 bounces = obj->lavaBounces + 1;
+            obj->lavaBounces = bounces;
 
-            if (shotCount > 4) {
+            if (bounces > 4) {
                 g_levelData->flags &= ~0x04000000;
                 g_levelData->flags |= 0x20;
                 PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
@@ -4626,14 +4626,14 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
              * code, not a separate exit) - only the extra 0x14D/0xF4
              * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
              * skipped when the counter overflows. */
-            u8 counter = arg1->markerTime + 1;
+            u8 counter = arg1->lavaBounces + 1;
             Mtx44 rotMtx;
             GroundProbe landingProbe;
             f32 bound;
             f32 angle;
             MotionSweep *marker;
 
-            arg1->markerTime = counter;
+            arg1->lavaBounces = counter;
 
             if (counter > 4U) {
                 g_levelData->flags &= 0xFBFFFFFF;
@@ -4927,14 +4927,14 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                              * branches straight to this function's own
                              * epilogue, skipping the collision-dispatch
                              * tail below entirely for this frame. */
-                            u8 counter = arg1->markerTime + 1;
+                            u8 counter = arg1->lavaBounces + 1;
                             Mtx44 rotMtx;
                             GroundProbe landingProbe;
                             f32 bound;
                             f32 angle;
                             MotionSweep *marker;
 
-                            arg1->markerTime = counter;
+                            arg1->lavaBounces = counter;
 
                             if (counter > 4U) {
                                 g_levelData->flags &= 0xFBFFFFFF;
@@ -5653,8 +5653,8 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
         s32 flags = (s32) arg1->flags;
         if (flags & 0x800) {
             arg1->flags = flags & ~0x810;
-            if (arg1->markerTime <= 4U) {
-                arg1->markerTime = 0;
+            if (arg1->lavaBounces <= 4U) {
+                arg1->lavaBounces = 0;
                 g_levelData->flags &= 0xFBFFFFFF;
                 StopSparkleBurst();
             }
@@ -5854,7 +5854,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             }
         }
 
-        if (arg1->markerTime > 4U) {
+        if (arg1->lavaBounces > 4U) {
             SetMovementPose(arg0, 0x20);
             g_levelData->flags &= 0xFBFFFFFF;
             StopSparkleBurst();
@@ -6899,12 +6899,12 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
              * code, not a separate exit) - only the extra 0x14D/0xF4
              * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
              * skipped when the counter overflows. */
-            u8 counter = arg1->markerTime + 1;
+            u8 counter = arg1->lavaBounces + 1;
             Mtx44 rotMtx;
             f32 angle;
             MotionSweep *marker;
 
-            arg1->markerTime = counter;
+            arg1->lavaBounces = counter;
 
             if (counter > 4U) {
                 g_levelData->flags &= 0xFBFFFFFF;

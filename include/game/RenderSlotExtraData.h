@@ -48,7 +48,12 @@ typedef struct RenderSlotExtraData {
     u8 pose;         /* 0x7A: SetActorPose's pose */
     u8 unk7B;
     u8 pad7C[0x7E - 0x7C];
-    u8 markerTime;   /* 0x7E: the animation time the sound at 0x114 plays at (also cleared when a spiderweb catches the frog) */
+    union {
+        u8 markerTime;  /* 0x7E: a walker's animation time the sound at 0x114 plays at (ActorWalker) */
+        u8 lavaBounces; /* 0x7E: the frog's bounces on a liquid (0x1000) surface it cannot swim
+                         * in; past 4 it is out of bounds (level flag 0x20). Cleared at rest
+                         * (pose 1) and when a spiderweb catches the frog. */
+    };
     u8 pad7F[1];
     f32 modelScale;  /* 0x80: the spawning model table row's scale */
     f32 verticalOffset; /* 0x84: a scripted sway (UpdateMotionNode kind 4) sets it */
