@@ -1,3 +1,4 @@
+#include "game/BitArray.h"
 #include <dolphin/types.h>
 #include "game/TextureCatalog.h"
 #include "game/AlignedMtx44.h"
@@ -1894,7 +1895,7 @@ void ExitResultsState(void) {
                 g_currentSaveSlot->rivalsBeatenMask |= 1 << g_activeCourse->characterId;
                 if (g_activeCourse->characterId != 1) {
                     u8 number = g_activeCourse->number;
-                    s32 bit = 1 << (number & 7);
+                    s32 bit = BIT_ARRAY_MASK(number);
                     SaveSlotData *slot = g_currentSaveSlot;
                     u8 cleared = slot->clearedCourses[number >> 3];
 

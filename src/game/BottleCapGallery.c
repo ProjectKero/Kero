@@ -1,3 +1,4 @@
+#include "game/BitArray.h"
 #include <dolphin/types.h>
 #include "game/AlignedMtx44.h"
 #include "game/BottleCapGallery.h"
@@ -824,7 +825,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 78.85% (fuzzy)
+ * @note Match: 78.96% (fuzzy)
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * background/chrome draw pass - called once per frame from UpdateBottleCapGallery
@@ -914,10 +915,9 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     focusedId = ctx->selected;
     SetFontAtlas(0);
     {
-        u8 *unlockBits = (u8 *) g_currentSaveSlot;
         const char *label;
 
-        if (unlockBits[(focusedId >> 3) + 0x32] & (1 << (focusedId & 7))) {
+        if (BIT_ARRAY_TEST(g_currentSaveSlot->bottleCaps, focusedId)) {
             label = g_activeBottleCapTable[focusedId].name; /* unlocked: real name */
         } else {
             label = g_activeBottleCapTable[focusedId].tagline; /* locked: tagline */
@@ -1046,7 +1046,7 @@ void InitBottleCapState(void) {
         for (i = 0; i < 0x32; i++, slot++) {
             Actor *model;
 
-            if (saveSlot->bottleCaps[i >> 3] & (1 << (i & 7))) {
+            if (BIT_ARRAY_TEST(saveSlot->bottleCaps, i)) {
                 slot->unlocked = 1;
                 unlockedCount += 1;
             }

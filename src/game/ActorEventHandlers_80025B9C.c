@@ -1,3 +1,5 @@
+#include <stddef.h>
+#include "game/BitArray.h"
 #include "game/MotionNodeState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ParticleTask.h"
@@ -1314,13 +1316,10 @@ void OpSetGimmickSeenBits(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026C40
  * @note Size: 0x4C
- * @note Match: 95.79% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Entry 429 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h).
- *
- * NonMatching: register numbering only. Written as a ternary, which gives
- * retail's `beq`/`b` branch shape.
  *
  * Real logic confirmed via ground-truth disasm: same bit-index shape as
  * OpClearBottleCapUnlocked below / game/ClearBitFlagInRecordArray1.c
@@ -1349,10 +1348,10 @@ void OpSetGimmickSeenBits(ActorEventRecord *record, void *stack) {
  */
 void OpTestBottleCapUnlocked(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u8 *snd = (u8 *) g_currentSaveSlot;
+    SaveSlotData *slot = g_currentSaveSlot;
 
-    if (snd != NULL) {
-        record->result = (snd[(listI[-1] >> 3) + 0x32] & (1 << (listI[-1] & 7))) ? 1 : 0;
+    if (slot != NULL) {
+        record->result = BIT_ARRAY_TEST(slot->bottleCaps, listI[-1]) ? 1 : 0;
     } else {
         record->result = 0;
     }
@@ -1375,10 +1374,9 @@ void OpTestBottleCapUnlocked(ActorEventRecord *record, void *stack) {
 void OpClearBottleCapUnlocked(ActorEventRecord *record, void *stack) {
 
     if (g_currentSaveSlot != NULL) {
-        u8 *bits = (u8 *) g_currentSaveSlot;
         s32 idx = ((s32 *) stack)[-1];
 
-        bits[(idx >> 3) + 0x32] &= ~(1 << (idx & 7));
+        BIT_ARRAY_CLEAR(g_currentSaveSlot->bottleCaps, idx);
     }
 }
 
@@ -1411,14 +1409,16 @@ void OpUnlockBottleCap(ActorEventRecord *dest, void *stackRaw) {
 
     idx = stack[-1];
 
+    /* Same as UnlockBottleCap's bottleCaps access, but through a byte
+     * pointer to the slot: the field form allocates registers differently. */
     {
-        u8 byteVal = snd[(idx >> 3) + 0x32];
-        mask = 1 << (idx & 7);
+        u8 byteVal = snd[(idx >> 3) + offsetof(SaveSlotData, bottleCaps)];
+        mask = BIT_ARRAY_MASK(idx);
 
         if (byteVal & mask) {
             return;
         }
-        snd[(idx >> 3) + 0x32] |= mask;
+        snd[(idx >> 3) + offsetof(SaveSlotData, bottleCaps)] |= mask;
     }
 
     g_currentSaveSlot->bottleCapNotice = 1;
@@ -1452,16 +1452,14 @@ void OpUnlockBottleCap(ActorEventRecord *dest, void *stackRaw) {
  */
 void UnlockBottleCap(s32 a) {
     s32 mask;
-    u8 *snd = (u8 *) g_currentSaveSlot;
-
     {
-        u8 byteVal = snd[(a >> 3) + 0x32];
-        mask = 1 << (a & 7);
+        u8 byteVal = g_currentSaveSlot->bottleCaps[a >> 3];
+        mask = BIT_ARRAY_MASK(a);
 
         if (byteVal & mask) {
             return;
         }
-        snd[(a >> 3) + 0x32] |= mask;
+        g_currentSaveSlot->bottleCaps[a >> 3] |= mask;
     }
 
     g_currentSaveSlot->bottleCapNotice = 1;

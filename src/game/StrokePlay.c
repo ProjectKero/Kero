@@ -2127,7 +2127,7 @@ done:
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 83.73% (fuzzy)
+ * @note Match: 84.38% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -2270,7 +2270,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 }
 
                 if (level->field778 == 6) {
-                    level->field8604 = level->field8604 + 0.033333335f;
+                    level->field8604 += 0.033333335f;
                     if (level->field8604 >= 5.0f) {
                         level->field778 = 0;
                     }
@@ -2327,8 +2327,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
     if ((s32) level->subState < 5 && (s32) level->subState >= 1) {
-        PlayerState *player = &level->playerStates[level->activePlayer];
-        g_scene->focusNode = player->frog;
+        g_scene->focusNode = level->playerStates[level->activePlayer].frog;
     } else {
         g_scene->focusNode = NULL;
     }
@@ -2352,8 +2351,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         if (level->flags & 3) {
             t = level->fadeTime;
-            if (t < 1.0f) {
-                t = t + 0.033333335f;
+            if (1.0f > t) {
+                t += 0.033333335f;
                 if (t > 1.0f) {
                     t = 1.0f;
                 }

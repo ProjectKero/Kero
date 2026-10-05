@@ -260,7 +260,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 94.54% (fuzzy)
+ * @note Match: 94.65% (fuzzy)
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 0 - VS mode's
  * planet picker: a 5-entry (0-4, wraps both directions) cursor over the
@@ -423,8 +423,8 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
             }
 
             {
-                s32 usedMask = 0;
                 s32 i;
+                s32 usedMask = 0;
 
                 course->characterId = g_levelTransitionParams.players[0].id;
                 course->introMovie = -1;
@@ -437,8 +437,8 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
                  * collectively assigns a random PERMUTATION of {0,1,2,3}
                  * across the 4 iterations, not 2 independent draws. */
                 for (i = 0; i < 4; i++) {
-                    s32 draw;
                     s32 bit;
+                    s32 draw;
                     do {
                         draw = MTRandomSmall() & 3;
                         bit = 1 << draw;

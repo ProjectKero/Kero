@@ -128,7 +128,7 @@ typedef struct SaveSlotData {
     u8 pendingUnlocks[0x27]; /* +0xC9 - unlock ids (0 ends the list) the world hub
                               * applies after the unlocksNotice popup */
     u8 clipNotice;      /* +0xF0 - show the world hub's "Got a new clip!" popup */
-    u8 padF1[0xF4 - 0xF1];
+    u8 clipUnlocks[3];  /* +0xF1 - a bit per unlocked clip, set by SetUnlockFlag */
     u16 winStreak;      /* +0xF4 - Champion holes won in a row, up to 10 (reset by a loss);
                          * 5 and 10 set unlock flags 2 and 5 */
     u16 unlock3Progress; /* +0xF6 - bumped (up to 10) by UpdateChampionCameraPhase when a Champion
@@ -183,8 +183,8 @@ extern SaveDataBuffer g_saveDataBuffer;
  * total (+0x70), general unlock-flag bitmasks (+0x7C, +0xB8/+0xBC),
  * per-category Shop item-collection counters (+0x19..0x22), a 50-bit
  * Bottle Cap collectible-unlock bitmask (+0x32) with its own "how many
- * unlocked" milestone counter (+0xF8) and a separate flag byte-array
- * (+0xF0/+0xF1), a small "recently used key" cache + per-key byte table
+ * unlocked" milestone counter (+0xF8), the clip unlock bits
+ * (clipUnlocks, +0xF1), a small "recently used key" cache + per-key byte table
  * (+6/+7/+8, +9..+0x17), and more (see below) - none of that is sound
  * engine state. Fields confirmed so far are named in SaveSlotData above;
  * the rest, still reached by raw offset at their sites:
@@ -300,12 +300,11 @@ extern SaveDataBuffer g_saveDataBuffer;
  * same file's OpUnlockBottleCap (entry 427, the real
  * game-wide "unlock cap N" trigger - purely dispatch-table/actor-event-
  * script driven, zero direct .text callers); cleared by
- * OpClearBottleCapUnlocked (entry 428, no confirmed caller). A SEPARATE,
- * unrelated 8-bit flag byte-array lives at +0xF0/+0xF1 (game/
- * SetUnlockFlag.h) with its own +0xF8 u16 "how many caps unlocked so
- * far" milestone counter (capped at 30, crossing 10/20/30 fires
- * SetUnlockFlag(1)/(4)/(6)) - do not conflate the two bit arrays
- * despite the identical bit-test/set shape.
+ * OpClearBottleCapUnlocked (entry 428, no confirmed caller). The caps
+ * count up bottleCapCount (+0xF8, capped at 30); crossing 10/20/30
+ * unlocks clips 1/4/6 through SetUnlockFlag, which sets bits in the
+ * separate clipUnlocks array (+0xF1). game/BitArray.h has the bit
+ * test/set/clear macros for these arrays.
  */
 extern SaveSlotData *g_currentSaveSlot;
 

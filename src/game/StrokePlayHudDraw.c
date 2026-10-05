@@ -269,7 +269,7 @@ void DrawStrokePlayPopupNone(PadTriggerPopupRecord *record, s32 textureId, f32 o
 /**
  * @note Address: 0x80099170
  * @note Size: 0x5D4
- * @note Match: 88.28% (fuzzy)
+ * @note Match: 88.32% (fuzzy)
  *
  * The draw function of Stroke Play popup kind 0 (g_strokePlayPopupDrawFns):
  * like DrawPadTriggerPopup it lays the visible items out as rows `lineHeight`
@@ -309,9 +309,9 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
     }
     for (; i >= 0; i--) {
         f32 slide;
-        f32 y;
         f32 left;
         f32 top;
+        f32 y;
         s32 highlighted;
 
         if (openness >= 1.0f) {

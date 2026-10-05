@@ -151,7 +151,7 @@ void TickActorCode36(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 93.38% (fuzzy)
+ * @note Match: 93.46% (fuzzy)
  *
  * One step of the player riding `path` (TickActorCode36): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -184,8 +184,8 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     Vec normal;
     Vec side;
     f32 whole;
-    PathStretch *walk;
     Vec *out;
+    PathStretch *walk;
     s32 k;
     s32 i;
 
@@ -243,8 +243,8 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
         } else {
             out[1] = walk[1].center;
         }
-        out += 2;
         walk += 2;
+        out += 2;
         k++;
     }
     points[4] = points[0];

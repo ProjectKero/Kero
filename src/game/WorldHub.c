@@ -1,6 +1,7 @@
 /* The world hub (GAME_STATE_WORLD_HUB, state 3): one translation unit from
  * 0x80043D4C to 0x8004769C with its own .data and .sdata2. Retail generates
  * it deferred, so the functions below run from the highest address down. */
+#include "game/BitArray.h"
 #include <dolphin/types.h>
 #include "game/TextureCatalog.h"
 #include "game/CharacterNameTable.h"
@@ -1801,8 +1802,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 
             DrawQuadOffsetXY(&g_worldHubCourseListRects[0], 1, slideX, y);
             if (character > 1 &&
-                !(g_currentSaveSlot->clearedCourses[world->courses[i].courseIndex >> 3] &
-                  (1 << (world->courses[i].courseIndex & 7)))) {
+                !BIT_ARRAY_TEST(g_currentSaveSlot->clearedCourses, world->courses[i].courseIndex)) {
                 DrawQuadOffsetXY(&g_worldHubCourseListRects[1], 1, slideX, y);
             }
             if (character < 9) {

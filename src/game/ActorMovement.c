@@ -4316,7 +4316,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 89.99% (fuzzy)
+ * @note Match: 92.44% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -4364,18 +4364,16 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
     }
 
     if ((s32) arg1->flags & 0x800) {
-        f32 *radius = &g_frogKindMovementParams[arg1->modelKind].unk04;
-
         arg1->flags &= ~0x800;
 
-        if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, *radius) != 0) {
+        if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, g_frogKindMovementParams[arg1->modelKind].unk04) != 0) {
             arg1->flags |= 0x1000;
             if (arg1->unk10 < 0.5f) {
                 SetMovementPose(arg0, 0x14);
                 UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
                 return;
             }
-        } else if (FindSteppableNodeAhead(arg0, *radius) != 0) {
+        } else if (FindSteppableNodeAhead(arg0, g_frogKindMovementParams[arg1->modelKind].unk04) != 0) {
             arg1->flags |= 0x1000;
             SetMovementPose(arg0, 0x14);
             UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
@@ -7297,7 +7295,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 85.52% (fuzzy)
+ * @note Match: 88.72% (fuzzy)
  *
  * Called from game/UpdateTrajectoryGroundNormalMovementState.c as
  * `TryLandingBounce(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
@@ -7343,12 +7341,14 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
  * (build/GKREB2/asm/game/TryLandingBounce.s / the retail DOL directly).
  */
 s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
-    MotionSweep *track = obj->sweep;
+    MotionSweep *track;
 
     {
 
-        if (g_levelData->playerStates[g_levelData->activePlayer].field70 != 3) {
-            g_levelData->playerStates[g_levelData->activePlayer].preset.unk27 = 3;
+        PlayerState *ps = &g_levelData->playerStates[g_levelData->activePlayer];
+
+        if (ps->field70 != 3) {
+            ps->preset.unk27 = 3;
 
             if (obj->preset != NULL) {
                 ParsedBlobHeader *ctx = obj->link;
@@ -7358,8 +7358,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
                 DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
                 if (slot != NULL && slot->itemCount != 0) {
-                    PlayerKindPreset *field = obj->preset;
-                    u16 sum = field->unk27 + obj->unkE0;
+                    u16 sum = obj->preset->unk27 + obj->unkE0;
                     DrawItemRecord *dst = slot->items;
                     dst->unk8 = sum;
                 }
@@ -7378,15 +7377,14 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         }
     }
 
-    (obj->poseRepeats)++;
-    if (obj->poseRepeats >= obj->unk45) {
+    if (++obj->poseRepeats >= obj->unk45) {
         return 0;
     }
 
+    track = obj->sweep;
     switch (state114 & 0xff00) {
     case 0x100:
-        (obj->poseRepeats)++;
-        if (obj->poseRepeats >= obj->unk45) {
+        if (++obj->poseRepeats >= obj->unk45) {
             return 0;
         }
         break;

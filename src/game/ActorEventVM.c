@@ -1,3 +1,4 @@
+#include "game/BitArray.h"
 #include <dolphin/types.h>
 #include "game/WriteS16RecordFields.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
@@ -527,7 +528,7 @@ void OpClearBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *bits = (u8 *) dest->bitFieldArray;
     s32 idx = stack[-1];
-    u8 cleared = bits[idx >> 3] & ~(1 << (idx & 7));
+    u8 cleared = bits[idx >> 3] & ~BIT_ARRAY_MASK(idx);
 
     bits[idx >> 3] = cleared;
     dest->result = cleared;
@@ -569,7 +570,7 @@ void OpSetBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
     u8 *bits = (u8 *) dest->bitFieldArray;
     s32 idx = stack[-1];
     u8 old = bits[idx >> 3];
-    u8 set = old | (1 << (idx & 7));
+    u8 set = old | BIT_ARRAY_MASK(idx);
 
     bits[idx >> 3] = set;
     dest->result = set;
@@ -591,7 +592,7 @@ void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *stack) {
     u8 *bits = (u8 *) record->bitFieldArray;
     s32 idx = argStack[-1];
 
-    record->result = bits[idx >> 3] & (1 << (idx & 7));
+    record->result = BIT_ARRAY_TEST(bits, idx);
 }
 
 /**

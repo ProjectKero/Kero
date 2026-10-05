@@ -1744,8 +1744,7 @@ void InitShopState(void) {
 
     if (g_actorTable[0] != 0) {
         u16 count = g_actorTable[0]->shapeIndex;
-        ShapeTableEntry *entry = &scene->shapeTable->entries[count];
-        ShapeRecord *shape = entry->shape;
+        ShapeRecord *shape = scene->shapeTable->entries[count].shape;
         void *texBindingCache = g_renderState.texBindingCache;
         DrawItemList *texCacheEntry = GetTextureCacheSlot(texBindingCache, shape->firstPrimitive.textureId);
         u8 alpha;
