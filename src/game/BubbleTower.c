@@ -63,7 +63,7 @@ static BOOL IsAboveRingTop(BubbleTowerExtraData *extra, Actor *player) {
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 85.72% (fuzzy)
+ * @note Match: 85.82% (fuzzy)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
@@ -84,10 +84,10 @@ static BOOL IsAboveRingTop(BubbleTowerExtraData *extra, Actor *player) {
  * member loop three at a time with a count register.
  */
 s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
-    RenderSlotExtraData *moverExtra = mover->extraData;
     BubbleTowerExtraData *ring = ((ActorCode24ExtraData *) target->extraData)->ring;
     s32 closeToRing;
     s32 hit;
+    RenderSlotExtraData *moverExtra = mover->extraData;
     Actor *center;
     Vec point;
     s32 i;
@@ -115,9 +115,9 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
         }
         if (eligible) {
             center = ring->center;
-            point.x = center->pos.x;
             point.y = 3.8f + center->pos.y;
             point.z = center->pos.z;
+            point.x = center->pos.x;
             if (mover->pos.y <= point.y) {
                 hit = 0;
             } else if (GroundDistanceSquared(&point, &mover->pos) < 14.244585f) {

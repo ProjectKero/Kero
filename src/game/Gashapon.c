@@ -719,8 +719,13 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
  * third come from g_gashaponRects as one object with the first) and numbers the
  * float registers differently; this compile rebuilds the address each time.
  */
+typedef struct GashaponRectSet {
+    TexturedRect panel[6];
+    TexturedRect atlas[0x27];
+} GashaponRectSet;
+
 void DrawGashaponPrizePopup(GashaponState *state) {
-    TexturedRect *rects = g_gashaponPanelRects;
+    GashaponRectSet *rects = (GashaponRectSet *) g_gashaponPanelRects;
     AlignedMtx44 mtx;
     ShapeRecord *shape;
     f32 scale;
@@ -734,7 +739,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     scale = state->popupScale;
     posY = state->popupY;
     posX = state->popupX;
-    DrawQuadAtCorners(&rects[5], 1, (s32) (-128.0f * scale + posX), (s32) (-124.0f * scale + posY),
+    DrawQuadAtCorners(&rects->panel[5], 1, (s32) (-128.0f * scale + posX), (s32) (-124.0f * scale + posY),
                       (s32) (128.0f * scale + posX), (s32) (124.0f * scale + posY));
 
     shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
@@ -744,7 +749,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
-    DrawQuadAtCorners(&rects[0x17], 1, (s32) (-124.0f * scale + (f32) (s32) posX), (s32) (-120.0f * scale + (f32) (s32) posY),
+    DrawQuadAtCorners(&rects->atlas[0x11], 1, (s32) (-124.0f * scale + (f32) (s32) posX), (s32) (-120.0f * scale + (f32) (s32) posY),
                       (s32) (124.0f * scale + posX), (s32) (120.0f * scale + posY));
 
     shape = g_scene->shapeTable->entries[g_actorTable[7]->param2].shape;
@@ -754,7 +759,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
-    DrawQuadAtCorners(&rects[0x19 + state->prize], 1, (s32) (-24.0f * scale + (f32) (s32) posX),
+    DrawQuadAtCorners(&rects->atlas[0x13 + state->prize], 1, (s32) (-24.0f * scale + (f32) (s32) posX),
                       (s32) (-74.0f * scale + (f32) (s32) posY), (s32) (24.0f * scale + posX),
                       (s32) (-26.0f * scale + posY));
 

@@ -53,7 +53,7 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
 /**
  * @note Address: 0x80039CD8
  * @note Size: 0x234
- * @note Match: 87.97% (fuzzy)
+ * @note Match: 94.08% (fuzzy)
  *
  * Tick of a mesh particle burst: counts its timer up and releases the actor
  * once it reaches the duration. Otherwise, for every particle of every group,
@@ -72,6 +72,7 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
     MeshBurstGroup *group;
     MeshBurstParticle *particle;
     s32 n;
+    s32 i;
     u16 groups;
     f32 vx;
     f32 vy;
@@ -89,10 +90,14 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
     while (groups != 0) {
         particle = group->particles;
         n = group->count;
-        if (n != 0) do {
-            vx = ApproachZero(particle->velocity.x, dragStep);
-            vy = ApproachZero(particle->velocity.y, dragStep) - gravityStep;
-            vz = ApproachZero(particle->velocity.z, dragStep);
+        for (i = 0; i < n; i++) {
+            f32 x = particle->velocity.x;
+            f32 y = particle->velocity.y;
+            f32 z = particle->velocity.z;
+
+            vx = ApproachZero(x, dragStep);
+            vy = ApproachZero(y, dragStep) - gravityStep;
+            vz = ApproachZero(z, dragStep);
             particle->velocity.x = vx;
             particle->velocity.y = vy;
             particle->velocity.z = vz;
@@ -106,8 +111,7 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
             particle->corners[2].pos.y += vy * dt;
             particle->corners[2].pos.z += vz * dt;
             particle++;
-            n--;
-        } while (n != 0);
+        }
         groups--;
         group++;
     }

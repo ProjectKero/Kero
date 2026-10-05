@@ -26,7 +26,7 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 88.16% (fuzzy)
+ * @note Match: 88.17% (fuzzy)
  *
  * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs
@@ -117,10 +117,9 @@ void TickFrozo(void *a, Actor *self) {
             if (!(targetExtra->flags & 0x80)
                 && !(g_levelData->flags & 0x820)
                 && targetExtra->pose == 6) {
-                f32 dx = target->pos.x - extra->grabPoint.x;
                 f32 dz = target->pos.z - extra->grabPoint.z;
 
-                if (dx * dx + dz * dz <= 56.25f) {
+                if ((target->pos.x - extra->grabPoint.x) * (target->pos.x - extra->grabPoint.x) + dz * dz <= 56.25f) {
                     PlayUISound(0xea);
                     SwitchAnimChannel(extra->model, 4);
                     extra->target = target;

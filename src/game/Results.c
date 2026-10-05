@@ -264,7 +264,7 @@ FloatUvUvCorners g_resultsAwardUvs[6] = {
 /**
  * @note Address: 0x8006EF64
  * @note Size: 0x170
- * @note Match: 89.29% (fuzzy)
+ * @note Match: 93.70% (fuzzy)
  *
  * The owner hook of the results screen's prompt popup (see
  * UpdateResultsPopupPhase), which takes over the popup's drawing (op 3): one
@@ -275,6 +275,8 @@ FloatUvUvCorners g_resultsAwardUvs[6] = {
  */
 s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     switch (op) {
+    case 2:
+        return 0;
     case 3: {
         s32 y;
         s32 i;
@@ -299,8 +301,6 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
         DrawTextLineById(0x51, 0x194, record->items[1].text, (record->items[1].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
         return 1;
     }
-    case 2:
-        return 0;
     default:
         return 0;
     }
@@ -1282,7 +1282,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt
 /**
  * @note Address: 0x80070978
  * @note Size: 0x3F0
- * @note Match: 87.35% (fuzzy)
+ * @note Match: 87.37% (fuzzy)
  *
  * Results phase 3: reveals each player's time one digit column at a time,
  * every half second (0.5f), each column rolling up from blank to its
@@ -1360,7 +1360,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 
                 digit->roll = sweep - (f32) whole;
                 digit->cur = digit->from + whole;
                 if (digit->cur > 9) {
-                    digit->cur -= 10;
+                    digit->cur = digit->cur - 10;
                 }
                 digit->next = digit->cur + 1;
                 if (digit->next > 9) {

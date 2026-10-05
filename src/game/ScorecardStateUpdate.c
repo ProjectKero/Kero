@@ -82,7 +82,7 @@ TexturedRect g_scorecardRects[50] = {
 /**
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
- * @note Match: 83.69% (fuzzy)
+ * @note Match: 95.81% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `update`. `ctx` is the scorecard
  * screen's own context blob (the file-scope `g_scorecardContext`, already
@@ -162,9 +162,10 @@ TexturedRect g_scorecardRects[50] = {
  * cited above are unconfirmed.
  */
 void UpdateScorecardState(s32 elapsedFrames) {
+    TexturedRect *rects = g_scorecardRects;
     ScorecardContext *ctx = g_scorecardContext;
 
-    TickScorecardState(ctx, elapsedFrames, g_scorecardRects);
+    TickScorecardState(ctx, elapsedFrames, rects);
 
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();
@@ -174,9 +175,9 @@ void UpdateScorecardState(s32 elapsedFrames) {
         /* CORRECTED 2026-09-06: ground-truth disasm shows the render-slot
          * portrait lookup + 9x6 tile-grid draw is NOT run unconditionally
          * with a ternary-selected quad source - it's fully DUPLICATED,
-         * once per tab branch (tab!=0 draws from &g_scorecardRects[0x10] and
+         * once per tab branch (tab!=0 draws from &rects[0x10] and
          * calls DrawScorecardHeadToHead plus the tie banner below; tab==0 draws from
-         * &g_scorecardRects[0] and calls DrawScorecardRanking with no tie banner at
+         * &rects[0] and calls DrawScorecardRanking with no tie banner at
          * all). The previous pass's single shared loop fed by a ternary
          * quad pointer ran this whole block even when tab==0, a real
          * over-eager-draw bug, not just a register-alloc gap. */
@@ -184,7 +185,6 @@ void UpdateScorecardState(s32 elapsedFrames) {
             Actor *countHolder = g_actorTable[6];
             u16 count = countHolder->param2;
             ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
-            unsigned int packed = ctx->scroll;
             s32 row, col;
 
             EnableBlendingB();
@@ -193,10 +193,10 @@ void UpdateScorecardState(s32 elapsedFrames) {
 
             for (row = 0; row < 9; row++) {
                 for (col = 0; col < 6; col++) {
-                    s32 dx = (packed & 0x7F) + ((col - 1) << 7);
-                    s32 dy = row * 0x40 - (packed & 0x3F);
+                    s32 dx = (ctx->scroll & 0x7F) + ((col - 1) << 7);
+                    s32 dy = row * 0x40 - (ctx->scroll & 0x3F);
 
-                    DrawQuadOffsetXY(&g_scorecardRects[1], 1, dx, dy);
+                    DrawQuadOffsetXY(&rects[1], 1, dx, dy);
                 }
             }
 
@@ -207,18 +207,18 @@ void UpdateScorecardState(s32 elapsedFrames) {
              * window), not a single shared call site behind a ternary
              * condition. */
             if (ctx->viewMode == 2) {
-                if (ctx->holeCount < 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
+                if (ctx->holeCount < 4 && (u32) g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetTevPresetA(1);
-                    DrawColoredQuadAtCorners(&g_scorecardRects[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+                    DrawColoredQuadAtCorners(&rects[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
             } else {
-                if (ctx->holeCount == 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
+                if (ctx->holeCount == 4 && (u32) g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetTevPresetA(1);
-                    DrawColoredQuadAtCorners(&g_scorecardRects[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+                    DrawColoredQuadAtCorners(&rects[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
@@ -239,7 +239,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                     s32 dx = (ctx->scroll & 0x7F) + ((col - 1) << 7);
                     s32 dy = row * 0x40 - (ctx->scroll & 0x3F);
 
-                    DrawQuadOffsetXY(g_scorecardRects, 1, dx, dy);
+                    DrawQuadOffsetXY(rects, 1, dx, dy);
                 }
             }
 

@@ -1396,7 +1396,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
 /**
  * @note Address: 0x800B4A04
  * @note Size: 0x334
- * @note Match: 88.71% (fuzzy)
+ * @note Match: 88.78% (fuzzy)
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
  * tests game/ResolveActorSweepCollision.c's driver dispatches into (sibling of
@@ -1482,10 +1482,10 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
     }
 
     {
-        Vec delta2;
         Vec delta3;
-        Vec dir;
         Vec projVec;
+        Vec delta2;
+        Vec dir;
         Vec perp;
         f32 mag;
         f32 proj;
@@ -2459,7 +2459,7 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 83.52% (fuzzy)
+ * @note Match: 83.54% (fuzzy)
  *
  * Sphere-vs-oriented-bounding-box collision test (query point = the
  * local-space origin after transforming `b`'s 8 corners into `a`'s own
@@ -2607,15 +2607,14 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
 
             if (t > kSegmentIntersectZero) {
             if (t < kSegmentIntersectOne) {
-                f32 e0z = pv0->z;
                 f32 e0x = pv0->x;
                 f32 e1x = pv1->x;
                 f32 e1z = pv1->z;
                 f32 dx, dz, cross;
 
                 dx = e1x - e0x;
-                dz = e1z - e0z;
-                cross = -e0z * dx;
+                dz = e1z - pv0->z;
+                cross = -pv0->z * dx;
                 cross = e0x * dz + cross;
 
                 if (cross < kSegmentIntersectZero) {
@@ -2638,7 +2637,7 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
 
                         if (cross < kSegmentIntersectZero) {
                             dx = e0x - e3x;
-                            dz = e0z - e3z;
+                            dz = pv0->z - e3z;
                             cross = -e3z * dx;
                             cross = e3x * dz + cross;
 

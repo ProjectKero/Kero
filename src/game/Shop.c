@@ -1704,6 +1704,8 @@ void ExitShopState(void) {
  * residual - a permuter run scoped to just this loop's shape is the
  * next reasonable step, not further hand permutation.
  */
+typedef struct { u32 w[8]; } TextListHeader;
+
 void InitShopState(void) {
 
 /* real 0-arg signature, TRUE 100% elsewhere - see game/DvdReadMode.c. This call site loads `1.0f` into f1 right before the `bl`, but the real function never reads it - same class of dead-argument m2c misattribution as elsewhere in this file. */
@@ -1765,12 +1767,8 @@ void InitShopState(void) {
 
         /* Both text lists copy the font binding's 0x20-byte header word by
          * word, one loop each, and point at its item. */
-        for (i = 0; i < 8; i++) {
-            ((u32 *) &ctx->textLists[0])[i] = ((u32 *) fontGlobal)[i];
-        }
-        for (i = 0; i < 8; i++) {
-            ((u32 *) &ctx->textLists[1])[i] = ((u32 *) fontGlobal)[i];
-        }
+        *(TextListHeader *) &ctx->textLists[0] = *(TextListHeader *) fontGlobal;
+        *(TextListHeader *) &ctx->textLists[1] = *(TextListHeader *) fontGlobal;
         ctx->textLists[1].items = &fontGlobal->item;
         ctx->textLists[0].items = &fontGlobal->item;
         ctx->textLists[0].unk18 = 0x5DA4FFFF;

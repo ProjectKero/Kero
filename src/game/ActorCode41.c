@@ -38,6 +38,27 @@
  *
  * NonMatching: the box test is scheduled differently and retail calls HitComboTarget with the catcher, the player and its position (the body reads only the first).
  */
+static inline BOOL ActorCode41InBox(f32 x, f32 z, f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
+    if (minX <= x && x < maxX && minZ <= z && z < maxZ) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static inline BOOL ActorCode41Contains(Actor *actor, Actor *player) {
+    if (actor->pos.y - g_actorCode41HeightRange <= player->pos.y && player->pos.y < actor->pos.y + g_actorCode41HeightRange) {
+        PlainMtx44 toLocal;
+        Vec local;
+
+        BuildNodeWorldToLocalMtx(toLocal.m, actor);
+        TransformPoint(&local, &player->pos, toLocal.m);
+        if (ActorCode41InBox(local.x, local.z, actor->vecA.x, actor->vecB.x, actor->vecA.z, actor->vecB.z)) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 void TickActorCode41(Scene *scene, Actor *actor) {
     ActorCode41ExtraData *extra = actor->extraData;
 
@@ -49,19 +70,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
             RenderSlotExtraData *playerExtra = player->extraData;
 
             if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
-                s32 inside = 0;
-
-                if (actor->pos.y - g_actorCode41HeightRange <= player->pos.y && player->pos.y < actor->pos.y + g_actorCode41HeightRange) {
-                    PlainMtx44 toLocal;
-                    Vec local;
-
-                    BuildNodeWorldToLocalMtx(toLocal.m, actor);
-                    TransformPoint(&local, &player->pos, toLocal.m);
-                    if (actor->vecA.x <= local.x && local.x < actor->vecB.x && actor->vecA.z <= local.z && local.z < actor->vecB.z) {
-                        inside = 1;
-                    }
-                }
-                if (inside) {
+                if (ActorCode41Contains(actor, player)) {
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                         extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
                     }
@@ -108,11 +117,12 @@ void TickActorCode41(Scene *scene, Actor *actor) {
             extra->state = 3;
             return;
         }
-        catcherExtra = extra->catcher->extraData;
         {
             f32 ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
 
-            catcherExtra->base.y = -(extra->catcher->vecB.y * extra->catcher->scale.y - held->pos.y);
+            catcherExtra = extra->catcher->extraData;
+
+            catcherExtra->base.y = held->pos.y - extra->catcher->vecB.y * extra->catcher->scale.y;
             catcherExtra->base.y = (2.0f * extra->catcher->vecB.y + 0.6f) * ease + catcherExtra->base.y;
         }
         return;

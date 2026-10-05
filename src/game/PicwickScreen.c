@@ -2173,7 +2173,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
 /**
  * @note Address: 0x8005E73C
  * @note Size: 0x2E8
- * @note Match: 75.94% (fuzzy)
+ * @note Match: 97.69% (fuzzy)
  *
  * Picwick's own FROGS-tab draw half (game state 4's 3-tab FROGS/ITEMS/
  * OPTIONS management screen - see game/PicwickMenuGrid.c's own top
@@ -2249,8 +2249,6 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
     SaveSlotData *saveSlot = g_currentSaveSlot;
     s32 i;
     u32 backdropColor;
-    u8 cursor;
-    u8 frogId;
 
     {
         Actor *slot = g_actorTable[5];
@@ -2258,9 +2256,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
         ShapeTable *table = g_scene->shapeTable;
         ShapeRecord *shape = table->entries[idx].shape;
 
-        u8 alpha = (u8) (s32) (255.0f * state->tabPanels[0].level);
-        backdropColor = alpha | 0xFFFF0000;
-        backdropColor |= 0xFF00;
+        backdropColor = (u8) (s32) (255.0f * state->tabPanels[0].level) | 0xFFFF0000 | 0xFF00;
 
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
@@ -2297,38 +2293,22 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
 
     SetFontAtlas(0);
 
-    /* Both branches below re-read the frog-id byte (and the g_activeFrogRosterTable
-     * table base pointer) a SECOND time from memory for the bio lookup,
-     * rather than reusing a cached pointer/index from the name lookup
-     * just above it - confirmed via m2c re-decompile (the same "retail
-     * often re-reads a field fresh rather than caching" idiom the
-     * register-tiebreak playbook already documents elsewhere in this
-     * project). Written to match that exact redundant re-read. */
-    cursor = state->partyCursor;
-    if (state->mode == 4 && (frogId = saveSlot->partyFrogs[cursor]) != 0) {
-        u8 fadeByte = state->tabPanels[0].alpha;
-        FrogRosterEntry *entry = g_activeFrogRosterTable + frogId;
-        const char *namePtr = entry[-1].name;
-
-        DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
-        {
-            FrogRosterEntry *entry2 = g_activeFrogRosterTable + saveSlot->partyFrogs[cursor];
-            DrawMultilineTextWithIndent(ComputeTextLineWidth(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
-                entry2[-1].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
-        }
+    /* Retail re-reads the cursor, the frog id, the roster table and the
+     * panel alpha for every use instead of caching them. */
+    if (state->mode == 4 && saveSlot->partyFrogs[state->partyCursor] != 0) {
+        DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, (g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].name,
+            state->tabPanels[0].alpha | 0xFA420000 | 0x9500);
+        DrawMultilineTextWithIndent(ComputeTextLineWidth((g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].name) + 0x55,
+            0x174, 0x12, 0x17, 1, (g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].bio,
+            state->tabPanels[0].alpha | 0x7D0000 | 0xFC00, 0x41);
     }
 
-    if (state->mode == 5) {
-        u8 idx5 = state->frogCursor;
-
-        if (saveSlot->frogGrowth[idx5] != 0) {
-            u8 fadeByte = state->tabPanels[0].alpha;
-            const char *namePtr = g_activeFrogRosterTable[idx5].name;
-
-            DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
-            DrawMultilineTextWithIndent(ComputeTextLineWidth(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
-                g_activeFrogRosterTable[state->frogCursor].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
-        }
+    if (state->mode == 5 && saveSlot->frogGrowth[state->frogCursor] != 0) {
+        DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, g_activeFrogRosterTable[state->frogCursor].name,
+            state->tabPanels[0].alpha | 0xFA420000 | 0x9500);
+        DrawMultilineTextWithIndent(ComputeTextLineWidth(g_activeFrogRosterTable[state->frogCursor].name) + 0x55,
+            0x174, 0x12, 0x17, 1, g_activeFrogRosterTable[state->frogCursor].bio,
+            state->tabPanels[0].alpha | 0x7D0000 | 0xFC00, 0x41);
     }
 }
 
