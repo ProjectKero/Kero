@@ -27,7 +27,7 @@
  *
  * Draws `node`'s ground marker: the octree mesh faces within `scale` of
  * the node, clipped and textured as a decal. Does nothing without a scene
- * octree (g_scene->field0x1C).
+ * octree (g_scene->octree).
  *
  * The decal's two horizontal axes are `node`'s rot[0] and whichever of
  * rot[1]/rot[2] is closer to horizontal, flattened and normalized. The
@@ -55,7 +55,7 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
     s32 j;
     f32 step;
 
-    if (g_scene->field0x1C == NULL) {
+    if (g_scene->octree == NULL) {
         return;
     }
 
@@ -99,7 +99,7 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
     planes[4].d = scale - DotVec(&planes[4].normal, &node->pos);
 
     faces->count = 0;
-    SetGqr6AndCullOctree(g_scene->field0x1C, 5, planes, faces);
+    SetGqr6AndCullOctree(g_scene->octree, 5, planes, faces);
     count = faces->count;
     if (count <= 0) {
         return;

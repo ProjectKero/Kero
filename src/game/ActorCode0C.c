@@ -344,7 +344,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 rec->pos.z = (f32) arg1->pos.z;
                 {
                     f32 adjusted;
-                    if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &adjusted) != 0) {
+                    if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
                         rec->pos.y = adjusted;
                     }
                 }
@@ -368,7 +368,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                     rec->pos.x = (f32) st->home.x;
                     rec->pos.y = (f32) st->home.y;
                     rec->pos.z = (f32) st->home.z;
-                    FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                    FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                     BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 1);
                 }
             }
@@ -399,7 +399,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 rec->pos.z = (f32) ((vz * dt) + rec->pos.z);
                 {
                     f32 adjusted;
-                    if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &adjusted) != 0) {
+                    if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
                         rec->pos.y = adjusted;
                     }
                 }
@@ -683,7 +683,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 rec->pos.x = (f32) st->home.x;
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             }
@@ -698,7 +698,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 rec->pos.x = (f32) st->home.x;
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             } else if (*(s32 *) rec->extraData & 0x80000000) {
@@ -714,7 +714,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 rec->pos.x = (f32) st->home.x;
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             } else if (*(s32 *) rec->extraData & 0x80000000) {
@@ -732,14 +732,14 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 rec->pos.x = (f32) st->home.x;
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             } else {
                 f32 vz = 0.5f * rec->rot[2].z;
                 rec->pos.x = (f32) ((0.5f * rec->rot[2].x * dt) + rec->pos.x);
                 rec->pos.z = (f32) ((vz * dt) + rec->pos.z);
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                 if (*flags & 0x80000000) {
                     u8 count;
                     *flags &= 0x7FFFFFFF;
@@ -761,7 +761,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 rec->pos.x = (f32) st->home.x;
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             } else if (*(s32 *) rec->extraData & 0x80000000) {
@@ -855,7 +855,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     }
     if (MTRandomFloat() < 0.7f) {
         state->state = 13;
-        FindNearestNodeAndStoreResult(g_scene->field0x1C, &target->pos, &target->pos.y);
+        FindNearestNodeAndStoreResult(g_scene->octree, &target->pos, &target->pos.y);
         dx = -scene->activeView->camera.forward.x;
         dz = -scene->activeView->camera.forward.z;
         lenSq = dz * dz + dx * dx;
@@ -903,7 +903,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     target->flags &= ~ACTOR_FLAG_HIDDEN;
     targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
     SwitchAnimChannel(target, 2);
-    FindNearestNodeAndStoreResult(g_scene->field0x1C, &target->pos, &target->pos.y);
+    FindNearestNodeAndStoreResult(g_scene->octree, &target->pos, &target->pos.y);
     state->state = 14;
     SpawnBurstOnTarget(target, state->burstValue);
     PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);

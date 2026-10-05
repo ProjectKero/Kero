@@ -70,13 +70,13 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
     extra->model = g_gimmickModelActors[0];
     extra->home = ctx->pos;
 
-    FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, &extra->groundY);
+    FindNearestNodeAndStoreResult(g_scene->octree, &ctx->pos.x, &extra->groundY);
 
     outDist = extra->groundY;
     ctx->vecA.y = -(ctx->pos.y - outDist);
     ((MysterySpaceExtraData *) ctx->extraData)->link = link;
 
-    SpawnMarkerDecalSlot(g_scene->field0x1C, link, 1.05f * c);
+    SpawnMarkerDecalSlot(g_scene->octree, link, 1.05f * c);
 }
 
 /**
@@ -102,7 +102,7 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
     extra->model = g_gimmickModelActors[0];
     extra->home = ctx->pos;
 
-    FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, &extra->groundY);
+    FindNearestNodeAndStoreResult(g_scene->octree, &ctx->pos.x, &extra->groundY);
 
     ctx->vecA.y = -(ctx->pos.y - extra->groundY);
 }

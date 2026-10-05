@@ -19,7 +19,7 @@ static inline s32 GroundHeightAbove(Vec *pos, f32 *out) {
     GroundProbe probe;
     f32 nearest;
 
-    if (FindNearestNodeAndStoreResult(g_scene->field0x1C, pos, &nearest) == 0) {
+    if (FindNearestNodeAndStoreResult(g_scene->octree, pos, &nearest) == 0) {
         nearest = -FLT_MAX;
     }
     probe.pos = *pos;

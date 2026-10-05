@@ -250,18 +250,11 @@ typedef struct Scene {
      * field0x14. Read by FindLowestNodeBottom and FindSurfacesAboveAndBelow; zeroed by
      * game/LoadStateScene.c at course load. */
     Actor *field0x18;
-    /* +0x1C: pointer to a collision/ground-probe context object, DISTINCT
-     * from poolNodeListHead above - passed as the first argument to
-     * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/SetGqr6AndCullOctree across ~16 files
-     * (e.g. game/UpdateGroundLedgeProbeMovementState.c, game/UpdateTrajectoryGroundNormalMovementState.c, game/UpdateSwingTrajectoryMovementState.c,
-     * game/TickSlimy.c, game/TickSnake.c, game/NewGameSetup.c,
-     * game/SetupBallisticPowerTurnState.c); also directly dereferences its own +0x370
-     * field in a couple of these. Set by game/LoadStateScene.c (the per-
-     * course/state actor-data loader) to a newly-built "owner" node
-     * (AllocOctreeRoot()) covering every type-3 pool node from the root Actor
-     * list, or NULL if the course has none / `arg2` was 0 - real
-     * struct/name still unconfirmed beyond that. */
-    void *field0x1C;
+    /* +0x1C: the course's collision mesh octree, passed to
+     * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/SetGqr6AndCullOctree.
+     * Built by LoadStateScene (AllocOctreeRoot) from every type-3 pool node
+     * of the root Actor list, or NULL if the course has none / `arg2` was 0. */
+    struct OctreeRoot *octree;
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
      * `node->4 = head; head = node` after UnlinkPoolNode (see
      * game/ActorEventHandlerCluster_80028B24.c's OpQueueActorSpawnB).

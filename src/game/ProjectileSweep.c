@@ -1207,7 +1207,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             ScaleAddVec(&accel, &sweep->extraAccel, sweep->gravityScale * sweep->unk14, &accel);
         }
     }
-    world = g_scene->field0x1C;
+    world = g_scene->octree;
     floorHeight = FindLowestNodeBottom();
     height = floorHeight;
     if (world->node.min.y > height) {
@@ -1381,7 +1381,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     accel.x = side.x;
     accel.y = -9.81f * sweep->gravityScale;
     accel.z = side.z;
-    world = g_scene->field0x1C;
+    world = g_scene->octree;
     floorHeight = FindLowestNodeBottom();
     height = floorHeight;
     if (world->node.min.y > height) {

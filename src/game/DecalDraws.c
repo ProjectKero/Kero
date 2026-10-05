@@ -293,7 +293,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *widget, Vec *a, Vec *b, V
         }
     }
 
-    SetGqr6AndCullOctree(g_scene->field0x1C, 6, (Plane *) billboard, widget);
+    SetGqr6AndCullOctree(g_scene->octree, 6, (Plane *) billboard, widget);
 
     count = widget->count;
     if (count > 0) {

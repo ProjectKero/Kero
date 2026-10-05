@@ -944,25 +944,25 @@ void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, void *stackRaw) {
  * constant).
  */
 void OpForwardFlagsToChain(ActorEventRecord *record, void *stack) {
-    u8 *arg1 = (u8 *) ((s32 *) stack)[-2];
-    u8 *arg2 = (u8 *) ((s32 *) stack)[-1];
-    u8 *node = *(u8 **) (arg2 + 0x8);
+    Actor *arg1 = (Actor *) ((s32 *) stack)[-2];
+    Actor *arg2 = (Actor *) ((s32 *) stack)[-1];
+    Actor *node = arg2->child;
 
     while (node != NULL) {
-        void *ret = LinkPoolNodeToChain(g_scene->shapeTable,
-                                 *(u16 *) (arg1 + 0x14),
-                                 *(u16 *) (node + 0x14));
+        ShapeRecord *ret = LinkPoolNodeToChain(g_scene->shapeTable,
+                                 arg1->shapeIndex,
+                                 node->shapeIndex);
 
-        if (*(u32 *) (node + 0x10) & 4) {
-            *(u8 *) ((u8 *) ret + 0xC) |= 0x20;
+        if (node->flags & 4) {
+            ret->flags |= 0x20;
         }
-        node = *(u8 **) (node + 0x4);
+        node = node->next;
     }
     {
-        u32 flags = *(u32 *) (arg2 + 0x10);
+        u32 flags = arg2->flags;
         flags |= 0x20000000;
         flags |= 0x240;
-        *(u32 *) (arg2 + 0x10) = flags;
+        arg2->flags = flags;
     }
 }
 
@@ -981,26 +981,26 @@ void OpForwardFlagsToChain(ActorEventRecord *record, void *stack) {
  * into its own +0xC u16 field. Real struct/field names unconfirmed.
  */
 void OpOrChainElementField(ActorEventRecord *record, void *stack) {
-    u8 *a = (u8 *) ((s32 *) stack)[-4];
+    Actor *a = (Actor *) ((s32 *) stack)[-4];
     s32 idx = ((s32 *) stack)[-3];
-    u8 *table = *(u8 **) (a + 0x74);
-    u8 *arr = *(u8 **) (table + 0xD0);
-    u16 count = *(u16 *) (arr + 0x2);
+    RenderSlotExtraData *table = a->extraData;
+    ParsedBlobHeader *arr = table->link;
+    u16 count = arr->recordCount;
 
     if (idx < count) {
-        u8 **arrBase = *(u8 ***) (arr + 0x4);
-        u8 *elem = arrBase[idx];
-        s32 n = *(u16 *) (elem + 0xE);
+        ShapeRecord **arrBase = arr->recordTable;
+        ShapeRecord *elem = arrBase[idx];
+        s32 n = elem->primitiveCount;
         s32 i;
-        u8 *cur = elem + 0x20;
+        ShapePrimitive *cur = &elem->firstPrimitive;
 
         for (i = 0; i < n; i++) {
             if (i == ((s32 *) stack)[-2]) {
-                s32 val = *(u16 *) (cur + 0xC) | ((s32 *) stack)[-1];
-                *(u16 *) (cur + 0xC) = (u16) val;
+                s32 val = cur->flags | ((s32 *) stack)[-1];
+                cur->flags = (u16) val;
                 return;
             }
-            cur += *(s32 *) (cur + 0x20);
+            cur = NextShapePrimitive(cur);
         }
     }
 }
@@ -1020,21 +1020,22 @@ void OpOrChainElementField(ActorEventRecord *record, void *stack) {
  * element and ORing `stack[-1]` into its own +0xC u16 field.
  */
 void OpOrChainElementFieldAlt(ActorEventRecord *record, void *stack) {
-    u8 *src = (u8 *) ((s32 *) stack)[-3];
-    s32 idx2 = *(u16 *) (src + 0x14);
+    Actor *src = (Actor *) ((s32 *) stack)[-3];
+    s32 idx2 = src->shapeIndex;
     u8 *base = g_renderState.texBindingCache;
-    u8 *elem = *(u8 **) (base + idx2 * 8 + 8);
-    s32 n = *(u16 *) (elem + 0xE);
+    /* the binding cache is read with a ShapeTable's layout here */
+    ShapeRecord *elem = ((ShapeTable *) base)->entries[idx2].shape;
+    s32 n = elem->primitiveCount;
     s32 i;
-    u8 *cur = elem + 0x20;
+    ShapePrimitive *cur = &elem->firstPrimitive;
 
     for (i = 0; i < n; i++) {
         if (i == ((s32 *) stack)[-2]) {
-            s32 val = *(u16 *) (cur + 0xC) | ((s32 *) stack)[-1];
-            *(u16 *) (cur + 0xC) = (u16) val;
+            s32 val = cur->flags | ((s32 *) stack)[-1];
+            cur->flags = (u16) val;
             return;
         }
-        cur += *(s32 *) (cur + 0x20);
+        cur = NextShapePrimitive(cur);
     }
 }
 
@@ -1086,15 +1087,17 @@ void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack) {
     base->field3 = src->field3;
 
     for (i = 0; i < base->playerCount; i++) {
-        entry[4] = cur->id;
-        *(s32 *) (entry + 0x10) = cur->score;
-        *(f32 *) (entry + 0x1C) = *(f32 *) ((u8 *) src + strideA);
+        LevelTransitionPlayerRecord *rec = (LevelTransitionPlayerRecord *) (entry + 4);
+
+        rec->id = cur->id;
+        rec->score = cur->score;
+        rec->floatB = *(f32 *) ((u8 *) src + strideA);
         strideA += 0x1C;
-        *(f32 *) (entry + 0x18) = *(f32 *) ((u8 *) src + strideB);
+        rec->floatA = *(f32 *) ((u8 *) src + strideB);
         strideB += 0x1C;
-        *(u16 *) (entry + 0x20) = cur->shortA;
-        *(u16 *) (entry + 0x22) = cur->shortB;
-        *(u16 *) (entry + 0x24) = cur->shortC;
+        rec->shortA = cur->shortA;
+        rec->shortB = cur->shortB;
+        rec->shortC = cur->shortC;
         cur++;
         entry += 0x24;
     }
@@ -1127,12 +1130,12 @@ void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack) {
     dstB = base->time;
 
     for (i = 0; i < base->playerCount; i++) {
-        u8 *entryK = (u8 *) base + *readPtr * 0x24;
+        LevelTransitionPlayerRecord *entryK = (LevelTransitionPlayerRecord *) ((u8 *) base->players + *readPtr * 0x24);
 
         readPtr++;
-        *dstA = entryK[4];
+        *dstA = entryK->id;
         dstA++;
-        *dstB = *(s32 *) (entryK + 0x10);
+        *dstB = entryK->score;
         dstB++;
     }
 }
@@ -1204,26 +1207,26 @@ void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) 
  */
 void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u8 *a = (u8 *) listI[-4];
-    u8 *table = *(u8 **) (a + 0x74);
-    u8 *root = *(u8 **) (table + 0xD0);
-    u8 **arrBase = *(u8 ***) (root + 0x4);
-    u8 *elem = arrBase[listI[-3]];
-    s32 n = *(u16 *) (elem + 0xE);
-    u8 *cur = elem + 0x20;
+    Actor *a = (Actor *) listI[-4];
+    RenderSlotExtraData *table = a->extraData;
+    ParsedBlobHeader *root = table->link;
+    ShapeRecord **arrBase = root->recordTable;
+    ShapeRecord *elem = arrBase[listI[-3]];
+    s32 n = elem->primitiveCount;
+    ShapePrimitive *cur = &elem->firstPrimitive;
     s32 i;
 
     for (i = 0; i < n; i++) {
         if (i == listI[-2]) {
-            s32 texId = *(u16 *) (cur + 0xE);
+            s32 texId = cur->textureId;
             void *base = g_renderState.texBindingCache;
-            void *slot = GetTextureCacheSlot(base, texId);
-            u16 val = (u16) (listI[-1] + *(u16 *) (root + 0x58));
+            DrawItemList *slot = GetTextureCacheSlot(base, texId);
+            u16 val = (u16) (listI[-1] + root->firstTexIndex);
 
-            *(u16 *) (*(u8 **) ((u8 *) slot + 0x20) + 0x8) = val;
+            slot->items->unk8 = val;
             return;
         }
-        cur += *(s32 *) (cur + 0x20);
+        cur = NextShapePrimitive(cur);
     }
 }
 
@@ -1442,7 +1445,7 @@ void OpUnlockBottleCap(ActorEventRecord *dest, void *stackRaw) {
         snd[(idx >> 3) + 0x32] |= mask;
     }
 
-    *((u8 *) g_currentSaveSlot + 0x6E) = 1;
+    g_currentSaveSlot->bottleCapNotice = 1;
 
     if (g_currentSaveSlot->bottleCapCount >= 0x1E) {
         return;
@@ -1485,7 +1488,7 @@ void UnlockBottleCap(s32 a) {
         snd[(a >> 3) + 0x32] |= mask;
     }
 
-    *((u8 *) g_currentSaveSlot + 0x6E) = 1;
+    g_currentSaveSlot->bottleCapNotice = 1;
 
     if (g_currentSaveSlot->bottleCapCount >= 0x1E) {
         return;
@@ -1516,12 +1519,12 @@ void UnlockBottleCap(s32 a) {
  */
 void OpForwardConditionalExtraDataField0x78(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
+    Actor *actor = (Actor *) stack[-1];
 
     dest->result = -1;
-    if ((s32) *((u8 *) actor + 0x16) == 4) {
-        void *extraData = *(void **) ((u8 *) actor + 0x74);
-        dest->result = *(u16 *) ((u8 *) extraData + 0x78);
+    if ((s32) actor->type == 4) {
+        RenderSlotExtraData *extraData = actor->extraData;
+        dest->result = extraData->modelKind;
     }
 }
 
@@ -2215,11 +2218,11 @@ void ForwardVoidCallToRecordPlayerTurn(ActorEventRecord *record, void *stack) {
  */
 void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    Actor *actor = (Actor *) stack[-1];
+    void *extraData = actor->extraData;
 
     if (extraData != NULL) {
-        dest->result = *(s32 *) ((u8 *) extraData + 4);
+        dest->result = *(s32 *) ((u8 *) extraData + 4); /* extra data type unknown here */
     } else {
         dest->result = 0;
     }
@@ -2283,10 +2286,10 @@ void OpGetLevelDataValue(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetIndexedTaskRadius(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void **channels = (void **) ((u8 *) stack[-3] + 0x68);
-    void *target = channels[stack[-2]];
+    ParticleTask **channels = ((TaskOwner *) stack[-3])->tasks;
+    ParticleTask *target = channels[stack[-2]];
 
-    *(f32 *) ((u8 *) target + 0x4C) = *(f32 *) &stack[-1];
+    target->radius = *(f32 *) &stack[-1];
 }
 
 /**
@@ -2757,7 +2760,7 @@ void OpForwardFloatToIntCast(ActorEventRecord *dest, void *stackRaw) {
  * gap, same accepted class as game/FloatSplitUtil.c.
  */
 void SetSlotScaleFromIndex(ActorEventRecord *ctx, void *stack) {
-    *(f32 *) ((u8 *) ctx + 0x10) = (f32) *(s32 *) ((u8 *) stack - 4);
+    *(f32 *) &ctx->result = (f32) *(s32 *) ((u8 *) stack - 4);
 }
 
 
@@ -2952,10 +2955,10 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack)
     f32 c2 = 360.0f;
     Scene *mgr = g_scene;
     f32 arg = listF[-1];
-    void *actor = mgr->activeView;
-    f32 val = c1 * (*(f32 *) ((u8 *) actor + 0x160) * arg);
+    SceneView *actor = mgr->activeView;
+    f32 val = c1 * (actor->aspect * arg);
 
-    *(f32 *) ((u8 *) actor + 0x164) = val / c2;
+    actor->fovY = val / c2;
     UpdateSceneViewProjection(actor);
 }
 
@@ -2971,10 +2974,10 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack)
  */
 void OpForwardAspectRatio(ActorEventRecord *dest, void *stack) {
 
-    void *renderState = g_scene->activeView;
+    SceneView *renderState = g_scene->activeView;
 
-    *(f32 *) &dest->result = (360.0f * *(f32 *) ((u8 *) renderState + 0x164))
-        / (PI_F * *(f32 *) ((u8 *) renderState + 0x160));
+    *(f32 *) &dest->result = (360.0f * renderState->fovY)
+        / (PI_F * renderState->aspect);
 }
 
 /**
@@ -3100,7 +3103,7 @@ void OpForwardAxisAngleToSceneRotation(ActorEventRecord *owner, void *stack) {
  */
 void OpSetGameContextByte0x2F0(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(u8 *) ((u8 *) g_scene->activeView + 0x2F0) = *(s32 *) (end - 4);
+    g_scene->activeView->status = *(s32 *) (end - 4);
 }
 
 /**
@@ -3128,16 +3131,16 @@ void OpGetSceneLight(ActorEventRecord *dest, void *stackRaw) {
  * each store - a real difference between these two "identical- looking"
  * siblings, not a copy-paste oversight). Sibling to
  * OpSetVec3FieldViaIndirectPtr0x10/0x30/0x38 (same shape, different target
- * offset). Writes 3 consecutive f32 fields (+0x1C/+0x20/+0x24, likely a Vec3)
- * from stack[-3]/stack[-2]/stack[-1].
+ * offset). Writes stack[-3]/stack[-2]/stack[-1] into the scene light's
+ * (OpGetSceneLight's result) direction.
  */
 void OpSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *p = (u8 *) stack[-4];
+    SceneLight *p = (SceneLight *) stack[-4];
 
-    *(f32 *) (p + 0x1C) = *(f32 *) &stack[-3];
-    *(f32 *) (p + 0x20) = *(f32 *) &stack[-2];
-    *(f32 *) (p + 0x24) = *(f32 *) &stack[-1];
+    p->desc.dir.x = *(f32 *) &stack[-3];
+    p->desc.dir.y = *(f32 *) &stack[-2];
+    p->desc.dir.z = *(f32 *) &stack[-1];
 }
 
 /**
@@ -3151,16 +3154,16 @@ void OpSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, void *stackRaw) {
  * each store - a real difference between these two "identical- looking"
  * siblings, not a copy-paste oversight). Sibling to
  * OpSetVec3FieldViaIndirectPtr0x1C/0x30/0x38 (same shape, different target
- * offset). Writes 3 consecutive f32 fields (+0x10/+0x14/+0x18, likely a Vec3)
- * from stack[-3]/stack[-2]/stack[-1].
+ * offset). Writes stack[-3]/stack[-2]/stack[-1] into the scene light's
+ * (OpGetSceneLight's result) position.
  */
 void OpSetVec3FieldViaIndirectPtr0x10(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *p = (u8 *) stack[-4];
+    SceneLight *p = (SceneLight *) stack[-4];
 
-    *(f32 *) (p + 0x10) = *(f32 *) &stack[-3];
-    *(f32 *) (p + 0x14) = *(f32 *) &stack[-2];
-    *(f32 *) (p + 0x18) = *(f32 *) &stack[-1];
+    p->desc.pos.x = *(f32 *) &stack[-3];
+    p->desc.pos.y = *(f32 *) &stack[-2];
+    p->desc.pos.z = *(f32 *) &stack[-1];
 }
 
 /**
@@ -3175,7 +3178,7 @@ void OpSetVec3FieldViaIndirectPtr0x10(ActorEventRecord *dest, void *stackRaw) {
  */
 void SetIndirectFloatField0x2C(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(f32 *) (*(u8 **) (end - 8) + 0x2c) = *(f32 *) (end - 4);
+    (*(SceneLight **) (end - 8))->desc.unk2C = *(f32 *) (end - 4);
 }
 
 /**
@@ -3188,7 +3191,7 @@ void SetIndirectFloatField0x2C(ActorEventRecord *unused, void *endRaw) {
  */
 void SetIndirectFloatField0x28(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(f32 *) (*(u8 **) (end - 8) + 0x28) = *(f32 *) (end - 4);
+    (*(SceneLight **) (end - 8))->desc.range = *(f32 *) (end - 4);
 }
 
 
@@ -3203,16 +3206,16 @@ void SetIndirectFloatField0x28(ActorEventRecord *unused, void *endRaw) {
  * each store - a real difference between these two "identical- looking"
  * siblings, not a copy-paste oversight). Sibling to
  * OpSetVec3FieldViaIndirectPtr0x10/0x1C/0x38 (same shape, different target
- * offset). Writes 3 consecutive f32 fields (+0x30/+0x34/+0x38, likely a Vec3)
- * from stack[-3]/stack[-2]/stack[-1].
+ * offset). Writes stack[-3]/stack[-2]/stack[-1] into the scene light's
+ * (OpGetSceneLight's result) attnK[0..2].
  */
 void OpSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *p = (u8 *) stack[-4];
+    SceneLight *p = (SceneLight *) stack[-4];
 
-    *(f32 *) (p + 0x30) = *(f32 *) &stack[-3];
-    *(f32 *) (p + 0x34) = *(f32 *) &stack[-2];
-    *(f32 *) (p + 0x38) = *(f32 *) &stack[-1];
+    p->desc.attnK[0] = *(f32 *) &stack[-3];
+    p->desc.attnK[1] = *(f32 *) &stack[-2];
+    p->desc.attnK[2] = *(f32 *) &stack[-1];
 }
 
 /**
@@ -3435,10 +3438,6 @@ void OpConfigureActorFromCtx(ActorEventRecord *unused, void *ctx) {
     }
 }
 
-typedef struct BitFlagByte0x1F {
-    u8 rest : 7;
-    u8 bit0 : 1;
-} BitFlagByte0x1F;
 /* Real identity axis/basis table (X/Y/Z unit vectors) - confirmed via
  * direct DOL byte read at 0x80166450: {1,0,0},{0,1,0},{0,0,1}, followed
  * by a 4-byte zero pad before SetActorReactionKindAndSwitchAnim's switch table. */
@@ -3460,7 +3459,7 @@ void OpSetSceneSlotAndMaskField0x10(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     g_scene->field0x2C[argStack[-2]] = (void *) argStack[-1];
-    *(u32 *) ((u8 *) (void *) argStack[-1] + 0x10) &= 0x20000040;
+    ((Actor *) argStack[-1])->flags &= 0x20000040;
 }
 
 /**
@@ -3478,22 +3477,22 @@ void OpSetSceneSlotAndMaskField0x10(ActorEventRecord *record, void *stack) {
  */
 void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *actor = (void *) argStack[-2];
+    Actor *actor = (Actor *) argStack[-2];
 
     if (actor != NULL) {
         InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_1F);
 
         if (argStack[-1] != 0) {
             if (argStack[-1] & 0x8000) {
-                u8 *p = (u8 *) *(void **) ((u8 *) actor + 0x74);
+                ActorCode1FExtraData *p = actor->extraData;
 
-                *(u16 *) (p + 0x1c) = (u16) (argStack[-1] & 0x7fff);
-                p = (u8 *) *(void **) ((u8 *) actor + 0x74);
-                ((BitFlagByte0x1F *) (p + 0x1f))->bit0 = 1;
+                p->phase = (u16) (argStack[-1] & 0x7fff);
+                p = actor->extraData;
+                p->unk1F_lo = 1;
             } else {
-                u8 *p = (u8 *) *(void **) ((u8 *) actor + 0x74);
+                ActorCode1FExtraData *p = actor->extraData;
 
-                *(u16 *) (p + 0x1c) = (u16) argStack[-1];
+                p->phase = (u16) argStack[-1];
             }
         }
     }
@@ -3512,11 +3511,11 @@ void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *stack) {
  */
 void OpQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *node = (u8 *) stack[-2];
+    Actor *node = (Actor *) stack[-2];
 
     if (node != NULL) {
         UnlinkPoolNode(node);
-        *(void **) (node + 4) = g_scene->spawnQueueAHead;
+        node->next = g_scene->spawnQueueAHead;
         g_scene->spawnQueueAHead = node;
         AllocSpawnRangesFromTemplate(node, (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4);
     }
@@ -3532,11 +3531,11 @@ void OpQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *node = (u8 *) stack[-2];
+    Actor *node = (Actor *) stack[-2];
 
     if (node != NULL) {
         UnlinkPoolNode(node);
-        *(void **) (node + 4) = g_scene->spawnQueueBHead;
+        node->next = g_scene->spawnQueueBHead;
         g_scene->spawnQueueBHead = node;
         AllocSpawnRangesFromTemplate(node, (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4);
     }
@@ -3555,10 +3554,10 @@ void OpQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardActorExtraDataPtrEvent(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
+    Actor *actor = (Actor *) stack[-1];
 
-    *(void **) ((u8 *) actor + 0x74) = (void *) stack[-2];
-    *(u32 *) ((u8 *) actor + 0x10) |= 0x80000000;
+    actor->extraData = (void *) stack[-2];
+    actor->flags |= 0x80000000;
 }
 
 /**
@@ -3979,9 +3978,6 @@ void OpSetActorSubStateByte0x4(ActorEventRecord *unused, void *endRaw) {
     ((MotionNodeState *) actor->extraData)->kind = *(s32 *) (end - 4);
 }
 
-typedef struct {
-    s32 a, b;
-} Pair8;
  /* was fn_8014048C, now landed - see game/RotateVectors.c */
 
 /**
@@ -4018,8 +4014,8 @@ void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardExtraDataField0x0(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    Actor *actor = (Actor *) stack[-1];
+    void *extraData = actor->extraData;
     dest->result = *(s32 *) extraData;
 }
 
@@ -4036,11 +4032,11 @@ void OpForwardExtraDataField0x0(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *extraData = *(void **) ((u8 *) stack[-4] + 0x74);
+    MotionNodeState *extraData = ((Actor *) stack[-4])->extraData;
 
-    *(u16 *) ((u8 *) extraData + 0x10) = (u16) stack[-3];
-    *(u16 *) ((u8 *) extraData + 0x12) = (u16) stack[-2];
-    *(u16 *) ((u8 *) extraData + 0x14) = (u16) stack[-1];
+    extraData->u.snap.vertices[0] = (u16) stack[-3];
+    extraData->u.snap.vertices[1] = (u16) stack[-2];
+    extraData->u.snap.vertices[2] = (u16) stack[-1];
 }
 
 /**
@@ -4062,30 +4058,29 @@ void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, void *stackRaw) 
  */
 void OpSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *base = (void *) argStack[-6];
-    void *hdr = *(void **) ((u8 *) base + 0x0);
-    u8 *inner = (u8 *) *(void **) ((u8 *) base + 0x74);
+    Actor *base = (Actor *) argStack[-6];
+    Actor *hdr = base->parent;
+    MotionNodeState *inner = base->extraData;
 
     if (hdr != NULL) {
         /* Only the axis is set: the angle AxisAngleToQuat reads is whatever
          * the stack held. */
         AlignedAxisAngle vec;
 
-        Mtx33ToQuat((Quaternion *) (inner + 0x30), *(Mtx33 *) ((u8 *) hdr + 0x44));
+        Mtx33ToQuat(&inner->u.turn.from, hdr->rotMtx);
 
-        *(Pair8 *) (inner + 0x60) = *(Pair8 *) (inner + 0x30);
-        *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
+        inner->u.turn.last = inner->u.turn.from;
 
         vec.axis.x = *(f32 *) &argStack[-4];
         vec.axis.y = *(f32 *) &argStack[-3];
         vec.axis.z = *(f32 *) &argStack[-2];
-        AxisAngleToQuat((Quaternion *) (inner + 0x40), &vec);
+        AxisAngleToQuat(&inner->u.turn.to, &vec);
 
         {
             f32 v5 = *(f32 *) &argStack[-5];
 
-            *(f32 *) (inner + 0xc) = v5;
-            *(f32 *) (inner + 0x8) = 0.0f;
+            inner->duration = v5;
+            inner->time = 0.0f;
         }
     }
 }
@@ -4109,31 +4104,30 @@ void OpSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *
  */
 void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *base = (void *) argStack[-4];
-    u8 *hdr = *(u8 **) ((u8 *) base + 0x0);
-    u8 *inner = (u8 *) *(void **) ((u8 *) base + 0x74);
+    Actor *base = (Actor *) argStack[-4];
+    Actor *hdr = base->parent;
+    MotionNodeState *inner = base->extraData;
 
     if (hdr != NULL) {
         Vec buf2[3] __attribute__((aligned(16)));
         AlignedMtx44 mtx;
         f32 angle;
 
-        Mtx33ToQuat((Quaternion *) (inner + 0x30), *(Mtx33 *) (hdr + 0x44));
+        Mtx33ToQuat(&inner->u.turn.from, hdr->rotMtx);
 
-        *(Pair8 *) (inner + 0x60) = *(Pair8 *) (inner + 0x30);
-        *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
+        inner->u.turn.last = inner->u.turn.from;
 
         angle = (PI_F * *(f32 *) &argStack[-1]) / 180.0f;
         AxisAngleToMtx44(mtx.m, &g_unitAxes[argStack[-2]], angle);
 
-        RotateVectors(mtx.m, buf2, hdr + 0x44, 3);
-        Mtx33ToQuat((Quaternion *) (inner + 0x40), *(Mtx33 *) buf2);
+        RotateVectors(mtx.m, buf2, hdr->rot, 3);
+        Mtx33ToQuat(&inner->u.turn.to, *(Mtx33 *) buf2);
 
         {
             f32 v3 = *(f32 *) &argStack[-3];
 
-            *(f32 *) (inner + 0xc) = v3;
-            *(f32 *) (inner + 0x8) = 0.0f;
+            inner->duration = v3;
+            inner->time = 0.0f;
         }
     }
 }
@@ -4152,21 +4146,21 @@ void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, void *stackRaw) 
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-5];
     Actor *parent = actor->parent;
-    u8 *extraData = (u8 *) actor->extraData;
+    MotionNodeState *extraData = actor->extraData;
 
     if (parent == NULL) {
         return;
     }
 
-    *(Vec *) (extraData + 0x50) = parent->pos;
-    ((Vec *) (extraData + 0x10))->x = parent->pos.x;
-    ((Vec *) (extraData + 0x10))->y = parent->pos.y;
-    ((Vec *) (extraData + 0x10))->z = parent->pos.z;
-    *(f32 *) (extraData + 0x20) = *(f32 *) &stack[-3];
-    *(f32 *) (extraData + 0x24) = *(f32 *) &stack[-2];
-    *(f32 *) (extraData + 0x28) = *(f32 *) &stack[-1];
-    *(f32 *) (extraData + 0xC) = *(f32 *) &stack[-4];
-    *(f32 *) (extraData + 8) = 0.0f;
+    extraData->u.slide.current = parent->pos;
+    extraData->u.slide.from.x = parent->pos.x;
+    extraData->u.slide.from.y = parent->pos.y;
+    extraData->u.slide.from.z = parent->pos.z;
+    extraData->u.slide.to.x = *(f32 *) &stack[-3];
+    extraData->u.slide.to.y = *(f32 *) &stack[-2];
+    extraData->u.slide.to.z = *(f32 *) &stack[-1];
+    extraData->duration = *(f32 *) &stack[-4];
+    extraData->time = 0.0f;
 }
 
 /**
@@ -4204,14 +4198,14 @@ void OpRelinkActorPoolNode(ActorEventRecord *owner, void *stack) {
  */
 void OpSetActorExtraDataScaledPositionFields0x10(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *renderState = (u8 *) g_scene->activeView;
-    u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-5] + 0x74);
+    SceneView *renderState = g_scene->activeView;
+    MotionNodeState *inner = ((Actor *) argStack[-5])->extraData;
 
-    *(s32 *) (inner + 0x10) = argStack[-4];
-    *(f32 *) (inner + 0x14) = *(f32 *) (renderState + 0x160) * *(f32 *) &argStack[-3];
-    *(s32 *) (inner + 0x18) = argStack[-2];
-    *(f32 *) (inner + 0x1c) = *(f32 *) (renderState + 0x160) * *(f32 *) &argStack[-1];
-    *(f32 *) (inner + 0x8) = 0.0f;
+    inner->u.fov.startTick = argStack[-4];
+    inner->u.fov.from = renderState->aspect * *(f32 *) &argStack[-3];
+    inner->u.fov.endTick = argStack[-2];
+    inner->u.fov.to = renderState->aspect * *(f32 *) &argStack[-1];
+    inner->time = 0.0f;
 }
 
 /**
@@ -4304,8 +4298,8 @@ typedef struct {
  */
 void OpForwardActorField0x17(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    dest->result = *((u8 *) actor + 0x17);
+    Actor *actor = (Actor *) stack[-1];
+    dest->result = actor->subtype;
 }
 
 /**
@@ -4321,8 +4315,8 @@ void OpForwardActorField0x17(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    dest->result = *((u8 *) actor + 0x16);
+    Actor *actor = (Actor *) stack[-1];
+    dest->result = actor->type;
 }
 
 /**
@@ -4341,14 +4335,14 @@ void OpForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
 void RotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     f32 angle = (PI_F * *(f32 *) &argStack[-1]) / 180.0f;
-    u8 *base = (u8 *) argStack[-3];
+    Actor *base = (Actor *) argStack[-3];
     AlignedMtx44 mtx;
 
     AxisAngleToMtx44(mtx.m, &g_unitAxes[argStack[-2]], angle);
 
-    TransformAndNormalizeVectors(mtx.m, base + 0x44, base + 0x44, 3);
+    TransformAndNormalizeVectors(mtx.m, base->rot, base->rot, 3);
 
-    *(u32 *) (base + 0x10) |= 0x08000000;
+    base->flags |= 0x08000000;
 }
 
 /**
@@ -4394,11 +4388,11 @@ void OpSetCollisionTreeFlags(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSwapActorField0x17(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-2];
+    Actor *actor = (Actor *) stack[-2];
 
     if (actor != NULL) {
-        dest->result = *((u8 *) actor + 0x17);
-        *((u8 *) actor + 0x17) = (u8) stack[-1];
+        dest->result = actor->subtype;
+        actor->subtype = (u8) stack[-1];
     }
 }
 
@@ -4484,8 +4478,8 @@ void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *stack) {
  */
 void OpGetActorExtraDataField(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    Actor *actor = (Actor *) stack[-1];
+    void *extraData = actor->extraData;
 
     if (extraData != NULL) {
         dest->result = *(s32 *) extraData;
@@ -4505,11 +4499,11 @@ void OpGetActorExtraDataField(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpGetActorExtraDataField2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    Actor *actor = (Actor *) stack[-1];
+    RenderSlotExtraData *extraData = actor->extraData;
 
     if (extraData != NULL) {
-        dest->result = *(s32 *) ((u8 *) extraData + 0xBC);
+        dest->result = extraData->animIndex;
     } else {
         dest->result = -1;
     }
@@ -4530,18 +4524,18 @@ void OpGetActorExtraDataField2(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *extraData = *(void **) ((u8 *) stack[-2] + 0x74);
+    RenderSlotExtraData *extraData = ((Actor *) stack[-2])->extraData;
 
     if (extraData == NULL) {
         return;
     }
 
-    *(s32 *) ((u8 *) extraData + 0xC0) = stack[-1];
+    extraData->pendingAnim = stack[-1];
 
     if (stack[-1] >= 0) {
-        *(u32 *) extraData &= ~0x40000000;
+        extraData->flags &= ~RENDER_SLOT_ANIM_HOLD;
     } else {
-        *(u32 *) extraData |= 0x40000000;
+        extraData->flags |= RENDER_SLOT_ANIM_HOLD;
     }
 }
 
@@ -4559,7 +4553,7 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, void *s
  */
 void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *inner = *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
+    RenderSlotExtraData *inner = ((Actor *) argStack[-2])->extraData;
 
     SwitchAnimChannel((void *) argStack[-2], argStack[-1]);
 
@@ -4567,10 +4561,10 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack)
         s32 negone = -1;
         f32 c = 1.0f;
 
-        *(s32 *) ((u8 *) inner + 0xc0) = negone;
-        *(f32 *) ((u8 *) inner + 0xc4) = c;
+        inner->pendingAnim = negone;
+        inner->animSpeed = c;
     }
-    *(u32 *) inner |= 0x40000000;
+    inner->flags |= RENDER_SLOT_ANIM_HOLD;
 }
 
 /**
@@ -4585,7 +4579,7 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack)
  */
 void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *inner = *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
+    RenderSlotExtraData *inner = ((Actor *) argStack[-2])->extraData;
 
     SwitchAnimChannel((void *) argStack[-2], argStack[-1]);
 
@@ -4593,10 +4587,10 @@ void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stac
         s32 negone = -1;
         f32 c = 1.0f;
 
-        *(s32 *) ((u8 *) inner + 0xc0) = negone;
-        *(f32 *) ((u8 *) inner + 0xc4) = c;
+        inner->pendingAnim = negone;
+        inner->animSpeed = c;
     }
-    *(u32 *) inner &= ~0x40000000;
+    inner->flags &= ~RENDER_SLOT_ANIM_HOLD;
 }
 
 /**
@@ -4613,8 +4607,8 @@ void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stac
  */
 void OpForwardExtraDataField0x8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    dest->result = *(s32 *) ((u8 *) actor + 8);
+    Actor *actor = (Actor *) stack[-1];
+    dest->result = actor->unk08;
 }
 
 /**
@@ -4647,19 +4641,19 @@ void OpInitCtxSubtypeAndAllocExtraData(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetActorFieldsIfType2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *obj = *(u8 **) ((u8 *) (void *) stack[-1] + 0x0);
+    Actor *obj = ((Actor *) stack[-1])->parent;
 
-    if (obj != NULL && obj[0x16] == 2) {
+    if (obj != NULL && obj->treeState == 2) {
         f32 a = FLT_MAX;
         f32 b = -FLT_MAX;
 
-        *(f32 *) (obj + 0x20) = a;
-        *(f32 *) (obj + 0x24) = a;
-        *(f32 *) (obj + 0x28) = a;
-        *(f32 *) (obj + 0x2c) = b;
-        *(f32 *) (obj + 0x30) = b;
-        *(f32 *) (obj + 0x34) = b;
-        MergeAabbTreeRecursive((Actor *) obj, *(Actor **) (obj + 0x8));
+        obj->extentMin.x = a;
+        obj->extentMin.y = a;
+        obj->extentMin.z = a;
+        obj->extentMax.x = b;
+        obj->extentMax.y = b;
+        obj->extentMax.z = b;
+        MergeAabbTreeRecursive(obj, obj->child);
     }
 }
 
@@ -4674,8 +4668,8 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardActorField0x1ABits(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    dest->result = (*(u16 *) ((u8 *) actor + 0x1A) >> 6) & 0x3FF;
+    Actor *actor = (Actor *) stack[-1];
+    dest->result = actor->renderSlot;
 }
 
 /**
@@ -4800,9 +4794,9 @@ void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 *flist = (f32 *) stack;
 
-    *(f32 *) ((u8 *) stack[-4] + 0x38) = flist[-3];
-    *(f32 *) ((u8 *) stack[-4] + 0x3C) = flist[-2];
-    *(f32 *) ((u8 *) stack[-4] + 0x40) = flist[-1];
+    ((Actor *) stack[-4])->pos.x = flist[-3];
+    ((Actor *) stack[-4])->pos.y = flist[-2];
+    ((Actor *) stack[-4])->pos.z = flist[-1];
 }
 
 /**
@@ -4820,7 +4814,7 @@ void OpClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
     s32 raw = stack[-2];
 
     if (raw != 0) {
-        *(u32 *) ((u8 *) raw + 0x10) &= ~stack[-1];
+        ((Actor *) raw)->flags &= ~stack[-1];
     }
 }
 
@@ -4839,7 +4833,7 @@ void OpSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
     s32 raw = stack[-2];
 
     if (raw != 0) {
-        *(u32 *) ((u8 *) raw + 0x10) |= stack[-1];
+        ((Actor *) raw)->flags |= stack[-1];
     }
 }
 
@@ -4856,7 +4850,7 @@ void OpCopyIndirectFieldOrZero1(ActorEventRecord *dest, void *stackRaw) {
     s32 raw = stack[-1];
 
     if (raw != 0) {
-        dest->result = *(s32 *) ((u8 *) raw + 0x10);
+        dest->result = ((Actor *) raw)->flags;
         return;
     }
     dest->result = 0;
@@ -5170,7 +5164,7 @@ void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *stack) {
 void OpForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest, void *stack) {
     if (dest->flags2 & 0xC0) {
         dest->flags2 &= ~0xC0;
-        *(s32 *) ((u8 *) dest->ownerPtr + 0x4D4) = 0;
+        ((ActorEventRecordManager *) dest->ownerPtr)->widgetActive = 0;
     }
 }
 
@@ -5186,7 +5180,7 @@ void OpForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest, void *stack) {
  */
 void OpForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) {
     dest->flags2 |= 0x40;
-    *(s32 *) ((u8 *) dest->ownerPtr + 0x4D4) = 1;
+    ((ActorEventRecordManager *) dest->ownerPtr)->widgetActive = 1;
 }
 
 /**
@@ -5201,7 +5195,7 @@ void OpForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) {
  */
 void OpNewWidgetTextLine(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *field = *(void **) ((u8 *) dest->ownerPtr + 0x4D8);
+    WidgetRecord *field = ((ActorEventRecordManager *) dest->ownerPtr)->widgets[0];
     if (field != NULL) {
         NewWidgetTextLine(field);
     }

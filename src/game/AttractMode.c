@@ -1594,7 +1594,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->sweep.landing.x = cfg->landingX;
                 level->sweep.landing.z = cfg->landingZ;
                 level->sweep.landing.y = 0.0f;
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, &level->sweep.landing, &height);
+                FindNearestNodeAndStoreResult(g_scene->octree, &level->sweep.landing, &height);
                 level->sweep.landing.y = height;
                 level->sweep.angle = cfg->angle;
                 level->sweep.sideAccel = cfg->sideAccel;
@@ -2352,7 +2352,7 @@ void InitLevelStateAttractMode(void) {
             frog->pos.x = entry->teeX;
             frog->pos.z = entry->teeZ;
             frog->pos.y = 0.0f;
-            FindNearestNodeAndStoreResult(g_scene->field0x1C, &frog->pos, &adjusted);
+            FindNearestNodeAndStoreResult(g_scene->octree, &frog->pos, &adjusted);
             frog->pos.y = adjusted;
         }
     }
@@ -2510,7 +2510,7 @@ s32 StartNewGameSetup(void) {
                 frog->pos.y = 0.0f;
                 {
                     f32 adjusted;
-                    FindNearestNodeAndStoreResult(g_scene->field0x1C, &frog->pos, &adjusted);
+                    FindNearestNodeAndStoreResult(g_scene->octree, &frog->pos, &adjusted);
                     frog->pos.y = adjusted;
                 }
             }

@@ -129,7 +129,7 @@ Actor *SpawnActorCode0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
 
         body->unk08 = 0.2f;
         actor->unk1B_lo = 8;
-        FindNearestNodeAndStoreResult(g_scene->field0x1C, &actor->pos, &ground);
+        FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &ground);
         actor->vecA.y = ground - pos->pos.y - 0.5f;
         FlagParentGroup(actor);
         body->gap = actor->pos.y - ground;

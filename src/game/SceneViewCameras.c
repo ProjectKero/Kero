@@ -251,7 +251,7 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
     RotYToMtx44(turn.m, (MTRandomSmall() & 1) ? 0.5235988f : -0.5235988f);
     RotatePoint(&away, &away, turn.m);
     ScaleAddVec(&view->camera.eye, &away, 1.5f, &target->pos);
-    if (FindNearestNodeAndStoreResult(g_scene->field0x1C, view, &dist) != 0) {
+    if (FindNearestNodeAndStoreResult(g_scene->octree, view, &dist) != 0) {
         if (view->camera.eye.y < 1.0f + dist) {
             view->camera.eye.y = 1.0f + dist;
         }
@@ -933,8 +933,8 @@ void UpdateSceneViewSpringFollow(SceneView *view, f32 dt) {
             spring = view->springStiffness * (view->distance - dist) + view->springDamping * DotVec(&dir, &step) / dist;
             stepScale = spring * dt;
             ScaleVec(&step, &dir, stepScale);
-            if (g_scene->field0x1C != NULL) {
-                if (PushSphereOutOfOctree(g_scene->field0x1C, &view->camera.eye, &step, &dir, 0.5f)) {
+            if (g_scene->octree != NULL) {
+                if (PushSphereOutOfOctree(g_scene->octree, &view->camera.eye, &step, &dir, 0.5f)) {
                     view->unk2F1 |= 1;
                     AddVecInPlace(&step, &dir);
                 } else {
@@ -1052,8 +1052,8 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
             goalScale = 0.25f;
             ScaleAddVec(&step, &w, goalScale, &step);
         }
-        if (g_scene->field0x1C != NULL) {
-            if (PushSphereOutOfOctree(g_scene->field0x1C, &view->camera.eye, &step, &w, 0.5f)) {
+        if (g_scene->octree != NULL) {
+            if (PushSphereOutOfOctree(g_scene->octree, &view->camera.eye, &step, &w, 0.5f)) {
                 view->unk2F1 |= 1;
                 AddVecInPlace(&step, &w);
             } else {
