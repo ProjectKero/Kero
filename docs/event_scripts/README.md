@@ -11,3 +11,6 @@ before it; the handler reads them as `stack[-N]` (see `include/game/ActorEventRe
 Actors are named in scripts by their pool-node render slot (`OpPushImmediate16 60`, then
 `ACTOR_OP_INIT_ACTOR_COLLISION_SHAPE_AND_LEVEL_EXIT_CALLBACK` makes slot 60 a code 0x02 teleporter).
 `tools/actor_shapes.py` pairs pool nodes with their shapes.
+
+`docs/event_scripts_c/` has the same scripts decompiled to C-like code
+(`tools/kerovm_decompile.py`).

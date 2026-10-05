@@ -1,0 +1,693 @@
+#!/usr/bin/env python3
+"""Decompile KeroVM actor-event scripts into readable C-like code.
+
+The scripts are the bytecode run by UpdateActorEventRecords
+(game/ActorEventVM.c; container format in include/game/ActorEventRecord.h).
+tools/actor_event_vm_sim.py loads and disassembles them; this raises the
+same instruction stream into statements and expressions:
+
+  - stack code becomes expressions: `local_2 = ForwardAllocActor(5, arg0, 1 | HI)`
+  - native calls (opcodes 0x100+) are named after their handler in
+    g_actorEventOpcodeTable (src/game/ActorInitValueHandlers.c), with the
+    `Op` prefix dropped; their argument count is the word pushed last
+  - script subroutines (OpCall) become `sub_XXXXX(...)` with their
+    parameters, locals and return values
+  - jumps become if/else and while where the shape allows, goto otherwise
+  - message strings (low ops 45 and 47) are shown from the file's string table
+
+Usage:
+    python tools/kerovm_decompile.py orig/GKREB2/files/city1.db [-o out.c]
+    python tools/kerovm_decompile.py --all docs/event_scripts_c
+
+VM model (from the handlers' C):
+  argSlots is the stack, argSlotIndex its top, field0xC the frame pointer.
+  OpEnterFrame n pushes the old frame pointer and reserves n locals; a
+  frame-relative slot k is local_k (k > 0) or a parameter (k <= -2; -1 is
+  the return address). A "ref" below 0x1000 is a stack slot index, at or
+  above 0x1000 an index into the globals (g[...]).
+"""
+import argparse
+import glob
+import os
+import re
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from actor_event_vm_sim import LOW_OPS, load_blob, simulate  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+BINOPS = {1: '+', 2: '*', 3: '-', 4: '/', 5: '%', 6: '|', 7: '&', 10: '||', 11: '&&', 12: '^',
+          13: '>', 14: '>=', 15: '<', 16: '<=', 17: '==', 18: '!=', 41: '+', 53: '<<', 54: '>>'}
+PREC = {'||': 1, '&&': 2, '|': 3, '^': 4, '&': 5, '==': 6, '!=': 6, '<': 7, '<=': 7, '>': 7, '>=': 7,
+        '<<': 8, '>>': 8, '+': 9, '-': 9, '*': 10, '/': 10, '%': 10}
+ASSIGN_OPS = {36: '+=', 37: '-=', 38: '&=', 39: '|=', 40: '^='}
+
+
+def handler_names():
+    """Opcode value -> handler name, from the g_actorEventOpcodeTable initializer."""
+    src = open(os.path.join(ROOT, 'src/game/ActorInitValueHandlers.c'), encoding='latin-1').read()
+    body = src[src.index('g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {'):]
+    body = body[:body.index('};')]
+    names = {}
+    for m in re.finditer(r'(\w+),\s*/\*\s*0x([0-9A-Fa-f]+)\s*\*/', body):
+        n = m.group(1)
+        if n.startswith('Op') and len(n) > 2 and n[2].isupper():
+            n = n[2:]
+        names[int(m.group(2), 16)] = n
+    return names
+
+
+# --- expressions -----------------------------------------------------------
+
+class E:
+    """An expression; `p` is its precedence (100 = atomic)."""
+
+    def __init__(self, s, p=100, kind=None, val=None):
+        self.s, self.p, self.kind, self.val = s, p, kind, val
+
+    def __str__(self):
+        return self.s
+
+
+def paren(e, p):
+    return '(%s)' % e.s if e.p < p else e.s
+
+
+def const(v):
+    return E(str(v), kind='const', val=v)
+
+
+def word_const(v):
+    """A 32-bit immediate: shown as a float when it reads as a sensible one."""
+    if -0x10000 < v < 0x10000:
+        return const(v)
+    f = struct.unpack('>f', struct.pack('>i', v))[0]
+    if f == f and 1e-4 <= abs(f) <= 1e6:
+        r = ('%.6g' % f)
+        if '.' not in r and 'e' not in r:
+            r += '.0'
+        return E(r + 'f', kind='const', val=v)
+    return E('0x%X' % (v & 0xFFFFFFFF), kind='const', val=v)
+
+
+def slot_name(k, nparams):
+    if k > 0:
+        return 'local_%d' % k
+    if k <= -2:
+        i = -k - 2  # 0 = last pushed argument
+        if nparams:
+            return 'arg%d' % (nparams - 1 - i)
+        return 'argm%d' % i
+    return 'retaddr'
+
+
+INVERT = {'==': '!=', '!=': '==', '<': '>=', '>=': '<', '>': '<=', '<=': '>'}
+
+
+def negate_text(c):
+    m = re.match(r'^([^()&|!=<>]+) (==|!=|<=|>=|<|>) ([^()&|!=<>]+)$', c)
+    if m:
+        return '%s %s %s' % (m.group(1), INVERT[m.group(2)], m.group(3))
+    if c.startswith('!') and re.match(r'^!\w+$', c):
+        return c[1:]
+    return '!(%s)' % c
+
+
+def tidy(out):
+    """Readability passes over the emitted lines: else-if chains, switch
+    statements, and negated conditions for empty then-branches."""
+    while merge_else_if(out):
+        pass
+    while make_switch(out):
+        pass
+    while drop_empty_then(out):
+        pass
+
+
+def line_idx(out):
+    return [k for k, it in enumerate(out) if it[0] == 'line']
+
+
+def merge_else_if(out):
+    """`} else { if (..) {...} }` -> `} else if (..) {...}`."""
+    lines = line_idx(out)
+    for n, k in enumerate(lines[:-1]):
+        it = out[k]
+        if it[2] != '} else {':
+            continue
+        ind = it[1]
+        k2 = lines[n + 1]
+        if not (out[k2][1] == ind + 1 and out[k2][2].startswith('if (') and out[k2][2].endswith('{')):
+            continue
+        close = None
+        for k3 in lines[n + 2:]:
+            if out[k3][1] == ind:
+                close = k3
+                break
+            if out[k3][1] == ind + 1 and not (out[k3][2] == '}' or out[k3][2].startswith('} else')):
+                break
+        if close is None or out[close][2] != '}':
+            continue
+        prev = [k3 for k3 in lines if k2 < k3 < close and out[k3][1] == ind + 1]
+        if not prev or out[prev[-1]][2] != '}':
+            continue
+        out[k] = ('line', ind, '} else ' + out[k2][2])
+        del out[close]
+        del out[k2]
+        for k3 in range(k2, close - 1):
+            if out[k3][0] == 'line':
+                out[k3] = ('line', out[k3][1] - 1, out[k3][2])
+        return True
+    return False
+
+
+CASE = re.compile(r'^(?:\} else )?if \((-?\w+) == (local_\d+)\) \{$')
+
+
+def make_switch(out):
+    """`t = x; if (1 == t) {..} else if (2 == t) {..} else {..}` -> switch."""
+    lines = line_idx(out)
+    for n, k in enumerate(lines[1:], 1):
+        ind, text = out[k][1], out[k][2]
+        m = CASE.match(text)
+        if not m or text.startswith('}'):
+            continue
+        var = m.group(2)
+        pk = lines[n - 1]
+        am = re.match(r'^%s = (.+);$' % var, out[pk][2])
+        if not am or out[pk][1] != ind:
+            continue
+        # walk the chain at this indent
+        arms, default, j = [], None, n
+        arms.append((m.group(1), k))
+        end = None
+        for k3 in lines[n + 1:]:
+            if out[k3][1] < ind:
+                break
+            if out[k3][1] != ind:
+                continue
+            t3 = out[k3][2]
+            m3 = CASE.match(t3)
+            if m3 and t3.startswith('} else ') and m3.group(2) == var:
+                arms.append((m3.group(1), k3))
+            elif t3 == '} else {':
+                default = k3
+            elif t3 == '}':
+                end = k3
+                break
+            else:
+                break
+        if end is None or len(arms) < 2:
+            continue
+        # the temporary must not be used anywhere else
+        uses = sum(len(re.findall(r'\b%s\b' % var, it[2])) for it in out if it[0] == 'line')
+        if uses != len(arms) + 1:
+            continue
+        new = [('line', ind, 'switch (%s) {' % am.group(1))]
+        heads = [a[1] for a in arms] + ([default] if default else []) + [end]
+        for a, (val, hk) in enumerate(arms + ([('default', default)] if default else [])):
+            nk = heads[a + 1]
+            new.append(('line', ind, 'case %s:' % val if val != 'default' else 'default:'))
+            body = out[hk + 1:nk]
+            new += body
+            body_lines = [b for b in body if b[0] == 'line']
+            last = body_lines[-1][2] if body_lines else ''
+            if not (last.startswith('return') or last == 'end;' or last.startswith('goto')):
+                new.append(('line', ind + 1, 'break;'))
+        new.append(('line', ind, '}'))
+        out[pk:end + 1] = new
+        return True
+    return False
+
+
+def drop_empty_then(out):
+    """`if (c) {} else {` -> `if (!c) {`."""
+    lines = line_idx(out)
+    for a, b in zip(lines, lines[1:]):
+        ia, ib = out[a], out[b]
+        m = re.match(r'^if \((.*)\) \{$', ia[2])
+        if m and ib[2] == '} else {' and ib[1] == ia[1]:
+            out[a] = ('line', ia[1], 'if (%s) {' % negate_text(m.group(1)))
+            del out[b]
+            return True
+    return False
+
+
+# --- per-function decompilation --------------------------------------------
+
+class Func:
+    def __init__(self, start, kind, label):
+        self.start, self.kind, self.label = start, kind, label
+        self.nparams = 0
+        self.nlocals = 0
+
+
+class Decompiler:
+    def __init__(self, path):
+        self.path = path
+        dec = load_blob(path)
+        off, size = struct.unpack_from('>II', dec, 0x30)
+        blob = dec[off:off + size]
+        count = struct.unpack_from('>I', blob, 0)[0]
+        self.table = list(struct.unpack_from('>%dI' % count, blob, 4))
+        n_off = 4 + count * 4
+        total = struct.unpack_from('>I', blob, n_off)[0]
+        codes_off = n_off + 4
+        n_use = min(total, (len(blob) - codes_off) // 2)
+        self.codes = list(struct.unpack_from('>%dh' % n_use, blob, codes_off))
+        # LoadActorEventScripts: the codes padded to 4 bytes, one u32, then
+        # the string table (u32 offsets from its own start, then the text)
+        self.str_base = codes_off + ((total + 1) >> 1 << 2) + 4
+        self.blob = blob
+        self.names = handler_names()
+
+    def string(self, idx):
+        try:
+            off = struct.unpack_from('>I', self.blob, self.str_base + idx * 4)[0]
+            raw = self.blob[self.str_base + off:]
+            raw = raw[:raw.index(b'\0')]
+            t = raw.decode('cp932')  # the resource table also holds binary records
+            if not t or any(ord(c) < 0x20 and c not in '\n\t' for c in t):
+                return None
+            return t.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
+        except (struct.error, ValueError, IndexError, UnicodeDecodeError):
+            return None
+
+    # instruction helpers
+    def size(self, pos):
+        op = self.codes[pos]
+        if op >= 0x100 or op < 0:
+            return 1
+        return 1 + LOW_OPS.get(op, ('lin', 0, None))[1]
+
+    def jump_target(self, pos):
+        op = self.codes[pos]
+        if op in (20, 21, 22):
+            return pos + self.codes[pos + 1] + 1
+        if op == 19:
+            return pos + self.codes[pos + 1]
+        return None
+
+    def call_target(self, pos):
+        return (self.codes[pos + 1] & 0xFFFF) | ((self.codes[pos + 2] & 0xFFFF) << 16)
+
+    def body(self, start):
+        """Positions belonging to a function: reachable from start without
+        entering called subroutines (a call falls through)."""
+        seen, work = set(), [start]
+        n = len(self.codes)
+        while work:
+            p = work.pop()
+            if p in seen or not 0 <= p < n:
+                continue
+            op = self.codes[p]
+            if op < 0 or (op < 0x100 and LOW_OPS.get(op, ('lin',))[0] == 'dead'):
+                continue
+            seen.add(p)
+            if op in (20, 21):
+                work += [p + 2, self.jump_target(p)]
+            elif op in (19, 22):
+                work.append(self.jump_target(p))
+            elif op == 24:
+                pass  # return / end
+            else:
+                work.append(p + self.size(p))
+        return seen
+
+    def functions(self):
+        funcs = {}
+        for i, e in enumerate(self.table):
+            f = funcs.setdefault(e, Func(e, 'event', 'event_%d' % i))
+            f.nparams = 2  # StartActorEvent's two arguments
+        # subroutines: call targets reachable from the events
+        visited = set()
+        for e in self.table:
+            visited |= simulate(self.codes, [e], -1)[1]
+        argc = {}
+        for p in visited:
+            if self.codes[p] == 23 and p + 2 < len(self.codes):
+                t = self.call_target(p)
+                f = funcs.setdefault(t, Func(t, 'sub', 'sub_%05X' % t))
+                # caller drops the arguments after the call
+                q = p + 3
+                if q < len(self.codes) and self.codes[q] == 29:
+                    argc[t] = max(argc.get(t, 0), self.codes[q + 1])
+                elif q < len(self.codes) and self.codes[q] == 28:
+                    argc[t] = max(argc.get(t, 0), 1)
+        for t, n in argc.items():
+            funcs[t].nparams = n
+        return [funcs[k] for k in sorted(funcs)]
+
+    # --- lifting ----------------------------------------------------------
+
+    def lift(self, f):
+        """Symbolically execute each basic block; returns {pos: [stmt]} where
+        a stmt is ('s', text) | ('if', cond_expr, target) meaning
+        `if (!cond) goto target` | ('goto', target) | ('ret', expr|None)."""
+        body = self.body(f.start)
+        leaders = {f.start}
+        for p in body:
+            t = self.jump_target(p)
+            if t is not None:
+                leaders.add(t)
+                leaders.add(p + self.size(p))
+        blocks = {}
+        for b in sorted(leaders & body):
+            stmts, stack = [], []
+            pending = None  # last native/script call statement, for OpPushResult
+            result = None
+            p = b
+            while True:
+                op = self.codes[p]
+                nxt = p + self.size(p)
+
+                def pop():
+                    return stack.pop() if stack else E('pop()')
+
+                def emit(s):
+                    stmts.append(('s', s))
+
+                if op >= 0x100:
+                    name = self.names.get(op, 'op_%03X' % op)
+                    top = stack[-1] if stack else None
+                    if top is not None and top.kind == 'const' and 0 <= top.val <= len(stack) - 1:
+                        n = top.val
+                        args = stack[len(stack) - 1 - n:len(stack) - 1]
+                        if name in ('InitOwnerHandleAndForwardResolvedOffset',) and args and args[-1].kind == 'const':
+                            s = self.string(args[-1].val)
+                            if s is not None:
+                                args = args[:-1] + [E('"%s"' % s)]
+                        call = E('%s(%s)' % (name, ', '.join(map(str, args))), kind='call')
+                        # the args and the count stay on the stack until the
+                        # caller drops them; mark them consumed
+                        for i in range(len(stack) - 1 - n, len(stack)):
+                            stack[i] = E('_', kind='spent')
+                    else:
+                        call = E('%s(/* stack: %s */)' % (name, ', '.join(map(str, stack))), kind='call')
+                    emit(str(call))
+                    pending = (len(stmts) - 1, call)
+                elif op == 23:  # script call
+                    t = self.call_target(p)
+                    q = nxt
+                    n = 0
+                    if self.codes[q] == 29:
+                        n = self.codes[q + 1]
+                    elif self.codes[q] == 28:
+                        n = 1
+                    args = stack[len(stack) - n:] if n <= len(stack) else []
+                    call = E('sub_%05X(%s)' % (t, ', '.join(map(str, args))), kind='call')
+                    for i in range(len(stack) - n, len(stack)):
+                        stack[i] = E('_', kind='spent')
+                    emit(str(call))
+                    pending = (len(stmts) - 1, call)
+                elif op in (0, 42):
+                    pass
+                elif op == 3 and len(stack) >= 2 and stack[-2].kind == 'const' and stack[-2].val == 0:
+                    r = pop()
+                    pop()
+                    if r.kind == 'const' and not r.s.startswith('-'):
+                        stack.append(E('-' + r.s, kind='const', val=-r.val if isinstance(r.val, int) else r.val))
+                    else:
+                        stack.append(E('-%s' % paren(r, 11), 11))
+                elif op == 7 and stack and stack[-1].kind == 'const' and stack[-1].val == 0x7FFFFFFF:
+                    pop()
+                    stack.append(E('fabsf(%s)' % pop()))  # clearing a float's sign bit
+                elif op in BINOPS:
+                    r, l = pop(), pop()
+                    o = BINOPS[op]
+                    pr = PREC[o]
+                    stack.append(E('%s %s %s' % (paren(l, pr), o, paren(r, pr + 1)), pr))
+                elif op == 8:
+                    stack.append(E('!%s' % paren(pop(), 11), 11))
+                elif op == 52:
+                    stack.append(E('~%s' % paren(pop(), 11), 11))
+                elif op == 9:
+                    v = pop()
+                    if v.kind == 'const' and v.s.endswith('f'):
+                        # the sign bit of a float constant: a negative literal
+                        stack.append(E('-' + v.s, kind='const', val=v.val | -0x80000000))
+                    else:
+                        stack.append(E('%s | HI' % paren(v, 3), 3))
+                elif op == 25:
+                    stack.append(const(self.codes[p + 1]))
+                elif op in (26, 48):
+                    v = (self.codes[p + 1] & 0xFFFF) | (self.codes[p + 2] << 16)
+                    stack.append(word_const(v))
+                elif op == 27:
+                    stack.append(E('&' + slot_name(self.codes[p + 1], f.nparams), 11, kind='ref',
+                                   val=slot_name(self.codes[p + 1], f.nparams)))
+                elif op == 50:
+                    stack.append(E(slot_name(self.codes[p + 1], f.nparams)))
+                elif op == 49:
+                    stack.append(E('g[%d]' % self.codes[p + 1]))
+                elif op == 51:
+                    stack.append(E('*' + slot_name(self.codes[p + 1], f.nparams), 11))
+                elif op == 34:
+                    r = pop()
+                    stack.append(E(r.val if r.kind == 'ref' else '*' + paren(r, 11)))
+                elif op in (35, 33) or op in ASSIGN_OPS:
+                    top, below = pop(), pop()
+                    ref, val = (below, top) if op != 33 else (top, below)
+                    lhs = ref.val if ref.kind == 'ref' else (
+                        'g[%d]' % ref.val if ref.kind == 'const' and ref.val >= 0x1000 else '*' + paren(ref, 11))
+                    if val.kind == 'call' and pending and stmts and stmts[-1][1] == str(val):
+                        stmts.pop()
+                    emit('%s %s %s' % (lhs, ASSIGN_OPS.get(op, '='), val))
+                elif op == 44:  # push result
+                    if pending and pending[0] == len(stmts) - 1:
+                        stmts.pop()
+                        stack.append(pending[1])
+                    else:
+                        stack.append(E('result'))
+                    pending = None
+                elif op == 43:  # result = top
+                    result = stack[-1] if stack else E('pop()')
+                    if stack:
+                        stack[-1] = E(result.s, result.p, kind='spent')
+                elif op == 28:
+                    v = pop()
+                    if v.kind not in ('spent', 'const', 'ref') and v.s != 'result':
+                        emit(str(v))
+                elif op == 29:
+                    for _ in range(self.codes[p + 1]):
+                        v = pop()
+                        if v.kind not in ('spent', 'const', 'ref'):
+                            emit(str(v))
+                elif op == 30:
+                    a, b2 = pop(), pop()
+                    stack += [a, b2]
+                elif op == 31:
+                    f.nlocals = max(f.nlocals, self.codes[p + 1])
+                elif op == 32:
+                    stack.clear()
+                elif op == 45:
+                    r, l = pop(), pop()
+                    def s_of(x):
+                        s = self.string(x.val) if x.kind == 'const' else None
+                        return '"%s"' % s if s is not None else str(x)
+                    stack.append(E('streq(%s, %s)' % (s_of(l), s_of(r))))
+                elif op == 46:
+                    emit('end_event()')
+                elif op == 47:
+                    v = pop()
+                    s = self.string(v.val) if v.kind == 'const' else None
+                    emit('Message(%s)' % ('"%s"' % s if s is not None else v))
+                elif op in (20, 21):
+                    c = pop()
+                    for v in stack:
+                        if v.kind not in ('spent',):
+                            stmts.append(('s', 'push(%s)' % v))
+                    stack.clear()
+                    if op == 21:
+                        c = E('!%s' % paren(c, 11), 11)
+                    stmts.append(('if', c, self.jump_target(p)))
+                    blocks[b] = (stmts, p + 2)
+                    break
+                elif op in (19, 22):
+                    for v in stack:
+                        if v.kind not in ('spent',):
+                            stmts.append(('s', 'push(%s)' % v))
+                    stmts.append(('goto', self.jump_target(p)))
+                    blocks[b] = (stmts, None)
+                    break
+                elif op == 24:
+                    stmts.append(('ret', result if f.kind == 'sub' else None))
+                    blocks[b] = (stmts, None)
+                    break
+                else:
+                    emit('/* low op %d */' % op)
+                if nxt in leaders or nxt not in body:
+                    for v in stack:
+                        if v.kind not in ('spent',):
+                            stmts.append(('s', 'push(%s)' % v))
+                    blocks[b] = (stmts, nxt if nxt in body else None)
+                    break
+                p = nxt
+        return blocks
+
+    # --- structuring ------------------------------------------------------
+
+    def render(self, f):
+        blocks = self.lift(f)
+        order = sorted(blocks)
+        out = []
+        labels_needed = set()
+        done = set()
+
+        def cond_text(c, negate):
+            if negate:
+                if c.s.startswith('!') and c.p == 11:
+                    inner = c.s[1:]
+                    return inner[1:-1] if inner.startswith('(') and inner.endswith(')') else inner
+                return '!%s' % paren(c, 11)
+            return c.s
+
+        def emit_range(lo, hi, ind, loop=None):
+            """Emit blocks with lo <= addr < hi (fallthrough order)."""
+            i = 0
+            idx = [b for b in order if lo <= b < hi]
+            while i < len(idx):
+                b = idx[i]
+                back = [j for j in idx[i:] if blocks[j][0] and blocks[j][0][-1][0] == 'if'
+                        and blocks[j][0][-1][2] == b and j < hi]
+                if back and ('dowhile', b) not in done:
+                    j = back[-1]
+                    c = blocks[j][0][-1][1]
+                    exit_at = blocks[j][1]
+                    blocks[j][0][-1] = ('cont',)
+                    done.add(('dowhile', b))
+                    out.append(('label', b))
+                    out.append(('line', ind, 'do {'))
+                    emit_range(b, exit_at if exit_at is not None else j + 1, ind + 1, loop=(None, exit_at))
+                    out.append(('line', ind, '} while (%s);' % cond_text(c, True)))
+                    rest = [x for x in idx if exit_at is not None and x >= exit_at]
+                    i = idx.index(rest[0]) if rest else len(idx)
+                    continue
+                stmts, fall = blocks[b]
+                out.append(('label', b))
+                for st in stmts[:-1] if stmts and stmts[-1][0] in ('if', 'goto', 'ret', 'cont') else stmts:
+                    out.append(('line', ind, st[1] + ';'))
+                last = stmts[-1] if stmts else None
+                if last and last[0] == 'if':
+                    c, t = last[1], last[2]
+                    then_lo = fall
+                    if loop and t == loop[1]:
+                        out.append(('line', ind, 'if (%s) break;' % cond_text(c, True)))
+                        i += 1
+                        continue
+                    if t > b and t <= hi and then_lo is not None:
+                        then_blocks = [x for x in idx if then_lo <= x < t]
+                        tail = blocks[then_blocks[-1]][0][-1] if then_blocks and blocks[then_blocks[-1]][0] else None
+                        # while loop: then-part jumps back to this block
+                        if tail and tail[0] == 'goto' and tail[1] == b and not [s for s in stmts[:-1]]:
+                            out.append(('line', ind, 'while (%s) {' % cond_text(c, False)))
+                            blocks[then_blocks[-1]][0][-1] = ('cont',)
+                            emit_range(then_lo, t, ind + 1, loop=(b, t))
+                            out.append(('line', ind, '}'))
+                            i = idx.index(next((x for x in idx if x >= t), idx[-1])) if any(x >= t for x in idx) else len(idx)
+                            continue
+                        if tail and tail[0] == 'goto' and t < tail[1] <= hi and (loop is None or tail[1] != loop[1]):
+                            end = tail[1]
+                            blocks[then_blocks[-1]][0][-1] = ('cont',)
+                            out.append(('line', ind, 'if (%s) {' % cond_text(c, False)))
+                            emit_range(then_lo, t, ind + 1, loop)
+                            out.append(('line', ind, '} else {'))
+                            emit_range(t, end, ind + 1, loop)
+                            out.append(('line', ind, '}'))
+                            rest = [x for x in idx if x >= end]
+                            i = idx.index(rest[0]) if rest else len(idx)
+                            continue
+                        out.append(('line', ind, 'if (%s) {' % cond_text(c, False)))
+                        emit_range(then_lo, t, ind + 1, loop)
+                        out.append(('line', ind, '}'))
+                        rest = [x for x in idx if x >= t]
+                        i = idx.index(rest[0]) if rest else len(idx)
+                        continue
+                    labels_needed.add(t)
+                    out.append(('line', ind, 'if (%s) goto L%05X;' % (cond_text(c, True), t)))
+                elif last and last[0] == 'goto':
+                    t = last[1]
+                    nxt_b = idx[i + 1] if i + 1 < len(idx) else hi
+                    tb = blocks.get(t, ([], None))[0]
+                    rv = tb[0][1] if len(tb) == 1 and tb[0][0] == 'ret' and tb[0][1] is not None else None
+                    prevl = out[-1] if out and out[-1][0] == 'line' else None
+                    if t == nxt_b:
+                        pass  # falls through to the next block anyway
+                    elif rv is not None and prevl and prevl[2].startswith('%s = ' % rv.s):
+                        out[-1] = ('line', prevl[1], 'return ' + prevl[2][len(rv.s) + 3:])
+                    elif loop and loop[0] is not None and t == loop[0]:
+                        out.append(('line', ind, 'continue;'))
+                    elif loop and t == loop[1]:
+                        out.append(('line', ind, 'break;'))
+                    else:
+                        labels_needed.add(t)
+                        out.append(('line', ind, 'goto L%05X;' % t))
+                elif last and last[0] == 'ret':
+                    prevl = out[-1] if out and out[-1][0] == 'line' else None
+                    if last[1] is not None and prevl and prevl[2].startswith('%s = ' % last[1].s):
+                        out[-1] = ('line', prevl[1], 'return ' + prevl[2][len(last[1].s) + 3:])
+                    elif last[1] is not None:
+                        out.append(('line', ind, 'return %s;' % last[1]))
+                    else:
+                        out.append(('line', ind, 'return;' if f.kind == 'sub' else 'end;'))
+                i += 1
+
+        emit_range(f.start, 1 << 30, 1)
+        missing = set(blocks) - {it[1] for it in out if it[0] == 'label'}
+        if missing:
+            out.append(('line', 1, '/* not structured: blocks %s */' % ', '.join('L%05X' % m for m in sorted(missing))))
+        tidy(out)
+        params = ', '.join('arg%d' % i for i in range(f.nparams))
+        head = '%s(%s) {' % (f.label, params)
+        lines = [head]
+        text = '\n'.join(it[2] for it in out if it[0] == 'line')
+        used = [k for k in range(1, f.nlocals + 1) if re.search(r'\blocal_%d\b' % k, text)]
+        if used:
+            lines.append('    var %s;' % ', '.join('local_%d' % k for k in used))
+        for item in out:
+            if item[0] == 'label':
+                if item[1] in labels_needed:
+                    lines.append('L%05X:' % item[1])
+            else:
+                lines.append('    ' * item[1] + item[2])
+        lines.append('}')
+        return '\n'.join(lines)
+
+    def decompile(self, out):
+        funcs = self.functions()
+        out.write('// %s: %d events, %d subroutines (tools/kerovm_decompile.py)\n'
+                  % (os.path.basename(self.path), sum(f.kind == 'event' for f in funcs),
+                     sum(f.kind == 'sub' for f in funcs)))
+        for f in funcs:
+            out.write('\n' + self.render(f) + '\n')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('path', nargs='?')
+    ap.add_argument('-o')
+    ap.add_argument('--all', metavar='OUTDIR')
+    a = ap.parse_args()
+    if a.all:
+        os.makedirs(a.all, exist_ok=True)
+        for p in sorted(glob.glob(os.path.join(ROOT, 'orig/GKREB2/files/*.db'))):
+            name = os.path.splitext(os.path.basename(p))[0]
+            try:
+                d = Decompiler(p)
+                with open(os.path.join(a.all, name + '.c'), 'w', encoding='utf-8') as fh:
+                    d.decompile(fh)
+            except Exception as ex:  # keep going over the whole disc
+                print('%s: %s' % (name, ex), file=sys.stderr)
+        return
+    d = Decompiler(a.path)
+    if a.o:
+        with open(a.o, 'w', encoding='utf-8') as fh:
+            d.decompile(fh)
+    else:
+        d.decompile(sys.stdout)
+
+
+if __name__ == '__main__':
+    main()
