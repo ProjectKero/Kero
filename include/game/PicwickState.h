@@ -20,17 +20,22 @@ typedef struct PicwickScreen {
     u8 pad10[4];
     s32 stickRepeatX;              /* 0x014: stick hold timers for the cursor repeat */
     s32 stickRepeatY;              /* 0x018 */
-    OverlayFade tabPanels[3];      /* 0x01C: FROGS, ITEMS, OPTIONS contents; the committed tab fades up */
-    OverlayFade tabIcons[3];       /* 0x034: the tab bar highlights, by tabCursor */
-    OverlayFade cursorFade;        /* 0x04C: fades out while the options rows are being edited */
     union {
-        OverlayFade optionTicks[15];       /* 0x054: the OPTIONS tab's setting indicators */
+        OverlayFade fades[22];     /* 0x01C: every overlay fade below, as one array */
         struct {
-            OverlayFade soundMode[2];      /* 0x054: stereo/mono, by saveSlot->flags bit 0 */
-            OverlayFade bgmLevel[4];       /* 0x064: the BGM volume (0-3) */
-            OverlayFade seLevel[4];        /* 0x084: the SE volume (0-3) */
-            OverlayFade vibration[2];      /* 0x0A4: by saveSlot->flags bit 2 */
-            OverlayFade controllerType[3]; /* 0x0B4 */
+            OverlayFade tabPanels[3];      /* 0x01C: FROGS, ITEMS, OPTIONS contents; the committed tab fades up */
+            OverlayFade tabIcons[3];       /* 0x034: the tab bar highlights, by tabCursor */
+            OverlayFade cursorFade;        /* 0x04C: fades out while the options rows are being edited */
+            union {
+                OverlayFade optionTicks[15];       /* 0x054: the OPTIONS tab's setting indicators */
+                struct {
+                    OverlayFade soundMode[2];      /* 0x054: stereo/mono, by saveSlot->flags bit 0 */
+                    OverlayFade bgmLevel[4];       /* 0x064: the BGM volume (0-3) */
+                    OverlayFade seLevel[4];        /* 0x084: the SE volume (0-3) */
+                    OverlayFade vibration[2];      /* 0x0A4: by saveSlot->flags bit 2 */
+                    OverlayFade controllerType[3]; /* 0x0B4 */
+                };
+            };
         };
     };
     union {

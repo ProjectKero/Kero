@@ -260,7 +260,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 89.65% (fuzzy)
+ * @note Match: 94.54% (fuzzy)
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 0 - VS mode's
  * planet picker: a 5-entry (0-4, wraps both directions) cursor over the
@@ -352,13 +352,12 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
         }
 
         {
-            s32 lang = GetLanguage();
-            SetWidgetRecordText(state->widget, g_selectionDescriptions[lang][state->selectedIndex]);
+            SetWidgetRecordText(state->widget, g_selectionDescriptions[GetLanguage()][state->selectedIndex]);
         }
 
         state->selectedIndex = 0;
         state->targetIndex = 0;
-        state->slots[0].highlight = 1.0f;
+        state->slots[state->selectedIndex].highlight = 1.0f;
         state->unk2 = 1;
     }
 
@@ -380,8 +379,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 
                 if ((g_currentSaveSlot->rivalWins[11] != 0 || state->selectedIndex != 2) &&
                     (g_currentSaveSlot->rivalWins[4] != 0 || state->selectedIndex != 4)) {
-                    s32 lang = GetLanguage();
-                    SetWidgetRecordText(state->widget, g_selectionDescriptions[lang][state->selectedIndex]);
+                    SetWidgetRecordText(state->widget, g_selectionDescriptions[GetLanguage()][state->selectedIndex]);
                 }
             } else {
                 state->slots[state->selectedIndex].highlight -= dt;
@@ -398,8 +396,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 
                 if ((g_currentSaveSlot->rivalWins[11] != 0 || state->selectedIndex != 2) &&
                     (g_currentSaveSlot->rivalWins[4] != 0 || state->selectedIndex != 4)) {
-                    s32 lang = GetLanguage();
-                    SetWidgetRecordText(state->widget, g_selectionDescriptions[lang][state->selectedIndex]);
+                    SetWidgetRecordText(state->widget, g_selectionDescriptions[GetLanguage()][state->selectedIndex]);
                 }
             } else {
                 state->slots[state->selectedIndex].highlight -= dt;

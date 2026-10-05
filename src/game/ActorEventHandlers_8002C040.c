@@ -81,11 +81,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 
-/* Actor.pos and the rotation basis after it, copied as one block. */
-typedef struct {
-    s32 words[12];
-} Block0x30;
-
 
   /* real signature (see game/
                            ReleasePoolNodeFromScene.c) differs, but this
@@ -785,7 +780,7 @@ void OpSpawnMarkerDecalSlot(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C630
  * @note Size: 0x13C
- * @note Match: 89.13% (fuzzy)
+ * @note Match: 99.62% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Confirmed as one of
@@ -857,7 +852,10 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *st
             task->prevPos.z = rate2;
         }
 
-        *(Block0x30 *) &base->pos = *(Block0x30 *) &s->pos;
+        base->pos = s->pos;
+        base->rot[0] = s->rot[0];
+        base->rot[1] = s->rot[1];
+        base->rot[2] = s->rot[2];
     }
 }
 

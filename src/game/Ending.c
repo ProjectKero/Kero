@@ -140,7 +140,7 @@ u16 g_endingSizes1[18][2] = {
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 86.61% (fuzzy)
+ * @note Match: 93.83% (fuzzy)
  *
  * Update handler for game state 18 (ending). Forwards the elapsed frames to
  * AdvanceEnding, then, unless frame updates are suspended, resets the render
@@ -185,14 +185,16 @@ void UpdateEndingState(s32 elapsedFrames) {
         }
 
         if (!(blob->bannerAlpha < 0.003921569f)) {
-            u16 *size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
             Actor *entry = g_actorTable[4];
-            s32 half = size[1] >> 1;
             ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
+            u16 *size;
+            s32 half;
 
             EnableBlendingB();
             BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetA(1);
+            size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
+            half = size[1] >> 1;
             DrawColoredQuadAtCorners((blob->variant != 0) ? &g_endingRects1[17] : &g_endingRects0[14], 1,
                                      (u8) (s32) (255.0f * blob->bannerAlpha) | 0xFFFFFF00, 0x40, 0xf0 - half, 0x240, half + 0xf0);
         }
@@ -333,7 +335,7 @@ void ExitEndingState(void) {
 /**
  * @note Address: 0x800A0044
  * @note Size: 0x23C
- * @note Match: 89.82% (fuzzy)
+ * @note Match: 96.25% (fuzzy)
  *
  * Init handler for game state 18 (ending) - allocates+zeroes a 0x70-byte
  * context (Z_Malloc, stored to g_endingState, freed by
@@ -359,11 +361,12 @@ void ExitEndingState(void) {
  * Init*State functions) - not chased further.
  */
 void InitEndingState(void) {
+    Scene *scene = g_scene;
     EndingState *blob = Z_Malloc(0x70);
     SceneView *view;
 
-    memset(blob, 0, 0x70);
     g_endingState = blob;
+    memset(blob, 0, 0x70);
 
     blob->variant = g_endingVariant;
     blob->finished = 0;
@@ -395,14 +398,14 @@ void InitEndingState(void) {
     blob->unk54[5] = 480.0f;
     blob->unk54[6] = 480.0f;
 
-    ResetScene(g_scene);
+    ResetScene(scene);
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    LoadStateScene(g_scene, &g_stateAssetTable[blob->variant + 0x26], FALSE, NULL);
+    LoadStateScene(scene, &g_stateAssetTable[blob->variant + 0x26], FALSE, NULL);
     SetSyncDvdRead();
 
-    view = g_scene->activeView;
+    view = scene->activeView;
     view->status = 0;
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
     view->fovY = 0.9599310755729675f;

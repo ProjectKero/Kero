@@ -7297,7 +7297,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 84.44% (fuzzy)
+ * @note Match: 85.52% (fuzzy)
  *
  * Called from game/UpdateTrajectoryGroundNormalMovementState.c as
  * `TryLandingBounce(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
@@ -7346,10 +7346,9 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     MotionSweep *track = obj->sweep;
 
     {
-        PlayerState *rec = &g_levelData->playerStates[g_levelData->activePlayer];
 
-        if (rec->field70 != 3) {
-            rec->preset.unk27 = 3;
+        if (g_levelData->playerStates[g_levelData->activePlayer].field70 != 3) {
+            g_levelData->playerStates[g_levelData->activePlayer].preset.unk27 = 3;
 
             if (obj->preset != NULL) {
                 ParsedBlobHeader *ctx = obj->link;
@@ -7425,9 +7424,9 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     } else {
         s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
         if (courseState == 9) {
-            track->speed = track->speed * 0.8f;
+            track->speed *= 0.8f;
         } else {
-            track->speed = track->speed * 0.5f;
+            track->speed *= 0.5f;
         }
     }
 

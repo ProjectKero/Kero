@@ -709,7 +709,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B3768
  * @note Size: 0x4DC
- * @note Match: 89.70% (fuzzy)
+ * @note Match: 95.67% (fuzzy)
  *
  * The capsule kind of PushSweepEndOutOfNode: a vertical cylinder with flat
  * caps at the node's local extentMax.y and extentMin.y, its radius from the
@@ -752,8 +752,8 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
             && (ctx->transformedPoints[0].y + threshold) < node->extentMin.y)) {
         return 0;
     }
-    SubVec(&delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
     reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius + threshold;
+    SubVec(&delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
     reachSq = reach * reach;
     if (DotVec(&delta, &delta) > kSegmentIntersectEpsilon) {
         MakeCapPlane(&plane, kSegmentIntersectOne, -node->extentMax.y);
@@ -1396,7 +1396,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
 /**
  * @note Address: 0x800B4A04
  * @note Size: 0x334
- * @note Match: 88.78% (fuzzy)
+ * @note Match: 89.44% (fuzzy)
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
  * tests game/ResolveActorSweepCollision.c's driver dispatches into (sibling of
@@ -1449,14 +1449,12 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
 s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     Actor *nodeSelf = (Actor *) self;
     SweepQueryContext *ctx = (SweepQueryContext *) other;
-    f32 otherY = ctx->srcPoints[1].y;
-    f32 selfY = nodeSelf->pos.y;
     f32 dist;
     Vec delta1;
     ShapeRecord *shape;
 
-    if ((kCapBandSlack + otherY) > (selfY + nodeSelf->extentMax.y) ||
-        (otherY + yPad) < (selfY + nodeSelf->extentMin.y)) {
+    if ((kCapBandSlack + ctx->srcPoints[1].y) > (nodeSelf->pos.y + nodeSelf->extentMax.y) ||
+        (ctx->srcPoints[1].y + yPad) < (nodeSelf->pos.y + nodeSelf->extentMin.y)) {
         return 0;
     }
 

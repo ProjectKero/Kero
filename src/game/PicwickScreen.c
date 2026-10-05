@@ -291,7 +291,7 @@ TexturedRect g_picwickBadgeRects[18] = {
 /**
  * @note Address: 0x8005B4A8
  * @note Size: 0x3F0
- * @note Match: 87.69% (fuzzy)
+ * @note Match: 99.05% (fuzzy)
  *
  * The Picwick screen's (game state 4, see game/PicwickMenuGrid.c's own
  * top comment for the full screen writeup) real outer per-catch-up-frame
@@ -380,9 +380,6 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
     SaveSlotData *saveSlot = g_currentSaveSlot;
     s32 frame;
     s32 i;
-    u8 tab;
-    u8 mode;
-    u8 cursor;
     u8 flashState;
 
     for (frame = 0; frame < frames; frame++) {
@@ -400,44 +397,39 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
         for (i = 0; i < 0x71; i++) {
             TickApproachIntegratorWidget(&state->tweens[i]);
         }
-
-        tab = state->tab;
-        if (tab == 0) {
+        if (state->tab == 0) {
             FadeUpOverlay(&state->tabPanels[0], 0.23333335f);
         } else {
             FadeDownOverlay(&state->tabPanels[0], (2.0f / 15.0f));
         }
-        if (tab == 1) {
+        if (state->tab == 1) {
             FadeUpOverlay(&state->tabPanels[1], 0.23333335f);
         } else {
             FadeDownOverlay(&state->tabPanels[1], (2.0f / 15.0f));
         }
-        if (tab == 2) {
+        if (state->tab == 2) {
             FadeUpOverlay(&state->tabPanels[2], 0.23333335f);
         } else {
             FadeDownOverlay(&state->tabPanels[2], (2.0f / 15.0f));
         }
-
-        mode = state->mode;
-        if (mode != 6) {
+        if (state->mode != 6) {
             FadeUpOverlay(&state->cursorFade, (1.0f / 6.0f));
         } else {
             FadeDownOverlay(&state->cursorFade, (1.0f / 6.0f));
         }
 
-        if (mode == 1) {
-            cursor = state->tabCursor;
-            if (cursor == 0) {
+        if (state->mode == 1) {
+            if (state->tabCursor == 0) {
                 FadeUpOverlay(&state->tabIcons[0], 0.23333335f);
             } else {
                 FadeDownOverlay(&state->tabIcons[0], (2.0f / 15.0f));
             }
-            if (cursor == 1) {
+            if (state->tabCursor == 1) {
                 FadeUpOverlay(&state->tabIcons[1], 0.23333335f);
             } else {
                 FadeDownOverlay(&state->tabIcons[1], (2.0f / 15.0f));
             }
-            if (cursor == 2) {
+            if (state->tabCursor == 2) {
                 FadeUpOverlay(&state->tabIcons[2], 0.23333335f);
             } else {
                 FadeDownOverlay(&state->tabIcons[2], (2.0f / 15.0f));
@@ -458,14 +450,14 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 
         for (i = 0; i < 4; i++) {
             if ((s32) saveSlot->bgmVolume == i) {
-                FadeUpOverlay(&state->bgmLevel[i], 0.23333335f);
+                FadeUpOverlay(&state->fades[i + 9], 0.23333335f);
             } else {
-                FadeDownOverlay(&state->bgmLevel[i], (2.0f / 15.0f));
+                FadeDownOverlay(&state->fades[i + 9], (2.0f / 15.0f));
             }
             if ((s32) saveSlot->seVolume == i) {
-                FadeUpOverlay(&state->seLevel[i], 0.23333335f);
+                FadeUpOverlay(&state->fades[i + 13], 0.23333335f);
             } else {
-                FadeDownOverlay(&state->seLevel[i], (2.0f / 15.0f));
+                FadeDownOverlay(&state->fades[i + 13], (2.0f / 15.0f));
             }
         }
 
@@ -479,9 +471,9 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 
         for (i = 0; i < 3; i++) {
             if ((s32) saveSlot->controllerType == i) {
-                FadeUpOverlay(&state->controllerType[i], 0.23333335f);
+                FadeUpOverlay(&state->fades[i + 19], 0.23333335f);
             } else {
-                FadeDownOverlay(&state->controllerType[i], (2.0f / 15.0f));
+                FadeDownOverlay(&state->fades[i + 19], (2.0f / 15.0f));
             }
         }
 
@@ -2315,7 +2307,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
 /**
  * @note Address: 0x8005EA24
  * @note Size: 0x46C
- * @note Match: 84.33% (fuzzy)
+ * @note Match: 97.36% (fuzzy)
  *
  * Draws the Picwick screen's OPTIONS tab, faded by its accumulator at
  * state + 0x2C: the tab's header quads (the tab strip sheet), three framed
@@ -2338,10 +2330,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
     {
         Actor *slot = g_actorTable[5];
         ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-        u8 alpha = (u8) (s32) (255.0f * state->tabPanels[2].level);
-
-        color = alpha | 0xFFFF0000;
-        color |= 0xFF00;
+        color = (u8) (s32) (255.0f * state->tabPanels[2].level) | 0xFFFF0000 | 0xFF00;
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
@@ -2374,24 +2363,22 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
     }
 
     if (state->optionRow == 4) {
-        u8 *layout;
         u8 icon;
 
         for (i = 0x58, quad = &g_picwickFrameRects[0x58]; i < 0x5B; i++, quad++) {
             DrawColoredQuad(quad, 1, color);
         }
-        layout = g_picwickLayout.controllerIcons[saveSlot->controllerType];
-        icon = layout[0];
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][0];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x16F);
-        icon = layout[1];
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][1];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x185);
-        icon = layout[2];
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][2];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0xFC, 0x16F);
-        icon = layout[3];
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][3];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0xFC, 0x185);
-        icon = layout[4];
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][4];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x1B8, 0x16F);
-        icon = layout[5];
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][5];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x1B8, 0x185);
     }
 
