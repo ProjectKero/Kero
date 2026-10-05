@@ -15,27 +15,27 @@
  * and Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
  * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *DrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        data += 0xC;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[5]);
+        GXTexCoord1x16(data[5]);
+        GXTexCoord1x16(data[5]);
+        data += 6;
     }
     GXEnd();
     return data;
@@ -52,24 +52,24 @@ void *DrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
  * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *DrawDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        data += 0xC;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[5]);
+        GXTexCoord1x16(data[5]);
+        data += 6;
     }
     GXEnd();
     return data;
@@ -88,21 +88,21 @@ void *DrawDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * retail's mtctr/bdnz main+remainder pair; hand-unrolling the C
  * defeats that auto-unroller and must not be reintroduced.
  */
-void *DrawUnrolledDescendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawUnrolledDescendingTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXPosition1x16(*(u16 *) (data + 0));
-        GXNormal1x16(*(u16 *) (data + 2));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXColor1x16(*(u16 *) (data + 4));
-        GXTexCoord1x16(*(u16 *) (data + 6));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 8));
-        GXTexCoord1x16(*(u16 *) (data + 0xA));
-        data += 0xC;
+        GXPosition1x16(data[0]);
+        GXPosition1x16(data[0]);
+        GXNormal1x16(data[1]);
+        GXColor1x16(data[2]);
+        GXColor1x16(data[2]);
+        GXTexCoord1x16(data[3]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[4]);
+        GXTexCoord1x16(data[5]);
+        data += 6;
     }
     GXEnd();
     return data;

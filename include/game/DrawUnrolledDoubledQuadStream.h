@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *DrawUnrolledDoubledQuadStream(GXVtxFmt, s32, u8 *);
+void *DrawUnrolledDoubledQuadStream(GXVtxFmt, s32, u16 *);
 
 #endif
