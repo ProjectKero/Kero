@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ResourceSlotTable.h"
+#include "game/TextureCatalog.h"
 #include "game/DvdAssetPaths.h"
 #include "doom/z_zone.h"
 #include "game/LoadDvdAssetEntry.h"
@@ -84,38 +85,37 @@ void ResetResourceSlots(void) {
  * @note Size: 0x9C
  * @note Match: 100% (fuzzy)
  *
- * Loads a resource-descriptor blob (LoadDvdAssetEntry(&g_commTexCatPath,
- * &size)) shaped as a leading `s32 count` followed by `count` relative
- * `s32` offsets, then builds g_resourceSlotTable from it: each entry's
- * image is `blob + offset[i]`, unloaded and unbound. Does nothing if the
- * blob fails to load; frees the blob and returns without building the
- * table if the allocation fails.
+ * Loads the common texture catalogue (g_commTexCatPath) and builds
+ * g_resourceSlotTable from it: one entry per image, pointing into the
+ * catalogue, unloaded and unbound. Does nothing if the catalogue fails to
+ * load; frees it and returns without building the table if the allocation
+ * fails.
  */
 void InitResourceSlotTable(void) {
     s32 size;
-    void *blob = LoadDvdAssetEntry(&g_commTexCatPath, &size);
+    TextureCatalog *catalog = LoadDvdAssetEntry(&g_commTexCatPath, &size);
     s32 count;
     TextureCacheEntry *slot;
     s32 i;
 
-    if (blob == NULL) {
+    if (catalog == NULL) {
         return;
     }
 
-    count = *(s32 *) blob;
+    count = catalog->count;
     g_resourceSlotCount = count;
 
     slot = Z_Malloc(count * sizeof(TextureCacheEntry));
     if (slot == NULL) {
-        Z_Free(blob);
+        Z_Free(catalog);
         return;
     }
 
-    g_resourceSlotBlob = blob;
+    g_resourceSlotBlob = catalog;
     g_resourceSlotTable = slot;
 
     for (i = 0; i < g_resourceSlotCount; i++) {
-        slot->image = (TexImageDesc *) ((u8 *) blob + ((s32 *) blob)[i + 1]); // FIXME: make idiomatic
+        slot->image = (TexImageDesc *) ((u8 *) catalog + catalog->offsets[i]);
         slot->handle = -1;
         slot->boundIndex = -1;
         slot++;

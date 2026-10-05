@@ -65,7 +65,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         scene->field0x6C = NULL;
     }
 
-    memset(g_actorTable, 0, 0xA00); // FIXME: sizeof(g_actorTable) instead of A00?
+    memset(g_actorTable, 0, sizeof(g_actorTable));
 
     raw = LoadDvdAssetEntry(path, &rawSize);
 
@@ -73,7 +73,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     bindingIndexBias = scene->texBindingCache->count;
     shapeTableGeneration = scene->shapeTable->count;
 
-    memcpy(ch, raw, 0x3C0); // FIXME: is 3C0 the size of g_resolvedCourseHandle?
+    memcpy(ch, raw, sizeof(ResolvedCourseHandle));
 
     if (ch->poolNodeInitRecordCount != 0) {
         scene->poolNodeListHead = LoadPoolNodeTree(scene->actorPool, NULL,
@@ -162,11 +162,9 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         ch->slotIds[i] += indexBias;
     }
 
-    i = 7; // FIXME: was this really a do-while and not a for loop?
-    do {
+    for (i = 7; i >= 2; i--) {
         StopAmbientTrack(i);
-        i--;
-    } while (i >= 2);
+    }
 
     if (ch->ambientTrackSlot2 != 0xFFFF) {
         LoadAndPlayAmbientTrackFromDvd(2, ch->ambientTrackSlot2);
