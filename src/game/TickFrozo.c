@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotExtraData.h"
+#include "game/FrozoExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/TickFrozo.h"
 #include "game/TickFrozoSwing.h"
@@ -98,17 +99,17 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  * (game/HitActorCode13.c).
  */
 void TickFrozo(void *a, Actor *self) {
-    u8 *extra = (u8 *) self->extraData;
-    u8 state = extra[0x24];
+    FrozoExtraData *extra = self->extraData;
+    u8 state = extra->state;
 
     switch (state) {
     case 0: {
-        Actor *owner = *(Actor **) (extra + 0x50);
+        Actor *owner = extra->model;
         Actor *target;
-        u8 *targetExtra;
+        RenderSlotExtraData *targetExtra;
 
-        *(f32 *) (extra + 0x20) += *(f32 *) ((u8 *) a + 0x4);
-        if (*(f32 *) (extra + 0x20) > 1.0f) {
+        extra->timer += ((Scene *) a)->frameDt;
+        if (extra->timer > 1.0f) {
             owner->flags |= ACTOR_FLAG_SOLID;
         }
 
@@ -116,30 +117,30 @@ void TickFrozo(void *a, Actor *self) {
         if (target != NULL) {
             s32 result = 0;
 
-            targetExtra = (u8 *) target->extraData;
-            if (!(*(u32 *) targetExtra & 0x80)
+            targetExtra = target->extraData;
+            if (!(targetExtra->flags & 0x80)
                 && !(g_levelData->flags & 0x820)
-                && targetExtra[0x7a] == 6) {
-                f32 dx = target->pos.x - *(f32 *) (extra + 0x54);
-                f32 dz = target->pos.z - *(f32 *) (extra + 0x5c);
+                && targetExtra->pose == 6) {
+                f32 dx = target->pos.x - extra->grabPoint.x;
+                f32 dz = target->pos.z - extra->grabPoint.z;
 
                 if (dx * dx + dz * dz <= 56.25f) {
                     PlayUISound(0xea);
                     SwitchAnimChannel(owner, 4);
-                    *(Actor **) (extra + 0x1c) = target;
-                    extra[0x24] = 2;
+                    extra->target = target;
+                    extra->state = 2;
                     result = 1;
                 }
             }
 
             if (result != 0) {
-                if ((*(Actor **) (extra + 0x50))->flags & 0x800000) {
+                if ((extra->model)->flags & 0x800000) {
                     StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 1);
                 }
                 GrabFrog(target, -1, 1);
-                *(f32 *) (extra + 0x20) = 0.0f;
+                extra->timer = 0.0f;
             }
-        } else if (*(f32 *) (extra + 0x20) > 8.0f) {
+        } else if (extra->timer > 8.0f) {
             RenderSlotExtraData *ownerExtra = owner->extraData;
 
             /* Retail stores the masked flags back, clearing every bit but
@@ -148,7 +149,7 @@ void TickFrozo(void *a, Actor *self) {
                 u32 r = MTRandomSmall() % 3;
 
                 ownerExtra->pendingAnim = g_actorCode26Picks[r];
-                extra[0x24] = 5;
+                extra->state = 5;
             } else {
                 ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             }
@@ -156,30 +157,30 @@ void TickFrozo(void *a, Actor *self) {
         break;
     }
     case 1: {
-        Actor *owner = *(Actor **) (extra + 0x50);
+        Actor *owner = extra->model;
         RenderSlotExtraData *ownerExtra = owner->extraData;
 
         ownerExtra->pendingAnim = 0;
         ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
         owner->flags |= ACTOR_FLAG_SOLID;
-        *(u16 *) (extra + 0x26) = 0;
-        *(f32 *) (extra + 0x20) = 0.0f;
-        extra[0x24] = 0;
+        extra->swingEvents = 0;
+        extra->timer = 0.0f;
+        extra->state = 0;
         break;
     }
     case 2: {
-        Actor *owner = *(Actor **) (extra + 0x50);
+        Actor *owner = extra->model;
         RenderSlotExtraData *ownerExtra = owner->extraData;
 
         if (ownerExtra->animIndex == 4) {
             ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
-                if ((*(Actor **) (extra + 0x50))->flags & 0x800000) {
+                if ((extra->model)->flags & 0x800000) {
                     StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 2);
                 }
                 ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 ownerExtra->pendingAnim = 5;
-                extra[0x24] = 3;
+                extra->state = 3;
             }
         }
         break;
@@ -189,17 +190,17 @@ void TickFrozo(void *a, Actor *self) {
         break;
     case 4: {
         if (g_levelData->player == NULL) {
-            Actor *owner = *(Actor **) (extra + 0x50);
+            Actor *owner = extra->model;
             RenderSlotExtraData *ownerExtra = owner->extraData;
 
             ownerExtra->pendingAnim = 0;
             ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
-            extra[0x24] = 1;
+            extra->state = 1;
         }
         break;
     }
     case 5: {
-        Actor *owner = *(Actor **) (extra + 0x50);
+        Actor *owner = extra->model;
         RenderSlotExtraData *ownerExtra = owner->extraData;
         u32 msb = ownerExtra->flags & RENDER_SLOT_ANIM_DONE;
 
@@ -208,17 +209,17 @@ void TickFrozo(void *a, Actor *self) {
         ownerExtra->flags = msb;
 
         if (msb != 0) {
-            *(f32 *) (extra + 0x20) = 0.0f;
+            extra->timer = 0.0f;
             ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
             ownerExtra->pendingAnim = 0;
-            extra[0x24] = 0;
+            extra->state = 0;
         } else if (g_levelData->player == NULL) {
             ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
         } else {
             SwitchAnimChannel(owner, 0);
-            *(f32 *) (extra + 0x20) = 0.0f;
+            extra->timer = 0.0f;
             ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
-            extra[0x24] = 0;
+            extra->state = 0;
         }
         break;
     }
@@ -226,7 +227,7 @@ void TickFrozo(void *a, Actor *self) {
         break;
     }
 
-    AdvanceAnimTimerAndEvaluate(*(Actor **) (extra + 0x50), *(f32 *) ((u8 *) a + 0x4));
+    AdvanceAnimTimerAndEvaluate(extra->model, ((Scene *) a)->frameDt);
 }
 
 /**
@@ -271,9 +272,9 @@ void TickFrozo(void *a, Actor *self) {
  * as raw offsets, same bar as this file's own sibling `TickFrozo`.
  */
 s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
-    u8 *rec = (u8 *) extra;
-    Actor *target = *(Actor **) (rec + 0x1c);
-    Actor *owner = *(Actor **) (rec + 0x50);
+    FrozoExtraData *rec = extra;
+    Actor *target = rec->target;
+    Actor *owner = rec->model;
     RenderSlotExtraData *ownerExtra = owner->extraData;
 
     ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
@@ -287,48 +288,48 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
         speed = CalcProjectileSpeed(15.0f, -DEG_TO_RAD(55.0f), sweep->gravityScale);
         ResetWalkerForLaunch(target, 0, speed, -DEG_TO_RAD(55.0f));
 
-        *(s32 *) (rec + 0x1c) = 0;
-        if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
+        rec->target = NULL;
+        if ((rec->model)->flags & 0x800000) {
             StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 7);
         }
         owner->flags &= ~ACTOR_FLAG_SOLID;
-        rec[0x24] = 4;
+        rec->state = 4;
         g_levelData->flags &= ~0xCU;
         return 1;
     }
 
-    if (ownerExtra->animTime >= 3000 && !(*(u16 *) (rec + 0x26) & 0x4)) {
+    if (ownerExtra->animTime >= 3000 && !(rec->swingEvents & 0x4)) {
         s32 i;
-        u8 *p = rec;
+        Actor **p = rec->comboTargets;
 
-        for (i = 0; i < 10; i++, p += 4) {
-            Actor *child = *(Actor **) (p + 0x28);
+        for (i = 0; i < 10; i++, p++) {
+            Actor *child = *p;
 
             if (child != NULL && !(child->flags & ACTOR_FLAG_DISABLED)) {
-                HitComboTarget(child, *(Actor **) (rec + 0x1C), &child->pos);
+                HitComboTarget(child, rec->target, &child->pos);
             }
         }
 
-        if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
+        if ((rec->model)->flags & 0x800000) {
             StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 5);
         }
         PlayUISound(0x160);
-        *(u16 *) (rec + 0x26) |= 0x4;
+        rec->swingEvents |= 0x4;
         PlayUISound(0xeb);
     }
 
-    if (ownerExtra->animTime >= 1000 && !(*(u16 *) (rec + 0x26) & 0x1)) {
-        if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
+    if (ownerExtra->animTime >= 1000 && !(rec->swingEvents & 0x1)) {
+        if ((rec->model)->flags & 0x800000) {
             StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 3);
         }
-        *(u16 *) (rec + 0x26) |= 0x1;
+        rec->swingEvents |= 0x1;
     }
 
-    if (ownerExtra->animTime >= 2000 && !(*(u16 *) (rec + 0x26) & 0x2)) {
-        if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
+    if (ownerExtra->animTime >= 2000 && !(rec->swingEvents & 0x2)) {
+        if ((rec->model)->flags & 0x800000) {
             StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 4);
         }
-        *(u16 *) (rec + 0x26) |= 0x2;
+        rec->swingEvents |= 0x2;
     }
     return 0;
 }

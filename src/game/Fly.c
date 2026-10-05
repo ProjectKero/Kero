@@ -96,7 +96,7 @@ typedef struct { u32 a; u32 b; } U32Pair;
  * sprite row.
  */
 void DrawFlySprite(Actor *node, void *item) {
-    u8 *extra = (u8 *) ((Actor *) node)->extraData;
+    FlyExtraData *extra = node->extraData;
     ShapePrimitive *prim = (ShapePrimitive *) item;
     AlignedMtx44 mtx;
     ShapeVertex *vertices;
@@ -120,15 +120,15 @@ void DrawFlySprite(Actor *node, void *item) {
     BindTextTexture(prim->textureId);
     vertices = prim->vertices;
     face = (u16 *) ((u8 *) vertices + prim->vertexCount * 0x18);
-    if (extra[0x22] == 0) {
-        left = g_flyFrameUvs[*(u16 *) (extra + 0x24)].uv[0][0];
-        right = g_flyFrameUvs[*(u16 *) (extra + 0x24)].uv[2][0];
+    if (extra->mirrored == 0) {
+        left = g_flyFrameUvs[extra->frame].uv[0][0];
+        right = g_flyFrameUvs[extra->frame].uv[2][0];
     } else {
-        right = g_flyFrameUvs[*(u16 *) (extra + 0x24)].uv[0][0];
-        left = g_flyFrameUvs[*(u16 *) (extra + 0x24)].uv[2][0];
+        right = g_flyFrameUvs[extra->frame].uv[0][0];
+        left = g_flyFrameUvs[extra->frame].uv[2][0];
     }
-    frame = g_flyKindUvOffsets[*(u16 *) (extra + 0x20)].dv;
-    row = &g_flyFrameUvs[*(u16 *) (extra + 0x24)];
+    frame = g_flyKindUvOffsets[extra->kind].dv;
+    row = &g_flyFrameUvs[extra->frame];
     top = frame + row->uv[0][1];
     bottom = frame + row->uv[1][1];
     ClearVtxDesc(0);
@@ -170,17 +170,18 @@ void DrawFlySprite(Actor *node, void *item) {
  * again.
  */
 void ReleaseFly(void *ctx) {
-    void *sub = *(void **) ((u8 *) ctx + 0x74);
-    void *node = *(void **) ((u8 *) sub + 0x40);
+    FlyExtraData *sub = ((Actor *) ctx)->extraData;
+    Actor *node = sub->emitter;
 
     if (node != NULL) {
         ReleasePoolNode(g_scene->actorPool, node);
-        *(u32 *) ((u8 *) sub + 0x40) = 0;
+        sub->emitter = NULL;
     }
-    *(U32Pair *) ((u8 *) ctx + 0x38) = *(U32Pair *) ((u8 *) sub + 0x30);
-    *(u32 *) ((u8 *) ctx + 0x40) = *(u32 *) ((u8 *) sub + 0x38);
-    *(u8 *) ((u8 *) sub + 0x23) = 0;
-    *(u8 *) ((u8 *) sub + 0x26) = 0;
+    /* pos = home, copied as two words and one */
+    *(U32Pair *) &((Actor *) ctx)->pos.x = *(U32Pair *) &sub->home.x;
+    *(u32 *) &((Actor *) ctx)->pos.z = *(u32 *) &sub->home.z;
+    sub->settled = 0;
+    sub->state = 0;
 }
 
 /* Whether the level's frog comes within the fly's reach: in pose 6, without
@@ -330,19 +331,19 @@ void TickFly(Scene *scene, Actor *actor) {
  * its clock in state 2 so TickFly fades it out.
  */
 void EatFly(Actor *ctx) {
-    void *sub = ctx->extraData;
-    void *node = *(void **) ((u8 *) sub + 0x40);
+    FlyExtraData *sub = ctx->extraData;
+    Actor *node = sub->emitter;
 
     if (node != NULL) {
         ReleasePoolNode(g_scene->actorPool, node);
-        *(u32 *) ((u8 *) sub + 0x40) = 0;
+        sub->emitter = NULL;
     }
     ctx->flags |= ACTOR_FLAG_HIDDEN;
     if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
         StartActorEvent(g_scene->eventRecords, ctx->unk18, ctx, 2);
     }
-    *(f32 *) ((u8 *) sub + 0x28) = 0.0f;
-    *(s8 *) ((u8 *) sub + 0x26) = 2;
+    sub->clock = 0.0f;
+    sub->state = 2;
 }
 
 /**
@@ -353,8 +354,8 @@ void EatFly(Actor *ctx) {
  * The fly's kind (0-2), for the event scripts (OpGetFlyKind).
  */
 s32 GetFlyKind(Actor *actor) {
-    void *extraData = actor->extraData;
-    return *(u16 *) ((u8 *) extraData + 0x20);
+    FlyExtraData *extraData = actor->extraData;
+    return extraData->kind;
 }
 
 /**

@@ -34,6 +34,8 @@
 #include "game/TransformPoint.h"
 #include "game/InitActorCode33.h"
 #include "game/ActorCode2DExtraData.h"
+#include "game/ActorCode3FExtraData.h"
+#include "game/MotionSweep.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/EvaluateEasingCurve.h"
@@ -132,19 +134,19 @@ void DrawActorCode33(Actor *node, void *item) {
  * NonMatching: register numbering only.
  */
 BOOL PreDrawActorCode33(Actor *node, void *item) {
-    u8 *extra = (u8 *) node->extraData;
+    ActorType51ExtraData *extra = node->extraData;
 
-    SetChannelMtx(6, (f32 (*)[4]) (extra + 0x60));
+    SetChannelMtx(6, extra->mtx);
     g_renderState.unk6EB |= 1;
     SetTexCoordGenValue(0, 0x1E);
-    memcpy(&g_scratchDrawItemList, GetTextureCacheSlot(g_renderState.texBindingCache, *(s32 *) (extra + 0xA0)), 0x24);
+    memcpy(&g_scratchDrawItemList, GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture), 0x24);
     {
         PackedColor *color = &g_scratchDrawItemList.list.defaultChanColor;
 
-        color->packed = ((color->rgba.r & 0xFF) << 24) | ((color->rgba.g & 0xFF) << 16) | ((color->rgba.b & 0xFF) << 8) | ((s32) (255.0f * *(f32 *) (extra + 0x28)) & 0xFF);
+        color->packed = ((color->rgba.r & 0xFF) << 24) | ((color->rgba.g & 0xFF) << 16) | ((color->rgba.b & 0xFF) << 8) | ((s32) (255.0f * extra->alpha) & 0xFF);
     }
-    g_scratchDrawItemList.list.unk18 = *(u32 *) (extra + 0xBC);
-    SetTexObjByIndex(1, ((s32 *) (extra + 0xA4))[*(s32 *) (extra + 0xAC)]);
+    g_scratchDrawItemList.list.unk18 = *(u32 *) &extra->color;
+    SetTexObjByIndex(1, extra->textures[extra->flip]);
     SetDrawItemList(&g_scratchDrawItemList);
     return 1;
 }
@@ -161,7 +163,7 @@ BOOL PreDrawActorCode33(Actor *node, void *item) {
  * NonMatching only in the 255.0f, which sits in the shared .sdata2 pool.
  */
 BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
-    Actor *owner = *(Actor **) ((u8 *) node->extraData + 0x1C);
+    Actor *owner = ((ActorCode3FExtraData *) node->extraData)->owner;
     RenderSlotExtraData *ownerState = (RenderSlotExtraData *) owner->extraData;
     DrawItemList *list = GetTextureCacheSlot(g_renderState.texBindingCache, ((ShapePrimitive *) item)->textureId);
     u8 *color = (u8 *) &list->unk18;
@@ -289,12 +291,12 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
             InitCtxSubtypeAndAllocExtraData(follower, ACTOR_CODE_3F);
         }
         if (follower->extraData != NULL) {
-            *(Actor **) ((u8 *) owner->extraData + 0xC0) = follower;
+            ((ActorType51ExtraData *) owner->extraData)->linked = follower;
             follower->pos = owner->pos;
             follower->flags &= ~ACTOR_FLAG_DISABLED;
             follower->flags |= ACTOR_FLAG_HIDDEN;
             ((Actor *) follower)->callback = ApplyOwnerAlphaToDrawList;
-            *(Actor **) ((u8 *) follower->extraData + 0x1C) = owner;
+            ((ActorCode3FExtraData *) follower->extraData)->owner = owner;
         }
     }
 }
@@ -452,12 +454,12 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
             if (extra->launchAngle == -1) {
                 ResetWalkerForLaunch(held, 0, 3.0f, -1.0471976f);
             } else {
-                u8 *walker = held->extraData;
-                s32 walkerMtx = *(s32 *) (walker + 0x110);
+                RenderSlotExtraData *walker = held->extraData;
+                MotionSweep *walkerMtx = walker->sweep;
                 Mtx44 rot;
 
                 RotYToMtx44(rot, 3.1415927f * (f32) extra->launchAngle / 180.0f);
-                RotatePoint((void *) (walkerMtx + 0x24), &g_unitAxes[2], rot);
+                RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
                 ResetWalkerForLaunch(held, 0, extra->launchSpeed, -1.0471976f);
             }
             extra->held = NULL;
@@ -506,9 +508,9 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
  * are unconfirmed.
  */
 s32 ClassifySlotHeight(Actor *ctx) {
-    void *extraData = ctx->extraData;
+    ActorCode2DExtraData *extraData = ctx->extraData;
 
-    if (*(f32 *) ((u8 *) extraData + 0x2C) <= 1.5f) {
+    if (extraData->radius <= 1.5f) {
         return 1;
     }
     return 2;
@@ -525,8 +527,8 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * g_actorEventOpcodeTable.
  */
 s32 GetActorExtraDataIntField0x28(Actor *actor) {
-    void *extraData = actor->extraData;
-    return *(s32 *) ((u8 *) extraData + 0x28);
+    ActorCode2DExtraData *extraData = actor->extraData;
+    return (s32) extraData->center;
 }
 
 /**
@@ -540,9 +542,9 @@ s32 GetActorExtraDataIntField0x28(Actor *actor) {
  * at +0x38.
  */
 void SetActorExtraDataFields0x34And0x38(Actor *actor, s32 shortValue, f32 floatValue) {
-    void *extraData = actor->extraData;
-    *(s16 *) ((u8 *) extraData + 0x34) = shortValue;
-    *(f32 *) ((u8 *) extraData + 0x38) = floatValue;
+    ActorCode2DExtraData *extraData = actor->extraData;
+    extraData->launchAngle = shortValue;
+    extraData->launchSpeed = floatValue;
 }
 
 /**
@@ -554,17 +556,17 @@ void SetActorExtraDataFields0x34And0x38(Actor *actor, s32 shortValue, f32 floatV
  * the +0x20/+0x34/+0x38 defaults, and returns it.
  */
 Actor *InitActorCode2D(Actor *actor, Actor *target, f32 value) {
-    u8 *ext;
+    ActorCode2DExtraData *ext;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_2D);
     ext = actor->extraData;
     actor->flags |= 0x20;
-    *(Actor **) (ext + 0x24) = actor;
-    *(Actor **) (ext + 0x28) = target;
-    *(f32 *) (ext + 0x2C) = value;
-    *(Vec *) (ext + 0x3C) = actor->pos;
-    ext[0x20] = 4;
-    *(s16 *) (ext + 0x34) = -1;
-    *(f32 *) (ext + 0x38) = 3.0f;
+    ext->marker = actor;
+    ext->center = target;
+    ext->radius = value;
+    ext->from = actor->pos;
+    ext->state = 4;
+    ext->launchAngle = -1;
+    ext->launchSpeed = 3.0f;
     return actor;
 }

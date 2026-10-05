@@ -39,7 +39,7 @@ typedef struct LilyPadState {
     f32 launchAngle;  /* 0x44 */
     f32 spinAngle;    /* 0x48: accumulated angle turning the player's basis */
     f32 orbitRadius;  /* 0x4C: how far from the pad the orbit starts */
-    f32 aimSpread;    /* 0x50: random spread of the aim, in degrees */
+    f32 aimSpread;    /* 0x50: random spread of the aim, radians (the script gives degrees) */
     f32 speedSpread;  /* 0x54 */
     f32 angleSpread;  /* 0x58 */
 } LilyPadState;

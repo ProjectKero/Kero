@@ -155,18 +155,18 @@ void StartTimedSequence(Actor *actor, Actor *parent, Vec *offset) {
  * struct/field names unconfirmed - kept as raw offsets.
  */
 void AppendActorCode40Record(s32 a, s32 b, s32 c, s32 d) {
-    u8 *extraData = *(void **) ((u8 *) a + 0x74);
+    ActorTimedSequenceExtraData *extraData = ((Actor *) a)->extraData;
 
-    ((s32 *) (extraData + 0x24))[extraData[0x20]] = b;
-    extraData[extraData[0x20] + 0x64] = (u8) c;
-    ((s32 *) (extraData + 0x44))[extraData[0x20]] = d;
+    extraData->items[extraData->count] = (Actor *) b;
+    extraData->times[extraData->count] = (u8) c;
+    ((s32 *) extraData->colors)[extraData->count] = d;
 
-    if (extraData[0x20] != 0) {
-        extraData[extraData[0x20] + 0x64] = (u8) (c + extraData[extraData[0x20] + 0x63]);
-        extraData[extraData[0x20] + 0x65] = (u8) c;
+    if (extraData->count != 0) {
+        extraData->times[extraData->count] = (u8) (c + extraData->times[extraData->count - 1]);
+        extraData->times[extraData->count + 1] = (u8) c;
     }
 
-    extraData[0x20] = extraData[0x20] + 1;
+    extraData->count = extraData->count + 1;
 }
 
 /**
@@ -194,13 +194,13 @@ void AppendActorCode40Record(s32 a, s32 b, s32 c, s32 d) {
  * fake 2nd argument).
  */
 Actor *InitActorCode40(Actor *node) {
-    void *sub;
+    ActorTimedSequenceExtraData *sub;
 
     InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_40);
     sub = node->extraData;
     node->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     node->drawKind = 2;
-    *(s32 *) ((u8 *) sub + 0x84) = (s32) AllocChildActorWithShapeRecordBuffer(node);
+    sub->sequence = AllocChildActorWithShapeRecordBuffer(node);
     return node;
 }
 
@@ -608,12 +608,12 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
  */
 void AppendToFieldArray(s32 a, s32 b) {
     u8 count;
-    u8 *obj = *(u8 **) ((u8 *) a + 0x74);
+    SalamanderExtraData *obj = ((Actor *) a)->extraData;
 
-    count = *(u8 *) (obj + 0x21);
+    count = obj->holderCount;
 
-    *(u8 *) (obj + 0x21) = count + 1;
-    ((s32 *) (obj + 0x24))[count] = b;
+    obj->holderCount = count + 1;
+    obj->holders[count] = (Actor *) b;
 }
 
 /**
@@ -634,19 +634,19 @@ void AppendToFieldArray(s32 a, s32 b) {
  * and which slot means "position" vs "scale"/"rotation" unconfirmed.
  */
 void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
-    u8 *dst = ctx->extraData;
+    SalamanderExtraData *dst = ctx->extraData;
     f32 *src = (f32 *) values;
 
     switch (mode) {
     case 2:
-        *(f32 *) (dst + 0x74) = src[0];
-        *(f32 *) (dst + 0x78) = src[1];
-        *(f32 *) (dst + 0x7C) = src[2];
+        dst->unk74.x = src[0];
+        dst->unk74.y = src[1];
+        dst->unk74.z = src[2];
         break;
     case 1:
-        *(f32 *) (dst + 0x80) = src[0];
-        *(f32 *) (dst + 0x84) = src[1];
-        *(f32 *) (dst + 0x88) = src[2];
+        dst->target.x = src[0];
+        dst->target.y = src[1];
+        dst->target.z = src[2];
         break;
     }
 }
@@ -683,25 +683,25 @@ void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
  */
 Actor *SpawnSalamanderController(Actor *parent) {
     Actor *child;
-    void *sub;
-    void *parentSub;
+    SalamanderExtraData *sub;
+    RenderSlotExtraData *parentSub;
 
     parent->flags |= ACTOR_FLAG_ROTATED | 0x104;
     child = AllocActor(3, (s32) parent, -1);
     InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER);
     sub = child->extraData;
-    *(void **) ((u8 *) sub + 0x58) = parent;
-    *(f32 *) ((u8 *) sub + 0x5C) = parent->pos.x;
-    *(f32 *) ((u8 *) sub + 0x60) = parent->pos.y;
-    *(f32 *) ((u8 *) sub + 0x64) = parent->pos.z;
-    *(f32 *) ((u8 *) sub + 0x68) = parent->rot[2].x;
-    *(f32 *) ((u8 *) sub + 0x6C) = parent->rot[2].y;
-    *(f32 *) ((u8 *) sub + 0x70) = parent->rot[2].z;
+    sub->owner = parent;
+    sub->home.x = parent->pos.x;
+    sub->home.y = parent->pos.y;
+    sub->home.z = parent->pos.z;
+    sub->homeForward.x = parent->rot[2].x;
+    sub->homeForward.y = parent->rot[2].y;
+    sub->homeForward.z = parent->rot[2].z;
     parentSub = parent->extraData;
-    *(void **) ((u8 *) parentSub + 4) = child;
-    *(s32 *) ((u8 *) parentSub + 0) |= 0x04000000;
+    parentSub->supportNode = child;
+    parentSub->flags |= 0x04000000;
     parent->flags &= ~ACTOR_FLAG_SOLID;
-    *(f32 *) ((u8 *) sub + 0x4C) = 0.0f;
-    *(s8 *) ((u8 *) sub + 0x20) = 9;
+    sub->timer = 0.0f;
+    sub->state = 9;
     return child;
 }

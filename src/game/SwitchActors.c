@@ -35,6 +35,7 @@
 #include "game/PoseActorCode28Swing.h"
 #include "game/RenderSlotAnim.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/MotionSweep.h"
 #include "game/ResetWalkerForLaunch.h"
 #include "perlin/noise.h"
 #include "game/RotatePoint.h"
@@ -84,12 +85,12 @@
  */
 void DrawDoubleSpinShape(Actor *node, void *item) {
     s32 pass;
-    u8 *extra = (u8 *) ((Actor *) node)->extraData;
+    ActorCode3DExtraData *extra = node->extraData;
     AlignedMtx44 mtx;
     f32 shrink;
     u32 cull;
 
-    extra[0x25] = 0;
+    extra->unk25 = 0;
     node->scale.x = 1.5f;
     shrink = 1.05f;
     node->scale.y = 1.0f;
@@ -101,20 +102,20 @@ void DrawDoubleSpinShape(Actor *node, void *item) {
         }
         SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, pass != 0);
-        RotYToMtx44(mtx.m, *(f32 *) (extra + 0x1C));
+        RotYToMtx44(mtx.m, extra->spinA);
         RotateVectors(mtx.m, &node->basisRow0, g_unitAxes, 3);
         BuildNodeLocalToWorldMtx(mtx.m, node);
         SetChannelMtx(0, mtx.m);
         DrawShapePrimitive(node, item);
-        extra[0x25]++;
-        RotYToMtx44(mtx.m, *(f32 *) (extra + 0x20));
+        extra->unk25++;
+        RotYToMtx44(mtx.m, extra->spinB);
         node->scale.x = node->scale.x * shrink;
         node->scale.y = node->scale.y * shrink;
         RotateVectors(mtx.m, &node->basisRow0, g_unitAxes, 3);
         BuildNodeLocalToWorldMtx(mtx.m, node);
         SetChannelMtx(0, mtx.m);
         DrawShapePrimitive(node, item);
-        extra[0x25]++;
+        extra->unk25++;
     }
 }
 
@@ -129,16 +130,16 @@ void DrawDoubleSpinShape(Actor *node, void *item) {
  * followed by SetDrawItemList(drawItemList). Always returns 1.
  */
 BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
-    u8 *sub = a->extraData;
-    void *list = (void *) g_renderState.drawItemList;
-    u8 kind = sub[0x25];
+    ActorCode3DExtraData *sub = a->extraData;
+    DrawItemList *list = g_renderState.drawItemList;
+    u8 kind = sub->unk25;
 
     if (kind == 0 || kind == 1) {
-        *(s32 *) ((u8 *) list + 0x18) = *(s32 *) (sub + 0x30);
+        list->unk18 = *(u32 *) &sub->colorA;
         SetDrawItemList(NULL);
         SetDrawItemList(list);
     } else {
-        *(s32 *) ((u8 *) list + 0x18) = *(s32 *) (sub + 0x34);
+        list->unk18 = *(u32 *) &sub->colorB;
         SetDrawItemList(NULL);
         SetDrawItemList(list);
     }
@@ -170,7 +171,7 @@ static inline void SetGlowAlpha(GXColor *color, u8 alpha) {
 void TickActorCode3D(Scene *scene, Actor *actor) {
     ActorCode3DExtraData *extra = actor->extraData;
     Actor *child;
-    Actor *anchor;
+    ActorSwitchExtraData *anchor;
 
     actor->scale.x = 1.5f;
     actor->scale.y = 1.0f;
@@ -219,16 +220,16 @@ void TickActorCode3D(Scene *scene, Actor *actor) {
     if (extra->spinB > 6.2831855f) {
         extra->spinB = 0.0f;
     }
-    actor->pos.x = (*(Actor **) ((u8 *) extra->target + 0x30))->pos.x;
-    actor->pos.y = (*(Actor **) ((u8 *) extra->target + 0x30))->pos.y;
-    actor->pos.z = (*(Actor **) ((u8 *) extra->target + 0x30))->pos.z;
-    anchor = extra->target;
-    if (anchor->extraData != NULL) {
+    actor->pos.x = extra->owner->partA->pos.x;
+    actor->pos.y = extra->owner->partA->pos.y;
+    actor->pos.z = extra->owner->partA->pos.z;
+    anchor = extra->owner;
+    if (anchor->nodeB != NULL) {
         Vec toCamera;
 
-        child = *(Actor **) ((u8 *) anchor + 0x30);
-        ComputeNormalizedDelta(&toCamera, (Vec *) g_scene->activeView, &child->pos);
-        ScaleAddVec((Vec *) ((u8 *) anchor->extraData + 0x38), &toCamera, -2.7f, &child->pos);
+        child = anchor->partA;
+        ComputeNormalizedDelta(&toCamera, &g_scene->activeView->camera.eye, &child->pos);
+        ScaleAddVec(&anchor->nodeB->pos, &toCamera, -2.7f, &child->pos);
     }
 }
 
@@ -243,8 +244,8 @@ void TickActorCode3D(Scene *scene, Actor *actor) {
  * reached only through g_actorEventOpcodeTable.
  */
 void SetActorExtraDataIntField0x74(Actor *actor, s32 value) {
-    void *extraData = actor->extraData;
-    *(s32 *) ((u8 *) extraData + 0x74) = value;
+    ActorSwitchExtraData *extraData = actor->extraData;
+    extraData->nodeB = (Actor *) value;
 }
 
 /**
@@ -293,7 +294,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         Actor *part;
 
         extra->flags = flags | 1;
-        *(s32 *) ((u8 *) button->extraData + 0xC0) = 4;
+        ((RenderSlotExtraData *) button->extraData)->pendingAnim = 4;
         extra->state = 7;
         extra->partA->flags &= ~4;
         extra->partB->flags &= ~4;
@@ -399,12 +400,12 @@ void TickActorCode28(Scene *scene, Actor *actor) {
             extra->state = 3;
             markerActor = extra->marker;
             if (markerActor != NULL) {
-                u8 *marker;
+                ActorCode3DExtraData *marker;
 
                 markerActor->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                 marker = markerActor->extraData;
-                *(u8 *) (marker + 0x24) = 0;
-                *(f32 *) (marker + 0x38) = 0.0f;
+                marker->state = 0;
+                marker->timer = 0.0f;
             }
         }
         break;
@@ -438,10 +439,10 @@ void TickActorCode28(Scene *scene, Actor *actor) {
             PlaySfxAtPositionB(0xCD, &extra->partA->pos, 50.0f);
             markerActor = extra->marker;
             if (markerActor != NULL) {
-                u8 *marker = markerActor->extraData;
+                ActorCode3DExtraData *marker = markerActor->extraData;
 
-                *(f32 *) (marker + 0x38) = 0.0f;
-                *(u8 *) (marker + 0x24) = 2;
+                marker->timer = 0.0f;
+                marker->state = 2;
             }
         } else {
             f32 ease = EvaluateEasingCurve(0, extra->timer, 3.0f);
@@ -466,8 +467,8 @@ void TickActorCode28(Scene *scene, Actor *actor) {
             creature->flags |= RENDER_SLOT_ANIM_HOLD;
             if (creature->flags & RENDER_SLOT_ANIM_DONE) {
                 Actor *held = extra->held;
-                u8 *walker = held->extraData;
-                s32 walkerMtx = *(s32 *) (walker + 0x110);
+                RenderSlotExtraData *walker = held->extraData;
+                MotionSweep *walkerMtx = walker->sweep;
 
                 extra->partA->flags &= ~4;
                 extra->partB->flags &= ~4;
@@ -478,7 +479,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
                     Mtx44 rot;
 
                     RotYToMtx44(rot, 3.1415927f * (f32) extra->launchAngle / 180.0f);
-                    RotatePoint((void *) (walkerMtx + 0x24), &g_unitAxes[2], rot);
+                    RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
                 }
                 ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
                 extra->held = NULL;
@@ -643,8 +644,8 @@ void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, S
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
 void SetActorExtraDataFlag0x2At0x21(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x21] |= 2;
+    ActorCode28ExtraData *extraData = actor->extraData;
+    extraData->flags |= 2;
 }
 
 /**
@@ -659,9 +660,9 @@ void SetActorExtraDataFlag0x2At0x21(Actor *actor) {
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
 void SetActorExtraDataFields0x22And0x60(Actor *actor, s32 shortValue, f32 floatValue) {
-    void *extraData = actor->extraData;
-    *(s16 *) ((u8 *) extraData + 0x22) = shortValue;
-    *(f32 *) ((u8 *) extraData + 0x60) = floatValue;
+    ActorCode28ExtraData *extraData = actor->extraData;
+    extraData->launchAngle = shortValue;
+    extraData->launchSpeed = floatValue;
 }
 
 /**

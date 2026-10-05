@@ -374,22 +374,22 @@ void TickActorCode18(Scene *scene, Actor *actor) {
  * +0x20/+0x24/g_levelData/+0x294 before every single store.
  */
 void LinkRenderSlot(void *ctx, void *link, f32 scale) {
-    RenderSlot *slot = *(RenderSlot **) ((u8 *) ctx + 0x74);
-    u8 *sub;
+    RenderSlot *slot = ((Actor *) ctx)->extraData;
+    Actor *sub;
 
     slot->link = link;
-    sub = (u8 *) slot->sub1;
-    *(s32 *) (sub + 0x10) &= 0xDFFFFFBF;
+    sub = slot->sub1;
+    sub->flags &= 0xDFFFFFBF;
     slot->motionSync[0] = scale;
     slot->linked = 1;
 
     if (link != NULL) {
-        *(f32 *) ((u8 *) slot->sub1 + 0x38) = *(f32 *) ((u8 *) link + 0x38);
-        *(f32 *) ((u8 *) slot->sub1 + 0x3C) = *(f32 *) ((u8 *) link + 0x3C);
-        *(f32 *) ((u8 *) slot->sub1 + 0x40) = *(f32 *) ((u8 *) link + 0x40);
-        *(f32 *) ((u8 *) slot->sub2 + 0x38) = *(f32 *) ((u8 *) link + 0x38);
-        *(f32 *) ((u8 *) slot->sub2 + 0x3C) = *(f32 *) ((u8 *) link + 0x3C);
-        *(f32 *) ((u8 *) slot->sub2 + 0x40) = *(f32 *) ((u8 *) link + 0x40);
+        slot->sub1->pos.x = ((Actor *) link)->pos.x;
+        slot->sub1->pos.y = ((Actor *) link)->pos.y;
+        slot->sub1->pos.z = ((Actor *) link)->pos.z;
+        slot->sub2->pos.x = ((Actor *) link)->pos.x;
+        slot->sub2->pos.y = ((Actor *) link)->pos.y;
+        slot->sub2->pos.z = ((Actor *) link)->pos.z;
     }
 
     if (g_levelData != NULL) {
@@ -415,27 +415,27 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
  * here are unconfirmed - kept as raw offset casts.
  */
 void InitActorLink(Actor *owner, Actor *other) {
-    u8 *extra;
+    ActorPairEffectExtraData *extra;
 
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_18);
-    extra = (u8 *) owner->extraData;
+    extra = owner->extraData;
     owner->drawKind = 5;
     owner->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     other->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    *(Actor **) (extra + 0x20) = owner;
-    *(Actor **) (extra + 0x24) = other;
-    *(f32 *) (extra + 0x28) = 0.0f;
-    extra[0x2E] = 0;
-    *(u16 *) (extra + 0x2C) = 0;
-    (*(Actor **) (extra + 0x24))->flags |= 0x10000000;
-    *(Vec *) (extra + 0x30) = (*(Actor **) (extra + 0x24))->scale;
-    (*(Actor **) (extra + 0x24))->flags |= 0x80000000;
-    (*(Actor **) (extra + 0x24))->extraData = extra;
-    (*(Actor **) (extra + 0x20))->flags |= 0x20000040;
-    (*(Actor **) (extra + 0x24))->flags |= 0x20000040;
-    *(f32 *) (extra + 0x44) = 0.0f;
-    *(f32 *) (extra + 0x40) = 0.0f;
-    *(f32 *) (extra + 0x3C) = 0.0f;
-    *(f32 *) (extra + 0x28) = 0.0f;
-    extra[0x2E] = 0;
+    extra->first = owner;
+    extra->second = other;
+    extra->timer = 0.0f;
+    extra->state = 0;
+    extra->unk2C = 0;
+    (extra->second)->flags |= 0x10000000;
+    extra->direction = (extra->second)->scale;
+    (extra->second)->flags |= 0x80000000;
+    (extra->second)->extraData = extra;
+    (extra->first)->flags |= 0x20000040;
+    (extra->second)->flags |= 0x20000040;
+    extra->pulse = 0.0f;
+    extra->unk40 = 0.0f;
+    extra->unk3C = 0.0f;
+    extra->timer = 0.0f;
+    extra->state = 0;
 }

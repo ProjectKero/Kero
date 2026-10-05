@@ -4,6 +4,7 @@
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/InitBlackHolePair.h"
+#include "game/BlackHoleExtraData.h"
 
 
 /**
@@ -23,45 +24,45 @@
  * raw offset casts.
  */
 void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, Actor *secondAux, Actor *secondTag) {
-    u8 *firstExtra;
-    u8 *secondExtra;
+    BlackHoleExtraData *firstExtra;
+    BlackHoleExtraData *secondExtra;
     u8 *firstLinked;
     u8 *secondLinked;
-    u8 *firstTagExtra;
-    u8 *secondTagExtra;
+    BlackHoleTagExtraData *firstTagExtra;
+    BlackHoleTagExtraData *secondTagExtra;
 
     InitCtxSubtypeAndAllocExtraData(first, ACTOR_CODE_BLACK_HOLE);
     InitCtxSubtypeAndAllocExtraData(second, ACTOR_CODE_BLACK_HOLE);
-    firstExtra = (u8 *) first->extraData;
-    secondExtra = (u8 *) second->extraData;
-    *(Actor **) (firstExtra + 0x44) = first;
-    *(Actor **) (secondExtra + 0x44) = second;
-    *(Actor **) (firstExtra + 0x48) = firstAux;
-    *(Actor **) (secondExtra + 0x48) = secondAux;
+    firstExtra = first->extraData;
+    secondExtra = second->extraData;
+    firstExtra->dest = first;
+    secondExtra->dest = second;
+    firstExtra->partB = firstAux;
+    secondExtra->partB = secondAux;
     first->flags |= 0x20;
     second->flags |= 0x20;
     firstAux->flags |= 0x20;
     secondAux->flags |= 0x20;
-    *(Actor **) (firstExtra + 0x50) = AllocChildActorWithShapeRecordBuffer(first);
-    *(Actor **) (secondExtra + 0x50) = AllocChildActorWithShapeRecordBuffer(second);
-    *(Actor **) (firstExtra + 0x54) = AllocChildActorWithShapeRecordBuffer(firstAux);
-    *(Actor **) (secondExtra + 0x54) = AllocChildActorWithShapeRecordBuffer(secondAux);
-    *(Actor **) (firstExtra + 0x58) = firstTag;
-    *(Actor **) (secondExtra + 0x58) = secondTag;
-    secondLinked = (u8 *) (*(Actor **) (secondExtra + 0x18))->extraData;
-    firstLinked = (u8 *) (*(Actor **) (firstExtra + 0x18))->extraData;
-    *(Actor **) (firstLinked + 0xD0) = first;
+    firstExtra->logA = AllocChildActorWithShapeRecordBuffer(first);
+    secondExtra->logA = AllocChildActorWithShapeRecordBuffer(second);
+    firstExtra->logB = AllocChildActorWithShapeRecordBuffer(firstAux);
+    secondExtra->logB = AllocChildActorWithShapeRecordBuffer(secondAux);
+    firstExtra->partC = firstTag;
+    secondExtra->partC = secondTag;
+    secondLinked = (u8 *) (secondExtra->unk18)->extraData;
+    firstLinked = (u8 *) (firstExtra->unk18)->extraData;
+    *(Actor **) (firstLinked + 0xD0) = first; /* extra data of an unidentified code */
     *(Actor **) (secondLinked + 0xD0) = second;
-    *(Actor **) (firstExtra + 0x4C) = second;
-    *(Actor **) (secondExtra + 0x4C) = first;
-    firstExtra[0x25] = 8;
-    secondExtra[0x25] = 8;
+    firstExtra->next = second;
+    secondExtra->next = first;
+    firstExtra->state = 8;
+    secondExtra->state = 8;
     InitCtxSubtypeAndAllocExtraData(firstTag, ACTOR_CODE_BLACK_HOLE_TAG);
     InitCtxSubtypeAndAllocExtraData(secondTag, ACTOR_CODE_BLACK_HOLE_TAG);
-    secondTagExtra = (u8 *) secondTag->extraData;
-    firstTagExtra = (u8 *) firstTag->extraData;
-    *(Actor **) (firstTagExtra + 0x1C) = first;
-    *(Actor **) (secondTagExtra + 0x1C) = second;
-    *(f32 *) (firstExtra + 0x40) = 2.0f;
-    *(f32 *) (secondExtra + 0x40) = 2.0f;
+    secondTagExtra = secondTag->extraData;
+    firstTagExtra = firstTag->extraData;
+    firstTagExtra->hole = first;
+    secondTagExtra->hole = second;
+    firstExtra->launchSpeed = 2.0f;
+    secondExtra->launchSpeed = 2.0f;
 }

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "doom/z_zone.h"
+#include "game/Actor.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/AllocSpawnRangesFromTemplate.h"
 #include "game/FreeType3ActorExtraDataResources.h"
@@ -24,6 +25,13 @@ typedef struct SpawnRanges {
     u32 unk34;      /* always zeroed */
 } SpawnRanges;
 
+/* The script resource AllocSpawnRangesFromTemplate reads. */
+typedef struct SpawnRangeTemplate {
+    s32 templateId; /* 0x00 */
+    f32 min[6];     /* 0x04 */
+    f32 max[6];     /* 0x1C */
+} SpawnRangeTemplate;
+
 /**
  * @note Address: 0x800638D4
  * @note Size: 0x78
@@ -36,17 +44,18 @@ typedef struct SpawnRanges {
  * Z_Free if non-NULL, then zeroes it.
  */
 void FreeType3ActorExtraDataResources(void *actor) {
-    void *node = actor;
+    Actor *node = actor;
 
     do {
-        if (*(u8 *) ((u8 *) node + 0x16) == 3 && !(*(s32 *) ((u8 *) node + 0x10) & 0xC0)) {
-            void *extraData = *(void **) ((u8 *) node + 0x74);
+        if (node->type == 3 && !(node->flags & 0xC0)) {
+            /* the +0x34 heap pointer of whichever extra data the node has */
+            void *extraData = node->extraData;
             if (*(u32 *) ((u8 *) extraData + 0x34) != 0) {
                 Z_Free(*(void **) ((u8 *) extraData + 0x34));
                 *(u32 *) ((u8 *) extraData + 0x34) = 0;
             }
         }
-        node = *(void **) ((u8 *) node + 4);
+        node = node->next;
     } while (node != NULL);
 }
 
@@ -65,23 +74,23 @@ void FreeType3ActorExtraDataResources(void *actor) {
  */
 void AllocSpawnRangesFromTemplate(void *node, void *tmpl) {
     SpawnRanges *dst = (SpawnRanges *) AllocExtraBuffer(node, 0x38, 0);
-    u8 *src = (u8 *) tmpl;
+    SpawnRangeTemplate *src = tmpl;
 
     if (dst != NULL) {
-        dst->templateId = *(s32 *) (src + 0x0);
-        dst->ranges[0].min = *(f32 *) (src + 0x4);
-        dst->ranges[1].min = *(f32 *) (src + 0x8);
-        dst->ranges[2].min = *(f32 *) (src + 0xC);
-        dst->ranges[3].min = *(f32 *) (src + 0x10);
-        dst->ranges[4].min = *(f32 *) (src + 0x14);
-        dst->ranges[5].min = *(f32 *) (src + 0x18);
-        dst->ranges[0].max = *(f32 *) (src + 0x1C);
-        dst->ranges[1].max = *(f32 *) (src + 0x20);
-        dst->ranges[2].max = *(f32 *) (src + 0x24);
-        dst->ranges[3].max = *(f32 *) (src + 0x28);
-        dst->ranges[4].max = *(f32 *) (src + 0x2C);
-        dst->ranges[5].max = *(f32 *) (src + 0x30);
+        dst->templateId = src->templateId;
+        dst->ranges[0].min = src->min[0];
+        dst->ranges[1].min = src->min[1];
+        dst->ranges[2].min = src->min[2];
+        dst->ranges[3].min = src->min[3];
+        dst->ranges[4].min = src->min[4];
+        dst->ranges[5].min = src->min[5];
+        dst->ranges[0].max = src->max[0];
+        dst->ranges[1].max = src->max[1];
+        dst->ranges[2].max = src->max[2];
+        dst->ranges[3].max = src->max[3];
+        dst->ranges[4].max = src->max[4];
+        dst->ranges[5].max = src->max[5];
         dst->unk34 = 0;
-        *(void **) ((u8 *) node + 0x74) = dst;
+        ((Actor *) node)->extraData = dst;
     }
 }

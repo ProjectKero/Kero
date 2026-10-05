@@ -34,9 +34,9 @@ Actor *SpawnActorCopy(Actor *source, s32 b, s32 c) {
     source->flags |= ACTOR_FLAG_ROTATED;
     InitCtxSubtypeAndAllocExtraData(copy, ACTOR_CODE_0A);
     extra = (ActorType10ExtraData *) copy->extraData;
-    extra->unk1C = 0;
+    extra->state = 0;
     extra->source = source;
-    extra->unk2C = b;
-    extra->unk30 = c;
+    extra->nearActor = (Actor *) b;
+    extra->eventIndex = c;
     return copy;
 }

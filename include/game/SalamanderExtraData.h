@@ -22,9 +22,13 @@ typedef struct SalamanderExtraData {
     Actor *owner;           /* 0x58 */
     Vec home;               /* 0x5C: where the creature starts and returns to */
     Vec homeForward;        /* 0x68: its heading there */
-    u8 pad74[4];
-    f32 groundY;            /* 0x78 */
-    u8 pad7C[4];
+    union {
+        Vec unk74;          /* 0x74: SetSlotVec3Field's mode 2 */
+        struct {
+            u8 pad74[4];
+            f32 groundY;    /* 0x78 */
+        };
+    };
     Vec target;             /* 0x80: where it takes the rider */
     Actor *sfxEmitter;      /* 0x8C: the sound it plays while it walks back, or NULL */
 } SalamanderExtraData;

@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
+struct Actor;
+
 /* Nested sub-struct reachable via a generic actor's `ctx+0x74` extraData
  * pointer (that field is a game-wide void* extension point whose real
  * type varies by actor kind - this is only the "render slot" shape used
@@ -19,9 +21,9 @@
  * interpretations needing separate storage. */
 typedef struct RenderSlot {
     u8 pad00[0x1C];    /* 0x00: unconfirmed */
-    void *link;        /* 0x1C: LinkRenderSlot's own `link` arg (may be NULL) */
-    void *sub1;        /* 0x20: sub-object; +0x10 low bits 0x20000040 cleared by LinkRenderSlot; own +0x38/+0x3C/+0x40 synced from `link` */
-    void *sub2;        /* 0x24: sub-object; own +0x38/+0x3C/+0x40 synced from `link`, same as sub1 */
+    struct Actor *link; /* 0x1C: LinkRenderSlot's own `link` arg (may be NULL) */
+    struct Actor *sub1; /* 0x20: LinkRenderSlot clears its flags 0x20000040 and moves it to `link`'s position */
+    struct Actor *sub2; /* 0x24: also moved to `link`'s position */
     u8 pad28[0x2E - 0x28]; /* 0x28: unconfirmed */
     s8 linked;         /* 0x2E: set to 1 by LinkRenderSlot */
     u8 pad2F[0x34 - 0x2F]; /* 0x2F: unconfirmed */

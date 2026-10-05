@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void OnSlimyFirstPoseReached(s32 unused, void *a);
+struct MotionFrames;
+
+void OnSlimyFirstPoseReached(struct MotionFrames *seq, void *a);
 
 #endif
