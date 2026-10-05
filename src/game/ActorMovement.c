@@ -6968,7 +6968,7 @@ fallback:
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 90.65% (fuzzy)
+ * @note Match: 92.76% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -6999,18 +6999,17 @@ fallback:
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_80020874_text.s).
  *
- * Was missing a whole branch (found via disasm re-check): once
- * `obj->0xb8 >= 0x580` (a THIRD threshold above the `>= 0x50c` one
- * already handled), calls `SetMovementPose(self, 0xc)` then
- * `FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, &localVec, 0)` - if it returns 5, copies
- * the hit position `*g_groundHitPosition` into `obj->0x60`, clears
- * `obj->0x4`, and dispatches event 0x17; if it returns >=0 (but not
- * 5), sets `self->0x3c = localVec[0] + obj->0x9c`. Retail falls
- * through from this block straight into the SAME blend code the
- * `< 0x50c` case uses (not a separate branch) - restructured the
- * `if/else` into 2 independent `if`s (`>= 0x50c` for the existing
- * content, `< 0x580` for the blend) to reproduce that fallthrough.
- * 65.04%->71.47% fuzzy.
+ * Once `obj->0xb8 >= 0x50c` (the track-following branch) it also calls
+ * `SetMovementPose(self, 0xc)` past 0x580, then always
+ * `FindGroundHeightWithOctree`: 5 copies `*g_groundHitPosition` into
+ * `obj->0x60`, clears `obj->0x4` and switches to pose 0x17; >= 0 sets
+ * `self->0x3c = localVec[0] + obj->0x9c`. Only below 0x50c does it blend
+ * the root motion, RefineActorGroundY and search the corridor array;
+ * both then reach the shared sweep tail. (An earlier version gated the
+ * ground check on 0x580 and ran the blend for 0x50c-0x580 too, so a frog
+ * launched by ResetWalkerForLaunch - pose 10, starting at 0x50c, e.g.
+ * off a spiderweb - skipped the landing check and had its ground node
+ * and surface kind refreshed mid-flight, landing it out of bounds.)
  */
 void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     /* RefineActorGroundY's real confirmed canonical signature (game/RefineActorGroundY.h)
@@ -7059,11 +7058,13 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
             AlignActorToTrackSegment(arg0, arg1);
         }
 
-        if (arg1->animTime >= 0x580U) {
+        {
             f32 hit[3];
             s32 result;
 
-            SetMovementPose(arg0, 0xc);
+            if (arg1->animTime >= 0x580U) {
+                SetMovementPose(arg0, 0xc);
+            }
             result = FindGroundHeightWithOctree(arg0, arg1, hit, NULL);
 
             if (result == 5) {
@@ -7074,21 +7075,16 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
                 arg0->pos.y = hit[0] + arg1->rootPos.z;
             }
         }
-    }
-    if (arg1->animTime < 0x580U) {
+    } else {
         ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
         ScaleAddVec(&arg0->pos, &arg0->rot[1], arg1->rootDelta.z, &arg0->pos);
         RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-    }
 
-    /* Shared by both branches above (retail falls straight through from
-     * the arg1->0xb8<0x50c path into this same code, not a duplicate):
-     * a `bdnz`-bounded search comparing SELF's own position against
-     * `arrBase[0]` (the corridor array's FIRST entry) REPEATEDLY -
-     * confirmed via disasm the candidate pointer is never advanced
-     * per-iteration, only the counted index is, so this can only ever
-     * improve on its first iteration (once distSq stops improving
-     * against that same fixed entry, the loop exits immediately). */
+    /* The < 0x50c branch's corridor search: a `bdnz`-bounded search
+     * comparing SELF's own position against `arrBase[0]` (the corridor
+     * array's FIRST entry) REPEATEDLY - confirmed via disasm the
+     * candidate pointer is never advanced per-iteration, only the counted
+     * index is, so this can only ever improve on its first iteration. */
     {
         MotionSweep *track = arg1->sweep;
         u16 cursor = track->pathCursor;
@@ -7110,6 +7106,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
         if (idx > track->pathCursor) {
             track->pathCursor = (u16) idx;
         }
+    }
     }
 
     EnsureProbeOffset(arg0, arg1);
