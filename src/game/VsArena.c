@@ -2098,7 +2098,7 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
 /**
  * @note Address: 0x800C4CA4
  * @note Size: 0x1A4
- * @note Match: 96.71% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * GAME_STATE_VS_ARENA (20)'s exit handler. Unless setup was cancelled (B
  * back to the hole preview), hands the VS players on to the next state
@@ -2112,19 +2112,14 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
  * Finishes with ClearPadSlotFlags(0x1f), ResetScene and freeing the
  * state, the same teardown as the sibling state exits, though this one
  * clears ALL pad slots (mask 0x1f) rather than just slot 1.
- *
- * Retail rereads each player's pickedCount for every threshold and walks
- * the transition records with a pointer.
- *
- * NonMatching: register numbering and the order of a few stores.
  */
 void ExitVsArenaState(void) {
-    SaveSlotData *slot = g_currentSaveSlot;
     VsArenaSetupState *state = g_vsArenaSetupState;
+    SaveSlotData *slot = g_currentSaveSlot;
 
     if (state->cancelled == 0) {
-        s32 i;
         LevelTransitionPlayerRecord *dest;
+        s32 i;
         u8 reason = (state->ruleset != 0) ? 4 : 2;
 
         g_levelTransitionParams.exitReason = reason;
