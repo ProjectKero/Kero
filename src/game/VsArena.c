@@ -1304,7 +1304,7 @@ loop_316:
     }
 }
 
-static s32 NextPadSlotCandidate(s32 padSlot) {
+static inline s32 NextPadSlotCandidate(s32 padSlot) {
     switch (padSlot) {
     case 0:
     case 1:
@@ -1317,7 +1317,7 @@ static s32 NextPadSlotCandidate(s32 padSlot) {
     }
 }
 
-static s32 PrevPadSlotCandidate(s32 padSlot) {
+static inline s32 PrevPadSlotCandidate(s32 padSlot) {
     switch (padSlot) {
     case 0:
         return 5;
@@ -1965,8 +1965,8 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             DrawColoredQuadOffset(&g_vsArenaRects[columnIds[4] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, y + 0x11);
             DrawColoredQuadOffset(&g_vsArenaRects[columnIds[5] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, y + 0x27);
 
-            y += 0x50;
             columnIds += 6;
+            y += 0x50;
         }
     }
 
@@ -2013,11 +2013,10 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         SetFontAtlas(0);
         switch (state->readySubState[playerIndex]) {
         case 0: {
-            u8 stockedId = state->stockedCursor[playerIndex];
 
-            if (state->stockedItemCounts[stockedId] != 0) {
+            if (state->stockedItemCounts[state->stockedCursor[playerIndex]] != 0) {
                 DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
-                                          g_activeStockedItemTable[stockedId].desc,
+                                          g_activeStockedItemTable[state->stockedCursor[playerIndex]].desc,
                                           (u8) (s32) (255.0f * (state->tabGlow[4 + playerIndex].level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
             }
             break;

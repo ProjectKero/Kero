@@ -2457,7 +2457,7 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 83.54% (fuzzy)
+ * @note Match: 83.37% (fuzzy)
  *
  * Sphere-vs-oriented-bounding-box collision test (query point = the
  * local-space origin after transforming `b`'s 8 corners into `a`'s own
@@ -2482,6 +2482,10 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
  * quad edges via 2D cross products (pure scalar, no radius term - this
  * loop tests exact face containment, complementing loop 1's edge/radius
  * test). Returns 1 if a face passes every check.
+ *
+ * The edge test skips an edge only when both of its ends are below the
+ * box or both are above it (it used to leave `hit` unset whenever the
+ * first end was not below).
  *
  * Returns 0 if neither loop finds a hit. Real struct/field names beyond
  * the confirmed offsets are unconfirmed. First-pass control flow
@@ -2522,54 +2526,52 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
         f32 bottom = a1->extentMin.y;
         s32 hit;
 
-        if (vtxA->y < bottom) {
-            if (vtxB->y < bottom) {
-                hit = 0;
-            } else if (vtxA->y > top && vtxB->y > top) {
-                hit = 0;
+        if (vtxA->y < bottom && vtxB->y < bottom) {
+            hit = 0;
+        } else if (vtxA->y > top && vtxB->y > top) {
+            hit = 0;
+        } else {
+            Vec delta __attribute__((aligned(8)));
+            f32 lenSq;
+            f32 distSq;
+
+            SubVecXZ(&delta, vtxB, vtxA);
+            lenSq = delta.x * delta.x;
+            lenSq = delta.z * delta.z + lenSq;
+
+            if (lenSq < kSegmentIntersectEpsilon) {
+                f32 ax = vtxA->x;
+                f32 az = vtxA->z;
+                distSq = ax * ax;
+                distSq = az * az + distSq;
             } else {
-                Vec delta __attribute__((aligned(8)));
-                f32 lenSq;
-                f32 distSq;
+                f32 ax = vtxA->x;
+                f32 az = vtxA->z;
+                f32 tNum;
 
-                SubVecXZ(&delta, vtxB, vtxA);
-                lenSq = delta.x * delta.x;
-                lenSq = delta.z * delta.z + lenSq;
+                tNum = delta.x * ax;
+                tNum = delta.z * az + tNum;
+                tNum = -tNum;
 
-                if (lenSq < kSegmentIntersectEpsilon) {
-                    f32 ax = vtxA->x;
-                    f32 az = vtxA->z;
+                if (tNum <= kSegmentIntersectZero) {
                     distSq = ax * ax;
                     distSq = az * az + distSq;
+                } else if (tNum >= lenSq) {
+                    f32 bx = vtxB->x;
+                    f32 bz = vtxB->z;
+                    distSq = bx * bx;
+                    distSq = bz * bz + distSq;
                 } else {
-                    f32 ax = vtxA->x;
-                    f32 az = vtxA->z;
-                    f32 tNum;
+                    f32 cross;
 
-                    tNum = delta.x * ax;
-                    tNum = delta.z * az + tNum;
-                    tNum = -tNum;
-
-                    if (tNum <= kSegmentIntersectZero) {
-                        distSq = ax * ax;
-                        distSq = az * az + distSq;
-                    } else if (tNum >= lenSq) {
-                        f32 bx = vtxB->x;
-                        f32 bz = vtxB->z;
-                        distSq = bx * bx;
-                        distSq = bz * bz + distSq;
-                    } else {
-                        f32 cross;
-
-                        cross = delta.x * az;
-                        cross = -delta.z * ax + cross;
-                        distSq = cross * ComputeXZInverseDistance(&delta.x);
-                        distSq = distSq * distSq;
-                    }
+                    cross = delta.x * az;
+                    cross = -delta.z * ax + cross;
+                    distSq = cross * ComputeXZInverseDistance(&delta.x);
+                    distSq = distSq * distSq;
                 }
-
-                hit = (distSq > radiusSq) ? 0 : 1;
             }
+
+            hit = (distSq > radiusSq) ? 0 : 1;
         }
 
         if (hit != 0) {

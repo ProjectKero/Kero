@@ -2127,7 +2127,7 @@ done:
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 84.38% (fuzzy)
+ * @note Match: 93.65% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -2197,18 +2197,18 @@ done:
  * shapes above are all confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800901FC_text.s), not guessed.
  *
- * NonMatching: a 24-byte size difference right at the function's very
- * end, not a missing/wrong call.
+ * NonMatching: retail's body is 8 instructions longer and allocates
+ * registers differently. As in retail, the active pad is re-read from
+ * pads[activeSlot] at each use and the phase handler table is indexed
+ * directly.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     LevelData *level = g_levelData;
     LevelData *ctx = level;
-    LevelPhaseHandler *table = g_strokePlayPhaseHandlers;
     s32 i;
 
     for (i = 0; i < elapsedFrames; i++) {
-        s8 activeSlot;
-        PadSlot *activePad;
+        s32 activeSlot;
 
         if (i > 0) {
             g_padStatus = UpdatePadSystem(0);
@@ -2225,31 +2225,32 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         OnLevelPadRead(level->pads[3]);
 
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
-        activePad = (activeSlot == -1) ? NULL : level->pads[activeSlot];
 
         if (level->messageShown == 0) {
-            if (IsLevelMessageHoldingDispatch(ctx, activePad, 0.033333335f) == 0) {
+            /* As in retail, this reads pads[activeSlot] even when no pad is
+             * active (slot -1); the handlers below get NULL then. */
+            if (IsLevelMessageHoldingDispatch(ctx, level->pads[activeSlot], 0.033333335f) == 0) {
                 s32 newState;
 
                 if (activeSlot == -1) {
-                    newState = table[level->subState](ctx, NULL, 0.033333335f);
+                    newState = g_strokePlayPhaseHandlers[level->subState](ctx, NULL, 0.033333335f);
                 } else if (GetActiveWidgetRecordMask() != 0) {
                     /* Temporarily zero the active pad's own held/trg fields
                      * for the duration of this ONE call only (saved before,
                      * restored immediately after) - confirmed via disasm;
                      * still the SAME 3-arg (ctx, activePad, dt) call shape
                      * as the other 2 branches, not a different signature. */
-                    u32 savedHeld = activePad->held;
-                    u32 savedTrg = activePad->trg;
+                    u32 savedHeld = level->pads[activeSlot]->held;
+                    u32 savedTrg = level->pads[activeSlot]->trg;
 
-                    activePad->trg = 0;
-                    activePad->held = 0;
-                    newState = table[level->subState](ctx, activePad, 0.033333335f);
+                    level->pads[activeSlot]->trg = 0;
+                    level->pads[activeSlot]->held = 0;
+                    newState = g_strokePlayPhaseHandlers[level->subState](ctx, level->pads[activeSlot], 0.033333335f);
 
-                    activePad->held = savedHeld;
-                    activePad->trg = savedTrg;
+                    level->pads[activeSlot]->held = savedHeld;
+                    level->pads[activeSlot]->trg = savedTrg;
                 } else {
-                    newState = table[level->subState](ctx, activePad, 0.033333335f);
+                    newState = g_strokePlayPhaseHandlers[level->subState](ctx, level->pads[activeSlot], 0.033333335f);
                 }
 
                 if (newState >= 0 && newState != level->subState) {

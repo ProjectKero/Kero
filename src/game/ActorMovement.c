@@ -4316,7 +4316,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 92.44% (fuzzy)
+ * @note Match: 95.15% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -4409,15 +4409,14 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
     {
         u8 stage = arg1->unk46;
-        MovementKindParams *seg = &g_frogKindMovementParams[arg1->modelKind];
 
         if (stage == 0) {
-            if ((u32) arg1->animTime >= seg->unk0C) {
+            if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0C) {
                 arg1->unk46 = stage + 1;
                 arg1->unk47 = (u8) ((MTRandomSmall() & 7) + 4);
             }
         } else if (stage == 1) {
-            if ((u32) arg1->animTime >= seg->unk0E) {
+            if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0E) {
                 arg1->unk46 = stage + 1;
                 arg1->unk47 = (u8) ((MTRandomSmall() & 7) + arg1->unk47 + 4);
             }

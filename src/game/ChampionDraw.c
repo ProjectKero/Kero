@@ -1118,10 +1118,10 @@ u32 g_playerRingColors[8] = {
     0xff7c6e00, 0xaa78b400,
 };
 
-
-static inline void DrawColorRing(u32 *packed, f32 phase, f32 centreY, f32 depth) {
-    FloatUvRect rect;
-    s16 *uv = (s16 *) g_ringUvRows;
+/* One ring of DrawPlayerColorRings: `rect` (whose texture coordinates the
+ * caller has set) grows with `phase` around (55, centreY) and fades out over
+ * the last quarter. */
+static inline void DrawColorRing(FloatUvRect *rect, u32 *packed, f32 phase, f32 centreY, f32 depth) {
     f32 half;
 
     if (phase < 0.75f) {
@@ -1130,15 +1130,11 @@ static inline void DrawColorRing(u32 *packed, f32 phase, f32 centreY, f32 depth)
         ((u8 *) packed)[3] = (s32) (255.0f * (4.0f * (1.0f - phase)));
     }
     half = 48.0f * phase;
-    rect.x0 = 55.0f - half;
-    rect.y0 = centreY - half;
-    rect.x1 = 55.0f + half;
-    rect.y1 = centreY + half;
-    rect.uv.corners.u0 = uv[4];
-    rect.uv.corners.v0 = uv[5];
-    rect.uv.corners.u1 = uv[10];
-    rect.uv.corners.v1 = uv[11];
-    DrawColoredFloatUvRectQuad(&rect, *packed, depth);
+    rect->x0 = 55.0f - half;
+    rect->y0 = centreY - half;
+    rect->x1 = 55.0f + half;
+    rect->y1 = centreY + half;
+    DrawColoredFloatUvRectQuad(rect, *packed, depth);
 }
 
 /**
@@ -1152,13 +1148,15 @@ static inline void DrawColorRing(u32 *packed, f32 phase, f32 centreY, f32 depth)
  * between the table's entries 1-7 as `time` runs through them (seven in
  * seven seconds).
  *
- * NonMatching: retail copies the four texture coordinates before the alpha test and the colour blend is scheduled differently.
+ * NonMatching: the colour blend is scheduled differently. The three rings
+ * share one rect whose texture coordinates are set once, as in retail.
  */
 void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     u32 packed = g_playerRingColors[slot];
     f32 phaseTime;
     f32 centreY;
     f32 phase;
+    FloatUvRect rect;
 
     if (slot == 0) {
         s32 index;
@@ -1205,19 +1203,27 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         centreY = 418.0f;
     }
     phase = phaseTime / 3.0f;
-    DrawColorRing(&packed, phase, centreY, depth);
+    {
+        s16 *uv = (s16 *) g_ringUvRows;
+
+        rect.uv.corners.u0 = uv[4];
+        rect.uv.corners.v0 = uv[5];
+        rect.uv.corners.u1 = uv[10];
+        rect.uv.corners.v1 = uv[11];
+    }
+    DrawColorRing(&rect, &packed, phase, centreY, depth);
     phaseTime = phaseTime + 1.0f;
     if (phaseTime >= 3.0f) {
         phaseTime -= 3.0f;
     }
     phase = phaseTime / 3.0f;
-    DrawColorRing(&packed, phase, centreY, depth);
+    DrawColorRing(&rect, &packed, phase, centreY, depth);
     phaseTime = phaseTime + 1.0f;
     if (phaseTime >= 3.0f) {
         phaseTime -= 3.0f;
     }
     phase = phaseTime / 3.0f;
-    DrawColorRing(&packed, phase, centreY, depth);
+    DrawColorRing(&rect, &packed, phase, centreY, depth);
 }
 
 /**
