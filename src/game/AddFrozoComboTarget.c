@@ -28,10 +28,7 @@
  * The slot table is indexed from a base with its offset added,
  * `((u32 *) (extra + 0x28))[index]`, with `index` declared first.
  *
- * First-time decompile of a previously fully-unclaimed gap; real
- * struct/field names beyond the confirmed `Actor.extraData` field are
- * unconfirmed - kept as raw offsets, same bar as this project's other
- * sibling clusters (game/HitActorCode13.c).
+ * First-time decompile of a previously fully-unclaimed gap.
  */
 void AddFrozoComboTarget(s32 a, s32 b) {
     s32 index = 0;

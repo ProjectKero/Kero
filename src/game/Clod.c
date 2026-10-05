@@ -42,8 +42,7 @@
  * to 4. 4 waits for the carried actor to finish (flag 0x80000000), then hands
  * it back (state -1) and moves to 6. 5 restarts at 0. 6 waits for the trigger
  * (or for its `event` to reach a condition), runs event 0xC, lets the
- * carried actor go (AbandonGroundMovement) and moves to 7. Real struct names are
- * unconfirmed - kept partly as raw offsets.
+ * carried actor go (AbandonGroundMovement) and moves to 7.
  *
  * NonMatching: register numbering (retail keeps the carried actor's speed in
  * f30 and its absolute value in f31, this compile one float register less)
@@ -52,7 +51,7 @@
 void TickClod(Scene *scene, Actor *actor) {
     ClodExtraData *extra = (ClodExtraData *) actor->extraData;
     Actor *carried;
-    u8 *carriedExtra;
+    RenderSlotExtraData *carriedExtra;
     Actor *trigger;
     f32 speed;
     f32 speedAbs;
@@ -74,25 +73,25 @@ void TickClod(Scene *scene, Actor *actor) {
     case 3:
         trigger = extra->trigger;
         carried = extra->carried;
-        carriedExtra = (u8 *) carried->extraData;
+        carriedExtra = carried->extraData;
         if (trigger->flags & ACTOR_FLAG_HAS_EVENT) {
             extra->event = StartActorEvent(g_scene->eventRecords, trigger->unk18, trigger, 0xB);
         }
         SwitchAnimChannel(carried, 0x15);
-        *(u32 *) carriedExtra &= ~0x10000000;
-        *(u32 *) carriedExtra |= 0x40000000;
+        carriedExtra->flags &= ~0x10000000;
+        carriedExtra->flags |= 0x40000000;
         extra->state = 4;
         break;
     case 4:
         carried = extra->carried;
-        carriedExtra = (u8 *) carried->extraData;
-        if (*(u32 *) carriedExtra & 0x80000000) {
-            *(u32 *) carriedExtra &= 0x40000000;
+        carriedExtra = carried->extraData;
+        if (carriedExtra->flags & 0x80000000) {
+            carriedExtra->flags &= 0x40000000;
             GrabFrog(carried, 0, -1);
             extra->state = 6;
         } else {
             AdvanceAnimTimerAndEvaluate(carried, scene->frameDt);
-            speed = *(f32 *) (carriedExtra + 0xA8);
+            speed = carriedExtra->rootDelta.z;
             speedAbs = speed;
             speedAbs = fabsf(speedAbs);
             if (speedAbs > 1e-07f) {
@@ -134,22 +133,22 @@ void TickClod(Scene *scene, Actor *actor) {
  * of them have run. Once the animation sets 0x80000000 the state goes to 2.
  */
 s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
-    u8 *anim;
+    RenderSlotExtraData *anim;
     Actor *carried;
     Vec spot;
 
     carried = extra->carried;
-    anim = (u8 *) extra->trigger->extraData;
+    anim = extra->trigger->extraData;
 
     extra->unk20 += scene->frameDt;
-    *(u32 *) anim |= 0x04000000;
-    if (*(u32 *) anim & 0x80000000) {
+    anim->flags |= 0x04000000;
+    if (anim->flags & 0x80000000) {
         extra->unk20 = 0.0f;
         extra->state = 2;
         return 1;
     }
     if (extra->flags & 2) {
-        if (*(u32 *) (anim + 0xB8) >= 0x421 && !(extra->flags & 0x40)) {
+        if (anim->animTime >= 0x421 && !(extra->flags & 0x40)) {
             extra->flags |= 0x40;
             if (extra->trigger->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 6);
@@ -159,7 +158,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
             SwitchAnimChannel(carried, 0x15);
             carried->pos.y -= 0.1f;
         }
-        if (*(u32 *) (anim + 0xB8) >= 0x44C) {
+        if (anim->animTime >= 0x44C) {
             if (!(extra->flags & 0x100)) {
                 switch (extra->flags & 1) {
                 case 1:
@@ -172,23 +171,23 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
                 extra->flags |= 0x100;
             }
         }
-        if (*(u32 *) (anim + 0xB8) >= 0x514 && !(extra->flags & 0x80)) {
+        if (anim->animTime >= 0x514 && !(extra->flags & 0x80)) {
             if (extra->trigger->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 9);
             }
             extra->flags |= 0x80;
             PlaySfxAtPositionB(0xFB, &extra->trigger->pos, 60.0f);
         }
-        if (*(u32 *) (anim + 0xB8) >= 0xB61) {
+        if (anim->animTime >= 0xB61) {
             if (!(extra->flags & 0x200)) {
                 extra->flags |= 0x200;
                 PlaySfxAtPositionB(0x17C, &extra->trigger->pos, 60.0f);
             }
         }
         AdvanceAnimTimerAndEvaluate(extra->trigger, scene->frameDt);
-        spot.x = *(f32 *) (anim + 0x94);
-        spot.y = *(f32 *) (anim + 0x9C) - 0.25f;
-        spot.z = *(f32 *) (anim + 0x98);
+        spot.x = anim->rootPos.x;
+        spot.y = anim->rootPos.z - 0.25f;
+        spot.z = anim->rootPos.y;
         TransformPoint(&spot, &spot, extra->basis.m);
         extra->trigger->pos = spot;
     }
@@ -208,7 +207,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
         }
         extra->flags |= 8;
         SwitchAnimChannel(extra->trigger, extra->flags & 1);
-        *(u32 *) anim |= 0x50000000;
+        anim->flags |= 0x50000000;
         extra->flags |= 2;
     }
     return 0;

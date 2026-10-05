@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SetActorField0x17AndExtraDataShortField0x56.h"
 #include "game/Actor.h"
+#include "game/SpiderwebExtraData.h"
 
 #include "game/InitActorCollisionShapeAndLevelExitCallback.h"
 
@@ -19,5 +20,5 @@ void SetActorField0x17AndExtraDataShortField0x56(void *actorArg, f32 b, f32 c) {
     Actor *actor = (Actor *) actorArg;
     InitActorCollisionShapeAndLevelExitCallback(actor, b, c);
     actor->subtype = 0x13;
-    *(s16 *) ((u8 *) actor->extraData + 0x56) = 4;
+    ((SpiderwebExtraData *) actor->extraData)->state = 4;
 }

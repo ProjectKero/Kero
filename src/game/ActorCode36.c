@@ -289,18 +289,17 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Stores 3 floats into the actor's own extra-data buffer at
- * +0x1C/+0x20/+0x24 (a position-like triple). Confirmed caller is
+ * Stores the path's radius, speed and pull (PathExtraData, built just before
+ * by BuildShapePathExtraData). Confirmed caller is
  * OpConfigureActorFromCtx (game/ConfigureRenderSlotFromCtx.c),
  * forwarding 3 floats read from immediately before its own `ctx`
- * argument. Real field meaning unconfirmed beyond the offsets/widths.
- * `extraData` is re-read fresh for each store (not cached into a local)
+ * argument. `extraData` is re-read fresh for each store (not cached into a local)
  * - matches retail's own re-fetch shape, load-bearing for the match.
  */
 void SetActorExtraDataFloats0x1C0x200x24(Actor *actor, f32 x, f32 y, f32 z) {
-    *(f32 *) ((u8 *) actor->extraData + 0x1C) = x;
-    *(f32 *) ((u8 *) actor->extraData + 0x20) = y;
-    *(f32 *) ((u8 *) actor->extraData + 0x24) = z;
+    ((PathExtraData *) actor->extraData)->radius = x;
+    ((PathExtraData *) actor->extraData)->speed = y;
+    ((PathExtraData *) actor->extraData)->pull = z;
 }
 
 /**
@@ -312,9 +311,8 @@ void SetActorExtraDataFloats0x1C0x200x24(Actor *actor, f32 x, f32 y, f32 z) {
  * entry its param2 picks): one stretch per point list of the shape, each
  * stretch's centre being the mean of the points its list indexes. Then, for
  * each stretch but the last, works out the distance to the next centre and
- * the point halfway between them. Real shape layout names are unconfirmed:
- * +0x20/+0x22 are the point counts of two groups (the lists follow the points
- * at +0x30), +0x24 the number of lists.
+ * the point halfway between them. The shape is read as a ShapeFaceMesh: its
+ * faces' index lists (after the vertices and normals) give the stretches.
  *
  * NonMatching: byte-identical code; the only difference is the relocation of
  * the int-to-float bias constant (retail's shared @590 vs this
@@ -322,7 +320,7 @@ void SetActorExtraDataFloats0x1C0x200x24(Actor *actor, f32 x, f32 y, f32 z) {
  */
 void BuildShapePathExtraData(Actor *actor) {
     s32 size;
-    u8 *shape;
+    ShapeRecord *shape;
     PathExtraData *extra;
     Vec *points;
     u16 *list;
@@ -331,20 +329,20 @@ void BuildShapePathExtraData(Actor *actor) {
     s32 i;
     s32 j;
 
-    shape = (u8 *) g_scene->shapeTable->entries[actor->param2].shape;
-    size = *(u16 *) (shape + 0x24) * sizeof(PathStretch) + 0x5C;
+    shape = g_scene->shapeTable->entries[actor->param2].shape;
+    size = shape->faceMesh.faceCount * sizeof(PathStretch) + 0x5C;
     extra = (PathExtraData *) AllocExtraBuffer(actor, size, 0);
     if (extra == NULL) {
         return;
     }
     actor->extraData = extra;
     memset(extra, 0, size);
-    points = (Vec *) (shape + 0x30);
-    extra->count = *(u16 *) (shape + 0x24);
+    points = shape->faceMesh.vertices;
+    extra->count = shape->faceMesh.faceCount;
     stretch = extra->stretches;
     extra->index = -1;
     extra->radius = 1.0f;
-    list = (u16 *) ((u8 *) points + *(u16 *) (shape + 0x20) * 0xC + *(u16 *) (shape + 0x22) * 0xC);
+    list = (u16 *) ((u8 *) points + shape->faceMesh.vertexCount * 0xC + shape->faceMesh.normalCount * 0xC);
     for (i = 0; i < extra->count; i++) {
         stretch->center = points[list[1]];
         for (j = 1; j < list[0]; j++) {

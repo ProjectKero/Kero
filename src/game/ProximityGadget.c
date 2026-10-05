@@ -240,14 +240,14 @@ void TickActorCode29(Scene *scene, Actor *actor) {
  */
 s32 MoveActorCode29Owner(Scene *scene, Actor *actor, ActorType41ExtraData *extra, f32 dt) {
     s32 segment;
-    u8 *ownerData = (u8 *) extra->owner->extraData;
+    RenderSlotExtraData *ownerData = extra->owner->extraData;
     f32 *segmentTime;
     AlignedMtx44 basis;
     Vec drift;
     Vec pathBDir;
     Vec pathADir;
 
-    *(Vec *) (ownerData + 0xEC) = extra->owner->pos;
+    ownerData->unkEC = extra->owner->pos;
     extra->time = extra->time + dt;
     segment = extra->index;
     if (extra->flags & 4) {
@@ -263,7 +263,7 @@ s32 MoveActorCode29Owner(Scene *scene, Actor *actor, ActorType41ExtraData *extra
         }
         EvaluateLoopingCatmullRomSpline(extra->countB, extra->pathB, &extra->owner->pos, segment + extra->time / extra->timesB[segment]);
         pathBDir = extra->owner->rot[2];
-        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, (Vec *) (ownerData + 0xEC), scene->frameDt);
+        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, &ownerData->unkEC, scene->frameDt);
     } else if (extra->flags & 2) {
         while (extra->timesA[segment] < extra->time) {
             extra->time -= extra->timesA[segment];
@@ -274,11 +274,11 @@ s32 MoveActorCode29Owner(Scene *scene, Actor *actor, ActorType41ExtraData *extra
         }
         EvaluateLoopingCatmullRomSpline(extra->countA, extra->pathA, &extra->owner->pos, segment + extra->time / extra->timesA[segment]);
         pathADir = extra->owner->rot[2];
-        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathADir, &extra->owner->pos, (Vec *) (ownerData + 0xEC), scene->frameDt);
-    } else if (fabsf(*(f32 *) (ownerData + 0xA4)) > 1e-07f) {
-        drift.x = *(f32 *) (ownerData + 0x94);
-        drift.y = *(f32 *) (ownerData + 0x9C);
-        drift.z = *(f32 *) (ownerData + 0x98);
+        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathADir, &extra->owner->pos, &ownerData->unkEC, scene->frameDt);
+    } else if (fabsf(ownerData->rootDelta.y) > 1e-07f) {
+        drift.x = ownerData->rootPos.x;
+        drift.y = ownerData->rootPos.z;
+        drift.z = ownerData->rootPos.y;
         BuildBasisFromDirection(&extra->owner->rot[2], basis.m);
         RotatePoint(&drift, &drift, basis.m);
         AddVec(&extra->owner->pos, &extra->origin, &drift);

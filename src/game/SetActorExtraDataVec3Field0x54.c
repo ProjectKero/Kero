@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/MotionTrailBuffer.h"
 #include "game/Actor.h"
+#include "game/FrogLauncherExtraData.h"
 #include "game/AppendMotionTrailActor.h"
 #include "game/SetActorExtraDataVec3Field0x54.h"
 
@@ -45,8 +46,8 @@ void AppendMotionTrailActor(Actor *actor, f32 time) {
  * OpInitFrogLauncher.
  */
 void SetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec) {
-    void *extraData = actor->extraData;
-    *(f32 *) ((u8 *) extraData + 0x54) = vec[0];
-    *(f32 *) ((u8 *) extraData + 0x58) = vec[1];
-    *(f32 *) ((u8 *) extraData + 0x5C) = vec[2];
+    FrogLauncherExtraData *extraData = actor->extraData;
+    extraData->aimPoint.x = vec[0];
+    extraData->aimPoint.y = vec[1];
+    extraData->aimPoint.z = vec[2];
 }

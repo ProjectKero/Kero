@@ -769,9 +769,7 @@ s32 IsSlimyInSecondPose(void *actor) {
  * releases the actor at +0x84, gives that actor three history entries (ids
  * from +0x8C, +0x8A and +0x88 with kind 3 and times 1/6, 1/3 and 0),
  * installs OnSlimyFirstPoseReached as its callback with this actor as its owner
- * (extraData+0xC8/+0xCC) and sets its short field 0x28 to 1. Real struct
- * names past the offsets used here are unconfirmed - kept as raw offset
- * casts.
+ * (extraData+0xC8/+0xCC) and sets its short field 0x28 to 1.
  */
 void AnimateSlimyToFirstPose(Actor *actor) {
     SlimyExtraData *extra = actor->extraData;

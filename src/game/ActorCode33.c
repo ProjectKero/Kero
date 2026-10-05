@@ -128,8 +128,7 @@ void DrawActorCode33(Actor *node, void *item) {
  * scratch DrawItemList, sets its material alpha to extraData+0x28 (0 to 1)
  * scaled to 255 and its +0x18 word from extraData+0xBC, binds the texture
  * extraData+0xA4[extraData+0xAC] to slot 1 and selects the scratch list.
- * Always returns 1. Real struct names past the offsets used here are
- * unconfirmed - kept as raw offset casts.
+ * Always returns 1.
  *
  * NonMatching: register numbering only.
  */

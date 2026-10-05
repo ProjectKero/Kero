@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotExtraData.h"
 #include "game/Actor.h"
+#include "game/ActorCode1FExtraData.h"
 #include "game/ActorCode2AExtraData.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/EvaluateEasingCurve.h"
@@ -56,7 +57,7 @@ void TickActorCode2A(Scene *scene, Actor *actor) {
         point = actor->pos;
         point.y = point.y - lift;
         point.y = (2.0f * height + 0.3f) * ease + point.y;
-        *(Vec *) ((u8 *) g_currentActorExtra + 0x20) = point;
+        ((ActorCode1FExtraData *) g_currentActorExtra)->base = point;
         break;
     }
     case 2: {
@@ -176,7 +177,7 @@ s32 TickActorCode2AIdle(Scene *scene, Actor *actor, ActorCode2AExtraData *extra)
                 ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(g_currentActor);
                 g_currentActor->pos = point;
                 g_currentActor->flags |= 0x40;
-                *(Vec *) ((u8 *) g_currentActorExtra + 0x20) = point;
+                ((ActorCode1FExtraData *) g_currentActorExtra)->base = point;
                 SetMovementPose(player, 8);
                 extra->caught = player;
                 extra->zoneIndex = found;

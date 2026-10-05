@@ -279,10 +279,10 @@ void TickChomp(Scene *scene, Actor *actor) {
  * unconfirmed beyond offsets/widths.
  */
 void SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s32 a, s32 b, f32 c) {
-    void *extraData = ((Actor *) actor)->extraData;
-    *(s16 *) ((u8 *) extraData + 0x38) = a;
-    *(s16 *) ((u8 *) extraData + 0x3A) = b;
-    *(f32 *) ((u8 *) extraData + 0x50) = c;
+    ChompExtraData *extraData = ((Actor *) actor)->extraData;
+    extraData->launchYaw = a;
+    extraData->yawSpread = b;
+    extraData->maxSpeed = c;
 }
 
 /**

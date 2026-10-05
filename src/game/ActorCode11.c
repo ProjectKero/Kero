@@ -222,17 +222,10 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Binds texture cache slot 0 (via SetTexObjByIndex, the same texture-cache
- * bind helper game/SetActorTexturedBlendState.c calls on its own
- * texture-id field) from a nested actor's extra-data +0x32 s16 field:
- * `actor+8` is dereferenced to get a sub-object, whose own extra-data
- * (*(void**)(sub+0x74)) +0x32 supplies the texture cache index. Always
- * returns 1. NOTE: `actor` here dereferences +8 AS A POINTER, which
- * conflicts with game/Actor.h's own `unk08` (a confirmed real s32
- * SCALAR elsewhere, forwarded to an ActorEventRecord's own `result`) -
- * `actor` is likely NOT a genuine base `Actor*` here (or the unk08
- * finding needs re-examination); kept as raw offset casts, not
- * converted to `Actor*`, pending that investigation.
+ * The draw hook LinkActorPair gives the code 0x16 actor: binds texture
+ * slot 0 to the current item texture (u.keys.out0) of the texture keyframe
+ * child LinkActorPair hung on it (Actor.child, the AllocActorWithBytes
+ * kind 0x11 actor). Always returns 1.
  */
 BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
     Actor *sub = actor->child;

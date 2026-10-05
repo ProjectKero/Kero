@@ -90,7 +90,7 @@ typedef struct { u32 a; u32 b; } U32Pair;
  * (the face record just past `item`'s vertex array). The texture rectangle is
  * the wing-beat frame (FlyExtraData.frame, +0x24) of g_flyFrameUvs, its columns
  * swapped when the fly is mirrored (+0x22), moved down to the fly kind's row
- * (+0x20) by g_flyKindUvOffsets. Kept as raw offsets.
+ * (+0x20) by g_flyKindUvOffsets.
  *
  * NonMatching: scheduling only - retail looks up the frame offset before the
  * sprite row.

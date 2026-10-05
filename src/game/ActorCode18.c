@@ -411,8 +411,7 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
  * extra data keeps both nodes (+0x20 owner, +0x24 other), `other`'s scale
  * (+0x30) and zeroes for its counters and float fields (+0x28, +0x2C,
  * +0x2E, +0x3C..+0x44); `other` gets 0x10000000 and 0x80000000 and points
- * its extraData back at `owner`'s. Real struct names past the offsets used
- * here are unconfirmed - kept as raw offset casts.
+ * its extraData back at `owner`'s.
  */
 void InitActorLink(Actor *owner, Actor *other) {
     ActorPairEffectExtraData *extra;

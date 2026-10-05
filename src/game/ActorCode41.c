@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorCode41ExtraData.h"
+#include "game/ActorCode1FExtraData.h"
 #include "game/PlainMtx44.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/EvaluateEasingCurve.h"
@@ -82,12 +83,12 @@ void TickActorCode41(Scene *scene, Actor *actor) {
         if (extra->event->flags1 & 0x80) {
             if (extra->catcher != NULL) {
                 Actor *held = extra->held;
-                u8 *catcherExtra = extra->catcher->extraData;
+                ActorCode1FExtraData *catcherExtra = extra->catcher->extraData;
 
                 ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(extra->catcher);
-                *(f32 *) (catcherExtra + 0x20) = held->pos.x;
-                *(f32 *) (catcherExtra + 0x24) = held->pos.y - extra->catcher->vecB.y * extra->catcher->scale.y;
-                *(f32 *) (catcherExtra + 0x28) = held->pos.z;
+                catcherExtra->base.x = held->pos.x;
+                catcherExtra->base.y = held->pos.y - extra->catcher->vecB.y * extra->catcher->scale.y;
+                catcherExtra->base.z = held->pos.z;
                 extra->state = 2;
                 return;
             }
@@ -98,7 +99,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
         break;
     case 2: {
         Actor *held = extra->held;
-        u8 *catcherExtra;
+        ActorCode1FExtraData *catcherExtra;
 
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer / 2.5f >= 1.0f) {
@@ -111,8 +112,8 @@ void TickActorCode41(Scene *scene, Actor *actor) {
         {
             f32 ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
 
-            *(f32 *) (catcherExtra + 0x24) = -(extra->catcher->vecB.y * extra->catcher->scale.y - held->pos.y);
-            *(f32 *) (catcherExtra + 0x24) = (2.0f * extra->catcher->vecB.y + 0.6f) * ease + *(f32 *) (catcherExtra + 0x24);
+            catcherExtra->base.y = -(extra->catcher->vecB.y * extra->catcher->scale.y - held->pos.y);
+            catcherExtra->base.y = (2.0f * extra->catcher->vecB.y + 0.6f) * ease + catcherExtra->base.y;
         }
         return;
     }

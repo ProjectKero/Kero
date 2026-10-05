@@ -23,6 +23,8 @@
 #include "game/AllocActor.h"
 #include "game/PsVec.h"
 #include "game/StepFlickerTexture.h"
+#include "game/FlickerTextureMotion.h"
+#include "game/MotionNodeState.h"
 #include "game/AttachActorEffect.h"
 #include "game/SpawnScaledActorCopy.h"
 #include "game/CopyTexBindingCacheEntry.h"
@@ -238,8 +240,8 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
     copy->flags |= (b->flags & ACTOR_FLAG_ROTATED) | 0x10100000;
     copy->param2 = b->param2;
     effect = AttachActorEffect(copy, StepFlickerTexture);
-    ids = (s16 *) ((u8 *) effect->extraData + 0x3C);
-    *(f32 *) ((u8 *) ids + 0x18) = 0.0f;
+    ids = (s16 *) ((FlickerTextureMotion *) &((MotionNodeState *) effect->extraData)->u)->anim.textureIds;
+    ((FlickerAnim *) ids)->brightness = 0.0f;
     for (i = 0; i < 8; i++) {
         ids[i] = GetSceneTextureId((g_actorTable[slotIds[i] - 1])->param2);
     }
@@ -258,44 +260,43 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
  * (+0x2C, cursor at +0x3C) is copied in and rec+0x28 is set. A brightness
  * (+0x18) drains by 3 per second while above 0 and restarts at 1.0 with a
  * one in 32 chance per step once it is 0; it scaled to 255 becomes the
- * record's alpha (+0x18). `owner` is not read. Real struct names past the
- * offsets used here are unconfirmed - kept as raw offset casts.
+ * record's alpha (+0x18). `owner` is not read.
  *
  * NonMatching: register numbering only (the zero constant and the brightness
  * swap f1/f2, the cursor temporaries r0/r3).
  */
-void StepFlickerTexture(void *owner, u8 *rec, f32 dt) {
-    u8 *anim = rec + 0x2C;
-    f32 duration = *(f32 *) (rec + 0x40);
+void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
+    FlickerAnim *anim = &rec->anim;
+    f32 duration = rec->anim.countdown;
     u8 next;
     f32 zero;
     f32 brightness;
 
     if (duration > dt) {
-        *(f32 *) (anim + 0x14) = duration - dt;
+        anim->countdown = duration - dt;
     } else {
-        *(f32 *) (anim + 0x14) = 0.1f - (dt - duration);
-        CopyTexBindingCacheEntry(rec, *(u16 *) (anim + anim[0x10] * 2));
-        rec[0x28] = 1;
-        next = anim[0x10] + 1;
-        anim[0x10] = next;
+        anim->countdown = 0.1f - (dt - duration);
+        CopyTexBindingCacheEntry(rec, anim->textureIds[anim->cursor]);
+        rec->changed = 1;
+        next = anim->cursor + 1;
+        anim->cursor = next;
         if (next >= 8) {
-            anim[0x10] = 0;
+            anim->cursor = 0;
         }
     }
     zero = 0.0f;
-    brightness = *(f32 *) (anim + 0x18);
+    brightness = anim->brightness;
     if (zero == brightness) {
         if ((MTRandom() & 0x3FFF) < 0x200) {
-            *(f32 *) (anim + 0x18) = 1.0f;
+            anim->brightness = 1.0f;
         }
     } else {
-        *(f32 *) (anim + 0x18) = brightness - 3.0f * dt;
-        if (*(f32 *) (anim + 0x18) < zero) {
-            *(f32 *) (anim + 0x18) = zero;
+        anim->brightness = brightness - 3.0f * dt;
+        if (anim->brightness < zero) {
+            anim->brightness = zero;
         }
     }
-    *(s32 *) (rec + 0x18) = (s32) (255.0f * *(f32 *) (anim + 0x18));
+    rec->texture.unk18 = (s32) (255.0f * anim->brightness);
 }
 
 /**

@@ -245,25 +245,24 @@ void TickActorCode37(Scene *scene, Actor *actor) {
  * (+0x28) and both actors (+0x2C owner, +0x30 partner). `owner` draws with
  * BindLinkedFirstTexture and `partner` with BindLinkedSecondTexture; both get the 0x20 flag and
  * `partner` the 0x800000 one and `owner`'s +0x18 value. The partner is
- * appended to g_linkedActorList and `owner` is returned. Real struct names
- * past the offsets used here are unconfirmed - kept as raw offset casts.
+ * appended to g_linkedActorList and `owner` is returned.
  *
  * NonMatching: instruction scheduling only (retail forms the three symbol
  * addresses together and stores the fixed fields in another order).
  */
 Actor *InitActorCode37Link(Actor *owner, Actor *partner) {
-    u8 *extra;
+    ActorCode37ExtraData *extra;
     LinkedActorList *list = &g_linkedActorList;
 
     InitCtxSubtypeAndAllocExtraData(partner, ACTOR_CODE_37);
-    extra = (u8 *) partner->extraData;
-    *(f32 *) (extra + 0x20) = 0.0f;
-    extra[0x28] = 4;
-    *(f32 *) (extra + 0x24) = owner->pos.y;
-    *(Actor **) (extra + 0x2C) = owner;
-    *(Actor **) (extra + 0x30) = partner;
-    (*(Actor **) (extra + 0x2C))->callback = BindLinkedFirstTexture;
-    (*(Actor **) (extra + 0x30))->callback = BindLinkedSecondTexture;
+    extra = partner->extraData;
+    extra->timer = 0.0f;
+    extra->state = 4;
+    extra->baseY = owner->pos.y;
+    extra->platform = owner;
+    extra->self = partner;
+    extra->platform->callback = BindLinkedFirstTexture;
+    extra->self->callback = BindLinkedSecondTexture;
     partner->flags |= ACTOR_FLAG_HAS_EVENT;
     partner->unk18 = owner->unk18;
     owner->flags |= 0x20;

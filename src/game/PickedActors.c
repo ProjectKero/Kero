@@ -736,8 +736,7 @@ s32 GetActorExtraDataShortField0x2E(Actor *actor) {
  * whose short flag at extraData+0x2E is not yet 1), records the drawn index
  * and marks the candidate, moves the next picked actor onto the candidate's
  * position with its 0x40 flag cleared, snaps it to the ground and restarts
- * its animation 0. Real struct names past the offsets used here are
- * unconfirmed - kept as raw offset casts.
+ * its animation 0.
  */
 void PlaceActorsAtRandomCandidates(s32 count) {
     s32 i;

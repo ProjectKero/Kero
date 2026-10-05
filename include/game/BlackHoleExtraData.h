@@ -9,7 +9,7 @@
  * (TickBlackHole and the handoff states). Only the fields that handler touches are named. */
 typedef struct BlackHoleExtraData {
     u8 pad00[0x18];
-    Actor *unk18;           /* 0x18: InitBlackHolePair points this actor's extra data (+0xD0) back at the gadget */
+    Actor *shapeChild;      /* 0x18: its AllocChildActorWithShapeRecordBuffer child (ActorType8Kind12Data) */
     Actor *object;          /* 0x1C: the actor being handed on, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
     u8 flags;               /* 0x24: bit 1 the arrival event has run */

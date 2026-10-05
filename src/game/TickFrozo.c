@@ -93,10 +93,7 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80066F40_text.s). Real struct/field names
- * beyond the confirmed `Actor.extraData` field are unconfirmed - kept
- * as raw offsets, same bar as this project's other sibling clusters
- * (game/HitActorCode13.c).
+ * (build/GKREB2/asm/auto_01_80066F40_text.s).
  */
 void TickFrozo(void *a, Actor *self) {
     FrozoExtraData *extra = self->extraData;
@@ -267,9 +264,7 @@ void TickFrozo(void *a, Actor *self) {
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80066F40_text.s). Real struct/field names
- * beyond the confirmed `Actor.extraData` field are unconfirmed - kept
- * as raw offsets, same bar as this file's own sibling `TickFrozo`.
+ * (build/GKREB2/asm/auto_01_80066F40_text.s).
  */
 s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
     FrozoExtraData *rec = extra;

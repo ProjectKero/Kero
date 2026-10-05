@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 
 /* `owner` is not read. */
-void StepFlickerTexture(void *owner, u8 *rec, f32 dt);
+struct FlickerTextureMotion;
+
+void StepFlickerTexture(void *owner, struct FlickerTextureMotion *rec, f32 dt);
 
 #endif

@@ -225,7 +225,6 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
  * +0x0/+0x8 fields: `out->0 += b->8 - a->0x40`, `out->8 -= b->0 -
  * a->0x38`. Was previously unclaimed; 6 real call sites confirmed
  * (0x80089300 and 5 siblings), all themselves still fully unclaimed.
- * Real struct/field names unconfirmed - kept as raw offsets.
  */
 void AddPerpendicularXZ(void *a, void *b, void *out) {
     Actor *aB = a;

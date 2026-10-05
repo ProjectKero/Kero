@@ -11,7 +11,7 @@ struct Actor;
  * round the gadget (`spin` about `spinAxis`) and let out of `partner`. */
 typedef struct BubbleGhostExtraData {
     u8 pad00[0x18];
-    struct Actor *linked;   /* 0x18: read before it is set here */
+    struct Actor *linked;   /* 0x18: its AllocChildActorWithShapeRecordBuffer child (ActorType8Kind12Data) */
     struct Actor *carried;  /* 0x1C: the player it has taken hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
     u16 flags;              /* 0x24: bit 1 cleared each tick, bit 2 the tracker is running, bit 4 the effects are showing, bit 8 built */

@@ -52,11 +52,11 @@ ActorCode7Body *g_actorCode07ActiveBody;
  * game/ActorEventHandlerCluster_8002BE8C.c's OpSetActorSubStateAnglesAt0x58.
  */
 void SetActorSubStateAnglesAt0x58(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
-    void *sub = ctx->extraData;
+    TinyTeeExtraData *sub = ctx->extraData;
 
-    *(f32 *) ((u8 *) sub + 0x58) = 0.017453292f * pitchDeg;
-    *(f32 *) ((u8 *) sub + 0x5C) = value;
-    *(f32 *) ((u8 *) sub + 0x60) = 0.017453292f * yawDeg;
+    sub->body.aimSpread = 0.017453292f * pitchDeg;
+    sub->body.speedSpread = value;
+    sub->body.angleSpread = 0.017453292f * yawDeg;
 }
 
 /**
@@ -207,7 +207,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *b
 s32 TickTinyTee(Scene *scene, Actor *actor) {
     f32 sinV;
     f32 cosV;
-    ActorCode7Body *body = (ActorCode7Body *) ((u8 *) actor->extraData + 0x1C);
+    ActorCode7Body *body = &((TinyTeeExtraData *) actor->extraData)->body;
 
     if (body->paused == 0) {
         switch (body->state) {
@@ -217,11 +217,11 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
             if (player != NULL && !(g_levelData->flags & 0x820)) {
                 SwellActorCode7(scene, actor, body, IsNearActorCode7(player, actor, 0.09f));
                 if (body->armed != 0) {
-                    u8 *playerExtra = (u8 *) player->extraData;
+                    RenderSlotExtraData *playerExtra = player->extraData;
 
-                    if (playerExtra[0x7A] != 4 && body->used == 0) {
+                    if (playerExtra->pose != 4 && body->used == 0) {
                         body->state = 1;
-                        playerExtra[0x7A] = 7;
+                        playerExtra->pose = 7;
                         body->used = 1;
                         PlaySfxAtPositionB(0x123, &actor->pos, 20.0f);
                         g_actorCode07ActiveBody = body;
@@ -237,22 +237,22 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
             break;
         case 2: {
             Actor *player = g_levelData->player;
-            u8 *playerExtra = (u8 *) player->extraData;
-            MotionSweep *sweep = *(MotionSweep **) (playerExtra + 0x110);
+            RenderSlotExtraData *playerExtra = player->extraData;
+            MotionSweep *sweep = playerExtra->sweep;
             f32 spreadA;
             f32 spreadB;
 
-            playerExtra[0x7A] = 7;
+            playerExtra->pose = 7;
             if (0.0f != body->unk24) {
                 body->unk24 = body->unk24 - 2.0f * scene->frameDt;
             }
-            SinCosPoly(&sinV, &cosV, RANDOM_SPREAD(body->unk3C));
+            SinCosPoly(&sinV, &cosV, RANDOM_SPREAD(body->aimSpread));
             sweep->anchor.x = body->dirX * cosV - body->dirZ * sinV;
             sweep->anchor.y = 0.0f;
             sweep->anchor.z = body->dirZ * cosV + body->dirX * sinV;
-            spreadA = RANDOM_SPREAD(body->unk40);
-            spreadB = RANDOM_SPREAD(body->unk44);
-            ResetWalkerForLaunch(player, 0, body->unk34 + spreadA, body->unk38 + spreadB);
+            spreadA = RANDOM_SPREAD(body->speedSpread);
+            spreadB = RANDOM_SPREAD(body->angleSpread);
+            ResetWalkerForLaunch(player, 0, body->launchSpeed + spreadA, body->launchAngle + spreadB);
             body->state = 3;
             body->unk20 = 1.0f;
             actor->flags &= ~ACTOR_FLAG_SOLID;
@@ -318,7 +318,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, ActorCode7Body *body) {
     ((u8 *) player->extraData)[0x7A] = 7;
     SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
     if (next != NULL) {
-        ActorCode7Body *nextBody = (ActorCode7Body *) ((u8 *) next->extraData + 0x1C);
+        ActorCode7Body *nextBody = &((TinyTeeExtraData *) next->extraData)->body;
 
         if (IsNearActorCode7(player, next, 0.09f)) {
             body->state = 4;
@@ -412,14 +412,14 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | (ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC);
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TINY_TEE);
     child = AllocChildActorWithShapeRecordBuffer(actor);
-    body = (ActorCode7Body *) ((u8 *) actor->extraData + 0x1C);
+    body = &((TinyTeeExtraData *) actor->extraData)->body;
     childExtra = (ActorType8Kind12Data *) child->extraData;
     body->unk24 = 0.0f;
     FlagAncestorGroups(actor, 4);
     body->child = child;
     body->prev = link;
     if (link != NULL) {
-        ActorCode7Body *linkBody = (ActorCode7Body *) ((u8 *) link->extraData + 0x1C);
+        ActorCode7Body *linkBody = &((TinyTeeExtraData *) link->extraData)->body;
         f32 dz;
         f32 dx;
         f32 inv;
@@ -438,12 +438,12 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
         body->dirX = actor->rot[2].x;
         body->dirZ = actor->rot[2].z;
     }
-    body->unk34 = 2.0f;
-    body->unk38 = -0.6f;
-    body->unk44 = 0.0f;
-    body->unk40 = 0.0f;
+    body->launchSpeed = 2.0f;
+    body->launchAngle = -0.6f;
+    body->angleSpread = 0.0f;
+    body->speedSpread = 0.0f;
     body->state = 0;
-    body->unk3C = 0.0f;
+    body->aimSpread = 0.0f;
     body->unk15 = 0;
     body->used = 0;
     body->event = event;

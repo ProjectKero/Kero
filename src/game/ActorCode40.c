@@ -151,8 +151,7 @@ void StartTimedSequence(Actor *actor, Actor *parent, Vec *offset) {
  * (unadjusted) at `extraData + idx + 0x65` - confirmed via ground-truth
  * disasm. Was previously unclaimed, address-contiguous right before
  * this file's own function; confirmed 1 real caller (game/
- * ActorEventHandlerCluster_8002C040.c's OpAppendActorCode40Record). Real
- * struct/field names unconfirmed - kept as raw offsets.
+ * ActorEventHandlerCluster_8002C040.c's OpAppendActorCode40Record).
  */
 void AppendActorCode40Record(s32 a, s32 b, s32 c, s32 d) {
     ActorTimedSequenceExtraData *extraData = ((Actor *) a)->extraData;

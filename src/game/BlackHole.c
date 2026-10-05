@@ -5,6 +5,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/InitBlackHolePair.h"
 #include "game/BlackHoleExtraData.h"
+#include "game/ActorType8ExtraData.h"
 
 
 /**
@@ -20,14 +21,12 @@
  * helper (+0x50, +0x54), its tag (+0x58), 8 at +0x25 and a float at +0x40.
  * The tags get subtype 0x2F and point back at their side (+0x1C), and the
  * actors each side's extra data names at +0x18 get the other side (+0xD0).
- * Real struct names past the offsets used here are unconfirmed - kept as
- * raw offset casts.
  */
 void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, Actor *secondAux, Actor *secondTag) {
     BlackHoleExtraData *firstExtra;
     BlackHoleExtraData *secondExtra;
-    u8 *firstLinked;
-    u8 *secondLinked;
+    ActorType8Kind12Data *firstLinked;
+    ActorType8Kind12Data *secondLinked;
     BlackHoleTagExtraData *firstTagExtra;
     BlackHoleTagExtraData *secondTagExtra;
 
@@ -49,10 +48,10 @@ void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *se
     secondExtra->logB = AllocChildActorWithShapeRecordBuffer(secondAux);
     firstExtra->partC = firstTag;
     secondExtra->partC = secondTag;
-    secondLinked = (u8 *) (secondExtra->unk18)->extraData;
-    firstLinked = (u8 *) (firstExtra->unk18)->extraData;
-    *(Actor **) (firstLinked + 0xD0) = first; /* extra data of an unidentified code */
-    *(Actor **) (secondLinked + 0xD0) = second;
+    secondLinked = (secondExtra->shapeChild)->extraData;
+    firstLinked = (firstExtra->shapeChild)->extraData;
+    firstLinked->backLink = first;
+    secondLinked->backLink = second;
     firstExtra->next = second;
     secondExtra->next = first;
     firstExtra->state = 8;

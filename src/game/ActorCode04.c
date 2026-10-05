@@ -320,10 +320,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_80053970_text.s). Written as plain scalar C
  * (retail's own real body here is ordinary scalar float math, no
- * paired-single SIMD, confirmed via disasm). Real struct/field names
- * beyond the confirmed `Actor.extraData`/`Actor.flags` fields are
- * unconfirmed - kept as raw offsets, same bar as this project's other
- * sibling clusters (game/HitActorCode13.c).
+ * paired-single SIMD, confirmed via disasm).
  */
 s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
     ActorType4ExtraData *rec = extra;
