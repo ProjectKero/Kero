@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "main.h"
+#include "game/TextureCatalog.h"
 #include "game/GameSettings.h"
 #include "game/OptionsMenu.h"
 #include "game/Message.h"
@@ -1913,18 +1914,18 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     SetSyncDvdRead();
 
     if (buf != NULL) {
-        u32 *offsets = (u32 *) buf;
+        TextureCatalog *catalog = buf;
 
         FlushTextureCacheEntry(&item->entries[0],
-            (u8 *) buf + offsets[1], offsets[2] - offsets[1], 0);
+            (u8 *) buf + catalog->offsets[0], catalog->offsets[1] - catalog->offsets[0], 0);
         FlushTextureCacheEntry(&item->entries[2],
-            (u8 *) buf + offsets[2], offsets[3] - offsets[2], 0x430);
+            (u8 *) buf + catalog->offsets[1], catalog->offsets[2] - catalog->offsets[1], 0x430);
         FlushTextureCacheEntry(&item->entries[3],
-            (u8 *) buf + offsets[3], offsets[4] - offsets[3], 0x430);
+            (u8 *) buf + catalog->offsets[2], catalog->offsets[3] - catalog->offsets[2], 0x430);
         FlushTextureCacheEntry(&item->entries[1],
-            (u8 *) buf + offsets[4], offsets[5] - offsets[4], 0);
+            (u8 *) buf + catalog->offsets[3], catalog->offsets[4] - catalog->offsets[3], 0);
         FlushTextureCacheEntry(&item->entries[4],
-            (u8 *) buf + offsets[5], offsets[6] - offsets[5], 0x430);
+            (u8 *) buf + catalog->offsets[4], catalog->offsets[5] - catalog->offsets[4], 0x430);
     }
 
     item->titleCatBuffer = buf;

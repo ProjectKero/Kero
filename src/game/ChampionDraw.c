@@ -1,3 +1,4 @@
+#include "game/TextureCatalog.h"
 #include "game/LocalizedText.h"
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
@@ -2129,8 +2130,8 @@ void LoadLevelTextureSets(LevelData *level) {
     level->textureCatalog = catalog;
     variantCatalog = LoadDvdAssetEntry((char **) &g_planetVariantCatalogPaths[GetCoursePlanetIndex()], &size);
     if (variantCatalog != NULL) {
-        u32 *words = variantCatalog;
-        UpdateTexBindingCacheFade(LEVEL_TEX(28), (u8 *) variantCatalog + words[1], words[2] - words[1], 1, 0x520, 0, 0, 0.0f);
+        TextureCatalog *variantTextures = variantCatalog;
+        UpdateTexBindingCacheFade(LEVEL_TEX(28), (u8 *) variantCatalog + variantTextures->offsets[0], variantTextures->offsets[1] - variantTextures->offsets[0], 1, 0x520, 0, 0, 0.0f);
     }
     level->variantCatalog = variantCatalog;
     level->shot.hudSlide = 0.0f;

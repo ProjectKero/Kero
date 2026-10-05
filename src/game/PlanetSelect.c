@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/TextureCatalog.h"
 #include "game/ActivateSceneView.h"
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
@@ -697,10 +698,12 @@ void InitPlanetSelectState(void) {
 
     asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
     if (asset != NULL) {
-        FlushTextureCacheEntry(&g_selectScreenState.planetSelect->texCacheEntry16C, asset + *(s32 *) (asset + 8),
-                               *(s32 *) (asset + 0xC) - *(s32 *) (asset + 8), 0x530);
-        FlushTextureCacheEntry(&g_selectScreenState.planetSelect->texCacheEntry178, asset + *(s32 *) (asset + 0xC),
-                               *(s32 *) (asset + 0x10) - *(s32 *) (asset + 0xC), 0x530);
+        TextureCatalog *catalog = (TextureCatalog *) asset;
+
+        FlushTextureCacheEntry(&g_selectScreenState.planetSelect->texCacheEntry16C, asset + catalog->offsets[1],
+                               catalog->offsets[2] - catalog->offsets[1], 0x530);
+        FlushTextureCacheEntry(&g_selectScreenState.planetSelect->texCacheEntry178, asset + catalog->offsets[2],
+                               catalog->offsets[3] - catalog->offsets[2], 0x530);
     }
     g_selectScreenState.planetSelect->dvdAssetEntry = asset;
 

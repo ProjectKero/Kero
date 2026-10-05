@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/TextureCatalog.h"
 #include "game/SharedConstants.h"
 #include "game/TextLinePair.h"
 #include "game/SaveSlotSelectState.h"
@@ -1626,12 +1627,12 @@ void InitSaveScreenState(void) {
 
         buffer = LoadDvdAssetEntry(&g_saveTexCatPath, &sizeOut);
         if (buffer != NULL) {
-            s32 count = *(s32 *) buffer;
+            s32 count = ((TextureCatalog *) buffer)->count;
             s32 i;
 
             for (i = 0; i < count; i++) {
-                u32 start = *(u32 *) ((u8 *) buffer + 4 + i * 4);
-                u32 end = *(u32 *) ((u8 *) buffer + 8 + i * 4);
+                u32 start = ((TextureCatalog *) buffer)->offsets[i];
+                u32 end = ((TextureCatalog *) buffer)->offsets[i + 1];
 
                 FlushTextureCacheEntry(
                     &state->textures[i],

@@ -3,6 +3,7 @@
  * slot picker's phase handlers and its init/update/exit) with its own .data
  * and .sdata2. Unlike the world hub it is generated in source order. */
 #include <dolphin/types.h>
+#include "game/TextureCatalog.h"
 #include "game/BindTextRenderState.h"
 #include "game/UpdateSaveSlotSelectState.h"
 #include "game/InitSaveSlotSelectState.h"
@@ -2149,11 +2150,11 @@ void InitSaveSlotSelectState(void) {
 void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
     s32 i;
     s32 size;
-    s32 *list = (s32 *) LoadDvdAssetEntry(path, &size);
+    TextureCatalog *list = LoadDvdAssetEntry(path, &size);
 
     if (list != NULL) {
-        s32 *cursor = list;
-        s32 count = list[0];
+        s32 *cursor = (s32 *) list;
+        s32 count = list->count;
 
         for (i = 0; i < count; i++) {
             s32 start = cursor[1];

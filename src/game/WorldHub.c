@@ -2,6 +2,7 @@
  * 0x80043D4C to 0x8004769C with its own .data and .sdata2. Retail generates
  * it deferred, so the functions below run from the highest address down. */
 #include <dolphin/types.h>
+#include "game/TextureCatalog.h"
 #include "game/CharacterNameTable.h"
 #include <string.h>
 #include "game/WorldHubState.h"
@@ -426,18 +427,16 @@ void InitWorldHubState(void) {
         }
     }
 
-    /* The asset starts with a table of section offsets; section N runs up
-     * to section N+1. */
     g_activeCourse = NULL;
     asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
     if (asset != NULL) {
-        s32 *offsets = (s32 *) asset;
+        TextureCatalog *catalog = (TextureCatalog *) asset;
 
-        FlushTextureCacheEntry(&state->texCache[0], asset + offsets[1], offsets[2] - offsets[1], 0x530);
-        FlushTextureCacheEntry(&state->texCache[2], asset + offsets[3], offsets[4] - offsets[3], 0x530);
-        FlushTextureCacheEntry(&state->texCache[3], asset + offsets[4], offsets[5] - offsets[4], 0x530);
-        FlushTextureCacheEntry(&state->texCache[4], asset + offsets[5], offsets[6] - offsets[5], 0x530);
-        FlushTextureCacheEntry(&state->texCache[5], asset + offsets[6], offsets[7] - offsets[6], 0x530);
+        FlushTextureCacheEntry(&state->texCache[0], asset + catalog->offsets[0], catalog->offsets[1] - catalog->offsets[0], 0x530);
+        FlushTextureCacheEntry(&state->texCache[2], asset + catalog->offsets[2], catalog->offsets[3] - catalog->offsets[2], 0x530);
+        FlushTextureCacheEntry(&state->texCache[3], asset + catalog->offsets[3], catalog->offsets[4] - catalog->offsets[3], 0x530);
+        FlushTextureCacheEntry(&state->texCache[4], asset + catalog->offsets[4], catalog->offsets[5] - catalog->offsets[4], 0x530);
+        FlushTextureCacheEntry(&state->texCache[5], asset + catalog->offsets[5], catalog->offsets[6] - catalog->offsets[5], 0x530);
     }
     state->dvdAssetEntry = asset;
     SetSyncDvdRead();

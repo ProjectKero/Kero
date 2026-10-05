@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/TextureCatalog.h"
 #include "game/SharedConstants.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
@@ -732,9 +733,10 @@ void InitJpTitleState(void) {
     SetSyncDvdRead();
 
     if (asset != NULL) {
-        u32 off1 = *(u32 *) (asset + 4);
-        u32 off2 = *(u32 *) (asset + 8);
-        u32 off3 = *(u32 *) (asset + 0xc);
+        TextureCatalog *catalog = (TextureCatalog *) asset;
+        u32 off1 = catalog->offsets[0];
+        u32 off2 = catalog->offsets[1];
+        u32 off3 = catalog->offsets[2];
 
         FlushTextureCacheEntry(&blob->tex[0], asset + off1, off2 - off1, 0x430);
         FlushTextureCacheEntry(&blob->tex[1], asset + off2, off3 - off2, 0x430);
