@@ -16,7 +16,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/AppendActorCode40Record.h"
-#include "game/ActorCode39ExtraData.h"
+#include "game/SalamanderExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/HitComboTarget.h"
@@ -38,18 +38,18 @@
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/StartActorEvent.h"
 #include "game/SteerHeading.h"
-#include "game/TickActorCode39.h"
+#include "game/TickSalamander.h"
 #include "game/AppendToFieldArray.h"
 #include "game/AllocActor.h"
 #include "game/InitActorCode40.h"
 #include "game/SetSlotVec3Field.h"
-#include "game/SpawnLinkedChildActor.h"
+#include "game/SpawnSalamanderController.h"
 
 extern u16 kRiderAttachPoints[2];
 
-static s32 StepActorCode39Carry(Scene *scene, Actor *actor, ActorCode39ExtraData *state);
+static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
 
-static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData *state);
+static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state);
 
 /**
  * @note Address: 0x8008C6C8
@@ -207,7 +207,7 @@ Actor *InitActorCode40(Actor *node) {
 /* Holds the carried player at the creature's attach point: point 0 in
  * states 3, 4 and 6; point 1, a little higher, in 5 and 7, turning the
  * player toward where the creature faces. */
-static void HoldRider(Scene *scene, Actor *actor, ActorCode39ExtraData *state, Actor *rider) {
+static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider) {
     Vec attach;
     Vec heading;
 
@@ -220,7 +220,7 @@ static void HoldRider(Scene *scene, Actor *actor, ActorCode39ExtraData *state, A
         break;
     case 5:
     case 7:
-        GetAttachPointPositions(((ActorCode39ExtraData *) actor->extraData)->owner, 1,
+        GetAttachPointPositions(((SalamanderExtraData *) actor->extraData)->owner, 1,
                                 &kRiderAttachPoints[1], &attach, FALSE);
         attach.y += 0.1f;
         rider->pos = attach;
@@ -240,14 +240,14 @@ static BOOL HasRootMotion(RenderSlotExtraData *extra) {
  * @note Size: 0xB80
  * @note Match: 96.65% (fuzzy)
  *
- * The tick of ACTOR_CODE_39, the controller of a creature that picks the
+ * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
  * of it in the pose of a fall (0x11 or 0x13) and takes it: the creature goes
  * to state 1 (turning to it) when the player is facing the way it faces, and
- * otherwise straight to 3, its carry (StepActorCode39Carry). State 1 turns to
+ * otherwise straight to 3, its carry (StepSalamanderCarry). State 1 turns to
  * the player for 0.4 seconds, then 3. State 4 walks the carried player to
  * `target` and, when it is there, lets the sound of its steps go and goes to
- * 6, putting it down (StepActorCode39Throw); 8 and 9 end the cycle: the
+ * 6, putting it down (StepSalamanderThrow); 8 and 9 end the cycle: the
  * creature is put back at `home` and starts again. In the states that move
  * it (all but 0 and 3) the root motion of its animation walks it forward, and
  * any actor in `holders` the player is near gets HitComboTarget. The
@@ -256,8 +256,8 @@ static BOOL HasRootMotion(RenderSlotExtraData *extra) {
  *
  * NonMatching: register numbering and the order of the paired-single loads.
  */
-void TickActorCode39(Scene *scene, Actor *actor) {
-    ActorCode39ExtraData *state = actor->extraData;
+void TickSalamander(Scene *scene, Actor *actor) {
+    SalamanderExtraData *state = actor->extraData;
     Actor *owner = state->owner;
     Actor *rider = state->rider;
     RenderSlotExtraData *ownerExtra = owner->extraData;
@@ -353,7 +353,7 @@ void TickActorCode39(Scene *scene, Actor *actor) {
         break;
     }
     case 3:
-        StepActorCode39Carry(scene, actor, state);
+        StepSalamanderCarry(scene, actor, state);
         break;
     case 4: {
         Actor *body = state->owner;
@@ -386,7 +386,7 @@ void TickActorCode39(Scene *scene, Actor *actor) {
         break;
     }
     case 6:
-        StepActorCode39Throw(scene, actor, state);
+        StepSalamanderThrow(scene, actor, state);
         break;
     case 8:
         if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -452,7 +452,7 @@ void TickActorCode39(Scene *scene, Actor *actor) {
  * @note Size: 0x218
  * @note Match: 98.58% (fuzzy)
  *
- * State 6 of ACTOR_CODE_39, the creature putting the player down: keeps the
+ * State 6 of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
  * ends the state (state 8, cleared value at +0x4C). At tick 0x1D7 of the
  * creature's timer it runs the creature's event 0xB and plays a sound
@@ -464,7 +464,7 @@ void TickActorCode39(Scene *scene, Actor *actor) {
  * NonMatching: register numbering only (the level data pointer and the two
  * level actors).
  */
-static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData *state) {
+static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state) {
     Actor *child = state->rider;
     RenderSlotExtraData *ownerExtra = state->owner->extraData;
     Actor *owner;
@@ -520,7 +520,7 @@ static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData
  * @note Size: 0x48C
  * @note Match: 98.81% (fuzzy)
  *
- * State 3 of ACTOR_CODE_39, the carry: the creature faces the rider until
+ * State 3 of ACTOR_CODE_SALAMANDER, the carry: the creature faces the rider until
  * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
  * players are frozen with flag 0x40, the rider's animation reset, events 3 and
  * 0xB run and a sound plays). Once carrying it turns toward `target`, before
@@ -531,7 +531,7 @@ static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData
  * NonMatching: register numbering and the scheduling of the paired-single
  * loads.
  */
-static s32 StepActorCode39Carry(Scene *scene, Actor *actor, ActorCode39ExtraData *state) {
+static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state) {
     Actor *owner = state->owner;
     Actor *rider = state->rider;
     RenderSlotExtraData *ownerExtra = owner->extraData;
@@ -669,7 +669,7 @@ void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
  * itself instead reproduces retail's exact r30/r31 assignment - TRUE
  * 100% confirmed. Sets bits
  * 0x08000000/0x104 in parent's own flags, allocates a type-3 actor,
- * dispatches InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_39), then copies parent's position and
+ * dispatches InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER), then copies parent's position and
  * rotation 3rd row into the child's own extra-data sub-struct at
  * {0x5C,0x60,0x64} and {0x68,0x6C,0x70} respectively, along with a
  * back-pointer to parent at +0x58. Links the child into
@@ -681,14 +681,14 @@ void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
  * g_actorEventOpcodeTable dispatch table) as a 1-arg getter whose return
  * value becomes dest->result.
  */
-Actor *SpawnLinkedChildActor(Actor *parent) {
+Actor *SpawnSalamanderController(Actor *parent) {
     Actor *child;
     void *sub;
     void *parentSub;
 
     parent->flags |= ACTOR_FLAG_ROTATED | 0x104;
     child = AllocActor(3, (s32) parent, -1);
-    InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_39);
+    InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER);
     sub = child->extraData;
     *(void **) ((u8 *) sub + 0x58) = parent;
     *(f32 *) ((u8 *) sub + 0x5C) = parent->pos.x;

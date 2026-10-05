@@ -356,7 +356,7 @@ typedef enum GameStateIndex {
                                        *    further this pass.
                                        *  - Quicker shot-to-shot pacing: this state's `update` already runs a
                                        *    structurally simpler per-frame path than Champion's (no "message
-                                       *    pending" gate at all - `AccumulateLevelTickAndCStickDelta`/`LatchPlayerPressTick` and the per-state
+                                       *    pending" gate at all - `AccumulateLevelTickAndCStickDelta`/`LatchTimingPress` and the per-state
                                        *    dispatch always take Champion's "no message pending" fast path, see
                                        *    game/LevelStateUpdateAttractMode.c's own top comment) - a real,
                                        *    already-documented mechanism that plausibly contributes to the

@@ -233,12 +233,12 @@ typedef struct {
 #include "game/OpFindNthActorByTypeField0x16.h"
 #include <string.h>
 #include "game/RenderSlotMotion.h"
-#include "game/SpawnLinkedChildActor.h"
+#include "game/SpawnSalamanderController.h"
 #include "game/SetSlotVec3Field.h"
 #include "game/AppendActorExtraDataFields.h"
-#include "game/AppendActorCode0DSecondPathPoint.h"
-#include "game/AppendActorCode0DPathPoint.h"
-#include "game/InitActorCode0D.h"
+#include "game/AppendDinoBirdSecondPathPoint.h"
+#include "game/AppendDinoBirdPathPoint.h"
+#include "game/InitDinoBird.h"
 #include "game/InitFrogLauncher.h"
 #include "game/AppendMotionTrailActor.h"
 #include "game/InitActorCode11Config.h"
@@ -264,7 +264,7 @@ typedef struct {
 #include "game/OpAppendActorExtraDataIntArray0x22C.h"
 #include "game/OpSetAndAppendActorExtraDataByte0x25And0x28.h"
 #include "game/OpForwardValueToDestField0x10_15.h"
-#include "game/OpForwardValueToDestField0x10_3.h"
+#include "game/OpSpawnSalamanderController.h"
 #include "game/MathConstants.h"
 #include "game/ForwardVoidCallToResetSpawnParamRecordCluster.h"
 #include "game/ForwardVoidCallToResetTimedEventLog.h"
@@ -297,7 +297,7 @@ typedef struct {
 #include "game/OpForwardTwoLookupsScaledFloat1.h"
 #include "game/OpForwardTwoLookupsScaledFloat2.h"
 #include "game/OpForwardTwoLookupsWithOffsetAndResult1.h"
-#include "game/OpForwardTwoLookupsWithResult1.h"
+#include "game/OpInitDinoBird.h"
 #include "game/OpForwardTwoValuesSwitch1.h"
 #include "game/OpGetSceneElementField0x70Component.h"
 #include "game/OpInitBubbleGhost.h"
@@ -3360,13 +3360,13 @@ void OpForwardSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
- * variant's getter is game/SpawnLinkedChildActor.c - spawns a type-3
+ * variant's getter is game/SpawnSalamanderController.c - spawns a type-3
  * child actor linked to stack[-1] and stores the new actor pointer as
  * the result.
  */
-void OpForwardValueToDestField0x10_3(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnSalamanderController(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) SpawnLinkedChildActor((Actor *) stack[-1]);
+    dest->result = (s32) SpawnSalamanderController((Actor *) stack[-1]);
 }
 
 /**
@@ -3499,7 +3499,7 @@ void OpSetAndAppendActorExtraDataByte0x25And0x28(ActorEventRecord *dest, void *s
  * @note Match: 100% (fuzzy)
  *
  * Same shape as game/ActorEventHandlerCluster_8002E934.c (stack[-5], Vec3 from stack[-4..-2],
- * stack[-1] as float), forwarding to AppendActorCode0DSecondPathPoint instead.
+ * stack[-1] as float), forwarding to AppendDinoBirdSecondPathPoint instead.
  */
 void OpForwardIntVec3Float3(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -3509,7 +3509,7 @@ void OpForwardIntVec3Float3(ActorEventRecord *record, void *stack) {
     v.y = *(f32 *) &argStack[-3];
     v.z = *(f32 *) &argStack[-2];
 
-    AppendActorCode0DSecondPathPoint(argStack[-5], &v, *(f32 *) &argStack[-1]);
+    AppendDinoBirdSecondPathPoint(argStack[-5], &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -3517,7 +3517,7 @@ void OpForwardIntVec3Float3(ActorEventRecord *record, void *stack) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Same shape as game/ActorEventHandlerCluster_8002E934.c, forwarding to AppendActorCode0DPathPoint instead.
+ * Same shape as game/ActorEventHandlerCluster_8002E934.c, forwarding to AppendDinoBirdPathPoint instead.
  */
 void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -3527,7 +3527,7 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
     v.y = *(f32 *) &argStack[-3];
     v.z = *(f32 *) &argStack[-2];
 
-    AppendActorCode0DPathPoint(argStack[-5], &v, *(f32 *) &argStack[-1]);
+    AppendDinoBirdPathPoint(argStack[-5], &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -3536,14 +3536,14 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
  * @note Match: 100.00% (fuzzy)
  *
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1] to
- * InitActorCode0D, storing its return into record->result.
+ * InitDinoBird, storing its return into record->result.
  */
-void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
+void OpInitDinoBird(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     Actor *source = ActorInSlot(argStack[-2]);
 
-    record->result = (s32) InitActorCode0D(source, ActorInSlot(argStack[-1]));
+    record->result = (s32) InitDinoBird(source, ActorInSlot(argStack[-1]));
 }
 
 /**

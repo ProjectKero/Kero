@@ -5,6 +5,6 @@
 
 struct LevelData;
 
-void LatchPlayerPressTick(s32 a, s32 b, struct LevelData *level);
+void LatchTimingPress(s32 a, s32 b, struct LevelData *level);
 
 #endif

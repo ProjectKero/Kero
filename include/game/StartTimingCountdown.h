@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ResetLevelTickBlob(s32 value);
+void StartTimingCountdown(s32 value);
 
 #endif

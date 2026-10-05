@@ -16,7 +16,7 @@
 #include "game/sweep_data/TickActorCode0A.h"
 #include "game/TickSnake.h"
 #include "game/TickActorCode0F.h"
-#include "game/TickActorCode0D.h"
+#include "game/TickDinoBird.h"
 #include "game/TickActorCode11.h"
 #include "game/TickLilyPad.h"
 #include "game/TickActorCode18.h"
@@ -41,7 +41,7 @@
 #include "game/TickActorCode36.h"
 #include "game/TickActorCode37.h"
 #include "game/TickActorCode38.h"
-#include "game/TickActorCode39.h"
+#include "game/TickSalamander.h"
 #include "game/TickActorCode3A.h"
 #include "game/TickActorCode3B.h"
 #include "game/TickActorCode3C.h"
@@ -189,8 +189,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_0F:
         TickActorCode0F(scene, actor);
         break;
-    case ACTOR_CODE_0D:
-        TickActorCode0D(scene, actor);
+    case ACTOR_CODE_DINO_BIRD:
+        TickDinoBird(scene, actor);
         break;
     case ACTOR_CODE_11:
         TickActorCode11(scene, actor);
@@ -266,8 +266,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_38:
         TickActorCode38(scene, actor);
         break;
-    case ACTOR_CODE_39:
-        TickActorCode39(scene, actor);
+    case ACTOR_CODE_SALAMANDER:
+        TickSalamander(scene, actor);
         break;
     case ACTOR_CODE_3A:
         TickActorCode3A(scene, actor);

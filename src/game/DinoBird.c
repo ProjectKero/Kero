@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include "game/RenderSlotAnim.h"
 #include "game/HitComboTarget.h"
-#include "game/TickActorCode0D.h"
+#include "game/TickDinoBird.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActorStateContext.h"
 #include "game/ComputeDistanceHelpers.h"
@@ -26,7 +26,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/RandomSign.h"
 #include "game/RotatePoint.h"
-#include "game/SplineCarrierContext.h"
+#include "game/DinoBirdExtraData.h"
 #include "game/StartActorEvent.h"
 #include "game/StartWalkerLaunch.h"
 #include "game/fabsf.h"
@@ -38,15 +38,15 @@
 #include "game/AppendActorExtraDataFields.h"
 
 
-#include "game/AppendActorCode0DSecondPathPoint.h"
+#include "game/AppendDinoBirdSecondPathPoint.h"
 
 
-#include "game/AppendActorCode0DPathPoint.h"
+#include "game/AppendDinoBirdPathPoint.h"
 #include "game/ActorCode.h"
 #include "game/ActorCode13ExtraData.h"
 #include "game/AllocActor.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitActorCode0D.h"
+#include "game/InitDinoBird.h"
 #include "game/TurnBasisToward.h"
 
 
@@ -147,13 +147,13 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
  * @note Size: 0x454
  * @note Match: 94.79% (fuzzy)
  *
- * Tick callback of a code 0x0D actor, a gadget that carries an actor along a
- * looping spline; its extra data is the SplineCarrierContext the state
+ * Tick callback of a Dino-Bird (actor code 0x0D, Bottle Cap #22), which carries an actor along a
+ * looping spline; its extra data is the DinoBirdExtraData the state
  * handlers below work on. The carrier actor's animation clock is advanced
- * first. The state byte picks the handler: 0 UpdateSplineCarrierCatchState;
+ * first. The state byte picks the handler: 0 UpdateDinoBirdCatchState;
  * 1 sets 0x50000000 on the carrier's owner flags, switches it to animation 1
- * and goes to 2; 2 UpdateSplineCarrierWaitState, then (if that ends its state) 3
- * UpdateSplineCarrierRideState, then (if that ends) 5 UpdateSplineCarrierState;
+ * and goes to 2; 2 UpdateDinoBirdWaitState, then (if that ends its state) 3
+ * UpdateDinoBirdRideState, then (if that ends) 5 UpdateDinoBirdState;
  * 6 moves the carrier back along the spline (two control points short of the
  * end), and on reaching the start lets go of the rider, resets the spline,
  * switches back to animation 0, runs event 0xA and goes to 0. While it holds a
@@ -163,8 +163,8 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
  *
  * NonMatching: the same loop-setup placement as the carrier states, a different callee-saved register split (retail keeps the tick in r29 and the owner in r28), the retail jump table and the shared-pool conversion constant.
  */
-void TickActorCode0D(Scene *scene, Actor *actor) {
-    SplineCarrierContext *ctx = actor->extraData;
+void TickDinoBird(Scene *scene, Actor *actor) {
+    DinoBirdExtraData *ctx = actor->extraData;
     OwnerStateExtraData *owner = ctx->carrier->extraData;
     f32 t;
     f32 time;
@@ -179,7 +179,7 @@ void TickActorCode0D(Scene *scene, Actor *actor) {
     AdvanceAnimTimerAndEvaluate(ctx->carrier, scene->frameDt);
     switch (ctx->state) {
     case 0:
-        UpdateSplineCarrierCatchState(scene, actor, ctx, owner);
+        UpdateDinoBirdCatchState(scene, actor, ctx, owner);
         break;
     case 1:
         owner->flags |= 0x50000000;
@@ -187,15 +187,15 @@ void TickActorCode0D(Scene *scene, Actor *actor) {
         ctx->state = 2;
         break;
     case 2:
-        if (UpdateSplineCarrierWaitState(scene, actor, ctx, owner) == 0) {
+        if (UpdateDinoBirdWaitState(scene, actor, ctx, owner) == 0) {
             break;
         }
     case 3:
-        if (UpdateSplineCarrierRideState(scene, actor, ctx, owner) == 0) {
+        if (UpdateDinoBirdRideState(scene, actor, ctx, owner) == 0) {
             break;
         }
     case 5:
-        UpdateSplineCarrierState(scene, actor, ctx, owner);
+        UpdateDinoBirdState(scene, actor, ctx, owner);
         break;
     case 6:
         wrapped = 0;
@@ -279,7 +279,7 @@ void TickActorCode0D(Scene *scene, Actor *actor) {
  *
  * NonMatching: the (f32) int conversion constant lives in the unit's shared pool (@324), and retail lays the loop's invariant setup (count * 4 + 0xB8, the zero for the wrapped segment) after the function's last block instead of before the loop.
  */
-s32 UpdateSplineCarrierState(Scene *scene, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
+s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     f32 t;
     f32 time;
     s32 count;
@@ -365,18 +365,18 @@ s32 UpdateSplineCarrierState(Scene *scene, void *unused, SplineCarrierContext *c
  * @note Address: 0x80048FF4
  * @note Size: 0x4B0
  *
- * The other state handler of the spline carrier: while it has a rider and
+ * The other state handler of the Dino-Bird: while it has a rider and
  * the course has a hazard event slot, it counts 2.0f seconds at a time
  * toward that event (run with the value 4). Past the segment after which the
  * ride is over (`lastSegment`) it switches the carrier to animation 3, gives
  * the owner 1.0f and ends in state 5. Otherwise the spline time is
- * turned into a position as in UpdateSplineCarrierState, the carrier is moved
+ * turned into a position as in UpdateDinoBirdState, the carrier is moved
  * there and turned along the move, and the rider (flag 2) is put on the
  * carrier's attach points. Returns 0.
  *
- * NonMatching: same loop-setup placement and shared-pool conversion constant as UpdateSplineCarrierState, and the carrier's facing is addressed through a pointer in retail.
+ * NonMatching: same loop-setup placement and shared-pool conversion constant as UpdateDinoBirdState, and the carrier's facing is addressed through a pointer in retail.
  */
-s32 UpdateSplineCarrierRideState(Scene *scene, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
+s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     Actor *rider = ctx->rider;
     Actor *carrier = ctx->carrier;
     Vec *facing;
@@ -455,7 +455,7 @@ s32 UpdateSplineCarrierRideState(Scene *scene, void *unused, SplineCarrierContex
  * @note Address: 0x800494A4
  * @note Size: 0x330
  *
- * The spline carrier's waiting state. Once the owner's timer passes 0x834
+ * The Dino-Bird's waiting state. Once the owner's timer passes 0x834
  * ticks it starts carrying the rider (flag 2): the rider's animation 0x10, a
  * sound whose voice is kept in `voice`, and event 2. When the owner sets
  * 0x80000000 it hands back the flag and rewinds the spline to its start (the
@@ -468,7 +468,7 @@ s32 UpdateSplineCarrierRideState(Scene *scene, void *unused, SplineCarrierContex
  *
  * Byte-identical to retail; the unit stays NonMatching with its two siblings.
  */
-s32 UpdateSplineCarrierWaitState(Scene *scene, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
+s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     Actor *carrier;
     Vec attach[3];
     Vec offset;
@@ -531,7 +531,7 @@ s32 UpdateSplineCarrierWaitState(Scene *scene, void *unused, SplineCarrierContex
  * rising enough, and close enough to the anchor: its position becomes the home position.
  * A player that is not there at all clears the rider; one that is there but not catchable
  * leaves it. */
-static inline s32 CatchLevelPlayer(SplineCarrierContext *self) {
+static inline s32 CatchLevelPlayer(DinoBirdExtraData *self) {
     Actor *player = g_levelData->player;
 
     if (player != NULL) {
@@ -566,7 +566,7 @@ static inline s32 CatchLevelPlayer(SplineCarrierContext *self) {
  * @note Address: 0x800497D4
  * @note Size: 0x5AC
  *
- * The spline carrier's catching state. It waits for the level player,
+ * The Dino-Bird's catching state. It waits for the level player,
  * standing (pose 6) and not in state 0x80, with a rise of at least 0.03f
  * in its field 0x10, to come within 4.0f (squared flat distance) of the
  * anchor actor: the player is then taken as the rider and its position becomes
@@ -580,10 +580,10 @@ static inline s32 CatchLevelPlayer(SplineCarrierContext *self) {
  * 10.0f for a repeating sound, the carrier is marked and the owner
  * flagged 0x10000000, and the carrier follows splineB.
  *
- * NonMatching: same loop-setup placement and shared-pool conversion constant as UpdateSplineCarrierState; the catch test's float registers and abs() differ in numbering.
+ * NonMatching: same loop-setup placement and shared-pool conversion constant as UpdateDinoBirdState; the catch test's float registers and abs() differ in numbering.
  */
-s32 UpdateSplineCarrierCatchState(Scene *scene, Actor *actor, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
-    SplineCarrierContext *self;
+s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
+    DinoBirdExtraData *self;
     s32 caught;
     f32 t;
     f32 time;
@@ -742,7 +742,7 @@ void SetAndAppendActorExtraDataByte0x25And0x28(Actor *actor, s32 value) {
  * from bases with their offsets added, `((f32 *) (extraData + 0x17C))[idx]`,
  * as retail's add then displacement accesses need.
  */
-void AppendActorCode0DSecondPathPoint(s32 a, Vec *b, f32 c) {
+void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c) {
     u8 *extraData = *(void **) ((u8 *) a + 0x74);
     u8 idx;
 
@@ -765,9 +765,9 @@ void AppendActorCode0DSecondPathPoint(s32 a, Vec *b, f32 c) {
  * @note Size: 0x88
  * @note Match: 100% (fuzzy)
  *
- * Tables are indexed from bases with their offsets added, as in AppendActorCode0DSecondPathPoint.
+ * Tables are indexed from bases with their offsets added, as in AppendDinoBirdSecondPathPoint.
  *
- * Byte-shape-related twin of this file's own AppendActorCode0DSecondPathPoint, but uses a
+ * Byte-shape-related twin of this file's own AppendDinoBirdSecondPathPoint, but uses a
  * single shared counter at +0x22 for both arrays: appends `b` (a Vec3)
  * into a 0xc-byte-stride array at `a`'s own extra-data buffer +0x2C,
  * indexed by that counter. Then, into a 4-byte-stride array at +0xB4
@@ -778,7 +778,7 @@ void AppendActorCode0DSecondPathPoint(s32 a, Vec *b, f32 c) {
  * unclaimed; sole real caller (game/ActorEventHandlerCluster_8002E934.c)
  * already used the pre-existing header's real signature.
  */
-void AppendActorCode0DPathPoint(s32 a, Vec *b, f32 c) {
+void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
     u8 *extraData = *(void **) ((u8 *) a + 0x74);
     u8 idx;
 
@@ -828,12 +828,12 @@ static inline void AppendPoint(Actor *actor) {
  * and `source`. Returns the actor. The points are added by AppendPoint,
  * which leaves their coordinates unset.
  */
-Actor *InitActorCode0D(Actor *source, Actor *target) {
+Actor *InitDinoBird(Actor *source, Actor *target) {
     Actor *actor = AllocActor(3, (u32) source, -1);
     ActorCode13ExtraData *extra;
 
     source->flags |= ACTOR_FLAG_ROTATED;
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_0D);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_DINO_BIRD);
     extra = (ActorCode13ExtraData *) actor->extraData;
     extra->unk25 = 0xFF;
     extra->unk21 = 0;

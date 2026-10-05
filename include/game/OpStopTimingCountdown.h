@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpResetConfigStateByte2(ActorEventRecord *unused, void *ctx);
+void OpStopTimingCountdown(ActorEventRecord *unused, void *ctx);
 
 #endif

@@ -1,16 +1,16 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
-#include "game/SetLevelTickState.h"
-#include "game/ResetLevelTickBlob.h"
+#include "game/SetTimingCountdownStep.h"
+#include "game/StartTimingCountdown.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/ResetConfigStateByte2.h"
-#include "game/GetLevelTickDelta.h"
+#include "game/StopTimingCountdown.h"
+#include "game/GetTimingPressError.h"
 #include "game/ApplyCustomizationEntry.h"
-#include "game/OpResetConfigStateByte2.h"
-#include "game/OpForwardActorInitValue9.h"
-#include "game/OpForwardTwoValues22.h"
-#include "game/OpForwardValueToDestField0x10_9.h"
+#include "game/OpStopTimingCountdown.h"
+#include "game/OpStartTimingCountdown.h"
+#include "game/OpSetTimingCountdownStep.h"
+#include "game/OpGetTimingPressError.h"
 #include "game/OpApplyCustomizationEntry.h"
 
 /**
@@ -23,12 +23,12 @@
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. True
- * 100%. Graduated out of the sweep pile - target GetLevelTickDelta not
+ * 100%. Graduated out of the sweep pile - target GetTimingPressError not
  * independently landed.
  */
-void OpForwardValueToDestField0x10_9(ActorEventRecord *dest, void *stackRaw) {
+void OpGetTimingPressError(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = GetLevelTickDelta(stack[-1]);
+    dest->result = GetTimingPressError(stack[-1]);
 }
 
 /**
@@ -38,11 +38,11 @@ void OpForwardValueToDestField0x10_9(ActorEventRecord *dest, void *stackRaw) {
  *
  * Byte-for-byte identical shape to OpForwardActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to
- * ResetConfigStateByte2 instead - which takes no real argument,
+ * StopTimingCountdown instead - which takes no real argument,
  * so this just discards its own forwarded value.
  */
-void OpResetConfigStateByte2(ActorEventRecord *unused, void *ctx) {
-    ResetConfigStateByte2(*(s32 *) ((u8 *) ctx - 4));
+void OpStopTimingCountdown(ActorEventRecord *unused, void *ctx) {
+    StopTimingCountdown(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**
@@ -58,9 +58,9 @@ void OpResetConfigStateByte2(ActorEventRecord *unused, void *ctx) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues22(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTimingCountdownStep(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetLevelTickState(stack[-2], stack[-1]);
+    SetTimingCountdownStep(stack[-2], stack[-1]);
 }
 
 /**
@@ -68,12 +68,12 @@ void OpForwardTwoValues22(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to ResetLevelTickBlob (same shape as OpForwardActorInitValue,
+ * Forwards to StartTimingCountdown (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue9(ActorEventRecord *unused, void *ctx) {
-    ResetLevelTickBlob(*(s32 *) ((u8 *) ctx - 4));
+void OpStartTimingCountdown(ActorEventRecord *unused, void *ctx) {
+    StartTimingCountdown(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

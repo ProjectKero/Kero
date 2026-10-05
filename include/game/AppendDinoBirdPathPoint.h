@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void AppendActorCode0DPathPoint(s32 a, Vec *b, f32 c);
+void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c);
 
 #endif

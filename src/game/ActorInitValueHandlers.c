@@ -123,7 +123,7 @@
 #include "game/OpForwardTwoLookupsScaledFloat2.h"
 #include "game/OpInitActorCode2D.h"
 #include "game/OpForwardTwoLookupsWithOffsetAndResult1.h"
-#include "game/OpForwardTwoLookupsWithResult1.h"
+#include "game/OpInitDinoBird.h"
 #include "game/OpInitBubbleGhost.h"
 #include "game/OpStartCameraBlendBetweenEyes.h"
 #include "game/OpStartSceneViewDuel.h"
@@ -263,8 +263,8 @@
 #include "game/OpSetStrokePlayThrowKind.h"
 #include "game/OpSetActorExtraDataByteFlag0x10.h"
 #include "game/OpPreloadMusicTrack.h"
-#include "game/OpResetConfigStateByte2.h"
-#include "game/OpForwardActorInitValue9.h"
+#include "game/OpStopTimingCountdown.h"
+#include "game/OpStartTimingCountdown.h"
 #include "game/OpForwardActorInitValueWithResolvedOffset.h"
 #include "game/OpForwardActorInitValueWithResolvedOffsetAlt.h"
 #include "game/OpForwardActorPoolValue.h"
@@ -405,7 +405,7 @@
 #include "game/OpSetActorExtraDataShortField0x28.h"
 #include "game/OpSetConfigStateWord.h"
 #include "game/OpSetBubbleGhostPointTier.h"
-#include "game/OpForwardTwoValues22.h"
+#include "game/OpSetTimingCountdownStep.h"
 #include "game/OpRequestCourseSelectTransitionOut.h"
 #include "game/OpLookupAndStoreFieldPair.h"
 #include "game/OpSetActorExtraDataByteField0x25.h"
@@ -446,13 +446,13 @@
 #include "game/OpForwardValueToDestField0x10_2.h"
 #include "game/OpForwardValueToDestField0x10_20.h"
 #include "game/OpGetStrokePlayThrowKind.h"
-#include "game/OpForwardValueToDestField0x10_3.h"
+#include "game/OpSpawnSalamanderController.h"
 #include "game/OpForwardValueToDestField0x10_4.h"
 #include "game/OpForwardValueToDestField0x10_5.h"
 #include "game/OpGetFlyKind.h"
 #include "game/OpForwardValueToDestField0x10_7.h"
 #include "game/OpForwardValueToDestField0x10_8.h"
-#include "game/OpForwardValueToDestField0x10_9.h"
+#include "game/OpGetTimingPressError.h"
 #include "game/OpSetAmbientSoundChannelVolume.h"
 #include "game/OpGetActorExtraDataField.h"
 #include "game/OpGetActorExtraDataField2.h"
@@ -656,7 +656,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpEmpty368, /* 0x170 */
     OpForwardSpawnParams1, /* 0x171 */
     OpSpawnActorCode0F, /* 0x172 */
-    OpForwardTwoLookupsWithResult1, /* 0x173 */
+    OpInitDinoBird, /* 0x173 */
     OpForwardIntVec3Float4, /* 0x174 */
     OpEmpty373, /* 0x175 */
     OpEmpty374, /* 0x176 */
@@ -695,7 +695,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardThreeLookupsOneFloatClampNegative2, /* 0x197 */
     OpForwardFiveLookupsTwoFloats1, /* 0x198 */
     OpSetActorExtraDataFloatFields0x3CAnd0x40, /* 0x199 */
-    OpForwardValueToDestField0x10_3, /* 0x19A */
+    OpSpawnSalamanderController, /* 0x19A */
     OpSettleYOnGround, /* 0x19B */
     OpNop, /* 0x19C */
     OpForwardActorInitValue36, /* 0x19D */
@@ -840,10 +840,10 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetSharedFloatField0x8, /* 0x228 */
     OpSetCornerShotCorner, /* 0x229 */
     OpSetCornerShotBase, /* 0x22A */
-    OpForwardActorInitValue9, /* 0x22B */
-    OpForwardTwoValues22, /* 0x22C */
-    OpResetConfigStateByte2, /* 0x22D */
-    OpForwardValueToDestField0x10_9, /* 0x22E */
+    OpStartTimingCountdown, /* 0x22B */
+    OpSetTimingCountdownStep, /* 0x22C */
+    OpStopTimingCountdown, /* 0x22D */
+    OpGetTimingPressError, /* 0x22E */
     OpSpawnCharacterActor, /* 0x22F */
     OpRecordLevelTransitionValueSlot, /* 0x230 */
     OpForwardValueToDestField0x10_11, /* 0x231 */

@@ -206,8 +206,8 @@
 #include "game/TickChannelApproachValues.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
-#include "game/DrawLevelTickMeter.h"
-#include "game/LatchPlayerPressTick.h"
+#include "game/DrawTimingCountdown.h"
+#include "game/LatchTimingPress.h"
 #include "game/LevelEffectActors.h"
 #include "game/DrawScrollingNameBannerPair.h"
 #include "game/DrawChampionSceneFrame.h"
@@ -249,7 +249,7 @@
 #include "game/SpawnSparkleNode.h"
 #include "game/ClearConfigStateHead.h"
 #include "game/InitThrowResultScreen.h"
-#include "game/ClearLevelTickBlob.h"
+#include "game/ClearTimingCountdown.h"
 #include "game/MainLoop.h"
 #include "game/DvdReadMode.h"
 #include "game/WorkerThread.h"
@@ -4345,7 +4345,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
  * poll - every subsequent catch-up iteration re-polls via
  * `UpdatePadSystem(0)`); if a "message pending" flag
  * (`g_levelData+0x8618`) is clear, also ticks 2 still-unnamed subsystems
- * (`AccumulateLevelTickAndCStickDelta`/`LatchPlayerPressTick`, both called with `(0, 1, g_levelData)`).
+ * (`AccumulateLevelTickAndCStickDelta`/`LatchTimingPress`, both called with `(0, 1, g_levelData)`).
  *
  * Reads the active player's padSlotIndex and, when no
  * message is pending, checks that player's pad for the reset combo
@@ -4480,7 +4480,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
         if (level->messageShown == 0) {
             AccumulateLevelTickAndCStickDelta(0, 1, level);
-            LatchPlayerPressTick(0, 1, level);
+            LatchTimingPress(0, 1, level);
         }
 
         level->pads[2] = UpdatePadSystem(2);
@@ -4718,7 +4718,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             SetTextRenderState();
             DrawChampionOverlay(level);
             DrawLevelTickQuad();
-            DrawLevelTickMeter();
+            DrawTimingCountdown();
 
             if (level->subState == 7) {
                 DrawAttractModeThrowMarkerBoard(&level->throwResult);
@@ -4925,7 +4925,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->field2CC = 0x5DC;
     InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
     ClearConfigStateHead();
-    ClearLevelTickBlob();
+    ClearTimingCountdown();
     *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 1;
     SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
     level->field8600 = 25.0f;

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack);
+void OpInitDinoBird(ActorEventRecord *record, void *stack);
 
 #endif

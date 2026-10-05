@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ClearLevelTickBlob(void);
+void ClearTimingCountdown(void);
 
 #endif

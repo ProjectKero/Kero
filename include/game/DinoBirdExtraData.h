@@ -15,9 +15,9 @@ typedef struct CarrierSpline {
 } CarrierSpline;            /* size 0xC0 */
 
 /* The state block of a gadget that carries an actor along a looping spline
- * (UpdateSplineCarrierState and its siblings). Only the fields those handlers touch
+ * (UpdateDinoBirdState and its siblings). Only the fields those handlers touch
  * are named. */
-typedef struct SplineCarrierContext {
+typedef struct DinoBirdExtraData {
     u8 pad00[0x1C];
     Actor *rider;           /* 0x1C: the actor it carries */
     u8 state;               /* 0x20 */
@@ -44,7 +44,7 @@ typedef struct SplineCarrierContext {
     Actor *carrier;         /* 0x228: the gadget actor that moves along the spline */
     Actor *parts[7];        /* 0x22C: the gadget's other actors that hit the rider on touch */
     SND_VOICEID voice;      /* 0x248 */
-} SplineCarrierContext;
+} DinoBirdExtraData;
 
 /* The attach point indices of the gadget's carrier (3 of them are used). */
 extern u16 g_actorCode0DAttachPoints[4];

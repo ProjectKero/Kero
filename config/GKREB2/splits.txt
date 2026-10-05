@@ -300,7 +300,7 @@ game/RenderSlotPose.c:
 	.data       start:0x80168768 end:0x801687D8
 	.sdata2     start:0x8029D408 end:0x8029D428
 
-game/ActorCode0D.c:
+game/DinoBird.c:
 	.text       start:0x8004838C end:0x8004A284
 	.data       start:0x801687D8 end:0x80168800
 	.sdata2     start:0x8029D428 end:0x8029D470
@@ -594,26 +594,26 @@ game/ActorExtraDataGroup.c:
 game/ClearStepTracker.c:
 	.text       start:0x8006DE64 end:0x8006DEA4
 
-game/DrawLevelTickMeter.c:
+game/DrawTimingCountdown.c:
 	.text       start:0x8006DEA4 end:0x8006E1CC
 	.data       start:0x8016C348 end:0x8016C378
 
 game/FontBindingDesc.c:
 	.data       start:0x8016C378 end:0x8016C3C0
 
-game/LatchPlayerPressTick.c:
+game/LatchTimingPress.c:
 	.text       start:0x8006E1CC end:0x8006E288
 
-game/GetLevelTickDelta.c:
+game/GetTimingPressError.c:
 	.text       start:0x8006E288 end:0x8006E2F4
 
-game/SetLevelTickState.c:
+game/SetTimingCountdownStep.c:
 	.text       start:0x8006E2F4 end:0x8006E37C
 
-game/ResetLevelTickBlob.c:
+game/StartTimingCountdown.c:
 	.text       start:0x8006E37C end:0x8006E3AC
 
-game/ClearLevelTickBlob.c:
+game/ClearTimingCountdown.c:
 	.text       start:0x8006E3AC end:0x8006E3DC
 
 game/GetItemPurchaseCount.c:

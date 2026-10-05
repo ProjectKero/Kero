@@ -82,7 +82,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_SNAKE:
         size = 0x5C;
         break;
-    case ACTOR_CODE_0D:
+    case ACTOR_CODE_DINO_BIRD:
         size = 0x250;
         break;
     case ACTOR_CODE_0F:
@@ -185,7 +185,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_38:
         size = 0x1D24;
         break;
-    case ACTOR_CODE_39:
+    case ACTOR_CODE_SALAMANDER:
         size = 0x90;
         break;
     case ACTOR_CODE_3A:

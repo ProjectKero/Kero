@@ -127,7 +127,7 @@
 112 OpEmpty368
 113 OpForwardSpawnParams1
 114 OpSpawnActorCode0F
-115 OpForwardTwoLookupsWithResult1
+115 OpInitDinoBird
 116 OpForwardIntVec3Float4
 117 OpEmpty373
 118 OpEmpty374
@@ -166,7 +166,7 @@
 151 OpForwardThreeLookupsOneFloatClampNegative2
 152 OpForwardFiveLookupsTwoFloats1
 153 OpSetActorExtraDataFloatFields0x3CAnd0x40
-154 OpForwardValueToDestField0x10_3
+154 OpSpawnSalamanderController
 155 OpSettleYOnGround
 156 OpNop
 157 OpForwardActorInitValue36
@@ -311,10 +311,10 @@
 296 OpSetSharedFloatField0x8
 297 OpSetCornerShotCorner
 298 OpSetCornerShotBase
-299 OpForwardActorInitValue9
-300 OpForwardTwoValues22
-301 OpResetConfigStateByte2
-302 OpForwardValueToDestField0x10_9
+299 OpStartTimingCountdown
+300 OpSetTimingCountdownStep
+301 OpStopTimingCountdown
+302 OpGetTimingPressError
 303 OpSpawnCharacterActor
 304 OpRecordLevelTransitionValueSlot
 305 OpForwardValueToDestField0x10_11

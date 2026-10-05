@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
-#include "game/GetLevelTickDelta.h"
+#include "game/GetTimingPressError.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include <dolphin/pad.h>
-#include "game/LatchPlayerPressTick.h"
+#include "game/LatchTimingPress.h"
 
 
 /**
@@ -11,32 +11,32 @@
  * @note Size: 0xBC
  * @note Match: 98.62% (fuzzy)
  *
- * Called as `LatchPlayerPressTick(0, 1, level)` right after
+ * Called as `LatchTimingPress(0, 1, level)` right after
  * `AccumulateLevelTickAndCStickDelta(0, 1, level)` by the three per-frame
  * level updates; `a` is unused.
  *
- * Does nothing without a level or while `g_levelTickState` is disabled.
+ * Does nothing without a level or while `g_timingCountdown` is disabled.
  * Adds `b` to its tick count, then, once (`marked` latches): for a
  * computer player (no pad) records field7F percent of 90 ticks as the
  * mark; for a human player records the current tick count the first frame
  * the pad holds A.
  *
  * NonMatching: the signed `/ 100` must be done in int before the u32
- * store (dividing as u32 gives mulhwu/srwi), `g_levelTickState` is
+ * store (dividing as u32 gives mulhwu/srwi), `g_timingCountdown` is
  * materialised after the NULL check, and the two early returns are
  * separate `if`s. What remains is register numbering: retail keeps the
  * tick state in r7 and the new count in r6, the reverse of ours.
  */
-void LatchPlayerPressTick(s32 a, s32 b, LevelData *level) {
+void LatchTimingPress(s32 a, s32 b, LevelData *level) {
     u32 accum;
-    LevelTickState *p;
+    TimingCountdown *p;
     s32 idx;
     PadSlot *pad;
 
     if (level == NULL) {
         return;
     }
-    p = &g_levelTickState;
+    p = &g_timingCountdown;
     if (p->enabled == 0) {
         return;
     }

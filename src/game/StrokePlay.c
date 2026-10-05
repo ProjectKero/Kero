@@ -145,13 +145,13 @@
 #include "game/DrawCameraTargetBillboard.h"
 #include "game/DrawChampionOverlay.h"
 #include "game/DrawLevelTickQuad.h"
-#include "game/DrawLevelTickMeter.h"
+#include "game/DrawTimingCountdown.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/DrawFormattedLevelMessage.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
-#include "game/LatchPlayerPressTick.h"
+#include "game/LatchTimingPress.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/StrokePlayHud.h"
 #include "game/FadeColors.h"
@@ -181,7 +181,7 @@
 #include "game/SpawnSparkleNode.h"
 #include "game/ClearConfigStateHead.h"
 #include "game/InitThrowResultScreen.h"
-#include "game/ClearLevelTickBlob.h"
+#include "game/ClearTimingCountdown.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/WriteS16RecordFields.h"
@@ -2191,7 +2191,7 @@ done:
  * draw, exactly bracketing `DrawActiveWidgetRecords`/the `g_strokePlayRamp`-gated
  * `DrawStrokePlayOverlayPanel` call - NOT present in Champion's own update at this exact
  * position, a real StrokePlay-specific bracket), `DrawCameraTargetBillboard`,
- * `DrawChampionOverlay`, `DrawLevelTickQuad`, `DrawLevelTickMeter`, and the same
+ * `DrawChampionOverlay`, `DrawLevelTickQuad`, `DrawTimingCountdown`, and the same
  * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
  * `ctx[0x8618]`.
  *
@@ -2219,7 +2219,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         level->pads[0] = g_padStatus;
         level->pads[1] = UpdatePadSystem(1);
         AccumulateLevelTickAndCStickDelta(0, 1, ctx);
-        LatchPlayerPressTick(0, 1, ctx);
+        LatchTimingPress(0, 1, ctx);
         OnLevelPadRead(level->pads[0]);
         OnLevelPadRead(level->pads[1]);
         level->pads[2] = UpdatePadSystem(2);
@@ -2412,7 +2412,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     SetTextRenderState();
     DrawChampionOverlay(ctx);
     DrawLevelTickQuad();
-    DrawLevelTickMeter();
+    DrawTimingCountdown();
 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
@@ -2818,7 +2818,7 @@ void InitLevelStateStrokePlay(void) {
         1.0f, 0.0f);
     *(f32 *) (ctx + 0x8600) = 25.0f;
     ClearConfigStateHead(ctx + 0x10000);
-    ClearLevelTickBlob();
+    ClearTimingCountdown();
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {

@@ -117,8 +117,8 @@
 #include "game/DrawLevelTickQuad.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
-#include "game/DrawLevelTickMeter.h"
-#include "game/LatchPlayerPressTick.h"
+#include "game/DrawTimingCountdown.h"
+#include "game/LatchTimingPress.h"
 #include "game/LevelEffectActors.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/TickChampionSceneFrame.h"
@@ -161,7 +161,7 @@
 #include "game/SpawnSparkleNode.h"
 #include "game/ClearConfigStateHead.h"
 #include "game/InitThrowResultScreen.h"
-#include "game/ClearLevelTickBlob.h"
+#include "game/ClearTimingCountdown.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/FadeColors.h"
@@ -1786,7 +1786,7 @@ typedef enum AttractSubstate {
  * confirmed ways:
  *
  * 1) No "message pending" branch at all (no `g_levelData+0x8618` check
- *    anywhere in this function) - `AccumulateLevelTickAndCStickDelta`/`LatchPlayerPressTick` run
+ *    anywhere in this function) - `AccumulateLevelTickAndCStickDelta`/`LatchTimingPress` run
  *    unconditionally every elapsed frame, and the per-state dispatch
  *    always uses the "full" path Champion mode only takes when no
  *    message is pending.
@@ -1898,7 +1898,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
         level->pads[1] = UpdatePadSystem(1);
         AccumulateLevelTickAndCStickDelta(0, 1, ctx);
-        LatchPlayerPressTick(0, 1, ctx);
+        LatchTimingPress(0, 1, ctx);
         level->pads[2] = UpdatePadSystem(2);
         level->pads[3] = UpdatePadSystem(3);
 
@@ -2084,7 +2084,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     SetTextRenderState();
     DrawChampionOverlay(ctx);
     DrawLevelTickQuad();
-    DrawLevelTickMeter();
+    DrawTimingCountdown();
 
     if (level->subState == ATTRACT_SUBSTATE_THROW_RESULT) {
         DrawAttractModeThrowMarkerBoard(&level->throwResult);
@@ -2440,7 +2440,7 @@ void InitLevelStateAttractMode(void) {
         1.0f, 0.0f);
     *(f32 *) (ctx + 0x8600) = 25.0f;
     ClearConfigStateHead(ctx + 0x10000);
-    ClearLevelTickBlob();
+    ClearTimingCountdown();
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {

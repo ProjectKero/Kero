@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void DrawLevelTickMeter(void);
+void DrawTimingCountdown(void);
 
 #endif

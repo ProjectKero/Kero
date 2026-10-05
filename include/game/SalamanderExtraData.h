@@ -5,10 +5,10 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-/* The extra data of ACTOR_CODE_39 (0x90 bytes), the controller of a creature
+/* The extra data of ACTOR_CODE_SALAMANDER (0x90 bytes), the controller of a creature
  * that takes the player in its arms and carries it off: `owner` is the
  * creature's render slot, `rider` the player it has hold of. */
-typedef struct ActorCode39ExtraData {
+typedef struct SalamanderExtraData {
     u8 pad00[0x1C];
     Actor *rider;           /* 0x1C: the player it is going for or carrying, or NULL */
     u8 state;               /* 0x20: 0 waits for the player, 1 turns to it, 3 carries it, 4 walks back,
@@ -27,6 +27,6 @@ typedef struct ActorCode39ExtraData {
     u8 pad7C[4];
     Vec target;             /* 0x80: where it takes the rider */
     Actor *sfxEmitter;      /* 0x8C: the sound it plays while it walks back, or NULL */
-} ActorCode39ExtraData;
+} SalamanderExtraData;
 
 #endif
