@@ -88,12 +88,12 @@
  * found missing before being added back for signature completeness).
  */
 void WriteS16RecordFields(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32 unused7) {
-    u8 *record = (u8 *) base + index * 8 + 0x4ec;
+    EventWidgetRect *record = &((ActorEventRecordManager *) base)->widgetRects[index];
 
-    *(s16 *) (record + 0) = a;
-    *(s16 *) (record + 2) = b;
-    *(s16 *) (record + 4) = c;
-    *(s16 *) (record + 6) = d;
+    record->x = a;
+    record->y = b;
+    record->cols = c;
+    record->rows = d;
 }
 
 /**
@@ -180,11 +180,11 @@ void LoadActorEventScripts(ActorEventRecordManager *manager, u32 *scripts) {
  * the record's index is returned. Returns -1 if no record is free.
  */
 s32 BindActorEventRecord(void *owner, s32 codeIndex, void *arg0, void *arg1) {
-    u8 *ownerBytes = (u8 *) owner;
-    ActorEventRecord *record = (ActorEventRecord *) (ownerBytes + 0x530);
+    ActorEventRecordManager *mgr = (ActorEventRecordManager *) owner;
+    ActorEventRecord *record = mgr->records;
     s32 i;
 
-    for (i = 0; i < *(u16 *) (ownerBytes + 0x52E); i++, record++) {
+    for (i = 0; i < mgr->recordCount; i++, record++) {
         if (record->codes == NULL) {
             record->result = 0;
             record->field0xC = 0;
@@ -192,15 +192,15 @@ s32 BindActorEventRecord(void *owner, s32 codeIndex, void *arg0, void *arg1) {
             record->flags2 = 0;
             record->flags1 = 0;
             record->codeIndex = codeIndex;
-            record->codes = *(s16 **) (ownerBytes + 4);
+            record->codes = mgr->codes;
 
             if (record->codes[record->codeIndex] != 0x2A && record->codes[record->codeIndex] != 0x1F) {
                 record->codes = NULL;
                 return -1;
             }
 
-            record->field0x1C = ownerBytes + 0x14;
-            record->bitFieldArray = ownerBytes + 0x414;
+            record->field0x1C = &mgr->dialogStep;
+            record->bitFieldArray = mgr->eventFlags;
             record->ownerPtr = owner;
             record->argSlotIndex++;
             record->argSlots[record->argSlotIndex] = (s32) arg0;
@@ -341,11 +341,10 @@ ActorEventInstruction g_actorEventLowOpcodeTable[56] = {
  * 0xC0), releases owner's pending message handle and notes it for the
  * post-loop scan. Returns the number of active records processed.
  *
- * owner's real struct/field names are unconfirmed beyond what this
- * function itself proves: +0x52E (u16 recordCount), +0x530 (record
- * array, stride sizeof(ActorEventRecord)), +0x4D8 (a pending message/UI
- * handle, dereferenced for its own +0x30 field), +0x4D4 (cleared once
- * every active record's flags2 0xC0 bits are all clear).
+ * owner is the ActorEventRecordManager: its records, widgets[0] (the
+ * open message widget, whose text a 0x10-waiting record polls) and
+ * widgetActive (cleared once every active record's flags2 0xC0 bits are
+ * all clear).
  *
  * A code below ACTOR_OP_BASE is a VM instruction, called with the record
  * alone; a higher one is a native call, also given a pointer to its
@@ -354,7 +353,7 @@ ActorEventInstruction g_actorEventLowOpcodeTable[56] = {
  * NonMatching: register numbering only.
  */
 s32 UpdateActorEventRecords(void *owner) {
-    u8 *ownerBytes;
+    ActorEventRecordManager *mgr;
     ActorEventRecord *record;
     s32 i;
     s32 activeCount = 0;
@@ -362,9 +361,9 @@ s32 UpdateActorEventRecords(void *owner) {
 
     anyFinished = FALSE;
     i = 0;
-    ownerBytes = (u8 *) owner;
-    record = (ActorEventRecord *)(ownerBytes + 0x530);
-    for (; i < (s32) *(u16 *)(ownerBytes + 0x52E); i++, record = (ActorEventRecord *)((u8 *) record + 0x42C)) {
+    mgr = (ActorEventRecordManager *) owner;
+    record = mgr->records;
+    for (; i < (s32) mgr->recordCount; i++, record++) {
         if (record->codes == NULL) {
             continue;
         }
@@ -384,8 +383,8 @@ s32 UpdateActorEventRecords(void *owner) {
             }
         }
         if ((record->flags1 & 0x10) &&
-            (*(void **)(ownerBytes + 0x4D8) == NULL ||
-             *(u32 *)((u8 *) *(void **)(ownerBytes + 0x4D8) + 0x30) == 0)) {
+            (mgr->widgets[0] == NULL ||
+             mgr->widgets[0]->text == NULL)) {
             record->flags1 &= ~0x10;
         }
 
@@ -403,8 +402,8 @@ s32 UpdateActorEventRecords(void *owner) {
         if (record->flags1 & 0x80) {
             record->codes = NULL;
             if (record->flags2 & 0xC0) {
-                if (*(void **)(ownerBytes + 0x4D8) != NULL) {
-                    void **pendingMessage = (void **)(ownerBytes + 0x4D8);
+                if (mgr->widgets[0] != NULL) {
+                    WidgetRecord **pendingMessage = &mgr->widgets[0];
                     ToggleRecordFlagAndTeardown(*pendingMessage);
                     *pendingMessage = NULL;
                 }
@@ -415,13 +414,13 @@ s32 UpdateActorEventRecords(void *owner) {
     }
 
     if (anyFinished) {
-        record = (ActorEventRecord *)(ownerBytes + 0x530);
-        for (i = 0; i < (s32) *(u16 *)(ownerBytes + 0x52E); i++, record = (ActorEventRecord *)((u8 *) record + 0x42C)) {
+        record = mgr->records;
+        for (i = 0; i < (s32) mgr->recordCount; i++, record++) {
             if (record->codes != NULL && (record->flags2 & 0xC0)) {
                 return activeCount;
             }
         }
-        *(s32 *)(ownerBytes + 0x4D4) = 0;
+        mgr->widgetActive = 0;
     }
     return activeCount;
 }
@@ -438,7 +437,7 @@ s32 UpdateActorEventRecords(void *owner) {
  * `+ 4` to reach the payload; message text is used from the entry itself.
  */
 void *ResolveRelOffsetEntry(void *owner, s32 index) {
-    u8 *table = *(u8 **) ((u8 *) owner + 8);
+    u8 *table = ((ActorEventRecordManager *) owner)->stringTable;
     return table + *(s32 *) (table + index * 4);
 }
 
@@ -864,8 +863,8 @@ void OpSetActorEventFlag0x80(ActorEventRecord *dest) {
  * tie or diverged further) - not chased further.
  */
 void OpStringEquals(ActorEventRecord *dest) {
-    u8 *owner = (u8 *) dest->ownerPtr;
-    u8 *table = *(u8 **) (owner + 8);
+    ActorEventRecordManager *owner = dest->ownerPtr;
+    u8 *table = owner->stringTable;
     s32 idxTop = dest->argSlots[dest->argSlotIndex];
     s32 idxBelow = dest->argSlots[dest->argSlotIndex - 1];
     char *strBelow = (char *) (table + *(s32 *) (table + idxBelow * 4));

@@ -35,7 +35,10 @@ typedef struct QuadParticle {
  * random draw may move it. */
 typedef struct QuadParticleTask {
     Actor *bounds;      /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
-    u8 pad04[0xA];
+    u8 pad04[4];
+    u16 textureName;    /* 0x08: the texture of the spawning actor's shape */
+    u16 vertexArray;    /* 0x0A: from the template */
+    u16 kind;           /* 0x0C: g_particleItemDrawFns index; the event script ops that spawn the task set it */
     s16 count;          /* 0x0E */
     u8 pad10[8];
     u16 flags;          /* 0x18: PARTICLE_TASK_*; 0x20 puts the particles in the node's own space */
@@ -49,7 +52,7 @@ typedef struct QuadParticleTask {
     f32 emitAccum;      /* 0x4C: the fraction of a particle not yet emitted */
     f32 radius;         /* 0x50: spawn jitter radius; the repel radius */
     f32 cone;           /* 0x54: half-angle of the spawn cone in degrees; negative flips it */
-    u8 pad58[4];
+    f32 field58;        /* 0x58: from the template's field14 */
     f32 life;           /* 0x5C */
     f32 lifeSpread;     /* 0x60 */
     f32 gravity;        /* 0x64 */
@@ -76,6 +79,30 @@ typedef struct QuadParticleTask {
     u8 pad108[4];
     QuadParticle particles[1]; /* 0x10C: really `count` */
 } QuadParticleTask;
+
+/* The spawn template the extended-spawn event ops copy into a
+ * QuadParticleTask (an event script's relocated entry). */
+typedef struct QuadParticleTemplate {
+    u8 pad00[4];
+    s32 emitRate;       /* 0x04 */
+    f32 life;           /* 0x08 */
+    f32 lifeSpread;     /* 0x0C */
+    f32 cone;           /* 0x10 */
+    f32 field14;        /* 0x14: copied to the task's field58 */
+    f32 speed;          /* 0x18 */
+    f32 speedEnd;       /* 0x1C */
+    f32 gravity;        /* 0x20 */
+    f32 gravityEnd;     /* 0x24 */
+    f32 size;           /* 0x28 */
+    f32 sizeEnd;        /* 0x2C */
+    f32 spare;          /* 0x30: degrees */
+    f32 spareSpread;    /* 0x34: degrees */
+    u8 pad38[8];
+    f32 alpha;          /* 0x40 */
+    f32 alphaSpread;    /* 0x44 */
+    f32 alphaEnd;       /* 0x48 */
+    s32 vertexArray;    /* 0x4C */
+} QuadParticleTemplate;
 
 /* (0, -9.8, 0): the direction a QuadParticle's gravity pulls its direction toward. */
 extern Vec g_quadParticleGravity;

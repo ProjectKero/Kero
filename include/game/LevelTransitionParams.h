@@ -212,6 +212,29 @@ typedef struct LevelTransitionParams {
     s8 rank[4];                           /* +0xA8 - -1 means no rank */
 } LevelTransitionParams; /* 0xAC bytes */
 
+/* One player of a LevelTransitionScript (0x1C bytes): what
+ * OpSelectLevelTransitionCandidates copies into a LevelTransitionPlayerRecord. */
+typedef struct LevelTransitionScriptPlayer {
+    s32 id;          /* 0x00 */
+    s32 score;       /* 0x04 */
+    f32 floatB;      /* 0x08 */
+    f32 floatA;      /* 0x0C */
+    s32 shortA;      /* 0x10 */
+    s32 shortB;      /* 0x14 */
+    s32 shortC;      /* 0x18 */
+} LevelTransitionScriptPlayer;
+
+/* An event script's resource (ResolveRelOffsetEntry) that
+ * OpSelectLevelTransitionCandidates loads into g_levelTransitionParams. */
+typedef struct LevelTransitionScript {
+    u8 pad00[4];
+    s32 exitReason;  /* 0x04 */
+    s32 courseIndex; /* 0x08 */
+    s32 playerCount; /* 0x0C */
+    s32 field3;      /* 0x10 */
+    LevelTransitionScriptPlayer players[4]; /* 0x14: really `playerCount` */
+} LevelTransitionScript;
+
 extern LevelTransitionParams g_levelTransitionParams;
 
 /* Every ordered pair of distinct values 0-2, for (mode0, mode1); picked by a

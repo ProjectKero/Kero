@@ -172,9 +172,15 @@ typedef struct MotionNodeState {
         struct {             /* kinds 9 and 11 */
             u8 pad10[8];
             Vec point;       /* 0x18 */
-            Vec direction;   /* 0x24 */
-            u8 pad30[0xC];
-            Vec localDirection; /* 0x3C */
+            union {
+                struct {
+                    Vec direction;   /* 0x24 */
+                    u8 pad30[0xC];
+                    Vec localDirection; /* 0x3C */
+                };
+                Vec basis[3];        /* 0x24: kind 11 rotates the target's basis rows from these three
+                                      * (OpSetActorExtraDataRotationMatrix3x3Fields fills them) */
+            };
         } place;
         CurveChannel curve;  /* 0x10: kind 14 */
         struct {             /* kind 19 */
@@ -211,6 +217,19 @@ typedef struct MotionNodeState {
             s16 minV;        /* 0x1E */
             ShapeRecord *target; /* 0x20 */
         } scroll;
+        struct {             /* the two RGBA colors OpConvertActorColorPairToHsv converts in place */
+            f32 first[4];    /* 0x10 */
+            f32 second[4];   /* 0x20 */
+        } colors;
+        struct {             /* set by OpCopySceneLookupFieldsToExtraData from two nodes' shapes */
+            ShapeRecord *first;  /* 0x10 */
+            ShapeRecord *second; /* 0x14 */
+        } shapes;
+        struct {             /* set by OpSetActorExtraDataNegatedXYAndWord0x10 */
+            f32 field10;     /* 0x10 */
+            f32 field14;     /* 0x14 */
+            s32 field18;     /* 0x18 */
+        } words;
         struct {             /* kind 30 */
             DrawItemList *texture; /* 0x10: whose item `entry` has its texture matrix turned */
             s32 entry;       /* 0x14 */

@@ -81,17 +81,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 
-typedef struct {
-    void *primary;
-    void *secondary;
-} ChannelPair;
-
-typedef struct {
-    u8 pad_0x0[0x1F];
-    u8 hi7 : 7;
-    u8 lo1 : 1;
-} ExtraDataTail0x1F;
-
+/* Actor.pos and the rotation basis after it, copied as one block. */
 typedef struct {
     s32 words[12];
 } Block0x30;
@@ -229,6 +219,9 @@ typedef struct {
 #include "game/InitTaskFromSpawnTemplate.h"
 #include "game/UpdateDelayedEmitter.h"
 #include "game/ParticleEmitter.h"
+#include "game/QuadParticleTask.h"
+#include "game/ParticleTask.h"
+#include "game/ActorCode1FExtraData.h"
 #include "game/OpSpawnTaskWithResolvedOffset.h"
 #include "game/OpFindNthActorByTypeField0x16.h"
 #include <string.h>
@@ -377,10 +370,10 @@ void OpInitTinyTee(ActorEventRecord *record, void *stack) {
 
     record->result = (s32) InitTinyTee(
         (Actor *) argStack[-11], (Actor *) argStack[-10], argStack[-9], argStack[-8],
-        *(u16 *) ((u8 *) argStack[-7] + 0x14), *(u16 *) ((u8 *) argStack[-6] + 0x14),
-        *(u16 *) ((u8 *) argStack[-5] + 0x14), *(u16 *) ((u8 *) argStack[-4] + 0x14),
-        *(u16 *) ((u8 *) argStack[-3] + 0x14), *(u16 *) ((u8 *) argStack[-2] + 0x14),
-        *(u16 *) ((u8 *) argStack[-1] + 0x14));
+        ((Actor *) argStack[-7])->shapeIndex, ((Actor *) argStack[-6])->shapeIndex,
+        ((Actor *) argStack[-5])->shapeIndex, ((Actor *) argStack[-4])->shapeIndex,
+        ((Actor *) argStack[-3])->shapeIndex, ((Actor *) argStack[-2])->shapeIndex,
+        ((Actor *) argStack[-1])->shapeIndex);
 }
 
 /**
@@ -483,7 +476,7 @@ void OpSetActorExtraDataShortField0x28(ActorEventRecord *dest, void *stackRaw) {
 void OpAppendMotionFrame(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    AppendMotionFrame((void *) argStack[-4], *(u16 *) ((u8 *) argStack[-3] + 0x14), *(f32 *) &argStack[-2], argStack[-1]);
+    AppendMotionFrame((void *) argStack[-4], ((Actor *) argStack[-3])->shapeIndex, *(f32 *) &argStack[-2], argStack[-1]);
 }
 
 /**
@@ -580,7 +573,7 @@ void OpToggleGameSystemFlag0x400(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpApplyActorFlagAndSetExtraDataShortField0x1C(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *actor = (void *) argStack[-2];
+    Actor *actor = (Actor *) argStack[-2];
     s32 flags;
 
     if (actor == NULL) {
@@ -592,10 +585,10 @@ void OpApplyActorFlagAndSetExtraDataShortField0x1C(ActorEventRecord *record, voi
     flags = argStack[-1];
     if (flags != 0) {
         if (flags & 0x8000) {
-            *(u16 *) (*(u8 **) ((u8 *) actor + 0x74) + 0x1C) = flags & 0x7FFF;
-            ((ExtraDataTail0x1F *) *(u8 **) ((u8 *) actor + 0x74))->lo1 = 1;
+            ((ActorCode1FExtraData *) actor->extraData)->phase = flags & 0x7FFF;
+            ((ActorCode1FExtraData *) actor->extraData)->unk1F_lo = 1;
         } else {
-            *(u16 *) (*(u8 **) ((u8 *) actor + 0x74) + 0x1C) = (u16) flags;
+            ((ActorCode1FExtraData *) actor->extraData)->phase = (u16) flags;
         }
     }
 }
@@ -829,42 +822,42 @@ void OpSpawnMarkerDecalSlot(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *base = (u8 *) argStack[-4];
+    Actor *base = (Actor *) argStack[-4];
     s32 index = argStack[-3];
-    void *task = AllocTask(argStack[-2], base + 0x38, UpdateParticleBoxEmitter, 0, 0x70);
+    ParticleTask *task = AllocTask(argStack[-2], &base->pos, UpdateParticleBoxEmitter, 0, 0x70);
     void *src;
 
-    *(void **) (base + 0x68 + index * 4) = task;
+    *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
     if (task != NULL) {
         ApplySpawnTemplateToTask(task, ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]));
-        *(void **) task = base;
+        task->bounds = base;
     }
 
     src = (void *) argStack[-5];
     if (src != NULL) {
-        u8 *s = (u8 *) src;
-        f32 v2c = *(f32 *) (s + 0x2C);
-        f32 v20 = *(f32 *) (s + 0x20);
-        f32 v68 = *(f32 *) (s + 0x68);
+        Actor *s = (Actor *) src;
+        f32 v2c = s->extentMax.x;
+        f32 v20 = s->extentMin.x;
+        f32 v68 = s->scale.x;
         f32 diff1 = v2c - v20;
-        f32 v34 = *(f32 *) (s + 0x34);
-        f32 v28 = *(f32 *) (s + 0x28);
-        f32 v70 = *(f32 *) (s + 0x70);
+        f32 v34 = s->extentMax.z;
+        f32 v28 = s->extentMin.z;
+        f32 v70 = s->scale.z;
         f32 rate1 = v68 * diff1;
         f32 c = 1.0f;
         f32 diff2 = v34 - v28;
 
-        *(f32 *) ((u8 *) task + 0x7C) = rate1;
+        task->prevPos.x = rate1;
 
         {
             f32 rate2 = v70 * diff2;
 
-            *(f32 *) ((u8 *) task + 0x80) = c;
-            *(f32 *) ((u8 *) task + 0x84) = rate2;
+            task->prevPos.y = c;
+            task->prevPos.z = rate2;
         }
 
-        *(Block0x30 *) (base + 0x38) = *(Block0x30 *) (s + 0x38);
+        *(Block0x30 *) &base->pos = *(Block0x30 *) &s->pos;
     }
 }
 
@@ -938,54 +931,54 @@ void OpSetTaskCone(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *base = (u8 *) argStack[-5];
+    Actor *base = (Actor *) argStack[-5];
     s32 index = argStack[-4];
-    u8 *actor = (u8 *) argStack[-1];
+    Actor *actor = (Actor *) argStack[-1];
 
     if (actor != NULL) {
         f32 k2;
-        u8 *task = (u8 *) AllocTask(argStack[-3], base + 0x38, UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
+        QuadParticleTask *task = AllocTask(argStack[-3], &base->pos, UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
 
-        *(void **) (base + 0x68 + index * 4) = task;
+        *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
         if (task != NULL) {
-            u8 *tmpl;
+            QuadParticleTemplate *tmpl;
             f32 k1;
 
-            *(u16 *) (task + 0x100) = 3;
-            *(u16 *) (task + 0x104) = 6;
-            *(u16 *) (task + 0x106) = 2;
+            task->table = 3;
+            task->frameRows = 6;
+            task->frameDelay = 2;
 
             tmpl = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
 
-            *(s32 *) (task + 0x34) = *(s32 *) (tmpl + 4);
+            task->emitRate = tmpl->emitRate;
             k1 = PI_F;
             k2 = 180.0f;
-            *(f32 *) (task + 0x5C) = *(f32 *) (tmpl + 8);
-            *(f32 *) (task + 0x60) = *(f32 *) (tmpl + 0xC);
-            *(f32 *) (task + 0x54) = *(f32 *) (tmpl + 0x10);
-            *(f32 *) (task + 0x58) = *(f32 *) (tmpl + 0x14);
-            *(f32 *) (task + 0x3C) = *(f32 *) (tmpl + 0x18);
-            *(f32 *) (task + 0x44) = *(f32 *) (tmpl + 0x1C);
-            *(f32 *) (task + 0x64) = *(f32 *) (tmpl + 0x20);
-            *(f32 *) (task + 0x6C) = *(f32 *) (tmpl + 0x24);
-            *(f32 *) (task + 0x70) = *(f32 *) (tmpl + 0x28);
-            *(f32 *) (task + 0x78) = *(f32 *) (tmpl + 0x2C);
-            *(f32 *) (task + 0x84) = k1 * *(f32 *) (tmpl + 0x30) / k2;
-            *(f32 *) (task + 0x88) = k1 * *(f32 *) (tmpl + 0x34) / k2;
-            *(f32 *) (task + 0xF0) = *(f32 *) (tmpl + 0x40);
-            *(f32 *) (task + 0xF4) = *(f32 *) (tmpl + 0x44);
-            *(f32 *) (task + 0xF8) = *(f32 *) (tmpl + 0x48);
-            *(u16 *) (task + 0xA) = (u16) *(s32 *) (tmpl + 0x4C);
-            *(void **) task = base;
+            task->life = tmpl->life;
+            task->lifeSpread = tmpl->lifeSpread;
+            task->cone = tmpl->cone;
+            task->field58 = tmpl->field14;
+            task->speed = tmpl->speed;
+            task->speedEnd = tmpl->speedEnd;
+            task->gravity = tmpl->gravity;
+            task->gravityEnd = tmpl->gravityEnd;
+            task->size = tmpl->size;
+            task->sizeEnd = tmpl->sizeEnd;
+            task->spare = k1 * tmpl->spare / k2;
+            task->spareSpread = k1 * tmpl->spareSpread / k2;
+            task->alpha = tmpl->alpha;
+            task->alphaSpread = tmpl->alphaSpread;
+            task->alphaEnd = tmpl->alphaEnd;
+            task->vertexArray = (u16) tmpl->vertexArray;
+            task->bounds = base;
 
             {
-                u16 idx = *(u16 *) (actor + 0x14);
+                u16 idx = actor->shapeIndex;
                 ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-                *(u16 *) (task + 8) = shape->firstPrimitive.textureId;
+                task->textureName = shape->firstPrimitive.textureId;
             }
-            *(u16 *) (task + 0xC) = 0x10;
+            task->kind = 0x10;
         }
     }
 }
@@ -1027,9 +1020,9 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
  */
 void OpSetChannelBitField0x102(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    Actor *base = (Actor *) stack[-3];
     s32 index;
-    void *target;
+    QuadParticleTask *target;
 
     if (base == NULL) {
         return;
@@ -1038,32 +1031,31 @@ void OpSetChannelBitField0x102(ActorEventRecord *dest, void *stackRaw) {
     index = stack[-2];
 
     if (index == -1) {
-        void **pair = (void **) (base + 0x68);
+        void **pair = (void **) base->particleTasks;
 
         target = pair[0];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x102) |= stack[-1];
+            target->drawFlags |= stack[-1];
         }
         target = pair[1];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x102) |= stack[-1];
+            target->drawFlags |= stack[-1];
         }
 
         pair = (void **) ((u8 *) pair + 8);
 
         target = pair[0];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x102) |= stack[-1];
+            target->drawFlags |= stack[-1];
         }
         target = pair[1];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x102) |= stack[-1];
+            target->drawFlags |= stack[-1];
         }
     } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
+        target = (QuadParticleTask *) base->particleTasks[index];
         if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x102) |= stack[-1];
+            target->drawFlags |= stack[-1];
         }
     }
 }
@@ -1111,52 +1103,52 @@ void OpSetChannelBitField0x102(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *base = (u8 *) argStack[-5];
+    Actor *base = (Actor *) argStack[-5];
     s32 index = argStack[-4];
-    u8 *actor = (u8 *) argStack[-1];
+    Actor *actor = (Actor *) argStack[-1];
 
     if (actor != NULL) {
         f32 k2;
-        u8 *task = (u8 *) AllocTask(argStack[-3], base + 0x38, UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
+        QuadParticleTask *task = AllocTask(argStack[-3], &base->pos, UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
 
-        *(void **) (base + 0x68 + index * 4) = task;
+        *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
         if (task != NULL) {
-            u8 *tmpl;
+            QuadParticleTemplate *tmpl;
             f32 k1;
 
-            *(u16 *) (task + 0x100) = 2;
+            task->table = 2;
 
             tmpl = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
 
-            *(s32 *) (task + 0x34) = *(s32 *) (tmpl + 4);
+            task->emitRate = tmpl->emitRate;
             k1 = PI_F;
             k2 = 180.0f;
-            *(f32 *) (task + 0x5C) = *(f32 *) (tmpl + 8);
-            *(f32 *) (task + 0x60) = *(f32 *) (tmpl + 0xC);
-            *(f32 *) (task + 0x54) = *(f32 *) (tmpl + 0x10);
-            *(f32 *) (task + 0x58) = *(f32 *) (tmpl + 0x14);
-            *(f32 *) (task + 0x3C) = *(f32 *) (tmpl + 0x18);
-            *(f32 *) (task + 0x44) = *(f32 *) (tmpl + 0x1C);
-            *(f32 *) (task + 0x64) = *(f32 *) (tmpl + 0x20);
-            *(f32 *) (task + 0x6C) = *(f32 *) (tmpl + 0x24);
-            *(f32 *) (task + 0x70) = *(f32 *) (tmpl + 0x28);
-            *(f32 *) (task + 0x78) = *(f32 *) (tmpl + 0x2C);
-            *(f32 *) (task + 0x84) = k1 * *(f32 *) (tmpl + 0x30) / k2;
-            *(f32 *) (task + 0x88) = k1 * *(f32 *) (tmpl + 0x34) / k2;
-            *(f32 *) (task + 0xF0) = *(f32 *) (tmpl + 0x40);
-            *(f32 *) (task + 0xF4) = *(f32 *) (tmpl + 0x44);
-            *(f32 *) (task + 0xF8) = *(f32 *) (tmpl + 0x48);
-            *(u16 *) (task + 0xA) = (u16) *(s32 *) (tmpl + 0x4C);
-            *(void **) task = base;
+            task->life = tmpl->life;
+            task->lifeSpread = tmpl->lifeSpread;
+            task->cone = tmpl->cone;
+            task->field58 = tmpl->field14;
+            task->speed = tmpl->speed;
+            task->speedEnd = tmpl->speedEnd;
+            task->gravity = tmpl->gravity;
+            task->gravityEnd = tmpl->gravityEnd;
+            task->size = tmpl->size;
+            task->sizeEnd = tmpl->sizeEnd;
+            task->spare = k1 * tmpl->spare / k2;
+            task->spareSpread = k1 * tmpl->spareSpread / k2;
+            task->alpha = tmpl->alpha;
+            task->alphaSpread = tmpl->alphaSpread;
+            task->alphaEnd = tmpl->alphaEnd;
+            task->vertexArray = (u16) tmpl->vertexArray;
+            task->bounds = base;
 
             {
-                u16 idx = *(u16 *) (actor + 0x14);
+                u16 idx = actor->shapeIndex;
                 ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-                *(u16 *) (task + 8) = shape->firstPrimitive.textureId;
+                task->textureName = shape->firstPrimitive.textureId;
             }
-            *(u16 *) (task + 0xC) = 0x10;
+            task->kind = 0x10;
         }
     }
 }
@@ -1182,21 +1174,21 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
  */
 void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *base = (u8 *) argStack[-5];
+    Actor *base = (Actor *) argStack[-5];
     s32 index = argStack[-4];
-    u8 *actor = (u8 *) argStack[-1];
+    Actor *actor = (Actor *) argStack[-1];
 
     if (actor != NULL) {
-        ParticleTask *task = AllocTask(argStack[-3], base + 0x38, NULL, 0, 0x70);
+        ParticleTask *task = AllocTask(argStack[-3], &base->pos, NULL, 0, 0x70);
 
-        *(void **) (base + 0x68 + index * 4) = task;
+        *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
         if (task != NULL) {
             ApplySpawnTemplateToTask(task, ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]));
-            task->bounds = (Actor *) base;
+            task->bounds = base;
 
             if (task->vertexArray == 0) {
-                u16 idx = *(u16 *) (actor + 0x14);
+                u16 idx = actor->shapeIndex;
                 ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
                 task->textureName = shape->firstPrimitive.textureId;
@@ -1219,8 +1211,8 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
  */
 void OpAccumulateVec3Field0x38(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *src = (u8 *) argStack[-4];
-    u8 *dst = (u8 *) argStack[-5];
+    Actor *src = (Actor *) argStack[-4];
+    Actor *dst = (Actor *) argStack[-5];
 
     if (src == NULL) {
         return;
@@ -1229,9 +1221,9 @@ void OpAccumulateVec3Field0x38(ActorEventRecord *record, void *stack) {
         return;
     }
 
-    *(f32 *) (dst + 0x38) = *(f32 *) (src + 0x38) + *(f32 *) &argStack[-3];
-    *(f32 *) (dst + 0x3C) = *(f32 *) (src + 0x3C) + *(f32 *) &argStack[-2];
-    *(f32 *) (dst + 0x40) = *(f32 *) (src + 0x40) + *(f32 *) &argStack[-1];
+    dst->pos.x = src->pos.x + *(f32 *) &argStack[-3];
+    dst->pos.y = src->pos.y + *(f32 *) &argStack[-2];
+    dst->pos.z = src->pos.z + *(f32 *) &argStack[-1];
 }
 
 /**
@@ -1286,17 +1278,17 @@ void OpGetSceneElementField0x70Component(ActorEventRecord *record, void *stack) 
     s32 *argStack = (s32 *) stack;
     s32 index = argStack[-2];
     s32 code = argStack[-1];
-    u8 *base = (u8 *) &g_scene->views[index];
+    SceneView *base = &g_scene->views[index];
 
     switch (code) {
         case 0:
-            record->result = *(s32 *) (base + 0);
+            record->result = *(s32 *) &base->camera.eye.x;
             break;
         case 1:
-            record->result = *(s32 *) (base + 4);
+            record->result = *(s32 *) &base->camera.eye.y;
             break;
         case 2:
-            record->result = *(s32 *) (base + 8);
+            record->result = *(s32 *) &base->camera.eye.z;
             break;
     }
 }
@@ -1453,8 +1445,8 @@ void OpSetSceneViewLookAt(ActorEventRecord *record, void *stack) {
  */
 void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    dest->result = (s32) *(f32 *) ((u8 *) actor + 0x2C);
+    Actor *actor = (Actor *) stack[-1];
+    dest->result = (s32) actor->vecB.x;
 }
 
 /**
@@ -1552,8 +1544,8 @@ void OpStartCameraBlendBetweenEyes(ActorEventRecord *record, void *stack) {
  */
 void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *iterBase = (u8 *) argStack[-6];
-    u8 *axisBase = (u8 *) argStack[-5];
+    Actor *iterBase = (Actor *) argStack[-6];
+    Actor *axisBase = (Actor *) argStack[-5];
     s32 selector = argStack[-4];
     AlignedMtx44 mtx;
 
@@ -1563,64 +1555,62 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
 
     if (selector == -1) {
         s32 i;
-        u8 *iter = iterBase;
+        Actor *iter = iterBase;
 
         if (axisBase != NULL) {
             for (i = 0; i < 4; i++) {
-                u8 *task = *(u8 **) (iter + 0x68);
+                ParticleTask *task = iter->particleTasks[0];
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x44), PI_F * *(f32 *) &argStack[-3] / 180.0f);
-                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x50), PI_F * *(f32 *) &argStack[-2] / 180.0f);
-                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x5C), PI_F * *(f32 *) &argStack[-1] / 180.0f);
-                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-                    *(u16 *) (task + 0x18) |= 0x10;
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[0], PI_F * *(f32 *) &argStack[-3] / 180.0f);
+                    ConcatMtx44(task->transform, task->transform, mtx.m);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[1], PI_F * *(f32 *) &argStack[-2] / 180.0f);
+                    ConcatMtx44(task->transform, task->transform, mtx.m);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[2], PI_F * *(f32 *) &argStack[-1] / 180.0f);
+                    ConcatMtx44(task->transform, task->transform, mtx.m);
+                    task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
                 }
-                iter += 4;
+                iter = (Actor *) ((u8 *) iter + 4);
             }
         } else {
             iter = iterBase;
             for (i = 0; i < 4; i++) {
-                u8 *task = *(u8 **) (iter + 0x68);
+                ParticleTask *task = iter->particleTasks[0];
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x44), PI_F * *(f32 *) &argStack[-3] / 180.0f);
-                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x50), PI_F * *(f32 *) &argStack[-2] / 180.0f);
-                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x5C), PI_F * *(f32 *) &argStack[-1] / 180.0f);
-                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-                    *(u16 *) (task + 0x18) |= 0x10;
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[0], PI_F * *(f32 *) &argStack[-3] / 180.0f);
+                    ConcatMtx44(task->transform, task->transform, mtx.m);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[1], PI_F * *(f32 *) &argStack[-2] / 180.0f);
+                    ConcatMtx44(task->transform, task->transform, mtx.m);
+                    AxisAngleToMtx44(mtx.m, &axisBase->rot[2], PI_F * *(f32 *) &argStack[-1] / 180.0f);
+                    ConcatMtx44(task->transform, task->transform, mtx.m);
+                    task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
                 }
-                iter += 4;
+                iter = (Actor *) ((u8 *) iter + 4);
             }
         }
         return;
     }
 
     if (axisBase != NULL) {
-        u8 **tasks = (u8 **) iterBase;
-        u8 *task = tasks[selector + 0x1A];
+        ParticleTask *task = iterBase->particleTasks[selector];
 
         if (task != NULL) {
             RotXToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-3] / 180.0f);
             RotYToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-2] / 180.0f);
             RotZToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-1] / 180.0f);
-            ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-            *(u16 *) (task + 0x18) |= 0x10;
+            ConcatMtx44(task->transform, task->transform, mtx.m);
+            task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
         }
     } else {
-        u8 **tasks = (u8 **) iterBase;
-        u8 *task = tasks[selector + 0x1A];
+        ParticleTask *task = iterBase->particleTasks[selector];
 
         if (task != NULL) {
             RotXToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-3] / 180.0f);
             RotYToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-2] / 180.0f);
             RotZToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-1] / 180.0f);
-            ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-            *(u16 *) (task + 0x18) |= 0x10;
+            ConcatMtx44(task->transform, task->transform, mtx.m);
+            task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
         }
     }
 }
@@ -1641,10 +1631,10 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
  */
 void OpInstallEasedValueInterpolator(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void **channels = (void **) ((u8 *) stack[-2] + 0x68);
-    void *target = channels[stack[-1]];
+    ParticleTask **channels = ((Actor *) stack[-2])->particleTasks;
+    ParticleTask *target = channels[stack[-1]];
 
-    *(void **) ((u8 *) target + 0x14) = (void *) InterpolateEasedValue;
+    *(void **) &target->hook = (void *) InterpolateEasedValue;
 }
 
 /**
@@ -1664,20 +1654,20 @@ void OpInstallEasedValueInterpolator(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void **iterBase = (void **) argStack[-3];
-    u8 *task;
+    Actor *iterBase = (Actor *) argStack[-3];
+    ParticleTask *task;
 
     if (iterBase == NULL) {
         return;
     }
 
-    task = (u8 *) iterBase[argStack[-2] + 0x1A];
+    task = iterBase->particleTasks[argStack[-2]];
     if (task == NULL) {
         return;
     }
 
-    *(f32 *) (task + 0x78) = 3.1415927f * *(f32 *) &argStack[-1] / 180.0f;
-    *(void **) (task + 0x14) = (void *) AccumulateCosineEasedRate;
+    task->spareSpread = 3.1415927f * *(f32 *) &argStack[-1] / 180.0f;
+    *(void **) &task->hook = (void *) AccumulateCosineEasedRate;
 }
 
 /**
@@ -1787,7 +1777,7 @@ void OpForwardCurrentPlayerIndex(ActorEventRecord *dest, void *stack) {
  */
 void OpSetGameContextByte0x38D(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(u8 *) ((u8 *) g_scene->activeView + 0x38D) = *(s32 *) (end - 4);
+    g_scene->activeView->duelOrbit = *(s32 *) (end - 4);
 }
 
 
@@ -2365,15 +2355,6 @@ void ForwardVoidCallToResetSpawnParamRecordCluster(ActorEventRecord *record, voi
     ResetSpawnParamRecordCluster();
 }
 
-/* Same real bitfield struct as game/ActorEventHandlerCluster_8002DC24.c's own
- * OpForwardSetExtraDataFlagBits0x1F (a 7-bit `field` followed by a
- * 1-bit reserved/flag bit sharing one byte) - reproduced locally here
- * per that file's own convention of keeping the struct file-local
- * since the struct/field names are still unconfirmed. */
-typedef struct {
-    u8 field : 7;
-    u8 bit0 : 1;
-} FlagByte;
 
 
 /**
@@ -2511,9 +2492,9 @@ void OpSetActorExtraDataShortField0x1C(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    FlagByte *extraData = *(void **) ((u8 *) stack[-1] + 0x74);
+    ActorCode1FExtraData *extraData = ((Actor *) stack[-1])->extraData;
 
-    extraData[0x1F].field |= 0x10;
+    extraData->mode |= 0x10;
 }
 
 /**
@@ -2546,10 +2527,10 @@ void OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(ActorEventRecord *
  * (+0x74)'s own +0x1F byte's 7-bit `field` sub-field to 1.
  */
 void OpForwardSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
-    void *actor = ((void **) stack)[-1];
-    FlagByte *extraData = *(void **) ((u8 *) actor + 0x74);
+    Actor *actor = ((Actor **) stack)[-1];
+    ActorCode1FExtraData *extraData = actor->extraData;
 
-    extraData[0x1F].field = 1;
+    extraData->mode = 1;
 }
 
 /**
@@ -3075,16 +3056,16 @@ void OpEmpty471(ActorEventRecord *record, void *stack) {
  */
 void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *owner = (u8 *) stack[-4];
+    Actor *owner = (Actor *) stack[-4];
     s32 idx3 = stack[-3];
     void *task;
 
-    task = AllocTask(stack[-2], owner + 0x38, UpdateDelayedEmitter, (s32) UpdateEmitterParticles, 0x70);
-    *(void **) (owner + idx3 * 4 + 0x68) = task;
+    task = AllocTask(stack[-2], &owner->pos, UpdateDelayedEmitter, (s32) UpdateEmitterParticles, 0x70);
+    *(void **) ((u8 *) owner + idx3 * 4 + 0x68) = task;
 
     if (task != NULL) {
         InitTaskFromSpawnTemplate(task, ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]));
-        *(void **) task = owner;
+        ((ParticleEmitter *) task)->bounds = owner;
     }
 }
 
@@ -3101,58 +3082,58 @@ void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
  * sub-records' +0x110 field to -1.
  */
 void InitTaskFromSpawnTemplate(void *task, void *tmpl) {
-    u8 *t = (u8 *) task;
-    u8 *s = (u8 *) tmpl;
+    ParticleEmitter *t = (ParticleEmitter *) task;
+    EmitterTemplate *s = (EmitterTemplate *) tmpl;
     s32 i;
 
-    *(s16 *) (t + 0xA) = *(s32 *) (s + 0x98);
-    *(s16 *) (t + 0xC) = 2;
-    *(s16 *) (t + 0x18) = 0;
-    *(s16 *) (t + 0x1A) = 0x70;
-    *(s32 *) (t + 0x34) = *(s32 *) (s + 0x4);
-    *(s32 *) (t + 0x38) = 0;
-    *(f32 *) (t + 0x3C) = *(f32 *) (s + 0x1C);
-    *(f32 *) (t + 0x40) = *(f32 *) (s + 0x20);
-    *(f32 *) (t + 0x44) = 0.0f;
-    *(f32 *) (t + 0x48) = 0.0f;
-    *(f32 *) (t + 0x4C) = 0.0f;
-    *(f32 *) (t + 0x6C) = *(f32 *) (s + 0x94);
-    *(f32 *) (t + 0x54) = *(f32 *) (s + 0x8);
-    *(f32 *) (t + 0x58) = *(f32 *) (s + 0xC);
-    *(f32 *) (t + 0x5C) = *(f32 *) (s + 0x24);
-    *(f32 *) (t + 0x60) = *(f32 *) (s + 0x28);
-    *(f32 *) (t + 0x64) = *(f32 *) (s + 0x2C);
-    *(f32 *) (t + 0x70) = *(f32 *) (s + 0x30);
-    *(f32 *) (t + 0x50) = (3.1415927f * *(f32 *) (s + 0x10)) / 180.0f;
-    *(f32 *) (t + 0xD0) = (3.1415927f * *(f32 *) (s + 0x14)) / 180.0f;
-    *(f32 *) (t + 0x68) = (3.1415927f * *(f32 *) (s + 0x18)) / 180.0f;
-    *(f32 *) (t + 0xE0) = *(f32 *) (s + 0x34);
-    *(f32 *) (t + 0xE4) = *(f32 *) (s + 0x38);
-    *(f32 *) (t + 0xE8) = *(f32 *) (s + 0x3C);
-    *(f32 *) (t + 0xEC) = *(f32 *) (s + 0x40);
-    *(f32 *) (t + 0xF0) = *(f32 *) (s + 0x44);
-    *(f32 *) (t + 0xF4) = *(f32 *) (s + 0x48);
-    *(f32 *) (t + 0xF8) = *(f32 *) (s + 0x4C);
-    *(f32 *) (t + 0xFC) = *(f32 *) (s + 0x50);
-    *(f32 *) (t + 0x100) = *(f32 *) (s + 0x54);
-    *(f32 *) (t + 0x104) = *(f32 *) (s + 0x58);
-    *(f32 *) (t + 0x108) = *(f32 *) (s + 0x5C);
-    *(f32 *) (t + 0x10C) = *(f32 *) (s + 0x60);
-    *(f32 *) (t + 0xA0) = *(f32 *) (s + 0x64);
-    *(f32 *) (t + 0xA4) = *(f32 *) (s + 0x68);
-    *(f32 *) (t + 0xA8) = *(f32 *) (s + 0x6C);
-    *(f32 *) (t + 0xAC) = *(f32 *) (s + 0x70);
-    *(f32 *) (t + 0xB0) = *(f32 *) (s + 0x74);
-    *(f32 *) (t + 0xB4) = *(f32 *) (s + 0x78);
-    *(f32 *) (t + 0xB8) = *(f32 *) (s + 0x7C);
-    *(f32 *) (t + 0xBC) = *(f32 *) (s + 0x80);
-    *(f32 *) (t + 0xC0) = *(f32 *) (s + 0x84);
-    *(f32 *) (t + 0xC4) = *(f32 *) (s + 0x88);
-    *(f32 *) (t + 0xC8) = *(f32 *) (s + 0x8C);
-    *(f32 *) (t + 0xCC) = *(f32 *) (s + 0x90);
+    t->vertexArray = s->vertexArray;
+    t->kind = 2;
+    t->flags = 0;
+    t->stride = 0x70;
+    t->emitRate = s->emitRate;
+    t->liveCount = 0;
+    t->channel0Start = s->channel0Start;
+    t->channel0Spread = s->channel0Spread;
+    t->field44 = 0.0f;
+    t->emitAccum = 0.0f;
+    t->field4C = 0.0f;
+    t->delay = s->delay;
+    t->life = s->life;
+    t->lifeSpread = s->lifeSpread;
+    t->channel1Rate = s->channel1Rate;
+    t->channel1Spread = s->channel1Spread;
+    t->channel2Start = s->channel2Start;
+    t->channel2End = s->channel2End;
+    t->channel3Start = (3.1415927f * s->channel3Start) / 180.0f;
+    t->channel3Spread = (3.1415927f * s->channel3Spread) / 180.0f;
+    t->channel3End = (3.1415927f * s->channel3End) / 180.0f;
+    t->colorAStart[0] = s->colorAStart[0];
+    t->colorAStart[1] = s->colorAStart[1];
+    t->colorAStart[2] = s->colorAStart[2];
+    t->colorAStart[3] = s->colorAStart[3];
+    t->colorASpread[0] = s->colorASpread[0];
+    t->colorASpread[1] = s->colorASpread[1];
+    t->colorASpread[2] = s->colorASpread[2];
+    t->colorASpread[3] = s->colorASpread[3];
+    t->colorAEnd[0] = s->colorAEnd[0];
+    t->colorAEnd[1] = s->colorAEnd[1];
+    t->colorAEnd[2] = s->colorAEnd[2];
+    t->colorAEnd[3] = s->colorAEnd[3];
+    t->colorBStart[0] = s->colorBStart[0];
+    t->colorBStart[1] = s->colorBStart[1];
+    t->colorBStart[2] = s->colorBStart[2];
+    t->colorBStart[3] = s->colorBStart[3];
+    t->colorBSpread[0] = s->colorBSpread[0];
+    t->colorBSpread[1] = s->colorBSpread[1];
+    t->colorBSpread[2] = s->colorBSpread[2];
+    t->colorBSpread[3] = s->colorBSpread[3];
+    t->colorBEnd[0] = s->colorBEnd[0];
+    t->colorBEnd[1] = s->colorBEnd[1];
+    t->colorBEnd[2] = s->colorBEnd[2];
+    t->colorBEnd[3] = s->colorBEnd[3];
 
-    for (i = 0; i < *(s16 *) (t + 0xE); i++) {
-        *(f32 *) (t + i * 0x70 + 0x110) = -1.0f;
+    for (i = 0; i < t->count; i++) {
+        t->particles[i].age = -1.0f;
     }
 }
 
@@ -3174,16 +3155,16 @@ void InitTaskFromSpawnTemplate(void *task, void *tmpl) {
  */
 void OpFindNthActorByTypeField0x16(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *container = (void *) stack[-3];
+    Actor *container = (Actor *) stack[-3];
     s32 count = 0;
     s32 typeValue = stack[-2];
     s32 result;
     s32 wantedIndex = stack[-1];
-    void *node = *(void **) ((u8 *) container + 8);
+    Actor *node = container->child;
 
     while (node != NULL) {
         result = (s32) node;
-        if (*(u8 *) ((u8 *) node + 0x16) == typeValue) {
+        if (node->type == typeValue) {
             if (wantedIndex == count) {
                 if (container && container) {
                 }
@@ -3191,7 +3172,7 @@ void OpFindNthActorByTypeField0x16(ActorEventRecord *dest, void *stackRaw) {
             }
             count++;
         }
-        node = *(void **) ((u8 *) node + 4);
+        node = node->next;
     }
 
     node = NULL;

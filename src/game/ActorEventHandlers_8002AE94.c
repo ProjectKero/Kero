@@ -118,7 +118,7 @@ extern Vec kOpPlaySfxAtActorBOrigin;
  * ~115,000 genetic-mode iterations, the 2nd re-seeded from this file's
  * own improved state) found and confirmed 2 more real fixes via ninja
  * rebuild + rawdiff: (1) reusing `rotZ` as scratch for the raw
- * `*(base+0x40)` load before `z = rotZ` (instead of loading straight
+ * `base->pos.z` load before `z = rotZ` (instead of loading straight
  * into `z`) shrank 7->5 diffs; (2) rewriting the final `z += rotZ;` as
  * `z = rotZ + z;` - a source-level commutative-operand-order swap that
  * DID move MWCC's own `fadds` operand order here (unlike the AND/OR
@@ -133,23 +133,23 @@ extern Vec kOpPlaySfxAtActorBOrigin;
 void OpSetScenePositionFromRotatedOffset(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     f32 *dest = (f32 *) g_scene->activeView;
-    u8 *base = (u8 *) argStack[-4];
+    Actor *base = (Actor *) argStack[-4];
     f32 angle = DEG_TO_RAD(1.0f) * *(f32 *) &argStack[-3];
-    f32 dx = *(f32 *) (base + 0x64);
-    f32 dz = *(f32 *) (base + 0x5C);
+    f32 dx = base->rot[2].z;
+    f32 dz = base->rot[2].x;
     f32 cosVal, sinVal;
     f32 rotZ, rotX, radius, x, y, z;
 
     SinCosPoly(&sinVal, &cosVal, angle);
 
     radius = *(f32 *) &argStack[-2];
-    x = *(f32 *) (base + 0x38);
-    rotZ = *(f32 *) (base + 0x40);
+    x = base->pos.x;
+    rotZ = base->pos.z;
     z = rotZ;
     rotZ = dz * sinVal;
     rotX = dx * cosVal - rotZ;
     rotZ = dz * cosVal + dx * sinVal;
-    y = *(f32 *) (base + 0x3C) + *(f32 *) &argStack[-1];
+    y = base->pos.y + *(f32 *) &argStack[-1];
     rotX *= radius;
     rotZ *= radius;
     x += rotX;

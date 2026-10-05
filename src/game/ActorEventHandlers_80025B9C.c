@@ -1,4 +1,7 @@
 #include "game/MotionNodeState.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/ParticleTask.h"
+#include "game/ActorCode1FExtraData.h"
 #include "game/ActorCode.h"
 #include <dolphin/types.h>
 #include "game/EndingState.h"
@@ -21,6 +24,7 @@
 #include "game/SetResultToGameStateIndex.h"
 #include "game/SetResultToPrevGameStateIndex.h"
 #include "game/ActorEventRecord.h"
+#include "game/SceneLightResource.h"
 #include "game/GameState.h"
 #include "game/OpSetLevelDataFloatField0x8600.h"
 #include "game/SaveSlotState.h"
@@ -1064,34 +1068,34 @@ void OpOrChainElementFieldAlt(ActorEventRecord *record, void *stack) {
  */
 void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u8 *src = ResolveRelOffsetEntry(record->ownerPtr, listI[-1]);
-    u8 *base = (u8 *) &g_levelTransitionParams;
-    u8 *cur = src;
-    u8 *entry = base;
+    LevelTransitionScript *src = ResolveRelOffsetEntry(record->ownerPtr, listI[-1]);
+    LevelTransitionParams *base = &g_levelTransitionParams;
+    LevelTransitionScriptPlayer *cur = src->players;
+    u8 *entry = (u8 *) base;
     s32 strideA = 0x1C;
     s32 strideB = 0x20;
     s32 i;
     u8 order[4];
     u8 *readPtr;
-    u8 *dstA;
-    u8 *dstB;
+    s8 *dstA;
+    s32 *dstB;
 
-    base[0] = *(s32 *) (src + 0x4);
-    base[1] = *(s32 *) (src + 0x8);
-    base[2] = *(s32 *) (src + 0xC);
-    base[3] = *(s32 *) (src + 0x10);
+    base->exitReason = src->exitReason;
+    base->courseIndex = src->courseIndex;
+    base->playerCount = src->playerCount;
+    base->field3 = src->field3;
 
-    for (i = 0; i < base[2]; i++) {
-        entry[4] = *(s32 *) (cur + 0x14);
-        *(s32 *) (entry + 0x10) = *(s32 *) (cur + 0x18);
-        *(f32 *) (entry + 0x1C) = *(f32 *) (src + strideA);
+    for (i = 0; i < base->playerCount; i++) {
+        entry[4] = cur->id;
+        *(s32 *) (entry + 0x10) = cur->score;
+        *(f32 *) (entry + 0x1C) = *(f32 *) ((u8 *) src + strideA);
         strideA += 0x1C;
-        *(f32 *) (entry + 0x18) = *(f32 *) (src + strideB);
+        *(f32 *) (entry + 0x18) = *(f32 *) ((u8 *) src + strideB);
         strideB += 0x1C;
-        *(u16 *) (entry + 0x20) = *(s32 *) (cur + 0x24);
-        *(u16 *) (entry + 0x22) = *(s32 *) (cur + 0x28);
-        *(u16 *) (entry + 0x24) = *(s32 *) (cur + 0x2C);
-        cur += 0x1C;
+        *(u16 *) (entry + 0x20) = cur->shortA;
+        *(u16 *) (entry + 0x22) = cur->shortB;
+        *(u16 *) (entry + 0x24) = cur->shortC;
+        cur++;
         entry += 0x24;
     }
 
@@ -1104,10 +1108,10 @@ void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack) {
         s32 j;
 
         for (j = i + 1; j < 4; j++) {
-            u8 *entryI = base + order[i] * 0x24;
-            s32 weightI = *(s32 *) (entryI + 0x10);
-            u8 *entryJ = base + order[j] * 0x24;
-            s32 weightJ = *(s32 *) (entryJ + 0x10);
+            LevelTransitionPlayerRecord *entryI = &base->players[order[i]];
+            u32 weightI = entryI->score;
+            LevelTransitionPlayerRecord *entryJ = &base->players[order[j]];
+            u32 weightJ = entryJ->score;
 
             if (weightI < weightJ) {
                 u8 tmp = order[i];
@@ -1119,17 +1123,17 @@ void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack) {
     }
 
     readPtr = order;
-    dstA = base + 0xA8;
-    dstB = base + 0x98;
+    dstA = base->rank;
+    dstB = base->time;
 
-    for (i = 0; i < base[2]; i++) {
-        u8 *entryK = base + *readPtr * 0x24;
+    for (i = 0; i < base->playerCount; i++) {
+        u8 *entryK = (u8 *) base + *readPtr * 0x24;
 
         readPtr++;
         *dstA = entryK[4];
         dstA++;
-        *(s32 *) dstB = *(s32 *) (entryK + 0x10);
-        dstB += 4;
+        *dstB = *(s32 *) (entryK + 0x10);
+        dstB++;
     }
 }
 
@@ -2137,9 +2141,11 @@ void OpSetLevelSubState6(ActorEventRecord *record, void *stack) {
  * Entry 174 of the 508-entry g_actorEventOpcodeTable dispatch table.
  * Adds `stack[-1]` to the active player's score, clamped to [0, 999999],
  * and returns the new score. A negative amount is dropped while the
- * active item is 0xF (Power-Star). The g_levelData offsets go through LevelDataPlus:
- * retail keeps the record base (g_levelData + activePlayer * 0xA0) across the
- * clamp, which no LevelData-typed form tried reproduces.
+ * active item is 0xF (Power-Star). Retail keeps the record base
+ * (g_levelData + activePlayer * 0xA0) across the clamp, so the score is
+ * reached as playerStates[0] of a LevelData shifted by that many records
+ * (LevelDataPlus) rather than as &g_levelData->playerStates[activePlayer],
+ * which folds the base differently.
  */
 static inline u8 *LevelDataPlus(s32 offset) {
     return (u8 *) g_levelData + offset;
@@ -2152,10 +2158,10 @@ void OpAddToLevelTally(ActorEventRecord *dest, void *stackRaw) {
     if (val < 0) {
         s32 flag;
 
-        if (*(u32 *) LevelDataPlus(0x4) & 0x08000000) {
+        if (g_levelData->flags & 0x08000000) {
             flag = -1;
         } else {
-            flag = *(s32 *) LevelDataPlus(0x29C);
+            flag = g_levelData->activeItem;
         }
         if (flag == 0xF) {
             val = 0;
@@ -2163,16 +2169,16 @@ void OpAddToLevelTally(ActorEventRecord *dest, void *stackRaw) {
     }
 
     {
-        u8 *sub = LevelDataPlus(*LevelDataPlus(0xE) * 0xA0);
+        LevelData *sub = (LevelData *) LevelDataPlus(g_levelData->activePlayer * sizeof(PlayerState));
 
-        val = *(s32 *) (sub + 0x7C) + val;
+        val = sub->playerStates[0].score + val;
 
         if (val < 0) {
             val = 0;
         } else if (val > 999999) {
             val = 999999;
         }
-        *(s32 *) (sub + 0x7C) = val;
+        sub->playerStates[0].score = val;
         dest->result = val;
     }
 }
@@ -2823,20 +2829,20 @@ void OpForwardIntAdd(ActorEventRecord *dest, void *stackRaw) {
 void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
     AlignedMtx44 mtx;
-    u8 *rot = (u8 *) g_scene->activeView;
+    SceneView *rot = g_scene->activeView;
 
     RotZXYToMtx44(mtx.m, PI_F * listF[-3] / 180.0f, PI_F * listF[-2] / 180.0f,
                 PI_F * listF[-1] / 180.0f);
 
-    *(f32 *) (rot + 0xC) = mtx.m[0][0];
-    *(f32 *) (rot + 0x10) = mtx.m[1][0];
-    *(f32 *) (rot + 0x14) = mtx.m[2][0];
-    *(f32 *) (rot + 0x18) = mtx.m[0][1];
-    *(f32 *) (rot + 0x1C) = mtx.m[1][1];
-    *(f32 *) (rot + 0x20) = mtx.m[2][1];
-    *(f32 *) (rot + 0x24) = mtx.m[0][2];
-    *(f32 *) (rot + 0x28) = mtx.m[1][2];
-    *(f32 *) (rot + 0x2C) = mtx.m[2][2];
+    rot->camera.basis[0][0] = mtx.m[0][0];
+    rot->camera.basis[0][1] = mtx.m[1][0];
+    rot->camera.basis[0][2] = mtx.m[2][0];
+    rot->camera.basis[1][0] = mtx.m[0][1];
+    rot->camera.basis[1][1] = mtx.m[1][1];
+    rot->camera.basis[1][2] = mtx.m[2][1];
+    rot->camera.basis[2][0] = mtx.m[0][2];
+    rot->camera.basis[2][1] = mtx.m[1][2];
+    rot->camera.basis[2][2] = mtx.m[2][2];
 }
 
 /**
@@ -3065,22 +3071,22 @@ void OpSetVecXYZ(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardAxisAngleToSceneRotation(ActorEventRecord *owner, void *stack) {
     Vec axis;
     AlignedMtx44 mtx;
-    u8 *rot = (u8 *) g_scene->activeView;
+    SceneView *rot = g_scene->activeView;
 
     axis.x = ((f32 *) stack)[-4];
     axis.y = ((f32 *) stack)[-3];
     axis.z = ((f32 *) stack)[-2];
     AxisAngleToMtx44(mtx.m, &axis, ((f32 *) stack)[-1]);
 
-    *(f32 *) (rot + 0xC) = mtx.m[0][0];
-    *(f32 *) (rot + 0x10) = mtx.m[1][0];
-    *(f32 *) (rot + 0x14) = mtx.m[2][0];
-    *(f32 *) (rot + 0x18) = mtx.m[0][1];
-    *(f32 *) (rot + 0x1C) = mtx.m[1][1];
-    *(f32 *) (rot + 0x20) = mtx.m[2][1];
-    *(f32 *) (rot + 0x24) = mtx.m[0][2];
-    *(f32 *) (rot + 0x28) = mtx.m[1][2];
-    *(f32 *) (rot + 0x2C) = mtx.m[2][2];
+    rot->camera.basis[0][0] = mtx.m[0][0];
+    rot->camera.basis[0][1] = mtx.m[1][0];
+    rot->camera.basis[0][2] = mtx.m[2][0];
+    rot->camera.basis[1][0] = mtx.m[0][1];
+    rot->camera.basis[1][1] = mtx.m[1][1];
+    rot->camera.basis[1][2] = mtx.m[2][1];
+    rot->camera.basis[2][0] = mtx.m[0][2];
+    rot->camera.basis[2][1] = mtx.m[1][2];
+    rot->camera.basis[2][2] = mtx.m[2][2];
 }
 
 /**
@@ -3234,7 +3240,7 @@ void OpSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *dst = (u8 *) argStack[-5];
+    LightDesc *dst = (LightDesc *) argStack[-5];
 
     if (argStack[-4] & 1) {
         AlignedVec4 in4;
@@ -3245,11 +3251,11 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
         QuantizeColor4f((u8 *) &packed, in4.v);
-        *(s32 *) (dst + 0xc) = packed;
-        if (*(u32 *) (dst + 0xc) == 0) {
-            *(u32 *) (dst + 0x44) &= ~1;
+        dst->unk0C = packed;
+        if (*(u32 *) &dst->unk0C == 0) {
+            dst->flags &= ~1;
         } else {
-            *(u32 *) (dst + 0x44) |= 1;
+            dst->flags |= 1;
         }
     }
     if (argStack[-4] & 2) {
@@ -3261,11 +3267,11 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
         QuantizeColor4f((u8 *) &packed, in4.v);
-        *(s32 *) (dst + 0x4) = packed;
-        if (*(u32 *) (dst + 0x4) == 0) {
-            *(u32 *) (dst + 0x44) &= ~2;
+        *(s32 *) &dst->color = packed;
+        if (*(u32 *) &dst->color == 0) {
+            dst->flags &= ~2;
         } else {
-            *(u32 *) (dst + 0x44) |= 2;
+            dst->flags |= 2;
         }
     }
     if (argStack[-4] & 4) {
@@ -3277,11 +3283,11 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
         QuantizeColor4f((u8 *) &packed, in4.v);
-        *(s32 *) (dst + 0x8) = packed;
-        if (*(u32 *) (dst + 0x8) == 0) {
-            *(u32 *) (dst + 0x44) &= ~4;
+        *(s32 *) &dst->unk08 = packed;
+        if (*(u32 *) &dst->unk08 == 0) {
+            dst->flags &= ~4;
         } else {
-            *(u32 *) (dst + 0x44) |= 4;
+            dst->flags |= 4;
         }
     }
 }
@@ -3300,7 +3306,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
  */
 void OpAddSceneLight(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *res = ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]);
+    SceneLightResource *res = ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]);
     SceneLight *light = AddSceneLight(g_scene->lights);
 
     if (light != NULL) {
@@ -3309,62 +3315,62 @@ void OpAddSceneLight(ActorEventRecord *record, void *stack) {
         GXColor unk08;
         s32 unk0C;
 
-        light->desc.type = *(s32 *) (res + 0x4);
+        light->desc.type = res->type;
 
-        in4.v[0] = *(f32 *) (res + 0x8);
-        in4.v[1] = *(f32 *) (res + 0xc);
-        in4.v[2] = *(f32 *) (res + 0x10);
+        in4.v[0] = res->color[0];
+        in4.v[1] = res->color[1];
+        in4.v[2] = res->color[2];
         in4.v[3] = 0.0f;
         QuantizeColor4f((u8 *) &color, in4.v);
         light->desc.color = color;
 
-        in4.v[0] = *(f32 *) (res + 0x14);
-        in4.v[1] = *(f32 *) (res + 0x18);
-        in4.v[2] = *(f32 *) (res + 0x1c);
+        in4.v[0] = res->unk08[0];
+        in4.v[1] = res->unk08[1];
+        in4.v[2] = res->unk08[2];
         in4.v[3] = 0.0f;
         QuantizeColor4f((u8 *) &unk08, in4.v);
         light->desc.unk08 = unk08;
 
-        in4.v[0] = *(f32 *) (res + 0x20);
-        in4.v[1] = *(f32 *) (res + 0x24);
-        in4.v[2] = *(f32 *) (res + 0x28);
+        in4.v[0] = res->unk0C[0];
+        in4.v[1] = res->unk0C[1];
+        in4.v[2] = res->unk0C[2];
         in4.v[3] = 0.0f;
         QuantizeColor4f((u8 *) &unk0C, in4.v);
         light->desc.unk0C = unk0C;
 
-        switch (*(s32 *) (res + 0x4)) {
+        switch (res->type) {
         case LIGHT_POINT:
-            light->desc.pos.x = *(f32 *) (res + 0x2c);
-            light->desc.pos.y = *(f32 *) (res + 0x30);
-            light->desc.pos.z = *(f32 *) (res + 0x34);
-            light->desc.range = *(f32 *) (res + 0x38);
-            light->desc.unk2C = *(f32 *) (res + 0x3c);
-            light->desc.attnK[0] = *(f32 *) (res + 0x40);
-            light->desc.attnK[1] = *(f32 *) (res + 0x44);
-            light->desc.attnK[2] = *(f32 *) (res + 0x48);
-            light->desc.flags = *(u32 *) (res + 0x4c);
+            light->desc.pos.x = res->point.pos.x;
+            light->desc.pos.y = res->point.pos.y;
+            light->desc.pos.z = res->point.pos.z;
+            light->desc.range = res->point.range;
+            light->desc.unk2C = res->point.unk2C;
+            light->desc.attnK[0] = res->point.attnK[0];
+            light->desc.attnK[1] = res->point.attnK[1];
+            light->desc.attnK[2] = res->point.attnK[2];
+            light->desc.flags = res->point.flags;
             break;
         case LIGHT_SPOT:
-            light->desc.pos.x = *(f32 *) (res + 0x2c);
-            light->desc.pos.y = *(f32 *) (res + 0x30);
-            light->desc.pos.z = *(f32 *) (res + 0x34);
-            light->desc.dir.x = *(f32 *) (res + 0x38);
-            light->desc.dir.y = *(f32 *) (res + 0x3c);
-            light->desc.dir.z = *(f32 *) (res + 0x40);
-            light->desc.range = *(f32 *) (res + 0x44);
-            light->desc.unk2C = *(f32 *) (res + 0x48);
-            light->desc.attnK[0] = *(f32 *) (res + 0x4c);
-            light->desc.attnK[1] = *(f32 *) (res + 0x50);
-            light->desc.attnK[2] = *(f32 *) (res + 0x54);
-            light->desc.spotAngle = *(f32 *) (res + 0x58);
-            light->desc.unk40 = *(f32 *) (res + 0x5c);
-            light->desc.flags = *(u32 *) (res + 0x60);
+            light->desc.pos.x = res->spot.pos.x;
+            light->desc.pos.y = res->spot.pos.y;
+            light->desc.pos.z = res->spot.pos.z;
+            light->desc.dir.x = res->spot.dir.x;
+            light->desc.dir.y = res->spot.dir.y;
+            light->desc.dir.z = res->spot.dir.z;
+            light->desc.range = res->spot.range;
+            light->desc.unk2C = res->spot.unk2C;
+            light->desc.attnK[0] = res->spot.attnK[0];
+            light->desc.attnK[1] = res->spot.attnK[1];
+            light->desc.attnK[2] = res->spot.attnK[2];
+            light->desc.spotAngle = res->spot.spotAngle;
+            light->desc.unk40 = res->spot.unk40;
+            light->desc.flags = res->spot.flags;
             break;
         case LIGHT_DIRECTIONAL:
-            light->desc.dir.x = *(f32 *) (res + 0x2c);
-            light->desc.dir.y = *(f32 *) (res + 0x30);
-            light->desc.dir.z = *(f32 *) (res + 0x34);
-            light->desc.flags = *(u32 *) (res + 0x38);
+            light->desc.dir.x = res->directional.dir.x;
+            light->desc.dir.y = res->directional.dir.y;
+            light->desc.dir.z = res->directional.dir.z;
+            light->desc.flags = res->directional.flags;
             break;
         default:
             break;
@@ -3569,11 +3575,11 @@ void OpForwardActorExtraDataPtrEvent(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, void *stackRaw) {
     u8 *raw = (u8 *) stackRaw;
-    u8 *extraData = (u8 *) *(void **) ((u8 *) *(void **) (raw - 0x10) + 0x74);
+    MotionNodeState *extraData = (*(Actor **) (raw - 0x10))->extraData;
 
-    *(f32 *) (extraData + 0x10) = -*(f32 *) (raw - 0xc);
-    *(f32 *) (extraData + 0x14) = -*(f32 *) (raw - 0x8);
-    *(s32 *) (extraData + 0x18) = *(s32 *) (raw - 0x4);
+    extraData->u.words.field10 = -*(f32 *) (raw - 0xc);
+    extraData->u.words.field14 = -*(f32 *) (raw - 0x8);
+    extraData->u.words.field18 = *(s32 *) (raw - 0x4);
 }
 
 /**
@@ -3603,14 +3609,14 @@ void OpScatterTreeTextureOffsets(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *sub = *(u8 **) ((u8 *) stack[-3] + 0x74);
+    MotionNodeState *sub = ((Actor *) stack[-3])->extraData;
 
-    *(f32 *) (sub + 0x10) = *(f32 *) &stack[-2];
-    *(f32 *) (sub + 0x14) = *(f32 *) &stack[-1];
-    *(u16 *) (sub + 0x1C) = 0;
-    *(u16 *) (sub + 0x1E) = 0;
-    *(u16 *) (sub + 0x18) = 0;
-    *(u16 *) (sub + 0x1A) = 0;
+    sub->u.scroll.speedU = *(f32 *) &stack[-2];
+    sub->u.scroll.speedV = *(f32 *) &stack[-1];
+    sub->u.scroll.unk1C = 0;
+    sub->u.scroll.minV = 0;
+    sub->u.scroll.unk18 = 0;
+    sub->u.scroll.minU = 0;
 }
 
 /**
@@ -3640,16 +3646,16 @@ void OpInitScrollMotion(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *outer = (void *) argStack[-5];
-    u8 *inner = (u8 *) *(void **) ((u8 *) outer + 0x74);
+    Actor *outer = (Actor *) argStack[-5];
+    MotionNodeState *inner = outer->extraData;
     Vec vec3;
 
     vec3.x = *(f32 *) &argStack[-4];
     vec3.y = *(f32 *) &argStack[-3];
     vec3.z = *(f32 *) &argStack[-2];
-    NormalizeVec3Into((Vec *) (inner + 0x10), &vec3);
+    NormalizeVec3Into(&inner->u.spin.axis, &vec3);
 
-    *(f32 *) (inner + 0x1c) = (3.1415927f * *(f32 *) &argStack[-1]) / 180.0f;
+    inner->u.spin.angle = (3.1415927f * *(f32 *) &argStack[-1]) / 180.0f;
 }
 
 /**
@@ -3666,7 +3672,7 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *st
  */
 void OpLoadCurveChannel(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
+    MotionNodeState *inner = ((Actor *) argStack[-2])->extraData;
     void *arg2;
 
     if (argStack[-1] > 0) {
@@ -3676,8 +3682,8 @@ void OpLoadCurveChannel(ActorEventRecord *record, void *stack) {
         arg2 = NULL;
     }
 
-    LoadCurveChannel((CurveChannel *) (inner + 0x10), arg2);
-    *(f32 *) (inner + 0x8) = 0.0f;
+    LoadCurveChannel(&inner->u.curve, arg2);
+    inner->time = 0.0f;
 }
 
 /**
@@ -3694,9 +3700,9 @@ void OpLoadCurveChannel(ActorEventRecord *record, void *stack) {
  */
 void OpForwardExtraDataField0x6Bit(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
-    dest->result = (*(u16 *) ((u8 *) extraData + 6) >> 0xD) & 1;
+    Actor *actor = (Actor *) stack[-1];
+    MotionNodeState *extraData = actor->extraData;
+    dest->result = (extraData->flags >> 0xD) & 1;
 }
 
 /**
@@ -3714,15 +3720,15 @@ void OpForwardExtraDataField0x6Bit(ActorEventRecord *dest, void *stackRaw) {
 void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     ShapeTable *table = g_scene->shapeTable;
-    u16 idx1 = *(u16 *) ((u8 *) (void *) argStack[-2] + 0x14);
-    u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-3] + 0x74);
+    u16 idx1 = ((Actor *) argStack[-2])->shapeIndex;
+    MotionNodeState *inner = ((Actor *) argStack[-3])->extraData;
 
-    *(void **) (inner + 0x10) = table->entries[idx1].shape;
+    inner->u.shapes.first = table->entries[idx1].shape;
 
     {
-        u16 idx2 = *(u16 *) ((u8 *) (void *) argStack[-1] + 0x14);
+        u16 idx2 = ((Actor *) argStack[-1])->shapeIndex;
 
-        *(void **) (inner + 0x14) = table->entries[idx2].shape;
+        inner->u.shapes.second = table->entries[idx2].shape;
     }
 }
 
@@ -3759,20 +3765,20 @@ void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *
     s32 *argStack = (s32 *) stack;
     Vec *axis = &g_unitAxes[argStack[-2]];
     f32 angle = (PI_F * *(f32 *) &argStack[-1]) / 180.0f;
-    u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-3] + 0x74);
+    MotionNodeState *inner = ((Actor *) argStack[-3])->extraData;
     AlignedMtx44 mtx;
 
     AxisAngleToMtx44(mtx.m, axis, angle);
 
-    *(f32 *) (inner + 0x24) = mtx.m[0][0];
-    *(f32 *) (inner + 0x28) = mtx.m[1][0];
-    *(f32 *) (inner + 0x2c) = mtx.m[2][0];
-    *(f32 *) (inner + 0x30) = mtx.m[0][1];
-    *(f32 *) (inner + 0x34) = mtx.m[1][1];
-    *(f32 *) (inner + 0x38) = mtx.m[2][1];
-    *(f32 *) (inner + 0x3c) = mtx.m[0][2];
-    *(f32 *) (inner + 0x40) = mtx.m[1][2];
-    *(f32 *) (inner + 0x44) = mtx.m[2][2];
+    inner->u.place.basis[0].x = mtx.m[0][0];
+    inner->u.place.basis[0].y = mtx.m[1][0];
+    inner->u.place.basis[0].z = mtx.m[2][0];
+    inner->u.place.basis[1].x = mtx.m[0][1];
+    inner->u.place.basis[1].y = mtx.m[1][1];
+    inner->u.place.basis[1].z = mtx.m[2][1];
+    inner->u.place.basis[2].x = mtx.m[0][2];
+    inner->u.place.basis[2].y = mtx.m[1][2];
+    inner->u.place.basis[2].z = mtx.m[2][2];
 }
 
 /**
@@ -3788,11 +3794,11 @@ void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *
 void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 value = *(f32 *) &stack[-1];
-    void *extraData = *(void **) ((u8 *) stack[-2] + 0x74);
+    MotionNodeState *extraData = ((Actor *) stack[-2])->extraData;
 
-    *(f32 *) ((u8 *) extraData + 0xC) = value;
-    *(f32 *) ((u8 *) extraData + 8) = 0.0f;
-    *(u16 *) ((u8 *) extraData + 6) &= ~0x2000;
+    extraData->duration = value;
+    extraData->time = 0.0f;
+    extraData->flags &= ~MOTION_FLAG_DONE;
 }
 
 /**
@@ -3812,11 +3818,11 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetNodeSceneLight(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *node = (u8 *) stack[-2];
-    u8 *slot = *(u8 **) (node + 0x74);
+    Actor *node = (Actor *) stack[-2];
+    MotionNodeState *slot = node->extraData;
 
-    *(SceneLight **) slot = GetSceneLight(g_scene->lights, stack[-1], node);
-    *(u16 *) (slot + 6) = (*(u16 *) (slot + 6) & ~0x0200) | 0x4000;
+    slot->target = GetSceneLight(g_scene->lights, stack[-1], node);
+    slot->flags = (slot->flags & ~0x0200) | MOTION_FLAG_LOCAL;
 }
 
 /**
@@ -3832,12 +3838,12 @@ void OpSetNodeSceneLight(ActorEventRecord *dest, void *stackRaw) {
  * that buffer's +6 flags field.
  */
 void OpSetActorMessageTexCacheSlot(ActorEventRecord *owner, void *stack) {
-    void *actor = ((void **) stack)[-2];
+    Actor *actor = ((Actor **) stack)[-2];
     s32 index = ((s32 *) stack)[-1];
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    MotionNodeState *extraData = actor->extraData;
 
-    *(void **) extraData = GetTextureCacheSlot(g_renderState.texBindingCache, index);
-    *(u16 *) ((u8 *) extraData + 6) |= 0x200;
+    extraData->target = GetTextureCacheSlot(g_renderState.texBindingCache, index);
+    extraData->flags |= 0x200;
 }
 
 /**
@@ -3852,18 +3858,18 @@ void OpSetActorMessageTexCacheSlot(ActorEventRecord *owner, void *stack) {
  */
 void OpConvertActorColorPairToHsv(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-1] + 0x74);
+    MotionNodeState *inner = ((Actor *) argStack[-1])->extraData;
     f32 hsva[4] __attribute__((aligned(16)));
 
-    RgbToHsv(hsva, (f32 *) (inner + 0x10));
-    *(f32 *) (inner + 0x10) = hsva[0];
-    *(f32 *) (inner + 0x14) = hsva[1];
-    *(f32 *) (inner + 0x18) = hsva[2];
+    RgbToHsv(hsva, inner->u.colors.first);
+    inner->u.colors.first[0] = hsva[0];
+    inner->u.colors.first[1] = hsva[1];
+    inner->u.colors.first[2] = hsva[2];
 
-    RgbToHsv(hsva, (f32 *) (inner + 0x20));
-    *(f32 *) (inner + 0x20) = hsva[0];
-    *(f32 *) (inner + 0x24) = hsva[1];
-    *(f32 *) (inner + 0x28) = hsva[2];
+    RgbToHsv(hsva, inner->u.colors.second);
+    inner->u.colors.second[0] = hsva[0];
+    inner->u.colors.second[1] = hsva[1];
+    inner->u.colors.second[2] = hsva[2];
 }
 
 /* Both functions below are reached through g_actorEventOpcodeTable.
@@ -3881,12 +3887,12 @@ void OpConvertActorColorPairToHsv(ActorEventRecord *record, void *stack) {
  */
 void OpSetActorExtraDataFourFloatField0x20(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *extraData = *(void **) ((u8 *) stack[-5] + 0x74);
+    MotionNodeState *extraData = ((Actor *) stack[-5])->extraData;
 
-    *(f32 *) ((u8 *) extraData + 0x20) = *(f32 *) &stack[-4];
-    *(f32 *) ((u8 *) extraData + 0x24) = *(f32 *) &stack[-3];
-    *(f32 *) ((u8 *) extraData + 0x28) = *(f32 *) &stack[-2];
-    *(f32 *) ((u8 *) extraData + 0x2C) = *(f32 *) &stack[-1];
+    extraData->u.slide.to.x = *(f32 *) &stack[-4];
+    extraData->u.slide.to.y = *(f32 *) &stack[-3];
+    extraData->u.slide.to.z = *(f32 *) &stack[-2];
+    extraData->u.slide.fovTo = *(f32 *) &stack[-1];
 }
 
 /**
@@ -3898,12 +3904,12 @@ void OpSetActorExtraDataFourFloatField0x20(ActorEventRecord *dest, void *stackRa
  */
 void OpSetActorExtraDataFourFloatField0x10(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *extraData = *(void **) ((u8 *) stack[-5] + 0x74);
+    MotionNodeState *extraData = ((Actor *) stack[-5])->extraData;
 
-    *(f32 *) ((u8 *) extraData + 0x10) = *(f32 *) &stack[-4];
-    *(f32 *) ((u8 *) extraData + 0x14) = *(f32 *) &stack[-3];
-    *(f32 *) ((u8 *) extraData + 0x18) = *(f32 *) &stack[-2];
-    *(f32 *) ((u8 *) extraData + 0x1C) = *(f32 *) &stack[-1];
+    extraData->u.slide.from.x = *(f32 *) &stack[-4];
+    extraData->u.slide.from.y = *(f32 *) &stack[-3];
+    extraData->u.slide.from.z = *(f32 *) &stack[-2];
+    extraData->u.slide.fovFrom = *(f32 *) &stack[-1];
 }
 
 /**
@@ -3920,9 +3926,9 @@ void OpSetActorExtraDataFourFloatField0x10(ActorEventRecord *dest, void *stackRa
 void OpForwardExtraDataClearFlags0x6(ActorEventRecord *owner, void *stack) {
     Actor *actor = *(Actor **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
-    u16 *extraData = actor->extraData;
+    MotionNodeState *extraData = actor->extraData;
 
-    *(u16 *) ((u8 *) extraData + 6) &= ~mask;
+    extraData->flags &= ~mask;
 }
 
 /**
@@ -3938,9 +3944,9 @@ void OpForwardExtraDataClearFlags0x6(ActorEventRecord *owner, void *stack) {
 void OpForwardExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
     Actor *actor = *(Actor **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
-    u16 *extraData = actor->extraData;
+    MotionNodeState *extraData = actor->extraData;
 
-    *(u16 *) ((u8 *) extraData + 6) |= mask;
+    extraData->flags |= mask;
 }
 
 /**
@@ -3955,7 +3961,7 @@ void OpForwardExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
 void OpSetActorSubStateByte0x5(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     Actor *actor = *(Actor **) (end - 8);
-    *(u8 *) ((u8 *) actor->extraData + 5) = *(s32 *) (end - 4);
+    ((MotionNodeState *) actor->extraData)->easing = *(s32 *) (end - 4);
 }
 
 /**
@@ -3970,7 +3976,7 @@ void OpSetActorSubStateByte0x5(ActorEventRecord *unused, void *endRaw) {
 void OpSetActorSubStateByte0x4(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     Actor *actor = *(Actor **) (end - 8);
-    *(u8 *) ((u8 *) actor->extraData + 4) = *(s32 *) (end - 4);
+    ((MotionNodeState *) actor->extraData)->kind = *(s32 *) (end - 4);
 }
 
 typedef struct {
@@ -3992,11 +3998,11 @@ typedef struct {
  */
 void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *extraData = *(void **) ((u8 *) stack[-4] + 0x74);
+    MotionNodeState *extraData = ((Actor *) stack[-4])->extraData;
 
-    *(f32 *) ((u8 *) extraData + 0x18) = *(f32 *) &stack[-3];
-    *(f32 *) ((u8 *) extraData + 0x1C) = *(f32 *) &stack[-2];
-    *(f32 *) ((u8 *) extraData + 0x20) = *(f32 *) &stack[-1];
+    extraData->u.place.point.x = *(f32 *) &stack[-3];
+    extraData->u.place.point.y = *(f32 *) &stack[-2];
+    extraData->u.place.point.z = *(f32 *) &stack[-1];
 }
 
 /**

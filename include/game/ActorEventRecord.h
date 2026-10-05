@@ -187,7 +187,8 @@ typedef struct ActorEventRecordManager {
     s32 dialogStep;            /* 0x014: a dialogue's step, shared with the scripts; the save
                                 * screen asks yes/no at steps 1 and 3 and advances it */
     s32 dialogChoice;          /* 0x018: the answer: 1 yes, 0 no, -1 cancelled (B), or the save result */
-    u8 pad1C[0x4D4 - 0x1C];
+    u8 pad1C[0x414 - 0x1C];
+    u8 eventFlags[0xC0];       /* 0x414: the bit array every bound record's bitFieldArray points at */
     s32 widgetActive;          /* 0x4D4: set once a script opens its message widget; input
                                 * waits while it is (Results, WorldHub) */
     WidgetRecord *widgets[4];  /* 0x4D8 */
