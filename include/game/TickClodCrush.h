@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
-#include "game/GadgetStateExtraData.h"
+#include "game/ClodExtraData.h"
 
-s32 TickGadgetRide(Scene *scene, Actor *actor, GadgetStateExtraData *extra);
+s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra);
 
 #endif

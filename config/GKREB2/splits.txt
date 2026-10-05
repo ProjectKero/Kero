@@ -492,7 +492,7 @@ game/BillboardNumberActor.c:
 	.sbss       start:0x8029C0C8 end:0x8029C0D0
 	.sdata2     start:0x8029DC38 end:0x8029DC68
 
-game/ActorCode21.c:
+game/Clod.c:
 	.text       start:0x800628AC end:0x80063330
 	.data       start:0x8016B678 end:0x8016B698
 	.sdata2     start:0x8029DC68 end:0x8029DC90

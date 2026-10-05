@@ -207,7 +207,7 @@ typedef struct {
 #include "game/AppendTimedEventPhase0.h"
 #include "game/AppendTimedEventPhase3.h"
 #include "game/AppendTimedEventPhaseLogEntry.h"
-#include "game/InitActorCode21.h"
+#include "game/InitClod.h"
 #include "game/SetActorExtraDataByteField0x25.h"
 #include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
 #include "game/OpForwardTableLookupScaledFloat5.h"
@@ -216,7 +216,7 @@ typedef struct {
 #include "game/OpForwardTableLookupScaledFloat8.h"
 #include "game/OpForwardFloatTwoValues2.h"
 #include "game/OpForwardParams3_2.h"
-#include "game/OpForwardTableLookupThreeVectors.h"
+#include "game/OpInitClod.h"
 #include "game/OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
 #include "game/OpSetActorExtraDataByteField0x25.h"
 #include "game/ResetTimedEventPhaseLogs.h"
@@ -2856,7 +2856,7 @@ void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards g_actorTable[stack[-10]-1] plus 3 Vec3 groups built
- * from stack[-9..-7], stack[-6..-4], stack[-3..-1] to InitActorCode21, storing
+ * from stack[-9..-7], stack[-6..-4], stack[-3..-1] to InitClod, storing
  * its return into dest->result.
  *
  * The 8-word residual this function used to sit at was a Vec-local stack-slot
@@ -2866,7 +2866,7 @@ void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
  * - matching both the declaration order AND the real fill order was required;
  * either alone left a residual.
  */
-void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, void *stackRaw) {
+void OpInitClod(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Vec v1, v3, v2;
     Actor *actor = g_actorTable[stack[-10] - 1];
@@ -2881,7 +2881,7 @@ void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, void *stackRaw) {
     v1.y = *(f32 *) &stack[-8];
     v1.z = *(f32 *) &stack[-7];
 
-    dest->result = (s32) InitActorCode21(actor, &v1, &v2, &v3);
+    dest->result = (s32) InitClod(actor, &v1, &v2, &v3);
 }
 
 /**

@@ -122,7 +122,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_BUBBLE_GHOST:
         size = 0x7C;
         break;
-    case ACTOR_CODE_21:
+    case ACTOR_CODE_CLOD:
         size = 0xC0;
         break;
     case ACTOR_CODE_BUBBLE_TOWER:

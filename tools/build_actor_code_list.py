@@ -74,6 +74,7 @@ NOTES = {
     0x0D: 'a Dino-Bird: catches the frog, flies it along a looping spline and lets it go (Bottle Cap #22; green4, 2)',
     0x39: 'a Salamander controller: catches a falling frog, swims it to a target and spits it out (Bottle Cap #24; green3/green4, 2 each)',
     0x26: 'Frozo: swings its club at set frames, hitting its combo targets; the script runs the timing countdown around it (Bottle Cap #37; ice4, 2)',
+    0x21: 'a Clod: a frog coming to rest by either of its two potholes is crushed unless the script'"'"'s timing countdown is beaten (Bottle Cap #40; fire3, 2)',
     0x07: 'a Tiny Tee: one of a list of them that holds the frog and hands it on to the next (Bottle Cap #26; green2)',
     0x0C: 'the snake: bites a frog that comes near and holds it until the player shakes the C stick (Bottle Cap #21)',
     0x1C: 'the ice stage tornado: holds the frog much like the snake, its script callback counts toward Bottle Cap #25 (ice2)',

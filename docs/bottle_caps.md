@@ -29,7 +29,7 @@ spills the rest into the high bits of index 0, 1 or 2.
 | 10 | 3 | #22 Dino-Bird (0x15) | code 0x0D DINO_BIRD: 2 in green4 (cap via its camera event entries) |
 | 11 | 15 | #38 Flying Whale (0x25) | ice3/ice4 camera event entries |
 | 12 + 2 bit 15 | 16 instances | #33 Smushy (0x20) | code 0x08 SMUSHY: fire4 passes its routine to OpInitSmushy (16 Smushies) |
-| 13 | 3 | #40 Clod (0x27) | script-driven: fire3 entries 5/6 run the timing countdown, score the press error in 5 tiers (5/10/20/30) and award the cap; no actor code |
+| 13 | 3 | #40 Clod (0x27) | code 0x21 CLOD: 2 in fire3 (slots 100/101); entries 5/6 use their partner slots 102/103, run the timing countdown, score the press error in 5 tiers (5/10/20/30) and award the cap |
 | 14 | 127 | #32 Bubble Ghost (0x1F) | code 0x20 BUBBLE_GHOST: fire1 entries 15-21 |
 | 15 | 15 | #35 Bubble Tower (0x22) | code 0x22 BUBBLE_TOWER: city5 entries 4-7 |
 | 16 + 1 bits 9-15 | 22 instances | #36 Cloud (0x23) | code 0x09 CLOUD: passed to OpInitCloud in green1-4 (8), ice2/ice4 (3), fire1-3 (10), city1 (1) |

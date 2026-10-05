@@ -808,7 +808,7 @@ config.libs = [
             Object(Matching, "game/AppendTimedEventLogEntry.c"),
             Object(Matching, "game/ResetTimedEventLogSet.c"),
             Object(NonMatching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the code 0x1F billboard actor share one .sdata2 pool (0x8029DC38-0x8029DC68)
-            Object(NonMatching, "game/ActorCode21.c"),
+            Object(NonMatching, "game/Clod.c"),
             Object(NonMatching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/FreeType3ActorExtraDataResources.c"),
             Object(Matching, "game/LayoutGlyphCells.c"),

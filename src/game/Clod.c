@@ -2,17 +2,17 @@
 #include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
-#include "game/GadgetStateExtraData.h"
+#include "game/ClodExtraData.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotAnim.h"
 #include "game/Scene.h"
 #include "game/GrabFrog.h"
 #include "game/fabsf.h"
 #include "game/AbandonGroundMovement.h"
-#include "game/TickGadgetRide.h"
-#include "game/TickGadgetWaitForPlayer.h"
+#include "game/TickClodCrush.h"
+#include "game/TickClodWaitForFrog.h"
 #include "game/StartActorEvent.h"
-#include "game/sweep_data/TickGadget.h"
+#include "game/sweep_data/TickClod.h"
 #include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/DolphinRuntimeState.h"
@@ -28,15 +28,15 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/BuildBasisFromDirection.h"
-#include "game/InitActorCode21.h"
+#include "game/InitClod.h"
 
 /**
  * @note Address: 0x800628AC
  * @note Size: 0x234
  * @note Match: 95.69% (fuzzy)
  *
- * The tick of a gadget state machine, dispatched on extraData+0x24: 0 and 1
- * run TickGadgetWaitForPlayer and TickGadgetRide. 2 runs the trigger's event 0xA (when it
+ * The tick of a Clod (actor code 0x21, Bottle Cap #40; fire3 places 2), dispatched on extraData+0x24: 0 and 1
+ * run TickClodWaitForFrog and TickClodCrush. 2 runs the trigger's event 0xA (when it
  * has events) and moves to 3. 3 runs its event 0xB, switches the carried
  * actor to animation 0x15 and clears and sets flags in its state, then moves
  * to 4. 4 waits for the carried actor to finish (flag 0x80000000), then hands
@@ -49,8 +49,8 @@
  * f30 and its absolute value in f31, this compile one float register less)
  * and its jump table still sits in sweep_data_8016B678.c.
  */
-void TickGadget(Scene *scene, Actor *actor) {
-    GadgetStateExtraData *extra = (GadgetStateExtraData *) actor->extraData;
+void TickClod(Scene *scene, Actor *actor) {
+    ClodExtraData *extra = (ClodExtraData *) actor->extraData;
     Actor *carried;
     u8 *carriedExtra;
     Actor *trigger;
@@ -59,10 +59,10 @@ void TickGadget(Scene *scene, Actor *actor) {
 
     switch (extra->state) {
     case 0:
-        TickGadgetWaitForPlayer(scene, actor, extra);
+        TickClodWaitForFrog(scene, actor, extra);
         break;
     case 1:
-        TickGadgetRide(scene, actor, extra);
+        TickClodCrush(scene, actor, extra);
         break;
     case 2:
         trigger = extra->trigger;
@@ -127,13 +127,13 @@ void TickGadget(Scene *scene, Actor *actor) {
  * @note Size: 0x378
  * @note Match: 100% (fuzzy)
  *
- * State 1 of the gadget: the carried actor is riding the trigger. Runs the
+ * State 1 of a Clod: the frog is held while the Clod model (the trigger) jumps and crushes it. Runs the
  * trigger animation (its extra data counts frames at +0xB8) and starts the
  * trigger events and sounds as the animation reaches fixed frames; places the
  * trigger by the animation position. Flags in `extra->flags` remember which
  * of them have run. Once the animation sets 0x80000000 the state goes to 2.
  */
-s32 TickGadgetRide(Scene *scene, Actor *actor, GadgetStateExtraData *extra) {
+s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
     u8 *anim;
     Actor *carried;
     Vec spot;
@@ -219,7 +219,7 @@ s32 TickGadgetRide(Scene *scene, Actor *actor, GadgetStateExtraData *extra) {
  * @note Size: 0x2BC
  * @note Match: 98.02% (fuzzy)
  *
- * State 0 of the gadget: waits for the level player to walk up to either end
+ * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit
  * of an end, the trigger takes the player: the trigger orientation is copied
  * without its translation and applied to the trigger children, the player is
@@ -228,7 +228,7 @@ s32 TickGadgetRide(Scene *scene, Actor *actor, GadgetStateExtraData *extra) {
  *
  * NonMatching: float register numbering in the two distance tests.
  */
-s32 TickGadgetWaitForPlayer(Scene *scene, Actor *actor, GadgetStateExtraData *extra) {
+s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
     Actor *player = g_levelData->player;
     s32 taken = 0;
 
@@ -302,7 +302,7 @@ s32 TickGadgetWaitForPlayer(Scene *scene, Actor *actor, GadgetStateExtraData *ex
  * reached only through g_actorEventOpcodeTable.
  */
 void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {
-    GadgetStateExtraData *extra = actor->extraData;
+    ClodExtraData *extra = actor->extraData;
     extra->field25 = value;
 }
 
@@ -316,7 +316,7 @@ void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {
  * actor-extra-data-setter shape, storing a s32 at +0xA4 instead.
  */
 void SetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused) {
-    GadgetStateExtraData *extra = actor->extraData;
+    ClodExtraData *extra = actor->extraData;
     extra->unkA4 = value;
 }
 
@@ -332,13 +332,13 @@ void SetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused) {
  * way: rot[0] that direction, rot[1] up, rot[2] their normalized cross
  * product. Returns the new actor.
  */
-Actor *InitActorCode21(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
+Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
     Actor *actor = AllocActor(3, (u32) source, -1);
-    GadgetStateExtraData *extra;
+    ClodExtraData *extra;
     Vec dir;
     Vec delta;
 
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_21);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_CLOD);
     extra = actor->extraData;
     extra->trigger = source;
     extra->home = *to;

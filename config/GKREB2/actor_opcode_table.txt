@@ -264,7 +264,7 @@
 249 OpInitChomp
 250 OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50
 251 OpSetScenePositionFromRotatedOffset
-252 OpForwardTableLookupThreeVectors
+252 OpInitClod
 253 OpForwardParams3_2
 254 RequestPicwickTransition
 255 OpQueueActorSpawnB

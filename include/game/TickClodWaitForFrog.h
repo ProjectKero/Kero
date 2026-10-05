@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
-#include "game/GadgetStateExtraData.h"
+#include "game/ClodExtraData.h"
 
-s32 TickGadgetWaitForPlayer(Scene *scene, Actor *actor, GadgetStateExtraData *extra);
+s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra);
 
 #endif

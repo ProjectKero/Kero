@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, void *stackRaw);
+void OpInitClod(ActorEventRecord *dest, void *stackRaw);
 
 #endif

@@ -25,7 +25,7 @@
 #include "game/TickChomp.h"
 #include "game/TickActorCode1F.h"
 #include "game/TickBubbleGhost.h"
-#include "game/sweep_data/TickGadget.h"
+#include "game/sweep_data/TickClod.h"
 #include "game/TickBubbleTower.h"
 #include "game/TickFrozo.h"
 #include "game/TickActorCode29.h"
@@ -218,8 +218,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_BUBBLE_GHOST:
         TickBubbleGhost(scene, actor);
         break;
-    case ACTOR_CODE_21:
-        TickGadget(scene, actor);
+    case ACTOR_CODE_CLOD:
+        TickClod(scene, actor);
         break;
     case ACTOR_CODE_BUBBLE_TOWER:
         TickBubbleTower(scene, actor);

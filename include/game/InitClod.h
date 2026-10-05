@@ -5,6 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-Actor *InitActorCode21(Actor *source, Vec *from, Vec *to, Vec *toEnd);
+Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd);
 
 #endif

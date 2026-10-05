@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void TickGadget(Scene *scene, Actor *actor);
+void TickClod(Scene *scene, Actor *actor);
 
 #endif

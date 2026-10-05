@@ -8,10 +8,10 @@
 
 struct Actor;
 
-/* Actor.extraData of a ride gadget (extra data code 0x21): built by
- * InitActorCode21 and stepped by TickGadget. The trigger can be taken at
+/* Actor.extraData of a Clod (extra data code 0x21; its two ends are the two potholes it jumps between): built by
+ * InitClod and stepped by TickClod. The trigger can be taken at
  * either end of a line; `basis` faces across that line and sits at `home`. */
-typedef struct GadgetStateExtraData {
+typedef struct ClodExtraData {
     u8 pad00[0x1C];
     struct Actor *carried;  /* 0x1C */
     f32 unk20;              /* 0x20 */
@@ -28,6 +28,6 @@ typedef struct GadgetStateExtraData {
     s32 unkA0;              /* 0xA0 */
     s32 unkA4;              /* 0xA4: SetActorExtraDataIntField0xA4 */
     s32 unkA8;              /* 0xA8 */
-} GadgetStateExtraData;
+} ClodExtraData;
 
 #endif

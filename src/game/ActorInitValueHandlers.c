@@ -384,7 +384,7 @@
 #include "game/OpForwardStartNewGameSetupWithSeed.h"
 #include "game/OpInitMysterySpace.h"
 #include "game/OpForwardTableLookupScaledFloat1.h"
-#include "game/OpForwardTableLookupThreeVectors.h"
+#include "game/OpInitClod.h"
 #include "game/OpSetVec3State0xCC.h"
 #include "game/OpForwardThreeValues1.h"
 #include "game/OpAddWeightedRollOutcome.h"
@@ -793,7 +793,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpInitChomp, /* 0x1F9 */
     OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50, /* 0x1FA */
     OpSetScenePositionFromRotatedOffset, /* 0x1FB */
-    OpForwardTableLookupThreeVectors, /* 0x1FC */
+    OpInitClod, /* 0x1FC */
     OpForwardParams3_2, /* 0x1FD */
     RequestPicwickTransition, /* 0x1FE */
     OpQueueActorSpawnB, /* 0x1FF */
