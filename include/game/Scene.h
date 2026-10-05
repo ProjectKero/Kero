@@ -253,7 +253,7 @@ typedef struct Scene {
     /* +0x1C: pointer to a collision/ground-probe context object, DISTINCT
      * from poolNodeListHead above - passed as the first argument to
      * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/SetGqr6AndCullOctree across ~16 files
-     * (e.g. game/UpdateGroundLedgeProbeMovementState.c, game/UpdateCorridorGroundNormalMovementState.c, game/UpdateSwingCorridorMovementState.c,
+     * (e.g. game/UpdateGroundLedgeProbeMovementState.c, game/UpdateTrajectoryGroundNormalMovementState.c, game/UpdateSwingTrajectoryMovementState.c,
      * game/TickSlimy.c, game/TickSnake.c, game/NewGameSetup.c,
      * game/SetupBallisticPowerTurnState.c); also directly dereferences its own +0x370
      * field in a couple of these. Set by game/LoadStateScene.c (the per-

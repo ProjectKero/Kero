@@ -1,5 +1,5 @@
-#ifndef GAME_FINDCORRIDORGROUND
-#define GAME_FINDCORRIDORGROUND
+#ifndef GAME_FINDGROUNDUNDERACTOR
+#define GAME_FINDGROUNDUNDERACTOR
 
 #include <dolphin/types.h>
 
@@ -13,6 +13,6 @@ struct RenderSlotExtraData;
  * the probes of the entries under obj+0x110. Sets pos[1] (to the height found
  * plus the state's height offset), gives the surface normal to `outNormal`,
  * and returns the node found (or NULL). */
-void *FindCorridorGround(Actor *actor, struct RenderSlotExtraData *obj, Vec *pos, Vec *outNormal);
+void *FindGroundUnderActor(Actor *actor, struct RenderSlotExtraData *obj, Vec *pos, Vec *outNormal);
 
 #endif

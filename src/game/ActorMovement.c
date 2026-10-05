@@ -54,7 +54,7 @@
 
 #include "game/StopSparkleBurst.h" /* real canonical 0-arg signature - see that header's own doc comment */
 #include "game/UnitAxes.h"
-#include "game/FindCorridorGround.h"
+#include "game/FindGroundUnderActor.h"
 #include "game/RefineActorGroundY.h"
 #include "game/AdvanceTrackCursor.h"
 #include "game/RenderSlotAnim.h"
@@ -84,32 +84,32 @@
  * signature regardless of whether their own call sites here reload,
  * the same signature/argument shape is used uniformly below and MWCC's
  * own codegen is left to decide the reload, matching the fact that
- * UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState (already
+ * UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState (already
  * confirmed 3-arg) are ALSO among the "no reload" call sites here. */
-#include "game/UpdateCorridorFallbackSearchMovementState.h"
+#include "game/UpdateTrajectoryFallbackSearchMovementState.h"
 /* a DIFFERENT, materially different ground/ledge-probe subsystem per this pass's own scope note - not chased, only called from here */
 #include "game/UpdateGroundLedgeProbeMovementState.h"
-#include "game/UpdateCorridorGroundNormalMovementState.h"
+#include "game/UpdateTrajectoryGroundNormalMovementState.h"
 
 #include "game/GetAttachPointPositions.h"
 #include "game/AddPlayerSlotFloatDelta.h"
 #include "game/IncrementStickyErrorCounter.h"
 #include "game/UpdateGroundProbeMovementState.h"
 #include "game/UpdateHoleCompletionMovementState.h"
-#include "game/UpdateSwingCorridorMovementState.h"
+#include "game/UpdateSwingTrajectoryMovementState.h"
 #include "game/UpdateSwingRotationMovementState.h"
 #include "game/UpdateYWindowMovementState.h"
 #include "game/UpdateYBlendMovementState.h"
-#include "game/UpdateCorridorFollowMovementState.h"
-#include "game/UpdateCorridorFollowVariantMovementState.h"
+#include "game/UpdateBounceTrajectoryMovementState.h"
+#include "game/UpdateLaunchTrajectoryMovementState.h"
 #include "game/UpdateGroundSlideMovementState.h"
 #include "game/UpdateSurfaceSlideMovementState.h"
 #include "game/UpdateScrollSurfaceMovementState.h"
-#include "game/UpdateCorridorFollowDelayedMovementState.h"
-#include "game/UpdateCorridorLandingSearchMovementState.h"
+#include "game/UpdateThrowTrajectoryMovementState.h"
+#include "game/UpdateTrajectoryLandingSearchMovementState.h"
 #include "game/UpdateTexturedSurfaceRollMovementState.h"
-#include "game/UpdateCorridorFollowQuickSoundMovementState.h"
-#include "game/UpdateCorridorFollowQuickMovementState.h"
+#include "game/UpdateLockedThrowTrajectoryMovementState.h"
+#include "game/UpdateLockedLaunchTrajectoryMovementState.h"
 #include "game/TouchActorCode0AChild.h"
 #include "game/SpawnSpark.h"
 #include "game/PushSweepEndOutOfNode.h"
@@ -195,7 +195,7 @@
 
 
 #include "game/RefineActorGroundY.h" /* real confirmed 4-arg signature (see that header's own doc comment) - was a stale local void-return/void*-param extern here, harmless since this call site's own result was always discarded, but now uses the real header instead */
-/* FindGroundReachFraction/FindSteppableNodeAhead/StepRootMotionOnGround/UpdateSwingCorridorMovementState sit inside this pass's
+/* FindGroundReachFraction/FindSteppableNodeAhead/StepRootMotionOnGround/UpdateSwingTrajectoryMovementState sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
 
@@ -211,7 +211,7 @@
 #include "game/UpdateGroundLedgeProbeMovementState.h"
 #include "game/StopSparkleGlow.h"
 #include "game/IsSparkleGlowActive.h"
-#include "game/UpdateCorridorFallbackSearchMovementState.h"
+#include "game/UpdateTrajectoryFallbackSearchMovementState.h"
 #include "game/UnlockBottleCap.h"
 #include "game/EatFly.h"
 #include "game/ReleaseFly.h"
@@ -226,7 +226,7 @@
  * below are inferred strictly from THIS function's own real disasm at
  * each call site (registers actually populated immediately before each
  * `bl`), matching the already-confirmed real signatures used by
- * game/UpdateCorridorFollowMovementState.c's own sibling movement-state handler where the same
+ * game/UpdateBounceTrajectoryMovementState.c's own sibling movement-state handler where the same
  * callees are shared. */
 
 #include "game/RefineActorGroundY.h" /* real confirmed 4-arg signature (see that header's own doc comment) - matches both real call sites below exactly */
@@ -236,7 +236,7 @@
  * inferred from THIS function's own real disasm at each call site. */
 /* returns a small player/mode index used both as a bool and as a table column selector */
 #include "game/FindGroundHeight.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), confirmed - compiles identically either way */
-#include "game/TryCorridorJump.h"
+#include "game/TryLandingBounce.h"
 #include "game/StartSparkleGlow.h"
 #include "game/StartSparkleGlowAt.h"
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
@@ -279,13 +279,13 @@
 
 #include "game/InitRumbleChannelPattern.h"
 
-/* UpdateCorridorFallbackSearchMovementState now has a real confirmed header
- * (game/UpdateCorridorFallbackSearchMovementState.h, f32 return - the
+/* UpdateTrajectoryFallbackSearchMovementState now has a real confirmed header
+ * (game/UpdateTrajectoryFallbackSearchMovementState.h, f32 return - the
  * function itself has since been landed in
  * game/GroundProbeAndHitReactionMovementStates.c) - was a stale local
  * void-return extern here, harmless since both call sites below discard
  * the result, now uses the real header instead. */
-#include "game/UpdateCorridorFallbackSearchMovementState.h"
+#include "game/UpdateTrajectoryFallbackSearchMovementState.h"
 
 
 /* GetAttachPointPositions: real output-struct shape unconfirmed (out of this pass's
@@ -409,7 +409,7 @@ extern s16 g_holeCompletionMarkers[]; /* per-hazard marker-callback-index table,
 
 
 
-extern s16 g_corridorCodeEventTables[]; /* 2-column-per-row lookup table, indexed [state*0xA + GetCoursePlanetIndex()*2] below */
+extern s16 g_landingSurfaceSfxIds[]; /* landing sound ids, [surface class * 5 + planet] (as s16) */
 
 
 
@@ -1148,7 +1148,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
  * builds a per-node local-to-world transform the first time this object is
  * touched (`obj->0 & 0x2000` guard, same `average 4 corners via kHalf then
  * BuildNodeLocalToWorldMtx/RotatePoint` idiom as game/DispatchActorMovementState.c's
- * own case 33/UpdateCorridorFallbackSearchMovementState.c's sibling copies - independent
+ * own case 33/UpdateTrajectoryFallbackSearchMovementState.c's sibling copies - independent
  * duplicate per the established branch-duplication pattern, with a real
  * extra pointer indirection this copy alone has:
  * `*(void **) (*(void **) (*(void **) (obj + 0xd0) + 4))` vs the 2-deep
@@ -1391,7 +1391,7 @@ sel2_unrecognized: {
  * @note Size: 0x230
  * @note Match: 98.66% (fuzzy)
  *
- * The ground lookup of the corridor movement states. If the state (`obj`)
+ * The ground lookup of the trajectory movement states. If the state (`obj`)
  * still tracks a node (obj+8) and it holds, uses it: `outNormal` is the
  * actor's second basis row, pos->y the probe height plus obj+0x9C, and the
  * node is returned. Otherwise forgets it and takes the octree's nearest
@@ -1408,7 +1408,7 @@ sel2_unrecognized: {
  * tests for 1 first, this compile for 2), plus retail's absolute value is a
  * paired-single ps_abs where fabsf here compiles to an fabs.
  */
-void *FindCorridorGround(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
+void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
     Actor *tracked = obj->contact;
     MotionSweep *sweep = obj->sweep;
     Actor *found;
@@ -1469,9 +1469,9 @@ void *FindCorridorGround(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *
  * @note Match: 100% (fuzzy)
  *
  * Ground-probe "adopt/refine the actor's real Y position at `pos`"
- * helper shared by this whole ground/ledge-probe + swing-corridor
+ * helper shared by this whole ground/ledge-probe + swing-trajectory
  * cluster (game/UpdateGroundLedgeProbeMovementState.c/game/DispatchActorMovementState.c/
- * game/UpdateHoleCompletionMovementState.c/game/UpdateSwingCorridorMovementState.c all call it as
+ * game/UpdateHoleCompletionMovementState.c/game/UpdateSwingTrajectoryMovementState.c all call it as
  * `RefineActorGroundY(actor, obj, pos, weight)`).
  *
  * If `obj->0x8` (a cached collision-node pointer) is set, runs
@@ -1626,8 +1626,8 @@ static void StandUpright(Actor *actor) {
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
  * `obj->0x7A` to one of ~30 movement-state
- * handlers, including the already-landed siblings UpdateCorridorFollowMovementState/
- * UpdateCorridorFollowVariantMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingCorridorMovementState/
+ * handlers, including the already-landed siblings UpdateBounceTrajectoryMovementState/
+ * UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingTrajectoryMovementState/
  * UpdateGroundProbeMovementState/UpdateHoleCompletionMovementState.
  *
  * On entry, if `obj->0x0` bit 0x80 is set, forwards to RestoreActorSnapshot
@@ -1641,7 +1641,7 @@ static void StandUpright(Actor *actor) {
  *
  * Otherwise, dispatches on `obj->0x7A`. Cases 0/4 tick the anim clock
  * and reset a pending "reduce accuracy" flag. Cases 16 and 5 each
- * independently re-derive the same "advance to next corridor node,
+ * independently re-derive the same "advance to next trajectory node,
  * cross-product-rotate `self->0x44` if the delta clears a threshold,
  * then dispatch on ProbePathGroundAhead's own classification" shape (real
  * retail duplication, not shared here either). Case 33 blends `self`'s
@@ -1700,24 +1700,24 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
 
     case 9:
-        UpdateCorridorFollowQuickMovementState(arg0, arg1, farg0);
+        UpdateLockedLaunchTrajectoryMovementState(arg0, arg1, farg0);
         break;
     case 10:
-        UpdateCorridorFollowVariantMovementState(arg0, arg1, farg0);
+        UpdateLaunchTrajectoryMovementState(arg0, arg1, farg0);
         break;
     case 11:
-        UpdateCorridorFollowMovementState(arg0, arg1, farg0);
+        UpdateBounceTrajectoryMovementState(arg0, arg1, farg0);
         break;
     case 3:
-        UpdateCorridorFollowQuickSoundMovementState(arg0, arg1, farg0);
+        UpdateLockedThrowTrajectoryMovementState(arg0, arg1, farg0);
         break;
     case 12:
     case 13:
-        UpdateCorridorFallbackSearchMovementState(arg0, arg1, farg0);
+        UpdateTrajectoryFallbackSearchMovementState(arg0, arg1, farg0);
         break;
     case 14:
     case 15:
-        UpdateCorridorGroundNormalMovementState(arg0, arg1, farg0);
+        UpdateTrajectoryGroundNormalMovementState(arg0, arg1, farg0);
         break;
     case 6:
     case 32:
@@ -1797,10 +1797,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
     case 20:
     case 21:
-        UpdateSwingCorridorMovementState(arg0, arg1, farg0);
+        UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
         break;
     case 22:
-        UpdateCorridorLandingSearchMovementState(arg0, arg1, farg0);
+        UpdateTrajectoryLandingSearchMovementState(arg0, arg1, farg0);
         break;
     case 23:
         UpdateHoleCompletionMovementState(arg0, arg1, farg0);
@@ -1812,7 +1812,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
 
     case 2:
-        UpdateCorridorFollowDelayedMovementState(arg0, arg1, farg0);
+        UpdateThrowTrajectoryMovementState(arg0, arg1, farg0);
         break;
 
     case 5: {
@@ -2074,7 +2074,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  * @note Size: 0xAE4
  * @note Match: 91.87% (fuzzy)
  *
- * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
+ * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
  * shares their exact collision-dispatch tail verbatim.
  *
@@ -2113,7 +2113,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  * (ComputeDistance3D) exceeds threshold, fires AbandonGroundMovement or spawns a
  * hit-reaction node (CalcProjectileSpeed duration, SimulateProjectileLanding probe,
  * CollectSweepHits spawn, SetMovementPose event 0xA) exactly like
- * UpdateCorridorFollowMovementState's own corridor-advance block.
+ * UpdateBounceTrajectoryMovementState's own trajectory-advance block.
  *
  * When a ground node is adopted, the tangent frame at self+0x44/+0x5c is
  * re-derived from the new normal (two cross products, each normalized), and
@@ -2812,8 +2812,8 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
  * @note Size: 0x674
  * @note Match: 93.85% (fuzzy)
  *
- * The movement state that follows the corridor while the frame counter
- * (obj->0xB8) is past 0x1D2, a sibling of UpdateCorridorFollowVariantMovementState.
+ * The movement state that follows the trajectory while the frame counter
+ * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
  * Past the threshold: on the first frame (flag 0x800) it re-seeks the track
  * cursor to the nearest node at or below the actor's height and plays the
  * entry sound for the current course mode; then it walks the track one step
@@ -2822,7 +2822,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
  * the position along the two basis vectors and creeps the cursor forward
  * while the next node is closer. Both paths end in the shared probe sweep.
  */
-void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
@@ -2916,8 +2916,8 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
  * @note Size: 0x1844
  * @note Match: 88.99% (fuzzy)
  *
- * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
- * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
+ * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
+ * UpdateSwingTrajectoryMovementState (same actor movement/collision cluster) - shares their
  * exact collision-dispatch tail verbatim.
  *
  * On entry, if `obj->0x0` bit 0x800 is set, resets the slide/velocity
@@ -2931,7 +2931,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
  * marker callback + SetMovementPose event 6, or AbandonGroundMovement, and returns.
  *
  * Otherwise (the main per-frame path): if none of bits 0x1A are set,
- * advances the corridor cursor exactly like UpdateCorridorFollowVariantMovementState's own corridor-
+ * advances the trajectory cursor exactly like UpdateLaunchTrajectoryMovementState's own trajectory-
  * advance block, normalizes the remaining delta into `arg1->0xF8...`,
  * and on cursor completion either finishes the hole (course-clear UI:
  * StartActorEvent/AddPlayerSlotCounterDelta/PlaySfxAtPositionB/
@@ -2940,7 +2940,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
  * blends toward the cached target unless bit 0x10 is set, then runs
  * the shared tail; at/above it, if bit 2 isn't set, either (bit 8 clear)
  * spawns a splash/impact hit-reaction node (SimulateProjectileLanding/CollectSweepHits)
- * gated on the delta's dot sign, or (bit 8 set) re-scans the corridor
+ * gated on the delta's dot sign, or (bit 8 set) re-scans the trajectory
  * for the next node and runs a SECOND collision-dispatch tail variant,
  * or (bits 0x10/no-hit-node) calls RefineActorGroundY and forwards to
  * CommitSwingHitReaction or adopts the resulting ground normal. Finally, if bit 2
@@ -3511,11 +3511,11 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
  * @note Size: 0x52C
  * @note Match: 93.05% (fuzzy)
  *
- * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
+ * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
  * helper (game/UpdateGroundLedgeProbeMovementState.c/
  * game/UpdateHoleCompletionMovementState.c/
- * game/UpdateSwingCorridorMovementState.c's own real caller). Runs
+ * game/UpdateSwingTrajectoryMovementState.c's own real caller). Runs
  * FindFirstGroundHit (out of scope, still undecompiled) against `self`'s own
  * position to classify it against the level's lean-node graph; if bit
  * 0x2 isn't set in the result, does nothing further and returns 0.
@@ -3688,7 +3688,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
  * @note Size: 0x6A4
  * @note Match: 94.52% (fuzzy)
  *
- * The movement state that walks the corridor towards its last node while
+ * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
  * (the shared helper), moves the actor onto the node and sweeps the probe box
  * (FindNodeHitBySweep); a hit on a steppable node ends the state with event 0x17.
@@ -3700,7 +3700,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
  * kind 0xC nor kind 4 ends the state with event 0x17. With no node found at
  * all, a cursor that has run off the end falls back to AbandonGroundMovement.
  */
-void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u32 flags = arg1->flags;
     s32 atEnd;
     Vec *node;
@@ -3942,7 +3942,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
  * @note Size: 0x15E4
  * @note Match: 94.08% (fuzzy)
  *
- * Movement state of a walker swinging along a corridor. Anim 15 is the
+ * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
  * as UpdateSwingRotationMovementState does), spawns sparks at the segment
  * midpoint while the counter runs, and at the end either launches the
@@ -3956,7 +3956,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
  * NonMatching: the frame is 0x20 larger than retail's and the
  * callee-saved register assignment differs.
  */
-void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     Vec pos;
@@ -4318,18 +4318,18 @@ tail:
  * @note Size: 0x758
  * @note Match: 89.99% (fuzzy)
  *
- * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
+ * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
  * exact collision-dispatch tail verbatim.
  *
- * Unlike the corridor-follower siblings, this variant doesn't walk a
+ * Unlike the trajectory-follower siblings, this variant doesn't walk a
  * waypoint array: on entry, if `obj->0x0` bit 0x80000000 is set,
- * forwards to UpdateSwingCorridorMovementState (bit 0x1000 also set) or fires a
+ * forwards to UpdateSwingTrajectoryMovementState (bit 0x1000 also set) or fires a
  * PlaySfxAtPositionB event (index 0x152/0x153 based on
  * `obj->0x78==4`) and falls through. If bit 0x800 is set, clears it and
  * tries FindGroundReachFraction then FindSteppableNodeAhead (both passed a per-segment
  * threshold from the shared `g_frogKindMovementParams` table, indexed by
- * `obj->0x78`), forwarding to UpdateSwingCorridorMovementState on success; otherwise resets
+ * `obj->0x78`), forwarding to UpdateSwingTrajectoryMovementState on success; otherwise resets
  * `obj->0x46` (a sub-phase byte) and `obj->0xC4` (from one of 2 level-
  * state-gated constants). Then ticks the anim clock and calls
  * StepRootMotionOnGround (its return latched for later), normalizes the
@@ -4342,7 +4342,7 @@ tail:
  * midpoint blended via FindFirstGroundHit's band classification) then
  * SpawnSpark. If StepRootMotionOnGround returned 0, computes a fixed-axis
  * (`g_unitAxes` row) cross-product/rotation step identical in shape
- * to UpdateCorridorFollowVariantMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
+ * to UpdateLaunchTrajectoryMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
  * when the dot product clears `0.9961947f`.
  *
  * NonMatching first pass: control flow/field offsets/call arguments
@@ -4357,7 +4357,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
     if (arg1->flags & 0x80000000U) {
         if ((s32) arg1->flags & 0x1000) {
             SetMovementPose(arg0, 0x14);
-            UpdateSwingCorridorMovementState(arg0, arg1, farg0);
+            UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
             return;
         }
         SetMovementPose(arg0, 0x13);
@@ -4373,13 +4373,13 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             arg1->flags |= 0x1000;
             if (arg1->unk10 < 0.5f) {
                 SetMovementPose(arg0, 0x14);
-                UpdateSwingCorridorMovementState(arg0, arg1, farg0);
+                UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
                 return;
             }
         } else if (FindSteppableNodeAhead(arg0, *radius) != 0) {
             arg1->flags |= 0x1000;
             SetMovementPose(arg0, 0x14);
-            UpdateSwingCorridorMovementState(arg0, arg1, farg0);
+            UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
             return;
         }
 
@@ -4544,13 +4544,13 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
  * @note Size: 0x808
  * @note Match: 96.11% (fuzzy)
  *
- * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
+ * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
  * cross-product/tail-dispatch block verbatim (the `else` branch below),
- * and UpdateCorridorFollowMovementState's own trail-marker-spawn block verbatim (the `if`
+ * and UpdateBounceTrajectoryMovementState's own trail-marker-spawn block verbatim (the `if`
  * branch), but gates between them on the ACTOR'S OWN cached Y position
  * vs a window (`self->0x3c` vs `self->0x3c+self->0x24`) rather than a
- * corridor-array cursor - this variant has no corridor array at all.
+ * trajectory-array cursor - this variant has no trajectory array at all.
  *
  * On entry, if `arg1->0x0` bit 0x100000 is set, clears it and derives a
  * fixed local frame from `self->0x5c` (NormalizeVec3Into + a Gekko paired-
@@ -4560,7 +4560,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
  * scaled by `dt`), then classifies the new Y against the movement band
  * (FindFirstGroundHit, out of scope) to pick a boundary. If that boundary
  * exceeds `self->0x3c+self->0x24`, spawns a fade-out trail-marker
- * record (same shape as game/UpdateCorridorFollowMovementState.c's own); otherwise
+ * record (same shape as game/UpdateBounceTrajectoryMovementState.c's own); otherwise
  * normalizes the self-to-obj delta, mirrors it (negated if pointing
  * the "wrong way") into `arg1->0xf8...`, and runs the same fixed-axis
  * cross-product/rotation step as UpdateSwingRotationMovementState before falling into the
@@ -4781,9 +4781,9 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  * @note Match: 95.36% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
- * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
+ * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
  * UpdateSwingRotationMovementState/UpdateYWindowMovementState). Shares UpdateSwingRotationMovementState's own entry dispatch
- * shape (bit 0x80000000 forwards to UpdateSwingCorridorMovementState or UpdateSwingRotationMovementState; bit
+ * shape (bit 0x80000000 forwards to UpdateSwingTrajectoryMovementState or UpdateSwingRotationMovementState; bit
  * 0x800 clears and re-derives a fixed local frame from `self->0x5c` via
  * a Gekko cross-product against `g_unitAxes`'s row, then tries
  * FindGroundReachFraction/FindSteppableNodeAhead against the shared `g_frogKindMovementParams` per-segment
@@ -4795,7 +4795,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  * `1e-07f`, classifies the blended position against the movement
  * band (FindFirstGroundHit, out of scope) twice (once to decide whether to
  * spawn a trail-marker record when the actor is moving the "wrong way"
- * relative to `obj->0xa8`'s sign, matching game/UpdateCorridorFollowMovementState.c's own
+ * relative to `obj->0xa8`'s sign, matching game/UpdateBounceTrajectoryMovementState.c's own
  * spawn block; once more - only when NOT spawning - to nudge the
  * blended Y toward one of 3 band-boundary candidates before committing
  * it and calling StepRootMotionOnGround), then runs the same normalized-delta /
@@ -4815,7 +4815,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  */
 void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     /* FindFirstGroundHit's own `out` argument is a pointer into the MIDDLE of a
-     * caller-owned scratch record (see game/UpdateCorridorFollowMovementState.c's
+     * caller-owned scratch record (see game/UpdateBounceTrajectoryMovementState.c's
      * own doc comment for the full writeup of this cluster-wide idiom).
      * Real canonical signature is 3-arg (game/FindFirstGroundHit.h) - the 2nd
      * param is genuinely unread by the callee, filled with 0 here since
@@ -4830,7 +4830,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         StopSparkleBurst();
         if ((s32) arg1->flags & 0x1000) {
             SetMovementPose(arg0, 0x14);
-            UpdateSwingCorridorMovementState(arg0, arg1, farg0);
+            UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
             return;
         }
         SetMovementPose(arg0, 0x13);
@@ -5269,7 +5269,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
- * game/UpdateCorridorFollowMovementState.c's own corridor-follow sibling cluster (flags @0x0,
+ * game/UpdateBounceTrajectoryMovementState.c's own trajectory-follow sibling cluster (flags @0x0,
  * cached position @0x38/0x3c/0x40, direction @0x2c/0x30/0x34, target
  * anchor @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-
  * marker list head @0x110) - but this cluster ALSO probes the
@@ -5304,7 +5304,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
  * marker directly. Both marker-spawn paths converge on the same
  * `+0x114`-keyed event-dispatch switch, then the same
  * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep/PushSweepEndOutOfNode
- * collision-probe tail already established in game/UpdateCorridorFollowMovementState.c (this
+ * collision-probe tail already established in game/UpdateBounceTrajectoryMovementState.c (this
  * function keeps its own independent copy of that tail rather than
  * sharing one - see [[kero_branch_duplication_pattern]]). Finally lazily
  * spawns a "type 0x14F" companion actor via SpawnSfxEmitterActor the first time
@@ -5524,7 +5524,7 @@ state_switch:
 
 collision_tail:
     /* Shared collision-dispatch tail, byte-identical in shape to
-     * game/UpdateCorridorFollowMovementState.c's own copy (kept independent here rather than
+     * game/UpdateBounceTrajectoryMovementState.c's own copy (kept independent here rather than
      * shared - see [[kero_branch_duplication_pattern]]). */
     {
         s32 flags = (s32) arg1->flags;
@@ -5619,15 +5619,15 @@ collision_tail:
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
- * sibling, this one drives its own corridor-node walk directly (the same
- * `+0x110`-owned track descriptor as game/UpdateCorridorFollowMovementState.c's own corridor
+ * sibling, this one drives its own trajectory-node walk directly (the same
+ * `+0x110`-owned track descriptor as game/UpdateBounceTrajectoryMovementState.c's own trajectory
  * cluster) while `+0xB8` stays below 0x4A7, advancing the cursor each
  * tick and re-deriving the actor's own velocity/lean fields from the
  * delta to each node; once `+0xB8` reaches 0x4A7 it instead re-derives
  * the actor's cached ground-node normal (either from `+0x8`'s own cached
  * node or by re-querying FindNearestNodeAndCacheResult) via CrossVec.
  * At `+0xB8` >= 0x443 it also
- * clamps `+0x3c` to the corridor node's own Y and runs the same
+ * clamps `+0x3c` to the trajectory node's own Y and runs the same
  * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep collision-probe
  * dance as game/UpdateGroundLedgeProbeMovementState.c's own tail (kept as an independent copy,
  * per this cluster's established branch-duplication pattern) before
@@ -5636,17 +5636,17 @@ collision_tail:
  *
  * NonMatching first pass, 77.9% fuzzy: every field offset, branch, and call argument
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/UpdateCorridorGroundNormalMovementState.s) via m2c plus a full manual
+ * (build/GKREB2/asm/game/UpdateTrajectoryGroundNormalMovementState.s) via m2c plus a full manual
  * disasm read; not byte-tuned this pass given the function's size. The
  * residuals are the same class as UpdateGroundLedgeProbeMovementState's
  * (register/instruction-scheduling ties, one control-flow-shape
  * difference).
  */
-void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     Vec spos;
-    Vec normal; /* FindCorridorGround's surface normal */
+    Vec normal; /* FindGroundUnderActor's surface normal */
 
     {
         s32 flags = (s32) arg1->flags;
@@ -5780,7 +5780,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             spos = arg0->pos;
         }
 
-        FindCorridorGround((Actor *) arg0, arg1, &spos, &normal);
+        FindGroundUnderActor((Actor *) arg0, arg1, &spos, &normal);
         if (arg0->pos.y < spos.y) {
             arg0->pos.y = spos.y;
         }
@@ -5827,7 +5827,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
         void *hitTrack;
 
         arg1->flags &= 0xFFFFBFFF;
-        hitTrack = FindCorridorGround((Actor *) arg0, arg1, &arg0->pos, &normal);
+        hitTrack = FindGroundUnderActor((Actor *) arg0, arg1, &arg0->pos, &normal);
 
         if (hitTrack != NULL && (*(s32 *) ((u8 *) hitTrack + 0x10) & 8)) {
             arg1->groundNode = (Actor *) hitTrack;
@@ -5861,7 +5861,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
         }
 
         {
-            s32 hitEvent = TryCorridorJump(arg0, arg1, arg1->markerSfx);
+            s32 hitEvent = TryLandingBounce(arg0, arg1, arg1->markerSfx);
             s32 sel = arg1->markerSfx & 0xFF00;
             s32 code;
 
@@ -5893,7 +5893,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
             if (code == 0 && g_levelData->courseIndex == 0x11) {
                 PlaySfxAtPositionB(0x102, &arg0->pos, 100.0f);
             } else if (code >= 0) {
-                s16 table = g_corridorCodeEventTables[code * 5 + GetCoursePlanetIndex()];
+                s16 table = g_landingSurfaceSfxIds[code * 5 + GetCoursePlanetIndex()];
                 if (table >= 0) {
                     PlaySfxAtPositionB((u16) table, &arg0->pos, 100.0f);
                 }
@@ -5954,7 +5954,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
  * @note Match: 94.57% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
- * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
+ * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
  * `+0x110` track descriptor), but on reaching the LAST node instead
  * commits the position directly, re-derives the actor's own lean/normal
  * fields via CrossVec blended against `g_unitAxes`'s own row 1, and
@@ -5972,7 +5972,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
  *
  * NonMatching first pass, 76.1% fuzzy: every field offset, branch, and call argument
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/UpdateCorridorFallbackSearchMovementState.s) via m2c plus a full manual
+ * (build/GKREB2/asm/game/UpdateTrajectoryFallbackSearchMovementState.s) via m2c plus a full manual
  * disasm read; given the function's size (the largest in this cluster)
  * this pass prioritizes verified structure over byte-tuning - see
  * game/UpdateGroundLedgeProbeMovementState.c's own doc comment for the class of residual
@@ -6013,11 +6013,11 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
  * the 2 extra args, removing 2 real extra instructions (lfs f3/f2) this
  * port was generating that retail never had.
  */
-void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
     s32 atEnd = 0;
     u8 *node;
-    Vec corridorPos;
+    Vec trajectoryPos;
 
     *(s32 *) (obj + 0x1C) = 0;
     arg1->contact = NULL;
@@ -6054,12 +6054,12 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
         }
     }
 
-    corridorPos = *(Vec *) node;
+    trajectoryPos = *(Vec *) node;
 
     if (atEnd) {
         f32 dot;
 
-        arg0->pos = corridorPos;
+        arg0->pos = trajectoryPos;
 
         dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
         if (dot > 0.9f) {
@@ -6091,7 +6091,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
         }
     }
 
-    arg0->pos = corridorPos;
+    arg0->pos = trajectoryPos;
 
     {
         Vec attachAxis; /* GetAttachPointPositions's own out-record; reused below as the tangent-rotate's own dst and then as AxisAngleToMtx44's own axis-angle input - genuinely one persistent buffer in retail, not 3 separate locals */
@@ -6282,7 +6282,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                     }
 
                     {
-                        s32 r = ProbePathGroundAhead(arg0, arg1, 0x18, &corridorPos, 0);
+                        s32 r = ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0);
                         if (r != 2) {
                             return;
                         }
@@ -6291,7 +6291,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 }
 
                 if (ACTOR_IS_PROBED_SOLID(*(u32 *) ((u8 *) hitNode + 0x10))) {
-                    switch (ProbePathGroundAhead(arg0, arg1, 0x18, &corridorPos, 0)) {
+                    switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
                     case 1:
                         SetMovementPose(arg0, 0xE);
                         return;
@@ -6305,7 +6305,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 return;
             }
 
-            switch (ProbePathGroundAhead(arg0, arg1, 0x18, &corridorPos, 0)) {
+            switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
             case 2:
             event_10:
                 SetMovementPose(arg0, 0x10);
@@ -6316,14 +6316,14 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                 void *found = NULL;
                 OctreeNode *list;
 
-                if (GroundHeightAbove(&corridorPos, &best) && best < arg0->pos.y) {
+                if (GroundHeightAbove(&trajectoryPos, &best) && best < arg0->pos.y) {
                     goto event_10;
                 }
 
                 actorNode = g_scene->field0x1C;
-                list = CollectLeavesInBox(actorNode, &arg0->pos, (Vec *) &corridorPos);
+                list = CollectLeavesInBox(actorNode, &arg0->pos, (Vec *) &trajectoryPos);
                 if (list != NULL) {
-                    found = FindNearestFaceInLeaves(actorNode, list, &corridorPos, NULL);
+                    found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, NULL);
                 }
 
                 if (found != NULL) {
@@ -6705,8 +6705,8 @@ finish_hit_reaction:
  * @note Size: 0x6C8
  * @note Match: 94.15% (fuzzy)
  *
- * The corridor-follow movement state used past frame 0xD8 (obj->0xB8), the
- * sibling of UpdateCorridorFollowQuickMovementState that plays one of two entry sounds (0x14A/0x14B,
+ * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
+ * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
  * by the movement kind in obj->0x78). Past the threshold it re-seeks the
  * track cursor on the first frame, walks the track one step, turns the
  * heading onto the motion, hands off to event 0xC from 0xE9 on,
@@ -6717,7 +6717,7 @@ finish_hit_reaction:
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
  */
-void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
     u8 *self = (u8 *) arg0;
 
@@ -6819,15 +6819,15 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
  * @note Size: 0x740
  * @note Match: 95.56% (fuzzy)
  *
- * One of a cluster of near-identical per-actor "follow a corridor of
+ * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
  * previously-unclaimed 0x800114F4-0x80021000 span (siblings include
- * UpdateYBlendMovementState, UpdateYWindowMovementState, UpdateSwingRotationMovementState, UpdateCorridorFollowVariantMovementState, etc - all share
+ * UpdateYBlendMovementState, UpdateYWindowMovementState, UpdateSwingRotationMovementState, UpdateLaunchTrajectoryMovementState, etc - all share
  * the same FindFirstGroundHit "classify against a movement band" call, the
  * same `arg1->0x104` BuildNodeLocalToWorldMtx+RotatePoint dance, and the
  * same FindNodeHitBySweep/PushSweepEndOutOfNode collision-dispatch tail). `arg0` is the
  * actor being moved, `arg1` a per-actor movement record (flags @0x0,
- * cached position @0x38/0x3c/0x40, corridor cursor @0x7e, target anchor
+ * cached position @0x38/0x3c/0x40, trajectory cursor @0x7e, target anchor
  * @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-marker
  * list head @0x110), `farg0` the frame delta time.
  *
@@ -6836,7 +6836,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
  * current movement band; if either call rejects it (return 0, or the
  * band record's own node doesn't have flag bit 0x1000 set) or the
  * classified boundary is below the actor's cached Y, forwards entirely
- * to UpdateCorridorFallbackSearchMovementState instead. Otherwise walks `arg1`'s own corridor-node
+ * to UpdateTrajectoryFallbackSearchMovementState instead. Otherwise walks `arg1`'s own trajectory-node
  * array (via its `+0x78` track descriptor's count/array fields) one
  * step per call, using its own `+0x7e` cursor: at the last node, spawns
  * a fade-out "trail marker" record (SimulateProjectileLanding/CollectSweepHits, same
@@ -6862,7 +6862,7 @@ void UpdateCorridorFollowQuickSoundMovementState(Actor *arg0, RenderSlotExtraDat
  * PushSweepEndOutOfNode) cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_800114F4_text.s).
  */
-void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 st[0x40];
     GroundProbe probe;
     GroundProbe floorProbe;
@@ -6962,7 +6962,7 @@ void UpdateCorridorFollowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
     return;
 
 fallback:
-    UpdateCorridorFallbackSearchMovementState(arg0, arg1, farg0);
+    UpdateTrajectoryFallbackSearchMovementState(arg0, arg1, farg0);
 }
 
 /**
@@ -6970,7 +6970,7 @@ fallback:
  * @note Size: 0x704
  * @note Match: 92.76% (fuzzy)
  *
- * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
+ * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
  * exact collision-dispatch tail (the `arg1->0x0` bit-0x2000 gate,
  * midpoint+BuildNodeLocalToWorldMtx+RotatePoint dance, and
@@ -6979,18 +6979,18 @@ fallback:
  * Branches on `arg1->0xb8` (a frame/phase counter): below 0x50c, blends
  * the actor's own cached position with 2 weighted vectors
  * (`self->0x50.../0x5c...` scaled by `obj->0xa4`/`obj->0xa8`) via
- * RefineActorGroundY, then re-scans forward from the corridor cursor for the
+ * RefineActorGroundY, then re-scans forward from the trajectory cursor for the
  * closest node (bounded by a `bdnz` bounded search) and advances the
  * cursor if it improved. At/above 0x50c: if flag bit 0x800 is set,
  * scans forward from the cursor for the last node whose Y is still
  * within `0.0f` of self's own Y (tracking the closest
  * non-qualifying one as a fallback), storing the result back as the
- * new cursor; then does the SAME "advance to the next corridor node,
+ * new cursor; then does the SAME "advance to the next trajectory node,
  * normalize the remaining delta, scale by `1.0f/dt`" step as
- * UpdateCorridorFollowMovementState's own corridor-advance block. Also computes (via
+ * UpdateBounceTrajectoryMovementState's own trajectory-advance block. Also computes (via
  * GetAttachPointPositions/ComputeNormalizedDelta, both out of this pass's scope) a
  * rotation axis as the cross product of 2 opaque outputs, and if
- * its dot with the corridor delta clears `1e-07f`, builds a
+ * its dot with the trajectory delta clears `1e-07f`, builds a
  * rotation matrix from that axis (AxisAngleToMtx44) and applies it to
  * `self->0x44` (TransformAndNormalizeVectors) - real purpose of this
  * cross-product/rotation step not independently confirmed.
@@ -7004,14 +7004,14 @@ fallback:
  * `FindGroundHeightWithOctree`: 5 copies `*g_groundHitPosition` into
  * `obj->0x60`, clears `obj->0x4` and switches to pose 0x17; >= 0 sets
  * `self->0x3c = localVec[0] + obj->0x9c`. Only below 0x50c does it blend
- * the root motion, RefineActorGroundY and search the corridor array;
+ * the root motion, RefineActorGroundY and search the trajectory array;
  * both then reach the shared sweep tail. (An earlier version gated the
  * ground check on 0x580 and ran the blend for 0x50c-0x580 too, so a frog
  * launched by ResetWalkerForLaunch - pose 10, starting at 0x50c, e.g.
  * off a spiderweb - skipped the landing check and had its ground node
  * and surface kind refreshed mid-flight, landing it out of bounds.)
  */
-void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     /* RefineActorGroundY's real confirmed canonical signature (game/RefineActorGroundY.h)
      * is 4-arg - this call site's own posZ/posX extras were a stale,
      * never-disasm-verified over-guess (this project's established
@@ -7080,8 +7080,8 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
         ScaleAddVec(&arg0->pos, &arg0->rot[1], arg1->rootDelta.z, &arg0->pos);
         RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
 
-    /* The < 0x50c branch's corridor search: a `bdnz`-bounded search
-     * comparing SELF's own position against `arrBase[0]` (the corridor
+    /* The < 0x50c branch's trajectory search: a `bdnz`-bounded search
+     * comparing SELF's own position against `arrBase[0]` (the trajectory
      * array's FIRST entry) REPEATEDLY - confirmed via disasm the
      * candidate pointer is never advanced per-iteration, only the counted
      * index is, so this can only ever improve on its first iteration. */
@@ -7185,8 +7185,8 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
  * @note Size: 0x6A8
  * @note Match: 94.51% (fuzzy)
  *
- * The corridor-follow movement state used past frame 0xD8 (obj->0xB8), the
- * sibling of UpdateCorridorFollowDelayedMovementState without the entry sound. Past the threshold it
+ * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
+ * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
  * re-seeks the track cursor on the first frame, walks the track one step,
  * turns the heading onto the motion, hands off to event 0xC from 0x14D on,
  * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result 5 starts
@@ -7196,7 +7196,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
  */
-void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
     u8 *self = (u8 *) arg0;
 
@@ -7296,8 +7296,8 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
  * @note Size: 0x3F8
  * @note Match: 84.44% (fuzzy)
  *
- * Called from game/UpdateCorridorGroundNormalMovementState.c as
- * `TryCorridorJump(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
+ * Called from game/UpdateTrajectoryGroundNormalMovementState.c as
+ * `TryLandingBounce(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
  * same `track` descriptor documented across this cluster's siblings.
  *
  * On entry, lazily marks the level's own per-message-channel record
@@ -7337,9 +7337,9 @@ void UpdateCorridorFollowQuickMovementState(Actor *arg0, RenderSlotExtraData *ar
  *
  * NonMatching first pass - every field offset, branch, and call argument
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/TryCorridorJump.s / the retail DOL directly).
+ * (build/GKREB2/asm/game/TryLandingBounce.s / the retail DOL directly).
  */
-s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
+s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     MotionSweep *track = obj->sweep;
 
     {

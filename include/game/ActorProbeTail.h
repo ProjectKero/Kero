@@ -13,7 +13,7 @@
 #include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
 
-/* The shared end of the corridor movement states: sweeps the actor's probe
+/* The shared end of the trajectory movement states: sweeps the actor's probe
  * box against the world (FindNodeHitBySweep); when it hits a track node that is
  * not excluded, the node becomes the extra data's supportNode, the
  * box is swept once more (PushSweepEndOutOfNode) and the actor gets event 0x17.

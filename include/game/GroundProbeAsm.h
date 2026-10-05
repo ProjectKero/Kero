@@ -6,7 +6,7 @@
  * confirmed byte-for-byte identical at every one of its many real call
  * sites across this ground/ledge-probe cluster (game/UpdateYWindowMovementState.c's own
  * `pRow`/`pSelf` block was the first one landed; game/UpdateGroundLedgeProbeMovementState.c and
- * game/UpdateCorridorGroundNormalMovementState.c each have several more). Combines a 3-float
+ * game/UpdateTrajectoryGroundNormalMovementState.c each have several more). Combines a 3-float
  * `pSelf` vector with a 3-float `pRow` vector via a cross-style blend
  * (`ps_merge10`/`ps_mul`/`ps_muls0`/`ps_msub`/`ps_merge11`/`ps_merge01`/
  * `ps_neg`) and writes the result to `dst` in the idiosyncratic

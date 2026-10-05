@@ -47,7 +47,7 @@
  * `SetMovementPose(mover, 8)`, computes a normalized rotation axis (a real
  * Gekko paired-single cross-product shuffle between `mover`'s and
  * `target`'s own position deltas and `g_unitAxes[1]`, same idiom as
- * game/UpdateCorridorFollowMovementStates.c's own documented cross-product
+ * game/ActorMovement.c's own documented cross-product
  * block) into `target`'s own `+0x28/+0x2c/+0x30`, then picks a base
  * angle (+-pi/2, via a dot-product-style sign test against `target`'s
  * own `+0x44/+0x48/+0x4c` and the cross-product's own pre-normalize

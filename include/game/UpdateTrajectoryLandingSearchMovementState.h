@@ -6,6 +6,6 @@
 struct Actor;
 struct RenderSlotExtraData;
 
-void UpdateCorridorLandingSearchMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+void UpdateTrajectoryLandingSearchMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
 
 #endif

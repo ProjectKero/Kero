@@ -6,6 +6,6 @@
 struct Actor;
 struct RenderSlotExtraData;
 
-void UpdateCorridorFollowQuickMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+void UpdateLockedLaunchTrajectoryMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
 
 #endif
