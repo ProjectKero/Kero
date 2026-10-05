@@ -584,7 +584,7 @@ loop_316:
             if (state->menuInputLocked == 0) {
                 if (anyInput & 0x200) {
                     state->unk55 = 0xFF;
-                    state->unk42 = 1;
+                    state->cancelled = 1;
                     g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     PlayUISound(0x17B);
@@ -2098,21 +2098,16 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
 /**
  * @note Address: 0x800C4CA4
  * @note Size: 0x1A4
- * @note Match: 89.70% (fuzzy)
+ * @note Match: 96.71% (fuzzy)
  *
- * GAME_STATE_VS_ARENA (20)'s real exit handler - see game/GameStates.c's
- * own dispatch table. If the VsArenaSetupState's own +0x42 byte is
- * zero, skips straight to the teardown below. Otherwise, for each of 4
- * holes (i = 0..3), copies real per-hole VS-Arena play-state fields
- * into g_levelTransitionParams' own stride-0x24 per-player record array
- * (base +4+i*0x24) - the results screen's input data - AND,
- * duplicating the SAME "only the last iteration survives" overwrite
- * pattern game/ExitVsSetupState.c already established, into
- * g_currentSaveSlot's own real "recently used key cache" (+6/+7/+8) and
- * the first 5 bytes of its "Shop item-collection counters" (+0x19-0x1d,
- * see include/game/SaveSlotState.h). Also sets the transition's exit
- * reason (4 for the second ruleset, else 2) and player count once, before
- * the per-player loop.
+ * GAME_STATE_VS_ARENA (20)'s exit handler. Unless setup was cancelled (B
+ * back to the hole preview), hands the VS players on to the next state
+ * (PLANET_SELECT): the exit reason (4 for the second ruleset, else 2), the
+ * player count, and per player (the stride-0x24 records of
+ * g_levelTransitionParams) the stocked items (picked item + 1, 0 for none),
+ * character, frog, pad (-1 when the pad slot is above 4: a computer player)
+ * and done-menu cursor. The items and the party frog are also copied into
+ * g_currentSaveSlot, so the last player's survive there.
  *
  * Finishes with ClearPadSlotFlags(0x1f), ResetScene and freeing the
  * state, the same teardown as the sibling state exits, though this one
@@ -2127,7 +2122,7 @@ void ExitVsArenaState(void) {
     SaveSlotData *slot = g_currentSaveSlot;
     VsArenaSetupState *state = g_vsArenaSetupState;
 
-    if (state->unk42 != 0) {
+    if (state->cancelled == 0) {
         s32 i;
         LevelTransitionPlayerRecord *dest;
         u8 reason = (state->ruleset != 0) ? 4 : 2;
@@ -2162,7 +2157,7 @@ void ExitVsArenaState(void) {
             dest->field2 = state->frogCursor[i];
 
             v = state->playerPadSlot[i];
-            dest->padSlot = (v > 4) ? 0 : v;
+            dest->padSlot = (v > 4) ? -1 : v;
 
             slot->partyFrogs[0] = dest->field2 + 1;
             slot->partyFrogs[1] = 0;

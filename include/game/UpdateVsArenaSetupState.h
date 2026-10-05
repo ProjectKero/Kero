@@ -53,7 +53,7 @@ typedef struct VsArenaSetupState {
     u8 pad3C[0x40 - 0x3C];
     u8 unk40;             /* 0x40: cleared once per call, before the catch-up loop */
     u8 unk41;             /* 0x41 */
-    u8 unk42;             /* 0x42 */
+    u8 cancelled;         /* 0x42: set when B backs out to the hole preview; ExitVsArenaState then leaves g_levelTransitionParams alone */
     u8 stockedItemCounts[0x11]; /* 0x43: current player's remaining pickable count per STOCKED item
                                   * type during GET READY - memcpy'd fresh FROM g_vsStockedItemCounts at
                                   * the start of every player's turn (state 5->6, and again each time
