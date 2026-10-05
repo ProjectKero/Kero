@@ -882,7 +882,7 @@ typedef struct LevelData {
     u8 snapshotTail;            /* 0x801: where AllocSnapshotRingSlot takes the next one back */
     u8 snapshotCount;           /* 0x802: how many are held, at most 64 */
     u8 field803;                /* 0x803 */
-    u8 pad804[0x808 - 0x804];
+    f32 savedSideAccel;         /* 0x804: sweep.sideAccel saved by UseStockedItem for item 5, restored when it ends */
     ThrowResultScreen throwResult; /* 0x808 */
     CatalogDisplay catalog;     /* 0x1164: frog and item texts for the level's panels */
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */

@@ -1233,7 +1233,6 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
      * own documented exception for globals), confirmed via disasm. */
     {
         LevelData *level = g_levelData;
-        u8 *lvl2 = (u8 *) level;
 
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
@@ -1248,8 +1247,8 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         FlushChannelState();
 
         /* A second, differently-indexed throw-outcome-style array
-         * (+0x73..). Retail re-derives `g_levelData + ctx[0xE]*0xA0 +
-         * 0x14` FRESH here instead of reusing the `player` local from
+         * (+0x73..). Retail re-derives `&g_levelData->playerStates[activePlayer]`
+         * FRESH here instead of reusing the `player` local from
          * the first loop above (confirmed via ground-truth disasm: a
          * fresh sequence of lwz/lbz/mulli/add, not a cached register
          * carried across the intervening SetChannelParams/
@@ -1826,14 +1825,12 @@ void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
  */
 void StartThrowResultScreen(ThrowResultScreen *sub) {
     u8 *s = (u8 *) sub;
-    u8 *rec;
 
     sub->field00D = 0;
     sub->field00C = 0;
     sub->field00B = 0;
     ResetThrowResultBoardLayout(sub);
-    rec = ((u8 (*)[0xA0]) ((u8 *) g_levelData + 0x14))[*((u8 *) g_levelData + 0xE)];
-    if (rec[0] != 0 ||
+    if (g_levelData->playerStates[g_levelData->activePlayer].field00 != 0 ||
         (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
         ResetThrowResultLayoutPhase1(sub);
     } else {
@@ -1992,7 +1989,7 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
     {
         u8 *ctx = (u8 *) g_levelData;
 
-        if (sub->field00D == ((LevelData *) ctx)->playerStates[ctx[0xE]].frogInPlay) {
+        if (sub->field00D == ((LevelData *) ctx)->playerStates[((LevelData *) ctx)->activePlayer].frogInPlay) {
             sub->fades[2].target = 1.0f;
             sub->fades[2].rate = 0.4f;
         } else {
@@ -2002,8 +1999,8 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
     }
 
     {
-        u8 *ctx = (u8 *) g_levelData;
-        f32 v = (f32) ((((LevelData *) ctx)->playerStates[ctx[0xE]].frogInPlay * 0x43) + 9);
+        LevelData *level = g_levelData;
+        f32 v = (f32) ((level->playerStates[level->activePlayer].frogInPlay * 0x43) + 9);
         sub->pairs[5][0].target = v;
         sub->pairs[5][0].current = v;
     }
@@ -2195,13 +2192,13 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
  * result screen.
  */
 void CopyPlayerCustomization(ThrowResultScreen *screen) {
-    u8 *found = NULL;
-    u8 *rec = (u8 *) g_levelData + 0x14;
+    PlayerState *found = NULL;
+    PlayerState *rec = g_levelData->playerStates;
     SaveSlotData *slot = g_currentSaveSlot;
     s32 i;
 
-    for (i = 0; i < 4; i++, rec += 0xA0) {
-        if (found == NULL && rec[3] == 0) {
+    for (i = 0; i < 4; i++, rec++) {
+        if (found == NULL && rec->character == 0) {
             found = rec;
         }
     }
@@ -2211,11 +2208,11 @@ void CopyPlayerCustomization(ThrowResultScreen *screen) {
     case 3:
     case 7:
         if (found != NULL) {
-            slot->stockedItems[0] = found[0x71];
-            slot->stockedItems[1] = found[0x72];
-            slot->stockedItems[2] = found[0x73];
-            slot->stockedItems[3] = found[0x74];
-            slot->stockedItems[4] = found[0x75];
+            slot->stockedItems[0] = found->stockedItems[0];
+            slot->stockedItems[1] = found->stockedItems[1];
+            slot->stockedItems[2] = found->stockedItems[2];
+            slot->stockedItems[3] = found->stockedItems[3];
+            slot->stockedItems[4] = found->stockedItems[4];
         }
         break;
     }
@@ -2231,7 +2228,7 @@ void CopyPlayerCustomization(ThrowResultScreen *screen) {
  * (the five item actions, then the two frog actions; strings 13 to 19) into
  * its seven glyph blocks of 0xC0 bytes from +0x18, keeping each block's cell
  * count at +0xE. Every player record (four, 0xA0 bytes apart from
- * g_levelData+0x14) then has its thrown count (+0x77) and score (+0x7C)
+ * g_levelData+0x14) then has its thrownCount (+0x77) and frogInPlay (+0x7C)
  * cleared, and the first free one (its +3 byte zero) gets the current save
  * slot's look bytes and its three preset bytes when the level was left for
  * reason 0, 1 or 3. Finally runs ResetThrowResultBoardLayout on `sub` and clears its first
@@ -2241,8 +2238,8 @@ void CopyPlayerCustomization(ThrowResultScreen *screen) {
  * record's zero) come in the opposite order; nothing else differs.
  */
 void InitThrowResultScreen(ThrowResultScreen *sub) {
-    u8 *record;
-    u8 *freeRecord = NULL;
+    PlayerState *record;
+    PlayerState *freeRecord = NULL;
     SaveSlotData *slot = g_currentSaveSlot;
     u8 *board = (u8 *) sub;
     u8 *label = board;
@@ -2252,13 +2249,13 @@ void InitThrowResultScreen(ThrowResultScreen *sub) {
     for (i = 0; i < 7; i++, label += 0xC0) {
         board[0xE + i] = LayoutGlyphCells((GlyphCell *) (label + 0x18), (char *) g_activeVsSetupStringTable->itemActionPrompt[i], 0x42, 0x14);
     }
-    record = (u8 *) g_levelData + 0x14;
-    for (i = 0; i < 4; i++, record += 0xA0) {
-        if (freeRecord == NULL && record[3] == 0) {
+    record = g_levelData->playerStates;
+    for (i = 0; i < 4; i++, record++) {
+        if (freeRecord == NULL && record->character == 0) {
             freeRecord = record;
         }
-        record[0x77] = 0;
-        record[0x7C] = 0;
+        record->thrownCount = 0;
+        record->frogInPlay = 0;
     }
     switch (g_levelTransitionParams.exitReason) {
     case 2:
@@ -2267,14 +2264,14 @@ void InitThrowResultScreen(ThrowResultScreen *sub) {
     case 1:
     case 3:
         if (freeRecord != NULL) {
-            freeRecord[0x71] = slot->stockedItems[0];
-            freeRecord[0x72] = slot->stockedItems[1];
-            freeRecord[0x73] = slot->stockedItems[2];
-            freeRecord[0x74] = slot->stockedItems[3];
-            freeRecord[0x75] = slot->stockedItems[4];
-            freeRecord[0x78] = slot->partyFrogs[0];
-            freeRecord[0x79] = slot->partyFrogs[1];
-            freeRecord[0x7A] = slot->partyFrogs[2];
+            freeRecord->stockedItems[0] = slot->stockedItems[0];
+            freeRecord->stockedItems[1] = slot->stockedItems[1];
+            freeRecord->stockedItems[2] = slot->stockedItems[2];
+            freeRecord->stockedItems[3] = slot->stockedItems[3];
+            freeRecord->stockedItems[4] = slot->stockedItems[4];
+            freeRecord->frogIds[0] = slot->partyFrogs[0];
+            freeRecord->frogIds[1] = slot->partyFrogs[1];
+            freeRecord->frogIds[2] = slot->partyFrogs[2];
         }
         break;
     }

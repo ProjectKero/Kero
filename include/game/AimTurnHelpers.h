@@ -19,12 +19,12 @@
  * restarts the aim animation, by whether the throw target is locked
  * (`flags` bit 0). Retail inlines this at four sites, each re-reading the
  * active player's record. */
-static inline void RefreshAimReticle(u8 *ctx) {
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx[0xE]];
+static inline void RefreshAimReticle(LevelData *level) {
+    PlayerState *rec = &level->playerStates[level->activePlayer];
     Actor *frog = rec->frog;
     Actor *marker = rec->catapult;
 
-    if (!(((LevelData *) ctx)->flags & 1)) {
+    if (!(level->flags & 1)) {
         PlaceAimTurnChildActors(rec, frog, marker);
         marker->flags &= ~(0x20000000 | 0x40);
         SetTargetIdAndFlag(marker, 0);
@@ -38,24 +38,24 @@ static inline void RefreshAimReticle(u8 *ctx) {
 }
 
 /* Locks the aim target once the aim is within `lockDistance` of it and
- * unlocks it past `unlockDistance`, redrawing the reticle when that changes (ctx+0x484 is the distance),
+ * unlocks it past `unlockDistance` (by aimDistance), redrawing the reticle when that changes,
  * and flags whether the launch power is above its limit (bit 1). */
-static inline void UpdateAimTargetLock(u8 *ctx, f32 unlockDistance, f32 lockDistance) {
-    LevelData *lv = (LevelData *) ctx;
+static inline void UpdateAimTargetLock(LevelData *level, f32 unlockDistance, f32 lockDistance) {
+    LevelData *lv = level;
 
-    if (*(f32 *) (ctx + 0x300) > *(f32 *) (ctx + 0x304)) {
+    if (lv->sweep.speed > lv->sweep.maxSpeed) {
         lv->flags |= 2;
     } else {
         lv->flags &= ~2;
     }
     if (lv->flags & 1) {
-        if (*(f32 *) (ctx + 0x484) > unlockDistance) {
+        if (lv->aimDistance > unlockDistance) {
             lv->flags &= ~1;
-            RefreshAimReticle(ctx);
+            RefreshAimReticle(level);
         }
-    } else if (*(f32 *) (ctx + 0x484) < lockDistance) {
+    } else if (lv->aimDistance < lockDistance) {
         lv->flags |= 1;
-        RefreshAimReticle(ctx);
+        RefreshAimReticle(level);
     }
 }
 

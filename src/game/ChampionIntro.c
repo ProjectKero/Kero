@@ -454,7 +454,6 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
  * count.
  */
 s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
     ChampionIntroBanner *banner = level->introBanner;
 
     switch (level->phaseFrames) {

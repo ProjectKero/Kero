@@ -573,7 +573,7 @@ void StartChampionFade(void) {
  * separate `bge`+`b` instruction pair - do not simplify it.
  */
 s32 GetCoursePlanetIndex(void) {
-    s32 byte = *((u8 *) g_levelData + 0x85f0);
+    s32 byte = g_levelData->courseIndex;
 
     if (byte == 0x1d) {
         goto ret0;
@@ -933,7 +933,6 @@ s32 CancelActiveItem(s32 id) {
  */
 s32 UseStockedItem(s32 kind) {
     LevelData *level = g_levelData;
-    u8 *ctx = (u8 *) level;
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if ((kind != 1) && (kind != 2) && (kind != 3)) {
@@ -941,13 +940,13 @@ s32 UseStockedItem(s32 kind) {
         if (pending >= 0) {
             switch (pending) {
             case 5:
-                level->sweep.sideAccel = *(f32 *) (ctx + 0x804);
+                level->sweep.sideAccel = level->savedSideAccel;
                 break;
             case 12:
             case 4:
                 level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
                 level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
-                /* Re-read `*(ctx+0x29C)` fresh here rather than reusing
+                /* Re-read `level->activeItem` fresh here rather than reusing
                  * `pending` - r0 (which holds `pending` across the
                  * switch dispatch above) is caller-saved and doesn't
                  * survive the `CalcProjectileSpeed` call, so keeping this as
@@ -962,7 +961,7 @@ s32 UseStockedItem(s32 kind) {
                 break;
             }
             level->activeItem = -1;
-            /* Retail re-reads `*(ctx+0x298)` fresh at every single use
+            /* Retail re-reads `level->itemIcon` fresh at every single use
              * below (confirmed via ground-truth disasm: 3 separate lwz
              * of the same address, not one cached register) rather than
              * caching it in a local - this holds throughout the WHOLE
@@ -1069,7 +1068,7 @@ s32 UseStockedItem(s32 kind) {
          * direction as `lwz`/`stw`, not `lfs`/`stfs` (the OTHER
          * direction, in the pending-restore switch above, IS a real
          * float load/store as-is). */
-        *(u32 *) (ctx + 0x804) = *(u32 *) (ctx + 0x38C);
+        *(u32 *) &level->savedSideAccel = *(u32 *) &level->sweep.sideAccel;
         goto case4_12;
     case 4:
     case 12:
@@ -1090,7 +1089,7 @@ s32 UseStockedItem(s32 kind) {
     case4_12:
         if (SnapActorToAttachPoints(rec->frog, level->itemIcon) != 0) {
             /* Same "always re-read fresh" pattern as above - retail
-             * reloads `*(ctx+0x298)` independently for each of these
+             * reloads `level->itemIcon` independently for each of these
              * uses (confirmed: separate `lwz` at every site, even
              * across statements with no intervening call), except the
              * final block below where one load feeds several
@@ -1640,25 +1639,25 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
  *
  * Turns the level's slot-7 render slot to a random heading: a turn about Y
  * of up to half a circle either way (pi * (2 * random - 1)). The third row
- * of that turn is kept in `ctx` (+0x2E8) and the slot gets all three rows as
+ * of that turn is kept in `level->windDir` and the slot gets all three rows as
  * its basis, is flagged (0x20000040), re-checked and given InstallChannel6ScrollMtx as its
- * callback. `ctx`+0x2F4 becomes 1.0 when the level flags say so (bit 0 of
- * the transition flags, or +0x85F1 being 1), otherwise a random 0 to 2.5.
+ * callback. `level->windSpeed` becomes 0 when the level flags say so (bit 0 of
+ * the transition flags, or `playMode` being 1), otherwise a random 0 to 2.5.
  * `a`, `flags` and `actorObj` are dead.
  */
 void TurnSlot7ToRandomHeading(void *ctx, s32 a, s32 flags, void *actorObj) {
-    u8 *level = ctx;
+    LevelData *level = ctx;
     AlignedMtx44 turn;
     Actor *slot;
 
     RotYToMtx44(turn.m, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
-    *(f32 *) (level + 0x2E8) = turn.m[2][0];
-    *(f32 *) (level + 0x2EC) = turn.m[2][1];
-    *(f32 *) (level + 0x2F0) = turn.m[2][2];
-    if ((g_levelTransitionParams.flags & 1) || level[0x85F1] == 1) {
-        *(f32 *) (level + 0x2F4) = 0.0f;
+    level->windDir.x = turn.m[2][0];
+    level->windDir.y = turn.m[2][1];
+    level->windDir.z = turn.m[2][2];
+    if ((g_levelTransitionParams.flags & 1) || level->playMode == 1) {
+        level->windSpeed = 0.0f;
     } else {
-        *(f32 *) (level + 0x2F4) = 2.5f * MTRandomFloat();
+        level->windSpeed = 2.5f * MTRandomFloat();
     }
     slot = g_actorTable[7];
     if (slot != NULL) {
@@ -2407,33 +2406,33 @@ void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
  * 3 + sub-kind and on every slot 0-2 other than the sub-kind's.
  */
 void PickCourseKinds(void) {
-    u8 *level = (u8 *) g_levelData;
+    LevelData *level = g_levelData;
     s32 i;
 
     if (g_levelTransitionParams.mode1 >= 0 || g_levelTransitionParams.mode0 >= 0) {
         if (g_levelTransitionParams.mode1 >= 0) {
-            level[0x2CF] = g_levelTransitionParams.mode1;
+            level->aimZone = g_levelTransitionParams.mode1;
         } else {
-            level[0x2CF] = (g_levelTransitionParams.mode0 + 1) % 3;
+            level->aimZone = (g_levelTransitionParams.mode0 + 1) % 3;
         }
         if (g_levelTransitionParams.mode0 >= 0) {
-            level[0x2CE] = g_levelTransitionParams.mode0;
+            level->startZone = g_levelTransitionParams.mode0;
         } else {
-            level[0x2CE] = (g_levelTransitionParams.mode1 + 1) % 3;
+            level->startZone = (g_levelTransitionParams.mode1 + 1) % 3;
         }
-        if (level[0x2CF] == level[0x2CE]) {
-            level[0x2CE] = (level[0x2CF] + 1) % 3;
+        if (level->aimZone == level->startZone) {
+            level->startZone = (level->aimZone + 1) % 3;
         }
     } else {
-        level[0x2CE] = MTRandomSmall() % 3;
+        level->startZone = MTRandomSmall() % 3;
         do {
-            level[0x2CF] = MTRandomSmall() % 3;
-        } while (level[0x2CE] == level[0x2CF]);
+            level->aimZone = MTRandomSmall() % 3;
+        } while (level->startZone == level->aimZone);
     }
 
-    (g_actorTable[3 + level[0x2CF]])->flags |= 0x20000000 | 0x40;
+    (g_actorTable[3 + level->aimZone])->flags |= 0x20000000 | 0x40;
     for (i = 0; i < 3; i++) {
-        if (level[0x2CF] != i) {
+        if (level->aimZone != i) {
             (g_actorTable[i])->flags |= 0x20000000 | 0x40;
         }
     }
@@ -2520,12 +2519,11 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
  * retail, the scheduling around the stick reads does not yet.
  */
 void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
     f32 pitchDelta = 0.0f;
     f32 turnDelta = pitchDelta;
     f32 powerDelta = turnDelta;
     BOOL changed = FALSE;
-    LevelData *level = (LevelData *) ctx;
+    LevelData *level = ctx_;
     u32 held = pad->held;
     s32 buttons = held & 0xFF0FFFFF;
     Vec stick;
@@ -3502,7 +3500,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * idiom of `register f32` locals + a real `asm{}` island, each
  * constant's pointer scoped tightly around its own island per this
  * project's established branch+multi-constant transcription rule).
- * Real struct shapes for `ctx`/the per-slot player record/the marker
+ * Real struct shapes for the marker
  * actor kept as raw offset casts, matching every other sibling in this
  * cluster - not independently confirmed. NonMatching first pass - not
  * chased to byte parity given this function's size.
@@ -3510,7 +3508,6 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
     SceneView *marker;
-    u8 *ctx = (u8 *) level;
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if ((u8) level->phaseFrames == 0) {
@@ -4025,7 +4022,6 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
     ShapePrimitive *prim;
 
     Scene *scene = g_scene;
-    u8 *ctx = (u8 *) arg0;
     LevelData *lv = (LevelData *) arg0;
 
     if ((u8) arg0->phaseFrames == 0) {
@@ -4057,7 +4053,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             AimPlayerAtTarget(arg0, arg0->activePlayer);
             if (!(arg0->flags & 0x400000)) {
                 arg0->turnsTaken = (u8) (arg0->turnsTaken + 1);
-                lv->activePlayer = PickNextUnfinishedPlayer(ctx);
+                lv->activePlayer = PickNextUnfinishedPlayer(arg0);
             }
             arg0->flags &= 0xED9FC11F;
             if ((u8) arg0->field77A != 0) {
@@ -4073,7 +4069,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     arg0->field803 = (u8) (arg0->field803 + 1);
                 }
             }
-            slotRec = &((LevelData *) ctx)->playerStates[arg0->activePlayer];
+            slotRec = &arg0->playerStates[arg0->activePlayer];
             arg0->field77B = 0;
             {
                 s8 anim = slotRec->field80;
@@ -4884,7 +4880,6 @@ void ExitLevelState(void) {
  * rumble bit.
  */
 void FinishChampionLevelLoad(LevelData *level) {
-    u8 *ctx = (u8 *) level;
     Scene *scene = g_scene;
     Mtx44 rotation;
     Actor *slot;
@@ -4923,7 +4918,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     }
 
     level->field2CC = 0x5DC;
-    InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
+    InitThrowResultScreen(&level->throwResult);
     ClearConfigStateHead();
     ClearTimingCountdown();
     *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 1;
@@ -4966,7 +4961,7 @@ void FinishChampionLevelLoad(LevelData *level) {
  * Game state 2 (Champion mode)'s `init`: resets per-level state, allocates
  * and zeroes the 0x86B0-byte `g_levelData` blob, copies the course index
  * and exit reason out of `g_levelTransitionParams`, and allocates the
- * course's scale record. `ctx[0]` (the Champion state) becomes 8, the
+ * course's scale record. `level->subState` (the Champion state) becomes 8, the
  * course intro, when the course starts on its first hole, else 9, the
  * loading screen; each loads its texture catalogue into
  * `level->introCatalog`. Case 8 maps the course index to the planet's
@@ -4980,7 +4975,6 @@ void FinishChampionLevelLoad(LevelData *level) {
  */
 void InitLevelState(void) {
     LevelData *level;
-    u8 *ctx;
     s32 courseIndex;
     s32 tableIndex;
     s32 assetSize;
@@ -4993,30 +4987,29 @@ void InitLevelState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    ctx = Z_Malloc(0x86B0);
-    level = (LevelData *) ctx;
+    level = Z_Malloc(0x86B0);
     g_levelData = level;
-    memset(ctx, 0, 0x86B0);
+    memset(level, 0, 0x86B0);
 
-    ctx[0] = 0;
-    ctx[0x85F0] = g_levelTransitionParams.courseIndex;
-    ctx[0x85F1] = g_levelTransitionParams.exitReason;
-    *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
+    level->subState = 0;
+    level->courseIndex = g_levelTransitionParams.courseIndex;
+    level->playMode = g_levelTransitionParams.exitReason;
+    level->scaleRecord = AllocScaleRecord();
 
-    if (ctx[0x85F1] == 1 && g_currentSaveSlot->courseHole == 0) {
-        ctx[0] = 8;
+    if (level->playMode == 1 && g_currentSaveSlot->courseHole == 0) {
+        level->subState = 8;
     } else {
-        ctx[0] = 9;
+        level->subState = 9;
     }
 
     SetDvdReadMode(1);
 
-    switch (ctx[0]) {
+    switch (level->subState) {
     case 8:
         /* Real disasm re-reads g_levelData fresh here rather than reusing
-         * the local `ctx` - the "don't cache a nested pointer field" tell
+         * the local `level` - the "don't cache a nested pointer field" tell
          * recurring elsewhere in this project. */
-        courseIndex = ((u8 *) g_levelData)[0x85F0];
+        courseIndex = g_levelData->courseIndex;
         switch (courseIndex) {
         case 0x1C:
             tableIndex = 4;
@@ -5033,7 +5026,7 @@ void InitLevelState(void) {
         if (level->introCatalog != NULL) {
             break;
         }
-        ctx[0] = 9;
+        level->subState = 9;
         /* fallthrough */
     case 9:
         level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[6], &assetSize);

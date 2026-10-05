@@ -3666,8 +3666,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
-                        u8 *slot = (u8 *) g_levelData + g_levelData->activePlayer * 0xa0;
-                        s8 rumbleIdx = *(s8 *) (slot + 0x91);
+                        s8 rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (rumbleIdx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, 7650.0f, 970.0f, 255.0f, 0.0f);
                         }
@@ -7347,10 +7346,10 @@ s32 TryCorridorJump(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     MotionSweep *track = obj->sweep;
 
     {
-        u8 *lvl = (u8 *) g_levelData + (g_levelData->activePlayer) * 0xa0 + 0x14;
+        PlayerState *rec = &g_levelData->playerStates[g_levelData->activePlayer];
 
-        if (*(u8 *) (lvl + 0x70) != 3) {
-            *(u8 *) (lvl + 0x67) = 3;
+        if (rec->field70 != 3) {
+            rec->preset.unk27 = 3;
 
             if (obj->preset != NULL) {
                 void *ctx = obj->link;

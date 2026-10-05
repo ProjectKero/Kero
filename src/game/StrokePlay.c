@@ -579,33 +579,33 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * 3 + sub-kind and on every slot 0-2 other than the sub-kind's.
  */
 void PickStrokePlayKinds(void) {
-    u8 *level = (u8 *) g_levelData;
+    LevelData *level = g_levelData;
     s32 i;
 
     if (g_levelTransitionParams.mode1 >= 0 || g_levelTransitionParams.mode0 >= 0) {
         if (g_levelTransitionParams.mode1 >= 0) {
-            level[0x2CF] = g_levelTransitionParams.mode1;
+            level->aimZone = g_levelTransitionParams.mode1;
         } else {
-            level[0x2CF] = (g_levelTransitionParams.mode0 + 1) % 3;
+            level->aimZone = (g_levelTransitionParams.mode0 + 1) % 3;
         }
         if (g_levelTransitionParams.mode0 >= 0) {
-            level[0x2CE] = g_levelTransitionParams.mode0;
+            level->startZone = g_levelTransitionParams.mode0;
         } else {
-            level[0x2CE] = (g_levelTransitionParams.mode1 + 1) % 3;
+            level->startZone = (g_levelTransitionParams.mode1 + 1) % 3;
         }
-        if (level[0x2CF] == level[0x2CE]) {
-            level[0x2CE] = (level[0x2CF] + 1) % 3;
+        if (level->aimZone == level->startZone) {
+            level->startZone = (level->aimZone + 1) % 3;
         }
     } else {
-        level[0x2CE] = MTRandomSmall() % 3;
+        level->startZone = MTRandomSmall() % 3;
         do {
-            level[0x2CF] = MTRandomSmall() % 3;
-        } while (level[0x2CE] == level[0x2CF]);
+            level->aimZone = MTRandomSmall() % 3;
+        } while (level->startZone == level->aimZone);
     }
 
-    (g_actorTable[3 + level[0x2CF]])->flags |= 0x20000000 | 0x40;
+    (g_actorTable[3 + level->aimZone])->flags |= 0x20000000 | 0x40;
     for (i = 0; i < 3; i++) {
-        if (level[0x2CF] != i) {
+        if (level->aimZone != i) {
             (g_actorTable[i])->flags |= 0x20000000 | 0x40;
         }
     }
@@ -708,12 +708,11 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
  * retail, the scheduling around the stick reads does not yet.
  */
 void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
     f32 pitchDelta = 0.0f;
     f32 turnDelta = pitchDelta;
     f32 powerDelta = turnDelta;
     BOOL changed = FALSE;
-    LevelData *level = (LevelData *) ctx;
+    LevelData *level = ctx_;
     u32 held = pad->held;
     s32 buttons = held & 0xFF0FFFFF;
     Vec stick;
@@ -998,8 +997,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
  * the switch-free body is otherwise instruction-identical.
  */
 s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
-    PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx_->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
+    PlayerState *rec = &ctx_->playerStates[ctx_->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
 
     if ((pad != NULL && pad->trg != 0) || (ctx_->flags & 0x800) || (u8) (ctx_->phaseFrames = (u8) (ctx_->phaseFrames + 1)) > 0x5A) {
         s32 count = rec->thrownCount;
@@ -1017,7 +1015,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
             rec->thrownCount = 0;
         }
 
-        *(s32 *) (*(u8 **) (ctx + 0x298) + 0x10) |= 0x20000000 | 0x40;
+        ctx_->itemIcon->flags |= 0x20000000 | 0x40;
         ctx_->activeItem = -1;
 
         {
@@ -1439,7 +1437,6 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * camera.
  */
 s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) level;
     LevelData *lv = (LevelData *) level;
     Scene *scene = g_scene;
     PlayerState *rec = &level->playerStates[level->activePlayer]; /* live for the whole function (kept in r30 by retail) */
@@ -1462,7 +1459,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         if (rec->parts[2] != NULL) {
             SetActorReactionKindAndSwitchAnim(rec->parts[2], 1);
         }
-        RefreshAimReticle(ctx);
+        RefreshAimReticle(level);
 
         lv->flags |= 0xC0000000;
         level->shot.power = 0.0f;
@@ -1650,7 +1647,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             ApplyStrokePlayAimInput(level, view, &buf, dt);
             SubVec(&delta, &level->sweep.landing, &lv->playerStates[lv->activePlayer].frog->pos);
             level->aimDistance = ComputeDistance3D(&delta.x);
-            UpdateAimTargetLock(ctx, 4.0f, 2.0f);
+            UpdateAimTargetLock(level, 4.0f, 2.0f);
             SettleAimParts(rec);
         }
 
@@ -1773,7 +1770,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 SubVec(&delta, &level->sweep.landing, &lv->playerStates[lv->activePlayer].frog->pos);
                 level->aimDistance = ComputeDistance3D(&delta.x);
             }
-            UpdateAimTargetLock(ctx, 4.0f, 2.0f);
+            UpdateAimTargetLock(level, 4.0f, 2.0f);
             SettleAimParts(rec);
         }
         return -1;
@@ -1785,18 +1782,18 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
 /* Where a scripted throw starts and which way it faces: the tee position,
  * and the facing as (x, z) with the frog's basis built from it. */
-static inline void SetStrokePlayScriptedShot(u8 *ctx, Actor *anim, f32 teeX, f32 teeZ, f32 faceX, f32 faceZ, f32 negFaceX) {
+static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 teeX, f32 teeZ, f32 faceX, f32 faceZ, f32 negFaceX) {
     f32 height;
 
-    *(f32 *) (ctx + 0x354) = teeX;
-    *(f32 *) (ctx + 0x35C) = teeZ;
-    *(f32 *) (ctx + 0x358) = 1.0f;
-    FindNearestNodeAndStoreResult(g_scene->field0x1C, ctx + 0x354, &height);
-    *(f32 *) (ctx + 0x358) = height;
-    *(f32 *) (ctx + 0x30C) = -0.785398f;
-    *(f32 *) (ctx + 0x38C) = 0.0f;
-    *(f32 *) (ctx + 0x324) = faceX;
-    *(f32 *) (ctx + 0x32C) = faceZ;
+    level->sweep.landing.x = teeX;
+    level->sweep.landing.z = teeZ;
+    level->sweep.landing.y = 1.0f;
+    FindNearestNodeAndStoreResult(g_scene->field0x1C, &level->sweep.landing, &height);
+    level->sweep.landing.y = height;
+    level->sweep.angle = -0.785398f;
+    level->sweep.sideAccel = 0.0f;
+    level->aimDir.x = faceX;
+    level->aimDir.z = faceZ;
     anim->rot[0].x = faceZ;
     anim->rot[0].z = negFaceX;
     anim->rot[2].x = faceX;
@@ -1832,7 +1829,6 @@ static inline void SetStrokePlayScriptedShot(u8 *ctx, Actor *anim, f32 teeX, f32
  */
 s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
-    u8 *ctx = (u8 *) level;
     LevelData *lv = (LevelData *) level;
 
     switch (g_strokePlayThrowKind) {
@@ -1868,7 +1864,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             if (!(lv->flags & 0x400000)) {
                 level->turnsTaken = level->turnsTaken + 1;
-                lv->activePlayer = PickNextUnfinishedPlayer(ctx);
+                lv->activePlayer = PickNextUnfinishedPlayer(level);
             }
 
             lv->flags &= 0xED9FC11F;
@@ -1985,19 +1981,19 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             switch (g_strokePlayThrowKind) {
             case 1:
-                SetStrokePlayScriptedShot(ctx, anim, 20.93628f, 14.90487f, 0.882194f, 0.470887f, -0.882194f);
+                SetStrokePlayScriptedShot(level, anim, 20.93628f, 14.90487f, 0.882194f, 0.470887f, -0.882194f);
                 break;
             case 2:
-                SetStrokePlayScriptedShot(ctx, anim, 21.9937f, 16.4121f, 0.851773f, 0.523911f, -0.851773f);
+                SetStrokePlayScriptedShot(level, anim, 21.9937f, 16.4121f, 0.851773f, 0.523911f, -0.851773f);
                 break;
             case 9:
-                SetStrokePlayScriptedShot(ctx, anim, 36.2648f, 22.680637f, 0.995752f, -0.092077f, -0.995752f);
+                SetStrokePlayScriptedShot(level, anim, 36.2648f, 22.680637f, 0.995752f, -0.092077f, -0.995752f);
                 break;
             case 19:
-                SetStrokePlayScriptedShot(ctx, anim, 12.355512f, 19.747566f, 0.382463f, 0.923971f, -0.382463f);
+                SetStrokePlayScriptedShot(level, anim, 12.355512f, 19.747566f, 0.382463f, 0.923971f, -0.382463f);
                 break;
             case 20:
-                SetStrokePlayScriptedShot(ctx, anim, 17.724463f, 11.477806f, 0.941591f, 0.336759f, -0.941591f);
+                SetStrokePlayScriptedShot(level, anim, 17.724463f, 11.477806f, 0.941591f, 0.336759f, -0.941591f);
                 break;
             }
 
@@ -2049,7 +2045,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     lv->flags &= ~1;
                 }
 
-                teePos = ctx + 0x354;
+                teePos = (u8 *) &level->sweep.landing;
                 FitShotToTarget(level, dist, teePos);
             }
 
@@ -2057,7 +2053,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 FreeIndexedElementArray(level->sweep.path);
                 level->sweep.path = NULL;
             }
-            *(s32 *) (ctx + 0x294) = 0;
+            level->player = NULL;
             lv->phaseFrames = lv->phaseFrames + 1;
         }
     }
@@ -2608,13 +2604,13 @@ void ExitLevelStateStrokePlay(void) {
  *    flow. StrokePlay's init has NO such block anywhere - it goes straight
  *    from the per-player registration loop into the entity-spawn loop.
  *
- * 5) Also zeroes a field at `ctx+0x11C` (real semantic unconfirmed, kept as
- *    a raw offset store), alongside the usual `ctx+0x7C` clear at the very
- *    end - Attract Mode's own init has no equivalent `ctx+0x11C` store.
+ * 5) Also zeroes `playerStates[1].score` (+0x11C), alongside the usual
+ *    `playerStates[0].score` (+0x7C) clear at the very end - Attract Mode's
+ *    own init has no equivalent `playerStates[1].score` store.
  *
  * Also confirmed IDENTICAL to Attract Mode's init: the `StartActorEvent`
  * dispatch call shape (`StartActorEvent(g_scene->0x44,
- * g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx->0xF)`, gated on that same u16 being
+ * g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken)`, gated on that same u16 being
  * non-zero - m2c mis-renders this call by dropping the 2nd argument, the
  * SAME known "wrong call argument" class this project has hit before;
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
@@ -2623,7 +2619,7 @@ void ExitLevelStateStrokePlay(void) {
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
  * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
- * `ctx[0]=0` here (confirmed via disasm), whereas Attract Mode's own init
+ * `level->subState = 0` here (confirmed via disasm), whereas Attract Mode's own init
  * runs it BEFORE the alloc.
  *
  * Unlike Attract Mode's init, this function never calls `GetCoursePlanetIndex` or
@@ -2690,7 +2686,6 @@ void ExitLevelStateStrokePlay(void) {
 void InitLevelStateStrokePlay(void) {
     LevelData *level;
     CourseTemplateEntry *tmpl;
-    u8 *ctx;
     s32 channel;
     Scene *scene;
     s32 i;
@@ -2701,10 +2696,9 @@ void InitLevelStateStrokePlay(void) {
     scene = g_scene;
 
     level = Z_Malloc(sizeof(*level));
-    ctx = (u8 *) level;
     g_levelData = level;
-    memset(ctx, 0, 0x86B0);
-    ctx[0] = 0;
+    memset(level, 0, 0x86B0);
+    level->subState = 0;
 
     ResetScene(scene);
     SetTaskManagerSlot(0, GetResourceSlot(1));
@@ -2802,27 +2796,27 @@ void InitLevelStateStrokePlay(void) {
         s32 flags;
 
         actorObj = AllocActor(3, 0, -1);
-        *(void **) (ctx + 0x298) = actorObj;
+        level->itemIcon = actorObj;
         flags = *(s32 *) ((u8 *) actorObj + 0x10) | 0x20000000 | 0x40;
         *(s32 *) ((u8 *) actorObj + 0x10) = flags;
-        *(s32 *) (ctx + 0x29C) = -1;
-        ctx[0xD] = 0;
-        ctx[0xE] = 0;
-        TurnSlot7ToRandomHeading(ctx, -1, flags, actorObj);
+        level->activeItem = -1;
+        level->finishedCount = 0;
+        level->activePlayer = 0;
+        TurnSlot7ToRandomHeading(level, -1, flags, actorObj);
     }
 
-    *(s16 *) (ctx + 0x2CC) = 0x5DC;
-    InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
+    level->field2CC = 0x5DC;
+    InitThrowResultScreen(&level->throwResult);
     scene->activeView->status = 1;
     SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
-    *(f32 *) (ctx + 0x8600) = 25.0f;
-    ClearConfigStateHead(ctx + 0x10000);
+    level->field8600 = 25.0f;
+    ClearConfigStateHead((u8 *) level + 0x10000);
     ClearTimingCountdown();
-    *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
+    level->scaleRecord = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }
 
     colorStart.c = kFadeColorBlackOpaqueStrokePlay;
@@ -2830,8 +2824,8 @@ void InitLevelStateStrokePlay(void) {
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
 
     g_screenFadeOverlay.flags |= 1;
-    *(s32 *) (ctx + 0x11C) = 0;
-    *(s32 *) (ctx + 0x7C) = 0;
+    level->playerStates[1].score = 0;
+    level->playerStates[0].score = 0;
 
     g_frameTimeNeedsReset = 1;
 }
@@ -2858,7 +2852,7 @@ s32 GetStrokePlayGrade(s32 kind) {
         if (g_strokePlayCameraStarted != 0) {
             return 3;
         }
-        if (*(f32 *) ((u8 (*)[0xA0]) ((u8 *) g_levelData + 0x80))[*((u8 *) g_levelData + 0xE)] < 4.0f) {
+        if (g_levelData->playerStates[g_levelData->activePlayer].targetDistance < 4.0f) {
             return 2;
         }
         return !(g_strokePlayFrozenPower < 0.25f);

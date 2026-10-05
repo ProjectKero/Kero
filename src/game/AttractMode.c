@@ -577,33 +577,33 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * 3 + sub-kind and on every slot 0-2 other than the sub-kind's.
  */
 void PickAttractModeKinds(void) {
-    u8 *level = (u8 *) g_levelData;
+    LevelData *level = g_levelData;
     s32 i;
 
     if (g_levelTransitionParams.mode1 >= 0 || g_levelTransitionParams.mode0 >= 0) {
         if (g_levelTransitionParams.mode1 >= 0) {
-            level[0x2CF] = g_levelTransitionParams.mode1;
+            level->aimZone = g_levelTransitionParams.mode1;
         } else {
-            level[0x2CF] = (g_levelTransitionParams.mode0 + 1) % 3;
+            level->aimZone = (g_levelTransitionParams.mode0 + 1) % 3;
         }
         if (g_levelTransitionParams.mode0 >= 0) {
-            level[0x2CE] = g_levelTransitionParams.mode0;
+            level->startZone = g_levelTransitionParams.mode0;
         } else {
-            level[0x2CE] = (g_levelTransitionParams.mode1 + 1) % 3;
+            level->startZone = (g_levelTransitionParams.mode1 + 1) % 3;
         }
-        if (level[0x2CF] == level[0x2CE]) {
-            level[0x2CE] = (level[0x2CF] + 1) % 3;
+        if (level->aimZone == level->startZone) {
+            level->startZone = (level->aimZone + 1) % 3;
         }
     } else {
-        level[0x2CE] = MTRandomSmall() % 3;
+        level->startZone = MTRandomSmall() % 3;
         do {
-            level[0x2CF] = MTRandomSmall() % 3;
-        } while (level[0x2CE] == level[0x2CF]);
+            level->aimZone = MTRandomSmall() % 3;
+        } while (level->startZone == level->aimZone);
     }
 
-    (g_actorTable[3 + level[0x2CF]])->flags |= 0x20000000 | 0x40;
+    (g_actorTable[3 + level->aimZone])->flags |= 0x20000000 | 0x40;
     for (i = 0; i < 3; i++) {
-        if (level[0x2CF] != i) {
+        if (level->aimZone != i) {
             (g_actorTable[i])->flags |= 0x20000000 | 0x40;
         }
     }
@@ -678,7 +678,6 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
  * NonMatching: the scheduling around the stick reads does not yet match.
  */
 void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
     s32 padBits;
     BOOL anyDelta = FALSE;
     f32 angleDelta = 0.0f;
@@ -772,7 +771,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            PlayerState *player = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
+            PlayerState *player = &ctx_->playerStates[ctx_->activePlayer];
             f32 cap = player->aimCap;
             s32 activeItemId;
             f32 cur = ctx_->sweep.sideAccel;
@@ -805,7 +804,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
     }
 
     {
-        /* Trial copy of the shot setup (ctx+0x300), modified below and
+        /* Trial copy of the shot setup (ctx_->sweep), modified below and
          * committed only if the trace over it succeeds. */
         MotionSweep trial = ctx_->sweep;
         AlignedMtx44 turn;
@@ -823,7 +822,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             CollectSweepHits(&ctx_->sweep);
 
             if (fabsf(stickDelta) > kFloatEpsilon) {
-                PlayerState *rec = &((LevelData *) ctx)->playerStates[ctx_->activePlayer];
+                PlayerState *rec = &ctx_->playerStates[ctx_->activePlayer];
                 Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
@@ -1303,7 +1302,6 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
     LevelData *lv = (LevelData *) level;
     SceneView *view;
-    u8 *ctx = (u8 *) level;
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if (level->phaseFrames == 0) {
@@ -1316,7 +1314,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         if (rec->parts[2] != NULL) {
             SetActorReactionKindAndSwitchAnim(rec->parts[2], 1);
         }
-        RefreshAimReticle(ctx);
+        RefreshAimReticle(level);
         lv->flags |= 0xC0000000;
         level->shot.power = 0.0f;
         SlideShotHud(&level->shot, 1);
@@ -1432,7 +1430,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         SubVec(&delta, &level->sweep.landing, &lv->playerStates[lv->activePlayer].frog->pos);
         level->aimDistance = ComputeDistance3D(&delta.x);
     }
-    UpdateAimTargetLock(ctx, 4.0f, 2.0f);
+    UpdateAimTargetLock(level, 4.0f, 2.0f);
     SettleAimParts(rec);
     return -1;
 }
@@ -1458,7 +1456,6 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  */
 s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
-    u8 *ctx = (u8 *) level;
     LevelData *lv = (LevelData *) level;
     AttractCourse *cfg;
 
@@ -1483,7 +1480,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             if (!(lv->flags & 0x400000)) {
                 level->turnsTaken = level->turnsTaken + 1;
-                lv->activePlayer = PickNextUnfinishedPlayer(ctx);
+                lv->activePlayer = PickNextUnfinishedPlayer(level);
             }
 
             lv->flags &= 0xED9FC11F;
@@ -1638,7 +1635,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     lv->flags &= ~1;
                 }
 
-                teePos = ctx + 0x354;
+                teePos = (u8 *) &level->sweep.landing;
                 FitShotToTarget(level, dist, teePos);
             }
 
@@ -1655,7 +1652,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->aimPoint.z = level->aimTarget.z;
                 level->player = NULL;
                 level->field85F2 = 0;
-                StepSceneViewFrames(view, 0x3C, ctx + 0x10000, targetY);
+                StepSceneViewFrames(view, 0x3C, (u8 *) level + 0x10000, targetY);
             }
             lv->phaseFrames = lv->phaseFrames + 1;
         }
@@ -2242,9 +2239,9 @@ void ExitLevelStateAttractMode(void) {
  * 3 confirmed real structural differences from Champion's own init:
  *
  * 1) NO DVD-asset-streaming state machine at all: unlike Champion's init
- *    (which sets `ctx[0]` to 8 or 9 and calls `LoadDvdAssetEntry`/
+ *    (which sets `level->subState` to 8 or 9 and calls `LoadDvdAssetEntry`/
  *    `SetAsyncDvdRead` to stream a new course archive off the disc), this
- *    function leaves `ctx[0]` at its zeroed value (state 0) and instead
+ *    function leaves `level->subState` at its zeroed value (state 0) and instead
  *    calls the SAME shared "populate the 3D scene from a template list"
  *    helper (`LoadStateScene`) that game/PicwickState.c/game/ShopState.c's
  *    own UI-screen inits already use - passed the SAME per-course
@@ -2280,9 +2277,9 @@ void ExitLevelStateAttractMode(void) {
  *
  * Also allocates a "main actor" via `AllocActor(3, 0, -1)` and a handful
  * of Attract-Mode-only per-level fields (a 0x5DC-tick countdown at
- * `ctx+0x2CC`, an initial gauge value at `ctx+0x8600` from `25.0f`,
+ * `level->field2CC`, an initial gauge value at `level->field8600` from `25.0f`,
  * 2 environment "zone" descriptor copies from `g_resolvedCourseHandle.zones`
- * into `ctx+0x2D0..0x2E4`) and populates a per-scene entity list from
+ * into `level->startPos`/`level->aimTarget`) and populates a per-scene entity list from
  * `g_resolvedCourseHandle`'s own `templates` array (bounded by its own
  * `courseCount` field)
  * via the shared `SpawnSceneModel`/`AllocActorFromKey` render-slot
@@ -2299,7 +2296,6 @@ void ExitLevelStateAttractMode(void) {
 void InitLevelStateAttractMode(void) {
     LevelData *level;
     CourseTemplateEntry *tmpl;
-    u8 *ctx;
     Scene *scene;
     s32 i;
     AlignedColor4f colorStart;
@@ -2322,12 +2318,11 @@ void InitLevelStateAttractMode(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    ctx = Z_Malloc(0x86B0);
-    level = (LevelData *) ctx;
+    level = Z_Malloc(0x86B0);
     g_levelData = level;
-    memset(ctx, 0, 0x86B0);
+    memset(level, 0, 0x86B0);
 
-    ctx[0] = 0;
+    level->subState = 0;
     level->courseIndex = g_levelTransitionParams.courseIndex;
     level->playMode = g_levelTransitionParams.exitReason;
 
@@ -2405,7 +2400,7 @@ void InitLevelStateAttractMode(void) {
         }
     }
 
-    LoadLevelTextureSets((LevelData *) ctx);
+    LoadLevelTextureSets(level);
     SetSyncDvdRead();
 
     /* Load each player's character voice bank unless it is already loaded. */
@@ -2424,27 +2419,27 @@ void InitLevelStateAttractMode(void) {
         s32 flags;
 
         actorObj = AllocActor(3, 0, -1);
-        *(void **) (ctx + 0x298) = actorObj;
+        level->itemIcon = actorObj;
         flags = *(s32 *) ((u8 *) actorObj + 0x10) | 0x20000000 | 0x40;
         *(s32 *) ((u8 *) actorObj + 0x10) = flags;
-        *(s32 *) (ctx + 0x29C) = -1;
-        ctx[0xD] = 0;
-        ctx[0xE] = 0;
-        TurnSlot7ToRandomHeading(ctx, -1, flags, actorObj);
+        level->activeItem = -1;
+        level->finishedCount = 0;
+        level->activePlayer = 0;
+        TurnSlot7ToRandomHeading(level, -1, flags, actorObj);
     }
 
     level->field2CC = 0x5DC;
-    InitThrowResultScreen(&((LevelData *) ctx)->throwResult);
+    InitThrowResultScreen(&level->throwResult);
     scene->activeView->status = 1;
     SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
-    *(f32 *) (ctx + 0x8600) = 25.0f;
-    ClearConfigStateHead(ctx + 0x10000);
+    level->field8600 = 25.0f;
+    ClearConfigStateHead((u8 *) level + 0x10000);
     ClearTimingCountdown();
-    *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
+    level->scaleRecord = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }
 
     colorStart.c = kFadeColorBlackOpaqueAttractMode;
@@ -2452,7 +2447,7 @@ void InitLevelStateAttractMode(void) {
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
 
     g_screenFadeOverlay.flags |= 1;
-    *(s32 *) (ctx + 0x7C) = 0;
+    level->playerStates[0].score = 0;
 
     switch ((s32) GetCoursePlanetIndex()) {
     case 0:
