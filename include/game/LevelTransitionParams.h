@@ -24,7 +24,7 @@
  * ExitLevelState/ExitLevelStateAttractMode/ExitLevelStateStrokePlay/
  * game/ExitVsArenaState.c when a level ENDS, then read back by
  * game/ScorecardStateInit.c/ScorecardStateUpdate.c/ResultsState.c/
- * ResultsStateExit.c/DrawScrollingNameBannerPair.c for scoring/display -
+ * ResultsStateExit.c/DrawChampionCourseIntro.c for scoring/display -
  * several fields below are named for their most-confirmed/most-semantic use,
  * with other confirmed uses noted in each field's own comment.
  */
@@ -32,7 +32,7 @@ typedef struct {
     u8 id;    /* +0x0 - a per-record "player/rank" identifier: read as a
                * plain byte at nearly every confirmed site (NewGameSetup.c's
                * own `startHole`/costume-index write; PlanetSelectState.c's
-               * own per-player costume read; DrawScrollingNameBannerPair.c's
+               * own per-player costume read; DrawChampionCourseIntro.c's
                * own "1st/2nd place player index" read; ExitVsArenaState.c's
                * own `holeInfo[0x6c]` copy; ResultsStateExit.c's own "does this
                * finisher's own +4 byte read 1" scan). ONE outlier site

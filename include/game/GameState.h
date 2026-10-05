@@ -859,8 +859,8 @@ typedef struct LevelData {
     TextureCacheEntry textures[29]; /* 0x488: the level's HUD textures */
     void *textureCatalog;       /* 0x5E4: the file they were loaded from */
     void *variantCatalog;       /* 0x5E8: the planet's variant textures */
-    struct ChampionBanner *bannerTexCache; /* 0x5EC: the results banner's textures and timers */
-    void *bannerTexData;        /* 0x5F0: the data it is built from */
+    struct ChampionIntroBanner *introBanner; /* 0x5EC: the course intro's (or loading screen's) textures and timers */
+    struct TextureCatalog *introCatalog; /* 0x5F0: the planet's *_intro.cat for the course intro, or n_intro.cat for the loading screen */
     u8 pad5F4[0x704 - 0x5F4];
     struct WidgetRecord *messageWidget; /* 0x704 */
     struct PadTriggerPopupRecord *popup; /* 0x708: the phase's prompt popup */

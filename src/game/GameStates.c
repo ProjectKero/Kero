@@ -101,7 +101,7 @@
 #include "game/TickCollisionTreeSiblings.h"
 #include "game/TickActorTrailPools.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
-#include "game/UpdateChampionResultsBannerSequencer.h"
+#include "game/UpdateChampionCourseIntro.h"
 
 #pragma force_active on
 

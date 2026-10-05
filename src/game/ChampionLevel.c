@@ -63,10 +63,10 @@
 #include "game/MessageChannelParams.h"
 #include "game/AimReactionTable.h"
 #include "game/ChampionLevelState.h"
-#include "game/ChampionResultsBanner.h"
+#include "game/ChampionIntro.h"
 #include "game/NoStateHandler.h"
 #include "game/PadTriggerPopup.h"
-#include "game/UpdateChampionResultsBannerSequencer.h"
+#include "game/UpdateChampionCourseIntro.h"
 #include "game/UpdateSuddenDeathThrowResult.h"
 #include "game/DrawEngineFlush.h"
 #include "game/TransposeMtx44InPlace.h"
@@ -209,7 +209,7 @@
 #include "game/DrawTimingCountdown.h"
 #include "game/LatchTimingPress.h"
 #include "game/LevelEffectActors.h"
-#include "game/DrawScrollingNameBannerPair.h"
+#include "game/DrawChampionCourseIntro.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
@@ -302,7 +302,7 @@ typedef struct { u32 a, b, c; } WordTriple;
 
 
 /* EvaluateCurveChannel's real 4-arg call shape confirmed via this function's own
- * single call site below (kind literal 6 matches game/DrawScrollingNameBannerPair.c's
+ * single call site below (kind literal 6 matches game/DrawChampionCourseIntro.c's
  * own established 4-arg EvaluateCurveChannel(table, kind, out2, param) call, same
  * literal `6` "kind"). */
 
@@ -436,8 +436,8 @@ LevelPhaseHandler g_championStateHandlers[12] = {
     UpdateChampionDialogPhase,
     UpdateChampionCameraPhase,
     UpdateSuddenDeathThrowResult,
-    UpdateChampionResultsBannerSequencer,
-    TeardownChampionTexBindingCache,
+    UpdateChampionCourseIntro,
+    UpdateChampionLoadingScreen,
     UpdateChampionResultsTransitionPhase,
     UpdateChampionCompletionPhase,
 };
@@ -4388,10 +4388,10 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
  * project-wide frame-update-suspend flag (`g_frameUpdateSuspended`, see
  * game/MainLoop.c's own comment) is set - runs the draw
  * path: `ResetRenderState`, then a 3-way dispatch on the state byte
- * (8 -> `DrawScrollingNameBannerPair`; 9 -> `DrawBoundTextureQuad`; else -> the full
+ * (8 -> `DrawChampionCourseIntro`; 9 -> `DrawChampionLoadingScreen`; else -> the full
  * per-player draw loop plus an on-screen "trail" quantization block).
  *
- * `DrawScrollingNameBannerPair` itself (investigated 2026-09-05, still raw asm) is a
+ * `DrawChampionCourseIntro` itself (investigated 2026-09-05, still raw asm) is a
  * Champion-mode name-banner drawer: it calls GetLanguage() and indexes
  * the real NPC/rival roster table `g_characterNameTable[lang][idx]` (see
  * game/sweep_data/sweep_data_801696EC.c's own comment there for the full
@@ -4630,10 +4630,10 @@ void UpdateLevelState(s32 elapsedFrames) {
 
         if (level->subState == 8) {
             SetTextRenderState();
-            DrawScrollingNameBannerPair(level);
+            DrawChampionCourseIntro(level);
         } else if (level->subState == 9) {
             SetTextRenderState();
-            DrawBoundTextureQuad(level);
+            DrawChampionLoadingScreen(level);
         } else {
             s32 j;
 
@@ -4845,8 +4845,8 @@ void ExitLevelState(void) {
 
     FreeLevelTextureSets(level);
 
-    if (level->bannerTexData != NULL) {
-        Z_Free(level->bannerTexData);
+    if (level->introCatalog != NULL) {
+        Z_Free(level->introCatalog);
     }
 
     StepPadRumbleChannels(g_padRumbleChannels);
@@ -4966,10 +4966,13 @@ void FinishChampionLevelLoad(LevelData *level) {
  * Game state 2 (Champion mode)'s `init`: resets per-level state, allocates
  * and zeroes the 0x86B0-byte `g_levelData` blob, copies the course index
  * and exit reason out of `g_levelTransitionParams`, and allocates the
- * course's scale record. `ctx[0]` becomes 8 (stream the selected course's
- * archive) or 9 (load the fallback archive `g_levelStateAssetPaths[6]`); case 8 maps
- * the course index to a `g_levelStateAssetPaths` entry (0x1C -> 4, 0x1D -> 0, else
- * (course-8)/4) and falls through to case 9 if that load fails. Course
+ * course's scale record. `ctx[0]` (the Champion state) becomes 8, the
+ * course intro, when the course starts on its first hole, else 9, the
+ * loading screen; each loads its texture catalogue into
+ * `level->introCatalog`. Case 8 maps the course index to the planet's
+ * `g_courseIntroCatPaths` entry (0x1C -> 4, 0x1D -> 0, else (course-8)/4)
+ * and falls back to case 9 if that load fails; case 9 loads n_intro.cat
+ * (`g_courseIntroCatPaths[6]`). Course
  * 0x1D is the tutorial ("tutorial%s.db", only entered via
  * OpStartChampionOrStrokePlayPreset); 0x1C's `g_stateAssetTable` slot is
  * NULL. Finishes by starting the worker thread and a fade-in from opaque
@@ -5026,14 +5029,14 @@ void InitLevelState(void) {
             break;
         }
 
-        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&g_levelStateAssetPaths[tableIndex], &assetSize);
-        if (*(u32 *) (ctx + 0x5F0) != 0) {
+        level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[tableIndex], &assetSize);
+        if (level->introCatalog != NULL) {
             break;
         }
         ctx[0] = 9;
         /* fallthrough */
     case 9:
-        *(u32 *) (ctx + 0x5F0) = (u32) LoadDvdAssetEntry(&g_levelStateAssetPaths[6], &assetSize);
+        level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[6], &assetSize);
         break;
     }
 

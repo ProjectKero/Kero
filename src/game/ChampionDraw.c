@@ -129,7 +129,7 @@
 #include "game/TickCollisionTreeSiblings.h"
 #include "game/TickActorTrailPools.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
-#include "game/UpdateChampionResultsBannerSequencer.h"
+#include "game/UpdateChampionCourseIntro.h"
 #include "game/UpdateChampionSwingPhase.h"
 #include "game/DrawChampionOverlay.h"
 #include "game/FreeLevelTextureSets.h"
@@ -1038,7 +1038,7 @@ UvRectList g_courseNumberDigitRects[6][5] = {
 
 /* The same 30 rect tables as g_courseNumberDigitRects's runs, 5 per language x 6
  * languages, without their counts (those are g_nameBannerQuadCounts; read by
- * game/DrawScrollingNameBannerPair.c as [lang*5+idx]). Stays lbl_ until
+ * game/DrawChampionCourseIntro.c as [lang*5+idx]). Stays lbl_ until
  * DrawScaleRecordBanner (header-only, not decompiled) is landed - it is the one
  * function that consumes the pointed-to records. */
 void *g_nameBannerUvRects[30] = {
@@ -1074,7 +1074,7 @@ void *g_nameBannerUvRects[30] = {
     (void*)g_nameBannerUvRects_29,
 };
 
-/* [6 languages][5-byte row] byte table (the DrawScrollingNameBannerPair
+/* [6 languages][5-byte row] byte table (the DrawChampionCourseIntro
  * `g_nameBannerQuadCounts[lang*5 + idx]` read) + 2 trailing pad bytes, kept 32 bytes so the
  * float table below stays u32-aligned. */
 u8 g_nameBannerQuadCounts[32] = {

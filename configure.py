@@ -865,7 +865,7 @@ config.libs = [
             Object(Matching, "game/ForwardActorResultFromGameStateSaveScreen.c"),
             Object(NonMatching, "game/SaveScreen.c"),
             Object(NonMatching, "game/Ending.c"),
-            Object(NonMatching, "game/ChampionResultsBanner.c"),
+            Object(NonMatching, "game/ChampionIntro.c"),
             Object(Matching, "game/WorkerThread.c"),
             Object(NonMatching, "game/LoadLevelThread.c"),
             Object(Matching, "game/LoadDvdAssetEntry.c"),

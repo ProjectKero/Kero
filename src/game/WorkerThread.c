@@ -38,7 +38,7 @@ void DestroyWorkerThread(LevelData *level) {
  * @note Match: 100% (fuzzy)
  *
  * Whether the loader thread in `block` is still running (FALSE for no
- * block). ChampionResultsBanner polls it before finishing the level load.
+ * block). UpdateChampionCourseIntro and UpdateChampionLoadingScreen poll it before finishing the level load.
  */
 BOOL IsWorkerThreadRunning(WorkerThreadBlock *block) {
     if (block != NULL) {

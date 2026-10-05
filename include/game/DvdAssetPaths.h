@@ -18,8 +18,10 @@ extern char *g_gashpongMsfPath;
 extern char *g_handMsfPath;
 extern char *g_songsPackPath;
 
-/* Course archive paths, chosen by LevelState from the course index. */
-extern char *g_levelStateAssetPaths[7];
+/* The Champion course intro's texture catalogue for each planet
+ * ("g_intro%s.cat" and on; [5] is NULL), chosen by InitLevelState from the
+ * course index, and [6] "n_intro%s.cat", the loading screen's. */
+extern char *g_courseIntroCatPaths[7];
 
 /* The demo archives ("demo0.cat" and on), one per stage, with a terminating NULL. */
 extern char *g_demoCatPaths[24];

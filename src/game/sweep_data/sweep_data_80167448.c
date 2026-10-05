@@ -219,7 +219,7 @@ char *g_stateAssetTable[52] = {
     (void*)kStrVsset2Db,
 };
 
-char *g_levelStateAssetPaths[7] = {
+char *g_courseIntroCatPaths[7] = {
     (void*)kStrGIntroCat,
     (void*)kStrFIntroCat,
     (void*)kStrCIntroCat,

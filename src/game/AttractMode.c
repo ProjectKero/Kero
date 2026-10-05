@@ -2258,7 +2258,7 @@ void ExitLevelStateAttractMode(void) {
  *    palette instead of an asset-table lookup: `GetCoursePlanetIndex` (real
  *    confirmed 0-arg signature - reads `g_levelData+0x85F0` itself, the
  *    SAME "0x1D->0, 0x1C->4, else (courseIndex-8)/4" special-case mapping
- *    Champion's own init already uses for `g_levelStateAssetPaths` indexing) picks
+ *    Champion's own init already uses for `g_courseIntroCatPaths` indexing) picks
  *    a `g_textClearColor` value from 4 fixed RGBA constants (0x1D8832FF/
  *    0x9F9799FF/0x2F4CB9FF/0x00000000) - i.e. this state is keyed to the
  *    SAME 40-course pool Champion mode uses (not a separate "arena" course

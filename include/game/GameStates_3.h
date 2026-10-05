@@ -17,7 +17,7 @@ extern FloatUvRect g_shotMeterRects[4];
 extern FloatUvRect g_hudRects[34];
 extern FloatUvRect g_characterIconRects[20];
 extern FloatUvRect g_frogPortraitRects[8];
-/* [6 languages][5-byte row] byte table (the DrawScrollingNameBannerPair
+/* [6 languages][5-byte row] byte table (the DrawChampionCourseIntro
  * `g_nameBannerQuadCounts[lang*5 + idx]` read) + 2 trailing pad bytes; kept 32 bytes so the
  * float table below stays u32-aligned. */
 extern u8 g_nameBannerQuadCounts[32];
