@@ -329,7 +329,7 @@ void ResolveTaskManagerTexture(void *ctx, s32 slot) {
         result = -1;
     }
 
-    *(s32 *) ((u8 *) ctx + 4) = result;
+    ((ParticleTask *) ctx)->texture = result;
 }
 
 /* Deferred code generation emits this file's functions in reverse

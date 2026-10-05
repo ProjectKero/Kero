@@ -26,7 +26,7 @@
  * emitAccum and, for each free slot it starts, places the particle at a
  * random point of the way the emitter moved since the last tick and lets
  * `preset` fill in the rest. Each tick below inlines it with its own preset. */
-static inline s32 TickPresetEmitter(ParticleTask *task, f32 dt, void (*preset)(void **, f32 *)) {
+static inline s32 TickPresetEmitter(ParticleTask *task, f32 dt, void (*preset)(void **, TaskParticle *)) {
     s32 spawn;
     s32 i;
     f32 owed;
@@ -58,7 +58,7 @@ static inline s32 TickPresetEmitter(ParticleTask *task, f32 dt, void (*preset)(v
         p->prevPos = task->pos;
         p->pos = task->pos;
         if (preset != NULL) {
-            preset((void **) &task->bounds, (f32 *) p);
+            preset((void **) &task->bounds, p);
         }
         spawn--;
         task->liveCount++;
@@ -78,29 +78,29 @@ static inline s32 TickPresetEmitter(ParticleTask *task, f32 dt, void (*preset)(v
  * words below) and a random heading scaled by 2.0f: +0x28 is
  * twice the cosine and +0x30 twice the sine of a random angle, +0x2C zero.
  */
-void InitRandomHeadingPresetB(void **owner, f32 *record) {
+void InitRandomHeadingPresetB(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
 
-    record[1] = 3.5f;
-    record[2] = 0.5f;
-    record[3] = 0.42857146f;
-    record[0x10] = 0.7f;
-    record[0x14] = 0.085714296f;
-    record[0x11] = 0.7f;
-    record[0x15] = 0.085714296f;
-    record[0x12] = 0.7f;
-    record[0x16] = 0.085714296f;
-    record[0x13] = 0.6f;
-    record[0x17] = -0.17142859f;
-    record[0x18] = 0.0f;
-    record[0x19] = -0.0057142857f;
-    record[0x1A] = 0.0f;
-    record[0x1B] = 0.0f;
+    record->lifetime = 3.5f;
+    record->size = 0.5f;
+    record->sizeRate = 0.42857146f;
+    record->color[0] = 0.7f;
+    record->colorStep[0] = 0.085714296f;
+    record->color[1] = 0.7f;
+    record->colorStep[1] = 0.085714296f;
+    record->color[2] = 0.7f;
+    record->colorStep[2] = 0.085714296f;
+    record->color[3] = 0.6f;
+    record->colorStep[3] = -0.17142859f;
+    record->gravityScale = 0.0f;
+    record->gravityRate = -0.0057142857f;
+    record->spare = 0.0f;
+    record->spareRate = 0.0f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
-    record[0xA] = 2.0f * cosine;
-    record[0xB] = 0.0f;
-    record[0xC] = 2.0f * sine;
+    record->velocity.x = 2.0f * cosine;
+    record->velocity.y = 0.0f;
+    record->velocity.z = 2.0f * sine;
 }
 
 /**
@@ -112,13 +112,13 @@ void InitRandomHeadingPresetB(void **owner, f32 *record) {
  * +0x3c=2.0f, +0x40=-0.5571429f.
  */
 void ConfigureRandomHeadingEffectB(void *arg0) {
-    u8 *base = (u8 *) arg0;
+    ParticleTask *base = arg0;
 
-    *(s16 *) (base + 0xa) = 0xd;
-    *(s32 *) (base + 0x34) = 0x1e;
-    *(f32 *) (base + 0x48) = 5.0f;
-    *(f32 *) (base + 0x3c) = 2.0f;
-    *(f32 *) (base + 0x40) = -0.5571429f;
+    base->vertexArray = 0xd;
+    base->emitRate = 0x1e;
+    base->emitAccum = 5.0f;
+    base->speed = 2.0f;
+    base->speedSpread = -0.5571429f;
 }
 
 /**
@@ -143,29 +143,29 @@ s32 TickRandomHeadingPresetB(void *task, f32 dt) {
  *
  * `owner` is not read; the record is the second argument.
  */
-void InitRandomHeadingPreset(void **owner, f32 *record) {
+void InitRandomHeadingPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
 
-    record[1] = 0.5f;
-    record[2] = 1.0f;
-    record[3] = 2.0f;
-    record[0x10] = 1.0f;
-    record[0x14] = -0.39999998f;
-    record[0x11] = 1.0f;
-    record[0x15] = -0.39999998f;
-    record[0x12] = 0.6f;
-    record[0x16] = -0.8000001f;
-    record[0x13] = 0.5f;
-    record[0x17] = -1.0f;
-    record[0x18] = 0.1f;
-    record[0x19] = -0.4f;
-    record[0x1A] = 0.0f;
-    record[0x1B] = 0.0f;
+    record->lifetime = 0.5f;
+    record->size = 1.0f;
+    record->sizeRate = 2.0f;
+    record->color[0] = 1.0f;
+    record->colorStep[0] = -0.39999998f;
+    record->color[1] = 1.0f;
+    record->colorStep[1] = -0.39999998f;
+    record->color[2] = 0.6f;
+    record->colorStep[2] = -0.8000001f;
+    record->color[3] = 0.5f;
+    record->colorStep[3] = -1.0f;
+    record->gravityScale = 0.1f;
+    record->gravityRate = -0.4f;
+    record->spare = 0.0f;
+    record->spareRate = 0.0f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
-    record[0xA] = cosine;
-    record[0xB] = 0.0f;
-    record[0xC] = sine;
+    record->velocity.x = cosine;
+    record->velocity.y = 0.0f;
+    record->velocity.z = sine;
 }
 
 /**
@@ -177,13 +177,13 @@ void InitRandomHeadingPreset(void **owner, f32 *record) {
  * +0x3c=1.0f, +0x40=-0.28285715f.
  */
 void ConfigureRandomHeadingEffect(void *arg0) {
-    u8 *base = (u8 *) arg0;
+    ParticleTask *base = arg0;
 
-    *(s16 *) (base + 0xa) = 0xd;
-    *(s32 *) (base + 0x34) = 0x3c;
-    *(f32 *) (base + 0x48) = 5.0f;
-    *(f32 *) (base + 0x3c) = 1.0f;
-    *(f32 *) (base + 0x40) = -0.28285715f;
+    base->vertexArray = 0xd;
+    base->emitRate = 0x3c;
+    base->emitAccum = 5.0f;
+    base->speed = 1.0f;
+    base->speedSpread = -0.28285715f;
 }
 
 /**
@@ -209,7 +209,7 @@ s32 TickRandomHeadingPreset(void *task, f32 dt) {
  * The owner's effect then adds the record (AddPerpendicularXZ, then SetSplashParticleFade
  * with scale 0.5).
  */
-void InitInwardHalfScatterPreset(void **owner, f32 *record) {
+void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
@@ -217,25 +217,25 @@ void InitInwardHalfScatterPreset(void **owner, f32 *record) {
     f32 spinB;
     void **effect;
 
-    record[1] = 2.0f;
-    record[2] = 0.008f;
-    record[3] = 0.0f;
+    record->lifetime = 2.0f;
+    record->size = 0.008f;
+    record->sizeRate = 0.0f;
     spinA = -0.3f - 0.7f * MTRandomFloat();
     spinB = 3.0f * MTRandomFloat() + 2.0f;
-    record[0x18] = spinA;
-    record[0x19] = 0.5f * (spinB - spinA);
-    record[0x1A] = 6.2831855f * MTRandomFloat();
-    record[0x1B] = 0.4f * (MTRandomFloat() - 0.5f);
+    record->gravityScale = spinA;
+    record->gravityRate = 0.5f * (spinB - spinA);
+    record->spare = 6.2831855f * MTRandomFloat();
+    record->spareRate = 0.4f * (MTRandomFloat() - 0.5f);
     scatter = 0.15f * MTRandomFloat() + 0.3f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
-    record[7] = cosine * scatter + record[7];
-    record[8] = record[8] - 5.0f;
-    record[9] = sine * scatter + record[9];
-    record[0xA] = 0.3f * -cosine;
-    record[0xB] = 0.0f;
-    record[0xC] = 0.3f * -sine;
+    record->pos.x = cosine * scatter + record->pos.x;
+    record->pos.y = record->pos.y - 5.0f;
+    record->pos.z = sine * scatter + record->pos.z;
+    record->velocity.x = 0.3f * -cosine;
+    record->velocity.y = 0.0f;
+    record->velocity.z = 0.3f * -sine;
     effect = (void **) *owner;
-    AddPerpendicularXZ(*effect, &record[7], &record[0xA]);
+    AddPerpendicularXZ(*effect, &record->pos, &record->velocity);
     SetSplashParticleFade(*effect, record, 0.5f);
 }
 
@@ -248,18 +248,18 @@ void InitInwardHalfScatterPreset(void **owner, f32 *record) {
  * its own comment for the full field-shape writeup.
  */
 void ConfigureInwardHalfScatterEffect(void *a) {
-    u8 *base = (u8 *) a;
+    ParticleTask *base = a;
     f32 t2, t1, t0;
 
-    *(u16 *) (base + 0xa) = 0;
+    base->vertexArray = 0;
     t0 = 512.0f;
-    *(u16 *) (base + 0xc) = 0xd;
+    base->kind = 0xd;
     t1 = 1.0f;
-    *(s32 *) (base + 0x34) = 0;
+    base->emitRate = 0;
     t2 = 0.0f;
-    *(f32 *) (base + 0x48) = t0;
-    *(f32 *) (base + 0x3c) = t1;
-    *(f32 *) (base + 0x40) = t2;
+    base->emitAccum = t0;
+    base->speed = t1;
+    base->speedSpread = t2;
 }
 
 /**
@@ -285,7 +285,7 @@ s32 TickInwardHalfScatterPreset(void *task, f32 dt) {
  * owner's effect then adds the record (AddPerpendicularXZ with the position and
  * velocity, SetSplashParticleFade with scale 0.5).
  */
-void InitOutwardScatterPreset(void **owner, f32 *record) {
+void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
@@ -293,25 +293,25 @@ void InitOutwardScatterPreset(void **owner, f32 *record) {
     f32 spinB;
     void **effect;
 
-    record[1] = 2.0f;
-    record[2] = 0.01f;
-    record[3] = 0.0f;
+    record->lifetime = 2.0f;
+    record->size = 0.01f;
+    record->sizeRate = 0.0f;
     spinA = -0.8f - 0.7f * MTRandomFloat();
     spinB = 4.0f * MTRandomFloat() + 3.0f;
-    record[0x18] = spinA;
-    record[0x19] = 0.5f * (spinB - spinA);
-    record[0x1A] = 6.2831855f * MTRandomFloat();
-    record[0x1B] = 0.4f * (MTRandomFloat() - 0.5f);
+    record->gravityScale = spinA;
+    record->gravityRate = 0.5f * (spinB - spinA);
+    record->spare = 6.2831855f * MTRandomFloat();
+    record->spareRate = 0.4f * (MTRandomFloat() - 0.5f);
     scatter = 0.3f * MTRandomFloat() + 0.2f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
-    record[7] = cosine * scatter + record[7];
-    record[8] = record[8] - 5.0f;
-    record[9] = sine * scatter + record[9];
-    record[0xA] = 0.4f * cosine;
-    record[0xB] = 0.0f;
-    record[0xC] = 0.4f * sine;
+    record->pos.x = cosine * scatter + record->pos.x;
+    record->pos.y = record->pos.y - 5.0f;
+    record->pos.z = sine * scatter + record->pos.z;
+    record->velocity.x = 0.4f * cosine;
+    record->velocity.y = 0.0f;
+    record->velocity.z = 0.4f * sine;
     effect = (void **) *owner;
-    AddPerpendicularXZ(*effect, &record[7], &record[0xA]);
+    AddPerpendicularXZ(*effect, &record->pos, &record->velocity);
     SetSplashParticleFade(*effect, record, 0.5f);
 }
 
@@ -326,18 +326,18 @@ void InitOutwardScatterPreset(void **owner, f32 *record) {
  * register assignment - do not reorder them.
  */
 void ConfigureOutwardScatterEffect(void *a) {
-    u8 *base = (u8 *) a;
+    ParticleTask *base = a;
     f32 t2, t1, t0;
 
-    *(u16 *) (base + 0xa) = 0;
+    base->vertexArray = 0;
     t0 = 512.0f;
-    *(u16 *) (base + 0xc) = 0xd;
+    base->kind = 0xd;
     t1 = 1.0f;
-    *(s32 *) (base + 0x34) = 0;
+    base->emitRate = 0;
     t2 = 0.0f;
-    *(f32 *) (base + 0x48) = t0;
-    *(f32 *) (base + 0x3c) = t1;
-    *(f32 *) (base + 0x40) = t2;
+    base->emitAccum = t0;
+    base->speed = t1;
+    base->speedSpread = t2;
 }
 
 /**
@@ -365,7 +365,7 @@ s32 TickOutwardScatterPreset(void *task, f32 dt) {
  * common subexpression elimination.
  */
 #pragma opt_common_subs off
-void InitInwardScatterPreset(void **owner, f32 *record) {
+void InitInwardScatterPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
@@ -374,25 +374,25 @@ void InitInwardScatterPreset(void **owner, f32 *record) {
     void **effect;
     f32 spinScale = 1.0f;
 
-    record[1] = 1.0f;
-    record[2] = 0.01f;
-    record[3] = 0.0f;
+    record->lifetime = 1.0f;
+    record->size = 0.01f;
+    record->sizeRate = 0.0f;
     spinA = -0.1f - 0.1f * MTRandomFloat();
     spinB = 0.2f * MTRandomFloat() + 0.2f;
-    record[0x18] = spinA;
-    record[0x19] = spinScale * (spinB - spinA);
-    record[0x1A] = 6.2831855f * MTRandomFloat();
-    record[0x1B] = 0.4f * (MTRandomFloat() - 0.5f);
+    record->gravityScale = spinA;
+    record->gravityRate = spinScale * (spinB - spinA);
+    record->spare = 6.2831855f * MTRandomFloat();
+    record->spareRate = 0.4f * (MTRandomFloat() - 0.5f);
     scatter = 0.1f * MTRandomFloat() + 0.2f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
-    record[7] = cosine * scatter + record[7];
-    record[8] = record[8] - 5.0f;
-    record[9] = sine * scatter + record[9];
-    record[0xA] = 0.3f * -cosine;
-    record[0xB] = 0.0f;
-    record[0xC] = 0.3f * -sine;
+    record->pos.x = cosine * scatter + record->pos.x;
+    record->pos.y = record->pos.y - 5.0f;
+    record->pos.z = sine * scatter + record->pos.z;
+    record->velocity.x = 0.3f * -cosine;
+    record->velocity.y = 0.0f;
+    record->velocity.z = 0.3f * -sine;
     effect = (void **) *owner;
-    AddPerpendicularXZ(*effect, &record[7], &record[0xA]);
+    AddPerpendicularXZ(*effect, &record->pos, &record->velocity);
     SetSplashParticleFade(*effect, record, 1.0f);
 }
 #pragma opt_common_subs reset
@@ -409,18 +409,18 @@ void InitInwardScatterPreset(void **owner, f32 *record) {
  * assignment - do not reorder them.
  */
 void ConfigureInwardScatterEffect(void *a) {
-    u8 *base = (u8 *) a;
+    ParticleTask *base = a;
     f32 t2, t1, t0;
 
-    *(u16 *) (base + 0xa) = 0;
+    base->vertexArray = 0;
     t0 = 0.0f;
-    *(u16 *) (base + 0xc) = 0xd;
+    base->kind = 0xd;
     t1 = 1.0f;
-    *(s32 *) (base + 0x34) = 0x12c;
+    base->emitRate = 0x12c;
     t2 = 0.0f;
-    *(f32 *) (base + 0x48) = t0;
-    *(f32 *) (base + 0x3c) = t1;
-    *(f32 *) (base + 0x40) = t2;
+    base->emitAccum = t0;
+    base->speed = t1;
+    base->speedSpread = t2;
 }
 
 /**
@@ -448,7 +448,7 @@ s32 TickInwardScatterPreset(void *task, f32 dt) {
  * the owner's actor to the level's player (level data +0x294), turned by a
  * random small angle and scaled by a random amount.
  */
-void InitPlayerChasePreset(void **owner, f32 *record) {
+void InitPlayerChasePreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 speed;
@@ -463,17 +463,17 @@ void InitPlayerChasePreset(void **owner, f32 *record) {
     void **effect;
     Actor *levelPlayer;
 
-    record[1] = 0.7f;
-    record[2] = 0.07f * MTRandomFloat() + 0.02f;
-    record[3] = 0.0f;
-    record[0x10] = 1.0f;
-    record[0x14] = 0.0f;
-    record[0x11] = 1.0f;
-    record[0x15] = 0.0f;
-    record[0x12] = 1.0f;
-    record[0x16] = 0.0f;
-    record[0x13] = 1.0f;
-    record[0x17] = 0.0f;
+    record->lifetime = 0.7f;
+    record->size = 0.07f * MTRandomFloat() + 0.02f;
+    record->sizeRate = 0.0f;
+    record->color[0] = 1.0f;
+    record->colorStep[0] = 0.0f;
+    record->color[1] = 1.0f;
+    record->colorStep[1] = 0.0f;
+    record->color[2] = 1.0f;
+    record->colorStep[2] = 0.0f;
+    record->color[3] = 1.0f;
+    record->colorStep[3] = 0.0f;
     levelPlayer = g_levelData->player;
     effect = (void **) *owner;
     /* An artificial register-allocator perturbation (found with the permuter): it
@@ -484,10 +484,10 @@ void InitPlayerChasePreset(void **owner, f32 *record) {
     player = levelPlayer;
     spin = 1.3f * (MTRandomFloat() - 0.5f);
     reach = 0.3f + 2.2f * MTRandomFloat();
-    record[0x18] = spin;
-    record[0x19] = (reach - spin) * 1.4285715f;
-    record[0x1A] = 0.0f;
-    record[0x1B] = 0.0f;
+    record->gravityScale = spin;
+    record->gravityRate = (reach - spin) * 1.4285715f;
+    record->spare = 0.0f;
+    record->spareRate = 0.0f;
     speed = 3.0f * MTRandomFloat() + 0.5f;
     SinCosPoly(&sine, &cosine, MTRandomFloat() - 0.5f);
     reach = player->pos.x - target->pos.x;
@@ -495,9 +495,9 @@ void InitPlayerChasePreset(void **owner, f32 *record) {
     dx = reach;
     turnedX = cosine * dx - sine * dz;
     turnedZ = sine * dx + cosine * dz;
-    record[0xA] = -turnedX * speed;
-    record[0xB] = 0.0f;
-    record[0xC] = -turnedZ * speed;
+    record->velocity.x = -turnedX * speed;
+    record->velocity.y = 0.0f;
+    record->velocity.z = -turnedZ * speed;
 }
 #pragma dont_inline reset
 
@@ -513,18 +513,18 @@ void InitPlayerChasePreset(void **owner, f32 *record) {
  * assignment - do not reorder them.
  */
 void ConfigurePlayerChaseEffect(void *a) {
-    u8 *base = (u8 *) a;
+    ParticleTask *base = a;
     f32 t2, t1, t0;
 
-    *(u16 *) (base + 0xa) = 0;
+    base->vertexArray = 0;
     t0 = 0.0f;
-    *(u16 *) (base + 0xc) = 0xe;
+    base->kind = 0xe;
     t1 = 1.0f;
-    *(s32 *) (base + 0x34) = 0x82;
+    base->emitRate = 0x82;
     t2 = 0.0f;
-    *(f32 *) (base + 0x48) = t0;
-    *(f32 *) (base + 0x3c) = t1;
-    *(f32 *) (base + 0x40) = t2;
+    base->emitAccum = t0;
+    base->speed = t1;
+    base->speedSpread = t2;
 }
 
 /**
@@ -553,31 +553,31 @@ s32 TickPlayerChasePreset(void *task, f32 dt) {
  * SetActorCode3CParticleFade with scale 1). A second copy of InitScatterPreset, which retail
  * has for another effect's preset table.
  */
-void InitScatterPresetCopy(void **owner, f32 *record) {
+void InitScatterPresetCopy(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
     f32 spin;
     void *effect;
 
-    record[1] = 1.0f;
-    record[2] = 0.15f;
-    record[3] = 0.0f;
+    record->lifetime = 1.0f;
+    record->size = 0.15f;
+    record->sizeRate = 0.0f;
     spin = 0.2f * MTRandomFloat();
     MTRandomFloat();
-    record[0x18] = spin;
-    record[0x19] = 0.0f;
-    record[0x1A] = 6.2831855f * MTRandomFloat();
-    record[0x1B] = 0.4f * (MTRandomFloat() - 0.5f);
+    record->gravityScale = spin;
+    record->gravityRate = 0.0f;
+    record->spare = 6.2831855f * MTRandomFloat();
+    record->spareRate = 0.4f * (MTRandomFloat() - 0.5f);
     scatter = 0.8f * MTRandomFloat();
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
-    record[7] = cosine * scatter + record[7];
-    record[9] = sine * scatter + record[9];
-    record[0xA] = 0.8f * cosine;
-    record[0xB] = 0.0f;
-    record[0xC] = 0.8f * sine;
+    record->pos.x = cosine * scatter + record->pos.x;
+    record->pos.z = sine * scatter + record->pos.z;
+    record->velocity.x = 0.8f * cosine;
+    record->velocity.y = 0.0f;
+    record->velocity.z = 0.8f * sine;
     effect = *owner;
-    AddPerpendicularXZ3C(*(void **) effect, &record[7], &record[0xA]);
+    AddPerpendicularXZ3C(*(void **) effect, &record->pos, &record->velocity);
     SetActorCode3CParticleFade(*(void **) effect, record, 1.0f);
 }
 
@@ -590,18 +590,18 @@ void InitScatterPresetCopy(void **owner, f32 *record) {
  * its own comment for the full field-shape writeup.
  */
 void ConfigureScatterEffect128Copy(void *a) {
-    u8 *base = (u8 *) a;
+    ParticleTask *base = a;
     f32 t2, t1, t0;
 
-    *(u16 *) (base + 0xa) = 0;
+    base->vertexArray = 0;
     t0 = 128.0f;
-    *(u16 *) (base + 0xc) = 0xd;
+    base->kind = 0xd;
     t1 = 1.0f;
-    *(s32 *) (base + 0x34) = 0;
+    base->emitRate = 0;
     t2 = 0.0f;
-    *(f32 *) (base + 0x48) = t0;
-    *(f32 *) (base + 0x3c) = t1;
-    *(f32 *) (base + 0x40) = t2;
+    base->emitAccum = t0;
+    base->speed = t1;
+    base->speedSpread = t2;
 }
 
 /**
@@ -613,18 +613,18 @@ void ConfigureScatterEffect128Copy(void *a) {
  * its own comment for the full field-shape writeup.
  */
 void ConfigureScatterEffect32Copy(void *a) {
-    u8 *base = (u8 *) a;
+    ParticleTask *base = a;
     f32 t2, t1, t0;
 
-    *(u16 *) (base + 0xa) = 0;
+    base->vertexArray = 0;
     t0 = 32.0f;
-    *(u16 *) (base + 0xc) = 0x11;
+    base->kind = 0x11;
     t1 = 1.0f;
-    *(s32 *) (base + 0x34) = 0;
+    base->emitRate = 0;
     t2 = 0.0f;
-    *(f32 *) (base + 0x48) = t0;
-    *(f32 *) (base + 0x3c) = t1;
-    *(f32 *) (base + 0x40) = t2;
+    base->emitAccum = t0;
+    base->speed = t1;
+    base->speedSpread = t2;
 }
 
 /**
@@ -650,31 +650,31 @@ s32 TickScatterPresetCopy(void *task, f32 dt) {
  * effect then adds the record (AddPerpendicularXZ3C with the position and velocity,
  * SetActorCode3CParticleFade with scale 1).
  */
-void InitScatterPreset(void **owner, f32 *record) {
+void InitScatterPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
     f32 spin;
     void *effect;
 
-    record[1] = 1.0f;
-    record[2] = 0.15f;
-    record[3] = 0.0f;
+    record->lifetime = 1.0f;
+    record->size = 0.15f;
+    record->sizeRate = 0.0f;
     spin = 0.2f * MTRandomFloat();
     MTRandomFloat();
-    record[0x18] = spin;
-    record[0x19] = 0.0f;
-    record[0x1A] = 6.2831855f * MTRandomFloat();
-    record[0x1B] = 0.4f * (MTRandomFloat() - 0.5f);
+    record->gravityScale = spin;
+    record->gravityRate = 0.0f;
+    record->spare = 6.2831855f * MTRandomFloat();
+    record->spareRate = 0.4f * (MTRandomFloat() - 0.5f);
     scatter = 0.8f * MTRandomFloat();
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
-    record[7] = cosine * scatter + record[7];
-    record[9] = sine * scatter + record[9];
-    record[0xA] = 0.8f * cosine;
-    record[0xB] = 0.0f;
-    record[0xC] = 0.8f * sine;
+    record->pos.x = cosine * scatter + record->pos.x;
+    record->pos.z = sine * scatter + record->pos.z;
+    record->velocity.x = 0.8f * cosine;
+    record->velocity.y = 0.0f;
+    record->velocity.z = 0.8f * sine;
     effect = *owner;
-    AddPerpendicularXZ3C(*(void **) effect, &record[7], &record[0xA]);
+    AddPerpendicularXZ3C(*(void **) effect, &record->pos, &record->velocity);
     SetActorCode3CParticleFade(*(void **) effect, record, 1.0f);
 }
 
@@ -687,18 +687,18 @@ void InitScatterPreset(void **owner, f32 *record) {
  * +0x48=128.0f.
  */
 void ConfigureScatterEffect128(void *a) {
-    u8 *base = (u8 *) a;
+    ParticleTask *base = a;
     f32 t2, t1, t0;
 
-    *(u16 *) (base + 0xa) = 0;
+    base->vertexArray = 0;
     t0 = 128.0f;
-    *(u16 *) (base + 0xc) = 0xd;
+    base->kind = 0xd;
     t1 = 1.0f;
-    *(s32 *) (base + 0x34) = 0;
+    base->emitRate = 0;
     t2 = 0.0f;
-    *(f32 *) (base + 0x48) = t0;
-    *(f32 *) (base + 0x3c) = t1;
-    *(f32 *) (base + 0x40) = t2;
+    base->emitAccum = t0;
+    base->speed = t1;
+    base->speedSpread = t2;
 }
 
 /**
@@ -713,18 +713,18 @@ void ConfigureScatterEffect128(void *a) {
  * retail's real f2/f1/f0 register assignment - do not reorder them.
  */
 void ConfigureScatterEffect32(void *a) {
-    u8 *base = (u8 *) a;
+    ParticleTask *base = a;
     f32 t2, t1, t0;
 
-    *(u16 *) (base + 0xa) = 0;
+    base->vertexArray = 0;
     t0 = 32.0f;
-    *(u16 *) (base + 0xc) = 0x11;
+    base->kind = 0x11;
     t1 = 1.0f;
-    *(s32 *) (base + 0x34) = 0;
+    base->emitRate = 0;
     t2 = 0.0f;
-    *(f32 *) (base + 0x48) = t0;
-    *(f32 *) (base + 0x3c) = t1;
-    *(f32 *) (base + 0x40) = t2;
+    base->emitAccum = t0;
+    base->speed = t1;
+    base->speedSpread = t2;
 }
 
 /**

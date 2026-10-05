@@ -154,11 +154,11 @@ void StopSparkleBurst(void) {
     Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
-        u8 *inner = (u8 *) temp->particleTasks[3];
-        u16 flags = *(u16 *) (inner + 0x18);
+        ParticleTask *inner = temp->particleTasks[3];
+        u16 flags = inner->flags;
 
         if (!(flags & 4)) {
-            *(u16 *) (inner + 0x18) = flags | 4;
+            inner->flags = flags | 4;
         }
     }
 }
@@ -182,26 +182,26 @@ void StopSparkleBurst(void) {
 
 s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
     Actor *outer;
-    u8 *inner;
+    ParticleTask *inner;
     u16 *flagsPtr;
     f32 b;
     f32 a;
 
     outer = g_levelData->sparkNode;
     if (outer != NULL) {
-        inner = (u8 *) outer->particleTasks[3];
-        *(Vec *) (inner + 0x88) = *(Vec *) arg0;
+        inner = outer->particleTasks[3];
+        inner->pos = *(Vec *) arg0;
         a = 0.0f;
         b = 180.0f;
-        flagsPtr = (u16 *) (inner + 0x18);
+        flagsPtr = &inner->flags;
 
-        *(f32 *) (inner + 0x44) = farg0;
-        *(f32 *) (inner + 0x48) = a;
+        inner->timer = farg0;
+        inner->emitAccum = a;
 
         *flagsPtr = *flagsPtr & ~4;
 
-        *(f32 *) (inner + 0x50) = b;
-        *(s32 *) (inner + 0xA0) = arg1;
+        inner->cone = b;
+        inner->follow = (Actor *) arg1;
         return 1;
     }
     return 0;
@@ -218,10 +218,10 @@ s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
  */
 
 s32 FadeSparkleBurstTail(void *self, void *data) {
-    f32 *f = (f32 *) data;
+    TaskParticle *f = data;
 
-    if (f[0] >= 0.8f * f[1]) {
-        *(f32 *) ((u8 *) data + 0x4c) = (f[1] - f[0]) / (0.2f * f[1]);
+    if (f->age >= 0.8f * f->lifetime) {
+        f->color[3] = (f->lifetime - f->age) / (0.2f * f->lifetime);
     }
     return 1;
 }
@@ -235,25 +235,25 @@ s32 FadeSparkleBurstTail(void *self, void *data) {
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
 s32 TickSparkleBurst(void *a, f32 b) {
-    u8 *aB = (u8 *) a;
-    f32 current = *(f32 *) (aB + 0x44);
+    ParticleTask *aB = a;
+    f32 current = aB->timer;
     f32 threshold = 0.0f;
-    u8 *other;
+    Actor *other;
 
     if (current > threshold) {
-        *(f32 *) (aB + 0x44) -= b;
+        aB->timer -= b;
 
-        if (*(f32 *) (aB + 0x44) <= threshold) {
-            *(u16 *) (aB + 0x18) |= 4;
+        if (aB->timer <= threshold) {
+            aB->flags |= 4;
         }
 
-        other = *(void **) (aB + 0xa0);
+        other = aB->follow;
         if (other != NULL) {
-            *(Vec *) (aB + 0x88) = ((Actor *) other)->pos;
+            aB->pos = other->pos;
         }
 
-        *(f32 *) (aB + 0x74) = 2.0f * (3.1415927f * MTRandomFloat());
-        *(f32 *) (aB + 0x78) = -*(f32 *) (aB + 0x78);
+        aB->spare = 2.0f * (3.1415927f * MTRandomFloat());
+        aB->spareSpread = -aB->spareSpread;
     }
 
     return 1;
@@ -279,30 +279,30 @@ s32 TickSparkleBurst(void *a, f32 b) {
  */
 s32 StartSparkleGlow(void *actor, f32 farg0) {
     Actor *outer = g_levelData->sparkNode;
-    void *inner;
+    ParticleTask *inner;
     u16 flags;
     f32 d, c, b, a;
 
     if (outer != NULL) {
-        inner = (u8 *) outer->particleTasks[2];
+        inner = outer->particleTasks[2];
 
-        *(Vec *) ((u8 *) inner + 0x88) = *(Vec *) ((u8 *) actor + 0x38);
+        inner->pos = ((Actor *) actor)->pos;
         a = 0.0f;
         b = 0.25f;
         c = 1.0f;
         d = 180.0f;
 
-        *(f32 *) ((u8 *) inner + 0x48) = a;
-        *(f32 *) ((u8 *) inner + 0x44) = farg0;
+        inner->emitAccum = a;
+        inner->timer = farg0;
 
-        flags = *(u16 *) ((u8 *) inner + 0x18);
-        *(u16 *) ((u8 *) inner + 0x18) = flags & ~4;
+        flags = inner->flags;
+        inner->flags = flags & ~4;
 
-        *(f32 *) ((u8 *) inner + 0x4C) = a;
-        *(f32 *) ((u8 *) inner + 0x68) = b;
-        *(f32 *) ((u8 *) inner + 0x70) = c;
-        *(f32 *) ((u8 *) inner + 0x50) = d;
-        *(void **) ((u8 *) inner + 0xA0) = actor;
+        inner->radius = a;
+        inner->size = b;
+        inner->sizeEnd = c;
+        inner->cone = d;
+        inner->follow = actor;
 
         return 1;
     }
@@ -370,38 +370,38 @@ s32 IsSparkleGlowActive(void) {
  */
 s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
     Actor *outer = g_levelData->sparkNode;
-    void *inner;
+    ParticleTask *inner;
     u16 flags;
     f32 c, b, a;
 
     if (outer != NULL) {
-        inner = (u8 *) outer->particleTasks[2];
+        inner = outer->particleTasks[2];
 
-        *(Vec *) ((u8 *) inner + 0x88) = *(Vec *) pos;
+        inner->pos = *(Vec *) pos;
         a = 0.0f;
         b = 0.5f;
         c = 2.0f;
 
-        *(f32 *) ((u8 *) inner + 0x48) = a;
-        *(f32 *) ((u8 *) inner + 0x44) = farg0;
+        inner->emitAccum = a;
+        inner->timer = farg0;
 
-        flags = *(u16 *) ((u8 *) inner + 0x18);
-        *(u16 *) ((u8 *) inner + 0x18) = flags & ~4;
+        flags = inner->flags;
+        inner->flags = flags & ~4;
 
-        *(f32 *) ((u8 *) inner + 0x4C) = b;
-        *(f32 *) ((u8 *) inner + 0x68) = b;
-        *(f32 *) ((u8 *) inner + 0x70) = c;
+        inner->radius = b;
+        inner->size = b;
+        inner->sizeEnd = c;
 
         if (actor != NULL) {
             f32 d = 180.0f;
-            *(f32 *) ((u8 *) inner + 0x50) = d;
-            *(void **) ((u8 *) inner + 0xA0) = actor;
+            inner->cone = d;
+            inner->follow = actor;
         } else {
             f32 e = 90.0f;
             f32 f = 0.25f;
-            *(f32 *) ((u8 *) inner + 0x50) = e;
-            *(f32 *) ((u8 *) inner + 0xA0) = a;
-            *(f32 *) ((u8 *) inner + 0x8C) = *(f32 *) ((u8 *) inner + 0x8C) - f;
+            inner->cone = e;
+            inner->transform[0][0] = a; /* clears `follow` */
+            inner->pos.y = inner->pos.y - f;
         }
 
         return 1;
@@ -423,7 +423,7 @@ s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
  * analysis - may be reached via a still-unidentified indirect call.
  */
 s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
-    Vec *pos = (Vec *) ((u8 *) a + 0x28);
+    Vec *pos = &((TaskParticle *) a)->velocity;
     Vec scaled;
 
     ScaleVec(&scaled, pos, 0.25f);
@@ -448,24 +448,24 @@ s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
  * the test (as an earlier version here did) read through 1.0f.
  */
 s32 TickSparkleGlow(void *a, f32 b) {
-    u8 *aB = (u8 *) a;
-    f32 current = *(f32 *) (aB + 0x44);
+    ParticleTask *aB = a;
+    f32 current = aB->timer;
     f32 threshold = 0.0f;
-    u8 *other;
+    Actor *other;
 
     if (current > threshold) {
-        *(f32 *) (aB + 0x44) -= b;
+        aB->timer -= b;
 
-        if (*(f32 *) (aB + 0x44) <= threshold) {
-            *(u16 *) (aB + 0x18) |= 4;
+        if (aB->timer <= threshold) {
+            aB->flags |= 4;
         }
 
-        other = *(void **) (aB + 0xa0);
+        other = aB->follow;
         if (other != NULL) {
-            *(Vec *) (aB + 0x88) = ((Actor *) other)->pos;
+            aB->pos = other->pos;
         }
 
-        *(f32 *) (aB + 0x78) = -*(f32 *) (aB + 0x78);
+        aB->spareSpread = -aB->spareSpread;
     }
 
     return 1;
@@ -486,12 +486,12 @@ s32 StartSparkleFlash(Actor *actor) {
     Actor *outer = g_levelData->sparkNode;
 
     if (outer != NULL) {
-        u8 *inner = (u8 *) outer->particleTasks[1];
+        ParticleTask *inner = outer->particleTasks[1];
 
-        *(Vec *) (inner + 0x88) = actor->pos;
-        *(f32 *) (inner + 0x44) = 0.75f;
-        *(u16 *) (inner + 0x18) &= ~0x4;
-        *(f32 *) (inner + 0x48) = 0.0f;
+        inner->pos = actor->pos;
+        inner->timer = 0.75f;
+        inner->flags &= ~0x4;
+        inner->emitAccum = 0.0f;
         return 1;
     }
 
@@ -517,7 +517,7 @@ s32 StartSparkleFlash(Actor *actor) {
  * constants).
  */
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
-    u8 *itemBytes = (u8 *) item;
+    ParticleTask *itemBytes = item;
     AlignedMtx44 mtx;
     u8 *curves = g_fadingParticleCurves;
     f32 fade;
@@ -528,12 +528,12 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
     s32 drawn = 0;
     s32 blend = 0;
 
-    if (*(f32 *) (itemBytes + 0x44) > 0.0f) {
-        fade = 2.0f * (0.75f - *(f32 *) (itemBytes + 0x44));
+    if (itemBytes->timer > 0.0f) {
+        fade = 2.0f * (0.75f - itemBytes->timer);
         Mtx44Identity(mtx.m);
-        mtx.m[3][0] = *(f32 *) (itemBytes + 0x88);
-        mtx.m[3][1] = *(f32 *) (itemBytes + 0x8C);
-        mtx.m[3][2] = *(f32 *) (itemBytes + 0x90);
+        mtx.m[3][0] = itemBytes->pos.x;
+        mtx.m[3][1] = itemBytes->pos.y;
+        mtx.m[3][2] = itemBytes->pos.z;
         SetChannelMtx(0, mtx.m);
         blend = SetActorTexturedBlendState(item);
         drawn = 1;
@@ -551,7 +551,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
         }
         DrawRingStrip(0x20, -0x100, 0.5f * sizeA, 0.2f, 0.5f * sizeB, widthLo);
     }
-    if (*(s32 *) (itemBytes + 0x38) > 0) {
+    if (itemBytes->liveCount > 0) {
         DrawParticleChannelQuads(view, node, item);
         return;
     }
@@ -645,16 +645,16 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
  * Real struct/field names unconfirmed - kept as raw offsets.
  */
 s32 TickSparkleFlash(void *a, f32 b) {
-    u8 *aB = (u8 *) a;
-    f32 current = *(f32 *) (aB + 0x44);
+    ParticleTask *aB = a;
+    f32 current = aB->timer;
     f32 threshold = 0.0f;
 
     if (current > threshold) {
-        *(f32 *) (aB + 0x44) -= b;
+        aB->timer -= b;
 
-        if (*(f32 *) (aB + 0x44) <= threshold) {
-            *(u16 *) (aB + 0x18) |= 4;
-            *(f32 *) (aB + 0x44) = threshold;
+        if (aB->timer <= threshold) {
+            aB->flags |= 4;
+            aB->timer = threshold;
         }
     }
 
