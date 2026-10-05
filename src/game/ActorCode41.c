@@ -20,24 +20,6 @@
 #include "game/AbandonGroundMovement.h"
 #include "game/HitComboTarget.h"
 
-/**
- * @note Address: 0x80099944
- * @note Size: 0x300
- *
- * Tick callback of a code 0x41 actor, a pad that catches the player and
- * hands it to a second actor. State 0 waits for the level player, standing
- * (frog state 6) and not in state 0x80, to be within half a unit of the
- * actor's height and, in the actor's own space, inside its box (`vecA` to
- * `vecB` on x and z): event 0 runs and the player is taken hold of. State 1
- * waits for that event to be over, then, if there is a `catcher` actor, gives
- * the catcher's extra data the player's position (its y lowered by the
- * catcher's height) and goes to 2; with no catcher the player is let go and
- * the state goes to 3. State 2 raises the catcher's y over 2.5f
- * seconds and then hits the catcher with the player (HitComboTarget) and lets
- * the player go. State 3 waits for the player to be gone and 4 resets.
- *
- * NonMatching: the box test is scheduled differently and retail calls HitComboTarget with the catcher, the player and its position (the body reads only the first).
- */
 static inline BOOL ActorCode41InBox(f32 x, f32 z, f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
     if (minX <= x && x < maxX && minZ <= z && z < maxZ) {
         return TRUE;
@@ -59,6 +41,24 @@ static inline BOOL ActorCode41Contains(Actor *actor, Actor *player) {
     return FALSE;
 }
 
+/**
+ * @note Address: 0x80099944
+ * @note Size: 0x300
+ *
+ * Tick callback of a code 0x41 actor, a pad that catches the player and
+ * hands it to a second actor. State 0 waits for the level player, standing
+ * (frog state 6) and not in state 0x80, to be within half a unit of the
+ * actor's height and, in the actor's own space, inside its box (`vecA` to
+ * `vecB` on x and z): event 0 runs and the player is taken hold of. State 1
+ * waits for that event to be over, then, if there is a `catcher` actor, gives
+ * the catcher's extra data the player's position (its y lowered by the
+ * catcher's height) and goes to 2; with no catcher the player is let go and
+ * the state goes to 3. State 2 raises the catcher's y over 2.5f
+ * seconds and then hits the catcher with the player (HitComboTarget) and lets
+ * the player go. State 3 waits for the player to be gone and 4 resets.
+ *
+ * NonMatching: the box test is scheduled differently and retail calls HitComboTarget with the catcher, the player and its position (the body reads only the first).
+ */
 void TickActorCode41(Scene *scene, Actor *actor) {
     ActorCode41ExtraData *extra = actor->extraData;
 

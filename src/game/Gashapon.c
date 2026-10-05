@@ -703,10 +703,17 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     }
 }
 
+/* The two rect arrays are adjacent; DrawGashaponPrizePopup addresses both
+ * through one base pointer, as retail does. */
+typedef struct GashaponRectSet {
+    TexturedRect panel[6];
+    TexturedRect atlas[0x27];
+} GashaponRectSet;
+
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 82.64% (fuzzy)
+ * @note Match: 88.58% (fuzzy)
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
@@ -719,11 +726,6 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
  * third come from g_gashaponRects as one object with the first) and numbers the
  * float registers differently; this compile rebuilds the address each time.
  */
-typedef struct GashaponRectSet {
-    TexturedRect panel[6];
-    TexturedRect atlas[0x27];
-} GashaponRectSet;
-
 void DrawGashaponPrizePopup(GashaponState *state) {
     GashaponRectSet *rects = (GashaponRectSet *) g_gashaponPanelRects;
     AlignedMtx44 mtx;
