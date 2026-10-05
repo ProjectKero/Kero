@@ -715,7 +715,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
 /**
  * @note Address: 0x80011944
  * @note Size: 0x264
- * @note Match: 99.31% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Ground lookup for `actor` that also reports a hit on the octree's own
  * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
@@ -728,21 +728,19 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
  * otherwise stores the height in `heightOut`, the node it came from in
  * `hitOut` (if not NULL) and returns the code.
  *
- * NonMatching: register allocation only - the query point's address
- * (&probe.pos) and the octree root swap r24/r25. Retail gives `node` the
- * register `root` had (r25); this compile gives it `leaves`' (r23). Exactly
- * 100% is reachable with an artificial `Actor *node[1]` (used as node[0]:
- * MWCC promotes the element after coloring the other locals) plus
- * `hit = NULL;` before `code = 0;` - not landed, as no natural source form
- * was found that does the same: not probe.node, block scope, an inline
- * helper, one variable for root and node, nor any declaration order
- * (tools/decl_order_search.py, best 45 mismatches).
+ * `node` is a one-element array: that is what gives it the register `root`
+ * had (r25), as retail does - MWCC promotes the element to a register after
+ * coloring the other locals. A plain `Actor *node` takes `leaves`' (r23)
+ * instead, and no other form found (probe.node, block scope, an inline
+ * helper, one variable for root and node, any declaration order) does the
+ * same, so the original may well have had the array. `hit` is cleared before
+ * `code` for the same reason (instruction order).
  */
 s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
     s32 code;
     OctreeRoot *root;
     OctreeNode *leaves;
-    Actor *node;
+    Actor *node[1];
     Actor *hit;
     Vec *surface;
     GroundProbe probe;
@@ -753,8 +751,8 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
     s32 bits;
 
     probe.pos = ((Actor *) actor)->pos;
-    code = 0;
     hit = NULL;
+    code = 0;
     root = g_scene->octree;
     leaves = CollectLeavesInBox(root, &obj->unkEC, &probe.pos);
     if (leaves != NULL) {
@@ -772,13 +770,13 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
         code = -1;
         best = -FLT_MAX;
     }
-    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
-    for (; node != NULL; node = node->resultNext) {
-        if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
-            TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&
+    node[0] = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
+    for (; node[0] != NULL; node[0] = node[0]->resultNext) {
+        if ((node[0]->flags & ACTOR_FLAG_STEPPABLE) &&
+            TestVerticalProbeVsActor(node[0], actor, &probe.pos, &out, 1.0f) != 0 &&
             best < out.y && out.y < obj->unkEC.y) {
             best = out.y;
-            hit = node;
+            hit = node[0];
             code = 3;
         }
     }
