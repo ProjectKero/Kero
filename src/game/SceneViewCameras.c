@@ -647,13 +647,12 @@ void SetupVec3AddPairedSingle(void *actor, void *srcVec, f32 f1, f32 f2, f32 f3)
  * @note Size: 0x7C
  * @note Match: 100% (fuzzy)
  *
- * Calls `ctx`'s own `+0x2F0` "type"-byte-selected handler (from the
- * shared 19-entry g_sceneViewUpdaters dispatch table) `a` times in a row,
- * passing `ctx` and the shared `0.033333335f` constant each time (not
- * the incoming `c` argument, which - like `b` - is never read). Sole
- * callers game/SetupLevelStateTurn.c/game/SetupBallisticPowerTurnState.c both pass `a=0x3C`.
+ * Runs `view`'s camera updater (g_sceneViewUpdaters, by its status)
+ * `frames` times at 1/30 s a step, fast-forwarding the camera. Callers
+ * SetupLevelStateTurn and SetupBallisticPowerTurnState both pass 0x3C (two
+ * seconds).
  */
-void StepSceneViewFrames(SceneView *view, s32 frames, void *unused, f32 unused2) {
+void StepSceneViewFrames(SceneView *view, s32 frames) {
     s32 i;
 
     for (i = 0; i < frames; i++) {

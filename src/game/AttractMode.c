@@ -1652,7 +1652,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->aimPoint.z = level->aimTarget.z;
                 level->player = NULL;
                 level->field85F2 = 0;
-                StepSceneViewFrames(view, 0x3C, (u8 *) level + 0x10000, targetY);
+                StepSceneViewFrames(view, 0x3C);
             }
             lv->phaseFrames = lv->phaseFrames + 1;
         }
@@ -2434,7 +2434,7 @@ void InitLevelStateAttractMode(void) {
     SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
     level->field8600 = 25.0f;
-    ClearConfigStateHead((u8 *) level + 0x10000);
+    ClearConfigStateHead();
     ClearTimingCountdown();
     level->scaleRecord = AllocScaleRecord();
 

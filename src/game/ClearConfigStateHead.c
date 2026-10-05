@@ -10,7 +10,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Zeroes the first 0x14 of `g_configState`'s 0x18 real bytes, leaving its
- * own `+0x14` field untouched. Real incoming argument is unused.
+ * own `+0x14` field untouched.
  */
 void ClearConfigStateHead(void) {
     memset(&g_configState, 0, 0x14);

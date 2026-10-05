@@ -4309,7 +4309,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         arg0->aimPoint.z = (f32) arg0->aimTarget.z;
                         arg0->player = NULL;
                         arg0->field85F2 = 0;
-                        StepSceneViewFrames(newActor, 0x3C, (u8 *) arg0 + 0x10000, arg0->aimTarget.y);
+                        StepSceneViewFrames(newActor, 0x3C);
                         arg0->phaseFrames = (u8) (arg0->phaseFrames + 1);
                     }
                 }

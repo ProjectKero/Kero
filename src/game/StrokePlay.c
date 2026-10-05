@@ -2811,7 +2811,7 @@ void InitLevelStateStrokePlay(void) {
     SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
     level->field8600 = 25.0f;
-    ClearConfigStateHead((u8 *) level + 0x10000);
+    ClearConfigStateHead();
     ClearTimingCountdown();
     level->scaleRecord = AllocScaleRecord();
 

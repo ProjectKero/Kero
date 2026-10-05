@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 
-void StepSceneViewFrames(SceneView *view, s32 frames, void *unused, f32 unused2);
+void StepSceneViewFrames(SceneView *view, s32 frames);
 
 #endif
