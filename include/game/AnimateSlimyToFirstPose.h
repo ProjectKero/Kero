@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void AnimateActorCode06ToFirstPose(Actor *actor);
+void AnimateSlimyToFirstPose(Actor *actor);
 
 #endif

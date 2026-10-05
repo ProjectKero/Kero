@@ -5,6 +5,6 @@
 #include "game/MotionNodeState.h"
 #include "game/Actor.h"
 
-void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg);
+void LiftFrogOntoSlimy(MotionFrames *seq, void *arg);
 
 #endif

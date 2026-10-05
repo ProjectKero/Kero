@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void OnActorCode06SecondPoseReached(s32 unused, void *a);
+void OnSlimySecondPoseReached(s32 unused, void *a);
 
 #endif

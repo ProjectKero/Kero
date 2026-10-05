@@ -45,24 +45,24 @@
 #include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataShortField0x28.h"
-#include "game/AnimateActorCode06ToFirstPose.h"
-#include "game/OnActorCode06FirstPoseReached.h"
-#include "game/AnimateActorCode06ToSecondPose.h"
-#include "game/OnActorCode06SecondPoseReached.h"
+#include "game/AnimateSlimyToFirstPose.h"
+#include "game/OnSlimyFirstPoseReached.h"
+#include "game/AnimateSlimyToSecondPose.h"
+#include "game/OnSlimySecondPoseReached.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/MTRandom.h"
-#include "game/ActorCode6ExtraData.h"
+#include "game/SlimyExtraData.h"
 #include "game/RenderSlotAnim.h"
 #include "game/ActorType8ExtraData.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/FastSqrt.h"
-#include "game/TickActorCode06TryPull.h"
-#include "game/TickActorCode06TryGrabPlayerState6.h"
-#include "game/TickActorCode06TryGrab.h"
-#include "game/LiftPlayerOntoActorCode06.h"
+#include "game/TickSlimyTryPull.h"
+#include "game/TickSlimyTryGrabInPose6.h"
+#include "game/TickSlimyTryGrab.h"
+#include "game/LiftFrogOntoSlimy.h"
 #include "game/CosPoly.h"
 #include "game/ResetWalkerForLaunch.h"
 
@@ -74,17 +74,17 @@
                                          calls. */
 #include "game/OctreeCollision.h"
 #include "game/BindActorEventRecord.h"
-#include "game/TickActorCode06.h"
+#include "game/TickSlimy.h"
 #include "game/ActorCode.h"
 #include "game/AllocActor.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GetSceneTextureId.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitActorCode06.h"
+#include "game/InitSlimy.h"
 #include "game/ActorCounterByte0x1D_1.h"
-#include "game/IsActorCode06InSecondPose.h"
-#include "game/SetActorCode06LaunchParams.h"
+#include "game/IsSlimyInSecondPose.h"
+#include "game/SetSlimyLaunchParams.h"
 #include "game/SetActorExtraDataFloatField0x78.h"
 
 
@@ -264,7 +264,7 @@ static inline void WritePulledPosition(Vec *pos, f32 peak, f32 fall, f32 amount,
  * @note Match: 94.71% (fuzzy)
  *
  * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
- * primitive of a code-6 actor's model, bent toward the player who is
+ * primitive of a Slimy's (code 6) model, bent toward the player who is
  * pulling it. Each vertex moves along the actor-local pull direction by
  * PullBend of its height: nothing at the ground, `pull` at the height the
  * player holds it (pullHeight), and nothing again at 15. Normals and
@@ -273,7 +273,7 @@ static inline void WritePulledPosition(Vec *pos, f32 peak, f32 fall, f32 amount,
  */
 void DrawPulledShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
-    ActorCode6Body *body = &((ActorCode6ExtraData *) node->extraData)->body;
+    SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
     f32 amount = body->pull;
     f32 pullX = body->pullX;
     f32 pullZ = body->pullZ;
@@ -482,14 +482,14 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
  * @note Match: 88.50% (fuzzy)
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
- * primitive of a code-6 actor's model, dented where the player stands on
+ * primitive of a Slimy's (code 6) model, dented where the player stands on
  * it: each vertex sinks into a dent around the player's actor-local
  * position (pullX, pullZ), `pull` deep at the middle. Drawn like
  * DrawPulledShapePrimitive otherwise.
  */
 void DrawDentedShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
-    ActorCode6Body *body = &((ActorCode6ExtraData *) node->extraData)->body;
+    SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
     f32 centerZ = body->pullZ;
     f32 centerX = body->pullX;
     f32 depth = body->pull;
@@ -666,7 +666,7 @@ static f32 DecayRelease(f32 t, f32 dt) {
  * (-proc gekko -O4,p -fp_contract on) produces ordinary scalar
  * instructions in both cases - MWCC does NOT auto-synthesize
  * ps_rsqrte/ps_muls1/psq_l from scalar C here. Only this refinement
- * needs a real hand-transcribed asm block; see SetActorCode06LaunchParams's own doc
+ * needs a real hand-transcribed asm block; see SetSlimyLaunchParams's own doc
  * comment below for why the rest of the file doesn't. */
 static inline f32 RsqrtNR3(register f32 x) {
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
@@ -725,10 +725,10 @@ static inline f32 RsqrtNR3(register f32 x) {
  * final 8 stores (0x78-0x98) are already byte-IDENTICAL, and the
  * diffs are confined to the delta/setup computation and RsqrtNR3's
  * own inlined body. Tried reordering RsqrtNR3's `nr`/`est`/`scratch`/
- * `result` locals and adding explicit `register` to SetActorCode06LaunchParams's own
+ * `result` locals and adding explicit `register` to SetSlimyLaunchParams's own
  * locals - no effect on either. Not chased further.
  */
-void SetActorCode06LaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5, f32 farg6) {
+void SetSlimyLaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5, f32 farg6) {
     f32 dy = farg1 - *(f32 *) ((u8 *) outer + 0x40);
     f32 dx = farg0 - *(f32 *) ((u8 *) outer + 0x38);
     void *sub = *(void **) ((u8 *) outer + 0x74);
@@ -753,7 +753,7 @@ void SetActorCode06LaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 
  * Reads the actor's own extra-data +0x1C byte and returns 1 if it is
  * >= 7, else 0. Real field meaning unconfirmed.
  */
-s32 IsActorCode06InSecondPose(void *actor) {
+s32 IsSlimyInSecondPose(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     u8 state = *((u8 *) extraData + 0x1C);
     return state >= 7;
@@ -768,12 +768,12 @@ s32 IsActorCode06InSecondPose(void *actor) {
  * drops the 0x40 flag of the actor at +0x80 and sets it on this one,
  * releases the actor at +0x84, gives that actor three history entries (ids
  * from +0x8C, +0x8A and +0x88 with kind 3 and times 1/6, 1/3 and 0),
- * installs OnActorCode06FirstPoseReached as its callback with this actor as its owner
+ * installs OnSlimyFirstPoseReached as its callback with this actor as its owner
  * (extraData+0xC8/+0xCC) and sets its short field 0x28 to 1. Real struct
  * names past the offsets used here are unconfirmed - kept as raw offset
  * casts.
  */
-void AnimateActorCode06ToFirstPose(Actor *actor) {
+void AnimateSlimyToFirstPose(Actor *actor) {
     u8 *extra = (u8 *) actor->extraData;
 
     if (extra[0x1C] != 0) {
@@ -790,7 +790,7 @@ void AnimateActorCode06ToFirstPose(Actor *actor) {
         AppendMotionFrame(other, *(u16 *) (extra + 0x8C), 0.16666667f, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8A), 0.33333334f, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x88), 0.0f, 3);
-        *(void **) (otherExtra + 0xC8) = OnActorCode06FirstPoseReached;
+        *(void **) (otherExtra + 0xC8) = OnSlimyFirstPoseReached;
         *(Actor **) (otherExtra + 0xCC) = actor;
         SetActorExtraDataShortField0x28(other, 1);
     }
@@ -801,12 +801,12 @@ void AnimateActorCode06ToFirstPose(Actor *actor) {
  * @note Size: 0xDC
  * @note Match: 100% (fuzzy)
  *
- * AnimateActorCode06ToFirstPose's twin for the other state (byte extraData+0x1C not 7): the
+ * AnimateSlimyToFirstPose's twin for the other state (byte extraData+0x1C not 7): the
  * same hand-over with the history entries in the opposite order (ids from
- * +0x88, +0x8A and +0x8C with times 1/3, 1/6 and 0) and OnActorCode06SecondPoseReached as the
+ * +0x88, +0x8A and +0x8C with times 1/3, 1/6 and 0) and OnSlimySecondPoseReached as the
  * callback.
  */
-void AnimateActorCode06ToSecondPose(Actor *actor) {
+void AnimateSlimyToSecondPose(Actor *actor) {
     u8 *extra = (u8 *) actor->extraData;
 
     if (extra[0x1C] != 7) {
@@ -823,14 +823,14 @@ void AnimateActorCode06ToSecondPose(Actor *actor) {
         AppendMotionFrame(other, *(u16 *) (extra + 0x88), 0.33333334f, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8A), 0.16666667f, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8C), 0.0f, 3);
-        *(void **) (otherExtra + 0xC8) = OnActorCode06SecondPoseReached;
+        *(void **) (otherExtra + 0xC8) = OnSlimySecondPoseReached;
         *(Actor **) (otherExtra + 0xCC) = actor;
         SetActorExtraDataShortField0x28(other, 1);
     }
 }
 
 /**
- * 3-iteration Newton-Raphson-refined `sqrt(x)`, used by TickActorCode06's own
+ * 3-iteration Newton-Raphson-refined `sqrt(x)`, used by TickSlimy's own
  * proximity-radius checks - a higher-precision variant of the
  * single-iteration idiom in game/ComputeDistanceHelpers.c (same
  * kRsqrtNRCoeffs {3.0f, 0.5f} pair, same fnmsubs/ps_muls1 shape run 3
@@ -880,8 +880,8 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * BindActorEventRecord. 3 of the proximity checks use a real 3-iteration
  * Newton-Raphson-refined inverse-sqrt (RefineSqrt3 above) to test the
  * planar distance against a radius curve. Sub-states 0/3/6/7/10/14
- * delegate to the handlers below it (TickActorCode06TryGrab,
- * TickActorCode06TryGrabPlayerState6, TickActorCode06TryPull). The user
+ * delegate to the handlers below it (TickSlimyTryGrab,
+ * TickSlimyTryGrabInPose6, TickSlimyTryPull). The user
  * thinks code 6 is the ice stage's tornado gimmick (it picks the player up
  * and carries it); not confirmed yet.
  *
@@ -918,7 +918,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * DrawPulledShapePrimitive/DrawDentedShapePrimitive (an extra callee-saved GPR cascading into a
  * register rotation).
  */
-s32 TickActorCode06(Scene *scene, Actor *actor) {
+s32 TickSlimy(Scene *scene, Actor *actor) {
     f32 groundY;
     f32 pullStep; /* also receives the ground height from FindNearestNodeAndStoreResult */
     f32 sinAngle;
@@ -956,7 +956,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
     u8 state2;
     Actor *child2;
     MotionSweep *sweep2;
-    ActorCode6Body *body;
+    SlimyBody *body;
     Actor *player3;
     Actor *child3;
     Actor *player4;
@@ -966,7 +966,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
     Actor *player7;
     Actor *player2;
     ActorType8Kind12Data *extraData3;
-    ActorCode6ExtraData *extraData4;
+    SlimyExtraData *extraData4;
     ActorType8Kind12Data *extraData5;
     ActorType8Kind12Data *extraData6;
     Actor *player8;
@@ -977,7 +977,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
     Actor *copy5;
     Actor *player9;
     Actor *copy6;
-    ActorCode6ExtraData *extra;
+    SlimyExtraData *extra;
     ActorType8Kind12Data *extraData8;
     MotionSweep *playerSweep;
     Actor *copy7;
@@ -988,7 +988,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
         state2 = body->state;
         switch (state2) {
         case 0:
-            TickActorCode06TryGrab(scene, actor, body);
+            TickSlimyTryGrab(scene, actor, body);
             break;
         case 1:
             player3 = g_levelData->player;
@@ -1071,7 +1071,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             }
             break;
         case 3:
-            TickActorCode06TryGrabPlayerState6(scene, actor, body);
+            TickSlimyTryGrabInPose6(scene, actor, body);
             break;
         case 4:
             pullAmount = scene->frameDt * body->unk60;
@@ -1124,11 +1124,11 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 copy5->flags = (copy5->flags | ACTOR_FLAG_HIDDEN);
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x13);
             } else {
-                TickActorCode06TryGrab(scene, actor, body);
+                TickSlimyTryGrab(scene, actor, body);
             }
             break;
         case 7:
-            TickActorCode06TryPull(scene, actor, body);
+            TickSlimyTryPull(scene, actor, body);
             break;
         case 12:
             player9 = g_levelData->player;
@@ -1143,7 +1143,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             ResetMotionPlayback(child2);
             AppendMotionFrame(child2, body->frames[0][2], (1.0f / 30.0f), 3);
             AppendMotionFrame(child2, body->frames[0][2], 0.0f, 3);
-            extraData2->callback = LiftPlayerOntoActorCode06;
+            extraData2->callback = LiftFrogOntoSlimy;
             extraData2->callbackArg = actor;
             SetActorExtraDataShortField0x28(child2, 1);
             break;
@@ -1197,7 +1197,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 body->state = 7U;
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x14);
             } else {
-                TickActorCode06TryPull(scene, actor, body);
+                TickSlimyTryPull(scene, actor, body);
             }
             break;
         case 8:
@@ -1257,7 +1257,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 body->state = 7U;
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x15);
             } else {
-                TickActorCode06TryPull(scene, actor, body);
+                TickSlimyTryPull(scene, actor, body);
             }
             break;
         case 16:
@@ -1327,12 +1327,12 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
  * @note Size: 0x40C
  * @note Match: 90.37% (fuzzy)
  *
- * State handler of TickActorCode06: while the level has a player and no
+ * State handler of TickSlimy: while the level has a player and no
  * input lock, tests whether the player is within a flat radius that depends
  * on how far above `actor` it is, first for the grab (state 8) and then
  * for the second test that turns `actor` towards the player (state 12).
  */
-void TickActorCode06TryPull(Scene *scene, Actor *actor, ActorCode6Body *body) {
+void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
     Actor *player = g_levelData->player;
 
     if (player != NULL && !(g_levelData->flags & 0x820)) {
@@ -1438,12 +1438,12 @@ void TickActorCode06TryPull(Scene *scene, Actor *actor, ActorCode6Body *body) {
  * @note Size: 0x270
  * @note Match: 96.97% (fuzzy)
  *
- * State handler of TickActorCode06 for its state 3: with no player the actor
+ * State handler of TickSlimy for its state 3: with no player the actor
  * goes back to state 0 and the callbacks of its child are dropped; otherwise
  * it tests whether the player is within reach (a flat radius of 2.3 and a
  * height of at most 0.2 above it) and starts the grab.
  */
-void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Body *body) {
+void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
     Actor *player = g_levelData->player;
     s32 near;
 
@@ -1524,11 +1524,11 @@ void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Bo
  * @note Size: 0x274
  * @note Match: 98.44% (fuzzy)
  *
- * State handler of TickActorCode06 for its state 0: the same reach test as
- * TickActorCode06TryGrabPlayerState6, but a player in reach is grabbed at once (state 4 when the
+ * State handler of TickSlimy for its state 0: the same reach test as
+ * TickSlimyTryGrabInPose6, but a player in reach is grabbed at once (state 4 when the
  * byte at +0x44 of its extra data is clear, else state 1).
  */
-void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
+void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
     Actor *player = g_levelData->player;
     s32 near;
 
@@ -1605,7 +1605,7 @@ void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
  * @note Size: 0x164
  * @note Match: 100% (fuzzy)
  *
- * Sibling of OnActorCode06SecondPoseReached, a state entry of the actor whose extraData holds
+ * Sibling of OnSlimySecondPoseReached, a state entry of the actor whose extraData holds
  * a pair of linked actors (+0x80, +0x84): raises the level's player by a
  * fixed amount above `actor`, starts the actor's event 0xD from the index
  * in extraData+0xA8, moves the 0x40 flag from the first linked actor to
@@ -1613,9 +1613,9 @@ void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
  * time values are constants, the ids come from extraData+0x8C..0xA2),
  * zeroes its +0xC8 word and sets its short field 0x28 to 1. Real struct
  * names are unconfirmed - kept as raw offsets, like the neighbouring
- * functions. The leading parameter is dead (as in OnActorCode06SecondPoseReached).
+ * functions. The leading parameter is dead (as in OnSlimySecondPoseReached).
  */
-void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg) {
+void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
     u8 *extra;
     Actor *player;
     Actor *first;
@@ -1659,22 +1659,22 @@ void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg) {
  * sequence) - 18/22-instruction residual (matching total instruction
  * COUNT), accepted as an honest tiebreak.
  *
- * Sibling of this file's own OnActorCode06SecondPoseReached, given `a`'s own +0x74
+ * Sibling of this file's own OnSlimySecondPoseReached, given `a`'s own +0x74
  * substruct (`sub`): zeros `sub->0x84->0x74`'s own +0xc8/+0xcc fields,
  * clears bit 0x40 on `a`'s own +0x10 flags word, sets bit 0x40 on
  * `sub->0x80`'s own +0x10 flags word, sets `sub`'s own +0x1c byte to
- * 0 (not 7 like OnActorCode06SecondPoseReached), replaces the low 6 bits of `a`'s own
+ * 0 (not 7 like OnSlimySecondPoseReached), replaces the low 6 bits of `a`'s own
  * +0x1b byte with 2 (keeping its own top 2 bits), and copies `sub`'s
  * own +0x88 halfword into `a`'s own +0x14 field. Was previously
  * unclaimed; no real caller found via static analysis - may be reached
  * via a still-unidentified indirect call. Real signature has a dead
- * leading s32 param, matching OnActorCode06SecondPoseReached's own shape (confirmed via
+ * leading s32 param, matching OnSlimySecondPoseReached's own shape (confirmed via
  * disasm - the body only ever reads r4, never r3). Real struct/field
  * names unconfirmed - kept as raw offsets.
  */
-void OnActorCode06FirstPoseReached(s32 unused, void *a) {
+void OnSlimyFirstPoseReached(s32 unused, void *a) {
     Actor *actor = (Actor *) a;
-    ActorCode6Body *body = &((ActorCode6ExtraData *) actor->extraData)->body;
+    SlimyBody *body = &((SlimyExtraData *) actor->extraData)->body;
     ActorType8Kind12Data *childExtra = (ActorType8Kind12Data *) body->child->extraData;
 
     childExtra->callback = NULL;
@@ -1704,7 +1704,7 @@ void OnActorCode06FirstPoseReached(s32 unused, void *a) {
  * body only ever reads r4, never r3). Real struct/field names
  * unconfirmed - kept as raw offsets.
  */
-void OnActorCode06SecondPoseReached(s32 unused, void *a) {
+void OnSlimySecondPoseReached(s32 unused, void *a) {
     u8 *aB = (u8 *) a;
     u8 *sub = *(void **) (aB + 0x74);
     u8 *inner = *(void **) (sub + 0x84);
@@ -1761,16 +1761,16 @@ void IncrementActorCounterByte0x1D_1(Actor *actor) {
  * @note Size: 0x278
  * @note Match: 100% (TRUE)
  *
- * Makes `owner` a code 6 actor. It gets a copy of itself (flagged 0x40, the
+ * Makes `owner` a Slimy (actor code 6, Bottle Cap #30). It gets a copy of itself (flagged 0x40, the
  * 0x60000000 flags cleared) and a child with a shape record buffer, and `slots` (two
  * rows of seven g_actorTable indices, then the texture's) is turned into the
  * shape indices and texture id the actor cycles through. `param` is kept.
  */
-Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param) {
+Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
     Actor *copy = AllocActor(3, (u32) owner, -1);
     Actor *child;
-    ActorCode6ExtraData *extra;
-    ActorCode6Body *body;
+    SlimyExtraData *extra;
+    SlimyBody *body;
     s32 i;
     s32 j;
 
@@ -1785,8 +1785,8 @@ Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param) {
     copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
     copy->param2 = owner->param2;
     child = AllocChildActorWithShapeRecordBuffer(copy);
-    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_06);
-    extra = (ActorCode6ExtraData *) owner->extraData;
+    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_SLIMY);
+    extra = (SlimyExtraData *) owner->extraData;
     body = &extra->body;
     body->copy = copy;
     body->child = child;

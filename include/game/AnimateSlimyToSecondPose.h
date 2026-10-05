@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void AnimateActorCode06ToSecondPose(Actor *actor);
+void AnimateSlimyToSecondPose(Actor *actor);
 
 #endif

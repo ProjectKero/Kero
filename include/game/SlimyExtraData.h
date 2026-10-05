@@ -5,19 +5,19 @@
 
 struct Actor;
 
-/* The script data InitActorCode06 reads: g_actorTable indices (1-based) of the
+/* The script data InitSlimy reads: g_actorTable indices (1-based) of the
  * shapes of two poses, then the texture's. */
-typedef struct ActorCode6Slots {
+typedef struct SlimySlots {
     s32 frames[2][7];
     s32 texture;
-} ActorCode6Slots;
+} SlimySlots;
 
-/* The part of the extra data of code 6 (made by InitActorCode06) from +0x1C, which
+/* The part of the extra data of code 6 (made by InitSlimy) from +0x1C, which
  * the code also reaches through a pointer of its own. Only the fields it sets
  * are named; offsets in the comments are from the start of the extra data. */
-typedef struct ActorCode6Body {
-    u8 state;               /* 0x1C: the state TickActorCode06 switches on; cleared at the start */
-    u8 field01;             /* 0x1D: TickActorCode06 does nothing while it is set */
+typedef struct SlimyBody {
+    u8 state;               /* 0x1C: the state TickSlimy switches on; cleared at the start */
+    u8 field01;             /* 0x1D: TickSlimy does nothing while it is set */
     u8 unk02;               /* 0x1E */
     u8 unk03;               /* 0x1F: cleared */
     f32 launchDirX;         /* 0x20: the heading the player is launched along */
@@ -50,11 +50,11 @@ typedef struct ActorCode6Body {
     s16 texture;            /* 0xA4: scene texture id */
     u8 pad8A[2];
     s32 param;              /* 0xA8: the caller's third argument */
-} ActorCode6Body;
+} SlimyBody;
 
-typedef struct ActorCode6ExtraData {
+typedef struct SlimyExtraData {
     u8 pad00[0x1C];
-    ActorCode6Body body;    /* 0x1C */
-} ActorCode6ExtraData;
+    SlimyBody body;    /* 0x1C */
+} SlimyExtraData;
 
 #endif

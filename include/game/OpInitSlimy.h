@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpInitActorCode6(ActorEventRecord *dest, void *stackRaw);
+void OpInitSlimy(ActorEventRecord *dest, void *stackRaw);
 
 #endif

@@ -119,7 +119,7 @@
 104 OpSetTaskField0C
 105 OpInitTinyTee
 106 OpForwardResolvedOffsetCall1
-107 OpInitActorCode6
+107 OpInitSlimy
 108 OpForwardSpawnParamsWithChannels
 109 OpForwardActorInitValue26
 110 OpForwardActorInitValue25

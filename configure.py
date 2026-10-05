@@ -767,7 +767,7 @@ config.libs = [
             Object(Matching, "game/CopyActorSubStateField0x14.c"),
             Object(Matching, "game/ActorEventHandlerCluster_8002BCB4.c"),
             Object(Matching, "game/ForwardSpawnParams.c"),
-            Object(NonMatching, "game/ActorCode06.c"),
+            Object(NonMatching, "game/Slimy.c"),
             Object(NonMatching, "game/TinyTee.c"),
             Object(Matching, "game/DrawParticleLines.c"),
             Object(NonMatching, "game/QuadParticleEmitters.c"),

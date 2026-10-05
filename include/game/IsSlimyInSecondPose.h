@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 IsActorCode06InSecondPose(void *actor);
+s32 IsSlimyInSecondPose(void *actor);
 
 #endif

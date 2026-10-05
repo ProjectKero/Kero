@@ -9,7 +9,7 @@
 #include "game/TickFly.h"
 #include "game/TickActorType4Swing.h"
 #include "game/TickAimCurve.h"
-#include "game/TickActorCode06.h"
+#include "game/TickSlimy.h"
 #include "game/TickTinyTee.h"
 #include "game/TickActorCode08.h"
 #include "game/TickActorCode09.h"
@@ -168,8 +168,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_AIM_CURVE:
         TickAimCurve(scene, actor);
         break;
-    case ACTOR_CODE_06:
-        TickActorCode06(scene, actor);
+    case ACTOR_CODE_SLIMY:
+        TickSlimy(scene, actor);
         break;
     case ACTOR_CODE_TINY_TEE:
         TickTinyTee(scene, actor);

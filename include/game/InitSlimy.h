@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorCode6ExtraData.h"
+#include "game/SlimyExtraData.h"
 
-Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param);
+Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param);
 
 #endif

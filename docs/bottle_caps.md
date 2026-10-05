@@ -16,7 +16,7 @@ spills the rest into the high bits of index 0, 1 or 2.
 
 | Index | Full when | Cap | Actor (how the helper is reached) |
 |---|---|---|---|
-| 0 | bits 0-1 | #30 Slimies (0x1D) | not traced |
+| 0 | bits 0-1 | #30 Slimies (0x1D) | code 0x06 SLIMY: space3 passes its routines to OpInitSlimy (2 Slimies) |
 | 1 | bits 0-2 | #26 Tiny Tees (0x19) | code 0x07 TINY_TEE: green2 passes its routine to OpInitTinyTee |
 | 2 | bits 0-3 | #24 Salamander (0x17) | green3/green4 camera event entries |
 | 3 | 15 | #28 Black Hole (0x1B) | code 0x2E BLACK_HOLE: the pair's event entries (space2/space3) |

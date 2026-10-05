@@ -352,7 +352,7 @@
 #include "game/OpSetSceneLightEnabled.h"
 #include "game/OpForwardRenderSlotMotionFromSlot.h"
 #include "game/OpForwardResolvedOffsetCall1.h"
-#include "game/OpInitActorCode6.h"
+#include "game/OpInitSlimy.h"
 #include "game/OpInitBlizzardMonster.h"
 #include "game/OpSpawnScaledActorCopy.h"
 #include "game/OpSpawnActorCode0FWithTextures.h"
@@ -648,7 +648,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetTaskField0C, /* 0x168 */
     OpInitTinyTee, /* 0x169 */
     OpForwardResolvedOffsetCall1, /* 0x16A */
-    OpInitActorCode6, /* 0x16B */
+    OpInitSlimy, /* 0x16B */
     OpForwardSpawnParamsWithChannels, /* 0x16C */
     OpForwardActorInitValue26, /* 0x16D */
     OpForwardActorInitValue25, /* 0x16E */

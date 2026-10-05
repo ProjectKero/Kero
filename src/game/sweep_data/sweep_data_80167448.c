@@ -52,7 +52,7 @@
 
 #pragma force_active on
 
-#include "game/TickActorCode06.h"
+#include "game/TickSlimy.h"
 #include "game/TickSnake.h"
 #include "game/TickAimCurve.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"

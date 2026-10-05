@@ -33,7 +33,7 @@
 #include "game/SetupHelpPopupWidget.h"
 #include "game/DrawFormattedLevelMessage.h"
 #include "game/SaveSlotSelectDraw.h"
-#include "game/TickActorCode06.h"
+#include "game/TickSlimy.h"
 #include "game/TickSnake.h"
 #include "game/TickAimCurve.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
