@@ -611,7 +611,7 @@ void InitHolePreviewState(void) {
     void *ctx = Z_Malloc(0x40);
 
     memset(ctx, 0, 0x40);
-    *(f32 *) ((u8 *) ctx + 0x1c) = 20.0f;
+    ((HolePreviewState *) ctx)->timer = 20.0f;
     g_holePreviewState = ctx;
 
     ResetScene(scene);

@@ -14,7 +14,8 @@ typedef struct EndingState {
     f32 bannerAlpha;   /* 0x08 */
     f32 overlayAlpha;  /* 0x0C */
     f32 itemY[17];     /* 0x10: the current screen Y of each banner */
-} EndingState;
+    f32 unk54[7];      /* 0x54: set to 480.0f with itemY at init */
+} EndingState; /* 0x70 */
 
 /* The variant the next ending shows (OpRequestEndingTransition sets it,
  * InitEndingState copies it into EndingState.variant). */

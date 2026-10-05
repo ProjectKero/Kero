@@ -936,12 +936,12 @@ void InitGashaponState(void) {
         f32 progress = 0.1f;
         s8 fadeByte;
 
-        *(f32 *) ((u8 *) cacheSlot + 0x14) = progress;
-        fadeByte = (s8) (255.0f * (1.0f - *(f32 *) ((u8 *) cacheSlot + 0x14)));
-        *(s8 *) ((u8 *) cacheSlot + 3) = fadeByte;
-        *(s8 *) ((u8 *) cacheSlot + 0xF) = fadeByte;
-        *(u16 *) ((u8 *) cacheSlot + 0x1C) |= 0x10;
-        *(s8 *) (*(u8 **) ((u8 *) cacheSlot + 0x20) + 4) = 3;
+        ((DrawItemList *) cacheSlot)->transparency = progress;
+        fadeByte = (s8) (255.0f * (1.0f - ((DrawItemList *) cacheSlot)->transparency));
+        ((DrawItemList *) cacheSlot)->defaultChanColor.rgba.a = fadeByte;
+        ((DrawItemList *) cacheSlot)->color0C.rgba.a = fadeByte;
+        ((DrawItemList *) cacheSlot)->unk1C |= 0x10;
+        ((DrawItemList *) cacheSlot)->items->unk4 = 3;
     }
 
     state->phase = 1;

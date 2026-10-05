@@ -44,7 +44,7 @@ typedef struct RenderSlotExtraData {
             f32 walkRequest; /* 0x74: UpdateHubCharacterWalkPose's walker walks while this is nonzero; SetHubCharacterPose clears it */
         };
     };
-    u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from */
+    u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from; a character part's Character (SpawnCharacterActor), indexing g_frogKindSfxIds */
     u8 pose;         /* 0x7A: SetActorPose's pose */
     u8 unk7B;
     u8 pad7C[0x7E - 0x7C];
@@ -74,7 +74,8 @@ typedef struct RenderSlotExtraData {
     void *vertexBuffer; /* 0xDC: AllocShapeVertexBuffer(link), only set when link != NULL */
     u16 unkE0;       /* 0xE0: copied from link->firstTexIndex */
     u16 unkE2;       /* 0xE2: copied from link->firstTexBindingIndex */
-    u8 padE4[0x4];
+    u16 unkE4;
+    s16 playerIndex; /* 0xE6: the player a spawned model belongs to (ChampionLevel) */
     f32 unkE8;       /* 0xE8: while positive, every primitive is drawn depth-sorted */
     Vec unkEC;       /* 0xEC */
     Vec unkF8;       /* 0xF8: copied (and normalised) into the launch part's aim */

@@ -134,6 +134,7 @@
 #include "game/LoadStateScene.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/Actor.h"
+#include "game/RenderSlotExtraData.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/AllocScaleRecord.h"
 #include "game/LoadResultsDemoArchive.h"
@@ -986,7 +987,7 @@ static inline void WriteScoreDigits(u8 *digits, s32 value) {
 
 /* Stops the looping tally sound. */
 static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
-    ReleasePoolNode(*(void **) ((u8 *) ctx->sfxEmitter + 0xC), ctx->sfxEmitter);
+    ReleasePoolNode(ctx->sfxEmitter->poolBackLink, ctx->sfxEmitter);
     ctx->sfxEmitter = NULL;
 }
 
@@ -1015,23 +1016,23 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
         case 0: {
             ctx->popupActive = 0;
             for (i = 0; i < ctx->characterCount; i++) {
-                u8 *part = (u8 *) ctx->characterParts[i][0];
+                Actor *part = (Actor *) ctx->characterParts[i][0];
 
                 switch (i) {
                 case 0:
-                    *(u32 *) (part + 0x10) |= 0x20000000 | 0x40;
+                    part->flags |= 0x20000000 | 0x40;
                     break;
                 default:
                 case 5:
-                    *(f32 *) (part + 0x44) = 1.0f;
-                    *(f32 *) (part + 0x48) = 0.0f;
-                    *(f32 *) (part + 0x4C) = 0.0f;
-                    *(f32 *) (part + 0x50) = 0.0f;
-                    *(f32 *) (part + 0x54) = 1.0f;
-                    *(f32 *) (part + 0x58) = 0.0f;
-                    *(f32 *) (part + 0x5C) = 0.0f;
-                    *(f32 *) (part + 0x60) = 0.0f;
-                    *(f32 *) (part + 0x64) = 1.0f;
+                    part->rot[0].x = 1.0f;
+                    part->rot[0].y = 0.0f;
+                    part->rot[0].z = 0.0f;
+                    part->rot[1].x = 0.0f;
+                    part->rot[1].y = 1.0f;
+                    part->rot[1].z = 0.0f;
+                    part->rot[2].x = 0.0f;
+                    part->rot[2].y = 0.0f;
+                    part->rot[2].z = 1.0f;
                     break;
                 }
             }
@@ -1435,10 +1436,10 @@ s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * also registers into `g_actorTable[characterCount]`.
  *
  * Every spawned part gets the same field setup already confirmed by
- * `game/WorldHubStateInit.c`'s own sibling spawn call (`+0x10`/`+0x18`
- * flags reset, `+0x74`-sub-record `+0x18`/`+0x80`/`+0x128` init, `+0x38`/
- * `+0x3c`/`+0x40` position zeroed, `+0x44..0x64` scale-diagonal floats,
- * `SnapActorToGroundHeight` finalize) plus a `+0x17` byte (1 for the first/primary
+ * `game/WorldHubStateInit.c`'s own sibling spawn call (flags/eventIndex
+ * reset, render-slot scale/modelKind/modelScale/height init, position
+ * zeroed, rotation basis set to a Y-axis half turn,
+ * `SnapActorToGroundHeight` finalize) plus a subtype byte (1 for the first/primary
  * part, 0xf for any secondary part) and an anim-channel flag via
  * `SetAnimChannelNodeFlag` (looked up per part id through
  * `g_characterPartAnims`, skipped when that byte is 0xFF; Pappy and Pepe, Pappy and
@@ -1475,7 +1476,7 @@ void *SpawnCharacterActor(Character character) {
             /* Retail reloads the context pointer and characterCount at each
              * use below, so neither is cached in a local. */
             if (rec != NULL) {
-                u8 *a = (u8 *) rec;
+                Actor *a = (Actor *) rec;
                 u8 animByte;
 
                 g_resultsScreenContext->characterParts[g_resultsScreenContext->characterCount][j] = rec;
@@ -1493,33 +1494,31 @@ void *SpawnCharacterActor(Character character) {
                     SetAnimChannelNodeFlag((Actor *) rec, 6, FALSE);
                 }
 
-                a[0x17] = (u8) ((j == 0) ? 1 : 0xf);
+                a->subtype = (u8) ((j == 0) ? 1 : 0xf);
 
-                *(u32 *) (a + 0x10) = 0;
-                *(u16 *) (a + 0x18) = 0;
+                a->flags = 0;
+                a->eventIndex = 0;
 
-                /* `a+0x74`'s own sub-record pointer is genuinely re-read
-                 * fresh from `a` before EACH of these 4 writes (confirmed
-                 * via disasm: 4 separate `lwz r4, 0x74(r27)`), not cached
-                 * into a local - see kero_dont_cache_pointer_fields memory. */
-                *(f32 *) (*(u8 **) (a + 0x74) + 0x18) = 1.0f;
-                *(u16 *) (*(u8 **) (a + 0x74) + 0x78) = (u16) character;
-                *(f32 *) (*(u8 **) (a + 0x74) + 0x80) = 0.5f;
-                *(f32 *) (*(u8 **) (a + 0x74) + 0x128) = *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
+                /* `a->extraData` is re-read before EACH of these 4 writes
+                 * (retail: 4 separate `lwz r4, 0x74(r27)`), not cached. */
+                ((RenderSlotExtraData *) a->extraData)->scale = 1.0f;
+                ((RenderSlotExtraData *) a->extraData)->modelKind = (u16) character;
+                ((RenderSlotExtraData *) a->extraData)->modelScale = 0.5f;
+                ((RenderSlotExtraData *) a->extraData)->height = a->extentMax.y - a->extentMin.y;
 
-                *(f32 *) (a + 0x44) = -1.0f;
-                *(f32 *) (a + 0x48) = 0.0f;
-                *(f32 *) (a + 0x4c) = 0.0f;
-                *(f32 *) (a + 0x50) = 0.0f;
-                *(f32 *) (a + 0x54) = 1.0f;
-                *(f32 *) (a + 0x58) = 0.0f;
-                *(f32 *) (a + 0x5c) = 0.0f;
-                *(f32 *) (a + 0x60) = 0.0f;
-                *(f32 *) (a + 0x64) = -1.0f;
+                a->rot[0].x = -1.0f;
+                a->rot[0].y = 0.0f;
+                a->rot[0].z = 0.0f;
+                a->rot[1].x = 0.0f;
+                a->rot[1].y = 1.0f;
+                a->rot[1].z = 0.0f;
+                a->rot[2].x = 0.0f;
+                a->rot[2].y = 0.0f;
+                a->rot[2].z = -1.0f;
 
-                *(f32 *) (a + 0x38) = 0.0f;
-                *(f32 *) (a + 0x3c) = 0.0f;
-                *(f32 *) (a + 0x40) = 0.0f;
+                a->pos.x = 0.0f;
+                a->pos.y = 0.0f;
+                a->pos.z = 0.0f;
 
                 SnapActorToGroundHeight(rec);
 

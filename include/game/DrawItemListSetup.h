@@ -50,7 +50,8 @@ typedef union PackedColor {
  * list of per-texture-map items (a text-texture binding). */
 typedef struct DrawItemList {
     PackedColor defaultChanColor; /* 0x00 - SetChannelParams' material color default */
-    u8 pad04[8];
+    s32 unk04;                    /* 0x04 - set to -1 when a texture fade starts (FlushTextureCacheEntry) */
+    u8 pad08[4];
     PackedColor color0C;          /* 0x0C */
     u8 pad10[4];
     f32 transparency;             /* 0x14 - 0 opaque; sets both colors' alpha */

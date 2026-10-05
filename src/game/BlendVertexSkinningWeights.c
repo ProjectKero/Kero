@@ -66,6 +66,7 @@
 void BlendVertexSkinningWeights(SkinnedMeshEntry *self, f32 *outBounds, Vec *positions) {
     u16 count = self->vertexCount;
     Vec *localPos = self->positions;
+    /* packed byte stream: per vertex a u16 influence count, then that many {u16 bone; s16 weight} pairs */
     u8 *blend = (u8 *) (self->positions + count);
     f32 minX = g_emptyBoundsSeed[2], minY = g_emptyBoundsSeed[3], minZ = g_emptyBoundsSeed[2];
     f32 maxX = g_emptyBoundsSeed[0], maxY = g_emptyBoundsSeed[1], maxZ = g_emptyBoundsSeed[0];

@@ -1338,19 +1338,19 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
- * faded in and out by `ctx->0x8604` (up to 1 over its first second, back
+ * faded in and out by `ctx->field8604` (up to 1 over its first second, back
  * down over the last one after 4), a number row that is the player's
- * `rec->0` turn count for turns below 8 (drawn as an atlas cell), and the
- * decimal digits of `ctx->0x2CC` (the bonus that counts down by 100 each
+ * `rec->field00` turn count for turns below 8 (drawn as an atlas cell), and the
+ * decimal digits of `ctx->field2CC` (the bonus that counts down by 100 each
  * turn), least significant first, right to left.
  *
  * NonMatching: register allocation and scheduling in the digit cells (retail turns the layout base register itself into the digit-rect cursor).
  */
 void DrawChampionTurnIntro(void *ctx_, void *rec_) {
-    u8 *ctx = (u8 *) ctx_;
-    u8 *rec = (u8 *) rec_;
+    LevelData *ctx = (LevelData *) ctx_;
+    PlayerState *rec = (PlayerState *) rec_;
     f32 fade = 1.0f;
-    f32 phase = *(f32 *) (ctx + 0x8604);
+    f32 phase = ctx->field8604;
     u32 color;
     FloatUvRect rect;
     FloatUvRect *src;
@@ -1364,7 +1364,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     }
     color = (u8) (s32) (255.0f * fade) | 0xFFFFFF00;
 
-    BindTextTexture(*(s32 *) (ctx + 0x4A8));
+    BindTextTexture(ctx->textures[2].boundIndex);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
@@ -1378,7 +1378,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
-    src = &g_characterIconRects[*(u16 *) (*(u8 **) (*(u8 **) (rec + 4) + 0x74) + 0x78)];
+    src = &g_characterIconRects[((RenderSlotExtraData *) rec->parts[0]->extraData)->modelKind];
     rect = *src;
     rect.x0 = 183.0f;
     rect.y0 = 58.0f;
@@ -1386,7 +1386,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     rect.y1 = 130.0f;
     DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
 
-    BindBlendedUiTexture(*(s32 *) (ctx + 0x49C));
+    BindBlendedUiTexture(ctx->textures[1].boundIndex);
     src = &g_hudRects[13];
     rect = *src;
     rect.x0 = 188.0f;
@@ -1395,13 +1395,13 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     rect.y1 = 194.0f;
     DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
 
-    if (rec[0] < 8) {
-        BindBlendedUiTexture(*(s32 *) (ctx + 0x4CC));
+    if (rec->field00 < 8) {
+        BindBlendedUiTexture(ctx->textures[5].boundIndex);
         DrawColoredFloatUvRectQuad(&g_bonusCounterRects[0], color, 1.0f);
-        BindBlendedUiTexture(*(s32 *) (ctx + 0x4B4));
+        BindBlendedUiTexture(ctx->textures[3].boundIndex);
         rect = g_bonusCounterRects[1];
         {
-            u8 turn = rec[0];
+            u8 turn = rec->field00;
 
             if (turn < 4) {
                 rect.uv.corners.v0 = 0;
@@ -1419,10 +1419,10 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
         }
         DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
     } else {
-        BindBlendedUiTexture(*(s32 *) (ctx + 0x4B4));
+        BindBlendedUiTexture(ctx->textures[3].boundIndex);
     }
 
-    bonus = *(u16 *) (ctx + 0x2CC);
+    bonus = ctx->field2CC;
     digitRect = &g_bonusCounterRects[6];
     do {
         digitRect--;
@@ -1438,7 +1438,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
  * @note Size: 0x218
  * @note Match: 100% (TRUE)
  *
- * Draws the quads of the ScaleRecord at ctx+0x85F4 (its animated corners
+ * Draws the quads of the level's scaleRecord (its animated corners
  * from EvaluateScaleRecordCorners) in two runs with `texture` bound: the
  * first `countA` quads take their UVs from `uvA` and the next `countB` from
  * `uvB`, all at depth `depth`.
@@ -1448,7 +1448,7 @@ void DrawScaleRecordQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 
     f32 *quad;
     s32 i;
 
-    EvaluateScaleRecordCorners(*(ScaleRecord **) ((u8 *) ctx + 0x85F4), corners[0]);
+    EvaluateScaleRecordCorners(((LevelData *) ctx)->scaleRecord, corners[0]);
     BindTextTexture(texture);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);

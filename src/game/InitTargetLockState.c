@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
+#include "game/Actor.h"
+#include "game/ActorCode3CExtraData.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
 #include "game/GetSceneTextureId.h"
@@ -11,23 +13,23 @@
  * @note Size: 0x70
  * @note Match: 100% (fuzzy)
  *
- * `InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_3C)` is called before `ctx->0x74` is even fetched.
- * Clears ctx->0x74's +0x1E byte, then sets its +0x1C s16 field from
- * GetSceneTextureId(target->0x14) if a target was given, else to -1.
+ * `InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_3C)` is called before `ctx->extraData` is even fetched.
+ * Clears the ActorCode3CExtraData state, then sets its kind from
+ * GetSceneTextureId(target->shapeIndex) if a target was given, else to -1.
  * Returns ctx unchanged.
  */
 void *InitTargetLockState(void *ctx, void *target) {
-    void *sub;
+    ActorCode3CExtraData *sub;
     s32 result;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_3C);
-    sub = *(void **) ((u8 *) ctx + 0x74);
-    *(s8 *) ((u8 *) sub + 0x1E) = 0;
+    sub = ((Actor *) ctx)->extraData;
+    sub->state = 0;
     if (target != NULL) {
-        result = GetSceneTextureId(*(u16 *) ((u8 *) target + 0x14));
+        result = GetSceneTextureId(((Actor *) target)->shapeIndex);
     } else {
         result = -1;
     }
-    *(s16 *) ((u8 *) sub + 0x1C) = result;
+    sub->kind = result;
     return ctx;
 }

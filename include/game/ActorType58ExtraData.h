@@ -19,8 +19,8 @@ typedef struct ActorType58ExtraData {
     f32 unk38;        /* 0x38 */
     u8 pad3C[0x60 - 0x3C];
     Vec points[6];    /* 0x60: the actor's positions as it was spawned and since */
-    u16 texture0;     /* 0xA8: texture ids of the actor's shape's first two primitives */
-    u16 texture1;     /* 0xAA */
+    s16 texture0;     /* 0xA8: texture ids of the actor's shape's first two primitives (BindStateTexture reads them signed) */
+    s16 texture1;     /* 0xAA */
 } ActorType58ExtraData;
 
 #endif

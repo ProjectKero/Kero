@@ -162,8 +162,8 @@ void UpdateEndingState(s32 elapsedFrames) {
         SetTextRenderState();
 
         {
-            u8 *entry = *(u8 **) &g_actorTable[4];
-            ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (entry + 0x14)].shape;
+            Actor *entry = g_actorTable[4];
+            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
             TexturedRect *rect;
             u16 (*size)[2];
             s32 count;
@@ -185,8 +185,8 @@ void UpdateEndingState(s32 elapsedFrames) {
         }
 
         if (!(blob->bannerAlpha < 0.003921569f)) {
-            u8 *entry = *(u8 **) &g_actorTable[4];
-            ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (entry + 0x14)].shape;
+            Actor *entry = g_actorTable[4];
+            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
             u16 *size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
             s32 half = size[1] >> 1;
 
@@ -198,8 +198,8 @@ void UpdateEndingState(s32 elapsedFrames) {
         }
 
         if (!(blob->overlayAlpha < 0.003921569f)) {
-            u8 *entry = *(u8 **) &g_actorTable[5];
-            ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (entry + 0x14)].shape;
+            Actor *entry = g_actorTable[5];
+            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
 
             EnableBlendingB();
             BindTextTexture(shape->firstPrimitive.textureId);
@@ -359,47 +359,47 @@ void ExitEndingState(void) {
  * Init*State functions) - not chased further.
  */
 void InitEndingState(void) {
-    void *blob = Z_Malloc(0x70);
+    EndingState *blob = Z_Malloc(0x70);
     SceneView *view;
 
     memset(blob, 0, 0x70);
     g_endingState = blob;
 
-    *(u8 *) blob = g_endingVariant;
-    *((u8 *) blob + 1) = 0;
-    *(f32 *) ((u8 *) blob + 4) = -2.0f;
-    *(f32 *) ((u8 *) blob + 8) = 0.0f;
-    *(f32 *) ((u8 *) blob + 0xc) = 0.0f;
-    *(f32 *) ((u8 *) blob + 0x10) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x14) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x18) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x1c) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x20) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x24) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x28) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x2c) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x30) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x34) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x38) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x3c) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x40) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x44) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x48) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x4c) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x50) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x54) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x58) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x5c) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x60) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x64) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x68) = 480.0f;
-    *(f32 *) ((u8 *) blob + 0x6c) = 480.0f;
+    blob->variant = g_endingVariant;
+    blob->finished = 0;
+    blob->time = -2.0f;
+    blob->bannerAlpha = 0.0f;
+    blob->overlayAlpha = 0.0f;
+    blob->itemY[0] = 480.0f;
+    blob->itemY[1] = 480.0f;
+    blob->itemY[2] = 480.0f;
+    blob->itemY[3] = 480.0f;
+    blob->itemY[4] = 480.0f;
+    blob->itemY[5] = 480.0f;
+    blob->itemY[6] = 480.0f;
+    blob->itemY[7] = 480.0f;
+    blob->itemY[8] = 480.0f;
+    blob->itemY[9] = 480.0f;
+    blob->itemY[10] = 480.0f;
+    blob->itemY[11] = 480.0f;
+    blob->itemY[12] = 480.0f;
+    blob->itemY[13] = 480.0f;
+    blob->itemY[14] = 480.0f;
+    blob->itemY[15] = 480.0f;
+    blob->itemY[16] = 480.0f;
+    blob->unk54[0] = 480.0f;
+    blob->unk54[1] = 480.0f;
+    blob->unk54[2] = 480.0f;
+    blob->unk54[3] = 480.0f;
+    blob->unk54[4] = 480.0f;
+    blob->unk54[5] = 480.0f;
+    blob->unk54[6] = 480.0f;
 
     ResetScene(g_scene);
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    LoadStateScene(g_scene, &g_stateAssetTable[*(u8 *) blob + 0x26], FALSE, NULL);
+    LoadStateScene(g_scene, &g_stateAssetTable[blob->variant + 0x26], FALSE, NULL);
     SetSyncDvdRead();
 
     view = g_scene->activeView;

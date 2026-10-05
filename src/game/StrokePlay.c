@@ -3,6 +3,7 @@
 #include "game/OpStoreEventStateByte.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/RenderSlotExtraData.h"
 #include "game/CurveKey.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GameState.h"
@@ -1184,7 +1185,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     }
                 } else {
                     SetMovementPose(anim, 2);
-                    PlaySfxAtPositionB(g_frogKindSfxIds[*(u16 *) ((u8 *) anim->extraData + 0x78)], &childB->pos, 20.0f);
+                    PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) anim->extraData)->modelKind], &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         if (lv->flags & 0x80) {
                             InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
@@ -2003,7 +2004,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             NormalizeVec3(&level->aimDir);
             ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
 
-            level->sweep.gravityScale = *(f32 *) ((u8 *) anim->extraData + 0x18);
+            level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
             level->sweep.angle = -0.7853982f;
             level->sweep.speed = BaseShotSpeed(level, rec);
             level->sweep.speed = level->sweep.speed * g_throwSpeedScales[rec->preset.unk27];
@@ -2346,7 +2347,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             trail = CreateIndexedElementArray(4, 0x200, 0x100);
             level->aimTrail = trail;
         } else {
-            *(s32 *) ((u8 *) trail + 8) = 0;
+            ((IndexedElementArray *) trail)->count = 0;
         }
 
         if (level->flags & 3) {
@@ -2797,8 +2798,8 @@ void InitLevelStateStrokePlay(void) {
 
         actorObj = AllocActor(3, 0, -1);
         level->itemIcon = actorObj;
-        flags = *(s32 *) ((u8 *) actorObj + 0x10) | 0x20000000 | 0x40;
-        *(s32 *) ((u8 *) actorObj + 0x10) = flags;
+        flags = ((Actor *) actorObj)->flags | 0x20000000 | 0x40;
+        ((Actor *) actorObj)->flags = flags;
         level->activeItem = -1;
         level->finishedCount = 0;
         level->activePlayer = 0;

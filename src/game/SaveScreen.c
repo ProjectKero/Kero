@@ -1671,7 +1671,7 @@ void InitSaveScreenState(void) {
         }
 
         actor = scene->eventRecords;
-        *(s32 *) ((u8 *) actor + 0x14) = 0;
+        ((ActorEventRecordManager *) actor)->dialogStep = 0;
     }
 
     {
@@ -2368,7 +2368,7 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
         if (state->fileLength == GetConfigField0x44()) {
             u8 *saveData = state->cardFile.saveData;
 
-            if (*(u32 *) saveData == Crc32(state->crcTable, 0, saveData + 4, 0x414)) {
+            if (((SaveDataBuffer *) saveData)->crc == Crc32(state->crcTable, 0, saveData + 4, 0x414)) {
                 if (GetConfigField0x38() < 1) {
                     state->messageKind = 6;
                     return 0xC;
@@ -2377,8 +2377,8 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
                     state->messageKind = 7;
                     return 0xC;
                 }
-                if (g_saveDataBuffer.saveId != *(u32 *) (saveData + 4) ||
-                    g_saveDataBuffer.createdTime != *(u64 *) (saveData + 8)) {
+                if (g_saveDataBuffer.saveId != ((SaveDataBuffer *) saveData)->saveId ||
+                    g_saveDataBuffer.createdTime != ((SaveDataBuffer *) saveData)->createdTime) {
                     return 0xE;
                 }
                 return 8;

@@ -216,7 +216,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
         if (target != NULL) {
             if ((TestPointInsideConvexFaceRegion(trigger, target) != 0) &&
                 ((((flags = trigger->flags) & 0x2000) == 0) ||
-                 (*(u8 *) (*(u8 **) ((u8 *) target + 0x74) + 0x7A) == 6))) {
+                 (((RenderSlotExtraData *) ((Actor *) target)->extraData)->pose == 6))) {
                 if (!(flags & 0x4000)) {
                     StartActorEvent(scene->eventRecords, trigger->eventIndex, trigger, 0);
                     trigger->flags |= 0x4000;
