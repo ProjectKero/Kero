@@ -289,7 +289,7 @@ s32 g_vsPlayerRowY[4] = { 150, 230, 310, 390 };
 /**
  * @note Address: 0x800C07FC
  * @note Size: 0x1D0
- * @note Match: 94.96% (fuzzy)
+ * @note Match: 95.17% (fuzzy)
  *
  * GAME_STATE_VS_ARENA (20)'s real `update` handler - see game/
  * GameStates.c's own dispatch-table entry. Forwards (state,
@@ -328,17 +328,9 @@ s32 g_vsPlayerRowY[4] = { 150, 230, 310, 390 };
  * disasm, not an oversight (this function's own tab-update calls above
  * end directly into the fade checks with no such calls between them).
  *
- * NonMatching, 15/118 real word diffs (elfutil.py raw_bytes_match),
- * same compiled size as retail (464 bytes, 0x1D0). All 15 are a single
- * register-tiebreak class: retail assigns r30/r27/r28/r29 to
- * shape/dyAccum/col/row respectively, this compile assigns r29/r29/r27/r28
- * to the same 4 roles (with `shape` and the loop's dy-accumulator both
- * landing on r29, a real 2-way register reuse retail doesn't do) -
- * scoping the render-slot lookup into its own nested block (matching
- * game/UpdateGashaponState.c's own precedent) had zero effect.
- * Same documented "not reliably hand-fixable, permuter target" class as
- * this project's other small state-handler register residuals - not
- * chased further here.
+ * NonMatching: registers in the background tile loop - retail keeps
+ * `shape` in r30, `row` in r29 and the row*64 accumulator in r27 (seeded by
+ * copying `row`); ours puts `shape` in r29 and swaps the other two.
  */
 void UpdateVsArenaState(s32 catchUpFrames) {
     VsArenaSetupState *state = g_vsArenaSetupState;
@@ -347,7 +339,8 @@ void UpdateVsArenaState(s32 catchUpFrames) {
 
     if (g_frameUpdateSuspended == 0) {
         ShapeRecord *shape;
-        s32 row, col;
+        s32 col;
+        s32 row;
         u8 b;
         s32 dx, dy;
 
@@ -1676,7 +1669,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3A08
  * @note Size: 0x474
- * @note Match: 90.06% (fuzzy)
+ * @note Match: 96.27% (fuzzy)
  *
  * Draws the SELECT A CHARACTER AND FROG tab of the VS arena setup (tab 3),
  * faded by that tab's glow. The x of each slot comes from g_vsPickSlotX's
@@ -1689,8 +1682,8 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
  * the footer. While the menu is locked DrawVsArenaPromptBar draws over it.
 
  *
- * NonMatching: register allocation, and the order of the port switch's
- * branches.
+ * NonMatching: register allocation, and where case 1's cell choice
+ * (0x26/0x2B) is placed.
  */
 void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
@@ -1705,11 +1698,18 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     SetTevPresetA(1);
     DrawColoredQuad(&g_vsEntryRects[0x23], 1, color);
     for (i = 0; i < joined + 1; i++) {
-        u8 port = state->playerPadSlot[i];
+        u8 port;
 
         DrawColoredQuadOffset(&g_vsEntryRects[0x24], 1, color, slotX[i] - 0x4C, 0x92);
         DrawColoredQuadOffset(&g_vsEntryRects[i + 0x1D], 1, color, slotX[i] - 0x3B, 0x61);
+        port = state->playerPadSlot[i];
         switch (port) {
+        case 0:
+        case 2:
+        case 3:
+        case 4:
+            DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x25], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x2F, 0x87);
+            break;
         case 1: {
             s32 cell = 0x26;
 
@@ -1719,12 +1719,6 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
             DrawColoredQuadAtCorners(&g_vsEntryRects[cell], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x2F, 0x87);
             break;
         }
-        case 0:
-        case 2:
-        case 3:
-        case 4:
-            DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x25], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x2F, 0x87);
-            break;
         default:
             DrawColoredQuadAtCorners(&g_vsEntryRects[0x2A], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x3C, 0x87);
             break;
@@ -1732,13 +1726,11 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     }
 
     for (i = 0; i <= state->charPickTurn; i++) {
-        u8 character = state->characterCursor[i];
-
-        icon = GetRenderSlotIcon(g_actorTable[character / 9 + 9]);
+        icon = GetRenderSlotIcon(g_actorTable[state->characterCursor[i] / 9 + 9]);
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&g_vsPortraitRects[0x12 + character], 1, color, slotX[i] - 0x50, 0xA2);
+        DrawColoredQuadOffset(&g_vsPortraitRects[0x12 + state->characterCursor[i]], 1, color, slotX[i] - 0x50, 0xA2);
     }
 
     icon = GetRenderSlotIcon(g_actorTable[11]);

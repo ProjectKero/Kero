@@ -20,6 +20,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EXE = ".exe" if os.name == "nt" else ""
 
 # Fallback subsystem (relative to src/dolphin/ or top-level src/ dir) -> MWCC
 # version, used ONLY when the real answer can't be read out of build.ninja
@@ -90,7 +91,7 @@ def lookup_ninja_build(root: str, src_rel_path: str):
     needle = src_rel_path.replace("/", "\\")
     lines = joined.split("\n")
     for i, line in enumerate(lines):
-        if line.startswith("build ") and ": mwcc" in line and needle in line:
+        if line.startswith("build ") and ": mwcc" in line and (needle in line or src_rel_path in line):
             fields = {}
             j = i + 1
             while j < len(lines) and lines[j].startswith("  "):
@@ -269,7 +270,7 @@ def main():
         f.write(target_s)
 
     target_o_path = os.path.join(args.dest_dir, "target.o")
-    as_exe = os.path.join(ROOT, "build", "binutils", "powerpc-eabi-as.exe")
+    as_exe = os.path.join(ROOT, "build", "binutils", "powerpc-eabi-as" + EXE)
     include_dir = os.path.join(ROOT, "build", "GKREB2", "include")
     subprocess.run([as_exe, "-mbroadway", "-I", include_dir, "-o", target_o_path, target_s_path],
                    check=True, cwd=ROOT)
@@ -278,7 +279,7 @@ def main():
     ninja_fields = lookup_ninja_build(ROOT, args.src_path) if args.src_path else None
     if ninja_fields and "mw_version" in ninja_fields and "cflags" in ninja_fields:
         # GC\2.7 -> 2.7
-        real_version = ninja_fields["mw_version"].split("\\")[-1]
+        real_version = ninja_fields["mw_version"].replace("\\", "/").split("/")[-1]
         cflags = ninja_fields["cflags"]
         version_note = f"GC/{real_version} (read from build.ninja - exact)"
     else:
@@ -301,21 +302,24 @@ def main():
     # template assumed a fixed 3-level nesting and silently cd'd outside
     # the repo for shallower dest_dirs, making mwcceppc.exe "not found").
     root_posix = ROOT.replace("\\", "/")
+    # Off Windows the compiler runs under wibo (build/tools/wibo, which the
+    # build downloads), the same way build.ninja invokes it.
+    wibo = "" if os.name == "nt" else "build/tools/wibo "
     compile_sh = f"""#!/bin/bash
 set -e
 cd "{root_posix}"
-MWCC="build/compilers/GC/{real_version}/mwcceppc.exe"
+MWCC="{wibo}build/compilers/GC/{real_version}/mwcceppc.exe"
 IN="$1"
 shift
 OUT_FLAG="$1"
 OUT="$2"
-"$MWCC" {cflags} -c "$IN" -o "$OUT"
+$MWCC {cflags} -c "$IN" -o "$OUT"
 """
     with open(os.path.join(args.dest_dir, "compile.sh"), "w", encoding="utf-8", newline="\n") as f:
         f.write(compile_sh)
     print(f"compile.sh cflags/version source: {version_note}")
 
-    objdump_abs = os.path.join(ROOT, "build", "binutils", "powerpc-eabi-objdump.exe").replace("\\", "/")
+    objdump_abs = os.path.join(ROOT, "build", "binutils", "powerpc-eabi-objdump" + EXE).replace("\\", "/")
     settings = f"""compiler_type = "mwcc"
 func_name = "{args.func_name}"
 objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway"

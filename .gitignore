@@ -50,3 +50,7 @@ tools/m2c/
 # symlink to .claude (for other agent tools); tracked only via .claude/
 .agents/
 tmp/
+
+# decomp-permuter checkout and run directories (tools/permuter_new.py, permuter_run.py)
+/tools/permuter
+/tools/permuter_work/
