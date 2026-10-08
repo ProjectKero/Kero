@@ -29,6 +29,7 @@ FLAG_INDEXED_UVS = 0x1
 FLAG_HAS_COLOR = 0x2
 FLAG_NEEDS_VERTEX_BUFFER = 0x40
 FLAG_SEPARATE_UVS = 0x80
+FLAG_FACE_TAGS = 0x200
 
 
 class Primitive:
@@ -116,21 +117,26 @@ def read_shape(data, off):
         per = 2 if (sep and uv_sets) else 1
         tris = []
 
-        def corner(k):
-            vals = struct.unpack_from('>%dH' % per, data, cursor + k * 2 * per)
-            uv_index = vals[1] if (sep and uv_sets) else None
-            return vals[0], uv_index
+        # with FLAG_FACE_TAGS every triangle and quad ends in one more halfword
+        # (a per-face attribute, 0 or 0x0B00 in the stages), not a corner
+        tag = 2 if pf & FLAG_FACE_TAGS else 0
+        q = cursor
 
-        k = 0
+        def corner():
+            nonlocal q
+            vals = struct.unpack_from('>%dH' % per, data, q)
+            q += 2 * per
+            return vals[0], (vals[1] if (sep and uv_sets) else None)
+
         try:
             for _t in range(tri_count):
-                tris.append((corner(k), corner(k + 1), corner(k + 2)))
-                k += 3
+                tris.append((corner(), corner(), corner()))
+                q += tag
             for _q in range(quad_count):
-                a, b, c, d = corner(k), corner(k + 1), corner(k + 2), corner(k + 3)
+                a, b, c, d = corner(), corner(), corner(), corner()
+                q += tag
                 tris.append((a, b, c))
                 tris.append((a, c, d))
-                k += 4
         except struct.error:
             pass
         prim = Primitive(pf, tex, pos, uvs, tris)
