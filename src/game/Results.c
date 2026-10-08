@@ -349,7 +349,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 
     switch (ctx->phase) {
     case 6:
-        if (!(ctx->phaseEntered > 2 && ctx->bestTimePlayer >= 0)) {
+        if (!(ctx->phaseStep > 2 && ctx->bestTimePlayer >= 0)) {
             break;
         }
     case 7:
@@ -945,7 +945,7 @@ void ShiftAndStoreHistoryByte(s32 value) {
 
     ctx->prevPhase = ctx->phase;
     ctx->phase = (u8) value;
-    ctx->phaseEntered = 0;
+    ctx->phaseStep = 0;
 }
 
 /**
@@ -959,10 +959,10 @@ s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt
     f32 t;
     s32 start;
 
-    if (ctx->phaseEntered == 0) {
+    if (ctx->phaseStep == 0) {
         ctx->flags |= 8;
         ctx->timer = 0.0f;
-        ctx->phaseEntered++;
+        ctx->phaseStep++;
     }
     ctx->timer += dt;
     t = ctx->timer;
@@ -1007,7 +1007,7 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
 s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
     s32 i; /* the loop index below, and where the popup answer lands */
-    s32 step = ctx->phaseEntered;
+    s32 step = ctx->phaseStep;
 
     if (step < 4) {
         switch (step) {
@@ -1036,13 +1036,13 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
                     break;
                 }
             }
-            ctx->phaseEntered = ctx->phaseEntered + 1;
+            ctx->phaseStep = ctx->phaseStep + 1;
             break;
         }
         default:
             ctx->popup = AllocPadTriggerPopupRecord();
             if (ctx->popup != NULL) {
-                if (!(ctx->phaseEntered & 1)) {
+                if (!(ctx->phaseStep & 1)) {
                     AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line0, 8);
                     AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line1, 0);
                 } else {
@@ -1055,7 +1055,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
                 ctx->popup->openness = 1.0f;
             }
             ctx->timer = 0.0f;
-            ctx->phaseEntered = ctx->phaseEntered + 2;
+            ctx->phaseStep = ctx->phaseStep + 2;
             ctx->winner = -2;
             break;
         }
@@ -1070,13 +1070,13 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
             }
             if (GetPadTriggerPopupResult(ctx->popup, &i) != 0) {
                 ctx->winner = (s16) i;
-                ctx->phaseEntered = 6;
+                ctx->phaseStep = 6;
                 ReleasePadTriggerPopupRecord(ctx->popup);
                 ctx->popup = NULL;
             }
         }
     }
-    if (ctx->phaseEntered > 2 && ctx->bestTimePlayer >= 0) {
+    if (ctx->phaseStep > 2 && ctx->bestTimePlayer >= 0) {
         ctx->flags |= 8;
     }
     return -1;
@@ -1100,7 +1100,7 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     s32 p;
     f32 progress;
 
-    if (ctx->phaseEntered == 0) {
+    if (ctx->phaseStep == 0) {
         s32 winner;
 
         ctx->timer = 0.0f;
@@ -1137,7 +1137,7 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
         }
         PlayUISound(0x189);
         ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
-        ctx->phaseEntered = ctx->phaseEntered + 1;
+        ctx->phaseStep = ctx->phaseStep + 1;
     }
 
     ctx->timer = ctx->timer + dt;
@@ -1217,7 +1217,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt
     s32 p;
     f32 progress;
 
-    if (ctx->phaseEntered == 0) {
+    if (ctx->phaseStep == 0) {
         for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
             s32 d;
 
@@ -1228,7 +1228,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt
         }
         ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
         ctx->timer = 0.0f;
-        ctx->phaseEntered = ctx->phaseEntered + 1;
+        ctx->phaseStep = ctx->phaseStep + 1;
     }
 
     ctx->timer = ctx->timer + dt;
@@ -1293,7 +1293,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt
 s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     s32 p;
 
-    if (ctx->phaseEntered == 0) {
+    if (ctx->phaseStep == 0) {
         ctx->flags = (ctx->flags & ~1) | 2;
         ctx->timer = 0.0f;
         ctx->rollColumn = 0;
@@ -1312,7 +1312,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
             }
         }
         ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
-        ctx->phaseEntered = ctx->phaseEntered + 1;
+        ctx->phaseStep = ctx->phaseStep + 1;
     }
 
     ctx->timer = ctx->timer + dt;
@@ -1384,8 +1384,8 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
 s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
 
-    if (ctx->phaseEntered == 0) {
-        ctx->phaseEntered = 1;
+    if (ctx->phaseStep == 0) {
+        ctx->phaseStep = 1;
         InitFadeState(&g_fadeState, 2, 1.5f, 0.0f, 0.0f, 2.5f);
         SetFadeStateEasing(&g_fadeState, 1);
     }
@@ -1654,7 +1654,7 @@ void UpdateResultsState(s32 elapsedFrames) {
             if (newState != (s32) oldState) {
                 ctx->prevPhase = oldState;
                 ctx->phase = (u8) newState;
-                ctx->phaseEntered = 0;
+                ctx->phaseStep = 0;
                 ctx->popupActive = FALSE;
             }
         }

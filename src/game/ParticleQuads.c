@@ -82,7 +82,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
         TransposeMtx44InPlace(cameraMtx.m);
         BuildNodeWorldToLocalMtx(worldMtx.m, node);
         TransformPoint(&eyeLocal, &view->camera.eye, worldMtx.m);
-        if (((ParticleTask *) item)->flags & 0x20) {
+        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         fogWasOn = SetActorTexturedBlendState(item);
@@ -124,7 +124,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
             quad[3][0] = -b;
             quad[3][1] = -a;
             quad[3][2] = 0.0f;
-            if (((ParticleTask *) item)->flags & 0x20) {
+            if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                 TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
             } else {
                 cameraMtx.m[3][0] = p->pos.x;
@@ -198,7 +198,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
         TransposeMtx44InPlace(cameraMtx.m);
         BuildNodeWorldToLocalMtx(worldMtx.m, node);
         TransformPoint(&eyeLocal, &view->camera.eye, worldMtx.m);
-        if (((ParticleTask *) item)->flags & 0x20) {
+        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         fogWasOn = SetActorTexturedBlendState(item);
@@ -242,7 +242,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
             quad[3][0] = -b;
             quad[3][1] = -a;
             quad[3][2] = 0.0f;
-            if (((ParticleTask *) item)->flags & 0x20) {
+            if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                 TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
             } else {
                 cameraMtx.m[3][0] = p->pos.x;
@@ -391,7 +391,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
         TransformPoint(&eyeLocal, &view->camera.eye, worldMtx.m);
         RotYToMtx44(worldMtx.m, 0.34906587f);
         RotatePoint(&eyeLocal, &eyeLocal, worldMtx.m);
-        if (((ParticleTask *) item)->flags & 0x20) {
+        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         fogWasOn = SetActorTexturedBlendState(item);
@@ -437,7 +437,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             quad[3][0] = -b;
             quad[3][1] = -a;
             quad[3][2] = 0.0f;
-            if (((ParticleTask *) item)->flags & 0x20) {
+            if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                 TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
             } else {
                 cameraMtx.m[3][0] = p->pos.x;

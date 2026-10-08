@@ -20,6 +20,10 @@ into C-like code:
   `GetLevelDataValue(code, player)` print as one named pseudo-call per code
   (`SetShotSpeed(v)`, `PlayerScore(player)`, ...; see `LEVEL_CMDS` /
   `LEVEL_VALUES` in the tool).
+- Constant flag masks given to `SetActorFlags` / `ClearActorFlags` and
+  `SetTaskFlags` / `ClearTaskFlags` print by name, read from the
+  `ACTOR_FLAG_*` / `PARTICLE_TASK_*` defines in the headers; a bit with no
+  define prints in hex.
 - `local_N` are frame slots. `g_name` / `g[N]` are the scene's script
   globals (`ActorEventRecordManager.globals`, refs of 0x1000 and up); the 16
   the stage AI uses are named (`SCRIPT_GLOBALS` in the tool). Native code

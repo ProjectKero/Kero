@@ -9,21 +9,21 @@ sub_008A5(arg0, arg1) {
             ReleaseActor(local_2);
             local_2 = 0;
         } else {
-            SetActorFlags(local_2, 0x100000);
-            ClearActorFlags(local_2, 64);
+            SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
             SetActorSubStateWord0x0(local_3, local_2);
             SetActorExtraDataVec3Field0x18(local_3, 0, 1.2f, 0);
             AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 1, 25);
-            SetTaskFlags(local_2, 0, 32);
+            SetTaskFlags(local_2, 0, PARTICLE_TASK_LOCAL_SPACE);
             AllocTaskAndApplyExtendedSpawnFields2(local_2, 1, 64, 23, GetActor(632));
             SetTaskCone(0, local_2, 1, 1.0f);
-            SetTaskFlags(local_2, 1, 2048 | 32);
+            SetTaskFlags(local_2, 1, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             AllocTaskAndApplyExtendedSpawnFields2(local_2, 2, 5, 24, GetActor(638));
-            SetTaskFlags(local_2, 2, 2048 | 32);
+            SetTaskFlags(local_2, 2, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_JITTER_ALONG_VELOCITY);
             Wait(2);
-            SetTaskFlags(local_2, 0, 4);
+            SetTaskFlags(local_2, 0, PARTICLE_TASK_PAUSED);
             Wait(10);
-            SetTaskFlags(local_2, -1, 4);
+            SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
             Wait(120);
             ReleaseActor(local_3);
             ReleaseActor(local_2);
@@ -41,8 +41,8 @@ sub_009BD(arg0) {
             ReleaseActor(local_3);
             local_3 = 0;
         } else {
-            SetActorFlags(local_3, 0x100000);
-            ClearActorFlags(local_3, 64);
+            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
             SetActorSubStateWord0x0(local_4, local_3);
             SetActorExtraDataVec3Field0x18(local_4, 0, 0, 0);
             AllocTaskAndApplyExtendedSpawnFields2(local_3, 0, 3, 26, GetActor(24));
@@ -65,8 +65,8 @@ sub_00A85(arg0) {
             ReleaseActor(local_3);
             local_3 = 0;
         } else {
-            SetActorFlags(local_3, 0x100000);
-            ClearActorFlags(local_3, 64);
+            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
             SetActorSubStateWord0x0(local_4, local_3);
             SetActorExtraDataVec3Field0x18(local_4, 0, 0, 0);
             AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 4, 29);
@@ -96,7 +96,7 @@ sub_0121C(arg0) {
     local_2 = 0;
     local_3 = FindNthActorByTypeField0x16(arg0, 5, local_2);
     while (local_3) {
-        SetActorFlags(local_3, 64 | 0x20000000);
+        SetActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         local_2 = local_2 + 1;
         local_3 = FindNthActorByTypeField0x16(arg0, 5, local_2);
     }
@@ -229,11 +229,11 @@ sub_02BDD(arg0, arg1) {
 
 sub_02C8F(arg0) {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
-    SetActorFlags(arg0, 0x20000000);
+    SetActorFlags(arg0, ACTOR_FLAG_DISABLED);
     local_4 = GetActor(7);
     local_11 = FindNthActorByTypeField0x16(local_4, 5, 1);
     if (local_11) {
-        SetActorFlags(local_11, 64);
+        SetActorFlags(local_11, ACTOR_FLAG_HIDDEN);
     }
     SetLevelSubState6();
     SetMusicStreamVolumeRamp(62, 500);
@@ -242,7 +242,7 @@ sub_02C8F(arg0) {
     local_12 = GetActivePlayer();
     while (LevelSubState() == 6) {
         Wait(1);
-        local_3 = PhaseFrames();
+        local_3 = PhaseStep();
         switch (local_3) {
         case 2:
             ActivateView(1);
@@ -255,16 +255,16 @@ sub_02C8F(arg0) {
             StartSceneLightFade(2, 1.0f, 0.2f, 0.01f);
             local_5 = AllocActor(5, local_4, -1);
             local_6 = AllocRenderSlotEntry(local_4, 11, 0);
-            ClearActorFlags(local_5, 64);
+            ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
             SetActorSubStateWord0x0(local_6, local_5);
             SetActorExtraDataVec3Field0x18(local_6, 0, 1.0f, 0);
             SetActorExtraDataRotationMatrix3x3Fields(local_6, 1, 0);
             StepTrailPool(local_5, 1, 3, 49);
-            SetTaskFlags(local_5, 1, 32);
+            SetTaskFlags(local_5, 1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
             local_7 = AllocActor(5, local_4, -1);
             local_8 = AllocRenderSlotEntry(local_4, 11, 0);
-            ClearActorFlags(local_7, 64);
+            ClearActorFlags(local_7, ACTOR_FLAG_HIDDEN);
             SetActorSubStateWord0x0(local_8, local_7);
             SetActorExtraDataVec3Field0x18(local_8, 0, -1.3f, 0);
             SetActorExtraDataRotationMatrix3x3Fields(local_8, 1, 0);
@@ -278,11 +278,11 @@ sub_02C8F(arg0) {
                 PlayUISound(370);
             }
             Wait(15);
-            SetTaskFlags(local_5, 1, 4);
+            SetTaskFlags(local_5, 1, PARTICLE_TASK_PAUSED);
             Wait(40);
             local_9 = AllocActor(5, local_4, -1);
             local_10 = AllocRenderSlotEntry(local_4, 11, 0);
-            ClearActorFlags(local_9, 64);
+            ClearActorFlags(local_9, ACTOR_FLAG_HIDDEN);
             SetActorSubStateWord0x0(local_10, local_9);
             SetActorExtraDataVec3Field0x18(local_10, 0, 1.0f, 0);
             SetActorExtraDataRotationMatrix3x3Fields(local_10, 1, 0);
@@ -290,27 +290,27 @@ sub_02C8F(arg0) {
             Wait(5);
             StepTrailPool(local_9, 0, 2, 54);
             StepTrailPool(local_5, 2, 2, 50);
-            SetTaskFlags(local_5, 2, 32);
+            SetTaskFlags(local_5, 2, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
             AllocTaskAndApplySpawnTemplateInline1(local_5, 3, 2, 55);
             Wait(5);
-            SetTaskFlags(local_5, 3, 4);
+            SetTaskFlags(local_5, 3, PARTICLE_TASK_PAUSED);
             Wait(15);
-            SetTaskFlags(local_9, 1, 4);
+            SetTaskFlags(local_9, 1, PARTICLE_TASK_PAUSED);
             Wait(10);
-            SetTaskFlags(local_9, -1, 4);
+            SetTaskFlags(local_9, -1, PARTICLE_TASK_PAUSED);
             RestoreSceneLightColor(0);
             RestoreSceneLightColor(1);
             RestoreSceneLightColor(2);
             StartSceneLightFade(0, 0.2f, 1.0f, 0.01f);
             StartSceneLightFade(1, 0.2f, 1.0f, 0.01f);
             StartSceneLightFade(2, 0.2f, 1.0f, 0.01f);
-            SetLevelDataFlagByte(3);
+            SetPhaseStep(3);
             local_2 = 0;
             break;
         case 3:
             local_2 += 1;
-            SetLevelDataFlagByte(4);
+            SetPhaseStep(4);
             break;
         case 4:
             sub_054F8();
@@ -325,8 +325,8 @@ sub_02C8F(arg0) {
     ReleaseActor(local_8);
     ReleaseActor(local_9);
     ReleaseActor(local_10);
-    ClearActorFlags(local_11, 64);
-    ClearActorFlags(arg0, 0x20000000);
+    ClearActorFlags(local_11, ACTOR_FLAG_HIDDEN);
+    ClearActorFlags(arg0, ACTOR_FLAG_DISABLED);
     return;
 }
 
@@ -340,21 +340,21 @@ sub_03046() {
         local_5 = AllocActor(5, local_4, -1);
         if (local_5) {
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, 59, 9);
-            SetTaskFlags(local_5, 0, 32 | 1024);
+            SetTaskFlags(local_5, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
             FillBurstPoolFromShape(local_5, 0, GetActor(9));
-            ClearActorFlags(local_5, 64);
+            ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
             local_6 = AllocRenderSlotEntry(local_4, 11, 0);
             SetActorSubStateWord0x0(local_6, local_5);
             SetActorExtraDataVec3Field0x18(local_6, 0, 1.0f, 0);
             SetActorExtraDataRotationMatrix3x3Fields(local_6, 1, 0);
         }
-        ClearActorFlags(local_4, 64);
+        ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         local_5 = AllocRenderSlotEntry(local_4, 20, 0);
         ActorExtraDataAngle0x14FromDegrees(local_5, 30.0f);
         local_4 = AllocActor(5, 0, -1);
         AddStatePositionOffsetToTarget(local_4, 0, -0.1f, 0);
-        ClearActorFlags(local_4, 64);
-        SetActorFlags(local_4, 0x40000);
+        ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
+        SetActorFlags(local_4, ACTOR_FLAG_DEFER_DRAW);
         StepTrailPool(local_4, 0, 0, 57);
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
@@ -470,12 +470,12 @@ sub_054F8() {
             local_14 = 7;
         }
     }
-    ClearActorFlags(local_7, 64 | 0x20000000);
+    ClearActorFlags(local_7, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     if (local_11) {
-        ClearActorFlags(local_11, 64 | 0x20000000);
+        ClearActorFlags(local_11, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
     if (local_12) {
-        ClearActorFlags(local_12, 64 | 0x20000000);
+        ClearActorFlags(local_12, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
     ActivateView(1);
     SetCameraMode(4);
@@ -993,27 +993,27 @@ event_5(arg0, arg1) {
     case 6:
         sub_02737(arg0, 1);
         Wait(15);
-        SetActorFlags(GetActor(363), 64 | 0x20000000);
-        SetActorFlags(GetActor(364), 64 | 0x20000000);
-        SetActorFlags(GetActor(365), 64 | 0x20000000);
-        SetActorFlags(GetActor(366), 64 | 0x20000000);
-        SetActorFlags(GetActor(367), 64 | 0x20000000);
-        SetActorFlags(GetActor(368), 64 | 0x20000000);
-        SetActorFlags(GetActor(369), 64 | 0x20000000);
-        SetActorFlags(GetActor(370), 64 | 0x20000000);
-        SetActorFlags(GetActor(560), 64 | 0x20000000);
-        SetActorFlags(GetActor(561), 64 | 0x20000000);
-        SetActorFlags(GetActor(562), 64 | 0x20000000);
-        SetActorFlags(GetActor(563), 64 | 0x20000000);
-        SetActorFlags(GetActor(564), 64 | 0x20000000);
-        SetActorFlags(GetActor(565), 64 | 0x20000000);
-        SetActorFlags(GetActor(566), 64 | 0x20000000);
-        SetActorFlags(GetActor(567), 64 | 0x20000000);
-        SetActorFlags(GetActor(568), 64 | 0x20000000);
-        SetActorFlags(GetActor(569), 64 | 0x20000000);
-        SetActorFlags(GetActor(570), 64 | 0x20000000);
-        SetActorFlags(GetActor(571), 64 | 0x20000000);
-        SetActorFlags(GetActor(572), 64 | 0x20000000);
+        SetActorFlags(GetActor(363), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(364), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(365), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(366), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(367), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(368), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(369), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(370), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(560), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(561), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(562), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(563), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(564), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(565), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(566), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(567), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(568), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(569), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(570), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(571), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+        SetActorFlags(GetActor(572), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         Wait(30);
         break;
     }
@@ -1085,7 +1085,7 @@ event_7(arg0, arg1) {
             local_11 = 330.0f;
             local_12 = 6.0f;
         }
-        SetActorFlags(GetActor(local_8), 0x20000000);
+        SetActorFlags(GetActor(local_8), ACTOR_FLAG_DISABLED);
         StartSceneView(arg0, 1, 0);
         SetCameraFollowTarget(arg0, 0);
         PlaceFollowViewEye(local_10, local_11, local_12);
@@ -1153,7 +1153,7 @@ event_7(arg0, arg1) {
             local_9 = 559;
             sub_01B94(20);
         }
-        ClearActorFlags(GetActor(local_9), 64 | 0x20000000);
+        ClearActorFlags(GetActor(local_9), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         HandOverSceneView(arg0, 0, 1);
         RefreshCameraLookAt();
         break;
@@ -1411,11 +1411,11 @@ event_29(arg0, arg1) {
     InitActorCode1F(GetActor(557), 100);
     InitActorCode1F(GetActor(558), 100);
     InitActorCode1F(GetActor(559), 100);
-    SetActorFlags(GetActor(555), 64 | 0x20000000);
-    SetActorFlags(GetActor(556), 64 | 0x20000000);
-    SetActorFlags(GetActor(557), 64 | 0x20000000);
-    SetActorFlags(GetActor(558), 64 | 0x20000000);
-    SetActorFlags(GetActor(559), 64 | 0x20000000);
+    SetActorFlags(GetActor(555), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(556), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(557), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(558), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(559), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     InitActorCode1F(GetActor(363), 100);
     InitActorCode1F(GetActor(364), 100);
     InitActorCode1F(GetActor(365), 100);
@@ -1458,27 +1458,27 @@ event_29(arg0, arg1) {
     SetActorExtraDataBitFlag0x1F(GetActor(570));
     SetActorExtraDataBitFlag0x1F(GetActor(571));
     SetActorExtraDataBitFlag0x1F(GetActor(572));
-    SetActorFlags(GetActor(363), 64 | 0x20000000);
-    SetActorFlags(GetActor(364), 64 | 0x20000000);
-    SetActorFlags(GetActor(365), 64 | 0x20000000);
-    SetActorFlags(GetActor(366), 64 | 0x20000000);
-    SetActorFlags(GetActor(367), 64 | 0x20000000);
-    SetActorFlags(GetActor(368), 64 | 0x20000000);
-    SetActorFlags(GetActor(369), 64 | 0x20000000);
-    SetActorFlags(GetActor(370), 64 | 0x20000000);
-    SetActorFlags(GetActor(560), 64 | 0x20000000);
-    SetActorFlags(GetActor(561), 64 | 0x20000000);
-    SetActorFlags(GetActor(562), 64 | 0x20000000);
-    SetActorFlags(GetActor(563), 64 | 0x20000000);
-    SetActorFlags(GetActor(564), 64 | 0x20000000);
-    SetActorFlags(GetActor(565), 64 | 0x20000000);
-    SetActorFlags(GetActor(566), 64 | 0x20000000);
-    SetActorFlags(GetActor(567), 64 | 0x20000000);
-    SetActorFlags(GetActor(568), 64 | 0x20000000);
-    SetActorFlags(GetActor(569), 64 | 0x20000000);
-    SetActorFlags(GetActor(570), 64 | 0x20000000);
-    SetActorFlags(GetActor(571), 64 | 0x20000000);
-    SetActorFlags(GetActor(572), 64 | 0x20000000);
+    SetActorFlags(GetActor(363), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(364), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(365), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(366), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(367), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(368), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(369), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(370), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(560), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(561), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(562), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(563), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(564), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(565), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(566), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(567), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(568), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(569), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(570), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(571), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(572), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     ResetLinkedActorList(GetActor(255), GetActor(256), GetActor(241), GetActor(248));
     InitActorCode37Link(GetActor(241), GetActor(248));
     InitActorCode37Link(GetActor(242), GetActor(249));
@@ -1534,17 +1534,17 @@ event_29(arg0, arg1) {
     InitActorCode1F(GetActor(573), 100);
     InitActorCode1F(GetActor(574), 100);
     InitActorCode1F(GetActor(575), 100);
-    SetActorFlags(GetActor(573), 64 | 0x20000000);
-    SetActorFlags(GetActor(574), 64 | 0x20000000);
-    SetActorFlags(GetActor(575), 64 | 0x20000000);
+    SetActorFlags(GetActor(573), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(574), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetActorFlags(GetActor(575), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     local_4 = AimZone();
     local_5 = StartZone();
     if (local_4 == 1 && local_5 == 2 || local_4 == 2 && local_5 == 1) {
-        ClearActorFlags(GetActor(575), 64 | 0x20000000);
+        ClearActorFlags(GetActor(575), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     } else if (local_4 == 1 && local_5 == 3 || local_4 == 3 && local_5 == 1) {
-        ClearActorFlags(GetActor(574), 64 | 0x20000000);
+        ClearActorFlags(GetActor(574), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     } else if (local_4 == 2 && local_5 == 3 || local_4 == 3 && local_5 == 2) {
-        ClearActorFlags(GetActor(573), 64 | 0x20000000);
+        ClearActorFlags(GetActor(573), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
     end;
 }

@@ -336,7 +336,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    switch (level->phaseFrames) {
+    switch (level->phaseStep) {
     case 0: {
         Vec dir;
 
@@ -355,7 +355,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         SubVec(&dir, &level->aimTarget, &level->startPos);
         StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
         level->field778 = 0xA;
-        level->phaseFrames = 1;
+        level->phaseStep = 1;
         break;
     }
 
@@ -368,14 +368,14 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 void *entry = table[g_strokePlayZoneEntries[level->startZone][level->aimZone]];
 
                 level->field85FC = ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
-                level->phaseFrames = 2;
+                level->phaseStep = 2;
             } else {
-                level->phaseFrames = 3;
+                level->phaseStep = 3;
             }
             level->phaseTime = 0.0f;
         }
         if (mask & 0xF00) {
-            level->phaseFrames = 4;
+            level->phaseStep = 4;
         }
         break;
 
@@ -383,17 +383,17 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->phaseTime += dt;
         if (PlayViewCurve(view, level->field85FC, level->phaseTime)) {
             level->phaseTime = 0.0f;
-            level->phaseFrames = 3;
+            level->phaseStep = 3;
         }
         if (mask & 0xF00) {
-            level->phaseFrames = 4;
+            level->phaseStep = 4;
         }
         break;
 
     case 3:
         level->phaseTime += dt;
         if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
-            level->phaseFrames = 4;
+            level->phaseStep = 4;
         }
         break;
 
@@ -417,8 +417,8 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
  */
 s32 TryClaimFlaggedSlot(LevelData *ctx, PadSlot *pad, f32 dt) {
 
-    if (ctx->phaseFrames == 0) {
-        ctx->phaseFrames = 1;
+    if (ctx->phaseStep == 0) {
+        ctx->phaseStep = 1;
         ctx->activePlayer = 0;
         return 0xA;
     }
@@ -441,7 +441,7 @@ s32 TryClaimFlaggedSlot(LevelData *ctx, PadSlot *pad, f32 dt) {
 s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     LevelData *lv = (LevelData *) level;
     void *scene = g_scene;
-    s32 state = lv->phaseFrames;
+    s32 state = lv->phaseStep;
 
     switch (state) {
     case 0: {
@@ -478,7 +478,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
         }
 
-        lv->phaseFrames = 2;
+        lv->phaseStep = 2;
         if (level->turnsTaken >= lv->playerCount) {
             level->field778 = 1;
         } else {
@@ -491,7 +491,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         Actor *frog = lv->playerStates[lv->activePlayer].frog;
 
         if (((u8 *) frog->extraData)[0x7A] == 8) {
-            lv->phaseFrames = state + 1;
+            lv->phaseStep = state + 1;
             level->field778 = 1;
             level->field77C = 0.0f;
         }
@@ -525,7 +525,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
 
-    if (level->phaseFrames == 0) {
+    if (level->phaseStep == 0) {
         level->messageWidget = AllocWidgetRecord(0, 0, 0x1E, 4);
         SetWidgetRecordPivot(level->messageWidget, 0.5f, 0.1f);
         SetWidgetRecordPosition(level->messageWidget, 0x140, 0x140);
@@ -543,7 +543,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         (level->popup)->flags |= 5;
-        level->phaseFrames = (u8) (level->phaseFrames + 1);
+        level->phaseStep = (u8) (level->phaseStep + 1);
     }
 
     {
@@ -1000,7 +1000,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
 s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
     PlayerState *rec = &ctx_->playerStates[ctx_->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
 
-    if ((pad != NULL && pad->trg != 0) || (ctx_->flags & 0x800) || (u8) (ctx_->phaseFrames = (u8) (ctx_->phaseFrames + 1)) > 0x5A) {
+    if ((pad != NULL && pad->trg != 0) || (ctx_->flags & 0x800) || (u8) (ctx_->phaseStep = (u8) (ctx_->phaseStep + 1)) > 0x5A) {
         s32 count = rec->thrownCount;
 
         if (count != 0) {
@@ -1067,7 +1067,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     Vec pos;
     Vec distDelta;
 
-    if (lv->phaseFrames == 0) {
+    if (lv->phaseStep == 0) {
         s32 soundEvent;
         s32 kind;
 
@@ -1118,7 +1118,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         PlaySfxAtPositionB(soundEvent, &child1->pos, 20.0f);
         lv->flags &= ~0x1C;
         level->field779 = 0;
-        lv->phaseFrames = lv->phaseFrames + 1;
+        lv->phaseStep = lv->phaseStep + 1;
     }
 
     SubVec(&distDelta, &level->aimTarget, &anim->pos);
@@ -1345,7 +1345,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  */
 s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
-    if (level->phaseFrames == 0) {
+    if (level->phaseStep == 0) {
         OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), &level->aimDir, 0);
         level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
 
@@ -1357,7 +1357,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
         StartShotMeterCharge(&level->shot, &level->sweep);
         level->cpuPowerTarget = (0.05f * MTRandomFloat()) + 0.93f;
-        level->phaseFrames = (u8) (level->phaseFrames + 1);
+        level->phaseStep = (u8) (level->phaseStep + 1);
     }
 
     if (g_strokePlayThrowKind != 6) {
@@ -1448,7 +1448,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         return -1;
     }
 
-    if (level->phaseFrames == 0) {
+    if (level->phaseStep == 0) {
         SceneView *view;
         Actor *frog;
         Actor *marker;
@@ -1478,7 +1478,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         CopySceneSlotView(scene, 1, 0);
         level->aimCharge = 0.0f;
         level->phaseTime = 0.0f;
-        level->phaseFrames = level->phaseFrames + 1;
+        level->phaseStep = level->phaseStep + 1;
         switch ((s32) g_strokePlayThrowKind) {
         case 9:
         case 2:
@@ -1837,7 +1837,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         return -1;
     }
 
-    if (lv->phaseFrames == 0) {
+    if (lv->phaseStep == 0) {
         if (level->snapshots != NULL) {
             Z_Free(level->snapshots);
             level->snapshots = NULL;
@@ -2055,7 +2055,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->sweep.path = NULL;
             }
             level->player = NULL;
-            lv->phaseFrames = lv->phaseFrames + 1;
+            lv->phaseStep = lv->phaseStep + 1;
         }
     }
 
@@ -2256,7 +2256,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 if (newState >= 0 && newState != level->subState) {
                     level->prevSubState = level->subState;
                     level->subState = (u8) newState;
-                    level->phaseFrames = 0;
+                    level->phaseStep = 0;
                     level->phaseTime = 0.0f;
                 }
 

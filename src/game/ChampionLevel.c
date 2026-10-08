@@ -789,7 +789,7 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
         result = level->subState;
         break;
     case 2:
-        result = level->phaseFrames;
+        result = level->phaseStep;
         break;
     case 3:
         result = level->turnsTaken + 1;
@@ -1886,7 +1886,7 @@ void SetLevelSubState(s32 newState) {
 
     level->prevSubState = level->subState;
     level->subState = (u8) newState;
-    level->phaseFrames = 0;
+    level->phaseStep = 0;
     level->phaseTime = 0.0f;
 }
 
@@ -1926,7 +1926,7 @@ void SetLevelSubState(s32 newState) {
  */
 s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
 
-    if (arg0->phaseFrames == 0) {
+    if (arg0->phaseStep == 0) {
         LevelData *level = g_levelData;
 
         level->finishOrder[level->finishedCount] = level->activePlayer;
@@ -1935,12 +1935,12 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
         arg0->field778 = 4;
         SetScaleRecordType(arg0->scaleRecord, 4, 0);
         arg0->phaseTime = 0.0f;
-        arg0->phaseFrames = arg0->phaseFrames + 1;
-    } else if (arg0->phaseFrames == 1) {
+        arg0->phaseStep = arg0->phaseStep + 1;
+    } else if (arg0->phaseStep == 1) {
         arg0->phaseTime = arg0->phaseTime + dt;
         if (arg0->phaseTime >= 0.5f) {
             PlayUISound(0x174);
-            arg0->phaseFrames = arg0->phaseFrames + 1;
+            arg0->phaseStep = arg0->phaseStep + 1;
         }
     }
 
@@ -1991,7 +1991,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
         }
     }
 
-    switch (level->phaseFrames) {
+    switch (level->phaseStep) {
     case 0: {
         u8 kind = g_levelData->courseIndex;
         s32 idx;
@@ -2031,7 +2031,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
         }
 
         level->field778 = 0xA;
-        level->phaseFrames = 1;
+        level->phaseStep = 1;
         break;
     }
 
@@ -2045,15 +2045,15 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
                 u8 idx = g_championZoneEntries[level->startZone][level->aimZone];
 
                 level->field85FC = ResolveRelOffsetEntry(g_scene->eventRecords, (s32) table[idx]);
-                level->phaseFrames = 2;
+                level->phaseStep = 2;
             } else {
-                level->phaseFrames = 3;
+                level->phaseStep = 3;
             }
             level->phaseTime = 0.0f;
         }
 
         if (mask & 0xF00) {
-            level->phaseFrames = 4;
+            level->phaseStep = 4;
         }
         break;
     }
@@ -2094,11 +2094,11 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
         truncated = (s32) scaledTimer;
         if (truncated > channel.lastFrame) {
             level->phaseTime = 0.0f;
-            level->phaseFrames = 3;
+            level->phaseStep = 3;
         }
 
         if (mask & 0xF00) {
-            level->phaseFrames = 4;
+            level->phaseStep = 4;
         }
         break;
     }
@@ -2106,7 +2106,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
     case 3:
         level->phaseTime += dt;
         if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
-            level->phaseFrames = 4;
+            level->phaseStep = 4;
         }
         break;
 
@@ -2141,7 +2141,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
 s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
 
-    switch (level->phaseFrames) {
+    switch (level->phaseStep) {
     case 0:
         level->flags |= 0x10000000 | 0x800;
         CopySceneSlotView(scene, 1, 0);
@@ -2162,7 +2162,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
         }
 
-        level->phaseFrames = 2;
+        level->phaseStep = 2;
         if (level->turnsTaken >= level->playerCount) {
             level->field778 = 1;
         } else {
@@ -2187,7 +2187,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             if (frogExtra->pose == 8) {
                 f32 tmp;
-                level->phaseFrames = (u8) (level->phaseFrames + 1);
+                level->phaseStep = (u8) (level->phaseStep + 1);
                 tmp = 0.0f;
                 level->field778 = 1;
                 level->field77C = tmp;
@@ -2253,7 +2253,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  */
 s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
-    if (level->phaseFrames == 0) {
+    if (level->phaseStep == 0) {
         s32 language = GetLanguage();
 
         level->popup = AllocPadTriggerPopupRecord();
@@ -2274,7 +2274,7 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         (level->popup)->flags |= 5;
-        level->phaseFrames = (u8) (level->phaseFrames + 1);
+        level->phaseStep = (u8) (level->phaseStep + 1);
     }
 
     {
@@ -2852,7 +2852,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
         mask = pad->trg;
     }
 
-    if (mask != 0 || (level->flags & 0x800) || (u8) (level->phaseFrames = (u8) (level->phaseFrames + 1)) > 0x5A) {
+    if (mask != 0 || (level->flags & 0x800) || (u8) (level->phaseStep = (u8) (level->phaseStep + 1)) > 0x5A) {
         s32 kind = rec->thrownCount;
 
         if (kind != 0) {
@@ -2977,7 +2977,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
     Actor *childB = rec->catapult;
 
-    if ((u8) level->phaseFrames == 0) {
+    if ((u8) level->phaseStep == 0) {
         s32 kind;
         u16 soundEvent;
 
@@ -3039,7 +3039,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         PlaySfxAtPositionB(soundEvent, &child1->pos, 100.0f);
         level->flags &= 0xFFFFFFE3;
         level->field779 = 0;
-        level->phaseFrames = (u8) (level->phaseFrames + 1);
+        level->phaseStep = (u8) (level->phaseStep + 1);
     }
 
     {
@@ -3371,7 +3371,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  */
 s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
-    if (level->phaseFrames == 0) {
+    if (level->phaseStep == 0) {
         OrbitSceneViewCamera(ActivateSceneView((void *) g_scene, 0), &level->aimDir, 0);
         level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
 
@@ -3383,7 +3383,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
 
         StartShotMeterCharge(&level->shot, &level->sweep);
-        level->phaseFrames = (u8) (level->phaseFrames + 1);
+        level->phaseStep = (u8) (level->phaseStep + 1);
     }
 
     if (pad == NULL) {
@@ -3511,7 +3511,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *marker;
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
-    if ((u8) level->phaseFrames == 0) {
+    if ((u8) level->phaseStep == 0) {
         Actor *channel = rec->frog;
         PlayerState *rec2;
         Actor *childA;
@@ -3567,7 +3567,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         level->aimCharge = (f32) 0.0f;
         level->phaseTime = (f32) 0.0f;
-        level->phaseFrames = (u8) (level->phaseFrames + 1);
+        level->phaseStep = (u8) (level->phaseStep + 1);
     }
 
     if (pad == NULL) {
@@ -4025,7 +4025,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
     Scene *scene = g_scene;
     LevelData *lv = (LevelData *) arg0;
 
-    if ((u8) arg0->phaseFrames == 0) {
+    if ((u8) arg0->phaseStep == 0) {
         void *tmp = arg0->snapshots;
         if (tmp != NULL) {
             Z_Free(tmp);
@@ -4311,7 +4311,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         arg0->player = NULL;
                         arg0->field85F2 = 0;
                         StepSceneViewFrames(newActor, 0x3C);
-                        arg0->phaseFrames = (u8) (arg0->phaseFrames + 1);
+                        arg0->phaseStep = (u8) (arg0->phaseStep + 1);
                     }
                 }
             }
@@ -4512,7 +4512,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 if (newState >= 0 && newState != level->subState) {
                     level->prevSubState = level->subState;
                     level->subState = (u8) newState;
-                    level->phaseFrames = 0;
+                    level->phaseStep = 0;
                     level->phaseTime = 0.0f;
                 }
 

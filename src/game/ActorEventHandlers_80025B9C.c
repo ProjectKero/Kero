@@ -78,7 +78,7 @@
 #include "game/OpShiftAndStoreHistoryByte.h"
 #include "game/OpConditionalExtraDataField0x78.h"
 #include "game/OpSetActorResultFromGameStateThunk.h"
-#include "game/OpSetGlobalStateFlagByte.h"
+#include "game/OpSetResultsPhaseStep.h"
 #include "game/SelectScreenState.h"
 #include "game/SetResultsMessageText.h"
 #include "game/PlayUISound.h"
@@ -101,7 +101,7 @@
 #include "game/OpSetSlotByteField0x70.h"
 #include "game/ComboScoreTable.h"
 #include "game/OpLevelTransitionFields0x94.h"
-#include "game/OpSetLevelDataFlagByte.h"
+#include "game/OpSetPhaseStep.h"
 #include "game/SetLevelSubState.h"
 #include "game/OpSetLevelSubState4.h"
 #include "game/OpSetLevelSubState6.h"
@@ -291,7 +291,7 @@
 #include "game/OpPlaceFollowViewEye.h"
 #include "game/OpPlayUISoundAndShowLocalizedMessage.h"
 #include "game/OpReadSoundEngineField.h"
-#include "game/OpReadTableField.h"
+#include "game/OpGetResultsCharacterPart.h"
 #include "game/OpRecordLevelTransitionValueSlot.h"
 #include "game/OpRequestEndingTransition.h"
 #include "game/OpRequestGameStateTransition.h"
@@ -1511,17 +1511,10 @@ void OpConditionalExtraDataField0x78(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Entry 421 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: 2D-indexes a table at g_resultsScreenContext
- * (`stack[-2]*0xC + stack[-1]*4`) and copies its own +0x1C field into
- * dest->result. Real table/field layout unconfirmed. g_resultsScreenContext is
- * declared `void *` here (matching the project-wide majority
- * declaration, e.g. game/CreateResultsWidget.c) and cast locally, rather than
- * the file-local `u8 *` this function used before merging - avoids a
- * real extern-type mismatch against game/SetGlobalStateFlagByte.c's own
- * `void *` declaration of the same global now that both are in one TU.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Returns the results
+ * screen's characterParts[stack[-2]][stack[-1]].
  */
-void OpReadTableField(ActorEventRecord *record, void *stack) {
+void OpGetResultsCharacterPart(ActorEventRecord *record, void *stack) {
     record->result = (s32) g_resultsScreenContext->characterParts[((s32 *) stack)[-2]][((s32 *) stack)[-1]];
 }
 
@@ -1560,12 +1553,13 @@ void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, void *stackRaw) 
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Real first arg (r3) is dead - truncates the s32 at `end`-4 (a
- * stack-relative request block field) into g_resultsScreenContext's own +2 byte field.
+ * Sets the results screen's step within its current phase
+ * (ResultsScreenContext.phaseStep); the script-side sibling of
+ * OpSetPhaseStep.
  */
-void OpSetGlobalStateFlagByte(ActorEventRecord *unused, void *endRaw) {
+void OpSetResultsPhaseStep(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    g_resultsScreenContext->phaseEntered = (u8) *(s32 *) (end - 4);
+    g_resultsScreenContext->phaseStep = (u8) *(s32 *) (end - 4);
 }
 
 /**
@@ -1803,12 +1797,12 @@ void OpGetSelectScreenPhase(ActorEventRecord *dest, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Moves the active select screen to phase 1, latching the previous phase
- * and clearing phaseEntered.
+ * and clearing phaseStep.
  */
 void OpSetSelectScreenPhase1(ActorEventRecord *record, void *stack) {
     g_selectScreenState.common->prevPhase = g_selectScreenState.common->phase;
     g_selectScreenState.common->phase = 1;
-    g_selectScreenState.common->phaseEntered = 0;
+    g_selectScreenState.common->phaseStep = 0;
 }
 
 /**
@@ -1928,7 +1922,7 @@ void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stac
         state->field0x150 = listI[-1];
         state->prevPhase = state->phase;
         state->phase = (u8) newPhase;
-        state->phaseEntered = 0;
+        state->phaseStep = 0;
     }
 }
 
@@ -2084,15 +2078,13 @@ void OpLevelTransitionFields0x94(ActorEventRecord *owner, void *stack) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to OpSetGlobalStateFlagByte
- * (game/ActorEventHandlerCluster_80026E2C.c), but targets
- * g_levelData's own +2 byte field instead. The first arg (r3) is
- * dead. Reached only through g_actorEventOpcodeTable, entry 213 (no
- * direct `bl` callers found anywhere else in the project).
+ * Sets the level's step within its current phase (LevelData.phaseStep),
+ * so a script can move a phase on, e.g. to step 3 or 4. Same shape as
+ * OpSetResultsPhaseStep.
  */
-void OpSetLevelDataFlagByte(ActorEventRecord *unused, void *endRaw) {
+void OpSetPhaseStep(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    g_levelData->phaseFrames = (s8) *(s32 *) (end - 4);
+    g_levelData->phaseStep = (s8) *(s32 *) (end - 4);
 }
 
 /**

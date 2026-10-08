@@ -280,7 +280,7 @@ LEVEL_CMDS = {  # OpDispatchLevelDataField(code, value): the current shot
     30: ('SetCpuPowerTarget', True), 31: ('RandomFloat', False), 32: ('SetCpuAccuracy', True),
 }
 LEVEL_VALUES = {  # GetLevelDataValue(kind, player)
-    0: ('FinishBonus', False), 1: ('LevelSubState', False), 2: ('PhaseFrames', False),
+    0: ('FinishBonus', False), 1: ('LevelSubState', False), 2: ('PhaseStep', False),
     3: ('TurnNumber', False), 4: ('ActivePlayerCharacter', False), 5: ('ActiveFrog', False),
     6: ('PlayerCharacterKind', True), 7: ('ActiveFrogKind', False), 8: ('PlayMode', False),
     9: ('StartZone', False), 10: ('AimZone', False), 11: ('ActivePlayerField00', False),
@@ -293,6 +293,41 @@ INFIX = {'FloatAdd': '+', 'FloatSub': '-', 'FloatMul': '*', 'FloatDiv': '/', 'In
 CASTS = {'IntToFloat': '(float)', 'FloatToIntCast': '(int)'}
 
 
+def flag_names(header, prefix):
+    """The single-bit `#define PREFIX_NAME value` flags of a header, by bit."""
+    names = {}
+    for m in re.finditer(r'^#define (%s\w+) (0x[0-9A-Fa-f]+|\d+)\b' % prefix,
+                         open(os.path.join(ROOT, header), encoding='utf-8').read(), re.M):
+        v = int(m.group(2), 0)
+        if v and v & (v - 1) == 0:
+            names.setdefault(v, m.group(1))
+    return names
+
+
+ACTOR_FLAGS = flag_names('include/game/Actor.h', 'ACTOR_FLAG_')
+TASK_FLAGS = flag_names('include/game/ParticleTask.h', 'PARTICLE_TASK_')
+# handler: (index of its flags argument, flag names)
+FLAG_ARGS = {'SetActorFlags': (1, ACTOR_FLAGS), 'ClearActorFlags': (1, ACTOR_FLAGS),
+             'SetTaskFlags': (2, TASK_FLAGS), 'ClearTaskFlags': (2, TASK_FLAGS)}
+
+
+def flags_expr(e, names):
+    """A constant flags mask (`64 | 0x20000000`) by flag name, unnamed bits in hex."""
+    if not re.fullmatch(r'(0x[0-9A-Fa-f]+|\d+)( \| (0x[0-9A-Fa-f]+|\d+))*', e.s):
+        return e
+    v = 0
+    for t in e.s.split(' | '):
+        v |= int(t, 0)
+    parts = []
+    for bit in range(32):
+        b = 1 << bit
+        if v & b:
+            parts.append(names.get(b, '0x%X' % b))
+    if not parts:
+        return e
+    return E(' | '.join(parts), PREC['|'] if len(parts) > 1 else 100)
+
+
 def native_call(name, args):
     """A native call as an expression, with the readability rewrites."""
     if name in INFIX and len(args) == 2:
@@ -301,6 +336,9 @@ def native_call(name, args):
         return E('%s %s %s' % (paren(args[0], pr), o, paren(args[1], pr + 1)), pr)
     if name in CASTS and len(args) == 1:
         return E('%s%s' % (CASTS[name], paren(args[0], 11)), 11)
+    if name in FLAG_ARGS and len(args) > FLAG_ARGS[name][0]:
+        i, names = FLAG_ARGS[name]
+        args = args[:i] + [flags_expr(args[i], names)] + args[i + 1:]
     sel = SELECTORS.get(name)
     if sel and len(args) == 2 and args[0].kind == 'const' and args[0].val in sel:
         n, takes = sel[args[0].val]

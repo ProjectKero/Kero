@@ -811,7 +811,8 @@ typedef struct LevelData {
         struct {
             u8 subState;        /* 0x00: the phase table slot (g_strokePlayPhaseHandlers etc.) the level is in */
             u8 prevSubState;    /* 0x01: subState before the last change */
-            u8 phaseFrames;     /* 0x02: frames in the phase; 0 on its first call */
+            u8 phaseStep;       /* 0x02: the step within the phase: SetLevelSubState zeroes it, so 0 is
+                                 * a phase's first call; the phase advances or jumps it from there */
             u8 pad03;
             u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, LEVEL_FLAG_CPU_*,
                                  * 0x08000000 activeItem reads as -1 */

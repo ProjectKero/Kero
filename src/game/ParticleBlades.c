@@ -119,8 +119,8 @@ u8 g_ringUvRows[304] = {
  * emitter. The blade is colored `colorA` at the ring end and `colorB` at the
  * far end, textured from the task's texture (found first if it has not been)
  * and the `vertexArray` row. Culling is off while it draws, fog and lighting
- * are off, the blend adds to what is there and Z is written when the task's
- * flag 0x2000 is set.
+ * are off, the blend adds to what is there and Z is written when the task is
+ * PARTICLE_TASK_Z_WRITE.
  */
 void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -241,8 +241,8 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
  * the camera's own orientation (the channel 1 matrix with its translation
  * cleared), in the node's space when `flags` has bit 0x20; the task's texture
  * is found first if it has not been. Fog and lighting are off while it draws,
- * the blend adds to what is there, Z is written when the task's flag 0x2000 is
- * set and the alpha test keeps what is not fully clear.
+ * the blend adds to what is there, Z is written when the task is
+ * PARTICLE_TASK_Z_WRITE and the alpha test keeps what is not fully clear.
  *
  * NonMatching: retail keeps the fog flag in r31 and the camera matrix pointer in
  * r30 (this swaps them), and reads the four color bytes into registers in the
@@ -295,7 +295,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
         fogRestore = fogWasOn;
-        if (((ParticleTask *) item)->flags & 0x20) {
+        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -345,7 +345,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
                     in[3][1] = -s;
                     in[3][2] = 0.0f;
                 }
-                if (((ParticleTask *) item)->flags & 0x20) {
+                if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;

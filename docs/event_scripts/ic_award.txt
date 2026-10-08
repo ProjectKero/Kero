@@ -84,7 +84,7 @@ L02815:
   0282E  0x0019  OpPushImmediate16 0
   02830  0x0019  OpPushImmediate16 0
   02832  0x0019  OpPushImmediate16 2
-  02834  0x02a5  ACTOR_OP_READ_TABLE_FIELD
+  02834  0x02a5  ACTOR_OP_GET_RESULTS_CHARACTER_PART
   02835  0x001d  OpDeallocateArgSlots 2
   02837  0x001c  OpDecrementActorEventArgSlotIndex
   02838  0x002c  OpPushResult
@@ -108,7 +108,7 @@ L0284E:
   02854  0x0001  OpAddAlt
   02855  0x0019  OpPushImmediate16 0
   02857  0x0019  OpPushImmediate16 2
-  02859  0x02a5  ACTOR_OP_READ_TABLE_FIELD
+  02859  0x02a5  ACTOR_OP_GET_RESULTS_CHARACTER_PART
   0285A  0x001d  OpDeallocateArgSlots 2
   0285C  0x001c  OpDecrementActorEventArgSlotIndex
   0285D  0x002c  OpPushResult
@@ -528,7 +528,7 @@ L02AE0:
   02AE6  0x0001  OpAddAlt
   02AE7  0x0019  OpPushImmediate16 0
   02AE9  0x0019  OpPushImmediate16 2
-  02AEB  0x02a5  ACTOR_OP_READ_TABLE_FIELD
+  02AEB  0x02a5  ACTOR_OP_GET_RESULTS_CHARACTER_PART
   02AEC  0x001d  OpDeallocateArgSlots 2
   02AEE  0x001c  OpDecrementActorEventArgSlotIndex
   02AEF  0x002c  OpPushResult
@@ -950,7 +950,7 @@ L02D7D:
   02D97  0x0001  OpAddAlt
   02D98  0x0019  OpPushImmediate16 0
   02D9A  0x0019  OpPushImmediate16 2
-  02D9C  0x02a5  ACTOR_OP_READ_TABLE_FIELD
+  02D9C  0x02a5  ACTOR_OP_GET_RESULTS_CHARACTER_PART
   02D9D  0x001d  OpDeallocateArgSlots 2
   02D9F  0x001c  OpDecrementActorEventArgSlotIndex
   02DA0  0x002c  OpPushResult

@@ -196,12 +196,9 @@ s32 TreeStateCallbackNoop1(Scene *scene, Actor *actor) {
  * g_levelData+0x294, or a special one from GetGlobalStateField when
  * g_gameStateIndex is GAME_STATE_WORLD_HUB (3) - via
  * TestPointInsideConvexFaceRegion(trigger, target). If it overlaps, and
- * either flag bit 0x2000 (of trigger+0x10) is clear or the target's own
- * nested state (target+0x74, byte +0x7A) equals 6, dispatches via
- * StartActorEvent(owner+0x44, trigger's id, trigger, 0) once (guarded by flag bit
- * 0x4000, set right after dispatching so it only fires once per trigger) -
- * otherwise clears flag bit 0x4000 so it can fire again once the object stops
- * overlapping and re-enters.
+ * the trigger isn't ACTOR_FLAG_TRIGGER_STANDING or the frog stands (pose 6),
+ * starts the trigger's event once (ACTOR_FLAG_TRIGGER_FIRED); otherwise
+ * clears ACTOR_FLAG_TRIGGER_FIRED so it fires again on the next entry.
  */
 s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
     void *target;
@@ -215,14 +212,14 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
         }
         if (target != NULL) {
             if ((TestPointInsideConvexFaceRegion(trigger, target) != 0) &&
-                ((((flags = trigger->flags) & 0x2000) == 0) ||
+                ((((flags = trigger->flags) & ACTOR_FLAG_TRIGGER_STANDING) == 0) ||
                  (((RenderSlotExtraData *) ((Actor *) target)->extraData)->pose == 6))) {
-                if (!(flags & 0x4000)) {
+                if (!(flags & ACTOR_FLAG_TRIGGER_FIRED)) {
                     StartActorEvent(scene->eventRecords, trigger->eventIndex, trigger, 0);
-                    trigger->flags |= 0x4000;
+                    trigger->flags |= ACTOR_FLAG_TRIGGER_FIRED;
                 }
             } else {
-                trigger->flags &= ~0x4000;
+                trigger->flags &= ~ACTOR_FLAG_TRIGGER_FIRED;
             }
         }
     }

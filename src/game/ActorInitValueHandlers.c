@@ -151,7 +151,7 @@
 #include "game/OpSetGimmickSeenBits.h"
 #include "game/OpPlayUISoundAndShowLocalizedMessage.h"
 #include "game/OpReadSoundEngineField.h"
-#include "game/OpReadTableField.h"
+#include "game/OpGetResultsCharacterPart.h"
 #include "game/OpRecordLevelTransitionValueSlot.h"
 #include "game/OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter.h"
 #include "game/OpRequestEndingTransition.h"
@@ -495,10 +495,10 @@
 #include "game/OpSetTaskField0C.h"
 #include "game/OpSetCameraMode.h"
 #include "game/OpSetGameContextByte0x38D.h"
-#include "game/OpSetGlobalStateFlagByte.h"
+#include "game/OpSetResultsPhaseStep.h"
 #include "game/OpSetIndexedTaskRadius.h"
 #include "game/OpSetLevelDataField0x85F8.h"
-#include "game/OpSetLevelDataFlagByte.h"
+#include "game/OpSetPhaseStep.h"
 #include "game/OpSetLevelDataFloatField0x8600.h"
 #include "game/OpSetLevelSubState4.h"
 #include "game/OpSetLevelSubState6.h"
@@ -754,7 +754,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetLevelSubState4, /* 0x1D2 */
     OpSpawnMarkerDecalSlot, /* 0x1D3 */
     OpGetActorExtraDataIntField0x28, /* 0x1D4 */
-    OpSetLevelDataFlagByte, /* 0x1D5 */
+    OpSetPhaseStep, /* 0x1D5 */
     OpGetGrowStateProgressComplete, /* 0x1D6 */
     OpEmpty471, /* 0x1D7 */
     OpPlaySfxAtActorB, /* 0x1D8 */
@@ -962,7 +962,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetActorResultFromGameStateThunk, /* 0x2A2 */
     OpAppendActorCode2ABox, /* 0x2A3 */
     OpCountActorChainLength, /* 0x2A4 */
-    OpReadTableField, /* 0x2A5 */
+    OpGetResultsCharacterPart, /* 0x2A5 */
     OpConditionalExtraDataField0x78, /* 0x2A6 */
     OpSetActorExtraDataFlagBit0x40000000, /* 0x2A7 */
     OpStartSceneView, /* 0x2A8 */
@@ -985,7 +985,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetSceneRotationFromEulerAngles, /* 0x2B9 */
     OpOrActorExtraDataFlagBits, /* 0x2BA */
     OpAndcActorExtraDataFlagBits, /* 0x2BB */
-    OpSetGlobalStateFlagByte, /* 0x2BC */
+    OpSetResultsPhaseStep, /* 0x2BC */
     OpStartCloseOrbitCamera, /* 0x2BD */
     OpTrySpendClampedCounterField0x13D8, /* 0x2BE */
     OpAssignResultsPlaceScaleRecords, /* 0x2BF */

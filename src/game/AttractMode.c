@@ -294,7 +294,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    switch (level->phaseFrames) {
+    switch (level->phaseStep) {
     case 0: {
         Vec dir;
 
@@ -302,7 +302,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         SubVec(&dir, &level->aimTarget, &level->startPos);
         StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
         level->field778 = 0xA;
-        level->phaseFrames = 1;
+        level->phaseStep = 1;
         break;
     }
 
@@ -315,14 +315,14 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 void *entry = table[g_attractZoneEntries[level->startZone][level->aimZone]];
 
                 level->field85FC = ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
-                level->phaseFrames = 2;
+                level->phaseStep = 2;
             } else {
-                level->phaseFrames = 3;
+                level->phaseStep = 3;
             }
             level->phaseTime = 0.0f;
         }
         if (mask & 0xF00) {
-            level->phaseFrames = 4;
+            level->phaseStep = 4;
         }
         break;
 
@@ -330,17 +330,17 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->phaseTime += dt;
         if (PlayViewCurve(view, level->field85FC, level->phaseTime)) {
             level->phaseTime = 0.0f;
-            level->phaseFrames = 3;
+            level->phaseStep = 3;
         }
         if (mask & 0xF00) {
-            level->phaseFrames = 4;
+            level->phaseStep = 4;
         }
         break;
 
     case 3:
         level->phaseTime += dt;
         if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
-            level->phaseFrames = 4;
+            level->phaseStep = 4;
         }
         break;
 
@@ -365,8 +365,8 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
  */
 s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
 
-    if (ctx->phaseFrames == 0) {
-        ctx->phaseFrames = 1;
+    if (ctx->phaseStep == 0) {
+        ctx->phaseStep = 1;
         ctx->activePlayer = 0;
         return 0xA;
     }
@@ -393,7 +393,7 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
 s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     LevelData *lv = (LevelData *) level;
     void *scene = g_scene;
-    s32 state = lv->phaseFrames;
+    s32 state = lv->phaseStep;
 
     switch (state) {
     case 0: {
@@ -435,7 +435,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
         }
 
-        lv->phaseFrames = 2;
+        lv->phaseStep = 2;
         if (level->turnsTaken >= lv->playerCount) {
             level->field778 = 1;
         } else {
@@ -449,7 +449,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         Actor *frog = lv->playerStates[lv->activePlayer].frog;
 
         if (((u8 *) frog->extraData)[0x7A] == 8) {
-            lv->phaseFrames = state + 1;
+            lv->phaseStep = state + 1;
             level->field778 = 1;
             level->field77C = 0.0f;
         }
@@ -522,7 +522,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
 
-    if (level->phaseFrames == 0) {
+    if (level->phaseStep == 0) {
         level->messageWidget = AllocWidgetRecord(0, 0, 0x1E, 4);
         SetWidgetRecordPivot(level->messageWidget, 0.5f, 0.1f);
         SetWidgetRecordPosition(level->messageWidget, 0x140, 0x140);
@@ -540,7 +540,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         (level->popup)->flags |= 5;
-        level->phaseFrames = (u8) (level->phaseFrames + 1);
+        level->phaseStep = (u8) (level->phaseStep + 1);
     }
 
     {
@@ -945,7 +945,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     Vec pos;
     Vec distDelta;
 
-    if (lv->phaseFrames == 0) {
+    if (lv->phaseStep == 0) {
         s32 soundEvent;
         s32 kind;
 
@@ -995,7 +995,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         PlaySfxAtPositionB(soundEvent, &child1->pos, 20.0f);
         lv->flags &= ~0x1C;
         level->field779 = 0;
-        lv->phaseFrames = lv->phaseFrames + 1;
+        lv->phaseStep = lv->phaseStep + 1;
     }
 
     SubVec(&distDelta, &level->aimTarget, &anim->pos);
@@ -1232,7 +1232,7 @@ static inline AttractCourse *GetAttractCourseEntry(s8 step) {
  */
 s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
-    if (level->phaseFrames == 0) {
+    if (level->phaseStep == 0) {
         OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), &level->aimDir, 0);
         level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
 
@@ -1244,7 +1244,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
         StartShotMeterCharge(&level->shot, &level->sweep);
         level->cpuPowerTarget = (0.05f * MTRandomFloat()) + 0.93f;
-        level->phaseFrames = (u8) (level->phaseFrames + 1);
+        level->phaseStep = (u8) (level->phaseStep + 1);
     }
 
     if (pad == NULL) {
@@ -1305,7 +1305,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *view;
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
-    if (level->phaseFrames == 0) {
+    if (level->phaseStep == 0) {
         SceneView *aimView;
 
         SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
@@ -1332,7 +1332,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         CopySceneSlotView(scene, 1, 0);
         level->aimCharge = 0.0f;
         level->phaseTime = 0.0f;
-        level->phaseFrames = level->phaseFrames + 1;
+        level->phaseStep = level->phaseStep + 1;
     }
 
     if (pad == NULL) {
@@ -1460,7 +1460,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     LevelData *lv = (LevelData *) level;
     AttractCourse *cfg;
 
-    if (lv->phaseFrames == 0) {
+    if (lv->phaseStep == 0) {
         if (g_attractCourseStep < 0) {
             cfg = NULL;
         } else if ((s8) g_attractCourseStep >= 4) {
@@ -1655,7 +1655,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->field85F2 = 0;
                 StepSceneViewFrames(view, 0x3C);
             }
-            lv->phaseFrames = lv->phaseFrames + 1;
+            lv->phaseStep = lv->phaseStep + 1;
         }
     }
 
@@ -1910,7 +1910,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             if (newState >= 0 && newState != level->subState) {
                 level->prevSubState = level->subState;
                 level->subState = (u8) newState;
-                level->phaseFrames = 0;
+                level->phaseStep = 0;
                 level->phaseTime = 0.0f;
             }
         }

@@ -42,7 +42,7 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
         SetChannelMtx(0, channelMtx.m);
         GetChannelMtx(1, channelMtx.m);
         TransposeMtx44InPlace(channelMtx.m);
-        if (((ParticleTask *) item)->flags & 0x20) {
+        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogOn);

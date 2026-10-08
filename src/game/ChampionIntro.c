@@ -386,7 +386,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
     ChampionIntroBanner *banner;
     TextureCatalog *catalog;
 
-    switch (level->phaseFrames) {
+    switch (level->phaseStep) {
     case 0:
         level->activePlayer = 0;
         catalog = level->introCatalog;
@@ -404,7 +404,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
             s32 offset = catalog->offsets[0];
             FlushTextureCacheEntry(&banner->textures[0], (u8 *) catalog + offset, catalog->offsets[1] - offset, 0);
         }
-        level->phaseFrames = 1;
+        level->phaseStep = 1;
         break;
 
     case 1:
@@ -430,7 +430,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
  * State 8 of g_championStateHandlers, the course intro, entered when a
  * course starts on its first hole (InitLevelState): plays while the
  * level's loader thread runs, then finishes the level load. Dispatched on
- * phaseFrames; `level->introBanner` is read once at entry, as retail does.
+ * phaseStep; `level->introBanner` is read once at entry, as retail does.
  * DrawChampionCourseIntro draws it.
  *
  * - Phase 0: resets activePlayer, allocates and zeroes the banner
@@ -453,7 +453,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
 s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
     ChampionIntroBanner *banner = level->introBanner;
 
-    switch (level->phaseFrames) {
+    switch (level->phaseStep) {
     case 0: {
         ChampionIntroBanner *created;
         TextureCatalog *catalog = level->introCatalog;
@@ -476,7 +476,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
         FlushTextureCacheEntry(&created->textures[1], rec + catalog->offsets[2], catalog->offsets[3] - catalog->offsets[2], 0x430);
         FlushTextureCacheEntry(&created->textures[3], rec + catalog->offsets[3], catalog->offsets[4] - catalog->offsets[3], 0x430);
 
-        level->phaseFrames = 1;
+        level->phaseStep = 1;
         SetAmbientSoundChannel(0, 0x10);
         break;
     }
@@ -487,7 +487,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             banner->slideTime = (banner->slideTime + dt) * 30.0f;
             if (banner->slideTime >= 5.0f) {
-                level->phaseFrames = 2;
+                level->phaseStep = 2;
             }
         }
         break;
@@ -495,26 +495,26 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
     case 2: {
         banner->bounceTime = (banner->bounceTime + dt) * 30.0f;
         if (banner->bounceTime >= 33.0f) {
-            level->phaseFrames = 3;
+            level->phaseStep = 3;
         }
         break;
     }
 
     case 3:
         SetScaleRecordType(level->scaleRecord, GetCoursePlanetIndex() + 0x15, 0);
-        level->phaseFrames = (u8) (level->phaseFrames + 1);
+        level->phaseStep = (u8) (level->phaseStep + 1);
         break;
 
     case 4:
         if (IsScaleRecordFinished(level->scaleRecord) != 0) {
-            level->phaseFrames = (u8) (level->phaseFrames + 1);
+            level->phaseStep = (u8) (level->phaseStep + 1);
         }
         break;
 
     case 5: {
         banner->field60 = (banner->field60 + dt) * 30.0f;
         if (banner->field60 >= 33.0f) {
-            level->phaseFrames = 6;
+            level->phaseStep = 6;
             level->phaseTime = 0.0f;
         }
         break;
@@ -523,7 +523,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
     case 6:
         level->phaseTime = level->phaseTime + dt;
         if (level->phaseTime >= 1.5f) {
-            level->phaseFrames = 7;
+            level->phaseStep = 7;
         }
         break;
 

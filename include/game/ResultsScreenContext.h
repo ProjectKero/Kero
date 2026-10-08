@@ -28,7 +28,7 @@ typedef struct ScoreDigit {
 typedef struct ResultsScreenContext {
     u8 phase;                        /* 0x00: index into the results substate table */
     u8 prevPhase;                    /* 0x01 */
-    u8 phaseEntered;                 /* 0x02: cleared on every phase change */
+    u8 phaseStep;                    /* 0x02: the step within the phase; cleared on every phase change */
     u8 unk03;                        /* 0x03: g_levelTransitionParams.field3 */
     u32 flags;                       /* 0x04: bit 2 set while messageText shows a line */
     f32 timer;                       /* 0x08: seconds in the current phase */

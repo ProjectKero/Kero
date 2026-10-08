@@ -225,7 +225,7 @@
 210 OpSetLevelSubState4
 211 OpSpawnMarkerDecalSlot
 212 OpGetActorExtraDataIntField0x28
-213 OpSetLevelDataFlagByte
+213 OpSetPhaseStep
 214 OpGetGrowStateProgressComplete
 215 OpEmpty471
 216 OpPlaySfxAtActorB
@@ -433,7 +433,7 @@
 418 OpSetActorResultFromGameStateThunk
 419 OpAppendActorCode2ABox
 420 OpCountActorChainLength
-421 OpReadTableField
+421 OpGetResultsCharacterPart
 422 OpConditionalExtraDataField0x78
 423 OpSetActorExtraDataFlagBit0x40000000
 424 OpStartSceneView
@@ -456,7 +456,7 @@
 441 OpSetSceneRotationFromEulerAngles
 442 OpOrActorExtraDataFlagBits
 443 OpAndcActorExtraDataFlagBits
-444 OpSetGlobalStateFlagByte
+444 OpSetResultsPhaseStep
 445 OpStartCloseOrbitCamera
 446 OpTrySpendClampedCounterField0x13D8
 447 OpAssignResultsPlaceScaleRecords

@@ -9,7 +9,7 @@
 typedef struct SelectScreenCommon {
     u8 phase;
     u8 prevPhase;
-    u8 phaseEntered; /* cleared on every phase change */
+    u8 phaseStep; /* the step within the phase; cleared on every phase change */
 } SelectScreenCommon;
 
 /* The active select screen's state: set by character select and by course

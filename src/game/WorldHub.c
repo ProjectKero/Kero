@@ -585,7 +585,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                 if (newPhase >= 0 && newPhase != state->phase) {
                     state->prevPhase = state->phase;
                     state->phase = newPhase;
-                    state->phaseEntered = 0;
+                    state->phaseStep = 0;
                     state->helpOverlayWanted = 0;
                 }
 
@@ -646,7 +646,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 
         switch (state->phase) {
         case 5:
-            if (state->phaseEntered == 2 && state->field0x224 != 0) {
+            if (state->phaseStep == 2 && state->field0x224 != 0) {
                 BindTextTexture(state->texCache[5].boundIndex);
                 ClearVtxDesc(0);
                 SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
@@ -661,7 +661,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
             }
             break;
         case 8:
-            switch (state->phaseEntered) {
+            switch (state->phaseStep) {
             case 3:
             case 4:
             case 5:
@@ -830,7 +830,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     SceneView *view;
     RenderSlotExtraData *pose;
 
-    if (state->phaseEntered == 0) {
+    if (state->phaseStep == 0) {
         state->posed.timer = 0.0f;
         state->spare.timer = 0.0f;
         state->player.timer = 0.0f;
@@ -843,7 +843,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
         state->player.actor = (Actor *) state->models[0];
         state->spare.actor = (Actor *) state->models[1];
         state->posed.actor = (Actor *) state->models[2];
-        state->phaseEntered += 1;
+        state->phaseStep += 1;
     }
 
     view = scene->activeView;
@@ -916,10 +916,10 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
     SceneView *view = g_scene->activeView;
 
-    if (state->phaseEntered == 0) {
+    if (state->phaseStep == 0) {
         state->activePopupWidget = SetupHelpPopupWidget(7, 0, GetResourceSlot(9));
         ConfigurePadRepeatState(1, 0xF, 0xA, 5);
-        state->phaseEntered = 1;
+        state->phaseStep = 1;
     }
 
     SteerActorWithStick(state->models[0], 0, 0, view);
@@ -980,10 +980,10 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
     SceneView *view = g_scene->activeView;
 
-    if (state->phaseEntered == 0) {
+    if (state->phaseStep == 0) {
         state->activePopupWidget = SetupHelpPopupWidget(8, 0, GetResourceSlot(9));
         ConfigurePadRepeatState(1, 0xF, 0xA, 5);
-        state->phaseEntered = 1;
+        state->phaseStep = 1;
     }
 
     SteerActorWithStick(state->models[0], 0, 0, view);
@@ -1019,7 +1019,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * GAME_STATE_WORLD_HUB (3)'s substep-3 handler (phase 3) -
  * was fn_80046140. Reached from game/UpdateCourseSelectHintMenu.c's
  * (substep 1) own "line 2" choice; the 3rd and deepest tier of this
- * hint-menu family. Has its OWN internal `phaseEntered` sub-state machine
+ * hint-menu family. Has its OWN internal `phaseStep` sub-state machine
  * (0/1/2, distinct from the substep-index itself):
  *
  * - 0: opens a 4-line "category" hint widget via
@@ -1050,11 +1050,11 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
 
     SteerActorWithStick(state->models[0], 0, 0, view);
 
-    switch (state->phaseEntered) {
+    switch (state->phaseStep) {
     case 0:
         state->activePopupWidget = SetupHelpPopupWidget(9, 0, GetResourceSlot(9));
         ConfigurePadRepeatState(1, 0xF, 0xA, 5);
-        state->phaseEntered = 1;
+        state->phaseStep = 1;
         break;
 
     case 1:
@@ -1067,7 +1067,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
             }
             state->activePopupWidget = SetupHelpPopupWidget(result + 0xA, 0, GetResourceSlot(9));
             state->activePopupWidget->flags &= ~0x4000;
-            state->phaseEntered = 2;
+            state->phaseStep = 2;
         }
         break;
 
@@ -1075,7 +1075,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
         if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
             if (result == -1) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
-                state->phaseEntered = 0;
+                state->phaseStep = 0;
             } else {
                 ToggleFuvObject(state, result);
                 state->activePopupWidget->flags &= ~0x8000;
@@ -1187,13 +1187,13 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
  * guard is folded into the switch itself as an empty `case 3: break;`
  * to reproduce retail's exact balanced binary comparison-tree shape.
  * The twice-used `0.0f` argument is hoisted into an explicit
- * `f32 zero` local declared BEFORE `state->phaseEntered = 1` to
+ * `f32 zero` local declared BEFORE `state->phaseStep = 1` to
  * reproduce retail's real early `lfs` scheduling for it.
  */
 s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) {
-    if (state->phaseEntered == 0) {
+    if (state->phaseStep == 0) {
         f32 zero = 0.0f;
-        state->phaseEntered = 1;
+        state->phaseStep = 1;
         InitFadeState(&g_fadeState, 2, 1.5f, zero, zero, 2.5f);
         SetFadeStateEasing(&g_fadeState, 1);
     }
@@ -1244,7 +1244,7 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
  * same "RequestXxxTransition" mechanism documented at
  * `g_gameStateFlags`'s own declaration). Either way, latches
  * WorldHubState's own `pendingTransitionKind` to `kind`, `prevPhase`
- * to the current `phase`, `phase` to 4, and resets `phaseEntered` to 0 -
+ * to the current `phase`, `phase` to 4, and resets `phaseStep` to 0 -
  * genuinely entering the hint flow. Real struct/field names for
  * `g_pendingStageIndex`, `g_currentSaveSlot`'s own +0x41 byte, and this
  * function's own 2nd parameter meaning are unconfirmed. Called from
@@ -1266,7 +1266,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
     g_selectScreenState.courseSelect->pendingTransitionKind = kind;
     g_selectScreenState.courseSelect->prevPhase = g_selectScreenState.courseSelect->phase;
     g_selectScreenState.courseSelect->phase = 4;
-    g_selectScreenState.courseSelect->phaseEntered = 0;
+    g_selectScreenState.courseSelect->phaseStep = 0;
 }
 
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
@@ -1304,7 +1304,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->phase == 5) {
         Actor *planet = g_actorTable[2];
 
-        switch (state->phaseEntered) {
+        switch (state->phaseStep) {
         case 0:
             Mtx33ToQuat(&state->cameraFrom, *(Mtx33 *) &view->camera.right);
             axisAngle.axis.x = 0.0f;
@@ -1325,7 +1325,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             PlayUISound(0x4D);
             SetActorPose(state->posed.actor, 0xA);
             SetHubCharacterPose(state->player.actor, 0);
-            state->phaseEntered += 1;
+            state->phaseStep += 1;
             /* fallthrough */
         case 1:
             state->orientationBlend += dt;
@@ -1336,7 +1336,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->pulsePhase = 0.0f;
                 state->field0x224 = (MTRandomSmall() & 7) + 2;
                 ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(0x4F, 0x32);
-                state->phaseEntered += 1;
+                state->phaseStep += 1;
             } else {
                 state->worldSlots[state->currentWorldIndex].highlight += dt;
             }
@@ -1360,11 +1360,11 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             break;
         }
     } else {
-        if (state->phaseEntered == 0) {
+        if (state->phaseStep == 0) {
             state->posed.actor->flags &= ~0x40;
             PlayUISound(0x4E);
             SetActorPose(state->posed.actor, 0xB);
-            state->phaseEntered = 1;
+            state->phaseStep = 1;
         }
         state->orientationBlend -= dt;
         if (state->orientationBlend <= 0.0f) {
@@ -1457,7 +1457,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     WorldHubWorld *world;
     s32 sound;
 
-    if (state->phaseEntered == 0) {
+    if (state->phaseStep == 0) {
         state->cursorWidget = AllocWidgetRecord(0x40, 0x140, 0xE, 5);
         if (state->cursorWidget != NULL) {
             state->cursorWidget->flags &= ~0x2000;
@@ -1467,7 +1467,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
             SetWidgetRecordCellSize(state->cursorWidget, 0x12, 0x18);
             ShowWorldName(state);
         }
-        state->phaseEntered = 1;
+        state->phaseStep = 1;
     }
 
     if (pad->held & PAD_BUTTON_X) {
@@ -1679,14 +1679,14 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
     u32 i;
 
-    switch (state->phaseEntered) {
+    switch (state->phaseStep) {
     case 0:
         if (g_currentSaveSlot->bottleCapNotice != 0) {
-            state->phaseEntered = 1;
+            state->phaseStep = 1;
         } else if (g_currentSaveSlot->unlocksNotice != 0) {
-            state->phaseEntered = 2;
+            state->phaseStep = 2;
         } else if (g_currentSaveSlot->clipNotice != 0) {
-            state->phaseEntered = 3;
+            state->phaseStep = 3;
         } else {
             return 0;
         }
@@ -1703,7 +1703,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->activePopupWidget = NULL;
                 g_currentSaveSlot->bottleCapNotice = 0;
                 if (g_currentSaveSlot->unlocksNotice != 0) {
-                    state->phaseEntered = 2;
+                    state->phaseStep = 2;
                 } else {
                     return 0;
                 }
@@ -1726,7 +1726,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
                 ApplyPendingUnlocks(state);
                 memset(g_currentSaveSlot->pendingUnlocks, 0, sizeof(g_currentSaveSlot->pendingUnlocks));
                 if (g_currentSaveSlot->clipNotice != 0) {
-                    state->phaseEntered = 3;
+                    state->phaseStep = 3;
                 } else {
                     return 0;
                 }
@@ -2117,7 +2117,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
             state->movie = movie;
             state->prevPhase = state->phase;
             state->phase = 9;
-            state->phaseEntered = 0;
+            state->phaseStep = 0;
             SetHubCharacterPose(state->player.actor, 0);
             SetActorPose(state->posed.actor, 0);
             return;

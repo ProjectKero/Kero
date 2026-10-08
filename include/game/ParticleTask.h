@@ -77,12 +77,14 @@ typedef struct ParticleTask {
 #define PARTICLE_TASK_REPEL_FROM_POS 0x2        /* push particles away from `pos` within `radius` (x and z) */
 #define PARTICLE_TASK_PAUSED 0x4                /* spawn nothing; the unspent emission keeps adding up */
 #define PARTICLE_TASK_ROTATE_VELOCITY 0x10      /* turn each spawn velocity by `transform` */
+#define PARTICLE_TASK_LOCAL_SPACE 0x20         /* particles are in the node's space, drawn through its local-to-world matrix */
 #define PARTICLE_TASK_FIXED_POS 0x60            /* either bit: `pos` is left as it is, not copied from `bounds` */
 #define PARTICLE_TASK_AT_MIN_Z 0x80             /* a node's task is drawn at the depth of the node's world-bounds min z */
 #define PARTICLE_TASK_AT_MAX_Z 0x100            /* ...and/or at its max z (without either, at its centre) */
 #define PARTICLE_TASK_CONE_EDGE 0x400           /* spawn on the cone's edge, not inside it */
 #define PARTICLE_TASK_JITTER_ALONG_VELOCITY 0x800 /* offset a spawn along its velocity by `radius`, not randomly */
 #define PARTICLE_TASK_NOISE_DRIFT 0x1000        /* drift particles with noise1 of their x and z */
+#define PARTICLE_TASK_Z_WRITE 0x2000            /* the draw writes depth (read as `flags >> 13 & 1`) */
 
 /* Gravity for TaskParticle.gravityScale; [1] is zero and unread. */
 extern Vec g_particleGravity[2];

@@ -55,7 +55,7 @@
  * turned by its `spare` angle when that is not 0, with the whole texture on
  * each. The texture is the one in the extra data of the node's owner (two
  * pointers up). Fog and lighting are off and the blend is the usual source
- * alpha one while it draws; Z is written when the task's flag 0x2000 is set.
+ * alpha one while it draws; Z is written when the task is PARTICLE_TASK_Z_WRITE.
  *
  * NonMatching: retail reloads the texture coordinate constants at every vertex and saves five registers with stmw.
  */

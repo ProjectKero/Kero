@@ -835,7 +835,7 @@ L020C6:
   02203  0x001c  OpDecrementActorEventArgSlotIndex
   02204  0x0019  OpPushImmediate16 3
   02206  0x0019  OpPushImmediate16 1
-  02208  0x01d5  ACTOR_OP_SET_LEVEL_DATA_FLAG_BYTE
+  02208  0x01d5  ACTOR_OP_SET_PHASE_STEP
   02209  0x001c  OpDecrementActorEventArgSlotIndex
   0220A  0x001c  OpDecrementActorEventArgSlotIndex
   0220B  0x001b  OpPushLocalRef 2
@@ -852,7 +852,7 @@ L02212:
   0221D  0x0024  OpAddAssignIndirect
   0221E  0x0019  OpPushImmediate16 4
   02220  0x0019  OpPushImmediate16 1
-  02222  0x01d5  ACTOR_OP_SET_LEVEL_DATA_FLAG_BYTE
+  02222  0x01d5  ACTOR_OP_SET_PHASE_STEP
   02223  0x001c  OpDecrementActorEventArgSlotIndex
   02224  0x001c  OpDecrementActorEventArgSlotIndex
   02225  0x0013  OpJumpRelative2 -> L02241
