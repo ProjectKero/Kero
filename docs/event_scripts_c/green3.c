@@ -1585,15 +1585,15 @@ event_24(arg0, arg1) {
 sub_08A6F() {
     var local_2, local_3, local_4;
     local_3 = PlayerCount();
-    g[4111] = 1 | HI;
-    g[4110] = 0;
+    g_bestHumanPlayer = 1 | HI;
+    g_bestHumanScore = 0;
     local_2 = 0;
     while (local_2 < local_3) {
         if (!PlayerIsCpu(local_2)) {
             local_4 = PlayerScore(PlayerCharacterKind(local_2));
-            if (local_4 > g[4110]) {
-                g[4110] = local_4;
-                g[4111] = local_2;
+            if (local_4 > g_bestHumanScore) {
+                g_bestHumanScore = local_4;
+                g_bestHumanPlayer = local_2;
             }
         }
         local_2 += 1;
@@ -1638,7 +1638,7 @@ sub_08B40(arg0) {
 sub_08B93(arg0) {
     var local_2, local_3;
     if (arg0 == 0) {
-        g[4109] = 0;
+        g_targetKind = 0;
         local_2 = 0;
     } else {
         if (arg0 < 1000) {
@@ -1651,18 +1651,18 @@ sub_08B93(arg0) {
             }
             arg0 = ActorField0x17(local_3);
         }
-        g[4109] = arg0;
-        if (arg0 == g[4102]) {
+        g_targetKind = arg0;
+        if (arg0 == g_likedKind1) {
             local_2 = 80;
-        } else if (arg0 == g[4103]) {
+        } else if (arg0 == g_likedKind2) {
             local_2 = 60;
-        } else if (arg0 == g[4104]) {
+        } else if (arg0 == g_likedKind3) {
             local_2 = 40;
-        } else if (arg0 == g[4105]) {
+        } else if (arg0 == g_likedKind4) {
             local_2 = 20;
-        } else if (arg0 == g[4106]) {
+        } else if (arg0 == g_dislikedKind1) {
             local_2 = -20;
-        } else if (arg0 == g[4107]) {
+        } else if (arg0 == g_dislikedKind2) {
             local_2 = -40;
         } else {
             local_2 = 10;
@@ -1673,10 +1673,10 @@ sub_08B93(arg0) {
 
 sub_08C5D(arg0) {
     var local_2, local_3;
-    if (g[4108] == 0) {
+    if (g_preferredDistance == 0) {
         local_2 = 0;
     } else {
-        local_3 = fabsf(g[4108] - arg0);
+        local_3 = fabsf(g_preferredDistance - arg0);
         if (local_3 > 20.0f) {
             local_2 = 0;
         } else {
@@ -1691,7 +1691,7 @@ sub_08CA7(arg0) {
     local_4 = 1 | HI;
     local_11 = 0;
     local_5 = ShotRange();
-    local_3 = StartTableSearch(g[4112], 4, arg0, local_5);
+    local_3 = StartTableSearch(g_aimPointTable, 4, arg0, local_5);
     if (local_3) {
         do {
             local_3 -= 1;
@@ -1708,7 +1708,7 @@ sub_08CA7(arg0) {
                         if (local_7 > local_11) {
                             local_11 = local_7;
                             local_4 = local_3;
-                            local_12 = g[4109];
+                            local_12 = g_targetKind;
                         }
                     }
                 }
@@ -1716,7 +1716,7 @@ sub_08CA7(arg0) {
             local_3 = NextTableSearchHit();
         } while (local_3);
     }
-    g[4109] = local_12;
+    g_targetKind = local_12;
     local_2 = local_4;
     return local_2;
 }
@@ -1726,7 +1726,7 @@ sub_08D9F(arg0) {
     local_4 = 1 | HI;
     local_5 = 0;
     local_6 = ShotRange();
-    local_3 = StartTableSearch(g[4112], 4, arg0, local_6);
+    local_3 = StartTableSearch(g_aimPointTable, 4, arg0, local_6);
     if (local_3) {
         do {
             local_3 -= 1;
@@ -1755,7 +1755,7 @@ sub_08F1E(arg0) {
     local_4 = 1 | HI;
     local_6 = ShotRange();
     local_5 = 99999.9f;
-    local_3 = StartTableSearch(g[4112], 4, arg0, local_6);
+    local_3 = StartTableSearch(g_aimPointTable, 4, arg0, local_6);
     if (local_3) {
         do {
             local_3 -= 1;
@@ -1787,8 +1787,8 @@ sub_08FEA() {
     if (local_3 > local_4) {
         if (local_4 * 0.5f > LandingDistanceXZ()) {
             sub_09678();
-            g[4101] = LandingDistanceXZ();
-            if (local_4 * 0.5f < g[4101]) {
+            g_landingDistance = LandingDistanceXZ();
+            if (local_4 * 0.5f < g_landingDistance) {
                 if (sub_09140()) {
                     return 1;
                 }
@@ -1806,17 +1806,17 @@ sub_09070() {
     var local_2, local_3, local_4, local_5, local_6;
     local_5 = ShotAngle();
     local_6 = ShotSpeed();
-    g[4097] = AimDistanceXZ();
-    g[4098] = AimDistanceFromFrog();
-    g[4099] = AimHeight();
+    g_aimDistance = AimDistanceXZ();
+    g_aimDistanceFromFrog = AimDistanceFromFrog();
+    g_aimHeight = AimHeight();
     local_4 = AimDistanceXZ();
     SetShotSpeedForRange(local_4);
     SimulateShot();
-    g[4097] = AimDistanceXZ();
-    g[4101] = LandingDistanceXZ();
-    g[4100] = g[4101] - g[4097];
+    g_aimDistance = AimDistanceXZ();
+    g_landingDistance = LandingDistanceXZ();
+    g_overshoot = g_landingDistance - g_aimDistance;
     local_3 = 1;
-    if (fabsf(g[4100]) > 0.2f) {
+    if (fabsf(g_overshoot) > 0.2f) {
         sub_094B1();
         local_3 = sub_0935C();
     }
@@ -1828,16 +1828,16 @@ sub_09070() {
 
 sub_09140() {
     var local_2;
-    g[4097] = AimDistanceXZ();
-    g[4098] = AimDistanceFromFrog();
-    g[4099] = AimHeight();
+    g_aimDistance = AimDistanceXZ();
+    g_aimDistanceFromFrog = AimDistanceFromFrog();
+    g_aimHeight = AimHeight();
     local_2 = AimDistanceXZ();
     SetShotSpeedForRange(local_2);
     SimulateShot();
-    g[4097] = AimDistanceXZ();
-    g[4101] = LandingDistanceXZ();
-    g[4100] = g[4101] - g[4097];
-    if (fabsf(g[4100]) > 0.25f) {
+    g_aimDistance = AimDistanceXZ();
+    g_landingDistance = LandingDistanceXZ();
+    g_overshoot = g_landingDistance - g_aimDistance;
+    if (fabsf(g_overshoot) > 0.25f) {
         sub_094B1();
         sub_091D7();
         sub_09572();
@@ -1849,13 +1849,13 @@ sub_09140() {
 
 sub_091D7() {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11;
-    local_10 = g[4101];
+    local_10 = g_landingDistance;
     local_4 = ShotSpeed();
     local_7 = 0.25f;
     local_11 = 0;
     local_6 = 0;
-    local_5 = fabsf(g[4101] - g[4097]);
-    local_9 = g[4101] < g[4097];
+    local_5 = fabsf(g_landingDistance - g_aimDistance);
+    local_9 = g_landingDistance < g_aimDistance;
     local_3 = 0;
     do {
         local_8 = local_9;
@@ -1874,23 +1874,23 @@ sub_091D7() {
             AddShotSpeed(local_7 | HI);
             local_11 = 0;
         }
-        sub_09489(g[4101]);
+        sub_09489(g_landingDistance);
         SimulateShot();
-        g[4101] = LandingDistanceXZ();
-        g[4100] = fabsf(g[4101] - g[4097]);
-        if (g[4100] < 0.1f) {
+        g_landingDistance = LandingDistanceXZ();
+        g_overshoot = fabsf(g_landingDistance - g_aimDistance);
+        if (g_overshoot < 0.1f) {
             return 1;
         }
-        if (fabsf(local_5 - g[4100]) < 0.01f) {
+        if (fabsf(local_5 - g_overshoot) < 0.01f) {
             if (local_6 > 2) {
                 return 1;
             }
             SetShotSpeed(local_4);
-            g[4101] = local_10;
+            g_landingDistance = local_10;
             return 0;
         }
-        local_5 = g[4100];
-        local_9 = g[4101] < g[4097];
+        local_5 = g_overshoot;
+        local_9 = g_landingDistance < g_aimDistance;
         if (local_8 != local_9) {
             local_7 = local_7 * 0.5f;
             local_6 += 1;
@@ -1898,12 +1898,12 @@ sub_091D7() {
         if (!local_9) {
             sub_09602();
         }
-        g[4101] = LandingDistanceXZ();
+        g_landingDistance = LandingDistanceXZ();
         local_3 += 1;
     } while (local_3 < 60);
-    if (local_10 < g[4101]) {
+    if (local_10 < g_landingDistance) {
         SetShotSpeed(local_4);
-        g[4101] = local_10;
+        g_landingDistance = local_10;
     }
     local_2 = 0;
     return local_2;
@@ -1921,10 +1921,10 @@ sub_09489(arg0) {
 sub_094B1() {
     var local_2, local_3, local_4, local_5, local_6, local_7;
     local_3 = ShotRange();
-    if (local_3 > g[4101]) {
-        if (local_3 * 0.5f > g[4101]) {
+    if (local_3 > g_landingDistance) {
+        if (local_3 * 0.5f > g_landingDistance) {
             local_7 = 0;
-            local_3 = g[4101];
+            local_3 = g_landingDistance;
             local_5 = ShotAngle();
             do {
                 if (local_7 == 0) {
@@ -1942,7 +1942,7 @@ sub_094B1() {
             } while (local_3 >= local_4 || local_7 > 3);
             SetShotAngle(local_6);
             SimulateShot();
-            g[4101] = LandingDistanceXZ();
+            g_landingDistance = LandingDistanceXZ();
         }
     }
     return local_2;
@@ -1950,16 +1950,16 @@ sub_094B1() {
 
 sub_09572() {
     var local_2, local_3, local_4, local_5;
-    g[4097] = AimDistanceXZ();
-    g[4101] = LandingDistanceXZ();
+    g_aimDistance = AimDistanceXZ();
+    g_landingDistance = LandingDistanceXZ();
     local_2 = ShotAngle();
-    local_3 = fabsf(g[4101] - g[4097]);
+    local_3 = fabsf(g_landingDistance - g_aimDistance);
     do {
         local_5 = local_2;
         local_2 = AddShotAngle(-1.0f);
         SimulateShot();
-        g[4101] = LandingDistanceXZ();
-        local_4 = fabsf(g[4101] - g[4097]);
+        g_landingDistance = LandingDistanceXZ();
+        local_4 = fabsf(g_landingDistance - g_aimDistance);
     } while (local_3 >= local_4);
     SetShotAngle(local_5);
     return;
@@ -1975,10 +1975,10 @@ sub_09602() {
         local_4 = AddShotAngle(-1.0f);
         SimulateShot();
         local_2 = LandingDistanceXZ();
-        if (local_2 >= g[4101]) {
+        if (local_2 >= g_landingDistance) {
             break;
         }
-        if (local_2 < g[4097]) {
+        if (local_2 < g_aimDistance) {
             break;
         }
         local_3 += 1;
@@ -1994,9 +1994,9 @@ sub_09602() {
 
 sub_09678() {
     var local_2, local_3, local_4, local_5;
-    g[4097] = AimDistanceXZ();
-    g[4101] = LandingDistanceXZ();
-    local_2 = g[4101];
+    g_aimDistance = AimDistanceXZ();
+    g_landingDistance = LandingDistanceXZ();
+    local_2 = g_landingDistance;
     local_4 = ShotAngle();
     do {
         local_3 = local_2;
@@ -2005,7 +2005,7 @@ sub_09678() {
         sub_09489(local_2);
         SimulateShot();
         local_2 = LandingDistanceXZ();
-    } while (local_2 > local_3 && local_2 < g[4097]);
+    } while (local_2 > local_3 && local_2 < g_aimDistance);
     SetShotAngle(local_5);
     return;
 }
@@ -2015,13 +2015,13 @@ event_25(arg0, arg1) {
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 0;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1005;
-    g[4107] = 1000;
-    g[4108] = 18.0f;
+    g_likedKind1 = 0;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1005;
+    g_dislikedKind2 = 1000;
+    g_preferredDistance = 18.0f;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
@@ -2075,13 +2075,13 @@ event_26(arg0, arg1) {
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 0;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1005;
-    g[4107] = 1000;
-    g[4108] = 18.0f;
+    g_likedKind1 = 0;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1005;
+    g_dislikedKind2 = 1000;
+    g_preferredDistance = 18.0f;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
@@ -2136,18 +2136,18 @@ event_27(arg0, arg1) {
     SetCpuPowerTarget(0.9f + RandomFloat() * 0.09f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1000;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1027;
-    g[4107] = 1028;
-    g[4108] = 14.0f;
+    g_likedKind1 = 1000;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1027;
+    g_dislikedKind2 = 1028;
+    g_preferredDistance = 14.0f;
     sub_08A6F();
-    g[4109] = 0;
+    g_targetKind = 0;
     local_3 = ActivePlayerField00();
     if (local_3 >= 2) {
-        if (PlayerScore(arg0) + 700 < g[4110]) {
+        if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
             SetPlayerField88(arg0, 38650);
             sub_096FA(arg0, arg1);
             end_event();
@@ -2156,19 +2156,19 @@ event_27(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = (float)(Random() % 16 + 5);
+        g_preferredDistance = (float)(Random() % 16 + 5);
         local_2 = sub_08CA7(40.0f);
         break;
     case 1:
-        g[4108] = 14.0f;
+        g_preferredDistance = 14.0f;
         local_2 = sub_08CA7(30.0f);
         break;
     case 2:
-        g[4108] = 14.0f;
+        g_preferredDistance = 14.0f;
         local_2 = sub_08CA7(30.0f);
         break;
     case 3:
-        g[4108] = 14.0f;
+        g_preferredDistance = 14.0f;
         local_2 = sub_08CA7(30.0f);
         break;
     case 4:
@@ -2192,7 +2192,7 @@ event_27(arg0, arg1) {
         }
         break;
     }
-    if (g[4109] == 49) {
+    if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
@@ -2205,18 +2205,18 @@ event_28(arg0, arg1) {
     SetCpuPowerTarget(0.96f + RandomFloat() * 0.03f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1029;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1027;
-    g[4107] = 1000;
-    g[4108] = 0;
+    g_likedKind1 = 1029;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1027;
+    g_dislikedKind2 = 1000;
+    g_preferredDistance = 0;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = (float)(Random() % 16 + 5);
+        g_preferredDistance = (float)(Random() % 16 + 5);
         local_2 = sub_08CA7(50.0f);
         break;
     case 1:
@@ -2261,13 +2261,13 @@ event_29(arg0, arg1) {
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1005;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1000;
-    g[4107] = 1029;
-    g[4108] = 20.0f;
+    g_likedKind1 = 1005;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1000;
+    g_dislikedKind2 = 1029;
+    g_preferredDistance = 20.0f;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
@@ -2275,7 +2275,7 @@ event_29(arg0, arg1) {
         local_2 = sub_08CA7(60.0f);
         break;
     case 1:
-        g[4108] = 0;
+        g_preferredDistance = 0;
         local_2 = sub_08CA7(30.0f);
         break;
     case 2:
@@ -2317,18 +2317,18 @@ event_30(arg0, arg1) {
     SetCpuPowerTarget(0.96f + RandomFloat() * 0.03f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 0;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1000;
-    g[4107] = 1005;
-    g[4108] = 20.0f;
+    g_likedKind1 = 0;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1000;
+    g_dislikedKind2 = 1005;
+    g_preferredDistance = 20.0f;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = (float)(Random() % 10 + 11);
+        g_preferredDistance = (float)(Random() % 10 + 11);
         local_2 = sub_08CA7(45.0f);
         break;
     case 1:
@@ -2376,17 +2376,17 @@ event_31(arg0, arg1) {
     SetCpuPowerTarget(0.75f + RandomFloat() * 0.24f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1200;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 0;
-    g[4107] = 0;
-    g[4108] = 12.0f;
+    g_likedKind1 = 1200;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 0;
+    g_dislikedKind2 = 0;
+    g_preferredDistance = 12.0f;
     sub_08A6F();
     local_3 = ActivePlayerField00();
     if (local_3 >= 2) {
-        if (PlayerScore(arg0) + 700 < g[4110]) {
+        if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
             SetPlayerField88(arg0, 38650);
             sub_096FA(arg0, arg1);
             end_event();
@@ -2395,7 +2395,7 @@ event_31(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = (float)(Random() % 10 + 4);
+        g_preferredDistance = (float)(Random() % 10 + 4);
         local_2 = sub_08CA7(90.0f);
         break;
     case 1:
@@ -2438,18 +2438,18 @@ event_32(arg0, arg1) {
     SetCpuPowerTarget(0.97f + RandomFloat() * 0.02f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1000;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1004;
-    g[4107] = 1027;
-    g[4108] = 20.0f;
+    g_likedKind1 = 1000;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1004;
+    g_dislikedKind2 = 1027;
+    g_preferredDistance = 20.0f;
     sub_08A6F();
-    g[4109] = 0;
+    g_targetKind = 0;
     local_3 = ActivePlayerField00();
     if (local_3 >= 2) {
-        if (PlayerScore(arg0) + 700 < g[4110]) {
+        if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
             SetPlayerField88(arg0, 38650);
             sub_096FA(arg0, arg1);
             end_event();
@@ -2458,7 +2458,7 @@ event_32(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = (float)(Random() % 4.16f + 5);
+        g_preferredDistance = (float)(Random() % 4.16f + 5);
         local_2 = sub_08CA7(15.0f);
         break;
     case 1:
@@ -2497,7 +2497,7 @@ event_32(arg0, arg1) {
         }
         break;
     }
-    if (g[4109] == 49) {
+    if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
@@ -2510,13 +2510,13 @@ event_33(arg0, arg1) {
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1200;
-    g[4103] = 1000;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1027;
-    g[4107] = 1028;
-    g[4108] = 0;
+    g_likedKind1 = 1200;
+    g_likedKind2 = 1000;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1027;
+    g_dislikedKind2 = 1028;
+    g_preferredDistance = 0;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
@@ -2565,32 +2565,32 @@ event_34(arg0, arg1) {
     SetCpuPowerTarget(0.9f + RandomFloat() * 0.09f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1029;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1027;
-    g[4107] = 1000;
-    g[4108] = 14.0f;
+    g_likedKind1 = 1029;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1027;
+    g_dislikedKind2 = 1000;
+    g_preferredDistance = 14.0f;
     sub_08A6F();
-    g[4109] = 0;
+    g_targetKind = 0;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = 0;
+        g_preferredDistance = 0;
         local_2 = sub_08CA7(45.0f);
         break;
     case 1:
-        g[4108] = 0;
+        g_preferredDistance = 0;
         local_2 = sub_08CA7(40.0f);
         break;
     case 2:
-        g[4108] = 0;
+        g_preferredDistance = 0;
         local_2 = sub_08CA7(30.0f);
         break;
     case 3:
-        g[4108] = 0;
+        g_preferredDistance = 0;
         local_2 = sub_08CA7(30.0f);
         break;
     case 4:
@@ -2614,7 +2614,7 @@ event_34(arg0, arg1) {
         }
         break;
     }
-    if (g[4109] == 49) {
+    if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
@@ -2627,13 +2627,13 @@ event_35(arg0, arg1) {
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1000;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1200;
-    g[4107] = 1027;
-    g[4108] = 20.0f;
+    g_likedKind1 = 1000;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1200;
+    g_dislikedKind2 = 1027;
+    g_preferredDistance = 20.0f;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
@@ -2682,18 +2682,18 @@ event_36(arg0, arg1) {
     SetCpuPowerTarget(0.94f + RandomFloat() * 0.05f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1000;
-    g[4103] = 1029;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1027;
-    g[4107] = 1028;
-    g[4108] = 14.0f;
+    g_likedKind1 = 1000;
+    g_likedKind2 = 1029;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1027;
+    g_dislikedKind2 = 1028;
+    g_preferredDistance = 14.0f;
     sub_08A6F();
-    g[4109] = 0;
+    g_targetKind = 0;
     local_3 = ActivePlayerField00();
     if (local_3 >= 2) {
-        if (PlayerScore(arg0) + 700 < g[4110]) {
+        if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
             SetPlayerField88(arg0, 38650);
             sub_096FA(arg0, arg1);
             end_event();
@@ -2702,19 +2702,19 @@ event_36(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = (float)(Random() % 16 + 5);
+        g_preferredDistance = (float)(Random() % 16 + 5);
         local_2 = sub_08CA7(40.0f);
         break;
     case 1:
-        g[4108] = 14.0f;
+        g_preferredDistance = 14.0f;
         local_2 = sub_08CA7(30.0f);
         break;
     case 2:
-        g[4108] = 14.0f;
+        g_preferredDistance = 14.0f;
         local_2 = sub_08CA7(30.0f);
         break;
     case 3:
-        g[4108] = 14.0f;
+        g_preferredDistance = 14.0f;
         local_2 = sub_08CA7(30.0f);
         break;
     case 4:
@@ -2738,7 +2738,7 @@ event_36(arg0, arg1) {
         }
         break;
     }
-    if (g[4109] == 49) {
+    if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
@@ -2751,13 +2751,13 @@ event_37(arg0, arg1) {
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1020;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1200;
-    g[4107] = 1027;
-    g[4108] = 20.0f;
+    g_likedKind1 = 1020;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1200;
+    g_dislikedKind2 = 1027;
+    g_preferredDistance = 20.0f;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
@@ -2806,13 +2806,13 @@ event_38(arg0, arg1) {
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1011;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1200;
-    g[4107] = 1027;
-    g[4108] = 0;
+    g_likedKind1 = 1011;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1200;
+    g_dislikedKind2 = 1027;
+    g_preferredDistance = 0;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
@@ -2865,20 +2865,20 @@ event_39(arg0, arg1) {
     SetCpuPowerTarget(0.99f + RandomFloat() * 0);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 0;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1027;
-    g[4107] = 1028;
-    g[4108] = 0;
+    g_likedKind1 = 0;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1027;
+    g_dislikedKind2 = 1028;
+    g_preferredDistance = 0;
     sub_08A6F();
-    g[4109] = 0;
+    g_targetKind = 0;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = 0;
+        g_preferredDistance = 0;
         local_2 = sub_08CA7(1.0f);
         break;
     case 1:
@@ -2917,7 +2917,7 @@ event_39(arg0, arg1) {
         }
         break;
     }
-    if (g[4109] == 49) {
+    if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
@@ -2930,13 +2930,13 @@ event_40(arg0, arg1) {
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1020;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1027;
-    g[4107] = 1028;
-    g[4108] = 0;
+    g_likedKind1 = 1020;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1027;
+    g_dislikedKind2 = 1028;
+    g_preferredDistance = 0;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
@@ -2985,18 +2985,18 @@ event_41(arg0, arg1) {
     SetCpuPowerTarget(0.9f + RandomFloat() * 0.09f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1000;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1027;
-    g[4107] = 1028;
-    g[4108] = 14.0f;
+    g_likedKind1 = 1000;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1027;
+    g_dislikedKind2 = 1028;
+    g_preferredDistance = 14.0f;
     sub_08A6F();
-    g[4109] = 0;
+    g_targetKind = 0;
     local_3 = ActivePlayerField00();
     if (local_3 >= 2) {
-        if (PlayerScore(arg0) + 700 < g[4110]) {
+        if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
             SetPlayerField88(arg0, 38650);
             sub_096FA(arg0, arg1);
             end_event();
@@ -3005,19 +3005,19 @@ event_41(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = (float)(Random() % 16 + 5);
+        g_preferredDistance = (float)(Random() % 16 + 5);
         local_2 = sub_08CA7(40.0f);
         break;
     case 1:
-        g[4108] = 14.0f;
+        g_preferredDistance = 14.0f;
         local_2 = sub_08CA7(30.0f);
         break;
     case 2:
-        g[4108] = 14.0f;
+        g_preferredDistance = 14.0f;
         local_2 = sub_08CA7(30.0f);
         break;
     case 3:
-        g[4108] = 14.0f;
+        g_preferredDistance = 14.0f;
         local_2 = sub_08CA7(30.0f);
         break;
     case 4:
@@ -3041,7 +3041,7 @@ event_41(arg0, arg1) {
         }
         break;
     }
-    if (g[4109] == 49) {
+    if (g_targetKind == 49) {
         SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
@@ -3054,13 +3054,13 @@ event_42(arg0, arg1) {
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
-    g[4102] = 1000;
-    g[4103] = 0;
-    g[4104] = 0;
-    g[4105] = 0;
-    g[4106] = 1200;
-    g[4107] = 1027;
-    g[4108] = 0;
+    g_likedKind1 = 1000;
+    g_likedKind2 = 0;
+    g_likedKind3 = 0;
+    g_likedKind4 = 0;
+    g_dislikedKind1 = 1200;
+    g_dislikedKind2 = 1027;
+    g_preferredDistance = 0;
     local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
@@ -3109,7 +3109,7 @@ sub_0B0EB() {
     local_6 = AimZone();
     local_7 = StartZone();
     if (local_7 == 1 && local_6 == 2) {
-        g[4112] = 78;
+        g_aimPointTable = 78;
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
@@ -3181,7 +3181,7 @@ sub_0B0EB() {
             local_2 += 1;
         }
     } else if (local_7 == 1 && local_6 == 3) {
-        g[4112] = 79;
+        g_aimPointTable = 79;
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
@@ -3253,7 +3253,7 @@ sub_0B0EB() {
             local_2 += 1;
         }
     } else if (local_7 == 2 && local_6 == 1) {
-        g[4112] = 80;
+        g_aimPointTable = 80;
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
@@ -3325,7 +3325,7 @@ sub_0B0EB() {
             local_2 += 1;
         }
     } else if (local_7 == 2 && local_6 == 3) {
-        g[4112] = 81;
+        g_aimPointTable = 81;
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
@@ -3397,7 +3397,7 @@ sub_0B0EB() {
             local_2 += 1;
         }
     } else if (local_7 == 3 && local_6 == 1) {
-        g[4112] = 82;
+        g_aimPointTable = 82;
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
@@ -3469,7 +3469,7 @@ sub_0B0EB() {
             local_2 += 1;
         }
     } else {
-        g[4112] = 83;
+        g_aimPointTable = 83;
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {

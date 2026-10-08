@@ -1671,7 +1671,7 @@ void InitSaveScreenState(void) {
         }
 
         actor = scene->eventRecords;
-        ((ActorEventRecordManager *) actor)->dialogStep = 0;
+        ((ActorEventRecordManager *) actor)->vars[SCRIPT_VAR_DIALOG_STEP] = 0;
     }
 
     {
@@ -1911,7 +1911,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
  * and unmounts the memory card if mounted; the unmount is retried until
  * the card worker reports done (0) or no card (-3).
  *
- * By dialogStep: 0 and 2 put the cursor on yes and no; 1 and 3 ask yes
+ * By the dialogue step (SCRIPT_VAR_DIALOG_STEP): 0 and 2 put the cursor on yes and no; 1 and 3 ask yes
  * or no (up/down moves, A answers with the cursor, B cancels with -1)
  * and advance the step; 5 and 6 go to phases 3 and 4; 10 shows the save
  * result; 20 counts the save (the 50th unlocks King Hippity-Hop,
@@ -1934,10 +1934,10 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         }
 
         if (state->prevPhase != 0) {
-            events->dialogStep = 0xA;
-            events->dialogChoice = state->saveResult;
+            events->vars[SCRIPT_VAR_DIALOG_STEP] = 0xA;
+            events->vars[SCRIPT_VAR_DIALOG_CHOICE] = state->saveResult;
         } else {
-            events->dialogStep = 0;
+            events->vars[SCRIPT_VAR_DIALOG_STEP] = 0;
         }
 
         if (state->cardMounted != 0) {
@@ -1961,7 +1961,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         }
     }
 
-    switch (events->dialogStep) {
+    switch (events->vars[SCRIPT_VAR_DIALOG_STEP]) {
     case 0:
         state->cursor = 0;
         break;
@@ -1980,12 +1980,12 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         if (bits & (PAD_BUTTON_B | PAD_BUTTON_A)) {
             if (bits & PAD_BUTTON_B) {
                 PlayUISound(0x17B);
-                events->dialogChoice = -1;
+                events->vars[SCRIPT_VAR_DIALOG_CHOICE] = -1;
             } else if (bits & PAD_BUTTON_A) {
-                events->dialogChoice = (state->cursor == 0);
+                events->vars[SCRIPT_VAR_DIALOG_CHOICE] = (state->cursor == 0);
                 PlayUISound(0x178);
             }
-            events->dialogStep += 1;
+            events->vars[SCRIPT_VAR_DIALOG_STEP] += 1;
             state->flags &= ~1;
         }
         break;
@@ -2065,7 +2065,7 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
     }
 
     if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration && GetCardWorkerResult() == 0) {
-        if (events->dialogChoice != 1) {
+        if (events->vars[SCRIPT_VAR_DIALOG_CHOICE] != 1) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = g_prevGameStateIndex;
         } else {

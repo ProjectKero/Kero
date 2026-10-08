@@ -141,9 +141,8 @@ typedef struct ActorEventRecord {
     u16 flags2;         /* +0x16: bitfield, tested/cleared by the dispatcher */
     s32 field0x18;      /* +0x18: dispatcher decrements this as a counter in one path; other
                           * handlers overwrite it directly with an arbitrary argSlots value */
-    void *field0x1C;     /* +0x1C: NOT padding - confirmed set to owner+0x14 by BindActorEventRecord/
-                           * StartActorEvent's own "0x2a"/"0x1f" bind step (see top comment); real
-                           * purpose unconfirmed. */
+    s32 *vars;          /* +0x1C: the manager's shared script variables (its vars[]); script
+                          * operands 0x1000 and up index them from 0x1000 */
     void *bitFieldArray; /* +0x20: base of a byte array handlers clear/read individual bits of
                            * (idx>>3 selects the byte via indexed lbzx/stbx, idx&7 selects the bit) */
     PadTriggerPopupRecord *popup; /* +0x24 */
@@ -175,6 +174,23 @@ typedef struct EventWidgetRect {
     u16 rows;
 } EventWidgetRect;
 
+/* What the native code keeps in ActorEventRecordManager.vars for the
+ * scripts; each scene gives the slots its own meaning. */
+enum ScriptVar {
+    /* The save screen's yes/no dialogue: the step (it asks at 1 and 3 and
+     * advances it), and the answer: 1 yes, 0 no, -1 cancelled (B), or the
+     * save result. */
+    SCRIPT_VAR_DIALOG_STEP = 0,
+    SCRIPT_VAR_DIALOG_CHOICE = 1,
+
+    /* Results: the 1-based player in each place, sorted by
+     * g_levelTransitionParams.time. */
+    SCRIPT_VAR_RESULTS_PLACE1 = 0,
+    SCRIPT_VAR_RESULTS_PLACE2 = 1,
+    SCRIPT_VAR_RESULTS_PLACE3 = 2,
+    SCRIPT_VAR_RESULTS_PLACE4 = 3
+};
+
 /* The scene's event record set (Scene.eventRecords): a header, then
  * `recordCount` records. Only the fields ResetActorEventRecords and
  * AllocActorEventRecords touch are named so far. */
@@ -184,10 +200,8 @@ typedef struct ActorEventRecordManager {
     void *stringTable;         /* 0x008 - the table after the codes (see OpStringEquals) */
     u32 *entryOffsets;         /* 0x00C - where each event index's script starts in `codes` */
     u32 entryCount;            /* 0x010 */
-    s32 dialogStep;            /* 0x014: a dialogue's step, shared with the scripts; the save
-                                * screen asks yes/no at steps 1 and 3 and advances it */
-    s32 dialogChoice;          /* 0x018: the answer: 1 yes, 0 no, -1 cancelled (B), or the save result */
-    u8 pad1C[0x414 - 0x1C];
+    s32 vars[256];             /* 0x014: the scene's shared script variables (ScriptVar), the
+                                * scripts' g[] (operands 0x1000 and up) */
     u8 eventFlags[0xC0];       /* 0x414: the bit array every bound record's bitFieldArray points at */
     s32 widgetActive;          /* 0x4D4: set once a script opens its message widget; input
                                 * waits while it is (Results, WorldHub) */

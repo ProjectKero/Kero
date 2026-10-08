@@ -20,8 +20,11 @@ into C-like code:
   `GetLevelDataValue(code, player)` print as one named pseudo-call per code
   (`SetShotSpeed(v)`, `PlayerScore(player)`, ...; see `LEVEL_CMDS` /
   `LEVEL_VALUES` in the tool).
-- `local_N` are frame slots, `g[N]` the globals (refs of 0x1000 and up),
-  `x | HI` an argument with its top bit set (on a float constant that is
+- `local_N` are frame slots. `g_name` / `g[N]` are the scene's shared
+  variables (`ActorEventRecordManager.vars`, refs of 0x1000 and up); the 16
+  the stage AI uses are named (`SHARED_VARS` in the tool). Native code gives
+  some slots its own meaning per scene (`enum ScriptVar`).
+- `x | HI` is an argument with its top bit set (on a float constant that is
   a negative literal, shown as such). Large immediates that read as floats
   are shown as floats.
 - if/else, else-if chains, switch, while and do-while are recovered. A

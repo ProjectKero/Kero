@@ -24,7 +24,9 @@ VM model (from the handlers' C):
   OpEnterFrame n pushes the old frame pointer and reserves n locals; a
   frame-relative slot k is local_k (k > 0) or a parameter (k <= -2; -1 is
   the return address). A "ref" below 0x1000 is a stack slot index, at or
-  above 0x1000 an index into the globals (g[...]).
+  above 0x1000 one of the scene's shared variables, printed g[ref - 0x1000] or
+  its SHARED_VARS name
+  (ActorEventRecordManager.vars).
 """
 import argparse
 import glob
@@ -233,6 +235,32 @@ def drop_empty_then(out):
             del out[b]
             return True
     return False
+
+
+# The scene's shared script variables (ActorEventRecordManager.vars) as the
+# stage scripts' CPU AI uses them; the same in every stage. Others print g[N].
+SHARED_VARS = {
+    1: 'aimDistance',          # XZ, origin to aim point
+    2: 'aimDistanceFromFrog',
+    3: 'aimHeight',
+    4: 'overshoot',            # landingDistance - aimDistance
+    5: 'landingDistance',      # XZ, origin to the simulated landing
+    6: 'likedKind1',           # target kinds the AI scores +80/+60/+40/+20
+    7: 'likedKind2',
+    8: 'likedKind3',
+    9: 'likedKind4',
+    10: 'dislikedKind1',       # ... and -20/-40
+    11: 'dislikedKind2',
+    12: 'preferredDistance',   # 0 for none; up to +40 for an aim point near it
+    13: 'targetKind',          # the chosen aim point's target kind
+    14: 'bestHumanScore',
+    15: 'bestHumanPlayer',
+    16: 'aimPointTable',       # the StartTableSearch table of course aim points
+}
+
+
+def shared_var(i):
+    return 'g_' + SHARED_VARS[i] if i in SHARED_VARS else 'g[%d]' % i
 
 
 # Selector multiplexers: each code of these handlers is really its own call.
@@ -485,7 +513,7 @@ class Decompiler:
                 elif op == 50:
                     stack.append(E(slot_name(self.codes[p + 1], f.nparams)))
                 elif op == 49:
-                    stack.append(E('g[%d]' % self.codes[p + 1]))
+                    stack.append(E(shared_var(self.codes[p + 1] - 0x1000)))
                 elif op == 51:
                     stack.append(E('*' + slot_name(self.codes[p + 1], f.nparams), 11))
                 elif op == 34:
@@ -495,7 +523,7 @@ class Decompiler:
                     top, below = pop(), pop()
                     ref, val = (below, top) if op != 33 else (top, below)
                     lhs = ref.val if ref.kind == 'ref' else (
-                        'g[%d]' % ref.val if ref.kind == 'const' and ref.val >= 0x1000 else '*' + paren(ref, 11))
+                        shared_var(ref.val - 0x1000) if ref.kind == 'const' and ref.val >= 0x1000 else '*' + paren(ref, 11))
                     if val.kind == 'call' and pending and stmts and stmts[-1][1] == str(val):
                         stmts.pop()
                     emit('%s %s %s' % (lhs, ASSIGN_OPS.get(op, '='), val))

@@ -200,7 +200,7 @@ s32 BindActorEventRecord(void *owner, s32 codeIndex, void *arg0, void *arg1) {
                 return -1;
             }
 
-            record->field0x1C = &mgr->dialogStep;
+            record->vars = mgr->vars;
             record->bitFieldArray = mgr->eventFlags;
             record->ownerPtr = owner;
             record->argSlotIndex++;
@@ -248,7 +248,7 @@ ActorEventRecord *StartActorEvent(ActorEventRecordManager *owner, s32 eventIndex
                 return NULL;
             }
 
-            record->field0x1C = &owner->dialogStep;
+            record->vars = owner->vars;
             record->bitFieldArray = (u8 *) owner + 0x414;
             record->ownerPtr = owner;
             record->argSlotIndex++;
@@ -705,8 +705,8 @@ void OpBitwiseNot(ActorEventRecord *dest) {
  * and uses it as `field0xC + operand` to fetch a value from argSlots. If that
  * fetched value is < 0x1000, treats it as a second argSlots index and
  * re-fetches (local-variable dereference); otherwise treats it as `0x1000 +`
- * an index into the owner-relative `field0x1C` table (global/constant
- * dereference, same value-minus-0x1000 split point OpPushGlobal below uses
+ * an index into the manager's shared `vars` (a shared-variable
+ * read, same value-minus-0x1000 split point OpPushGlobal below uses
  * unconditionally). Pushes whichever value that resolves to, then advances
  * codeIndex past the inline operand.
  */
@@ -716,7 +716,7 @@ void OpPushIndirect(ActorEventRecord *dest) {
     s32 result;
 
     if (value >= 0x1000) {
-        result = ((s32 *) ((u8 *) dest->field0x1C - 0x4000))[value];
+        result = (dest->vars - 0x1000)[value];
     } else {
         result = dest->argSlots[value];
     }
@@ -751,8 +751,8 @@ void OpPushLocal(ActorEventRecord *dest) {
  * @note Match: 100% (fuzzy)
  *
  * Reads one inline 16-bit operand and pushes
- * `((s32*)field0x1C)[operand - 0x1000]` directly (a "load global/
- * constant" opcode - the direct, statically-known-global sibling of
+ * `vars[operand - 0x1000]` directly (a "load shared variable"
+ * opcode - the direct, statically-known sibling of
  * OpPushIndirect's runtime-resolved fetch; same `-0x1000` index-space
  * split OpPushIndirect uses for its own large-value branch). True
  * 100% - same shifted-base-pointer addressing technique as
@@ -763,7 +763,7 @@ void OpPushGlobal(ActorEventRecord *dest) {
 
     dest->argSlotIndex += 1;
     operand = dest->codes[dest->codeIndex + 1];
-    dest->argSlots[dest->argSlotIndex] = ((s32 *) ((u8 *) dest->field0x1C - 0x4000))[operand];
+    dest->argSlots[dest->argSlotIndex] = (dest->vars - 0x1000)[operand];
     dest->codeIndex += 1;
 }
 
@@ -942,7 +942,7 @@ void OpAdd(ActorEventRecord *dest) {
  * values - `target` (one below top) and `rhs` (top). `target` is itself a
  * reference (same local-vs-global split as OpPushIndirect in
  * game/ActorEventVM.c: < 0x1000 selects a local argSlots
- * index, >= 0x1000 selects an index into owner-relative `field0x1C`), and
+ * index, >= 0x1000 selects an index into the shared `vars`), and
  * this opcode XORs `rhs` INTO whatever `target` refers to, in place - no
  * result is pushed, argSlotIndex drops by 2 (both operands consumed).
  */
@@ -952,7 +952,7 @@ void OpXorAssignIndirect(ActorEventRecord *dest) {
     if (target < 0x1000) {
         dest->argSlots[target] ^= dest->argSlots[dest->argSlotIndex];
     } else {
-        ((s32 *) ((u8 *) dest->field0x1C - 0x4000))[target] ^= dest->argSlots[dest->argSlotIndex];
+        (dest->vars - 0x1000)[target] ^= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -972,7 +972,7 @@ void OpOrAssignIndirect(ActorEventRecord *dest) {
     if (target < 0x1000) {
         dest->argSlots[target] |= dest->argSlots[dest->argSlotIndex];
     } else {
-        ((s32 *) ((u8 *) dest->field0x1C - 0x4000))[target] |= dest->argSlots[dest->argSlotIndex];
+        (dest->vars - 0x1000)[target] |= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -992,7 +992,7 @@ void OpAndAssignIndirect(ActorEventRecord *dest) {
     if (target < 0x1000) {
         dest->argSlots[target] &= dest->argSlots[dest->argSlotIndex];
     } else {
-        ((s32 *) ((u8 *) dest->field0x1C - 0x4000))[target] &= dest->argSlots[dest->argSlotIndex];
+        (dest->vars - 0x1000)[target] &= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1013,7 +1013,7 @@ void OpSubAssignIndirect(ActorEventRecord *dest) {
     if (target < 0x1000) {
         dest->argSlots[target] -= dest->argSlots[dest->argSlotIndex];
     } else {
-        ((s32 *) ((u8 *) dest->field0x1C - 0x4000))[target] -= dest->argSlots[dest->argSlotIndex];
+        (dest->vars - 0x1000)[target] -= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1033,7 +1033,7 @@ void OpAddAssignIndirect(ActorEventRecord *dest) {
     if (target < 0x1000) {
         dest->argSlots[target] += dest->argSlots[dest->argSlotIndex];
     } else {
-        ((s32 *) ((u8 *) dest->field0x1C - 0x4000))[target] += dest->argSlots[dest->argSlotIndex];
+        (dest->vars - 0x1000)[target] += dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1055,7 +1055,7 @@ void OpStoreTopToIndirect(ActorEventRecord *dest) {
     if (target < 0x1000) {
         dest->argSlots[target] = dest->argSlots[dest->argSlotIndex];
     } else {
-        ((s32 *) ((u8 *) dest->field0x1C - 0x4000))[target] = dest->argSlots[dest->argSlotIndex];
+        (dest->vars - 0x1000)[target] = dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1076,7 +1076,7 @@ void OpDereferenceTop(ActorEventRecord *dest) {
     s32 value;
 
     if (ref >= 0x1000) {
-        value = ((s32 *) ((u8 *) dest->field0x1C - 0x4000))[ref];
+        value = (dest->vars - 0x1000)[ref];
     } else {
         value = dest->argSlots[ref];
     }
@@ -1100,7 +1100,7 @@ void OpStoreBelowToIndirect(ActorEventRecord *dest) {
     if (target < 0x1000) {
         dest->argSlots[target] = dest->argSlots[dest->argSlotIndex - 1];
     } else {
-        ((s32 *) ((u8 *) dest->field0x1C - 0x4000))[target] = dest->argSlots[dest->argSlotIndex - 1];
+        (dest->vars - 0x1000)[target] = dest->argSlots[dest->argSlotIndex - 1];
     }
 
     dest->argSlotIndex -= 2;
