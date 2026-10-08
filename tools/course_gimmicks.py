@@ -31,7 +31,7 @@ from kerovm_sim import classify, load_blob, load_container  # noqa: E402
 OP_UNLOCK_CAP = 0x100 + 427
 OP_CALL = 0x17
 OP_PUSH16 = 0x19
-OP_END = 0x18  # OpJumpOrTerminate: ends a routine
+OP_END = 0x18  # OpReturn: ends a routine
 
 
 def init_opcode_codes():
@@ -89,7 +89,7 @@ def sweep(codes):
 
 def routines(instrs, entries):
     """Split the sweep into routines: each starts at an entry or call target
-    and runs to OpJumpOrTerminate."""
+    and runs to OpReturn."""
     starts = set(entries)
     for _, op, w in instrs:
         if op == OP_CALL and len(w) == 2:

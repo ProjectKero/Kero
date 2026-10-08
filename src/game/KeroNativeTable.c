@@ -51,7 +51,7 @@
 #include "game/OpStepTrailPool.h"
 #include "game/OpInitActorCode33.h"
 #include "game/OpGetGrowStateProgressComplete.h"
-#include "game/OpInitOwnerHandleAndForwardResolvedOffset.h"
+#include "game/OpShowMessageNoWait.h"
 #include "game/OpInitSecondGrowState.h"
 #include "game/RotateAndNormalizeBaseVectorsAndSetFlag1.h"
 #include "game/OpRotateAndSetActorExtraDataOrientationFields.h"
@@ -541,7 +541,7 @@
 
 
 KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
-    OpInitOwnerHandleAndForwardResolvedOffset, /* 0x100 */
+    OpShowMessageNoWait, /* 0x100 */
     OpRandom, /* 0x101 */
     OpTestEventFlag, /* 0x102 */
     OpSetEventFlag, /* 0x103 */

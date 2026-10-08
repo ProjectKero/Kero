@@ -13,7 +13,7 @@ same instruction stream into statements and expressions:
   - script subroutines (OpCall) become `sub_XXXXX(...)` with their
     parameters, locals and return values
   - jumps become if/else and loops where the shape allows, goto otherwise
-  - message strings (low ops 45 and 47) are shown from the file's string table
+  - message strings (OpStringEquals, OpShowMessage) are shown from the file's string table
 
 Usage:
     python tools/kerovm_decompile.py orig/GKREB2/files/city1.db [-o out.c]
@@ -486,7 +486,7 @@ class Decompiler:
                     if top is not None and top.kind == 'const' and 0 <= top.val <= len(stack) - 1:
                         n = top.val
                         args = stack[len(stack) - 1 - n:len(stack) - 1]
-                        if name in ('InitOwnerHandleAndForwardResolvedOffset',) and args and args[-1].kind == 'const':
+                        if name in ('ShowMessageNoWait',) and args and args[-1].kind == 'const':
                             s = self.string(args[-1].val)
                             if s is not None:
                                 args = args[:-1] + [E('"%s"' % s)]
@@ -604,7 +604,7 @@ class Decompiler:
                 elif op == 47:
                     v = pop()
                     s = self.string(v.val) if v.kind == 'const' else None
-                    emit('Message(%s)' % ('"%s"' % s if s is not None else v))
+                    emit('ShowMessage(%s)' % ('"%s"' % s if s is not None else v))
                 elif op in (20, 21):
                     c = pop()
                     for v in stack:

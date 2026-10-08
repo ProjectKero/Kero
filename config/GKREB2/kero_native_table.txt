@@ -12,7 +12,7 @@
 #
 # Format: <index> <FunctionName>
 
-0 OpInitOwnerHandleAndForwardResolvedOffset
+0 OpShowMessageNoWait
 1 OpRandom
 2 OpTestEventFlag
 3 OpSetEventFlag

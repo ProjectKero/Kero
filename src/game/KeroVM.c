@@ -19,7 +19,7 @@
 #include "game/OpBitwiseNot.h"
 #include "game/OpBitwiseOr.h"
 #include "game/OpCall.h"
-#include "game/OpDeallocateArgSlots.h"
+#include "game/OpDrop.h"
 #include "game/OpPop.h"
 #include "game/OpDereferenceTop.h"
 #include "game/OpDivide.h"
@@ -27,8 +27,8 @@
 #include "game/OpEqual.h"
 #include "game/OpGreaterOrEqual.h"
 #include "game/OpGreaterThan.h"
-#include "game/OpInitOwnerHandleClearFlagAndForwardResolvedOffset.h"
-#include "game/OpJumpOrTerminate.h"
+#include "game/OpShowMessage.h"
+#include "game/OpReturn.h"
 #include "game/OpJumpRelative.h"
 #include "game/OpJumpRelative2.h"
 #include "game/OpJumpRelativeIfNonZero.h"
@@ -53,7 +53,7 @@
 #include "game/OpPushResult.h"
 #include "game/OpRestoreFrame.h"
 #include "game/OpEnd.h"
-#include "game/OpSetHighBit.h"
+#include "game/OpSetSignBit.h"
 #include "game/OpShiftLeft.h"
 #include "game/OpShiftRightArithmetic.h"
 #include "game/OpStoreBelowToIndirect.h"
@@ -64,7 +64,7 @@
 #include "game/OpSwapTop2.h"
 #include "game/OpXor.h"
 #include "game/OpXorAssignIndirect.h"
-#include "game/CopyIndexedField0x2C.h"
+#include "game/OpSetResult.h"
 #include "game/GetKeroResource.h"
 #include <string.h>
 #include "game/OpClearEventFlag.h"
@@ -74,7 +74,7 @@
 #include "game/WidgetRecord.h"
 #include "game/OpSetEventFlag.h"
 #include "game/OpRandom.h"
-#include "game/OpInitOwnerHandleAndForwardResolvedOffset.h"
+#include "game/OpShowMessageNoWait.h"
 #include "game/OpTestEventFlag.h"
 #include "game/RunKeroVM.h"
 
@@ -265,62 +265,62 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *arg0, s32 arg1) {
 }
 
 KeroOp g_keroOps[56] = {
-    (KeroOp) OpNop,                    /* 0 */
-    OpAddAlt,                                         /* 1 */
-    OpMultiply,                                       /* 2 */
-    OpSubtract,                                       /* 3 */
-    OpDivide,                                         /* 4 */
-    OpModulo,                                         /* 5 */
-    OpBitwiseOr,                                      /* 6 */
-    OpBitwiseAnd,                                     /* 7 */
-    OpLogicalNot,                                     /* 8 */
-    OpSetHighBit,                                     /* 9 */
-    OpLogicalOr,                                      /* 10 */
-    OpLogicalAnd,                                     /* 11 */
-    OpXor,                                            /* 12 */
-    OpGreaterThan,                                    /* 13 */
-    OpGreaterOrEqual,                                  /* 14 */
-    OpLessThan,                                       /* 15 */
-    OpLessOrEqual,                                  /* 16 */
-    OpEqual,                                          /* 17 */
-    OpNotEqual,                                       /* 18 */
-    OpJumpRelative2,                                  /* 19 */
-    OpJumpRelativeIfZero,                             /* 20 */
-    OpJumpRelativeIfNonZero,                          /* 21 */
-    OpJumpRelative,                                   /* 22 */
-    OpCall,                                           /* 23 */
-    OpJumpOrTerminate,                                /* 24 */
-    OpPushImmediate16,                                /* 25 */
-    OpPushImmediateWord,                               /* 26 */
-    OpPushLocalRef,                                   /* 27 */
-    OpPop,                /* 28 */
-    OpDeallocateArgSlots,                              /* 29 */
-    OpSwapTop2,                                       /* 30 */
-    OpEnterFrame,                                     /* 31 */
-    OpRestoreFrame,                                   /* 32 */
-    OpStoreBelowToIndirect,                           /* 33 */
-    OpDereferenceTop,                                 /* 34 */
-    OpStoreTopToIndirect,                             /* 35 */
-    OpAddAssignIndirect,                              /* 36 */
-    OpSubAssignIndirect,                              /* 37 */
-    OpAndAssignIndirect,                              /* 38 */
-    OpOrAssignIndirect,                               /* 39 */
-    OpXorAssignIndirect,                              /* 40 */
-    OpAdd,                                            /* 41 */
-    (KeroOp) OpNop,                    /* 42 */
-    CopyIndexedField0x2C,                        /* 43 */
-    OpPushResult,                                     /* 44 */
-    OpStringEquals,                                   /* 45 */
-    OpEnd,                          /* 46 */
-    OpInitOwnerHandleClearFlagAndForwardResolvedOffset, /* 47 */
-    OpPushImmediate32,                                /* 48 */
-    OpPushGlobal,                                     /* 49 */
-    OpPushLocal,                                      /* 50 */
-    OpPushIndirect,                                   /* 51 */
-    OpBitwiseNot,                                     /* 52 */
-    OpShiftLeft,                                      /* 53 */
-    OpShiftRightArithmetic,                           /* 54 */
-    NULL,                                              /* 55 */
+    (KeroOp) OpNop,                                     /* 0 */
+    OpAddAlt,                                           /* 1 */
+    OpMultiply,                                         /* 2 */
+    OpSubtract,                                         /* 3 */
+    OpDivide,                                           /* 4 */
+    OpModulo,                                           /* 5 */
+    OpBitwiseOr,                                        /* 6 */
+    OpBitwiseAnd,                                       /* 7 */
+    OpLogicalNot,                                       /* 8 */
+    OpSetSignBit,                                       /* 9 */
+    OpLogicalOr,                                        /* 10 */
+    OpLogicalAnd,                                       /* 11 */
+    OpXor,                                              /* 12 */
+    OpGreaterThan,                                      /* 13 */
+    OpGreaterOrEqual,                                   /* 14 */
+    OpLessThan,                                         /* 15 */
+    OpLessOrEqual,                                      /* 16 */
+    OpEqual,                                            /* 17 */
+    OpNotEqual,                                         /* 18 */
+    OpJumpRelative2,                                    /* 19 */
+    OpJumpRelativeIfZero,                               /* 20 */
+    OpJumpRelativeIfNonZero,                            /* 21 */
+    OpJumpRelative,                                     /* 22 */
+    OpCall,                                             /* 23 */
+    OpReturn,                                           /* 24 */
+    OpPushImmediate16,                                  /* 25 */
+    OpPushImmediateWord,                                /* 26 */
+    OpPushLocalRef,                                     /* 27 */
+    OpPop,                                              /* 28 */
+    OpDrop,                                             /* 29 */
+    OpSwapTop2,                                         /* 30 */
+    OpEnterFrame,                                       /* 31 */
+    OpRestoreFrame,                                     /* 32 */
+    OpStoreBelowToIndirect,                             /* 33 */
+    OpDereferenceTop,                                   /* 34 */
+    OpStoreTopToIndirect,                               /* 35 */
+    OpAddAssignIndirect,                                /* 36 */
+    OpSubAssignIndirect,                                /* 37 */
+    OpAndAssignIndirect,                                /* 38 */
+    OpOrAssignIndirect,                                 /* 39 */
+    OpXorAssignIndirect,                                /* 40 */
+    OpAdd,                                              /* 41 */
+    (KeroOp) OpNop,                                     /* 42 */
+    OpSetResult,                                        /* 43 */
+    OpPushResult,                                       /* 44 */
+    OpStringEquals,                                     /* 45 */
+    OpEnd,                                              /* 46 */
+    OpShowMessage,                                      /* 47 */
+    OpPushImmediate32,                                  /* 48 */
+    OpPushGlobal,                                       /* 49 */
+    OpPushLocal,                                        /* 50 */
+    OpPushIndirect,                                     /* 51 */
+    OpBitwiseNot,                                       /* 52 */
+    OpShiftLeft,                                        /* 53 */
+    OpShiftRightArithmetic,                             /* 54 */
+    NULL,                                               /* 55 */
 };
 
 /**
@@ -634,7 +634,7 @@ void OpRandom(KeroFiber *dest, void *stack) {
  * Reached only through g_keroNatives, entry 0 (no direct
  * `bl` callers found anywhere else in the project).
  */
-void OpInitOwnerHandleAndForwardResolvedOffset(KeroFiber *record, void *stack) {
+void OpShowMessageNoWait(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     KeroVM *owner = record->vm;
 
@@ -785,7 +785,7 @@ void OpPushImmediate32(KeroFiber *dest) {
  * @note Match: 100% (fuzzy)
  *
  * The low table's own sibling of game/KeroNativeTable.c's
- * OpInitOwnerHandleAndForwardResolvedOffset (identical lazy
+ * OpShowMessageNoWait (identical lazy
  * owner-handle-allocation block: owner+0x4D8 slot, owner+0x52C-indexed
  * owner+0x4EC lookup forwarded to AllocWidgetRecord, owner+0x4E8 callback),
  * but sourcing its resolved-offset index from this record's OWN stack top
@@ -793,7 +793,7 @@ void OpPushImmediate32(KeroFiber *dest) {
  * `list[-1]`, and CLEARING slotObj's own +0x20 0x8000 bit (`clrlwi`) instead
  * of setting it - the inverse polarity of the high-table sibling.
  */
-void OpInitOwnerHandleClearFlagAndForwardResolvedOffset(KeroFiber *dest) {
+void OpShowMessage(KeroFiber *dest) {
     KeroVM *owner = dest->vm;
 
     OpenEventMessageWidget(owner, 0);
@@ -841,7 +841,7 @@ void OpEnd(KeroFiber *dest) {
  * one below = another string-table index), resolves each through
  * owner+8's own relative-offset table (`table + *(s32*)(table +
  * idx*4)` - same formula as the already-landed GetKeroResource/
- * OpInitOwnerHandleAndForwardResolvedOffset), strcmp()s them, and
+ * OpShowMessageNoWait), strcmp()s them, and
  * pushes 1/0 for equal/not-equal - a real "compare two strings by
  * table index" opcode. Real logic 100% confirmed (control flow -
  * including the real per-branch duplicated decrement+store, not a
@@ -898,7 +898,7 @@ void OpPushResult(KeroFiber *dest) {
  * subscript (index' = idx+11, remainder 0) per kero_indexed_load_store_plateau
  * to get retail's real immediate-offset (not lwzx) addressing.
  */
-void CopyIndexedField0x2C(KeroFiber *self) {
+void OpSetResult(KeroFiber *self) {
     s32 idx = self->sp;
     s32 *elems = (s32 *) self;
     self->result = elems[idx + 11];
@@ -1174,7 +1174,7 @@ void OpSwapTop2(KeroFiber *dest) {
  * without touching fp (unlike OpRestoreFrame's frame-aware
  * unwind above, this is a plain stack-pointer adjustment).
  */
-void OpDeallocateArgSlots(KeroFiber *dest) {
+void OpDrop(KeroFiber *dest) {
     s16 *codes = dest->code;
     s32 newIndex = dest->pc + 1;
 
@@ -1273,7 +1273,7 @@ void OpPushImmediate16(KeroFiber *dest) {
  * return to), sets waitFlags's 0x80 bit instead, ending this record's
  * opcode stream for the frame.
  */
-void OpJumpOrTerminate(KeroFiber *dest) {
+void OpReturn(KeroFiber *dest) {
     if (dest->sp > 3) {
         s32 old = dest->sp;
         s32 target;
@@ -1297,7 +1297,7 @@ void OpJumpOrTerminate(KeroFiber *dest) {
  * reads a 32-bit absolute jump target from those same 2 inline code
  * words and jumps to it (`pc = target - 1`, again cancelling
  * the dispatcher's own trailing increment). Counterpart to
- * OpJumpOrTerminate's "return" above.
+ * OpReturn's "return" above.
  */
 void OpCall(KeroFiber *dest) {
     s32 returnAddr;
@@ -1541,7 +1541,7 @@ void OpLogicalOr(KeroFiber *dest) {
  * Unary in-place opcode: sets bit 31 of the current top of stack.
  * sp unchanged.
  */
-void OpSetHighBit(KeroFiber *dest) {
+void OpSetSignBit(KeroFiber *dest) {
     dest->stack[dest->sp] |= (s32) 0x80000000u;
 }
 
