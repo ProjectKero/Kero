@@ -24,7 +24,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/RotateVectors.h"
-#include "game/StartTurningActor.h"
+#include "game/StartCraneArm.h"
 #include "game/KeroVM.h"
 #include "game/CarryExtraData.h"
 #include "game/ComputeNormalizedDelta.h"
@@ -75,15 +75,15 @@ s16 kBalloonStringUv[8] = {
 };
 
 
-/* A turning node's extra data. */
-typedef struct TurningActorState {
+/* A crane arm's extra data. */
+typedef struct CraneArmState {
     u8 pad00[0x20];
     u8 mode;          /* 0x20: 1 turning, 2 stopped */
     u8 pad21[3];
     f32 elapsed;      /* 0x24: seconds turning */
     Vec savedBasis[3]; /* 0x28: the orientation to turn from */
     Vec savedPos;     /* 0x4C */
-} TurningActorState;
+} CraneArmState;
 
 
 
@@ -257,7 +257,7 @@ void DrawBalloonString(Actor *node, void *item) {
 /* Puts `node` back to the orientation and position it saved and stops its turn. */
 static inline void RestoreSavedTransform(Actor *node) {
     if (node != NULL) {
-        TurningActorState *state = (TurningActorState *) node->extraData;
+        CraneArmState *state = (CraneArmState *) node->extraData;
 
         node->basisRow0 = state->savedBasis[0];
         node->basisRow1 = state->savedBasis[1];
@@ -272,14 +272,15 @@ static inline void RestoreSavedTransform(Actor *node) {
  * @note Address: 0x8007CA00
  * @note Size: 0xBC
  *
- * The per-frame update of a turning node: while its mode is 1 the elapsed
+ * Per-frame update of a crane arm (code 0x32), the robotic bird that holds a
+ * Mystery Space: while its mode is 1 the elapsed
  * time grows by the frame time; at two seconds the mode becomes 2 and a sound
  * plays; before that the node's three basis vectors are the saved ones
  * rotated about the first saved vector by the eased fraction of a
  * quarter turn.
  */
-void UpdateTurningActor(Scene *scene, Actor *node) {
-    TurningActorState *state = (TurningActorState *) node->extraData;
+void TickCraneArm(Scene *scene, Actor *node) {
+    CraneArmState *state = (CraneArmState *) node->extraData;
 
     switch (state->mode) {
     case 0:
@@ -310,9 +311,9 @@ void UpdateTurningActor(Scene *scene, Actor *node) {
  * Restores the saved orientation and position, starts `node` turning
  * (mode 1) and plays its sound. Does nothing for NULL.
  */
-void StartTurningActor(Actor *node) {
+void StartCraneArm(Actor *node) {
     if (node != NULL) {
-        TurningActorState *state = (TurningActorState *) node->extraData;
+        CraneArmState *state = (CraneArmState *) node->extraData;
 
         RestoreSavedTransform(node);
         state->mode = 1;
@@ -325,9 +326,9 @@ void StartTurningActor(Actor *node) {
  * @note Size: 0x80
  *
  * Puts `node` back to the orientation and position it saved and stops
- * its turn (mode 0). Does nothing for NULL. StartTurningActor inlines it.
+ * its turn (mode 0). Does nothing for NULL. StartCraneArm inlines it.
  */
-void ResetTurningActor(Actor *node) {
+void ResetCraneArm(Actor *node) {
     RestoreSavedTransform(node);
 }
 
@@ -335,15 +336,15 @@ void ResetTurningActor(Actor *node) {
  * @note Address: 0x8007CBF0
  * @note Size: 0x110
  *
- * Gives `node` the extra data of a turning node (code 0x32), saves its
+ * Makes `node` a crane arm (code 0x32), saves its
  * orientation and position in it, and resets it to them (which also clears
  * the elapsed time and the mode).
  */
-void InitTurningActor(Actor *node) {
-    TurningActorState *state;
+void InitCraneArm(Actor *node) {
+    CraneArmState *state;
 
-    InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_32);
-    state = (TurningActorState *) node->extraData;
+    InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_CRANE_ARM);
+    state = (CraneArmState *) node->extraData;
     state->savedBasis[0] = node->basisRow0;
     state->savedBasis[1] = node->basisRow1;
     state->savedBasis[2] = node->basisRow2;

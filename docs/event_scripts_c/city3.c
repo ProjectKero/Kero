@@ -1328,7 +1328,7 @@ event_7(arg0, arg1) {
         } else {
             local_5 = 1;
         }
-        StartTurningActor(local_6);
+        StartCraneArm(local_6);
         sub_02ECB(arg0, local_5);
         break;
     case 3:
@@ -1890,14 +1890,14 @@ event_41(arg0, arg1) {
     InitMysterySpace(258, 442, 2.0f);
     InitMysterySpace(392, 443, 2.0f);
     sub_0073E();
-    InitTurningActor(GetActor(106));
-    InitTurningActor(GetActor(107));
-    InitTurningActor(GetActor(108));
-    InitTurningActor(GetActor(109));
-    InitTurningActor(GetActor(252));
-    InitTurningActor(GetActor(253));
-    InitTurningActor(GetActor(254));
-    InitTurningActor(GetActor(419));
+    InitCraneArm(GetActor(106));
+    InitCraneArm(GetActor(107));
+    InitCraneArm(GetActor(108));
+    InitCraneArm(GetActor(109));
+    InitCraneArm(GetActor(252));
+    InitCraneArm(GetActor(253));
+    InitCraneArm(GetActor(254));
+    InitCraneArm(GetActor(419));
     SetActorFlags(GetActor(421), ACTOR_FLAG_DISABLED);
     SetActorFlags(GetActor(423), ACTOR_FLAG_DISABLED);
     SetActorFlags(GetActor(425), ACTOR_FLAG_DISABLED);

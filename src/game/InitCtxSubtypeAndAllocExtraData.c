@@ -170,7 +170,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_MYSTERY_SPACE:
         size = 0x50;
         break;
-    case ACTOR_CODE_32:
+    case ACTOR_CODE_CRANE_ARM:
         size = 0x58;
         break;
     case ACTOR_CODE_35:

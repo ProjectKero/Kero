@@ -99,7 +99,7 @@
 #include "game/LinkAlphaFollower.h"
 #include "game/InitExplosion.h"
 #include "game/InitMeteorCrater.h"
-#include "game/StartTurningActor.h"
+#include "game/StartCraneArm.h"
 #include "game/SetActorPosFromExtraData.h"
 #include "game/SetMysterySpaceBobMode.h"
 #include "game/SetMysterySpacePrize.h"
@@ -108,9 +108,9 @@
 #include "game/InitMysterySpaceNoDecal.h"
 #include "game/WeightedRollTable.h"
 #include "game/StartSceneViewShake.h"
-#include "game/OpStartTurningActor.h"
-#include "game/OpResetTurningActor.h"
-#include "game/OpInitTurningActor.h"
+#include "game/OpStartCraneArm.h"
+#include "game/OpResetCraneArm.h"
+#include "game/OpInitCraneArm.h"
 #include "game/OpGetMysterySpaceRadius.h"
 #include "game/OpSetActorPosFromExtraData.h"
 #include "game/OpSetMeteorCraterLaunch.h"
@@ -1514,10 +1514,10 @@ void OpStartSceneViewShake(KeroFiber *record, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Starts the stack[-1] turning actor turning (StartTurningActor).
+ * Starts the stack[-1] turning actor turning (StartCraneArm).
  */
-void OpStartTurningActor(KeroFiber *unused, void *ctx) {
-    StartTurningActor(*(Actor **) ((u8 *) ctx - 4));
+void OpStartCraneArm(KeroFiber *unused, void *ctx) {
+    StartCraneArm(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -1526,10 +1526,10 @@ void OpStartTurningActor(KeroFiber *unused, void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Puts the stack[-1] turning actor back to its saved orientation and stops
- * it (ResetTurningActor).
+ * it (ResetCraneArm).
  */
-void OpResetTurningActor(KeroFiber *unused, void *ctx) {
-    ResetTurningActor(*(Actor **) ((u8 *) ctx - 4));
+void OpResetCraneArm(KeroFiber *unused, void *ctx) {
+    ResetCraneArm(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -1537,10 +1537,10 @@ void OpResetTurningActor(KeroFiber *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Makes the stack[-1] actor a turning actor (InitTurningActor).
+ * Makes the stack[-1] actor a turning actor (InitCraneArm).
  */
-void OpInitTurningActor(KeroFiber *unused, void *ctx) {
-    InitTurningActor(*(Actor **) ((u8 *) ctx - 4));
+void OpInitCraneArm(KeroFiber *unused, void *ctx) {
+    InitCraneArm(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**

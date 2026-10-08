@@ -111,7 +111,9 @@ def read_shape(data, off):
             cursor = base + vc * stride_full
         tri_count, quad_count = struct.unpack_from('>HH', data, cursor)
         cursor += 4
-        per = 1 + (uv_sets if sep else 0)  # one vertex index shared by position/normal/colour, then the uv rows
+        # one vertex index (position/normal/colour) and, with separate rows, one
+        # uv row index shared by every uv set (set s's row is index + s * uv_rows)
+        per = 2 if (sep and uv_sets) else 1
         tris = []
 
         def corner(k):

@@ -36,7 +36,7 @@
 #include "game/TickMeteorCrater.h"
 #include "game/TickExplosion.h"
 #include "game/TickMysterySpace.h"
-#include "game/StartTurningActor.h"
+#include "game/StartCraneArm.h"
 #include "game/HitActorCode35.h"
 #include "game/TickActorCode36.h"
 #include "game/TickSwitch.h"
@@ -251,8 +251,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_MYSTERY_SPACE:
         TickMysterySpace(scene, actor);
         break;
-    case ACTOR_CODE_32:
-        UpdateTurningActor((Scene *) scene, (Actor *) actor);
+    case ACTOR_CODE_CRANE_ARM:
+        TickCraneArm((Scene *) scene, (Actor *) actor);
         break;
     case ACTOR_CODE_35:
         TickActorCode35(scene, actor);

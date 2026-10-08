@@ -369,9 +369,9 @@
 354 OpSetMysterySpacePrize
 355 OpSetActorExtraDataByteField0x25
 356 OpSetActorPosFromExtraData
-357 OpInitTurningActor
-358 OpResetTurningActor
-359 OpStartTurningActor
+357 OpInitCraneArm
+358 OpResetCraneArm
+359 OpStartCraneArm
 360 OpGetMysterySpaceKind
 361 OpSetMeteorCraterLaunch
 362 OpNop

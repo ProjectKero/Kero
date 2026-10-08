@@ -219,9 +219,9 @@
 #include "game/OpPlayWorldHubMovie.h"
 #include "game/OpIncrementActorCounterByte0x32.h"
 #include "game/OpInitActorCode35.h"
-#include "game/OpStartTurningActor.h"
-#include "game/OpResetTurningActor.h"
-#include "game/OpInitTurningActor.h"
+#include "game/OpStartCraneArm.h"
+#include "game/OpResetCraneArm.h"
+#include "game/OpInitCraneArm.h"
 #include "game/OpApplyActorInitValue35.h"
 #include "game/OpKeyOffSfxVoice.h"
 #include "game/OpReleasePoolNodeFromScene.h"
@@ -865,9 +865,9 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetMysterySpacePrize, /* 0x262 */
     OpSetActorExtraDataByteField0x25, /* 0x263 */
     OpSetActorPosFromExtraData, /* 0x264 */
-    OpInitTurningActor, /* 0x265 */
-    OpResetTurningActor, /* 0x266 */
-    OpStartTurningActor, /* 0x267 */
+    OpInitCraneArm, /* 0x265 */
+    OpResetCraneArm, /* 0x266 */
+    OpStartCraneArm, /* 0x267 */
     OpGetMysterySpaceKind, /* 0x268 */
     OpSetMeteorCraterLaunch, /* 0x269 */
     OpNop, /* 0x26A */
