@@ -83,10 +83,8 @@
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Writes 4 s16 values into a stride-8 record at `base + index*8 + 0x4EC`.
- * `unused7` is never read, but it is a real parameter: retail's only
- * caller (InitLevelStateStrokePlay) loads it explicitly (`li r9, 0`), and
- * dropping it changes that caller's code.
+ * Sets widget rect `index` of the KeroVM at `base` to {a, b, c, d}.
+ * `unused7` is unread but kept: retail's caller passes it explicitly.
  */
 void WriteS16RecordFields(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32 unused7) {
     EventWidgetRect *record = &((KeroVM *) base)->widgetRects[index];
@@ -102,7 +100,7 @@ void WriteS16RecordFields(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Closes the event records' message widget in `slot`, if one is open.
+ * Closes and clears message widget `slot`, if one is open.
  */
 void CloseEventMessageWidget(KeroVM *owner, s32 slot) {
     WidgetRecord *widget = owner->widgets[slot];
@@ -119,9 +117,8 @@ void CloseEventMessageWidget(KeroVM *owner, s32 slot) {
  * @note Size: 0x98
  * @note Match: 100.00% (fuzzy)
  *
- * Opens the event records' message widget in `slot` if it isn't open
- * (in the current widgetRect, telling onWidgetOpen), marks a widget
- * active, and returns it. The two message ops below get it inlined.
+ * Opens message widget `slot` in the current widget rect if it is not open
+ * (calling onWidgetOpen with it), sets widgetActive, and returns the widget.
  */
 WidgetRecord *OpenEventMessageWidget(KeroVM *owner, s32 slot) {
     if (owner->widgets[slot] == NULL) {
@@ -142,11 +139,9 @@ WidgetRecord *OpenEventMessageWidget(KeroVM *owner, s32 slot) {
  * @note Address: 0x80134BC4
  * @note Size: 0xB0
  *
- * Installs a course's actor-event script blob (freeing the previous one):
- * `u32 entryCount; u32 entryOffsets[entryCount]; u32 codeCount;
- * s16 codes[codeCount]` padded to 4 bytes, then a u32 and the string table. The
- * manager keeps pointers to each section, and every record is unbound so
- * it rebinds to the new code stream on its next use.
+ * Installs a script container, freeing the previous one. Layout: u32 entryCount,
+ * u32 entryOffsets[entryCount], u32 codeCount, s16 codes[codeCount] padded to
+ * 4 bytes, a u32, then the resource table. Stops every fiber.
  */
 void LoadKeroScripts(KeroVM *manager, u32 *scripts) {
     s32 i;
@@ -172,13 +167,9 @@ void LoadKeroScripts(KeroVM *manager, u32 *scripts) {
  * @note Size: 0xFC
  * @note Match: 100.00% (fuzzy)
  *
- * Binds the first free KeroFiber in `owner`'s record array
- * (count at +0x52E, records at +0x530) to `owner`'s shared code stream
- * (+0x4), starting at `pc`. The code there must be a stream
- * marker (0x2A, or 0x1F); otherwise the record is released again and
- * -1 is returned. On success the record gets its owner-relative
- * pointers, `arg0`, `arg1` and 2 are pushed onto its argument stack, and
- * the record's index is returned. Returns -1 if no record is free.
+ * Starts a fiber in the first free slot at code index `pc`, which must hold
+ * KERO_SCRIPT_MAGIC (or 0x1F). Pushes `arg0`, `arg1` and the count 2.
+ * Returns the fiber's index, or -1 if the code is wrong or no slot is free.
  */
 s32 StartKeroFiberAt(void *owner, s32 pc, void *arg0, void *arg1) {
     KeroVM *mgr = (KeroVM *) owner;
@@ -221,13 +212,9 @@ s32 StartKeroFiberAt(void *owner, s32 pc, void *arg0, void *arg1) {
  * @note Size: 0x100
  * @note Match: 100.00% (fuzzy)
  *
- * Event-index variant of StartKeroFiberAt: binds the first free
- * KeroFiber in `owner`'s record array to the code stream at the
- * offset `owner`'s event table (+0xC) gives for `eventIndex`, consuming
- * the first code, which must be the 0x2A stream marker (0x1F is not
- * accepted here). On success pushes `arg0`, `arg1` and 2 and returns
- * the bound record; returns 0 if the marker doesn't match or no record
- * is free.
+ * Starts event `eventIndex` in the first free fiber, skipping the leading
+ * KERO_SCRIPT_MAGIC (0x1F is not accepted). Pushes `arg0`, `arg1` and the
+ * count 2. Returns the fiber, or NULL if the code is wrong or none is free.
  */
 KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *arg0, s32 arg1) {
     KeroFiber *record = owner->fibers;
@@ -328,28 +315,11 @@ KeroOp g_keroOps[56] = {
  * @note Size: 0x204
  * @note Match: 100.00% (fuzzy)
  *
- * The real dispatcher for both g_keroNatives tables (see
- * include/game/KeroVM.h's mechanism writeup - this is the
- * function that writeup was reverse-engineered from). Runs once per call
- * (per-frame) over owner's array of activeCount ActorEventRecords at
- * owner+0x530: for each active record (codes != NULL), services a couple
- * of housekeeping conditions gated by waitFlags bits, then drains its
- * opcode stream (dispatching through the small 56-entry table for
- * code<0x100, the real 508-entry g_keroNatives table
- * otherwise) until a handler sets any waitFlags bit - a real bytecode-VM
- * run-to-completion-or-yield loop. If a record's stream just finished
- * (waitFlags bit 0x80) and flags2 signals an interaction result (bits
- * 0xC0), releases owner's pending message handle and notes it for the
- * post-loop scan. Returns the number of active records processed.
- *
- * owner is the KeroVM: its records, widgets[0] (the
- * open message widget, whose text a 0x10-waiting record polls) and
- * widgetActive (cleared once every active record's flags2 0xC0 bits are
- * all clear).
- *
- * A code below KERO_NATIVE_BASE is a VM instruction, called with the record
- * alone; a higher one is a native call, also given a pointer to its
- * arguments on the record's stack.
+ * Runs one frame of the VM. For each live fiber, counts down waitFrames,
+ * collects a popup's answer into result, and notices the message box closing;
+ * then runs instructions and natives until waitFlags is set. A fiber that ends
+ * is freed, closing the message box if it held it; widgetActive is cleared once
+ * no live fiber holds it. Returns the number of live fibers.
  *
  * NonMatching: register numbering only.
  */
@@ -431,11 +401,8 @@ s32 RunKeroVM(void *owner) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Resolves entry `index` of `owner`'s relative-offset table (the
- * pointer at `owner` +0x8, a list of signed 4-byte offsets from the
- * table's own base) into an address. Records such as spawn templates
- * and curve channels start with a 4-byte header, so their callers take
- * `+ 4` to reach the payload; message text is used from the entry itself.
+ * Returns resource `index`: the resource table holds s32 offsets from its own
+ * start. Templates and curves begin with a 4-byte header that callers skip.
  */
 void *GetKeroResource(void *owner, s32 index) {
     u8 *table = ((KeroVM *) owner)->resources;
@@ -447,12 +414,12 @@ void *GetKeroResource(void *owner, s32 index) {
  * @note Size: 0xFC
  * @note Match: 100.00% (fuzzy)
  *
- * Frees the record set's heap block, drops its handles, clears every
- * record's code list and restores the header's defaults.
+ * Frees the loaded scripts, clears the code/resource pointers and widget
+ * slots, stops every fiber, and resets the widget rects (rect 0 to
+ * {0x40, 0x140, 0x1A, 4}) and onWidgetOpen.
  *
- * NonMatching: addressing only - retail reaches the second handle pair
- * through manager + 8 with the 0x4D8 displacement, ours through one
- * pointer to it (indexing handles[i] folds both pairs to constants).
+ * NonMatching: addressing only; retail reaches widgets[] through vm + 8 with
+ * a 0x4D8 displacement.
  */
 void ResetKeroVM(KeroVM *manager) {
     s32 i;
@@ -488,17 +455,17 @@ void ResetKeroVM(KeroVM *manager) {
     manager->onWidgetOpen = NULL;
 }
 
+static inline void *AllocFromGameHeap(s32 size) {
+    return Z_Malloc(size);
+}
+
 /**
  * @note Address: 0x80135184
  * @note Size: 0x64
  * @note Match: 100% (fuzzy)
  *
- * Allocates a zeroed event record set with room for `count` records.
+ * Allocates a zeroed KeroVM with `count` fibers.
  */
-static inline void *AllocFromGameHeap(s32 size) {
-    return Z_Malloc(size);
-}
-
 KeroVM *AllocKeroVM(s32 count) {
     s32 size = count * 0x42C + 0x530;
     void *buf = AllocFromGameHeap(size);
@@ -517,12 +484,8 @@ KeroVM *AllocKeroVM(s32 count) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Clears bit `stack[-1] & 7` of byte `stack[-1] >> 3` in dest->eventFlags
- * (a real, newly confirmed KeroFiber field - see
- * include/game/KeroVM.h), then stores the resulting byte value into
- * dest->result. Uses indexed lbzx/stbx naturally (a plain runtime array
- * index, not combined with any compile-time offset, so this doesn't hit the
- * indexed_load_store_plateau class).
+ * Native: clears event flag stack[-1] and sets result to the updated flag
+ * byte.
  */
 void OpClearEventFlag(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -539,7 +502,7 @@ void OpClearEventFlag(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Real no-op stub, not an unclaimed function.
+ * Native: does nothing.
  */
 void OpEmpty261(KeroFiber *record, void *stack) {
 }
@@ -549,8 +512,7 @@ void OpEmpty261(KeroFiber *record, void *stack) {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Sibling of OpEmpty261 above (retail-contiguous, immediately
- * following it): another real no-op stub.
+ * Native: does nothing.
  */
 void OpEmpty260(KeroFiber *record, void *stack) {
 }
@@ -560,10 +522,8 @@ void OpEmpty260(KeroFiber *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Sets bit `stack[-1] & 7` of byte `stack[-1] >> 3` in
- * dest->eventFlags, storing the updated byte into dest->result.
- * Reached only through g_keroNatives, entry 3 (no direct
- * `bl` callers found anywhere else in the project).
+ * Native: sets event flag stack[-1] and sets result to the updated flag
+ * byte.
  */
 void OpSetEventFlag(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -581,11 +541,7 @@ void OpSetEventFlag(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Tests bit `stack[-1] & 7` of byte `stack[-1] >> 3` in
- * record->eventFlags, storing the raw masked byte (0 or the tested
- * bit's value) into record->result. Read-only - unlike
- * game/KeroVM.c's OpClearEventFlag,
- * this sibling never writes back to eventFlags.
+ * Native: sets result to event flag stack[-1]'s bit (nonzero if set).
  */
 void OpTestEventFlag(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -600,10 +556,7 @@ void OpTestEventFlag(KeroFiber *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: same "dest+0x10" result-buffer convention as the
- * ForwardValueToDestField0x10_N cluster, storing
- * MTRandomSmall()'s return directly into dest->result. Reached only
- * through g_keroNatives.
+ * Native: sets result to MTRandomSmall().
  */
 void OpRandom(KeroFiber *dest, void *stack) {
     dest->result = MTRandomSmall();
@@ -614,25 +567,9 @@ void OpRandom(KeroFiber *dest, void *stack) {
  * @note Size: 0xEC
  * @note Match: 100% (fuzzy)
  *
- * Lazily allocates/registers something on record->owner (owner):
- * if owner's own +0x4D8 field is 0, looks up a 4x-u16 entry at
- * owner+0x4EC+owner's own u16 +0x52C * 8, forwards its 4 fields to
- * AllocWidgetRecord, and stores the result at owner+0x4D8; if that result is
- * non-zero and owner's own function pointer at +0x4E8 is non-NULL,
- * calls it with the new value. Owner's own +0x4D4 is then always set
- * to 1. Finally, if owner+0x4D8 is non-zero: sets record->waitFlags's
- * 0x10 bit and record->flags2's 0xC0 bits, sets that object's own
- * +0x20 field's 0x8000 bit, resolves owner's own relative-offset table
- * (owner+8 base, indexed by stack[-1] - same math as the already-named
- * GetKeroResource, but NOT calling it since it's inlined here in
- * retail's own compile, presumably because both were originally in the
- * same translation unit and hence get to skip the +4 that every
- * cross-TU caller of GetKeroResource itself applies), and
- * calls SetWidgetRecordFormattedText(*slot, resolved, NULL) - `*slot` (the same owner+0x4D8
- * object AllocWidgetRecord registered), NOT the resolved offset pointer, is
- * the real arg0; `resolved` is arg1 (cast u32); arg2 is a literal 0.
- * Reached only through g_keroNatives, entry 0 (no direct
- * `bl` callers found anywhere else in the project).
+ * Native: opens message widget 0 and shows resource stack[-1] in it, with
+ * widget flag 0x8000 set. The fiber takes the message box (blockFlags 0xC0)
+ * and waits for it (waitFlags 0x10). GetKeroResource is inlined.
  */
 void OpShowMessageNoWait(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -658,10 +595,7 @@ void OpShowMessageNoWait(KeroFiber *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * A handler of the separate 56-entry code<0x100 dispatch table at
- * 0x8025EDD8 (not g_keroNatives - see
- * include/game/KeroVM.h). Pops the shift amount and shifts
- * the new top right by it (arithmetic).
+ * Pops the shift amount and shifts the new top right by it (arithmetic).
  */
 void OpShiftRightArithmetic(KeroFiber *dest) {
     s32 rhs = dest->stack[dest->sp--];
@@ -687,10 +621,7 @@ void OpShiftLeft(KeroFiber *dest) {
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Unary stack-VM opcode: complements the current top of stack in
- * place (`nor r0,r0,r0` = bitwise NOT). No push/pop - sp is
- * unchanged, confirming stack[sp] (not sp-1) is
- * this table's own "current top" slot.
+ * Replaces the top with its bitwise complement.
  */
 void OpBitwiseNot(KeroFiber *dest) {
     dest->stack[dest->sp] = ~dest->stack[dest->sp];
@@ -701,10 +632,8 @@ void OpBitwiseNot(KeroFiber *dest) {
  * @note Size: 0x7C
  * @note Match: 100% (fuzzy)
  *
- * Reads one inline 16-bit operand from the code stream (codes[pc+1])
- * and uses it as `fp + operand` to fetch a ref (SCRIPT_REF_IS_LOCAL) from
- * stack, a local passed by reference. Pushes the local or global the
- * ref names, then advances pc past the inline operand.
+ * Pushes the variable named by the ref in local `operand` (stack[fp + operand]),
+ * a local or global passed by reference.
  */
 void OpPushIndirect(KeroFiber *dest) {
     s32 operand = dest->code[dest->pc + 1];
@@ -727,10 +656,7 @@ void OpPushIndirect(KeroFiber *dest) {
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * Reads one inline 16-bit operand and pushes stack[fp +
- * operand] directly (a "load local" opcode - the direct,
- * statically-known-local sibling of OpPushIndirect's runtime-resolved
- * fetch).
+ * Pushes local `operand` (stack[fp + operand]).
  */
 void OpPushLocal(KeroFiber *dest) {
     s32 operand;
@@ -746,9 +672,7 @@ void OpPushLocal(KeroFiber *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * Reads one inline 16-bit operand, a global's ref, and pushes the global
- * it names (SCRIPT_GLOBAL): the statically known sibling of
- * OpPushIndirect.
+ * Pushes the global named by the inline operand (a ref from 0x1000 up).
  */
 void OpPushGlobal(KeroFiber *dest) {
     s32 operand;
@@ -764,8 +688,7 @@ void OpPushGlobal(KeroFiber *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * Pushes the 32-bit immediate held in the next two code words (low half
- * first) and skips them.
+ * Pushes the 32-bit immediate in the next two code words (low half first).
  */
 void OpPushImmediate32(KeroFiber *dest) {
     u16 lo = dest->code[dest->pc + 1];
@@ -784,14 +707,9 @@ void OpPushImmediate32(KeroFiber *dest) {
  * @note Size: 0xF4
  * @note Match: 100% (fuzzy)
  *
- * The low table's own sibling of game/KeroNativeTable.c's
- * OpShowMessageNoWait (identical lazy
- * owner-handle-allocation block: owner+0x4D8 slot, owner+0x52C-indexed
- * owner+0x4EC lookup forwarded to AllocWidgetRecord, owner+0x4E8 callback),
- * but sourcing its resolved-offset index from this record's OWN stack top
- * (stack[sp], popped at the end) instead of an external
- * `list[-1]`, and CLEARING slotObj's own +0x20 0x8000 bit (`clrlwi`) instead
- * of setting it - the inverse polarity of the high-table sibling.
+ * Pops a resource index and shows that resource in message widget 0, with
+ * widget flag 0x8000 clear. The fiber takes the message box (blockFlags 0xC0)
+ * and waits for it (waitFlags 0x10).
  */
 void OpShowMessage(KeroFiber *dest) {
     KeroVM *owner = dest->vm;
@@ -817,13 +735,7 @@ void OpShowMessage(KeroFiber *dest) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * ORs the 0x80 bit into dest->waitFlags. Confirmed via the separate, smaller
- * 56-entry code<0x100 dispatch table at 0x8025EDD8 (index 46, NOT
- * g_keroNatives - see include/game/KeroVM.h's top
- * comment): this address is one of that table's handler pointers, and
- * dest+0x14 (waitFlags, u16) matches game/KeroVM.h. Only 1 arg used
- * (dest), no `list` access - same shape as
- * game/ForwardSetActorFlagsAndField0x18.c's waitFlags OR.
+ * Ends the fiber.
  */
 void OpEnd(KeroFiber *dest) {
     dest->waitFlags |= 0x80;
@@ -834,26 +746,10 @@ void OpEnd(KeroFiber *dest) {
  * @note Size: 0xA0
  * @note Match: 99.70% (fuzzy)
  *
- * A handler of the separate, smaller 56-entry code<0x100 dispatch
- * table at 0x8025EDD8 (NOT g_keroNatives - see
- * include/game/KeroVM.h's top comment). Binary stack-VM
- * opcode: pops the top 2 stack values (top = a string-table index,
- * one below = another string-table index), resolves each through
- * owner+8's own relative-offset table (`table + *(s32*)(table +
- * idx*4)` - same formula as the already-landed GetKeroResource/
- * OpShowMessageNoWait), strcmp()s them, and
- * pushes 1/0 for equal/not-equal - a real "compare two strings by
- * table index" opcode. Real logic 100% confirmed (control flow -
- * including the real per-branch duplicated decrement+store, not a
- * shared merge - matches instruction-for-instruction; writing the
- * push as an explicit if/else over strcmp()'s raw result, not a
- * `cmp == 0` boolean expression, was needed to stop MWCC from folding
- * it into a branchless cntlzw/srwi idiom retail doesn't use).
- * NonMatching: 4 raw bytes differ, a pure load-scheduling tie between
- * the two resolved-index reads (retail loads stack[sp]
- * before stack[sp-1]; several equivalent orderings/
- * pointer-arithmetic forms tried, all either reproduced this exact
- * tie or diverged further) - not chased further.
+ * Pops two resource indices and pushes 1 if the resource strings are equal,
+ * else 0. The push is an explicit if/else so MWCC does not emit cntlzw.
+ *
+ * NonMatching: load order only; retail reads stack[sp] before stack[sp - 1].
  */
 void OpStringEquals(KeroFiber *dest) {
     KeroVM *owner = dest->vm;
@@ -877,10 +773,7 @@ void OpStringEquals(KeroFiber *dest) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Unary stack-VM opcode: pushes dest->result onto stack. No inline
- * operand, no pc advance - a plain "push the shared scratch
- * result" opcode, likely used right after a preceding opcode (from
- * either table) wrote a value into `result`.
+ * Pushes result.
  */
 void OpPushResult(KeroFiber *dest) {
     dest->sp += 1;
@@ -892,11 +785,8 @@ void OpPushResult(KeroFiber *dest) {
  * @note Size: 0x18
  * @note Match: 100% (fuzzy)
  *
- * Struct/field names unconfirmed. Reads an index from self+8, uses it
- * as a raw 4-byte offset from self (not self+8), and copies that
- * element's field at +0x2C into self+0x10 - expressed as a struct-array
- * subscript (index' = idx+11, remainder 0) per kero_indexed_load_store_plateau
- * to get retail's real immediate-offset (not lwzx) addressing.
+ * Sets result to the top of the stack, without popping. Indexed off the fiber
+ * base so MWCC uses retail's immediate-offset addressing.
  */
 void OpSetResult(KeroFiber *self) {
     s32 idx = self->sp;
@@ -909,14 +799,7 @@ void OpSetResult(KeroFiber *self) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * A handler of the separate, smaller 56-entry code<0x100 dispatch
- * table at 0x8025EDD8 (NOT g_keroNatives - see
- * include/game/KeroVM.h's top comment). Binary stack-VM
- * arithmetic opcode: pops the top stack value, adds it into the
- * new top in place (`stack[idx-1] += stack[idx]`), then
- * decrements sp - the plain-add sibling of
- * OpShiftRightArithmetic/OpShiftLeft in
- * game/KeroVM.c.
+ * Pops the top two values and pushes their sum.
  */
 void OpAdd(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -930,11 +813,8 @@ void OpAdd(KeroFiber *dest) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * A "compound-assign through reference" stack-VM opcode: pops 2 stack
- * values - `target` (one below top) and `rhs` (top). `target` is itself a
- * ref (SCRIPT_REF_IS_LOCAL: a local's stack index or a global), and
- * this opcode XORs `rhs` INTO whatever `target` refers to, in place - no
- * result is pushed, sp drops by 2 (both operands consumed).
+ * Pops a value and a ref below it, and XORs the value into the referenced
+ * variable.
  */
 void OpXorAssignIndirect(KeroFiber *dest) {
     s32 target = dest->stack[dest->sp - 1];
@@ -953,8 +833,8 @@ void OpXorAssignIndirect(KeroFiber *dest) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to OpXorAssignIndirect above, but `or`
- * instead of `xor`.
+ * Pops a value and a ref below it, and ORs the value into the referenced
+ * variable.
  */
 void OpOrAssignIndirect(KeroFiber *dest) {
     s32 target = dest->stack[dest->sp - 1];
@@ -973,8 +853,8 @@ void OpOrAssignIndirect(KeroFiber *dest) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to OpXorAssignIndirect above, but `and`
- * instead of `xor`.
+ * Pops a value and a ref below it, and ANDs the value into the referenced
+ * variable.
  */
 void OpAndAssignIndirect(KeroFiber *dest) {
     s32 target = dest->stack[dest->sp - 1];
@@ -993,9 +873,8 @@ void OpAndAssignIndirect(KeroFiber *dest) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to OpXorAssignIndirect above, but
- * subtracts `rhs` from the referenced target (`*target -= rhs`) instead
- * of XOR-ing it in.
+ * Pops a value and a ref below it, and subtracts the value from the
+ * referenced variable.
  */
 void OpSubAssignIndirect(KeroFiber *dest) {
     s32 target = dest->stack[dest->sp - 1];
@@ -1014,8 +893,8 @@ void OpSubAssignIndirect(KeroFiber *dest) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to OpXorAssignIndirect above, but adds
- * `rhs` into the referenced target (`*target += rhs`).
+ * Pops a value and a ref below it, and adds the value to the referenced
+ * variable.
  */
 void OpAddAssignIndirect(KeroFiber *dest) {
     s32 target = dest->stack[dest->sp - 1];
@@ -1034,10 +913,8 @@ void OpAddAssignIndirect(KeroFiber *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * The plain-assignment sibling of the *AssignIndirect opcodes above:
- * stores `rhs` (top) directly into whatever `target` (one below top)
- * refers to, with no combine. Same local/global ref split,
- * same sp -= 2 (no result pushed).
+ * Pops a value and a ref below it, and stores the value in the referenced
+ * variable.
  */
 void OpStoreTopToIndirect(KeroFiber *dest) {
     s32 target = dest->stack[dest->sp - 1];
@@ -1056,10 +933,7 @@ void OpStoreTopToIndirect(KeroFiber *dest) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Unary "dereference" stack-VM opcode: replaces the current top of
- * stack (a ref - local or global, as for the other
- * opcodes in this file) with the value it refers to, in place.
- * sp is unchanged (1 operand in, 1 result out).
+ * Replaces the ref on top of the stack with the variable's value.
  */
 void OpDereferenceTop(KeroFiber *dest) {
     s32 ref = dest->stack[dest->sp];
@@ -1079,10 +953,8 @@ void OpDereferenceTop(KeroFiber *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * The reversed-operand-order sibling of OpStoreTopToIndirect: TOP is
- * the reference this time (not one-below), and the value stored
- * through it comes from one-below-top. Same local/global ref split,
- * same sp -= 2.
+ * Pops a ref and a value below it, and stores the value in the referenced
+ * variable.
  */
 void OpStoreBelowToIndirect(KeroFiber *dest) {
     s32 target = dest->stack[dest->sp];
@@ -1101,12 +973,8 @@ void OpStoreBelowToIndirect(KeroFiber *dest) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * "Restore frame" stack-VM opcode, the counterpart to OpEnterFrame
- * below: resets sp to the saved frame-base value in
- * fp, decrements it by 1, then overwrites fp with
- * whatever value sat at that just-restored base slot (the caller's
- * own previously-saved frame link, popped off in turn) - unwinding
- * one level of the fp-linked frame chain OpEnterFrame builds.
+ * Leaves the current frame: drops its locals and restores the caller's fp
+ * from the slot OpEnterFrame saved it in.
  */
 void OpRestoreFrame(KeroFiber *dest) {
     s32 old;
@@ -1122,13 +990,8 @@ void OpRestoreFrame(KeroFiber *dest) {
  * @note Size: 0x4C
  * @note Match: 100% (fuzzy)
  *
- * "Enter frame" stack-VM opcode, the counterpart to OpRestoreFrame
- * above: pushes the CURRENT fp (the caller's frame base) onto
- * stack, sets fp to that just-pushed slot's own index
- * (establishing a new frame base linked back to the old one), then
- * reads one inline 16-bit operand from the code stream and adds it to
- * sp - reserving that many additional local slots for the
- * new frame.
+ * Enters a frame: pushes fp, points fp at that slot, and reserves `operand`
+ * slots for locals (stack[fp + k]).
  */
 void OpEnterFrame(KeroFiber *dest) {
     s32 savedFrame = dest->fp;
@@ -1153,8 +1016,7 @@ void OpEnterFrame(KeroFiber *dest) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Swaps the top 2 stack values in place (stack[sp] <->
- * stack[sp-1]). sp unchanged.
+ * Swaps the top two values.
  */
 void OpSwapTop2(KeroFiber *dest) {
     s32 top = dest->stack[dest->sp];
@@ -1169,10 +1031,7 @@ void OpSwapTop2(KeroFiber *dest) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Reads one inline 16-bit operand from the code stream and subtracts
- * it from sp directly - deallocating that many stack
- * without touching fp (unlike OpRestoreFrame's frame-aware
- * unwind above, this is a plain stack-pointer adjustment).
+ * Drops `operand` values from the stack.
  */
 void OpDrop(KeroFiber *dest) {
     s16 *codes = dest->code;
@@ -1187,13 +1046,7 @@ void OpDrop(KeroFiber *dest) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Decrements dest->sp by 1. Confirmed via the separate, smaller
- * 56-entry code<0x100 dispatch table at 0x8025EDD8 (index 28, NOT
- * g_keroNatives - see include/game/KeroVM.h's top
- * comment): this address is one of that table's handler pointers, and
- * dest+0x8 (sp, s32) matches game/KeroVM.h. Only 1 arg
- * used (dest), no `list` access. Real purpose of a handler backing up its own
- * dispatcher cursor is unconfirmed.
+ * Discards the top value.
  */
 void OpPop(KeroFiber *dest) {
     dest->sp -= 1;
@@ -1204,11 +1057,7 @@ void OpPop(KeroFiber *dest) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * A handler of the separate, smaller 56-entry code<0x100 dispatch
- * table at 0x8025EDD8 (NOT g_keroNatives - see
- * include/game/KeroVM.h's top comment). Reads one inline
- * 16-bit operand and pushes `fp + operand` itself (a local-
- * variable REFERENCE/index, not its dereferenced value).
+ * Pushes a ref to local `operand` (fp + operand).
  */
 void OpPushLocalRef(KeroFiber *dest) {
     s32 operand;
@@ -1224,8 +1073,8 @@ void OpPushLocalRef(KeroFiber *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * The same as OpPushImmediate32 (game/KeroVM.c):
- * pushes the 32-bit immediate in the next two code words.
+ * Pushes the 32-bit immediate in the next two code words, like
+ * OpPushImmediate32.
  */
 void OpPushImmediateWord(KeroFiber *dest) {
     u16 lo = dest->code[dest->pc + 1];
@@ -1244,9 +1093,7 @@ void OpPushImmediateWord(KeroFiber *dest) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Reads one inline sign-extended 16-bit code word and pushes it
- * directly as a literal - the 1-word-immediate sibling of
- * OpPushImmediateWord above.
+ * Pushes the sign-extended 16-bit inline operand.
  */
 void OpPushImmediate16(KeroFiber *dest) {
     s32 operand;
@@ -1262,16 +1109,8 @@ void OpPushImmediate16(KeroFiber *dest) {
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * A real control-flow opcode. If sp > 3 (i.e. there is at
- * least one call frame active below the initial 3-word "0x2a" seed
- * pushed by the dispatcher's lazy-bind step - see
- * include/game/KeroVM.h's top comment), pops the top
- * stack value and jumps to it (`pc = value - 1`, the `-1`
- * cancelling the dispatcher's own unconditional post-handler
- * `pc += 1`) - a real "return"/unconditional-jump-to-popped-
- * address opcode. Otherwise (at the outermost frame, nothing left to
- * return to), sets waitFlags's 0x80 bit instead, ending this record's
- * opcode stream for the frame.
+ * Pops the return address and continues there. At top level (only the
+ * start arguments on the stack) it ends the fiber instead.
  */
 void OpReturn(KeroFiber *dest) {
     if (dest->sp > 3) {
@@ -1291,13 +1130,9 @@ void OpReturn(KeroFiber *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * A real "call" opcode: pushes `pc + 3` (the return address -
- * this opcode's own pc plus its 2 inline operand words plus 1,
- * matching the dispatcher's own post-handler `pc += 1`), then
- * reads a 32-bit absolute jump target from those same 2 inline code
- * words and jumps to it (`pc = target - 1`, again cancelling
- * the dispatcher's own trailing increment). Counterpart to
- * OpReturn's "return" above.
+ * Pushes the return address (the code after the 32-bit operand) and jumps
+ * to the code index in the operand. Jumps set pc one short because RunKeroVM
+ * advances pc after each instruction.
  */
 void OpCall(KeroFiber *dest) {
     s32 returnAddr;
@@ -1319,8 +1154,7 @@ void OpCall(KeroFiber *dest) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Unconditional relative jump: reads one inline sign-extended 16-bit
- * offset and adds it directly to pc (no push/pop).
+ * Jumps by the inline offset, counted from the operand word.
  */
 void OpJumpRelative(KeroFiber *dest) {
     s32 offset = dest->code[dest->pc + 1];
@@ -1333,10 +1167,8 @@ void OpJumpRelative(KeroFiber *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * Conditional relative jump: pops the top stack value; if nonzero,
- * reads one inline sign-extended 16-bit offset and adds it to
- * pc (same formula as OpJumpRelative); if zero, just advances
- * pc past the inline operand without jumping.
+ * Pops a value and, if nonzero, jumps by the inline offset (counted from the
+ * operand word); otherwise skips the operand.
  */
 void OpJumpRelativeIfNonZero(KeroFiber *dest) {
     s32 old = dest->sp;
@@ -1359,8 +1191,8 @@ void OpJumpRelativeIfNonZero(KeroFiber *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * The inverse-condition sibling of OpJumpRelativeIfNonZero above: jumps
- * when the popped value is ZERO instead of nonzero.
+ * Pops a value and, if zero, jumps by the inline offset (counted from the
+ * operand word); otherwise skips the operand.
  */
 void OpJumpRelativeIfZero(KeroFiber *dest) {
     s32 old = dest->sp;
@@ -1383,11 +1215,8 @@ void OpJumpRelativeIfZero(KeroFiber *dest) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Unconditional relative jump like OpJumpRelative, but to
- * `pc + offset - 1`: after the dispatcher's trailing
- * `pc += 1` this lands exactly on `pc + offset`, one
- * before OpJumpRelative's target, so the two opcodes count `offset`
- * from different bases.
+ * Jumps by the inline offset, counted from the instruction itself (one
+ * earlier than OpJumpRelative).
  */
 void OpJumpRelative2(KeroFiber *dest) {
     s32 idx = dest->pc;
@@ -1492,9 +1321,7 @@ void OpGreaterThan(KeroFiber *dest) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Binary bitwise XOR: pops 2 stack values, XORs them, stores in
- * place of the new top - the plain (non-indirect-reference) sibling of
- * OpXorAssignIndirect in game/KeroVM.c.
+ * Pops the top two values and pushes their XOR.
  */
 void OpXor(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -1508,8 +1335,7 @@ void OpXor(KeroFiber *dest) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Logical AND (not bitwise): pops 2 stack
- * values, pushes 1 if BOTH are nonzero, else 0.
+ * Pops the top two values and pushes 1 if both are nonzero, else 0.
  */
 void OpLogicalAnd(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -1523,8 +1349,7 @@ void OpLogicalAnd(KeroFiber *dest) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Logical OR (not bitwise): pops 2 stack values, pushes 1 if EITHER
- * is nonzero, else 0.
+ * Pops the top two values and pushes 1 if either is nonzero, else 0.
  */
 void OpLogicalOr(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -1538,8 +1363,7 @@ void OpLogicalOr(KeroFiber *dest) {
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Unary in-place opcode: sets bit 31 of the current top of stack.
- * sp unchanged.
+ * Sets bit 31 of the top value.
  */
 void OpSetSignBit(KeroFiber *dest) {
     dest->stack[dest->sp] |= (s32) 0x80000000u;
@@ -1549,7 +1373,7 @@ void OpSetSignBit(KeroFiber *dest) {
  * @note Address: 0x80135F90
  * @note Size: 0x20
  *
- * Replaces the top of the stack with its logical not.
+ * Replaces the top with its logical not.
  */
 void OpLogicalNot(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -1562,8 +1386,7 @@ void OpLogicalNot(KeroFiber *dest) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Binary bitwise AND: pops 2 stack values, ANDs them, stores in
- * place of the new top - the plain sibling of OpAndAssignIndirect.
+ * Pops the top two values and pushes their bitwise AND.
  */
 void OpBitwiseAnd(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -1577,8 +1400,7 @@ void OpBitwiseAnd(KeroFiber *dest) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Binary bitwise OR: pops 2 stack values, ORs them, stores in place
- * of the new top - the plain sibling of OpOrAssignIndirect.
+ * Pops the top two values and pushes their bitwise OR.
  */
 void OpBitwiseOr(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -1654,9 +1476,8 @@ void OpMultiply(KeroFiber *dest) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Pops the top and adds it to the new top: a second ADD opcode,
- * written as a pop rather than as OpAdd (game/KeroVM.c)
- * is, so it compiles differently.
+ * Pops the top and adds it to the new top. Same operation as OpAdd, written
+ * as a pop so it compiles like retail.
  */
 void OpAddAlt(KeroFiber *dest) {
     s32 rhs = dest->stack[dest->sp--];
@@ -1669,7 +1490,7 @@ void OpAddAlt(KeroFiber *dest) {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Real no-op stub, not an unclaimed function.
+ * Does nothing (codes 0 and KERO_SCRIPT_MAGIC).
  */
 void OpNop(KeroFiber *record, void *stack) {
 }
