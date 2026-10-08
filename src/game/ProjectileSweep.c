@@ -369,8 +369,8 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
 /* Appends the contacts of the sweep with the nodes of `list` that its path
  * passes to the sweep's contact list. */
 static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *points) {
-    s16 apexStep = sweep->apexStep;
-    u16 count = sweep->pathCount;
+    int apexStep = sweep->apexStep;
+    int count = sweep->pathCount;
     Actor *node;
 
     if (CollectAabbNodesAlongClippedSegment(&g_sweepQuery, list, &points[0].x, &(points + count)[-1].x)) {
@@ -582,7 +582,7 @@ static inline BOOL SegmentHitsFaceMesh(Segment *segment, ShapeFaceMesh *mesh) {
  * NonMatching: written with the PsVec helpers; the paired-single sequences
  * and register use differ.
  */
-s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, u16 count, s16 apexStep, SweepContact *out) {
+s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int count, int apexStep, SweepContact *out) {
     Vec corners[8];
     AlignedMtx44 nodeToWorld;
     AlignedMtx44 nodeToQuery;

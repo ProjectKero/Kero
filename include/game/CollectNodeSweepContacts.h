@@ -9,6 +9,6 @@
 
 /* Tests the sweep along the `count` points at `path` against `node` in the
  * query's frame and writes the contacts to `out`; returns how many. */
-s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, u16 count, s16 apexStep, SweepContact *out);
+s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int count, int apexStep, SweepContact *out);
 
 #endif
