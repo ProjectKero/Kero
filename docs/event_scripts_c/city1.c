@@ -1477,13 +1477,13 @@ event_13(arg0, arg1) {
         ClearActorFlags(GetActor(154), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
     InitCloud(GetActor(174), 26539, 0, GetActor(174), GetActor(175), GetActor(176));
-    ResetLinkedActorList(GetActor(268), GetActor(269), GetActor(256), GetActor(262));
-    InitActorCode37Link(GetActor(256), GetActor(262));
-    InitActorCode37Link(GetActor(257), GetActor(263));
-    InitActorCode37Link(GetActor(258), GetActor(264));
-    InitActorCode37Link(GetActor(259), GetActor(265));
-    InitActorCode37Link(GetActor(260), GetActor(266));
-    InitActorCode37Link(GetActor(261), GetActor(267));
+    ResetSwitchList(GetActor(268), GetActor(269), GetActor(256), GetActor(262));
+    InitSwitch(GetActor(256), GetActor(262));
+    InitSwitch(GetActor(257), GetActor(263));
+    InitSwitch(GetActor(258), GetActor(264));
+    InitSwitch(GetActor(259), GetActor(265));
+    InitSwitch(GetActor(260), GetActor(266));
+    InitSwitch(GetActor(261), GetActor(267));
     end;
 }
 

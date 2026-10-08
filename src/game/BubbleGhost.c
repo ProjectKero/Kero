@@ -423,7 +423,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
  * Returns 0 otherwise.
  *
  * NonMatching: register numbering only (f1/f3 in the range test, as in
- * HitActorCode37).
+ * HitSwitch).
  */
 s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     Actor *player;

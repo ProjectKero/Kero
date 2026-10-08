@@ -22,7 +22,7 @@ typedef struct CarriedExtraData {
     u8 pad04[4];
     struct Actor *carrier;   /* 0x08 */
     u8 pad0C[0x7A - 0xC];
-    u8 kind;                 /* 0x7A: 6 for the kind HitActorCode37 picks up */
+    u8 kind;                 /* 0x7A: 6 for the kind HitSwitch picks up */
 } CarriedExtraData;
 
 #endif

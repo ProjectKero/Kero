@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorCode3BExtraData.h"
+#include "game/LaunchPadExtraData.h"
 #include "game/ActorCode1FExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/BuildRotationMatrices.h"
@@ -21,11 +21,11 @@
 #include "game/SharedConstants.h"
 #include "game/StartKeroEvent.h"
 #include "game/StartWalkerLaunch.h"
-#include "game/TickActorCode3B.h"
+#include "game/TickLaunchPad.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/HitComboTarget.h"
-#include "game/SetCannonRange.h"
+#include "game/SetLaunchPadRange.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -33,10 +33,10 @@
 #define ASM
 #endif
 
-#include "game/AddCannonPart.h"
+#include "game/AddLaunchPadPart.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitActorCode3B.h"
+#include "game/InitLaunchPad.h"
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {
@@ -55,33 +55,33 @@ static inline s32 IsInAirbornePose(Actor *actor) {
     return result;
 }
 
-static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ctx);
-static s32 CannonCatchPlayer(Scene *scene, Actor *actor, ActorCode3BExtraData *ctx);
+static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx);
+static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx);
 
 /**
  * @note Address: 0x8008DF74
  * @note Size: 0x40C
  *
- * Tick callback of a code 0x3B actor, a cannon that takes the level player
- * and fires it. The state byte picks the step. 0 waits for the player
- * (CannonCatchPlayer). 1 closes the cannon parts one after another at
+ * Per-frame update of a Launch Pad (code 0x3B), which takes the frog and
+ * fires it. The state byte picks the step. 0 waits for the player
+ * (LaunchPadCatchPlayer). 1 closes the launch pad parts one after another at
  * 0.1f seconds apart (a sound and the part counter reset for the
  * first) and goes to 2 when all are done, waiting for the event started on
  * taking hold to finish first. 2 runs events 1 to 3 at three times, then event
  * 4 and a sound and goes to 3. 3 runs event 5, puts the held player on the
- * cannon, plays a sound and goes to 4 (CannonAimAndFire). 5 waits
+ * launch pad, plays a sound and goes to 4 (LaunchPadAimAndFire). 5 waits
  * 0.3f seconds, drops the player and goes to 6; 6 waits for the
- * player to be gone, runs event 8 and goes to 7; 7 resets the cannon, sets the
+ * player to be gone, runs event 8 and goes to 7; 7 resets the launch pad, sets the
  * parts flag 0x20000040 and goes back to 0.
  *
  * NonMatching: first cut.
  */
-void TickActorCode3B(Scene *scene, Actor *actor) {
-    ActorCode3BExtraData *ctx = actor->extraData;
+void TickLaunchPad(Scene *scene, Actor *actor) {
+    LaunchPadExtraData *ctx = actor->extraData;
 
     switch (ctx->state) {
     case 0:
-        CannonCatchPlayer(scene, actor, ctx);
+        LaunchPadCatchPlayer(scene, actor, ctx);
         break;
     case 1:
         if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->waitFlags & 0x80)) {
@@ -141,7 +141,7 @@ void TickActorCode3B(Scene *scene, Actor *actor) {
         break;
     }
     case 4:
-        CannonAimAndFire(scene, actor, ctx);
+        LaunchPadAimAndFire(scene, actor, ctx);
         break;
     case 5:
         ctx->timer = ctx->timer + scene->frameDt;
@@ -162,7 +162,7 @@ void TickActorCode3B(Scene *scene, Actor *actor) {
         break;
     case 7: {
         s32 i;
-        ActorCode3BExtraData *self;
+        LaunchPadExtraData *self;
 
         ctx->timer = 0.0f;
         ctx->event = NULL;
@@ -184,7 +184,7 @@ void TickActorCode3B(Scene *scene, Actor *actor) {
  * @note Address: 0x8008E380
  * @note Size: 0x388
  *
- * The cannon firing step (state 4). The time counts on. Once the aim is
+ * The launch pad firing step (state 4). The time counts on. Once the aim is
  * done (flag 8) it waits 0.3f seconds and runs event 6. Until then
  * the distance travelled grows from `dist` toward `range` as the held actor
  * is moved along `aim`; while it still has range to go the aim is turned (an
@@ -192,20 +192,20 @@ void TickActorCode3B(Scene *scene, Actor *actor) {
  * and the held actor basis follows it. When the range is covered the
  * held actor is launched along `aim` by StartWalkerLaunch with a speed and
  * angle worked out from the aim, its part launch angle is set from the
- * pitch, event 7 runs and the cannon goes to state 5. Each part that is level
+ * pitch, event 7 runs and the launch pad goes to state 5. Each part that is level
  * with the held actor and has a zero counter byte hits it (HitComboTarget).
  * Returns 0.
  *
  * NonMatching: first cut.
  */
-static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ctx) {
+static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     PlainMtx44 yaw;
     PlainMtx44 pitch;
     PlainMtx44 turn;
     Vec fire;
     Vec step;
     Actor *held = ctx->held;
-    f32 scale = g_cannonPitchScale;
+    f32 scale = g_launchPadPitchScale;
     s32 i;
 
     ctx->timer = ctx->timer + scene->frameDt;
@@ -216,8 +216,8 @@ static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ct
     } else {
         f32 left = ctx->range - ctx->dist;
 
-        if (left <= g_cannonAimEaseRange) {
-            f32 frac = left / g_cannonAimEaseRange;
+        if (left <= g_launchPadAimEaseRange) {
+            f32 frac = left / g_launchPadAimEaseRange;
 
             if (frac < 0.0f) {
                 frac = 0.0f;
@@ -267,17 +267,17 @@ static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ct
  * @note Address: 0x8008E708
  * @note Size: 0x2B8
  *
- * The cannon waiting step (state 0). When the level player is below the
- * cannon, not in state 0x80, in an airborne pose (9 to 0x15) and within
- * `radius` of it on the ground, the cannon takes it: event 0 runs (kept in
+ * The launch pad waiting step (state 0). When the level player is below the
+ * launch pad, not in state 0x80, in an airborne pose (9 to 0x15) and within
+ * `radius` of it on the ground, the launch pad takes it: event 0 runs (kept in
  * `event`), each part extra data is given its value, the player is held
  * (SetMovementPose 8, anim 4 at time 0x2D4), the aim is built from the
- * yaw and pitch, the player is put just under the cannon along it, and the
+ * yaw and pitch, the player is put just under the launch pad along it, and the
  * state becomes 1. Returns 1.
  *
  * NonMatching: first cut.
  */
-static s32 CannonCatchPlayer(Scene *scene, Actor *actor, ActorCode3BExtraData *ctx) {
+static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     Actor *player = g_levelData->player;
 
     if (player != NULL) {
@@ -335,16 +335,16 @@ static s32 CannonCatchPlayer(Scene *scene, Actor *actor, ActorCode3BExtraData *c
  * @note Size: 0x44
  * @note Match: 100.00% (fuzzy)
  *
- * Gives the cannon a new aim turn distance (`range`) and clears its
+ * Gives the launch pad a new aim turn distance (`range`) and clears its
  * aim-done flag, with a sound (0x160).
  */
-void SetCannonRange(Actor *cannon, f32 range) {
-    ActorCode3BExtraData *ctx = cannon->extraData;
+void SetLaunchPadRange(Actor *pad, f32 range) {
+    LaunchPadExtraData *ctx = pad->extraData;
 
     ctx->flags &= ~0x8;
     ctx->range = range;
 
-    PlaySfxAtPositionB(0x160, &cannon->pos, 40.0f);
+    PlaySfxAtPositionB(0x160, &pad->pos, 40.0f);
 }
 
 /**
@@ -363,16 +363,16 @@ void SetCannonRange(Actor *cannon, f32 range) {
  * extraData+0x64, incremented at the end). Confirmed via ground-truth
  * disasm. Was previously unclaimed, address-contiguous right after
  * this file's own function; confirmed 1 real caller (game/
- * KeroNatives_8002C040.c's OpAddCannonPart). Real
+ * KeroNatives_8002C040.c's OpAddLaunchPadPart). Real
  * struct/field names unconfirmed - kept as raw offsets.
  *
  * NonMatching: the scheduler swaps two of the paired-single loads (f2 and f0)
  * of ScaleAddVec (the same swap occurred with the loads written out in an
  * ASM block, in every order of the four loads).
  */
-void AddCannonPart(register s32 a, register s32 b, register f32 c) {
+void AddLaunchPadPart(register s32 a, register s32 b, register f32 c) {
     Actor *aBytes = (Actor *) a;
-    ActorCode3BExtraData *extraData = aBytes->extraData;
+    LaunchPadExtraData *extraData = aBytes->extraData;
     s8 idx = extraData->partCount;
     ActorCode1FExtraData *bExtraData;
 
@@ -393,21 +393,21 @@ void AddCannonPart(register s32 a, register s32 b, register f32 c) {
  * @note Size: 0x108
  * @note Match: 100.00% (fuzzy)
  *
- * Gives `actor` extraData subtype 0x3B and the 0x20 flag, and fills its
+ * Makes `actor` a Launch Pad (code 0x3B) with the 0x20 flag, and fills its
  * extra data: `value` (+0x6C), zeroes (+0x68, +0x7C, +0x64), 7 at +0x65 and
  * the two angles in degrees (+0x84 `yaw`, +0x86 `pitch`, both s16). The
  * direction at +0x70 is the third world axis turned by the pitch about X
  * (negated) and then the yaw about Y. Returns `actor`.
  */
-Actor *InitActorCode3B(Actor *actor, f32 value, s32 yaw, s32 pitch) {
+Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
     Mtx44 yawMtx;
     Mtx44 pitchMtx;
     Mtx44 combined;
     s16 storedPitch;
     s16 storedYaw;
-    ActorCode3BExtraData *extra;
+    LaunchPadExtraData *extra;
 
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_3B);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_LAUNCH_PAD);
     extra = actor->extraData;
     actor->flags |= 0x20;
     extra->radius = value;

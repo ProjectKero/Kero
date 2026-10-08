@@ -39,7 +39,7 @@ extern f32 g_chompGrabRadius; /* the launcher gadget's grab radius: 2.0f, scaled
 
 
 extern const f32 g_actorCode41HeightRange;
-extern const f32 g_cannonPitchScale;
-extern const f32 g_cannonAimEaseRange;
+extern const f32 g_launchPadPitchScale;
+extern const f32 g_launchPadAimEaseRange;
 
 #endif

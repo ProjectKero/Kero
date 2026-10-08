@@ -22,7 +22,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/SweepQuery.h"
 #include "game/CandidateActors.h"
-#include "game/LinkedActorList.h"
+#include "game/SwitchList.h"
 #include "game/DrawItemListSetup.h"
 #include "game/TimedEventLogSet.h"
 #include "game/TimedEventPhaseLogs.h"
@@ -73,7 +73,7 @@ OSThread g_cardWorkerThread; /* real OSThread struct (sizeof matches exactly), t
 CardWorkerState g_cardWorkerState; /* real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */
 u32 g_maybeDvdDriverState[0x10CA];
 SaveDataBuffer g_saveDataBuffer;
-LinkedActorList g_linkedActorList;
+SwitchList g_switchList;
 ActorCode35Set g_actorCode35Set;
 Actor *g_candidateActors[30];
 WeightedRollTables g_weightedRollTables;

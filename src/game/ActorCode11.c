@@ -165,7 +165,7 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
  * Returns whether it took the mover. `moverPos` is dead.
  *
  * NonMatching: register numbering only (f1/f3 in the range test, as in
- * HitActorCode37).
+ * HitSwitch).
  */
 s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
     ActorType17ExtraData *extra = (ActorType17ExtraData *) target->extraData;

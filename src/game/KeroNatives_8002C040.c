@@ -30,16 +30,16 @@
 #include "game/StartSceneViewDuel.h"
 #include "game/StartCameraBlendBetweenEyes.h"
 #include "game/TryPickUpItem.h"
-#include "game/InitActorCode37Link.h"
-#include "game/ResetLinkedActorList.h"
+#include "game/InitSwitch.h"
+#include "game/ResetSwitchList.h"
 #include "game/LevelEffectActors.h"
 #include "game/SpinParticleEaseOut.h"
 #include "game/StartTimedSequence.h"
 #include "game/AppendActorCode40Record.h"
 #include "game/InitActorCode40.h"
-#include "game/SetCannonRange.h"
-#include "game/AddCannonPart.h"
-#include "game/InitActorCode3B.h"
+#include "game/SetLaunchPadRange.h"
+#include "game/AddLaunchPadPart.h"
+#include "game/InitLaunchPad.h"
 #include "game/AppendPositionHistory.h"
 #include "game/InitActorCode3A.h"
 #include "game/IsInLocalBox.h"
@@ -59,13 +59,13 @@
 #include "game/OpAppendActorCode40Record.h"
 #include "game/OpHandOverSceneView.h"
 #include "game/OpStartSceneView.h"
-#include "game/OpAddCannonPart.h"
+#include "game/OpAddLaunchPadPart.h"
 #include "game/OpRestoreSceneLightColor.h"
 #include "game/OpProjectActorDecal.h"
 #include "game/OpInitActorCode3A.h"
 #include "game/OpSetActorExtraDataShortField0x28.h"
 #include "game/OpSetActorCode41Catcher.h"
-#include "game/OpInitActorCode37Link.h"
+#include "game/OpInitSwitch.h"
 #include "game/OpTryPickUpItem.h"
 #include "game/OpAllocChildActorWithShapeRecordBuffer.h"
 #include "game/OpInitActorCode40.h"
@@ -287,18 +287,18 @@
 #include "game/OpInitBubbleGhost.h"
 #include "game/OpInitMeteorCrater.h"
 #include "game/OpInitExplosion.h"
-#include "game/OpInitActorCode3B.h"
+#include "game/OpInitLaunchPad.h"
 #include "game/OpInitChomp.h"
 #include "game/OpInitBubbleTower.h"
 #include "game/OpInitUfo.h"
 #include "game/OpIsInLocalBox.h"
 #include "game/OpIsInLocalRadius.h"
-#include "game/OpResetLinkedActorList.h"
+#include "game/OpResetSwitchList.h"
 #include "game/OpResetTimedEventLogSet.h"
 #include "game/OpResetTimedEventPhaseLogs.h"
 #include "game/OpResetTrailBufferAndComputeScale.h"
 #include "game/OpInitSpiderweb.h"
-#include "game/OpSetCannonRange.h"
+#include "game/OpSetLaunchPadRange.h"
 #include "game/OpSetBubbleTowerParams.h"
 #include "game/OpSetBlackHoleLaunchSpeed.h"
 #include "game/OpSetSceneViewLookAt.h"
@@ -1111,12 +1111,12 @@ void OpGetSceneElementField0x70Component(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Sets the stack[-2] cannon's range to stack[-1].
+ * Sets the stack[-2] launch pad's range to stack[-1].
  */
-void OpSetCannonRange(KeroFiber *record, void *stack) {
+void OpSetLaunchPadRange(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    SetCannonRange((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetLaunchPadRange((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -1124,11 +1124,11 @@ void OpSetCannonRange(KeroFiber *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  *
- * Calls AddCannonPart with stack[-3], stack[-2] and the float stack[-1].
+ * Calls AddLaunchPadPart with stack[-3], stack[-2] and the float stack[-1].
  */
-void OpAddCannonPart(KeroFiber *dest, void *stackRaw) {
+void OpAddLaunchPadPart(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AddCannonPart(stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    AddLaunchPadPart(stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1136,13 +1136,13 @@ void OpAddCannonPart(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x44
  * @note Match: 100.00% (fuzzy)
  *
- * Returns InitActorCode3B for the stack[-4] actor with the float stack[-3]
+ * Returns InitLaunchPad for the stack[-4] actor with the float stack[-3]
  * and the yaw and pitch stack[-2] and stack[-1].
  */
-void OpInitActorCode3B(KeroFiber *record, void *stack) {
+void OpInitLaunchPad(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) InitActorCode3B((Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
+    record->result = (s32) InitLaunchPad((Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
 }
 
 /**
@@ -1427,12 +1427,12 @@ void OpTryPickUpItem(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Calls InitActorCode37Link with the stack[-2] owner and the stack[-1]
+ * Calls InitSwitch with the stack[-2] owner and the stack[-1]
  * partner.
  */
-void OpInitActorCode37Link(KeroFiber *dest, void *stackRaw) {
+void OpInitSwitch(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    InitActorCode37Link((Actor *) stack[-2], (Actor *) stack[-1]);
+    InitSwitch((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -1440,12 +1440,12 @@ void OpInitActorCode37Link(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Calls ResetLinkedActorList with the actors stack[-4..-1].
+ * Calls ResetSwitchList with the actors stack[-4..-1].
  */
-void OpResetLinkedActorList(KeroFiber *record, void *stack) {
+void OpResetSwitchList(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    ResetLinkedActorList((Actor *) argStack[-4], (Actor *) argStack[-3], (Actor *) argStack[-2], (Actor *) argStack[-1]);
+    ResetSwitchList((Actor *) argStack[-4], (Actor *) argStack[-3], (Actor *) argStack[-2], (Actor *) argStack[-1]);
 }
 
 /**

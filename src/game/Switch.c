@@ -8,21 +8,21 @@
 #include "game/SetMovementPose.h"
 #include "game/StartKeroEvent.h"
 #include "game/TryPickUpItem.h"
-#include "game/HitActorCode37.h"
+#include "game/HitSwitch.h"
 #include <dolphin/mtx.h>
-#include "game/ActorCode37ExtraData.h"
-#include "game/LinkedActorList.h"
+#include "game/SwitchExtraData.h"
+#include "game/SwitchList.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/TickActorCode37.h"
+#include "game/TickSwitch.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/AbandonGroundMovement.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/BindLinkedSecondTexture.h"
-#include "game/BindLinkedFirstTexture.h"
-#include "game/InitActorCode37Link.h"
+#include "game/BindSwitchSecondTexture.h"
+#include "game/BindSwitchFirstTexture.h"
+#include "game/InitSwitch.h"
 
 
 
@@ -99,7 +99,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
  * NonMatching: register numbering only (f1/f3 in the range test, as in
  * TryPickUpItem).
  */
-BOOL HitActorCode37(Actor *target, Actor *mover, Vec *moverPos) {
+BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     CarriedExtraData *moverExtra = (CarriedExtraData *) mover->extraData;
     CarrierExtraData *carrierExtra;
     Actor *anchor;
@@ -147,8 +147,8 @@ BOOL HitActorCode37(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Address: 0x80087C80
  * @note Size: 0x340
  *
- * Tick callback of a code 0x37 actor, a lift holding a platform. State 1
- * lowers the platform (and the rod on it) by 0.15f units over that many
+ * Per-frame update of a Switch (code 0x37), which stops the frog that lands
+ * on it and rewards it. State 1 presses the switch down (and the rod on it) by 0.15f units over that many
  * seconds; at the end it flips which of the two linked-actor textures is
  * current, runs event 5 or 6 by that, plays a sound chosen by the course and
  * goes to 2. State 2 raises it back the same way; at the end the rod sits
@@ -157,8 +157,8 @@ BOOL HitActorCode37(Actor *target, Actor *mover, Vec *moverPos) {
  * the rod to face along the ground and lets go of it (AbandonGroundMovement), state 4.
  * State 4 waits for the level player to be gone and resets to 0.
  */
-void TickActorCode37(Scene *scene, Actor *actor) {
-    ActorCode37ExtraData *extra = actor->extraData;
+void TickSwitch(Scene *scene, Actor *actor) {
+    SwitchExtraData *extra = actor->extraData;
     s32 course;
 
     switch (extra->state) {
@@ -167,10 +167,10 @@ void TickActorCode37(Scene *scene, Actor *actor) {
     case 1:
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 0.15f) {
-            g_linkedActorList.mode = g_linkedActorList.mode + 1;
-            g_linkedActorList.mode = g_linkedActorList.mode & 1;
+            g_switchList.mode = g_switchList.mode + 1;
+            g_switchList.mode = g_switchList.mode & 1;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                if (g_linkedActorList.mode != 0) {
+                if (g_switchList.mode != 0) {
                     StartKeroEvent(g_scene->vm, actor->unk18, actor, 5);
                 } else {
                     StartKeroEvent(g_scene->vm, actor->unk18, actor, 6);
@@ -240,26 +240,26 @@ void TickActorCode37(Scene *scene, Actor *actor) {
  * @note Size: 0xD8
  * @note Match: 100% (fuzzy)
  *
- * Links `partner` (which gets extraData subtype 0x37) to `owner`: the
+ * Makes a Switch of `owner` and `partner` (which gets code 0x37): the
  * partner's extra data keeps a float, `owner`'s height (+0x24), the value 4
  * (+0x28) and both actors (+0x2C owner, +0x30 partner). `owner` draws with
- * BindLinkedFirstTexture and `partner` with BindLinkedSecondTexture; both get the 0x20 flag and
+ * BindSwitchFirstTexture and `partner` with BindSwitchSecondTexture; both get the 0x20 flag and
  * `partner` the 0x800000 one and `owner`'s +0x18 value. The partner is
- * appended to g_linkedActorList and `owner` is returned.
+ * appended to g_switchList and `owner` is returned.
  */
-Actor *InitActorCode37Link(Actor *owner, Actor *partner) {
-    ActorCode37ExtraData *extra;
-    LinkedActorList *list = &g_linkedActorList;
+Actor *InitSwitch(Actor *owner, Actor *partner) {
+    SwitchExtraData *extra;
+    SwitchList *list = &g_switchList;
 
-    InitCtxSubtypeAndAllocExtraData(partner, ACTOR_CODE_37);
+    InitCtxSubtypeAndAllocExtraData(partner, ACTOR_CODE_SWITCH);
     extra = partner->extraData;
     extra->timer = 0.0f;
     extra->state = 4;
     extra->baseY = owner->pos.y;
     extra->platform = owner;
     extra->self = partner;
-    extra->platform->callback = BindLinkedFirstTexture;
-    extra->self->callback = BindLinkedSecondTexture;
+    extra->platform->callback = BindSwitchFirstTexture;
+    extra->self->callback = BindSwitchSecondTexture;
     partner->flags |= ACTOR_FLAG_HAS_EVENT;
     partner->unk18 = owner->unk18;
     owner->flags |= 0x20;

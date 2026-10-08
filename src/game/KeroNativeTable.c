@@ -67,7 +67,7 @@
 #include "game/OpFlagsToChain.h"
 #include "game/OpInitTinyTee.h"
 #include "game/OpInitUfo.h"
-#include "game/OpResetLinkedActorList.h"
+#include "game/OpResetSwitchList.h"
 #include "game/OpAppendMotionFrame.h"
 #include "game/OpAppendSecondTimedPoint.h"
 #include "game/OpAppendTimedPoint.h"
@@ -96,10 +96,10 @@
 #include "game/OpStartSceneViewDuel.h"
 #include "game/OpAddTargetRingRadius.h"
 #include "game/OpSetSceneViewLookAt.h"
-#include "game/OpSetCannonRange.h"
+#include "game/OpSetLaunchPadRange.h"
 #include "game/OpValueAndShowLocalizedMessage.h"
 #include "game/OpValueAndShowMessage.h"
-#include "game/OpInitActorCode3B.h"
+#include "game/OpInitLaunchPad.h"
 #include "game/OpAimAt.h"
 #include "game/OpIsInLocalBox.h"
 #include "game/OpIsInLocalRadius.h"
@@ -310,7 +310,7 @@
 #include "game/OpSetUfoLaunch.h"
 #include "game/OpSetActorPosFromExtraData.h"
 #include "game/OpSetMeteorCraterLaunch.h"
-#include "game/OpAddCannonPart.h"
+#include "game/OpAddLaunchPadPart.h"
 #include "game/OpRestoreSceneLightColor.h"
 #include "game/OpReleaseActor.h"
 #include "game/OpReleaseActorTree.h"
@@ -383,7 +383,7 @@
 #include "game/OpInitCtxSubtypeAndAllocExtraData.h"
 #include "game/OpSetMysterySpaceBobMode.h"
 #include "game/OpSetComboTargetPoints.h"
-#include "game/OpInitActorCode37Link.h"
+#include "game/OpInitSwitch.h"
 #include "game/OpSetTargetTable.h"
 #include "game/OpInitTargetLockState.h"
 #include "game/OpSetMusicStreamVolumeRamp.h"
@@ -874,9 +874,9 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpStartSceneViewShake, /* 0x26B */
     OpGetSceneElementField0x70Component, /* 0x26C */
     OpPlayWorldHubMovie, /* 0x26D */
-    OpInitActorCode3B, /* 0x26E */
-    OpAddCannonPart, /* 0x26F */
-    OpSetCannonRange, /* 0x270 */
+    OpInitLaunchPad, /* 0x26E */
+    OpAddLaunchPadPart, /* 0x26F */
+    OpSetLaunchPadRange, /* 0x270 */
     RequestVsSetupTransition, /* 0x271 */
     OpGetActivePlayer, /* 0x272 */
     OpGetMysterySpaceRadius, /* 0x273 */
@@ -905,8 +905,8 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitActorSubStateType3, /* 0x28A */
     OpSpawnSmushyEmitter, /* 0x28B */
     OpSetComboTargetPoints, /* 0x28C */
-    OpResetLinkedActorList, /* 0x28D */
-    OpInitActorCode37Link, /* 0x28E */
+    OpResetSwitchList, /* 0x28D */
+    OpInitSwitch, /* 0x28E */
     OpInitUvRotateMotion, /* 0x28F */
     OpSetTaskParticleSpin, /* 0x290 */
     OpApplyAxisAngleRotationToTaskSlots, /* 0x291 */

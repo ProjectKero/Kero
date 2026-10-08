@@ -1,14 +1,14 @@
-#ifndef GAME_ACTORCODE37EXTRADATA_H
-#define GAME_ACTORCODE37EXTRADATA_H
+#ifndef GAME_SWITCHEXTRADATA_H
+#define GAME_SWITCHEXTRADATA_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/KeroVM.h"
 
-/* The extra data of a code 0x37 actor, a lift that lowers the platform it
- * holds, shows a switch, and lifts it again. Only the fields TickActorCode37
+/* The extra data of a Switch (code 0x37, Hypnotron and Techtron): it stops
+ * the frog that lands on it, presses down, flips its face and rises again. Only the fields TickSwitch
  * uses are named. */
-typedef struct ActorCode37ExtraData {
+typedef struct SwitchExtraData {
     u8 pad00[0x1C];
     Actor *rod;             /* 0x1C: the actor that rides the lift's top */
     f32 timer;              /* 0x20: seconds in the current state */
@@ -18,6 +18,6 @@ typedef struct ActorCode37ExtraData {
     Actor *platform;        /* 0x2C */
     Actor *self;            /* 0x30: the lift's own actor; the rider stands on it once let go */
     KeroFiber *event; /* 0x34: the event of state 3 while it runs */
-} ActorCode37ExtraData;
+} SwitchExtraData;
 
 #endif

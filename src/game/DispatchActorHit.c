@@ -39,11 +39,11 @@
 #include "game/StartTurningActor.h"
 #include "game/HitActorCode35.h"
 #include "game/TickActorCode36.h"
-#include "game/TickActorCode37.h"
+#include "game/TickSwitch.h"
 #include "game/TickGrassBurst.h"
 #include "game/TickSalamander.h"
 #include "game/TickActorCode3A.h"
-#include "game/TickActorCode3B.h"
+#include "game/TickLaunchPad.h"
 #include "game/TickActorCode3C.h"
 #include "game/TickTimedSequence.h"
 #include "game/ActorCode41.h"
@@ -64,7 +64,7 @@
 #include "game/HitBlackHole.h"
 #include "game/HitBlackHoleTag.h"
 #include "game/HitSpiderwebTrampoline.h"
-#include "game/HitActorCode37.h"
+#include "game/HitSwitch.h"
 #include "game/HitActorCode3A.h"
 
 /**
@@ -128,8 +128,8 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return HitBlackHoleTag(target, mover, moverPos);
     case ACTOR_CODE_35:
         return HitActorCode35(target, mover, moverPos);
-    case ACTOR_CODE_37:
-        return HitActorCode37(target, mover, moverPos);
+    case ACTOR_CODE_SWITCH:
+        return HitSwitch(target, mover, moverPos);
     case ACTOR_CODE_3A:
         return HitActorCode3A(target, mover, moverPos);
     default:
@@ -260,8 +260,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_36:
         TickActorCode36(scene, actor);
         break;
-    case ACTOR_CODE_37:
-        TickActorCode37(scene, actor);
+    case ACTOR_CODE_SWITCH:
+        TickSwitch(scene, actor);
         break;
     case ACTOR_CODE_GRASS_BURST:
         TickGrassBurst(scene, actor);
@@ -272,8 +272,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_3A:
         TickActorCode3A(scene, actor);
         break;
-    case ACTOR_CODE_3B:
-        TickActorCode3B(scene, actor);
+    case ACTOR_CODE_LAUNCH_PAD:
+        TickLaunchPad(scene, actor);
         break;
     case ACTOR_CODE_3C:
         TickActorCode3C(scene, actor);

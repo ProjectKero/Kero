@@ -811,17 +811,17 @@ game/InitActorSubStateType3.c:
 game/SpawnPositionedEmitter.c:
 	.text       start:0x8008787C end:0x80087910
 
-game/BindLinkedSecondTexture.c:
+game/BindSwitchSecondTexture.c:
 	.text       start:0x80087910 end:0x80087968
 
-game/BindLinkedFirstTexture.c:
+game/BindSwitchFirstTexture.c:
 	.text       start:0x80087968 end:0x800879C0
 
-game/ActorCode37.c:
+game/Switch.c:
 	.text       start:0x800879C0 end:0x80088098
 	.sdata2     start:0x8029E610 end:0x8029E628
 
-game/ResetLinkedActorList.c:
+game/ResetSwitchList.c:
 	.text       start:0x80088098 end:0x80088198
 
 game/DrawPlayerMarkerBillboard.c:
@@ -863,7 +863,7 @@ game/BottleCapTableJapanese.c:
 game/BuildSideBasisFromDirection.c:
 	.text       start:0x8008DE7C end:0x8008DF74
 
-game/ActorCode3B.c:
+game/LaunchPad.c:
 	.text       start:0x8008DF74 end:0x8008EBAC
 	.data       start:0x8016E460 end:0x8016E480
 	.sdata2     start:0x8029E7F8 end:0x8029E848

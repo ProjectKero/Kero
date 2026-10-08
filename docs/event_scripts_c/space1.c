@@ -1373,10 +1373,10 @@ event_12(arg0, arg1) {
     SetFrogTeleporterLaunchSpread(GetActor(159), 3.0f, 0.3f, 3.0f);
     AttachType8ControllerActor(GetActor(160), 1);
     SetFrogTeleporterTextures(GetActor(159), GetActor(160), 152, 153, 154, 155);
-    ResetLinkedActorList(GetActor(134), GetActor(131), GetActor(128), GetActor(131));
-    InitActorCode37Link(GetActor(128), GetActor(131));
-    InitActorCode37Link(GetActor(129), GetActor(132));
-    InitActorCode37Link(GetActor(130), GetActor(133));
+    ResetSwitchList(GetActor(134), GetActor(131), GetActor(128), GetActor(131));
+    InitSwitch(GetActor(128), GetActor(131));
+    InitSwitch(GetActor(129), GetActor(132));
+    InitSwitch(GetActor(130), GetActor(133));
     InitFly(205, 0, 0);
     InitFly(206, 0, 0);
     InitFly(207, 0, 0);

@@ -378,9 +378,9 @@
 363 OpStartSceneViewShake
 364 OpGetSceneElementField0x70Component
 365 OpPlayWorldHubMovie
-366 OpInitActorCode3B
-367 OpAddCannonPart
-368 OpSetCannonRange
+366 OpInitLaunchPad
+367 OpAddLaunchPadPart
+368 OpSetLaunchPadRange
 369 RequestVsSetupTransition
 370 OpGetActivePlayer
 371 OpGetMysterySpaceRadius
@@ -409,8 +409,8 @@
 394 OpInitActorSubStateType3
 395 OpSpawnSmushyEmitter
 396 OpSetComboTargetPoints
-397 OpResetLinkedActorList
-398 OpInitActorCode37Link
+397 OpResetSwitchList
+398 OpInitSwitch
 399 OpInitUvRotateMotion
 400 OpSetTaskParticleSpin
 401 OpApplyAxisAngleRotationToTaskSlots

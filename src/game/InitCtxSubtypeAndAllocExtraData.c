@@ -179,7 +179,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_36:
         size = 0x0;
         break;
-    case ACTOR_CODE_37:
+    case ACTOR_CODE_SWITCH:
         size = 0x38;
         break;
     case ACTOR_CODE_GRASS_BURST:
@@ -191,7 +191,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_3A:
         size = 0xB4;
         break;
-    case ACTOR_CODE_3B:
+    case ACTOR_CODE_LAUNCH_PAD:
         size = 0x90;
         break;
     case ACTOR_CODE_3C:
