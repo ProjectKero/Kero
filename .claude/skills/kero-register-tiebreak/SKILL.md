@@ -137,6 +137,13 @@ description: Use when a Kero decomp function is "logic correct, only register al
   (SpawnMeshParticleBurstActor 89.69 -> 94.63% as `s32`), `s32` parameters
   passed on to a `u16` parameter (InitTinyTee 93.23 -> 94.57% as `u16`).
   One on retail's side only means our type is wider than retail's.
+- **Locals copied from narrow fields are `int`.** `s8 idx = rec->padSlotIndex;`
+  or `s16 id = table[i];` makes MWCC re-extend the value at each use (and a
+  `(u16)` cast at a call adds a `clrlwi`); retail copies the field into an
+  `int` and passes it as is. The value is unchanged (the field load already
+  sign-extends), so this is safe wherever the local is only read. Ten such
+  locals across the movement states and UpdateLevelState gave 0.1-0.6% each.
+  Greedy trials are order-dependent: run a second pass over rejected edits.
 - **Materialize a loaded byte into a plain `s32` local** to drop a stray
   `extsb` before a signed `cmpwi`.
 - **Byte-typed shift operand forces `clrlslwi`.** Where retail re-masks and

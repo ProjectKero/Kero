@@ -3025,14 +3025,14 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             }
 
             {
-                s16 markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
+                int markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
                 if (markerIdx >= 0) {
-                    PlaySfxAtPositionB((u16) markerIdx, &arg0->pos, 100.0f);
+                    PlaySfxAtPositionB(markerIdx, &arg0->pos, 100.0f);
                 }
             }
 
             {
-                s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                 if (idx >= 0) {
                     InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
                 }
@@ -3121,9 +3121,9 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                         AddPlayerSlotCounterDelta(2, 1);
                     }
                     {
-                        s16 markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
+                        int markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
                         if (markerIdx >= 0) {
-                            PlaySfxAtPositionB((u16) markerIdx, &arg0->pos, 100.0f);
+                            PlaySfxAtPositionB(markerIdx, &arg0->pos, 100.0f);
                         }
                     }
 
@@ -3158,7 +3158,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     }
 
                     {
-                        s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
                         }
@@ -3618,7 +3618,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
-                        s8 rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (rumbleIdx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, 7650.0f, 970.0f, 255.0f, 0.0f);
                         }
@@ -4585,7 +4585,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
-                        s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
                         }
@@ -4885,7 +4885,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                                         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                                     }
                                     {
-                                        s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                                         if (idx >= 0) {
                                             InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
                                         }
@@ -5793,9 +5793,9 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
             if (code == 0 && g_levelData->courseIndex == 0x11) {
                 PlaySfxAtPositionB(0x102, &arg0->pos, 100.0f);
             } else if (code >= 0) {
-                s16 table = g_landingSurfaceSfxIds[code * 5 + GetCoursePlanetIndex()];
+                int table = g_landingSurfaceSfxIds[code * 5 + GetCoursePlanetIndex()];
                 if (table >= 0) {
-                    PlaySfxAtPositionB((u16) table, &arg0->pos, 100.0f);
+                    PlaySfxAtPositionB(table, &arg0->pos, 100.0f);
                 }
             }
 
@@ -6744,7 +6744,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
                         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
-                        s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
                         }

@@ -4523,7 +4523,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                     flags = 0;
                     for (j = 0; j < (s32) level->playerCount; j++) {
-                        s8 slot = level->playerStates[j].padSlotIndex;
+                        int slot = level->playerStates[j].padSlotIndex;
                         if (slot >= 0) {
                             flags |= level->pads[slot]->trg;
                         }
@@ -4550,7 +4550,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
             flags = 0;
             for (j = 0; j < (s32) level->playerCount; j++) {
-                s8 slot = level->playerStates[j].padSlotIndex;
+                int slot = level->playerStates[j].padSlotIndex;
                 if (slot >= 0) {
                     flags |= level->pads[slot]->trg;
                 }
