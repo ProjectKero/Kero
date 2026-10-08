@@ -385,7 +385,7 @@
 #include "game/OpSetBonusBubblePoints.h"
 #include "game/OpInitSwitch.h"
 #include "game/OpSetTargetTable.h"
-#include "game/OpInitTargetLockState.h"
+#include "game/OpInitDirtClod.h"
 #include "game/OpSetMusicStreamVolumeRamp.h"
 #include "game/OpFireActorMovementEvent.h"
 #include "game/OpTryPickUpItem.h"
@@ -962,7 +962,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpFlagsToChain, /* 0x2C3 */
     OpPlaceActorAtOffset, /* 0x2C4 */
     OpCheckMusicEnabled, /* 0x2C5 */
-    OpInitTargetLockState, /* 0x2C6 */
+    OpInitDirtClod, /* 0x2C6 */
     OpSetFrogGrowth1, /* 0x2C7 */
     OpSetFrogGrowth3, /* 0x2C8 */
     OpGrowFrogs, /* 0x2C9 */

@@ -21,17 +21,17 @@
 #include "game/AddPerpendicularXZ3C.h"
 
 
-#include "game/SetActorCode3CParticleFade.h"
-#include "game/ActorCode3CExtraData.h"
+#include "game/SetDirtClodDustColor.h"
+#include "game/DirtClodExtraData.h"
 #include "game/AllocActor.h"
 #include "game/LevelPlayerProximity.h"
 #include "game/GameState.h"
 #include "game/InitActorSubStateType3.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/TickActorCode3C.h"
+#include "game/TickDirtClod.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/AllocParticleTask.h"
-#include "game/IsActorCode3CEmitterIdle.h"
+#include "game/DirtClodDust.h"
 #include "game/DepthSortedDrawList.h"
 
 
@@ -203,17 +203,10 @@ void AddPerpendicularXZ3C(void *a, void *b, void *out) {
  * @note Size: 0x38
  * @note Match: 100.00% (fuzzy)
  *
- * Fills `dst`'s own +0x40/+0x44/+0x48/+0x4c fields with 4 distinct
- * pooled float constants, and its own +0x50/+0x54/+0x58/+0x5c fields
- * with the SAME pooled float constant repeated 4 times. Callers also pass
- * the object they just gave AddPerpendicularXZ3C and a scale (1.0f); neither is
- * read. Was previously
- * unclaimed, address-contiguous right after this file's own
- * AddPerpendicularXZ3C; 4 real call sites confirmed (0x80088600 and 3 siblings,
- * each immediately following one of AddPerpendicularXZ3C's own 4 call sites),
- * all themselves still fully unclaimed.
+ * Colours a dust particle dirt brown (0.61, 0.32, 0.11), with no colour
+ * change over its life. `owner` and `scale` are not read.
  */
-void SetActorCode3CParticleFade(void *owner, void *dst, f32 scale) {
+void SetDirtClodDustColor(void *owner, void *dst, f32 scale) {
     TaskParticle *aB = dst;
 
     aB->color[0] = 0.61f;
@@ -231,11 +224,10 @@ void SetActorCode3CParticleFade(void *owner, void *dst, f32 scale) {
  * @note Size: 0x38
  * @note Match: 100.00% (fuzzy)
  *
- * Guard chain: arg0+0x8 and (that)+0x68 are both treated as "maybe absent"
- * pointers (returns 1 if either is NULL), otherwise returns whether
- * (that)+0x38 is zero. Real struct/field names unconfirmed.
+ * Whether the dust of `ctx`'s emitter (its child) has all died away; true
+ * when there is no emitter or task.
  */
-s32 IsActorCode3CEmitterIdle(void *ctx) {
+s32 IsDirtClodDustDone(void *ctx) {
     Actor *emitter = ((Actor *) ctx)->child;
     ParticleTask *item;
 
@@ -254,11 +246,9 @@ s32 IsActorCode3CEmitterIdle(void *ctx) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Same arg0+0x8 -> (that)+0x68 nested-pointer chain as IsActorCode3CEmitterIdle
- * above: sets bit 0x4 of (that)+0x68's own +0x18 u16 field when the
- * chain is non-NULL, then always returns 0.
+ * Pauses the dust task of `ctx`'s emitter (its child), if any. Returns 0.
  */
-s32 PauseActorCode3CEmitter(void *ctx) {
+s32 StopDirtClodDust(void *ctx) {
     Actor *emitter = ((Actor *) ctx)->child;
     ParticleTask *item;
 
@@ -276,20 +266,19 @@ s32 PauseActorCode3CEmitter(void *ctx) {
  * @note Address: 0x8008FA00
  * @note Size: 0x3F4
  *
- * Tick callback of a code 0x3C actor, a gadget that reacts to the level
- * player coming near. State 0 waits for a level player and picks state 2 if
+ * Tick of a Dirt Clod. State 0 waits for a level player and picks state 2 if
  * it is near, else 1. State 1 returns to 0 when the player is gone; when it
- * comes near the gadget spawns a sound-emitter actor at the origin of its
+ * comes near the clod puffs dust: it spawns a sound-emitter actor at the origin of its
  * space (SpawnPositionedEmitter) with a type-5 actor carrying a task (AllocParticleTask, table
- * entry 6, or 8 when `kind` is not -1) whose callbacks PauseActorCode3CEmitter and
- * IsActorCode3CEmitterIdle are registered by InitActorSubStateType3, plays a sound and
+ * entry 6, or 8 when `kind` is not -1) whose callbacks StopDirtClodDust and
+ * IsDirtClodDustDone are registered by InitActorSubStateType3, plays sound 0x129 and
  * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
  * moves away. Returns 0.
  *
  * NonMatching: register numbering only (retail keeps the extra data in r4 and the level player in r3; ours the other way round).
  */
-s32 TickActorCode3C(Scene *scene, Actor *actor) {
-    ActorCode3CExtraData *extra = actor->extraData;
+s32 TickDirtClod(Scene *scene, Actor *actor) {
+    DirtClodExtraData *extra = actor->extraData;
 
     switch (extra->state) {
     case 0:
@@ -305,7 +294,7 @@ s32 TickActorCode3C(Scene *scene, Actor *actor) {
         if (g_levelData->player == NULL) {
             extra->state = 0;
         } else if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
-            ActorCode3CExtraData *self;
+            DirtClodExtraData *self;
             Actor *emitter;
             Actor *carrier;
 
@@ -322,7 +311,7 @@ s32 TickActorCode3C(Scene *scene, Actor *actor) {
             }
             carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
             carrier->flags |= ACTOR_FLAG_DYNAMIC;
-            InitActorSubStateType3(emitter, 1.0f, PauseActorCode3CEmitter, IsActorCode3CEmitterIdle);
+            InitActorSubStateType3(emitter, 1.0f, StopDirtClodDust, IsDirtClodDustDone);
             PlaySfxAtPositionB(0x129, &actor->pos, 20.0f);
         }
         break;

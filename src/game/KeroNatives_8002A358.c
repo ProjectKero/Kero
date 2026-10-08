@@ -6,13 +6,13 @@
 #include "game/NewGameSetup.h"
 #include "game/GetStrokePlayGrade.h"
 #include "game/StrokePlayThrowKind.h"
-#include "game/InitTargetLockState.h"
+#include "game/InitDirtClod.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/OpCheckMusicEnabled.h"
 #include "game/OpSetStrokePlayThrowKind.h"
 #include "game/OpStartNewGameSetup.h"
 #include "game/OpStartNewGameSetupWithSeed.h"
-#include "game/OpInitTargetLockState.h"
+#include "game/OpInitDirtClod.h"
 #include "game/OpUnlockByte0x156.h"
 #include "game/OpGetStrokePlayGrade.h"
 #include "game/OpGetStrokePlayThrowKind.h"
@@ -225,12 +225,12 @@ void OpStartNewGameSetupWithSeed(KeroFiber *dest, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Makes actor stack[-2] a code 0x3C target lock on actor stack[-1]
- * (InitTargetLockState).
+ * Makes actor stack[-2] a Dirt Clod whose dust takes its look from actor stack[-1]
+ * (InitDirtClod).
  */
-void OpInitTargetLockState(KeroFiber *dest, void *stackRaw) {
+void OpInitDirtClod(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    InitTargetLockState((void *) stack[-2], (void *) stack[-1]);
+    InitDirtClod((void *) stack[-2], (void *) stack[-1]);
 }
 
 /**

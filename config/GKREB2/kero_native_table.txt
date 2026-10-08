@@ -466,7 +466,7 @@
 451 OpFlagsToChain
 452 OpPlaceActorAtOffset
 453 OpCheckMusicEnabled
-454 OpInitTargetLockState
+454 OpInitDirtClod
 455 OpSetFrogGrowth1
 456 OpSetFrogGrowth3
 457 OpGrowFrogs

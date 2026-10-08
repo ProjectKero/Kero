@@ -44,7 +44,7 @@
 #include "game/TickSalamander.h"
 #include "game/TickActorCode3A.h"
 #include "game/TickLaunchPad.h"
-#include "game/TickActorCode3C.h"
+#include "game/TickDirtClod.h"
 #include "game/TickTimedSequence.h"
 #include "game/SquareTarget.h"
 #include "game/sweep_data/DispatchActorTick.h"
@@ -275,8 +275,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_LAUNCH_PAD:
         TickLaunchPad(scene, actor);
         break;
-    case ACTOR_CODE_3C:
-        TickActorCode3C(scene, actor);
+    case ACTOR_CODE_DIRT_CLOD:
+        TickDirtClod(scene, actor);
         break;
     case ACTOR_CODE_40:
         TickTimedSequence(scene, actor);

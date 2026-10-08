@@ -8,7 +8,7 @@
 #include "game/SinCosPoly.h"
 #include "game/StepParticleTask.h"
 #include "game/AddPerpendicularXZ3C.h"
-#include "game/SetActorCode3CParticleFade.h"
+#include "game/SetDirtClodDustColor.h"
 #include "game/AddPerpendicularXZ.h"
 #include "game/SetSplashParticleFade.h"
 #include "game/ParticleEffectPresets.h"
@@ -550,7 +550,7 @@ s32 TickPlayerChasePreset(void *task, f32 dt) {
  * and distance moves the position fields +0x1C and +0x24, and the same
  * direction scaled by 0.8 becomes the velocity +0x28, +0x30. The owner's
  * effect then adds the record (AddPerpendicularXZ3C with the position and velocity,
- * SetActorCode3CParticleFade with scale 1). A second copy of InitScatterPreset, which retail
+ * SetDirtClodDustColor with scale 1). A second copy of InitScatterPreset, which retail
  * has for another effect's preset table.
  */
 void InitScatterPresetCopy(void **owner, TaskParticle *record) {
@@ -578,7 +578,7 @@ void InitScatterPresetCopy(void **owner, TaskParticle *record) {
     record->velocity.z = 0.8f * sine;
     effect = *owner;
     AddPerpendicularXZ3C(*(void **) effect, &record->pos, &record->velocity);
-    SetActorCode3CParticleFade(*(void **) effect, record, 1.0f);
+    SetDirtClodDustColor(*(void **) effect, record, 1.0f);
 }
 
 /**
@@ -648,7 +648,7 @@ s32 TickScatterPresetCopy(void *task, f32 dt) {
  * and distance moves the position fields +0x1C and +0x24, and the same
  * direction scaled by 0.8 becomes the velocity +0x28, +0x30. The owner's
  * effect then adds the record (AddPerpendicularXZ3C with the position and velocity,
- * SetActorCode3CParticleFade with scale 1).
+ * SetDirtClodDustColor with scale 1).
  */
 void InitScatterPreset(void **owner, TaskParticle *record) {
     f32 cosine;
@@ -675,7 +675,7 @@ void InitScatterPreset(void **owner, TaskParticle *record) {
     record->velocity.z = 0.8f * sine;
     effect = *owner;
     AddPerpendicularXZ3C(*(void **) effect, &record->pos, &record->velocity);
-    SetActorCode3CParticleFade(*(void **) effect, record, 1.0f);
+    SetDirtClodDustColor(*(void **) effect, record, 1.0f);
 }
 
 /**

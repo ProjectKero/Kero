@@ -8,7 +8,7 @@
 #include "game/ActorCode11ExtraData.h"
 #include "game/ActorCode35ExtraData.h"
 #include "game/ActorCode3AExtraData.h"
-#include "game/ActorCode3CExtraData.h"
+#include "game/DirtClodExtraData.h"
 #include "game/ActorCode3FExtraData.h"
 #include "game/SquareTargetExtraData.h"
 #include "game/ActorTimedSequenceExtraData.h"
@@ -219,8 +219,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_LAUNCH_PAD:
         size = sizeof(LaunchPadExtraData);
         break;
-    case ACTOR_CODE_3C:
-        size = sizeof(ActorCode3CExtraData);
+    case ACTOR_CODE_DIRT_CLOD:
+        size = sizeof(DirtClodExtraData);
         break;
     case ACTOR_CODE_40:
         size = sizeof(ActorTimedSequenceExtraData);

@@ -1577,8 +1577,8 @@ event_24(arg0, arg1) {
     AttachType8ControllerActor(GetActor(206), 1);
     SetFrogTeleporterOrbitRadius(GetActor(205), 0.7f);
     SetFrogTeleporterTextures(GetActor(205), GetActor(206), 197, 199, 199, 200);
-    InitTargetLockState(GetActor(269), GetActor(271));
-    InitTargetLockState(GetActor(270), GetActor(271));
+    InitDirtClod(GetActor(269), GetActor(271));
+    InitDirtClod(GetActor(270), GetActor(271));
     end;
 }
 

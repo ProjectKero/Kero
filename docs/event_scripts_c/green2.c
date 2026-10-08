@@ -1306,7 +1306,7 @@ event_22(arg0, arg1) {
     sub_0167D(GetActor(159));
     sub_0167D(GetActor(199));
     sub_0167D(GetActor(208));
-    InitTargetLockState(GetActor(261), GetActor(262));
+    InitDirtClod(GetActor(261), GetActor(262));
     end;
 }
 
