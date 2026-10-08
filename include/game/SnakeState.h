@@ -29,6 +29,7 @@ typedef struct SnakeState {
 typedef struct SnakeExtraData {
     u8 pad00[0x1C];
     SnakeState state; /* 0x1C */
+    u8 pad54[8];
 } SnakeExtraData;
 
 #endif

@@ -33,14 +33,14 @@ typedef struct BubbleTowerExtraData {
     Actor *emitter;     /* 0xDC: the sound emitter that follows the centre */
 } BubbleTowerExtraData;
 
-/* Actor.extraData of code 0x24, which the hub, the ring members and the top
- * actor carry: which part of the orbit ring they are. */
-typedef struct ActorCode24ExtraData {
+/* Actor.extraData of a Bubble Tower part (code 0x24): the hub, a ring car
+ * or the top, and which one it is. */
+typedef struct BubbleTowerPartExtraData {
     u8 pad00[0x1C];
     s16 part;                   /* 0x1C: ring index 0-5, -1 for the hub, -2 for the top */
     u8 pad1E[2];
     BubbleTowerExtraData *ring; /* 0x20 */
     Actor *center;              /* 0x24 */
-} ActorCode24ExtraData;
+} BubbleTowerPartExtraData;
 
 #endif

@@ -4,36 +4,61 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/MeshBurstGroupsSize.h"
 #include "game/InitBonusBubble.h"
+#include "game/ActorCode0FExtraData.h"
+#include "game/ActorCode11ExtraData.h"
+#include "game/ActorCode35ExtraData.h"
+#include "game/ActorCode3AExtraData.h"
+#include "game/ActorCode3CExtraData.h"
+#include "game/ActorCode3FExtraData.h"
+#include "game/ActorCode41ExtraData.h"
+#include "game/ActorTimedSequenceExtraData.h"
+#include "game/ActorType10ExtraData.h"
+#include "game/BlackHoleExtraData.h"
+#include "game/BlizzardMonsterExtraData.h"
+#include "game/BombExtraData.h"
+#include "game/BonusBubbleExtraData.h"
+#include "game/BubbleGhostExtraData.h"
+#include "game/BubbleTowerExtraData.h"
+#include "game/ChompExtraData.h"
+#include "game/ClodExtraData.h"
+#include "game/CloudExtraData.h"
+#include "game/CraneArmExtraData.h"
+#include "game/DinoBirdExtraData.h"
+#include "game/ElectricBallExtraData.h"
+#include "game/ExplosionExtraData.h"
+#include "game/FlyExtraData.h"
+#include "game/FrogLauncherExtraData.h"
+#include "game/FrogTeleporterState.h"
+#include "game/FrozoExtraData.h"
+#include "game/GrassBurstExtraData.h"
+#include "game/LaunchPadExtraData.h"
+#include "game/LilyPadExtraData.h"
+#include "game/MeteorCraterExtraData.h"
+#include "game/MountaintopExtraData.h"
+#include "game/MysterySpaceExtraData.h"
+#include "game/SalamanderExtraData.h"
+#include "game/SlimyExtraData.h"
+#include "game/SmushyExtraData.h"
+#include "game/SnakeState.h"
+#include "game/SpiderwebExtraData.h"
+#include "game/SwitchExtraData.h"
+#include "game/TargetExtraData.h"
+#include "game/TinyTeeExtraData.h"
+#include "game/UfoBeamExtraData.h"
+#include "game/UfoExtraData.h"
 
 /**
  * @note Address: 0x8003E6B8
  * @note Size: 0x244
  * @note Match: 100% (fuzzy)
  *
- * Shared "set up the actor's type/subtype fields and allocate its extra
- * data buffer by code" dispatcher, called by each actor code's init
- * (InitActorCode41 and the rest).
+ * Makes `ctx` an actor of the given code (type 12, subtype `code`) and
+ * allocates its extra data; a new bonus bubble is also filled in. Each
+ * case's size is its extra data struct.
  *
- * Unconditionally sets `ctx`'s own +0x16 byte to the constant 0xC and its
- * +0x17 byte to (u8)`code` - NOTE: this project's `include/game/Actor.h`
- * documents +0x16 as a real `Actor` `type` field "set by AllocActor" (whose
- * own switch explicitly REJECTS type 0xC/12) and +0x17 as `subtype` - this
- * function looks like the actual, separate "type 12" construction path
- * that a prior investigation (see kero_undecompiled_leads memory) never
- * found, though given the render-slot callers it may be a more generic
- * "extra-data-family tag" than a literal Actor type in every context.
- *
- * Then a plain `switch(code)` (real retail case-label ORDER confirmed via
- * each case body's own address, NOT ascending by value - reproduced
- * verbatim here) sets a local `size` for ~53 real codes; every other code
- * value (including several genuinely dead-looking gaps in 0-0xFF, and any
- * code > 0xFF) falls through with NO assignment at all - `size` stays
- * whatever the register already held, which happens to equal `code`
- * itself in this compile, same as retail (a real, faithfully-reproduced
- * accidental-uninitialized-read quirk, not something to "fix"). If
- * `size != 0`, calls `AllocExtraBuffer(ctx, size, 0)`; if that succeeds,
- * a SECOND `switch(code)` with just `case ACTOR_CODE_BONUS_BUBBLE: case ACTOR_CODE_EVENT_BONUS_BUBBLE:` also calls
- * `InitBonusBubble(ctx)`.
+ * The cases are in retail's order (that of their bodies), not by value. An
+ * unlisted code leaves `size` unset, and in retail as here the register
+ * then still holds `code`, so that many bytes are allocated.
  */
 void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     u8 *base = (u8 *) ctx;
@@ -50,158 +75,158 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
         size = MeshBurstGroupsSize(ctx) + 0x34;
         break;
     case ACTOR_CODE_SPIDERWEB_TRAMPOLINE:
-        size = 0x58;
+        size = sizeof(SpiderwebExtraData);
         break;
     case ACTOR_CODE_FLY:
-        size = 0x44;
+        size = sizeof(FlyExtraData);
         break;
     case ACTOR_CODE_LILY_PAD:
-        size = 0xC0;
+        size = sizeof(LilyPadExtraData);
         break;
     case ACTOR_CODE_FROG_LAUNCHER:
-        size = 0x60;
+        size = sizeof(FrogLauncherExtraData);
         break;
     case ACTOR_CODE_SLIMY:
-        size = 0xAC;
+        size = sizeof(SlimyExtraData);
         break;
     case ACTOR_CODE_TINY_TEE:
-        size = 0x64;
+        size = sizeof(TinyTeeExtraData);
         break;
     case ACTOR_CODE_SMUSHY:
-        size = 0x50;
+        size = sizeof(SmushyExtraData);
         break;
     case ACTOR_CODE_CLOUD:
-        size = 0x30;
+        size = sizeof(CloudExtraData);
         break;
     case ACTOR_CODE_0A:
-        size = 0x38;
+        size = sizeof(ActorType10ExtraData);
         break;
     case ACTOR_CODE_0B:
         size = 0x2C;
         break;
     case ACTOR_CODE_SNAKE:
-        size = 0x5C;
+        size = sizeof(SnakeExtraData);
         break;
     case ACTOR_CODE_DINO_BIRD:
-        size = 0x250;
+        size = sizeof(DinoBirdExtraData);
         break;
     case ACTOR_CODE_0F:
-        size = 0xBC;
+        size = sizeof(ActorCode0FExtraData);
         break;
     case ACTOR_CODE_11:
-        size = 0x98;
+        size = sizeof(ActorCode11ExtraData);
         break;
     case ACTOR_CODE_16:
         size = 0x0;
         break;
     case ACTOR_CODE_SPIDER_WEB:
-        size = 0x58;
+        size = sizeof(SpiderwebExtraData);
         break;
     case ACTOR_CODE_17:
         size = 0x0;
         break;
     case ACTOR_CODE_FROG_TELEPORTER:
-        size = 0x78;
+        size = sizeof(FrogTeleporterExtraData);
         break;
     case ACTOR_CODE_ELECTRIC_BALL:
-        size = 0x58;
+        size = sizeof(ElectricBallExtraData);
         break;
     case ACTOR_CODE_BLIZZARD_MONSTER:
-        size = 0x118;
+        size = sizeof(BlizzardMonsterExtraData);
         break;
     case ACTOR_CODE_BOMB:
-        size = 0x44;
+        size = sizeof(BombExtraData);
         break;
     case ACTOR_CODE_CHOMP:
-        size = 0x58;
+        size = sizeof(ChompExtraData);
         break;
     case ACTOR_CODE_BONUS_BUBBLE:
     case ACTOR_CODE_EVENT_BONUS_BUBBLE:
-        size = 0x4C;
+        size = sizeof(BonusBubbleExtraData);
         break;
     case ACTOR_CODE_BUBBLE_GHOST:
-        size = 0x7C;
+        size = sizeof(BubbleGhostExtraData);
         break;
     case ACTOR_CODE_CLOD:
-        size = 0xC0;
+        size = sizeof(ClodExtraData);
         break;
     case ACTOR_CODE_BUBBLE_TOWER:
-        size = 0xE0;
+        size = sizeof(BubbleTowerExtraData);
         break;
     case ACTOR_CODE_23:
         size = 0x0;
         break;
     case ACTOR_CODE_BUBBLE_TOWER_PART:
-        size = 0x28;
+        size = sizeof(BubbleTowerPartExtraData);
         break;
     case ACTOR_CODE_FROZO:
-        size = 0x60;
+        size = sizeof(FrozoExtraData);
         break;
     case ACTOR_CODE_MOUNTAINTOP:
-        size = 0x258;
+        size = sizeof(MountaintopExtraData);
         break;
     case ACTOR_CODE_TARGET:
-        size = 0x2C;
+        size = sizeof(TargetExtraData);
         break;
     case ACTOR_CODE_UFO:
-        size = 0x78;
+        size = sizeof(UfoExtraData);
         break;
     case ACTOR_CODE_UFO_SAUCER:
         size = 0x20;
         break;
     case ACTOR_CODE_UFO_BEAM:
-        size = 0x3C;
+        size = sizeof(UfoBeamExtraData);
         break;
     case ACTOR_CODE_BLACK_HOLE:
-        size = 0x60;
+        size = sizeof(BlackHoleExtraData);
         break;
     case ACTOR_CODE_BLACK_HOLE_TAG:
-        size = 0x20;
+        size = sizeof(BlackHoleTagExtraData);
         break;
     case ACTOR_CODE_METEOR_CRATER:
-        size = 0x4C;
+        size = sizeof(MeteorCraterExtraData);
         break;
     case ACTOR_CODE_EXPLOSION:
-        size = 0xE0;
+        size = sizeof(ExplosionExtraData);
         break;
     case ACTOR_CODE_3F:
-        size = 0x20;
+        size = sizeof(ActorCode3FExtraData);
         break;
     case ACTOR_CODE_MYSTERY_SPACE:
-        size = 0x50;
+        size = sizeof(MysterySpaceExtraData);
         break;
     case ACTOR_CODE_CRANE_ARM:
-        size = 0x58;
+        size = sizeof(CraneArmExtraData);
         break;
     case ACTOR_CODE_35:
-        size = 0x28;
+        size = sizeof(ActorCode35ExtraData);
         break;
     case ACTOR_CODE_36:
         size = 0x0;
         break;
     case ACTOR_CODE_SWITCH:
-        size = 0x38;
+        size = sizeof(SwitchExtraData);
         break;
     case ACTOR_CODE_GRASS_BURST:
-        size = 0x1D24;
+        size = sizeof(GrassBurstExtraData);
         break;
     case ACTOR_CODE_SALAMANDER:
-        size = 0x90;
+        size = sizeof(SalamanderExtraData);
         break;
     case ACTOR_CODE_3A:
-        size = 0xB4;
+        size = sizeof(ActorCode3AExtraData);
         break;
     case ACTOR_CODE_LAUNCH_PAD:
-        size = 0x90;
+        size = sizeof(LaunchPadExtraData);
         break;
     case ACTOR_CODE_3C:
-        size = 0x24;
+        size = sizeof(ActorCode3CExtraData);
         break;
     case ACTOR_CODE_40:
-        size = 0x88;
+        size = sizeof(ActorTimedSequenceExtraData);
         break;
     case ACTOR_CODE_41:
-        size = 0x30;
+        size = sizeof(ActorCode41ExtraData);
         break;
     default:
         break;

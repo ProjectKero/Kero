@@ -25,6 +25,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/RotateVectors.h"
 #include "game/StartCraneArm.h"
+#include "game/CraneArmExtraData.h"
 #include "game/KeroVM.h"
 #include "game/CarryExtraData.h"
 #include "game/ComputeNormalizedDelta.h"
@@ -75,15 +76,6 @@ s16 kBalloonStringUv[8] = {
 };
 
 
-/* A crane arm's extra data. */
-typedef struct CraneArmState {
-    u8 pad00[0x20];
-    u8 mode;          /* 0x20: 1 turning, 2 stopped */
-    u8 pad21[3];
-    f32 elapsed;      /* 0x24: seconds turning */
-    Vec savedBasis[3]; /* 0x28: the orientation to turn from */
-    Vec savedPos;     /* 0x4C */
-} CraneArmState;
 
 
 
@@ -257,7 +249,7 @@ void DrawBalloonString(Actor *node, void *item) {
 /* Puts `node` back to the orientation and position it saved and stops its turn. */
 static inline void RestoreSavedTransform(Actor *node) {
     if (node != NULL) {
-        CraneArmState *state = (CraneArmState *) node->extraData;
+        CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
 
         node->basisRow0 = state->savedBasis[0];
         node->basisRow1 = state->savedBasis[1];
@@ -280,7 +272,7 @@ static inline void RestoreSavedTransform(Actor *node) {
  * quarter turn.
  */
 void TickCraneArm(Scene *scene, Actor *node) {
-    CraneArmState *state = (CraneArmState *) node->extraData;
+    CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
 
     switch (state->mode) {
     case 0:
@@ -313,7 +305,7 @@ void TickCraneArm(Scene *scene, Actor *node) {
  */
 void StartCraneArm(Actor *node) {
     if (node != NULL) {
-        CraneArmState *state = (CraneArmState *) node->extraData;
+        CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
 
         RestoreSavedTransform(node);
         state->mode = 1;
@@ -341,10 +333,10 @@ void ResetCraneArm(Actor *node) {
  * the elapsed time and the mode).
  */
 void InitCraneArm(Actor *node) {
-    CraneArmState *state;
+    CraneArmExtraData *state;
 
     InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_CRANE_ARM);
-    state = (CraneArmState *) node->extraData;
+    state = (CraneArmExtraData *) node->extraData;
     state->savedBasis[0] = node->basisRow0;
     state->savedBasis[1] = node->basisRow1;
     state->savedBasis[2] = node->basisRow2;

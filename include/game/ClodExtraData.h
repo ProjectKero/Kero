@@ -28,6 +28,7 @@ typedef struct ClodExtraData {
     s32 unkA0;              /* 0xA0 */
     s32 unkA4;              /* 0xA4: SetClodLinkedActor */
     s32 unkA8;              /* 0xA8 */
+    u8 padAC[0x14];
 } ClodExtraData;
 
 #endif

@@ -84,7 +84,7 @@ static BOOL IsAboveRingTop(BubbleTowerExtraData *extra, Actor *player) {
  * member loop three at a time with a count register.
  */
 s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
-    BubbleTowerExtraData *ring = ((ActorCode24ExtraData *) target->extraData)->ring;
+    BubbleTowerExtraData *ring = ((BubbleTowerPartExtraData *) target->extraData)->ring;
     s32 closeToRing;
     s32 hit;
     RenderSlotExtraData *moverExtra = mover->extraData;
@@ -697,24 +697,24 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     extra->ring[5] = ring5;
     extra->top = top;
     InitCtxSubtypeAndAllocExtraData(extra->hub, ACTOR_CODE_BUBBLE_TOWER_PART);
-    ((ActorCode24ExtraData *) extra->hub->extraData)->part = -1;
-    ((ActorCode24ExtraData *) extra->hub->extraData)->ring = extra;
-    ((ActorCode24ExtraData *) extra->hub->extraData)->center = actor;
+    ((BubbleTowerPartExtraData *) extra->hub->extraData)->part = -1;
+    ((BubbleTowerPartExtraData *) extra->hub->extraData)->ring = extra;
+    ((BubbleTowerPartExtraData *) extra->hub->extraData)->center = actor;
     extra->hub->flags &= ~0x100;
     for (i = 0; i < 6; i++) {
-        ActorCode24ExtraData *part;
+        BubbleTowerPartExtraData *part;
 
         extra->ring[i]->flags &= ~0x100;
         InitCtxSubtypeAndAllocExtraData(extra->ring[i], ACTOR_CODE_BUBBLE_TOWER_PART);
-        part = (ActorCode24ExtraData *) extra->ring[i]->extraData;
+        part = (BubbleTowerPartExtraData *) extra->ring[i]->extraData;
         part->part = i;
         part->ring = extra;
         part->center = actor;
     }
     InitCtxSubtypeAndAllocExtraData(extra->top, ACTOR_CODE_BUBBLE_TOWER_PART);
-    ((ActorCode24ExtraData *) extra->top->extraData)->part = -2;
-    ((ActorCode24ExtraData *) extra->top->extraData)->ring = extra;
-    ((ActorCode24ExtraData *) extra->top->extraData)->center = actor;
+    ((BubbleTowerPartExtraData *) extra->top->extraData)->part = -2;
+    ((BubbleTowerPartExtraData *) extra->top->extraData)->ring = extra;
+    ((BubbleTowerPartExtraData *) extra->top->extraData)->center = actor;
     extra->top->pos.x = extra->center->pos.x;
     extra->top->pos.y = 3.8f + extra->center->pos.y;
     extra->top->pos.z = extra->center->pos.z;

@@ -29,7 +29,7 @@
 #include "game/SpawnScaledActorCopy.h"
 #include "game/CopyTexBindingCacheEntry.h"
 #include "game/HitCloud.h"
-#include "game/ActorCode9ExtraData.h"
+#include "game/CloudExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
@@ -336,7 +336,7 @@ s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
  * NonMatching: retail reloads the player's extra data after the proximity test (ours reuses the earlier load) and numbers its saved registers differently.
  */
 s32 TickCloud(Scene *scene, Actor *actor) {
-    ActorCode9ExtraData *extra = actor->extraData;
+    CloudExtraData *extra = actor->extraData;
 
     if ((s32) extra->busy == 0) {
         switch (extra->phase) {
@@ -484,7 +484,7 @@ void IncrementActorCounterByte0x1E_1(Actor *actor) {
  * later times), and gets short field 0x28 set to -1. Returns `actor`.
  */
 Actor *InitCloud(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 third) {
-    ActorCode9ExtraData *extra;
+    CloudExtraData *extra;
     Actor *child;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_CLOUD);
@@ -494,7 +494,7 @@ Actor *InitCloud(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 thir
     actor->unk1B_lo = 0;
     child = AllocChildActorWithShapeRecordBuffer(actor);
     child->flags &= ~ACTOR_FLAG_SOLID;
-    extra = (ActorCode9ExtraData *) actor->extraData;
+    extra = (CloudExtraData *) actor->extraData;
     extra->phase = 0;
     extra->actor = actor;
     extra->child = child;

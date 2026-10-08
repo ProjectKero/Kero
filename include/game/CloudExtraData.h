@@ -1,13 +1,13 @@
-#ifndef GAME_ACTORCODE9EXTRADATA_H
-#define GAME_ACTORCODE9EXTRADATA_H
+#ifndef GAME_CLOUDEXTRADATA_H
+#define GAME_CLOUDEXTRADATA_H
 
 #include <dolphin/types.h>
 
 struct Actor;
 
-/* Actor.extraData set up by InitCloud (InitCtxSubtypeAndAllocExtraData code
- * 9). Only the fields that function writes are named. */
-typedef struct ActorCode9ExtraData {
+/* Actor.extraData of a Cloud (code 0x09, InitCloud). Only the fields that
+ * function writes are named. */
+typedef struct CloudExtraData {
     u8 pad00[0x1C];
     u8 phase;              /* 0x1C: 0 waiting, 1 and 3 the grab, 2 the launch, 4 and 5 the release */
     u8 pad1D;
@@ -18,6 +18,6 @@ typedef struct ActorCode9ExtraData {
     struct Actor *actor;   /* 0x24 */
     struct Actor *child;   /* 0x28 */
     s32 eventCode;         /* 0x2C: the script event the phases start */
-} ActorCode9ExtraData;
+} CloudExtraData;
 
 #endif

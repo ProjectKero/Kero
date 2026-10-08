@@ -9,6 +9,7 @@ typedef struct ActorCode3CExtraData {
     u8 pad00[0x1C];
     s16 kind;               /* 0x1C: -1 picks the smaller effect table entry */
     u8 state;               /* 0x1E: 0 idle, 1 player away, 2 player near */
+    u8 pad1F[5];
 } ActorCode3CExtraData;
 
 #endif

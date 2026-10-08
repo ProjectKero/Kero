@@ -46,6 +46,7 @@ typedef struct ExplosionExtraData {
     f32 unkC8;             /* 0xC8: set on the linked node's scale */
     f32 unkCC;             /* 0xCC */
     s32 unkD0;             /* 0xD0: texture id of the linked node's shape */
+    u8 padD4[0xC];
 } ExplosionExtraData;
 
 #endif

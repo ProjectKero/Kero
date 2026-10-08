@@ -24,6 +24,7 @@ typedef struct ElectricBallExtraData {
     f32 unk40;             /* 0x40 */
     f32 pulse;             /* 0x44 */
     f32 duration;          /* 0x48 */
+    u8 pad4C[0xC];
 } ElectricBallExtraData;
 
 #endif

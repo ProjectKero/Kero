@@ -44,6 +44,7 @@ typedef struct DinoBirdExtraData {
     Actor *carrier;         /* 0x228: the gadget actor that moves along the spline */
     Actor *parts[7];        /* 0x22C: the gadget's other actors that hit the rider on touch */
     SND_VOICEID voice;      /* 0x248 */
+    u8 pad24C[4];
 } DinoBirdExtraData;
 
 /* The attach point indices of the gadget's carrier (3 of them are used). */
