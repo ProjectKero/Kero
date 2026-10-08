@@ -1230,17 +1230,17 @@ event_23(arg0, arg1) {
 }
 
 event_24(arg0, arg1) {
-    HitLilyPad(GetActor(262));
+    HitFrogTeleporter(GetActor(262));
     end;
 }
 
 event_25(arg0, arg1) {
-    HitLilyPad(GetActor(265));
+    HitFrogTeleporter(GetActor(265));
     end;
 }
 
 event_26(arg0, arg1) {
-    HitLilyPad(GetActor(268));
+    HitFrogTeleporter(GetActor(268));
     end;
 }
 
@@ -1478,15 +1478,15 @@ event_27(arg0, arg1) {
     InitSnake(GetActor(357), GetActor(355), 25348, 69.0f, 47.0f);
     InitSnake(GetActor(358), GetActor(360), 25348, 29.5f, 44.0f);
     InitSnake(GetActor(359), GetActor(361), 25348, 42.0f, 9.0f);
-    InitActorMotion(252, 4.0f, 15.0f, 0.5f, 0.2f);
-    InitActorMotion(253, 4.0f, 15.0f, 0.5f, 0.2f);
-    InitActorMotion(254, 5.2f, 15.0f, 0.5f, 0.2f);
-    InitActorMotion(255, 4.6f, 15.0f, 0.4f, 0.1f);
-    InitActorMotion(256, 4.7f, 15.0f, 0.4f, 0.1f);
-    InitActorMotion(257, 5.6f, 15.0f, 0.5f, 0.2f);
-    InitActorMotion(258, 5.2f, 15.0f, 0.5f, 0.2f);
-    InitActorMotion(259, 6.0f, 15.0f, 0.5f, 0.2f);
-    InitActorMotion(261, 5.0f, 15.0f, 0.5f, 0.2f);
+    InitLilyPad(252, 4.0f, 15.0f, 0.5f, 0.2f);
+    InitLilyPad(253, 4.0f, 15.0f, 0.5f, 0.2f);
+    InitLilyPad(254, 5.2f, 15.0f, 0.5f, 0.2f);
+    InitLilyPad(255, 4.6f, 15.0f, 0.4f, 0.1f);
+    InitLilyPad(256, 4.7f, 15.0f, 0.4f, 0.1f);
+    InitLilyPad(257, 5.6f, 15.0f, 0.5f, 0.2f);
+    InitLilyPad(258, 5.2f, 15.0f, 0.5f, 0.2f);
+    InitLilyPad(259, 6.0f, 15.0f, 0.5f, 0.2f);
+    InitLilyPad(261, 5.0f, 15.0f, 0.5f, 0.2f);
     local_14 = SpawnActorCopy(GetActor(105), GetActor(93), 25941);
     sub_0035F(local_14);
     local_15 = SpawnActorCopy(GetActor(92), GetActor(94), 26552);
@@ -1569,24 +1569,24 @@ event_27(arg0, arg1) {
     sub_011D4(350);
     sub_011D4(351);
     sub_011D4(366);
-    InitLilyPad(GetActor(262), GetActor(265), 28317, 44.0f, 38.0f);
-    SetLilyPadOrbitRadius(GetActor(262), 0.7f);
-    SetLilyPadLaunch(GetActor(262), 3.0f, 74.0f);
-    SetLilyPadLaunchSpread(GetActor(262), 10.0f, 1.0f, 4.5f);
+    InitFrogTeleporter(GetActor(262), GetActor(265), 28317, 44.0f, 38.0f);
+    SetFrogTeleporterOrbitRadius(GetActor(262), 0.7f);
+    SetFrogTeleporterLaunch(GetActor(262), 3.0f, 74.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(262), 10.0f, 1.0f, 4.5f);
     AttachType8ControllerActor(GetActor(263), 1);
-    SetLilyPadTextures(GetActor(262), GetActor(263), 271, 272, 273, 274);
-    InitLilyPad(GetActor(265), GetActor(262), 28650, 32.0f, 67.5f);
-    SetLilyPadOrbitRadius(GetActor(265), 0.7f);
-    SetLilyPadLaunch(GetActor(265), 3.0f, 74.0f);
-    SetLilyPadLaunchSpread(GetActor(265), 10.0f, 1.0f, 2.0f);
+    SetFrogTeleporterTextures(GetActor(262), GetActor(263), 271, 272, 273, 274);
+    InitFrogTeleporter(GetActor(265), GetActor(262), 28650, 32.0f, 67.5f);
+    SetFrogTeleporterOrbitRadius(GetActor(265), 0.7f);
+    SetFrogTeleporterLaunch(GetActor(265), 3.0f, 74.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(265), 10.0f, 1.0f, 2.0f);
     AttachType8ControllerActor(GetActor(266), 1);
-    SetLilyPadTextures(GetActor(265), GetActor(266), 271, 272, 273, 274);
-    InitLilyPad(GetActor(268), GetActor(265), 28986, 44.0f, 38.0f);
-    SetLilyPadOrbitRadius(GetActor(268), 0.7f);
-    SetLilyPadLaunch(GetActor(268), 3.0f, 74.0f);
-    SetLilyPadLaunchSpread(GetActor(268), 10.0f, 1.0f, 4.5f);
+    SetFrogTeleporterTextures(GetActor(265), GetActor(266), 271, 272, 273, 274);
+    InitFrogTeleporter(GetActor(268), GetActor(265), 28986, 44.0f, 38.0f);
+    SetFrogTeleporterOrbitRadius(GetActor(268), 0.7f);
+    SetFrogTeleporterLaunch(GetActor(268), 3.0f, 74.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(268), 10.0f, 1.0f, 4.5f);
     AttachType8ControllerActor(GetActor(269), 1);
-    SetLilyPadTextures(GetActor(268), GetActor(269), 271, 272, 273, 274);
+    SetFrogTeleporterTextures(GetActor(268), GetActor(269), 271, 272, 273, 274);
     InitCloud(GetActor(367), 29319, 1, GetActor(367), GetActor(368), GetActor(369));
     sub_00292(GetActor(367));
     end;

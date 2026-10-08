@@ -899,12 +899,12 @@ event_4(arg0, arg1) {
 }
 
 event_5(arg0, arg1) {
-    HitLilyPad(GetActor(126));
+    HitFrogTeleporter(GetActor(126));
     end;
 }
 
 event_6(arg0, arg1) {
-    HitLilyPad(GetActor(128));
+    HitFrogTeleporter(GetActor(128));
     end;
 }
 
@@ -1293,14 +1293,14 @@ event_11(arg0, arg1) {
     sub_011D4(115);
     sub_011D4(340);
     sub_011D4(341);
-    InitLilyPad(GetActor(126), GetActor(128), 25245, 41.5f, 29.0f);
-    InitLilyPad(GetActor(128), GetActor(126), 25566, 52.0f, 66.0f);
+    InitFrogTeleporter(GetActor(126), GetActor(128), 25245, 41.5f, 29.0f);
+    InitFrogTeleporter(GetActor(128), GetActor(126), 25566, 52.0f, 66.0f);
     AttachType8ControllerActor(GetActor(125), 1);
     AttachType8ControllerActor(GetActor(127), 1);
-    SetLilyPadLaunch(GetActor(126), 2.0f, 45.0f);
-    SetLilyPadLaunch(GetActor(128), 2.0f, 45.0f);
-    SetLilyPadTextures(GetActor(126), GetActor(125), 121, 122, 123, 124);
-    SetLilyPadTextures(GetActor(128), GetActor(127), 121, 122, 123, 124);
+    SetFrogTeleporterLaunch(GetActor(126), 2.0f, 45.0f);
+    SetFrogTeleporterLaunch(GetActor(128), 2.0f, 45.0f);
+    SetFrogTeleporterTextures(GetActor(126), GetActor(125), 121, 122, 123, 124);
+    SetFrogTeleporterTextures(GetActor(128), GetActor(127), 121, 122, 123, 124);
     sub_030A3();
     SpawnGimmickModels();
     InitMysterySpace(131, 342, 2.0f);

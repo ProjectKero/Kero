@@ -1154,32 +1154,32 @@ event_16(arg0, arg1) {
 }
 
 event_17(arg0, arg1) {
-    HitLilyPad(GetActor(182));
+    HitFrogTeleporter(GetActor(182));
     end;
 }
 
 event_18(arg0, arg1) {
-    HitLilyPad(GetActor(185));
+    HitFrogTeleporter(GetActor(185));
     end;
 }
 
 event_19(arg0, arg1) {
-    HitLilyPad(GetActor(188));
+    HitFrogTeleporter(GetActor(188));
     end;
 }
 
 event_20(arg0, arg1) {
-    HitLilyPad(GetActor(191));
+    HitFrogTeleporter(GetActor(191));
     end;
 }
 
 event_21(arg0, arg1) {
-    HitLilyPad(GetActor(194));
+    HitFrogTeleporter(GetActor(194));
     end;
 }
 
 event_22(arg0, arg1) {
-    HitLilyPad(GetActor(205));
+    HitFrogTeleporter(GetActor(205));
     end;
 }
 
@@ -1549,34 +1549,34 @@ event_24(arg0, arg1) {
     sub_0167D(GetActor(219));
     sub_0167D(GetActor(296));
     sub_0167D(GetActor(345));
-    InitLilyPad(GetActor(182), GetActor(185), 28016, 31.0f, 64.0f);
-    InitLilyPad(GetActor(185), GetActor(182), 28348, 4.0f, 47.0f);
+    InitFrogTeleporter(GetActor(182), GetActor(185), 28016, 31.0f, 64.0f);
+    InitFrogTeleporter(GetActor(185), GetActor(182), 28348, 4.0f, 47.0f);
     AttachType8ControllerActor(GetActor(183), 1);
     AttachType8ControllerActor(GetActor(186), 1);
-    SetLilyPadOrbitRadius(GetActor(182), 0.7f);
-    SetLilyPadOrbitRadius(GetActor(185), 0.7f);
-    SetLilyPadTextures(GetActor(182), GetActor(183), 197, 199, 199, 200);
-    SetLilyPadTextures(GetActor(185), GetActor(186), 197, 199, 199, 200);
-    InitLilyPad(GetActor(188), GetActor(191), 28680, 57.8f, 20.1f);
-    SetLilyPadOrbitRadius(GetActor(188), 0.7f);
-    SetLilyPadLaunch(GetActor(188), 2.7f, 73.0f);
-    SetLilyPadLaunchSpread(GetActor(188), 10.0f, 0.5f, 3.0f);
+    SetFrogTeleporterOrbitRadius(GetActor(182), 0.7f);
+    SetFrogTeleporterOrbitRadius(GetActor(185), 0.7f);
+    SetFrogTeleporterTextures(GetActor(182), GetActor(183), 197, 199, 199, 200);
+    SetFrogTeleporterTextures(GetActor(185), GetActor(186), 197, 199, 199, 200);
+    InitFrogTeleporter(GetActor(188), GetActor(191), 28680, 57.8f, 20.1f);
+    SetFrogTeleporterOrbitRadius(GetActor(188), 0.7f);
+    SetFrogTeleporterLaunch(GetActor(188), 2.7f, 73.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(188), 10.0f, 0.5f, 3.0f);
     AttachType8ControllerActor(GetActor(189), 1);
-    SetLilyPadTextures(GetActor(188), GetActor(189), 197, 199, 199, 200);
-    InitLilyPad(GetActor(191), GetActor(188), 29013, 41.0f, 33.0f);
+    SetFrogTeleporterTextures(GetActor(188), GetActor(189), 197, 199, 199, 200);
+    InitFrogTeleporter(GetActor(191), GetActor(188), 29013, 41.0f, 33.0f);
     AttachType8ControllerActor(GetActor(192), 1);
-    SetLilyPadOrbitRadius(GetActor(191), 0.7f);
-    SetLilyPadTextures(GetActor(191), GetActor(192), 197, 199, 199, 200);
-    InitLilyPad(GetActor(194), GetActor(191), 29347, 57.8f, 20.1f);
-    SetLilyPadOrbitRadius(GetActor(194), 0.7f);
-    SetLilyPadLaunch(GetActor(194), 2.7f, 73.0f);
-    SetLilyPadLaunchSpread(GetActor(194), 10.0f, 0.5f, 3.0f);
+    SetFrogTeleporterOrbitRadius(GetActor(191), 0.7f);
+    SetFrogTeleporterTextures(GetActor(191), GetActor(192), 197, 199, 199, 200);
+    InitFrogTeleporter(GetActor(194), GetActor(191), 29347, 57.8f, 20.1f);
+    SetFrogTeleporterOrbitRadius(GetActor(194), 0.7f);
+    SetFrogTeleporterLaunch(GetActor(194), 2.7f, 73.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(194), 10.0f, 0.5f, 3.0f);
     AttachType8ControllerActor(GetActor(195), 1);
-    SetLilyPadTextures(GetActor(194), GetActor(195), 197, 199, 199, 200);
-    InitLilyPad(GetActor(205), GetActor(188), 29679, 16.0f, 13.0f);
+    SetFrogTeleporterTextures(GetActor(194), GetActor(195), 197, 199, 199, 200);
+    InitFrogTeleporter(GetActor(205), GetActor(188), 29679, 16.0f, 13.0f);
     AttachType8ControllerActor(GetActor(206), 1);
-    SetLilyPadOrbitRadius(GetActor(205), 0.7f);
-    SetLilyPadTextures(GetActor(205), GetActor(206), 197, 199, 199, 200);
+    SetFrogTeleporterOrbitRadius(GetActor(205), 0.7f);
+    SetFrogTeleporterTextures(GetActor(205), GetActor(206), 197, 199, 199, 200);
     InitTargetLockState(GetActor(269), GetActor(271));
     InitTargetLockState(GetActor(270), GetActor(271));
     end;

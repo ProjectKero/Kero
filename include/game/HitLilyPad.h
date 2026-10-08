@@ -1,5 +1,5 @@
-#ifndef _GAME_HITLILYPAD
-#define _GAME_HITLILYPAD
+#ifndef GAME_HITLILYPAD_H
+#define GAME_HITLILYPAD_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

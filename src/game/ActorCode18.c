@@ -361,7 +361,7 @@ void TickActorCode18(Scene *scene, Actor *actor) {
  * @note Size: 0xC0
  * @note Match: 100% (fuzzy)
  *
- * Same ctx+0x74 render-slot pattern as InitActorMotion (see
+ * Same ctx+0x74 render-slot pattern as InitFrogTeleporter (see
  * include/game/RenderSlot.h). Links the slot to `link` (arg1, may be NULL):
  * stores it at +0x1C, clears 2 flag bits (0x20000040) on a sub-object at
  * +0x20, sets the slot's own scale (motionSync[0], +0x48) and a "linked" byte

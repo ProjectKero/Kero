@@ -830,12 +830,12 @@ event_4(arg0, arg1) {
 }
 
 event_5(arg0, arg1) {
-    HitLilyPad(GetActor(156));
+    HitFrogTeleporter(GetActor(156));
     end;
 }
 
 event_6(arg0, arg1) {
-    HitLilyPad(GetActor(159));
+    HitFrogTeleporter(GetActor(159));
     end;
 }
 
@@ -1361,18 +1361,18 @@ event_12(arg0, arg1) {
     } else if (local_2 == 2 && local_3 == 3 || local_2 == 3 && local_3 == 2) {
         ClearActorFlags(GetActor(149), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    InitLilyPad(GetActor(156), GetActor(159), 24689, 40.0f, 40.0f);
-    SetLilyPadOrbitRadius(GetActor(156), 0.5f);
-    SetLilyPadLaunch(GetActor(156), 2.5f, 73.0f);
-    SetLilyPadLaunchSpread(GetActor(156), 3.0f, 0.3f, 3.0f);
+    InitFrogTeleporter(GetActor(156), GetActor(159), 24689, 40.0f, 40.0f);
+    SetFrogTeleporterOrbitRadius(GetActor(156), 0.5f);
+    SetFrogTeleporterLaunch(GetActor(156), 2.5f, 73.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(156), 3.0f, 0.3f, 3.0f);
     AttachType8ControllerActor(GetActor(157), 1);
-    SetLilyPadTextures(GetActor(156), GetActor(157), 152, 153, 154, 155);
-    InitLilyPad(GetActor(159), GetActor(156), 25024, 25.5f, 27.5f);
-    SetLilyPadOrbitRadius(GetActor(159), 0.5f);
-    SetLilyPadLaunch(GetActor(159), 2.5f, 73.0f);
-    SetLilyPadLaunchSpread(GetActor(159), 3.0f, 0.3f, 3.0f);
+    SetFrogTeleporterTextures(GetActor(156), GetActor(157), 152, 153, 154, 155);
+    InitFrogTeleporter(GetActor(159), GetActor(156), 25024, 25.5f, 27.5f);
+    SetFrogTeleporterOrbitRadius(GetActor(159), 0.5f);
+    SetFrogTeleporterLaunch(GetActor(159), 2.5f, 73.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(159), 3.0f, 0.3f, 3.0f);
     AttachType8ControllerActor(GetActor(160), 1);
-    SetLilyPadTextures(GetActor(159), GetActor(160), 152, 153, 154, 155);
+    SetFrogTeleporterTextures(GetActor(159), GetActor(160), 152, 153, 154, 155);
     ResetLinkedActorList(GetActor(134), GetActor(131), GetActor(128), GetActor(131));
     InitActorCode37Link(GetActor(128), GetActor(131));
     InitActorCode37Link(GetActor(129), GetActor(132));

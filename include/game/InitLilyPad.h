@@ -1,9 +1,8 @@
-#ifndef GAME_INITLILYPAD_H
-#define GAME_INITLILYPAD_H
+#ifndef _GAME_INITLILYPAD
+#define _GAME_INITLILYPAD
 
 #include <dolphin/types.h>
-#include "game/Actor.h"
 
-Actor *InitLilyPad(Actor *actor, Actor *a, s32 b, f32 c, f32 d);
+void InitLilyPad(void *ctx, f32 a, f32 b, f32 c, f32 d);
 
 #endif

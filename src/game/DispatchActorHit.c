@@ -7,7 +7,7 @@
 #include "game/TickSpiderwebTrampoline.h"
 #include "game/TickSpiderWeb.h"
 #include "game/TickFly.h"
-#include "game/TickActorType4Swing.h"
+#include "game/TickLilyPad.h"
 #include "game/TickFrogLauncher.h"
 #include "game/TickSlimy.h"
 #include "game/TickTinyTee.h"
@@ -18,7 +18,7 @@
 #include "game/TickActorCode0F.h"
 #include "game/TickDinoBird.h"
 #include "game/TickActorCode11.h"
-#include "game/TickLilyPad.h"
+#include "game/TickFrogTeleporter.h"
 #include "game/TickActorCode18.h"
 #include "game/TickBlizzardMonster.h"
 #include "game/TickBomb.h"
@@ -28,7 +28,7 @@
 #include "game/sweep_data/TickClod.h"
 #include "game/TickBubbleTower.h"
 #include "game/TickFrozo.h"
-#include "game/TickActorCode29.h"
+#include "game/TickMountaintop.h"
 #include "game/TickTarget.h"
 #include "game/TickUfo.h"
 #include "game/TickUfoBeam.h"
@@ -53,10 +53,10 @@
 #include "game/HitTinyTee.h"
 #include "game/HitCloud.h"
 #include "game/HitSnake.h"
-#include "game/HitLilyPad.h"
+#include "game/HitFrogTeleporter.h"
 #include "game/ActorCounterByte0x1E_2.h"
 #include "game/HitSpiderWeb.h"
-#include "game/HitActorCode04.h"
+#include "game/HitLilyPad.h"
 #include "game/HitActorCode11.h"
 #include "game/HitActorCode16.h"
 #include "game/HitBubbleTowerPart.h"
@@ -95,7 +95,7 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     case 2:
         return HitSpiderwebTrampoline(target, mover, moverPos);
     case 4:
-        return HitActorCode04(target, mover, moverPos);
+        return HitLilyPad(target, mover, moverPos);
     case ACTOR_CODE_11:
         return HitActorCode11(target, mover, moverPos);
     case ACTOR_CODE_16:
@@ -108,8 +108,8 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return HitCloud(target, mover, moverPos);
     case ACTOR_CODE_SNAKE:
         return HitSnake(target, mover, moverPos);
-    case ACTOR_CODE_LILY_PAD:
-        return HitLilyPad(target, mover, moverPos);
+    case ACTOR_CODE_FROG_TELEPORTER:
+        return HitFrogTeleporter(target, mover, moverPos);
     case ACTOR_CODE_BLIZZARD_MONSTER:
         return HitBlizzardMonster(target, mover, moverPos);
     case ACTOR_CODE_1F:
@@ -162,8 +162,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_FLY:
         TickFly(scene, actor);
         break;
-    case ACTOR_CODE_04:
-        TickActorType4Swing(scene, actor);
+    case ACTOR_CODE_LILY_PAD:
+        TickLilyPad(scene, actor);
         break;
     case ACTOR_CODE_FROG_LAUNCHER:
         TickFrogLauncher(scene, actor);
@@ -195,8 +195,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_11:
         TickActorCode11(scene, actor);
         break;
-    case ACTOR_CODE_LILY_PAD:
-        TickLilyPad(scene, actor);
+    case ACTOR_CODE_FROG_TELEPORTER:
+        TickFrogTeleporter(scene, actor);
         break;
     case ACTOR_CODE_18:
         TickActorCode18(scene, actor);
@@ -227,8 +227,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_FROZO:
         TickFrozo(scene, actor);
         break;
-    case ACTOR_CODE_29:
-        TickActorCode29(scene, actor);
+    case ACTOR_CODE_MOUNTAINTOP:
+        TickMountaintop(scene, actor);
         break;
     case ACTOR_CODE_TARGET:
         TickTarget(scene, actor);

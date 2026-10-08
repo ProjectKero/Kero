@@ -1267,42 +1267,42 @@ event_7(arg0, arg1) {
 }
 
 event_8(arg0, arg1) {
-    HitLilyPad(GetActor(171));
+    HitFrogTeleporter(GetActor(171));
     end;
 }
 
 event_9(arg0, arg1) {
-    HitLilyPad(GetActor(174));
+    HitFrogTeleporter(GetActor(174));
     end;
 }
 
 event_10(arg0, arg1) {
-    HitLilyPad(GetActor(184));
+    HitFrogTeleporter(GetActor(184));
     end;
 }
 
 event_11(arg0, arg1) {
-    HitLilyPad(GetActor(187));
+    HitFrogTeleporter(GetActor(187));
     end;
 }
 
 event_12(arg0, arg1) {
-    HitLilyPad(GetActor(190));
+    HitFrogTeleporter(GetActor(190));
     end;
 }
 
 event_13(arg0, arg1) {
-    HitLilyPad(GetActor(193));
+    HitFrogTeleporter(GetActor(193));
     end;
 }
 
 event_14(arg0, arg1) {
-    HitLilyPad(GetActor(196));
+    HitFrogTeleporter(GetActor(196));
     end;
 }
 
 event_15(arg0, arg1) {
-    HitLilyPad(GetActor(199));
+    HitFrogTeleporter(GetActor(199));
     end;
 }
 
@@ -1866,53 +1866,53 @@ event_34(arg0, arg1) {
     InitBlackHolePair(161, 162, 163, 164, 165, 166);
     SetBlackHoleLaunchSpeed(GetActor(161), 2.5f);
     SetBlackHoleLaunchSpeed(GetActor(164), 3.4f);
-    InitLilyPad(GetActor(171), GetActor(174), 27686, 49.2f, 44.5f);
-    SetLilyPadOrbitRadius(GetActor(171), 0.5f);
-    SetLilyPadLaunch(GetActor(171), 2.7f, 73.0f);
-    SetLilyPadLaunchSpread(GetActor(171), 5.0f, 0.2f, 0.5f);
+    InitFrogTeleporter(GetActor(171), GetActor(174), 27686, 49.2f, 44.5f);
+    SetFrogTeleporterOrbitRadius(GetActor(171), 0.5f);
+    SetFrogTeleporterLaunch(GetActor(171), 2.7f, 73.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(171), 5.0f, 0.2f, 0.5f);
     AttachType8ControllerActor(GetActor(172), 1);
-    SetLilyPadTextures(GetActor(171), GetActor(172), 167, 168, 169, 170);
-    InitLilyPad(GetActor(174), GetActor(171), 28017, 16.6f, 71.5f);
-    SetLilyPadOrbitRadius(GetActor(174), 0.5f);
-    SetLilyPadLaunch(GetActor(174), 2.8f, 73.0f);
+    SetFrogTeleporterTextures(GetActor(171), GetActor(172), 167, 168, 169, 170);
+    InitFrogTeleporter(GetActor(174), GetActor(171), 28017, 16.6f, 71.5f);
+    SetFrogTeleporterOrbitRadius(GetActor(174), 0.5f);
+    SetFrogTeleporterLaunch(GetActor(174), 2.8f, 73.0f);
     AttachType8ControllerActor(GetActor(175), 1);
-    SetLilyPadTextures(GetActor(174), GetActor(175), 167, 168, 169, 170);
-    InitLilyPad(GetActor(184), GetActor(187), 28349, 39.0f, 42.5f);
-    SetLilyPadOrbitRadius(GetActor(184), 0.5f);
-    SetLilyPadLaunch(GetActor(184), 2.5f, 73.0f);
-    SetLilyPadLaunchSpread(GetActor(184), 0.1f, 0.2f, 0.2f);
+    SetFrogTeleporterTextures(GetActor(174), GetActor(175), 167, 168, 169, 170);
+    InitFrogTeleporter(GetActor(184), GetActor(187), 28349, 39.0f, 42.5f);
+    SetFrogTeleporterOrbitRadius(GetActor(184), 0.5f);
+    SetFrogTeleporterLaunch(GetActor(184), 2.5f, 73.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(184), 0.1f, 0.2f, 0.2f);
     AttachType8ControllerActor(GetActor(185), 1);
-    SetLilyPadTextures(GetActor(184), GetActor(185), 167, 168, 169, 170);
-    InitLilyPad(GetActor(187), GetActor(184), 28681, 17.0f, 23.0f);
-    SetLilyPadOrbitRadius(GetActor(187), 0.5f);
-    SetLilyPadLaunch(GetActor(187), 2.3f, 71.0f);
-    SetLilyPadLaunchSpread(GetActor(187), 0.1f, 0.1f, 0.1f);
+    SetFrogTeleporterTextures(GetActor(184), GetActor(185), 167, 168, 169, 170);
+    InitFrogTeleporter(GetActor(187), GetActor(184), 28681, 17.0f, 23.0f);
+    SetFrogTeleporterOrbitRadius(GetActor(187), 0.5f);
+    SetFrogTeleporterLaunch(GetActor(187), 2.3f, 71.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(187), 0.1f, 0.1f, 0.1f);
     AttachType8ControllerActor(GetActor(188), 1);
-    SetLilyPadTextures(GetActor(187), GetActor(188), 167, 168, 169, 170);
-    InitLilyPad(GetActor(190), GetActor(193), 29013, 53.0f, 63.7f);
-    SetLilyPadOrbitRadius(GetActor(190), 0.5f);
-    SetLilyPadLaunch(GetActor(190), 2.4f, 72.0f);
-    SetLilyPadLaunchSpread(GetActor(190), 0.1f, 0.2f, 0.2f);
+    SetFrogTeleporterTextures(GetActor(187), GetActor(188), 167, 168, 169, 170);
+    InitFrogTeleporter(GetActor(190), GetActor(193), 29013, 53.0f, 63.7f);
+    SetFrogTeleporterOrbitRadius(GetActor(190), 0.5f);
+    SetFrogTeleporterLaunch(GetActor(190), 2.4f, 72.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(190), 0.1f, 0.2f, 0.2f);
     AttachType8ControllerActor(GetActor(191), 1);
-    SetLilyPadTextures(GetActor(190), GetActor(191), 167, 168, 169, 170);
-    InitLilyPad(GetActor(193), GetActor(190), 29345, 69.0f, 73.0f);
-    SetLilyPadOrbitRadius(GetActor(193), 0.5f);
-    SetLilyPadLaunch(GetActor(193), 2.5f, 73.0f);
-    SetLilyPadLaunchSpread(GetActor(193), 0.1f, 0.2f, 0.2f);
+    SetFrogTeleporterTextures(GetActor(190), GetActor(191), 167, 168, 169, 170);
+    InitFrogTeleporter(GetActor(193), GetActor(190), 29345, 69.0f, 73.0f);
+    SetFrogTeleporterOrbitRadius(GetActor(193), 0.5f);
+    SetFrogTeleporterLaunch(GetActor(193), 2.5f, 73.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(193), 0.1f, 0.2f, 0.2f);
     AttachType8ControllerActor(GetActor(194), 1);
-    SetLilyPadTextures(GetActor(193), GetActor(194), 167, 168, 169, 170);
-    InitLilyPad(GetActor(196), GetActor(199), 29677, 59.5f, 79.5f);
-    SetLilyPadOrbitRadius(GetActor(196), 0.5f);
-    SetLilyPadLaunch(GetActor(196), 2.5f, 73.0f);
-    SetLilyPadLaunchSpread(GetActor(196), 0.1f, 0.2f, 0.2f);
+    SetFrogTeleporterTextures(GetActor(193), GetActor(194), 167, 168, 169, 170);
+    InitFrogTeleporter(GetActor(196), GetActor(199), 29677, 59.5f, 79.5f);
+    SetFrogTeleporterOrbitRadius(GetActor(196), 0.5f);
+    SetFrogTeleporterLaunch(GetActor(196), 2.5f, 73.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(196), 0.1f, 0.2f, 0.2f);
     AttachType8ControllerActor(GetActor(197), 1);
-    SetLilyPadTextures(GetActor(196), GetActor(197), 167, 168, 169, 170);
-    InitLilyPad(GetActor(199), GetActor(196), 30009, 63.5f, 9.5f);
-    SetLilyPadOrbitRadius(GetActor(199), 0.5f);
-    SetLilyPadLaunch(GetActor(199), 2.5f, 73.0f);
-    SetLilyPadLaunchSpread(GetActor(199), 0.1f, 0.2f, 0.2f);
+    SetFrogTeleporterTextures(GetActor(196), GetActor(197), 167, 168, 169, 170);
+    InitFrogTeleporter(GetActor(199), GetActor(196), 30009, 63.5f, 9.5f);
+    SetFrogTeleporterOrbitRadius(GetActor(199), 0.5f);
+    SetFrogTeleporterLaunch(GetActor(199), 2.5f, 73.0f);
+    SetFrogTeleporterLaunchSpread(GetActor(199), 0.1f, 0.2f, 0.2f);
     AttachType8ControllerActor(GetActor(200), 1);
-    SetLilyPadTextures(GetActor(199), GetActor(200), 167, 168, 169, 170);
+    SetFrogTeleporterTextures(GetActor(199), GetActor(200), 167, 168, 169, 170);
     sub_011D4(110);
     sub_011D4(177);
     sub_011D4(178);

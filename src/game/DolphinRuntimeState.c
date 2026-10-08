@@ -2,7 +2,7 @@
 #include "game/GetTimingPressError.h"
 #include "game/InitActorCode35.h"
 #include "game/TargetExtraData.h"
-#include "game/ProximityGadgetContext.h"
+#include "game/MountaintopExtraData.h"
 #include "game/SaveSlotState.h"
 #include "game/WorldHubCourse.h"
 #include <dolphin/dvd.h>
@@ -82,7 +82,7 @@ ScratchDrawItemList g_scratchDrawItemList;
 PairedTimedEventLogs g_pairedTimedEventLogs;
 TargetRingSets g_targetRings;
 TargetBoxes g_targetBoxes[1];
-f32 g_proximityTierRadii[4];  /* real type per symbols.txt's own data:float detection - see game/SetCatchCreatureTier.c's own top comment */
+f32 g_mountaintopTierRadii[4];  /* real type per symbols.txt's own data:float detection - see game/SetMountaintopTier.c's own top comment */
 TimingCountdown g_timingCountdown;
 ConfigState g_configState; /* was u8 g_configState[0x18] - see include/game/ConfigState.h */
 Mtx44 g_rotatingTexMtx;

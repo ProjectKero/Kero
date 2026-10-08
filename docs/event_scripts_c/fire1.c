@@ -992,22 +992,22 @@ event_3(arg0, arg1) {
 }
 
 event_4(arg0, arg1) {
-    HitLilyPad(GetActor(59));
+    HitFrogTeleporter(GetActor(59));
     end;
 }
 
 event_5(arg0, arg1) {
-    HitLilyPad(GetActor(61));
+    HitFrogTeleporter(GetActor(61));
     end;
 }
 
 event_6(arg0, arg1) {
-    HitLilyPad(GetActor(63));
+    HitFrogTeleporter(GetActor(63));
     end;
 }
 
 event_7(arg0, arg1) {
-    HitLilyPad(GetActor(65));
+    HitFrogTeleporter(GetActor(65));
     end;
 }
 
@@ -1621,21 +1621,21 @@ event_41(arg0, arg1) {
     PushCandidateActor(GetActor(68));
     PushCandidateActor(GetActor(186));
     PlaceActorsAtRandomCandidates(local_5);
-    InitLilyPad(GetActor(59), GetActor(61), 25273, 34.0f, 43.0f);
-    InitLilyPad(GetActor(61), GetActor(59), 25595, 22.0f, 49.0f);
-    InitLilyPad(GetActor(63), GetActor(61), 25917, 41.0f, 58.0f);
-    InitLilyPad(GetActor(65), GetActor(61), 26238, 27.0f, 55.0f);
+    InitFrogTeleporter(GetActor(59), GetActor(61), 25273, 34.0f, 43.0f);
+    InitFrogTeleporter(GetActor(61), GetActor(59), 25595, 22.0f, 49.0f);
+    InitFrogTeleporter(GetActor(63), GetActor(61), 25917, 41.0f, 58.0f);
+    InitFrogTeleporter(GetActor(65), GetActor(61), 26238, 27.0f, 55.0f);
     AttachType8ControllerActor(GetActor(60), 1);
     AttachType8ControllerActor(GetActor(62), 1);
     AttachType8ControllerActor(GetActor(64), 1);
     AttachType8ControllerActor(GetActor(66), 1);
-    SetLilyPadLaunch(GetActor(59), 1.8f, 68.755f);
-    SetLilyPadLaunch(GetActor(63), 1.8f, 68.755f);
-    SetLilyPadLaunch(GetActor(65), 1.8f, 68.755f);
-    SetLilyPadTextures(GetActor(59), GetActor(60), 200, 201, 202, 203);
-    SetLilyPadTextures(GetActor(61), GetActor(62), 200, 201, 202, 203);
-    SetLilyPadTextures(GetActor(63), GetActor(64), 200, 201, 202, 203);
-    SetLilyPadTextures(GetActor(65), GetActor(66), 200, 201, 202, 203);
+    SetFrogTeleporterLaunch(GetActor(59), 1.8f, 68.755f);
+    SetFrogTeleporterLaunch(GetActor(63), 1.8f, 68.755f);
+    SetFrogTeleporterLaunch(GetActor(65), 1.8f, 68.755f);
+    SetFrogTeleporterTextures(GetActor(59), GetActor(60), 200, 201, 202, 203);
+    SetFrogTeleporterTextures(GetActor(61), GetActor(62), 200, 201, 202, 203);
+    SetFrogTeleporterTextures(GetActor(63), GetActor(64), 200, 201, 202, 203);
+    SetFrogTeleporterTextures(GetActor(65), GetActor(66), 200, 201, 202, 203);
     sub_0154D(71);
     InitActorCode1F(GetActor(81), 100);
     InitActorCode1F(GetActor(83), 100);

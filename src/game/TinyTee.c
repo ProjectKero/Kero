@@ -47,7 +47,7 @@ ActorCode7Body *g_actorCode07ActiveBody;
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to game/SetLilyPadLaunchSpread.c,
+ * Byte-identical shape to game/SetFrogTeleporterLaunchSpread.c,
  * offset group +0x58/+0x5C/+0x60 instead. Called from
  * game/KeroNatives_8002BE8C.c's OpSetTinyTeeLaunchSpread.
  */

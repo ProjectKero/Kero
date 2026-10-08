@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/AppendS32RingBufferEntry.h"
-#include "game/ProximityGadgetContext.h"
-#include "game/SetCatchCreatureTier.h"
+#include "game/MountaintopExtraData.h"
+#include "game/SetMountaintopTier.h"
 
 
 
@@ -14,13 +14,13 @@
  * Appends `b` to the actor's `colliders` (indexed by the byte counter
  * `colliderCount`), then advances the counter.
  *
- * The extra data is the code 0x29 gadget's (ProximityGadgetContext); its
+ * The extra data is the code 0x29 gadget's (MountaintopExtraData); its
  * counter is only a byte, so the index wraps at 256 although `colliders`
  * holds 6.
  */
 void AppendS32RingBufferEntry(s32 a, s32 b) {
     s32 index;
-    ProximityGadgetContext *sub = ((Actor *) a)->extraData;
+    MountaintopExtraData *sub = ((Actor *) a)->extraData;
 
     index = sub->colliderCount;
     sub->colliderCount = index + 1;
@@ -33,17 +33,17 @@ void AppendS32RingBufferEntry(s32 a, s32 b) {
  * @note Match: 100% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Stores `c`
- * into the shared g_proximityTierRadii float table at index `b`, and stores
+ * into the shared g_mountaintopTierRadii float table at index `b`, and stores
  * `d+1` (truncated to a byte) into the extra data's tierValues[b]. Part of a large batch-mined "forward 4 values to a 4-arg target"
  * opcode cluster (see this file's sole real caller, game/
  * KeroNatives_8002E934.c) whose targets are mostly not
  * independently landed/verified.
  *
- * The extra data is the code 0x29 gadget's (ProximityGadgetContext).
+ * The extra data is the code 0x29 gadget's (MountaintopExtraData).
  */
-void SetCatchCreatureTier(s32 a, s32 b, f32 c, s32 d) {
-    ProximityGadgetContext *obj = ((Actor *) a)->extraData;
-    g_proximityTierRadii[b] = c;
+void SetMountaintopTier(s32 a, s32 b, f32 c, s32 d) {
+    MountaintopExtraData *obj = ((Actor *) a)->extraData;
+    g_mountaintopTierRadii[b] = c;
     obj->tierValues[b] = (u8) (d + 1);
 }
 
@@ -59,7 +59,7 @@ void SetCatchCreatureTier(s32 a, s32 b, f32 c, s32 d) {
  * index).
  */
 void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
-    ProximityGadgetContext *sub = ((Actor *) a)->extraData;
+    MountaintopExtraData *sub = ((Actor *) a)->extraData;
 
     sub->pathB[sub->countB].x = b->x;
     sub->pathB[sub->countB].y = b->y;
@@ -79,7 +79,7 @@ void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
  * Appends point `b` to the gadget's pathA, with time `c`.
  */
 void AppendTimedPoint(s32 a, Vec *b, f32 c) {
-    ProximityGadgetContext *sub = ((Actor *) a)->extraData;
+    MountaintopExtraData *sub = ((Actor *) a)->extraData;
 
     sub->pathA[sub->countA].x = b->x;
     sub->pathA[sub->countA].y = b->y;

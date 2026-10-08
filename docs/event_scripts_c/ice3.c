@@ -953,22 +953,22 @@ event_5(arg0, arg1) {
 }
 
 event_6(arg0, arg1) {
-    HitLilyPad(GetActor(89));
+    HitFrogTeleporter(GetActor(89));
     end;
 }
 
 event_7(arg0, arg1) {
-    HitLilyPad(GetActor(92));
+    HitFrogTeleporter(GetActor(92));
     end;
 }
 
 event_8(arg0, arg1) {
-    HitLilyPad(GetActor(95));
+    HitFrogTeleporter(GetActor(95));
     end;
 }
 
 event_9(arg0, arg1) {
-    HitLilyPad(GetActor(98));
+    HitFrogTeleporter(GetActor(98));
     end;
 }
 
@@ -1325,18 +1325,18 @@ event_28(arg0, arg1) {
     InitActorCollisionShapeAndLevelExitCallback(88, 3.01f + 0.05f, 5.0f);
     InitActorCollisionShapeAndLevelExitCallback(130, 2.01f + 0.05f, 5.0f);
     InitActorCollisionShapeAndLevelExitCallback(131, 2.01f + 0.05f, 5.0f);
-    InitLilyPad(GetActor(89), GetActor(95), 25520, 52.0f, 7.0f);
+    InitFrogTeleporter(GetActor(89), GetActor(95), 25520, 52.0f, 7.0f);
     AttachType8ControllerActor(GetActor(90), 1);
-    SetLilyPadTextures(GetActor(89), GetActor(90), 101, 102, 103, 104);
-    InitLilyPad(GetActor(95), GetActor(98), 26186, 47.0f, 67.0f);
+    SetFrogTeleporterTextures(GetActor(89), GetActor(90), 101, 102, 103, 104);
+    InitFrogTeleporter(GetActor(95), GetActor(98), 26186, 47.0f, 67.0f);
     AttachType8ControllerActor(GetActor(96), 1);
-    SetLilyPadTextures(GetActor(95), GetActor(96), 101, 102, 103, 104);
-    InitLilyPad(GetActor(92), GetActor(95), 25853, 52.0f, 7.0f);
+    SetFrogTeleporterTextures(GetActor(95), GetActor(96), 101, 102, 103, 104);
+    InitFrogTeleporter(GetActor(92), GetActor(95), 25853, 52.0f, 7.0f);
     AttachType8ControllerActor(GetActor(93), 1);
-    SetLilyPadTextures(GetActor(92), GetActor(93), 101, 102, 103, 104);
-    InitLilyPad(GetActor(98), GetActor(89), 26519, 9.0f, 28.0f);
+    SetFrogTeleporterTextures(GetActor(92), GetActor(93), 101, 102, 103, 104);
+    InitFrogTeleporter(GetActor(98), GetActor(89), 26519, 9.0f, 28.0f);
     AttachType8ControllerActor(GetActor(99), 1);
-    SetLilyPadTextures(GetActor(98), GetActor(99), 101, 102, 103, 104);
+    SetFrogTeleporterTextures(GetActor(98), GetActor(99), 101, 102, 103, 104);
     sub_031A2();
     SpawnGimmickModels();
     InitMysterySpace(106, 413, 1.0f);
@@ -1380,11 +1380,11 @@ event_28(arg0, arg1) {
     sub_0167D(GetActor(255));
     sub_0167D(GetActor(256));
     sub_0167D(GetActor(257));
-    local_4 = TwoLookupsWithOffsetAndResult1(105, 87);
+    local_4 = InitMountaintop(105, 87);
     ProjectActorDecal(GetActor(87), 1.5f);
-    SetCatchCreatureTier(local_4, 0, 1.5f, 5);
-    SetCatchCreatureTier(local_4, 1, 1.0f, 5);
-    SetCatchCreatureTier(local_4, 2, 0.5f, 5);
+    SetMountaintopTier(local_4, 0, 1.5f, 5);
+    SetMountaintopTier(local_4, 1, 1.0f, 5);
+    SetMountaintopTier(local_4, 2, 0.5f, 5);
     AppendSecondTimedPoint(local_4, 57.0f, 12.0f, 61.0f, 3.0f);
     AppendSecondTimedPoint(local_4, 34.0f, 14.0f, 73.0f, 3.0f);
     AppendSecondTimedPoint(local_4, 12.0f, 17.0f, 69.0f, 3.0f);
@@ -1398,11 +1398,11 @@ event_28(arg0, arg1) {
     AppendTimedPoint(local_4, 65.95f, 15.3f, 10.95f, 2.0f);
     AppendTimedPoint(local_4, 61.95f, 14.4f, 8.95f, 2.0f);
     AppendTimedPoint(local_4, 58.25f, 15.0f, 14.95f, 2.0f);
-    local_5 = TwoLookupsWithOffsetAndResult1(118, 119);
+    local_5 = InitMountaintop(118, 119);
     ProjectActorDecal(GetActor(119), 1.5f);
-    SetCatchCreatureTier(local_5, 0, 1.5f, 6);
-    SetCatchCreatureTier(local_5, 1, 1.0f, 6);
-    SetCatchCreatureTier(local_5, 2, 0.5f, 6);
+    SetMountaintopTier(local_5, 0, 1.5f, 6);
+    SetMountaintopTier(local_5, 1, 1.0f, 6);
+    SetMountaintopTier(local_5, 2, 0.5f, 6);
     AppendSecondTimedPoint(local_5, 53.0f, 12.0f, 14.0f, 3.2f);
     AppendSecondTimedPoint(local_5, 33.0f, 14.0f, 21.0f, 3.2f);
     AppendSecondTimedPoint(local_5, 8.0f, 16.0f, 34.0f, 2.5f);

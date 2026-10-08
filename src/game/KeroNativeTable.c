@@ -54,7 +54,7 @@
 #include "game/OpCopySceneLookupFieldsToExtraData.h"
 #include "game/OpShowFormattedEventMessage.h"
 #include "game/OpSetCurrentComboTargetPoints.h"
-#include "game/OpSetLilyPadOrbitRadius.h"
+#include "game/OpSetFrogTeleporterOrbitRadius.h"
 #include "game/OpSetSlimyBounceSpeed.h"
 #include "game/OpInitSpiderweb.h"
 #include "game/OpRefreshCameraLookAt.h"
@@ -89,7 +89,7 @@
 #include "game/OpAddBlackHoleIdleFramePair.h"
 #include "game/OpAppendPairedTimedEvent1.h"
 #include "game/OpInitMeteorCrater.h"
-#include "game/OpTwoLookupsWithOffsetAndResult1.h"
+#include "game/OpInitMountaintop.h"
 #include "game/OpInitDinoBird.h"
 #include "game/OpInitBubbleGhost.h"
 #include "game/OpStartCameraBlendBetweenEyes.h"
@@ -284,14 +284,14 @@
 #include "game/OpPlaceActorsAtRandomCandidates.h"
 #include "game/OpPushCandidateActor.h"
 #include "game/OpInitActorSubStateType3.h"
-#include "game/OpSetCatchCreatureTier.h"
+#include "game/OpSetMountaintopTier.h"
 #include "game/OpIntMul.h"
 #include "game/OpIntSub.h"
-#include "game/OpSetLilyPadLaunchSpread.h"
+#include "game/OpSetFrogTeleporterLaunchSpread.h"
 #include "game/OpSetActorSubStateAnglesAt0x44.h"
 #include "game/OpSetActorSubStateAnglesAt0x80.h"
 #include "game/OpSetTinyTeeLaunchSpread.h"
-#include "game/OpSetLilyPadLaunch.h"
+#include "game/OpSetFrogTeleporterLaunch.h"
 #include "game/OpSetProjectileVelocity.h"
 #include "game/OpScatterTreeTextureOffsets.h"
 #include "game/OpInitScrollMotion.h"
@@ -303,7 +303,7 @@
 #include "game/OpGetSelectScreenPhase.h"
 #include "game/OpIsSelectScreenPhase9.h"
 #include "game/OpHitSnake.h"
-#include "game/OpHitLilyPad.h"
+#include "game/OpHitFrogTeleporter.h"
 #include "game/OpNewWidgetTextLine.h"
 #include "game/OpLinkRenderSlot.h"
 #include "game/OpSetClodLinkedActor.h"
@@ -317,7 +317,7 @@
 #include "game/OpProjectActorDecal.h"
 #include "game/OpSetVecXYZ.h"
 #include "game/OpSetSceneLightEnabled.h"
-#include "game/OpInitActorMotion.h"
+#include "game/OpInitLilyPad.h"
 #include "game/OpInitSmushy.h"
 #include "game/OpInitSlimy.h"
 #include "game/OpInitBlizzardMonster.h"
@@ -342,7 +342,7 @@
 #include "game/OpSpawnActorCode0F.h"
 #include "game/OpSpawnNumberPopup.h"
 #include "game/OpSpawnMeshParticleBurstActor.h"
-#include "game/OpInitLilyPad.h"
+#include "game/OpInitFrogTeleporter.h"
 #include "game/OpSetNumberPopupMode.h"
 #include "game/OpInitActorCode3A.h"
 #include "game/OpAddTargetBox.h"
@@ -395,7 +395,7 @@
 #include "game/OpSetSfxVolume.h"
 #include "game/OpSetSfxPanning.h"
 #include "game/OpSetSfxSurroundPanning.h"
-#include "game/OpSetLilyPadTextures.h"
+#include "game/OpSetFrogTeleporterTextures.h"
 #include "game/OpGetLevelDataValue.h"
 #include "game/OpAttachType8ControllerActor.h"
 #include "game/OpUnlockByte0x156.h"
@@ -584,7 +584,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitFly, /* 0x149 */
     OpAddSalamanderComboTarget, /* 0x14A */
     OpInitActorCollisionShapeAndLevelExitCallback, /* 0x14B */
-    OpInitActorMotion, /* 0x14C */
+    OpInitLilyPad, /* 0x14C */
     OpInitFrogLauncher, /* 0x14D */
     OpInitExplosion, /* 0x14E */
     OpAppendTrailBufferEntry, /* 0x14F */
@@ -651,7 +651,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAllocTaskAndApplySpawnTemplate, /* 0x18C */
     OpGetResolvedOffsetArrayElementPlusOne, /* 0x18D */
     OpReleaseActorTree, /* 0x18E */
-    OpInitLilyPad, /* 0x18F */
+    OpInitFrogTeleporter, /* 0x18F */
     OpIncrementActorCounterByte0x1E_2, /* 0x190 */
     OpDecrementActorCounterByte0x1E_2, /* 0x191 */
     OpRemoveSoundListener, /* 0x192 */
@@ -707,7 +707,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAppendPositionHistory, /* 0x1C4 */
     OpClearActorCode35Set, /* 0x1C5 */
     OpFindNthChildOfType, /* 0x1C6 */
-    OpHitLilyPad, /* 0x1C7 */
+    OpHitFrogTeleporter, /* 0x1C7 */
     OpHitSnake, /* 0x1C8 */
     OpAttachType8ControllerActor, /* 0x1C9 */
     OpAllocTaskAndApplySpawnTemplateInlineQuantized1, /* 0x1CA */
@@ -773,7 +773,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitBubbleGhost, /* 0x206 */
     OpLevelTransitionFields0x94, /* 0x207 */
     OpAimTinyTeeLaunch, /* 0x208 */
-    OpSetLilyPadLaunch, /* 0x209 */
+    OpSetFrogTeleporterLaunch, /* 0x209 */
     OpSetTinyTeeLaunchSpread, /* 0x20A */
     OpLinkAlphaFollower, /* 0x20B */
     OpSetFrogColor, /* 0x20C */
@@ -814,10 +814,10 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnCharacterActor, /* 0x22F */
     OpRecordLevelTransitionValueSlot, /* 0x230 */
     OpInitActorCode40, /* 0x231 */
-    OpTwoLookupsWithOffsetAndResult1, /* 0x232 */
+    OpInitMountaintop, /* 0x232 */
     OpAppendTimedPoint, /* 0x233 */
     OpAppendSecondTimedPoint, /* 0x234 */
-    OpSetLilyPadOrbitRadius, /* 0x235 */
+    OpSetFrogTeleporterOrbitRadius, /* 0x235 */
     OpPlaySfxAtActorOffsetB, /* 0x236 */
     OpPlaySfxAtActorOffsetA, /* 0x237 */
     OpSpawnPositionedSfxEmitterActor, /* 0x238 */
@@ -828,7 +828,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnActorExtended1, /* 0x23D */
     RotateAndNormalizeBaseVectorsAndSetFlag1, /* 0x23E */
     OpNop, /* 0x23F */
-    OpSetCatchCreatureTier, /* 0x240 */
+    OpSetMountaintopTier, /* 0x240 */
     RequestGashaponTransition, /* 0x241 */
     OpInitTarget, /* 0x242 */
     OpAddTargetRingRadius, /* 0x243 */
@@ -847,7 +847,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     ForwardVoidCallToResetTimedEventLog, /* 0x250 */
     OpAddBlackHoleIdleFramePair, /* 0x251 */
     OpAppendPairedTimedEvent1, /* 0x252 */
-    OpSetLilyPadTextures, /* 0x253 */
+    OpSetFrogTeleporterTextures, /* 0x253 */
     OpInitMeteorCrater, /* 0x254 */
     OpAppendActorCode40Record, /* 0x255 */
     OpStartTimedSequence, /* 0x256 */
@@ -913,7 +913,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetBlackHoleLaunchSpeed, /* 0x292 */
     OpSetComboTargetOneShot, /* 0x293 */
     OpResetComboTarget, /* 0x294 */
-    OpSetLilyPadLaunchSpread, /* 0x295 */
+    OpSetFrogTeleporterLaunchSpread, /* 0x295 */
     OpInstallEasedValueInterpolator, /* 0x296 */
     OpQueueActorSpawnA, /* 0x297 */
     OpSetTargetTable, /* 0x298 */
