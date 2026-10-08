@@ -33,3 +33,24 @@ into C-like code:
   `break`; no `goto`s remain.
 
 The output is for reading only; it is not meant to be compiled back.
+
+## Notes on the scripts
+
+- The CPU AI's "leading human" scan (`sub_079DA` in city1, the subroutine
+  that sets `g_bestHumanScore` / `g_bestHumanPlayer` in every stage) reads
+  `PlayerScore(PlayerCharacterKind(i))`: the score of the player whose
+  *index* is human `i`'s *character id*, where `PlayerScore(i)` was meant
+  (the raw listing nests the two GetLevelDataValue calls exactly so). It
+  only lines up when the human's slot equals their character:
+  - Champion courses: the human is slot 0 and always Scooter (character 0),
+    so it reads the right score (CompareLevelTransitionParamRecords).
+  - The scripted preset matches (OpStartChampionOrStrokePlayPreset):
+    presets 0-7 put the human Scooter in slot 1 and the CPU (character 1)
+    in slot 0, so the CPU reads its own score as the human's.
+  - Vs mode: any human whose character differs from their slot gets
+    another player's score, and characters 4 and up read past the
+    4-entry `playerStates` array.
+
+  The CPU only uses it to decide whether it is more than 700 behind
+  (`PlayerScore(arg0) + 700 < g_bestHumanScore`), which a wrong reading
+  can make always or never true.
