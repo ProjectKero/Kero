@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include "game/DebugTrace.h"
 #include <float.h>
 #include "game/SnapToAttachPoints.h"
 #include "game/SnapActorToAttachPoints.h"
@@ -1618,39 +1617,6 @@ static void StandUpright(Actor *actor) {
     NormalizeVec3(&actor->rot[2]);
 }
 
-#ifdef KERO_TRACE
-/* Logs the active frog when its position jumps, turns NaN or its hidden or
- * disabled flags change, plus a heartbeat once a second. */
-static void TraceFrogFrame(Actor *frog, RenderSlotExtraData *extra) {
-    static Vec prevPos;
-    static u32 prevFlags;
-    static s32 frames;
-    u32 vis = ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN_TREE;
-    f32 dx = frog->pos.x - prevPos.x;
-    f32 dy = frog->pos.y - prevPos.y;
-    f32 dz = frog->pos.z - prevPos.z;
-
-    if (frog->pos.x != frog->pos.x || frog->pos.y != frog->pos.y || frog->pos.z != frog->pos.z) {
-        TRACE("[frog %p] position is NaN, pose %d\n", frog, extra->pose);
-    } else if (frames != 0 && dx * dx + dy * dy + dz * dz > 9.0f) {
-        TRACE("[frog %p] jumped from (%.2f %.2f %.2f) to (%.2f %.2f %.2f), pose %d\n", frog, prevPos.x, prevPos.y,
-              prevPos.z, frog->pos.x, frog->pos.y, frog->pos.z, extra->pose);
-    }
-    if (frames != 0 && ((frog->flags ^ prevFlags) & vis)) {
-        TRACE("[frog %p] visibility flags 0x%08x -> 0x%08x, pose %d\n", frog, prevFlags & vis, frog->flags & vis,
-              extra->pose);
-    }
-    if (frames % 60 == 0) {
-        TRACE("[frog %p] pose %d pos (%.2f %.2f %.2f) flags 0x%08x scale (%.2f %.2f %.2f) modelScale %.2f\n", frog,
-              extra->pose, frog->pos.x, frog->pos.y, frog->pos.z, frog->flags, frog->scale.x, frog->scale.y,
-              frog->scale.z, extra->modelScale);
-    }
-    prevPos = frog->pos;
-    prevFlags = frog->flags;
-    frames++;
-}
-#endif
-
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
@@ -1700,8 +1666,6 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
     if (arg1->flags & RENDER_SLOT_REWOUND) {
         ActorSnapshot *slot = AllocSnapshotRingSlot();
-
-        TRACE("[move %p] flags 0x80: restoring a snapshot (pose %d)\n", arg0, arg1->pose);
 
         if (slot != NULL) {
             RestoreActorSnapshot(slot, arg0, arg1);
@@ -2005,7 +1969,6 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             case 0x14: {
                 u8 state = arg1->pose;
                 if (state != 8 && state != 7 && arg0->pos.y < 0.05f) {
-                    TRACE("[move %p] fell in: course %d pose %d y %.3f\n", arg0, diff, state, arg0->pos.y);
                     IncrementStickyErrorCounter();
                 }
                 break;
@@ -2015,7 +1978,6 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             case 0x17: {
                 u8 state = arg1->pose;
                 if (state != 8 && state != 7 && arg0->pos.y < -0.95f) {
-                    TRACE("[move %p] fell in: course %d pose %d y %.3f\n", arg0, diff, state, arg0->pos.y);
                     IncrementStickyErrorCounter();
                 }
                 break;
@@ -2039,7 +2001,6 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             if (nudge) {
                 SceneView *am = g_scene->activeView;
 
-                TRACE("[move %p] out of bounds: course %d pose %d y %.3f\n", arg0, diff, arg1->pose, arg0->pos.y);
                 g_levelData->flags |= 0x420;
                 if (am->status != 4) {
                     am->status = 4;
@@ -2047,9 +2008,6 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             }
 
             PushActorSnapshot((Actor *) arg0, (RenderSlotExtraData *) arg1);
-#ifdef KERO_TRACE
-            TraceFrogFrame(arg0, arg1);
-#endif
         }
     }
 
@@ -6855,8 +6813,6 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
      * m2c live-register over-guessing bug class), dropped here. */
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
-    TRACE("[launch %p] animTime 0x%x flags 0x%x pos (%.2f %.2f %.2f) cursor %d/%d\n", arg0, arg1->animTime, arg1->flags,
-          arg0->pos.x, arg0->pos.y, arg0->pos.z, arg1->sweep->pathCursor, arg1->sweep->path->count);
 
     if (arg1->animTime >= 0x50CU) {
         if (arg1->flags & 0x800) {
@@ -6905,7 +6861,6 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
                 SetMovementPose(arg0, 0xc);
             }
             result = FindGroundHeightWithOctree(arg0, arg1, hit, NULL);
-            TRACE("[launch %p] ground result %d height %.3f\n", arg0, result, hit[0]);
 
             if (result == 5) {
                 arg1->unk60 = *g_groundHitPosition;
@@ -7668,11 +7623,6 @@ void SetMovementPose(Actor *actor, s32 b) {
 
     sub->unk7B = sub->pose;
     sub->pose = (u8) b;
-#ifdef KERO_TRACE
-    if (g_levelData != NULL && g_levelData->playerStates[g_levelData->activePlayer].frog == actor) {
-        TRACE("[pose %p] %d -> %d at (%.2f %.2f %.2f)\n", actor, sub->unk7B, b, actor->pos.x, actor->pos.y, actor->pos.z);
-    }
-#endif
     sub->animSpeed = 1.0f;
     flags = (sub->flags & 0x9FFFDFF8) | 0x10000000;
 

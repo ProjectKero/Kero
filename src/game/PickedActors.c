@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include "game/DebugTrace.h"
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
 #include <string.h>
@@ -518,9 +517,6 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         web->mass = moverExtra->scale;
         web->depth = -0.5f;
         web->state = SPIDERWEB_PRESSING;
-        TRACE("[web %p] caught frog %p: spoke %d mass %.3f radius %.3f power %.3f course %d frog (%.2f %.2f %.2f) web y %.2f\n",
-              target, mover, spoke, web->mass, web->radius, web->launchPower, g_levelData->courseIndex,
-              mover->pos.x, mover->pos.y, mover->pos.z, target->pos.y);
         SubVec(&delta, &moverExtra->prevPos, &web->holder->pos);
         web->holderDistance = 30.0f * ComputeDistance3D(&delta.x);
         if (target->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -574,7 +570,6 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
             web->timer = 0.0f;
             web->amplitude = web->depth;
             web->state = SPIDERWEB_REBOUND;
-            TRACE("[web %p] pressed, rebounding: amplitude %.3f holder %p\n", actor, web->amplitude, web->holder);
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
@@ -589,7 +584,6 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
         StepSpiderwebRebound(scene, actor, web);
         break;
     case SPIDERWEB_DONE:
-        TRACE("[web %p] done, back to rest\n", actor);
         actor->flags |= ACTOR_FLAG_SOLID;
         web->state = SPIDERWEB_IDLE;
         actor->param2 = g_ringShapeIndex;
@@ -650,7 +644,6 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
     holder = web->holder;
     remaining = 6.0f - web->timer;
     if (remaining <= 0.0f) {
-        TRACE("[web %p] rebound over after 6 s; holder still %p\n", actor, holder);
         web->timer = 0.0f;
         web->amplitude = 0.0f;
         web->state = SPIDERWEB_DONE;
@@ -672,7 +665,6 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
     SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->param2].shape, web->spoke, amplitude);
     if (holder != NULL) {
         holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
-        TRACE("[web %p] rebound t %.3f amplitude %.4f holder y %.3f\n", actor, web->timer, amplitude, holder->pos.y);
     } else if (!(actor->flags & ACTOR_FLAG_SOLID)) {
         web->idleTimer = web->idleTimer + scene->frameDt;
         if (web->idleTimer >= 0.5f) {
@@ -689,9 +681,6 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
         part->anchor = holderExtra->unkF8;
         NormalizeVec3(&part->anchor);
         angle = part->angle;
-        TRACE("[web %p] launch: unkF8 (%.3f %.3f %.3f) anchor (%.3f %.3f %.3f) part angle %.4f\n", actor,
-              holderExtra->unkF8.x, holderExtra->unkF8.y, holderExtra->unkF8.z, part->anchor.x, part->anchor.y,
-              part->anchor.z, angle);
         if (angle >= -1e-07f) {
             angle = -1.0471976f;
             speed = CalcProjectileSpeed(2.0f * web->radius, angle, web->mass);
@@ -713,11 +702,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
         } else {
             PlaySfxAtPositionB(0x16E, &actor->pos, 20.0f);
         }
-        TRACE("[web %p] launch: angle %.4f speed %.4f (power %.3f shot %.3f radius %.3f mass %.3f)\n", actor, angle, speed,
-              web->launchPower, g_levelData->shot.power, web->radius, web->mass);
         ResetWalkerForLaunch(holder, 0, speed, angle);
-        TRACE("[web %p] launched: pose %d animTime 0x%x path %d points, frog (%.2f %.2f %.2f)\n", actor,
-              holderExtra->pose, holderExtra->animTime, part->pathCount, holder->pos.x, holder->pos.y, holder->pos.z);
         web->holder = NULL;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
