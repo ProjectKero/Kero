@@ -251,7 +251,7 @@ void TickActorCode33(Scene *scene, Actor *actor) {
         extra->alpha = 0.0f;
         break;
     }
-    extra->unk27 = 0;
+    extra->unused27 = 0;
     if (extra->linked != NULL) {
         f32 pulse;
 
