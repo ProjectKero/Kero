@@ -2,8 +2,8 @@
 #define GAME_OPGREATEROREQUAL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGreaterOrEqual(ActorEventRecord *dest);
+void OpGreaterOrEqual(KeroFiber *dest);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPGETACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetActor(ActorEventRecord *record, void *stack);
+void OpGetActor(KeroFiber *record, void *stack);
 
 #endif

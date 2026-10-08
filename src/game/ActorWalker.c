@@ -415,8 +415,8 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Takes the actor pointer directly (not an ActorEventRecord/list[-N]
- * indirection like the g_actorEventOpcodeTable-siblings in this same family -
+ * Takes the actor pointer directly (not an KeroFiber/list[-N]
+ * indirection like the g_keroNatives-siblings in this same family -
  * see
  * game/InitActorExtraDataPositionFields.c/game/SetActorExtraDataFloatField0xC.c)
  * and writes 2 fields of its RenderSlotExtraData: markerSfx (+0x114)

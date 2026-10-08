@@ -2,8 +2,8 @@
 #define GAME_OPGETCONFIGSTATEWORD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetConfigStateWord(ActorEventRecord *dest, void *stackRaw);
+void OpGetConfigStateWord(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPTRIGGERBUBBLEGHOSTEFFECT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpTriggerBubbleGhostEffect(ActorEventRecord *owner, void *stack);
+void OpTriggerBubbleGhostEffect(KeroFiber *owner, void *stack);
 
 #endif

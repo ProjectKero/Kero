@@ -2,8 +2,8 @@
 #define GAME_OPAPPENDMOTIONTRAILACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAppendMotionTrailActor(ActorEventRecord *dest, void *stackRaw);
+void OpAppendMotionTrailActor(KeroFiber *dest, void *stackRaw);
 
 #endif

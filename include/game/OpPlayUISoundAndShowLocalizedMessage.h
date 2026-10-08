@@ -2,8 +2,8 @@
 #define GAME_OPPLAYUISOUNDANDSHOWLOCALIZEDMESSAGE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPlayUISoundAndShowLocalizedMessage(ActorEventRecord *record, void *stack);
+void OpPlayUISoundAndShowLocalizedMessage(KeroFiber *record, void *stack);
 
 #endif

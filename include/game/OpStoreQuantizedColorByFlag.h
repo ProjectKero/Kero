@@ -2,8 +2,8 @@
 #define GAME_OPSTOREQUANTIZEDCOLORBYFLAG
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack);
+void OpStoreQuantizedColorByFlag(KeroFiber *record, void *stack);
 
 #endif

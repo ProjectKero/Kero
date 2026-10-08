@@ -1,30 +1,30 @@
-/* Real definition of g_actorEventOpcodeTable[508] - the actor-event
+/* Real definition of g_keroNatives[508] - the actor-event
  * bytecode dispatcher's real 508-entry "code >= 0x100" handler table (see
- * include/game/ActorEventRecord.h for the full dispatcher mechanism this
- * table drives, and game/ActorEventVM.c for the dispatch call
- * site: g_actorEventOpcodeTable[code-0x100](record,
- * &record->argSlots[argSlotIndex])). Each entry is labelled with the
- * opcode that selects it (ACTOR_OP_BASE + index), so an opcode seen in a
+ * include/game/KeroVM.h for the full dispatcher mechanism this
+ * table drives, and game/KeroVM.c for the dispatch call
+ * site: g_keroNatives[code-0x100](record,
+ * &record->stack[sp])). Each entry is labelled with the
+ * opcode that selects it (KERO_NATIVE_BASE + index), so an opcode seen in a
  * script can be grepped straight to its handler. Confirmed real address .data:0x80166C58
  * per that header's own disasm writeup. Every one of these 508 entries is a
  * CONFIRMED real R_PPC_ADDR32 relocation, extracted directly from
  * decomp-toolkit's own auto-generated reference object for this span (see
  * tools/elfutil.py's read_relocations()) - nothing here is guessed. Index N
  * (0-based) is real event/opcode value 0x100+N, matching configure.py's own
- * "Entry N of g_actorEventOpcodeTable" comments and
- * include/game/ActorEventOpcode.h's ACTOR_OP_* enum for every already-named
+ * "Entry N of g_keroNatives" comments and
+ * include/game/KeroNatives.h's KERO_NATIVE_* enum for every already-named
  * entry (cross-checked byte-for-byte against 12 already-known indices before
  * writing this file - all matched exactly). Most of the 508 targets are NOT
  * yet independently ported to C (still full auto-.text-blob addresses,
  * confirmed real names via config/GKREB2/symbols.txt) - each gets its own
- * local `extern void Name(ActorEventRecord *record, void *list);` forward
+ * local `extern void Name(KeroFiber *record, void *list);` forward
  * declaration in this file only (never included elsewhere), matching this
  * project's own established convention for this exact situation (see
  * game/GameStates.c). Where a target already has a real, independently-
  * decompiled signature elsewhere in the project (many are DECLARED with
  * fewer/differently-typed parameters than the dispatcher's real richest-usage
  * 2-arg ABI shape, e.g. OpEmpty261(void) or
- * OpSetEventFlag(ActorEventRecord*, s32*) - see
+ * OpSetEventFlag(KeroFiber*, s32*) - see
  * kero_dispatch_table_signature_consistency memory), this file's own local
  * placeholder declaration doesn't conflict with it - each .c file's
  * declarations are scoped to itself. IMPORTANT: this does NOT mean those
@@ -38,7 +38,7 @@
  * memory). */
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/OpFaceToward.h"
 #include "game/OpPlayStreamTrack.h"
 #include "game/OpSetYawSpinRate.h"
@@ -540,7 +540,7 @@
 #include "game/OpClearWeightedRollTables.h"
 
 
-ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
+KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitOwnerHandleAndForwardResolvedOffset, /* 0x100 */
     OpRandom, /* 0x101 */
     OpTestEventFlag, /* 0x102 */

@@ -2,8 +2,8 @@
 #define GAME_OPSETSCRIPTCAMERA
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetScriptCamera(ActorEventRecord *dest, void *stackRaw);
+void OpSetScriptCamera(KeroFiber *dest, void *stackRaw);
 
 #endif

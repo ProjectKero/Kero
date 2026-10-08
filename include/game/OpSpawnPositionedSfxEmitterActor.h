@@ -2,8 +2,8 @@
 #define GAME_OPSPAWNPOSITIONEDSFXEMITTERACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSpawnPositionedSfxEmitterActor(ActorEventRecord *dest, void *stackRaw);
+void OpSpawnPositionedSfxEmitterActor(KeroFiber *dest, void *stackRaw);
 
 #endif

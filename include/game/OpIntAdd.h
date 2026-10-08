@@ -2,8 +2,8 @@
 #define GAME_OPINTADD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpIntAdd(ActorEventRecord *dest, void *stackRaw);
+void OpIntAdd(KeroFiber *dest, void *stackRaw);
 
 #endif

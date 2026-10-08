@@ -2,8 +2,8 @@
 #define GAME_OPAIMATAIMTARGET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAimAtAimTarget(ActorEventRecord *record, void *stack);
+void OpAimAtAimTarget(KeroFiber *record, void *stack);
 
 #endif

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <game/ActorEventRecord.h>
+#include <game/KeroVM.h>
 #include "game/SetYawSpinRate.h"
 #include "game/InitFly.h"
 
@@ -20,14 +20,14 @@
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpLoadPickedActors(ActorEventRecord *dest, void *stackRaw) {
+void OpLoadPickedActors(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     LoadPickedActors(stack[-2], stack[-1]);
 }
@@ -37,16 +37,16 @@ void OpLoadPickedActors(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Entry 75 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
+ * Entry 75 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Forwards
  * g_actorTable[stack[-3]-1] (a render slot handle, see
- * OpGetActor in game/ActorEventHandlerCluster_80029A40.c)
+ * OpGetActor in game/KeroNatives_80029A40.c)
  * and stack[-2]/stack[-1] (as floats) to InitActorCollisionShapeAndLevelExitCallback - whose real
  * (actor, f32, f32) signature is independently confirmed via
  * game/InitSpiderweb.c's own disasm. No
  * result stored.
  */
-void OpInitActorCollisionShapeAndLevelExitCallback(ActorEventRecord *record, void *stack) {
+void OpInitActorCollisionShapeAndLevelExitCallback(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     InitActorCollisionShapeAndLevelExitCallback(g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
@@ -60,12 +60,12 @@ void OpInitActorCollisionShapeAndLevelExitCallback(ActorEventRecord *record, voi
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorEventOpcodeTable, no direct bl callers. This
+ * only through g_keroNatives, no direct bl callers. This
  * variant's getter is now landed as
  * game/GetFlyKind.c's
  * GetFlyKind (formerly fn_8004D99C).
  */
-void OpGetFlyKind(ActorEventRecord *dest, void *stackRaw) {
+void OpGetFlyKind(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetFlyKind((Actor *) stack[-1]);
 }
@@ -75,14 +75,14 @@ void OpGetFlyKind(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Entry 73 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
+ * Entry 73 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Forwards
  * g_actorTable[stack[-3]-1] (a render slot handle, see
- * OpGetActor in game/ActorEventHandlerCluster_80029A40.c),
+ * OpGetActor in game/KeroNatives_80029A40.c),
  * stack[-2], stack[-1] (all raw ints) to InitFly (target not
  * independently landed). No result stored.
  */
-void OpInitFly(ActorEventRecord *record, void *stack) {
+void OpInitFly(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     InitFly(g_actorTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
@@ -97,7 +97,7 @@ void OpInitFly(ActorEventRecord *record, void *stack) {
  * game/SetYawSpinRate.c's
  * SetYawSpinRate, now landed. No result stored.
  */
-void OpSetYawSpinRate(ActorEventRecord *record, void *stack) {
+void OpSetYawSpinRate(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetYawSpinRate((Actor *) argStack[-2], *(f32 *) &argStack[-1]);

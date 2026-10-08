@@ -2,8 +2,8 @@
 #define GAME_OPACTOREXTRADATAPTREVENT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpActorExtraDataPtrEvent(ActorEventRecord *dest, void *stackRaw);
+void OpActorExtraDataPtrEvent(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPPUSHLOCALREF
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPushLocalRef(ActorEventRecord *dest);
+void OpPushLocalRef(KeroFiber *dest);
 
 #endif

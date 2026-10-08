@@ -2,8 +2,8 @@
 #define GAME_OPINITMYSTERYSPACE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitMysterySpace(ActorEventRecord *dest, void *stackRaw);
+void OpInitMysterySpace(KeroFiber *dest, void *stackRaw);
 
 #endif

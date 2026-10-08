@@ -2,8 +2,8 @@
 #define GAME_OPKEYOFFSFXVOICE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpKeyOffSfxVoice(ActorEventRecord *unused, void *ctx);
+void OpKeyOffSfxVoice(KeroFiber *unused, void *ctx);
 
 #endif

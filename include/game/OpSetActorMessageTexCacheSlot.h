@@ -2,8 +2,8 @@
 #define GAME_OPSETACTORMESSAGETEXCACHESLOT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorMessageTexCacheSlot(ActorEventRecord *owner, void *stack);
+void OpSetActorMessageTexCacheSlot(KeroFiber *owner, void *stack);
 
 #endif

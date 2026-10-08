@@ -2,8 +2,8 @@
 #define GAME_OPRESETTURNINGACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpResetTurningActor(ActorEventRecord *unused, void *ctx);
+void OpResetTurningActor(KeroFiber *unused, void *ctx);
 
 #endif

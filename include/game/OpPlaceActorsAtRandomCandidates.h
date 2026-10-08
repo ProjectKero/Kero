@@ -2,8 +2,8 @@
 #define GAME_OPPLACEACTORSATRANDOMCANDIDATES
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPlaceActorsAtRandomCandidates(ActorEventRecord *owner, void *stack);
+void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, void *stack);
 
 #endif

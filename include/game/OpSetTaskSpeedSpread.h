@@ -2,8 +2,8 @@
 #define GAME_OPSETTASKSPEEDSPREAD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTaskSpeedSpread(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskSpeedSpread(KeroFiber *dest, void *stackRaw);
 
 #endif

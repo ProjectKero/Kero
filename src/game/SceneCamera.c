@@ -238,7 +238,7 @@ MtxPtr BuildCameraViewMtx(SceneCamera *camera, Mtx44 out) {
  * write. Confirmed caller is OpSetVecXYZ
  * (game/ForwardPtrThreeFloats1.c), which forwards g_scene's
  * own +0xC field as the destination pointer, reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
 void SetVecXYZ(f32 *arg0, f32 x, f32 y, f32 z) {
     arg0[0] = x;

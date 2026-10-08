@@ -2,8 +2,8 @@
 #define GAME_ROTATEANDNORMALIZEBASEVECTORSANDSETFLAG1
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void RotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *stack);
+void RotateAndNormalizeBaseVectorsAndSetFlag1(KeroFiber *record, void *stack);
 
 #endif

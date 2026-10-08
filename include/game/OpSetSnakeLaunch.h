@@ -2,8 +2,8 @@
 #define GAME_OPSETSNAKELAUNCH
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSnakeLaunch(ActorEventRecord *dest, void *stackRaw);
+void OpSetSnakeLaunch(KeroFiber *dest, void *stackRaw);
 
 #endif

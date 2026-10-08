@@ -2,8 +2,8 @@
 #define GAME_OPPLAYWORLDHUBMOVIE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPlayWorldHubMovie(ActorEventRecord *unused, void *ctx);
+void OpPlayWorldHubMovie(KeroFiber *unused, void *ctx);
 
 #endif

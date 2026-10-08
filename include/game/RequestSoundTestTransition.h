@@ -2,8 +2,8 @@
 #define GAME_REQUESTSOUNDTESTTRANSITION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void RequestSoundTestTransition(ActorEventRecord *record, void *stack);
+void RequestSoundTestTransition(KeroFiber *record, void *stack);
 
 #endif

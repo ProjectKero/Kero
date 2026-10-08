@@ -2,8 +2,8 @@
 #define GAME_OPSETCOMBOTARGETPOINTS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetComboTargetPoints(ActorEventRecord *dest, void *stackRaw);
+void OpSetComboTargetPoints(KeroFiber *dest, void *stackRaw);
 
 #endif

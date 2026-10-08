@@ -5,7 +5,7 @@
 #include "game/ActorCode35ExtraData.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 
 
@@ -58,7 +58,7 @@ s32 HitActorCode35(Actor *target, Actor *mover, Vec *moverPos) {
  * (same "arg0/a" idiom as game/TickActorCode0A.c's own doc comment).
  *
  * State 1: if `self->flags` bit `0x800000` is set, forwards event 0 via
- * `StartActorEvent`; either way, toggles the shared alternating byte at
+ * `StartKeroEvent`; either way, toggles the shared alternating byte at
  * `g_actorCode35Set.toggle` (increment then mask to bit 0, not a plain XOR -
  * kept literal); if the SAME flags bit is (re-read, not cached) still
  * set, forwards event 1 or 2 depending on the toggle's new value;
@@ -95,7 +95,7 @@ void TickActorCode35(void *a, Actor *self) {
         u8 toggle;
 
         if (self->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, self->unk18, self, 0);
+            StartKeroEvent(g_scene->vm, self->unk18, self, 0);
         }
 
         g_actorCode35Set.toggle = (u8) (g_actorCode35Set.toggle + 1);
@@ -104,9 +104,9 @@ void TickActorCode35(void *a, Actor *self) {
 
         if (self->flags & ACTOR_FLAG_HAS_EVENT) {
             if (toggle != 0) {
-                StartActorEvent(g_scene->eventRecords, self->unk18, self, 1);
+                StartKeroEvent(g_scene->vm, self->unk18, self, 1);
             } else {
-                StartActorEvent(g_scene->eventRecords, self->unk18, self, 2);
+                StartKeroEvent(g_scene->vm, self->unk18, self, 2);
             }
         }
 
@@ -122,7 +122,7 @@ void TickActorCode35(void *a, Actor *self) {
             u32 flags;
 
             if (self->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, self->unk18, self, 3);
+                StartKeroEvent(g_scene->vm, self->unk18, self, 3);
             }
             flags = self->flags;
             self->flags = flags | 4;

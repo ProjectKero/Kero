@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <game/ActorEventRecord.h>
+#include <game/KeroVM.h>
 #include "game/SinCosPoly.h"
 #include <dolphin/mtx.h>
 #include "game/SetVecXYZ.h"
@@ -36,7 +36,7 @@
 
 
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/OpRemoveSoundListener.h"
 #include "game/ActorCounterByte0x1D_3.h"
 #include "game/ActorCounterByte0x1E_2.h"
@@ -93,8 +93,8 @@ extern Vec kOpPlaySfxAtActorBOrigin;
  * @note Size: 0xCC
  * @note Match: 99.41% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * stack[-4] is a pointer to some struct with a base-position Vec3 at
  * +0x38/+0x3C/+0x40 and a 2D offset (dx,dz) at +0x64/+0x5C. Rotates
  * that offset by `stack[-3]` degrees (converted via 0.017453292f, a
@@ -130,7 +130,7 @@ extern Vec kOpPlaySfxAtActorBOrigin;
  * diffs are pure f1/f3/f5 register-number rotation across the
  * rotZ(first assignment)/x/rotX chain, not chased further this pass.
  */
-void OpSetScenePositionFromRotatedOffset(ActorEventRecord *record, void *stack) {
+void OpSetScenePositionFromRotatedOffset(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     f32 *dest = (f32 *) g_scene->activeView;
     Actor *base = (Actor *) argStack[-4];
@@ -163,13 +163,13 @@ void OpSetScenePositionFromRotatedOffset(ActorEventRecord *record, void *stack) 
  * @note Size: 0x68
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards 8 argSlots values (2 int, 4 float, 2 int, in that order) to
+ * Forwards 8 stack values (2 int, 4 float, 2 int, in that order) to
  * SpawnPositionedSfxActor (target not independently landed - signature a working guess
  * from this call site), then calls ConfigureSpawnedSfxActor (an empty stub per
  * symbols.txt) with the returned pointer and stack[-1]. Stores the returned
  * pointer into record->result.
  */
-void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
+void OpSpawnActorExtended1(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *obj = SpawnPositionedSfxActor(argStack[-9], (Actor *) argStack[-8], *(f32 *) &argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
                              *(f32 *) &argStack[-4], argStack[-3], argStack[-2]);
@@ -183,13 +183,13 @@ void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x60
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: unpacks 6 argSlots values (2 ints, 4 floats) into
+ * Event-forwarder: unpacks 6 stack values (2 ints, 4 floats) into
  * SpawnPositionedSfxEmitterActor, then passes its result and a 7th float argSlot to the
  * no-op-bodied ConfigureSpawnedSfxActor, storing the result in dest->result.
  * Sibling of game/ForwardSoundParams3.c (same SpawnPositionedSfxEmitterActor callee,
- * fewer args). Reached only through g_actorEventOpcodeTable.
+ * fewer args). Reached only through g_keroNatives.
  */
-void OpSoundParams4(ActorEventRecord *dest, void *stackRaw) {
+void OpSoundParams4(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 result = (s32) SpawnPositionedSfxEmitterActor(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
@@ -202,14 +202,14 @@ void OpSoundParams4(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x5C
  * @note Match: 100.00% (fuzzy)
  *
- * `dest`/`stack` are the real record/argSlots pair, not independent
+ * `dest`/`stack` are the real record/stack pair, not independent
  * pointers. Spawns via SpawnSfxActor (2 int, 1 float, 2 int args; target
  * not independently landed - signature shared with the confirmed call
  * shape in game/OpSpawnSfxActor.c), then calls the confirmed
  * no-op ConfigureSpawnedSfxActor with the spawn result and another float argSlot.
  * Stores the spawn result into dest->result.
  */
-void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnActorWithColor1(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 result = (s32) SpawnSfxActor(stack[-6], (Actor *) stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
@@ -223,14 +223,14 @@ void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x54
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: unpacks 3 argSlots values into SpawnSfxEmitterActor, then
+ * Event-forwarder: unpacks 3 stack values into SpawnSfxEmitterActor, then
  * passes its result and a 4th float argSlot to the no-op-bodied
  * ConfigureSpawnedSfxActor, storing the result in dest->result. Sibling of
  * game/ForwardSoundParams4.c and game/ForwardSoundParams1.c (same
  * ConfigureSpawnedSfxActor tail call). Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpSoundParams3(ActorEventRecord *dest, void *stackRaw) {
+void OpSoundParams3(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 result = (s32) SpawnSfxEmitterActor(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
@@ -243,11 +243,11 @@ void OpSoundParams3(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * Forwards 8 argSlots values (2 int, 4 float, 2 int, in that order) to
+ * Forwards 8 stack values (2 int, 4 float, 2 int, in that order) to
  * SpawnPositionedSfxActor (see game/OpSpawnActorExtended1.c for the same target) and
  * stores the returned pointer into record->result.
  */
-void OpSpawnPositionedSfxActor(ActorEventRecord *record, void *stack) {
+void OpSpawnPositionedSfxActor(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) SpawnPositionedSfxActor(argStack[-8], (Actor *) argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
@@ -259,13 +259,13 @@ void OpSpawnPositionedSfxActor(ActorEventRecord *record, void *stack) {
  * @note Size: 0x4C
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: unpacks 2 int argSlots plus the `stack` pointer itself
- * and 4 float argSlots into SpawnPositionedSfxEmitterActor (same callee as
+ * Event-forwarder: unpacks 2 int stack plus the `stack` pointer itself
+ * and 4 float stack into SpawnPositionedSfxEmitterActor (same callee as
  * game/ForwardSoundParams4.c, different arg shape), storing its return
- * in dest->result. Reached only through g_actorEventOpcodeTable. True
+ * in dest->result. Reached only through g_keroNatives. True
  * 100%. Graduated out of the sweep pile.
  */
-void OpSpawnPositionedSfxEmitterActor(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnPositionedSfxEmitterActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = (s32) SpawnPositionedSfxEmitterActor(stack[-6], stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
@@ -276,11 +276,11 @@ void OpSpawnPositionedSfxEmitterActor(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x48
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards 5 argSlots values (2 int, 1 float, 2 int, in that order) to
+ * Forwards 5 stack values (2 int, 1 float, 2 int, in that order) to
  * SpawnSfxActor (target not independently landed - a working guess from this
  * call site) and stores the returned pointer into record->result.
  */
-void OpSpawnSfxActor(ActorEventRecord *record, void *stack) {
+void OpSpawnSfxActor(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) SpawnSfxActor(argStack[-5], (Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
@@ -291,12 +291,12 @@ void OpSpawnSfxActor(ActorEventRecord *record, void *stack) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: unpacks 2 int argSlots and 1 float argSlot into
+ * Event-forwarder: unpacks 2 int stack and 1 float argSlot into
  * SpawnSfxEmitterActor (same callee as game/ForwardSoundParams3.c, different
  * arg shape), storing its return in dest->result. Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpSpawnSfxEmitterActor(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnSfxEmitterActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) SpawnSfxEmitterActor(stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }
@@ -313,7 +313,7 @@ void OpSpawnSfxEmitterActor(ActorEventRecord *dest, void *stackRaw) {
  * NonMatching: retail keeps the saved `stack` copy in r5 (ours r6) and
  * loads the final stack[-2]/stack[-1] pair in the opposite order.
  */
-void OpPlaySfxAtActorOffsetA(ActorEventRecord *record, void *stack) {
+void OpPlaySfxAtActorOffsetA(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-6];
     Vec pos;
@@ -339,7 +339,7 @@ void OpPlaySfxAtActorOffsetA(ActorEventRecord *record, void *stack) {
  * sound at `offset` from the actor (its position plus its parents'),
  * through PlaySfxAtPositionB.
  */
-void OpPlaySfxAtActorOffsetB(ActorEventRecord *record, void *stack) {
+void OpPlaySfxAtActorOffsetB(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-5];
     Vec pos;
@@ -365,7 +365,7 @@ void OpPlaySfxAtActorOffsetB(ActorEventRecord *record, void *stack) {
  * at the actor's world position (its position plus its parents'), through
  * PlaySfxAtPositionA.
  */
-void OpPlaySfxAtActorA(ActorEventRecord *record, void *stack) {
+void OpPlaySfxAtActorA(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-3];
     Vec pos = kOpPlaySfxAtActorAOrigin;
@@ -387,7 +387,7 @@ void OpPlaySfxAtActorA(ActorEventRecord *record, void *stack) {
  * actor's world position (its position plus its parents'), through
  * PlaySfxAtPositionB.
  */
-void OpPlaySfxAtActorB(ActorEventRecord *record, void *stack) {
+void OpPlaySfxAtActorB(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-2];
     Vec pos = kOpPlaySfxAtActorBOrigin;
@@ -404,9 +404,9 @@ void OpPlaySfxAtActorB(ActorEventRecord *record, void *stack) {
  * @note Address: 0x8002B408
  * @note Size: 0x28
  *
- * Sets the chorus of sound-effect voice argSlots[-2] to argSlots[-1].
+ * Sets the chorus of sound-effect voice stack[-2] to stack[-1].
  */
-void OpSetSfxChorus(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSfxChorus(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardTwoArgsToSndFXChorus(stack[-2], stack[-1]);
 }
@@ -415,9 +415,9 @@ void OpSetSfxChorus(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002B430
  * @note Size: 0x28
  *
- * Sets the reverb of sound-effect voice argSlots[-2] to argSlots[-1].
+ * Sets the reverb of sound-effect voice stack[-2] to stack[-1].
  */
-void OpSetSfxReverb(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSfxReverb(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardTwoArgsToSndFXReverb(stack[-2], stack[-1]);
 }
@@ -426,9 +426,9 @@ void OpSetSfxReverb(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002B458
  * @note Size: 0x28
  *
- * Sets the modulation of sound-effect voice argSlots[-2] to argSlots[-1].
+ * Sets the modulation of sound-effect voice stack[-2] to stack[-1].
  */
-void OpSetSfxModulation(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSfxModulation(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardTwoArgsToSndFXModulation(stack[-2], stack[-1]);
 }
@@ -437,9 +437,9 @@ void OpSetSfxModulation(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002B480
  * @note Size: 0x28
  *
- * Sets the pitch bend of sound-effect voice argSlots[-2] to argSlots[-1].
+ * Sets the pitch bend of sound-effect voice stack[-2] to stack[-1].
  */
-void OpSetSfxPitchBend(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSfxPitchBend(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardTwoArgsToSndFXPitchBend(stack[-2], stack[-1]);
 }
@@ -448,9 +448,9 @@ void OpSetSfxPitchBend(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002B4A8
  * @note Size: 0x28
  *
- * Sets the surround panning of sound-effect voice argSlots[-2] to argSlots[-1].
+ * Sets the surround panning of sound-effect voice stack[-2] to stack[-1].
  */
-void OpSetSfxSurroundPanning(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSfxSurroundPanning(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardTwoArgsToSndFXSurroundPanning(stack[-2], stack[-1]);
 }
@@ -459,9 +459,9 @@ void OpSetSfxSurroundPanning(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002B4D0
  * @note Size: 0x28
  *
- * Sets the panning of sound-effect voice argSlots[-2] to argSlots[-1].
+ * Sets the panning of sound-effect voice stack[-2] to stack[-1].
  */
-void OpSetSfxPanning(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSfxPanning(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardTwoArgsToSndFXPanning(stack[-2], stack[-1]);
 }
@@ -470,9 +470,9 @@ void OpSetSfxPanning(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002B4F8
  * @note Size: 0x28
  *
- * Sets the volume of sound-effect voice argSlots[-2] to argSlots[-1].
+ * Sets the volume of sound-effect voice stack[-2] to stack[-1].
  */
-void OpSetSfxVolume(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSfxVolume(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardTwoArgsToSndFXVolume(stack[-2], stack[-1]);
 }
@@ -482,12 +482,12 @@ void OpSetSfxVolume(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Target's real purpose unconfirmed. Forwards 3 argSlots values (see
- * game/ActorEventRecord.h) to ForwardSwappedToInvokeSoundFnWithCriticalSection - same 0x800CCxxx address region as
+ * Target's real purpose unconfirmed. Forwards 3 stack values (see
+ * game/KeroVM.h) to ForwardSwappedToInvokeSoundFnWithCriticalSection - same 0x800CCxxx address region as
  * the earlier-landed sound-param forwarders (game/ForwardSoundParams1-6),
  * likely a sibling of the same subsystem.
  */
-void OpSwappedToInvokeSoundFnWithCriticalSection(ActorEventRecord *dest, void *stackRaw) {
+void OpSwappedToInvokeSoundFnWithCriticalSection(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardSwappedToInvokeSoundFnWithCriticalSection(stack[-3], stack[-2], stack[-1]);
 }
@@ -498,14 +498,14 @@ void OpSwappedToInvokeSoundFnWithCriticalSection(ActorEventRecord *dest, void *s
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer.
  */
-void OpPlaySfxPanned(ActorEventRecord *dest, void *stackRaw) {
+void OpPlaySfxPanned(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     PlaySfxPanned(stack[-2], stack[-1]);
 }
@@ -516,14 +516,14 @@ void OpPlaySfxPanned(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer.
  */
-void OpStartSfx(ActorEventRecord *dest, void *stackRaw) {
+void OpStartSfx(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(stack[-2], stack[-1]);
 }
@@ -535,9 +535,9 @@ void OpStartSfx(ActorEventRecord *dest, void *stackRaw) {
  *
  * Forwards to PlayUISound (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpPlayUISound(ActorEventRecord *unused, void *ctx) {
+void OpPlayUISound(KeroFiber *unused, void *ctx) {
     PlayUISound(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -548,9 +548,9 @@ void OpPlayUISound(ActorEventRecord *unused, void *ctx) {
  *
  * Forwards the top argument-stack value (a sound voice ID) to
  * KeyOffSfxVoice, which keys that voice off. Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpKeyOffSfxVoice(ActorEventRecord *unused, void *ctx) {
+void OpKeyOffSfxVoice(KeroFiber *unused, void *ctx) {
     s32 *stack = (s32 *) ctx;
     KeyOffSfxVoice(stack[-1]);
 }
@@ -563,7 +563,7 @@ void OpKeyOffSfxVoice(ActorEventRecord *unused, void *ctx) {
  * Transparent void(void) forwarder to RemoveSoundListenerThunk
  * (game/ActorInitValueSecondHopTargets.c).
  */
-void OpRemoveSoundListener(ActorEventRecord *record, void *stack) {
+void OpRemoveSoundListener(KeroFiber *record, void *stack) {
     RemoveSoundListenerThunk();
 }
 
@@ -572,11 +572,11 @@ void OpRemoveSoundListener(ActorEventRecord *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: forwards 2 argSlots values into AttachType8ControllerActor, storing
+ * Event-forwarder: forwards 2 stack values into AttachType8ControllerActor, storing
  * its return in dest->result. Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpAttachType8ControllerActor(ActorEventRecord *dest, void *stackRaw) {
+void OpAttachType8ControllerActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) AttachType8ControllerActor((Actor *) stack[-2], stack[-1]);
 }
@@ -586,10 +586,10 @@ void OpAttachType8ControllerActor(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards 1 argSlots value to HitSnake, discarding
+ * Forwards 1 stack value to HitSnake, discarding
  * its return value, with no mover.
  */
-void OpHitSnake(ActorEventRecord *dest, void *stackRaw) {
+void OpHitSnake(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     HitSnake((void *) stack[-1], NULL, NULL);
 }
@@ -602,7 +602,7 @@ void OpHitSnake(ActorEventRecord *dest, void *stackRaw) {
  * Script op: SetLilyPadTextures(stack[-6], stack[-5], &stack[-4]), the
  * last argument being the four texture slots stack[-4..-1].
  */
-void OpSetLilyPadTextures(ActorEventRecord *dest, void *stackRaw) {
+void OpSetLilyPadTextures(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetLilyPadTextures((Actor *) stack[-6], (Actor *) stack[-5], &stack[-4]);
 }
@@ -612,10 +612,10 @@ void OpSetLilyPadTextures(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards 4 argSlots values (1 int/pointer, 3 float) to
+ * Forwards 4 stack values (1 int/pointer, 3 float) to
  * game/SetLilyPadLaunchSpread.c, no result stored.
  */
-void OpSetLilyPadLaunchSpread(ActorEventRecord *dest, void *stackRaw) {
+void OpSetLilyPadLaunchSpread(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetLilyPadLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -628,7 +628,7 @@ void OpSetLilyPadLaunchSpread(ActorEventRecord *dest, void *stackRaw) {
  * Same shape as OpHitSnake, forwarding to
  * HitLilyPad instead.
  */
-void OpHitLilyPad(ActorEventRecord *dest, void *stackRaw) {
+void OpHitLilyPad(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     HitLilyPad((void *) stack[-1], NULL, NULL);
 }
@@ -638,13 +638,13 @@ void OpHitLilyPad(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * Forwards stack[-2] (actor pointer) and stack[-1] (float) to
  * SetLilyPadOrbitRadius (game/SetLilyPadOrbitRadius.c) -
  * this is that function's previously-unidentified caller.
  */
-void OpSetLilyPadOrbitRadius(ActorEventRecord *record, void *stack) {
+void OpSetLilyPadOrbitRadius(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetLilyPadOrbitRadius((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
@@ -657,7 +657,7 @@ void OpSetLilyPadOrbitRadius(ActorEventRecord *record, void *stack) {
  *
  * Script op: SetLilyPadLaunch(stack[-3], speed stack[-2], angle stack[-1]).
  */
-void OpSetLilyPadLaunch(ActorEventRecord *dest, void *stackRaw) {
+void OpSetLilyPadLaunch(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetLilyPadLaunch((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -669,9 +669,9 @@ void OpSetLilyPadLaunch(ActorEventRecord *dest, void *stackRaw) {
  *
  * Forwards to DecrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DCC) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpDecrementActorCounterByte0x1E_2(ActorEventRecord *unused, void *ctx) {
+void OpDecrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx) {
     DecrementActorCounterByte0x1E_2(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -682,9 +682,9 @@ void OpDecrementActorCounterByte0x1E_2(ActorEventRecord *unused, void *ctx) {
  *
  * Forwards to IncrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DE0) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpIncrementActorCounterByte0x1E_2(ActorEventRecord *unused, void *ctx) {
+void OpIncrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx) {
     IncrementActorCounterByte0x1E_2(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -693,12 +693,12 @@ void OpIncrementActorCounterByte0x1E_2(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x48
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: unpacks 3 int argSlots and 2 float argSlots into InitLilyPad, storing its return in
+ * Event-forwarder: unpacks 3 int stack and 2 float stack into InitLilyPad, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpInitLilyPad(ActorEventRecord *dest, void *stackRaw) {
+void OpInitLilyPad(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) InitLilyPad((Actor *) stack[-5], (Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -712,7 +712,7 @@ void OpInitLilyPad(ActorEventRecord *dest, void *stackRaw) {
  * forwarding to ReleasePoolNodeTree (game/ReleasePoolNodeTree.c)
  * instead.
  */
-void OpReleaseActorTree(ActorEventRecord *dest, void *stackRaw) {
+void OpReleaseActorTree(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ReleasePoolNodeTree(g_scene->actorPool, (void *) stack[-1]);
 }
@@ -722,11 +722,11 @@ void OpReleaseActorTree(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Target not independently landed. Forwards 4 argSlots values (2 int, 2
+ * Target not independently landed. Forwards 4 stack values (2 int, 2
  * float) to a 4-arg target, no result stored. Part of the same SpawnParams
  * family as game/ForwardSpawnParams1-5.c.
  */
-void OpSetNumberPopupMode(ActorEventRecord *dest, void *stackRaw) {
+void OpSetNumberPopupMode(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetNumberPopupMode(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -736,13 +736,13 @@ void OpSetNumberPopupMode(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x4C
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: forwards 2 int argSlots, a NULL pointer literal,
- * and 3 more int argSlots into fn_800529E4, storing its return in
+ * Event-forwarder: forwards 2 int stack, a NULL pointer literal,
+ * and 3 more int stack into fn_800529E4, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpSpawnNumberPopup(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnNumberPopup(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) SpawnNumberPopup(stack[-5], stack[-4], 0, stack[-3], stack[-2], stack[-1]);
 }
@@ -752,13 +752,13 @@ void OpSpawnNumberPopup(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x44
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: forwards 3 int argSlots, the `stack` pointer
+ * Event-forwarder: forwards 3 int stack, the `stack` pointer
  * itself, and 1 float argSlot into SpawnActorCode0F, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpSpawnActorCode0F(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnActorCode0F(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) SpawnActorCode0F(stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
@@ -769,7 +769,7 @@ void OpSpawnActorCode0F(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% correct (confirmed via ground-truth disasm). Forwards
- * 1 argSlots value plus 2 float argSlots values to a 3-arg target - the
+ * 1 stack value plus 2 float stack values to a 3-arg target - the
  * last float is converted from degrees to radians first (multiplied by
  * 0.01745323f, matching include/dolphin/mtx.h's MTXDegToRad constant).
  * `0.01745323f * x` (not `x * 0.01745323f`) gets the fmuls operand order
@@ -786,7 +786,7 @@ void OpSpawnActorCode0F(ActorEventRecord *dest, void *stackRaw) {
  * in this project. Target now landed as game/ActorCounterByte0x1D_3.c's
  * SetSnakeLaunch (formerly fn_8004C27C).
  */
-void OpSetSnakeLaunch(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSnakeLaunch(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetSnakeLaunch((Actor *) stack[-3], *(f32 *) &stack[-2], 0.01745323f * *(f32 *) &stack[-1]);
 }
@@ -798,9 +798,9 @@ void OpSetSnakeLaunch(ActorEventRecord *dest, void *stackRaw) {
  *
  * Forwards to DecrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C28C) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpDecrementActorCounterByte0x1D_3(ActorEventRecord *unused, void *ctx) {
+void OpDecrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx) {
     DecrementActorCounterByte0x1D_3(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -811,9 +811,9 @@ void OpDecrementActorCounterByte0x1D_3(ActorEventRecord *unused, void *ctx) {
  *
  * Forwards to IncrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C2A0) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpIncrementActorCounterByte0x1D_3(ActorEventRecord *unused, void *ctx) {
+void OpIncrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx) {
     IncrementActorCounterByte0x1D_3(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -822,13 +822,13 @@ void OpIncrementActorCounterByte0x1D_3(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x48
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: forwards 3 int argSlots, the `stack` pointer
- * itself, and 2 float argSlots into InitSnake, storing its return
+ * Event-forwarder: forwards 3 int stack, the `stack` pointer
+ * itself, and 2 float stack into InitSnake, storing its return
  * in dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpInitSnake(ActorEventRecord *dest, void *stackRaw) {
+void OpInitSnake(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) InitSnake((void *) stack[-5], (void *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

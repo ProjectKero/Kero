@@ -2,8 +2,8 @@
 #define GAME_OPSETSLIMYBOUNCESPEED
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSlimyBounceSpeed(ActorEventRecord *record, void *stack);
+void OpSetSlimyBounceSpeed(KeroFiber *record, void *stack);
 
 #endif

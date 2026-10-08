@@ -2,8 +2,8 @@
 #define GAME_OPSTARTNEWGAMESETUPWITHSEED
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack);
+void OpStartNewGameSetupWithSeed(KeroFiber *dest, void *stack);
 
 #endif

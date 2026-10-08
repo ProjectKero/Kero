@@ -7,7 +7,7 @@
 #include "game/SetMovementPose.h"
 #include "game/HitBlackHoleTag.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/PsVec.h"
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
@@ -57,7 +57,7 @@
  *
  * Plays a fixed sound effect (id 0xD4, volume 50.0f) at
  * `target`'s own position, and if the "other" actor's own flags word
- * has bit 0x800000 set, dispatches an event via StartActorEvent. Finally
+ * has bit 0x800000 set, dispatches an event via StartKeroEvent. Finally
  * marks the linked node's own extraData as "done" (+0x24 bit 1,
  * +0x25 = 1) and returns 1.
  *
@@ -104,7 +104,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
             {
                 Actor *other2 = linkedExtra->dest;
                 if (other2->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, other2->unk18, (void *) other2, 0);
+                    StartKeroEvent(g_scene->vm, other2->unk18, (void *) other2, 0);
                 }
             }
 
@@ -146,7 +146,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
     switch (ctx->state) {
     case 1:
         if (ctx->dest->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 1);
+            StartKeroEvent(g_scene->vm, ctx->dest->unk18, ctx->dest, 1);
         }
         ctx->timer = 0.0f;
         ctx->state = 2;
@@ -184,7 +184,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         ctx->timer = ctx->timer + scene->frameDt;
         if (ctx->timer >= 1.0f) {
             if (ctx->dest->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 4);
+                StartKeroEvent(g_scene->vm, ctx->dest->unk18, ctx->dest, 4);
             }
             ctx->state = 7;
             break;
@@ -281,10 +281,10 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
         ResetWalkerForLaunch(object, 0, speed, -0.5235988f);
         ctx->object = NULL;
         if (ctx->dest->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 3);
+            StartKeroEvent(g_scene->vm, ctx->dest->unk18, ctx->dest, 3);
         }
         if (ctx->dest->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 5);
+            StartKeroEvent(g_scene->vm, ctx->dest->unk18, ctx->dest, 5);
         }
         if (ctx->effect != NULL) {
             ReleasePoolNode(g_scene->actorPool, ctx->effect);
@@ -340,7 +340,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
         object->pos = next->dest->pos;
         next->timer = 0.0f;
         if (next->dest->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, next->dest->unk18, next->dest, 2);
+            StartKeroEvent(g_scene->vm, next->dest->unk18, next->dest, 2);
         }
         next->state = 4;
         ctx->object = NULL;
@@ -377,7 +377,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
     NormalizeVec3(&basis[1]);
     if (SquareDistVec(&object->pos, &actor->pos) <= 2.25f && !(ctx->flags & 2)) {
         if (ctx->dest->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 5);
+            StartKeroEvent(g_scene->vm, ctx->dest->unk18, ctx->dest, 5);
         }
         ctx->flags |= 2;
     }

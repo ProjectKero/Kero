@@ -27,7 +27,7 @@
 #include "game/AwardRandomBonus.h"
 
 #define MAX_SCORE 999999
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/FindBestTimePlayer.h"
@@ -58,7 +58,7 @@
  * is snapped to state+0x13E0, otherwise state+0x13D8 is linearly
  * interpolated from state+0x13DC to state+0x13E0 by (accumulator*0.5f).
  * state+0x13D8/+0x13DC/+0x13E0 line up with the same offsets game's
- * ActorEventHandlerCluster_80026A30.c already names on g_resultsScreenContext
+ * KeroNatives_80026A30.c already names on g_resultsScreenContext
  * (OpTrySpendClampedCounterField0x13D8), suggesting this advances a
  * displayed-counter tween (e.g. a results-screen point/money tally) - not
  * confirmed the same struct instance though, so left as an opaque pointer.
@@ -466,7 +466,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
  * If the results screen has a widget, moves its typewriter cursor to
  * (`col`, `row`), clears flags bit 0x200 and gives it `text`. Called from
  * OpSetResultsWidgetText
- * (game/ActorEventHandlers_80025B9C.c). Retail re-reads `context->widget`
+ * (game/KeroNatives_80025B9C.c). Retail re-reads `context->widget`
  * for every access.
  */
 void SetResultsWidgetText(s32 col, s32 row, char *text) {
@@ -731,14 +731,14 @@ s32 AwardRandomBonus(void) {
  * stores it in the results screen (`bestTimePlayer`) and returns it, or returns -1
  * when two players share the best time. Then orders the players by time,
  * best first, and hands their 1-based places to the event scripts through
- * the four step/choice slots at eventRecords+0x14..+0x20.
+ * the four step/choice slots at vm+0x14..+0x20.
  *
  * NonMatching: register allocation only - retail keeps the sort's counters
  * in r30/r31 and shares one zero register between order[0] and the outer
  * counter, saving one instruction.
  */
 s32 FindBestTimePlayer(void) {
-    ActorEventRecordManager *records;
+    KeroVM *records;
     s32 best;
     s32 i;
     s32 tied;
@@ -751,7 +751,7 @@ s32 FindBestTimePlayer(void) {
     tied = 0;
     bestTime = -1;
     best = -1;
-    records = g_scene->eventRecords;
+    records = g_scene->vm;
     count = g_levelTransitionParams.playerCount;
     for (i = 0; i < count; i++) {
         s32 t = g_levelTransitionParams.time[i];
@@ -1551,7 +1551,7 @@ void *SpawnCharacterActor(Character character) {
  * set (which it clears), the press is ignored for this frame.
  */
 s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
-    if (g_scene->eventRecords->widgetActive != 0 ||
+    if (g_scene->vm->widgetActive != 0 ||
         (ctx->flags & 0x10) != 0) {
         ctx->flags &= ~0x10;
         return -1;
@@ -1732,7 +1732,7 @@ void UpdateResultsState(s32 elapsedFrames) {
  *    from `FindBestTimePlayer()`) has a stored rank of 0 (i.e. they placed 1st -
  *    `g_levelTransitionParams[0xA8+playerIdx]`), adds this round's earned-
  *    points delta (`g_resultsScreenContext+0x13E0` - see
- *    `game/ActorEventHandlerCluster_80026A30.c`'s own comment for how that
+ *    `game/KeroNatives_80026A30.c`'s own comment for how that
  *    delta itself is computed) into the persistent points/money total at
  *    `g_currentSaveSlot+0x70`, clamped to 999999. If `g_activeCourse` is
  *    non-NULL and the exit reason is exactly 1, ORs a per-group unlock bit
@@ -1759,7 +1759,7 @@ void UpdateResultsState(s32 elapsedFrames) {
  *  - reason 7 additionally always ORs bit 0x80 into `+0x42`.
  *
  * Reason 7 is the "tutorial preset" exit reason set by game/
- * ActorEventHandlerCluster_8002A358.c's own `OpStartChampionOrStrokePlayPreset`
+ * KeroNatives_8002A358.c's own `OpStartChampionOrStrokePlayPreset`
  * (which always drives Champion/Stroke-Play with course index 29 =
  * `g_stateAssetTable`'s "tutorial%s.db" entry - see that function's own
  * updated comment). `+0x42` bit 0x80 (separate from that same byte's 5

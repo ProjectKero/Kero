@@ -2,8 +2,8 @@
 #define GAME_OPPROJECTACTORDECAL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpProjectActorDecal(ActorEventRecord *dest, void *stackRaw);
+void OpProjectActorDecal(KeroFiber *dest, void *stackRaw);
 
 #endif

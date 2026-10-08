@@ -2,8 +2,8 @@
 #define GAME_OPAMBIENTSOUNDCHANNELIFENABLED
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAmbientSoundChannelIfEnabled(ActorEventRecord *owner, void *stack);
+void OpAmbientSoundChannelIfEnabled(KeroFiber *owner, void *stack);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPSETTASKLIFESPREAD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTaskLifeSpread(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskLifeSpread(KeroFiber *dest, void *stackRaw);
 
 #endif

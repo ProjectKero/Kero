@@ -2,8 +2,8 @@
 #define GAME_OPAPPLYACTORINITVALUE35
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpApplyActorInitValue35(ActorEventRecord *unused, void *ctx);
+void OpApplyActorInitValue35(KeroFiber *unused, void *ctx);
 
 #endif

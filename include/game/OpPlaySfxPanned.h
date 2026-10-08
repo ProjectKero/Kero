@@ -2,8 +2,8 @@
 #define GAME_OPPLAYSFXPANNED
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPlaySfxPanned(ActorEventRecord *dest, void *stackRaw);
+void OpPlaySfxPanned(KeroFiber *dest, void *stackRaw);
 
 #endif

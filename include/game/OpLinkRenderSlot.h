@@ -2,8 +2,8 @@
 #define GAME_OPLINKRENDERSLOT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpLinkRenderSlot(ActorEventRecord *dest, void *stackRaw);
+void OpLinkRenderSlot(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPSETTASKCOLORSPREAD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTaskColorSpread(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskColorSpread(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPINTTOFLOAT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpIntToFloat(ActorEventRecord *ctx, void *stack);
+void OpIntToFloat(KeroFiber *ctx, void *stack);
 
 #endif

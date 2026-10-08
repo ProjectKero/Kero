@@ -2,8 +2,8 @@
 #define GAME_OPSETSKYDOMEPOSITION_H
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSkyDomePosition(ActorEventRecord *record, void *stack);
+void OpSetSkyDomePosition(KeroFiber *record, void *stack);
 
 #endif

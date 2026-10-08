@@ -56,7 +56,7 @@ void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
  * (confirmed via ground-truth disasm) - the caller's own 6 floats
  * built into `v1`/`v2` are entirely dead setup at this specific call
  * site. Was previously unclaimed; confirmed 1 real caller (game/
- * ActorEventHandlerCluster_8002C040.c). Real struct/field names
+ * KeroNatives_8002C040.c). Real struct/field names
  * unconfirmed - kept as raw offsets.
  */
 void SetSceneViewLookAt(SceneView *view, s32 b, s32 c, Vec *v1, Vec *v2) {

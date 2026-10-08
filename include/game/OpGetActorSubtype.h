@@ -2,8 +2,8 @@
 #define GAME_OPGETACTORSUBTYPE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetActorSubtype(ActorEventRecord *dest, void *stackRaw);
+void OpGetActorSubtype(KeroFiber *dest, void *stackRaw);
 
 #endif

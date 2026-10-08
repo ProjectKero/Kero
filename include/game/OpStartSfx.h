@@ -2,8 +2,8 @@
 #define GAME_OPSTARTSFX
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStartSfx(ActorEventRecord *dest, void *stackRaw);
+void OpStartSfx(KeroFiber *dest, void *stackRaw);
 
 #endif

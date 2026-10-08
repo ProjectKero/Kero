@@ -2,8 +2,8 @@
 #define GAME_OPDEREFERENCETOP
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpDereferenceTop(ActorEventRecord *dest);
+void OpDereferenceTop(KeroFiber *dest);
 
 #endif

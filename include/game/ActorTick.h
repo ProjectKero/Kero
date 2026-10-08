@@ -10,7 +10,7 @@ typedef struct ActorTick {
     u8 pad08[4];
     struct SceneCamera *camera; /* 0x0C: the camera the frame is drawn with */
     u8 pad10[0x44 - 0x10];
-    struct ActorEventRecordManager *eventRecords; /* 0x44: the scene's (StartActorEvent's owner) */
+    struct KeroVM *vm; /* 0x44: the scene's script machine */
 } ActorTick;
 
 #endif

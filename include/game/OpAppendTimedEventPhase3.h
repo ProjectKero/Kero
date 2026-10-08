@@ -2,8 +2,8 @@
 #define GAME_OPAPPENDTIMEDEVENTPHASE3
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAppendTimedEventPhase3(ActorEventRecord *dest, void *stackRaw);
+void OpAppendTimedEventPhase3(KeroFiber *dest, void *stackRaw);
 
 #endif

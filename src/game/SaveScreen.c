@@ -1670,8 +1670,8 @@ void InitSaveScreenState(void) {
             SetSyncDvdRead();
         }
 
-        actor = scene->eventRecords;
-        ((ActorEventRecordManager *) actor)->globals[SCRIPT_GLOBAL_DIALOG_STEP] = 0;
+        actor = scene->vm;
+        ((KeroVM *) actor)->globals[SCRIPT_GLOBAL_DIALOG_STEP] = 0;
     }
 
     {
@@ -1922,7 +1922,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
  * which a unit on its own can't reach at the 4-aligned 0x80172CCC.
  */
 s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    ActorEventRecordManager *events = g_scene->eventRecords;
+    KeroVM *events = g_scene->vm;
     u32 bits;
 
     if (state->subStep == 0) {
@@ -2034,7 +2034,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * back to the previous state. `pad` and `dt` are unused.
  */
 s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    ActorEventRecordManager *events = g_scene->eventRecords;
+    KeroVM *events = g_scene->vm;
 
     if (state->subStep == 0) {
         AlignedColor4f colorStart;

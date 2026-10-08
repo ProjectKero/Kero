@@ -2,8 +2,8 @@
 #define GAME_OPENTERFRAME
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpEnterFrame(ActorEventRecord *dest);
+void OpEnterFrame(KeroFiber *dest);
 
 #endif

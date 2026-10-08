@@ -2,8 +2,8 @@
 #define GAME_OPSTARTSCRIPT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStartScript(ActorEventRecord *dest, void *stackRaw);
+void OpStartScript(KeroFiber *dest, void *stackRaw);
 
 #endif

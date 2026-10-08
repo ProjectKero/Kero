@@ -2,8 +2,8 @@
 #define GAME_OPSETCAMERAFOV
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetCameraFov(ActorEventRecord *record, void *stack);
+void OpSetCameraFov(KeroFiber *record, void *stack);
 
 #endif

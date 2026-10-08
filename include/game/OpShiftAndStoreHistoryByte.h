@@ -2,8 +2,8 @@
 #define GAME_OPSHIFTANDSTOREHISTORYBYTE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpShiftAndStoreHistoryByte(ActorEventRecord *unused, void *ctx);
+void OpShiftAndStoreHistoryByte(KeroFiber *unused, void *ctx);
 
 #endif

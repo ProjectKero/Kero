@@ -2,8 +2,8 @@
 #define GAME_OPSTOPTIMINGCOUNTDOWN
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStopTimingCountdown(ActorEventRecord *unused, void *ctx);
+void OpStopTimingCountdown(KeroFiber *unused, void *ctx);
 
 #endif

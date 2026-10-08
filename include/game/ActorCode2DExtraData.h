@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
 /* The extra data of a code 0x2D actor: waits for the player to come within
  * `radius` of `center`, takes hold of it, draws `marker` to `from` and lets
@@ -23,7 +23,7 @@ typedef struct ActorCode2DExtraData {
     u8 pad36[2];
     f32 launchSpeed;         /* 0x38 */
     Vec from;                /* 0x3C: where the marker starts when it is drawn in */
-    ActorEventRecord *event; /* 0x48: the record StartActorEvent bound */
+    KeroFiber *event; /* 0x48: the record StartKeroEvent bound */
 } ActorCode2DExtraData;
 
 #endif

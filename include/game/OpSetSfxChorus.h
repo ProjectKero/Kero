@@ -2,8 +2,8 @@
 #define GAME_OPSETSFXCHORUS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSfxChorus(ActorEventRecord *dest, void *stackRaw);
+void OpSetSfxChorus(KeroFiber *dest, void *stackRaw);
 
 #endif

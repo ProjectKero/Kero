@@ -2,8 +2,8 @@
 #define GAME_OPSETSFXVOLUME
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSfxVolume(ActorEventRecord *dest, void *stackRaw);
+void OpSetSfxVolume(KeroFiber *dest, void *stackRaw);
 
 #endif

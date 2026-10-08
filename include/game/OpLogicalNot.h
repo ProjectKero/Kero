@@ -2,8 +2,8 @@
 #define GAME_OPLOGICALNOT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpLogicalNot(ActorEventRecord *dest);
+void OpLogicalNot(KeroFiber *dest);
 
 #endif

@@ -1,7 +1,7 @@
 """Usage: python tools/rename_symbols.py OLD=NEW [OLD=NEW ...] [@pairs.txt]
 
 Renames symbols in config/GKREB2/symbols.txt, config.yml's force_active list,
-config/GKREB2/actor_opcode_table.txt (regenerating include/game/ActorEventOpcode.h when it changes) and every
+config/GKREB2/kero_native_table.txt (regenerating include/game/KeroNatives.h when it changes) and every
 whole-word use in src/ and include/ (skipping #include lines and the
 imported MusyX tree src/musyx, include/musyx, which already uses the real
 names). Delete build/GKREB2/config.json afterwards so dtk re-splits with
@@ -52,10 +52,10 @@ if t != s:
     open(p, 'w', encoding='utf-8', newline='').write(t)
     print('updated', p)
 
-p = 'config/GKREB2/actor_opcode_table.txt'
+p = 'config/GKREB2/kero_native_table.txt'
 s = open(p, encoding='utf-8', newline='').read()
 t = pat.sub(lambda m: ren[m.group(1)], s)
 if t != s:
     open(p, 'w', encoding='utf-8', newline='').write(t)
     print('updated', p)
-    subprocess.run([sys.executable, 'tools/gen_actor_opcode_enum.py'], check=True)
+    subprocess.run([sys.executable, 'tools/gen_kero_natives_enum.py'], check=True)

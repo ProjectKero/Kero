@@ -2,8 +2,8 @@
 #define GAME_OPTHREELOOKUPSONEFLOATCLAMPNEGATIVE2
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *stack);
+void OpThreeLookupsOneFloatClampNegative2(KeroFiber *record, void *stack);
 
 #endif

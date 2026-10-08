@@ -2,8 +2,8 @@
 #define GAME_OPSETCHOMPLAUNCH
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetChompLaunch(ActorEventRecord *dest, void *stackRaw);
+void OpSetChompLaunch(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -8,7 +8,7 @@
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/SetMovementPose.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/FindNearestShapePoint.h"
 #include "game/TickAttachedProjectile.h"
@@ -50,7 +50,7 @@
  * Then compares the squared XZ distance between `target` and `mover`'s
  * positions against the squared radius 2/3 of the record's own `+0x28`
  * field: if the distance is inside it, ORs bit 1 into the record's own
- * `+0x2c` flags, optionally forwards event `1` via `StartActorEvent` (gated on
+ * `+0x2c` flags, optionally forwards event `1` via `StartKeroEvent` (gated on
  * `target->0x10` bit 0x800000) and plays SFX `0x105`; otherwise ORs bit 2,
  * forwards event `2` and plays SFX `0x106` - both via
  * `PlaySfxAtPositionB(id, &target->pos, 20.0f)`. Finally resets `target`'s
@@ -102,13 +102,13 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
             if (distSq < radiusSq) {
                 targetExtra->sides |= 1;
                 if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, target->eventIndex, (void *) target, 1);
+                    StartKeroEvent(g_scene->vm, target->eventIndex, (void *) target, 1);
                 }
                 PlaySfxAtPositionB(0x105, &target->pos, 20.0f);
             } else {
                 targetExtra->sides |= 2;
                 if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, target->eventIndex, (void *) target, 2);
+                    StartKeroEvent(g_scene->vm, target->eventIndex, (void *) target, 2);
                 }
                 PlaySfxAtPositionB(0x106, &target->pos, 20.0f);
             }
@@ -193,7 +193,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
             sub->amplitude = sub->depth;
             sub->state = 3;
             if (b->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 3);
+                StartKeroEvent(g_scene->vm, b->eventIndex, b, 3);
             }
         }
         break;
@@ -265,7 +265,7 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
         sub->timer = 0.0f;
         sub->amplitude = 0.0f;
         if (b->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 6);
+            StartKeroEvent(g_scene->vm, b->eventIndex, b, 6);
         }
         sub->state = 4;
         return 1;
@@ -326,9 +326,9 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
 
             if (b->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (sub->sides & 1) {
-                    StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 4);
+                    StartKeroEvent(g_scene->vm, b->eventIndex, b, 4);
                 } else if (sub->sides & 2) {
-                    StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 5);
+                    StartKeroEvent(g_scene->vm, b->eventIndex, b, 5);
                 }
             }
             sub->sides &= ~3;

@@ -2,8 +2,8 @@
 #define GAME_OPRESTORESCENELIGHTCOLOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpRestoreSceneLightColor(ActorEventRecord *dest, void *stackRaw);
+void OpRestoreSceneLightColor(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPRELEASEACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpReleaseActor(ActorEventRecord *dest, void *stackRaw);
+void OpReleaseActor(KeroFiber *dest, void *stackRaw);
 
 #endif

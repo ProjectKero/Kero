@@ -2,8 +2,8 @@
 #define GAME_OPSETTASKSIZESPREAD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTaskSizeSpread(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskSizeSpread(KeroFiber *dest, void *stackRaw);
 
 #endif

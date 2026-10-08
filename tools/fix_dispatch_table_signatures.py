@@ -1,4 +1,4 @@
-"""Apply the g_actorEventOpcodeTable UB-signature fix for the NEEDS_ADDED_PARAMS
+"""Apply the g_keroNatives UB-signature fix for the NEEDS_ADDED_PARAMS
 and RETYPE_ONLY buckets from tools/scan_dispatch_table_signatures.py.
 
 See that script's own docstring and kero_dispatch_table_ub_portability
@@ -13,12 +13,12 @@ verified afterward by the caller of this script, not by this script
 itself).
 
 - NEEDS_ADDED_PARAMS (0 or 1 declared params): pads out to the canonical
-  `(ActorEventRecord *record, void *stack)`, reusing whatever name(s) the
+  `(KeroFiber *record, void *stack)`, reusing whatever name(s) the
   function already declared, retyping a wrongly-typed existing first
-  param to `ActorEventRecord *` if needed.
+  param to `KeroFiber *` if needed.
 - RETYPE_ONLY (exactly 2 params, 2nd already void*-compatible, 1st is
   something else): retypes ONLY the first param's TYPE to
-  `ActorEventRecord *`, keeping its existing name unchanged. The 1st
+  `KeroFiber *`, keeping its existing name unchanged. The 1st
   param is untouched inside the body in every case checked so far (dead/
   unused) - if a function actually reads it as a scalar, verification
   will show a real regression and that entry needs to be reverted/handled
@@ -63,40 +63,40 @@ def build_new_params(category, params):
         name0 = m.group(2) if m and m.group(1).strip() else None
         # bare unnamed param (e.g. just "s32") has no separate name token
         if m and m.group(1).strip():
-            new_p0 = f'ActorEventRecord *{name0}'
+            new_p0 = f'KeroFiber *{name0}'
         else:
-            new_p0 = 'ActorEventRecord *record'
+            new_p0 = 'KeroFiber *record'
         return f'{new_p0}, {p1}', True
 
     if category == 'NEEDS_ADDED_PARAMS':
         if len(params) == 0:
-            return 'ActorEventRecord *record, void *stack', True
+            return 'KeroFiber *record, void *stack', True
         if len(params) == 1:
             p0 = params[0]
             m = re.match(r'^(.*?)([A-Za-z_]\w*)$', p0)
             name0 = m.group(2) if m and m.group(1).strip() else 'record'
             type0 = m.group(1).strip() if m and m.group(1).strip() else p0
-            if type0 == 'ActorEventRecord *':
+            if type0 == 'KeroFiber *':
                 new_p0 = p0
             else:
-                new_p0 = f'ActorEventRecord *{name0}'
+                new_p0 = f'KeroFiber *{name0}'
             return f'{new_p0}, void *stack', True
     raise ValueError(f'unexpected category/params: {category} {params}')
 
 
 def ensure_actor_event_record_include(text):
-    """Any function newly widened to take `ActorEventRecord *` needs the
+    """Any function newly widened to take `KeroFiber *` needs the
     real type visible - this project's own dtk-toolkit-generated files
     consistently put a `#include <dolphin/types.h>` first; insert right
     after that (or at file top if absent) when not already present."""
-    if 'ActorEventRecord.h' in text:
+    if 'KeroFiber.h' in text:
         return text, False
     marker = '#include <dolphin/types.h>\n'
     if marker in text:
         idx = text.index(marker) + len(marker)
     else:
         idx = 0
-    return text[:idx] + '#include "game/ActorEventRecord.h"\n' + text[idx:], True
+    return text[:idx] + '#include "game/KeroVM.h"\n' + text[idx:], True
 
 
 def build_second_param_typed_rename(p1):
@@ -145,7 +145,7 @@ def apply_second_param_typed_fix(path, name, params):
 def apply_fix(path, name, ret, old_params_str, new_params_str):
     with open(path, encoding='utf-8') as f:
         text = f.read()
-    if 'ActorEventRecord' in new_params_str:
+    if 'KeroFiber' in new_params_str:
         text, _ = ensure_actor_event_record_include(text)
     # Match the exact definition line for this specific function name,
     # tolerant of the params spanning the exact text scan_all_definitions

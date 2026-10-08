@@ -9,9 +9,9 @@ void *g_currentActorExtra;
 
 
 /* The handlers below are called only from fn_8002DB84/OpLookupToSetCurrentActorContext (still
- * undecompiled), themselves confirmed g_actorEventOpcodeTable dispatch
+ * undecompiled), themselves confirmed g_keroNatives dispatch
  * table members (table indices 326/325 respectively, found via raw
- * table-bytes scan - see game/ActorEventHandlerCluster_80026A30.c's OpSetResultsWidgetText
+ * table-bytes scan - see game/KeroNatives_80026A30.c's OpSetResultsWidgetText
  * for the same table/technique). g_currentActor/g_currentActorExtra are read back by
  * SetComboTargetPoints's own real signature
  * `(void *actor, s16 value)` after being set here - consistent with a
@@ -29,7 +29,7 @@ void *g_currentActorExtra;
  * forward to SetComboTargetPoints for the current actor
  * context, but ALSO ORs bit 2 into `dest->extraData`'s own +0x26 byte -
  * `dest` here is this function's OWN dispatcher-provided argument (the
- * ActorEventRecord being processed), not necessarily the SAME object as
+ * KeroFiber being processed), not necessarily the SAME object as
  * g_currentActor, though in practice the dispatch table almost certainly
  * keeps them in sync (SetCurrentActorContext is index 325, this
  * function's caller fn_8002DB84 is index 326 - adjacent codes,

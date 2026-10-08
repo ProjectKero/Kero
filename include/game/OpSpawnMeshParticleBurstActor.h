@@ -2,8 +2,8 @@
 #define GAME_OPSPAWNMESHPARTICLEBURSTACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSpawnMeshParticleBurstActor(ActorEventRecord *dest, void *stackRaw);
+void OpSpawnMeshParticleBurstActor(KeroFiber *dest, void *stackRaw);
 
 #endif

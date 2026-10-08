@@ -2,8 +2,8 @@
 #define GAME_OPHANDOVERSCENEVIEW
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpHandOverSceneView(ActorEventRecord *dest, void *stackRaw);
+void OpHandOverSceneView(KeroFiber *dest, void *stackRaw);
 
 #endif

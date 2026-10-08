@@ -2,8 +2,8 @@
 #define GAME_OPINITBLACKHOLEPAIR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitBlackHolePair(ActorEventRecord *record, void *stack);
+void OpInitBlackHolePair(KeroFiber *record, void *stack);
 
 #endif

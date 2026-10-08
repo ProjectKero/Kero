@@ -2,8 +2,8 @@
 #define GAME_OPINITTARGETLOCKSTATE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitTargetLockState(ActorEventRecord *dest, void *stackRaw);
+void OpInitTargetLockState(KeroFiber *dest, void *stackRaw);
 
 #endif

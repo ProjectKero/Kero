@@ -2,8 +2,8 @@
 #define GAME_OPSETVIEWDUELORBIT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetViewDuelOrbit(ActorEventRecord *unused, void *endRaw);
+void OpSetViewDuelOrbit(KeroFiber *unused, void *endRaw);
 
 #endif

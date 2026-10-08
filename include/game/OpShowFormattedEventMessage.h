@@ -2,8 +2,8 @@
 #define GAME_OPSHOWFORMATTEDEVENTMESSAGE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpShowFormattedEventMessage(ActorEventRecord *record, void *stack);
+void OpShowFormattedEventMessage(KeroFiber *record, void *stack);
 
 #endif

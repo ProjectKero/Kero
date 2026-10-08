@@ -2,8 +2,8 @@
 #define GAME_OPAPPENDMOTIONTRAILHISTORYENTRIES
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack);
+void OpAppendMotionTrailHistoryEntries(KeroFiber *record, void *stack);
 
 #endif

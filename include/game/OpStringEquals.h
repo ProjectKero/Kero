@@ -2,8 +2,8 @@
 #define GAME_OPSTRINGEQUALS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStringEquals(ActorEventRecord *dest);
+void OpStringEquals(KeroFiber *dest);
 
 #endif

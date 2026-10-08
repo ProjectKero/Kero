@@ -2,8 +2,8 @@
 #define GAME_OPRELINKACTORPOOLNODE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpRelinkActorPoolNode(ActorEventRecord *owner, void *stack);
+void OpRelinkActorPoolNode(KeroFiber *owner, void *stack);
 
 #endif

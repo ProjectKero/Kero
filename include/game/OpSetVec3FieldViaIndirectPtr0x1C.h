@@ -2,8 +2,8 @@
 #define GAME_OPSETVEC3FIELDVIAINDIRECTPTR0X1C
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, void *stackRaw);
+void OpSetVec3FieldViaIndirectPtr0x1C(KeroFiber *dest, void *stackRaw);
 
 #endif

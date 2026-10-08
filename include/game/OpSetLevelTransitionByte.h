@@ -2,8 +2,8 @@
 #define GAME_OPSETLEVELTRANSITIONBYTE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetLevelTransitionByte(ActorEventRecord *record, void *stack);
+void OpSetLevelTransitionByte(KeroFiber *record, void *stack);
 
 #endif

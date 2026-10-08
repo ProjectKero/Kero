@@ -2,8 +2,8 @@
 #define GAME_OPPLACEFOLLOWVIEWEYE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPlaceFollowViewEye(ActorEventRecord *record, void *stack);
+void OpPlaceFollowViewEye(KeroFiber *record, void *stack);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPNOTEQUAL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpNotEqual(ActorEventRecord *dest);
+void OpNotEqual(KeroFiber *dest);
 
 #endif

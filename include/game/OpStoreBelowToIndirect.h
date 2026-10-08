@@ -2,8 +2,8 @@
 #define GAME_OPSTOREBELOWTOINDIRECT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStoreBelowToIndirect(ActorEventRecord *dest);
+void OpStoreBelowToIndirect(KeroFiber *dest);
 
 #endif

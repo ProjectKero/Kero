@@ -7,7 +7,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/HitComboTarget.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/CalcProjectileRange.h"
@@ -130,7 +130,7 @@ void TickFrozo(void *a, Actor *self) {
 
             if (result != 0) {
                 if (extra->model->flags & 0x800000) {
-                    StartActorEvent(g_scene->eventRecords, extra->model->unk18, extra->model, 1);
+                    StartKeroEvent(g_scene->vm, extra->model->unk18, extra->model, 1);
                 }
                 GrabFrog(target, -1, 1);
                 extra->timer = 0.0f;
@@ -169,7 +169,7 @@ void TickFrozo(void *a, Actor *self) {
             ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
                 if (extra->model->flags & 0x800000) {
-                    StartActorEvent(g_scene->eventRecords, extra->model->unk18, extra->model, 2);
+                    StartKeroEvent(g_scene->vm, extra->model->unk18, extra->model, 2);
                 }
                 ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 ownerExtra->pendingAnim = 5;
@@ -278,7 +278,7 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
 
         rec->target = NULL;
         if (rec->model->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, rec->model->unk18, rec->model, 7);
+            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 7);
         }
         rec->model->flags &= ~ACTOR_FLAG_SOLID;
         rec->state = 4;
@@ -299,7 +299,7 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
         }
 
         if (rec->model->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, rec->model->unk18, rec->model, 5);
+            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 5);
         }
         PlayUISound(0x160);
         rec->swingEvents |= 0x4;
@@ -308,14 +308,14 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
 
     if (ownerExtra->animTime >= 1000 && !(rec->swingEvents & 0x1)) {
         if (rec->model->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, rec->model->unk18, rec->model, 3);
+            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 3);
         }
         rec->swingEvents |= 0x1;
     }
 
     if (ownerExtra->animTime >= 2000 && !(rec->swingEvents & 0x2)) {
         if (rec->model->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, rec->model->unk18, rec->model, 4);
+            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 4);
         }
         rec->swingEvents |= 0x2;
     }

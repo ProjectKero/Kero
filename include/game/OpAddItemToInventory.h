@@ -2,8 +2,8 @@
 #define GAME_OPADDITEMTOINVENTORY
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddItemToInventory(ActorEventRecord *record, void *stack);
+void OpAddItemToInventory(KeroFiber *record, void *stack);
 
 #endif

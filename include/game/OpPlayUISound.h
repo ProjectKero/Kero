@@ -2,8 +2,8 @@
 #define GAME_OPPLAYUISOUND
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPlayUISound(ActorEventRecord *unused, void *ctx);
+void OpPlayUISound(KeroFiber *unused, void *ctx);
 
 #endif

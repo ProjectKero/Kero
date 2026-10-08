@@ -2,8 +2,8 @@
 #define GAME_OPANIMATESLIMYTOFIRSTPOSE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAnimateSlimyToFirstPose(ActorEventRecord *unused, void *ctx);
+void OpAnimateSlimyToFirstPose(KeroFiber *unused, void *ctx);
 
 #endif

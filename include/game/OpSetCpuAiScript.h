@@ -2,8 +2,8 @@
 #define GAME_OPSETCPUAISCRIPT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetCpuAiScript(ActorEventRecord *owner, void *stack);
+void OpSetCpuAiScript(KeroFiber *owner, void *stack);
 
 #endif

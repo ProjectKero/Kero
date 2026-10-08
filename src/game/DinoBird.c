@@ -27,7 +27,7 @@
 #include "game/RandomSign.h"
 #include "game/RotatePoint.h"
 #include "game/DinoBirdExtraData.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/StartWalkerLaunch.h"
 #include "game/fabsf.h"
 #include "game/SplineCarrier.h"
@@ -225,7 +225,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
             SwitchAnimChannel(ctx->carrier, 0);
             ctx->state = 0;
             if (ctx->carrier->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, ctx->carrier->unk18, ctx->carrier, 0xA);
+                StartKeroEvent(g_scene->vm, ctx->carrier->unk18, ctx->carrier, 0xA);
             }
             ctx->eventTimer = 0.0f;
         } else {
@@ -309,7 +309,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
         }
         PlaySfxAtPositionB(0x154, &ctx->rider->pos, 50.0f);
         if (ctx->carrier->flags & 0x800000) {
-            StartActorEvent(g_scene->eventRecords, ctx->carrier->unk18, ctx->carrier, 9);
+            StartKeroEvent(g_scene->vm, ctx->carrier->unk18, ctx->carrier, 9);
         }
     }
     if (ctx->flags & 2) {
@@ -392,7 +392,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     if (rider != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
         ctx->eventTimer = ctx->eventTimer + scene->frameDt;
         if (ctx->eventTimer >= 2.0f) {
-            StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 4, 0);
+            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 4, 0);
             ctx->eventTimer = ctx->eventTimer - 2.0f;
         }
     }
@@ -480,7 +480,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         ctx->voice = PlaySfx(0x11D);
         carrier = ctx->carrier;
         if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 2);
+            StartKeroEvent(g_scene->vm, carrier->unk18, carrier, 2);
         }
     }
     if (owner->flags & 0x80000000) {
@@ -496,7 +496,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         ctx->segment = 0;
         carrier = ctx->carrier;
         if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 0xB);
+            StartKeroEvent(g_scene->vm, carrier->unk18, carrier, 0xB);
         }
         owner->unkC4 = 1.1f;
         ctx->state = 3;
@@ -629,7 +629,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
         AddVec(&ctx->splineA.points[1], &ctx->splineA.points[1], &ctx->home);
         carrier = ctx->carrier;
         if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 1);
+            StartKeroEvent(g_scene->vm, carrier->unk18, carrier, 1);
         }
         PlaySfxAtPositionB(0x11E, &ctx->carrier->pos, 50.0f);
         pick = abs(MTRandomSmall() % 5);
@@ -734,7 +734,7 @@ void AddDinoBirdLastSegmentChoice(Actor *actor, s32 value) {
  * relative to the current entry (i.e. the same index's own "previous"
  * slot); otherwise stores `c` directly. Finally increments the +0x21
  * counter. Was previously
- * unclaimed; sole real caller (game/ActorEventHandlerCluster_8002E934.c)
+ * unclaimed; sole real caller (game/KeroNatives_8002E934.c)
  * already used the pre-existing header's real signature.
  *
  * NonMatching: one instruction. The else arm's index is `(u8) idx << 2`
@@ -771,7 +771,7 @@ void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c) {
  * if the counter is 1, stores `c` directly; otherwise (>=2) adds `c`
  * to the value at the previous slot (+0xB4 relative to the current
  * entry). Finally increments the +0x22 counter. Was previously
- * unclaimed; sole real caller (game/ActorEventHandlerCluster_8002E934.c)
+ * unclaimed; sole real caller (game/KeroNatives_8002E934.c)
  * already used the pre-existing header's real signature.
  */
 void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {

@@ -38,7 +38,7 @@
 
 
 #include "game/HitComboTarget.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Mtx44Identity.h"
 #include "game/SinCosPoly.h"
@@ -689,13 +689,13 @@ BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
  * nothing (it runs once). Otherwise: if its own +0x1F bit 0 is set, advances the shared
  * `g_levelData+0x77B` counter by `(counter+1) * stride - 1` (stride
  * being the substruct's own +0x1C halfword), clamped to at most 3, and
- * a leftover value of 0 is later forwarded to StartActorEvent. If bit 0 is
+ * a leftover value of 0 is later forwarded to StartKeroEvent. If bit 0 is
  * NOT set, and the counter is nonzero, rewrites the substruct's own
  * +0x1C stride in place as `stride * (counter+1)`; either way, the
  * (possibly updated) +0x1C halfword becomes the leftover value later
- * forwarded to StartActorEvent. Then: clears bit 0x4 of `a`'s own flags,
+ * forwarded to StartKeroEvent. Then: clears bit 0x4 of `a`'s own flags,
  * and if bit 0x800000 is set, dispatches via
- * StartActorEvent(g_scene->eventRecords, a->unk18, a, leftoverValue)
+ * StartKeroEvent(g_scene->vm, a->unk18, a, leftoverValue)
  * (same call shape as game/EatFly.c's own dispatch, but with
  * a computed 4th arg instead of a literal). Sets bit 0x40 on the
  * substruct's own +0x1F byte, plays sound 0x168 at `a`'s own +0x38
@@ -739,7 +739,7 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
         actor->flags &= ~ACTOR_FLAG_SOLID;
 
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, leftover);
+            StartKeroEvent(g_scene->vm, actor->unk18, actor, leftover);
         }
 
         sub->mode |= 0x20;
@@ -845,7 +845,7 @@ void TickActorCode1F(Scene *scene, Actor *actor) {
                 f32 dz = actor->pos.z - player->pos.z;
 
                 if (dz * dz + dx * dx < radius * radius && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, -1);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, -1);
                 }
             }
         }
@@ -880,8 +880,8 @@ BOOL IsActorCounterByte0x1EZero(Actor *actor) {
  * @note Match: 100% (fuzzy)
  *
  * Stores a s16 into the actor's own extra-data buffer at +0x1C. Reached
- * only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002DC24.c's OpSetComboTargetPoints.
+ * only through g_keroNatives via
+ * game/KeroNatives_8002DC24.c's OpSetComboTargetPoints.
  */
 void SetComboTargetPoints(Actor *actor, s32 value) {
     void *extraData = actor->extraData;
@@ -893,9 +893,9 @@ void SetComboTargetPoints(Actor *actor, s32 value) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Reached through game/ActorEventHandlerCluster_8002DC24.c's OpResetComboTarget. If a
+ * Reached through game/KeroNatives_8002DC24.c's OpResetComboTarget. If a
  * 2-bit sub-field of the actor's own extra-data +0x1F byte (the same
- * byte game/ActorEventHandlerCluster_8002DC24.c's own OpSetExtraDataFlagBits0x1F
+ * byte game/KeroNatives_8002DC24.c's own OpSetExtraDataFlagBits0x1F
  * documents as a `field:7,bit0:1` bitfield - `(byte>>1)&0x30` reads 2
  * bits inside that 7-bit `field`) is not already fully set (!= 0x30):
  * resets the extra-data +0x1E byte counter to 0, sets its own +0x2C

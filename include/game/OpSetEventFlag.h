@@ -2,8 +2,8 @@
 #define GAME_OPSETEVENTFLAG
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetEventFlag(ActorEventRecord *dest, void *stackRaw);
+void OpSetEventFlag(KeroFiber *dest, void *stackRaw);
 
 #endif

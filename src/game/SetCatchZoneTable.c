@@ -16,7 +16,7 @@
  *
  * Stores a byte into the actor's own extra-data buffer at +0x27.
  * Confirmed caller is OpSetCatchZoneTable (game/ForwardTwoValues33.c),
- * reached only through g_actorEventOpcodeTable.
+ * reached only through g_keroNatives.
  */
 void SetCatchZoneTable(Actor *actor, s32 value) {
         ActorCode2AExtraData *extraData = actor->extraData;

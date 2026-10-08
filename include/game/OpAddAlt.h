@@ -2,8 +2,8 @@
 #define GAME_OPADDALT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddAlt(ActorEventRecord *dest);
+void OpAddAlt(KeroFiber *dest);
 
 #endif

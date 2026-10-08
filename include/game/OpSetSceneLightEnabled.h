@@ -2,8 +2,8 @@
 #define GAME_OPSETSCENELIGHTENABLED
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSceneLightEnabled(ActorEventRecord *dest, void *stackRaw);
+void OpSetSceneLightEnabled(KeroFiber *dest, void *stackRaw);
 
 #endif

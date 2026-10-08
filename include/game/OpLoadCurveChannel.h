@@ -2,8 +2,8 @@
 #define GAME_OPLOADCURVECHANNEL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpLoadCurveChannel(ActorEventRecord *record, void *stack);
+void OpLoadCurveChannel(KeroFiber *record, void *stack);
 
 #endif

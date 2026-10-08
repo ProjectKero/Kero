@@ -2,8 +2,8 @@
 #define GAME_COPYINDEXEDFIELD0X2C
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void CopyIndexedField0x2C(ActorEventRecord *self);
+void CopyIndexedField0x2C(KeroFiber *self);
 
 #endif

@@ -22,7 +22,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import actor_event_vm_sim as vm  # noqa: E402
+import kerovm_sim as vm  # noqa: E402
 from asset_dump import decode  # noqa: E402
 
 FLAG_INDEXED_UVS = 0x1

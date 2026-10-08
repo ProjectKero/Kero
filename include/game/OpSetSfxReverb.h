@@ -2,8 +2,8 @@
 #define GAME_OPSETSFXREVERB
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSfxReverb(ActorEventRecord *dest, void *stackRaw);
+void OpSetSfxReverb(KeroFiber *dest, void *stackRaw);
 
 #endif

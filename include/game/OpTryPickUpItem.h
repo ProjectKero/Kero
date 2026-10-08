@@ -2,8 +2,8 @@
 #define GAME_OPTRYPICKUPITEM
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpTryPickUpItem(ActorEventRecord *dest, void *stackRaw);
+void OpTryPickUpItem(KeroFiber *dest, void *stackRaw);
 
 #endif

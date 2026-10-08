@@ -2,8 +2,8 @@
 #define GAME_OPINITACTORLINK
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitActorLink(ActorEventRecord *dest, void *stackRaw);
+void OpInitActorLink(KeroFiber *dest, void *stackRaw);
 
 #endif

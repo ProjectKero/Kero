@@ -2,8 +2,8 @@
 #define GAME_OPRESETCONFIGSTATEBYTE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpResetConfigStateByte(ActorEventRecord *unused, void *ctx);
+void OpResetConfigStateByte(KeroFiber *unused, void *ctx);
 
 #endif

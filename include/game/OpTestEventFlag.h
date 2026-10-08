@@ -2,8 +2,8 @@
 #define GAME_OPTESTEVENTFLAG
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpTestEventFlag(ActorEventRecord *record, void *stack);
+void OpTestEventFlag(KeroFiber *record, void *stack);
 
 #endif

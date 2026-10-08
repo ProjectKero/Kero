@@ -2,8 +2,8 @@
 #define GAME_OPADDSALAMANDERCOMBOTARGET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddSalamanderComboTarget(ActorEventRecord *dest, void *stackRaw);
+void OpAddSalamanderComboTarget(KeroFiber *dest, void *stackRaw);
 
 #endif

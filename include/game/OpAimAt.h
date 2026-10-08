@@ -2,8 +2,8 @@
 #define GAME_OPAIMAT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAimAt(ActorEventRecord *record, void *stack);
+void OpAimAt(KeroFiber *record, void *stack);
 
 #endif

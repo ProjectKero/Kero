@@ -2,8 +2,8 @@
 #define GAME_OPSETSCREENFADEOVERLAYCOLORS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetScreenFadeOverlayColors(ActorEventRecord *record, void *stack);
+void OpSetScreenFadeOverlayColors(KeroFiber *record, void *stack);
 
 #endif

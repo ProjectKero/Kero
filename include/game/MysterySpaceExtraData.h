@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
 struct Actor;
 
@@ -29,7 +29,7 @@ typedef struct MysterySpaceExtraData {
     f32 groundY;             /* 0x40: the height of the nearest ground node below */
     u8 pad44[4];
     struct Actor *link;      /* 0x48 */
-    ActorEventRecord *event; /* 0x4C: the event it is waiting for, or NULL */
+    KeroFiber *event; /* 0x4C: the event it is waiting for, or NULL */
 } MysterySpaceExtraData;
 
 #endif

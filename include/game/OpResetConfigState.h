@@ -2,8 +2,8 @@
 #define GAME_OPRESETCONFIGSTATE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpResetConfigState(ActorEventRecord *dest, void *stackRaw);
+void OpResetConfigState(KeroFiber *dest, void *stackRaw);
 
 #endif

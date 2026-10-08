@@ -2,8 +2,8 @@
 #define GAME_OPREQUESTENDINGTRANSITION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpRequestEndingTransition(ActorEventRecord *record, void *stack);
+void OpRequestEndingTransition(KeroFiber *record, void *stack);
 
 #endif

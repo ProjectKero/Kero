@@ -2,8 +2,8 @@
 #define GAME_OPREFRESHCAMERALOOKAT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpRefreshCameraLookAt(ActorEventRecord *record, void *stack);
+void OpRefreshCameraLookAt(KeroFiber *record, void *stack);
 
 #endif

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/OpCopyActorSubStateField0x14.h"
 
 /**
@@ -11,7 +11,7 @@
  * `end`-8's own +0x14 u16 field (both `end`-4/-8 are direct pointers here,
  * not a further +0x74 chase).
  */
-void OpCopyActorSubStateField0x14(ActorEventRecord *unused, void *endRaw) {
+void OpCopyActorSubStateField0x14(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(u16 *) (*(u8 **) (end - 8) + 0x14) = *(u16 *) (*(u8 **) (end - 4) + 0x14);
 }

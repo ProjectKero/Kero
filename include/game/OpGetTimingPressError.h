@@ -2,8 +2,8 @@
 #define GAME_OPGETTIMINGPRESSERROR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetTimingPressError(ActorEventRecord *dest, void *stackRaw);
+void OpGetTimingPressError(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPSETCAMERAMODE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetCameraMode(ActorEventRecord *unused, void *endRaw);
+void OpSetCameraMode(KeroFiber *unused, void *endRaw);
 
 #endif

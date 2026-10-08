@@ -2,8 +2,8 @@
 #define GAME_OPSETCORNERSHOTCORNER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetCornerShotCorner(ActorEventRecord *dest, void *stackRaw);
+void OpSetCornerShotCorner(KeroFiber *dest, void *stackRaw);
 
 #endif

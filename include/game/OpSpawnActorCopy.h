@@ -2,8 +2,8 @@
 #define GAME_OPSPAWNACTORCOPY
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSpawnActorCopy(ActorEventRecord *dest, void *stackRaw);
+void OpSpawnActorCopy(KeroFiber *dest, void *stackRaw);
 
 #endif

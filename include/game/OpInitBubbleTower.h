@@ -2,8 +2,8 @@
 #define GAME_OPINITBUBBLETOWER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitBubbleTower(ActorEventRecord *record, void *stack);
+void OpInitBubbleTower(KeroFiber *record, void *stack);
 
 #endif

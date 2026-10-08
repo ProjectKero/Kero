@@ -80,7 +80,7 @@
 #include "game/FadeState.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SteerActorWithStick.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/PlanetSelectState.h"
 #include "game/RenderSlotExtraData.h"
@@ -847,7 +847,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
 
     view = scene->activeView;
-    if (scene->eventRecords->widgetActive != 0) {
+    if (scene->vm->widgetActive != 0) {
         SteerActorWithStick(state->models[0], 0, 0, view);
         return -1;
     }
@@ -885,7 +885,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
         Actor *pointed = FindPointedModel((Actor *) state->player.actor);
 
         if (pointed != NULL && (pointed->flags & ACTOR_FLAG_HAS_EVENT)) {
-            StartActorEvent(g_scene->eventRecords, pointed->eventIndex, NULL, 0);
+            StartKeroEvent(g_scene->vm, pointed->eventIndex, NULL, 0);
         }
         if (state->player.phase != 0) {
             SetHubCharacterPose(state->player.actor, 0);
@@ -933,7 +933,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         default: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                StartActorEvent(g_scene->eventRecords, hazardSoundSlot, NULL, result);
+                StartKeroEvent(g_scene->vm, hazardSoundSlot, NULL, result);
             }
             return 0;
         }
@@ -961,7 +961,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * hint table).
  *
  * On completion: line 0 -> substep 0 (idle/browse), first notifying
- * `StartActorEvent(g_scene->0x44, hazardSoundSlot, NULL, 3)` IF
+ * `StartKeroEvent(g_scene->0x44, hazardSoundSlot, NULL, 3)` IF
  * `g_resolvedCourseHandle`'s own `hazardSoundSlot` field
  * (include/game/ResolvedCourseHandle.h) is nonzero (here `d`=3 is a REAL
  * confirmed literal argument, unlike the sibling substep's own
@@ -997,7 +997,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         case 0: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                StartActorEvent(g_scene->eventRecords, hazardSoundSlot, NULL, 3);
+                StartKeroEvent(g_scene->vm, hazardSoundSlot, NULL, 3);
             }
             return 0;
         }
@@ -1248,10 +1248,10 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
  * genuinely entering the hint flow. Real struct/field names for
  * `g_pendingStageIndex`, `g_currentSaveSlot`'s own +0x41 byte, and this
  * function's own 2nd parameter meaning are unconfirmed. Called from
- * `OpRequestCourseSelectTransitionOut` (game/ActorEventHandlerCluster_80027300.c,
+ * `OpRequestCourseSelectTransitionOut` (game/KeroNatives_80027300.c,
  * 0x80027378) as a 2-value forwarder reached through
- * `g_actorEventOpcodeTable`'s own actor-init dispatch - `kind`/`ctxOrId`
- * come straight from that dispatcher's own argSlots, so which real
+ * `g_keroNatives`'s own actor-init dispatch - `kind`/`ctxOrId`
+ * come straight from that dispatcher's own stack, so which real
  * `kind` values (0-5) get passed in practice is still unconfirmed.
  */
 void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {

@@ -22,7 +22,7 @@
 #include <string.h>
 #include "game/AmbientSoundChannel.h"
 #include "game/GetLanguage.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/HeapFreeThunk.h"
 #include "game/SetTextWindowBuffer.h"
 #include "game/CreateTextWindow.h"

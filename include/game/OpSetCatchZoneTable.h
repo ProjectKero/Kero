@@ -2,8 +2,8 @@
 #define GAME_OPSETCATCHZONETABLE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetCatchZoneTable(ActorEventRecord *dest, void *stackRaw);
+void OpSetCatchZoneTable(KeroFiber *dest, void *stackRaw);
 
 #endif

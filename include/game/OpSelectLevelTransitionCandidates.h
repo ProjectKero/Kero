@@ -2,8 +2,8 @@
 #define GAME_OPSELECTLEVELTRANSITIONCANDIDATES
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack);
+void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack);
 
 #endif

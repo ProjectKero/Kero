@@ -2,8 +2,8 @@
 #define GAME_OPINITOWNERHANDLECLEARFLAGANDFORWARDRESOLVEDOFFSET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitOwnerHandleClearFlagAndForwardResolvedOffset(ActorEventRecord *dest);
+void OpInitOwnerHandleClearFlagAndForwardResolvedOffset(KeroFiber *dest);
 
 #endif

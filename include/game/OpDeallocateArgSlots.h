@@ -2,8 +2,8 @@
 #define GAME_OPDEALLOCATEARGSLOTS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpDeallocateArgSlots(ActorEventRecord *dest);
+void OpDeallocateArgSlots(KeroFiber *dest);
 
 #endif

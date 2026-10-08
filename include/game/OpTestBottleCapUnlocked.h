@@ -2,8 +2,8 @@
 #define GAME_OPTESTBOTTLECAPUNLOCKED
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpTestBottleCapUnlocked(ActorEventRecord *record, void *stack);
+void OpTestBottleCapUnlocked(KeroFiber *record, void *stack);
 
 #endif

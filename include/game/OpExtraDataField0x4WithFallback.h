@@ -2,8 +2,8 @@
 #define GAME_OPEXTRADATAFIELD0X4WITHFALLBACK
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpExtraDataField0x4WithFallback(ActorEventRecord *dest, void *stackRaw);
+void OpExtraDataField0x4WithFallback(KeroFiber *dest, void *stackRaw);
 
 #endif

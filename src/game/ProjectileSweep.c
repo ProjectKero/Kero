@@ -119,7 +119,7 @@
  * 0.0f}`, only `t` varies - a scrolling phase that decrements by 0.005f
  * every vertex and wraps +1.0f below 0), quantizes it to RGB bytes via the
  * same `g_colorQuantizeScale255`+GQR2 idiom as
- * game/ActorEventHandlerCluster_8002866C.c's `OpStoreQuantizedColorByFlag`,
+ * game/KeroNatives_8002866C.c's `OpStoreQuantizedColorByFlag`,
  * then OVERWRITES the alpha byte with a separate fade value
  * (`255.0f * fadeFraction`, `fadeFraction` starting at 0.25f and stepping
  * by `0.25f/count` each vertex - a real precomputed-once-per-call step, not
@@ -243,7 +243,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
 
                 /* Quantize color4*{255,255} to bytes via GQR2 - same
                  * established idiom as
-                 * game/ActorEventHandlerCluster_8002866C.c's
+                 * game/KeroNatives_8002866C.c's
                  * OpStoreQuantizedColorByFlag, just fed directly from a
                  * real 4-float array instead of 3 loose floats + a padded
                  * 4th. */

@@ -2,8 +2,8 @@
 #define GAME_OPISSELECTSCREENPHASE9
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpIsSelectScreenPhase9(ActorEventRecord *dest, void *stack);
+void OpIsSelectScreenPhase9(KeroFiber *dest, void *stack);
 
 #endif

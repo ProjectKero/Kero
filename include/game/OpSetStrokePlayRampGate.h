@@ -2,8 +2,8 @@
 #define GAME_OPSETSTROKEPLAYRAMPGATE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetStrokePlayRampGate(ActorEventRecord *unused, void *ctx);
+void OpSetStrokePlayRampGate(KeroFiber *unused, void *ctx);
 
 #endif

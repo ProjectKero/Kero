@@ -1,6 +1,6 @@
-# g_actorEventOpcodeTable index -> real handler function name mapping.
+# g_keroNatives index -> real handler function name mapping.
 #
-# This is the single source of truth for tools/gen_actor_opcode_enum.py.
+# This is the single source of truth for tools/gen_kero_natives_enum.py.
 # Auto-generated 2026-09-19 by cross-referencing the real table bytes
 # (.data:0x80166C58, from build/orig_main.dol) against config/GKREB2/
 # symbols.txt's own address->name map - every one of the table's real 508

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/SetSlimyLaunchParams.h"
 #include "game/OpSetSlimyLaunchParams.h"
 
@@ -16,7 +16,7 @@
  * struct/field names unconfirmed - shape (id + 7 floats) suggests a
  * spawn/transform parameter block.
  */
-void OpSetSlimyLaunchParams(ActorEventRecord *unused, void *ctx) {
+void OpSetSlimyLaunchParams(KeroFiber *unused, void *ctx) {
     SetSlimyLaunchParams(*(s32 *) ((u8 *) ctx - 0x20),
                 *(f32 *) ((u8 *) ctx - 0x1C),
                 *(f32 *) ((u8 *) ctx - 0x18),

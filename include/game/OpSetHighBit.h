@@ -2,8 +2,8 @@
 #define GAME_OPSETHIGHBIT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetHighBit(ActorEventRecord *dest);
+void OpSetHighBit(KeroFiber *dest);
 
 #endif

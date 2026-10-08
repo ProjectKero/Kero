@@ -2,8 +2,8 @@
 #define GAME_OPPLAYSTREAMTRACK
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPlayStreamTrack(ActorEventRecord *record, void *stack);
+void OpPlayStreamTrack(KeroFiber *record, void *stack);
 
 #endif

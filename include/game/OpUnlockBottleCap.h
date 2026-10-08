@@ -2,8 +2,8 @@
 #define GAME_OPUNLOCKBOTTLECAPANDADVANCEMILESTONE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpUnlockBottleCap(ActorEventRecord *dest, void *stackRaw);
+void OpUnlockBottleCap(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPCALL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpCall(ActorEventRecord *dest);
+void OpCall(KeroFiber *dest);
 
 #endif

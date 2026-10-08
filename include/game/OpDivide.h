@@ -2,8 +2,8 @@
 #define GAME_OPDIVIDE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpDivide(ActorEventRecord *dest);
+void OpDivide(KeroFiber *dest);
 
 #endif

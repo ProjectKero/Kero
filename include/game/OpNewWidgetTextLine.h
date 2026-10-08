@@ -2,8 +2,8 @@
 #define GAME_OPNEWWIDGETTEXTLINE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpNewWidgetTextLine(ActorEventRecord *dest, void *stackRaw);
+void OpNewWidgetTextLine(KeroFiber *dest, void *stackRaw);
 
 #endif

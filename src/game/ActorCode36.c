@@ -18,7 +18,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SharedConstants.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/StartWalkerLaunch.h"
 #include "game/StepRailRide.h"
 #include "game/TickActorCode36.h"
@@ -279,7 +279,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         SplitFloatToFloat(&whole, playerExtra->stateTime + scene->frameDt);
         if (whole > playerExtra->stateTime) {
-            StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 7, 0);
+            StartKeroEvent(scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 7, 0);
         }
     }
 }

@@ -2,8 +2,8 @@
 #define GAME_OPGETENDINGSTATEBYTE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetEndingStateByte(ActorEventRecord *dest, void *stack);
+void OpGetEndingStateByte(KeroFiber *dest, void *stack);
 
 #endif

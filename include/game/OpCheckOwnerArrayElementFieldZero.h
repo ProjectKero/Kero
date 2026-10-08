@@ -2,8 +2,8 @@
 #define GAME_OPCHECKOWNERARRAYELEMENTFIELDZERO
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, void *stackRaw);
+void OpCheckOwnerArrayElementFieldZero(KeroFiber *dest, void *stackRaw);
 
 #endif

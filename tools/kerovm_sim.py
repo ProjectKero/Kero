@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 Actor-event bytecode VM simulator - reachability checker for the game's
-scripted actor-init/event system (see include/game/ActorEventRecord.h for
+scripted actor-init/event system (see include/game/KeroVM.h for
 the full real mechanism this models).
 
 Built 2026-09-11 while investigating whether the Sound Test debug menu's
-own trigger opcode (543 / 0x21F, g_actorEventOpcodeTable[287]) is ever
+own trigger opcode (543 / 0x21F, g_keroNatives[287]) is ever
 actually reached by any real placed actor/trigger in retail game data -
 see memory kero_sound_test_unreachable.md for the conclusion (it is not:
 both raw occurrences of that opcode value in the retail .db files are
@@ -17,18 +17,18 @@ question of the form "is opcode/instruction X ever actually reached in
 a given course/menu's compiled bytecode stream", not just this one case.
 
 Usage as a library:
-    from actor_event_vm_sim import load_blob, analyze
+    from kerovm_sim import load_blob, analyze
     analyze(r"orig/GKREB2/files/city1.db", off30, off34, target_opcode=0x21F)
 
 Usage from the command line:
-    python tools/actor_event_vm_sim.py <path.db> <off30> <off34> [target_opcode_hex]
-    python tools/actor_event_vm_sim.py --disasm <path.db> [off30 off34]
-        (disassembles every reachable instruction with ACTOR_OP_* names;
+    python tools/kerovm_sim.py <path.db> <off30> <off34> [target_opcode_hex]
+    python tools/kerovm_sim.py --disasm <path.db> [off30 off34]
+        (disassembles every reachable instruction with KERO_NATIVE_* names;
         the container offsets default to the u32s at +0x30/+0x34)
 
 `off30`/`off34` are the decompressed blob's own byte offset/length for
 the actor-script container (found by tracing owner+4/owner+0xC's real
-writer, fn_80134BC4 - see ActorEventRecord.h's top comment for the full
+writer, fn_80134BC4 - see KeroFiber.h's top comment for the full
 container format: `u32 entryCount; u32 offsetTable[entryCount]; u32
 codeWordCount; s16 codes[codeWordCount]`). These are NOT yet derived
 generically from the .db file alone - the caller must know the right
@@ -45,17 +45,17 @@ from collections import deque
 # real C source (game/ActorEventLowOpCluster_*.c and siblings).
 #
 # For each low opcode (0-55):
-#  - 'lin', extra: linear, consumes `extra` inline words, falls through to codeIndex+1+extra
-#  - 'jmp_rel': unconditional relative jump. target = codeIndex + offset (offset = codes[codeIndex+1]),
+#  - 'lin', extra: linear, consumes `extra` inline words, falls through to pc+1+extra
+#  - 'jmp_rel': unconditional relative jump. target = pc + offset (offset = codes[pc+1]),
 #         after accounting for the dispatcher's own +1.
-#  - 'jmp_rel2': same as OpJumpRelative2 (codeIndex + offset, via a -1 internal trick, net = codeIndex+offset)
-#  - 'jmp_cond': conditional; explore both fallthrough (codeIndex+2) and taken (codeIndex+offset)
-#  - 'call': unconditional; push return addr codeIndex+3 onto call-stack, jump to absolute target (2 words)
-#  - 'ret': pop call-stack if non-empty and continue there; else dead-end (flags1|=0x80, stream ends)
+#  - 'jmp_rel2': same as OpJumpRelative2 (pc + offset, via a -1 internal trick, net = pc+offset)
+#  - 'jmp_cond': conditional; explore both fallthrough (pc+2) and taken (pc+offset)
+#  - 'call': unconditional; push return addr pc+3 onto call-stack, jump to absolute target (2 words)
+#  - 'ret': pop call-stack if non-empty and continue there; else dead-end (waitFlags|=0x80, stream ends)
 
 # REAL indices, read directly from the raw table bytes at .data:0x8025EDD8
 # (56 x 4-byte function pointers), cross-referenced against every handler's
-# own already-landed C source body (game/ActorEventVM.c).
+# own already-landed C source body (game/KeroVM.c).
 LOW_OPS = {
     0: ('lin', 0, 'OpNop'),
     1: ('lin', 0, 'OpAddAlt'),
@@ -85,7 +85,7 @@ LOW_OPS = {
     25: ('lin', 1, 'OpPushImmediate16'),
     26: ('lin', 2, 'OpPushImmediateWord'),
     27: ('lin', 1, 'OpPushLocalRef'),
-    28: ('lin', 0, 'OpDecrementActorEventArgSlotIndex'),
+    28: ('lin', 0, 'OpPop'),
     29: ('lin', 1, 'OpDeallocateArgSlots'),
     30: ('lin', 0, 'OpSwapTop2'),
     31: ('lin', 1, 'OpEnterFrame'),
@@ -103,7 +103,7 @@ LOW_OPS = {
     43: ('lin', 0, 'MaybeCopyIndexedField0x2C'),
     44: ('lin', 0, 'OpPushResult'),
     45: ('lin', 0, 'OpStringEquals'),
-    46: ('lin', 0, 'OpSetActorEventFlag0x80'),
+    46: ('lin', 0, 'OpEnd'),
     47: ('lin', 0, 'OpInitOwnerHandleClearFlagAndForwardResolvedOffset'),
     48: ('lin', 2, 'OpPushImmediate32'),
     49: ('lin', 1, 'OpPushGlobal'),
@@ -128,17 +128,17 @@ def classify(op):
         return None  # codes are s16; a negative value here is garbage/data, not a real opcode - dead end
     if op < 0x100:
         return LOW_OPS.get(op, UNKNOWN_LOW_DEFAULT)[:2]
-    return ('syscall', 0)  # code>=0x100: g_actorEventOpcodeTable[code-0x100], always falls through +1
+    return ('syscall', 0)  # code>=0x100: g_keroNatives[code-0x100], always falls through +1
 
 
 def simulate(codes, entry_points, target_pos, max_steps=2_000_000):
     """BFS reachability over a codes[] stream.
 
     codes: list of s16 (the real event/opcode stream).
-    entry_points: iterable of starting codeIndex values (real per-course
+    entry_points: iterable of starting pc values (real per-course
         event-index -> starting-offset table, see the container format
-        note in ActorEventRecord.h).
-    target_pos: the codeIndex to test reachability of.
+        note in KeroFiber.h).
+    target_pos: the pc to test reachability of.
 
     Returns (reached: bool, visited_positions: set, steps: int).
     """
@@ -218,17 +218,17 @@ def load_container(path, off30=None, off34=None):
     return table, codes
 
 
-def load_high_op_names(header='include/game/ActorEventOpcode.h'):
-    """Map opcode value -> enum name from the generated ActorEventOpcode.h."""
+def load_high_op_names(header='include/game/KeroNatives.h'):
+    """Map opcode value -> enum name from the generated KeroNativeId.h."""
     names = {}
-    for m in re.finditer(r'(ACTOR_OP_\w+) = 0x100 \+ (\d+)', open(header, encoding='utf-8').read()):
+    for m in re.finditer(r'(KERO_NATIVE_\w+) = 0x100 \+ (\d+)', open(header, encoding='utf-8').read()):
         names[0x100 + int(m.group(2))] = m.group(1)
     return names
 
 
 def disassemble(path, off30=None, off34=None, out=sys.stdout):
     """Print every instruction reachable from the file's entry points, in
-    address order, with low ops and ACTOR_OP_* names, operands, jump and
+    address order, with low ops and KERO_NATIVE_* names, operands, jump and
     call targets."""
     table, codes = load_container(path, off30, off34)
     high = load_high_op_names()

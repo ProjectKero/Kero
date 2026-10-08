@@ -2,8 +2,8 @@
 #define GAME_OPSETCATCHCREATURETIER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetCatchCreatureTier(ActorEventRecord *dest, void *stackRaw);
+void OpSetCatchCreatureTier(KeroFiber *dest, void *stackRaw);
 
 #endif

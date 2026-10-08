@@ -2,8 +2,8 @@
 #define GAME_OPRESETLINKEDACTORLIST
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpResetLinkedActorList(ActorEventRecord *record, void *stack);
+void OpResetLinkedActorList(KeroFiber *record, void *stack);
 
 #endif

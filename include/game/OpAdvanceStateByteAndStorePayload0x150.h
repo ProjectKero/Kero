@@ -2,8 +2,8 @@
 #define GAME_OPADVANCESTATEBYTEANDSTOREPAYLOAD0X150
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stack);
+void OpAdvanceStateByteAndStorePayload0x150(KeroFiber *record, void *stack);
 
 #endif

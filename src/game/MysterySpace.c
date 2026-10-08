@@ -25,14 +25,14 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/RotateVectors.h"
 #include "game/StartTurningActor.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/CarryExtraData.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/GameState.h"
 #include "game/PlainMtx44.h"
 #include "game/Scene.h"
 #include "game/GrabFrog.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/TickMysterySpace.h"
 #include "game/AbandonGroundMovement.h"
 #include "game/LevelEffectActors.h"
@@ -400,7 +400,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
 
                     if (dz * dz + dx * dx <= radiusSq) {
                         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                            extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
+                            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
                         }
                         PlaySfxAtPositionB(0x176, &actor->pos, 40.0f);
                         GrabFrog(player, -1, 1);
@@ -413,12 +413,12 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         break;
     case 1:
         if (extra->event != NULL) {
-            if (extra->event->flags1 & 0x80) {
+            if (extra->event->waitFlags & 0x80) {
                 extra->event = NULL;
             }
         } else {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
             }
             extra->state = 2;
         }
@@ -432,7 +432,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         break;
     case 3:
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
         }
         PlaySfxAtPositionB(0x15D, &actor->pos, 20.0f);
         actor->flags |= ACTOR_FLAG_HIDDEN;
@@ -476,7 +476,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         break;
     case 6:
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
         }
         extra->timer = 0.0f;
         extra->model->flags |= 0x40;
@@ -488,7 +488,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         break;
     case 8:
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
         }
         AbandonGroundMovement(extra->target, extra->target->extraData);
         extra->target = NULL;

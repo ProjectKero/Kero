@@ -1,8 +1,8 @@
 """Check that every actor-event dispatch-table entry has its table's signature.
 
 The two tables are called with different shapes:
-    g_actorEventOpcodeTable     (native calls)      void (ActorEventRecord *record, void *stack)
-    g_actorEventLowOpcodeTable  (VM instructions)   void (ActorEventRecord *record)
+    g_keroNatives     (native calls)      void (KeroFiber *record, void *stack)
+    g_keroOps  (VM instructions)   void (KeroFiber *record)
 
 Calling an entry through its table requires (per ISO C, C11 6.3.2.3p8) that
 the stored function's own defined type be compatible with the table's.
@@ -53,8 +53,8 @@ import re
 
 # (table name, defining file, parameter count of its signature)
 TABLES = [
-    ('g_actorEventOpcodeTable', 'src/game/ActorInitValueHandlers.c', 2),
-    ('g_actorEventLowOpcodeTable', 'src/game/UpdateActorEventRecordsLowTable.c', 1),
+    ('g_keroNatives', 'src/game/KeroNativeTable.c', 2),
+    ('g_keroOps', 'src/game/UpdateActorEventRecordsLowTable.c', 1),
 ]
 TABLE_FILES = {path for _, path, _ in TABLES}
 
@@ -123,7 +123,7 @@ def is_void_ptr(param):
 
 
 def is_actor_event_record_ptr(param):
-    return re.match(r'^ActorEventRecord\s*\*\s*\w*$', param) is not None
+    return re.match(r'^KeroFiber\s*\*\s*\w*$', param) is not None
 
 
 _IDENT_SETS_CACHE = None

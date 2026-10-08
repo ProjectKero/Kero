@@ -2,8 +2,8 @@
 #define GAME_OPGETACTIVEPLAYER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetActivePlayer(ActorEventRecord *dest, void *stack);
+void OpGetActivePlayer(KeroFiber *dest, void *stack);
 
 #endif

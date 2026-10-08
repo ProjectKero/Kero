@@ -74,7 +74,7 @@ game/FrontEnd.c:
 	.sbss       start:0x8029C098 end:0x8029C0A0
 	.sdata2     start:0x8029CBC8 end:0x8029CC20
 
-game/ActorInitValueHandlers.c:
+game/KeroNativeTable.c:
 	.data       start:0x80166C58 end:0x80167448
 
 game/sweep_data/sweep_data_80167448.c:
@@ -86,7 +86,7 @@ game/OpGetActorPose.c:
 game/OpFireActorMovementEvent.c:
 	.text       start:0x80025B74 end:0x80025B9C
 
-game/ActorEventHandlers_80025B9C.c:
+game/KeroNatives_80025B9C.c:
 	.text       start:0x80025B9C end:0x8002A34C
 	.data       start:0x80167C90 end:0x80167D18
 	.sdata2     start:0x8029CF98 end:0x8029CFD8
@@ -94,14 +94,14 @@ game/ActorEventHandlers_80025B9C.c:
 game/StoreEventStateByte.c:
 	.text       start:0x8002A34C end:0x8002A358
 
-game/ActorEventHandlerCluster_8002A358.c:
+game/KeroNatives_8002A358.c:
 	.text       start:0x8002A358 end:0x8002A718
 	.data       start:0x80167D18 end:0x80167D48
 
 game/RequestBottleCapTransition.c:
 	.text       start:0x8002A718 end:0x8002A730
 
-game/ActorEventHandlerCluster_8002A730.c:
+game/KeroNatives_8002A730.c:
 	.text       start:0x8002A730 end:0x8002A7E8
 
 game/RequestVsSetupTransition.c:
@@ -119,13 +119,13 @@ game/OpGrowFrogs.c:
 game/OpSetFrogGrowth.c:
 	.text       start:0x8002A984 end:0x8002A9B4
 
-game/ActorEventHandlerCluster_8002A9B4.c:
+game/KeroNatives_8002A9B4.c:
 	.text       start:0x8002A9B4 end:0x8002AB8C
 
 game/OpSetPlayerPendingItem.c:
 	.text       start:0x8002AB8C end:0x8002ABA8
 
-game/ActorEventHandlerCluster_8002ABA8.c:
+game/KeroNatives_8002ABA8.c:
 	.text       start:0x8002ABA8 end:0x8002ABF4
 
 game/AlsoForwardToSetDebugFlagByte0x4.c:
@@ -137,13 +137,13 @@ game/OpPlayStreamTrack.c:
 game/RequestGashaponTransition.c:
 	.text       start:0x8002AC50 end:0x8002AC68
 
-game/ActorEventHandlerCluster_8002AC68.c:
+game/KeroNatives_8002AC68.c:
 	.text       start:0x8002AC68 end:0x8002AD44
 
 game/RequestSoundTestTransition.c:
 	.text       start:0x8002AD44 end:0x8002AD5C
 
-game/ActorEventHandlerCluster_8002AD5C.c:
+game/KeroNatives_8002AD5C.c:
 	.text       start:0x8002AD5C end:0x8002AE5C
 
 game/RequestShopTransition.c:
@@ -152,45 +152,45 @@ game/RequestShopTransition.c:
 game/RequestPicwickTransition.c:
 	.text       start:0x8002AE74 end:0x8002AE94
 
-game/ActorEventHandlers_8002AE94.c:
+game/KeroNatives_8002AE94.c:
 	.text       start:0x8002AE94 end:0x8002B98C
 	.sdata2     start:0x8029CFD8 end:0x8029CFE0
 
 game/NopCluster_8002B98C.c:
 	.text       start:0x8002B98C end:0x8002B998
 
-game/ActorEventHandlerCluster_8002B998.c:
+game/KeroNatives_8002B998.c:
 	.text       start:0x8002B998 end:0x8002BCA0
 
 game/CopyActorSubStateField0x14.c:
 	.text       start:0x8002BCA0 end:0x8002BCB4
 
-game/ActorEventHandlerCluster_8002BCB4.c:
+game/KeroNatives_8002BCB4.c:
 	.text       start:0x8002BCB4 end:0x8002BD50
 
 game/OpAddActorCode1CLaunch.c:
 	.text       start:0x8002BD50 end:0x8002BD84
 
-game/ActorEventHandlerCluster_8002BD84.c:
+game/KeroNatives_8002BD84.c:
 	.text       start:0x8002BD84 end:0x8002BE4C
 
 game/OpSetSlimyLaunchParams.c:
 	.text       start:0x8002BE4C end:0x8002BE8C
 
-game/ActorEventHandlerCluster_8002BE8C.c:
+game/KeroNatives_8002BE8C.c:
 	.text       start:0x8002BE8C end:0x8002C00C
 
 game/OpAimTinyTeeLaunch.c:
 	.text       start:0x8002C00C end:0x8002C040
 
-game/ActorEventHandlers_8002C040.c:
+game/KeroNatives_8002C040.c:
 	.text       start:0x8002C040 end:0x8002F1A0
 	.sdata2     start:0x8029CFE0 end:0x8029D010
 
-game/ActorEventForwarders2.c:
+game/KeroNatives_8002F1A0.c:
 	.text       start:0x8002F1A0 end:0x8002F1E8
 
-game/ActorEventHandlerCluster_8002F1E8.c:
+game/KeroNatives_8002F1E8.c:
 	.text       start:0x8002F1E8 end:0x8002F2F0
 
 game/ActorAlloc.c:
@@ -2470,7 +2470,7 @@ game/RenderPipeline.c:
 	.data       start:0x8025ED58 end:0x8025EDD8
 	.sdata2     start:0x8029FDC0 end:0x8029FDF8
 
-game/ActorEventVM.c:
+game/KeroVM.c:
 	.text       start:0x80134AC8 end:0x80136160
 	.data       start:0x8025EDD8 end:0x8025EEB8
 

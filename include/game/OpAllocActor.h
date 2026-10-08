@@ -2,8 +2,8 @@
 #define GAME_OPALLOCACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAllocActor(ActorEventRecord *dest, void *stackRaw);
+void OpAllocActor(KeroFiber *dest, void *stackRaw);
 
 #endif

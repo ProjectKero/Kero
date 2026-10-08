@@ -7,7 +7,7 @@
  * Global scratch "motion trail / marker history" buffer (real backing
  * storage: game/DolphinRuntimeState.c, .bss, 0x130 bytes; was an opaque
  * `u8 g_motionTrailBuffer[0x130]` byte array). Entirely zeroed in one shot by
- * `OpResetTrailBufferAndComputeScale` (game/ActorEventHandlerCluster_8002E934.c)
+ * `OpResetTrailBufferAndComputeScale` (game/KeroNatives_8002E934.c)
  * at the start of each Champion-mode ball/marker sub-state sequence
  * (`TickFrogLauncher`'s own phase 0, game/TickFrogLauncher.c) - every counter below
  * starts back at 0 each cycle, so none of them need to survive across
@@ -15,8 +15,8 @@
  *
  * Holds (at least) 5 independent counted regions, each a parallel-array
  * or scalar-pair "kind id + scaled time" record fed by
- * `g_actorEventOpcodeTable` dispatch handlers in
- * game/ActorEventHandlerCluster_8002E934.c and later drained by
+ * `g_keroNatives` dispatch handlers in
+ * game/KeroNatives_8002E934.c and later drained by
  * `TickFrogLauncher`'s phase 0/7 handlers into `AppendMotionFrame`
  * (game/AppendMotionFrame.c) calls against 2 specific actors
  * (`temp_r30->0x38`/`temp_r30->0x3C`). Every "time" value across every

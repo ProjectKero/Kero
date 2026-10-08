@@ -2,8 +2,8 @@
 #define GAME_OPINITCLOD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitClod(ActorEventRecord *dest, void *stackRaw);
+void OpInitClod(KeroFiber *dest, void *stackRaw);
 
 #endif

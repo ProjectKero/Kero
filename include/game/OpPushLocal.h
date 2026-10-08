@@ -2,8 +2,8 @@
 #define GAME_OPPUSHLOCAL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPushLocal(ActorEventRecord *dest);
+void OpPushLocal(KeroFiber *dest);
 
 #endif

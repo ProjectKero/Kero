@@ -2,8 +2,8 @@
 #define GAME_OPLINKALPHAFOLLOWER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpLinkAlphaFollower(ActorEventRecord *dest, void *stackRaw);
+void OpLinkAlphaFollower(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPSETINTROCURVETABLE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetIntroCurveTable(ActorEventRecord *dest, void *stackRaw);
+void OpSetIntroCurveTable(KeroFiber *dest, void *stackRaw);
 
 #endif

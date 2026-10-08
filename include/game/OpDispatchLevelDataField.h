@@ -2,8 +2,8 @@
 #define _GAME_OPDISPATCHLEVELDATAFIELD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpDispatchLevelDataField(ActorEventRecord *record, void *stack);
+void OpDispatchLevelDataField(KeroFiber *record, void *stack);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPSETGIMMICKSEENBITS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetGimmickSeenBits(ActorEventRecord *record, void *stack);
+void OpSetGimmickSeenBits(KeroFiber *record, void *stack);
 
 #endif

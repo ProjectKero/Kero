@@ -2,8 +2,8 @@
 #define GAME_OPINTMUL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpIntMul(ActorEventRecord *dest, void *stackRaw);
+void OpIntMul(KeroFiber *dest, void *stackRaw);
 
 #endif

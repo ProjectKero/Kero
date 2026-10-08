@@ -2,8 +2,8 @@
 #define GAME_OPGETACTORFLAGS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetActorFlags(ActorEventRecord *dest, void *stackRaw);
+void OpGetActorFlags(KeroFiber *dest, void *stackRaw);
 
 #endif

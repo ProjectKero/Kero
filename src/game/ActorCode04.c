@@ -7,7 +7,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/SetMovementPose.h"
 #include "game/RandomSign.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/MTRandom.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/MathConstants.h"
@@ -125,7 +125,7 @@ s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
     }
 
     if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
+        StartKeroEvent(g_scene->vm, target->unk18, target, 1);
     }
 
     targetExtra->riderStartRot[0] = targetExtra->baseRot[0];
@@ -183,7 +183,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= extra->settleDuration) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
             }
             extra->riderStartRot[0].x = actor->rot[0].x;
             extra->riderStartRot[0].y = actor->rot[0].y;
@@ -225,7 +225,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
             MotionSweep *riderRecord;
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 3);
             }
             riderRecord = ((RenderSlotExtraData *) extra->rider->extraData)->sweep;
             riderRecord->anchor.x = rider->rot[2].x;
@@ -264,7 +264,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
             extra->timer = 0.0f;
             extra->state = 0;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 4);
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 4);
                 return;
             }
         } else {
@@ -342,7 +342,7 @@ s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
             MotionSweep *sub;
 
             if (self->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, self->unk18, self, 3);
+                StartKeroEvent(g_scene->vm, self->unk18, self, 3);
             }
 
             linkedExtra = linked->extraData;
@@ -426,7 +426,7 @@ s32 TickActorType4SwingOut(Scene *scene, Actor *actor, ActorType4ExtraData *extr
     if (extra->timer >= extra->duration) {
         extra->timer = 0.0f;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
+            StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
         }
         RotYToMtx44(turn.m, extra->turn);
         RotateVectors(turn.m, extra->riderStartRot, extra->baseRot, 3);

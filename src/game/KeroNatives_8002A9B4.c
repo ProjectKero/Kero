@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <game/ActorEventRecord.h>
+#include <game/KeroVM.h>
 #include <game/GameState.h>
 #include "game/GetItemPurchaseCount.h"
 #include "game/OpGetLastThrownItem.h"
@@ -13,8 +13,8 @@
  * @note Size: 0x140
  * @note Match: 99.31% (fuzzy)
  *
- * Entry 351 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h).
+ * Entry 351 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h).
  *
  * `itemId = stack[-1]` (one-based category id, skip entirely if 0). If
  * `g_levelData` is NULL (no level loaded), just bumps the per-category
@@ -51,7 +51,7 @@
  * addressing in retail vs this compile's immediate-offset addressing -
  * not chased further.
  */
-void OpGivePlayerItem(ActorEventRecord *record, void *stack) {
+void OpGivePlayerItem(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 itemId = argStack[-1];
 
@@ -114,14 +114,14 @@ void OpGivePlayerItem(ActorEventRecord *record, void *stack) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Entry 334 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused. If
+ * Entry 334 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused. If
  * stack[-1] is nonzero, calls GetItemPurchaseCount(g_currentSaveSlot, stack[-1]-1)
  * (target not independently landed - signature is a working guess from
  * this call site); if the result is less than 99, increments the byte
  * counter at g_currentSaveSlot[stack[-1]]+0x1D.
  */
-void OpAddItemToInventory(ActorEventRecord *record, void *stack) {
+void OpAddItemToInventory(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     SaveSlotData *state = g_currentSaveSlot;
     s32 index = argStack[-1];
@@ -145,7 +145,7 @@ void OpAddItemToInventory(ActorEventRecord *record, void *stack) {
  * behavior - not independently understood why) and writes the
  * resulting sub-record's `+0x84` byte into `dest->result`.
  */
-void OpGetLastThrownItem(ActorEventRecord *dest, void *stackRaw) {
+void OpGetLastThrownItem(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     LevelData *level = g_levelData;
     u8 thrownCount = level->playerStates[stack[-1]].thrownCount;

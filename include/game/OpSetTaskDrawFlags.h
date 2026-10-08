@@ -2,8 +2,8 @@
 #define GAME_OPSETTASKDRAWFLAGS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTaskDrawFlags(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskDrawFlags(KeroFiber *dest, void *stackRaw);
 
 #endif

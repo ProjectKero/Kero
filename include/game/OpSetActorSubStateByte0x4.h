@@ -2,8 +2,8 @@
 #define GAME_OPSETACTORSUBSTATEBYTE0X4
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorSubStateByte0x4(ActorEventRecord *unused, void *endRaw);
+void OpSetActorSubStateByte0x4(KeroFiber *unused, void *endRaw);
 
 #endif

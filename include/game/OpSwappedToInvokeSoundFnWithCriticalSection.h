@@ -2,8 +2,8 @@
 #define GAME_OPSWAPPEDTOINVOKESOUNDFNWITHCRITICALSECTION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSwappedToInvokeSoundFnWithCriticalSection(ActorEventRecord *dest, void *stackRaw);
+void OpSwappedToInvokeSoundFnWithCriticalSection(KeroFiber *dest, void *stackRaw);
 
 #endif

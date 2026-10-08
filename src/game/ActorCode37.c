@@ -6,7 +6,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Scene.h"
 #include "game/SetMovementPose.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/TryPickUpItem.h"
 #include "game/HitActorCode37.h"
 #include <dolphin/mtx.h>
@@ -65,7 +65,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
         dz = item->pos.z - target->pos.z;
         if (dz * dz + dx * dx <= 2.25f) {
             if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 1);
+                StartKeroEvent(g_scene->vm, carrier->unk18, carrier, 1);
             }
             SetMovementPose(item, 8);
             itemExtra->carrier = carrier;
@@ -125,7 +125,7 @@ BOOL HitActorCode37(Actor *target, Actor *mover, Vec *moverPos) {
             moverY = mover->pos.y;
             if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->holding == 0) {
                 if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
+                    StartKeroEvent(g_scene->vm, target->unk18, target, 1);
                 }
                 SetMovementPose(mover, 8);
                 carrierExtra->carried = mover;
@@ -171,9 +171,9 @@ void TickActorCode37(Scene *scene, Actor *actor) {
             g_linkedActorList.mode = g_linkedActorList.mode & 1;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (g_linkedActorList.mode != 0) {
-                    StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 5);
+                    StartKeroEvent(g_scene->vm, actor->unk18, actor, 5);
                 } else {
-                    StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 6);
+                    StartKeroEvent(g_scene->vm, actor->unk18, actor, 6);
                 }
             }
             course = g_levelData->courseIndex;
@@ -196,7 +196,7 @@ void TickActorCode37(Scene *scene, Actor *actor) {
             extra->rod->pos.y = 0.02f + extra->baseY;
             extra->state = 3;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                extra->event = StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 7);
+                extra->event = StartKeroEvent(g_scene->vm, actor->unk18, actor, 7);
             }
             break;
         }
@@ -205,14 +205,14 @@ void TickActorCode37(Scene *scene, Actor *actor) {
         break;
     case 3:
         if (extra->event != NULL) {
-            if (extra->event->flags1 & 0x80) {
+            if (extra->event->waitFlags & 0x80) {
                 extra->event = NULL;
             }
         } else {
             Actor *rod;
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
             }
             rod = extra->rod;
             ((RenderSlotExtraData *) rod->extraData)->contact = extra->self;

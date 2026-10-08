@@ -6,7 +6,7 @@
 #include "game/TexObjCache.h"
 #include "game/ActorMarkerQueue.h"
 #include <dolphin/mtx.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
 #include "game/ActorPool.h"
@@ -257,7 +257,7 @@ typedef struct Scene {
     struct OctreeRoot *octree;
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
      * `node->4 = head; head = node` after UnlinkPoolNode (see
-     * game/ActorEventHandlerCluster_80028B24.c's OpQueueActorSpawnB).
+     * game/KeroNatives_80028B24.c's OpQueueActorSpawnB).
      * DISTINCT from spawnQueueAHead below (same push shape, different
      * offset/queue). Released (FreeType3ActorExtraDataResources) and zeroed by
      * game/ResetScene.c. */
@@ -271,7 +271,7 @@ typedef struct Scene {
      * aims the active view's focus data at its bounds. */
     Actor *focusNode;
     /* +0x2C: base of an inline pointer array (NOT a separate allocation -
-     * game/ActorEventHandlerCluster_80028B24.c's
+     * game/KeroNatives_80028B24.c's
      * OpSetSceneCollisionActor indexes this FIELD LOCATION
      * itself as `((void**)(g_scene+0x2c))[slot] = actor`, storing
      * directly into the struct rather than through a pointed-to array).
@@ -287,17 +287,7 @@ typedef struct Scene {
                      * (unknown) length up to the next confirmed field */
     Actor *deferredNodes; /* +0x3C: type-5 nodes DrawRenderTree defers, linked through resultNext */
     SkyDome *skyDome; /* +0x40: game/SkyDome.c; created by InitScene */
-    /* +0x44: the shared, global 4-slot ActorEventRecord pool - "every
-     * actor/trigger in the game shares this SAME 4-slot record pool" per
-     * include/game/ActorEventRecord.h's own top comment. Confirmed exact
-     * size via game/InitScene.c's own
-     * `AllocActorEventRecords(4)` call (4 * sizeof(ActorEventRecord)
-     * == 4 * 0x42C == 0x10B0 bytes, released via ResetActorEventRecords in
-     * game/ResetScene.c). Read via
-     * `StartActorEvent(g_scene->eventRecords, trigger->0x18, ...)` at
-     * ~240 combined call sites (e.g. game/EatFly.c,
-     * game/TickFrogLauncher.c). */
-    ActorEventRecordManager *eventRecords;
+    KeroVM *vm;                  /* +0x44: the scene's script machine, with 4 fibers (InitScene) */
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride
      * (AllocCounted128ByteArray(0x400) in game/InitScene.c,
      * released via ReleaseAllPoolNodesInArray in

@@ -2,8 +2,8 @@
 #define GAME_OPSETMOTIONPLACEROTATION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetMotionPlaceRotation(ActorEventRecord *record, void *stack);
+void OpSetMotionPlaceRotation(KeroFiber *record, void *stack);
 
 #endif

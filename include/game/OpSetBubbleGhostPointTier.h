@@ -2,8 +2,8 @@
 #define GAME_OPSETBUBBLEGHOSTPOINTTIER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetBubbleGhostPointTier(ActorEventRecord *dest, void *stackRaw);
+void OpSetBubbleGhostPointTier(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPGETRESOLVEDOFFSETARRAYELEMENTPLUSONE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *stack);
+void OpGetResolvedOffsetArrayElementPlusOne(KeroFiber *record, void *stack);
 
 #endif

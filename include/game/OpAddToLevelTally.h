@@ -2,8 +2,8 @@
 #define GAME_OPADDTOLEVELTALLY
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddToLevelTally(ActorEventRecord *dest, void *stackRaw);
+void OpAddToLevelTally(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_REQUESTVSSETUPTRANSITION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void RequestVsSetupTransition(ActorEventRecord *record, void *stack);
+void RequestVsSetupTransition(KeroFiber *record, void *stack);
 
 #endif

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <game/ActorEventRecord.h>
+#include <game/KeroVM.h>
 #include "game/ActorCounterByte0x1D_1.h"
 #include "game/SetTinyTeeLaunchSpread.h"
 #include "game/IsSlimyInSecondPose.h"
@@ -7,7 +7,7 @@
 #include "game/AnimateSlimyToSecondPose.h"
 #include "game/InitSlimy.h"
 #include "game/CountActorChainLength.h"
-#include "game/ResolveRelOffsetEntry.h"
+#include "game/GetKeroResource.h"
 #include "game/OpAnimateSlimyToSecondPose.h"
 #include "game/OpAnimateSlimyToFirstPose.h"
 #include "game/OpDecrementActorCounterByte0x1D_1.h"
@@ -26,9 +26,9 @@
  * Calls IsSlimyInSecondPose((void *) stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpIsSlimyInSecondPose(ActorEventRecord *dest, void *stackRaw) {
+void OpIsSlimyInSecondPose(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = IsSlimyInSecondPose((void *) stack[-1]);
 }
@@ -40,9 +40,9 @@ void OpIsSlimyInSecondPose(ActorEventRecord *dest, void *stackRaw) {
  *
  * Forwards to AnimateSlimyToSecondPose (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpAnimateSlimyToSecondPose(ActorEventRecord *unused, void *ctx) {
+void OpAnimateSlimyToSecondPose(KeroFiber *unused, void *ctx) {
     AnimateSlimyToSecondPose(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -53,9 +53,9 @@ void OpAnimateSlimyToSecondPose(ActorEventRecord *unused, void *ctx) {
  *
  * Forwards to AnimateSlimyToFirstPose (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpAnimateSlimyToFirstPose(ActorEventRecord *unused, void *ctx) {
+void OpAnimateSlimyToFirstPose(KeroFiber *unused, void *ctx) {
     AnimateSlimyToFirstPose(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -66,9 +66,9 @@ void OpAnimateSlimyToFirstPose(ActorEventRecord *unused, void *ctx) {
  *
  * Forwards to DecrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036E98) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpDecrementActorCounterByte0x1D_1(ActorEventRecord *unused, void *ctx) {
+void OpDecrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
     DecrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -79,9 +79,9 @@ void OpDecrementActorCounterByte0x1D_1(ActorEventRecord *unused, void *ctx) {
  *
  * Forwards to IncrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036EAC) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpIncrementActorCounterByte0x1D_1(ActorEventRecord *unused, void *ctx) {
+void OpIncrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
     IncrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -90,15 +90,15 @@ void OpIncrementActorCounterByte0x1D_1(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x58
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: same shape as game/ActorEventHandlerCluster_8002B998.c
- * (resolves an argSlot-encoded relative offset against dest->ownerPtr
- * via ResolveRelOffsetEntry, adds 4, forwards it plus 2 more argSlots
+ * Event-forwarder: same shape as game/KeroNatives_8002B998.c
+ * (resolves an argSlot-encoded relative offset against dest->owner
+ * via GetKeroResource, adds 4, forwards it plus 2 more stack
  * into a callee), calling InitSlimy here. Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpInitSlimy(ActorEventRecord *dest, void *stackRaw) {
+void OpInitSlimy(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) InitSlimy((Actor *) stack[-3], (SlimySlots *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4), stack[-1]);
+    dest->result = (s32) InitSlimy((Actor *) stack[-3], (SlimySlots *) ((u8 *) GetKeroResource(dest->vm, stack[-2]) + 4), stack[-1]);
 }
 
 /**
@@ -109,9 +109,9 @@ void OpInitSlimy(ActorEventRecord *dest, void *stackRaw) {
  * Calls CountActorChainLength((void *) stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpCountActorChainLength(ActorEventRecord *dest, void *stackRaw) {
+void OpCountActorChainLength(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = CountActorChainLength((void *) stack[-1]);
 }
@@ -124,7 +124,7 @@ void OpCountActorChainLength(ActorEventRecord *dest, void *stackRaw) {
  * Forwards to game/SetTinyTeeLaunchSpread.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void OpSetTinyTeeLaunchSpread(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTinyTeeLaunchSpread(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetTinyTeeLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

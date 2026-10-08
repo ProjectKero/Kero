@@ -2,8 +2,8 @@
 #define GAME_OPSETLANDINGVIEWHEIGHT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetLandingViewHeight(ActorEventRecord *unused, void *endRaw);
+void OpSetLandingViewHeight(KeroFiber *unused, void *endRaw);
 
 #endif

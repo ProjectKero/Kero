@@ -158,7 +158,7 @@ def fix_duplicates(dry_run):
     # unrelated functions, and a caller may already have a local extern
     # for one of THOSE siblings whose real header type would regress that
     # caller (this project has several hand-documented cases of exactly
-    # this - e.g. game/ActorEventHandlerCluster_8002D9D4.c's own comment
+    # this - e.g. game/KeroNatives_8002D9D4.c's own comment
     # on MaybeSetActorExtraDataFlag0x2At0x21/MaybeSetActorExtraDataFields
     # 0x22And0x60 sharing SetActorExtraDataFlag0x2At0x21.h). #include-ing
     # the header to consolidate ONE name would silently pull in the

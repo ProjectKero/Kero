@@ -2,8 +2,8 @@
 #define GAME_OPSETACTORPOSFROMEXTRADATA
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorPosFromExtraData(ActorEventRecord *dest, void *stackRaw);
+void OpSetActorPosFromExtraData(KeroFiber *dest, void *stackRaw);
 
 #endif

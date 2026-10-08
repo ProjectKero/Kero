@@ -2,7 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ChompExtraData.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/ActorStateContext.h"
 #include "game/PlainMtx44.h"
@@ -24,13 +24,13 @@
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/SharedConstants.h"
 #include "game/SpawnSfxEmitterActor.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/StepTracker.h"
 #include "game/TickChomp.h"
 #include "game/TimedEventLog3C.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/UnitAxes.h"
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/SetChompLaunch.h"
 #include "game/ActorCode.h"
 #include "game/InitChomp.h"
@@ -90,7 +90,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     extra->flags |= 1;
                     extra->timer = 0.0f;
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                        StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
+                        StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
                     }
                     ResetMotionPlayback(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++) {
@@ -153,9 +153,9 @@ void TickChomp(Scene *scene, Actor *actor) {
                     SetActorExtraDataShortField0x28(extra->child, 1);
                     id = GetTimedEventLogId(&g_timedEventPhaseLog, GetTrackerStep(&g_timedEventPhaseLog));
                     if (id != 0) {
-                        ActorEventRecordManager *records = g_scene->eventRecords;
+                        KeroVM *records = g_scene->vm;
 
-                        BindActorEventRecord(records, id, actor, (void *) GetTrackerStep(&g_timedEventPhaseLog));
+                        StartKeroFiberAt(records, id, actor, (void *) GetTrackerStep(&g_timedEventPhaseLog));
                     }
                 }
                 if (extra->sfx != NULL) {
@@ -188,7 +188,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             extra->timer = extra->timer + scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[2]) {
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
                 }
                 ResetStepTracker(&g_timedEventPhaseLog);
                 extra->timer = 0.0f;
@@ -232,7 +232,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 extra->flags &= ~1;
                 PlaySfxAtPositionB(0xF7, &actor->pos, 100.0f);
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
                     return;
                 }
             }
@@ -273,9 +273,9 @@ void TickChomp(Scene *scene, Actor *actor) {
  *
  * Writes 2 s16 fields (+0x38/+0x3A) and 1 f32 field (+0x50) into the
  * actor's own extra-data buffer. Reached only through
- * g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002E2AC.c's
+ * g_keroNatives via game/KeroNatives_8002E2AC.c's
  * merged OpSetChompLaunch half, which forwards 3 raw
- * argSlots values plus a trailing float - real field meaning
+ * stack values plus a trailing float - real field meaning
  * unconfirmed beyond offsets/widths.
  */
 void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {

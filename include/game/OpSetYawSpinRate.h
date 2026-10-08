@@ -2,8 +2,8 @@
 #define GAME_OPSETYAWSPINRATE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetYawSpinRate(ActorEventRecord *record, void *stack);
+void OpSetYawSpinRate(KeroFiber *record, void *stack);
 
 #endif

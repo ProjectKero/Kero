@@ -2,8 +2,8 @@
 #define GAME_ALSOFORWARDTOSETDEBUGFLAGBYTE0X4
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void AlsoForwardToSetDebugFlagByte0x4(ActorEventRecord *record, void *stack);
+void AlsoForwardToSetDebugFlagByte0x4(KeroFiber *record, void *stack);
 
 #endif

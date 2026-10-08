@@ -2,8 +2,8 @@
 #define GAME_OPSETTIMINGCOUNTDOWNSTEP
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTimingCountdownStep(ActorEventRecord *dest, void *stackRaw);
+void OpSetTimingCountdownStep(KeroFiber *dest, void *stackRaw);
 
 #endif

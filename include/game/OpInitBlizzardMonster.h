@@ -2,8 +2,8 @@
 #define GAME_OPINITBLIZZARDMONSTER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitBlizzardMonster(ActorEventRecord *dest, void *stackRaw);
+void OpInitBlizzardMonster(KeroFiber *dest, void *stackRaw);
 
 #endif

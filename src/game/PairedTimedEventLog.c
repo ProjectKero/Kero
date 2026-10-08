@@ -5,7 +5,7 @@
 
 /* One function per log of g_pairedTimedEventLogs: each appends
  * (idA, idB, time) at the log's counter. Sole caller
- * game/ActorEventHandlerCluster_8002D488.c. */
+ * game/KeroNatives_8002D488.c. */
 
 /**
  * @note Address: 0x8007764C

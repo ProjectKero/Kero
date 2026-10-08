@@ -1,11 +1,11 @@
 #include "game/CollisionTree.h"
 #include "game/ActorCode.h"
 #include <dolphin/types.h>
-#include <game/ActorEventRecord.h>
+#include <game/KeroVM.h>
 #include "game/GetLanguage.h"
 #include <game/GameState.h>
 #include <dolphin/mtx.h>
-#include "game/ResolveRelOffsetEntry.h"
+#include "game/GetKeroResource.h"
 #include "game/ActorCounterByte0x32.h"
 #include "game/AllocTask.h"
 #include "game/ApplySpawnTemplateToTask.h"
@@ -87,7 +87,7 @@
                            generic wrapper still forwards a value the same way
                            as its unnamed-target siblings */
 #include "game/ProjectActorDecal.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/ClearActorCode35Set.h"
 #include "game/InitActorCode35.h"
 #include "game/OpInitActorCode35.h"
@@ -328,9 +328,9 @@ static inline Actor *ActorInSlot(s32 slot) {
  *
  * Forwards to DecrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037A9C) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpDecrementActorCounterByte0x32(ActorEventRecord *unused, void *ctx) {
+void OpDecrementActorCounterByte0x32(KeroFiber *unused, void *ctx) {
     DecrementActorCounterByte0x32(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -341,9 +341,9 @@ void OpDecrementActorCounterByte0x32(ActorEventRecord *unused, void *ctx) {
  *
  * Forwards to IncrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037AB0) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpIncrementActorCounterByte0x32(ActorEventRecord *unused, void *ctx) {
+void OpIncrementActorCounterByte0x32(KeroFiber *unused, void *ctx) {
     IncrementActorCounterByte0x32(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -352,15 +352,15 @@ void OpIncrementActorCounterByte0x32(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x88
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Forwards
  * stack[-11..-8] raw (4 int args), then each of stack[-7..-4] and
  * stack[-3..-1]'s own +0x14 u16 field (7 more args, 11 total) to
  * InitTinyTee (signature a working
  * guess from this call site), and stores the returned value into
  * record->result.
  */
-void OpInitTinyTee(ActorEventRecord *record, void *stack) {
+void OpInitTinyTee(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) InitTinyTee(
@@ -376,9 +376,9 @@ void OpInitTinyTee(ActorEventRecord *record, void *stack) {
  * @note Size: 0x88
  * @note Match: 100.00% (fuzzy)
  *
- * Sets the selected tasks' kind to argSlots[-1] (index -1: all four).
+ * Sets the selected tasks' kind to stack[-1] (index -1: all four).
  */
-void OpSetTaskField0C(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskField0C(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -402,9 +402,9 @@ void OpSetTaskField0C(ActorEventRecord *dest, void *stackRaw) {
  *
  * Forwards to ReleasePoolNodeFromScene (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpReleasePoolNodeFromScene(ActorEventRecord *unused, void *ctx) {
+void OpReleasePoolNodeFromScene(KeroFiber *unused, void *ctx) {
     ReleasePoolNodeFromScene(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -416,9 +416,9 @@ void OpReleasePoolNodeFromScene(ActorEventRecord *unused, void *ctx) {
  * Calls AllocActorType8Kind12(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpAllocActorType8Kind12(ActorEventRecord *dest, void *stackRaw) {
+void OpAllocActorType8Kind12(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) AllocActorType8Kind12(stack[-1]);
 }
@@ -429,16 +429,16 @@ void OpAllocActorType8Kind12(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100.00% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target now landed as
  * game/SetActorExtraDataShortField0x28.c's
  * SetActorExtraDataShortField0x28 (formerly fn_8002F538).
  */
-void OpSetActorExtraDataShortField0x28(ActorEventRecord *dest, void *stackRaw) {
+void OpSetActorExtraDataShortField0x28(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorExtraDataShortField0x28((Actor *) stack[-2], stack[-1]);
 }
@@ -448,8 +448,8 @@ void OpSetActorExtraDataShortField0x28(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x38
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * Forwards stack[-4] (actor), stack[-3]'s own +0x14 u16 field, stack[-1],
  * and stack[-2] (float) to AppendMotionFrame (game/
  * AppendMotionFrame.c, formerly fn_8002F544) - real 4-arg
@@ -468,7 +468,7 @@ void OpSetActorExtraDataShortField0x28(ActorEventRecord *dest, void *stackRaw) {
  * MWCC's -O4 schedules these side-effect-free reads by its own dataflow
  * heuristic regardless of source statement order. Not chased further.
  */
-void OpAppendMotionFrame(ActorEventRecord *record, void *stack) {
+void OpAppendMotionFrame(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     AppendMotionFrame((void *) argStack[-4], ((Actor *) argStack[-3])->shapeIndex, *(f32 *) &argStack[-2], argStack[-1]);
@@ -481,9 +481,9 @@ void OpAppendMotionFrame(ActorEventRecord *record, void *stack) {
  *
  * Forwards to ReleaseActorPoolNode (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpReleaseActorPoolNode(ActorEventRecord *unused, void *ctx) {
+void OpReleaseActorPoolNode(KeroFiber *unused, void *ctx) {
     ReleaseActorPoolNode((void **) *(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -495,9 +495,9 @@ void OpReleaseActorPoolNode(ActorEventRecord *unused, void *ctx) {
  * Calls AllocChildActorWithShapeRecordBuffer((Actor *) stack[-1]) and stores the
  * result into dest->result (same "dest+0x10" result-buffer convention
  * as game/GetActorExtraDataField.c). Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpAllocChildActorWithShapeRecordBuffer(ActorEventRecord *dest, void *stackRaw) {
+void OpAllocChildActorWithShapeRecordBuffer(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) AllocChildActorWithShapeRecordBuffer((Actor *) stack[-1]);
 }
@@ -510,9 +510,9 @@ void OpAllocChildActorWithShapeRecordBuffer(ActorEventRecord *dest, void *stackR
  * Event-forwarder: same "dest+0x10" result-buffer convention as the
  * ForwardValueToDestField0x10_N cluster, but calls
  * GetLanguage() directly instead of going through stack[-1].
- * Reached only through g_actorEventOpcodeTable.
+ * Reached only through g_keroNatives.
  */
-void SetResultToCurrentLanguage(ActorEventRecord *dest, void *stack) {
+void SetResultToCurrentLanguage(KeroFiber *dest, void *stack) {
     dest->result = GetLanguage();
 }
 
@@ -526,7 +526,7 @@ void SetResultToCurrentLanguage(ActorEventRecord *dest, void *stack) {
  * SettleYOnGround((void *) stack[-1], (u8 *) stack[-1] + 0x38) - the 2nd argument
  * is an address derived from the 1st, not an independent value.
  */
-void OpSettleYOnGround(ActorEventRecord *dest, void *stackRaw) {
+void OpSettleYOnGround(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *ctx = (void *) stack[-1];
 
@@ -543,7 +543,7 @@ void OpSettleYOnGround(ActorEventRecord *dest, void *stackRaw) {
  * Sets or clears LEVEL_FLAG_SCRIPT_CAMERA in g_levelData's
  * own `+4` flags word, based on whether `stack[-1]` is non-zero.
  */
-void OpSetScriptCamera(ActorEventRecord *dest, void *stackRaw) {
+void OpSetScriptCamera(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-1] != 0) {
         g_levelData->flags |= LEVEL_FLAG_SCRIPT_CAMERA;
@@ -557,8 +557,8 @@ void OpSetScriptCamera(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x88
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * If stack[-2] (actor) is non-NULL, calls InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_42)
  * (target not independently landed - signature a working guess), then
  * if stack[-1] is nonzero writes it into actor's extra-data buffer
@@ -566,7 +566,7 @@ void OpSetScriptCamera(ActorEventRecord *dest, void *stackRaw) {
  * bits are stored and extra-data +0x1F's bit 0 is also set; otherwise
  * the full value is stored as-is.
  */
-void OpInitActorCode42(ActorEventRecord *record, void *stack) {
+void OpInitActorCode42(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-2];
     s32 flags;
@@ -594,15 +594,15 @@ void OpInitActorCode42(ActorEventRecord *record, void *stack) {
  * @note Match: 100.00% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target is game/ActorCode41.c's
  * SetActorCode41Catcher.
  */
-void OpSetActorCode41Catcher(ActorEventRecord *dest, void *stackRaw) {
+void OpSetActorCode41Catcher(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorCode41Catcher((Actor *) stack[-2], (Actor *) stack[-1]);
 }
@@ -612,8 +612,8 @@ void OpSetActorCode41Catcher(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x68
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Builds a Vec3
  * {stack[-7], 0.0f (a constant), stack[-6]} and forwards it plus
  * stack[-8] (int), stack[-5..-2] (4 floats), and stack[-1] (int) to
  * IsInLocalBox (target not independently landed - signature a working
@@ -625,7 +625,7 @@ void OpSetActorCode41Catcher(ActorEventRecord *dest, void *stackRaw) {
  * after them - a pure MWCC -O4 load-scheduling tie-break, not a logic
  * difference; every other instruction matches byte-for-byte.
  */
-void OpIsInLocalBox(ActorEventRecord *record, void *stack) {
+void OpIsInLocalBox(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
     f32 b = *(f32 *) &argStack[-5];
@@ -645,8 +645,8 @@ void OpIsInLocalBox(ActorEventRecord *record, void *stack) {
  * @note Size: 0x5C
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Builds a Vec3
  * {stack[-4], 0.0f (a constant), stack[-3]} and forwards it plus
  * stack[-5] (int), stack[-2] (float), and stack[-1] (int) to IsInLocalRadius
  * (target not independently landed - signature a working guess from
@@ -657,7 +657,7 @@ void OpIsInLocalBox(ActorEventRecord *record, void *stack) {
  * -O4 load-scheduling tie-break, not a logic difference; every other
  * instruction matches byte-for-byte.
  */
-void OpIsInLocalRadius(ActorEventRecord *record, void *stack) {
+void OpIsInLocalRadius(KeroFiber *record, void *stack) {
     f32 y = 0.0f;
     s32 *argStack = (s32 *) stack;
     Vec pos;
@@ -674,11 +674,11 @@ void OpIsInLocalRadius(ActorEventRecord *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: forwards 2 argSlots (an actor and a value) into
+ * Event-forwarder: forwards 2 stack (an actor and a value) into
  * InitActorCode41, storing its return in dest->result. Reached only
- * through g_actorEventOpcodeTable.
+ * through g_keroNatives.
  */
-void OpInitActorCode41(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorCode41(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) InitActorCode41((Actor *) stack[-2], stack[-1]);
 }
@@ -688,13 +688,13 @@ void OpInitActorCode41(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x44
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * Builds a Vec3 from stack[-3]/stack[-2]/stack[-1] and forwards it plus
  * stack[-5]/stack[-4] to StartTimedSequence (target not independently landed -
  * signature a working guess from this call site).
  */
-void OpStartTimedSequence(ActorEventRecord *record, void *stack) {
+void OpStartTimedSequence(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
 
@@ -712,7 +712,7 @@ void OpStartTimedSequence(ActorEventRecord *record, void *stack) {
  *
  * Forwards to AppendActorCode40Record (same shape as game/ForwardFourValues1.c).
  */
-void OpAppendActorCode40Record(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendActorCode40Record(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendActorCode40Record(stack[-4], stack[-3], stack[-2], stack[-1]);
 }
@@ -725,9 +725,9 @@ void OpAppendActorCode40Record(ActorEventRecord *dest, void *stackRaw) {
  * Calls InitActorCode40(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpInitActorCode40(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorCode40(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) InitActorCode40((Actor *) stack[-1]);
 }
@@ -739,7 +739,7 @@ void OpInitActorCode40(ActorEventRecord *dest, void *stackRaw) {
  *
  * Puts scene light `stack[-1]`'s full-intensity color back.
  */
-void OpRestoreSceneLightColor(ActorEventRecord *dest, void *stackRaw) {
+void OpRestoreSceneLightColor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     RestoreSceneLightColor(g_scene->lights, stack[-1]);
 }
@@ -749,12 +749,12 @@ void OpRestoreSceneLightColor(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x3C
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * Fades scene light `stack[-4]`'s intensity from `stack[-3]` to
  * `stack[-2]` over `stack[-1]` (all three floats).
  */
-void OpStartSceneLightFade(ActorEventRecord *record, void *stack) {
+void OpStartSceneLightFade(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     StartSceneLightFade(g_scene->lights, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
@@ -766,13 +766,13 @@ void OpStartSceneLightFade(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Reads g_scene's own +0x1C field and forwards it plus 2 argSlots
+ * Reads g_scene's own +0x1C field and forwards it plus 2 stack
  * values (1 int, 1 float) to a 3-arg target, no result stored.
  *
  * NonMatching, 12/14 real word diffs, 4 bytes longer than retail (56 vs
  * 52) - a real structural gap, not yet investigated.
  */
-void OpProjectActorDecal(ActorEventRecord *dest, void *stackRaw) {
+void OpProjectActorDecal(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ProjectActorDecal((void *) g_scene->octree, (void *) stack[-2], *(f32 *) &stack[-1]);
 }
@@ -782,15 +782,15 @@ void OpProjectActorDecal(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x13C
  * @note Match: 99.62% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Confirmed as one of
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Confirmed as one of
  * the two real callers of ApplySpawnTemplateToTask (see that file's
  * own doc comment). `base` = stack[-4] is a struct with a pointer array
  * at +0x68 (indexed by stack[-3]) and an "initVec" Vec3 at +0x38.
  * Allocates a task via AllocTask(count=stack[-2], initVec=base+0x38,
  * tick=UpdateParticleBoxEmitter, userData=0, stride=0x70), stores it into
  * base's own +0x68 array slot, and if allocation succeeded, resolves
- * a spawn template via ResolveRelOffsetEntry(record->ownerPtr,
+ * a spawn template via GetKeroResource(record->owner,
  * stack[-1]) and applies it to the task (ApplySpawnTemplateToTask),
  * then stores `base` into the task's own +0x0 field.
  *
@@ -803,7 +803,7 @@ void OpProjectActorDecal(ActorEventRecord *dest, void *stackRaw) {
  * struct's own +0x38 into `base`'s own +0x38.
  *
  * NOT byte-matched (24/85 words differ, complex function): the
- * AllocTask/ResolveRelOffsetEntry/ApplySpawnTemplateToTask setup and
+ * AllocTask/GetKeroResource/ApplySpawnTemplateToTask setup and
  * most of the 12-word struct copy (0x38-0x64) already match retail
  * byte-for-byte. The remaining diff is (a) the 2 rate-of-change float
  * computations get scheduled differently around the 1.0f
@@ -815,7 +815,7 @@ void OpProjectActorDecal(ActorEventRecord *dest, void *stackRaw) {
  * same result; the real source struct's field layout for this block
  * isn't recoverable from this call site alone.
  */
-void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *stack) {
+void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *base = (Actor *) argStack[-4];
     s32 index = argStack[-3];
@@ -825,7 +825,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *st
     *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
     if (task != NULL) {
-        ApplySpawnTemplateToTask(task, ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]));
+        ApplySpawnTemplateToTask(task, GetKeroResource(record->vm, argStack[-1]));
         task->bounds = base;
     }
 
@@ -864,10 +864,10 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *st
  * @note Size: 0xC0
  * @note Match: 100.00% (fuzzy)
  *
- * Unless argSlots[-4] is set, sets the selected tasks' cone to
- * argSlots[-1] (index -1: all four).
+ * Unless stack[-4] is set, sets the selected tasks' cone to
+ * stack[-1] (index -1: all four).
  */
-void OpSetTaskCone(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskCone(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -898,14 +898,14 @@ void OpSetTaskCone(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x164
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Same overall family
- * as game/ActorEventHandlerCluster_8002C040.c: if stack[-1] (actor) is non-NULL, allocates a
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Same overall family
+ * as game/KeroNatives_8002C040.c: if stack[-1] (actor) is non-NULL, allocates a
  * task via AllocTask(count=stack[-3], initVec=base+0x38 where
  * base=stack[-5], tick=UpdateQuadParticleEmitter, userData=(address of)StepQuadParticles,
  * stride=0x5C), stores it into base's own +0x68 array slot (indexed by
  * stack[-4]). On success, sets fixed +0x100/+0x104/+0x106 u16 constants,
- * resolves a spawn template via ResolveRelOffsetEntry(record->ownerPtr,
+ * resolves a spawn template via GetKeroResource(record->owner,
  * stack[-2]), copies a run of its fields into the task at various
  * offsets (2 of them scaled by 3.1415927f/180.0f), stores
  * `base` into the task's own +0x0, looks up a u16 via
@@ -914,7 +914,7 @@ void OpSetTaskCone(ActorEventRecord *dest, void *stackRaw) {
  * fixed 0x10 constant.
  *
  * 2026-09 follow-up: applied the same fix a decomp-permuter search
- * found for sibling game/ActorEventHandlerCluster_8002C040.c (identical k1/k2 shape) -
+ * found for sibling game/KeroNatives_8002C040.c (identical k1/k2 shape) -
  * hoisting `k2`'s DECLARATION (not its assignment) out one block level
  * to the same scope as `task`, while `k1` stays declared in its
  * original inner scope. This closed the whole f1/f2 register swap,
@@ -927,7 +927,7 @@ void OpSetTaskCone(ActorEventRecord *dest, void *stackRaw) {
  * OpSpawnQuadParticleTask.c's own comment for the fuller writeup of what was tried
  * on this exact residual (same shape, not chased further here either).
  */
-void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *stack) {
+void OpAllocTaskAndApplyExtendedSpawnFields1(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *base = (Actor *) argStack[-5];
     s32 index = argStack[-4];
@@ -947,7 +947,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
             task->frameRows = 6;
             task->frameDelay = 2;
 
-            tmpl = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
+            tmpl = GetKeroResource(record->vm, argStack[-2]);
 
             task->emitRate = tmpl->emitRate;
             k1 = PI_F;
@@ -986,9 +986,9 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
  * @note Size: 0xB8
  * @note Match: 97.87% (fuzzy)
  *
- * Same "channels" family as game/ActorEventHandlerCluster_8002772C.c (see that
+ * Same "channels" family as game/KeroNatives_8002772C.c (see that
  * file's header comment for the shared shape) and sibling of
- * game/ActorEventHandlerCluster_8002772C.c's bit-set variant, at a different
+ * game/KeroNatives_8002772C.c's bit-set variant, at a different
  * field (`+0x102` instead of `+0x18`), plus one extra guard: returns
  * immediately if `stack[-3]` itself (the channel-array's owner) is
  * NULL, checked once up front before the usual per-channel NULL
@@ -996,7 +996,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
  *
  * NonMatching, 97.35% -> 97.87% fuzzy (2026-09-06, permuter-watcher pass):
  * applied the same fix already used on this file's own siblings (see
- * game/ActorEventHandlerCluster_8002772C.c's header comment) - a single
+ * game/KeroNatives_8002772C.c's header comment) - a single
  * `void **pair` MUTATED in place (`pair = (void **) ((u8 *) pair + 8)`)
  * between the 1st and 2nd channel-pair reads, instead of 2 independently-
  * computed `ChannelPair *` pointers - gets MWCC to finally emit the real
@@ -1016,7 +1016,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
  * anything better; not independently re-chased here given the same
  * documented plateau class.
  */
-void OpSetTaskDrawFlags(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTaskDrawFlags(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *base = (Actor *) stack[-3];
     s32 index;
@@ -1063,16 +1063,16 @@ void OpSetTaskDrawFlags(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x154
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
- * game/ActorEventHandlerCluster_8002C040.c, except only +0x100 is set (fixed value 2, not
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Same shape as
+ * game/KeroNatives_8002C040.c, except only +0x100 is set (fixed value 2, not
  * followed by the +0x104/+0x106 pair): if stack[-1] (actor) is
  * non-NULL, allocates a task via AllocTask(count=stack[-3],
  * initVec=base+0x38 where base=stack[-5], tick=UpdateQuadParticleEmitter,
  * userData=(address of)StepQuadParticles, stride=0x5C), stores it into
  * base's own +0x68 array slot (indexed by stack[-4]). On success, sets
  * +0x100=2, resolves a spawn template via
- * ResolveRelOffsetEntry(record->ownerPtr, stack[-2]), copies a run of
+ * GetKeroResource(record->owner, stack[-2]), copies a run of
  * its fields into the task at various offsets (2 of them scaled by
  * 3.1415927f/180.0f), stores `base` into the task's own +0x0,
  * looks up a u16 via g_scene's own +0x4C array (indexed by
@@ -1086,7 +1086,7 @@ void OpSetTaskDrawFlags(ActorEventRecord *dest, void *stackRaw) {
  * in its original inner scope. This closed the whole f1/f2 register
  * swap and every downstream instruction it was shifting, taking the
  * function from 8/90 to 2/86 raw instruction mismatches. Same fix
- * ported to sibling game/ActorEventHandlerCluster_8002C040.c.
+ * ported to sibling game/KeroNatives_8002C040.c.
  *
  * KNOWN RESIDUAL: retail materializes the `*(u16*)(task+0xC)=0x10`
  * statement's constant (`li r0,0x10`) far ahead of its actual use (an
@@ -1099,7 +1099,7 @@ void OpSetTaskDrawFlags(ActorEventRecord *dest, void *stackRaw) {
  * this window (base/floor score 60, no improvement) - genuine
  * scheduler-heuristic plateau, not chased further this pass.
  */
-void OpSpawnQuadParticleTask(ActorEventRecord *record, void *stack) {
+void OpSpawnQuadParticleTask(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *base = (Actor *) argStack[-5];
     s32 index = argStack[-4];
@@ -1117,7 +1117,7 @@ void OpSpawnQuadParticleTask(ActorEventRecord *record, void *stack) {
 
             task->table = 2;
 
-            tmpl = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
+            tmpl = GetKeroResource(record->vm, argStack[-2]);
 
             task->emitRate = tmpl->emitRate;
             k1 = PI_F;
@@ -1156,21 +1156,21 @@ void OpSpawnQuadParticleTask(ActorEventRecord *record, void *stack) {
  * @note Size: 0xBC
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Confirmed as the
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Confirmed as the
  * other real caller of ApplySpawnTemplateToTask (see that file's own
  * doc comment). If stack[-1] (actor) is non-NULL, allocates a task via
  * AllocTask(count=stack[-3], initVec=base+0x38 where base=stack[-5],
  * tick=NULL, userData=0, stride=0x70), stores it into base's own
  * +0x68 array slot (indexed by stack[-4]). On success, resolves a
- * spawn template via ResolveRelOffsetEntry(record->ownerPtr,
+ * spawn template via GetKeroResource(record->owner,
  * stack[-2]), applies it (ApplySpawnTemplateToTask), stores `base`
  * into the task's own +0x0, and if the task's own +0xA field is still
  * zero, looks up a u16 via g_scene's own +0x4C array (indexed
  * by actor's own +0x14, stride 8) into the task's own +0x8. Finally
  * sets +0xC to a fixed 0xF constant.
  */
-void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
+void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *base = (Actor *) argStack[-5];
     s32 index = argStack[-4];
@@ -1182,7 +1182,7 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
         *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
         if (task != NULL) {
-            ApplySpawnTemplateToTask(task, ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]));
+            ApplySpawnTemplateToTask(task, GetKeroResource(record->vm, argStack[-2]));
             task->bounds = base;
 
             if (task->vertexArray == 0) {
@@ -1201,13 +1201,13 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
  * @note Size: 0x4C
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * If either stack[-4] (src) or stack[-5] (dst) is NULL, returns
  * immediately. Otherwise adds src's own Vec3 at +0x38/+0x3C/+0x40 plus
  * stack[-3..-1] into dst's own +0x38/+0x3C/+0x40.
  */
-void OpPlaceActorAtOffset(ActorEventRecord *record, void *stack) {
+void OpPlaceActorAtOffset(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *src = (Actor *) argStack[-4];
     Actor *dst = (Actor *) argStack[-5];
@@ -1229,13 +1229,13 @@ void OpPlaceActorAtOffset(ActorEventRecord *record, void *stack) {
  * @note Size: 0x40
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * Builds a Vec3 from stack[-3]/stack[-2]/stack[-1] and forwards it plus
  * stack[-4] to AppendPositionHistory (target not independently landed - signature
  * a working guess from this call site).
  */
-void OpAppendPositionHistory(ActorEventRecord *record, void *stack) {
+void OpAppendPositionHistory(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
 
@@ -1251,11 +1251,11 @@ void OpAppendPositionHistory(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Target not independently landed. Forwards 4 argSlots values (2 int, 2
+ * Target not independently landed. Forwards 4 stack values (2 int, 2
  * float) to a 4-arg target, no result stored. Part of the same SpawnParams
  * family as game/ForwardSpawnParams1-6.c.
  */
-void OpInitActorCode3A(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorCode3A(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     InitActorCode3A((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -1265,14 +1265,14 @@ void OpInitActorCode3A(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x60
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Indexes into
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Indexes into
  * g_scene's own array (stride 0x3A0) at stack[-2], reading a
  * 3-word block at that element's own +0x70, and selects one word by
  * stack[-1] (0/1/2) into record->result; any other selector value is a
  * no-op.
  */
-void OpGetSceneElementField0x70Component(ActorEventRecord *record, void *stack) {
+void OpGetSceneElementField0x70Component(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 index = argStack[-2];
     s32 code = argStack[-1];
@@ -1298,7 +1298,7 @@ void OpGetSceneElementField0x70Component(ActorEventRecord *record, void *stack) 
  *
  * Script op: SetCannonRange(stack[-2], range stack[-1]).
  */
-void OpSetCannonRange(ActorEventRecord *record, void *stack) {
+void OpSetCannonRange(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetCannonRange((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
@@ -1311,7 +1311,7 @@ void OpSetCannonRange(ActorEventRecord *record, void *stack) {
  *
  * Script op: AddCannonPart(cannon stack[-3], part stack[-2], stack[-1]).
  */
-void OpAddCannonPart(ActorEventRecord *dest, void *stackRaw) {
+void OpAddCannonPart(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AddCannonPart(stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
@@ -1325,7 +1325,7 @@ void OpAddCannonPart(ActorEventRecord *dest, void *stackRaw) {
  * angles to InitActorCode3B, storing the actor it returns into
  * record->result.
  */
-void OpInitActorCode3B(ActorEventRecord *record, void *stack) {
+void OpInitActorCode3B(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) InitActorCode3B((Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
@@ -1339,7 +1339,7 @@ void OpInitActorCode3B(ActorEventRecord *record, void *stack) {
  * Script argument: an actor. When it is not NULL, the active view starts
  * the close orbit camera around it.
  */
-void OpStartCloseOrbitCamera(ActorEventRecord *dest, void *stackRaw) {
+void OpStartCloseOrbitCamera(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-1] != 0) {
         StartSceneViewCloseOrbit(g_scene->activeView, (Actor *) stack[-1]);
@@ -1354,9 +1354,9 @@ void OpStartCloseOrbitCamera(ActorEventRecord *dest, void *stackRaw) {
  * Calls GetLevelEffectActor(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpGetLevelEffectActor(ActorEventRecord *dest, void *stackRaw) {
+void OpGetLevelEffectActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) GetLevelEffectActor(stack[-1]);
 }
@@ -1366,10 +1366,10 @@ void OpGetLevelEffectActor(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards g_scene plus 3 argSlots values (actor, view index, copy-camera
+ * Forwards g_scene plus 3 stack values (actor, view index, copy-camera
  * flag) to HandOverSceneView; no result stored.
  */
-void OpHandOverSceneView(ActorEventRecord *dest, void *stackRaw) {
+void OpHandOverSceneView(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     HandOverSceneView(g_scene, (Actor *) stack[-3], stack[-2], stack[-1]);
 }
@@ -1382,7 +1382,7 @@ void OpHandOverSceneView(ActorEventRecord *dest, void *stackRaw) {
  * Forwards to StartSceneView (same shape as
  * game/ForwardGlobalThreeValues1.c).
  */
-void OpStartSceneView(ActorEventRecord *dest, void *stackRaw) {
+void OpStartSceneView(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     StartSceneView(g_scene, (Actor *) stack[-3], stack[-2], stack[-1]);
 }
@@ -1396,12 +1396,12 @@ void OpStartSceneView(ActorEventRecord *dest, void *stackRaw) {
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorEventOpcodeTable, no direct bl callers. This
+ * only through g_keroNatives, no direct bl callers. This
  * variant's getter is now landed as
  * game/GetActorExtraDataIntField0x24.c's
  * GetActorExtraDataIntField0x24 (formerly fn_8004A698).
  */
-void OpGetActorExtraDataIntField0x24(ActorEventRecord *dest, void *stackRaw) {
+void OpGetActorExtraDataIntField0x24(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetActorExtraDataIntField0x24((Actor *) stack[-1]);
 }
@@ -1411,14 +1411,14 @@ void OpGetActorExtraDataIntField0x24(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x6C
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * Builds 2 Vec3s (v1 from stack[-6..-4], v2 from stack[-3..-1]) and
  * forwards them plus g_scene's own +0xC field, stack[-8], and
  * stack[-7] to SetSceneViewLookAt (target not independently landed - signature
  * a working guess from this call site).
  */
-void OpSetSceneViewLookAt(ActorEventRecord *record, void *stack) {
+void OpSetSceneViewLookAt(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec v1, v2;
 
@@ -1439,9 +1439,9 @@ void OpSetSceneViewLookAt(ActorEventRecord *record, void *stack) {
  *
  * Event-forwarder: reads the actor's own +0x2C float field (stack[-1]
  * is the actor pointer) into dest->result, truncated to s32. Reached
- * only through g_actorEventOpcodeTable.
+ * only through g_keroNatives.
  */
-void OpExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
+void OpExtraDataFloatField0x2C(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     dest->result = (s32) actor->vecB.x;
@@ -1452,12 +1452,12 @@ void OpExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x4C
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * Forwards g_scene's own +0xC field, stack[-8], stack[-7],
  * stack[-6..-2] (5 floats), and stack[-1] to StartSceneViewDuel.
  */
-void OpStartSceneViewDuel(ActorEventRecord *record, void *stack) {
+void OpStartSceneViewDuel(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     StartSceneViewDuel(g_scene->activeView, (Actor *) argStack[-8], (Actor *) argStack[-7], *(f32 *) &argStack[-6],
@@ -1469,13 +1469,13 @@ void OpStartSceneViewDuel(ActorEventRecord *record, void *stack) {
  * @note Size: 0x40
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * Forwards g_scene's own +0xC field, stack[-5], stack[-4], and
  * stack[-3..-1] (3 floats) to StartCameraBlendBetweenEyes (target not independently
  * landed - signature a working guess from this call site).
  */
-void OpStartCameraBlendBetweenEyes(ActorEventRecord *record, void *stack) {
+void OpStartCameraBlendBetweenEyes(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     StartCameraBlendBetweenEyes(g_scene->activeView, (Actor *) argStack[-5], (Actor *) argStack[-4], *(f32 *) &argStack[-3],
@@ -1487,10 +1487,10 @@ void OpStartCameraBlendBetweenEyes(ActorEventRecord *record, void *stack) {
  * @note Size: 0x2F8
  * @note Match: 97.55% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `iterBase` =
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `iterBase` =
  * stack[-6] is a pointer-array base (each 4-byte slot's own +0x68 is
- * itself a task pointer, same shape as game/ActorEventHandlerCluster_8002C040.c's `base`).
+ * itself a task pointer, same shape as game/KeroNatives_8002C040.c's `base`).
  * `axisBase` = stack[-5] is a pointer whose +0x44/+0x50/+0x5C hold
  * per-axis Vec3s (used ONLY when stack[-4]==-1 - retail dereferences
  * these offsets from `axisBase` unconditionally there, even when
@@ -1540,7 +1540,7 @@ void OpStartCameraBlendBetweenEyes(ActorEventRecord *record, void *stack) {
  * none closed it fully) plus a still-unexplained 4-byte length
  * difference - not chased further this pass.
  */
-void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) {
+void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *iterBase = (Actor *) argStack[-6];
     Actor *axisBase = (Actor *) argStack[-5];
@@ -1619,7 +1619,7 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
  * @note Match: 100.00% (fuzzy)
  *
  * `stack[-2]`'s own `+0x68` is a flat pointer array (same "channels" shape as
- * game/ActorEventHandlerCluster_8002772C.c, though this handler never
+ * game/KeroNatives_8002772C.c, though this handler never
  * broadcasts - only ever installs into a single indexed slot); `stack[-1]`
  * selects which entry. Installs InterpolateEasedValue's own address
  * (game/TypewriterText.c - previously noted there as "likely
@@ -1627,7 +1627,7 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
  * exactly this table) into the selected channel's own `+0x14` field, with no
  * NULL check on the channel pointer before writing.
  */
-void OpInstallEasedValueInterpolator(ActorEventRecord *dest, void *stackRaw) {
+void OpInstallEasedValueInterpolator(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ParticleTask **channels = ((Actor *) stack[-2])->particleTasks;
     ParticleTask *target = channels[stack[-1]];
@@ -1640,8 +1640,8 @@ void OpInstallEasedValueInterpolator(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x4C
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * If stack[-3] is NULL, no-op. Otherwise looks up a task pointer at
  * stack[-3]'s own +0x68 array (indexed by stack[-2]); if that's NULL,
  * no-op. Otherwise stores stack[-1] (degrees, DEG2RAD-converted via
@@ -1650,7 +1650,7 @@ void OpInstallEasedValueInterpolator(ActorEventRecord *dest, void *stackRaw) {
  * address - target not independently landed) into the task's own
  * +0x14 field.
  */
-void OpSetTaskParticleSpin(ActorEventRecord *record, void *stack) {
+void OpSetTaskParticleSpin(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *iterBase = (Actor *) argStack[-3];
     ParticleTask *task;
@@ -1674,14 +1674,14 @@ void OpSetTaskParticleSpin(ActorEventRecord *record, void *stack) {
  * @note Match: 100.00% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpTryPickUpItem(ActorEventRecord *dest, void *stackRaw) {
+void OpTryPickUpItem(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TryPickUpItem((Actor *) stack[-2], (Actor *) stack[-1]);
 }
@@ -1692,14 +1692,14 @@ void OpTryPickUpItem(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100.00% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpInitActorCode37Link(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorCode37Link(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     InitActorCode37Link((Actor *) stack[-2], (Actor *) stack[-1]);
 }
@@ -1709,13 +1709,13 @@ void OpInitActorCode37Link(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * Forwards stack[-4], stack[-3], stack[-2], stack[-1] to ResetLinkedActorList
  * (target not independently landed - signature a working guess from
  * this call site).
  */
-void OpResetLinkedActorList(ActorEventRecord *record, void *stack) {
+void OpResetLinkedActorList(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     ResetLinkedActorList((Actor *) argStack[-4], (Actor *) argStack[-3], (Actor *) argStack[-2], (Actor *) argStack[-1]);
@@ -1728,12 +1728,12 @@ void OpResetLinkedActorList(ActorEventRecord *record, void *stack) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Entry 197 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
+ * Entry 197 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Transparent
  * void(void) forwarder to still-undecompiled ClearActorCode35Set - both
  * dispatcher args are dead.
  */
-void OpClearActorCode35Set(ActorEventRecord *record, void *stack) {
+void OpClearActorCode35Set(KeroFiber *record, void *stack) {
     ClearActorCode35Set();
 }
 
@@ -1744,9 +1744,9 @@ void OpClearActorCode35Set(ActorEventRecord *record, void *stack) {
  *
  * Forwards to InitActorCode35 (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpInitActorCode35(ActorEventRecord *unused, void *ctx) {
+void OpInitActorCode35(KeroFiber *unused, void *ctx) {
     InitActorCode35(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -1757,9 +1757,9 @@ void OpInitActorCode35(ActorEventRecord *unused, void *ctx) {
  *
  * Event-forwarder: reads g_levelData's own +0xE byte (the current player
  * index) into dest->result. Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpGetActivePlayer(ActorEventRecord *dest, void *stack) {
+void OpGetActivePlayer(KeroFiber *dest, void *stack) {
     dest->result = g_levelData->activePlayer;
 }
 
@@ -1770,10 +1770,10 @@ void OpGetActivePlayer(ActorEventRecord *dest, void *stack) {
  *
  * Byte-identical shape to OpSetCameraMode
  * (game/SetGameContextByte0x2F0.c), offset +0x38D instead. Reached
- * only through g_actorEventOpcodeTable, entry 274 (no direct `bl`
+ * only through g_keroNatives, entry 274 (no direct `bl`
  * callers found anywhere else in the project).
  */
-void OpSetViewDuelOrbit(ActorEventRecord *unused, void *endRaw) {
+void OpSetViewDuelOrbit(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     g_scene->activeView->duelOrbit = *(s32 *) (end - 4);
 }
@@ -1787,7 +1787,7 @@ void OpSetViewDuelOrbit(ActorEventRecord *unused, void *endRaw) {
  * Script op 363: StartSceneViewShake on the active view, with the tag
  * stack[-4] and the right/up amplitudes and duration stack[-3..-1].
  */
-void OpStartSceneViewShake(ActorEventRecord *record, void *stack) {
+void OpStartSceneViewShake(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     StartSceneViewShake(g_scene->activeView, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
@@ -1801,9 +1801,9 @@ void OpStartSceneViewShake(ActorEventRecord *record, void *stack) {
  *
  * Forwards to StartTurningActor (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpStartTurningActor(ActorEventRecord *unused, void *ctx) {
+void OpStartTurningActor(KeroFiber *unused, void *ctx) {
     StartTurningActor(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -1814,9 +1814,9 @@ void OpStartTurningActor(ActorEventRecord *unused, void *ctx) {
  *
  * Forwards to ResetTurningActor (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpResetTurningActor(ActorEventRecord *unused, void *ctx) {
+void OpResetTurningActor(KeroFiber *unused, void *ctx) {
     ResetTurningActor(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -1827,9 +1827,9 @@ void OpResetTurningActor(ActorEventRecord *unused, void *ctx) {
  *
  * Forwards to InitTurningActor (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpInitTurningActor(ActorEventRecord *unused, void *ctx) {
+void OpInitTurningActor(KeroFiber *unused, void *ctx) {
     InitTurningActor(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -1841,9 +1841,9 @@ void OpInitTurningActor(ActorEventRecord *unused, void *ctx) {
  * Event-forwarder: calls GetMysterySpaceRadius
  * (game/GetMysterySpaceRadius.c) with a single argSlot,
  * truncating its result to s32 in dest->result. Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpGetMysterySpaceRadius(ActorEventRecord *dest, void *stackRaw) {
+void OpGetMysterySpaceRadius(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) GetMysterySpaceRadius((Actor *) stack[-1]);
 }
@@ -1853,10 +1853,10 @@ void OpGetMysterySpaceRadius(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Forwards 3 argSlots values (2 int/pointer, 1 float) to a 3-arg target, no
+ * Forwards 3 stack values (2 int/pointer, 1 float) to a 3-arg target, no
  * result stored. Target not independently landed.
  */
-void OpSetActorPosFromExtraData(ActorEventRecord *dest, void *stackRaw) {
+void OpSetActorPosFromExtraData(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorPosFromExtraData((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
@@ -1867,14 +1867,14 @@ void OpSetActorPosFromExtraData(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpSetMysterySpaceBobMode(ActorEventRecord *dest, void *stackRaw) {
+void OpSetMysterySpaceBobMode(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetMysterySpaceBobMode((void *) stack[-2], stack[-1]);
 }
@@ -1886,9 +1886,9 @@ void OpSetMysterySpaceBobMode(ActorEventRecord *dest, void *stackRaw) {
  * Calls GetMysterySpaceKind(stack[-1]) and stores the result
  * into dest->result (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpGetMysterySpaceKind(ActorEventRecord *dest, void *stackRaw) {
+void OpGetMysterySpaceKind(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetMysterySpaceKind((Actor *) stack[-1]);
 }
@@ -1899,14 +1899,14 @@ void OpGetMysterySpaceKind(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpSetMysterySpacePrize(ActorEventRecord *dest, void *stackRaw) {
+void OpSetMysterySpacePrize(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetMysterySpacePrize(stack[-2], stack[-1]);
 }
@@ -1931,7 +1931,7 @@ void OpSetMysterySpacePrize(ActorEventRecord *dest, void *stackRaw) {
  * (retail keeps the table-minus-4 base pointer in r6 and `code` in r5;
  * caching it here picks the opposite).
  */
-void OpInitMysterySpace(ActorEventRecord *dest, void *stackRaw) {
+void OpInitMysterySpace(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 idx1 = stack[-2];
@@ -1955,7 +1955,7 @@ void OpInitMysterySpace(ActorEventRecord *dest, void *stackRaw) {
  * Transparent void(void) forwarder to SpawnGimmickModels (not independently
  * decompiled).
  */
-void OpSpawnGimmickModels(ActorEventRecord *record, void *stack) {
+void OpSpawnGimmickModels(KeroFiber *record, void *stack) {
     SpawnGimmickModels();
 }
 
@@ -1966,7 +1966,7 @@ void OpSpawnGimmickModels(ActorEventRecord *record, void *stack) {
  *
  * Rolls weighted table `stack[-1]` into dest->result.
  */
-void OpRollWeightedTable(ActorEventRecord *dest, void *stackRaw) {
+void OpRollWeightedTable(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = RollWeightedTable(stack[-1]);
 }
@@ -1978,7 +1978,7 @@ void OpRollWeightedTable(ActorEventRecord *dest, void *stackRaw) {
  *
  * Script op 348: calls EmptyOp348Body, which does nothing.
  */
-void OpEmpty348(ActorEventRecord *record, void *stack) {
+void OpEmpty348(KeroFiber *record, void *stack) {
     EmptyOp348Body();
 }
 
@@ -1990,7 +1990,7 @@ void OpEmpty348(ActorEventRecord *record, void *stack) {
  * Adds outcome `stack[-2]` with weight `stack[-1]` to weighted table
  * `stack[-3]`.
  */
-void OpAddWeightedRollOutcome(ActorEventRecord *dest, void *stackRaw) {
+void OpAddWeightedRollOutcome(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AddWeightedRollOutcome(stack[-3], stack[-2], stack[-1]);
 }
@@ -2002,7 +2002,7 @@ void OpAddWeightedRollOutcome(ActorEventRecord *dest, void *stackRaw) {
  *
  * Clears every weighted roll table.
  */
-void OpClearWeightedRollTables(ActorEventRecord *record, void *stack) {
+void OpClearWeightedRollTables(KeroFiber *record, void *stack) {
     ClearWeightedRollTables();
 }
 
@@ -2012,14 +2012,14 @@ void OpClearWeightedRollTables(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpLinkAlphaFollower(ActorEventRecord *dest, void *stackRaw) {
+void OpLinkAlphaFollower(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     LinkAlphaFollower((Actor *) stack[-2], (Actor *) stack[-1]);
 }
@@ -2030,12 +2030,12 @@ void OpLinkAlphaFollower(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Builds a Vec3 from stack[-3]/stack[-2]/stack[-1], resolves a template via
- * ResolveRelOffsetEntry(record->ownerPtr, stack[-4]), and forwards stack[-6],
+ * GetKeroResource(record->owner, stack[-4]), and forwards stack[-6],
  * stack[-5], the resolved template, and the Vec3 to InitActorCode33 (target not
  * independently landed - signature a working guess from this call site),
  * storing the returned value into record->result.
  */
-void OpInitActorCode33(ActorEventRecord *record, void *stack) {
+void OpInitActorCode33(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
 
@@ -2044,7 +2044,7 @@ void OpInitActorCode33(ActorEventRecord *record, void *stack) {
     pos.z = *(f32 *) &argStack[-1];
 
     record->result = (s32) InitActorCode33((Actor *) argStack[-6], (Actor *) argStack[-5],
-                                  (Actor51Template *) ResolveRelOffsetEntry(record->ownerPtr, argStack[-4]), &pos);
+                                  (Actor51Template *) GetKeroResource(record->vm, argStack[-4]), &pos);
 }
 
 /**
@@ -2056,10 +2056,10 @@ void OpInitActorCode33(ActorEventRecord *record, void *stack) {
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorEventOpcodeTable, no direct bl callers. This
+ * only through g_keroNatives, no direct bl callers. This
  * variant's getter is the already-named ClassifySlotHeight.
  */
-void OpClassifySlotHeight(ActorEventRecord *dest, void *stackRaw) {
+void OpClassifySlotHeight(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = ClassifySlotHeight((Actor *) stack[-1]);
 }
@@ -2073,11 +2073,11 @@ void OpClassifySlotHeight(ActorEventRecord *dest, void *stackRaw) {
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorEventOpcodeTable, no direct bl callers. This
+ * only through g_keroNatives, no direct bl callers. This
  * variant's getter is now landed as game/GetActorCode2DCenter.c's
  * GetActorCode2DCenter.
  */
-void OpGetActorCode2DCenter(ActorEventRecord *dest, void *stackRaw) {
+void OpGetActorCode2DCenter(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetActorCode2DCenter((Actor *) stack[-1]);
 }
@@ -2087,11 +2087,11 @@ void OpGetActorCode2DCenter(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Forwards 3 argSlots values (2 int/pointer, 1 float) to
+ * Forwards 3 stack values (2 int/pointer, 1 float) to
  * SetActorCode2DLaunch (game/ClassifySlotHeight.c), no
  * result stored.
  */
-void OpSetActorCode2DLaunch(ActorEventRecord *dest, void *stackRaw) {
+void OpSetActorCode2DLaunch(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorCode2DLaunch((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
@@ -2101,15 +2101,15 @@ void OpSetActorCode2DLaunch(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x5C
  * @note Match: 100.00% (fuzzy)
  *
- * Entry 340 of the 508-entry g_actorEventOpcodeTable dispatch table.
+ * Entry 340 of the 508-entry g_keroNatives dispatch table.
  * Looks up g_actorTable[stack[-2]-1] and g_actorTable[stack[-3]-1] (same
  * "-1"-adjusted table indexing as game/ForwardTableLookupScaledFloat1.c)
  * and forwards them plus stack[-1] reinterpreted directly as a float
  * (no int->float conversion - a raw bit reinterpret, same idiom as
- * game/ActorEventHandlerCluster_8002DC24.c) to InitActorCode2D, storing its return
+ * game/KeroNatives_8002DC24.c) to InitActorCode2D, storing its return
  * into record->result.
  */
-void OpInitActorCode2D(ActorEventRecord *record, void *stack) {
+void OpInitActorCode2D(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) InitActorCode2D(ActorInSlot(argStack[-2]), ActorInSlot(argStack[-3]), *(f32 *) &argStack[-1]);
@@ -2130,9 +2130,9 @@ void OpInitActorCode2D(ActorEventRecord *record, void *stack) {
  * loads the 2nd sdata2 constant (0.033333335f) right after the 1st,
  * before either table lookup; this compile's -O4 scheduler defers it
  * until just before its first use - same residual class as
- * game/ActorEventHandlerCluster_8002D488.c.
+ * game/KeroNatives_8002D488.c.
  */
-void OpAppendPairedTimedEvent1(ActorEventRecord *record, void *stack) {
+void OpAppendPairedTimedEvent1(KeroFiber *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
@@ -2144,11 +2144,11 @@ void OpAppendPairedTimedEvent1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x6C
  * @note Match: 100.00% (fuzzy)
  *
- * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002D488.c, forwarding to
+ * Byte-for-byte identical shape to game/KeroNatives_8002D488.c, forwarding to
  * AddBlackHoleIdleFramePair instead. Same NOT-byte-matched scheduling residual as
  * that file.
  */
-void OpAddBlackHoleIdleFramePair(ActorEventRecord *record, void *stack) {
+void OpAddBlackHoleIdleFramePair(KeroFiber *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
@@ -2162,12 +2162,12 @@ void OpAddBlackHoleIdleFramePair(ActorEventRecord *record, void *stack) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Entry 336 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
+ * Entry 336 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Transparent
  * void(void) forwarder to still-undecompiled ResetTimedEventLog - both
  * dispatcher args are dead.
  */
-void ForwardVoidCallToResetTimedEventLog(ActorEventRecord *record, void *stack) {
+void ForwardVoidCallToResetTimedEventLog(KeroFiber *record, void *stack) {
     ResetTimedEventLog();
 }
 
@@ -2196,7 +2196,7 @@ void ForwardVoidCallToResetTimedEventLog(ActorEventRecord *record, void *stack) 
  *
  * Script op: SetBlackHoleLaunchSpeed(stack[-2], speed stack[-1]).
  */
-void OpSetBlackHoleLaunchSpeed(ActorEventRecord *record, void *stack) {
+void OpSetBlackHoleLaunchSpeed(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetBlackHoleLaunchSpeed((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
@@ -2210,7 +2210,7 @@ void OpSetBlackHoleLaunchSpeed(ActorEventRecord *record, void *stack) {
  * Looks up 6 consecutive table entries g_actorTable[stack[-N]-1] for
  * N=6..1 and forwards all 6 to InitBlackHolePair. No result stored.
  */
-void OpInitBlackHolePair(ActorEventRecord *record, void *stack) {
+void OpInitBlackHolePair(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     InitBlackHolePair(g_actorTable[argStack[-6] - 1], g_actorTable[argStack[-5] - 1], g_actorTable[argStack[-4] - 1],
@@ -2226,7 +2226,7 @@ void OpInitBlackHolePair(ActorEventRecord *record, void *stack) {
  * forwards `stack`'s own field -4 to ReleaseSwitchPlayer
  * (game/ReleaseSwitchPlayer.c).
  */
-void OpReleaseSwitchPlayer(ActorEventRecord *owner, void *stack) {
+void OpReleaseSwitchPlayer(KeroFiber *owner, void *stack) {
     ReleaseSwitchPlayer(((Actor **) stack)[-1]);
 }
 
@@ -2236,15 +2236,15 @@ void OpReleaseSwitchPlayer(ActorEventRecord *owner, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target is now landed as game/
  * SetSwitchFrontEffect.c's SetSwitchFrontEffect.
  */
-void OpSetSwitchFrontEffect(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSwitchFrontEffect(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetSwitchFrontEffect((Actor *) stack[-2], stack[-1]);
 }
@@ -2254,12 +2254,12 @@ void OpSetSwitchFrontEffect(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Forwards 3 argSlots values (2 int/pointer, 1 float) to
+ * Forwards 3 stack values (2 int/pointer, 1 float) to
  * SetSwitchLaunch
  * (game/ReleaseSwitchPlayer.c, real 3-arg signature (Actor *actor,
  * s32 shortValue, f32 floatValue)), no result stored.
  */
-void OpSetSwitchLaunch(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSwitchLaunch(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetSwitchLaunch((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
@@ -2273,7 +2273,7 @@ void OpSetSwitchLaunch(ActorEventRecord *dest, void *stackRaw) {
  * N=4..1 and forwards all 4 to InitSwitch, storing its return into
  * record->result.
  */
-void OpInitSwitch(ActorEventRecord *record, void *stack) {
+void OpInitSwitch(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *a = ActorInSlot(argStack[-4]);
 
@@ -2286,15 +2286,15 @@ void OpInitSwitch(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target is now landed as game/
  * SetCatchZoneTable.c's SetCatchZoneTable.
  */
-void OpSetCatchZoneTable(ActorEventRecord *dest, void *stackRaw) {
+void OpSetCatchZoneTable(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetCatchZoneTable((Actor *) stack[-2], stack[-1]);
 }
@@ -2315,7 +2315,7 @@ void OpSetCatchZoneTable(ActorEventRecord *dest, void *stackRaw) {
  * real compare order (tests ==1 before ==2 - a `switch` here compiles
  * the opposite order).
  */
-void OpSetCurrentComboTargetPoints(ActorEventRecord *record, void *stack) {
+void OpSetCurrentComboTargetPoints(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if (argStack[0] == 1) {
@@ -2334,7 +2334,7 @@ void OpSetCurrentComboTargetPoints(ActorEventRecord *record, void *stack) {
  * (game/SetCurrentActorContext.c, real (void *actor) signature). No
  * result stored.
  */
-void OpLookupToSetCurrentActorContext(ActorEventRecord *record, void *stack) {
+void OpLookupToSetCurrentActorContext(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetCurrentActorContext(g_actorTable[argStack[-1] - 1]);
@@ -2345,11 +2345,11 @@ void OpLookupToSetCurrentActorContext(ActorEventRecord *record, void *stack) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Entry 324 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
+ * Entry 324 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Transparent
  * void(void) forwarder to ResetSpawnParamRecordCluster - both dispatcher args are dead.
  */
-void ForwardVoidCallToResetSpawnParamRecordCluster(ActorEventRecord *record, void *stack) {
+void ForwardVoidCallToResetSpawnParamRecordCluster(KeroFiber *record, void *stack) {
     ResetSpawnParamRecordCluster();
 }
 
@@ -2360,11 +2360,11 @@ void ForwardVoidCallToResetSpawnParamRecordCluster(ActorEventRecord *record, voi
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Target not independently landed. Forwards 4 argSlots values (2 int, 2
+ * Target not independently landed. Forwards 4 stack values (2 int, 2
  * float) to a 4-arg target, no result stored. Part of the same SpawnParams
  * family as game/ForwardSpawnParams1-7.c.
  */
-void OpAppendActorCode2ABox(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendActorCode2ABox(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendActorCode2ABox(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -2378,7 +2378,7 @@ void OpAppendActorCode2ABox(ActorEventRecord *dest, void *stackRaw) {
  * to AddCatchZoneRingRadius0; case 1 forwards the same pair to AddCatchZoneRingRadius1; any
  * other value is a no-op. No result stored.
  */
-void OpAddCatchZoneRingRadius(ActorEventRecord *record, void *stack) {
+void OpAddCatchZoneRingRadius(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     switch (argStack[-3]) {
@@ -2400,7 +2400,7 @@ void OpAddCatchZoneRingRadius(ActorEventRecord *record, void *stack) {
  * array game/ForwardTableLookupScaledFloat1.c's own comment documents) and
  * forwards it to NotifyActorSoundEvent.
  */
-void OpNotifyActorSoundEvent(ActorEventRecord *dest, void *stackRaw) {
+void OpNotifyActorSoundEvent(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     NotifyActorSoundEvent(g_actorTable[stack[-1] - 1]);
 }
@@ -2413,7 +2413,7 @@ void OpNotifyActorSoundEvent(ActorEventRecord *dest, void *stackRaw) {
  * `dest` is a real argument at the call site but never read here;
  * forwards `stack`'s own field -4 to SetCornerShotBase.
  */
-void OpSetCornerShotBase(ActorEventRecord *dest, void *stackRaw) {
+void OpSetCornerShotBase(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetCornerShotBase((Actor *) stack[-1]);
 }
@@ -2426,7 +2426,7 @@ void OpSetCornerShotBase(ActorEventRecord *dest, void *stackRaw) {
  * `dest` is a real argument at the call site but never read here;
  * forwards `stack`'s own field -4 to SetCornerShotCorner.
  */
-void OpSetCornerShotCorner(ActorEventRecord *dest, void *stackRaw) {
+void OpSetCornerShotCorner(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetCornerShotCorner(stack[-1]);
 }
@@ -2439,7 +2439,7 @@ void OpSetCornerShotCorner(ActorEventRecord *dest, void *stackRaw) {
  * Same shape as OpSetCornerShotBase above, but the forwarded field is a
  * float and the target is SetCornerShotSpread.
  */
-void OpSetCornerShotSpread(ActorEventRecord *dest, void *stackRaw) {
+void OpSetCornerShotSpread(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetCornerShotSpread(*(f32 *) &stack[-1]);
 }
@@ -2452,7 +2452,7 @@ void OpSetCornerShotSpread(ActorEventRecord *dest, void *stackRaw) {
  * Same shape as OpSetCornerShotSpread above, forwarding to
  * SetCornerShotField4.
  */
-void OpSetCornerShotField4(ActorEventRecord *dest, void *stackRaw) {
+void OpSetCornerShotField4(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetCornerShotField4(*(f32 *) &stack[-1]);
 }
@@ -2463,16 +2463,16 @@ void OpSetCornerShotField4(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target now landed as
  * game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c's
  * SetComboTargetPoints (formerly fn_800627B0).
  */
-void OpSetComboTargetPoints(ActorEventRecord *dest, void *stackRaw) {
+void OpSetComboTargetPoints(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetComboTargetPoints((Actor *) stack[-2], stack[-1]);
 }
@@ -2488,7 +2488,7 @@ void OpSetComboTargetPoints(ActorEventRecord *dest, void *stackRaw) {
  * byte's 7-bit `field` sub-field, leaving the top `bit0` bit
  * untouched. No NULL check on the extra-data pointer.
  */
-void OpSetComboTargetOneShot(ActorEventRecord *dest, void *stackRaw) {
+void OpSetComboTargetOneShot(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ActorCode1FExtraData *extraData = ((Actor *) stack[-1])->extraData;
 
@@ -2505,7 +2505,7 @@ void OpSetComboTargetOneShot(ActorEventRecord *dest, void *stackRaw) {
  * ResetComboTarget
  * (game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c).
  */
-void OpResetComboTarget(ActorEventRecord *owner, void *stack) {
+void OpResetComboTarget(KeroFiber *owner, void *stack) {
     ResetComboTarget(((Actor **) stack)[-1]);
 }
 
@@ -2524,7 +2524,7 @@ void OpResetComboTarget(ActorEventRecord *owner, void *stack) {
  * hardcoded constant is inserted instead). Sets actor's extra-data buffer
  * (+0x74)'s own +0x1F byte's 7-bit `field` sub-field to 1.
  */
-void OpSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
+void OpSetExtraDataFlagBits0x1F(KeroFiber *owner, void *stack) {
     Actor *actor = ((Actor **) stack)[-1];
     ActorCode1FExtraData *extraData = actor->extraData;
 
@@ -2537,14 +2537,14 @@ void OpSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpAddFrozoComboTarget(ActorEventRecord *dest, void *stackRaw) {
+void OpAddFrozoComboTarget(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AddFrozoComboTarget(stack[-2], stack[-1]);
 }
@@ -2557,7 +2557,7 @@ void OpAddFrozoComboTarget(ActorEventRecord *dest, void *stackRaw) {
  * Forwards g_actorTable[stack[-1]-1] to SpawnFrozo, storing its return
  * into record->result.
  */
-void OpSpawnFrozo(ActorEventRecord *record, void *stack) {
+void OpSpawnFrozo(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) SpawnFrozo(g_actorTable[argStack[-1] - 1]);
@@ -2570,16 +2570,16 @@ void OpSpawnFrozo(ActorEventRecord *record, void *stack) {
  *
  * `record` is unused (dead K&R first param, never referenced). Forwards
  * (3.1415927f*stack[-5])/180.0f, stack[-4] raw, (3.1415927f*
- * stack[-3])/180.0f, stack[-2] raw, stack[-1] raw - all 5 argSlots
+ * stack[-3])/180.0f, stack[-2] raw, stack[-1] raw - all 5 stack
  * reinterpreted directly as floats - to SetBubbleTowerParams.
  *
  * NOT byte-matched (11 words): retail loads both sdata2 constants
  * up-front before either list value; this compile's -O4 scheduler
  * loads the 2nd constant only right before its first use regardless of
  * source statement order (tried hoisting both into named locals first,
- * no change) - same scheduling-residual class as game/ActorEventHandlerCluster_8002D488.c.
+ * no change) - same scheduling-residual class as game/KeroNatives_8002D488.c.
  */
-void OpSetBubbleTowerParams(ActorEventRecord *record, void *stack) {
+void OpSetBubbleTowerParams(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetBubbleTowerParams(PI_F * *(f32 *) &argStack[-5] / 180.0f, *(f32 *) &argStack[-4],
@@ -2599,7 +2599,7 @@ void OpSetBubbleTowerParams(ActorEventRecord *record, void *stack) {
  * r4=table[stack[-0xF]-1], r5=table[stack[-0x10]-1], r6..r10 then
  * descending, remaining 9 args passed on the stack). No result stored.
  */
-void OpInitBubbleTower(ActorEventRecord *record, void *stack) {
+void OpInitBubbleTower(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     InitBubbleTower(g_actorTable[argStack[-0x11] - 1], g_actorTable[argStack[-0xF] - 1], g_actorTable[argStack[-0x10] - 1],
@@ -2615,10 +2615,10 @@ void OpInitBubbleTower(ActorEventRecord *record, void *stack) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Forwards 3 argSlots values (1 float, 2 int/pointer) to a 3-arg target, no
+ * Forwards 3 stack values (1 float, 2 int/pointer) to a 3-arg target, no
  * result stored. Target not independently landed.
  */
-void OpAppendTimedEventLogEntry(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventLogEntry(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventLogEntry(*(f32 *) &stack[-3], stack[-2], stack[-1]);
 }
@@ -2629,14 +2629,14 @@ void OpAppendTimedEventLogEntry(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpSetBubbleGhostPointTier(ActorEventRecord *dest, void *stackRaw) {
+void OpSetBubbleGhostPointTier(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetBubbleGhostPointTier((void *) stack[-2], stack[-1]);
 }
@@ -2649,7 +2649,7 @@ void OpSetBubbleGhostPointTier(ActorEventRecord *dest, void *stackRaw) {
  * `owner` is a real argument at the call site but never read here;
  * forwards `stack`'s own field -4 to TriggerBubbleGhostEffect.
  */
-void OpTriggerBubbleGhostEffect(ActorEventRecord *owner, void *stack) {
+void OpTriggerBubbleGhostEffect(KeroFiber *owner, void *stack) {
     TriggerBubbleGhostEffect(((Actor **) stack)[-1]);
 }
 
@@ -2661,7 +2661,7 @@ void OpTriggerBubbleGhostEffect(ActorEventRecord *owner, void *stack) {
  * Forwards stack[-5], stack[-4], stack[-3] (raw) and stack[-2], stack[-1]
  * (reinterpreted as floats) to SetBubbleGhostLaunch. No result stored.
  */
-void OpSetBubbleGhostLaunch(ActorEventRecord *record, void *stack) {
+void OpSetBubbleGhostLaunch(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetBubbleGhostLaunch((void *) argStack[-5], argStack[-4], argStack[-3], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
@@ -2672,10 +2672,10 @@ void OpSetBubbleGhostLaunch(ActorEventRecord *record, void *stack) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Forwards 3 argSlots values (all float) directly to the already-named
+ * Forwards 3 stack values (all float) directly to the already-named
  * SetBubbleGhostTimes (game/SetBubbleGhostTimes.c), no result stored.
  */
-void OpSetBubbleGhostTimes(ActorEventRecord *dest, void *stackRaw) {
+void OpSetBubbleGhostTimes(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetBubbleGhostTimes(*(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -2688,7 +2688,7 @@ void OpSetBubbleGhostTimes(ActorEventRecord *dest, void *stackRaw) {
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1] to
  * InitBubbleGhost, storing its return into record->result.
  */
-void OpInitBubbleGhost(ActorEventRecord *record, void *stack) {
+void OpInitBubbleGhost(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) InitBubbleGhost(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
@@ -2727,7 +2727,7 @@ void OpInitBubbleGhost(ActorEventRecord *record, void *stack) {
  * scheduling gap elsewhere in this project. Neither chased further here.
  * Target not independently landed.
  */
-void OpAppendTimedEventLog3(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventLog3(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventLog3(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2742,7 +2742,7 @@ void OpAppendTimedEventLog3(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventLog2 instead.
  */
-void OpAppendTimedEventLog2(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventLog2(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventLog2(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2757,7 +2757,7 @@ void OpAppendTimedEventLog2(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventLog1 instead.
  */
-void OpAppendTimedEventLog1(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventLog1(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventLog1(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2772,7 +2772,7 @@ void OpAppendTimedEventLog1(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventLog0 instead.
  */
-void OpAppendTimedEventLog0(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventLog0(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventLog0(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2784,12 +2784,12 @@ void OpAppendTimedEventLog0(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Entry 257 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
+ * Entry 257 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Transparent
  * void(void) forwarder to still-undecompiled ResetTimedEventLogSet - both
  * dispatcher args are dead.
  */
-void OpResetTimedEventLogSet(ActorEventRecord *record, void *stack) {
+void OpResetTimedEventLogSet(KeroFiber *record, void *stack) {
     ResetTimedEventLogSet();
 }
 
@@ -2799,15 +2799,15 @@ void OpResetTimedEventLogSet(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target is now landed as game/
  * SetActorExtraDataByteField0x25.c's SetActorExtraDataByteField0x25.
  */
-void OpSetActorExtraDataByteField0x25(ActorEventRecord *dest, void *stackRaw) {
+void OpSetActorExtraDataByteField0x25(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorExtraDataByteField0x25((Actor *) stack[-2], stack[-1]);
 }
@@ -2817,13 +2817,13 @@ void OpSetActorExtraDataByteField0x25(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards 3 argSlots values (2 int/pointer, 1 float) to
+ * Forwards 3 stack values (2 int/pointer, 1 float) to
  * SetClodLinkedActor (game/SetActorExtraDataByteField0x25.c,
  * real 2-arg signature (void *actor, s32 value) - this call site's own 3rd,
  * float argument is set up but never read by the callee, a real historical
  * prototype mismatch), no result stored.
  */
-void OpSetClodLinkedActor(ActorEventRecord *dest, void *stackRaw) {
+void OpSetClodLinkedActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     SetClodLinkedActor((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
@@ -2845,7 +2845,7 @@ void OpSetClodLinkedActor(ActorEventRecord *dest, void *stackRaw) {
  * - matching both the declaration order AND the real fill order was required;
  * either alone left a residual.
  */
-void OpInitClod(ActorEventRecord *dest, void *stackRaw) {
+void OpInitClod(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Vec v1, v3, v2;
     Actor *actor = g_actorTable[stack[-10] - 1];
@@ -2869,9 +2869,9 @@ void OpInitClod(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards to AppendTimedEventPhaseLogEntry (same shape as
- * game/ActorEventHandlerCluster_8002DC24.c).
+ * game/KeroNatives_8002DC24.c).
  */
-void OpAppendTimedEventPhaseLogEntry(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventPhaseLogEntry(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventPhaseLogEntry(*(f32 *) &stack[-3], stack[-2], stack[-1]);
 }
@@ -2881,13 +2881,13 @@ void OpAppendTimedEventPhaseLogEntry(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Forwards 4 argSlots values (3 int/pointer, 1 trailing float) to a 4-arg
+ * Forwards 4 stack values (3 int/pointer, 1 trailing float) to a 4-arg
  * target, no result stored. Target now landed as
  * game/SetChompLaunch.c's
  * SetChompLaunch (formerly
  * fn_8005AC10).
  */
-void OpSetChompLaunch(ActorEventRecord *dest, void *stackRaw) {
+void OpSetChompLaunch(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetChompLaunch((void *) stack[-4], stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
@@ -2900,7 +2900,7 @@ void OpSetChompLaunch(ActorEventRecord *dest, void *stackRaw) {
  * Forwards g_actorTable[stack[-1]-1] to InitChomp, storing its
  * return into record->result.
  */
-void OpInitChomp(ActorEventRecord *record, void *stack) {
+void OpInitChomp(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) InitChomp(g_actorTable[argStack[-1] - 1]);
@@ -2916,7 +2916,7 @@ void OpInitChomp(ActorEventRecord *record, void *stack) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventPhase2 instead.
  */
-void OpAppendTimedEventPhase2(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventPhase2(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventPhase2(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2931,7 +2931,7 @@ void OpAppendTimedEventPhase2(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventPhase1 instead.
  */
-void OpAppendTimedEventPhase1(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventPhase1(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventPhase1(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2946,7 +2946,7 @@ void OpAppendTimedEventPhase1(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventPhase0 instead.
  */
-void OpAppendTimedEventPhase0(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventPhase0(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventPhase0(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2961,7 +2961,7 @@ void OpAppendTimedEventPhase0(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendTimedEventPhase3 instead.
  */
-void OpAppendTimedEventPhase3(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventPhase3(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventPhase3(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -2973,12 +2973,12 @@ void OpAppendTimedEventPhase3(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Entry 246 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
+ * Entry 246 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). Transparent
  * void(void) forwarder to still-undecompiled ResetTimedEventPhaseLogs - both
  * dispatcher args are dead.
  */
-void OpResetTimedEventPhaseLogs(ActorEventRecord *record, void *stack) {
+void OpResetTimedEventPhaseLogs(KeroFiber *record, void *stack) {
     ResetTimedEventPhaseLogs();
 }
 
@@ -2988,10 +2988,10 @@ void OpResetTimedEventPhaseLogs(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards stack[-2] and stack[-1]-as-float to InitBomb. No result
- * stored. Reached only through g_actorEventOpcodeTable, entry 245 (no
+ * stored. Reached only through g_keroNatives, entry 245 (no
  * direct `bl` callers found anywhere else in the project).
  */
-void OpInitBomb(ActorEventRecord *record, void *stack) {
+void OpInitBomb(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     InitBomb(argStack[-2], *(f32 *) &argStack[-1]);
@@ -3002,10 +3002,10 @@ void OpInitBomb(ActorEventRecord *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Forwards 3 argSlots values (2 int/pointer, 1 float) to a 3-arg target, no
+ * Forwards 3 stack values (2 int/pointer, 1 float) to a 3-arg target, no
  * result stored. Target is the already-named real LinkRenderSlot.
  */
-void OpLinkRenderSlot(ActorEventRecord *dest, void *stackRaw) {
+void OpLinkRenderSlot(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     LinkRenderSlot((void *) stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }
@@ -3016,14 +3016,14 @@ void OpLinkRenderSlot(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpInitActorLink(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorLink(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     InitActorLink((Actor *) stack[-2], (Actor *) stack[-1]);
 }
@@ -3035,7 +3035,7 @@ void OpInitActorLink(ActorEventRecord *dest, void *stackRaw) {
  *
  * Script op 471 (0x1D7): does nothing.
  */
-void OpEmpty471(ActorEventRecord *record, void *stack) {
+void OpEmpty471(KeroFiber *record, void *stack) {
 }
 
 /**
@@ -3047,12 +3047,12 @@ void OpEmpty471(ActorEventRecord *record, void *stack) {
  * +0x38, tick=UpdateDelayedEmitter, userData=(s32)UpdateEmitterParticles, stride=0x70),
  * stores the result into *(stack[-4]+stack[-3]*4+0x68), and if
  * non-NULL resolves an owner-relative offset via
- * ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) inlined directly
+ * GetKeroResource(dest->owner, stack[-1]) inlined directly
  * as InitTaskFromSpawnTemplate's 2nd argument (not a named local - avoids a
  * register-conflict extra move), then stores stack[-4] into the
  * task's own first field.
  */
-void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *owner = (Actor *) stack[-4];
     s32 idx3 = stack[-3];
@@ -3062,7 +3062,7 @@ void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
     *(void **) ((u8 *) owner + idx3 * 4 + 0x68) = task;
 
     if (task != NULL) {
-        InitTaskFromSpawnTemplate(task, ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]));
+        InitTaskFromSpawnTemplate(task, GetKeroResource(dest->vm, stack[-1]));
         ((ParticleEmitter *) task)->bounds = owner;
     }
 }
@@ -3153,7 +3153,7 @@ void InitTaskFromSpawnTemplate(void *task, void *tmpl) {
  * reproduce retail's real branch shape and register allocation - do
  * not simplify them away.
  */
-void OpFindNthChildOfType(ActorEventRecord *dest, void *stackRaw) {
+void OpFindNthChildOfType(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *container = (Actor *) stack[-3];
     s32 count = 0;
@@ -3190,7 +3190,7 @@ found:
  * Sibling of game/FindNthActorByTypeField.c's
  * FindNthActorByTypeField0x16 (immediately follows it in retail, same
  * list-walk logic) but with a plain pointer-return signature instead of the
- * ActorEventRecord/list[-N] one: walks the singly-linked list at
+ * KeroFiber/list[-N] one: walks the singly-linked list at
  * `parent->child` (next-pointer at each node's own +4), looking for the
  * `wantedIndex`'th (0-indexed) node whose treeState equals
  * `treeState`. Returns the matching node, or NULL if the list runs out first.
@@ -3222,7 +3222,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  */
-void OpInitSpiderweb(ActorEventRecord *record, void *stack) {
+void OpInitSpiderweb(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     InitSpiderweb(g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-2],
@@ -3243,7 +3243,7 @@ void OpInitSpiderweb(ActorEventRecord *record, void *stack) {
  * -O4 scheduler groups all 5 table lookups before either float load
  * regardless of source statement order (tried explicit temps in
  * retail's own order, no change) - same register/instruction-
- * scheduling residual class as game/ActorEventHandlerCluster_8002D488.c. Also ran the
+ * scheduling residual class as game/KeroNatives_8002D488.c. Also ran the
  * decomp-permuter for ~3500 unattended iterations (multiple sessions,
  * ~5+ real minutes at -j 6/8) - never beat the base score even once,
  * a genuinely stronger negative result than a short run (see
@@ -3251,7 +3251,7 @@ void OpInitSpiderweb(ActorEventRecord *record, void *stack) {
  * alone isn't sufficient evidence elsewhere in this project); this one
  * is a confirmed real plateau, not just an under-tested one.
  */
-void OpInitActorCode11Config(ActorEventRecord *record, void *stack) {
+void OpInitActorCode11Config(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     InitActorCode11Config(g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1], *(f32 *) &argStack[-5],
@@ -3268,7 +3268,7 @@ void OpInitActorCode11Config(ActorEventRecord *record, void *stack) {
  * g_actorTable[stack[-3]-1], g_actorTable[stack[-2]-1], and stack[-1]
  * as a float to LinkActorPair. No result stored.
  */
-void OpThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *stack) {
+void OpThreeLookupsOneFloatClampNegative1(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *a = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
     Actor *b = ActorInSlot(argStack[-3]);
@@ -3282,9 +3282,9 @@ void OpThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *stack)
  * @note Match: 100.00% (fuzzy)
  *
  * The same handler as OpThreeLookupsOneFloatClampNegative1, in a
- * different g_actorEventOpcodeTable slot.
+ * different g_keroNatives slot.
  */
-void OpThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *stack) {
+void OpThreeLookupsOneFloatClampNegative2(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *a = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
     Actor *b = ActorInSlot(argStack[-3]);
@@ -3298,14 +3298,14 @@ void OpThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *stack)
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpAddSalamanderComboTarget(ActorEventRecord *dest, void *stackRaw) {
+void OpAddSalamanderComboTarget(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AddSalamanderComboTarget(stack[-2], stack[-1]);
 }
@@ -3320,7 +3320,7 @@ void OpAddSalamanderComboTarget(ActorEventRecord *dest, void *stackRaw) {
  * forwards it to SetSlotVec3Field((Actor *) stack[-4], values,
  * stack[-3]).
  */
-void OpSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
+void OpSlotGroundPosition(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 values[3];
 
@@ -3340,12 +3340,12 @@ void OpSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorEventOpcodeTable, no direct bl callers. This
+ * only through g_keroNatives, no direct bl callers. This
  * variant's getter is game/SpawnSalamanderController.c - spawns a type-3
  * child actor linked to stack[-1] and stores the new actor pointer as
  * the result.
  */
-void OpSpawnSalamanderController(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnSalamanderController(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) SpawnSalamanderController((Actor *) stack[-1]);
 }
@@ -3356,14 +3356,14 @@ void OpSpawnSalamanderController(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpAppendS32RingBufferEntry(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendS32RingBufferEntry(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendS32RingBufferEntry(stack[-2], stack[-1]);
 }
@@ -3373,11 +3373,11 @@ void OpAppendS32RingBufferEntry(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Forwards 4 argSlots values to a 4-arg target with a float in the 3rd
+ * Forwards 4 stack values to a 4-arg target with a float in the 3rd
  * position (stack[-2] read as float, stack[-4]/stack[-3]/stack[-1] as
  * int/pointer), no result stored. Target not independently landed.
  */
-void OpSetCatchCreatureTier(ActorEventRecord *dest, void *stackRaw) {
+void OpSetCatchCreatureTier(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetCatchCreatureTier(stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
 }
@@ -3390,7 +3390,7 @@ void OpSetCatchCreatureTier(ActorEventRecord *dest, void *stackRaw) {
  * Forwards stack[-5], a Vec3 built from stack[-4..-2], and stack[-1] as a
  * float to AppendSecondTimedPoint. No result stored.
  */
-void OpAppendSecondTimedPoint(ActorEventRecord *record, void *stack) {
+void OpAppendSecondTimedPoint(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 a = argStack[-5];
     Vec v;
@@ -3407,10 +3407,10 @@ void OpAppendSecondTimedPoint(ActorEventRecord *record, void *stack) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, forwarding to
+ * Byte-for-byte identical shape to game/KeroNatives_8002E934.c, forwarding to
  * AppendTimedPoint instead.
  */
-void OpAppendTimedPoint(ActorEventRecord *record, void *stack) {
+void OpAppendTimedPoint(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 a = argStack[-5];
     Vec v;
@@ -3430,7 +3430,7 @@ void OpAppendTimedPoint(ActorEventRecord *record, void *stack) {
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1]+0x38
  * to InitActorCode29, storing its return into record->result.
  */
-void OpTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack) {
+void OpTwoLookupsWithOffsetAndResult1(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *source = ActorInSlot(argStack[-2]);
 
@@ -3443,15 +3443,15 @@ void OpTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target is game/AddDinoBirdComboTarget.c's
  * AddDinoBirdComboTarget.
  */
-void OpAddDinoBirdComboTarget(ActorEventRecord *dest, void *stackRaw) {
+void OpAddDinoBirdComboTarget(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AddDinoBirdComboTarget((Actor *) stack[-2], stack[-1]);
 }
@@ -3461,15 +3461,15 @@ void OpAddDinoBirdComboTarget(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Shares an identical shape: forwards 2 argSlots values to a 2-arg target.
- * Reached only through g_actorEventOpcodeTable (the 508-entry actor-init
+ * Shares an identical shape: forwards 2 stack values to a 2-arg target.
+ * Reached only through g_keroNatives (the 508-entry actor-init
  * dispatch table) - `stack` is confirmed (via fn_80134E70's own disasm, see
- * game/ActorEventRecord.h) to be a pointer into the dispatching
- * ActorEventRecord's own argSlots[] array, not an independent pointer. Target
+ * game/KeroVM.h) to be a pointer into the dispatching
+ * KeroFiber's own stack[] array, not an independent pointer. Target
  * is game/AddDinoBirdLastSegmentChoice.c's
  * AddDinoBirdLastSegmentChoice, now landed
  */
-void OpAddDinoBirdLastSegmentChoice(ActorEventRecord *dest, void *stackRaw) {
+void OpAddDinoBirdLastSegmentChoice(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AddDinoBirdLastSegmentChoice((Actor *) stack[-2], stack[-1]);
 }
@@ -3479,10 +3479,10 @@ void OpAddDinoBirdLastSegmentChoice(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Same shape as game/ActorEventHandlerCluster_8002E934.c (stack[-5], Vec3 from stack[-4..-2],
+ * Same shape as game/KeroNatives_8002E934.c (stack[-5], Vec3 from stack[-4..-2],
  * stack[-1] as float), forwarding to AppendDinoBirdSecondPathPoint instead.
  */
-void OpAppendDinoBirdSecondPathPoint(ActorEventRecord *record, void *stack) {
+void OpAppendDinoBirdSecondPathPoint(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec v;
 
@@ -3498,9 +3498,9 @@ void OpAppendDinoBirdSecondPathPoint(ActorEventRecord *record, void *stack) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Same shape as game/ActorEventHandlerCluster_8002E934.c, forwarding to AppendDinoBirdPathPoint instead.
+ * Same shape as game/KeroNatives_8002E934.c, forwarding to AppendDinoBirdPathPoint instead.
  */
-void OpAppendDinoBirdPathPoint(ActorEventRecord *record, void *stack) {
+void OpAppendDinoBirdPathPoint(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec v;
 
@@ -3519,7 +3519,7 @@ void OpAppendDinoBirdPathPoint(ActorEventRecord *record, void *stack) {
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1] to
  * InitDinoBird, storing its return into record->result.
  */
-void OpInitDinoBird(ActorEventRecord *record, void *stack) {
+void OpInitDinoBird(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     Actor *source = ActorInSlot(argStack[-2]);
@@ -3556,7 +3556,7 @@ void OpInitDinoBird(ActorEventRecord *record, void *stack) {
  * carry-mask idiom in retail that this plain ternary does not
  * reproduce instruction-for-instruction; logic is believed correct.
  */
-void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
+void OpAppendMotionTrailHistoryEntries(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if (argStack[-3] >= 0) {
@@ -3589,7 +3589,7 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to AppendMotionTrailActor instead.
  */
-void OpAppendMotionTrailActor(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendMotionTrailActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendMotionTrailActor(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
@@ -3606,7 +3606,7 @@ void OpAppendMotionTrailActor(ActorEventRecord *dest, void *stackRaw) {
  * second into `pairKindB`, and the literal 3 into `mode`. `record` and
  * its own fields are never touched.
  */
-void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *stack) {
+void OpSetTrailBufferPairKindsAndMode(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u16 kindA = g_actorTable[argStack[-2] - 1]->param2;
 
@@ -3630,7 +3630,7 @@ void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *stack) {
  * Appends an entry to g_motionTrailBuffer: the slot-stack[-2] actor's
  * param2 as its kind and stack[-1] frames (at 1/30 s) as its time.
  */
-void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
+void OpAppendTrailBufferEntry(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *ptr = g_actorTable[argStack[-2] - 1];
 
@@ -3651,7 +3651,7 @@ void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
  * 3.2)), i.e. the length of the (3.2, 0.4575) vector if Atan2Poly is
  * an atan2.
  */
-void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack) {
+void OpResetTrailBufferAndComputeScale(KeroFiber *record, void *stack) {
     memset(&g_motionTrailBuffer, 0, sizeof(g_motionTrailBuffer));
     g_motionTrailBuffer.distanceScale = 0.4575f / SinPoly(Atan2Poly(0.4575f, 3.2f));
 }
@@ -3667,7 +3667,7 @@ void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack) {
  * 0.0f, stack[-1]) to SetActorExtraDataVec3Field0x54
  * (game/SetActorExtraDataVec3Field0x54.c).
  */
-void OpInitFrogLauncher(ActorEventRecord *record, void *stack) {
+void OpInitFrogLauncher(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *obj = InitFrogLauncher(g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1]);
     Vec v;
@@ -3687,10 +3687,10 @@ void OpInitFrogLauncher(ActorEventRecord *record, void *stack) {
  * Real logic 100% confirmed via ground-truth disasm. Looks up
  * g_actorTable[stack[-5] - 1] (same render-slot-handle array
  * game/ForwardTableLookupScaledFloat1.c's own comment documents) and
- * forwards it plus 4 already-float argSlots to InitActorMotion,
+ * forwards it plus 4 already-float stack to InitActorMotion,
  * scaling the third one (stack[-3]) by 3.1415927f/180.0f first.
  */
-void OpInitActorMotion(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorMotion(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 scaled = (PI_F * *(f32 *) &stack[-3]) / 180.0f;
 
@@ -3705,11 +3705,11 @@ void OpInitActorMotion(ActorEventRecord *dest, void *stackRaw) {
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorEventOpcodeTable, no direct bl callers. This
+ * only through g_keroNatives, no direct bl callers. This
  * variant's getter is now landed as game/IsSpiderwebPicked.c's
  * IsSpiderwebPicked.
  */
-void OpIsSpiderwebPicked(ActorEventRecord *dest, void *stackRaw) {
+void OpIsSpiderwebPicked(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = IsSpiderwebPicked((Actor *) stack[-1]);
 }

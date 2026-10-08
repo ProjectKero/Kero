@@ -2,8 +2,8 @@
 #define GAME_OPGETGROWSTATEPROGRESSCOMPLETE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetGrowStateProgressComplete(ActorEventRecord *record, void *stack);
+void OpGetGrowStateProgressComplete(KeroFiber *record, void *stack);
 
 #endif

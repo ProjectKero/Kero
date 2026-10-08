@@ -2,8 +2,8 @@
 #define GAME_OPSETRESULTSPHASESTEP
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetResultsPhaseStep(ActorEventRecord *unused, void *endRaw);
+void OpSetResultsPhaseStep(KeroFiber *unused, void *endRaw);
 
 #endif

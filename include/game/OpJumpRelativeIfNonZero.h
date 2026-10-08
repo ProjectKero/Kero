@@ -2,8 +2,8 @@
 #define GAME_OPJUMPRELATIVEIFNONZERO
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpJumpRelativeIfNonZero(ActorEventRecord *dest);
+void OpJumpRelativeIfNonZero(KeroFiber *dest);
 
 #endif

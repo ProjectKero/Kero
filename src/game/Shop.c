@@ -570,7 +570,7 @@ void UpdateShopState(s32 arg) {
 void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
     /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes total) -
      * the SAME array ActorEventHandlerCluster_*.c already established as
-     * `extern s32 g_actorTable[]` (see e.g. game/ActorEventHandlerCluster_8002DC24.c's
+     * `extern s32 g_actorTable[]` (see e.g. game/KeroNatives_8002DC24.c's
      * own comment: "a real .bss array, 0xA00 bytes = 640 s32 entries").
      * This function's own real disasm confirms it: `&g_actorTable +
      * itemId*4 + 0x28` is just `&g_actorTable[itemId + 10]` (0x28/4 = 10)
@@ -1315,7 +1315,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
  *     include/game/SaveSlotState.h's own comment) to be the first 3
  *     of a base+1-indexed array of per-category "items collected"
  *     counters, incremented by the level-side actor-event handlers in
- *     game/ActorEventHandlerCluster_8002A9B4.c and read back via
+ *     game/KeroNatives_8002A9B4.c and read back via
  *     `GetItemPurchaseCount(state, categoryId-1)`; game/ShopState.c/
  *     game/ShopMenuGrid.c copy these same 3 bytes into identical
  *     "counter widget" records (mode+target+duration) right alongside

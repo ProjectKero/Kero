@@ -2,8 +2,8 @@
 #define GAME_OPAPPENDPOSITIONHISTORY
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAppendPositionHistory(ActorEventRecord *record, void *stack);
+void OpAppendPositionHistory(KeroFiber *record, void *stack);
 
 #endif

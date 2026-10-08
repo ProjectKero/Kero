@@ -2,8 +2,8 @@
 #define GAME_OPINITBUBBLEGHOST
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitBubbleGhost(ActorEventRecord *record, void *stack);
+void OpInitBubbleGhost(KeroFiber *record, void *stack);
 
 #endif

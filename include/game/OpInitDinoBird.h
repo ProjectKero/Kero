@@ -2,8 +2,8 @@
 #define GAME_OPINITDINOBIRD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitDinoBird(ActorEventRecord *record, void *stack);
+void OpInitDinoBird(KeroFiber *record, void *stack);
 
 #endif

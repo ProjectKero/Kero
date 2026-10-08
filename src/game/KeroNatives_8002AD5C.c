@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <game/ActorEventRecord.h>
+#include <game/KeroVM.h>
 #include "game/ResetConfigThreshold.h"
 #include "game/ResetConfigState.h"
 #include "game/SetConfigStateWord.h"
@@ -18,9 +18,9 @@
  *
  * Forwards to ResetConfigThreshold (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpResetConfigThreshold(ActorEventRecord *unused, void *ctx) {
+void OpResetConfigThreshold(KeroFiber *unused, void *ctx) {
     ResetConfigThreshold(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -30,14 +30,14 @@ void OpResetConfigThreshold(ActorEventRecord *unused, void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpSetConfigStateWord(ActorEventRecord *dest, void *stackRaw) {
+void OpSetConfigStateWord(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetConfigStateWord(stack[-2], stack[-1]);
 }
@@ -51,11 +51,11 @@ void OpSetConfigStateWord(ActorEventRecord *dest, void *stackRaw) {
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorEventOpcodeTable, no direct bl callers. This
+ * only through g_keroNatives, no direct bl callers. This
  * variant's getter is the already-named GetConfigStateWord. True
  * 100%. Graduated out of the sweep pile.
  */
-void OpGetConfigStateWord(ActorEventRecord *dest, void *stackRaw) {
+void OpGetConfigStateWord(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetConfigStateWord(stack[-1]);
 }
@@ -70,7 +70,7 @@ void OpGetConfigStateWord(ActorEventRecord *dest, void *stackRaw) {
  * ResetConfigStateByte instead - which takes no real argument,
  * so this just discards its own forwarded value.
  */
-void OpResetConfigStateByte(ActorEventRecord *unused, void *ctx) {
+void OpResetConfigStateByte(KeroFiber *unused, void *ctx) {
     ResetConfigStateByte(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -82,9 +82,9 @@ void OpResetConfigStateByte(ActorEventRecord *unused, void *ctx) {
  * Calls GetConfigStateWord0x4(stack[-1]) and stores the result
  * into dest->result (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpGetConfigStateWord0x4(ActorEventRecord *dest, void *stackRaw) {
+void OpGetConfigStateWord0x4(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetConfigStateWord0x4(stack[-1]);
 }
@@ -95,14 +95,14 @@ void OpGetConfigStateWord0x4(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpResetConfigState(ActorEventRecord *dest, void *stackRaw) {
+void OpResetConfigState(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ResetConfigState(stack[-2], stack[-1]);
 }

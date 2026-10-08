@@ -2,8 +2,8 @@
 #define GAME_OPCOPYSCENESLOTVIEW
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpCopySceneSlotView(ActorEventRecord *dest, void *stackRaw);
+void OpCopySceneSlotView(KeroFiber *dest, void *stackRaw);
 
 #endif

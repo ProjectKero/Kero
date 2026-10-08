@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
-#include <game/ActorEventRecord.h>
+#include <game/KeroVM.h>
 #include "game/ActorCounterByte0x1D_5.h"
 #include "game/SetSlimyBounceSpeed.h"
 #include "game/InitBlizzardMonster.h"
-#include "game/ResolveRelOffsetEntry.h"
+#include "game/GetKeroResource.h"
 #include "game/OpDecrementActorCounterByte0x1D_5.h"
 #include "game/OpIncrementActorCounterByte0x1D_5.h"
 #include "game/OpInitBlizzardMonster.h"
@@ -17,9 +17,9 @@
  *
  * Forwards to DecrementActorCounterByte0x1D_5 (game/ActorCounterByte0x1D_5.c, formerly fn_80059068) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpDecrementActorCounterByte0x1D_5(ActorEventRecord *unused, void *ctx) {
+void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
     DecrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -30,9 +30,9 @@ void OpDecrementActorCounterByte0x1D_5(ActorEventRecord *unused, void *ctx) {
  *
  * Forwards to IncrementActorCounterByte0x1D_5 (game/ActorCounterByte0x1D_5.c, formerly fn_8005907C) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpIncrementActorCounterByte0x1D_5(ActorEventRecord *unused, void *ctx) {
+void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
     IncrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -41,15 +41,15 @@ void OpIncrementActorCounterByte0x1D_5(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x58
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: same shape as game/ActorEventHandlerCluster_8002B998.c
- * (resolves an argSlot-encoded relative offset against dest->ownerPtr
- * via ResolveRelOffsetEntry, adds 4, forwards it plus 2 more argSlots
+ * Event-forwarder: same shape as game/KeroNatives_8002B998.c
+ * (resolves an argSlot-encoded relative offset against dest->owner
+ * via GetKeroResource, adds 4, forwards it plus 2 more stack
  * into a callee), calling InitBlizzardMonster here. Reached only through
- * g_actorEventOpcodeTable.
+ * g_keroNatives.
  */
-void OpInitBlizzardMonster(ActorEventRecord *dest, void *stackRaw) {
+void OpInitBlizzardMonster(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) InitBlizzardMonster((Actor *) stack[-3], (ActorCode1CSlots *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4), stack[-1]);
+    dest->result = (s32) InitBlizzardMonster((Actor *) stack[-3], (ActorCode1CSlots *) ((u8 *) GetKeroResource(dest->vm, stack[-2]) + 4), stack[-1]);
 }
 
 /**
@@ -57,13 +57,13 @@ void OpInitBlizzardMonster(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
+ * Entry in the g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
  * Forwards stack[-2] (actor pointer) and stack[-1] (float) to
  * SetSlimyBounceSpeed (game/SetSlimyBounceSpeed.c) -
  * this is that function's previously-unidentified caller.
  */
-void OpSetSlimyBounceSpeed(ActorEventRecord *record, void *stack) {
+void OpSetSlimyBounceSpeed(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetSlimyBounceSpeed((Actor *) argStack[-2], *(f32 *) &argStack[-1]);

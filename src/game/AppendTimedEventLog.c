@@ -7,7 +7,7 @@
 
 /* Four separate functions, one per log of g_timedEventLogSet: each appends
  * (id, value) at its log's counter, adds value to the log's running sum and
- * bumps the counter. Sole caller game/ActorEventHandlerCluster_8002DC24.c. */
+ * bumps the counter. Sole caller game/KeroNatives_8002DC24.c. */
 
 /**
  * @note Address: 0x80060DE8

@@ -2,8 +2,8 @@
 #define GAME_OPACTIVATEVIEW
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpActivateView(ActorEventRecord *unused, void *arg1);
+void OpActivateView(KeroFiber *unused, void *arg1);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPSETSWITCHLAUNCH
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSwitchLaunch(ActorEventRecord *dest, void *stackRaw);
+void OpSetSwitchLaunch(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPINITCLOUD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitCloud(ActorEventRecord *dest, void *stackRaw);
+void OpInitCloud(KeroFiber *dest, void *stackRaw);
 
 #endif

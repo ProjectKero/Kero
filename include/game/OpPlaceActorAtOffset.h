@@ -2,8 +2,8 @@
 #define GAME_OPPLACEACTORATOFFSET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPlaceActorAtOffset(ActorEventRecord *record, void *stack);
+void OpPlaceActorAtOffset(KeroFiber *record, void *stack);
 
 #endif

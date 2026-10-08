@@ -2,8 +2,8 @@
 #define GAME_OPJUMPORTERMINATE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpJumpOrTerminate(ActorEventRecord *dest);
+void OpJumpOrTerminate(KeroFiber *dest);
 
 #endif

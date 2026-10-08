@@ -61,7 +61,7 @@
 #include "game/MTRandomFloat.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/CalcProjectileRange.h"
@@ -160,7 +160,7 @@
 #include "game/SetVec3.h"
 #include "game/SetSceneViewFollowTarget.h"
 #include "game/SceneCamera.h"
-/* StartActorEvent.h - real header (confirmed via other real callers
+/* StartKeroEvent.h - real header (confirmed via other real callers
  * EatFly.c/ObjectTriggerCheck.c). Ground-truth disasm at both
  * of this file's own call sites (0x80017178/0x800174d0) confirms retail
  * really does pass the `g_resolvedCourseHandle.hazardSoundSlot` s16 value already being read
@@ -168,7 +168,7 @@
  * `(void *) 2` and a 4th `0` - this file's local extern/call sites were
  * missing that 2nd argument entirely (dropping the gate value on the
  * floor instead of forwarding it), a real bug now fixed. */
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 /* Real 6-arg signature (game/InitRumbleChannelPattern.h) - this file's own
  * local extern/call sites were missing the real 2nd argument (the channel
  * index, `(s8) *(slot+0x91)` - already being read for the surrounding
@@ -176,7 +176,7 @@
  * via ground-truth disasm at both of this file's own call sites
  * (0x800171e0/0x8001766c: r4 stays live from the `lbz`/`extsb.` gate
  * check straight through to the `bl`), same class of bug as the
- * StartActorEvent call sites above. Fixed. */
+ * StartKeroEvent call sites above. Fixed. */
 #include "game/InitRumbleChannelPattern.h"
 #include "game/CommitSwingHitReaction.h"
 #include "game/AddPlayerSlotCounterDelta.h"
@@ -1650,7 +1650,7 @@ static void StandUpright(Actor *actor) {
  * UpdateSwingRotationMovementState.c's own ending. After the switch, if the level has a
  * hazard sound slot (`g_resolvedCourseHandle.hazardSoundSlot`) and the state is one of
  * 0x11/0x13/0x18/0x1E, accumulates farg0 into `obj->0x11C` and fires
- * `StartActorEvent` once it crosses a threshold; if `obj->0x7A>=7`, checks
+ * `StartKeroEvent` once it crosses a threshold; if `obj->0x7A>=7`, checks
  * `ComputeXZDistance` against `kFloatEpsilon` for `AddPlayerSlotFloatDelta`;
  * if this actor owns the level's "active" slot, re-derives the same
  * course-state cross-product axes as the entry block and checks
@@ -1978,7 +1978,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 } else {
                     idx = 1;
                 }
-                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
             }
             arg1->stateTime = accum;
         }
@@ -2933,7 +2933,7 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
  * advances the trajectory cursor exactly like UpdateLaunchTrajectoryMovementState's own trajectory-
  * advance block, normalizes the remaining delta into `arg1->0xF8...`,
  * and on cursor completion either finishes the hole (course-clear UI:
- * StartActorEvent/AddPlayerSlotCounterDelta/PlaySfxAtPositionB/
+ * StartKeroEvent/AddPlayerSlotCounterDelta/PlaySfxAtPositionB/
  * InitRumbleChannelPattern/StopSparkleBurst) or runs the shared collision-dispatch tail.
  * Then branches on `arg1->0xB8` (a frame/phase counter): below 0x425,
  * blends toward the cached target unless bit 0x10 is set, then runs
@@ -3066,7 +3066,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
             if (!(g_levelData->flags & 0x820)) {
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
+                    StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                 }
                 AddPlayerSlotCounterDelta(2, 1);
             }
@@ -3165,7 +3165,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 if (hitNode != NULL) {
                     if (!(g_levelData->flags & 0x820)) {
                         if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                            StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
+                            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                         }
                         AddPlayerSlotCounterDelta(2, 1);
                     }
@@ -3662,7 +3662,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 
                     SetMovementPose(actor, 0xb);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
                         s8 rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
@@ -4676,7 +4676,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 if (launched) {
                     SetMovementPose(arg0, 0xB);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
                         s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
@@ -4976,7 +4976,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                                 if (launched) {
                                     SetMovementPose(arg0, 0xB);
                                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                                        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                                     }
                                     {
                                         s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
@@ -6945,7 +6945,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 
                 SetMovementPose(arg0, 0xB);
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
                 {
                     s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;

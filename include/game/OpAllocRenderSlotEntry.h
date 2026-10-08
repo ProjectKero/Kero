@@ -2,8 +2,8 @@
 #define GAME_OPALLOCRENDERSLOTENTRY
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAllocRenderSlotEntry(ActorEventRecord *ctx, void *src);
+void OpAllocRenderSlotEntry(KeroFiber *ctx, void *src);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPFLOATADD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpFloatAdd(ActorEventRecord *dest, void *stackRaw);
+void OpFloatAdd(KeroFiber *dest, void *stackRaw);
 
 #endif

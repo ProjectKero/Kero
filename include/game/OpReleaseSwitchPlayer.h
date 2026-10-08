@@ -2,8 +2,8 @@
 #define GAME_OPRELEASESWITCHPLAYER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpReleaseSwitchPlayer(ActorEventRecord *owner, void *stack);
+void OpReleaseSwitchPlayer(KeroFiber *owner, void *stack);
 
 #endif

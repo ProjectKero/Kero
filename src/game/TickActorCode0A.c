@@ -6,7 +6,7 @@
 #include "game/MotionSweep.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/RenderSlotAnim.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/ResetWalkerForLaunch.h"
@@ -108,7 +108,7 @@ void TickActorCode0A(void *a, Actor *self) {
             ((RenderSlotExtraData *) target->extraData)->pose = 8;
             sub->state = 2;
             sub->holdPlayer = 1;
-            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 1);
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 1);
         }
         break;
     }
@@ -132,7 +132,7 @@ void TickActorCode0A(void *a, Actor *self) {
             ((RenderSlotExtraData *) target->extraData)->pose = 8;
             sub->state = 2;
             sub->holdPlayer = 1;
-            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 1);
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 1);
         } else {
             sub->state = 0;
         }
@@ -141,7 +141,7 @@ void TickActorCode0A(void *a, Actor *self) {
     case 2:
         sub->state = 3;
         PlaySfxAtPositionB(0x126, &self->pos, 50.0f);
-        BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 2);
+        StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 2);
         break;
     case 3: {
         Actor *owner = sub->source;
@@ -151,7 +151,7 @@ void TickActorCode0A(void *a, Actor *self) {
         SwitchAnimChannel(owner, 0);
         sub->sfxPlayed = 0;
         sub->state = 4;
-        BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 3);
+        StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 3);
         break;
     }
     case 4: {
@@ -164,7 +164,7 @@ void TickActorCode0A(void *a, Actor *self) {
         }
         if (ownerExtra->animTime >= 0x3e8) {
             sub->state = 5;
-            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 4);
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 4);
         }
         break;
     }
@@ -174,7 +174,7 @@ void TickActorCode0A(void *a, Actor *self) {
 
         if (ownerExtra->animTime >= 0x7d0) {
             sub->state = 6;
-            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 5);
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 5);
         }
         break;
     }
@@ -186,7 +186,7 @@ void TickActorCode0A(void *a, Actor *self) {
             PlaySfxAtPositionB(0x160, &self->pos, 50.0f);
             sub->countdown = 0.5f;
             sub->state = 7;
-            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 6);
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 6);
         }
         break;
     }
@@ -194,7 +194,7 @@ void TickActorCode0A(void *a, Actor *self) {
         sub->countdown = sub->countdown - delta;
         if (!(sub->countdown > 0.0f)) {
             sub->state = 8;
-            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 8);
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 8);
         }
         break;
     }
@@ -242,7 +242,7 @@ void TickActorCode0A(void *a, Actor *self) {
         if (ownerExtra->pose == 0 && sub->recoverTime > 2.0f) {
             owner->flags |= ACTOR_FLAG_SOLID;
             sub->state = 0;
-            BindActorEventRecord(g_scene->eventRecords, sub->eventIndex, self, (void *) 7);
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 7);
         }
         break;
     }

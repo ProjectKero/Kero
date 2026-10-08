@@ -2,8 +2,8 @@
 #define GAME_OPSETPLAYERPENDINGITEM
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetPlayerPendingItem(ActorEventRecord *owner, void *stack);
+void OpSetPlayerPendingItem(KeroFiber *owner, void *stack);
 
 #endif

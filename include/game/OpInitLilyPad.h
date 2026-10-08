@@ -2,8 +2,8 @@
 #define GAME_OPINITLILYPAD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitLilyPad(ActorEventRecord *dest, void *stackRaw);
+void OpInitLilyPad(KeroFiber *dest, void *stackRaw);
 
 #endif

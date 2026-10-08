@@ -2,8 +2,8 @@
 #define GAME_OPSETACTOREXTRADATABYTEFLAG0X10
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorExtraDataByteFlag0x10(ActorEventRecord *unused, void *ctx);
+void OpSetActorExtraDataByteFlag0x10(KeroFiber *unused, void *ctx);
 
 #endif

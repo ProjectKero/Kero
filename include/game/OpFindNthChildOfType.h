@@ -2,8 +2,8 @@
 #define GAME_OPFINDNTHCHILDOFTYPE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpFindNthChildOfType(ActorEventRecord *dest, void *stackRaw);
+void OpFindNthChildOfType(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPINITSCROLLMOTION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitScrollMotion(ActorEventRecord *dest, void *stackRaw);
+void OpInitScrollMotion(KeroFiber *dest, void *stackRaw);
 
 #endif

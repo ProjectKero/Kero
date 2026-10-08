@@ -2,8 +2,8 @@
 #define GAME_OPXOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpXor(ActorEventRecord *dest);
+void OpXor(KeroFiber *dest);
 
 #endif

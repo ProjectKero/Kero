@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
 /* The extra data of a code 0x37 actor, a lift that lowers the platform it
  * holds, shows a switch, and lifts it again. Only the fields TickActorCode37
@@ -17,7 +17,7 @@ typedef struct ActorCode37ExtraData {
     u8 pad29[3];
     Actor *platform;        /* 0x2C */
     Actor *self;            /* 0x30: the lift's own actor; the rider stands on it once let go */
-    ActorEventRecord *event; /* 0x34: the event of state 3 while it runs */
+    KeroFiber *event; /* 0x34: the event of state 3 while it runs */
 } ActorCode37ExtraData;
 
 #endif

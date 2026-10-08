@@ -23,7 +23,7 @@
 #include "game/PoolNodeList.h"
 #include "game/RewindActorSnapshot.h"
 #include "game/SetMovementPose.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/HitSwitch.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/GameState.h"
@@ -282,7 +282,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         RewindActorSnapshot(mover, 10);
         extra->flags |= 4;
         if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 5);
+            StartKeroEvent(g_scene->vm, owner->unk18, owner, 5);
         }
         return FALSE;
     }
@@ -301,7 +301,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         extra->held = mover;
         part = extra->partA;
         if (part->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, part->unk18, part, 6);
+            StartKeroEvent(g_scene->vm, part->unk18, part, 6);
         }
         if (extra->idleSfx != NULL) {
             ReleasePoolNode(g_scene->actorPool, extra->idleSfx);
@@ -320,7 +320,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
 /* Starts event `index` of the actor's script, if it has one. */
 static inline void FireActorCode28Event(Actor *actor, s32 index) {
     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, index);
+        StartKeroEvent(g_scene->vm, actor->eventIndex, actor, index);
     }
 }
 
@@ -638,7 +638,7 @@ void PoseActorCode28Swing(Actor *actor, ActorSwitchExtraData *extra, Vec *pos, S
  *
  * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
  * Confirmed caller is OpReleaseSwitchPlayer
- * (game/ActorEventHandlerCluster_8002D9D4.c).
+ * (game/KeroNatives_8002D9D4.c).
  */
 void ReleaseSwitchPlayer(Actor *actor) {
     ActorSwitchExtraData *extraData = actor->extraData;
@@ -654,7 +654,7 @@ void ReleaseSwitchPlayer(Actor *actor) {
  * (retail-contiguous, immediately following it): stores 2 values into
  * the actor's own extra-data buffer at once - a s16 at +0x22 and a
  * f32 at +0x60. Confirmed caller is OpSetSwitchLaunch
- * (game/ActorEventHandlerCluster_8002D9D4.c).
+ * (game/KeroNatives_8002D9D4.c).
  */
 void SetSwitchLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
     ActorSwitchExtraData *extraData = actor->extraData;

@@ -2,8 +2,8 @@
 #define GAME_OPQUEUEACTORSPAWNB
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw);
+void OpQueueActorSpawnB(KeroFiber *dest, void *stackRaw);
 
 #endif

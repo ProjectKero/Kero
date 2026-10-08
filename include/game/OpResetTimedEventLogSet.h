@@ -2,8 +2,8 @@
 #define GAME_OPRESETTIMEDEVENTLOGSET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpResetTimedEventLogSet(ActorEventRecord *record, void *stack);
+void OpResetTimedEventLogSet(KeroFiber *record, void *stack);
 
 #endif

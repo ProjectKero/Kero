@@ -2,8 +2,8 @@
 #define GAME_OPSETNODESCENELIGHT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetNodeSceneLight(ActorEventRecord *dest, void *stackRaw);
+void OpSetNodeSceneLight(KeroFiber *dest, void *stackRaw);
 
 #endif

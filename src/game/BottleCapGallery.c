@@ -852,7 +852,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  *     unlocked" marker icon.
  *  6. Looks up the currently-focused slot id (`ctx->0x2C`) in the 50-bit
  *     unlock bitmask at `g_currentSaveSlot`'s own +0x32 byte offset (the
- *     SAME bit-test shape as game/ActorEventHandlerCluster_80026A30.c's
+ *     SAME bit-test shape as game/KeroNatives_80026A30.c's
  *     OpTestBottleCapUnlocked) and forwards either the unlocked entry's
  *     real name (`table[id].field0`) or its locked tagline
  *     (`table[id].field1`, offset +4) to `DrawMultilineText` as

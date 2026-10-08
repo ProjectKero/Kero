@@ -2,8 +2,8 @@
 #define GAME_OPRANDOM
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpRandom(ActorEventRecord *dest, void *stack);
+void OpRandom(KeroFiber *dest, void *stack);
 
 #endif

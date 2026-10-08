@@ -2,8 +2,8 @@
 #define GAME_OPINITSPIDERWEB
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitSpiderweb(ActorEventRecord *record, void *stack);
+void OpInitSpiderweb(KeroFiber *record, void *stack);
 
 #endif

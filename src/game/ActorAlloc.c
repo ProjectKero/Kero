@@ -263,8 +263,8 @@ Actor *AllocActorType8Kind12(s32 initData) {
  * @note Match: 100.00% (fuzzy)
  *
  * Stores a s16 into the actor's own extra-data buffer at +0x28. Reached
- * only through g_actorEventOpcodeTable via game/ForwardTwoValues2.c,
- * which forwards 2 raw argSlots values as (actor, value).
+ * only through g_keroNatives via game/ForwardTwoValues2.c,
+ * which forwards 2 raw stack values as (actor, value).
  */
 void *SetActorExtraDataShortField0x28(Actor *actor, s32 value) {
     MotionNodeState *extraData = actor->extraData;
@@ -401,7 +401,7 @@ void ReleaseActorPoolNode(void **nodeRef) {
  * happen to pass and others correctly omit, not a dropped-argument bug
  * - cross-checked against all 6 real call sites project-wide via
  * find_bl_callers against the retail DOL
- * (game/ActorEventHandlerCluster_8002C040.c,
+ * (game/KeroNatives_8002C040.c,
  * game/InitChomp.c (InitChomp),
  * game/InitActorCode40.c, plus 3 more real single-argument call sites at
  * 0x80036fb8/0x80037b6c/0x800425dc/0x8004cf8c/0x8004cf98/0x800592d4/

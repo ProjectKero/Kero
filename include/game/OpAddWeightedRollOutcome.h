@@ -2,8 +2,8 @@
 #define GAME_OPADDWEIGHTEDROLLOUTCOME
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddWeightedRollOutcome(ActorEventRecord *dest, void *stackRaw);
+void OpAddWeightedRollOutcome(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -16,7 +16,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include "game/PlayUISound.h"
-#include "game/ResolveRelOffsetEntry.h"
+#include "game/GetKeroResource.h"
 #include "game/Scene.h"
 #include "game/GetGlyphTableEntry.h"
 #include "doom/z_zone.h"
@@ -464,7 +464,7 @@ static inline BOOL InsertFormatArg(WidgetRecord *record) {
         return TRUE;
     }
     case 's':
-        InsertText(record, ResolveRelOffsetEntry(g_scene->eventRecords, record->formatArgs++->i));
+        InsertText(record, GetKeroResource(g_scene->vm, record->formatArgs++->i));
         return TRUE;
     case 'S':
         InsertText(record, record->formatArgs++->str);
@@ -765,7 +765,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  * project-wide (game/PlanetSelectState.c, game/SaveSlotSelectState.c,
  * game/InitSaveScreenState.c, game/UpdateCourseSelectSelection.c,
  * game/UpdateAttractModeDialogPhase.c, game/CreateResultsWidget.c, and the 2
- * table-driven actor-event callers in game/ActorEventVM.c).
+ * table-driven actor-event callers in game/KeroVM.c).
  *
  * Claims the first free record in the manager (NULL if all `count` are
  * in use), zeroes it and sets it up as a `cols` x `rows` glyph grid at

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/OpStoreEventStateByte.h"
 
 /**
@@ -11,7 +11,7 @@
  * request block field like OpAddActorCode1CLaunch' own trailing-field
  * pattern) into g_useEventTick, truncated to a byte.
  */
-void OpStoreEventStateByte(ActorEventRecord *unused, void *endRaw) {
+void OpStoreEventStateByte(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     g_useEventTick = (u8) *(s32 *) (end - 4);
 }

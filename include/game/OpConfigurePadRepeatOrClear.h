@@ -2,8 +2,8 @@
 #define GAME_OPCONFIGUREPADREPEATORCLEAR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *stack);
+void OpConfigurePadRepeatOrClear(KeroFiber *record, void *stack);
 
 #endif

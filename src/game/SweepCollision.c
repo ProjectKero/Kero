@@ -1242,7 +1242,7 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, vo
 }
 
 /* Shared 3x3-identity-style axis table, also used elsewhere (e.g.
- * game/ActorEventHandlerCluster_80028B24.c) for axis-angle rotation as
+ * game/KeroNatives_80028B24.c) for axis-angle rotation as
  * {Xaxis, Yaxis, Zaxis} = {1,0,0},{0,1,0},{0,0,1}. Confirmed via direct
  * byte read of orig/GKREB2/sys/main.dol @ 0x80166450:
  * 3f800000 00000000 00000000 | 00000000 3f800000 00000000 | 00000000 00000000 3f800000. */

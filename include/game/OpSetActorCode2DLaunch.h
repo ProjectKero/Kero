@@ -2,8 +2,8 @@
 #define GAME_OPSETACTORCODE2DLAUNCH
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorCode2DLaunch(ActorEventRecord *dest, void *stackRaw);
+void OpSetActorCode2DLaunch(KeroFiber *dest, void *stackRaw);
 
 #endif

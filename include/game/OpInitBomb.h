@@ -2,8 +2,8 @@
 #define GAME_OPINITBOMB
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitBomb(ActorEventRecord *record, void *stack);
+void OpInitBomb(KeroFiber *record, void *stack);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPLOGICALAND
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpLogicalAnd(ActorEventRecord *dest);
+void OpLogicalAnd(KeroFiber *dest);
 
 #endif

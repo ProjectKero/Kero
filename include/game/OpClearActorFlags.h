@@ -2,8 +2,8 @@
 #define GAME_OPCLEARACTORFLAGS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpClearActorFlags(ActorEventRecord *dest, void *stackRaw);
+void OpClearActorFlags(KeroFiber *dest, void *stackRaw);
 
 #endif

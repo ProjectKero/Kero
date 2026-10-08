@@ -2,8 +2,8 @@
 #define GAME_OPAPPENDMOTIONFRAME
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAppendMotionFrame(ActorEventRecord *record, void *stack);
+void OpAppendMotionFrame(KeroFiber *record, void *stack);
 
 #endif

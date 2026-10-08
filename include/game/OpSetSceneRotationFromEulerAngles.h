@@ -2,8 +2,8 @@
 #define GAME_OPSETSCENEROTATIONFROMEULERANGLES
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack);
+void OpSetSceneRotationFromEulerAngles(KeroFiber *record, void *stack);
 
 #endif

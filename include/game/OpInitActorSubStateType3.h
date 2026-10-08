@@ -2,8 +2,8 @@
 #define GAME_OPINITACTORSUBSTATETYPE3
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitActorSubStateType3(ActorEventRecord *dest, void *stackRaw);
+void OpInitActorSubStateType3(KeroFiber *dest, void *stackRaw);
 
 #endif

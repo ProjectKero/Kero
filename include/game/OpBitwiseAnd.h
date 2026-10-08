@@ -2,8 +2,8 @@
 #define GAME_OPBITWISEAND
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpBitwiseAnd(ActorEventRecord *dest);
+void OpBitwiseAnd(KeroFiber *dest);
 
 #endif

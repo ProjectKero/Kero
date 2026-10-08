@@ -4,11 +4,11 @@
 #include "game/SetActorExtraDataByteAsTevColor0.h"
 #include "game/GrabFrog.h"
 #include "game/StartHitReaction.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/Actor.h"
 #include "game/BombExtraData.h"
 #include "game/SharedConstants.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/ActorStateContext.h"
 #include "game/CarryExtraData.h"
 #include "game/EvaluateEasingCurve.h"
@@ -92,16 +92,16 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
  * EatFly (game/EatFly.c): same extra-data
  * sub-struct, same g_scene->{0x44,0x48} access shape, and the same
- * StartActorEvent(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
+ * StartKeroEvent(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
  * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched
  * here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with the ones Finish touches
  * (0x26/0x28/0x40), consistent with a constructor initializing state a
  * destructor doesn't need to clear - but this pairing is a plausible
  * hypothesis, not confirmed. Real extra-data struct/field names and
- * GrabFrog/StartActorEvent's own semantics are still unconfirmed.
+ * GrabFrog/StartKeroEvent's own semantics are still unconfirmed.
  *
  * Sets sub->0x20 = 1, sub->0x24 = 0.0f. If `ctx->flags` bit 0x800000 is set,
- * dispatches via StartActorEvent and stores its result into sub->0x2C. Always
+ * dispatches via StartKeroEvent and stores its result into sub->0x2C. Always
  * sets sub->0x1C = source (arg1), calls GrabFrog(source, -1, 1),
  * then ORs bit 0x1 into sub->0x22.
  */
@@ -111,7 +111,7 @@ void StartHitReaction(Actor *ctx, Actor *source) {
     sub->state = 1;
     sub->timer = 0.0f;
     if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
-        sub->event = StartActorEvent(g_scene->eventRecords, ctx->unk18, ctx, 1);
+        sub->event = StartKeroEvent(g_scene->vm, ctx->unk18, ctx, 1);
     }
     sub->target = source;
     GrabFrog(source, -1, 1);
@@ -143,7 +143,7 @@ void TickBomb(Scene *scene, Actor *actor) {
         if (player != NULL) {
             if (IsPlayerReadyToBeHeld(player, actor, extra)) {
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
+                    extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
                 }
                 extra->target = player;
                 GrabFrog(player, -1, 1);
@@ -158,11 +158,11 @@ void TickBomb(Scene *scene, Actor *actor) {
         break;
     case 1:
         if (extra->event != NULL) {
-            if (extra->event->flags1 & 0x80) {
+            if (extra->event->waitFlags & 0x80) {
                 extra->event = NULL;
             }
         } else {
-            extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
+            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             extra->flags &= ~4;
             extra->state = 2;
             extra->timer = 0.0f;
@@ -170,7 +170,7 @@ void TickBomb(Scene *scene, Actor *actor) {
         break;
     case 2:
         if (extra->event != NULL) {
-            if (extra->event->flags1 & 0x80) {
+            if (extra->event->waitFlags & 0x80) {
                 extra->event = NULL;
             }
         } else {
@@ -178,7 +178,7 @@ void TickBomb(Scene *scene, Actor *actor) {
             if (extra->timer >= 3.0f) {
                 extra->state = 3;
                 extra->timer = 0.0f;
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 6);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
                 PlaySfxAtPositionB(0x15E, &actor->pos, 50.0f);
             } else {
                 f32 swell = EvaluateEasingCurve(0, extra->timer, 4.0f);
@@ -191,15 +191,15 @@ void TickBomb(Scene *scene, Actor *actor) {
                 actor->scale.z = extra->baseScale.z + grow;
                 actor->flags |= ACTOR_FLAG_SCALED;
                 if (!(extra->flags & 8)) {
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
                     extra->flags |= 8;
                 }
                 if (extra->timer >= 1.0f && !(extra->flags & 0x10)) {
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
                     extra->flags |= 0x10;
                 }
                 if (extra->timer >= 2.0f && !(extra->flags & 0x20)) {
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 5);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 5);
                     extra->flags |= 0x20;
                 }
             }
@@ -208,7 +208,7 @@ void TickBomb(Scene *scene, Actor *actor) {
     case 3:
         if (extra->flags & 1) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 7);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 7);
             }
             actor->flags |= ACTOR_FLAG_HIDDEN;
             extra->state = 4;
@@ -302,7 +302,7 @@ void RestoreActorScaleAndFlags(Actor *actor) {
  * installs SetActorExtraDataByteAsTevColor0 as ctx's own callback
  * (+0x78), and ORs flag bit 0x20 into ctx's own flags word.
  *
- * Only confirmed caller: game/ActorEventHandlers_8002C040.c (forwards
+ * Only confirmed caller: game/KeroNatives_8002C040.c (forwards
  * an actor-event's stack[-2]/stack[-1]-as-float pair).
  */
 void InitBomb(s32 a, f32 b) {

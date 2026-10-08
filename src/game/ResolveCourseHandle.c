@@ -10,7 +10,7 @@
 #include "game/DrawItemListSetup.h"
 #include "game/TexObjCache.h"
 #include "game/LoadPoolNodeTree.h"
-#include "game/LoadActorEventScripts.h"
+#include "game/LoadKeroScripts.h"
 #include "game/StopAmbientTrack.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/DolphinRuntimeState.h"
@@ -36,7 +36,7 @@
  *   primitives have their binding ids rebased; kept in scene->field0x68;
  * - the textures, registered in the scene's texture cache; kept in
  *   scene->field0x6C;
- * - the actor event scripts (LoadActorEventScripts).
+ * - the actor event scripts (LoadKeroScripts).
  * Then frees the blob, rebases the handle's slot ids, stops ambient
  * channels 7 down to 2 and starts the course's ambient tracks on channels
  * 2 and 3 (when set). Always returns 1.
@@ -153,7 +153,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u32 *eventBlob = Z_Malloc(size);
 
         memcpy(eventBlob, eventBlobRaw, size);
-        LoadActorEventScripts(scene->eventRecords, eventBlob);
+        LoadKeroScripts(scene->vm, eventBlob);
     }
 
     Z_Free(raw);

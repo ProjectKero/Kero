@@ -16,11 +16,11 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import actor_event_vm_sim as vm  # noqa: E402
+import kerovm_sim as vm  # noqa: E402
 
 # Opcodes that are not named INIT_ACTOR_CODE<hex> but still set an actor's code.
 EXTRA_OPS = {
-    'ACTOR_OP_INIT_ACTOR_COLLISION_SHAPE_AND_LEVEL_EXIT_CALLBACK': 0x02,
+    'KERO_NATIVE_INIT_ACTOR_COLLISION_SHAPE_AND_LEVEL_EXIT_CALLBACK': 0x02,
 }
 
 
@@ -28,7 +28,7 @@ def op_codes():
     """Opcode value -> actor code, from the generated enum's names."""
     out = dict(handler_codes())
     for value, name in vm.load_high_op_names().items():
-        m = re.fullmatch(r'ACTOR_OP_INIT_ACTOR_CODE([0-9A-F]+(?:_[0-9A-F]+)?)', name)
+        m = re.fullmatch(r'KERO_NATIVE_INIT_ACTOR_CODE([0-9A-F]+(?:_[0-9A-F]+)?)', name)
         if m:
             out[value] = int(m.group(1).replace('_', ''), 16)
         elif name in EXTRA_OPS:
@@ -69,7 +69,7 @@ def handler_codes():
         return found
 
     out = {}
-    for line in open('config/GKREB2/actor_opcode_table.txt'):
+    for line in open('config/GKREB2/kero_native_table.txt'):
         m = re.match(r'(\d+) (\w+)', line)
         if m:
             for depth in range(3):  # the nearest init call decides

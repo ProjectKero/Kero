@@ -2,8 +2,8 @@
 #define GAME_OPSETSCENECAMERALOOKAT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSceneCameraLookAt(ActorEventRecord *record, void *stack);
+void OpSetSceneCameraLookAt(KeroFiber *record, void *stack);
 
 #endif

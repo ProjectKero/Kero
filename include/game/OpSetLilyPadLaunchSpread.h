@@ -2,8 +2,8 @@
 #define GAME_OPSETLILYPADLAUNCHSPREAD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetLilyPadLaunchSpread(ActorEventRecord *dest, void *stackRaw);
+void OpSetLilyPadLaunchSpread(KeroFiber *dest, void *stackRaw);
 
 #endif

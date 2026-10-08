@@ -2,8 +2,8 @@
 #define GAME_OPAPPENDDINOBIRDPATHPOINT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAppendDinoBirdPathPoint(ActorEventRecord *record, void *stack);
+void OpAppendDinoBirdPathPoint(KeroFiber *record, void *stack);
 
 #endif

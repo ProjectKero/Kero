@@ -2,8 +2,8 @@
 #define GAME_OPSETTEXTURESCROLL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTextureScroll(ActorEventRecord *dest, void *stackRaw);
+void OpSetTextureScroll(KeroFiber *dest, void *stackRaw);
 
 #endif

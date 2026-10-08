@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include <game/ActorEventRecord.h>
+#include <game/KeroVM.h>
 #include "game/GameState.h"
 #include "game/SaveSlotState.h"
 #include "game/NewGameSetup.h"
@@ -25,9 +25,9 @@
  *
  * Stores GetStrokePlayGrade(stack[-1])'s return value into dest->result (same
  * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
- * Reached only through g_actorEventOpcodeTable.
+ * Reached only through g_keroNatives.
  */
-void OpGetStrokePlayGrade(ActorEventRecord *dest, void *stackRaw) {
+void OpGetStrokePlayGrade(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = GetStrokePlayGrade(stack[-1]);
@@ -40,7 +40,7 @@ void OpGetStrokePlayGrade(ActorEventRecord *dest, void *stackRaw) {
  * Stores GetStrokePlayThrowKind()'s return value into dest->result (0-arg variant
  * of OpGetStrokePlayGrade).
  */
-void OpGetStrokePlayThrowKind(ActorEventRecord *dest, void *stack) {
+void OpGetStrokePlayThrowKind(KeroFiber *dest, void *stack) {
     dest->result = GetStrokePlayThrowKind();
 }
 
@@ -51,9 +51,9 @@ void OpGetStrokePlayThrowKind(ActorEventRecord *dest, void *stack) {
  *
  * Forwards to SetStrokePlayThrowKind (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
+ * g_keroNatives dispatch table (0x80166C58, 508 entries).
  */
-void OpSetStrokePlayThrowKind(ActorEventRecord *unused, void *ctx) {
+void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx) {
     SetStrokePlayThrowKind(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -62,12 +62,12 @@ void OpSetStrokePlayThrowKind(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
+ * Reached only through g_keroNatives, 0-arg (no `stack`
  * use). Forwards the global byte g_strokePlaySelected into dest->result; it
  * sits address-adjacent to the unlock-flag cluster
  * (game/ApplyUnlockMask.c, game/SetUnlockRecordFlag3.c).
  */
-void OpUnlockByte0x156(ActorEventRecord *dest, void *stack) {
+void OpUnlockByte0x156(KeroFiber *dest, void *stack) {
     extern u8 g_strokePlaySelected;
 
     dest->result = g_strokePlaySelected;
@@ -78,8 +78,8 @@ void OpUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x284
  * @note Match: 97.80% (fuzzy)
  *
- * Entry 459 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
+ * Entry 459 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h) - confirmed via a raw
  * table-bytes scan of the retail DOL. `record` is dead. Real logic first
  * decompiled this pass (m2c against the ground-truth disasm, then hand-
  * verified instruction-by-instruction): a "start a Champion/Stroke-Play
@@ -173,7 +173,7 @@ void OpUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * not chased further - a real plateau, not a false negative (see
  * kero_permuter_playbook memory for the run-length bar this clears).
  */
-void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
+void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
     extern u8 g_strokePlaySelected;
     s32 flag;
     u8 controllerType;
@@ -286,13 +286,13 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
+ * Reached only through g_keroNatives, 0-arg (no `stack`
  * use). Forwards StartNewGameSetup's return value into dest->result.
  * Sibling of OpStartNewGameSetupWithSeed below
  * (retail-contiguous, immediately following it) - together they look
  * like plain vs. seeded-order variants of starting a new game.
  */
-void OpStartNewGameSetup(ActorEventRecord *dest, void *stack) {
+void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
 
     dest->result = StartNewGameSetup();
 }
@@ -306,7 +306,7 @@ void OpStartNewGameSetup(ActorEventRecord *dest, void *stack) {
  * immediately preceding it): calls SeedNewGameRandomOrder first, then
  * StartNewGameSetup, storing its return value into dest->result.
  */
-void OpStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) {
+void OpStartNewGameSetupWithSeed(KeroFiber *dest, void *stack) {
 
     SeedNewGameRandomOrder();
     dest->result = StartNewGameSetup();
@@ -318,14 +318,14 @@ void OpStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpInitTargetLockState(ActorEventRecord *dest, void *stackRaw) {
+void OpInitTargetLockState(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     InitTargetLockState((void *) stack[-2], (void *) stack[-1]);
 }
@@ -335,7 +335,7 @@ void OpInitTargetLockState(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
+ * Reached only through g_keroNatives, 0-arg (no `stack`
  * use). Forwards a boolean (g_currentSaveSlot's own +0xB6 bgmVolume
  * field, include/game/GameSettings.h/SaveSlotState.h, tested nonzero
  * rather than compared to a specific level) into dest->result -
@@ -343,7 +343,7 @@ void OpInitTargetLockState(ActorEventRecord *dest, void *stackRaw) {
  * game/GetSoundEngineField.c/game/ApplyUnlockMask.c operate on (a
  * different field, +0xB6 vs +0x7C).
  */
-void OpCheckMusicEnabled(ActorEventRecord *dest, void *stack) {
+void OpCheckMusicEnabled(KeroFiber *dest, void *stack) {
     dest->result = (g_currentSaveSlot->bgmVolume != 0);
 }
 

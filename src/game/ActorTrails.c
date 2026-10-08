@@ -8,7 +8,7 @@
 #include "game/GetGlobalStateField.h"
 #include <game/GameState.h>
 #include "game/TestPointInsideConvexFaceRegion.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 
 
 #include "game/sweep_data/StepActorTrailTasks.h"
@@ -215,7 +215,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
                 ((((flags = trigger->flags) & ACTOR_FLAG_TRIGGER_STANDING) == 0) ||
                  (((RenderSlotExtraData *) ((Actor *) target)->extraData)->pose == 6))) {
                 if (!(flags & ACTOR_FLAG_TRIGGER_FIRED)) {
-                    StartActorEvent(scene->eventRecords, trigger->eventIndex, trigger, 0);
+                    StartKeroEvent(scene->vm, trigger->eventIndex, trigger, 0);
                     trigger->flags |= ACTOR_FLAG_TRIGGER_FIRED;
                 }
             } else {

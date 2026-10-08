@@ -39,7 +39,7 @@
  * state 12. */
 
 #include "game/OctreeCollision.h"
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/SaveSlotState.h"
 #include "game/TickSnake.h"
 #include "game/ActorCode.h"
@@ -49,7 +49,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/FastSqrt.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/ActorCounterByte0x1D_3.h"
 #include "game/InitSnake.h"
 
@@ -369,7 +369,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                     rec->pos.y = (f32) st->home.y;
                     rec->pos.z = (f32) st->home.z;
                     FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                    BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 1);
+                    StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 1);
                 }
             }
             break;
@@ -383,7 +383,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 SwitchAnimChannel(NULL, 0);
                 obj->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 st->state = 3U;
-                BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 2);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 2);
             }
             break;
         }
@@ -452,7 +452,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 flags = (s32 *) rec->extraData;
                 *flags |= 0x40000000;
                 st->state = 4U;
-                BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 3);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 3);
             }
             break;
         }
@@ -528,7 +528,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 st->sfxEmitter = NULL;
                 st->field02 = 0U;
                 st->state = 5U;
-                BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 4);
             }
             break;
         }
@@ -546,7 +546,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 st->counter = 0U;
                 SwitchAnimChannel(rec, 4);
                 st->state = 6U;
-                BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 5);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 5);
             }
             break;
         }
@@ -579,7 +579,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                     }
                     SwitchAnimChannel(rec, 5);
                     st->state = 9U;
-                    BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 8);
+                    StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 8);
                 } else {
                     SwitchAnimChannel(rec, 4);
                 }
@@ -673,7 +673,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             if (*(s32 *) rec->extraData & 0x80000000) {
                 SwitchAnimChannel(rec, 6);
                 st->state = 0xBU;
-                BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 9);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 9);
             }
             break;
         }
@@ -986,7 +986,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     target->rot[2].x = dx;
     target->rot[2].y = 0.0f;
     target->rot[2].z = dz;
-    BindActorEventRecord(g_scene->eventRecords, state->eventIndex, actor, (void *) 1);
+    StartKeroFiberAt(g_scene->vm, state->eventIndex, actor, (void *) 1);
 }
 
 /**
@@ -995,9 +995,9 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
  * @note Match: 100% (fuzzy)
  *
  * Stores two raw floats into the actor's own extra-data buffer at
- * +0x3C/+0x40. Reached only through g_actorEventOpcodeTable via
- * game/ForwardScaledAngleParams1.c, which forwards a raw argSlots value
- * and a degrees-to-radians-converted argSlots float as the 2nd/3rd
+ * +0x3C/+0x40. Reached only through g_keroNatives via
+ * game/ForwardScaledAngleParams1.c, which forwards a raw stack value
+ * and a degrees-to-radians-converted stack float as the 2nd/3rd
  * args.
  */
 void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
@@ -1014,8 +1014,8 @@ void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
  * Byte-for-byte identical shape to
  * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1
  * at a different address: decrements the actor's own extra-data +0x1D
- * byte counter by 1. Reached only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002B608.c.
+ * byte counter by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002B608.c.
  */
 void DecrementActorCounterByte0x1D_3(Actor *actor) {
     SnakeExtraData *extraData = actor->extraData;
@@ -1029,8 +1029,8 @@ void DecrementActorCounterByte0x1D_3(Actor *actor) {
  *
  * Sibling of DecrementActorCounterByte0x1D_3 above
  * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_actorEventOpcodeTable
- * via game/ActorEventHandlerCluster_8002B608.c.
+ * byte counter instead. Reached only through g_keroNatives
+ * via game/KeroNatives_8002B608.c.
  */
 void IncrementActorCounterByte0x1D_3(Actor *actor) {
     SnakeExtraData *extraData = actor->extraData;

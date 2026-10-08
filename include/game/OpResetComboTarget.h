@@ -2,8 +2,8 @@
 #define GAME_OPRESETCOMBOTARGET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpResetComboTarget(ActorEventRecord *owner, void *stack);
+void OpResetComboTarget(KeroFiber *owner, void *stack);
 
 #endif

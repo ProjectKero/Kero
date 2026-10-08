@@ -2,8 +2,8 @@
 #define GAME_OPORCHAINELEMENTFIELD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpOrChainElementField(ActorEventRecord *record, void *stack);
+void OpOrChainElementField(KeroFiber *record, void *stack);
 
 #endif

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/PlaceActorsAtRandomCandidates.h"
 #include "game/PushCandidateActor.h"
 #include "game/OpPlaceActorsAtRandomCandidates.h"
@@ -14,7 +14,7 @@
  * `owner` is a real argument at the call site but never read here; forwards
  * `stack`'s own field -4 to PlaceActorsAtRandomCandidates.
  */
-void OpPlaceActorsAtRandomCandidates(ActorEventRecord *owner, void *stack) {
+void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, void *stack) {
     PlaceActorsAtRandomCandidates(*(s32 *) ((u8 *) stack - 4));
 }
 
@@ -26,6 +26,6 @@ void OpPlaceActorsAtRandomCandidates(ActorEventRecord *owner, void *stack) {
  * `owner` is a real argument at the call site but never read here; forwards
  * `stack`'s own field -4 to PushCandidateActor.
  */
-void OpPushCandidateActor(ActorEventRecord *owner, void *stack) {
+void OpPushCandidateActor(KeroFiber *owner, void *stack) {
     PushCandidateActor(*(Actor **) ((u8 *) stack - 4));
 }
