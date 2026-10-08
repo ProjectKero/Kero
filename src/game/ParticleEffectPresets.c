@@ -95,8 +95,8 @@ void InitRandomHeadingPresetB(void **owner, TaskParticle *record) {
     record->colorStep[3] = -0.17142859f;
     record->gravityScale = 0.0f;
     record->gravityRate = -0.0057142857f;
-    record->spare = 0.0f;
-    record->spareRate = 0.0f;
+    record->roll = 0.0f;
+    record->rollRate = 0.0f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
     record->velocity.x = 2.0f * cosine;
     record->velocity.y = 0.0f;
@@ -160,8 +160,8 @@ void InitRandomHeadingPreset(void **owner, TaskParticle *record) {
     record->colorStep[3] = -1.0f;
     record->gravityScale = 0.1f;
     record->gravityRate = -0.4f;
-    record->spare = 0.0f;
-    record->spareRate = 0.0f;
+    record->roll = 0.0f;
+    record->rollRate = 0.0f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
     record->velocity.x = cosine;
     record->velocity.y = 0.0f;
@@ -224,8 +224,8 @@ void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
     spinB = 3.0f * MTRandomFloat() + 2.0f;
     record->gravityScale = spinA;
     record->gravityRate = 0.5f * (spinB - spinA);
-    record->spare = 6.2831855f * MTRandomFloat();
-    record->spareRate = 0.4f * (MTRandomFloat() - 0.5f);
+    record->roll = 6.2831855f * MTRandomFloat();
+    record->rollRate = 0.4f * (MTRandomFloat() - 0.5f);
     scatter = 0.15f * MTRandomFloat() + 0.3f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
     record->pos.x = cosine * scatter + record->pos.x;
@@ -300,8 +300,8 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
     spinB = 4.0f * MTRandomFloat() + 3.0f;
     record->gravityScale = spinA;
     record->gravityRate = 0.5f * (spinB - spinA);
-    record->spare = 6.2831855f * MTRandomFloat();
-    record->spareRate = 0.4f * (MTRandomFloat() - 0.5f);
+    record->roll = 6.2831855f * MTRandomFloat();
+    record->rollRate = 0.4f * (MTRandomFloat() - 0.5f);
     scatter = 0.3f * MTRandomFloat() + 0.2f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
     record->pos.x = cosine * scatter + record->pos.x;
@@ -381,8 +381,8 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
     spinB = 0.2f * MTRandomFloat() + 0.2f;
     record->gravityScale = spinA;
     record->gravityRate = spinScale * (spinB - spinA);
-    record->spare = 6.2831855f * MTRandomFloat();
-    record->spareRate = 0.4f * (MTRandomFloat() - 0.5f);
+    record->roll = 6.2831855f * MTRandomFloat();
+    record->rollRate = 0.4f * (MTRandomFloat() - 0.5f);
     scatter = 0.1f * MTRandomFloat() + 0.2f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
     record->pos.x = cosine * scatter + record->pos.x;
@@ -486,8 +486,8 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
     reach = 0.3f + 2.2f * MTRandomFloat();
     record->gravityScale = spin;
     record->gravityRate = (reach - spin) * 1.4285715f;
-    record->spare = 0.0f;
-    record->spareRate = 0.0f;
+    record->roll = 0.0f;
+    record->rollRate = 0.0f;
     speed = 3.0f * MTRandomFloat() + 0.5f;
     SinCosPoly(&sine, &cosine, MTRandomFloat() - 0.5f);
     reach = player->pos.x - target->pos.x;
@@ -567,8 +567,8 @@ void InitScatterPresetCopy(void **owner, TaskParticle *record) {
     MTRandomFloat();
     record->gravityScale = spin;
     record->gravityRate = 0.0f;
-    record->spare = 6.2831855f * MTRandomFloat();
-    record->spareRate = 0.4f * (MTRandomFloat() - 0.5f);
+    record->roll = 6.2831855f * MTRandomFloat();
+    record->rollRate = 0.4f * (MTRandomFloat() - 0.5f);
     scatter = 0.8f * MTRandomFloat();
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
     record->pos.x = cosine * scatter + record->pos.x;
@@ -664,8 +664,8 @@ void InitScatterPreset(void **owner, TaskParticle *record) {
     MTRandomFloat();
     record->gravityScale = spin;
     record->gravityRate = 0.0f;
-    record->spare = 6.2831855f * MTRandomFloat();
-    record->spareRate = 0.4f * (MTRandomFloat() - 0.5f);
+    record->roll = 6.2831855f * MTRandomFloat();
+    record->rollRate = 0.4f * (MTRandomFloat() - 0.5f);
     scatter = 0.8f * MTRandomFloat();
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
     record->pos.x = cosine * scatter + record->pos.x;

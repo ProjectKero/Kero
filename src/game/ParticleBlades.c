@@ -237,7 +237,7 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position,
- * turned by its `spare` angle when that is not 0. The quads are laid out by
+ * turned by its `roll` angle when that is not 0. The quads are laid out by
  * the camera's own orientation (the channel 1 matrix with its translation
  * cleared), in the node's space when `flags` has bit 0x20; the task's texture
  * is found first if it has not been. Fog and lighting are off while it draws,
@@ -310,11 +310,11 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
                 QuantizeColor4f(color, p->color);
                 packed = *(u32 *) color;
                 c = (u8 *) &packed;
-                if (p->spare != 0.0f) {
+                if (p->roll != 0.0f) {
                     f32 a;
                     f32 b;
 
-                    SinCosPoly(&sinA, &cosA, p->spare);
+                    SinCosPoly(&sinA, &cosA, p->roll);
                     a = p->size * (cosA + sinA);
                     b = p->size * (cosA - sinA);
                     in[0][0] = -a;

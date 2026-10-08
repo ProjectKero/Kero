@@ -6521,7 +6521,7 @@ L075B2:
   07659  0x0032  OpPushLocal 7
   0765B  0x0032  OpPushLocal 8
   0765D  0x0019  OpPushImmediate16 2
-  0765F  0x01b0  ACTOR_OP_SET_SWITCH_GLOW_ACTOR
+  0765F  0x01b0  ACTOR_OP_SET_SWITCH_FRONT_EFFECT
   07660  0x001d  OpDeallocateArgSlots 2
   07662  0x001c  OpDecrementActorEventArgSlotIndex
   07663  0x0032  OpPushLocal 7

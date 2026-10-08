@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetSwitchGlowActor(ActorEventRecord *dest, void *stackRaw);
+void OpSetSwitchFrontEffect(ActorEventRecord *dest, void *stackRaw);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void SetSwitchGlowActor(Actor *actor, s32 value);
+void SetSwitchFrontEffect(Actor *actor, s32 value);
 
 #endif

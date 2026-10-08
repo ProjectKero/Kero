@@ -171,7 +171,7 @@ TaskManager *AllocTaskManager(s32 count) {
  * PARTICLE_TASK_NOISE_DRIFT flag is set, and PARTICLE_TASK_REPEL_FROM_POS
  * pushes it away from the task position on x and z by how far inside radius it
  * is. The task's own hook may then retire it (by returning 0); a survivor
- * advances its color, size, gravityScale and spare value, is counted, and
+ * advances its color, size, gravityScale and roll, is counted, and
  * grows the task's bounds by its size on every axis. The bounds are held in
  * registers across the loop and written back at the end when the task has
  * any (an empty box seeds them otherwise). Returns how many were stepped.
@@ -259,7 +259,7 @@ s32 StepParticleTask(ParticleTask *task, f32 dt) {
         live++;
         p->size = p->sizeRate * dt + p->size;
         p->gravityScale = p->gravityRate * dt + p->gravityScale;
-        p->spare = p->spareRate * dt + p->spare;
+        p->roll = p->rollRate * dt + p->roll;
 
         {
             register f32 size = p->size;
@@ -370,14 +370,14 @@ f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
  * then the particles are stepped (StepParticleTask) and the emission owed
  * this frame is worked out from emitRate and the unspent fraction in
  * emitAccum. Unless PARTICLE_TASK_PAUSED, that many free slots are started:
- * each takes a lifetime, a color, a size, a gravity scale and a spare value
+ * each takes a lifetime, a color, a size, a gravity scale and a roll
  * drawn from the task's ranges (IntegrateClampedValue), the rates that
  * carry them to their end values over the lifetime, a position at a random
  * point of the way the emitter moved since last time (jittered by `radius`),
  * and a velocity picked inside the spawn cone and scaled by a drawn speed.
  * Returns 0 if the task's tick ended it, 1 otherwise.
  *
- * NonMatching: one fused multiply-add, in spareRate, has its operands the other
+ * NonMatching: one fused multiply-add, in rollRate, has its operands the other
  * way round (retail multiplies the spread by 0.5f with the spread first).
  */
 s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
@@ -438,8 +438,8 @@ s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
         p->sizeRate = invLife * (task->sizeEnd - p->size);
         p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
-        p->spare = IntegrateClampedValue(task->spare, task->spareSpread, -PI_F, PI_F);
-        p->spareRate = task->spareSpread * 0.5f + task->spareSpread * MTRandomFloat();
+        p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -PI_F, PI_F);
+        p->rollRate = task->rollSpread * 0.5f + task->rollSpread * MTRandomFloat();
 
         ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
         p->prevPos = task->pos;

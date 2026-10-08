@@ -396,7 +396,7 @@
 #include "game/OpSetSfxModulation.h"
 #include "game/OpSetSfxReverb.h"
 #include "game/OpSetSfxChorus.h"
-#include "game/OpSetSwitchGlowActor.h"
+#include "game/OpSetSwitchFrontEffect.h"
 #include "game/OpInitActorLink.h"
 #include "game/OpSetParticleRotateHook.h"
 #include "game/OpLinkAlphaFollower.h"
@@ -717,7 +717,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetTaskDrawFlags, /* 0x1AD */
     OpAddToLevelTally, /* 0x1AE */
     OpSetTaskCone, /* 0x1AF */
-    OpSetSwitchGlowActor, /* 0x1B0 */
+    OpSetSwitchFrontEffect, /* 0x1B0 */
     OpSetCameraMode, /* 0x1B1 */
     OpAxisAngleToSceneRotation, /* 0x1B2 */
     OpSetVecXYZ, /* 0x1B3 */

@@ -188,7 +188,7 @@
 173 OpSetTaskDrawFlags
 174 OpAddToLevelTally
 175 OpSetTaskCone
-176 OpSetSwitchGlowActor
+176 OpSetSwitchFrontEffect
 177 OpSetCameraMode
 178 OpAxisAngleToSceneRotation
 179 OpSetVecXYZ

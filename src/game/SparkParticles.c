@@ -252,8 +252,8 @@ s32 TickSparkleBurst(void *a, f32 b) {
             aB->pos = other->pos;
         }
 
-        aB->spare = 2.0f * (3.1415927f * MTRandomFloat());
-        aB->spareSpread = -aB->spareSpread;
+        aB->roll = 2.0f * (3.1415927f * MTRandomFloat());
+        aB->rollSpread = -aB->rollSpread;
     }
 
     return 1;
@@ -465,7 +465,7 @@ s32 TickSparkleGlow(void *a, f32 b) {
             aB->pos = other->pos;
         }
 
-        aB->spareSpread = -aB->spareSpread;
+        aB->rollSpread = -aB->rollSpread;
     }
 
     return 1;

@@ -48,7 +48,7 @@
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
- * always turned, by two times pi times (`spare` + 1). Color and size are both
+ * always turned, by two times pi times (`roll` + 1). Color and size are both
  * scaled by a fade (1 * 1, a leftover of a variant that faded them), and the
  * texture coordinates come from the table row the task's `vertexArray` picks.
  * The quads are laid out by the camera's own orientation (the channel 1 matrix
@@ -108,7 +108,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
             packed = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | packed;
             packed = (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | packed;
             *(u32 *) color = ((u8) (u32) (255.0f * (p->color[3] * fade))) | packed;
-            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->spare + 1.0f)));
+            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + 1.0f)));
             size = p->size * fade;
             a = size * (cosA + sinA);
             b = size * (cosA - sinA);
@@ -162,7 +162,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
- * turned by two times pi times (`spare` + facing), where `facing` is the dot
+ * turned by two times pi times (`roll` + facing), where `facing` is the dot
  * product of the direction from the emitter to the particle with the direction
  * from the particle to the camera (both flattened onto the ground plane when
  * the eye offset is taken). Color and size are both scaled by facing to the
@@ -226,7 +226,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
             packed = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | packed;
             packed = (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | packed;
             *(u32 *) color = ((u8) (u32) (255.0f * (p->color[3] * fade))) | packed;
-            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->spare + facing)));
+            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
             size = p->size * fade;
             a = size * (cosA + sinA);
             b = size * (cosA - sinA);
@@ -353,7 +353,7 @@ s32 SetBurstPoolOwnerExtents(BurstPool *pool) {
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
- * turned by two times pi times (`spare` + facing). `facing` is the dot product
+ * turned by two times pi times (`roll` + facing). `facing` is the dot product
  * of the direction from the node's origin to the particle with the direction
  * from the particle to the camera, the camera first turned 20 degrees about the
  * vertical (both in the node's space). Color and size are scaled by facing to
@@ -421,7 +421,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             packed = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | packed;
             packed = (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | packed;
             *(u32 *) color = ((u8) (u32) (255.0f * (p->color[3] * fade))) | packed;
-            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->spare + facing)));
+            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
             size = p->size * fade;
             a = size * (cosA + sinA);
             b = size * (cosA - sinA);

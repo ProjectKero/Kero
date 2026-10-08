@@ -128,8 +128,8 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
         p->sizeRate = invLife * (task->sizeEnd - p->size);
         p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
-        p->spare = IntegrateClampedValue(task->spare, task->spareSpread, -3.1415927f, 3.1415927f);
-        p->spareRate = task->spareSpread * 0.5f + task->spareSpread * MTRandomFloat();
+        p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
+        p->rollRate = task->rollSpread * 0.5f + task->rollSpread * MTRandomFloat();
 
         p->pos.x = task->prevPos.x * (MTRandomFloat() - 0.5f);
         p->pos.y = 0.0f;
@@ -354,8 +354,8 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
         p->sizeRate = invLife * (task->sizeEnd - p->size);
         p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
-        p->angle = IntegrateClampedValue(task->spare, task->spareSpread, -3.1415927f, 3.1415927f);
-        p->angleRate = task->spareSpread * 0.5f + task->spareSpread * MTRandomFloat();
+        p->angle = IntegrateClampedValue(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
+        p->angleRate = task->rollSpread * 0.5f + task->rollSpread * MTRandomFloat();
 
         ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
         p->prevPos = task->pos;
@@ -558,7 +558,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
  *
  * Draw callback of a ParticleTask whose particles are camera-facing quads in
  * their own color, `size` either side of the particle's position (turned by
- * its `spare` angle when that is not 0), with texture coordinates from the
+ * its `roll` angle when that is not 0), with texture coordinates from the
  * table the task's `vertexArray` row picks (the first table when it is 0).
  * The camera matrix is moved to each particle, in the node's space when
  * `flags` has bit 0x20. Fog is put back afterwards if SetMessageBlendState
@@ -600,11 +600,11 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
                 QuantizeColor4f(color, p->color);
                 packed = *(u32 *) color;
                 c = (u8 *) &packed;
-                if (p->spare != 0.0f) {
+                if (p->roll != 0.0f) {
                     f32 a;
                     f32 b;
 
-                    SinCosPoly(&sinA, &cosA, p->spare);
+                    SinCosPoly(&sinA, &cosA, p->roll);
                     a = p->size * (cosA + sinA);
                     b = p->size * (cosA - sinA);
                     in[0][0] = -a;

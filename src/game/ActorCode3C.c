@@ -52,7 +52,7 @@
  *
  * Draw callback of a ParticleTask whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
- * turned by its `spare` angle when that is not 0, with the whole texture on
+ * turned by its `roll` angle when that is not 0, with the whole texture on
  * each. The texture is the one in the extra data of the node's owner (two
  * pointers up). Fog and lighting are off and the blend is the usual source
  * alpha one while it draws; Z is written when the task is PARTICLE_TASK_Z_WRITE.
@@ -106,13 +106,13 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
                 u32 packed = 0xFFFFFFFF;
                 u8 *color = (u8 *) &packed;
 
-                if (p->spare != 0.0f) {
+                if (p->roll != 0.0f) {
                     f32 sinA;
                     f32 cosA;
                     f32 a;
                     f32 b;
 
-                    SinCosPoly(&sinA, &cosA, p->spare);
+                    SinCosPoly(&sinA, &cosA, p->roll);
                     a = p->size * (cosA + sinA);
                     b = p->size * (cosA - sinA);
                     in[0][0] = -a;

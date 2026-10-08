@@ -62,8 +62,8 @@ typedef struct QuadParticleTask {
     f32 sizeSpread;     /* 0x74 */
     f32 sizeEnd;        /* 0x78 */
     u8 pad7C[8];
-    f32 spare;          /* 0x84: radians */
-    f32 spareSpread;    /* 0x88 */
+    f32 roll;           /* 0x84: radians */
+    f32 rollSpread;     /* 0x88 */
     Vec prevPos;        /* 0x8C: pos when the emitter last ran */
     Vec pos;            /* 0x98: the emitter's position; where every particle is drawn while `drawFlags` bit 2 is set */
     u8 padA4[0xB0 - 0xA4];
@@ -95,8 +95,8 @@ typedef struct QuadParticleTemplate {
     f32 gravityEnd;     /* 0x24 */
     f32 size;           /* 0x28 */
     f32 sizeEnd;        /* 0x2C */
-    f32 spare;          /* 0x30: degrees */
-    f32 spareSpread;    /* 0x34: degrees */
+    f32 roll;           /* 0x30: degrees */
+    f32 rollSpread;     /* 0x34: degrees */
     u8 pad38[8];
     f32 alpha;          /* 0x40 */
     f32 alphaSpread;    /* 0x44 */

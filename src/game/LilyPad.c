@@ -91,7 +91,7 @@
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's
- * position, turned by its `spare` angle when that is not 0. Fog and lighting
+ * position, turned by its `roll` angle when that is not 0. Fog and lighting
  * are off and the blend is the usual source alpha one while it draws; Z is
  * written when the task's flag 0x2000 is set; the alpha test keeps what is not
  * fully clear. The camera matrix is moved to each particle, in the node's
@@ -152,11 +152,11 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
             if (p->age >= 0.0f) {
                 QuantizeColor4f(color, p->color);
                 packed = *(u32 *) color;
-                if (p->spare != 0.0f) {
+                if (p->roll != 0.0f) {
                     f32 a;
                     f32 b;
 
-                    SinCosPoly(&sinA, &cosA, p->spare);
+                    SinCosPoly(&sinA, &cosA, p->roll);
                     a = p->size * (cosA + sinA);
                     b = p->size * (cosA - sinA);
                     in[0][0] = -a;

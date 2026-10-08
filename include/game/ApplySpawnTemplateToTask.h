@@ -39,8 +39,8 @@ typedef struct PackedParticleTemplate {
     f32 size;           /* 0x28 */
     f32 sizeSpread;     /* 0x2C */
     f32 sizeEnd;        /* 0x30 */
-    f32 spare;          /* 0x34 */
-    f32 spareSpread;    /* 0x38 */
+    f32 roll;           /* 0x34 */
+    f32 rollSpread;     /* 0x38 */
     GXColor colorStart; /* 0x3C */
     GXColor colorSpread; /* 0x40 */
     GXColor colorEnd;   /* 0x44 */

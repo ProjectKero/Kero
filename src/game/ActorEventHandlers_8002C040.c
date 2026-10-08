@@ -135,13 +135,13 @@
 #include "game/InitBlackHolePair.h"
 #include "game/InitSwitch.h"
 #include "game/SetBlackHoleLaunchSpeed.h"
-#include "game/SetSwitchGlowActor.h"
+#include "game/SetSwitchFrontEffect.h"
 #include "game/ReleaseSwitchPlayer.h"
 #include "game/SetCatchZoneTable.h"
 #include "game/SetCurrentActorContext.h"
 #include "game/OpReleaseSwitchPlayer.h"
 #include "game/OpSetSwitchLaunch.h"
-#include "game/OpSetSwitchGlowActor.h"
+#include "game/OpSetSwitchFrontEffect.h"
 #include "game/OpSetCatchZoneTable.h"
 #include "game/ResetSpawnParamRecordCluster.h"
 #include "game/NotifyActorSoundEvent.h"
@@ -962,8 +962,8 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
             task->gravityEnd = tmpl->gravityEnd;
             task->size = tmpl->size;
             task->sizeEnd = tmpl->sizeEnd;
-            task->spare = k1 * tmpl->spare / k2;
-            task->spareSpread = k1 * tmpl->spareSpread / k2;
+            task->roll = k1 * tmpl->roll / k2;
+            task->rollSpread = k1 * tmpl->rollSpread / k2;
             task->alpha = tmpl->alpha;
             task->alphaSpread = tmpl->alphaSpread;
             task->alphaEnd = tmpl->alphaEnd;
@@ -1132,8 +1132,8 @@ void OpSpawnQuadParticleTask(ActorEventRecord *record, void *stack) {
             task->gravityEnd = tmpl->gravityEnd;
             task->size = tmpl->size;
             task->sizeEnd = tmpl->sizeEnd;
-            task->spare = k1 * tmpl->spare / k2;
-            task->spareSpread = k1 * tmpl->spareSpread / k2;
+            task->roll = k1 * tmpl->roll / k2;
+            task->rollSpread = k1 * tmpl->rollSpread / k2;
             task->alpha = tmpl->alpha;
             task->alphaSpread = tmpl->alphaSpread;
             task->alphaEnd = tmpl->alphaEnd;
@@ -1664,7 +1664,7 @@ void OpSetTaskParticleSpin(ActorEventRecord *record, void *stack) {
         return;
     }
 
-    task->spareSpread = 3.1415927f * *(f32 *) &argStack[-1] / 180.0f;
+    task->rollSpread = 3.1415927f * *(f32 *) &argStack[-1] / 180.0f;
     *(void **) &task->hook = (void *) SpinParticleEaseOut;
 }
 
@@ -2242,11 +2242,11 @@ void OpReleaseSwitchPlayer(ActorEventRecord *owner, void *stack) {
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target is now landed as game/
- * SetSwitchGlowActor.c's SetSwitchGlowActor.
+ * SetSwitchFrontEffect.c's SetSwitchFrontEffect.
  */
-void OpSetSwitchGlowActor(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSwitchFrontEffect(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetSwitchGlowActor((Actor *) stack[-2], stack[-1]);
+    SetSwitchFrontEffect((Actor *) stack[-2], stack[-1]);
 }
 
 /**

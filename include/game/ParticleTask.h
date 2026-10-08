@@ -19,8 +19,8 @@ typedef struct TaskParticle {
     f32 colorStep[4];   /* 0x50 */
     f32 gravityScale;   /* 0x60: scales the gravity pull, changes by gravityRate */
     f32 gravityRate;    /* 0x64 */
-    f32 spare;          /* 0x68: changes by spareRate; nothing in the step reads it */
-    f32 spareRate;      /* 0x6C */
+    f32 roll;           /* 0x68: the quad's roll angle; changes by rollRate */
+    f32 rollRate;       /* 0x6C */
 } TaskParticle;
 
 /* The body AllocTask makes when the elements are 0x70 bytes: a 0x110-byte
@@ -59,8 +59,8 @@ typedef struct ParticleTask {
         u8 flipbookFrame;   /* a flipbook draw (DrawParticleFlipbookQuads) counts its frame here instead, 0 to 3 */
     };
     f32 sizeEnd;            /* 0x70: size at the end of the lifetime */
-    f32 spare;              /* 0x74: radians */
-    f32 spareSpread;        /* 0x78 */
+    f32 roll;               /* 0x74: radians: each particle's starting roll ... */
+    f32 rollSpread;         /* 0x78: ... plus up to this at random; also its spin rate */
     Vec prevPos;            /* 0x7C: pos when the emitter last ran */
     Vec pos;                /* 0x88: the emitter's position */
     u8 pad94[0xA0 - 0x94];

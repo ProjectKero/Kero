@@ -25,7 +25,6 @@
 #include "game/SetMovementPose.h"
 #include "game/StartActorEvent.h"
 #include "game/HitSwitch.h"
-#include "game/ActorCode28ExtraData.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -52,7 +51,7 @@
 #include "game/ShapeRecord.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/InitSwitch.h"
-#include "game/SetSwitchGlowActor.h"
+#include "game/SetSwitchFrontEffect.h"
 
 
 
@@ -224,12 +223,12 @@ void TickActorCode3D(Scene *scene, Actor *actor) {
     actor->pos.y = extra->owner->partA->pos.y;
     actor->pos.z = extra->owner->partA->pos.z;
     anchor = extra->owner;
-    if (anchor->nodeB != NULL) {
+    if (anchor->frontEffect != NULL) {
         Vec toCamera;
 
         child = anchor->partA;
         ComputeNormalizedDelta(&toCamera, &g_scene->activeView->camera.eye, &child->pos);
-        ScaleAddVec(&anchor->nodeB->pos, &toCamera, -2.7f, &child->pos);
+        ScaleAddVec(&anchor->frontEffect->pos, &toCamera, -2.7f, &child->pos);
     }
 }
 
@@ -238,14 +237,12 @@ void TickActorCode3D(Scene *scene, Actor *actor) {
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Stores a s32 into the actor's own extra-data buffer at +0x74 (a field
- * within that buffer, not the buffer pointer itself). Confirmed caller
- * is OpSetSwitchGlowActor (game/ActorEventHandlerCluster_8002D9D4.c),
- * reached only through g_actorEventOpcodeTable.
+ * Sets the switch's frontEffect, the actor its glow keeps in front of it
+ * (script: SetSwitchFrontEffect).
  */
-void SetSwitchGlowActor(Actor *actor, s32 value) {
+void SetSwitchFrontEffect(Actor *actor, s32 value) {
     ActorSwitchExtraData *extraData = actor->extraData;
-    extraData->nodeB = (Actor *) value;
+    extraData->frontEffect = (Actor *) value;
 }
 
 /**
@@ -257,12 +254,12 @@ void SetSwitchGlowActor(Actor *actor, s32 value) {
  * the actor it points to). The first touch by `mover` marks it touched, starts
  * mover's animation 10 and runs its trigger event 5. Once touched, a mover
  * that allows it presses it (only while idle and not yet pressed): the
- * switch's button goes to state 4, the two parts get flag 0x40 (and lose 0x4),
+ * switch's model gets anim 4, the two parts get flag 0x40 (and lose 0x4),
  * the mover to animation 8, the switch's event 6 runs, its two pool nodes are
- * released and a sound plays. Returns whether it was pressed. For any other
+ * released (idleSfx, frontEffect) and a sound plays. Returns whether it was pressed. For any other
  * subtype the switch is read from an unset local, as in retail.
  *
- * NonMatching: scheduling only - retail loads the button and computes the
+ * NonMatching: scheduling only - retail loads the model and computes the
  * flags before storing the state.
  */
 BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
@@ -273,7 +270,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     if (target->subtype == 0x28) {
         owner = target;
     } else if (target->subtype == 0x2C) {
-        owner = ((ActorSwitchExtraData *) target->extraData)->presser;
+        owner = ((ActorSwitchExtraData *) target->extraData)->held;
     }
     extra = (ActorSwitchExtraData *) owner->extraData;
     flags = extra->flags;
@@ -290,7 +287,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         return FALSE;
     }
     if (extra->state == 0 && !(flags & 1)) {
-        Actor *button = extra->button;
+        Actor *button = extra->model;
         Actor *part;
 
         extra->flags = flags | 1;
@@ -301,19 +298,19 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         extra->partA->flags |= 0x40;
         extra->partB->flags |= 0x40;
         SetMovementPose(mover, 8);
-        extra->presser = mover;
+        extra->held = mover;
         part = extra->partA;
         if (part->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, part->unk18, part, 6);
         }
-        if (extra->nodeA != NULL) {
-            ReleasePoolNode(g_scene->actorPool, extra->nodeA);
-            extra->nodeA = NULL;
+        if (extra->idleSfx != NULL) {
+            ReleasePoolNode(g_scene->actorPool, extra->idleSfx);
+            extra->idleSfx = NULL;
         }
         PlayUISound(0x15E);
-        if (extra->nodeB != NULL) {
-            ReleasePoolNode(g_scene->actorPool, extra->nodeB);
-            extra->nodeB = NULL;
+        if (extra->frontEffect != NULL) {
+            ReleasePoolNode(g_scene->actorPool, extra->frontEffect);
+            extra->frontEffect = NULL;
         }
         return TRUE;
     }
@@ -347,12 +344,12 @@ static inline void FireActorCode28Event(Actor *actor, s32 index) {
 void TickActorCode28(Scene *scene, Actor *actor) {
     RenderSlotExtraData *creature;
     Actor *player;
-    ActorCode28ExtraData *extra = actor->extraData;
+    ActorSwitchExtraData *extra = actor->extraData;
 
     switch (extra->state) {
     case 0: {
         player = g_levelData->player;
-        creature = extra->creature->extraData;
+        creature = extra->model->extraData;
 
         if (!(g_levelData->flags & 0x820) && extra->flags == 0) {
             if (player != NULL) {
@@ -381,7 +378,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
         break;
     }
     case 1: {
-        creature = extra->creature->extraData;
+        creature = extra->model->extraData;
 
         if (creature->flags & RENDER_SLOT_ANIM_DONE) {
             creature->pendingAnim = 2;
@@ -398,7 +395,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
 
             extra->timer = 0.0f;
             extra->state = 3;
-            markerActor = extra->marker;
+            markerActor = extra->glow;
             if (markerActor != NULL) {
                 ActorCode3DExtraData *marker;
 
@@ -418,7 +415,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
 
             extra->timer = 0.0f;
             extra->state = 4;
-            extra->sfx = SpawnSfxEmitterActor(0xCC, extra->partA, 30.0f);
+            extra->holdSfx = SpawnSfxEmitterActor(0xCC, extra->partA, 30.0f);
             SwitchAnimChannel(held, 0x10);
             AxisAngleToMtx44(mtx, &held->rot[0], 0.69813174f);
             RotateVectors(mtx, &held->rot[0], &held->rot[0], 3);
@@ -431,13 +428,13 @@ void TickActorCode28(Scene *scene, Actor *actor) {
             Actor *markerActor;
 
             FireActorCode28Event(actor, 2);
-            if (extra->sfx != NULL) {
-                ReleasePoolNode(g_scene->actorPool, extra->sfx);
+            if (extra->holdSfx != NULL) {
+                ReleasePoolNode(g_scene->actorPool, extra->holdSfx);
             }
             extra->timer = 0.0f;
             extra->state = 5;
             PlaySfxAtPositionB(0xCD, &extra->partA->pos, 50.0f);
-            markerActor = extra->marker;
+            markerActor = extra->glow;
             if (markerActor != NULL) {
                 ActorCode3DExtraData *marker = markerActor->extraData;
 
@@ -455,13 +452,13 @@ void TickActorCode28(Scene *scene, Actor *actor) {
     case 5:
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 1.5f) {
-            ((RenderSlotExtraData *) extra->creature->extraData)->pendingAnim = 3;
+            ((RenderSlotExtraData *) extra->model->extraData)->pendingAnim = 3;
             extra->timer = 0.0f;
             extra->state = 6;
         }
         break;
     case 6: {
-        creature = extra->creature->extraData;
+        creature = extra->model->extraData;
 
         if (creature->animIndex == 3) {
             creature->flags |= RENDER_SLOT_ANIM_HOLD;
@@ -472,13 +469,13 @@ void TickActorCode28(Scene *scene, Actor *actor) {
 
                 extra->partA->flags &= ~4;
                 extra->partB->flags &= ~4;
-                if (extra->launchAngle < 0) {
-                    extra->launchAngle = MTRandomSmall() % 360;
+                if (extra->launchYaw < 0) {
+                    extra->launchYaw = MTRandomSmall() % 360;
                 }
                 {
                     Mtx44 rot;
 
-                    RotYToMtx44(rot, 3.1415927f * (f32) extra->launchAngle / 180.0f);
+                    RotYToMtx44(rot, 3.1415927f * (f32) extra->launchYaw / 180.0f);
                     RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
                 }
                 ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
@@ -492,7 +489,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
         break;
     }
     case 7: {
-        creature = extra->creature->extraData;
+        creature = extra->model->extraData;
 
         if (creature->animIndex == 4) {
             creature->flags |= RENDER_SLOT_ANIM_HOLD;
@@ -501,7 +498,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
         break;
     }
     case 8: {
-        creature = extra->creature->extraData;
+        creature = extra->model->extraData;
 
         if (creature->flags & RENDER_SLOT_ANIM_DONE) {
             extra->timer = 0.0f;
@@ -530,13 +527,13 @@ void TickActorCode28(Scene *scene, Actor *actor) {
         }
         break;
     case 11: {
-        creature = extra->creature->extraData;
+        creature = extra->model->extraData;
 
         extra->timer = 0.0f;
         extra->flags = 0;
         extra->state = 0;
         creature->flags &= ~RENDER_SLOT_ANIM_HOLD;
-        SwitchAnimChannel(extra->creature, 0);
+        SwitchAnimChannel(extra->model, 0);
         break;
     }
     }
@@ -544,7 +541,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
     if (extra->state != 7 && extra->state != 8 && extra->state != 9) {
         PoseActorCode28Swing(actor, extra, &extra->pos, scene);
     }
-    AdvanceAnimTimerAndEvaluate(extra->creature, scene->frameDt);
+    AdvanceAnimTimerAndEvaluate(extra->model, scene->frameDt);
 }
 
 /**
@@ -562,7 +559,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
  *
  * NonMatching: the int-to-float bias constant (see TickActorCode28).
  */
-void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, Scene *scene) {
+void PoseActorCode28Swing(Actor *actor, ActorSwitchExtraData *extra, Vec *pos, Scene *scene) {
     AlignedMtx44 turn;
     AlignedMtx44 tiltX;
     AlignedMtx44 tiltZ;
@@ -644,7 +641,7 @@ void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, S
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
 void ReleaseSwitchPlayer(Actor *actor) {
-    ActorCode28ExtraData *extraData = actor->extraData;
+    ActorSwitchExtraData *extraData = actor->extraData;
     extraData->flags |= 2;
 }
 
@@ -660,8 +657,8 @@ void ReleaseSwitchPlayer(Actor *actor) {
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
 void SetSwitchLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
-    ActorCode28ExtraData *extraData = actor->extraData;
-    extraData->launchAngle = shortValue;
+    ActorSwitchExtraData *extraData = actor->extraData;
+    extraData->launchYaw = shortValue;
     extraData->launchSpeed = floatValue;
 }
 
@@ -688,29 +685,29 @@ Actor *InitSwitch(Actor *button, Actor *partA, Actor *partB, Actor *partC) {
     InitCtxSubtypeAndAllocExtraData(partA, ACTOR_CODE_28);
     extra = (ActorSwitchExtraData *) partA->extraData;
     InitCtxSubtypeAndAllocExtraData(partB, ACTOR_CODE_2C);
-    ((ActorSwitchExtraData *) partB->extraData)->presser = partA;
-    extra->button = button;
+    ((ActorSwitchExtraData *) partB->extraData)->held = partA;
+    extra->model = button;
     extra->partA = partA;
     extra->partB = partB;
-    extra->partC = partC;
+    extra->glow = partC;
     extra->partA->flags |= 0x20;
     extra->partB->flags |= 0x20;
-    SnapActorToGroundHeight(extra->button);
-    ScaleAddVec(&extra->goal, (Vec *) ((u8 *) button + 0x5C), 2.0f, &button->pos);
-    extra->unk48 = extra->goal.x;
-    extra->unk4C = extra->partA->pos.y;
-    extra->unk50 = extra->goal.z;
+    SnapActorToGroundHeight(extra->model);
+    ScaleAddVec(&extra->home, (Vec *) ((u8 *) button + 0x5C), 2.0f, &button->pos);
+    extra->pos.x = extra->home.x;
+    extra->pos.y = extra->partA->pos.y;
+    extra->pos.z = extra->home.z;
     extra->state = 0xB;
-    extra->nodeA = SpawnSfxEmitterActor(0xD6, partB, 13.0f);
-    extra->unk22 = -1;
-    extra->unk60 = 2.5f;
-    third = extra->partC;
+    extra->idleSfx = SpawnSfxEmitterActor(0xD6, partB, 13.0f);
+    extra->launchYaw = -1;
+    extra->launchSpeed = 2.5f;
+    third = extra->glow;
     if (third != NULL) {
         third->flags |= ACTOR_FLAG_SCALED | 0x40;
         third->flags &= ~ACTOR_FLAG_DISABLED;
-        third->pos.x = extra->unk48;
-        third->pos.y = extra->unk4C;
-        third->pos.z = extra->unk50;
+        third->pos.x = extra->pos.x;
+        third->pos.y = extra->pos.y;
+        third->pos.z = extra->pos.z;
         third->callback = RefreshDrawItemListField0x18;
         third->unk1B_lo = 0xE;
         InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_3D);

@@ -2568,8 +2568,8 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, 
         task->size = tmpl->size;
         task->sizeSpread = tmpl->sizeSpread;
         task->sizeEnd = tmpl->sizeEnd;
-        task->spare = tmpl->spare;
-        task->spareSpread = tmpl->spareSpread;
+        task->roll = tmpl->roll;
+        task->rollSpread = tmpl->rollSpread;
 
         {
             GXColor start;
