@@ -11,27 +11,27 @@
 #include "game/UnitAxes.h"
 #include "game/sweep_data/DrawDoubleSpinShape.h"
 #include "game/DrawEngineFlush.h"
-#include "game/ActorCode3DExtraData.h"
+#include "game/UfoBeamExtraData.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
-#include "game/TickActorCode3D.h"
-#include "game/ActorSwitchExtraData.h"
+#include "game/TickUfoBeam.h"
+#include "game/UfoExtraData.h"
 #include "game/CarryExtraData.h"
 #include "game/PlayUISound.h"
 #include "game/PoolNodeList.h"
 #include "game/RewindActorSnapshot.h"
 #include "game/SetMovementPose.h"
 #include "game/StartKeroEvent.h"
-#include "game/HitSwitch.h"
+#include "game/HitUfo.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/JitteredWaves.h"
 #include "game/MtxRowConcat.h"
 #include "game/MTRandom.h"
-#include "game/PoseActorCode28Swing.h"
+#include "game/PoseUfoSwing.h"
 #include "game/RenderSlotAnim.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
@@ -40,18 +40,17 @@
 #include "game/RotatePoint.h"
 #include "game/GrabFrog.h"
 #include "game/SpawnSfxEmitterActor.h"
-#include "game/TickActorCode28.h"
-#include "game/ReleaseSwitchPlayer.h"
+#include "game/TickUfo.h"
+#include "game/ReleaseUfoPlayer.h"
 #include "game/ActorCode.h"
-#include "game/ActorType61ExtraData.h"
 #include "game/DrawItemListSetup.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RefreshDrawItemListField0x18.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ShapeRecord.h"
 #include "game/SnapActorToGroundHeight.h"
-#include "game/InitSwitch.h"
-#include "game/SetSwitchFrontEffect.h"
+#include "game/InitUfo.h"
+#include "game/SetUfoFrontEffect.h"
 
 
 
@@ -84,7 +83,7 @@
  */
 void DrawDoubleSpinShape(Actor *node, void *item) {
     s32 pass;
-    ActorCode3DExtraData *extra = node->extraData;
+    UfoBeamExtraData *extra = node->extraData;
     AlignedMtx44 mtx;
     f32 shrink;
     u32 cull;
@@ -129,7 +128,7 @@ void DrawDoubleSpinShape(Actor *node, void *item) {
  * followed by SetDrawItemList(drawItemList). Always returns 1.
  */
 BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
-    ActorCode3DExtraData *sub = a->extraData;
+    UfoBeamExtraData *sub = a->extraData;
     DrawItemList *list = g_renderState.drawItemList;
     u8 kind = sub->unk25;
 
@@ -167,10 +166,10 @@ static inline void SetGlowAlpha(GXColor *color, u8 alpha) {
  *
  * NonMatching: retail builds each packed colour with a chain of rlwimi (the colour is written as bit fields); this builds it with shifts and ors.
  */
-void TickActorCode3D(Scene *scene, Actor *actor) {
-    ActorCode3DExtraData *extra = actor->extraData;
+void TickUfoBeam(Scene *scene, Actor *actor) {
+    UfoBeamExtraData *extra = actor->extraData;
     Actor *child;
-    ActorSwitchExtraData *anchor;
+    UfoExtraData *anchor;
 
     actor->scale.x = 1.5f;
     actor->scale.y = 1.0f;
@@ -237,11 +236,11 @@ void TickActorCode3D(Scene *scene, Actor *actor) {
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Sets the switch's frontEffect, the actor its glow keeps in front of it
- * (script: SetSwitchFrontEffect).
+ * Sets the UFO's frontEffect, the actor its beam keeps in front of it
+ * (script: SetUfoFrontEffect).
  */
-void SetSwitchFrontEffect(Actor *actor, s32 value) {
-    ActorSwitchExtraData *extraData = actor->extraData;
+void SetUfoFrontEffect(Actor *actor, s32 value) {
+    UfoExtraData *extraData = actor->extraData;
     extraData->frontEffect = (Actor *) value;
 }
 
@@ -250,29 +249,29 @@ void SetSwitchFrontEffect(Actor *actor, s32 value) {
  * @note Size: 0x1C4
  * @note Match: 98.72% (fuzzy)
  *
- * Hit handler for a switch (subtypes 0x28 and 0x2C; for 0x2C the switch is
- * the actor it points to). The first touch by `mover` marks it touched, starts
- * mover's animation 10 and runs its trigger event 5. Once touched, a mover
- * that allows it presses it (only while idle and not yet pressed): the
- * switch's model gets anim 4, the two parts get flag 0x40 (and lose 0x4),
- * the mover to animation 8, the switch's event 6 runs, its two pool nodes are
- * released (idleSfx, frontEffect) and a sound plays. Returns whether it was pressed. For any other
- * subtype the switch is read from an unset local, as in retail.
+ * A frog touches the UFO (the dome, code 0x28, or the saucer, code 0x2C,
+ * which points at the dome). The first touch rewinds the frog (snapshot 10)
+ * and runs the UFO's event 5. After that, a frog that may land on it, while
+ * the UFO is idle, blows it up: the UFO's model plays anim 4, both parts are
+ * hidden, the frog takes pose 8, the UFO's event 6 runs, its sound emitter
+ * and front effect are released and a sound plays. Returns whether it blew
+ * up. For any other subtype the UFO is read from an unset local, as in
+ * retail.
  *
  * NonMatching: scheduling only - retail loads the model and computes the
  * flags before storing the state.
  */
-BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
+BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     Actor *owner;
-    ActorSwitchExtraData *extra;
+    UfoExtraData *extra;
     s32 flags;
 
     if (target->subtype == 0x28) {
         owner = target;
     } else if (target->subtype == 0x2C) {
-        owner = ((ActorSwitchExtraData *) target->extraData)->held;
+        owner = ((UfoExtraData *) target->extraData)->held;
     }
-    extra = (ActorSwitchExtraData *) owner->extraData;
+    extra = (UfoExtraData *) owner->extraData;
     flags = extra->flags;
     if (flags & 4) {
         if (((CarriedExtraData *) mover->extraData)->flags & 0x80) {
@@ -318,7 +317,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
 }
 
 /* Starts event `index` of the actor's script, if it has one. */
-static inline void FireActorCode28Event(Actor *actor, s32 index) {
+static inline void FireUfoEvent(Actor *actor, s32 index) {
     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
         StartKeroEvent(g_scene->vm, actor->eventIndex, actor, index);
     }
@@ -328,23 +327,23 @@ static inline void FireActorCode28Event(Actor *actor, s32 index) {
  * @note Address: 0x80078E10
  * @note Size: 0x6E0
  *
- * Tick callback of a code 0x28 actor. In state 0 it waits until the player
- * is walking within two units of `home`, then takes hold of it (event 0) and
- * starts the creature's animation 1. When that has played (event 1) the
+ * Per-frame update of the UFO (code 0x28). In state 0 it waits until the
+ * player is walking within two units of `home`, then takes hold of it
+ * (event 0) and starts its model's animation 1. When that has played (event 1) the
  * state steps on through 1-11 as animations end or `timer` runs out: it
  * pulls the held player to `target` (4), launches it at a random angle by
  * ResetWalkerForLaunch (6), and goes back to waiting (10, 11). States 7-9
- * leave the swing as it is. Every frame PoseActorCode28Swing poses the two
+ * leave the swing as it is. Every frame PoseUfoSwing poses the two
  * swing nodes, and the creature's animation advances.
  *
  * NonMatching: the distance test's float registers (retail loads `home.x`
  * straight into f3) and the int-to-float bias constant, which waits on a unit
  * owning that .sdata2 range.
  */
-void TickActorCode28(Scene *scene, Actor *actor) {
+void TickUfo(Scene *scene, Actor *actor) {
     RenderSlotExtraData *creature;
     Actor *player;
-    ActorSwitchExtraData *extra = actor->extraData;
+    UfoExtraData *extra = actor->extraData;
 
     switch (extra->state) {
     case 0: {
@@ -360,7 +359,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
                     f32 dx = extra->home.x - player->pos.x;
 
                     if (dz * dz + dx * dx < 4.0f) {
-                        FireActorCode28Event(actor, 0);
+                        FireUfoEvent(actor, 0);
                         GrabFrog(player, -1, 1);
                         extra->held = player;
                         creature->pendingAnim = 1;
@@ -368,7 +367,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
                 }
             }
             if (extra->held != NULL && creature->animIndex == 1) {
-                FireActorCode28Event(actor, 1);
+                FireUfoEvent(actor, 1);
                 creature->flags |= RENDER_SLOT_ANIM_HOLD;
                 extra->target = player->pos;
                 extra->timer = 0.0f;
@@ -395,9 +394,9 @@ void TickActorCode28(Scene *scene, Actor *actor) {
 
             extra->timer = 0.0f;
             extra->state = 3;
-            markerActor = extra->glow;
+            markerActor = extra->beam;
             if (markerActor != NULL) {
-                ActorCode3DExtraData *marker;
+                UfoBeamExtraData *marker;
 
                 markerActor->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                 marker = markerActor->extraData;
@@ -427,16 +426,16 @@ void TickActorCode28(Scene *scene, Actor *actor) {
         if (extra->timer >= 3.0f) {
             Actor *markerActor;
 
-            FireActorCode28Event(actor, 2);
+            FireUfoEvent(actor, 2);
             if (extra->holdSfx != NULL) {
                 ReleasePoolNode(g_scene->actorPool, extra->holdSfx);
             }
             extra->timer = 0.0f;
             extra->state = 5;
             PlaySfxAtPositionB(0xCD, &extra->partA->pos, 50.0f);
-            markerActor = extra->glow;
+            markerActor = extra->beam;
             if (markerActor != NULL) {
-                ActorCode3DExtraData *marker = markerActor->extraData;
+                UfoBeamExtraData *marker = markerActor->extraData;
 
                 marker->timer = 0.0f;
                 marker->state = 2;
@@ -482,8 +481,8 @@ void TickActorCode28(Scene *scene, Actor *actor) {
                 extra->held = NULL;
                 extra->timer = 0.0f;
                 extra->state = 10;
-                FireActorCode28Event(actor, 3);
-                FireActorCode28Event(actor, 4);
+                FireUfoEvent(actor, 3);
+                FireUfoEvent(actor, 4);
             }
         }
         break;
@@ -505,7 +504,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
             creature->flags &= ~RENDER_SLOT_ANIM_HOLD;
             creature->pendingAnim = 5;
             extra->state = 9;
-            FireActorCode28Event(actor, 7);
+            FireUfoEvent(actor, 7);
         }
         break;
     }
@@ -539,7 +538,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
     }
 
     if (extra->state != 7 && extra->state != 8 && extra->state != 9) {
-        PoseActorCode28Swing(actor, extra, &extra->pos, scene);
+        PoseUfoSwing(actor, extra, &extra->pos, scene);
     }
     AdvanceAnimTimerAndEvaluate(extra->model, scene->frameDt);
 }
@@ -557,9 +556,9 @@ void TickActorCode28(Scene *scene, Actor *actor) {
  * advances 1.05 radians a second and wraps at a full turn. `actor` is not
  * read; the caller passes it so `extra` lands in r4.
  *
- * NonMatching: the int-to-float bias constant (see TickActorCode28).
+ * NonMatching: the int-to-float bias constant (see TickUfo).
  */
-void PoseActorCode28Swing(Actor *actor, ActorSwitchExtraData *extra, Vec *pos, Scene *scene) {
+void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
     AlignedMtx44 turn;
     AlignedMtx44 tiltX;
     AlignedMtx44 tiltZ;
@@ -637,11 +636,11 @@ void PoseActorCode28Swing(Actor *actor, ActorSwitchExtraData *extra, Vec *pos, S
  * @note Match: 100% (fuzzy)
  *
  * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
- * Confirmed caller is OpReleaseSwitchPlayer
+ * Confirmed caller is OpReleaseUfoPlayer
  * (game/KeroNatives_8002D9D4.c).
  */
-void ReleaseSwitchPlayer(Actor *actor) {
-    ActorSwitchExtraData *extraData = actor->extraData;
+void ReleaseUfoPlayer(Actor *actor) {
+    UfoExtraData *extraData = actor->extraData;
     extraData->flags |= 2;
 }
 
@@ -650,14 +649,14 @@ void ReleaseSwitchPlayer(Actor *actor) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Sibling of ReleaseSwitchPlayer above
+ * Sibling of ReleaseUfoPlayer above
  * (retail-contiguous, immediately following it): stores 2 values into
  * the actor's own extra-data buffer at once - a s16 at +0x22 and a
- * f32 at +0x60. Confirmed caller is OpSetSwitchLaunch
+ * f32 at +0x60. Confirmed caller is OpSetUfoLaunch
  * (game/KeroNatives_8002D9D4.c).
  */
-void SetSwitchLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
-    ActorSwitchExtraData *extraData = actor->extraData;
+void SetUfoLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
+    UfoExtraData *extraData = actor->extraData;
     extraData->launchYaw = shortValue;
     extraData->launchSpeed = floatValue;
 }
@@ -667,29 +666,26 @@ void SetSwitchLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
  * @note Size: 0x1C4
  * @note Match: 100% (fuzzy)
  *
- * Builds a switch out of actors: `partA` gets extra data code 0x28 (the
- * switch itself), `partB` code 0x2C pointing back at it, and the switch
- * remembers `button`, both parts and the optional `partC`. Flags the parts
- * 0x20, snaps the button to the ground, works out the point the switch is
- * aimed at from the button (its position plus a vector scaled by
- * 2.0f) and keeps three positions, starts a sound emitter on `partB`
- * and puts the switch in state 0xB. `partC`, if any, becomes a drawn part
- * (extra data code 0x3D) that shares one texture binding word three times.
- * Returns `partA`.
+ * Builds a UFO: `partA` (the dome) gets code 0x28, `partB` (the saucer)
+ * code 0x2C pointing back at it, and `button` is its animated model. The
+ * model is snapped to the ground, the UFO's home is worked out from it, a
+ * sound emitter starts on the saucer and the UFO waits in state 0xB.
+ * `partC`, if any, becomes its beam (code 0x3D), coloured from its own
+ * texture slot. Returns `partA`.
  */
-Actor *InitSwitch(Actor *button, Actor *partA, Actor *partB, Actor *partC) {
-    ActorSwitchExtraData *extra;
-    ActorType61ExtraData *partExtra;
+Actor *InitUfo(Actor *button, Actor *partA, Actor *partB, Actor *partC) {
+    UfoExtraData *extra;
+    UfoBeamExtraData *partExtra;
     Actor *third;
 
-    InitCtxSubtypeAndAllocExtraData(partA, ACTOR_CODE_28);
-    extra = (ActorSwitchExtraData *) partA->extraData;
-    InitCtxSubtypeAndAllocExtraData(partB, ACTOR_CODE_2C);
-    ((ActorSwitchExtraData *) partB->extraData)->held = partA;
+    InitCtxSubtypeAndAllocExtraData(partA, ACTOR_CODE_UFO);
+    extra = (UfoExtraData *) partA->extraData;
+    InitCtxSubtypeAndAllocExtraData(partB, ACTOR_CODE_UFO_SAUCER);
+    ((UfoExtraData *) partB->extraData)->held = partA;
     extra->model = button;
     extra->partA = partA;
     extra->partB = partB;
-    extra->glow = partC;
+    extra->beam = partC;
     extra->partA->flags |= 0x20;
     extra->partB->flags |= 0x20;
     SnapActorToGroundHeight(extra->model);
@@ -701,7 +697,7 @@ Actor *InitSwitch(Actor *button, Actor *partA, Actor *partB, Actor *partC) {
     extra->idleSfx = SpawnSfxEmitterActor(0xD6, partB, 13.0f);
     extra->launchYaw = -1;
     extra->launchSpeed = 2.5f;
-    third = extra->glow;
+    third = extra->beam;
     if (third != NULL) {
         third->flags |= ACTOR_FLAG_SCALED | 0x40;
         third->flags &= ~ACTOR_FLAG_DISABLED;
@@ -710,12 +706,12 @@ Actor *InitSwitch(Actor *button, Actor *partA, Actor *partB, Actor *partC) {
         third->pos.z = extra->pos.z;
         third->callback = RefreshDrawItemListField0x18;
         third->unk1B_lo = 0xE;
-        InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_3D);
-        partExtra = (ActorType61ExtraData *) third->extraData;
+        InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_UFO_BEAM);
+        partExtra = (UfoBeamExtraData *) third->extraData;
         partExtra->owner = extra;
-        partExtra->texture[0] = partExtra->texture[1] = partExtra->texture[2] =
+        partExtra->colorWords[0] = partExtra->colorWords[1] = partExtra->colorWords[2] =
             GetTextureCacheSlot(g_renderState.texBindingCache, g_scene->shapeTable->entries[third->param2].shape->firstPrimitive.textureId)->unk18;
-        partExtra->unk24 = 3;
+        partExtra->state = 3;
     }
     return partA;
 }

@@ -86,11 +86,11 @@ sub_00A85(arg0) {
 
 sub_00E48(arg0, arg1, arg2) {
     var local_2, local_3, local_4;
-    local_4 = InitActorCode33(GetActorCode2DCenter(arg0), arg1, 40, 0, 0.5f, 0);
+    local_4 = InitExplosion(GetMeteorCraterMeteor(arg0), arg1, 40, 0, 0.5f, 0);
     LinkAlphaFollower(local_4, arg2);
-    local_2 = AllocActor(5, GetActorCode2DCenter(arg0), 1 | HI);
+    local_2 = AllocActor(5, GetMeteorCraterMeteor(arg0), 1 | HI);
     if (local_2) {
-        local_3 = AllocRenderSlotEntry(GetActorCode2DCenter(arg0), 9, 0);
+        local_3 = AllocRenderSlotEntry(GetMeteorCraterMeteor(arg0), 9, 0);
         if (!local_3) {
             ReleaseActor(local_2);
             local_2 = 0;
@@ -123,7 +123,7 @@ sub_00F79(arg0, arg1) {
         local_2 = AllocActor(5, arg0, -1);
         if (local_2) {
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
-            local_3 = GetActorCode2DCenter(arg0);
+            local_3 = GetMeteorCraterMeteor(arg0);
             PlaceActorAtOffset(local_2, local_3, 0, 0.3f, 0);
             local_4 = ClassifySlotHeight(arg0);
             if (local_4 == 1) {
@@ -1808,19 +1808,19 @@ event_34(arg0, arg1) {
     PushCandidateActor(GetActor(140));
     PushCandidateActor(GetActor(223));
     PlaceActorsAtRandomCandidates(local_6);
-    InitActorCode2D(50, 51, 2.0f);
-    InitActorCode2D(52, 53, 2.0f);
-    InitActorCode2D(54, 55, 2.0f);
-    InitActorCode2D(56, 57, 2.0f);
-    local_7 = InitActorCode2D(58, 59, 1.5f);
-    SetActorCode2DLaunch(local_7, 80, 2.8f);
-    InitActorCode2D(60, 61, 2.0f);
-    InitActorCode2D(62, 63, 1.5f);
-    InitActorCode2D(64, 65, 1.5f);
-    InitActorCode2D(68, 69, 2.0f);
-    InitActorCode2D(70, 71, 1.5f);
-    InitActorCode2D(117, 118, 1.5f);
-    InitActorCode2D(120, 119, 1.5f);
+    InitMeteorCrater(50, 51, 2.0f);
+    InitMeteorCrater(52, 53, 2.0f);
+    InitMeteorCrater(54, 55, 2.0f);
+    InitMeteorCrater(56, 57, 2.0f);
+    local_7 = InitMeteorCrater(58, 59, 1.5f);
+    SetMeteorCraterLaunch(local_7, 80, 2.8f);
+    InitMeteorCrater(60, 61, 2.0f);
+    InitMeteorCrater(62, 63, 1.5f);
+    InitMeteorCrater(64, 65, 1.5f);
+    InitMeteorCrater(68, 69, 2.0f);
+    InitMeteorCrater(70, 71, 1.5f);
+    InitMeteorCrater(117, 118, 1.5f);
+    InitMeteorCrater(120, 119, 1.5f);
     ClearActorCode35Set();
     InitActorCode35(GetActor(114));
     InitActorCode35(GetActor(115));
