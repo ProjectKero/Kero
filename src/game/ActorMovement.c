@@ -134,7 +134,6 @@
 #include "game/AccumulateSweepAgainstFaceRecordList.h"
 #include "game/GroundPlane.h"
 #include "game/LaunchLedgeMarker.h"
-#include "game/ActorPairEffectExtraData.h"
 #include "game/GetCoursePlanetIndex.h"
 #include "game/GetScrollSurfaceVelocity.h"
 #include "game/MTRandom.h"
@@ -2618,14 +2617,14 @@ static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f
     Vec pos;
     Actor *hit;
     Actor *holder;
-    ActorPairEffectExtraData *link;
+    MotionNodeState *link;
     GroundProbe probe;
     AlignedMtx44 mtx;
     Vec local;
 
     ScaleAddVec(&pos, &obj->unkF8, reach, &actor->pos);
     if (FindGroundHeightForActor(actor, obj, &pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == 8
-        && (link = holder->extraData)->code == 0x18) {
+        && (link = holder->extraData)->kind == 24) {
         probe.node = hit;
         probe.pos = pos;
         if (ProbeNodeGroundHeight(&probe) != 0 && GetScrollSurfaceVelocity(hit, link, &probe.local, probe.faceIndex, &local) != 0) {
@@ -2680,10 +2679,10 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
     total.y = 0.0f;
     total.z = 0.0f;
     if (ground != NULL) {
-        ActorPairEffectExtraData *link;
+        MotionNodeState *link;
 
         holder = ground->extraData;
-        if (holder != NULL && holder->type == 8 && (link = holder->extraData)->code == 0x18) {
+        if (holder != NULL && holder->type == 8 && (link = holder->extraData)->kind == 24) {
             GroundProbe probe;
             s32 retried = 0;
 
@@ -2713,7 +2712,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                 }
                 retried = 1;
                 if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1 && (holder = ground->extraData) != NULL
-                    && holder->type == 8 && ground != obj->groundNode && (link = holder->extraData)->code == 0x18) {
+                    && holder->type == 8 && ground != obj->groundNode && (link = holder->extraData)->kind == 24) {
                     obj->groundNode = ground;
                     continue;
                 }

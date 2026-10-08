@@ -202,10 +202,10 @@
 #include "game/OpSetActorExtraDataByteField0x25.h"
 #include "game/ResetTimedEventPhaseLogs.h"
 #include "game/RenderSlotLink.h"
-#include "game/InitActorLink.h"
+#include "game/InitElectricBall.h"
 #include "game/InitBomb.h"
 #include "game/OpLinkRenderSlot.h"
-#include "game/OpInitActorLink.h"
+#include "game/OpInitElectricBall.h"
 #include "game/OpEmpty471.h"
 #include "game/InitTaskFromSpawnTemplate.h"
 #include "game/UpdateDelayedEmitter.h"
@@ -2510,11 +2510,11 @@ void OpLinkRenderSlot(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Calls InitActorLink with the stack[-2] owner and the stack[-1] actor.
+ * Calls InitElectricBall with the stack[-2] owner and the stack[-1] actor.
  */
-void OpInitActorLink(KeroFiber *dest, void *stackRaw) {
+void OpInitElectricBall(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    InitActorLink((Actor *) stack[-2], (Actor *) stack[-1]);
+    InitElectricBall((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**

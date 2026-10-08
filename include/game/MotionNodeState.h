@@ -229,11 +229,11 @@ typedef struct MotionNodeState {
             ShapeRecord *first;  /* 0x10 */
             ShapeRecord *second; /* 0x14 */
         } shapes;
-        struct {             /* set by OpInitScrollSurfaceMotion */
-            f32 field10;     /* 0x10 */
-            f32 field14;     /* 0x14 */
-            s32 field18;     /* 0x18 */
-        } words;
+        struct {             /* kind 24, a scrolling surface (OpInitScrollSurfaceMotion) */
+            f32 scrollU;     /* 0x10: how fast its texture coordinate u runs, per second */
+            f32 scrollV;     /* 0x14: and v */
+            s32 slotOffset;  /* 0x18: the render slot of the surface's model relative to the node's own */
+        } scrollSurface;
         struct {             /* kind 30 */
             DrawItemList *texture; /* 0x10: whose item `entry` has its texture matrix turned */
             s32 entry;       /* 0x14 */

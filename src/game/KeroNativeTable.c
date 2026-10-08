@@ -364,7 +364,7 @@
 #include "game/OpSetSfxReverb.h"
 #include "game/OpSetSfxChorus.h"
 #include "game/OpSetUfoFrontEffect.h"
-#include "game/OpInitActorLink.h"
+#include "game/OpInitElectricBall.h"
 #include "game/OpSetParticleRotateHook.h"
 #include "game/OpLinkAlphaFollower.h"
 #include "game/OpAddFrozoComboTarget.h"
@@ -735,7 +735,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpActorExtraDataPtrEvent, /* 0x1E0 */
     OpThreeLookupsOneFloatClampNegative1, /* 0x1E1 */
     OpClassifySlotHeight, /* 0x1E2 */
-    OpInitActorLink, /* 0x1E3 */
+    OpInitElectricBall, /* 0x1E3 */
     OpLinkRenderSlot, /* 0x1E4 */
     OpIncrementActorCounterByte0x1D_1, /* 0x1E5 */
     OpDecrementActorCounterByte0x1D_1, /* 0x1E6 */

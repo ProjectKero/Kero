@@ -22,17 +22,17 @@
 #include "game/TransformPoint.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/AlignedMtx44.h"
-#include "game/ActorPairEffectExtraData.h"
+#include "game/ElectricBallExtraData.h"
 #include "game/FlagParentGroup.h"
 #include "game/CosPoly.h"
 #include "game/Fmodf.h"
 #include "game/GameState.h"
-#include "game/TickActorCode18.h"
+#include "game/TickElectricBall.h"
 #include <game/GameState.h>
 #include "game/RenderSlot.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitActorLink.h"
+#include "game/InitElectricBall.h"
 #include "game/RenderSlotLink.h"
 
 f32 g_uvJitterScratch[2];
@@ -83,7 +83,7 @@ static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time) {
  * texture shimmers.
  *
  * NonMatching: retail loads the two wave constants again at every use; as
- * `const` externs (the declaration InitActorLink needs to match) they are held
+ * `const` externs (the declaration InitElectricBall needs to match) they are held
  * in float registers across the loops here, which makes this far larger.
  */
 void DrawJitteredShapePrimitive(Actor *node, void *item) {
@@ -305,20 +305,20 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
  * @note Size: 0x18C
  * @note Match: 100% (fuzzy)
  *
- * Tick callback of a timed effect (state 1 of its extraData; other states do
- * nothing). Counts its timer up by the frame time; once it reaches the
- * duration it ends the effect: state 0, the two actors flagged 0x20000040
+ * Per-frame update of an electric ball (code 0x18), the crackling ball
+ * around the frog; it runs in state 1. Counts its timer up by the frame time;
+ * once it reaches the duration it ends: state 0, the two actors flagged 0x20000040
  * and its values cleared. Otherwise it derives a wobble from the running
  * time, a pulse from the timer (a cosine, scaled and offset) and stretches
- * the second actor's scale along the effect's direction by the pulse, then
- * puts both actors at the level's actor position if there is one. Retail
+ * the shell's scale along `direction` by the pulse, then puts both actors
+ * on the frog if there is one. Retail
  * loads the shared constant afresh at each use, hence no common
  * subexpression elimination.
  */
 #pragma opt_common_subs off
 
-void TickActorCode18(Scene *scene, Actor *actor) {
-    ActorPairEffectExtraData *extra = (ActorPairEffectExtraData *) actor->extraData;
+void TickElectricBall(Scene *scene, Actor *actor) {
+    ElectricBallExtraData *extra = (ElectricBallExtraData *) actor->extraData;
     Actor *player;
     Actor *second;
 
@@ -406,17 +406,17 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
  * @note Size: 0x110
  * @note Match: 100% (fuzzy)
  *
- * Makes `owner` a link between itself and `other`: gives `owner` extraData
- * subtype 0x18 and draw kind 5 and marks both nodes with 0x20000040. Its
+ * Makes an electric ball of `owner` (code 0x18, draw kind 5) and its shell
+ * `other`, both hidden until it runs. Its
  * extra data keeps both nodes (+0x20 owner, +0x24 other), `other`'s scale
  * (+0x30) and zeroes for its counters and float fields (+0x28, +0x2C,
  * +0x2E, +0x3C..+0x44); `other` gets 0x10000000 and 0x80000000 and points
  * its extraData back at `owner`'s.
  */
-void InitActorLink(Actor *owner, Actor *other) {
-    ActorPairEffectExtraData *extra;
+void InitElectricBall(Actor *owner, Actor *other) {
+    ElectricBallExtraData *extra;
 
-    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_18);
+    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_ELECTRIC_BALL);
     extra = owner->extraData;
     owner->drawKind = 5;
     owner->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);

@@ -582,17 +582,17 @@ static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *u
  * @note Size: 0xF40
  * @note Match: 79.81% (fuzzy)
  *
- * How fast a texture-scrolling surface carries a point: `link` is the pair
- * link (ACTOR_CODE_18) of a node whose model has a scrolling texture, `quadIndex`
+ * How fast a texture-scrolling surface carries a point: `link` is the scroll
+ * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
  * the quad of the model's face stream under the point. The model is the
- * render slot `node`'s own plus `link->slotOffset`; its first quad is
+ * render slot `node`'s own plus `link->u.scrollSurface.slotOffset`; its first quad is
  * split into the triangles (0, 1, 3) and (2, 3, 1) and the one `pos` is over
  * (its x and z) picked. At each of that triangle's corners the way position
  * changes with the texture coordinate u and with v is worked out from the
  * corner's edges to its two neighbours on the quad (not the triangle's other
  * corners), and weighted by the barycentric coordinates of `pos` these give
  * the surface's tangent for u and for v at `pos`; `out` is the u one times
- * `link->scrollU` plus the v one times `link->scrollV`. In the first
+ * `link->u.scrollSurface.scrollU` plus the v one times `link->u.scrollSurface.scrollV`. In the first
  * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
  * the edge from 2 to 3 in place of its edge to 2.
  *
@@ -606,8 +606,8 @@ static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *u
  * __fabsf/__fabs intrinsics emit fabs, not ps_abs. The goto structure (no `inside` flag)
  * gained 1.3 points; a TriangleWeights helper with out-pointers lost 7.
  */
-s32 GetScrollSurfaceVelocity(Actor *node, ActorPairEffectExtraData *link, Vec *pos, s32 quadIndex, Vec *out) {
-    Actor *model = g_actorTable[node->renderSlot + link->slotOffset - 1];
+s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
+    Actor *model = g_actorTable[node->renderSlot + link->u.scrollSurface.slotOffset - 1];
     ShapeRecord *shape;
     ShapePrimitive *prim;
     u8 *vertices;
@@ -717,8 +717,8 @@ combine:
     ScaleAddVec(out, &uTan1, w1, out);
     ScaleAddVec(out, &uTan2, w2, out);
     ScaleAddVec(&tmp, &vTan2, w2, &tmp);
-    ScaleVec(out, out, link->scrollU);
-    ScaleAddVec(out, &tmp, link->scrollV, out);
+    ScaleVec(out, out, link->u.scrollSurface.scrollU);
+    ScaleAddVec(out, &tmp, link->u.scrollSurface.scrollV, out);
     return 1;
 }
 

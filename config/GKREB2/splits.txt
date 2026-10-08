@@ -392,7 +392,7 @@ game/ParticleQuads.c:
 	.text       start:0x80055290 end:0x800561B0
 	.sdata2     start:0x8029DA20 end:0x8029DA38
 
-game/ActorCode18.c:
+game/ElectricBall.c:
 	.text       start:0x800561B0 end:0x8005731C
 	.sbss       start:0x8029C0B8 end:0x8029C0C0
 	.sdata2     start:0x8029DA38 end:0x8029DA70

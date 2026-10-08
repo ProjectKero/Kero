@@ -239,7 +239,7 @@
 224 OpActorExtraDataPtrEvent
 225 OpThreeLookupsOneFloatClampNegative1
 226 OpClassifySlotHeight
-227 OpInitActorLink
+227 OpInitElectricBall
 228 OpLinkRenderSlot
 229 OpIncrementActorCounterByte0x1D_1
 230 OpDecrementActorCounterByte0x1D_1

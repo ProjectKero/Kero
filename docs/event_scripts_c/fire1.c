@@ -1816,7 +1816,7 @@ event_41(arg0, arg1) {
     SpawnScaledActorCopy(GetActor(129), GetActor(132), 61);
     InitCloud(GetActor(155), 30335, 2, GetActor(129), GetActor(130), GetActor(131));
     SpawnScaledActorCopy(GetActor(155), GetActor(132), 61);
-    InitActorLink(GetActor(247), GetActor(248));
+    InitElectricBall(GetActor(247), GetActor(248));
     sub_011D4(69);
     sub_011D4(160);
     sub_011D4(161);

@@ -1774,7 +1774,7 @@ event_25(arg0, arg1) {
     AppendTimedPoint(local_5, 64.0f, 15.0f, 36.0f, 2.0f);
     InitCloud(GetActor(174), 27949, 2, GetActor(174), GetActor(175), GetActor(176));
     SpawnScaledActorCopy(GetActor(174), GetActor(177), 61);
-    InitActorLink(GetActor(416), GetActor(417));
+    InitElectricBall(GetActor(416), GetActor(417));
     SetActorFlags(GetActor(193), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(195), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(197), ACTOR_FLAG_TRIGGER_STANDING);

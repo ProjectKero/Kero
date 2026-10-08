@@ -6,7 +6,7 @@
 #include "game/KeroVM.h"
 
 /* The extra data of a Switch (code 0x37, Hypnotron and Techtron): it stops
- * the frog that lands on it, presses down, flips its face and rises again. Only the fields TickSwitch
+ * the frog that lands on it, presses down, flips between its two textures and rises again. Only the fields TickSwitch
  * uses are named. */
 typedef struct SwitchExtraData {
     u8 pad00[0x1C];

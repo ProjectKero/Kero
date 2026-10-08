@@ -1513,7 +1513,7 @@ event_29(arg0, arg1) {
     InitSpiderweb(260, 3.0f + 0.05f, 5.0f);
     InitSpiderweb(261, 3.0f + 0.05f, 5.0f);
     InitSpiderweb(373, 3.0f + 0.05f, 5.0f);
-    InitActorLink(GetActor(64), GetActor(65));
+    InitElectricBall(GetActor(64), GetActor(65));
     sub_011D4(374);
     sub_011D4(375);
     sub_011D4(376);

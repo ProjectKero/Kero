@@ -1294,7 +1294,7 @@ event_17(arg0, arg1) {
     InitCloud(GetActor(93), 26770, 0, GetActor(93), GetActor(94), GetActor(95));
     InitCloud(GetActor(203), 27342, 2, GetActor(203), GetActor(121), GetActor(122));
     SpawnScaledActorCopy(GetActor(203), GetActor(123), 61);
-    InitActorLink(GetActor(398), GetActor(399));
+    InitElectricBall(GetActor(398), GetActor(399));
     InitCloud(GetActor(204), 26920, 1, GetActor(204), GetActor(205), GetActor(206));
     sub_00292(GetActor(204));
     sub_030A3();

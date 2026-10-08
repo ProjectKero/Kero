@@ -1510,7 +1510,7 @@ event_48(arg0, arg1) {
     InitSpiderweb(151, 3.0f + 0.05f, 5.8f);
     InitSpiderweb(152, 3.0f + 0.05f, 5.8f);
     InitSpiderweb(153, 3.0f + 0.05f, 5.0f);
-    InitActorLink(GetActor(50), GetActor(51));
+    InitElectricBall(GetActor(50), GetActor(51));
     InitActorCode1F(GetActor(351), 50);
     InitActorCode1F(GetActor(352), 50);
     InitActorCode1F(GetActor(353), 50);

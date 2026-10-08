@@ -3089,9 +3089,9 @@ void OpInitScrollSurfaceMotion(KeroFiber *dest, void *stackRaw) {
     u8 *raw = (u8 *) stackRaw;
     MotionNodeState *extraData = (*(Actor **) (raw - 0x10))->extraData;
 
-    extraData->u.words.field10 = -*(f32 *) (raw - 0xc);
-    extraData->u.words.field14 = -*(f32 *) (raw - 0x8);
-    extraData->u.words.field18 = *(s32 *) (raw - 0x4);
+    extraData->u.scrollSurface.scrollU = -*(f32 *) (raw - 0xc);
+    extraData->u.scrollSurface.scrollV = -*(f32 *) (raw - 0x8);
+    extraData->u.scrollSurface.slotOffset = *(s32 *) (raw - 0x4);
 }
 
 /**

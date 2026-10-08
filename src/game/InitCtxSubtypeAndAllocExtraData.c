@@ -103,7 +103,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_FROG_TELEPORTER:
         size = 0x78;
         break;
-    case ACTOR_CODE_18:
+    case ACTOR_CODE_ELECTRIC_BALL:
         size = 0x58;
         break;
     case ACTOR_CODE_BLIZZARD_MONSTER:

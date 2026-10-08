@@ -19,7 +19,7 @@
 #include "game/TickDinoBird.h"
 #include "game/TickActorCode11.h"
 #include "game/TickFrogTeleporter.h"
-#include "game/TickActorCode18.h"
+#include "game/TickElectricBall.h"
 #include "game/TickBlizzardMonster.h"
 #include "game/TickBomb.h"
 #include "game/TickChomp.h"
@@ -198,8 +198,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_FROG_TELEPORTER:
         TickFrogTeleporter(scene, actor);
         break;
-    case ACTOR_CODE_18:
-        TickActorCode18(scene, actor);
+    case ACTOR_CODE_ELECTRIC_BALL:
+        TickElectricBall(scene, actor);
         break;
     case ACTOR_CODE_BLIZZARD_MONSTER:
         TickBlizzardMonster(scene, actor);
