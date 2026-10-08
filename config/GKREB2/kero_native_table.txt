@@ -384,10 +384,10 @@
 369 RequestVsSetupTransition
 370 OpGetActivePlayer
 371 OpGetMysterySpaceRadius
-372 OpInitActorCode41
+372 OpInitSquareTarget
 373 OpIsInLocalRadius
 374 OpIsInLocalBox
-375 OpSetActorCode41Catcher
+375 OpSetSquareTargetBubble
 376 OpAppendS32RingBufferEntry
 377 OpAddDinoBirdBonusBubble
 378 OpSetSlimyLaunchParams

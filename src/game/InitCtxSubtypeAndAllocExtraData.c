@@ -10,7 +10,7 @@
 #include "game/ActorCode3AExtraData.h"
 #include "game/ActorCode3CExtraData.h"
 #include "game/ActorCode3FExtraData.h"
-#include "game/ActorCode41ExtraData.h"
+#include "game/SquareTargetExtraData.h"
 #include "game/ActorTimedSequenceExtraData.h"
 #include "game/ActorType10ExtraData.h"
 #include "game/BlackHoleExtraData.h"
@@ -225,8 +225,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_40:
         size = sizeof(ActorTimedSequenceExtraData);
         break;
-    case ACTOR_CODE_41:
-        size = sizeof(ActorCode41ExtraData);
+    case ACTOR_CODE_SQUARE_TARGET:
+        size = sizeof(SquareTargetExtraData);
         break;
     default:
         break;

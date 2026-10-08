@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorCode41ExtraData.h"
+#include "game/SquareTargetExtraData.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/PlainMtx44.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
@@ -13,28 +13,28 @@
 #include "game/GrabFrog.h"
 #include "game/SharedConstants.h"
 #include "game/StartKeroEvent.h"
-#include "game/ActorCode41.h"
+#include "game/SquareTarget.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/TransformPoint.h"
 #include "game/AbandonGroundMovement.h"
 #include "game/HitBonusBubble.h"
 
-static inline BOOL ActorCode41InBox(f32 x, f32 z, f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
+static inline BOOL SquareTargetInBox(f32 x, f32 z, f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
     if (minX <= x && x < maxX && minZ <= z && z < maxZ) {
         return TRUE;
     }
     return FALSE;
 }
 
-static inline BOOL ActorCode41Contains(Actor *actor, Actor *player) {
-    if (actor->pos.y - g_actorCode41HeightRange <= player->pos.y && player->pos.y < actor->pos.y + g_actorCode41HeightRange) {
+static inline BOOL SquareTargetContains(Actor *actor, Actor *player) {
+    if (actor->pos.y - g_squareTargetHeightRange <= player->pos.y && player->pos.y < actor->pos.y + g_squareTargetHeightRange) {
         PlainMtx44 toLocal;
         Vec local;
 
         BuildNodeWorldToLocalMtx(toLocal.m, actor);
         TransformPoint(&local, &player->pos, toLocal.m);
-        if (ActorCode41InBox(local.x, local.z, actor->vecA.x, actor->vecB.x, actor->vecA.z, actor->vecB.z)) {
+        if (SquareTargetInBox(local.x, local.z, actor->vecA.x, actor->vecB.x, actor->vecA.z, actor->vecB.z)) {
             return TRUE;
         }
     }
@@ -45,22 +45,19 @@ static inline BOOL ActorCode41Contains(Actor *actor, Actor *player) {
  * @note Address: 0x80099944
  * @note Size: 0x300
  *
- * Tick callback of a code 0x41 actor, a pad that catches the player and
- * hands it to a second actor. State 0 waits for the level player, standing
- * (frog state 6) and not in state 0x80, to be within half a unit of the
- * actor's height and, in the actor's own space, inside its box (`vecA` to
- * `vecB` on x and z): event 0 runs and the player is taken hold of. State 1
- * waits for that event to be over, then, if there is a `catcher` actor, gives
- * the catcher's extra data the player's position (its y lowered by the
- * catcher's height) and goes to 2; with no catcher the player is let go and
- * the state goes to 3. State 2 raises the catcher's y over 2.5f
- * seconds and then hits the catcher with the player (HitBonusBubble) and lets
- * the player go. State 3 waits for the player to be gone and 4 resets.
+ * Tick of a square target (code 0x41). State 0 waits for the level player,
+ * standing (frog state 6) and not in state 0x80, to be within its height
+ * range and, in the target's own space, inside its box (`vecA` to `vecB` on
+ * x and z): event 0 runs and the frog is held. State 1 waits for that event
+ * to be over; with a bonus bubble it brings the bubble back under the frog
+ * and goes to 2, without one it lets the frog go (state 3). State 2 raises
+ * the bubble through the frog over 2.5 seconds, then pops it for the frog
+ * and lets it go. State 3 waits for the player to be gone and 4 resets.
  *
  * NonMatching: instruction scheduling and register numbering only.
  */
-void TickActorCode41(Scene *scene, Actor *actor) {
-    ActorCode41ExtraData *extra = actor->extraData;
+void TickSquareTarget(Scene *scene, Actor *actor) {
+    SquareTargetExtraData *extra = actor->extraData;
 
     switch (extra->state) {
     case 0: {
@@ -70,7 +67,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
             RenderSlotExtraData *playerExtra = player->extraData;
 
             if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
-                if (ActorCode41Contains(actor, player)) {
+                if (SquareTargetContains(actor, player)) {
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                         extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
                     }
@@ -90,14 +87,14 @@ void TickActorCode41(Scene *scene, Actor *actor) {
             return;
         }
         if (extra->event->waitFlags & 0x80) {
-            if (extra->catcher != NULL) {
+            if (extra->bubble != NULL) {
                 Actor *held = extra->held;
-                BonusBubbleExtraData *catcherExtra = extra->catcher->extraData;
+                BonusBubbleExtraData *bubbleExtra = extra->bubble->extraData;
 
-                ResetBonusBubble(extra->catcher);
-                catcherExtra->base.x = held->pos.x;
-                catcherExtra->base.y = held->pos.y - extra->catcher->vecB.y * extra->catcher->scale.y;
-                catcherExtra->base.z = held->pos.z;
+                ResetBonusBubble(extra->bubble);
+                bubbleExtra->base.x = held->pos.x;
+                bubbleExtra->base.y = held->pos.y - extra->bubble->vecB.y * extra->bubble->scale.y;
+                bubbleExtra->base.z = held->pos.z;
                 extra->state = 2;
                 return;
             }
@@ -108,11 +105,11 @@ void TickActorCode41(Scene *scene, Actor *actor) {
         break;
     case 2: {
         Actor *held = extra->held;
-        BonusBubbleExtraData *catcherExtra;
+        BonusBubbleExtraData *bubbleExtra;
 
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer / 2.5f >= 1.0f) {
-            HitBonusBubble(extra->catcher, held, &held->pos);
+            HitBonusBubble(extra->bubble, held, &held->pos);
             AbandonGroundMovement(held, held->extraData);
             extra->state = 3;
             return;
@@ -120,10 +117,10 @@ void TickActorCode41(Scene *scene, Actor *actor) {
         {
             f32 ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
 
-            catcherExtra = extra->catcher->extraData;
+            bubbleExtra = extra->bubble->extraData;
 
-            catcherExtra->base.y = held->pos.y - extra->catcher->vecB.y * extra->catcher->scale.y;
-            catcherExtra->base.y = (2.0f * extra->catcher->vecB.y + 0.6f) * ease + catcherExtra->base.y;
+            bubbleExtra->base.y = held->pos.y - extra->bubble->vecB.y * extra->bubble->scale.y;
+            bubbleExtra->base.y = (2.0f * extra->bubble->vecB.y + 0.6f) * ease + bubbleExtra->base.y;
         }
         return;
     }
@@ -136,7 +133,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
     case 4:
         extra->timer = 0.0f;
         extra->event = NULL;
-        extra->catcher = NULL;
+        extra->bubble = NULL;
         extra->held = NULL;
         extra->state = 0;
         break;
@@ -147,27 +144,25 @@ void TickActorCode41(Scene *scene, Actor *actor) {
  * @note Address: 0x80099C44
  * @note Size: 0xC
  *
- * Sets the actor the pad hands the player to. Reached through
- * OpSetActorCode41Catcher in g_keroNatives.
+ * Gives the square target the bonus bubble it raises for a caught frog.
  */
-void SetActorCode41Catcher(Actor *actor, Actor *catcher) {
-    ActorCode41ExtraData *extra = actor->extraData;
+void SetSquareTargetBubble(Actor *actor, Actor *bubble) {
+    SquareTargetExtraData *extra = actor->extraData;
 
-    extra->catcher = catcher;
+    extra->bubble = bubble;
 }
 
 /**
  * @note Address: 0x80099C50
  * @note Size: 0x50
  *
- * Makes `actor` a code 0x41 pad: allocates its extra data, stores `param`
- * and starts it in state 4, so its first tick resets it. Returns `actor`.
- * Reached through OpInitActorCode41 in g_keroNatives.
+ * Makes `actor` a square target (code 0x41): stores `param` and starts it in
+ * state 4, so its first tick resets it. Returns `actor`.
  */
-Actor *InitActorCode41(Actor *actor, s32 param) {
-    ActorCode41ExtraData *extra;
+Actor *InitSquareTarget(Actor *actor, s32 param) {
+    SquareTargetExtraData *extra;
 
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_41);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SQUARE_TARGET);
     extra = actor->extraData;
     extra->param = param;
     extra->state = 4;

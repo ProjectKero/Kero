@@ -247,7 +247,7 @@
 #include "game/OpStartCloseOrbitCamera.h"
 #include "game/OpSettleYOnGround.h"
 #include "game/OpConditionalExtraDataField0x78.h"
-#include "game/OpInitActorCode41.h"
+#include "game/OpInitSquareTarget.h"
 #include "game/OpCounterByte0x141.h"
 #include "game/OpGetActivePlayer.h"
 #include "game/OpGetEndingStateByte.h"
@@ -376,7 +376,7 @@
 #include "game/OpRequestCourseSelectTransitionOut.h"
 #include "game/OpSetMysterySpacePrize.h"
 #include "game/OpSetActorExtraDataByteField0x25.h"
-#include "game/OpSetActorCode41Catcher.h"
+#include "game/OpSetSquareTargetBubble.h"
 #include "game/OpAppendS32RingBufferEntry.h"
 #include "game/OpAddDinoBirdBonusBubble.h"
 #include "game/OpLoadPickedActors.h"
@@ -880,10 +880,10 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     RequestVsSetupTransition, /* 0x271 */
     OpGetActivePlayer, /* 0x272 */
     OpGetMysterySpaceRadius, /* 0x273 */
-    OpInitActorCode41, /* 0x274 */
+    OpInitSquareTarget, /* 0x274 */
     OpIsInLocalRadius, /* 0x275 */
     OpIsInLocalBox, /* 0x276 */
-    OpSetActorCode41Catcher, /* 0x277 */
+    OpSetSquareTargetBubble, /* 0x277 */
     OpAppendS32RingBufferEntry, /* 0x278 */
     OpAddDinoBirdBonusBubble, /* 0x279 */
     OpSetSlimyLaunchParams, /* 0x27A */

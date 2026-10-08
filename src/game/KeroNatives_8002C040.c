@@ -19,7 +19,7 @@
 #include "game/GetActorExtraDataIntField0x24.h"
 #include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
-#include "game/ActorCode41.h"
+#include "game/SquareTarget.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/AllocActorType8Kind12.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
@@ -54,7 +54,7 @@
 #include "game/OpReleaseActorPoolNode.h"
 #include "game/OpStartCloseOrbitCamera.h"
 #include "game/OpSettleYOnGround.h"
-#include "game/OpInitActorCode41.h"
+#include "game/OpInitSquareTarget.h"
 #include "game/OpExtraDataFloatField0x2C.h"
 #include "game/OpAppendActorCode40Record.h"
 #include "game/OpHandOverSceneView.h"
@@ -64,7 +64,7 @@
 #include "game/OpProjectActorDecal.h"
 #include "game/OpInitActorCode3A.h"
 #include "game/OpSetActorExtraDataShortField0x28.h"
-#include "game/OpSetActorCode41Catcher.h"
+#include "game/OpSetSquareTargetBubble.h"
 #include "game/OpInitSwitch.h"
 #include "game/OpTryPickUpItem.h"
 #include "game/OpAllocChildActorWithShapeRecordBuffer.h"
@@ -543,12 +543,12 @@ void OpInitEventBonusBubble(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Sets the stack[-1] actor as the catcher of the stack[-2] code 0x41 actor
- * (SetActorCode41Catcher).
+ * Gives the stack[-2] square target the stack[-1] bonus bubble
+ * (SetSquareTargetBubble).
  */
-void OpSetActorCode41Catcher(KeroFiber *dest, void *stackRaw) {
+void OpSetSquareTargetBubble(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorCode41Catcher((Actor *) stack[-2], (Actor *) stack[-1]);
+    SetSquareTargetBubble((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -606,11 +606,11 @@ void OpIsInLocalRadius(KeroFiber *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100.00% (fuzzy)
  *
- * Returns InitActorCode41 for the stack[-2] actor with stack[-1].
+ * Returns InitSquareTarget for the stack[-2] actor with stack[-1].
  */
-void OpInitActorCode41(KeroFiber *dest, void *stackRaw) {
+void OpInitSquareTarget(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) InitActorCode41((Actor *) stack[-2], stack[-1]);
+    dest->result = (s32) InitSquareTarget((Actor *) stack[-2], stack[-1]);
 }
 
 /**

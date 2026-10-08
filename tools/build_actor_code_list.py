@@ -101,6 +101,7 @@ NOTES = {
     0x38: '64 grass blades thrown up when the Snake pops up out of the terrain',
     0x3B: 'Launch Pad: takes the frog, aims and fires it',
     0x3D: 'the UFO\'s tractor beam',
+    0x41: 'a square bullseye target: catches the frog landing in its box and raises a bonus bubble through it (space4, 32)',
     0x42: 'a bonus bubble that also runs its event when the frog comes near in some states (city1, city3, green3, green4, fire3, space2)',
 }
 

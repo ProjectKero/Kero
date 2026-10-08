@@ -60,7 +60,7 @@ typedef enum ActorCode {
     ACTOR_CODE_UFO_BEAM = 0x3D,
     ACTOR_CODE_3F = 0x3F,
     ACTOR_CODE_40 = 0x40,
-    ACTOR_CODE_41 = 0x41,
+    ACTOR_CODE_SQUARE_TARGET = 0x41,
     ACTOR_CODE_EVENT_BONUS_BUBBLE = 0x42,
     ACTOR_CODE_FF = 0xFF,
 } ActorCode;

@@ -820,7 +820,7 @@ event_5(arg0, arg1) {
             sub_0304A(arg0, 2);
         } else {
             SetBonusBubblePoints(local_4, local_3);
-            SetActorCode41Catcher(arg0, local_4);
+            SetSquareTargetBubble(arg0, local_4);
         }
     }
     end;
@@ -867,7 +867,7 @@ event_6(arg0, arg1) {
             local_3 = 30;
         }
         SetBonusBubblePoints(local_4, local_3);
-        SetActorCode41Catcher(arg0, local_4);
+        SetSquareTargetBubble(arg0, local_4);
     }
     end;
 }
@@ -896,7 +896,7 @@ event_7(arg0, arg1) {
             sub_0304A(arg0, 2);
         } else {
             SetBonusBubblePoints(local_4, local_3);
-            SetActorCode41Catcher(arg0, local_4);
+            SetSquareTargetBubble(arg0, local_4);
         }
     }
     end;
@@ -921,7 +921,7 @@ event_8(arg0, arg1) {
             local_3 = 70;
         }
         SetBonusBubblePoints(local_4, local_3);
-        SetActorCode41Catcher(arg0, local_4);
+        SetSquareTargetBubble(arg0, local_4);
     }
     end;
 }
@@ -990,7 +990,7 @@ event_9(arg0, arg1) {
         if (local_5) {
             local_4 = 0;
         }
-        SetActorCode41Catcher(arg0, local_4);
+        SetSquareTargetBubble(arg0, local_4);
     }
     end;
 }
@@ -1142,38 +1142,38 @@ event_10(arg0, arg1) {
     local_6 = InitActorCode3A(GetActor(72), 110, 2.5f, 16.5f);
     AppendPositionHistory(local_6, 13.5f, 43.0f, 44.0f);
     InitBonusBubble(GetActor(232), 30);
-    InitActorCode41(GetActor(200), 0);
-    InitActorCode41(GetActor(201), 0);
-    InitActorCode41(GetActor(202), 0);
-    InitActorCode41(GetActor(203), 0);
-    InitActorCode41(GetActor(204), 0);
-    InitActorCode41(GetActor(205), 1);
-    InitActorCode41(GetActor(206), 1);
-    InitActorCode41(GetActor(207), 1);
-    InitActorCode41(GetActor(208), 1);
-    InitActorCode41(GetActor(209), 1);
-    InitActorCode41(GetActor(210), 1);
-    InitActorCode41(GetActor(211), 1);
-    InitActorCode41(GetActor(212), 2);
-    InitActorCode41(GetActor(213), 2);
-    InitActorCode41(GetActor(214), 2);
-    InitActorCode41(GetActor(215), 2);
-    InitActorCode41(GetActor(216), 2);
-    InitActorCode41(GetActor(217), 2);
-    InitActorCode41(GetActor(218), 2);
-    InitActorCode41(GetActor(219), 2);
-    InitActorCode41(GetActor(220), 2);
-    InitActorCode41(GetActor(221), 2);
-    InitActorCode41(GetActor(222), 3);
-    InitActorCode41(GetActor(223), 3);
-    InitActorCode41(GetActor(224), 3);
-    InitActorCode41(GetActor(225), 3);
-    InitActorCode41(GetActor(226), 3);
-    InitActorCode41(GetActor(227), 3);
-    InitActorCode41(GetActor(228), 3);
-    InitActorCode41(GetActor(229), 4);
-    InitActorCode41(GetActor(230), 4);
-    InitActorCode41(GetActor(231), 4);
+    InitSquareTarget(GetActor(200), 0);
+    InitSquareTarget(GetActor(201), 0);
+    InitSquareTarget(GetActor(202), 0);
+    InitSquareTarget(GetActor(203), 0);
+    InitSquareTarget(GetActor(204), 0);
+    InitSquareTarget(GetActor(205), 1);
+    InitSquareTarget(GetActor(206), 1);
+    InitSquareTarget(GetActor(207), 1);
+    InitSquareTarget(GetActor(208), 1);
+    InitSquareTarget(GetActor(209), 1);
+    InitSquareTarget(GetActor(210), 1);
+    InitSquareTarget(GetActor(211), 1);
+    InitSquareTarget(GetActor(212), 2);
+    InitSquareTarget(GetActor(213), 2);
+    InitSquareTarget(GetActor(214), 2);
+    InitSquareTarget(GetActor(215), 2);
+    InitSquareTarget(GetActor(216), 2);
+    InitSquareTarget(GetActor(217), 2);
+    InitSquareTarget(GetActor(218), 2);
+    InitSquareTarget(GetActor(219), 2);
+    InitSquareTarget(GetActor(220), 2);
+    InitSquareTarget(GetActor(221), 2);
+    InitSquareTarget(GetActor(222), 3);
+    InitSquareTarget(GetActor(223), 3);
+    InitSquareTarget(GetActor(224), 3);
+    InitSquareTarget(GetActor(225), 3);
+    InitSquareTarget(GetActor(226), 3);
+    InitSquareTarget(GetActor(227), 3);
+    InitSquareTarget(GetActor(228), 3);
+    InitSquareTarget(GetActor(229), 4);
+    InitSquareTarget(GetActor(230), 4);
+    InitSquareTarget(GetActor(231), 4);
     end;
 }
 

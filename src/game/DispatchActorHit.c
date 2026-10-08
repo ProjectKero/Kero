@@ -46,7 +46,7 @@
 #include "game/TickLaunchPad.h"
 #include "game/TickActorCode3C.h"
 #include "game/TickTimedSequence.h"
-#include "game/ActorCode41.h"
+#include "game/SquareTarget.h"
 #include "game/sweep_data/DispatchActorTick.h"
 #include "game/HitBonusBubble.h"
 #include "game/HitTowerBonusBubble.h"
@@ -281,8 +281,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_40:
         TickTimedSequence(scene, actor);
         break;
-    case ACTOR_CODE_41:
-        TickActorCode41(scene, actor);
+    case ACTOR_CODE_SQUARE_TARGET:
+        TickSquareTarget(scene, actor);
         break;
     }
     return 0;
