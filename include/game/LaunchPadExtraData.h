@@ -13,7 +13,7 @@ typedef struct LaunchPadExtraData {
     u8 pad00[0x1C];
     Actor *held;            /* 0x1C: the actor it holds */
     Actor *parts[11];       /* 0x20: the gadget's other actors, `partCount` of them */
-    s16 partValues[11];     /* 0x4C: copied to each part's extra data when the launch pad takes hold *
+    s16 partValues[11];     /* 0x4C: copied to each part's extra data when the launch pad takes hold */
     u16 flags;              /* 0x62: bits 0-2 the events already run in state 2, bit 3 the aim is done */
     s8 partCount;           /* 0x64 */
     u8 state;               /* 0x65: 0 waiting, 1 closing, 2 firing sequence, 3 fire, 4 aim and launch, 5 let go, 6 wait, 7 reset */
