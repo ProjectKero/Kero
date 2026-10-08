@@ -12,7 +12,7 @@ same instruction stream into statements and expressions:
     `Op` prefix dropped; their argument count is the word pushed last
   - script subroutines (OpCall) become `sub_XXXXX(...)` with their
     parameters, locals and return values
-  - jumps become if/else and while where the shape allows, goto otherwise
+  - jumps become if/else and loops where the shape allows, goto otherwise
   - message strings (low ops 45 and 47) are shown from the file's string table
 
 Usage:
@@ -573,6 +573,42 @@ class Decompiler:
 
     # --- structuring ------------------------------------------------------
 
+    @staticmethod
+    def loop_far_exit(blocks, b, j, exit_at, hi):
+        """For a do-while over blocks b..j exiting at exit_at: the one block
+        past exit_at that the body's early exits jump to, if the code between
+        is a fallback only the normal exit runs (nothing else enters it)."""
+        if exit_at is None:
+            return None
+        far = set()
+        for x in blocks:
+            last = blocks[x][0][-1] if blocks[x][0] else None
+            if not last or last[0] not in ('if', 'goto'):
+                continue
+            t = last[2] if last[0] == 'if' else last[1]
+            inside = b <= x <= j
+            if inside and t == exit_at:
+                return None  # a plain break would have to run the fallback
+            if inside and t > exit_at:
+                far.add(t)
+            elif not inside and exit_at <= t and (not far or t < max(far)) and not exit_at <= x:
+                return None  # the fallback is entered from elsewhere
+        if len(far) != 1:
+            return None
+        f = far.pop()
+        if f > hi or f not in blocks:
+            return None
+        fs = blocks[f][0]
+        if len(fs) == 1 and fs[0][0] == 'ret':
+            return None  # the early exits already print as returns
+        for x in blocks:  # nothing outside the loop may jump into the fallback
+            last = blocks[x][0][-1] if blocks[x][0] else None
+            if last and last[0] in ('if', 'goto') and not b <= x < f:
+                t = last[2] if last[0] == 'if' else last[1]
+                if exit_at <= t < f:
+                    return None
+        return f
+
     def render(self, f):
         blocks = self.lift(f)
         order = sorted(blocks)
@@ -603,6 +639,24 @@ class Decompiler:
                     blocks[j][0][-1] = ('cont',)
                     done.add(('dowhile', b))
                     out.append(('label', b))
+                    far = self.loop_far_exit(blocks, b, j, exit_at, hi)
+                    if far is not None:
+                        # Early exits jump past a fallback that only the
+                        # normal exit runs: for (;;) with the fallback inside
+                        # the loop turns every such exit into a break.
+                        out.append(('line', ind, 'for (;;) {'))
+                        emit_range(b, exit_at, ind + 1, loop=(b, far))
+                        out.append(('line', ind + 1, 'if (%s) {' % cond_text(c, True)))
+                        out.append(('line', ind + 2, 'continue;'))
+                        out.append(('line', ind + 1, '}'))
+                        emit_range(exit_at, far, ind + 1, loop=(b, far))
+                        prevl = out[-1] if out and out[-1][0] == 'line' else None
+                        if not (prevl and re.match(r'(return\b|end;|goto |break;|continue;)', prevl[2])):
+                            out.append(('line', ind + 1, 'break;'))
+                        out.append(('line', ind, '}'))
+                        rest = [x for x in idx if x >= far]
+                        i = idx.index(rest[0]) if rest else len(idx)
+                        continue
                     out.append(('line', ind, 'do {'))
                     emit_range(b, exit_at if exit_at is not None else j + 1, ind + 1, loop=(None, exit_at))
                     out.append(('line', ind, '} while (%s);' % cond_text(c, True)))

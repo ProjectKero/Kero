@@ -1980,21 +1980,24 @@ sub_09591() {
     local_4 = ShotAngle();
     local_6 = local_4;
     local_3 = 0;
-    do {
+    for (;;) {
         local_5 = local_4;
         local_4 = AddShotAngle(-1.0f);
         SimulateShot();
         local_2 = LandingDistanceXZ();
         if (local_2 >= g[4101]) {
-            goto L095FB;
+            break;
         }
         if (local_2 < g[4097]) {
-            goto L095FB;
+            break;
         }
         local_3 += 1;
-    } while (local_3 < 30);
-    local_5 = local_6;
-L095FB:
+        if (local_3 < 30) {
+            continue;
+        }
+        local_5 = local_6;
+        break;
+    }
     SetShotAngle(local_5);
     return;
 }

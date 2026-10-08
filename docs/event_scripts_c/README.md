@@ -24,7 +24,9 @@ into C-like code:
   `x | HI` an argument with its top bit set (on a float constant that is
   a negative literal, shown as such). Large immediates that read as floats
   are shown as floats.
-- if/else, else-if chains, switch, while and do-while are recovered; the
-  few remaining `goto`s are loop breaks that skip code after the loop.
+- if/else, else-if chains, switch, while and do-while are recovered. A
+  loop whose early exits skip code that only its normal exit runs prints as
+  `for (;;)` with that code inside, after the loop test, so every exit is a
+  `break`; no `goto`s remain.
 
 The output is for reading only; it is not meant to be compiled back.
