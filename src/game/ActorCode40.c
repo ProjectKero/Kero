@@ -18,8 +18,8 @@
 #include "game/AppendActorCode40Record.h"
 #include "game/SalamanderExtraData.h"
 #include "game/ActorStateContext.h"
-#include "game/ComboTarget.h"
-#include "game/HitComboTarget.h"
+#include "game/BonusBubble.h"
+#include "game/HitBonusBubble.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/FindFirstGroundHit.h"
@@ -39,7 +39,7 @@
 #include "game/StartKeroEvent.h"
 #include "game/SteerHeading.h"
 #include "game/TickSalamander.h"
-#include "game/AddSalamanderComboTarget.h"
+#include "game/AddSalamanderBonusBubble.h"
 #include "game/AllocActor.h"
 #include "game/InitActorCode40.h"
 #include "game/SetSlotVec3Field.h"
@@ -249,7 +249,7 @@ static BOOL HasRootMotion(RenderSlotExtraData *extra) {
  * 6, putting it down (StepSalamanderThrow); 8 and 9 end the cycle: the
  * creature is put back at `home` and starts again. In the states that move
  * it (all but 0 and 3) the root motion of its animation walks it forward, and
- * any actor in `holders` the player is near gets HitComboTarget. The
+ * any actor in `holders` the player is near gets HitBonusBubble. The
  * player is held at the creature's attach point 0 (states 3, 4 and 6) or 1
  * (5 and 7, with the player turning to face where the creature faces).
  *
@@ -416,14 +416,14 @@ void TickSalamander(Scene *scene, Actor *actor) {
             for (i = 0; i < state->holderCount; i++) {
                 Actor *holder = state->holders[i];
 
-                if (holder != NULL && IsActorCounterByte0x1EZero(holder)) {
+                if (holder != NULL && IsBonusBubbleUnpopped(holder)) {
                     Vec gap;
 
                     f32 reach = holder->extentMax.z * holder->scale.x;
 
                     SubVecXZ(&gap, &rider->pos, &holder->pos);
                     if (ComputeXZDistance(&gap.x) < 0.5f + reach) {
-                        HitComboTarget(holder, rider, &holder->pos);
+                        HitBonusBubble(holder, rider, &holder->pos);
                     }
                 }
             }
@@ -605,7 +605,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
  *
  * The table is indexed from a base with its offset added, `((s32 *) (obj + 0x24))[count]`.
  */
-void AddSalamanderComboTarget(s32 a, s32 b) {
+void AddSalamanderBonusBubble(s32 a, s32 b) {
     u8 count;
     SalamanderExtraData *obj = ((Actor *) a)->extraData;
 

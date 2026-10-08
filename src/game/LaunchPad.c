@@ -2,11 +2,11 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/LaunchPadExtraData.h"
-#include "game/ActorCode1FExtraData.h"
+#include "game/BonusBubbleExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/BuildSideBasisFromDirection.h"
-#include "game/ComboTarget.h"
+#include "game/BonusBubble.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/SetMovementPose.h"
 #include "game/GameState.h"
@@ -24,7 +24,7 @@
 #include "game/TickLaunchPad.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/HitComboTarget.h"
+#include "game/HitBonusBubble.h"
 #include "game/SetLaunchPadRange.h"
 
 #if defined(__MWERKS__)
@@ -90,7 +90,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
                 if (ctx->partIndex == 0) {
                     PlaySfxAtPositionB(0x115, &ctx->parts[ctx->partIndex]->pos, 30.0f);
                 }
-                ResetComboTarget(ctx->parts[ctx->partIndex]);
+                ResetBonusBubble(ctx->parts[ctx->partIndex]);
                 ctx->partIndex = ctx->partIndex + 1;
             }
             if (ctx->partIndex >= ctx->partCount) {
@@ -193,7 +193,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
  * held actor is launched along `aim` by StartWalkerLaunch with a speed and
  * angle worked out from the aim, its part launch angle is set from the
  * pitch, event 7 runs and the launch pad goes to state 5. Each part that is level
- * with the held actor and has a zero counter byte hits it (HitComboTarget).
+ * with the held actor and has a zero counter byte hits it (HitBonusBubble).
  * Returns 0.
  *
  * NonMatching: first cut.
@@ -256,8 +256,8 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     for (i = 0; i < ctx->partCount; i++) {
         Actor *part = ctx->parts[i];
 
-        if (part->pos.y + part->vecA.y <= held->pos.y && IsActorCounterByte0x1EZero(part)) {
-            HitComboTarget(part, held, &held->pos);
+        if (part->pos.y + part->vecA.y <= held->pos.y && IsBonusBubbleUnpopped(part)) {
+            HitBonusBubble(part, held, &held->pos);
         }
     }
     return 0;
@@ -302,7 +302,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
                         ctx->event = StartKeroEvent(g_scene->vm, actor->unk18, actor, 0);
                     }
                     for (i = 0; i < ctx->partCount; i++) {
-                        ((ActorCode1FExtraData *) ctx->parts[i]->extraData)->points = ctx->partValues[i];
+                        ((BonusBubbleExtraData *) ctx->parts[i]->extraData)->points = ctx->partValues[i];
                     }
                     SetMovementPose(player, 8);
                     ctx->held = player;
@@ -374,7 +374,7 @@ void AddLaunchPadPart(register s32 a, register s32 b, register f32 c) {
     Actor *aBytes = (Actor *) a;
     LaunchPadExtraData *extraData = aBytes->extraData;
     s8 idx = extraData->partCount;
-    ActorCode1FExtraData *bExtraData;
+    BonusBubbleExtraData *bExtraData;
 
     extraData->parts[idx] = (Actor *) b;
 

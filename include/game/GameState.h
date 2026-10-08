@@ -878,7 +878,7 @@ typedef struct LevelData {
     u8 field778;                /* 0x778 */
     s8 field779;                /* 0x779 */
     u8 field77A;                /* 0x77A */
-    u8 field77B;                /* 0x77B: a counter the scripts read */
+    u8 combo;                   /* 0x77B: the combo, 0-3: each scored event and bonus bubble multiplies its points by combo + 1 */
     f32 field77C;               /* 0x77C */
     Vec swingStartPos;          /* 0x780: the thrown frog's position when the swing began */
     Vec swingStartRot[3];       /* 0x78C: and its rotation rows */

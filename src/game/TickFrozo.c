@@ -8,7 +8,7 @@
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/StartKeroEvent.h"
-#include "game/HitComboTarget.h"
+#include "game/HitBonusBubble.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/CalcProjectileRange.h"
 #include "game/ResetWalkerForLaunch.h"
@@ -251,7 +251,7 @@ void TickFrozo(void *a, Actor *self) {
  * checks against `ownerExtra->0xb8` (a frame counter) and `extra->0x26`
  * (a small "already fired" bitmask), each firing once: at `>=3000`
  * (bit `0x4`) - sweeps `extra->0x28`'s own 10-entry actor-pointer array,
- * calling `HitComboTarget` on each non-null entry whose own flags bit
+ * calling `HitBonusBubble` on each non-null entry whose own flags bit
  * `0x20000000` is clear, then forwards event 5 (flags-bit-`0x100`
  * gated), plays SFX `0x160`, sets `extra->0x26` bit `0x4`, plays SFX
  * `0xeb`; at `>=1000` (bit `0x1`) - forwards event 3, sets the bit; at
@@ -288,13 +288,13 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
 
     if (ownerExtra->animTime >= 3000 && !(rec->swingEvents & 0x4)) {
         s32 i;
-        Actor **p = rec->comboTargets;
+        Actor **p = rec->bonusBubbles;
 
         for (i = 0; i < 10; i++, p++) {
             Actor *child = *p;
 
             if (child != NULL && !(child->flags & ACTOR_FLAG_DISABLED)) {
-                HitComboTarget(child, rec->target, &child->pos);
+                HitBonusBubble(child, rec->target, &child->pos);
             }
         }
 

@@ -20,7 +20,7 @@ typedef struct BubbleTowerExtraData {
     Actor *hub;         /* 0x38: sits above the centre */
     Actor *spare;       /* 0x3C: optional, sits a little higher than the hub */
     Actor *ring[6];     /* 0x40: the six actors that orbit */
-    Actor *spark[6];    /* 0x58: one effect actor per ring member, NULL for none */
+    Actor *bubble[6];    /* 0x58: one effect actor per ring member, NULL for none */
     Actor *top;         /* 0x70: sits above the hub */
     Actor *shadow;      /* 0x74: carries the texture keyframes of the centre and the marker */
     Vec axis;           /* 0x78: the axis the spinning states turn the ring about */

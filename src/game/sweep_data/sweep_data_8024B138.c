@@ -110,7 +110,7 @@
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"
 #include "game/DrawBillboardNumber.h"
-#include "game/sweep_data/DrawBillboardShape.h"
+#include "game/sweep_data/DrawBonusBubble.h"
 #include "game/GlowRings.h"
 #include "game/sweep_data/DrawExplosion.h"
 #include "game/sweep_data/DrawDoubleSpinShape.h"

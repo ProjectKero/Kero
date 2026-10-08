@@ -2,13 +2,13 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorCode41ExtraData.h"
-#include "game/ActorCode1FExtraData.h"
+#include "game/BonusBubbleExtraData.h"
 #include "game/PlainMtx44.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/GameState.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/ComboTarget.h"
+#include "game/BonusBubble.h"
 #include "game/Scene.h"
 #include "game/GrabFrog.h"
 #include "game/SharedConstants.h"
@@ -18,7 +18,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/TransformPoint.h"
 #include "game/AbandonGroundMovement.h"
-#include "game/HitComboTarget.h"
+#include "game/HitBonusBubble.h"
 
 static inline BOOL ActorCode41InBox(f32 x, f32 z, f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
     if (minX <= x && x < maxX && minZ <= z && z < maxZ) {
@@ -54,7 +54,7 @@ static inline BOOL ActorCode41Contains(Actor *actor, Actor *player) {
  * the catcher's extra data the player's position (its y lowered by the
  * catcher's height) and goes to 2; with no catcher the player is let go and
  * the state goes to 3. State 2 raises the catcher's y over 2.5f
- * seconds and then hits the catcher with the player (HitComboTarget) and lets
+ * seconds and then hits the catcher with the player (HitBonusBubble) and lets
  * the player go. State 3 waits for the player to be gone and 4 resets.
  *
  * NonMatching: instruction scheduling and register numbering only.
@@ -92,9 +92,9 @@ void TickActorCode41(Scene *scene, Actor *actor) {
         if (extra->event->waitFlags & 0x80) {
             if (extra->catcher != NULL) {
                 Actor *held = extra->held;
-                ActorCode1FExtraData *catcherExtra = extra->catcher->extraData;
+                BonusBubbleExtraData *catcherExtra = extra->catcher->extraData;
 
-                ResetComboTarget(extra->catcher);
+                ResetBonusBubble(extra->catcher);
                 catcherExtra->base.x = held->pos.x;
                 catcherExtra->base.y = held->pos.y - extra->catcher->vecB.y * extra->catcher->scale.y;
                 catcherExtra->base.z = held->pos.z;
@@ -108,11 +108,11 @@ void TickActorCode41(Scene *scene, Actor *actor) {
         break;
     case 2: {
         Actor *held = extra->held;
-        ActorCode1FExtraData *catcherExtra;
+        BonusBubbleExtraData *catcherExtra;
 
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer / 2.5f >= 1.0f) {
-            HitComboTarget(extra->catcher, held, &held->pos);
+            HitBonusBubble(extra->catcher, held, &held->pos);
             AbandonGroundMovement(held, held->extraData);
             extra->state = 3;
             return;

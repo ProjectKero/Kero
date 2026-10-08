@@ -28,7 +28,7 @@
 #include "game/DrawShapePrimitive.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/MtxRowConcat.h"
-#include "game/sweep_data/DrawBillboardShape.h"
+#include "game/sweep_data/DrawBonusBubble.h"
 #include "game/BuildAabbCorners.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/DrawBillboardNode.h"
@@ -37,19 +37,19 @@
 #include "game/ApplySharedTexMtxTexGen.h"
 
 
-#include "game/HitComboTarget.h"
+#include "game/HitBonusBubble.h"
 #include "game/StartKeroEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Mtx44Identity.h"
 #include "game/SinCosPoly.h"
 #include "game/UpdateRotatingTexMatrix.h"
-#include "game/ActorCode1FExtraData.h"
+#include "game/BonusBubbleExtraData.h"
 #include "game/MTRandomFloat.h"
 #include "game/FloatSplitUtil.h"
 #include "perlin/noise.h"
-#include "game/TickActorCode1F.h"
-#include "game/ComboTarget.h"
-#include "game/InitActorExtraDataForCode1F.h"
+#include "game/TickBonusBubble.h"
+#include "game/BonusBubble.h"
+#include "game/InitBonusBubble.h"
 #include "game/MTRandom.h"
 
 f32 g_texMtxRotateTime;
@@ -565,15 +565,14 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
  * @note Size: 0x16C
  * @note Match: 100% (fuzzy)
  *
- * Draw callback of a code 0x1F node (ActorCode1FExtraData): loads the
- * node's model matrix (position, plus its scale when it has one) and, unless
+ * Draw callback of a bonus bubble: loads the node's model matrix (position, plus its scale when it has one) and, unless
  * its `state` is 1, draws it through DrawShapePrimitiveSeparateUvs. When
  * node flag 0x80000 is set, render slot 47 exists and bit 0 of `bits` is
  * set, also draws that slot's shape once more turned by `flickerAngle`
  * about Z.
  */
-void DrawBillboardShape(Actor *node, void *item) {
-    ActorCode1FExtraData *extra = (ActorCode1FExtraData *) ((Actor *) node)->extraData;
+void DrawBonusBubble(Actor *node, void *item) {
+    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) ((Actor *) node)->extraData;
     AlignedMtx44 mtx;
     AlignedMtx44 roll;
     ShapeRecord *shape;
@@ -667,7 +666,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
  * SetTexCoordGenValue(0, 0x1e). Always returns 1. Was previously
  * unclaimed; no real caller found via static analysis. New dedicated
  * file - NOT address-contiguous with game/UpdateRotatingTexMatrix.c despite being
- * nearby: a real, still-unclaimed function (HitComboTarget, size 0x110)
+ * nearby: a real, still-unclaimed function (HitBonusBubble, size 0x110)
  * occupies the gap between them.
  */
 BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
@@ -685,29 +684,14 @@ BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
  * @note Size: 0x110
  * @note Match: 100% (fuzzy)
  *
- * If `a`'s own extraData substruct's own +0x1E byte is already set, does
- * nothing (it runs once). Otherwise: if its own +0x1F bit 0 is set, advances the shared
- * `g_levelData+0x77B` counter by `(counter+1) * stride - 1` (stride
- * being the substruct's own +0x1C halfword), clamped to at most 3, and
- * a leftover value of 0 is later forwarded to StartKeroEvent. If bit 0 is
- * NOT set, and the counter is nonzero, rewrites the substruct's own
- * +0x1C stride in place as `stride * (counter+1)`; either way, the
- * (possibly updated) +0x1C halfword becomes the leftover value later
- * forwarded to StartKeroEvent. Then: clears bit 0x4 of `a`'s own flags,
- * and if bit 0x800000 is set, dispatches via
- * StartKeroEvent(g_scene->vm, a->unk18, a, leftoverValue)
- * (same call shape as game/EatFly.c's own dispatch, but with
- * a computed 4th arg instead of a literal). Sets bit 0x40 on the
- * substruct's own +0x1F byte, plays sound 0x168 at `a`'s own +0x38
- * position (via PlaySfxAtPositionB), marks the substruct's own +0x1E
- * byte as 1, and resets its own +0x2C float to 0. Was previously
- * unclaimed, address-contiguous right after this file's own
- * ApplySharedTexMtxTexGen; no real caller found via static analysis. The
- * substruct is the target's ActorCode1FExtraData (+0x1C phase, +0x1E
- * state, +0x1F mode bits, +0x2C timer).
+ * Pops a bonus bubble that is still waiting. A multiplier bubble raises the
+ * level's combo to (combo + 1) * points - 1 (at most 3) and scores nothing;
+ * any other bubble scores points * (combo + 1). The score goes to the
+ * bubble's event, then the bubble stops being solid, is marked hit (mode
+ * 0x20), plays pop sound 0x168 and starts popping (state 1).
  */
-s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
-    ActorCode1FExtraData *sub = (ActorCode1FExtraData *) target->extraData;
+s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
+    BonusBubbleExtraData *sub = (BonusBubbleExtraData *) target->extraData;
     Actor *actor = target;
 
     if (sub->state == 0) {
@@ -715,18 +699,18 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
 
         if (sub->multiplier) {
             s16 stride = sub->points;
-            u8 counter = g_levelData->field77B;
+            u8 counter = g_levelData->combo;
 
             counter = (u8) ((counter + 1) * stride - 1);
-            g_levelData->field77B = counter;
+            g_levelData->combo = counter;
 
-            if (g_levelData->field77B >= 4) {
-                g_levelData->field77B = 3;
+            if (g_levelData->combo >= 4) {
+                g_levelData->combo = 3;
             }
 
             leftover = 0;
         } else {
-            u8 counter = g_levelData->field77B;
+            u8 counter = g_levelData->combo;
 
             if (counter != 0) {
                 s16 stride = sub->points;
@@ -782,20 +766,21 @@ void UpdateRotatingTexMatrix(void) {
  * @note Size: 0x2BC
  * @note Match: 99.43% (fuzzy)
  *
- * The tick of a code 0x1F billboard. State 0 jitters it: unless mode bit 8 is
- * set the position, and always the scale, follow noise2 of the start values
- * and the running time. While the actor has flag 0x80000 a flicker runs, and
- * in each even half of it a new random angle is picked. A code 0x42 actor
+ * The tick of a bonus bubble. While it waits (state 0) it wobbles: unless
+ * mode bit 8 is set the position, and always the scale, follow noise2 of the
+ * start values and the running time. While the actor has flag 0x80000 a
+ * flicker runs, and in each even half of it a new random angle is picked. An
+ * event bubble (code 0x42)
  * also fires its event (-1) once the level player, in state 0x13, comes
  * within its radius, but only if the player is hurt (bit 1 of its record) or
  * the level asks for sub-state 0xD. State 1 counts `timer` to 1 and then
- * leaves the actor flagged 0x20000040 in state 2.
+ * hides it (state 2): the pop takes a second.
  *
  * NonMatching: float register numbering in the radius test.
  */
-void TickActorCode1F(Scene *scene, Actor *actor) {
+void TickBonusBubble(Scene *scene, Actor *actor) {
     Actor *player;
-    ActorCode1FExtraData *extra = (ActorCode1FExtraData *) actor->extraData;
+    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
 
     player = g_levelData->player;
     switch (extra->state) {
@@ -865,13 +850,11 @@ void TickActorCode1F(Scene *scene, Actor *actor) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Returns whether the actor's own extra-data buffer +0x1E byte counter
- * (the same field game/ActorCounterByte0x1E_1.c/_2.c decrement/increment,
- * game/ResetActorCounterByte0x1E_1.c/_2.c reset to 1) is currently 0.
+ * Whether the bonus bubble is still waiting to be popped.
  */
-BOOL IsActorCounterByte0x1EZero(Actor *actor) {
+BOOL IsBonusBubbleUnpopped(Actor *actor) {
     void *extraData = actor->extraData;
-    return ((ActorCode1FExtraData *) extraData)->state == 0;
+    return ((BonusBubbleExtraData *) extraData)->state == 0;
 }
 
 /**
@@ -879,13 +862,11 @@ BOOL IsActorCounterByte0x1EZero(Actor *actor) {
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Stores a s16 into the actor's own extra-data buffer at +0x1C. Reached
- * only through g_keroNatives via
- * game/KeroNatives_8002DC24.c's OpSetComboTargetPoints.
+ * Sets what the bonus bubble awards (OpSetBonusBubblePoints).
  */
-void SetComboTargetPoints(Actor *actor, s32 value) {
+void SetBonusBubblePoints(Actor *actor, s32 value) {
     void *extraData = actor->extraData;
-    ((ActorCode1FExtraData *) extraData)->points = value;
+    ((BonusBubbleExtraData *) extraData)->points = value;
 }
 
 /**
@@ -893,23 +874,15 @@ void SetComboTargetPoints(Actor *actor, s32 value) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Reached through game/KeroNatives_8002DC24.c's OpResetComboTarget. If a
- * 2-bit sub-field of the actor's own extra-data +0x1F byte (the same
- * byte game/KeroNatives_8002DC24.c's own OpSetExtraDataFlagBits0x1F
- * documents as a `field:7,bit0:1` bitfield - `(byte>>1)&0x30` reads 2
- * bits inside that 7-bit `field`) is not already fully set (!= 0x30):
- * resets the extra-data +0x1E byte counter to 0, sets its own +0x2C
- * float to a shared default constant, and updates the actor's own
- * flags word with the exact same clear-mask (0xDFFFFFBF, clearing bits
- * 0x20000000/0x40) game/SpawnGlowRingNode.c is confirmed to use, then sets
- * bit 4.
+ * Brings a popped bonus bubble back (waiting, visible and solid again),
+ * unless it is a one-shot bubble that has been popped (mode 0x30).
  */
-void ResetComboTarget(Actor *actor) {
+void ResetBonusBubble(Actor *actor) {
     void *extraData = actor->extraData;
 
-    if ((((ActorCode1FExtraData *) extraData)->mode & 0x30) != 0x30) {
-        ((ActorCode1FExtraData *) extraData)->state = 0;
-        ((ActorCode1FExtraData *) extraData)->timer = 0.0f;
+    if ((((BonusBubbleExtraData *) extraData)->mode & 0x30) != 0x30) {
+        ((BonusBubbleExtraData *) extraData)->state = 0;
+        ((BonusBubbleExtraData *) extraData)->timer = 0.0f;
         actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         actor->flags |= ACTOR_FLAG_SOLID;
     }
@@ -920,14 +893,12 @@ void ResetComboTarget(Actor *actor) {
  * @note Size: 0xA8
  * @note Match: 100% (fuzzy)
  *
- * Fills the extra data InitCtxSubtypeAndAllocExtraData has just allocated
- * for codes 0x1F and 0x42: a random phase (0 to 70 in tens) at +0x1C, the
- * node's position at +0x20 and scale at +0x30 to remember, +0x1E cleared;
- * then gives the node draw kind 9, flags 0x10200020 and the callback
- * ApplySharedTexMtxTexGen.
+ * Fills a new bonus bubble's extra data: random points (0 to 70 in tens),
+ * the position and scale it wobbles around, waiting state; then gives the
+ * node draw kind 9, flags 0x10200020 and the callback ApplySharedTexMtxTexGen.
  */
-void InitActorExtraDataForCode1F(Actor *node) {
-    ActorCode1FExtraData *extra = (ActorCode1FExtraData *) node->extraData;
+void InitBonusBubble(Actor *node) {
+    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) node->extraData;
 
     extra->points = (MTRandomSmall() & 7) * 10;
     extra->base = node->pos;

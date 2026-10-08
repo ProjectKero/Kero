@@ -32,15 +32,15 @@
 #include "game/RotateVectors.h"
 #include "game/StartHitReaction.h"
 #include "game/TransformPoint.h"
-#include "game/HitComboTarget.h"
+#include "game/HitBonusBubble.h"
 #include "game/ActorStateContext.h"
 #include "game/ResetWalkerForLaunch.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/ActorCode1FExtraData.h"
+#include "game/BonusBubbleExtraData.h"
 #include "game/AllocActorWithBytes.h"
 #include "game/AppendTextureKeyframe.h"
 #include "game/ClearActorExtraDataFlag0x2At0x22.h"
-#include "game/InitActorExtraDataForCode1F.h"
+#include "game/InitBonusBubble.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/AddTextureKeyframe.h"
@@ -185,9 +185,9 @@ f32 g_bubbleTowerParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f,
  * @note Match: 97.57% (fuzzy)
  *
  * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
- * it hits the six sparks against the level player when the player is above
- * the hub and not in the state flagged 0x80: a spark within its own radius of
- * the player runs HitComboTarget. Then it runs the ring's state (`unkDA`):
+ * it hits the six bubbles against the level player when the player is above
+ * the hub and not in the state flagged 0x80: a bubble within its own radius of
+ * the player runs HitBonusBubble. Then it runs the ring's state (`unkDA`):
  * 0 idles, turning the ring and, after 3.0f seconds, letting the top
  * actor be touched; 2, 3 and 5 are the StepOrbitRing states for turning up,
  * spinning and slowing; 4 waits; 6 ends the catch and puts the actor away;
@@ -195,13 +195,13 @@ f32 g_bubbleTowerParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f,
  * carrying the held actor and runs events 5 at the end; 1 resets the ring.
  *
  * NonMatching: retail loads the top actor through the unadvanced extra data
- * pointer, and passes the player and its position to HitComboTarget, which reads
- * only the spark.
+ * pointer, and passes the player and its position to HitBonusBubble, which reads
+ * only the bubble.
  */
 void TickBubbleTower(Scene *scene, Actor *actor) {
     BubbleTowerExtraData *extra = actor->extraData;
     Actor *player = g_levelData->player;
-    f32 reach = extra->spark[0]->vecB.x * extra->spark[0]->scale.x;
+    f32 reach = extra->bubble[0]->vecB.x * extra->bubble[0]->scale.x;
     f32 reachSquared = reach * reach;
     s32 i;
     BubbleTowerExtraData *walk = extra;
@@ -209,8 +209,8 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     if (player != NULL && IsAboveRingTop(extra, player)) {
         if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
             for (i = 0; i < 6; i++) {
-                if (SquareDistVec(&walk->spark[0]->pos, &player->pos) < reachSquared) {
-                    HitComboTarget(walk->spark[0], player, &player->pos);
+                if (SquareDistVec(&walk->bubble[0]->pos, &player->pos) < reachSquared) {
+                    HitBonusBubble(walk->bubble[0], player, &player->pos);
                 }
                 walk = (BubbleTowerExtraData *) ((u8 *) walk + 4);
             }
@@ -390,8 +390,8 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
     for (i = 0; i < 6; i++) {
         TransformPoint(&extra->ring[i]->pos, &extra->ring[i]->pos, orbit.m);
         RotateVectors(turn.m, &extra->ring[i]->rot[0], &extra->ring[i]->rot[0], 3);
-        if (!(extra->spark[i]->flags & 0x20000000)) {
-            TransformPoint(&extra->spark[i]->pos, &extra->spark[i]->pos, orbit.m);
+        if (!(extra->bubble[i]->flags & 0x20000000)) {
+            TransformPoint(&extra->bubble[i]->pos, &extra->bubble[i]->pos, orbit.m);
         }
     }
     RotateVectors(orbit.m, &extra->spare->rot[0], &extra->spare->rot[0], 3);
@@ -422,7 +422,7 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
  * A state of the orbit ring in which it spins about `axis` while the held
  * actor is carried round with it: the angle grows with the state's timer
  * (up to g_bubbleTowerParams[1] at 0.2f seconds, where the state ends and
- * the ring goes to state 4). The ring, the hub, the sparks and the spare are
+ * the ring goes to state 4). The ring, the hub, the bubbles and the spare are
  * moved by the matrix of that turn about the centre (lifted by 3.8f),
  * and so is the held actor, which takes the turned `heldPos` and `heldBasis`. Returns 1 when the state is over.
  *
@@ -462,8 +462,8 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
     for (i = 0; i < 6; i++) {
         TransformPoint(&extra->ring[i]->pos, &extra->ring[i]->pos, orbit.m);
         RotateVectors(turn.m, &extra->ring[i]->rot[0], &extra->ring[i]->rot[0], 3);
-        if (!(extra->spark[i]->flags & 0x20000000)) {
-            TransformPoint(&extra->spark[i]->pos, &extra->spark[i]->pos, orbit.m);
+        if (!(extra->bubble[i]->flags & 0x20000000)) {
+            TransformPoint(&extra->bubble[i]->pos, &extra->bubble[i]->pos, orbit.m);
         }
     }
     RotateVectors(orbit.m, &extra->spare->rot[0], &extra->spare->rot[0], 3);
@@ -589,7 +589,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * centre position raised by 3.8f (the spare by 0.48f more) and
  * face along `angle`. Each of the six ring actors is put on a circle round the
  * centre, a sixth of a turn after the one before, and faced along `angle`; its
- * spark, unless it is flagged 0x20000000, goes to the same spot (raised by
+ * bubble, unless it is flagged 0x20000000, goes to the same spot (raised by
  * 0.48f) with a tilt of its own.
  */
 void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
@@ -635,13 +635,13 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
         RotYToMtx44(turn.m, angle);
         RotateVectors(turn.m, &extra->ring[i]->rot[0], g_unitAxes, 3);
         extra->ring[i]->flags |= ACTOR_FLAG_ROTATED;
-        if (!(extra->spark[i]->flags & 0x20000000)) {
+        if (!(extra->bubble[i]->flags & 0x20000000)) {
             RotYToMtx44(tilt.m, 3.1415927f * (60.0f * (f32) i + 180.0f) / 180.0f);
             RotateVectors(tilt.m, basis, g_unitAxes, 3);
-            TransformPoint(&extra->spark[i]->pos, &point, orbit.m);
-            extra->spark[i]->pos.y += 0.48f;
-            RotateVectors(turn.m, &extra->spark[i]->rot[0], basis, 3);
-            extra->spark[i]->flags |= ACTOR_FLAG_ROTATED;
+            TransformPoint(&extra->bubble[i]->pos, &point, orbit.m);
+            extra->bubble[i]->pos.y += 0.48f;
+            RotateVectors(turn.m, &extra->bubble[i]->rot[0], basis, 3);
+            extra->bubble[i]->flags |= ACTOR_FLAG_ROTATED;
         }
     }
 }
@@ -671,12 +671,12 @@ void SetBubbleTowerParams(f32 a, f32 b, f32 c, f32 d, f32 e) {
  *
  * Sets up a Bubble Tower (Bottle Cap #35) on `actor` (extra data code 0x22). The hub, the six
  * ring actors and the top actor get extra data code 0x24 that says which part
- * of the ring they are; the sparks get code 0x1F. With a `shapeSource` a
+ * of the ring they are; the bubbles become tower bonus bubbles (code 0x25). With a `shapeSource` a
  * shadow actor is made that shows the textures of `actor` and `shapeSource`.
  * Finally a sound emitter is started on `actor` and the ring is placed.
  */
 void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, Actor *ring0, Actor *ring1, Actor *ring2, Actor *ring3,
-                 Actor *ring4, Actor *ring5, Actor *spark0, Actor *spark1, Actor *spark2, Actor *spark3, Actor *spark4, Actor *spark5,
+                 Actor *ring4, Actor *ring5, Actor *bubble0, Actor *bubble1, Actor *bubble2, Actor *bubble3, Actor *bubble4, Actor *bubble5,
                  Actor *top) {
     BubbleTowerExtraData *extra;
     s32 i;
@@ -719,22 +719,22 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     extra->top->pos.y = 3.8f + extra->center->pos.y;
     extra->top->pos.z = extra->center->pos.z;
     extra->top->flags |= 0x140;
-    extra->spark[0] = spark0;
-    extra->spark[1] = spark1;
-    extra->spark[2] = spark2;
-    extra->spark[3] = spark3;
-    extra->spark[4] = spark4;
-    extra->spark[5] = spark5;
+    extra->bubble[0] = bubble0;
+    extra->bubble[1] = bubble1;
+    extra->bubble[2] = bubble2;
+    extra->bubble[3] = bubble3;
+    extra->bubble[4] = bubble4;
+    extra->bubble[5] = bubble5;
     for (i = 0; i < 6; i++) {
-        Actor *spark = extra->spark[i];
+        Actor *bubble = extra->bubble[i];
 
-        if (spark != NULL) {
-            InitCtxSubtypeAndAllocExtraData(spark, ACTOR_CODE_1F);
-            InitActorExtraDataForCode1F(spark);
-            spark->subtype = 0x25;
-            spark->unk1B_lo = 0xA;
-            spark->flags &= ~ACTOR_FLAG_SOLID;
-            ((ActorCode1FExtraData *) spark->extraData)->mode |= 0xD;
+        if (bubble != NULL) {
+            InitCtxSubtypeAndAllocExtraData(bubble, ACTOR_CODE_BONUS_BUBBLE);
+            InitBonusBubble(bubble);
+            bubble->subtype = ACTOR_CODE_TOWER_BONUS_BUBBLE;
+            bubble->unk1B_lo = 0xA;
+            bubble->flags &= ~ACTOR_FLAG_SOLID;
+            ((BonusBubbleExtraData *) bubble->extraData)->mode |= 0xD;
         }
     }
     extra->unkDA = 1;

@@ -5,7 +5,7 @@
 #include "game/KeroVM.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/AlignToTrackSegment.h"
-#include "game/ComboTarget.h"
+#include "game/BonusBubble.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/DispatchActorMovementState.h"
@@ -25,7 +25,7 @@
 #include "game/TickMountaintop.h"
 #include "game/UpdateMountaintopWaiting.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/HitComboTarget.h"
+#include "game/HitBonusBubble.h"
 #include "game/MoveMountaintopOwner.h"
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/EvaluateLoopingCatmullRomSpline.h"
@@ -171,7 +171,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         extra->state = 0;
         extra->flags = 2;
         for (i = 0; i < self->colliderCount; i++) {
-            ResetComboTarget(self->colliders[i]);
+            ResetBonusBubble(self->colliders[i]);
         }
         SwitchAnimChannel(extra->owner, 0);
         ((RenderSlotExtraData *) extra->owner->extraData)->flags &= ~RENDER_SLOT_ANIM_HOLD;
@@ -186,7 +186,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
 
             SubVec(&between, &extra->player->pos, &collider->pos);
             if (ComputeDistance3D(&between.x) < 2.2f + reach) {
-                HitComboTarget(collider, extra->player, &collider->pos);
+                HitBonusBubble(collider, extra->player, &collider->pos);
             }
         }
     }

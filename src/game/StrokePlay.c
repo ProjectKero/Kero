@@ -1886,7 +1886,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 PlayerState *rec = &lv->playerStates[lv->activePlayer];
                 s8 countdown;
 
-                level->field77B = 0;
+                level->combo = 0;
                 countdown = rec->pendingItem;
 
                 if (countdown > 0) {

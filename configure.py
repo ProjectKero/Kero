@@ -803,7 +803,7 @@ config.libs = [
             Object(Matching, "game/AppendTimedEventLog.c"),
             Object(Matching, "game/AppendTimedEventLogEntry.c"),
             Object(Matching, "game/ResetTimedEventLogSet.c"),
-            Object(NonMatching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the code 0x1F billboard actor share one .sdata2 pool (0x8029DC38-0x8029DC68)
+            Object(NonMatching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the bonus bubble share one .sdata2 pool (0x8029DC38-0x8029DC68)
             Object(NonMatching, "game/Clod.c"),
             Object(NonMatching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/FreeType3ActorExtraDataResources.c"),
@@ -819,8 +819,8 @@ config.libs = [
             Object(Matching, "game/ResetConfigState.c"),
             Object(Matching, "game/ClearConfigStateHead.c"),
             Object(NonMatching, "game/TickFrozo.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
-            Object(Matching, "game/AddFrozoComboTarget.c"),
-            Object(Matching, "game/CompareAndTriggerHeight.c"),
+            Object(Matching, "game/AddFrozoBonusBubble.c"),
+            Object(Matching, "game/HitTowerBonusBubble.c"),
             Object(NonMatching, "game/BubbleTower.c"),
             Object(NonMatching, "game/GlowRings.c"),
             Object(NonMatching, "game/Target.c"),

@@ -3,7 +3,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/MeshBurstGroupsSize.h"
-#include "game/InitActorExtraDataForCode1F.h"
+#include "game/InitBonusBubble.h"
 
 /**
  * @note Address: 0x8003E6B8
@@ -32,8 +32,8 @@
  * itself in this compile, same as retail (a real, faithfully-reproduced
  * accidental-uninitialized-read quirk, not something to "fix"). If
  * `size != 0`, calls `AllocExtraBuffer(ctx, size, 0)`; if that succeeds,
- * a SECOND `switch(code)` with just `case ACTOR_CODE_1F: case ACTOR_CODE_42:` also calls
- * `InitActorExtraDataForCode1F(ctx)`.
+ * a SECOND `switch(code)` with just `case ACTOR_CODE_BONUS_BUBBLE: case ACTOR_CODE_EVENT_BONUS_BUBBLE:` also calls
+ * `InitBonusBubble(ctx)`.
  */
 void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     u8 *base = (u8 *) ctx;
@@ -115,8 +115,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_CHOMP:
         size = 0x58;
         break;
-    case ACTOR_CODE_1F:
-    case ACTOR_CODE_42:
+    case ACTOR_CODE_BONUS_BUBBLE:
+    case ACTOR_CODE_EVENT_BONUS_BUBBLE:
         size = 0x4C;
         break;
     case ACTOR_CODE_BUBBLE_GHOST:
@@ -210,9 +210,9 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     if (size != 0) {
         if (AllocExtraBuffer(ctx, size, 0) != NULL) {
             switch (code) {
-            case ACTOR_CODE_1F:
-            case ACTOR_CODE_42:
-                InitActorExtraDataForCode1F((Actor *) ctx);
+            case ACTOR_CODE_BONUS_BUBBLE:
+            case ACTOR_CODE_EVENT_BONUS_BUBBLE:
+                InitBonusBubble((Actor *) ctx);
                 break;
             }
         }

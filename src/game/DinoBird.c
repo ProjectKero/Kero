@@ -13,7 +13,7 @@
 #include <dolphin/mtx.h>
 #include <stdlib.h>
 #include "game/RenderSlotAnim.h"
-#include "game/HitComboTarget.h"
+#include "game/HitBonusBubble.h"
 #include "game/TickDinoBird.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActorStateContext.h"
@@ -158,7 +158,7 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
  * end), and on reaching the start lets go of the rider, resets the spline,
  * switches back to animation 0, runs event 0xA and goes to 0. While it holds a
  * rider, each of its `parts` that is closer to the rider than 0.5f
- * plus its own scaled radius hits it (HitComboTarget). The carrier's position is
+ * plus its own scaled radius hits it (HitBonusBubble). The carrier's position is
  * kept as `prevPos`.
  *
  * NonMatching: the same loop-setup placement as the carrier states, a different callee-saved register split (retail keeps the tick in r29 and the owner in r28), the retail jump table and the shared-pool conversion constant.
@@ -255,7 +255,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
 
             SubVec(&diff, &ctx->rider->pos, &part->pos);
             if (ComputeDistance3D(&diff.x) < reach + radius) {
-                HitComboTarget(part, ctx->rider, &part->pos);
+                HitBonusBubble(part, ctx->rider, &part->pos);
             }
         }
     }
@@ -695,7 +695,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
  * +0x22C, indexed by the byte counter at +0x26, then increments that
  * counter.
  */
-void AddDinoBirdComboTarget(Actor *actor, s32 value) {
+void AddDinoBirdBonusBubble(Actor *actor, s32 value) {
     u8 *extraData = actor->extraData;
     IntElem *arr = (IntElem *) (extraData + 0x22C);
 

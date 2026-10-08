@@ -530,11 +530,11 @@ game/TickFrozo.c:
 	.text       start:0x80066F40 end:0x80067514
 	.sdata2     start:0x8029DDD8 end:0x8029DDF0
 
-game/AddFrozoComboTarget.c:
+game/AddFrozoBonusBubble.c:
 	.text       start:0x80067514 end:0x8006766C
 	.sdata2     start:0x8029DDF0 end:0x8029DDF8
 
-game/CompareAndTriggerHeight.c:
+game/HitTowerBonusBubble.c:
 	.text       start:0x8006766C end:0x800676A8
 
 game/BubbleTower.c:

@@ -23,7 +23,7 @@
 #include "game/TickBlizzardMonster.h"
 #include "game/TickBomb.h"
 #include "game/TickChomp.h"
-#include "game/TickActorCode1F.h"
+#include "game/TickBonusBubble.h"
 #include "game/TickBubbleGhost.h"
 #include "game/sweep_data/TickClod.h"
 #include "game/TickBubbleTower.h"
@@ -48,8 +48,8 @@
 #include "game/TickTimedSequence.h"
 #include "game/ActorCode41.h"
 #include "game/sweep_data/DispatchActorTick.h"
-#include "game/HitComboTarget.h"
-#include "game/CompareAndTriggerHeight.h"
+#include "game/HitBonusBubble.h"
+#include "game/HitTowerBonusBubble.h"
 #include "game/HitTinyTee.h"
 #include "game/HitCloud.h"
 #include "game/HitSnake.h"
@@ -80,7 +80,7 @@
  * Dispatches on `target->subtype` through a 67-slot jump table (most
  * slots return 0) and tail-calls the mapped handler with the same three
  * arguments, which pass through in r3-r5 without being touched. Two case
- * groups share a handler: 0x1F/0x42 call HitComboTarget and 0x28/0x2C call
+ * groups share a handler: 0x1F/0x42 call HitBonusBubble and 0x28/0x2C call
  * HitUfo.
  *
  * Case bodies are declared in the order of their code addresses in
@@ -112,13 +112,13 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return HitFrogTeleporter(target, mover, moverPos);
     case ACTOR_CODE_BLIZZARD_MONSTER:
         return HitBlizzardMonster(target, mover, moverPos);
-    case ACTOR_CODE_1F:
-    case ACTOR_CODE_42:
-        return HitComboTarget(target, mover, moverPos);
+    case ACTOR_CODE_BONUS_BUBBLE:
+    case ACTOR_CODE_EVENT_BONUS_BUBBLE:
+        return HitBonusBubble(target, mover, moverPos);
     case ACTOR_CODE_BUBBLE_TOWER_PART:
         return HitBubbleTowerPart(target, mover, moverPos);
-    case ACTOR_CODE_25:
-        return CompareAndTriggerHeight(target, mover, moverPos);
+    case ACTOR_CODE_TOWER_BONUS_BUBBLE:
+        return HitTowerBonusBubble(target, mover, moverPos);
     case ACTOR_CODE_UFO:
     case ACTOR_CODE_UFO_SAUCER:
         return HitUfo(target, mover, moverPos);
@@ -146,7 +146,7 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
  * by its subtype through a 67-slot jump table (most slots do nothing), passing
  * `tick` and `actor` on to it. Always returns 0. Case bodies are declared in
  * the order of their code addresses in retail; subtypes 0x1F, 0x25 and 0x42
- * share TickActorCode1F.
+ * share TickBonusBubble.
  */
 s32 DispatchActorTick(Scene *scene, Actor *actor) {
     switch (actor->subtype) {
@@ -210,10 +210,10 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_CHOMP:
         TickChomp(scene, actor);
         break;
-    case ACTOR_CODE_1F:
-    case ACTOR_CODE_25:
-    case ACTOR_CODE_42:
-        TickActorCode1F(scene, actor);
+    case ACTOR_CODE_BONUS_BUBBLE:
+    case ACTOR_CODE_TOWER_BONUS_BUBBLE:
+    case ACTOR_CODE_EVENT_BONUS_BUBBLE:
+        TickBonusBubble(scene, actor);
         break;
     case ACTOR_CODE_BUBBLE_GHOST:
         TickBubbleGhost(scene, actor);

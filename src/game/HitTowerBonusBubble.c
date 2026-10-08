@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/HitComboTarget.h"
-#include "game/CompareAndTriggerHeight.h"
+#include "game/HitBonusBubble.h"
+#include "game/HitTowerBonusBubble.h"
 
 
 /**
@@ -10,11 +10,11 @@
  * @note Match: 100.00% (fuzzy)
  *
  * A hit handler: if the target's height (pos.y) is below the mover's, runs
- * HitComboTarget with all three arguments and returns TRUE, else returns FALSE.
+ * HitBonusBubble with all three arguments and returns TRUE, else returns FALSE.
  */
-s32 CompareAndTriggerHeight(Actor *target, Actor *mover, Vec *moverPos) {
+s32 HitTowerBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
     if (target->pos.y < mover->pos.y) {
-        HitComboTarget(target, mover, moverPos);
+        HitBonusBubble(target, mover, moverPos);
         return 1;
     }
     return 0;

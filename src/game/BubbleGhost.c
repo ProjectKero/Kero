@@ -5,7 +5,7 @@
 #include "game/KeroVM.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/AppendMotionFrame.h"
-#include "game/ComboTarget.h"
+#include "game/BonusBubble.h"
 #include "game/ConfigureActorSubStateEffect.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/FadeMotion.h"
@@ -176,10 +176,10 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             }
         }
         if (!near && g_levelData->player == NULL) {
-            SetComboTargetPoints(extra->partner, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);
+            SetBonusBubblePoints(extra->partner, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);
             extra->state = 7;
             extra->timer = 0.0f;
-            ResetComboTarget(extra->partner);
+            ResetBonusBubble(extra->partner);
         }
         break;
     }
@@ -533,13 +533,13 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
  *
  * Stores `index` into the actor extraData's +0x28 byte and forwards row
  * `index`'s first value from kBubbleGhostPointTable (150 or 200) to
- * SetComboTargetPoints for the actor at extraData+0x40.
+ * SetBonusBubblePoints for the actor at extraData+0x40.
  */
 void SetBubbleGhostPointTier(void *actor, s32 index) {
     BubbleGhostExtraData *extraData = ((Actor *) actor)->extraData;
 
     extraData->tier = index;
-    SetComboTargetPoints(extraData->partner, kBubbleGhostPointTable[extraData->tier][0]);
+    SetBonusBubblePoints(extraData->partner, kBubbleGhostPointTable[extraData->tier][0]);
 }
 
 /**
@@ -577,7 +577,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     extra->state = 7;
     extra->pointColumn = 0;
     extra->tier = 0;
-    SetComboTargetPoints(extra->partner, kBubbleGhostPointTable[extra->tier][0]);
+    SetBonusBubblePoints(extra->partner, kBubbleGhostPointTable[extra->tier][0]);
     linkedExtra->backLink = extra;
     actor->unk1B_lo = 1;
     partner->flags |= ACTOR_FLAG_HIDDEN;

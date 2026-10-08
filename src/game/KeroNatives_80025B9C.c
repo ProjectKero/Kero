@@ -3,7 +3,7 @@
 #include "game/MotionNodeState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ParticleTask.h"
-#include "game/ActorCode1FExtraData.h"
+#include "game/BonusBubbleExtraData.h"
 #include "game/ActorCode.h"
 #include <dolphin/types.h>
 #include "game/EndingState.h"
@@ -298,7 +298,7 @@
 #include "game/OpRotateAndSetActorExtraDataOrientationFields.h"
 #include "game/OpSetCameraFov.h"
 #include "game/OpSelectLevelTransitionCandidates.h"
-#include "game/OpInitActorCode1F.h"
+#include "game/OpInitBonusBubble.h"
 #include "game/OpSwitchAnimAndHold.h"
 #include "game/OpSetActorExtraDataOrientationVectorFields.h"
 #include "game/OpSetMotionPlaceRotation.h"
@@ -1721,8 +1721,8 @@ void OpSetIntroCurveTable(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Scores event `stack[-2]`, variant `stack[-1]` (see ComboScoreEntry): for
- * non-negative points, plays the combo sound for g_levelData's field77B combo
- * counter (0x133-0x136); a penalty plays 0x169 instead, unless the active item
+ * non-negative points, plays the sound for the level's combo
+ * (0x133-0x136); a penalty plays 0x169 instead, unless the active item
  * (-1 while flag 0x08000000 is set) is 0xF, where it scores 0 silently. Returns
  * (combo + 1) * points, then resets or raises the combo per the entry's masks.
  */
@@ -1733,7 +1733,7 @@ void OpUpdateLevelTallySoundAndCounter(KeroFiber *record, void *stack) {
     s32 soundId = -1;
 
     if (level >= 0) {
-        switch (g_levelData->field77B) {
+        switch (g_levelData->combo) {
         case 0:
             soundId = 0x133;
             break;
@@ -1761,19 +1761,19 @@ void OpUpdateLevelTallySoundAndCounter(KeroFiber *record, void *stack) {
         PlayUISound(soundId);
     }
     {
-        s32 counter = g_levelData->field77B;
+        s32 counter = g_levelData->combo;
 
         record->result = (counter + 1) * level;
     }
 
     if (entry->breakMask & (1 << listI[-1])) {
-        g_levelData->field77B = 0;
+        g_levelData->combo = 0;
         return;
     }
     if (entry->comboMask & (1 << listI[-1])) {
-        g_levelData->field77B += 1;
-        if (g_levelData->field77B > 3) {
-            g_levelData->field77B = 3;
+        g_levelData->combo += 1;
+        if (g_levelData->combo > 3) {
+            g_levelData->combo = 3;
         }
     }
 }
@@ -2995,26 +2995,26 @@ void OpSetSceneCollisionActor(KeroFiber *record, void *stack) {
  * @note Size: 0x88
  * @note Match: 100.00% (fuzzy)
  *
- * Makes actor stack[-2] an ACTOR_CODE_1F actor and, for a nonzero stack[-1],
+ * Makes actor stack[-2] an ACTOR_CODE_BONUS_BUBBLE actor and, for a nonzero stack[-1],
  * sets its points: with bit 0x8000 set, the low 15 bits are the points and its
  * multiplier is set to 1. Does nothing for a NULL actor.
  */
-void OpInitActorCode1F(KeroFiber *record, void *stack) {
+void OpInitBonusBubble(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-2];
 
     if (actor != NULL) {
-        InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_1F);
+        InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BONUS_BUBBLE);
 
         if (argStack[-1] != 0) {
             if (argStack[-1] & 0x8000) {
-                ActorCode1FExtraData *p = actor->extraData;
+                BonusBubbleExtraData *p = actor->extraData;
 
                 p->points = (u16) (argStack[-1] & 0x7fff);
                 p = actor->extraData;
                 p->multiplier = 1;
             } else {
-                ActorCode1FExtraData *p = actor->extraData;
+                BonusBubbleExtraData *p = actor->extraData;
 
                 p->points = (u16) argStack[-1];
             }

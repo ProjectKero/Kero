@@ -152,7 +152,7 @@
 #include "game/AppendTimedEventLog1.h"
 #include "game/AppendTimedEventLog0.h"
 #include "game/AppendTimedEventLogEntry.h"
-#include "game/AddFrozoComboTarget.h"
+#include "game/AddFrozoBonusBubble.h"
 #include "game/SpawnFrozo.h"
 #include "game/OrbitRing.h"
 #include "game/AddTargetBox.h"
@@ -160,7 +160,7 @@
 #include "game/AddTargetRingRadius0.h"
 #include "game/SetCornerShotBase.h"
 #include "game/SetCornerShotCorner.h"
-#include "game/ComboTarget.h"
+#include "game/BonusBubble.h"
 #include "game/SetBubbleGhostPointTier.h"
 #include "game/OpAppendTimedEventLog2.h"
 #include "game/OpAppendTimedEventLog1.h"
@@ -171,16 +171,16 @@
 #include "game/OpAppendTimedEventLogEntry.h"
 #include "game/OpSetCornerShotBase.h"
 #include "game/OpSetCornerShotCorner.h"
-#include "game/OpResetComboTarget.h"
+#include "game/OpResetBonusBubble.h"
 #include "game/OpTriggerBubbleGhostEffect.h"
 #include "game/OpSetExtraDataFlagBits0x1F.h"
 #include "game/OpAddTargetBox.h"
 #include "game/OpAppendTimedEventLog3.h"
 #include "game/OpSetBubbleGhostTimes.h"
-#include "game/OpAddFrozoComboTarget.h"
+#include "game/OpAddFrozoBonusBubble.h"
 #include "game/OpSetBubbleGhostPointTier.h"
-#include "game/OpSetComboTargetPoints.h"
-#include "game/OpSetComboTargetOneShot.h"
+#include "game/OpSetBonusBubblePoints.h"
+#include "game/OpSetBonusBubbleOneShot.h"
 #include "game/ResetTimedEventLogSet.h"
 #include "game/InitChomp.h"
 #include "game/AppendTimedEventPhase2.h"
@@ -212,7 +212,7 @@
 #include "game/ParticleEmitter.h"
 #include "game/QuadParticleTask.h"
 #include "game/ParticleTask.h"
-#include "game/ActorCode1FExtraData.h"
+#include "game/BonusBubbleExtraData.h"
 #include "game/OpSpawnTaskWithResolvedOffset.h"
 #include "game/OpFindNthChildOfType.h"
 #include <string.h>
@@ -233,7 +233,7 @@
 #include "game/AppendSecondTimedPoint.h"
 #include "game/AppendTimedPoint.h"
 #include "game/InitMountaintop.h"
-#include "game/AddSalamanderComboTarget.h"
+#include "game/AddSalamanderBonusBubble.h"
 #include "game/Atan2Poly.h"
 #include "game/MotionTrailBuffer.h"
 #include "game/SetActorExtraDataVec3Field0x54.h"
@@ -243,9 +243,9 @@
 #include "game/OpSetMountaintopTier.h"
 #include "game/OpInitLilyPad.h"
 #include "game/OpSlotGroundPosition.h"
-#include "game/OpAddSalamanderComboTarget.h"
+#include "game/OpAddSalamanderBonusBubble.h"
 #include "game/OpAppendS32RingBufferEntry.h"
-#include "game/OpAddDinoBirdComboTarget.h"
+#include "game/OpAddDinoBirdBonusBubble.h"
 #include "game/OpAddDinoBirdLastSegmentChoice.h"
 #include "game/OpIsSpiderwebPicked.h"
 #include "game/OpSpawnSalamanderController.h"
@@ -261,10 +261,10 @@
 #include "game/OpAppendMotionTrailHistoryEntries.h"
 #include "game/OpAppendPositionHistory.h"
 #include "game/OpAppendTrailBufferEntry.h"
-#include "game/OpInitActorCode42.h"
+#include "game/OpInitEventBonusBubble.h"
 #include "game/OpApplyAxisAngleRotationToTaskSlots.h"
 #include "game/OpClearActorCode35Set.h"
-#include "game/OpSetCurrentComboTargetPoints.h"
+#include "game/OpSetCurrentBonusBubblePoints.h"
 #include "game/OpInitActorCode11Config.h"
 #include "game/OpInitTinyTee.h"
 #include "game/OpInitBomb.h"
@@ -512,12 +512,11 @@ void OpSetScriptCamera(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x88
  * @note Match: 100.00% (fuzzy)
  *
- * Makes the stack[-2] actor a code 0x42 actor
- * (InitCtxSubtypeAndAllocExtraData). A nonzero stack[-1] becomes its
+ * Makes the stack[-2] actor an event bonus bubble (code 0x42). A nonzero stack[-1] becomes its
  * points; with bit 0x8000 set, the low 15 bits are stored and multiplier is
  * set to 1. Does nothing for a NULL actor.
  */
-void OpInitActorCode42(KeroFiber *record, void *stack) {
+void OpInitEventBonusBubble(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *actor = (Actor *) argStack[-2];
     s32 flags;
@@ -526,15 +525,15 @@ void OpInitActorCode42(KeroFiber *record, void *stack) {
         return;
     }
 
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_42);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_EVENT_BONUS_BUBBLE);
 
     flags = argStack[-1];
     if (flags != 0) {
         if (flags & 0x8000) {
-            ((ActorCode1FExtraData *) actor->extraData)->points = flags & 0x7FFF;
-            ((ActorCode1FExtraData *) actor->extraData)->multiplier = 1;
+            ((BonusBubbleExtraData *) actor->extraData)->points = flags & 0x7FFF;
+            ((BonusBubbleExtraData *) actor->extraData)->multiplier = 1;
         } else {
-            ((ActorCode1FExtraData *) actor->extraData)->points = (u16) flags;
+            ((BonusBubbleExtraData *) actor->extraData)->points = (u16) flags;
         }
     }
 }
@@ -1916,19 +1915,19 @@ void OpSetTargetTable(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * stack[0] is the argument count. With 1, sets the current combo target's
- * points to stack[-1]; with 2, arms the current combo target with the
- * stack[-2] actor and stack[-1] (ArmCurrentComboTarget).
+ * stack[0] is the argument count. With 1, sets the current bonus bubble's
+ * points to stack[-1]; with 2, arms the current bonus bubble with the
+ * stack[-2] actor and stack[-1] (ArmCurrentBonusBubble).
  *
  * Written as if/else-if, not switch, to keep retail's compare order.
  */
-void OpSetCurrentComboTargetPoints(KeroFiber *record, void *stack) {
+void OpSetCurrentBonusBubblePoints(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if (argStack[0] == 1) {
-        SetCurrentComboTargetPoints(argStack[-1]);
+        SetCurrentBonusBubblePoints(argStack[-1]);
     } else if (argStack[0] == 2) {
-        ArmCurrentComboTarget((Actor *) argStack[-2], argStack[-1]);
+        ArmCurrentBonusBubble((Actor *) argStack[-2], argStack[-1]);
     }
 }
 
@@ -2057,12 +2056,12 @@ void OpSetCornerShotField4(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Sets the stack[-2] combo target's points to stack[-1]
- * (SetComboTargetPoints).
+ * Sets the stack[-2] bonus bubble's points to stack[-1]
+ * (SetBonusBubblePoints).
  */
-void OpSetComboTargetPoints(KeroFiber *dest, void *stackRaw) {
+void OpSetBonusBubblePoints(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetComboTargetPoints((Actor *) stack[-2], stack[-1]);
+    SetBonusBubblePoints((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -2070,12 +2069,12 @@ void OpSetComboTargetPoints(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * ORs 0x10 into the combo target mode of the stack[-1] actor; no NULL
- * check.
+ * Makes the stack[-1] bonus bubble one-shot (mode 0x10): once popped, it
+ * is not brought back. No NULL check.
  */
-void OpSetComboTargetOneShot(KeroFiber *dest, void *stackRaw) {
+void OpSetBonusBubbleOneShot(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ActorCode1FExtraData *extraData = ((Actor *) stack[-1])->extraData;
+    BonusBubbleExtraData *extraData = ((Actor *) stack[-1])->extraData;
 
     extraData->mode |= 0x10;
 }
@@ -2085,10 +2084,10 @@ void OpSetComboTargetOneShot(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Resets the stack[-1] combo target (ResetComboTarget).
+ * Brings back the stack[-1] bonus bubble (ResetBonusBubble).
  */
-void OpResetComboTarget(KeroFiber *owner, void *stack) {
-    ResetComboTarget(((Actor **) stack)[-1]);
+void OpResetBonusBubble(KeroFiber *owner, void *stack) {
+    ResetBonusBubble(((Actor **) stack)[-1]);
 }
 
 /**
@@ -2096,11 +2095,11 @@ void OpResetComboTarget(KeroFiber *owner, void *stack) {
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Sets the combo target mode of the stack[-1] actor to 1.
+ * Sets the stack[-1] bonus bubble's mode to 1.
  */
 void OpSetExtraDataFlagBits0x1F(KeroFiber *owner, void *stack) {
     Actor *actor = ((Actor **) stack)[-1];
-    ActorCode1FExtraData *extraData = actor->extraData;
+    BonusBubbleExtraData *extraData = actor->extraData;
 
     extraData->mode = 1;
 }
@@ -2110,11 +2109,11 @@ void OpSetExtraDataFlagBits0x1F(KeroFiber *owner, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Calls AddFrozoComboTarget(stack[-2], stack[-1]).
+ * Calls AddFrozoBonusBubble(stack[-2], stack[-1]).
  */
-void OpAddFrozoComboTarget(KeroFiber *dest, void *stackRaw) {
+void OpAddFrozoBonusBubble(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AddFrozoComboTarget(stack[-2], stack[-1]);
+    AddFrozoBonusBubble(stack[-2], stack[-1]);
 }
 
 /**
@@ -2764,11 +2763,11 @@ void OpThreeLookupsOneFloatClampNegative2(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Calls AddSalamanderComboTarget(stack[-2], stack[-1]).
+ * Calls AddSalamanderBonusBubble(stack[-2], stack[-1]).
  */
-void OpAddSalamanderComboTarget(KeroFiber *dest, void *stackRaw) {
+void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AddSalamanderComboTarget(stack[-2], stack[-1]);
+    AddSalamanderBonusBubble(stack[-2], stack[-1]);
 }
 
 /**
@@ -2887,11 +2886,11 @@ void OpInitMountaintop(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Calls AddDinoBirdComboTarget on the stack[-2] actor with stack[-1].
+ * Calls AddDinoBirdBonusBubble on the stack[-2] actor with stack[-1].
  */
-void OpAddDinoBirdComboTarget(KeroFiber *dest, void *stackRaw) {
+void OpAddDinoBirdBonusBubble(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AddDinoBirdComboTarget((Actor *) stack[-2], stack[-1]);
+    AddDinoBirdBonusBubble((Actor *) stack[-2], stack[-1]);
 }
 
 /**

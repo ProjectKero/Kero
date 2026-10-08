@@ -44,7 +44,7 @@
 #include "game/OpAndcActorExtraDataFlagBits.h"
 #include "game/OpAppendMotionTrailHistoryEntries.h"
 #include "game/OpAppendTrailBufferEntry.h"
-#include "game/OpInitActorCode42.h"
+#include "game/OpInitEventBonusBubble.h"
 #include "game/OpApplyAxisAngleRotationToTaskSlots.h"
 #include "game/OpBuildCenteredResolvedArrayDisplayObject.h"
 #include "game/OpAddSceneLight.h"
@@ -53,7 +53,7 @@
 #include "game/OpConfigurePadRepeatOrClear.h"
 #include "game/OpCopySceneLookupFieldsToExtraData.h"
 #include "game/OpShowFormattedEventMessage.h"
-#include "game/OpSetCurrentComboTargetPoints.h"
+#include "game/OpSetCurrentBonusBubblePoints.h"
 #include "game/OpSetFrogTeleporterOrbitRadius.h"
 #include "game/OpSetSlimyBounceSpeed.h"
 #include "game/OpInitSpiderweb.h"
@@ -127,7 +127,7 @@
 #include "game/OpResetTrailBufferAndComputeScale.h"
 #include "game/OpSetCameraFov.h"
 #include "game/OpSelectLevelTransitionCandidates.h"
-#include "game/OpInitActorCode1F.h"
+#include "game/OpInitBonusBubble.h"
 #include "game/OpSwitchAnimAndHold.h"
 #include "game/OpSetMotionPlaceRotation.h"
 #include "game/OpSetActorExtraDataVec3AndAngleField0x1C.h"
@@ -279,7 +279,7 @@
 #include "game/OpIntDiv.h"
 #include "game/OpSetCornerShotBase.h"
 #include "game/OpSetCornerShotCorner.h"
-#include "game/OpResetComboTarget.h"
+#include "game/OpResetBonusBubble.h"
 #include "game/OpTriggerBubbleGhostEffect.h"
 #include "game/OpPlaceActorsAtRandomCandidates.h"
 #include "game/OpPushCandidateActor.h"
@@ -358,7 +358,7 @@
 #include "game/OpSetChompLaunch.h"
 #include "game/OpSpawnActorCopy.h"
 #include "game/OpStartScript.h"
-#include "game/OpAddSalamanderComboTarget.h"
+#include "game/OpAddSalamanderBonusBubble.h"
 #include "game/OpSetSfxPitchBend.h"
 #include "game/OpSetSfxModulation.h"
 #include "game/OpSetSfxReverb.h"
@@ -367,7 +367,7 @@
 #include "game/OpInitElectricBall.h"
 #include "game/OpSetParticleRotateHook.h"
 #include "game/OpLinkAlphaFollower.h"
-#include "game/OpAddFrozoComboTarget.h"
+#include "game/OpAddFrozoBonusBubble.h"
 #include "game/OpResetConfigState.h"
 #include "game/OpSetActorExtraDataShortField0x28.h"
 #include "game/OpSetConfigStateWord.h"
@@ -378,11 +378,11 @@
 #include "game/OpSetActorExtraDataByteField0x25.h"
 #include "game/OpSetActorCode41Catcher.h"
 #include "game/OpAppendS32RingBufferEntry.h"
-#include "game/OpAddDinoBirdComboTarget.h"
+#include "game/OpAddDinoBirdBonusBubble.h"
 #include "game/OpLoadPickedActors.h"
 #include "game/OpInitCtxSubtypeAndAllocExtraData.h"
 #include "game/OpSetMysterySpaceBobMode.h"
-#include "game/OpSetComboTargetPoints.h"
+#include "game/OpSetBonusBubblePoints.h"
 #include "game/OpInitSwitch.h"
 #include "game/OpSetTargetTable.h"
 #include "game/OpInitTargetLockState.h"
@@ -433,7 +433,7 @@
 #include "game/OpQueueActorSpawnB.h"
 #include "game/OpRelinkActorPoolNode.h"
 #include "game/OpResetCounterByte0x141.h"
-#include "game/OpSetComboTargetOneShot.h"
+#include "game/OpSetBonusBubbleOneShot.h"
 #include "game/OpSetActorExtraDataFloatField0xC.h"
 #include "game/OpSetActorExtraDataFourFloatField0x10.h"
 #include "game/OpSetActorExtraDataFourFloatField0x20.h"
@@ -582,7 +582,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpFloatToIntCast, /* 0x147 */
     OpAllocRenderSlotEntry, /* 0x148 */
     OpInitFly, /* 0x149 */
-    OpAddSalamanderComboTarget, /* 0x14A */
+    OpAddSalamanderBonusBubble, /* 0x14A */
     OpInitActorCollisionShapeAndLevelExitCallback, /* 0x14B */
     OpInitLilyPad, /* 0x14C */
     OpInitFrogLauncher, /* 0x14D */
@@ -746,7 +746,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpDecrementActorCounterByte0x1D_5, /* 0x1EB */
     OpSpawnScaledActorCopy, /* 0x1EC */
     OpSpawnActorCode0FWithTextures, /* 0x1ED */
-    OpInitActorCode42, /* 0x1EE */
+    OpInitEventBonusBubble, /* 0x1EE */
     OpReleaseUfoPlayer, /* 0x1EF */
     OpSetScriptCamera, /* 0x1F0 */
     OpAllocTaskWithRateBlockAndSpawnTemplate, /* 0x1F1 */
@@ -764,7 +764,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetClodLinkedActor, /* 0x1FD */
     RequestPicwickTransition, /* 0x1FE */
     OpQueueActorSpawnB, /* 0x1FF */
-    OpInitActorCode1F, /* 0x200 */
+    OpInitBonusBubble, /* 0x200 */
     OpResetTimedEventLogSet, /* 0x201 */
     OpAppendTimedEventLog0, /* 0x202 */
     OpAppendTimedEventLog1, /* 0x203 */
@@ -788,7 +788,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitBubbleTower, /* 0x215 */
     OpSetBubbleTowerParams, /* 0x216 */
     OpSpawnFrozo, /* 0x217 */
-    OpAddFrozoComboTarget, /* 0x218 */
+    OpAddFrozoBonusBubble, /* 0x218 */
     OpGetFlyKind, /* 0x219 */
     OpResetConfigState, /* 0x21A */
     OpGetConfigStateWord0x4, /* 0x21B */
@@ -834,7 +834,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAddTargetRingRadius, /* 0x243 */
     ForwardVoidCallToResetSpawnParamRecordCluster, /* 0x244 */
     OpLookupToSetCurrentActorContext, /* 0x245 */
-    OpSetCurrentComboTargetPoints, /* 0x246 */
+    OpSetCurrentBonusBubblePoints, /* 0x246 */
     OpSlotGroundPosition, /* 0x247 */
     OpNop, /* 0x248 */
     OpPlayStreamTrack, /* 0x249 */
@@ -885,7 +885,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpIsInLocalBox, /* 0x276 */
     OpSetActorCode41Catcher, /* 0x277 */
     OpAppendS32RingBufferEntry, /* 0x278 */
-    OpAddDinoBirdComboTarget, /* 0x279 */
+    OpAddDinoBirdBonusBubble, /* 0x279 */
     OpSetSlimyLaunchParams, /* 0x27A */
     OpStartCameraTransition, /* 0x27B */
     OpSetIntroCurveTable, /* 0x27C */
@@ -904,15 +904,15 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpApplyActorInitValue35, /* 0x289 */
     OpInitActorSubStateType3, /* 0x28A */
     OpSpawnSmushyEmitter, /* 0x28B */
-    OpSetComboTargetPoints, /* 0x28C */
+    OpSetBonusBubblePoints, /* 0x28C */
     OpResetSwitchList, /* 0x28D */
     OpInitSwitch, /* 0x28E */
     OpInitUvRotateMotion, /* 0x28F */
     OpSetTaskParticleSpin, /* 0x290 */
     OpApplyAxisAngleRotationToTaskSlots, /* 0x291 */
     OpSetBlackHoleLaunchSpeed, /* 0x292 */
-    OpSetComboTargetOneShot, /* 0x293 */
-    OpResetComboTarget, /* 0x294 */
+    OpSetBonusBubbleOneShot, /* 0x293 */
+    OpResetBonusBubble, /* 0x294 */
     OpSetFrogTeleporterLaunchSpread, /* 0x295 */
     OpInstallEasedValueInterpolator, /* 0x296 */
     OpQueueActorSpawnA, /* 0x297 */

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/PsVec.h"
-#include "game/AddFrozoComboTarget.h"
+#include "game/AddFrozoBonusBubble.h"
 #include "game/SpawnFrozo.h"
 #include "game/Actor.h"
 #include "game/FrozoExtraData.h"
@@ -30,29 +30,29 @@
  *
  * First-time decompile of a previously fully-unclaimed gap.
  */
-void AddFrozoComboTarget(s32 a, s32 b) {
+void AddFrozoBonusBubble(s32 a, s32 b) {
     s32 index = 0;
     FrozoExtraData *extra = ((Actor *) a)->extraData;
 
-    if (extra->comboTargets[0] != NULL) {
+    if (extra->bonusBubbles[0] != NULL) {
         index = 1;
-        if (extra->comboTargets[1] != NULL) {
+        if (extra->bonusBubbles[1] != NULL) {
             index = 2;
-            if (extra->comboTargets[2] != NULL) {
+            if (extra->bonusBubbles[2] != NULL) {
                 index = 3;
-                if (extra->comboTargets[3] != NULL) {
+                if (extra->bonusBubbles[3] != NULL) {
                     index = 4;
-                    if (extra->comboTargets[4] != NULL) {
+                    if (extra->bonusBubbles[4] != NULL) {
                         index = 5;
-                        if (extra->comboTargets[5] != NULL) {
+                        if (extra->bonusBubbles[5] != NULL) {
                             index = 6;
-                            if (extra->comboTargets[6] != NULL) {
+                            if (extra->bonusBubbles[6] != NULL) {
                                 index = 7;
-                                if (extra->comboTargets[7] != NULL) {
+                                if (extra->bonusBubbles[7] != NULL) {
                                     index = 8;
-                                    if (extra->comboTargets[8] != NULL) {
+                                    if (extra->bonusBubbles[8] != NULL) {
                                         index = 9;
-                                        if (extra->comboTargets[9] != NULL) {
+                                        if (extra->bonusBubbles[9] != NULL) {
                                             index = 10;
                                         }
                                     }
@@ -65,7 +65,7 @@ void AddFrozoComboTarget(s32 a, s32 b) {
         }
     }
 
-    extra->comboTargets[index] = (Actor *) b; /* index 10 lands on `model` */
+    extra->bonusBubbles[index] = (Actor *) b; /* index 10 lands on `model` */
 }
 
 /**

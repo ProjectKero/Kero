@@ -14,8 +14,8 @@ typedef struct TargetExtraData {
     f32 timer;                   /* 0x20 */
     u8 state;                    /* 0x24: 0 waiting, 1 pulling in, 2 let go, 3 wait for the event, 4 reset */
     s8 zoneIndex;                /* 0x25: which ring or box it was reached through */
-    u8 flags;                    /* 0x26: bit 0 the event is over, bit 1 hit the combo target
-                                  * (ArmCurrentComboTarget) */
+    u8 flags;                    /* 0x26: bit 0 the event is over, bit 1 it raises the current bonus
+                                  * bubble for the caught frog and pops it (ArmCurrentBonusBubble) */
     s8 table;                    /* 0x27: >= 0 picks a ring set, < 0 a box set */
     KeroFiber *event;            /* 0x28: the fiber running its event */
 } TargetExtraData;

@@ -86,7 +86,7 @@
 71 OpFloatToIntCast
 72 OpAllocRenderSlotEntry
 73 OpInitFly
-74 OpAddSalamanderComboTarget
+74 OpAddSalamanderBonusBubble
 75 OpInitActorCollisionShapeAndLevelExitCallback
 76 OpInitLilyPad
 77 OpInitFrogLauncher
@@ -250,7 +250,7 @@
 235 OpDecrementActorCounterByte0x1D_5
 236 OpSpawnScaledActorCopy
 237 OpSpawnActorCode0FWithTextures
-238 OpInitActorCode42
+238 OpInitEventBonusBubble
 239 OpReleaseUfoPlayer
 240 OpSetScriptCamera
 241 OpAllocTaskWithRateBlockAndSpawnTemplate
@@ -268,7 +268,7 @@
 253 OpSetClodLinkedActor
 254 RequestPicwickTransition
 255 OpQueueActorSpawnB
-256 OpInitActorCode1F
+256 OpInitBonusBubble
 257 OpResetTimedEventLogSet
 258 OpAppendTimedEventLog0
 259 OpAppendTimedEventLog1
@@ -292,7 +292,7 @@
 277 OpInitBubbleTower
 278 OpSetBubbleTowerParams
 279 OpSpawnFrozo
-280 OpAddFrozoComboTarget
+280 OpAddFrozoBonusBubble
 281 OpGetFlyKind
 282 OpResetConfigState
 283 OpGetConfigStateWord0x4
@@ -338,7 +338,7 @@
 323 OpAddTargetRingRadius
 324 ForwardVoidCallToResetSpawnParamRecordCluster
 325 OpLookupToSetCurrentActorContext
-326 OpSetCurrentComboTargetPoints
+326 OpSetCurrentBonusBubblePoints
 327 OpSlotGroundPosition
 328 OpNop
 329 OpPlayStreamTrack
@@ -389,7 +389,7 @@
 374 OpIsInLocalBox
 375 OpSetActorCode41Catcher
 376 OpAppendS32RingBufferEntry
-377 OpAddDinoBirdComboTarget
+377 OpAddDinoBirdBonusBubble
 378 OpSetSlimyLaunchParams
 379 OpStartCameraTransition
 380 OpSetIntroCurveTable
@@ -408,15 +408,15 @@
 393 OpApplyActorInitValue35
 394 OpInitActorSubStateType3
 395 OpSpawnSmushyEmitter
-396 OpSetComboTargetPoints
+396 OpSetBonusBubblePoints
 397 OpResetSwitchList
 398 OpInitSwitch
 399 OpInitUvRotateMotion
 400 OpSetTaskParticleSpin
 401 OpApplyAxisAngleRotationToTaskSlots
 402 OpSetBlackHoleLaunchSpeed
-403 OpSetComboTargetOneShot
-404 OpResetComboTarget
+403 OpSetBonusBubbleOneShot
+404 OpResetBonusBubble
 405 OpSetFrogTeleporterLaunchSpread
 406 OpInstallEasedValueInterpolator
 407 OpQueueActorSpawnA

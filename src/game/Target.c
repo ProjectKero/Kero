@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotExtraData.h"
 #include "game/Actor.h"
-#include "game/ActorCode1FExtraData.h"
+#include "game/BonusBubbleExtraData.h"
 #include "game/TargetExtraData.h"
-#include "game/ComboTarget.h"
+#include "game/BonusBubble.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/SetMovementPose.h"
 #include "game/GameState.h"
@@ -13,7 +13,7 @@
 #include "game/StartKeroEvent.h"
 #include "game/TickTarget.h"
 #include "game/AbandonGroundMovement.h"
-#include "game/HitComboTarget.h"
+#include "game/HitBonusBubble.h"
 
 
 
@@ -56,7 +56,7 @@ void TickTarget(Scene *scene, Actor *actor) {
         point = actor->pos;
         point.y = point.y - lift;
         point.y = (2.0f * height + 0.3f) * ease + point.y;
-        ((ActorCode1FExtraData *) g_currentActorExtra)->base = point;
+        ((BonusBubbleExtraData *) g_currentActorExtra)->base = point;
         break;
     }
     case 2: {
@@ -67,7 +67,7 @@ void TickTarget(Scene *scene, Actor *actor) {
         caughtExtra->velocity.y = 0.0f;
         caughtExtra->velocity.x = 0.0f;
         if (extra->flags & 2) {
-            HitComboTarget(g_currentActor, extra->caught, &extra->caught->pos);
+            HitBonusBubble(g_currentActor, extra->caught, &extra->caught->pos);
         }
         AbandonGroundMovement(caught, caughtExtra);
         extra->caught = NULL;
@@ -93,7 +93,7 @@ void TickTarget(Scene *scene, Actor *actor) {
         break;
     case 4:
         extra->timer = 0.0f;
-        ResetComboTarget(g_currentActor);
+        ResetBonusBubble(g_currentActor);
         g_currentActor->flags |= 0x40;
         extra->state = 0;
         break;
@@ -173,10 +173,10 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 lift = g_currentActor->vecB.y * g_currentActor->scale.y;
                 point = actor->pos;
                 point.y = point.y - lift;
-                ResetComboTarget(g_currentActor);
+                ResetBonusBubble(g_currentActor);
                 g_currentActor->pos = point;
                 g_currentActor->flags |= 0x40;
-                ((ActorCode1FExtraData *) g_currentActorExtra)->base = point;
+                ((BonusBubbleExtraData *) g_currentActorExtra)->base = point;
                 SetMovementPose(player, 8);
                 extra->caught = player;
                 extra->zoneIndex = found;

@@ -4071,7 +4071,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 }
             }
             slotRec = &arg0->playerStates[arg0->activePlayer];
-            arg0->field77B = 0;
+            arg0->combo = 0;
             {
                 s8 anim = slotRec->pendingItem;
                 if (anim > 0) {
