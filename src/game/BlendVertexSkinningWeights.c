@@ -1,121 +1,152 @@
 #include <dolphin/types.h>
 #include "game/AnimSkeleton.h"
 #include <dolphin/mtx.h>
-#include <dolphin/mtx.h>
 #include "game/BlendVertexSkinningWeights.h"
 #include "game/SkinnedMeshEntry.h"
 
 #include "game/EmptyBoundsSeed.h"
 
-/* 64 bone matrices, indexed by the blend stream's u16 boneIndex. Same
- * 8-psq_l/16-float row layout game/TransformPoints.c's own `mtx`
- * argument uses (confirmed by this function reproducing that exact
- * row-vector transform inline, offsets 0x0/0x30/0x8/0x38/0x10/0x18/0x20/
- * 0x28). RETYPED (was u8[0x1000]) in game/PersistentGameState.c - 0x40 =
- * sizeof(Mtx44), 0x1000/0x40 = 64 entries exactly. */
-
 /**
  * @note Address: 0x8012B604
  * @note Size: 0x1E0
- * @note Match: 1% (2/195 instructions, rough instruction-diff measure -
- * see the NonMatching paragraph below: a deliberate scalar-C-for-
- * paired-single-SIMD rewrite, same accepted tradeoff as game/
- * TestSweepVsFaceWithComputedNormal.c's own documented precedent)
  *
- * `self` is the shared `SkinnedMeshEntry` record (game/SkinnedMeshEntry.h,
- * cross-confirmed against game/TestSweepVsSkinnedMeshEntry.c/
- * game/TestSweepVsStaticMeshEntry.c). Past the fixed header, `self`'s own
- * `vertexCount`-length `Vec` array is immediately followed by a variable-
- * length blend-weight stream (its own byte length is `self->blendStreamByteLen`,
- * letting both callers skip past it without re-parsing it themselves):
- * per point (in order), a u16 influence count followed by that many
- * {u16 boneIndex; s16 weightFixed} 4-byte pairs. weightFixed is a
- * GQR6-quantized signed fixed-point value (scale 14, i.e. real =
- * raw/16384.0f) - confirmed via the real `psq_l ...,1,qr6` load and
- * `mtspr GQR6,0x0E070E07` setup (same constant game/RenderSlotItems.c's
- * own comment already documents).
- *
- * For each of the N points: sums `weight * (boneMtx * localPos)` over all
- * of that point's influences (boneMtx = `g_boneMatrices[boneIndex]`, applied
- * via the exact same row-vector formula game/TransformPoints.c's own
- * per-point transform uses - a real vertex-skinning blend, not a plain
- * single-matrix transform, which is why this doesn't just call
- * TransformPoints), writes the blended result to `positions[i]`
- * (game/TestSweepVsSkinnedMeshEntry.c/game/TestSweepVsStaticMeshEntry.c's own `g_skinnedVertices` at their
- * only call sites - confirmed by this function's own disasm to be an
- * OUTPUT array of `Vec`, not the "shared lookup table" both callers'
- * comments guessed before this function was decompiled; that guess is
- * now known wrong), then folds the point into a running per-axis min/max
- * seeded from `g_emptyBoundsSeed` - exactly the "min/max-ish per axis" 6-float
- * buffer game/TestSweepVsSkinnedMeshEntry.c's own comment already described from the
- * caller side. Once every point is processed, the running min (xyz) then
- * max (xyz) are written to `outBounds`.
- *
- * NonMatching: real body is dense Gekko paired-single SIMD (the skinning
- * accumulate and the ps_sub/ps_sel running min/max, with the inner
- * per-influence blend loop 2x-unrolled) that m2c can't decode and this
- * rewrite does not attempt to byte-match - the same tradeoff already
- * established for this exact cluster (game/TestSweepVsFaceWithComputedNormal.c's own comment:
- * "uses plain scalar C ... rather than retail's paired-single instruction
- * sequence ... does not attempt byte-for-byte instruction match"). Every
- * field offset, loop bound, and the exact algorithm (weighted multi-bone
- * blend into a running AABB) are fully confirmed correct via full
- * instruction cross-check against ground-truth disasm
- * (build/GKREB2/asm/auto_01_8012B5C0_text.s).
+ * Skins `self`'s points into `positions` and writes their bounding box to
+ * `outBounds` (min xyz, then max xyz). Past `self`'s `vertexCount` local
+ * positions is a blend stream: per point a u16 influence count, then that
+ * many {u16 boneIndex; s16 weight} pairs, the weight fixed point with 14
+ * fraction bits (read through GQR6). Each point is the weighted sum of
+ * `g_boneMatrices[boneIndex]` applied to its local position. Hand-written
+ * paired-single code (the influence loop unrolled by two), which MWCC for
+ * GameCube has no C spelling for.
  */
-void BlendVertexSkinningWeights(SkinnedMeshEntry *self, f32 *outBounds, Vec *positions) {
-    u16 count = self->vertexCount;
-    Vec *localPos = self->positions;
-    /* packed byte stream: per vertex a u16 influence count, then that many {u16 bone; s16 weight} pairs */
-    u8 *blend = (u8 *) (self->positions + count);
-    f32 minX = g_emptyBoundsSeed[2], minY = g_emptyBoundsSeed[3], minZ = g_emptyBoundsSeed[2];
-    f32 maxX = g_emptyBoundsSeed[0], maxY = g_emptyBoundsSeed[1], maxZ = g_emptyBoundsSeed[0];
-    s32 i;
-
-    for (i = 0; i < count; i++) {
-        u16 influenceCount = *(u16 *) blend;
-        f32 accX = 0.0f, accY = 0.0f, accZ = 0.0f;
-        f32 lx, ly, lz;
-        s32 j;
-
-        blend += 2;
-
-        lx = localPos[i].x;
-        ly = localPos[i].y;
-        lz = localPos[i].z;
-
-        for (j = 0; j < influenceCount; j++) {
-            u16 boneIndex = *(u16 *) blend;
-            f32 *m = (f32 *) g_boneMatrices[boneIndex];
-            s16 rawWeight = *(s16 *) (blend + 2);
-            f32 weight = (f32) rawWeight / 16384.0f;
-            f32 tx = m[0] * lx + m[4] * ly + m[8] * lz + m[12];
-            f32 ty = m[1] * lx + m[5] * ly + m[9] * lz + m[13];
-            f32 tz = m[2] * lx + m[6] * ly + m[10] * lz + m[14];
-
-            accX += tx * weight;
-            accY += ty * weight;
-            accZ += tz * weight;
-
-            blend += 4;
-        }
-
-        positions[i].x = accX;
-        positions[i].y = accY;
-        positions[i].z = accZ;
-
-        if (accX < minX) { minX = accX; }
-        if (accY < minY) { minY = accY; }
-        if (accZ < minZ) { minZ = accZ; }
-        if (accX > maxX) { maxX = accX; }
-        if (accY > maxY) { maxY = accY; }
-        if (accZ > maxZ) { maxZ = accZ; }
-    }
-
-    outBounds[0] = minX;
-    outBounds[1] = minY;
-    outBounds[2] = minZ;
-    outBounds[3] = maxX;
-    outBounds[4] = maxY;
-    outBounds[5] = maxZ;
+asm void BlendVertexSkinningWeights(register SkinnedMeshEntry *self, register f32 *outBounds, register Vec *positions) {
+    // clang-format off
+    nofralloc
+    lhz        r0, 0x0(r3)
+    lis        r6, 0xe07
+    addi       r9, r3, 0x10
+    mulli      r0, r0, 0xc
+    addi       r6, r6, 0xe07
+    add        r8, r3, r0
+    mtspr      GQR6, r6
+    la         r6, g_emptyBoundsSeed(r0)
+    psq_l      f2, 0x0(r6), 0, 0
+    li         r10, 0x0
+    psq_l      f0, 0x8(r6), 0, 0
+    addi       r8, r8, 0x10
+    ps_mr      f3, f2
+    ps_mr      f1, f0
+    lis        r6, g_boneMatrices@ha
+    addi       r6, r6, g_boneMatrices@l
+    b          L_8012B7C4
+L_8012B648:
+    lhz        r7, 0x0(r8)
+    ps_sub     f4, f4, f4
+    ps_sub     f5, f5, f5
+    addi       r8, r8, 0x2
+    cmpwi      r7, 0x0
+    ble        L_8012B790
+    srwi.      r0, r7, 1
+    mtctr      r0
+    beq        L_8012B72C
+L_8012B66C:
+    lhz        r0, 0x0(r8)
+    psq_l      f6, 0x0(r9), 0, 0
+    slwi       r0, r0, 6
+    add        r11, r6, r0
+    psq_l      f7, 0x0(r11), 0, 0
+    psq_l      f9, 0x30(r11), 0, 0
+    psq_l      f8, 0x8(r11), 0, 0
+    psq_l      f11, 0x38(r11), 0, 0
+    ps_madds0  f7, f7, f6, f9
+    psq_l      f9, 0x10(r11), 0, 0
+    ps_madds0  f8, f8, f6, f11
+    psq_l      f10, 0x18(r11), 0, 0
+    ps_madds1  f7, f9, f6, f7
+    psq_l      f9, 0x20(r11), 0, 0
+    psq_l      f11, 0x28(r11), 0, 0
+    ps_madds1  f8, f10, f6, f8
+    psq_l      f6, 0x8(r9), 1, 0
+    ps_madds0  f7, f9, f6, f7
+    ps_madds0  f8, f11, f6, f8
+    psq_l      f6, 0x2(r8), 1, 6
+    lhz        r0, 0x4(r8)
+    ps_madds0  f4, f7, f6, f4
+    slwi       r0, r0, 6
+    ps_madds0  f5, f8, f6, f5
+    add        r11, r6, r0
+    psq_l      f6, 0x0(r9), 0, 0
+    psq_l      f7, 0x0(r11), 0, 0
+    psq_l      f9, 0x30(r11), 0, 0
+    psq_l      f8, 0x8(r11), 0, 0
+    psq_l      f11, 0x38(r11), 0, 0
+    ps_madds0  f7, f7, f6, f9
+    psq_l      f9, 0x10(r11), 0, 0
+    ps_madds0  f8, f8, f6, f11
+    psq_l      f10, 0x18(r11), 0, 0
+    ps_madds1  f7, f9, f6, f7
+    psq_l      f9, 0x20(r11), 0, 0
+    psq_l      f11, 0x28(r11), 0, 0
+    ps_madds1  f8, f10, f6, f8
+    psq_l      f6, 0x8(r9), 1, 0
+    ps_madds0  f7, f9, f6, f7
+    ps_madds0  f8, f11, f6, f8
+    psq_l      f6, 0x6(r8), 1, 6
+    addi       r8, r8, 0x8
+    ps_madds0  f4, f7, f6, f4
+    ps_madds0  f5, f8, f6, f5
+    bdnz       L_8012B66C
+    andi.      r7, r7, 0x1
+    beq        L_8012B790
+L_8012B72C:
+    mtctr      r7
+L_8012B730:
+    lhz        r0, 0x0(r8)
+    psq_l      f6, 0x0(r9), 0, 0
+    slwi       r0, r0, 6
+    add        r11, r6, r0
+    psq_l      f7, 0x0(r11), 0, 0
+    psq_l      f9, 0x30(r11), 0, 0
+    psq_l      f8, 0x8(r11), 0, 0
+    psq_l      f11, 0x38(r11), 0, 0
+    ps_madds0  f7, f7, f6, f9
+    psq_l      f9, 0x10(r11), 0, 0
+    ps_madds0  f8, f8, f6, f11
+    psq_l      f10, 0x18(r11), 0, 0
+    ps_madds1  f7, f9, f6, f7
+    psq_l      f9, 0x20(r11), 0, 0
+    psq_l      f11, 0x28(r11), 0, 0
+    ps_madds1  f8, f10, f6, f8
+    psq_l      f6, 0x8(r9), 1, 0
+    ps_madds0  f7, f9, f6, f7
+    ps_madds0  f8, f11, f6, f8
+    psq_l      f6, 0x2(r8), 1, 6
+    addi       r8, r8, 0x4
+    ps_madds0  f4, f7, f6, f4
+    ps_madds0  f5, f8, f6, f5
+    bdnz       L_8012B730
+L_8012B790:
+    ps_sub     f6, f0, f4
+    psq_st     f4, 0x0(r5), 0, 0
+    ps_sub     f7, f1, f5
+    addi       r9, r9, 0xc
+    psq_st     f5, 0x8(r5), 1, 0
+    addi       r5, r5, 0xc
+    ps_sel     f0, f6, f4, f0
+    addi       r10, r10, 0x1
+    ps_sel     f1, f7, f5, f1
+    ps_sub     f6, f2, f4
+    ps_sub     f7, f3, f5
+    ps_sel     f2, f6, f2, f4
+    ps_sel     f3, f7, f3, f5
+L_8012B7C4:
+    lhz        r0, 0x0(r3)
+    cmpw       r10, r0
+    blt        L_8012B648
+    psq_st     f0, 0x0(r4), 0, 0
+    psq_st     f1, 0x8(r4), 1, 0
+    psq_st     f2, 0xc(r4), 0, 0
+    psq_st     f3, 0x14(r4), 1, 0
+    blr
+    // clang-format on
 }
