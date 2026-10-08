@@ -847,7 +847,6 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     VsWizardIcon *gridIcons;
     s32 trg2;
     s32 trg3;
-    s32 phantomDpad;
     s32 pickedItem;
     s32 pickRowBase;
     s32 tickIndex;
@@ -913,7 +912,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     u8 itemCandidate2;
     u8 activePlayer2;
     u8 padSlotValue;
-    u8 padCursor;
+    int padCursor;
     u8 exitReasonValue;
     u8 listCursor4;
     VsWizardIcon *pickIcon;
@@ -943,13 +942,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
             trg3 = wizard->pads[orderedPad]->trg;
             padTrig = trg3 | StickToPhantomDpad(wizard, orderedPad);
         } else {
-            padCursor = 0;
             padTrig = wizard->pads[3]->trg | (wizard->pads[2]->trg | (wizard->pads[0]->trg | wizard->pads[1]->trg));
-            do {
-                phantomDpad = StickToPhantomDpad(wizard, padCursor);
-                padCursor += 1;
-                padTrig |= phantomDpad;
-            } while ((s32) padCursor < 4);
+            for (padCursor = 0; padCursor < 4; padCursor++) {
+                padTrig |= StickToPhantomDpad(wizard, padCursor);
+            }
         }
         wizard->frameCount = (u8) (wizard->frameCount + 1);
         wizard->fieldB1A = (u8) (wizard->fieldB1A + 1);

@@ -2549,9 +2549,9 @@ void InitPicwickState(void) {
     {
         f32 k2 = 0.0001f;
         f32 k1 = 0.0f;
-        u32 j;
+        int j;
 
-        for (j = 0; (s32) j < 0x71; j++) {
+        for (j = 0; j < 0x71; j++) {
             state->tweens[j].target = k1;
             state->tweens[j].current = k1;
             state->tweens[j].rate = k1;
