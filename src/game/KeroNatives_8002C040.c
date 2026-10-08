@@ -216,7 +216,7 @@
 #include "game/OpSpawnTaskWithResolvedOffset.h"
 #include "game/OpFindNthChildOfType.h"
 #include <string.h>
-#include "game/InitActorMotion.h"
+#include "game/InitLilyPad.h"
 #include "game/SpawnSalamanderController.h"
 #include "game/SetSlotVec3Field.h"
 #include "game/DinoBirdLists.h"
@@ -229,10 +229,10 @@
 #include "game/LinkActorPair.h"
 #include "game/InitSpiderweb.h"
 #include "game/AppendS32RingBufferEntry.h"
-#include "game/SetCatchCreatureTier.h"
+#include "game/SetMountaintopTier.h"
 #include "game/AppendSecondTimedPoint.h"
 #include "game/AppendTimedPoint.h"
-#include "game/InitActorCode29.h"
+#include "game/InitMountaintop.h"
 #include "game/AddSalamanderComboTarget.h"
 #include "game/Atan2Poly.h"
 #include "game/MotionTrailBuffer.h"
@@ -240,8 +240,8 @@
 #include "game/IsSpiderwebPicked.h"
 #include "game/SinPoly.h"
 #include "game/OpAppendMotionTrailActor.h"
-#include "game/OpSetCatchCreatureTier.h"
-#include "game/OpInitActorMotion.h"
+#include "game/OpSetMountaintopTier.h"
+#include "game/OpInitLilyPad.h"
 #include "game/OpSlotGroundPosition.h"
 #include "game/OpAddSalamanderComboTarget.h"
 #include "game/OpAppendS32RingBufferEntry.h"
@@ -280,7 +280,7 @@
 #include "game/OpThreeLookupsOneFloatClampNegative2.h"
 #include "game/OpAddBlackHoleIdleFramePair.h"
 #include "game/OpAppendPairedTimedEvent1.h"
-#include "game/OpTwoLookupsWithOffsetAndResult1.h"
+#include "game/OpInitMountaintop.h"
 #include "game/OpInitDinoBird.h"
 #include "game/OpAddTargetRingRadius.h"
 #include "game/OpGetSceneElementField0x70Component.h"
@@ -2819,12 +2819,12 @@ void OpAppendS32RingBufferEntry(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Calls SetCatchCreatureTier with stack[-4], stack[-3], the float stack[-2]
+ * Calls SetMountaintopTier with stack[-4], stack[-3], the float stack[-2]
  * and stack[-1].
  */
-void OpSetCatchCreatureTier(KeroFiber *dest, void *stackRaw) {
+void OpSetMountaintopTier(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetCatchCreatureTier(stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
+    SetMountaintopTier(stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
 }
 
 /**
@@ -2872,14 +2872,14 @@ void OpAppendTimedPoint(KeroFiber *record, void *stack) {
  * @note Size: 0x5C
  * @note Match: 100.00% (fuzzy)
  *
- * Returns InitActorCode29 for the actor in slot stack[-2] with the position
+ * Returns InitMountaintop for the actor in slot stack[-2] with the position
  * of the actor in slot stack[-1].
  */
-void OpTwoLookupsWithOffsetAndResult1(KeroFiber *record, void *stack) {
+void OpInitMountaintop(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *source = ActorInSlot(argStack[-2]);
 
-    record->result = (s32) InitActorCode29(source, &ActorInSlot(argStack[-1])->pos);
+    record->result = (s32) InitMountaintop(source, &ActorInSlot(argStack[-1])->pos);
 }
 
 /**
@@ -3094,14 +3094,14 @@ void OpInitFrogLauncher(KeroFiber *record, void *stack) {
  * @note Size: 0x58
  * @note Match: 100.00% (fuzzy)
  *
- * Calls InitActorMotion for the actor in slot stack[-5] with the floats
+ * Calls InitLilyPad for the actor in slot stack[-5] with the floats
  * stack[-4..-1], converting stack[-3] from degrees to radians.
  */
-void OpInitActorMotion(KeroFiber *dest, void *stackRaw) {
+void OpInitLilyPad(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 scaled = (PI_F * *(f32 *) &stack[-3]) / 180.0f;
 
-    InitActorMotion(g_actorTable[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    InitLilyPad(g_actorTable[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-s32 TickLilyPad(Scene *scene, Actor *actor);
+void TickLilyPad(Scene *scene, Actor *actor);
 
 #endif

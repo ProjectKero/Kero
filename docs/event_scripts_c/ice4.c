@@ -1084,17 +1084,17 @@ event_4(arg0, arg1) {
 }
 
 event_5(arg0, arg1) {
-    HitLilyPad(GetActor(54));
+    HitFrogTeleporter(GetActor(54));
     end;
 }
 
 event_6(arg0, arg1) {
-    HitLilyPad(GetActor(57));
+    HitFrogTeleporter(GetActor(57));
     end;
 }
 
 event_7(arg0, arg1) {
-    HitLilyPad(GetActor(60));
+    HitFrogTeleporter(GetActor(60));
     end;
 }
 
@@ -1528,18 +1528,18 @@ event_25(arg0, arg1) {
     InitActorCollisionShapeAndLevelExitCallback(53, 3.01f + 0.05f, 5.0f);
     InitActorCollisionShapeAndLevelExitCallback(171, 2.01f + 0.05f, 6.5f);
     InitActorCollisionShapeAndLevelExitCallback(218, 2.01f + 0.05f, 7.0f);
-    InitLilyPad(GetActor(54), GetActor(57), 26144, 48.0f, 31.0f);
+    InitFrogTeleporter(GetActor(54), GetActor(57), 26144, 48.0f, 31.0f);
     AttachType8ControllerActor(GetActor(55), 1);
-    InitLilyPad(GetActor(57), GetActor(60), 26474, 36.0f, 54.5f);
+    InitFrogTeleporter(GetActor(57), GetActor(60), 26474, 36.0f, 54.5f);
     AttachType8ControllerActor(GetActor(58), 1);
-    InitLilyPad(GetActor(60), GetActor(54), 26807, 25.0f, 34.0f);
+    InitFrogTeleporter(GetActor(60), GetActor(54), 26807, 25.0f, 34.0f);
     AttachType8ControllerActor(GetActor(61), 1);
-    SetLilyPadOrbitRadius(GetActor(54), 0.9f);
-    SetLilyPadTextures(GetActor(54), GetActor(55), 112, 113, 114, 115);
-    SetLilyPadOrbitRadius(GetActor(57), 0.9f);
-    SetLilyPadTextures(GetActor(57), GetActor(58), 112, 113, 114, 115);
-    SetLilyPadOrbitRadius(GetActor(60), 0.9f);
-    SetLilyPadTextures(GetActor(60), GetActor(61), 112, 113, 114, 115);
+    SetFrogTeleporterOrbitRadius(GetActor(54), 0.9f);
+    SetFrogTeleporterTextures(GetActor(54), GetActor(55), 112, 113, 114, 115);
+    SetFrogTeleporterOrbitRadius(GetActor(57), 0.9f);
+    SetFrogTeleporterTextures(GetActor(57), GetActor(58), 112, 113, 114, 115);
+    SetFrogTeleporterOrbitRadius(GetActor(60), 0.9f);
+    SetFrogTeleporterTextures(GetActor(60), GetActor(61), 112, 113, 114, 115);
     InitActorCode1F(GetActor(141), 50);
     InitActorCode1F(GetActor(142), 50);
     InitActorCode1F(GetActor(143), 50);
@@ -1734,11 +1734,11 @@ event_25(arg0, arg1) {
     } else {
         RotateAndNormalizeBaseVectorsAndSetFlag1(GetActor(101), 1, 180.0f);
     }
-    local_4 = TwoLookupsWithOffsetAndResult1(102, 103);
+    local_4 = InitMountaintop(102, 103);
     ProjectActorDecal(GetActor(103), 1.5f);
-    SetCatchCreatureTier(local_4, 0, 1.5f, 1);
-    SetCatchCreatureTier(local_4, 1, 1.0f, 4);
-    SetCatchCreatureTier(local_4, 2, 0.5f, 7);
+    SetMountaintopTier(local_4, 0, 1.5f, 1);
+    SetMountaintopTier(local_4, 1, 1.0f, 4);
+    SetMountaintopTier(local_4, 2, 0.5f, 7);
     AppendSecondTimedPoint(local_4, 11.0f, 10.0f, 60.0f, 1.5f);
     AppendSecondTimedPoint(local_4, 20.0f, 11.0f, 58.0f, 2.26f);
     AppendSecondTimedPoint(local_4, 40.0f, 13.0f, 65.0f, 2.0f);
@@ -1754,11 +1754,11 @@ event_25(arg0, arg1) {
     AppendTimedPoint(local_4, 13.0f, 15.3f, 43.0f, 2.0f);
     AppendTimedPoint(local_4, 11.5f, 14.4f, 40.0f, 2.0f);
     AppendTimedPoint(local_4, 7.5f, 15.0f, 40.0f, 2.0f);
-    local_5 = TwoLookupsWithOffsetAndResult1(173, 172);
+    local_5 = InitMountaintop(173, 172);
     ProjectActorDecal(GetActor(172), 1.5f);
-    SetCatchCreatureTier(local_5, 0, 1.5f, 1);
-    SetCatchCreatureTier(local_5, 1, 1.0f, 3);
-    SetCatchCreatureTier(local_5, 2, 0.5f, 5);
+    SetMountaintopTier(local_5, 0, 1.5f, 1);
+    SetMountaintopTier(local_5, 1, 1.0f, 3);
+    SetMountaintopTier(local_5, 2, 0.5f, 5);
     AppendSecondTimedPoint(local_5, 56.0f, 10.0f, 47.0f, 2.0f);
     AppendSecondTimedPoint(local_5, 35.8f, 12.0f, 50.5f, 2.5f);
     AppendSecondTimedPoint(local_5, 16.0f, 14.0f, 55.0f, 2.0f);

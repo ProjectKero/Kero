@@ -15,7 +15,7 @@
  * +0x1c, copies mover's position into +0x34/38/3c, calls
  * SetMovementPose(mover,8)+SwitchAnimChannel(mover,0x10), then does 3
  * NormalizeVec3(Vec3) direction-vector/blend calls (same idiom as
- * game/HitActorCode04.c/game/TickFrozo.c's own AxisAngleToMtx44-
+ * game/HitLilyPad.c/game/TickFrozo.c's own AxisAngleToMtx44-
  * adjacent code) - see kero_undecompiled_leads memory for the full
  * per-instruction derivation attempted so far. */
 s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos);

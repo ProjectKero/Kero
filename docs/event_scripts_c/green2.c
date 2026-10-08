@@ -857,22 +857,22 @@ event_3(arg0, arg1) {
 }
 
 event_4(arg0, arg1) {
-    HitLilyPad(GetActor(230));
+    HitFrogTeleporter(GetActor(230));
     end;
 }
 
 event_5(arg0, arg1) {
-    HitLilyPad(GetActor(232));
+    HitFrogTeleporter(GetActor(232));
     end;
 }
 
 event_6(arg0, arg1) {
-    HitLilyPad(GetActor(234));
+    HitFrogTeleporter(GetActor(234));
     end;
 }
 
 event_7(arg0, arg1) {
-    HitLilyPad(GetActor(252));
+    HitFrogTeleporter(GetActor(252));
     end;
 }
 
@@ -1175,18 +1175,18 @@ event_22(arg0, arg1) {
     sub_011D4(372);
     sub_011D4(373);
     sub_011D4(374);
-    InitLilyPad(GetActor(230), GetActor(252), 26938, 45.0f, 31.0f);
+    InitFrogTeleporter(GetActor(230), GetActor(252), 26938, 45.0f, 31.0f);
     AttachType8ControllerActor(GetActor(231), 1);
-    SetLilyPadTextures(GetActor(230), GetActor(231), 256, 257, 258, 259);
-    InitLilyPad(GetActor(232), GetActor(234), 27272, 35.6f, 23.3f);
+    SetFrogTeleporterTextures(GetActor(230), GetActor(231), 256, 257, 258, 259);
+    InitFrogTeleporter(GetActor(232), GetActor(234), 27272, 35.6f, 23.3f);
     AttachType8ControllerActor(GetActor(233), 1);
-    SetLilyPadTextures(GetActor(232), GetActor(233), 256, 257, 258, 259);
-    InitLilyPad(GetActor(234), GetActor(230), 27605, 10.5f, 40.5f);
+    SetFrogTeleporterTextures(GetActor(232), GetActor(233), 256, 257, 258, 259);
+    InitFrogTeleporter(GetActor(234), GetActor(230), 27605, 10.5f, 40.5f);
     AttachType8ControllerActor(GetActor(235), 1);
-    SetLilyPadTextures(GetActor(234), GetActor(235), 256, 257, 258, 259);
-    InitLilyPad(GetActor(252), GetActor(234), 27936, 41.0f, 57.0f);
+    SetFrogTeleporterTextures(GetActor(234), GetActor(235), 256, 257, 258, 259);
+    InitFrogTeleporter(GetActor(252), GetActor(234), 27936, 41.0f, 57.0f);
     AttachType8ControllerActor(GetActor(253), 1);
-    SetLilyPadTextures(GetActor(252), GetActor(253), 256, 257, 258, 259);
+    SetFrogTeleporterTextures(GetActor(252), GetActor(253), 256, 257, 258, 259);
     InitSnake(GetActor(200), GetActor(236), 28962, 34.5f, 13.5f);
     InitSnake(GetActor(201), GetActor(237), 28962, 14.5f, 39.5f);
     InitSnake(GetActor(202), GetActor(238), 28962, 35.5f, 40.0f);

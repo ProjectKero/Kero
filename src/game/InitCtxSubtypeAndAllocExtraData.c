@@ -55,7 +55,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_FLY:
         size = 0x44;
         break;
-    case ACTOR_CODE_04:
+    case ACTOR_CODE_LILY_PAD:
         size = 0xC0;
         break;
     case ACTOR_CODE_FROG_LAUNCHER:
@@ -100,7 +100,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_17:
         size = 0x0;
         break;
-    case ACTOR_CODE_LILY_PAD:
+    case ACTOR_CODE_FROG_TELEPORTER:
         size = 0x78;
         break;
     case ACTOR_CODE_18:
@@ -137,7 +137,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_FROZO:
         size = 0x60;
         break;
-    case ACTOR_CODE_29:
+    case ACTOR_CODE_MOUNTAINTOP:
         size = 0x258;
         break;
     case ACTOR_CODE_TARGET:

@@ -8,12 +8,12 @@ struct Actor;
 /* Nested sub-struct reachable via a generic actor's `ctx+0x74` extraData
  * pointer (that field is a game-wide void* extension point whose real
  * type varies by actor kind - this is only the "render slot" shape used
- * by LinkRenderSlot/InitActorMotion and their siblings
+ * by LinkRenderSlot/InitLilyPad and their siblings
  * (ResetActorSubStateAt0x10, etc.), not a
  * universal actor-extraData type). Field layout only confirmed for the
  * offsets these two functions touch; everything else is an unconfirmed
  * gap. `motionSync` is genuinely ONE real f32[9] array used two ways at
- * different call sites: InitActorMotion syncs the whole 9-float
+ * different call sites: InitLilyPad syncs the whole 9-float
  * run from ctx's own +0x44..0x64 in one shot, while LinkRenderSlot
  * only ever touches element 0 (as a scale) and elements 1-3 (as a
  * position copied from the level's target object) - same memory, same
@@ -27,7 +27,7 @@ typedef struct RenderSlot {
     u8 pad28[0x2E - 0x28]; /* 0x28: unconfirmed */
     s8 linked;         /* 0x2E: set to 1 by LinkRenderSlot */
     u8 pad2F[0x34 - 0x2F]; /* 0x2F: unconfirmed */
-    s16 unk34;         /* 0x34: cleared by InitActorMotion */
+    s16 unk34;         /* 0x34: cleared by InitLilyPad */
     u8 pad36[0x38 - 0x36]; /* 0x36: unconfirmed */
     f32 motionA;       /* 0x38 */
     f32 motionC;       /* 0x3C */
