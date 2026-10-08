@@ -31,7 +31,7 @@ static inline void ActorProbeTail(Actor *actor, RenderSlotExtraData *obj) {
     EnsureProbeOffset(actor, obj);
 
     AddVec(&sweepEnd, &obj->probeOffset, &actor->pos);
-    AddVec(&sweepStart, &obj->unkEC, &obj->probeOffset);
+    AddVec(&sweepStart, &obj->prevPos, &obj->probeOffset);
     vecB[0] = sweepStart.x;
     vecB[1] = sweepStart.y;
     vecB[2] = sweepStart.z;
@@ -76,7 +76,7 @@ static inline void ActorProbeTail(Actor *actor, RenderSlotExtraData *obj) {
             EnsureProbeOffset(actor, obj);
 
             AddVec(&pushEnd, &obj->probeOffset, &actor->pos);
-            AddVec(&pushStart, &obj->unkEC, &obj->probeOffset);
+            AddVec(&pushStart, &obj->prevPos, &obj->probeOffset);
             {
                 f32 vecC[3];
                 vecC[0] = pushStart.x;

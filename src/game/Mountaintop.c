@@ -144,8 +144,8 @@ void TickMountaintop(Scene *scene, Actor *actor) {
                 f32 distance;
 
                 SwitchAnimChannel(player, 0x10);
-                ComputeNormalizedDelta(&toward, &ownerExtra->unkEC, &extra->owner->pos);
-                SubVec(&carried, &extra->owner->pos, &ownerExtra->unkEC);
+                ComputeNormalizedDelta(&toward, &ownerExtra->prevPos, &extra->owner->pos);
+                SubVec(&carried, &extra->owner->pos, &ownerExtra->prevPos);
                 distance = ComputeDistance3D(&carried.x);
                 StartWalkerLaunch(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);
                 if (extra->sfx != -1U) {
@@ -245,7 +245,7 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
     Vec pathBDir;
     Vec pathADir;
 
-    ownerData->unkEC = extra->owner->pos;
+    ownerData->prevPos = extra->owner->pos;
     extra->time = extra->time + dt;
     segment = extra->index;
     if (extra->flags & 4) {
@@ -261,7 +261,7 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
         }
         EvaluateLoopingCatmullRomSpline(extra->countB, extra->pathB, &extra->owner->pos, segment + extra->time / extra->timesB[segment]);
         pathBDir = extra->owner->rot[2];
-        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, &ownerData->unkEC, scene->frameDt);
+        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, &ownerData->prevPos, scene->frameDt);
     } else if (extra->flags & 2) {
         while (extra->timesA[segment] < extra->time) {
             extra->time -= extra->timesA[segment];
@@ -272,7 +272,7 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
         }
         EvaluateLoopingCatmullRomSpline(extra->countA, extra->pathA, &extra->owner->pos, segment + extra->time / extra->timesA[segment]);
         pathADir = extra->owner->rot[2];
-        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathADir, &extra->owner->pos, &ownerData->unkEC, scene->frameDt);
+        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathADir, &extra->owner->pos, &ownerData->prevPos, scene->frameDt);
     } else if (fabsf(ownerData->rootDelta.y) > 1e-07f) {
         drift.x = ownerData->rootPos.x;
         drift.y = ownerData->rootPos.z;

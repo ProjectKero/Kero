@@ -521,7 +521,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         TRACE("[web %p] caught frog %p: spoke %d mass %.3f radius %.3f power %.3f course %d frog (%.2f %.2f %.2f) web y %.2f\n",
               target, mover, spoke, web->mass, web->radius, web->launchPower, g_levelData->courseIndex,
               mover->pos.x, mover->pos.y, mover->pos.z, target->pos.y);
-        SubVec(&delta, &moverExtra->unkEC, &web->holder->pos);
+        SubVec(&delta, &moverExtra->prevPos, &web->holder->pos);
         web->holderDistance = 30.0f * ComputeDistance3D(&delta.x);
         if (target->flags & ACTOR_FLAG_HAS_EVENT) {
             StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);

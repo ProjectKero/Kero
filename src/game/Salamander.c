@@ -416,7 +416,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         HoldRider(scene, actor, state, rider);
     }
     AdvanceAnimTimerAndEvaluate(owner, scene->frameDt);
-    ownerExtra->unkEC = owner->pos;
+    ownerExtra->prevPos = owner->pos;
 }
 
 /**

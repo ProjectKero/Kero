@@ -17,59 +17,62 @@
 #include "game/MotionSweep.h"
 
 
-/* Turns the actor's orientation basis (actor + 0x44) by the rotation that
- * takes the node pair GetAttachPointPositions reports (via ComputeNormalizedDelta) onto
- * the direction of the track segment the cursor (track + 0x7E) is on: from
- * the previous node to the cursor's node, the first segment while the
- * cursor is still at the start. Nothing is turned when that direction is
- * degenerate. */
-static inline void AlignActorToTrackSegment(Actor *actor, RenderSlotExtraData *obj) {
-    MotionSweep *track = obj->sweep;
-    Vec *nodes = (Vec *) track->path->data;
-    Vec vecA;
-    Vec vecB;
-    Vec delta;
-    u16 cursor;
+/* The two skeleton points GetAttachPointPositions reports for
+ * g_trackSegmentPoints. Once their direction is taken, the pair is reused
+ * as scratch: `to` for the target direction, `from` for the turn axis. */
+typedef struct AttachPointPair {
+    Vec from;
+    Vec to;
+} AttachPointPair;
 
-    GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &vecB, 0);
-    ComputeNormalizedDelta(&vecA, &vecB, &delta);
-
-    cursor = track->pathCursor;
-    if (cursor == 0) {
-        SubVec(&delta, &nodes[1], &nodes[0]);
-    } else {
-        SubVec(&delta, &nodes[cursor], &nodes[cursor - 1]);
-    }
-
-    if (!(NormalizeVec3(&delta) < 1e-07f)) {
+/* Turns the actor's orientation basis (actor->rot) by the rotation that
+ * takes the direction between its two track-segment attach points onto
+ * `pair->to` (already filled in by the caller). Nothing is turned when that
+ * direction is degenerate. */
+static inline void TurnActorAttachPointsToward(Actor *actor, Vec *dir, AttachPointPair *pair) {
+    if (!(NormalizeVec3(&pair->to) < 1e-07f)) {
         Mtx44 rotMtx;
 
-        CrossVec(&vecA, &delta, &vecB);
-        NormalizeVec3(&vecB);
-        AxisAngleToMtx44(rotMtx, &vecB, GetReflectionAngle(DotVec(&vecA, &delta)));
+        CrossVec(dir, &pair->to, &pair->from);
+        NormalizeVec3(&pair->from);
+        AxisAngleToMtx44(rotMtx, &pair->from, GetReflectionAngle(DotVec(dir, &pair->to)));
         TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
     }
 }
 
-/* The same turn, but toward the direction the actor has just moved: from
- * the previous anchor (obj + 0xEC) to the actor's position. */
-static inline void AlignActorToMotion(Actor *actor, RenderSlotExtraData *obj) {
-    Vec vecA;
-    Vec vecB;
-    Vec delta;
+/* Turns the actor toward the direction of the track segment the cursor
+ * (track + 0x7E) is on: from the previous node to the cursor's node, the
+ * first segment while the cursor is still at the start. */
+static inline void AlignActorToTrackSegment(Actor *actor, RenderSlotExtraData *obj) {
+    MotionSweep *track = obj->sweep;
+    Vec *nodes = (Vec *) track->path->data;
+    Vec dir;
+    AttachPointPair pair;
+    u16 cursor;
 
-    GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &vecB, 0);
-    ComputeNormalizedDelta(&vecA, &vecB, &delta);
+    GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &pair.from, 0);
+    ComputeNormalizedDelta(&dir, &pair.from, &pair.to);
 
-    SubVec(&delta, &actor->pos, &obj->unkEC);
-    if (!(NormalizeVec3(&delta) < 1e-07f)) {
-        Mtx44 rotMtx;
-
-        CrossVec(&vecA, &delta, &vecB);
-        NormalizeVec3(&vecB);
-        AxisAngleToMtx44(rotMtx, &vecB, GetReflectionAngle(DotVec(&vecA, &delta)));
-        TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
+    cursor = track->pathCursor;
+    if (cursor == 0) {
+        SubVec(&pair.to, &nodes[1], &nodes[0]);
+    } else {
+        SubVec(&pair.to, &nodes[cursor], &nodes[cursor - 1]);
     }
+    TurnActorAttachPointsToward(actor, &dir, &pair);
+}
+
+/* The same turn, but toward the direction the actor has just moved: from
+ * where the actor was at the start of this frame (prevPos) to where it is now. */
+static inline void AlignActorToMotion(Actor *actor, RenderSlotExtraData *obj) {
+    Vec dir;
+    AttachPointPair pair;
+
+    GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &pair.from, 0);
+    ComputeNormalizedDelta(&dir, &pair.from, &pair.to);
+
+    SubVec(&pair.to, &actor->pos, &obj->prevPos);
+    TurnActorAttachPointsToward(actor, &dir, &pair);
 }
 
 #endif

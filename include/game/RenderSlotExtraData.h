@@ -77,7 +77,7 @@ typedef struct RenderSlotExtraData {
     u16 unkE4;
     s16 playerIndex; /* 0xE6: the player a spawned model belongs to (ChampionLevel) */
     f32 unkE8;       /* 0xE8: while positive, every primitive is drawn depth-sorted */
-    Vec unkEC;       /* 0xEC */
+    Vec prevPos;     /* 0xEC: position at the start of this frame's movement step (DispatchActorMovementState) */
     Vec unkF8;       /* 0xF8: copied (and normalised) into the launch part's aim */
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
     struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWalkerSweep, StartJumpToFly) */

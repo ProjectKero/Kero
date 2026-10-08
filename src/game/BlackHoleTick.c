@@ -92,7 +92,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
             SubVec(&delta1, &linkedExtra->from, &other->pos);
             NormalizeVec3(&delta1);
 
-            SubVec(&delta2, &linkedExtra->from, &moverExtra->unkEC);
+            SubVec(&delta2, &linkedExtra->from, &moverExtra->prevPos);
             NormalizeVec3(&delta2);
 
             CrossVec(&delta1, &delta2, &linkedExtra->axis);

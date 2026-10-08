@@ -629,7 +629,7 @@ s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, A
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&
-            best < out.y && out.y < obj->unkEC.y) {
+            best < out.y && out.y < obj->prevPos.y) {
             best = out.y;
             hit = node;
             code = 3;
@@ -684,7 +684,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
     for (; node != NULL; node = node->resultNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&
-            best < out.y && out.y < obj->unkEC.y) {
+            best < out.y && out.y < obj->prevPos.y) {
             best = out.y;
             hit = node;
             code = 3;
@@ -696,12 +696,12 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
         code = 1;
         hit = probe.floorNode;
     }
-    if ((bits & 2) && probe.ceilY < obj->unkEC.y && best < probe.ceilY) {
+    if ((bits & 2) && probe.ceilY < obj->prevPos.y && best < probe.ceilY) {
         best = probe.ceilY;
         code = 1;
         hit = probe.ceilNode;
     }
-    if ((bits & 4) && probe.platformY < obj->unkEC.y && best < probe.platformY) {
+    if ((bits & 4) && probe.platformY < obj->prevPos.y && best < probe.platformY) {
         best = probe.platformY;
         code = 2;
     }
@@ -754,14 +754,14 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
     hit = NULL;
     code = 0;
     root = g_scene->octree;
-    leaves = CollectLeavesInBox(root, &obj->unkEC, &probe.pos);
+    leaves = CollectLeavesInBox(root, &obj->prevPos, &probe.pos);
     if (leaves != NULL) {
         surface = (void *) FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
         if (surface != NULL && fabsf(dist) < obj->modelScale && surface->y < 0.087155744f) {
             g_groundHitPosition = surface;
             code = 5;
         }
-        if (SegmentHitsLeafFaces(root, leaves, &obj->unkEC, &probe.pos, &hitPos) != 0) {
+        if (SegmentHitsLeafFaces(root, leaves, &obj->prevPos, &probe.pos, &hitPos) != 0) {
             best = hitPos.y;
         } else {
             FindClosestGroundPlane(root, leaves, &probe.pos, &best);
@@ -774,7 +774,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
     for (; node[0] != NULL; node[0] = node[0]->resultNext) {
         if ((node[0]->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node[0], actor, &probe.pos, &out, 1.0f) != 0 &&
-            best < out.y && out.y < obj->unkEC.y) {
+            best < out.y && out.y < obj->prevPos.y) {
             best = out.y;
             hit = node[0];
             code = 3;
@@ -786,12 +786,12 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
         code = 1;
         hit = probe.floorNode;
     }
-    if ((bits & 2) && probe.ceilY < obj->unkEC.y && best < probe.ceilY) {
+    if ((bits & 2) && probe.ceilY < obj->prevPos.y && best < probe.ceilY) {
         best = probe.ceilY;
         code = 1;
         hit = probe.ceilNode;
     }
-    if ((bits & 4) && probe.platformY < obj->unkEC.y && best < probe.platformY) {
+    if ((bits & 4) && probe.platformY < obj->prevPos.y && best < probe.platformY) {
         best = probe.platformY;
         code = 2;
     }
@@ -844,7 +844,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
     probe.pos = self->pos;
     ctx = g_scene->octree;
 
-    candidate = CollectLeavesInBox(ctx, &obj->unkEC, &self->pos);
+    candidate = CollectLeavesInBox(ctx, &obj->prevPos, &self->pos);
     if (candidate != NULL) {
         Plane *hit = FindNearestFaceInLeaves(ctx, candidate, &self->pos, NULL);
         if (hit != NULL && hit->normal.y < 0.0f) {
@@ -857,7 +857,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
              * FindSegmentFaceHitInLeaf (game/OctreeCollision.c) writes a segment hit
              * point (a Vec), not a distance, into this pointer. */
             Vec tmp;
-            if (SegmentHitsLeafFaces(ctx, candidate, &obj->unkEC, &self->pos, &tmp) != 0) {
+            if (SegmentHitsLeafFaces(ctx, candidate, &obj->prevPos, &self->pos, &tmp) != 0) {
                 best = tmp.y;
                 code = 0;
             } else if (FindClosestGroundPlane(ctx, candidate, &self->pos, &best) != 0) {
@@ -893,7 +893,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
     }
 
     if (bits & 2) {
-        if (obj->unkEC.y >= probe.ceilY) {
+        if (obj->prevPos.y >= probe.ceilY) {
             return 1;
         }
     }
@@ -1444,7 +1444,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
             }
             break;
         case 2:
-            if (probe.ceilY <= obj->unkEC.y || probe.ceilY - pos->y < fabsf(best - pos->y)) {
+            if (probe.ceilY <= obj->prevPos.y || probe.ceilY - pos->y < fabsf(best - pos->y)) {
                 best = probe.ceilY;
                 *outNormal = probe.normal;
                 found = probe.node;
@@ -1720,7 +1720,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         return;
     }
 
-    arg1->unkEC = arg0->pos;
+    arg1->prevPos = arg0->pos;
     arg1->flags &= ~RENDER_SLOT_PROBE_OFFSET;
 
     switch (arg1->pose) {
@@ -1774,29 +1774,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         pos = *node;
         arg0->pos = pos;
 
-        {
-            Vec vecA;
-            Vec vecB;
-            Vec delta2;
-
-            GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &vecB, 0);
-            ComputeNormalizedDelta(&vecA, &vecB, &delta2);
-
-            SubVec(&delta2, &vecA, &delta2);
-            if (!(NormalizeVec3(&delta2) < 1e-07f)) {
-                Vec axis;
-                f32 angle;
-
-                CrossVec(&vecA, &delta2, &axis);
-                NormalizeVec3(&axis);
-                angle = GetReflectionAngle(DotVec(&vecA, &delta2));
-                {
-                    Mtx44 rotMtx;
-                    AxisAngleToMtx44(rotMtx, &axis, angle);
-                    TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
-                }
-            }
-        }
+        AlignActorToMotion(arg0, arg1);
 
         {
             void *hitOut;
@@ -1862,29 +1840,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         arg0->pos = ((Vec *) track->path->data)[cursor];
         track->pathCursor = cursor + 2;
 
-        {
-            Vec vecA;
-            Vec vecB;
-            Vec delta2;
-
-            GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &vecB, 0);
-            ComputeNormalizedDelta(&vecA, &vecB, &delta2);
-
-            TrackSegmentDirection(arg1, &delta2);
-            if (!(NormalizeVec3(&delta2) < 1e-07f)) {
-                Vec axis;
-                f32 angle;
-
-                CrossVec(&vecA, &delta2, &axis);
-                NormalizeVec3(&axis);
-                angle = GetReflectionAngle(DotVec(&vecA, &delta2));
-                {
-                    Mtx44 rotMtx;
-                    AxisAngleToMtx44(rotMtx, &axis, angle);
-                    TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
-                }
-            }
-        }
+        AlignActorToTrackSegment(arg0, arg1);
         break;
     }
 
@@ -1933,7 +1889,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             Vec pushEnd;
 
             AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-            AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+            AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
             vecB[0] = sweepStart.x;
             vecB[1] = sweepStart.y;
             vecB[2] = sweepStart.z;
@@ -1980,7 +1936,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         Vec sweepStart2;
                         Vec pushEnd2;
                         AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&sweepStart2, &arg1->unkEC, &arg1->probeOffset);
+                        AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
                         vecC[0] = sweepStart2.x;
                         vecC[1] = sweepStart2.y;
                         vecC[2] = sweepStart2.z;
@@ -2023,7 +1979,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         Vec delta;
         f32 dist;
 
-        SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
+        SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
         dist = ComputeXZDistance(&delta.x);
 
         if (dist > 1e-07f) {
@@ -2306,7 +2262,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 {
                     Vec dir;
 
-                    SubVecXZ(&dir, &arg0->pos, &arg1->unkEC);
+                    SubVecXZ(&dir, &arg0->pos, &arg1->prevPos);
                     if (NormalizeVec3(&dir) > 1e-07f) {
                         if (DotVec(&dir, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                             arg1->unkF8.x = -dir.x;
@@ -2429,7 +2385,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             probe.pos = pos;
             if (FindFirstGroundHit(&probe) & 2) {
                 arg0->pos = pos;
-                SubVecXZ(&pos, &arg0->pos, &arg1->unkEC);
+                SubVecXZ(&pos, &arg0->pos, &arg1->prevPos);
                 if (NormalizeVec3(&pos) >= 1e-07f) {
                     arg0->basisRow2 = pos;
                     arg0->basisRow1 = g_unitAxes[1];
@@ -2459,7 +2415,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             RejectVec(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
         }
 
-        SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
+        SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
         if (NormalizeVec3(&delta) > 1e-07f) {
             if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                 arg1->unkF8.x = -delta.x;
@@ -2562,7 +2518,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
             probe.pos = pos;
             if (FindFirstGroundHit(&probe) & 2) {
                 arg0->pos = pos;
-                SubVecXZ(&pos, &arg0->pos, &arg1->unkEC);
+                SubVecXZ(&pos, &arg0->pos, &arg1->prevPos);
                 if (NormalizeVec3(&pos) >= 1e-07f) {
                     arg0->basisRow2 = pos;
                     arg0->basisRow1 = g_unitAxes[1];
@@ -2592,7 +2548,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
             RejectVec(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
         }
 
-        SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
+        SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
         if (NormalizeVec3(&delta) > 1e-07f) {
             if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                 arg1->unkF8.x = -delta.x;
@@ -2781,7 +2737,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                 AxisAngleToMtx44(turn.m, &axis, GetReflectionAngle(cosine));
                 TransformAndNormalizeVectors(turn.m, actor->rot, actor->rot, 3);
             }
-            SubVecXZ(&dir, &actor->pos, &obj->unkEC);
+            SubVecXZ(&dir, &actor->pos, &obj->prevPos);
             if (NormalizeVec3(&dir) > 1e-07f) {
                 if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
                     obj->unkF8.x = -dir.x;
@@ -3138,7 +3094,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 Vec sweepStart;
                 Vec pushEnd;
                 AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
                 vecB[0] = sweepStart.x;
                 vecB[1] = sweepStart.y;
                 vecB[2] = sweepStart.z;
@@ -3179,7 +3135,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 Vec sweepStart;
                 Vec pushEnd;
                 AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
                 vecB[0] = sweepStart.x;
                 vecB[1] = sweepStart.y;
                 vecB[2] = sweepStart.z;
@@ -3239,7 +3195,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                         Vec sweepStart2;
                         Vec pushEnd2;
                         AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&sweepStart2, &arg1->unkEC, &arg1->probeOffset);
+                        AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
                         vecC[0] = sweepStart2.x;
                         vecC[1] = sweepStart2.y;
                         vecC[2] = sweepStart2.z;
@@ -3281,7 +3237,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             Vec sweepStart;
             Vec pushEnd;
             AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-            AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+            AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
             vecB[0] = sweepStart.x;
             vecB[1] = sweepStart.y;
             vecB[2] = sweepStart.z;
@@ -3342,7 +3298,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 marker->origin = arg0->pos;
                 marker->speed = 1.0f;
                 arg1->unkF8 = marker->anchor;
-                arg1->unkEC = arg0->pos;
+                arg1->prevPos = arg0->pos;
 
                 if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
                     CollectSweepHits(marker);
@@ -3380,11 +3336,11 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 {
                     Vec delta;
 
-                    SubVecXZ(&delta, node, &arg1->unkEC);
+                    SubVecXZ(&delta, node, &arg1->prevPos);
                     if (NormalizeVec3(&delta) > 1e-07f) {
                         arg1->unkF8 = delta;
                     }
-                    SubScaleVec(&arg1->velocity, node, &arg1->unkEC, 1.0f / farg0);
+                    SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
                 }
             }
 
@@ -3410,7 +3366,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     Vec sweepStart;
                     Vec pushEnd;
                     AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                    AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+                    AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
                     vecB[0] = sweepStart.x;
                     vecB[1] = sweepStart.y;
                     vecB[2] = sweepStart.z;
@@ -3452,7 +3408,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                             Vec sweepStart2;
                             Vec pushEnd2;
                             AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
-                            AddVec(&sweepStart2, &arg1->unkEC, &arg1->probeOffset);
+                            AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
                             vecC[0] = sweepStart2.x;
                             vecC[1] = sweepStart2.y;
                             vecC[2] = sweepStart2.z;
@@ -3563,8 +3519,8 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
  * position to classify it against the level's lean-node graph; if bit
  * 0x2 isn't set in the result, does nothing further and returns 0.
  *
- * Otherwise turns the actor to face away from unkEC in the XZ plane,
- * upright, with rot[0] = up x forward. When it is too close to unkEC for
+ * Otherwise turns the actor to face away from prevPos in the XZ plane,
+ * upright, with rot[0] = up x forward. When it is too close to prevPos for
  * a heading it keeps its current forward (flipped in XZ for pose 0x17 with
  * flag 0x10) and squares up rot[0] and rot[2] against the Y axis instead.
  *
@@ -3604,7 +3560,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
     {
         Vec delta;
 
-        SubVecXZ(&delta, &actor->pos, &obj->unkEC);
+        SubVecXZ(&delta, &actor->pos, &obj->prevPos);
         if (NormalizeVec3(&delta) >= 1e-07f) {
             actor->rot[2] = delta;
             actor->rot[1] = g_unitAxes[1];
@@ -3766,7 +3722,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
         Actor *swept;
 
         AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
         if (FindNodeHitBySweep((Actor *) arg0, &swept, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
             switch (swept->treeState) {
@@ -3961,7 +3917,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
         record->unkF8 = marker->anchor;
         record->poseRepeats = 0;
         record->unk45 = record->preset->unk25 + ((MTRandomSmall() & 1) - 1);
-        record->unkEC = arg0->pos;
+        record->prevPos = arg0->pos;
 
         if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
             CollectSweepHits(marker);
@@ -4097,29 +4053,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
                         pos = *node;
                         arg0->pos = pos;
 
-                        {
-                            Vec vecA;
-                            Vec vecB;
-                            Vec delta2;
-
-                            GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &vecB, 0);
-                            ComputeNormalizedDelta(&vecA, &vecB, &delta2);
-
-                            TrackSegmentDirection(arg1, &delta2);
-                            if (!(NormalizeVec3(&delta2) < 1e-07f)) {
-                                Vec axis;
-                                f32 angle;
-
-                                CrossVec(&vecA, &delta2, &axis);
-                                NormalizeVec3(&axis);
-                                angle = GetReflectionAngle(DotVec(&vecA, &delta2));
-                                {
-                                    Mtx44 rotMtx;
-                                    AxisAngleToMtx44(rotMtx, &axis, angle);
-                                    TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
-                                }
-                            }
-                        }
+                        AlignActorToTrackSegment(arg0, arg1);
 
                         PlaySfxAtPositionB(0x14C, &arg0->pos, 100.0f);
                     }
@@ -4135,7 +4069,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 
                 ScaleAddVec(&arg0->pos, &arg0->rot[2], stepA, &arg0->pos);
             }
-            SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
+            SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
             if (NormalizeVec3(&delta) > 1e-07f) {
                 if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                     arg1->unkF8.x = -delta.x;
@@ -4263,7 +4197,7 @@ tail:
         Vec pushEnd;
 
         AddVec(&sweepEnd, &arg1->probeOffset, &pos);
-        AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
         if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
             switch (hit->type) {
@@ -4327,27 +4261,7 @@ tail:
                 }
             }
         } else {
-            Vec vecA;
-            Vec vecB2;
-            Vec delta2;
-
-            GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &vecB2, 0);
-            ComputeNormalizedDelta(&vecA, &vecB2, &delta2);
-
-            SubVec(&delta2, &arg0->pos, &arg1->unkEC);
-            if (!(NormalizeVec3(&delta2) < 1e-07f)) {
-                Vec axis;
-                f32 angle;
-
-                CrossVec(&vecA, &delta2, &axis);
-                NormalizeVec3(&axis);
-                angle = GetReflectionAngle(DotVec(&vecA, &delta2));
-                {
-                    Mtx44 rotMtx;
-                    AxisAngleToMtx44(rotMtx, &axis, angle);
-                    TransformAndNormalizeVectors(rotMtx, &arg0->rot[0], &arg0->rot[0], 3);
-                }
-            }
+            AlignActorToMotion(arg0, arg1);
 
             RefineActorGroundY(arg0, arg1, &pos, 0.0f);
             if (arg0->pos.y < pos.y) {
@@ -4438,7 +4352,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
     {
         Vec delta;
 
-        SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
+        SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
         if (NormalizeVec3(&delta) > 1e-07f) {
             f32 dot = DotVec(&delta, &arg0->rot[2]);
             if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
@@ -4524,7 +4438,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         Vec pushEnd;
 
         AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
         vecB[0] = sweepStart.x;
         vecB[1] = sweepStart.y;
         vecB[2] = sweepStart.z;
@@ -4567,7 +4481,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                 AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
                 {
                     Vec vecC;
-                    AddVec(&vecC, &arg1->unkEC, &arg1->probeOffset);
+                    AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
                     if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
                         SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
                     }
@@ -4733,7 +4647,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         } else {
             Vec delta;
 
-            SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
+            SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
             if (NormalizeVec3(&delta) > 1e-07f) {
                 f32 dot = DotVec(&delta, &arg0->rot[2]);
                 if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
@@ -4758,7 +4672,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 Vec pushEnd2;
 
                 AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart2, &arg1->unkEC, &arg1->probeOffset);
+                AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
                 vecB[0] = sweepStart2.x;
                 vecB[1] = sweepStart2.y;
                 vecB[2] = sweepStart2.z;
@@ -4801,7 +4715,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         AddVec(&pushEnd2, &arg1->probeOffset, &arg0->pos);
                         {
                             Vec vecC;
-                            AddVec(&vecC, &arg1->unkEC, &arg1->probeOffset);
+                            AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
                             if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd2, arg1->modelScale) != 0) {
                                 SubVec(&arg0->pos, &pushEnd2, &arg1->probeOffset);
                             }
@@ -5076,7 +4990,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 s32 noRotate = StepRootMotionOnGround(arg0, arg1, farg0) == 0;
                 Vec delta;
 
-                SubVecXZ(&delta, &arg0->pos, &arg1->unkEC);
+                SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
                 if (NormalizeVec3(&delta) > 1e-07f) {
                     f32 dot = DotVec(&delta, &arg0->rot[2]);
                     if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
@@ -5153,7 +5067,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 Vec pushEnd;
 
                 AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
                 vecB[0] = sweepStart.x;
                 vecB[1] = sweepStart.y;
                 vecB[2] = sweepStart.z;
@@ -5196,7 +5110,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                         AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
                         {
                             Vec vecC;
-                            AddVec(&vecC, &arg1->unkEC, &arg1->probeOffset);
+                            AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
                             if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
                                 SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
                             }
@@ -5510,7 +5424,7 @@ ledge_search:
             {
                 Vec dir;
 
-                SubVecXZ(&dir, &arg0->pos, &arg1->unkEC);
+                SubVecXZ(&dir, &arg0->pos, &arg1->prevPos);
                 if (NormalizeVec3(&dir) > 1e-07f) {
                     if (DotVec(&dir, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                         arg1->unkF8.y = -dir.y;
@@ -5575,7 +5489,7 @@ collision_tail:
             Actor *hitNode = NULL;
 
             AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-            AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+            AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
             if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sweepEnd, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                 Actor *hit = *(Actor **) &sweepEnd;
@@ -5620,7 +5534,7 @@ collision_tail:
                         Vec pushEnd, pushStart;
 
                         AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&pushStart, &arg1->unkEC, &arg1->probeOffset);
+                        AddVec(&pushStart, &arg1->prevPos, &arg1->probeOffset);
 
                         if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
                             SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
@@ -5726,12 +5640,12 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 
                 {
                     Vec delta;
-                    SubVecXZ(&delta, node, &arg1->unkEC);
+                    SubVecXZ(&delta, node, &arg1->prevPos);
                     if (NormalizeVec3(&delta) > 1e-07f) {
                         arg1->unkF8 = delta;
                     }
                 }
-                SubScaleVec(&arg1->velocity, node, &arg1->unkEC, 1.0f / farg0);
+                SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
             }
 
             spos = *node;
@@ -5748,7 +5662,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
                     Vec sweepEnd, sweepStart;
 
                     AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                    AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+                    AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
                     if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sweepEnd, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                         Actor *hit = *(Actor **) &sweepEnd;
@@ -5988,6 +5902,37 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
     }
 }
 
+/* Looks along the next 0x18 points of the actor's sweep path for a solid
+ * node among those the sweep touched that the probe point (path point plus
+ * probe offset) lies inside. Returns the first one found, or NULL. */
+static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraData *obj) {
+    MotionSweep *track = obj->sweep;
+    u16 cursor = track->pathCursor;
+    u16 count = track->pathCount;
+    s32 last = cursor + 0x18;
+
+    if (last >= (s32) count) {
+        last = count - 1;
+    }
+
+    for (; (s32) cursor <= last; cursor++) {
+        void *candidate = GetIndexedElement(track->path, cursor);
+        Vec probePoint;
+        Actor *node;
+
+        EnsureProbeOffset(actor, obj);
+        AddVec(&probePoint, &obj->probeOffset, (Vec *) candidate);
+
+        for (node = track->touchedNodes; node != NULL; node = node->resultNext) {
+            if ((node->flags & ACTOR_FLAG_SOLID) &&
+                TestPointVsActor(actor, node, &probePoint, obj->modelScale) != 0) {
+                return node;
+            }
+        }
+    }
+    return NULL;
+}
+
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
@@ -6085,12 +6030,12 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 
             {
                 Vec delta;
-                SubVecXZ(&delta, node, &arg1->unkEC);
+                SubVecXZ(&delta, node, &arg1->prevPos);
                 if (NormalizeVec3(&delta) > 1e-07f) {
                     arg1->unkF8 = delta;
                 }
             }
-            SubScaleVec(&arg1->velocity, node, &arg1->unkEC, 1.0f / farg0);
+            SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
         }
     }
 
@@ -6133,28 +6078,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 
     arg0->pos = trajectoryPos;
 
-    {
-        Vec attachAxis; /* GetAttachPointPositions's own out-record; reused below as the tangent-rotate's own dst and then as AxisAngleToMtx44's own axis-angle input - genuinely one persistent buffer in retail, not 3 separate locals */
-        Vec basis;
-        Vec delta;
-
-        GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &attachAxis, 0);
-        ComputeNormalizedDelta(&basis, &attachAxis, &delta);
-
-        SubVec(&delta, &arg0->pos, &arg1->unkEC);
-        if (!(NormalizeVec3(&delta) < 1e-07f)) {
-            Mtx44 mtx;
-
-            CrossVec(&basis, &delta, &attachAxis);
-            NormalizeVec3(&attachAxis);
-            {
-                f32 dot = DotVec(&basis, &delta);
-                f32 angle = GetReflectionAngle(dot);
-                AxisAngleToMtx44(mtx, &attachAxis, angle);
-            }
-            TransformAndNormalizeVectors(mtx, &arg0->rot[0], &arg0->rot[0], 3);
-        }
-    }
+    AlignActorToMotion(arg0, arg1);
 
     {
         s32 code = FindGroundHeight(arg0, arg1, 0);
@@ -6182,7 +6106,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                 Vec sweepStart, sweepEnd;
 
                 AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
                 if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sweepStart, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                     Actor *hit = *(Actor **) &sweepStart;
@@ -6216,137 +6140,97 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                     skip = 1;
                 }
 
-                if (!skip) {
-                    if (ACTOR_IS_WALL(((Actor *) hitNode)->flags)) {
-                        arg1->supportNode = (Actor *) hitNode;
+                if (skip) {
+                    return;
+                }
+                if (ACTOR_IS_WALL(((Actor *) hitNode)->flags)) {
+                    arg1->supportNode = (Actor *) hitNode;
+
+                    {
+                        s32 flags2 = (s32) arg1->flags;
+                        EnsureProbeOffset(arg0, arg1);
+                    }
+                    {
+                        Vec pushStart, pushEnd;
+
+                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
+                        AddVec(&pushStart, &arg1->prevPos, &arg1->probeOffset);
+                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
+                            SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
+                        }
+                    }
+                    SetMovementPose(arg0, 0x17); return;
+                }
+            } else {
+                hitNode = FindSolidNodeAlongPathAhead(arg0, arg1);
+                if (hitNode != NULL) {
+                    arg1->supportNode = (Actor *) hitNode;
+
+                    if (((Actor *) hitNode)->flags & ACTOR_FLAG_STEPPABLE) {
+                        MotionSweep *track = arg1->sweep;
+                        u16 cursor = track->pathCursor;
+                        u16 count = track->pathCount;
+                        s32 idx = cursor + 0x18;
+                        void *candidate;
+                        s32 probeResult;
+
+                        if (idx >= (s32) count) {
+                            idx = count - 1;
+                        }
+                        candidate = GetIndexedElement(track->path, idx);
 
                         {
                             s32 flags2 = (s32) arg1->flags;
                             EnsureProbeOffset(arg0, arg1);
                         }
-                        {
-                            Vec pushStart, pushEnd;
-
-                            AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                            AddVec(&pushStart, &arg1->unkEC, &arg1->probeOffset);
-                            if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
-                                SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                            }
-                        }
-                        SetMovementPose(arg0, 0x17); return;
-                    }
-                    goto search_nearby;
-                }
-                goto search_nearby;
-            }
-
-        search_nearby : {
-                MotionSweep *track = arg1->sweep;
-                u16 cursor = track->pathCursor;
-                u16 count = track->pathCount;
-                s32 last = cursor + 0x18;
-                void *matched = NULL;
-
-                if (last >= (s32) count) {
-                    last = count - 1;
-                }
-
-                for (; (s32) cursor <= last; cursor++) {
-                    void *candidate = GetIndexedElement(track->path, cursor);
-
-                    {
-                        s32 flags2 = (s32) arg1->flags;
-                        EnsureProbeOffset(arg0, arg1);
-                    }
-                    {
-                        Vec probePoint;
-                        AddVec(&probePoint, &arg1->probeOffset, (Vec *) candidate);
 
                         {
-                            /* The sweep's touched nodes (retail reads them off the
-                             * sweep, not the path point). */
-                            Actor *n = track->touchedNodes;
-                            for (; n != NULL; n = n->resultNext) {
-                                if ((n->flags & ACTOR_FLAG_SOLID) &&
-                                    TestPointVsActor(arg0, n, &probePoint, arg1->modelScale) != 0) {
-                                    matched = n;
-                                    goto found_match;
-                                }
+                            Vec probeOut, probePos;
+
+                            AddVec(&probePos, &arg1->probeOffset, (Vec *) candidate);
+                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f);
+                        }
+
+                        if (probeResult != 0) {
+                            f32 dot2 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
+                            if (dot2 > 0.9f) {
+                                arg0->basisRow2.x = -arg0->basisRow1.x;
+                                arg0->basisRow2.y = -arg0->basisRow1.y;
+                                arg0->basisRow2.z = -arg0->basisRow1.z;
+                            } else if (dot2 < -0.9f) {
+                                arg0->basisRow2 = arg0->basisRow1;
                             }
+                            arg0->basisRow1 = g_unitAxes[1];
+                            CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
+                            NormalizeVec3(&arg0->rot[0]);
+                            CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
+                            NormalizeVec3(&arg0->rot[2]);
+                            SetMovementPose(arg0, 0xE); return;
+                        }
+
+                        {
+                            s32 r = ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0);
+                            if (r != 2) {
+                                return;
+                            }
+                            SetMovementPose(arg0, 0x10); return;
                         }
                     }
-                }
-            found_match:
-                hitNode = matched;
-            }
 
-            if (hitNode != NULL) {
-                arg1->supportNode = (Actor *) hitNode;
-
-                if (((Actor *) hitNode)->flags & ACTOR_FLAG_STEPPABLE) {
-                    MotionSweep *track = arg1->sweep;
-                    u16 cursor = track->pathCursor;
-                    u16 count = track->pathCount;
-                    s32 idx = cursor + 0x18;
-                    void *candidate;
-                    s32 probeResult;
-
-                    if (idx >= (s32) count) {
-                        idx = count - 1;
-                    }
-                    candidate = GetIndexedElement(track->path, idx);
-
-                    {
-                        s32 flags2 = (s32) arg1->flags;
-                        EnsureProbeOffset(arg0, arg1);
-                    }
-
-                    {
-                        Vec probeOut, probePos;
-
-                        AddVec(&probePos, &arg1->probeOffset, (Vec *) candidate);
-                        probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f);
-                    }
-
-                    if (probeResult != 0) {
-                        f32 dot2 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-                        if (dot2 > 0.9f) {
-                            arg0->basisRow2.x = -arg0->basisRow1.x;
-                            arg0->basisRow2.y = -arg0->basisRow1.y;
-                            arg0->basisRow2.z = -arg0->basisRow1.z;
-                        } else if (dot2 < -0.9f) {
-                            arg0->basisRow2 = arg0->basisRow1;
-                        }
-                        arg0->basisRow1 = g_unitAxes[1];
-                        CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                        NormalizeVec3(&arg0->rot[0]);
-                        CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                        NormalizeVec3(&arg0->rot[2]);
-                        SetMovementPose(arg0, 0xE); return;
-                    }
-
-                    {
-                        s32 r = ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0);
-                        if (r != 2) {
+                    if (ACTOR_IS_PROBED_SOLID(((Actor *) hitNode)->flags)) {
+                        switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
+                        case 1:
+                            SetMovementPose(arg0, 0xE);
+                            return;
+                        case 2:
+                            SetMovementPose(arg0, 0x10);
+                            return;
+                        default:
                             return;
                         }
-                        SetMovementPose(arg0, 0x10); return;
                     }
+                    return;
                 }
-
-                if (ACTOR_IS_PROBED_SOLID(((Actor *) hitNode)->flags)) {
-                    switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
-                    case 1:
-                        SetMovementPose(arg0, 0xE);
-                        return;
-                    case 2:
-                        SetMovementPose(arg0, 0x10);
-                        return;
-                    default:
-                        return;
-                    }
-                }
-                return;
             }
 
             switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
@@ -6499,7 +6383,7 @@ void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 fa
                 Vec sweepEnd, sweepStart;
 
                 AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
                 if (FindNodeHitBySweep(arg0, (Actor **) &sweepEnd, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                     Actor *hit = *(Actor **) &sweepEnd;
@@ -6550,7 +6434,7 @@ finish_hit_reaction:
                         }
                     }
                     arg1->supportNode = NULL;
-                    if (arg0->pos.y > arg1->unkEC.y) {
+                    if (arg0->pos.y > arg1->prevPos.y) {
                         arg1->flags |= RENDER_SLOT_RISING;
                         arg1->pose = 0xC;
                     } else {
@@ -6640,27 +6524,9 @@ finish_hit_reaction:
                         }
                     }
                 } else {
-                    Vec attachAxis;
-                    Vec basis;
-                    Vec delta;
+                    AlignActorToMotion(arg0, arg1);
 
-                    GetAttachPointPositions(arg0, 2, g_trackSegmentPoints, &attachAxis, 0);
-                    ComputeNormalizedDelta(&basis, &attachAxis, &delta);
-
-                    SubVec(&delta, &arg0->pos, &arg1->unkEC);
-                    if (!(NormalizeVec3(&delta) < 1e-07f)) {
-                        Mtx44 mtx4;
-                        CrossVec(&basis, &delta, &attachAxis);
-                        NormalizeVec3(&attachAxis);
-                        {
-                            f32 dot = DotVec(&basis, &delta);
-                            f32 angle = GetReflectionAngle(dot);
-                            AxisAngleToMtx44(mtx4, &attachAxis, angle);
-                        }
-                        TransformAndNormalizeVectors(mtx4, &arg0->rot[0], &arg0->rot[0], 3);
-                    }
-
-                    if (arg0->pos.y < arg1->unkEC.y) {
+                    if (arg0->pos.y < arg1->prevPos.y) {
                         hitNode = arg1->supportNode;
                         if (hitNode != NULL) {
                             goto finish_hit_reaction;
@@ -6699,37 +6565,17 @@ finish_hit_reaction:
                 }
                 {
                     Vec delta;
-                    SubVecXZ(&delta, node, &arg1->unkEC);
+                    SubVecXZ(&delta, node, &arg1->prevPos);
                     if (NormalizeVec3(&delta) > 1e-07f) {
                         arg1->unkF8 = delta;
                     }
                 }
-                SubScaleVec(&arg1->velocity, node, &arg1->unkEC, 1.0f / farg0);
+                SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
             }
 
             arg0->pos = *node;
 
-            {
-                Vec attachAxis2;
-                Vec basis;
-                Vec delta;
-
-                GetAttachPointPositions(arg0, 2, g_trackSegmentPoints, &attachAxis2, 0);
-                ComputeNormalizedDelta(&basis, &attachAxis2, &delta);
-
-                SubVec(&delta, &arg0->pos, &arg1->unkEC);
-                if (!(NormalizeVec3(&delta) < 1e-07f)) {
-                    Mtx44 mtx5;
-                    CrossVec(&basis, &delta, &attachAxis2);
-                    NormalizeVec3(&attachAxis2);
-                    {
-                        f32 dot = DotVec(&basis, &delta);
-                        f32 angle = GetReflectionAngle(dot);
-                        AxisAngleToMtx44(mtx5, &attachAxis2, angle);
-                    }
-                    TransformAndNormalizeVectors(mtx5, &arg0->rot[0], &arg0->rot[0], 3);
-                }
-            }
+            AlignActorToMotion(arg0, arg1);
         }
         break;
     }
@@ -7169,7 +7015,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
         Vec pushEnd;
 
         AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sweepStart, &arg1->unkEC, &arg1->probeOffset);
+        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
         vecB[0] = sweepStart.x;
         vecB[1] = sweepStart.y;
         vecB[2] = sweepStart.z;
@@ -7213,7 +7059,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
                 {
                     Vec vecC;
 
-                    AddVec(&vecC, &arg1->unkEC, &arg1->probeOffset);
+                    AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
                     if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
                         SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
                     }
@@ -7540,7 +7386,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
  *
  * Sets up the walker sweep record at extraData+0x110 for a launch along
  * `dir`: clears its angle and +0x8C, stores the normalised direction in
- * `anchor` (and unkF8), the actor's position in `origin` (and unkEC) and
+ * `anchor` (and unkF8), the actor's position in `origin` (and prevPos) and
  * `speed`, clears poseRepeats and sets unk45 to the preset's unk25 plus a
  * random bit less one. When SimulateProjectileLanding accepts the sweep it
  * collects the contacts, rewinds pathCursor, fires event 13 on the actor
@@ -7565,7 +7411,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     extra->poseRepeats = 0;
     bias = (MTRandomSmall() & 1) - 1;
     extra->unk45 = bias + extra->preset->unk25;
-    extra->unkEC = actor->pos;
+    extra->prevPos = actor->pos;
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         CollectSweepHits(sweep);
         sweep->pathCursor = 0;
@@ -7688,7 +7534,7 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     extra->poseRepeats = 0;
     extra->unk45 = 0;
     extra->sweep = sweep;
-    extra->unkEC = actor->pos;
+    extra->prevPos = actor->pos;
     RotYToMtx44(rot.m, 3.1415927f * (45.0f * (MTRandomFloat() - 0.5f)) / 180.0f);
     RotatePoint(&extra->unkF8, &sweep->anchor, rot.m);
     sweep->angle = -(0.17453294f * MTRandomFloat() + 1.2217306f);
@@ -7725,7 +7571,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
 
     extra->poseRepeats = 0;
     extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1);
-    extra->unkEC = actor->pos;
+    extra->prevPos = actor->pos;
     extra->unkF8 = sweep->anchor;
     sweep->origin = actor->pos;
     sweep->speed = arg2;
@@ -7763,7 +7609,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     extra->poseRepeats = 0;
     extra->unk45 = MTRandomSmall() & 1;
     extra->sweep = sweep;
-    extra->unkEC = actor->pos;
+    extra->prevPos = actor->pos;
     extra->unkF8 = sweep->anchor;
     sweep->speed = sweep->speed * meter->power;
     if (sweep->path == NULL) {
@@ -7790,7 +7636,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
     extra->poseRepeats = 0;
     extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1);
     extra->sweep = sweep;
-    extra->unkEC = actor->pos;
+    extra->prevPos = actor->pos;
     extra->unkF8 = sweep->anchor;
     sweep->speed = sweep->speed * meter->power;
     if (sweep->path == NULL) {
