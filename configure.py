@@ -132,6 +132,14 @@ parser.add_argument(
     help="with --non-matching, also link NonMatching objects from source (runs our own code)",
 )
 parser.add_argument(
+    "--asm-units",
+    dest="asm_units",
+    type=str,
+    default="",
+    help="with --all-source, comma-separated NonMatching units (e.g. game/PickedActors.c) to keep "
+    "linking from retail asm, to bisect which unit's C a behaviour difference comes from",
+)
+parser.add_argument(
     "--warn",
     dest="warn",
     type=str,
@@ -363,7 +371,16 @@ NonMatching = False               # Object does not match and should not be link
 if args.all_source:
     if not config.non_matching:
         sys.exit("--all-source requires --non-matching")
-    NonMatching = True            # ...unless running our own code (tools/trap_dol.py)
+    NonMatching = None            # ...unless running our own code (tools/trap_dol.py)
+    _asm_units = {u.strip() for u in args.asm_units.split(",") if u.strip()}
+    _Object = Object
+
+    def Object(completed, name, *rest, **options):  # noqa: F811
+        if completed is None:
+            completed = name not in _asm_units
+        return _Object(completed, name, *rest, **options)
+elif args.asm_units:
+    sys.exit("--asm-units requires --all-source")
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
 
