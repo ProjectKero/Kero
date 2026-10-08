@@ -10,7 +10,7 @@
 #include "game/ShapeRecord.h"
 #include "game/ScaleMtx44Rows3.h"
 #include "game/TransposeMtx44InPlace.h"
-#include "game/sweep_data/DrawActorCode33.h"
+#include "game/sweep_data/DrawExplosion.h"
 #include <string.h>
 #include "game/DrawEngineFlush.h"
 #include "game/DrawItemListSetup.h"

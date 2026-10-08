@@ -112,7 +112,7 @@
 #include "game/DrawBillboardNumber.h"
 #include "game/sweep_data/DrawBillboardShape.h"
 #include "game/GlowRings.h"
-#include "game/sweep_data/DrawActorCode33.h"
+#include "game/sweep_data/DrawExplosion.h"
 #include "game/sweep_data/DrawDoubleSpinShape.h"
 #include "game/DrawBalloonString.h"
 #include "game/UpdateSceneViewCornerShot.h"
