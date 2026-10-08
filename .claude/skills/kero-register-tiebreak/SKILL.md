@@ -263,6 +263,16 @@ reference `extern const <type> <name>;`.
 - **Exhausted orderings.** If `PERM_LINESWAP` over all init statements finds
   nothing, statement order is ruled out; only a structurally different
   expression can help.
+- **Copy a pasted idiom's spelling from its 100%-matched sibling.** The same
+  source idiom pasted into several files usually compiled the same way
+  everywhere, so a sibling that already matches 100% gives the spelling for
+  all of them. The menus' stick-to-d-pad repeat block (`prevStickX < -0x1E`
+  ... `< -500` / `+= 200`) matches in UpdateHolePreviewLogic: an `s8 stickX`
+  local read just before its own axis and the repeat counters stepped in
+  place. Copying that spelling raised UpdateShopMenuGrid, UpdateSoundTestSelection,
+  UpdatePicwickMenuGrid and UpdateSuddenDeathThrowResult (0.15-0.85%). It was
+  not one shared function: a `StickToDpad(pad, &repeat[0], bits)` inline
+  dropped Picwick 3%. Find siblings by grepping a distinctive constant pair.
 - **A block repeated across switch cases is not always an inline.**
   CurveTracks' keyframe-bracketing search appears six times over five key
   types. A generic `void *` + stride inline dropped both callers ~8%; a

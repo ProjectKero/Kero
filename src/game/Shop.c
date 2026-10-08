@@ -585,7 +585,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
     PadSlot *pad;
     PadSlot *pad0;
     s32 inputBits;
-    s32 x, y;
+    s8 stickX, stickY;
     u8 mode;
     s32 i;
     ShopItem *item;
@@ -628,49 +628,50 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
         pad = arg0->pads[0];
         inputBits = pad->trg;
 
-        if (pad->prevStickX < -0x1E) {
+        stickX = pad->prevStickX;
+        if (stickX < -0x1E) {
             if (arg0->stickRepeatX == 0) {
                 inputBits |= PAD_BUTTON_LEFT;
             }
-            arg0->stickRepeatX = (s32) (pad->prevStickX + arg0->stickRepeatX + 0x1E);
-        } else if (pad->prevStickX > 0x1E) {
+            arg0->stickRepeatX = stickX + arg0->stickRepeatX + 0x1E;
+        } else if (stickX > 0x1E) {
             if (arg0->stickRepeatX == 0) {
                 inputBits |= PAD_BUTTON_RIGHT;
             }
-            arg0->stickRepeatX = (s32) ((pad->prevStickX + arg0->stickRepeatX) - 0x1E);
+            arg0->stickRepeatX = (stickX + arg0->stickRepeatX) - 0x1E;
         } else {
             arg0->stickRepeatX = 0;
         }
 
-        if (pad->prevStickY < -0x1E) {
+        stickY = pad->prevStickY;
+        if (stickY < -0x1E) {
             if (arg0->stickRepeatY == 0) {
                 inputBits |= PAD_BUTTON_DOWN;
             }
-            arg0->stickRepeatY = (s32) (pad->prevStickY + arg0->stickRepeatY + 0x1E);
-        } else if (pad->prevStickY > 0x1E) {
+            arg0->stickRepeatY = stickY + arg0->stickRepeatY + 0x1E;
+        } else if (stickY > 0x1E) {
             if (arg0->stickRepeatY == 0) {
                 inputBits |= PAD_BUTTON_UP;
             }
-            arg0->stickRepeatY = (s32) ((pad->prevStickY + arg0->stickRepeatY) - 0x1E);
+            arg0->stickRepeatY = (stickY + arg0->stickRepeatY) - 0x1E;
         } else {
             arg0->stickRepeatY = 0;
         }
 
-        x = arg0->stickRepeatX;
-        if (x < -0x1F4) {
+        if (arg0->stickRepeatX < -500) {
             inputBits |= PAD_BUTTON_LEFT;
-            arg0->stickRepeatX = x + 0xC8;
-        } else if (x > 0x1F4) {
+            arg0->stickRepeatX += 200;
+        } else if (arg0->stickRepeatX > 500) {
             inputBits |= PAD_BUTTON_RIGHT;
-            arg0->stickRepeatX = x - 0xC8;
+            arg0->stickRepeatX -= 200;
         }
-        y = arg0->stickRepeatY;
-        if (y < -0x1F4) {
+
+        if (arg0->stickRepeatY < -500) {
             inputBits |= PAD_BUTTON_DOWN;
-            arg0->stickRepeatY = y + 0xC8;
-        } else if (y > 0x1F4) {
+            arg0->stickRepeatY += 200;
+        } else if (arg0->stickRepeatY > 500) {
             inputBits |= PAD_BUTTON_UP;
-            arg0->stickRepeatY = y - 0xC8;
+            arg0->stickRepeatY -= 200;
         }
 
         mode = arg0->mode;

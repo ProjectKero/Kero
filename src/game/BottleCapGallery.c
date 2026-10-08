@@ -354,46 +354,53 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
  */
 void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
     u32 buttons = pad->trg;
+    s8 stickX;
+    s8 stickY;
 
-    if (pad->prevStickX < -0x1E) {
+    stickX = pad->prevStickX;
+    if (stickX < -0x1E) {
         if (gallery->stickRepeatX == 0) {
             buttons |= PAD_BUTTON_LEFT;
         }
-        gallery->stickRepeatX = pad->prevStickX + gallery->stickRepeatX + 0x1E;
-    } else if (pad->prevStickX > 0x1E) {
+        gallery->stickRepeatX = stickX + gallery->stickRepeatX + 0x1E;
+    } else if (stickX > 0x1E) {
         if (gallery->stickRepeatX == 0) {
             buttons |= PAD_BUTTON_RIGHT;
         }
-        gallery->stickRepeatX = pad->prevStickX + gallery->stickRepeatX - 0x1E;
+        gallery->stickRepeatX = (stickX + gallery->stickRepeatX) - 0x1E;
     } else {
         gallery->stickRepeatX = 0;
     }
-    if (pad->prevStickY < -0x1E) {
+
+    stickY = pad->prevStickY;
+    if (stickY < -0x1E) {
         if (gallery->stickRepeatY == 0) {
             buttons |= PAD_BUTTON_DOWN;
         }
-        gallery->stickRepeatY = pad->prevStickY + gallery->stickRepeatY + 0x1E;
-    } else if (pad->prevStickY > 0x1E) {
+        gallery->stickRepeatY = stickY + gallery->stickRepeatY + 0x1E;
+    } else if (stickY > 0x1E) {
         if (gallery->stickRepeatY == 0) {
             buttons |= PAD_BUTTON_UP;
         }
-        gallery->stickRepeatY = pad->prevStickY + gallery->stickRepeatY - 0x1E;
+        gallery->stickRepeatY = (stickY + gallery->stickRepeatY) - 0x1E;
     } else {
         gallery->stickRepeatY = 0;
     }
-    if (gallery->stickRepeatX < -0x1F4) {
+
+    if (gallery->stickRepeatX < -500) {
         buttons |= PAD_BUTTON_LEFT;
-        gallery->stickRepeatX = gallery->stickRepeatX + 0xC8;
-    } else if (gallery->stickRepeatX > 0x1F4) {
+        gallery->stickRepeatX += 200;
+    } else if (gallery->stickRepeatX > 500) {
         buttons |= PAD_BUTTON_RIGHT;
-        gallery->stickRepeatX = gallery->stickRepeatX - 0xC8;
+        gallery->stickRepeatX -= 200;
     }
-    if (gallery->stickRepeatY < -0x1F4) {
+
+    if (gallery->stickRepeatY < -500) {
         buttons |= PAD_BUTTON_DOWN;
-        gallery->stickRepeatY = gallery->stickRepeatY + 0xC8;
-    } else if (gallery->stickRepeatY > 0x1F4) {
+        gallery->stickRepeatY += 200;
+    } else if (gallery->stickRepeatY > 500) {
         buttons |= PAD_BUTTON_UP;
-        gallery->stickRepeatY = gallery->stickRepeatY - 0xC8;
+        gallery->stickRepeatY -= 200;
     }
 
     switch (gallery->mode) {

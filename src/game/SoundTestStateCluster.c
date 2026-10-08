@@ -278,8 +278,8 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
         PadSlot *pad0;
         s32 flags;
         u32 held;
-        s32 horizAccel;
-        s32 vertAccel;
+        s8 stickX;
+        s8 stickY;
         s32 tab;
 
         if (i > 0) {
@@ -297,58 +297,50 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
         flags = (s32) pad0->trg;
         held = pad0->held;
 
-        if (pad0->prevStickX < -0x1E) {
+        stickX = pad0->prevStickX;
+        if (stickX < -0x1E) {
             if (state->horizAccel == 0) {
                 flags |= 1;
             }
-            state->horizAccel =
-                (s8) pad0->prevStickX + state->horizAccel + 0x1E;
-        } else if ((s8) (s32) pad0->prevStickX > 0x1E) {
+            state->horizAccel = stickX + state->horizAccel + 0x1E;
+        } else if (stickX > 0x1E) {
             if (state->horizAccel == 0) {
                 flags |= 2;
             }
-            state->horizAccel =
-                ((s8) pad0->prevStickX + state->horizAccel) - 0x1E;
+            state->horizAccel = (stickX + state->horizAccel) - 0x1E;
         } else {
             state->horizAccel = 0;
         }
 
-        if ((s8) pad0->prevStickY < -0x1E) {
+        stickY = pad0->prevStickY;
+        if (stickY < -0x1E) {
             if (state->vertAccel == 0) {
                 flags |= 4;
             }
-            state->vertAccel =
-                (s8) pad0->prevStickY + state->vertAccel + 0x1E;
-        } else if ((s8) pad0->prevStickY > 0x1E) {
+            state->vertAccel = stickY + state->vertAccel + 0x1E;
+        } else if (stickY > 0x1E) {
             if (state->vertAccel == 0) {
                 flags |= 8;
             }
-            state->vertAccel =
-                ((s8) pad0->prevStickY + state->vertAccel) - 0x1E;
+            state->vertAccel = (stickY + state->vertAccel) - 0x1E;
         } else {
             state->vertAccel = 0;
         }
 
-        horizAccel = state->horizAccel;
-        if (horizAccel < -0x1F4) {
-            horizAccel += 0xC8;
+        if (state->horizAccel < -500) {
             flags |= 1;
-            state->horizAccel = horizAccel;
-        } else if (horizAccel > 0x1F4) {
-            horizAccel -= 0xC8;
+            state->horizAccel += 200;
+        } else if (state->horizAccel > 500) {
             flags |= 2;
-            state->horizAccel = horizAccel;
+            state->horizAccel -= 200;
         }
 
-        vertAccel = state->vertAccel;
-        if (vertAccel < -0x1F4) {
-            vertAccel += 0xC8;
+        if (state->vertAccel < -500) {
             flags |= 4;
-            state->vertAccel = vertAccel;
-        } else if (vertAccel > 0x1F4) {
-            vertAccel -= 0xC8;
+            state->vertAccel += 200;
+        } else if (state->vertAccel > 500) {
             flags |= 8;
-            state->vertAccel = vertAccel;
+            state->vertAccel -= 200;
         }
 
         if (flags & PAD_BUTTON_B) {

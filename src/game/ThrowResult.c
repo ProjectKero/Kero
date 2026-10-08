@@ -299,9 +299,10 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
     ThrowResultScreen *board = &ctx->throwResult;
     u8 *sub = (u8 *) board;
     u32 mask = pad->trg;
-    s8 stickX = pad->prevStickX;
-    s8 stickY = pad->prevStickY;
+    s8 stickX;
+    s8 stickY;
 
+    stickX = pad->prevStickX;
     if (stickX < -0x1E) {
         if (board->field000 == 0) {
             mask |= PAD_BUTTON_LEFT;
@@ -316,6 +317,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         board->field000 = 0;
     }
 
+    stickY = pad->prevStickY;
     if (stickY < -0x1E) {
         if (board->field004 == 0) {
             mask |= PAD_BUTTON_DOWN;

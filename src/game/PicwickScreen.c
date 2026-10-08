@@ -767,56 +767,57 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
     u32 held;
     SaveSlotData *saveSlot;
     s32 inputBits;
-    s32 x, y;
+    s8 stickX, stickY;
     u8 mode;
 
     saveSlot = g_currentSaveSlot;
     inputBits = pad->trg;
     held = pad->held;
 
-    if ((s8) pad->prevStickX < -0x1E) {
+    stickX = pad->prevStickX;
+    if (stickX < -0x1E) {
         if (state->stickRepeatX == 0) {
             inputBits |= PAD_BUTTON_LEFT;
         }
-        state->stickRepeatX = (s8) pad->prevStickX + state->stickRepeatX + 0x1E;
-    } else if ((s8) pad->prevStickX > 0x1E) {
+        state->stickRepeatX = stickX + state->stickRepeatX + 0x1E;
+    } else if (stickX > 0x1E) {
         if (state->stickRepeatX == 0) {
             inputBits |= PAD_BUTTON_RIGHT;
         }
-        state->stickRepeatX = ((s8) pad->prevStickX + state->stickRepeatX) - 0x1E;
+        state->stickRepeatX = (stickX + state->stickRepeatX) - 0x1E;
     } else {
         state->stickRepeatX = 0;
     }
 
-    if ((s8) pad->prevStickY < -0x1E) {
+    stickY = pad->prevStickY;
+    if (stickY < -0x1E) {
         if (state->stickRepeatY == 0) {
             inputBits |= PAD_BUTTON_DOWN;
         }
-        state->stickRepeatY = (s8) pad->prevStickY + state->stickRepeatY + 0x1E;
-    } else if ((s8) pad->prevStickY > 0x1E) {
+        state->stickRepeatY = stickY + state->stickRepeatY + 0x1E;
+    } else if (stickY > 0x1E) {
         if (state->stickRepeatY == 0) {
             inputBits |= PAD_BUTTON_UP;
         }
-        state->stickRepeatY = ((s8) pad->prevStickY + state->stickRepeatY) - 0x1E;
+        state->stickRepeatY = (stickY + state->stickRepeatY) - 0x1E;
     } else {
         state->stickRepeatY = 0;
     }
 
-    x = state->stickRepeatX;
-    if (x < -0x1F4) {
+    if (state->stickRepeatX < -500) {
         inputBits |= PAD_BUTTON_LEFT;
-        state->stickRepeatX = x + 0xC8;
-    } else if (x > 0x1F4) {
+        state->stickRepeatX += 200;
+    } else if (state->stickRepeatX > 500) {
         inputBits |= PAD_BUTTON_RIGHT;
-        state->stickRepeatX = x - 0xC8;
+        state->stickRepeatX -= 200;
     }
-    y = state->stickRepeatY;
-    if (y < -0x1F4) {
+
+    if (state->stickRepeatY < -500) {
         inputBits |= PAD_BUTTON_DOWN;
-        state->stickRepeatY = y + 0xC8;
-    } else if (y > 0x1F4) {
+        state->stickRepeatY += 200;
+    } else if (state->stickRepeatY > 500) {
         inputBits |= PAD_BUTTON_UP;
-        state->stickRepeatY = y - 0xC8;
+        state->stickRepeatY -= 200;
     }
 
     mode = state->mode;
