@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDINTTHREEFLOATS1
-#define GAME_OPFORWARDINTTHREEFLOATS1
+#ifndef GAME_OPSETLILYPADLAUNCHSPREAD
+#define GAME_OPSETLILYPADLAUNCHSPREAD
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

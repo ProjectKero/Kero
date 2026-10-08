@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDINTINTFLOATINT1
-#define GAME_OPFORWARDINTINTFLOATINT1
+#ifndef GAME_OPSETCATCHCREATURETIER
+#define GAME_OPSETCATCHCREATURETIER
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

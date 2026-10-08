@@ -5,7 +5,7 @@
 #include "game/ActorEventRecord.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/AppendMotionFrame.h"
-#include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
+#include "game/ComboTarget.h"
 #include "game/ConfigureActorSubStateEffect.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/FadeMotion.h"

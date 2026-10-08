@@ -1,5 +1,5 @@
-#ifndef _GAME_SPAWNLINKEDCHILDACTOR
-#define _GAME_SPAWNLINKEDCHILDACTOR
+#ifndef _GAME_SPAWNSALAMANDERCONTROLLER
+#define _GAME_SPAWNSALAMANDERCONTROLLER
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

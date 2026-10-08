@@ -1,5 +1,5 @@
-#ifndef _GAME_SPAWNACTORCODE26
-#define _GAME_SPAWNACTORCODE26
+#ifndef _GAME_SPAWNFROZO
+#define _GAME_SPAWNFROZO
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

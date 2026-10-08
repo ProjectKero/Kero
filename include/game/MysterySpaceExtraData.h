@@ -1,5 +1,5 @@
-#ifndef GAME_GIMMICKMODELEXTRADATA_H
-#define GAME_GIMMICKMODELEXTRADATA_H
+#ifndef GAME_MYSTERYSPACEEXTRADATA_H
+#define GAME_MYSTERYSPACEEXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

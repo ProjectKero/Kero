@@ -1,5 +1,5 @@
-#ifndef GAME_UPDATEGADGETSPINSTATE_H
-#define GAME_UPDATEGADGETSPINSTATE_H
+#ifndef GAME_UPDATEBUBBLEGHOSTSPIN_H
+#define GAME_UPDATEBUBBLEGHOSTSPIN_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

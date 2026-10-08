@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDACTORINITVALUE38
-#define GAME_OPFORWARDACTORINITVALUE38
+#ifndef GAME_OPRELEASEACTORPOOLNODE
+#define GAME_OPRELEASEACTORPOOLNODE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDGLOBALTWOVALUES1
-#define GAME_OPFORWARDGLOBALTWOVALUES1
+#ifndef GAME_OPCOPYSCENESLOTVIEW
+#define GAME_OPCOPYSCENESLOTVIEW
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

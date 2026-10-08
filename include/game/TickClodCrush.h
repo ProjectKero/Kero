@@ -1,5 +1,5 @@
-#ifndef GAME_TICKGADGETRIDE_H
-#define GAME_TICKGADGETRIDE_H
+#ifndef GAME_TICKCLODCRUSH_H
+#define GAME_TICKCLODCRUSH_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

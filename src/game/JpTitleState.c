@@ -16,7 +16,7 @@
 #include "game/Color4f.h"
 #include "game/FadeColors.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/ForwardVoidCallToGetSoundModeByte.h"
+#include "game/ForwardToGetSoundModeByte.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/InitPadRumbleChannelTable.h"

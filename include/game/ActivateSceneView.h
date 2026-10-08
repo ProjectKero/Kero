@@ -1,5 +1,5 @@
-#ifndef GAME_ACTIVATEACTORMANAGERWIDGET_H
-#define GAME_ACTIVATEACTORMANAGERWIDGET_H
+#ifndef GAME_ACTIVATESCENEVIEW_H
+#define GAME_ACTIVATESCENEVIEW_H
 
 #include <dolphin/types.h>
 #include "game/Scene.h"

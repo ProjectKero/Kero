@@ -537,7 +537,7 @@ void InitSongBankTable(s32 count) {
  * magnitude needed to reach the target over that many frames
  * (`ceil(abs(targetVolume - current) / frames)`). Either way, +0x10
  * "target" is set to `targetVolume` unconditionally. Real caller
- * confirmed: game/ForwardTwoValues35Target.c's ForwardToSetMusicStreamVolumeRamp (the
+ * confirmed: game/ForwardToSetMusicStreamVolumeRamp.c's ForwardToSetMusicStreamVolumeRamp (the
  * target of OpSetMusicStreamVolumeRamp, an actor-event opcode) forwards its
  * own 2 argSlot values here unchanged - an earlier pass had
  * mischaracterized both as dead/ignored (see that file's own doc

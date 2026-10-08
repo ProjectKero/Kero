@@ -1,5 +1,5 @@
-#ifndef GAME_OPSETCHANNELSHORTFIELD0XC
-#define GAME_OPSETCHANNELSHORTFIELD0XC
+#ifndef GAME_OPSETTASKFIELD0C
+#define GAME_OPSETTASKFIELD0C
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDVEC3ANDONEVALUE1
-#define GAME_OPFORWARDVEC3ANDONEVALUE1
+#ifndef GAME_OPAPPENDPOSITIONHISTORY
+#define GAME_OPAPPENDPOSITIONHISTORY
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

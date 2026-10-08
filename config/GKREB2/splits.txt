@@ -80,7 +80,7 @@ game/ActorInitValueHandlers.c:
 game/sweep_data/sweep_data_80167448.c:
 	.data       start:0x80167448 end:0x80167C90
 
-game/ForwardExtraDataStateByte0x7A.c:
+game/OpGetActorPose.c:
 	.text       start:0x80025B60 end:0x80025B74
 
 game/OpFireActorMovementEvent.c:
@@ -122,7 +122,7 @@ game/OpSetFrogGrowth.c:
 game/ActorEventHandlerCluster_8002A9B4.c:
 	.text       start:0x8002A9B4 end:0x8002AB8C
 
-game/ForwardArraySlotField0x94.c:
+game/OpSetPlayerPendingItem.c:
 	.text       start:0x8002AB8C end:0x8002ABA8
 
 game/ActorEventHandlerCluster_8002ABA8.c:
@@ -131,7 +131,7 @@ game/ActorEventHandlerCluster_8002ABA8.c:
 game/AlsoForwardToSetDebugFlagByte0x4.c:
 	.text       start:0x8002ABF4 end:0x8002AC14
 
-game/OpDispatchOneArgByFlag1.c:
+game/OpPlayStreamTrack.c:
 	.text       start:0x8002AC14 end:0x8002AC50
 
 game/RequestGashaponTransition.c:
@@ -168,19 +168,19 @@ game/CopyActorSubStateField0x14.c:
 game/ActorEventHandlerCluster_8002BCB4.c:
 	.text       start:0x8002BCB4 end:0x8002BD50
 
-game/ForwardSpawnEffectParams.c:
+game/OpAddActorCode1CLaunch.c:
 	.text       start:0x8002BD50 end:0x8002BD84
 
 game/ActorEventHandlerCluster_8002BD84.c:
 	.text       start:0x8002BD84 end:0x8002BE4C
 
-game/ForwardSpawnParams.c:
+game/OpSetSlimyLaunchParams.c:
 	.text       start:0x8002BE4C end:0x8002BE8C
 
 game/ActorEventHandlerCluster_8002BE8C.c:
 	.text       start:0x8002BE8C end:0x8002C00C
 
-game/ForwardSpawnEffectParams2.c:
+game/OpAimTinyTeeLaunch.c:
 	.text       start:0x8002C00C end:0x8002C040
 
 game/ActorEventHandlers_8002C040.c:
@@ -371,14 +371,14 @@ game/ActorCode13.c:
 	.text       start:0x80052F14 end:0x80053624
 	.sdata2     start:0x8029D990 end:0x8029D9C8
 
-game/SetActorField0x17AndExtraDataShortField0x56.c:
+game/InitSpiderweb.c:
 	.text       start:0x80053624 end:0x80053664
 
 game/ActorCode04.c:
 	.text       start:0x80053664 end:0x8005426C
 	.sdata2     start:0x8029D9C8 end:0x8029DA08
 
-game/RenderSlotMotion.c:
+game/InitActorMotion.c:
 	.text       start:0x8005426C end:0x8005435C
 
 game/DrawWeightBlendedActor.c:
@@ -653,7 +653,7 @@ game/ResetSpawnParamRecordCluster.c:
 game/AppendSquaredValueCluster_800748C0.c:
 	.text       start:0x800748C0 end:0x8007494C
 
-game/SetActorExtraDataByteField0x27.c:
+game/SetCatchZoneTable.c:
 	.text       start:0x8007494C end:0x800749B0
 
 game/ScorecardStateUpdate.c:
@@ -674,7 +674,7 @@ game/BlackHoleTick.c:
 	.data       start:0x8016CCF0 end:0x8016CD18
 	.sdata2     start:0x8029E258 end:0x8029E288
 
-game/AppendPairedTimedEvent.c:
+game/PairedTimedEventLog.c:
 	.text       start:0x8007764C end:0x800776AC
 
 game/ResetTimedEventLog.c:
@@ -720,16 +720,16 @@ game/MysterySpace.c:
 	.data       start:0x8016CE78 end:0x8016CF90
 	.sdata2     start:0x8029E378 end:0x8029E3C0
 
-game/GetActorExtraDataFloatField0x2C.c:
+game/GetMysterySpaceRadius.c:
 	.text       start:0x8007D2A0 end:0x8007D300
 
-game/SetActorExtraDataByteField0x23AndSubState.c:
+game/SetMysterySpaceBobMode.c:
 	.text       start:0x8007D300 end:0x8007D324
 
-game/GetActorSubStateFlagByte.c:
+game/GetMysterySpaceKind.c:
 	.text       start:0x8007D324 end:0x8007D334
 
-game/LookupAndStoreFieldPair.c:
+game/SetMysterySpacePrize.c:
 	.text       start:0x8007D334 end:0x8007D358
 
 game/SpawnGimmickModels.c:
@@ -766,7 +766,7 @@ game/SetCornerShotBase.c:
 game/SetCornerShotCorner.c:
 	.text       start:0x800830CC end:0x80083178
 
-game/SetSharedFloatField0x8.c:
+game/SetCornerShotSpread.c:
 	.text       start:0x80083178 end:0x800831D0
 
 game/SceneViewModes.c:
@@ -936,7 +936,7 @@ game/SaveSlotSelect.c:
 	.sbss       start:0x8029C168 end:0x8029C170
 	.sdata2     start:0x8029EAF0 end:0x8029EB28
 
-game/ForwardActorResultFromGameStateSaveScreen.c:
+game/SaveScreenMessage.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
 	.sdata2     start:0x8029EB28 end:0x8029EB38
 
@@ -1435,7 +1435,7 @@ game/SoundTestStateCluster.c:
 game/sweep_data/sweep_data_8014CC08.c:
 	.rodata     start:0x8014CC08 end:0x80158178
 
-game/SpawnMarkerDecalSlot.c:
+game/ProjectActorDecal.c:
 	.text       start:0x800C6F68 end:0x800C711C
 	.data       start:0x802510C0 end:0x80251110
 
@@ -1451,7 +1451,7 @@ game/AmbientSoundChannel.c:
 	.text       start:0x800CBA54 end:0x800CBC24
 	.sbss       start:0x8029C1B0 end:0x8029C1B8
 
-game/ForwardTwoValues35Target.c:
+game/ForwardToSetMusicStreamVolumeRamp.c:
 	.text       start:0x800CBC24 end:0x800CBC44
 
 game/UpdateAmbientSoundChannelAndMusicStream.c:
@@ -1509,7 +1509,7 @@ game/InitMusicStreamStateThunk.c:
 game/InitSoundBankAndAmbientChannels.c:
 	.text       start:0x800CCF94 end:0x800CD004
 
-game/ForwardVoidCallToGetSoundModeByte.c:
+game/ForwardToGetSoundModeByte.c:
 	.text       start:0x800CD004 end:0x800CD028
 
 game/SoundSystem.c:

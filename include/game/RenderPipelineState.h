@@ -1,5 +1,5 @@
-#ifndef _GAME_UIMESSAGEUPDATE
-#define _GAME_UIMESSAGEUPDATE
+#ifndef _GAME_RENDERPIPELINESTATE
+#define _GAME_RENDERPIPELINESTATE
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>

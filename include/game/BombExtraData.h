@@ -1,5 +1,5 @@
-#ifndef GAME_ACTORCODE1DEXTRADATA_H
-#define GAME_ACTORCODE1DEXTRADATA_H
+#ifndef GAME_BOMBEXTRADATA_H
+#define GAME_BOMBEXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

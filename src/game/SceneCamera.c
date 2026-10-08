@@ -15,7 +15,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/ArcTanPoly.h"
 #include "game/TanPoly.h"
-#include "game/SetVec3Fields.h"
+#include "game/SetVecXYZ.h"
 #include "game/UpdateSceneViewProjection.h"
 
 

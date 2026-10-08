@@ -1,5 +1,5 @@
-#ifndef GAME_FORWARDTABLELOOKUPWITHRESULT1
-#define GAME_FORWARDTABLELOOKUPWITHRESULT1
+#ifndef GAME_OPINITCHOMP
+#define GAME_OPINITCHOMP
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

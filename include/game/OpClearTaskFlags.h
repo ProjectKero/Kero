@@ -1,5 +1,5 @@
-#ifndef GAME_CLEARCHANNELBITFIELD0X18
-#define GAME_CLEARCHANNELBITFIELD0X18
+#ifndef GAME_OPCLEARTASKFLAGS
+#define GAME_OPCLEARTASKFLAGS
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

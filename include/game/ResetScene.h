@@ -1,5 +1,5 @@
-#ifndef _GAME_RESETACTORMANAGER
-#define _GAME_RESETACTORMANAGER
+#ifndef _GAME_RESETSCENE
+#define _GAME_RESETSCENE
 
 #include <dolphin/types.h>
 

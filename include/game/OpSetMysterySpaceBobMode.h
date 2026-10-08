@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES30
-#define GAME_OPFORWARDTWOVALUES30
+#ifndef GAME_OPSETMYSTERYSPACEBOBMODE
+#define GAME_OPSETMYSTERYSPACEBOBMODE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

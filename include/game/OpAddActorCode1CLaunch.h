@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDSPAWNEFFECTPARAMS
-#define GAME_OPFORWARDSPAWNEFFECTPARAMS
+#ifndef GAME_OPADDACTORCODE1CLAUNCH
+#define GAME_OPADDACTORCODE1CLAUNCH
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

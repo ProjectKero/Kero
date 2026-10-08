@@ -1,5 +1,5 @@
-#ifndef GAME_ACTORCODE0CSTATE_H
-#define GAME_ACTORCODE0CSTATE_H
+#ifndef GAME_SNAKESTATE_H
+#define GAME_SNAKESTATE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

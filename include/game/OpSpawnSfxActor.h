@@ -1,5 +1,5 @@
-#ifndef GAME_SPAWNACTORWITHCOLOR2
-#define GAME_SPAWNACTORWITHCOLOR2
+#ifndef GAME_OPSPAWNSFXACTOR
+#define GAME_OPSPAWNSFXACTOR
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

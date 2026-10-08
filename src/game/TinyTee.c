@@ -66,7 +66,7 @@ void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
  *
  * Address-contiguous with SetTinyTeeLaunchSpread (same degrees to
  * radians constant, same +0x74 "sub" sub-object
- * pattern). Called by game/ForwardSpawnEffectParams2.c's own
+ * pattern). Called by game/OpAimTinyTeeLaunch.c's own
  * `OpAimTinyTeeLaunch` (actor-event opcode 264), which unpacks
  * `ctx`/`targetX`/`targetZ`/`value`/`angleDeg` from its own bytecode
  * request block. Computes a 2D delta `(dx,dz) = (targetX-ctx->0x38,

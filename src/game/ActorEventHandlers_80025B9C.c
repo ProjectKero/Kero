@@ -72,8 +72,8 @@
 #include "game/OpUnlockBottleCap.h"
 #include "game/ResultsScreenContext.h"
 #include "game/UnlockBottleCap.h"
-#include "game/ForwardActorResultFromGameStateSaveScreen.h"
-#include "game/ForwardActorResultFromGameStateResults.h"
+#include "game/SaveScreenMessage.h"
+#include "game/IsResultsMessageFinished.h"
 #include "game/ShiftAndStoreHistoryByte.h"
 #include "game/OpShiftAndStoreHistoryByte.h"
 #include "game/OpConditionalExtraDataField0x78.h"
@@ -131,7 +131,7 @@
 #include "game/StartSceneViewTransition.h"
 #include "game/PlaceFollowViewEye.h"
 #include "game/UpdateSceneViewProjection.h"
-#include "game/SetVec3Fields.h"
+#include "game/SetVecXYZ.h"
 #include "game/OpActivateView.h"
 #include "game/OpAspectRatio.h"
 #include "game/OpAxisAngleToSceneRotation.h"
@@ -237,7 +237,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/ResourceSlotTable.h"
 #include "game/FadeState.h"
-#include "game/StateByte8029C142Cluster.h"
+#include "game/StrokePlayThrowKind.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/OpCheckSoundEngineKeyCache.h"
 #include "game/OpSetStrokePlayRampGate.h"
@@ -1530,7 +1530,7 @@ void OpGetResultsCharacterPart(ActorEventRecord *record, void *stack) {
  * IsSaveScreenMessageFinished()'s instead; any
  * other state leaves `dest->result` untouched. Both thunks are now
  * landed (game/ForwardActorResultFromGameStateResults.c,
- * game/ForwardActorResultFromGameStateSaveScreen.c) - each is a genuine
+ * game/SaveScreenMessage.c) - each is a genuine
  * tail call forwarding IsTypewriterTextFinished's (game/TypewriterText.c) real
  * s32 return value. Both were previously mis-declared `void` in their
  * auto-integrated m2c-sweep files even though each really returns a

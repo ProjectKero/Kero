@@ -1,5 +1,5 @@
-#ifndef GAME_LINKMIRROREDACTORPAIR_H
-#define GAME_LINKMIRROREDACTORPAIR_H
+#ifndef GAME_INITBLACKHOLEPAIR_H
+#define GAME_INITBLACKHOLEPAIR_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

@@ -13,7 +13,7 @@
 #include "game/ActorStateContext.h"
 #include "game/FastSqrt.h"
 #include "game/AppendMotionFrame.h"
-#include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
+#include "game/ComboTarget.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/LevelPlayerProximity.h"

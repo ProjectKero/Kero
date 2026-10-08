@@ -1,5 +1,5 @@
-#ifndef _GAME_APPENDACTOREXTRADATAFIELDS
-#define _GAME_APPENDACTOREXTRADATAFIELDS
+#ifndef _GAME_DINOBIRDLISTS
+#define _GAME_DINOBIRDLISTS
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

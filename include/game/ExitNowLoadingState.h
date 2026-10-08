@@ -1,5 +1,5 @@
-#ifndef GAME_EXITLOGOSTATE
-#define GAME_EXITLOGOSTATE
+#ifndef GAME_EXITNOWLOADINGSTATE
+#define GAME_EXITNOWLOADINGSTATE
 
 #include <dolphin/types.h>
 

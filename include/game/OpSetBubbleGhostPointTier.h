@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES21
-#define GAME_OPFORWARDTWOVALUES21
+#ifndef GAME_OPSETBUBBLEGHOSTPOINTTIER
+#define GAME_OPSETBUBBLEGHOSTPOINTTIER
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

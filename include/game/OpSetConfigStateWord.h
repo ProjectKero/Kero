@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES20
-#define GAME_OPFORWARDTWOVALUES20
+#ifndef GAME_OPSETCONFIGSTATEWORD
+#define GAME_OPSETCONFIGSTATEWORD
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

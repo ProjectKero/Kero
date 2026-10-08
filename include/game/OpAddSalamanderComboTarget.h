@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES1
-#define GAME_OPFORWARDTWOVALUES1
+#ifndef GAME_OPADDSALAMANDERCOMBOTARGET
+#define GAME_OPADDSALAMANDERCOMBOTARGET
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_ACTORCODE1CEXTRADATA_H
-#define GAME_ACTORCODE1CEXTRADATA_H
+#ifndef GAME_BLIZZARDMONSTEREXTRADATA_H
+#define GAME_BLIZZARDMONSTEREXTRADATA_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

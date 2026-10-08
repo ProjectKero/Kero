@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDSOUNDPARAMS1
-#define GAME_OPFORWARDSOUNDPARAMS1
+#ifndef GAME_OPSPAWNSFXEMITTERACTOR
+#define GAME_OPSPAWNSFXEMITTERACTOR
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_FIREACTORMOVEMENTEVENT_H
-#define GAME_FIREACTORMOVEMENTEVENT_H
+#ifndef GAME_SETMOVEMENTPOSE_H
+#define GAME_SETMOVEMENTPOSE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

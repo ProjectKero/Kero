@@ -1,5 +1,5 @@
-#ifndef GAME_INITACTORCODE0C_H
-#define GAME_INITACTORCODE0C_H
+#ifndef GAME_INITSNAKE_H
+#define GAME_INITSNAKE_H
 
 #include <dolphin/types.h>
 

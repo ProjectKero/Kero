@@ -1,5 +1,5 @@
-#ifndef GAME_RUNPERPLAYERTYPEDISPATCHLOOP
-#define GAME_RUNPERPLAYERTYPEDISPATCHLOOP
+#ifndef GAME_UPDATESCENEVIEWS
+#define GAME_UPDATESCENEVIEWS
 
 #include <dolphin/types.h>
 #include "game/Scene.h"

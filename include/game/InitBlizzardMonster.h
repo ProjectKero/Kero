@@ -1,5 +1,5 @@
-#ifndef GAME_INITACTORCODE1C_H
-#define GAME_INITACTORCODE1C_H
+#ifndef GAME_INITBLIZZARDMONSTER_H
+#define GAME_INITBLIZZARDMONSTER_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

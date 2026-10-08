@@ -1,5 +1,5 @@
-#ifndef GAME_INITACTORCODE09_H
-#define GAME_INITACTORCODE09_H
+#ifndef GAME_INITCLOUD_H
+#define GAME_INITCLOUD_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

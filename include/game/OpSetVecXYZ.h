@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDPTRTHREEFLOATS1
-#define GAME_OPFORWARDPTRTHREEFLOATS1
+#ifndef GAME_OPSETVECXYZ
+#define GAME_OPSETVECXYZ
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

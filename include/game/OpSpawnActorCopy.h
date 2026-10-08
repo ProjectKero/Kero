@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTHREEVALUESRESULT1
-#define GAME_OPFORWARDTHREEVALUESRESULT1
+#ifndef GAME_OPSPAWNACTORCOPY
+#define GAME_OPSPAWNACTORCOPY
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

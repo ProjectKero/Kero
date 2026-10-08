@@ -11,7 +11,7 @@
  *
  * Dispatches on `kind` (0-6, anything else no-ops) in a switch. Always caches `kind` into
  * `actor->extraData`'s own +0x7A "state byte" (see
- * game/ForwardExtraDataStateByte0x7A.c) and sets bit 0x800 on its own +0
+ * game/OpGetActorPose.c) and sets bit 0x800 on its own +0
  * flags word first. Cases 0/1 clear bit 0x40000000 of that same +0
  * flags word; cases 2-5 instead set the +0x114 halfword to -1 (NOT via
  * the combined game/SetActorExtraDataFields0x114And0x7E.c setter - that

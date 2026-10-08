@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES17
-#define GAME_OPFORWARDTWOVALUES17
+#ifndef GAME_OPLINKALPHAFOLLOWER
+#define GAME_OPLINKALPHAFOLLOWER
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

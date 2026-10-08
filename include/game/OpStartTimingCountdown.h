@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDACTORINITVALUE9
-#define GAME_OPFORWARDACTORINITVALUE9
+#ifndef GAME_OPSTARTTIMINGCOUNTDOWN
+#define GAME_OPSTARTTIMINGCOUNTDOWN
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

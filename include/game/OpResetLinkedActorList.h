@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDFOURVALUES3
-#define GAME_OPFORWARDFOURVALUES3
+#ifndef GAME_OPRESETLINKEDACTORLIST
+#define GAME_OPRESETLINKEDACTORLIST
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

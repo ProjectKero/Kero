@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDVEC3ANDTWOVALUES1
-#define GAME_OPFORWARDVEC3ANDTWOVALUES1
+#ifndef GAME_OPSTARTTIMEDSEQUENCE
+#define GAME_OPSTARTTIMEDSEQUENCE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

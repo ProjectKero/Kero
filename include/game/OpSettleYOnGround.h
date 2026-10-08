@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDCONDITIONALCALL4
-#define GAME_OPFORWARDCONDITIONALCALL4
+#ifndef GAME_OPSETTLEYONGROUND
+#define GAME_OPSETTLEYONGROUND
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

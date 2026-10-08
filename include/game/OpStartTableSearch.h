@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDLEVELDATAPARAMS1
-#define GAME_OPFORWARDLEVELDATAPARAMS1
+#ifndef GAME_OPSTARTTABLESEARCH
+#define GAME_OPSTARTTABLESEARCH
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

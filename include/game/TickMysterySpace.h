@@ -1,5 +1,5 @@
-#ifndef GAME_TICKLANDINGBONUSBALLOON_H
-#define GAME_TICKLANDINGBONUSBALLOON_H
+#ifndef GAME_TICKMYSTERYSPACE_H
+#define GAME_TICKMYSTERYSPACE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

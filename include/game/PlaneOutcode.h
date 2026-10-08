@@ -1,5 +1,5 @@
-#ifndef GAME_PLANE_OUTCODE_H
-#define GAME_PLANE_OUTCODE_H
+#ifndef GAME_PLANEOUTCODE_H
+#define GAME_PLANEOUTCODE_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

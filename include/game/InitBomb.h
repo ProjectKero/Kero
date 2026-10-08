@@ -1,5 +1,5 @@
-#ifndef _GAME_INITACTORCODE1D
-#define _GAME_INITACTORCODE1D
+#ifndef _GAME_INITBOMB
+#define _GAME_INITBOMB
 
 #include <dolphin/types.h>
 

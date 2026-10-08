@@ -1,5 +1,5 @@
-#ifndef GAME_APPLYVEC3ANDFIXEDAXISTOBASEFIELDS1
-#define GAME_APPLYVEC3ANDFIXEDAXISTOBASEFIELDS1
+#ifndef GAME_OPFACETOWARD
+#define GAME_OPFACETOWARD
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

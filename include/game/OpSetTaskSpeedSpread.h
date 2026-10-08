@@ -1,5 +1,5 @@
-#ifndef GAME_OPSETCHANNELFLOATFIELD0X40
-#define GAME_OPSETCHANNELFLOATFIELD0X40
+#ifndef GAME_OPSETTASKSPEEDSPREAD
+#define GAME_OPSETTASKSPEEDSPREAD
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

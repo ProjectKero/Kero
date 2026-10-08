@@ -1,5 +1,5 @@
-#ifndef _GAME_SETSHAREDBLOBFIELDTRIPLE
-#define _GAME_SETSHAREDBLOBFIELDTRIPLE
+#ifndef _GAME_SETCORNERSHOTBASE
+#define _GAME_SETCORNERSHOTBASE
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

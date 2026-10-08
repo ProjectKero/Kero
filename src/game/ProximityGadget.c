@@ -5,7 +5,7 @@
 #include "game/ActorEventRecord.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/AlignToTrackSegment.h"
-#include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
+#include "game/ComboTarget.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/DispatchActorMovementState.h"

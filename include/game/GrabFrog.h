@@ -1,5 +1,5 @@
-#ifndef _GAME_SETACTORSTATEANDFORWARD
-#define _GAME_SETACTORSTATEANDFORWARD
+#ifndef _GAME_GRABFROG
+#define _GAME_GRABFROG
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

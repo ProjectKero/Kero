@@ -1,5 +1,5 @@
-#ifndef _GAME_GETACTOREXTRADATASHORTFIELD0X20
-#define _GAME_GETACTOREXTRADATASHORTFIELD0X20
+#ifndef _GAME_GETFLYKIND
+#define _GAME_GETFLYKIND
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

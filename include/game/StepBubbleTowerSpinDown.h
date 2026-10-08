@@ -1,5 +1,5 @@
-#ifndef GAME_STEPORBITRINGSPINDOWN_H
-#define GAME_STEPORBITRINGSPINDOWN_H
+#ifndef GAME_STEPBUBBLETOWERSPINDOWN_H
+#define GAME_STEPBUBBLETOWERSPINDOWN_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

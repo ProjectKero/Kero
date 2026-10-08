@@ -1,5 +1,5 @@
-#ifndef GAME_TICKACTORCODE22_H
-#define GAME_TICKACTORCODE22_H
+#ifndef GAME_TICKBUBBLETOWER_H
+#define GAME_TICKBUBBLETOWER_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

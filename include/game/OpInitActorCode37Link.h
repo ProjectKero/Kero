@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES32
-#define GAME_OPFORWARDTWOVALUES32
+#ifndef GAME_OPINITACTORCODE37LINK
+#define GAME_OPINITACTORCODE37LINK
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

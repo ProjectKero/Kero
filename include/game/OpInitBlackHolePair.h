@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDSIXLOOKUPS1
-#define GAME_OPFORWARDSIXLOOKUPS1
+#ifndef GAME_OPINITBLACKHOLEPAIR
+#define GAME_OPINITBLACKHOLEPAIR
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

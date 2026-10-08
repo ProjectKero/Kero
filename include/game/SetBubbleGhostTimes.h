@@ -1,5 +1,5 @@
-#ifndef _GAME_SETVEC3STATE0XCC
-#define _GAME_SETVEC3STATE0XCC
+#ifndef _GAME_SETBUBBLEGHOSTTIMES
+#define _GAME_SETBUBBLEGHOSTTIMES
 
 #include <dolphin/types.h>
 

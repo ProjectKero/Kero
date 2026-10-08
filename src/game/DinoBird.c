@@ -35,7 +35,7 @@
 #include "game/BuildBasisFromDirection.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MTRandom.h"
-#include "game/AppendActorExtraDataFields.h"
+#include "game/DinoBirdLists.h"
 
 
 #include "game/AppendDinoBirdSecondPathPoint.h"

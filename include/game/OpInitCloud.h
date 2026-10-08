@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDSPAWNPARAMSWITHCHANNELS
-#define GAME_OPFORWARDSPAWNPARAMSWITHCHANNELS
+#ifndef GAME_OPINITCLOUD
+#define GAME_OPINITCLOUD
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

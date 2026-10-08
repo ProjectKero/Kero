@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDRESOLVEDOFFSETCALL2
-#define GAME_OPFORWARDRESOLVEDOFFSETCALL2
+#ifndef GAME_OPINITSLIMY
+#define GAME_OPINITSLIMY
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_ALLOCRENDERSLOTFROMKEY
-#define _GAME_ALLOCRENDERSLOTFROMKEY
+#ifndef _GAME_ALLOCACTORFROMKEY
+#define _GAME_ALLOCACTORFROMKEY
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

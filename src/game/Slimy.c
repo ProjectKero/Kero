@@ -707,7 +707,7 @@ static inline f32 RsqrtNR3(register f32 x) {
  * +0x28, `0.017453292f * -farg3` into +0x2C, `0.017453292f * farg4`
  * into +0x30, `farg5` unchanged into +0x34, `0.017453292f * farg6`
  * into +0x38, and sets a byte flag at +0x1F. `outer`'s real type is a
- * pointer despite `s32`-typed callers (see game/ForwardSpawnParams.c's
+ * pointer despite `s32`-typed callers (see game/OpSetSlimyLaunchParams.c's
  * own real caller/header) - matches this project's common
  * raw-offset-cast convention. No struct/field/function names
  * confirmed beyond this shape.

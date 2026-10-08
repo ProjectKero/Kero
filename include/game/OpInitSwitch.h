@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDFOURLOOKUPSWITHRESULT1
-#define GAME_OPFORWARDFOURLOOKUPSWITHRESULT1
+#ifndef GAME_OPINITSWITCH
+#define GAME_OPINITSWITCH
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_RESETACTORCOUNTERBYTE0X1D
-#define _GAME_RESETACTORCOUNTERBYTE0X1D
+#ifndef _GAME_HITCLOUD
+#define _GAME_HITCLOUD
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

@@ -1,5 +1,5 @@
-#ifndef GAME_DISPATCHONEARGBYFLAG1
-#define GAME_DISPATCHONEARGBYFLAG1
+#ifndef GAME_OPPLAYSTREAMTRACK
+#define GAME_OPPLAYSTREAMTRACK
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

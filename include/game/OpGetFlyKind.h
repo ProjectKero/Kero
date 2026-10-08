@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDVALUETODESTFIELD0X10_6
-#define GAME_OPFORWARDVALUETODESTFIELD0X10_6
+#ifndef GAME_OPGETFLYKIND
+#define GAME_OPGETFLYKIND
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -143,7 +143,7 @@
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/CreateResultsWidget.h"
 #include "game/ExitResultsState.h"
-#include "game/ForwardActorResultFromGameStateResults.h"
+#include "game/IsResultsMessageFinished.h"
 #include "game/FreeResultsWidget.h"
 #include "game/InitResultsState.h"
 #include "game/ShiftAndStoreHistoryByte.h"

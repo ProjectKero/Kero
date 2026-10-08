@@ -1,5 +1,5 @@
-#ifndef GAME_TICKACTORCODE06TRYGRAB_H
-#define GAME_TICKACTORCODE06TRYGRAB_H
+#ifndef GAME_TICKSLIMYTRYGRAB_H
+#define GAME_TICKSLIMYTRYGRAB_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

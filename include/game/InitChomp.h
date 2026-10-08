@@ -1,5 +1,5 @@
-#ifndef _GAME_INITACTORCODE1E
-#define _GAME_INITACTORCODE1E
+#ifndef _GAME_INITCHOMP
+#define _GAME_INITCHOMP
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

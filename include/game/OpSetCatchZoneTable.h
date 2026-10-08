@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES33
-#define GAME_OPFORWARDTWOVALUES33
+#ifndef GAME_OPSETCATCHZONETABLE
+#define GAME_OPSETCATCHZONETABLE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

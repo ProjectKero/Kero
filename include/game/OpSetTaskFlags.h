@@ -1,5 +1,5 @@
-#ifndef GAME_SETCHANNELBITFIELD0X18
-#define GAME_SETCHANNELBITFIELD0X18
+#ifndef GAME_OPSETTASKFLAGS
+#define GAME_OPSETTASKFLAGS
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

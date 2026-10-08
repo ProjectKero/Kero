@@ -1,5 +1,5 @@
-#ifndef GAME_INITLOGOSTATE
-#define GAME_INITLOGOSTATE
+#ifndef GAME_INITNOWLOADINGSTATE
+#define GAME_INITNOWLOADINGSTATE
 
 #include <dolphin/types.h>
 

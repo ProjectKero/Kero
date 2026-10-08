@@ -1,5 +1,5 @@
-#ifndef GAME_TICKGADGETWAITFORPLAYER_H
-#define GAME_TICKGADGETWAITFORPLAYER_H
+#ifndef GAME_TICKCLODWAITFORFROG_H
+#define GAME_TICKCLODWAITFORFROG_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

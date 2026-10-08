@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES31
-#define GAME_OPFORWARDTWOVALUES31
+#ifndef GAME_OPSETCOMBOTARGETPOINTS
+#define GAME_OPSETCOMBOTARGETPOINTS
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

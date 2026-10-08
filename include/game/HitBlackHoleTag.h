@@ -1,5 +1,5 @@
-#ifndef GAME_HITACTORCODE2F_H
-#define GAME_HITACTORCODE2F_H
+#ifndef GAME_HITBLACKHOLETAG_H
+#define GAME_HITBLACKHOLETAG_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

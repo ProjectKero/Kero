@@ -1,5 +1,5 @@
-#ifndef GAME_INITACTORCODE20_H
-#define GAME_INITACTORCODE20_H
+#ifndef GAME_INITBUBBLEGHOST_H
+#define GAME_INITBUBBLEGHOST_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

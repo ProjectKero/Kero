@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/PreloadMusicTrack.h"
-#include "game/ForwardTwoValues35Target.h"
+#include "game/ForwardToSetMusicStreamVolumeRamp.h"
 #include "game/OpPreloadMusicTrack.h"
 #include "game/OpSetMusicStreamVolumeRamp.h"
 

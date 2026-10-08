@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTHREEFLOATS1
-#define GAME_OPFORWARDTHREEFLOATS1
+#ifndef GAME_OPSETBUBBLEGHOSTTIMES
+#define GAME_OPSETBUBBLEGHOSTTIMES
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

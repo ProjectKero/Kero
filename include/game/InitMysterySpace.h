@@ -1,5 +1,5 @@
-#ifndef GAME_INITGIMMICKMODEL_H
-#define GAME_INITGIMMICKMODEL_H
+#ifndef GAME_INITMYSTERYSPACE_H
+#define GAME_INITMYSTERYSPACE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

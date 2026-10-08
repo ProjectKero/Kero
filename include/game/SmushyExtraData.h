@@ -1,5 +1,5 @@
-#ifndef GAME_ACTORCODE08EXTRADATA_H
-#define GAME_ACTORCODE08EXTRADATA_H
+#ifndef GAME_SMUSHYEXTRADATA_H
+#define GAME_SMUSHYEXTRADATA_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

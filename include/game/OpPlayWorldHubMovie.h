@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDACTORINITVALUE3
-#define GAME_OPFORWARDACTORINITVALUE3
+#ifndef GAME_OPPLAYWORLDHUBMOVIE
+#define GAME_OPPLAYWORLDHUBMOVIE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

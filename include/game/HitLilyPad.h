@@ -1,5 +1,5 @@
-#ifndef _GAME_SETLEVELSLOTSTATEBYTEANDFLAG
-#define _GAME_SETLEVELSLOTSTATEBYTEANDFLAG
+#ifndef _GAME_HITLILYPAD
+#define _GAME_HITLILYPAD
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

@@ -1,5 +1,5 @@
-#ifndef GAME_HITACTORCODE07_H
-#define GAME_HITACTORCODE07_H
+#ifndef GAME_HITTINYTEE_H
+#define GAME_HITTINYTEE_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

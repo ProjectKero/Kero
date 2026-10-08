@@ -1,5 +1,5 @@
-#ifndef GAME_ACTORMANAGER_H
-#define GAME_ACTORMANAGER_H
+#ifndef GAME_SCENE_H
+#define GAME_SCENE_H
 
 #include <dolphin/types.h>
 #include "game/RenderSlotKeyTable.h"

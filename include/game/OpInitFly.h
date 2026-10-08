@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDRENDERSLOTANDTWOVALUES1
-#define GAME_OPFORWARDRENDERSLOTANDTWOVALUES1
+#ifndef GAME_OPINITFLY
+#define GAME_OPINITFLY
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

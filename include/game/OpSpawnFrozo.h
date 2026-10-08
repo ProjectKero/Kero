@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDONELOOKUPWITHRESULT1
-#define GAME_OPFORWARDONELOOKUPWITHRESULT1
+#ifndef GAME_OPSPAWNFROZO
+#define GAME_OPSPAWNFROZO
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

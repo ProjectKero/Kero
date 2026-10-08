@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDINTEVENT3
-#define GAME_OPFORWARDINTEVENT3
+#ifndef GAME_OPRESETCOMBOTARGET
+#define GAME_OPRESETCOMBOTARGET
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

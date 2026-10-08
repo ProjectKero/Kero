@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDACTORINITVALUE32
-#define GAME_OPFORWARDACTORINITVALUE32
+#ifndef GAME_OPSTARTTURNINGACTOR
+#define GAME_OPSTARTTURNINGACTOR
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

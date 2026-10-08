@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDACTORINITVALUE5
-#define GAME_OPFORWARDACTORINITVALUE5
+#ifndef GAME_OPSETSTROKEPLAYTHROWKIND
+#define GAME_OPSETSTROKEPLAYTHROWKIND
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDACTORINITVALUE11
-#define GAME_OPFORWARDACTORINITVALUE11
+#ifndef GAME_OPRESETCONFIGSTATEBYTE
+#define GAME_OPRESETCONFIGSTATEBYTE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

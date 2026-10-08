@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDINTEVENT6
-#define GAME_OPFORWARDINTEVENT6
+#ifndef GAME_OPPUSHCANDIDATEACTOR
+#define GAME_OPPUSHCANDIDATEACTOR
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

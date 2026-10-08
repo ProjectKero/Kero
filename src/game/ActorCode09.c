@@ -28,7 +28,7 @@
 #include "game/AttachActorEffect.h"
 #include "game/SpawnScaledActorCopy.h"
 #include "game/CopyTexBindingCacheEntry.h"
-#include "game/ResetActorCounterByte0x1D.h"
+#include "game/HitCloud.h"
 #include "game/ActorCode9ExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/FastSqrt.h"

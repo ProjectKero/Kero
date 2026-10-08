@@ -1,5 +1,5 @@
-#ifndef _GAME_LATCHPLAYERPRESSTICK
-#define _GAME_LATCHPLAYERPRESSTICK
+#ifndef _GAME_LATCHTIMINGPRESS
+#define _GAME_LATCHTIMINGPRESS
 
 #include <dolphin/types.h>
 

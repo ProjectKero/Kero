@@ -1,5 +1,5 @@
-#ifndef _GAME_SETVEC3FIELDS
-#define _GAME_SETVEC3FIELDS
+#ifndef _GAME_SETVECXYZ
+#define _GAME_SETVECXYZ
 
 #include <dolphin/types.h>
 

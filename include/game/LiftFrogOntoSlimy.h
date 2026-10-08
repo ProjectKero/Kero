@@ -1,5 +1,5 @@
-#ifndef GAME_LIFTPLAYERONTOACTORCODE06
-#define GAME_LIFTPLAYERONTOACTORCODE06
+#ifndef GAME_LIFTFROGONTOSLIMY
+#define GAME_LIFTFROGONTOSLIMY
 
 #include <dolphin/types.h>
 #include "game/MotionNodeState.h"

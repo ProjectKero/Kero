@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDINTTHREEFLOATS4
-#define GAME_OPFORWARDINTTHREEFLOATS4
+#ifndef GAME_OPSETTINYTEELAUNCHSPREAD
+#define GAME_OPSETTINYTEELAUNCHSPREAD
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -11,7 +11,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/FadeColors.h"
 #include "game/GetLanguage.h"
-#include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
+#include "game/OnLevelMessageClosed.h"
 #include "game/DismissLevelMessageOnStart.h"
 #include "game/StartChampionFade.h"
 #include "game/Color4f.h"
@@ -385,7 +385,7 @@ typedef struct { u32 a, b, c; } WordTriple;
 
 
 
-/* real body has no args (game/ForwardVoidCallToGetSoundModeByte.c) -
+/* real body has no args (game/ForwardToGetSoundModeByte.c) -
  * this call site's own local extern below (with its own comment) declares
  * the real s32-arg signature it actually forwards; kept function-local
  * rather than mismatching the shared header. */

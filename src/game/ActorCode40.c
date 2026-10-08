@@ -18,7 +18,7 @@
 #include "game/AppendActorCode40Record.h"
 #include "game/SalamanderExtraData.h"
 #include "game/ActorStateContext.h"
-#include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
+#include "game/ComboTarget.h"
 #include "game/HitComboTarget.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedDelta.h"

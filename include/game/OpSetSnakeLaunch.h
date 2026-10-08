@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDSCALEDANGLEPARAMS1
-#define GAME_OPFORWARDSCALEDANGLEPARAMS1
+#ifndef GAME_OPSETSNAKELAUNCH
+#define GAME_OPSETSNAKELAUNCH
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

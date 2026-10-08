@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDINTTWOFLOATS2
-#define GAME_OPFORWARDINTTWOFLOATS2
+#ifndef GAME_OPSETPROJECTILEVELOCITY
+#define GAME_OPSETPROJECTILEVELOCITY
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

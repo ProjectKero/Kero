@@ -1,5 +1,5 @@
-#ifndef GAME_OPORSOUNDENGINEFIELD
-#define GAME_OPORSOUNDENGINEFIELD
+#ifndef GAME_OPSETGIMMICKSEENBITS
+#define GAME_OPSETGIMMICKSEENBITS
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

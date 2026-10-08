@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES16
-#define GAME_OPFORWARDTWOVALUES16
+#ifndef GAME_OPSETPARTICLEROTATEHOOK
+#define GAME_OPSETPARTICLEROTATEHOOK
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

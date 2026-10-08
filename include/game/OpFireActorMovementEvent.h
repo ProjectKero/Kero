@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES36
-#define GAME_OPFORWARDTWOVALUES36
+#ifndef GAME_OPFIREACTORMOVEMENTEVENT
+#define GAME_OPFIREACTORMOVEMENTEVENT
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_ALLOCSTREAMBUFFER
-#define _GAME_ALLOCSTREAMBUFFER
+#ifndef _GAME_ALLOCDEPTHSORTEDDRAWLIST
+#define _GAME_ALLOCDEPTHSORTEDDRAWLIST
 
 #include <dolphin/types.h>
 #include "game/DepthSortedDrawList.h"

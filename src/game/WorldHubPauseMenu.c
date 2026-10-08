@@ -9,7 +9,7 @@
 #include "game/GetLanguage.h"
 #include "game/StartChampionFade.h"
 #include "game/PopupItemListCallback.h"
-#include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
+#include "game/OnLevelMessageClosed.h"
 
 /**
  * @note Address: 0x80043A74

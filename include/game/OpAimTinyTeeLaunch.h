@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDSPAWNEFFECTPARAMS2
-#define GAME_OPFORWARDSPAWNEFFECTPARAMS2
+#ifndef GAME_OPAIMTINYTEELAUNCH
+#define GAME_OPAIMTINYTEELAUNCH
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

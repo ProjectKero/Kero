@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES22
-#define GAME_OPFORWARDTWOVALUES22
+#ifndef GAME_OPSETTIMINGCOUNTDOWNSTEP
+#define GAME_OPSETTIMINGCOUNTDOWNSTEP
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

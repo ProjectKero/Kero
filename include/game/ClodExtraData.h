@@ -1,5 +1,5 @@
-#ifndef GAME_GADGETSTATEEXTRADATA_H
-#define GAME_GADGETSTATEEXTRADATA_H
+#ifndef GAME_CLODEXTRADATA_H
+#define GAME_CLODEXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

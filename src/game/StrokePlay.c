@@ -23,7 +23,7 @@
 #include "game/CopySceneSlotView.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/SetSceneViewFollowTarget.h"
-#include "game/StateByte8029C142Cluster.h"
+#include "game/StrokePlayThrowKind.h"
 #include "game/UnitAxes.h"
 #include "game/UpdateStrokePlayCameraPhase.h"
 #include "game/TextLinePair.h"
@@ -124,7 +124,7 @@
 #include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
 #include "game/DvdReadMode.h"
-#include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
+#include "game/OnLevelMessageClosed.h"
 #include <dolphin/pad.h>
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"

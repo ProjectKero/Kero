@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDACTORINITVALUE4
-#define GAME_OPFORWARDACTORINITVALUE4
+#ifndef GAME_OPSETSTROKEPLAYRAMPGATE
+#define GAME_OPSETSTROKEPLAYRAMPGATE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

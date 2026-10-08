@@ -1,5 +1,5 @@
-#ifndef GAME_HITACTORCODE24_H
-#define GAME_HITACTORCODE24_H
+#ifndef GAME_HITBUBBLETOWERPART_H
+#define GAME_HITBUBBLETOWERPART_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

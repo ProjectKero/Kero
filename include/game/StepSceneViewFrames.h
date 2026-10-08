@@ -1,5 +1,5 @@
-#ifndef GAME_RUNTYPEDISPATCHTABLELOOP
-#define GAME_RUNTYPEDISPATCHTABLELOOP
+#ifndef GAME_STEPSCENEVIEWFRAMES
+#define GAME_STEPSCENEVIEWFRAMES
 
 #include <dolphin/types.h>
 #include "game/Scene.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_ACTORCODE39EXTRADATA_H
-#define GAME_ACTORCODE39EXTRADATA_H
+#ifndef GAME_SALAMANDEREXTRADATA_H
+#define GAME_SALAMANDEREXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

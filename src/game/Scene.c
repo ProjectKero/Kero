@@ -54,7 +54,7 @@
 #include "game/BuildOctree.h"
 #include "doom/z_zone.h"
 #include "game/RenderEngine.h"
-#include "game/SetVec3Fields.h"
+#include "game/SetVecXYZ.h"
 #include "game/FreeType3ActorExtraDataResources.h"
 #include "game/ResourceSlotTable.h"
 #include "game/ResetShapeTable.h"

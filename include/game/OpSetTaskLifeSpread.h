@@ -1,5 +1,5 @@
-#ifndef GAME_OPSETCHANNELFLOATFIELD0X58
-#define GAME_OPSETCHANNELFLOATFIELD0X58
+#ifndef GAME_OPSETTASKLIFESPREAD
+#define GAME_OPSETTASKLIFESPREAD
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

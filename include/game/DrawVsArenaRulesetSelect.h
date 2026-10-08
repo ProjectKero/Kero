@@ -1,5 +1,5 @@
-#ifndef GAME_DRAWVSARENAENTRY_H
-#define GAME_DRAWVSARENAENTRY_H
+#ifndef GAME_DRAWVSARENARULESETSELECT_H
+#define GAME_DRAWVSARENARULESETSELECT_H
 
 #include <dolphin/types.h>
 #include "game/UpdateVsArenaSetupState.h"

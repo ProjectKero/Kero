@@ -1,5 +1,5 @@
-#ifndef _GAME_CHECKANDMARKSLOTFLAG
-#define _GAME_CHECKANDMARKSLOTFLAG
+#ifndef _GAME_HITSNAKE
+#define _GAME_HITSNAKE
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

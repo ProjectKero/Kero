@@ -1,5 +1,5 @@
-#ifndef GAME_CHECKRENDERSLOTSTATE
-#define GAME_CHECKRENDERSLOTSTATE
+#ifndef GAME_FLAGPARENTGROUP
+#define GAME_FLAGPARENTGROUP
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

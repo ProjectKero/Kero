@@ -1,5 +1,5 @@
-#ifndef GAME_ACTORCODE22EXTRADATA_H
-#define GAME_ACTORCODE22EXTRADATA_H
+#ifndef GAME_BUBBLETOWEREXTRADATA_H
+#define GAME_BUBBLETOWEREXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

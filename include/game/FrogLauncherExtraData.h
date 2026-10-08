@@ -1,5 +1,5 @@
-#ifndef GAME_AIMCURVEEXTRADATA_H
-#define GAME_AIMCURVEEXTRADATA_H
+#ifndef GAME_FROGLAUNCHEREXTRADATA_H
+#define GAME_FROGLAUNCHEREXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

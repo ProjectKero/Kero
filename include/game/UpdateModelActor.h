@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_UPDATERENDERSLOTNODE
-#define GAME_SWEEP_DATA_UPDATERENDERSLOTNODE
+#ifndef GAME_UPDATEMODELACTOR
+#define GAME_UPDATEMODELACTOR
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

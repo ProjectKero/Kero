@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDFLOATEVENT1
-#define GAME_OPFORWARDFLOATEVENT1
+#ifndef GAME_OPSETCORNERSHOTSPREAD
+#define GAME_OPSETCORNERSHOTSPREAD
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

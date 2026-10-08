@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES14
-#define GAME_OPFORWARDTWOVALUES14
+#ifndef GAME_OPSETSWITCHFRONTEFFECT
+#define GAME_OPSETSWITCHFRONTEFFECT
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

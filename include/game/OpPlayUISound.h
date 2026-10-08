@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDACTORINITVALUE12
-#define GAME_OPFORWARDACTORINITVALUE12
+#ifndef GAME_OPPLAYUISOUND
+#define GAME_OPPLAYUISOUND
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

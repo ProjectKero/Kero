@@ -1,5 +1,5 @@
-#ifndef GAME_STARTJUMPTOWARD_H
-#define GAME_STARTJUMPTOWARD_H
+#ifndef GAME_STARTJUMPTOFLY_H
+#define GAME_STARTJUMPTOFLY_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

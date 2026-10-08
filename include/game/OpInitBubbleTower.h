@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDSEVENTEENTABLELOOKUPS1
-#define GAME_OPFORWARDSEVENTEENTABLELOOKUPS1
+#ifndef GAME_OPINITBUBBLETOWER
+#define GAME_OPINITBUBBLETOWER
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

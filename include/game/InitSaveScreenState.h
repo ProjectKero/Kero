@@ -1,5 +1,5 @@
-#ifndef GAME_INITMOVIESTATE
-#define GAME_INITMOVIESTATE
+#ifndef GAME_INITSAVESCREENSTATE
+#define GAME_INITSAVESCREENSTATE
 
 #include <dolphin/types.h>
 

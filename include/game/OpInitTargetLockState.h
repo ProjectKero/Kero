@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES34
-#define GAME_OPFORWARDTWOVALUES34
+#ifndef GAME_OPINITTARGETLOCKSTATE
+#define GAME_OPINITTARGETLOCKSTATE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

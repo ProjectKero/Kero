@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/ActorCode1FExtraData.h"
 #include "game/ActorCode2AExtraData.h"
-#include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
+#include "game/ComboTarget.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/SetMovementPose.h"
 #include "game/GameState.h"

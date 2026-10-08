@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES37
-#define GAME_OPFORWARDTWOVALUES37
+#ifndef GAME_OPTRYPICKUPITEM
+#define GAME_OPTRYPICKUPITEM
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

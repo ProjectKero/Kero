@@ -1,5 +1,5 @@
-#ifndef GAME_FORWARDINTFLOATPAIR1
-#define GAME_FORWARDINTFLOATPAIR1
+#ifndef GAME_OPINITBOMB
+#define GAME_OPINITBOMB
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

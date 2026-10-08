@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDSPAWNPARAMS2
-#define GAME_OPFORWARDSPAWNPARAMS2
+#ifndef GAME_OPSPAWNACTORCODE0F
+#define GAME_OPSPAWNACTORCODE0F
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

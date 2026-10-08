@@ -2,7 +2,7 @@
 #include <game/ActorEventRecord.h>
 #include "game/SinCosPoly.h"
 #include <dolphin/mtx.h>
-#include "game/SetVec3Fields.h"
+#include "game/SetVecXYZ.h"
 #include "game/SpawnPositionedSfxActor.h"
 #include "game/PlayUISound.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_BUILD_ORTHO_MTX44_H
-#define GAME_BUILD_ORTHO_MTX44_H
+#ifndef GAME_BUILDORTHOMTX44_H
+#define GAME_BUILDORTHOMTX44_H
 
 #include <dolphin/mtx.h>
 

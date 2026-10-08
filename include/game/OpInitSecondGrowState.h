@@ -1,5 +1,5 @@
-#ifndef GAME_INITSECONDGROWSTATE
-#define GAME_INITSECONDGROWSTATE
+#ifndef GAME_OPINITSECONDGROWSTATE
+#define GAME_OPINITSECONDGROWSTATE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

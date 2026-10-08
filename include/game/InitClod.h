@@ -1,5 +1,5 @@
-#ifndef GAME_INITACTORCODE21_H
-#define GAME_INITACTORCODE21_H
+#ifndef GAME_INITCLOD_H
+#define GAME_INITCLOD_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

@@ -1,5 +1,5 @@
-#ifndef _GAME_INITGIMMICKMODELNODECAL
-#define _GAME_INITGIMMICKMODELNODECAL
+#ifndef _GAME_INITMYSTERYSPACENODECAL
+#define _GAME_INITMYSTERYSPACENODECAL
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

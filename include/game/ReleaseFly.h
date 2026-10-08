@@ -1,5 +1,5 @@
-#ifndef GAME_DRAWACTORCODE03SPRITE
-#define GAME_DRAWACTORCODE03SPRITE
+#ifndef GAME_RELEASEFLY
+#define GAME_RELEASEFLY
 
 #include <dolphin/types.h>
 

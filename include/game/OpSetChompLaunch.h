@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTHREEVALUESONEFLOAT1
-#define GAME_OPFORWARDTHREEVALUESONEFLOAT1
+#ifndef GAME_OPSETCHOMPLAUNCH
+#define GAME_OPSETCHOMPLAUNCH
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

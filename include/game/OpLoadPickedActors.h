@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES29
-#define GAME_OPFORWARDTWOVALUES29
+#ifndef GAME_OPLOADPICKEDACTORS
+#define GAME_OPLOADPICKEDACTORS
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

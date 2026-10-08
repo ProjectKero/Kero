@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTABLELOOKUPTHREEVECTORS
-#define GAME_OPFORWARDTABLELOOKUPTHREEVECTORS
+#ifndef GAME_OPINITCLOD
+#define GAME_OPINITCLOD
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

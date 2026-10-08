@@ -1,5 +1,5 @@
-#ifndef GAME_FLUSHRENDERSLOTITEMS
-#define GAME_FLUSHRENDERSLOTITEMS
+#ifndef GAME_FLUSHACTORITEMS
+#define GAME_FLUSHACTORITEMS
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

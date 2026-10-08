@@ -1,5 +1,5 @@
-#ifndef GAME_SPLINECARRIERCONTEXT_H
-#define GAME_SPLINECARRIERCONTEXT_H
+#ifndef GAME_DINOBIRDEXTRADATA_H
+#define GAME_DINOBIRDEXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

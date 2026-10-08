@@ -1,5 +1,5 @@
-#ifndef GAME_TICKACTORCODE26_H
-#define GAME_TICKACTORCODE26_H
+#ifndef GAME_TICKFROZO_H
+#define GAME_TICKFROZO_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

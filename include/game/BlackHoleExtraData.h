@@ -1,5 +1,5 @@
-#ifndef GAME_GADGETHANDOFFCONTEXT_H
-#define GAME_GADGETHANDOFFCONTEXT_H
+#ifndef GAME_BLACKHOLEEXTRADATA_H
+#define GAME_BLACKHOLEEXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

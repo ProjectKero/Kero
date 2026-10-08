@@ -1,5 +1,5 @@
-#ifndef _GAME_COPYACTORMANAGERSLOTWIDGET
-#define _GAME_COPYACTORMANAGERSLOTWIDGET
+#ifndef _GAME_COPYSCENESLOTVIEW
+#define _GAME_COPYSCENESLOTVIEW
 
 #include <dolphin/types.h>
 #include "game/Scene.h"

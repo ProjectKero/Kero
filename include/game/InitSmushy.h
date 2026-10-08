@@ -1,5 +1,5 @@
-#ifndef GAME_INITACTORCODE08_H
-#define GAME_INITACTORCODE08_H
+#ifndef GAME_INITSMUSHY_H
+#define GAME_INITSMUSHY_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

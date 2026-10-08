@@ -1457,7 +1457,7 @@ event_36(arg0, arg1) {
     sub_0B800();
     local_7 = InitSwitch(100, 50, 51, 66);
     local_8 = sub_00B29(local_7);
-    SetSwitchGlowActor(local_7, local_8);
+    SetSwitchFrontEffect(local_7, local_8);
     SetSwitchLaunch(local_7, 225, 2.5f);
     SetActorFlags(GetActor(251), ACTOR_FLAG_HIDDEN);
     sub_0163F(52, 55);

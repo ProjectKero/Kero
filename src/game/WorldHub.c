@@ -18,7 +18,7 @@
 #include "game/SceneCamera.h"
 #include "game/SceneViewHelpers.h"
 #include "game/UpdateSceneViewProjection.h"
-#include "game/SetVec3Fields.h"
+#include "game/SetVecXYZ.h"
 #include "game/FlagParentGroup.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/GetNodePrimitiveTextureId.h"

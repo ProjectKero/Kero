@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDVEC3ANDFOURFLOATS1
-#define GAME_OPFORWARDVEC3ANDFOURFLOATS1
+#ifndef GAME_OPISINLOCALBOX
+#define GAME_OPISINLOCALBOX
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDPTRINTFLOAT1
-#define GAME_OPFORWARDPTRINTFLOAT1
+#ifndef GAME_OPPROJECTACTORDECAL
+#define GAME_OPPROJECTACTORDECAL
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

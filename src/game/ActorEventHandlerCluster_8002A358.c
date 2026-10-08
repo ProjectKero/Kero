@@ -5,7 +5,7 @@
 #include "game/SaveSlotState.h"
 #include "game/NewGameSetup.h"
 #include "game/GetStrokePlayGrade.h"
-#include "game/StateByte8029C142Cluster.h"
+#include "game/StrokePlayThrowKind.h"
 #include "game/InitTargetLockState.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/OpCheckMusicEnabled.h"

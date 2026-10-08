@@ -8,7 +8,7 @@
 #include "game/EvaluateEasingCurve.h"
 #include "game/GameState.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
+#include "game/ComboTarget.h"
 #include "game/Scene.h"
 #include "game/GrabFrog.h"
 #include "game/SharedConstants.h"

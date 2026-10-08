@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES24
-#define GAME_OPFORWARDTWOVALUES24
+#ifndef GAME_OPSETMYSTERYSPACEPRIZE
+#define GAME_OPSETMYSTERYSPACEPRIZE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

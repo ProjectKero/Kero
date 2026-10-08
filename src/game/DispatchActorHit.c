@@ -51,7 +51,7 @@
 #include "game/HitComboTarget.h"
 #include "game/CompareAndTriggerHeight.h"
 #include "game/HitTinyTee.h"
-#include "game/ResetActorCounterByte0x1D.h"
+#include "game/HitCloud.h"
 #include "game/HitSnake.h"
 #include "game/HitLilyPad.h"
 #include "game/ActorCounterByte0x1E_2.h"

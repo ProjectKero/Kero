@@ -1,5 +1,5 @@
-#ifndef GAME_TICKGADGETPAIRSTATE_H
-#define GAME_TICKGADGETPAIRSTATE_H
+#ifndef GAME_TICKBUBBLEGHOSTPAIRSTATE_H
+#define GAME_TICKBUBBLEGHOSTPAIRSTATE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUESRESULT1
-#define GAME_OPFORWARDTWOVALUESRESULT1
+#ifndef GAME_OPGETLEVELDATAVALUE
+#define GAME_OPGETLEVELDATAVALUE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

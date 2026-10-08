@@ -1,5 +1,5 @@
-#ifndef GAME_DISPATCHCHAMPIONBALLMARKER_H
-#define GAME_DISPATCHCHAMPIONBALLMARKER_H
+#ifndef GAME_TICKFROGLAUNCHER_H
+#define GAME_TICKFROGLAUNCHER_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

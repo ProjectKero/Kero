@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTWOVALUES27
-#define GAME_OPFORWARDTWOVALUES27
+#ifndef GAME_OPAPPENDS32RINGBUFFERENTRY
+#define GAME_OPAPPENDS32RINGBUFFERENTRY
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

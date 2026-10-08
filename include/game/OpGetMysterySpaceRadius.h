@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDFLOATRESULT1
-#define GAME_OPFORWARDFLOATRESULT1
+#ifndef GAME_OPGETMYSTERYSPACERADIUS
+#define GAME_OPGETMYSTERYSPACERADIUS
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

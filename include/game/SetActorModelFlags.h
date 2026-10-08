@@ -1,5 +1,5 @@
-#ifndef GAME_SETRENDERSLOTFLAGS2
-#define GAME_SETRENDERSLOTFLAGS2
+#ifndef GAME_SETACTORMODELFLAGS
+#define GAME_SETACTORMODELFLAGS
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_INITACTORMANAGER
-#define _GAME_INITACTORMANAGER
+#ifndef _GAME_INITSCENE
+#define _GAME_INITSCENE
 
 #include <dolphin/types.h>
 #include "game/Scene.h"

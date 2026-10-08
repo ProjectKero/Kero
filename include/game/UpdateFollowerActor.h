@@ -1,5 +1,5 @@
-#ifndef _GAME_UPDATEFOLLOWERRENDERSLOT
-#define _GAME_UPDATEFOLLOWERRENDERSLOT
+#ifndef _GAME_UPDATEFOLLOWERACTOR
+#define _GAME_UPDATEFOLLOWERACTOR
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

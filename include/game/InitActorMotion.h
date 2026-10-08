@@ -1,5 +1,5 @@
-#ifndef _GAME_RENDERSLOTMOTION
-#define _GAME_RENDERSLOTMOTION
+#ifndef _GAME_INITACTORMOTION
+#define _GAME_INITACTORMOTION
 
 #include <dolphin/types.h>
 

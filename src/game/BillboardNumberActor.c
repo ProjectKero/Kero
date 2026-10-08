@@ -48,7 +48,7 @@
 #include "game/FloatSplitUtil.h"
 #include "perlin/noise.h"
 #include "game/TickActorCode1F.h"
-#include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
+#include "game/ComboTarget.h"
 #include "game/InitActorExtraDataForCode1F.h"
 #include "game/MTRandom.h"
 

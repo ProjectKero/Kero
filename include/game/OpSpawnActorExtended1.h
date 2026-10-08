@@ -1,5 +1,5 @@
-#ifndef GAME_SPAWNACTOREXTENDED1
-#define GAME_SPAWNACTOREXTENDED1
+#ifndef GAME_OPSPAWNACTOREXTENDED1
+#define GAME_OPSPAWNACTOREXTENDED1
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

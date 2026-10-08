@@ -1,5 +1,5 @@
-#ifndef GAME_OPFORWARDTABLELOOKUPBYCODE
-#define GAME_OPFORWARDTABLELOOKUPBYCODE
+#ifndef GAME_OPINITMYSTERYSPACE
+#define GAME_OPINITMYSTERYSPACE
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
