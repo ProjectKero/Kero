@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *InitUfo(Actor *button, Actor *partA, Actor *partB, Actor *partC);
+Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor);
 
 #endif

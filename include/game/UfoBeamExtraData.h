@@ -14,7 +14,7 @@ typedef struct UfoBeamExtraData {
     u8 state;       /* 0x24: 0 fades in, 1 holds, 2 fades out, 3 is over */
     u8 unk25;       /* 0x25: cleared every tick */
     u8 pad26[2];
-    struct UfoExtraData *owner; /* 0x28: the UFO; the beam sits on its partA */
+    struct UfoExtraData *owner; /* 0x28: the UFO; the beam sits on its dome */
     union {
         s32 colorWords[3]; /* 0x2C: InitUfo seeds all three from the cone's texture slot */
         struct {

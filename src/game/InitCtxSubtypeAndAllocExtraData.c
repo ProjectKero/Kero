@@ -101,7 +101,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_0A:
         size = sizeof(ActorType10ExtraData);
         break;
-    case ACTOR_CODE_0B:
+    case ACTOR_CODE_0B: /* nothing makes this code, and it has no handlers */
         size = 0x2C;
         break;
     case ACTOR_CODE_SNAKE:
@@ -172,7 +172,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
         size = sizeof(UfoExtraData);
         break;
     case ACTOR_CODE_UFO_SAUCER:
-        size = 0x20;
+        size = sizeof(UfoSaucerExtraData);
         break;
     case ACTOR_CODE_UFO_BEAM:
         size = sizeof(UfoBeamExtraData);

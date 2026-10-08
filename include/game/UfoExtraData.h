@@ -6,11 +6,9 @@
 
 struct Actor;
 
-/* The UFO ("つりさげUFO", the hanging UFO; code 0x28, InitUfo's partA, the
- * dome): it waits for the frog near `home`, takes hold of it, swings it to
+/* The UFO ("つりさげUFO", the hanging UFO; code 0x28, InitUfo's dome): it waits for the frog near `home`, takes hold of it, swings it to
  * `target` and lets it go with a launch (TickUfo). A frog that lands on it
- * blows it up (HitUfo). Its saucer (code 0x2C) uses only `held`, which there
- * points back to the dome. */
+ * blows it up (HitUfo). */
 typedef struct UfoExtraData {
     u8 pad00[0x1C];
     struct Actor *held;      /* 0x1C: the player it has taken hold of, or the frog that blew it up */
@@ -21,8 +19,8 @@ typedef struct UfoExtraData {
     f32 timer;               /* 0x24: seconds in the current state */
     f32 spin;                /* 0x28: radians, turned about the vertical by 1.05 a second */
     struct Actor *model;     /* 0x2C: the animated creature; HitUfo starts its anim 4 */
-    struct Actor *partA;     /* 0x30: this actor; it and partB are hidden when it blows up */
-    struct Actor *partB;     /* 0x34 */
+    struct Actor *dome;     /* 0x30: this actor; it and the saucer are hidden when it blows up */
+    struct Actor *saucer;     /* 0x34 */
     struct Actor *beam;      /* 0x38: the optional third part, its beam (code 0x3D, TickUfoBeam) */
     Vec home;                /* 0x3C */
     Vec pos;                 /* 0x48: the swing's centre */
@@ -33,7 +31,13 @@ typedef struct UfoExtraData {
     struct Actor *idleSfx;   /* 0x6C: its sound emitter, released when it blows up */
     struct Actor *holdSfx;   /* 0x70: the sound emitter spawned while the player is held */
     struct Actor *frontEffect; /* 0x74: set by the script (SetUfoFrontEffect); the beam keeps it
-                                * in front of partA, toward the camera; released when it blows up */
+                                * in front of dome, toward the camera; released when it blows up */
 } UfoExtraData;
+
+/* Actor.extraData of the UFO's saucer (code 0x2C): hits on it go to the dome. */
+typedef struct UfoSaucerExtraData {
+    u8 pad00[0x1C];
+    struct Actor *dome;      /* 0x1C */
+} UfoSaucerExtraData;
 
 #endif
