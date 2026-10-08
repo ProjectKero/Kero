@@ -111,9 +111,9 @@
  * @note Size: 0x48C
  * @note Match: 93.52% (fuzzy)
  *
- * Per-frame update of a grass burst: 64 blades thrown out of the grass the
- * Snake hid in (the burst takes that patch's extents, and each blade moves
- * `speed` along its direction): every piece moves, its direction bends toward the ground, its
+ * Per-frame update of a grass burst: 64 blades thrown up from the ground as
+ * the Snake pops out of it (the burst takes the Snake's extents, and each
+ * blade moves `speed` along its direction): every piece moves, its direction bends toward the ground, its
  * heading turns by a rate that grows with its first heading, its speed bleeds
  * off toward a floor and its tumble turns on. Its shape (five points) is
  * rebuilt from the three turning angles and the piece's position. The burst
@@ -782,7 +782,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
     return 0;
 }
 
-/* Makes a grass burst (ACTOR_CODE_GRASS_BURST) on the grass patch `target`'s
+/* Makes a grass burst (ACTOR_CODE_GRASS_BURST) on the Snake `target`'s
  * extents, position and scale, carrying `value`, its 64 blades started in
  * random directions.
  * Retail has this body in both branches of TickPieceBurstWait. */
@@ -915,7 +915,8 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
  * @note Size: 0x398
  * @note Match: 97.69% (fuzzy)
  *
- * The Snake (sub-state 17) bursts out of its grass (ACTOR_CODE_GRASS_BURST):
+ * The Snake (sub-state 17) pops up out of the terrain, throwing up a grass
+ * burst (ACTOR_CODE_GRASS_BURST):
  * the target actor starts its second animation (held at its end) and loses
  * its 0x40 flag, a sound plays, and a burst actor is made on the target's
  * extents, position and scale. Its 64 pieces start half a unit from the
