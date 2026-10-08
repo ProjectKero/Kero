@@ -387,99 +387,98 @@ s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
     TaskParticle *p;
     Vec emitVel;
 
-    do {
-        if (task->tick != NULL) {
-            s32 result = task->tick(task, dt);
+    if (task->tick != NULL) {
+        s32 result = task->tick(task, dt);
 
-            if (result < 0) {
-                return 0;
-            }
-            if (result == 0) {
-                break;
-            }
+        if (result < 0) {
+            return 0;
+        }
+        if (result == 0) {
+            goto done;
+        }
+    }
+
+    task->liveCount = StepParticleTask(task, dt);
+    owed = (f32) task->emitRate * dt + task->emitAccum;
+    spawn = (s32) owed;
+    if (task->bounds != NULL && !(task->flags & PARTICLE_TASK_FIXED_POS)) {
+        task->pos = task->bounds->pos;
+    }
+    if (!(task->flags & PARTICLE_TASK_PAUSED)) {
+        task->emitAccum = owed - (f32) spawn;
+        SubVec(&emitVel, &task->pos, &task->prevPos);
+        ScaleVec(&emitVel, &emitVel, 1.0f / dt);
+    } else {
+        task->emitAccum = owed;
+        spawn = 0;
+    }
+
+    p = task->particles;
+    for (i = 0; spawn > 0 && i < task->count; i++, p++) {
+        f32 invLife;
+        f32 azimuth;
+        f32 elevation;
+        f32 elevationSin;
+        f32 elevationCos;
+        f32 azimuthSin;
+        f32 azimuthCos;
+
+        if (p->age >= 0.0f) {
+            continue;
+        }
+        p->age = 0.0f;
+        p->lifetime = IntegrateClampedValue(task->life, task->lifeSpread, 0.01f, 10.0f);
+        invLife = 1.0f / p->lifetime;
+        p->color[0] = IntegrateClampedValue(task->colorStart[0], task->colorSpread[0], 0.0f, 1.0f);
+        p->color[1] = IntegrateClampedValue(task->colorStart[1], task->colorSpread[1], 0.0f, 1.0f);
+        p->color[2] = IntegrateClampedValue(task->colorStart[2], task->colorSpread[2], 0.0f, 1.0f);
+        p->color[3] = IntegrateClampedValue(task->colorStart[3], task->colorSpread[3], 0.0f, 1.0f);
+        SubScaleFloat4(p->colorStep, task->colorEnd, p->color, invLife);
+        p->size = IntegrateClampedValue(task->size, task->sizeSpread, 0.001f, 10.0f);
+        p->sizeRate = invLife * (task->sizeEnd - p->size);
+        p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
+        p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
+        p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -PI_F, PI_F);
+        p->rollRate = task->rollSpread * 0.5f + task->rollSpread * MTRandomFloat();
+
+        ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
+        p->prevPos = task->pos;
+
+        azimuth = 2.0f * (PI_F * MTRandomFloat());
+        elevation = (PI_F * fabsf(task->cone)) / 180.0f;
+        if (!(task->flags & PARTICLE_TASK_CONE_EDGE)) {
+            elevation *= MTRandomFloat();
+        }
+        SinCosPoly(&elevationSin, &elevationCos, elevation);
+        SinCosPoly(&azimuthSin, &azimuthCos, azimuth);
+        p->velocity.x = elevationSin * azimuthSin;
+        p->velocity.y = elevationCos;
+        p->velocity.z = elevationSin * azimuthCos;
+        if (task->cone < 0.0f) {
+            p->velocity.x = -p->velocity.x;
+            p->velocity.y = -p->velocity.y;
+            p->velocity.z = -p->velocity.z;
         }
 
-        task->liveCount = StepParticleTask(task, dt);
-        owed = (f32) task->emitRate * dt + task->emitAccum;
-        spawn = (s32) owed;
-        if (task->bounds != NULL && !(task->flags & PARTICLE_TASK_FIXED_POS)) {
-            task->pos = task->bounds->pos;
+        if (fabsf(task->radius) > 0.0f) {
+            if (!(task->flags & PARTICLE_TASK_JITTER_ALONG_VELOCITY)) {
+                p->pos.x = task->radius * (0.5f - MTRandomFloat()) + p->pos.x;
+                p->pos.y = task->radius * (0.5f - MTRandomFloat()) + p->pos.y;
+                p->pos.z = task->radius * (0.5f - MTRandomFloat()) + p->pos.z;
+            } else {
+                ScaleAddVec(&p->pos, &p->velocity, task->radius, &p->pos);
+            }
         }
-        if (!(task->flags & PARTICLE_TASK_PAUSED)) {
-            task->emitAccum = owed - (f32) spawn;
-            SubVec(&emitVel, &task->pos, &task->prevPos);
-            ScaleVec(&emitVel, &emitVel, 1.0f / dt);
-        } else {
-            task->emitAccum = owed;
-            spawn = 0;
+        if (task->flags & PARTICLE_TASK_ROTATE_VELOCITY) {
+            RotatePoint(&p->velocity, &p->velocity, task->transform);
         }
 
-        p = task->particles;
-        for (i = 0; spawn > 0 && i < task->count; i++, p++) {
-            f32 invLife;
-            f32 azimuth;
-            f32 elevation;
-            f32 elevationSin;
-            f32 elevationCos;
-            f32 azimuthSin;
-            f32 azimuthCos;
+        ScaleVec(&p->velocity, &p->velocity, IntegrateClampedValue(task->speed, task->speedSpread, 0.0f, 250.0f));
+        spawn--;
+        task->liveCount++;
+    }
 
-            if (p->age >= 0.0f) {
-                continue;
-            }
-            p->age = 0.0f;
-            p->lifetime = IntegrateClampedValue(task->life, task->lifeSpread, 0.01f, 10.0f);
-            invLife = 1.0f / p->lifetime;
-            p->color[0] = IntegrateClampedValue(task->colorStart[0], task->colorSpread[0], 0.0f, 1.0f);
-            p->color[1] = IntegrateClampedValue(task->colorStart[1], task->colorSpread[1], 0.0f, 1.0f);
-            p->color[2] = IntegrateClampedValue(task->colorStart[2], task->colorSpread[2], 0.0f, 1.0f);
-            p->color[3] = IntegrateClampedValue(task->colorStart[3], task->colorSpread[3], 0.0f, 1.0f);
-            SubScaleFloat4(p->colorStep, task->colorEnd, p->color, invLife);
-            p->size = IntegrateClampedValue(task->size, task->sizeSpread, 0.001f, 10.0f);
-            p->sizeRate = invLife * (task->sizeEnd - p->size);
-            p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
-            p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
-            p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -PI_F, PI_F);
-            p->rollRate = task->rollSpread * 0.5f + task->rollSpread * MTRandomFloat();
-
-            ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
-            p->prevPos = task->pos;
-
-            azimuth = 2.0f * (PI_F * MTRandomFloat());
-            elevation = (PI_F * fabsf(task->cone)) / 180.0f;
-            if (!(task->flags & PARTICLE_TASK_CONE_EDGE)) {
-                elevation *= MTRandomFloat();
-            }
-            SinCosPoly(&elevationSin, &elevationCos, elevation);
-            SinCosPoly(&azimuthSin, &azimuthCos, azimuth);
-            p->velocity.x = elevationSin * azimuthSin;
-            p->velocity.y = elevationCos;
-            p->velocity.z = elevationSin * azimuthCos;
-            if (task->cone < 0.0f) {
-                p->velocity.x = -p->velocity.x;
-                p->velocity.y = -p->velocity.y;
-                p->velocity.z = -p->velocity.z;
-            }
-
-            if (fabsf(task->radius) > 0.0f) {
-                if (!(task->flags & PARTICLE_TASK_JITTER_ALONG_VELOCITY)) {
-                    p->pos.x = task->radius * (0.5f - MTRandomFloat()) + p->pos.x;
-                    p->pos.y = task->radius * (0.5f - MTRandomFloat()) + p->pos.y;
-                    p->pos.z = task->radius * (0.5f - MTRandomFloat()) + p->pos.z;
-                } else {
-                    ScaleAddVec(&p->pos, &p->velocity, task->radius, &p->pos);
-                }
-            }
-            if (task->flags & PARTICLE_TASK_ROTATE_VELOCITY) {
-                RotatePoint(&p->velocity, &p->velocity, task->transform);
-            }
-
-            ScaleVec(&p->velocity, &p->velocity, IntegrateClampedValue(task->speed, task->speedSpread, 0.0f, 250.0f));
-            spawn--;
-            task->liveCount++;
-        }
-
-        task->prevPos = task->pos;
-    } while (0);
+    task->prevPos = task->pos;
+done:
     return 1;
 }
