@@ -141,8 +141,8 @@ typedef struct ActorEventRecord {
     u16 flags2;         /* +0x16: bitfield, tested/cleared by the dispatcher */
     s32 field0x18;      /* +0x18: dispatcher decrements this as a counter in one path; other
                           * handlers overwrite it directly with an arbitrary argSlots value */
-    s32 *vars;          /* +0x1C: the manager's shared script variables (its vars[]); script
-                          * operands 0x1000 and up index them from 0x1000 */
+    s32 *vars;          /* +0x1C: the manager's shared script variables (its vars[]), which
+                          * refs from SCRIPT_REF_VARS up name (SCRIPT_VAR) */
     void *bitFieldArray; /* +0x20: base of a byte array handlers clear/read individual bits of
                            * (idx>>3 selects the byte via indexed lbzx/stbx, idx&7 selects the bit) */
     PadTriggerPopupRecord *popup; /* +0x24 */
@@ -173,6 +173,16 @@ typedef struct EventWidgetRect {
     u16 cols;
     u16 rows;
 } EventWidgetRect;
+
+/* A script "ref": the VM's one address space for the variables a script
+ * stores through. A ref below SCRIPT_REF_VARS is an argSlots index (a local;
+ * OpPushLocalRef pushes frame base + n), and SCRIPT_REF_VARS + n is the
+ * manager's shared vars[n]. */
+#define SCRIPT_REF_VARS 0x1000
+#define SCRIPT_REF_IS_LOCAL(ref) ((ref) < SCRIPT_REF_VARS)
+#define SCRIPT_REF_IS_VAR(ref) ((ref) >= SCRIPT_REF_VARS)
+/* The shared variable a ref at or above SCRIPT_REF_VARS names. */
+#define SCRIPT_VAR(rec, ref) (((rec)->vars - SCRIPT_REF_VARS)[ref])
 
 /* What the native code keeps in ActorEventRecordManager.vars for the
  * scripts; each scene gives the slots its own meaning. */

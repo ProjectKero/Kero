@@ -23,10 +23,10 @@ VM model (from the handlers' C):
   argSlots is the stack, argSlotIndex its top, field0xC the frame pointer.
   OpEnterFrame n pushes the old frame pointer and reserves n locals; a
   frame-relative slot k is local_k (k > 0) or a parameter (k <= -2; -1 is
-  the return address). A "ref" below 0x1000 is a stack slot index, at or
-  above 0x1000 one of the scene's shared variables, printed g[ref - 0x1000] or
-  its SHARED_VARS name
-  (ActorEventRecordManager.vars).
+  the return address). A "ref" below SCRIPT_REF_VARS (0x1000) is a stack
+  slot index, at or above it one of the scene's shared variables
+  (ActorEventRecordManager.vars), printed by its SHARED_VARS name or as
+  g[ref - SCRIPT_REF_VARS].
 """
 import argparse
 import glob
@@ -236,6 +236,8 @@ def drop_empty_then(out):
             return True
     return False
 
+
+SCRIPT_REF_VARS = 0x1000  # include/game/ActorEventRecord.h
 
 # The scene's shared script variables (ActorEventRecordManager.vars) as the
 # stage scripts' CPU AI uses them; the same in every stage. Others print g[N].
@@ -513,7 +515,7 @@ class Decompiler:
                 elif op == 50:
                     stack.append(E(slot_name(self.codes[p + 1], f.nparams)))
                 elif op == 49:
-                    stack.append(E(shared_var(self.codes[p + 1] - 0x1000)))
+                    stack.append(E(shared_var(self.codes[p + 1] - SCRIPT_REF_VARS)))
                 elif op == 51:
                     stack.append(E('*' + slot_name(self.codes[p + 1], f.nparams), 11))
                 elif op == 34:
@@ -523,7 +525,7 @@ class Decompiler:
                     top, below = pop(), pop()
                     ref, val = (below, top) if op != 33 else (top, below)
                     lhs = ref.val if ref.kind == 'ref' else (
-                        shared_var(ref.val - 0x1000) if ref.kind == 'const' and ref.val >= 0x1000 else '*' + paren(ref, 11))
+                        shared_var(ref.val - SCRIPT_REF_VARS) if ref.kind == 'const' and ref.val >= SCRIPT_REF_VARS else '*' + paren(ref, 11))
                     if val.kind == 'call' and pending and stmts and stmts[-1][1] == str(val):
                         stmts.pop()
                     emit('%s %s %s' % (lhs, ASSIGN_OPS.get(op, '='), val))

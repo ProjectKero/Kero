@@ -702,21 +702,17 @@ void OpBitwiseNot(ActorEventRecord *dest) {
  * @note Match: 100% (fuzzy)
  *
  * Reads one inline 16-bit operand from the code stream (codes[codeIndex+1])
- * and uses it as `field0xC + operand` to fetch a value from argSlots. If that
- * fetched value is < 0x1000, treats it as a second argSlots index and
- * re-fetches (local-variable dereference); otherwise treats it as `0x1000 +`
- * an index into the manager's shared `vars` (a shared-variable
- * read, same value-minus-0x1000 split point OpPushGlobal below uses
- * unconditionally). Pushes whichever value that resolves to, then advances
- * codeIndex past the inline operand.
+ * and uses it as `field0xC + operand` to fetch a ref (SCRIPT_REF_VARS) from
+ * argSlots, a local passed by reference. Pushes the local or shared
+ * variable the ref names, then advances codeIndex past the inline operand.
  */
 void OpPushIndirect(ActorEventRecord *dest) {
     s32 operand = dest->codes[dest->codeIndex + 1];
     s32 value = dest->argSlots[dest->field0xC + operand];
     s32 result;
 
-    if (value >= 0x1000) {
-        result = (dest->vars - 0x1000)[value];
+    if (SCRIPT_REF_IS_VAR(value)) {
+        result = SCRIPT_VAR(dest, value);
     } else {
         result = dest->argSlots[value];
     }
@@ -750,20 +746,16 @@ void OpPushLocal(ActorEventRecord *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * Reads one inline 16-bit operand and pushes
- * `vars[operand - 0x1000]` directly (a "load shared variable"
- * opcode - the direct, statically-known sibling of
- * OpPushIndirect's runtime-resolved fetch; same `-0x1000` index-space
- * split OpPushIndirect uses for its own large-value branch). True
- * 100% - same shifted-base-pointer addressing technique as
- * OpPushIndirect's own global branch.
+ * Reads one inline 16-bit operand, a ref from SCRIPT_REF_VARS up, and pushes
+ * the shared variable it names: the statically known sibling of
+ * OpPushIndirect.
  */
 void OpPushGlobal(ActorEventRecord *dest) {
     s32 operand;
 
     dest->argSlotIndex += 1;
     operand = dest->codes[dest->codeIndex + 1];
-    dest->argSlots[dest->argSlotIndex] = (dest->vars - 0x1000)[operand];
+    dest->argSlots[dest->argSlotIndex] = SCRIPT_VAR(dest, operand);
     dest->codeIndex += 1;
 }
 
@@ -940,19 +932,17 @@ void OpAdd(ActorEventRecord *dest) {
  *
  * A "compound-assign through reference" stack-VM opcode: pops 2 argSlots
  * values - `target` (one below top) and `rhs` (top). `target` is itself a
- * reference (same local-vs-global split as OpPushIndirect in
- * game/ActorEventVM.c: < 0x1000 selects a local argSlots
- * index, >= 0x1000 selects an index into the shared `vars`), and
+ * ref (SCRIPT_REF_VARS: a local's argSlots index or a shared variable), and
  * this opcode XORs `rhs` INTO whatever `target` refers to, in place - no
  * result is pushed, argSlotIndex drops by 2 (both operands consumed).
  */
 void OpXorAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
-    if (target < 0x1000) {
+    if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] ^= dest->argSlots[dest->argSlotIndex];
     } else {
-        (dest->vars - 0x1000)[target] ^= dest->argSlots[dest->argSlotIndex];
+        SCRIPT_VAR(dest, target) ^= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -969,10 +959,10 @@ void OpXorAssignIndirect(ActorEventRecord *dest) {
 void OpOrAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
-    if (target < 0x1000) {
+    if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] |= dest->argSlots[dest->argSlotIndex];
     } else {
-        (dest->vars - 0x1000)[target] |= dest->argSlots[dest->argSlotIndex];
+        SCRIPT_VAR(dest, target) |= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -989,10 +979,10 @@ void OpOrAssignIndirect(ActorEventRecord *dest) {
 void OpAndAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
-    if (target < 0x1000) {
+    if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] &= dest->argSlots[dest->argSlotIndex];
     } else {
-        (dest->vars - 0x1000)[target] &= dest->argSlots[dest->argSlotIndex];
+        SCRIPT_VAR(dest, target) &= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1010,10 +1000,10 @@ void OpAndAssignIndirect(ActorEventRecord *dest) {
 void OpSubAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
-    if (target < 0x1000) {
+    if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] -= dest->argSlots[dest->argSlotIndex];
     } else {
-        (dest->vars - 0x1000)[target] -= dest->argSlots[dest->argSlotIndex];
+        SCRIPT_VAR(dest, target) -= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1030,10 +1020,10 @@ void OpSubAssignIndirect(ActorEventRecord *dest) {
 void OpAddAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
-    if (target < 0x1000) {
+    if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] += dest->argSlots[dest->argSlotIndex];
     } else {
-        (dest->vars - 0x1000)[target] += dest->argSlots[dest->argSlotIndex];
+        SCRIPT_VAR(dest, target) += dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1046,16 +1036,16 @@ void OpAddAssignIndirect(ActorEventRecord *dest) {
  *
  * The plain-assignment sibling of the *AssignIndirect opcodes above:
  * stores `rhs` (top) directly into whatever `target` (one below top)
- * refers to, with no combine. Same local-vs-global reference split,
+ * refers to, with no combine. Same ref split (SCRIPT_REF_VARS),
  * same argSlotIndex -= 2 (no result pushed).
  */
 void OpStoreTopToIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
-    if (target < 0x1000) {
+    if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] = dest->argSlots[dest->argSlotIndex];
     } else {
-        (dest->vars - 0x1000)[target] = dest->argSlots[dest->argSlotIndex];
+        SCRIPT_VAR(dest, target) = dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1067,7 +1057,7 @@ void OpStoreTopToIndirect(ActorEventRecord *dest) {
  * @note Match: 100% (fuzzy)
  *
  * Unary "dereference" stack-VM opcode: replaces the current top of
- * argSlots (a reference - same local-vs-global split as the other
+ * argSlots (a ref - SCRIPT_REF_VARS, as for the other
  * opcodes in this file) with the value it refers to, in place.
  * argSlotIndex is unchanged (1 operand in, 1 result out).
  */
@@ -1075,8 +1065,8 @@ void OpDereferenceTop(ActorEventRecord *dest) {
     s32 ref = dest->argSlots[dest->argSlotIndex];
     s32 value;
 
-    if (ref >= 0x1000) {
-        value = (dest->vars - 0x1000)[ref];
+    if (SCRIPT_REF_IS_VAR(ref)) {
+        value = SCRIPT_VAR(dest, ref);
     } else {
         value = dest->argSlots[ref];
     }
@@ -1091,16 +1081,16 @@ void OpDereferenceTop(ActorEventRecord *dest) {
  *
  * The reversed-operand-order sibling of OpStoreTopToIndirect: TOP is
  * the reference this time (not one-below), and the value stored
- * through it comes from one-below-top. Same local-vs-global split,
+ * through it comes from one-below-top. Same ref split (SCRIPT_REF_VARS),
  * same argSlotIndex -= 2.
  */
 void OpStoreBelowToIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex];
 
-    if (target < 0x1000) {
+    if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] = dest->argSlots[dest->argSlotIndex - 1];
     } else {
-        (dest->vars - 0x1000)[target] = dest->argSlots[dest->argSlotIndex - 1];
+        SCRIPT_VAR(dest, target) = dest->argSlots[dest->argSlotIndex - 1];
     }
 
     dest->argSlotIndex -= 2;
