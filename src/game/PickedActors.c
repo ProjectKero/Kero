@@ -500,7 +500,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     s32 course;
     SpiderwebExtraData *web;
 
-    if (moverExtra->flags & 0x80) {
+    if (moverExtra->flags & RENDER_SLOT_REWOUND) {
         return 0;
     }
     if (g_levelData->flags & 0x820) {

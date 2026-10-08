@@ -92,7 +92,12 @@ typedef struct RenderSlotExtraData {
 } RenderSlotExtraData;
 
 /* RenderSlotExtraData.flags */
+#define RENDER_SLOT_FALLING 0x00000001       /* airborne, coming down (past the top of the arc, or sinking) */
+#define RENDER_SLOT_LANDED 0x00000002        /* touched down on ground */
+#define RENDER_SLOT_RISING 0x00000004        /* airborne, still going up; turns into FALLING at the top */
+#define RENDER_SLOT_REWOUND 0x00000080       /* rewound to a snapshot (RewindActorSnapshot); held there while set */
 #define RENDER_SLOT_POSE_SET 0x00000800  /* set whenever the pose changes */
+#define RENDER_SLOT_PROBE_OFFSET 0x00002000  /* probeOffset is computed for this frame (EnsureProbeOffset) */
 #define RENDER_SLOT_ANIM_DONE 0x80000000 /* the animation reached its end */
 #define RENDER_SLOT_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */
 /* How PoseActorSkeleton keeps the animated root in place: */

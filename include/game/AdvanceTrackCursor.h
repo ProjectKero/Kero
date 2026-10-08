@@ -31,9 +31,9 @@ static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f3
     } else {
         track->pathCursor = cursor + 8;
         node = &nodes[cursor];
-        if (obj->flags & 4) {
+        if (obj->flags & RENDER_SLOT_RISING) {
             if (node->y <= actor->pos.y) {
-                obj->flags = (obj->flags & ~4) | 1;
+                obj->flags = (obj->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
             }
         }
         {

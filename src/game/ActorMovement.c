@@ -549,7 +549,7 @@ void RewindActorSnapshot(Actor *anim, s32 rank) {
     slot = AllocSnapshotRingSlot();
     if (slot != NULL) {
         RestoreActorSnapshot(slot, anim, extraData);
-        extraData->flags |= 0x80;
+        extraData->flags |= RENDER_SLOT_REWOUND;
     }
 }
 
@@ -1698,14 +1698,14 @@ static void TraceFrogFrame(Actor *frog, RenderSlotExtraData *extra) {
 void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
 
-    if (arg1->flags & 0x80) {
+    if (arg1->flags & RENDER_SLOT_REWOUND) {
         ActorSnapshot *slot = AllocSnapshotRingSlot();
 
         TRACE("[move %p] flags 0x80: restoring a snapshot (pose %d)\n", arg0, arg1->pose);
 
         if (slot != NULL) {
             RestoreActorSnapshot(slot, arg0, arg1);
-            arg1->flags |= 0x80;
+            arg1->flags |= RENDER_SLOT_REWOUND;
         } else {
             RestoreActorSnapshot(&g_levelData->fallbackSnapshot, arg0, arg1);
         }
@@ -1721,7 +1721,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     }
 
     arg1->unkEC = arg0->pos;
-    arg1->flags &= ~0x2000;
+    arg1->flags &= ~RENDER_SLOT_PROBE_OFFSET;
 
     switch (arg1->pose) {
     case 0:
@@ -3310,7 +3310,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 }
             }
         }
-    } else if (!(arg1->flags & 2)) {
+    } else if (!(arg1->flags & RENDER_SLOT_LANDED)) {
         if (!(arg1->flags & 8)) {
             if (arg1->supportNode == NULL || (arg1->flags & 0x10)) {
                 f32 dot;
@@ -3371,9 +3371,9 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 node = (Vec *) arr->data + cursor;
                 track->pathCursor = cursor + 8;
 
-                if (arg1->flags & 4) {
+                if (arg1->flags & RENDER_SLOT_RISING) {
                     if (node->y <= arg0->pos.y) {
-                        arg1->flags = (arg1->flags & ~4) | 1;
+                        arg1->flags = (arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
                     }
                 }
 
@@ -3516,21 +3516,23 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
         }
     }
 
-    if (!(arg1->flags & 2)) {
+    if (!(arg1->flags & RENDER_SLOT_LANDED)) {
         void *hitOut;
         s32 kind = FindGroundHeight(arg0, arg1, &hitOut);
         switch (kind) {
         case 0:
             if (g_scene->octree->cachedPlane.normal.y >= 0.25881904f) {
-                arg1->flags |= 2;
+                arg1->flags |= RENDER_SLOT_LANDED;
                 return;
             }
             break;
         case 3:
             arg1->contact = hitOut;
             /* fallthrough */
+        case 1:
+        case 2:
         case 4:
-            arg1->flags |= 2;
+            arg1->flags |= RENDER_SLOT_LANDED;
             break;
         default:
             break;
@@ -5716,9 +5718,9 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
                 track->pathCursor = (u16) (cursor + 8);
                 node = nodeArr + cursor;
 
-                if ((s32) arg1->flags & 4) {
+                if ((s32) arg1->flags & RENDER_SLOT_RISING) {
                     if (node->y <= arg0->pos.y) {
-                        arg1->flags = ((s32) arg1->flags & ~4) | 1;
+                        arg1->flags = ((s32) arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
                     }
                 }
 
@@ -6075,9 +6077,9 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
             track->pathCursor = (u16) (cursor + 8);
             node = nodeArr + cursor;
 
-            if ((s32) arg1->flags & 4) {
+            if ((s32) arg1->flags & RENDER_SLOT_RISING) {
                 if (node->y <= arg0->pos.y) {
-                    arg1->flags = ((s32) arg1->flags & ~4) | 1;
+                    arg1->flags = ((s32) arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
                 }
             }
 
@@ -6123,7 +6125,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
         if (flags & 4) {
             MotionSweep *track = arg1->sweep;
             if (track->pathCursor >= track->apexStep) {
-                arg1->flags = (flags & ~4) | 1;
+                arg1->flags = (flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
                 arg1->pose = 0xD;
             }
         }
@@ -6157,6 +6159,8 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
     {
         s32 code = FindGroundHeight(arg0, arg1, 0);
         switch (code) {
+        case 0:
+        case 1:
         case 3:
             SetMovementPose(arg0, 0xF); return;
         case 4:
@@ -6547,10 +6551,10 @@ finish_hit_reaction:
                     }
                     arg1->supportNode = NULL;
                     if (arg0->pos.y > arg1->unkEC.y) {
-                        arg1->flags |= 4;
+                        arg1->flags |= RENDER_SLOT_RISING;
                         arg1->pose = 0xC;
                     } else {
-                        arg1->flags |= 1;
+                        arg1->flags |= RENDER_SLOT_FALLING;
                         arg1->pose = 0xD;
                     }
                     arg1->flags |= 0x10;
@@ -6688,9 +6692,9 @@ finish_hit_reaction:
                 track->pathCursor = (u16) (cursor + 8);
                 node = nodeArr + cursor;
 
-                if (arg1->flags & 4) {
+                if (arg1->flags & RENDER_SLOT_RISING) {
                     if (node->y <= arg0->pos.y) {
-                        arg1->flags = (arg1->flags & ~4) | 1;
+                        arg1->flags = (arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
                     }
                 }
                 {

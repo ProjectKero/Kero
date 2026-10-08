@@ -13,10 +13,10 @@
  * needs it: the midpoint of the model's first record's bounds (min at +0,
  * max at +0x10), rotated by the actor's local-to-world matrix. */
 static inline void EnsureProbeOffset(Actor *actor, RenderSlotExtraData *obj) {
-    if (!(obj->flags & 0x2000)) {
+    if (!(obj->flags & RENDER_SLOT_PROBE_OFFSET)) {
         ShapeRecord *shape;
         Mtx44 mtx;
-        obj->flags |= 0x2000;
+        obj->flags |= RENDER_SLOT_PROBE_OFFSET;
         shape = obj->link->recordTable[0];
         MidpointVec(&obj->probeOffset, &shape->min, &shape->max);
         BuildNodeLocalToWorldMtx(mtx, actor);
