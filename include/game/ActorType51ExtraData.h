@@ -25,7 +25,8 @@ typedef struct ActorType51ExtraData {
     u8 unk24;              /* 0x24: state */
     u8 pad25;
     u8 scrollTicks;        /* 0x26 */
-    u8 unk27;              /* 0x27 */
+    u8 unk27;              /* 0x27: write-only: TickActorCode33 clears it every frame and nothing
+                            * in retail sets or reads it */
     f32 alpha;             /* 0x28: 0 to 1, read by PreDrawActorCode33 */
     struct Actor *owner;   /* 0x2C */
     u8 pad30[4];
