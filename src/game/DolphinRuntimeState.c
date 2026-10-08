@@ -82,7 +82,7 @@ ScratchDrawItemList g_scratchDrawItemList;
 PairedTimedEventLogs g_pairedTimedEventLogs;
 ActorCode2ARingSets g_actorCode2ARings;
 ActorCode2ABoxes g_actorCode2ABoxes[1];
-f32 g_proximityTierRadii[4];  /* real type per symbols.txt's own data:float detection - see game/StoreIndexedRingEntryAndField.c's own top comment */
+f32 g_proximityTierRadii[4];  /* real type per symbols.txt's own data:float detection - see game/SetCatchCreatureTier.c's own top comment */
 TimingCountdown g_timingCountdown;
 ConfigState g_configState; /* was u8 g_configState[0x18] - see include/game/ConfigState.h */
 Mtx44 g_rotatingTexMtx;

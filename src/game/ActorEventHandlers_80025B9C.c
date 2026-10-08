@@ -28,7 +28,7 @@
 #include "game/ActorEventRecord.h"
 #include "game/SceneLightResource.h"
 #include "game/GameState.h"
-#include "game/OpSetLevelDataFloatField0x8600.h"
+#include "game/OpSetLandingViewHeight.h"
 #include "game/SaveSlotState.h"
 #include "game/SetResultToUnlockMask.h"
 #include "game/SetUnlockFlag.h"
@@ -55,7 +55,7 @@
 #include "game/ArcSinPoly.h"
 #include "game/AlignedVec4.h"
 #include "game/PointAimAt.h"
-#include "game/OpSetPlayerField88.h"
+#include "game/OpSetCpuAiScript.h"
 #include "game/LinkPoolNodeToChain.h"
 #include "game/OpGetIndirectU16ArrayField0x46.h"
 #include "game/RenderPipelineState.h"
@@ -97,8 +97,8 @@
 #include "game/OpPlayWorldHubMovie.h"
 #include "game/OpIsSelectScreenPhase9.h"
 #include "game/OpRequestCourseSelectTransitionOut.h"
-#include "game/OpSetLevelDataField0x85F8.h"
-#include "game/OpSetSlotByteField0x70.h"
+#include "game/OpSetIntroCurveTable.h"
+#include "game/OpSetFrogColor.h"
 #include "game/ComboScoreTable.h"
 #include "game/OpLevelTransitionFields0x94.h"
 #include "game/OpSetPhaseStep.h"
@@ -172,9 +172,9 @@
 #include "game/OpSetActorExtraDataFloatField0xC.h"
 #include "game/OpSetActorExtraDataFourFloatField0x10.h"
 #include "game/OpSetActorExtraDataFourFloatField0x20.h"
-#include "game/OpSetActorExtraDataNegatedXYAndWord0x10.h"
+#include "game/OpInitScrollSurfaceMotion.h"
 #include "game/OpSetActorMessageTexCacheSlot.h"
-#include "game/OpSetActorSubStateVec2AndClearFlags.h"
+#include "game/OpSetTextureScroll.h"
 #include "game/OpSetNodeSceneLight.h"
 #include "game/OpExtraDataClearFlags0x6.h"
 #include "game/OpExtraDataSetFlags0x6.h"
@@ -188,8 +188,8 @@
 #include "game/OpInitActorExtraDataPositionFields.h"
 #include "game/OpRelinkActorPoolNode.h"
 #include "game/OpSetActorExtraDataShortTriple0x10.h"
-#include "game/OpSetActorExtraDataVec3Field0x18.h"
-#include "game/OpSetActorSubStateWord0x0.h"
+#include "game/OpSetMotionPlacePoint.h"
+#include "game/OpSetMotionTarget.h"
 #include "game/AllocActor.h"
 #include "game/OpAllocRenderSlotEntry.h"
 #include "game/ActorType8ExtraData.h"
@@ -199,16 +199,16 @@
 #include "game/SetDirectionBasisLookAt.h"
 #include "game/RenderSlotAnim.h"
 #include "game/MergeAabbTreeRecursive.h"
-#include "game/OpActorField0x16.h"
-#include "game/OpActorField0x17.h"
-#include "game/OpActorField0x1ABits.h"
+#include "game/OpGetActorType.h"
+#include "game/OpGetActorSubtype.h"
+#include "game/OpGetActorRenderSlot.h"
 #include "game/OpAllocActor.h"
 #include "game/OpClearCollisionTreeFlags.h"
 #include "game/OpSetCollisionTreeFlags.h"
 #include "game/OpExtraDataField0x8.h"
 #include "game/OpReleaseActor.h"
 #include "game/OpInitCtxSubtypeAndAllocExtraData.h"
-#include "game/OpGetActorExtraDataField.h"
+#include "game/OpGetRenderSlotFlags.h"
 #include "game/OpGetActorExtraDataField2.h"
 #include "game/OpSetActorExtraDataIntFieldWithSignFlag0xC0.h"
 #include "game/OpSetActorFieldsIfType2.h"
@@ -226,10 +226,10 @@
 #include "game/WidgetRecord.h"
 #include "game/OpCheckOwnerArrayElementFieldZero.h"
 #include "game/OpClearActorFlags.h"
-#include "game/OpCopyIndirectFieldOrZero1.h"
-#include "game/OpClearActorFlag0xC0Field0x16.h"
+#include "game/OpGetActorFlags.h"
+#include "game/OpEndBlockingEvent.h"
 #include "game/OpNewWidgetTextLine.h"
-#include "game/OpSetActorFlag0x40Field0x16.h"
+#include "game/OpBeginBlockingEvent.h"
 #include "game/OpStartScript.h"
 #include "game/OpSetActorFlags.h"
 #include "game/OpSetActorPos.h"
@@ -299,19 +299,19 @@
 #include "game/OpSetCameraFov.h"
 #include "game/OpSelectLevelTransitionCandidates.h"
 #include "game/OpInitActorCode1F.h"
-#include "game/OpSetActorExtraDataFlagBit0x40000000.h"
+#include "game/OpSwitchAnimAndHold.h"
 #include "game/OpSetActorExtraDataOrientationVectorFields.h"
-#include "game/OpSetActorExtraDataRotationMatrix3x3Fields.h"
+#include "game/OpSetMotionPlaceRotation.h"
 #include "game/OpSetActorExtraDataScaledPositionFields0x10.h"
 #include "game/OpSetActorExtraDataVec3AndAngleField0x1C.h"
 #include "game/OpSetActorFieldBitsAndRegisterActor.h"
 #include "game/OpSetAnimChannelNodeFlag.h"
 #include "game/OpSetLevelTransitionByte.h"
-#include "game/OpSetMessageTexCacheSlotField0x8.h"
+#include "game/OpSetShapePrimitiveTexture.h"
 #include "game/OpSetMotionTracks.h"
 #include "game/OpSetSceneCameraLookAt.h"
 #include "game/OpSetSceneRotationFromEulerAngles.h"
-#include "game/OpSetSceneSlotAndMaskField0x10.h"
+#include "game/OpSetSceneCollisionActor.h"
 #include "game/OpSetScreenFadeOverlayColors.h"
 #include "game/OpSetSkyDomePosition.h"
 #include "game/OpShowFormattedEventMessage.h"
@@ -362,7 +362,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
 
     if (obj1 == NULL || obj2 == NULL) {
         ActivateSceneView(pool, 0);
-        g_levelData->flags &= ~0x400;
+        g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
         return;
     }
 
@@ -379,7 +379,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
 
             CopySceneSlotView(pool, 2, 0);
             newActor = ActivateSceneView(pool, 2);
-            g_levelData->flags |= 0x400;
+            g_levelData->flags |= LEVEL_FLAG_SCRIPT_CAMERA;
 
             randAngle = (MTRandomSmall() & 1) ? -0.5235988f : 0.5235988f;
 
@@ -450,9 +450,9 @@ void SetResultToGameStateIndex(ActorEventRecord *dest, void *stack) {
  * Real first arg (r3) is dead - writes the f32 at `end`-4 (a stack- relative
  * request block field) into g_levelData's own +0x8600 field.
  */
-void OpSetLevelDataFloatField0x8600(ActorEventRecord *unused, void *endRaw) {
+void OpSetLandingViewHeight(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    g_levelData->field8600 = *(f32 *) (end - 4);
+    g_levelData->landingViewHeight = *(f32 *) (end - 4);
 }
 
 /**
@@ -861,11 +861,11 @@ void OpAimAt(ActorEventRecord *record, void *stack) {
  * list-4 is a value. Sets that player record's own +0x9C s32 field in
  * g_levelData's per-player array.
  */
-void OpSetPlayerField88(ActorEventRecord *owner, void *stack) {
+void OpSetCpuAiScript(ActorEventRecord *owner, void *stack) {
     PlayerState *records = g_levelData->playerStates;
     s32 index = *(s32 *) ((u8 *) stack - 8);
     s32 value = *(s32 *) ((u8 *) stack - 4);
-    records[index].field88 = value;
+    records[index].cpuAiScript = value;
 }
 
 
@@ -1210,7 +1210,7 @@ void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) 
  * a pointer to the real destination, one more indirection than
  * OpOrChainElementField's plain element write).
  */
-void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
+void OpSetShapePrimitiveTexture(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     Actor *a = (Actor *) listI[-4];
     RenderSlotExtraData *table = a->extraData;
@@ -1958,10 +1958,10 @@ void OpSetAnimChannelNodeFlag(ActorEventRecord *record, void *stack) {
  * idiom as the other handlers that take a resource-table entry.
  * `dest`/`stack` never read otherwise.
  */
-void OpSetLevelDataField0x85F8(ActorEventRecord *dest, void *stackRaw) {
+void OpSetIntroCurveTable(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    g_levelData->field85F8 = (void **) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4);
+    g_levelData->introCurveTable = (void **) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4);
 }
 
 /**
@@ -2033,12 +2033,12 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * Stores `stack[-1]` into the active player's field70 - unless the
+ * Stores `stack[-1]` into the active player's nextColor - unless the
  * level's active item (-1 while flag 0x08000000 is set) is 0xF (Power-Star) and
  * the existing value is already below it (a min-tracking guard specific
  * to that event).
  */
-void OpSetSlotByteField0x70(ActorEventRecord *dest, void *stackRaw) {
+void OpSetFrogColor(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 idx = g_levelData->activePlayer;
     u32 flags = g_levelData->flags;
@@ -2052,11 +2052,11 @@ void OpSetSlotByteField0x70(ActorEventRecord *dest, void *stackRaw) {
     }
 
     if (mode == 0xF) {
-        if (player->field70 < stack[-1]) {
+        if (player->nextColor < stack[-1]) {
             return;
         }
     }
-    player->field70 = (u8) stack[-1];
+    player->nextColor = (u8) stack[-1];
 }
 
 /**
@@ -3423,7 +3423,7 @@ void OpConfigureActorFromCtx(ActorEventRecord *unused, void *ctx) {
  * `stack[-1]` is re-read fresh from memory for the second use rather
  * than cached.
  */
-void OpSetSceneSlotAndMaskField0x10(ActorEventRecord *record, void *stack) {
+void OpSetSceneCollisionActor(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     g_scene->field0x2C[argStack[-2]] = (void *) argStack[-1];
@@ -3454,13 +3454,13 @@ void OpInitActorCode1F(ActorEventRecord *record, void *stack) {
             if (argStack[-1] & 0x8000) {
                 ActorCode1FExtraData *p = actor->extraData;
 
-                p->phase = (u16) (argStack[-1] & 0x7fff);
+                p->points = (u16) (argStack[-1] & 0x7fff);
                 p = actor->extraData;
-                p->unk1F_lo = 1;
+                p->multiplier = 1;
             } else {
                 ActorCode1FExtraData *p = actor->extraData;
 
-                p->phase = (u16) argStack[-1];
+                p->points = (u16) argStack[-1];
             }
         }
     }
@@ -3540,7 +3540,7 @@ void OpActorExtraDataPtrEvent(ActorEventRecord *dest, void *stackRaw) {
  * `stack[-1]` unmodified to `+0x18`. The negation on only the first 2
  * of 3 consecutive fields is a genuine asymmetry in retail's own code.
  */
-void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, void *stackRaw) {
+void OpInitScrollSurfaceMotion(ActorEventRecord *dest, void *stackRaw) {
     u8 *raw = (u8 *) stackRaw;
     MotionNodeState *extraData = (*(Actor **) (raw - 0x10))->extraData;
 
@@ -3574,7 +3574,7 @@ void OpScatterTreeTextureOffsets(ActorEventRecord *dest, void *stackRaw) {
  * match retail's exact instruction order). Real struct/field names
  * unconfirmed.
  */
-void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTextureScroll(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     MotionNodeState *sub = ((Actor *) stack[-3])->extraData;
 
@@ -3728,7 +3728,7 @@ void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
  * (~2700 iterations, real GC/2.7 flags) with no improvement. Not
  * chased further.
  */
-void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *stack) {
+void OpSetMotionPlaceRotation(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec *axis = &g_unitAxes[argStack[-2]];
     f32 angle = (PI_F * *(f32 *) &argStack[-1]) / 180.0f;
@@ -3923,7 +3923,7 @@ void OpExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
  *
  * Real first arg (r3) is dead. Writes the s32 at `end`-4, truncated to a
  * byte, into `*(void**)(end-8)`'s own +0x74 field's own +5 byte. Same +0x74
- * indirection as game/GetActorSubStateFlagByte.c.
+ * indirection as game/GetMysterySpaceKind.c.
  */
 void OpSetActorSubStateByte0x5(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
@@ -3960,7 +3960,7 @@ void OpSetActorSubStateByte0x4(ActorEventRecord *unused, void *endRaw) {
  * `stack[-3]/stack[-2]/stack[-1]` (reinterpreted as float bit patterns,
  * not numerically converted).
  */
-void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, void *stackRaw) {
+void OpSetMotionPlacePoint(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     MotionNodeState *extraData = ((Actor *) stack[-4])->extraData;
 
@@ -4185,7 +4185,7 @@ void OpSetActorExtraDataScaledPositionFields0x10(ActorEventRecord *record, void 
  * first arg), but writes the full s32 (not truncated) into offset 0 instead
  * of a byte field.
  */
-void OpSetActorSubStateWord0x0(ActorEventRecord *unused, void *endRaw) {
+void OpSetMotionTarget(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(s32 *) (*(u8 **) (*(u8 **) (end - 8) + 0x74)) = *(s32 *) (end - 4);
 }
@@ -4260,11 +4260,11 @@ typedef struct {
  * Reached only through g_actorEventOpcodeTable. Forwards `stack[-1]`'s
  * own +0x17 byte into dest->result - the same field
  * OpSetActorSubtype below (0x800296C8) both reads and
- * writes. Sibling of OpActorField0x16 below
+ * writes. Sibling of OpGetActorType below
  * (retail-contiguous, immediately following it in this file, offset
  * +0x16 instead).
  */
-void OpActorField0x17(ActorEventRecord *dest, void *stackRaw) {
+void OpGetActorSubtype(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     dest->result = actor->subtype;
@@ -4275,13 +4275,13 @@ void OpActorField0x17(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Sibling of OpActorField0x17 above (retail-contiguous,
+ * Sibling of OpGetActorSubtype above (retail-contiguous,
  * immediately following it): byte-identical shape, offset +0x16
  * instead of +0x17 - the same actor-adjacent state byte tested by
  * game/ActorEventHandlerCluster_80026E2C.c's
  * OpConditionalExtraDataField0x78.
  */
-void OpActorField0x16(ActorEventRecord *dest, void *stackRaw) {
+void OpGetActorType(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     dest->result = actor->type;
@@ -4351,7 +4351,7 @@ void OpSetCollisionTreeFlags(ActorEventRecord *dest, void *stackRaw) {
  * Reached only through g_actorEventOpcodeTable. If `stack[-2]` (an
  * actor pointer) is non-NULL, reads its own +0x17 byte into
  * dest->result (same field game/ForwardActorFields0x16And0x17.c's
- * OpActorField0x17 reads) then overwrites it with
+ * OpGetActorSubtype reads) then overwrites it with
  * `stack[-1]` - a read-then-swap on that byte.
  */
 void OpSetActorSubtype(ActorEventRecord *dest, void *stackRaw) {
@@ -4444,7 +4444,7 @@ void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *stack) {
  * g_actorEventOpcodeTable (see game/ActorEventRecord.h) - `dest`/`stack` are
  * the real record/argSlots pair, not independent pointers.
  */
-void OpGetActorExtraDataField(ActorEventRecord *dest, void *stackRaw) {
+void OpGetRenderSlotFlags(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     void *extraData = actor->extraData;
@@ -4461,7 +4461,7 @@ void OpGetActorExtraDataField(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Sibling of OpGetActorExtraDataField immediately above it in retail: same
+ * Sibling of OpGetRenderSlotFlags immediately above it in retail: same
  * shape, but reads the extra-data buffer's `+0xBC` field instead of its first
  * word, and falls back to -1 (not 0) when the extra-data pointer is NULL.
  */
@@ -4519,7 +4519,7 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, void *s
  * `inner->unkc4` to 1.0f, and sets bit 0x40000000 of
  * `inner->unk0`.
  */
-void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack) {
+void OpSwitchAnimAndHold(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     RenderSlotExtraData *inner = ((Actor *) argStack[-2])->extraData;
 
@@ -4542,7 +4542,7 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack)
  *
  * Entry 188 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. Identical to OpSetActorExtraDataFlagBit0x40000000.c except the final op
+ * ground-truth disasm. Identical to OpSwitchAnimAndHold.c except the final op
  * clears bit 0x40000000 of `inner->unk0` instead of setting it.
  */
 void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack) {
@@ -4634,7 +4634,7 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, void *stackRaw) {
  * field (bits 6-15) out of `stack[-1]`'s own +0x1A u16 field into
  * dest->result.
  */
-void OpActorField0x1ABits(ActorEventRecord *dest, void *stackRaw) {
+void OpGetActorRenderSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     dest->result = actor->renderSlot;
@@ -4813,7 +4813,7 @@ void OpSetActorFlags(ActorEventRecord *dest, void *stackRaw) {
  * `stack[-1]` is a pointer; if non-NULL, copies that pointer's own +0x10
  * field into dest->result (+0x10), otherwise writes 0.
  */
-void OpCopyIndirectFieldOrZero1(ActorEventRecord *dest, void *stackRaw) {
+void OpGetActorFlags(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     s32 raw = stack[-1];
 
@@ -5125,11 +5125,11 @@ void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *stack) {
  * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack` use). If
  * dest->flags2 (record's own +0x16 field, see game/ActorEventRecord.h) has
  * bit 0xC0 set, clears it and zeroes dest->ownerPtr's own +0x4D4 field.
- * Sibling of OpSetActorFlag0x40Field0x16 below (retail-contiguous,
+ * Sibling of OpBeginBlockingEvent below (retail-contiguous,
  * immediately following it) - together they look like a paired set/clear
  * toggle on the same owner +0x4D4 state.
  */
-void OpClearActorFlag0xC0Field0x16(ActorEventRecord *dest, void *stack) {
+void OpEndBlockingEvent(ActorEventRecord *dest, void *stack) {
     if (dest->flags2 & 0xC0) {
         dest->flags2 &= ~0xC0;
         ((ActorEventRecordManager *) dest->ownerPtr)->widgetActive = 0;
@@ -5141,12 +5141,12 @@ void OpClearActorFlag0xC0Field0x16(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Sibling of OpClearActorFlag0xC0Field0x16 above
+ * Sibling of OpEndBlockingEvent above
  * (retail-contiguous, immediately preceding it): unconditionally sets
  * bit 0x40 of dest->flags2 and stores 1 into dest->ownerPtr's own
  * +0x4D4 field - the same field the sibling clears/zeroes.
  */
-void OpSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) {
+void OpBeginBlockingEvent(ActorEventRecord *dest, void *stack) {
     dest->flags2 |= 0x40;
     ((ActorEventRecordManager *) dest->ownerPtr)->widgetActive = 1;
 }

@@ -1000,7 +1000,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
  * and a degrees-to-radians-converted argSlots float as the 2nd/3rd
  * args.
  */
-void SetActorExtraDataFloatFields0x3CAnd0x40(Actor *actor, f32 a, f32 b) {
+void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
     SnakeExtraData *extraData = actor->extraData;
     extraData->state.launchSpeed = a;
     extraData->state.launchLift = b;

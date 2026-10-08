@@ -245,8 +245,8 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     bit-by-bit across >=30 distinct hint lines.
  *
  * +0x1D..0x22 (confirmed via direct disasm of
- * ActorEventHandlerCluster_8002A9B4.c's OpIncrementSoundCategoryCounter/
- * OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter, entries
+ * ActorEventHandlerCluster_8002A9B4.c's OpAddItemToInventory/
+ * OpGivePlayerItem, entries
  * 334/351 of g_actorEventOpcodeTable): a base+1-indexed array of (at
  * least) 5 independent per-category byte counters at +0x1E, +0x1F, +0x20,
  * +0x21, +0x22 (index = one-based `categoryId`, byte = `+0x1D+categoryId`),

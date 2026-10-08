@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SpawnMarkerDecalSlot.h"
+#include "game/ProjectActorDecal.h"
 #include "game/IndexedElementArray.h"
 #include "game/OctreeCollision.h"
 #include "game/OctreeNode.h"
@@ -76,7 +76,7 @@ f32 g_markerDecalCorners[20] = {
  * re-read through `ctx->vertices` and the count bumped in place, as
  * retail does.
  */
-s32 SpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
+s32 ProjectActorDecal(void *arg0, void *arg1, f32 farg0) {
     OctreeRoot *a0 = (OctreeRoot *) arg0;
     Actor *a1 = (Actor *) arg1;
     s32 count = a0->decalCount;

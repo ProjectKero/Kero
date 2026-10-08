@@ -362,7 +362,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     case 1:
         level->phaseTime += dt;
         if (level->phaseTime > 2.0f) {
-            void **table = level->field85F8;
+            void **table = level->introCurveTable;
 
             if (table != NULL) {
                 void *entry = table[g_strokePlayZoneEntries[level->startZone][level->aimZone]];
@@ -1020,7 +1020,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
         ctx_->activeItem = -1;
 
         {
-            if ((u8) (rec->active = rec->active + 1) >= 8 && rec->finished == 0) {
+            if ((u8) (rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
                 LevelData *level = g_levelData;
 
                 level->finishOrder[level->finishedCount] = level->activePlayer;
@@ -1530,7 +1530,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                 }
                 view = ActivateSceneView(scene, 1);
-                StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->field8600);
+                StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
                 lv->flags &= 0x7FFFFFFF;
             }
             g_strokePlayThrowKind = 0;
@@ -1689,7 +1689,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                         StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                     }
                     view = ActivateSceneView(scene, 1);
-                    StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->field8600);
+                    StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
                     PlayUISound(0x185);
                     lv->flags &= 0x7FFFFFFF;
                 } else {
@@ -1887,10 +1887,10 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 s8 countdown;
 
                 level->field77B = 0;
-                countdown = rec->field80;
+                countdown = rec->pendingItem;
 
                 if (countdown > 0) {
-                    rec->field80 = 0;
+                    rec->pendingItem = 0;
                     rec->field76 = countdown;
                     rec->thrownCount = 6;
                     UseStockedItem(countdown);
@@ -1906,7 +1906,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             s32 active;
             PlayerState *cur = lv->playerStates;
 
-            lv->playerStates[lv->activePlayer].field70 = 3;
+            lv->playerStates[lv->activePlayer].nextColor = 3;
             active = lv->activePlayer;
             for (i = 0; i < lv->playerCount; i++) {
                 if (i == active) {
@@ -1940,7 +1940,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             SceneView *view;
             s32 slot;
 
-            rec->field00 = rec->active;
+            rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
             child1 = rec->parts[0];
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
@@ -2007,7 +2007,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
             level->sweep.angle = -0.7853982f;
             level->sweep.speed = BaseShotSpeed(level, rec);
-            level->sweep.speed = level->sweep.speed * g_throwSpeedScales[rec->preset.unk27];
+            level->sweep.speed = level->sweep.speed * g_throwSpeedScales[rec->preset.color];
             if (level->activeItem == 0xC) {
                 level->sweep.speed = level->sweep.speed * 1.3f;
             }
@@ -2811,7 +2811,7 @@ void InitLevelStateStrokePlay(void) {
     scene->activeView->status = 1;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
-    level->field8600 = 25.0f;
+    level->landingViewHeight = 25.0f;
     ClearConfigStateHead();
     ClearTimingCountdown();
     level->scaleRecord = AllocScaleRecord();

@@ -483,7 +483,7 @@ void SetThrowKindTexture(Actor *actor, RenderSlotExtraData *obj) {
         DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
         if (slot != NULL && slot->itemCount != 0) {
-            slot->items->unk8 = (u16) (preset->unk27 + obj->unkE0);
+            slot->items->unk8 = (u16) (preset->color + obj->unkE0);
         }
     }
 }
@@ -1273,8 +1273,8 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
     g_levelData->flags &= ~0x04000000;
     StopSparkleBurst();
 
-    if (g_levelData->flags & 0x400) {
-        g_levelData->flags &= ~0x400;
+    if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
+        g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
     }
 
     if (g_levelData->flags & 0x20) {
@@ -1693,8 +1693,8 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     case 4:
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
         RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-        if (g_levelData->flags & 0x400) {
-            g_levelData->flags &= ~0x400;
+        if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
+            g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
         }
         break;
 
@@ -3836,7 +3836,7 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
     DrawItemList *tex = GetTextureCacheSlot(g_renderState.texBindingCache, obj->link->recordTable[2]->firstPrimitive.textureId);
 
     if (tex != NULL && tex->itemCount != 0) {
-        tex->items->unk8 = (u16) (owner->unk27 + obj->unkE0);
+        tex->items->unk8 = (u16) (owner->color + obj->unkE0);
     }
 }
 
@@ -3879,23 +3879,23 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
             courseMode = g_levelData->activeItem;
         }
         if (courseMode == 0xC) {
-            slot->field70 = 7;
+            slot->nextColor = 7;
         }
 
         if (arg1->modelKind == 0xC) {
             PlayerKindPreset *owner;
 
-            slot->preset.unk27 = 3;
-            slot->field70 = 3;
+            slot->preset.color = 3;
+            slot->nextColor = 3;
             owner = arg1->preset;
             if (owner != NULL) {
                 ApplyMovementTextureFrame(arg1, owner);
             }
-        } else if (slot->field70 != slot->preset.unk27) {
+        } else if (slot->nextColor != slot->preset.color) {
             PlayerKindPreset *owner;
 
-            slot->preset.unk27 = slot->field70;
-            PlaySfxAtPositionB(0x131 + ((u32) slot->field70 > 3U), &arg0->pos, 100.0f);
+            slot->preset.color = slot->nextColor;
+            PlaySfxAtPositionB(0x131 + ((u32) slot->nextColor > 3U), &arg0->pos, 100.0f);
             owner = arg1->preset;
             if (owner != NULL) {
                 ApplyMovementTextureFrame(arg1, owner);
@@ -7346,8 +7346,8 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
         PlayerState *ps = &g_levelData->playerStates[g_levelData->activePlayer];
 
-        if (ps->field70 != 3) {
-            ps->preset.unk27 = 3;
+        if (ps->nextColor != 3) {
+            ps->preset.color = 3;
 
             if (obj->preset != NULL) {
                 ParsedBlobHeader *ctx = obj->link;
@@ -7357,7 +7357,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
                 DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
                 if (slot != NULL && slot->itemCount != 0) {
-                    u16 sum = obj->preset->unk27 + obj->unkE0;
+                    u16 sum = obj->preset->color + obj->unkE0;
                     DrawItemRecord *dst = slot->items;
                     dst->unk8 = sum;
                 }

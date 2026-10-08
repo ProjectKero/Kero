@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/PlayStreamTrack.h"
-#include "game/OpDispatchOneArgByFlag1.h"
+#include "game/OpPlayStreamTrack.h"
 
 
 /**
@@ -14,7 +14,7 @@
  * If stack[-1] is nonzero, calls PlayStreamTrackAsBgm(stack[-2]); otherwise
  * calls PlayStreamTrackAsSe(stack[-2]).
  */
-void OpDispatchOneArgByFlag1(ActorEventRecord *record, void *stack) {
+void OpPlayStreamTrack(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if (argStack[-1] != 0) {

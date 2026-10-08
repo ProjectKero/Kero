@@ -5,7 +5,7 @@
 #include "game/AllocActor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/OctreeCollision.h"
-#include "game/SpawnMarkerDecalSlot.h"
+#include "game/ProjectActorDecal.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Scene.h"
 #include "game/SpawnGimmickModels.h"
@@ -21,7 +21,7 @@
  * Spawns 17 type-3 actors, one per slot at g_actorTable[0x12B + i]
  * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
  * AllocActor's param2. Stores the new actor pointers into the shared
- * g_gimmickModelActors table (see game/LookupAndStoreFieldPair.c), gives each a
+ * g_gimmickModelActors table (see game/SetMysterySpacePrize.c), gives each a
  * (9,9,9) scale, and OR's in flags 0x30000040.
  *
  * @note Match: 100% (TRUE)
@@ -76,7 +76,7 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
     ctx->vecA.y = -(ctx->pos.y - outDist);
     ((MysterySpaceExtraData *) ctx->extraData)->link = link;
 
-    SpawnMarkerDecalSlot(g_scene->octree, link, 1.05f * c);
+    ProjectActorDecal(g_scene->octree, link, 1.05f * c);
 }
 
 /**

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SetActorField0x17AndExtraDataShortField0x56.h"
+#include "game/InitSpiderweb.h"
 #include "game/Actor.h"
 #include "game/SpiderwebExtraData.h"
 
@@ -16,7 +16,7 @@
  * game/ForwardActorFields0x16And0x17.c/ForwardSwapActorField0x17.c
  * read/write; `extraData` is the actor's extra-data record.
  */
-void SetActorField0x17AndExtraDataShortField0x56(void *actorArg, f32 b, f32 c) {
+void InitSpiderweb(void *actorArg, f32 b, f32 c) {
     Actor *actor = (Actor *) actorArg;
     InitActorCollisionShapeAndLevelExitCallback(actor, b, c);
     actor->subtype = 0x13;

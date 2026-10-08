@@ -35,8 +35,8 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/ActorCounterByte0x32.h"
-#include "game/SetActorSubStateAnglesAt0x58.h"
-#include "game/SetActorSubStateDirAndAngleAt0x48.h"
+#include "game/SetTinyTeeLaunchSpread.h"
+#include "game/AimTinyTeeLaunch.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 Actor *g_actorCode07Sfx;
@@ -47,11 +47,11 @@ ActorCode7Body *g_actorCode07ActiveBody;
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to game/SetActorSubStateAnglesAt0x6C.c,
+ * Byte-identical shape to game/SetLilyPadLaunchSpread.c,
  * offset group +0x58/+0x5C/+0x60 instead. Called from
- * game/ActorEventHandlerCluster_8002BE8C.c's OpSetActorSubStateAnglesAt0x58.
+ * game/ActorEventHandlerCluster_8002BE8C.c's OpSetTinyTeeLaunchSpread.
  */
-void SetActorSubStateAnglesAt0x58(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
+void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     TinyTeeExtraData *sub = ctx->extraData;
 
     sub->body.aimSpread = 0.017453292f * pitchDeg;
@@ -64,10 +64,10 @@ void SetActorSubStateAnglesAt0x58(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDe
  * @note Size: 0x80
  * @note Match: 100% (fuzzy)
  *
- * Address-contiguous with SetActorSubStateAnglesAt0x58 (same degrees to
+ * Address-contiguous with SetTinyTeeLaunchSpread (same degrees to
  * radians constant, same +0x74 "sub" sub-object
  * pattern). Called by game/ForwardSpawnEffectParams2.c's own
- * `OpSetActorSubStateDirAndAngleAt0x48` (actor-event opcode 264), which unpacks
+ * `OpAimTinyTeeLaunch` (actor-event opcode 264), which unpacks
  * `ctx`/`targetX`/`targetZ`/`value`/`angleDeg` from its own bytecode
  * request block. Computes a 2D delta `(dx,dz) = (targetX-ctx->0x38,
  * targetZ-ctx->0x40)`, normalizes it via `kRsqrtNRCoeffs`'s standard
@@ -86,10 +86,10 @@ void SetActorSubStateAnglesAt0x58(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDe
  * unconfirmed.
  *
  * The degrees-to-radians factor is a C register variable holding the
- * literal, so it shares SetActorSubStateAnglesAt0x58's pool slot and the
+ * literal, so it shares SetTinyTeeLaunchSpread's pool slot and the
  * compiler schedules its load (and the coefficient address) as retail did.
  */
-void SetActorSubStateDirAndAngleAt0x48(register void *ctx, register f32 targetX, register f32 targetZ, register f32 value, register f32 angleDeg) {
+void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 targetZ, register f32 value, register f32 angleDeg) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
     register f32 degToRad = 0.017453292f;

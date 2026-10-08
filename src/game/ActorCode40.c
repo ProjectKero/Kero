@@ -39,7 +39,7 @@
 #include "game/StartActorEvent.h"
 #include "game/SteerHeading.h"
 #include "game/TickSalamander.h"
-#include "game/AppendToFieldArray.h"
+#include "game/AddSalamanderComboTarget.h"
 #include "game/AllocActor.h"
 #include "game/InitActorCode40.h"
 #include "game/SetSlotVec3Field.h"
@@ -605,7 +605,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
  *
  * The table is indexed from a base with its offset added, `((s32 *) (obj + 0x24))[count]`.
  */
-void AppendToFieldArray(s32 a, s32 b) {
+void AddSalamanderComboTarget(s32 a, s32 b) {
     u8 count;
     SalamanderExtraData *obj = ((Actor *) a)->extraData;
 

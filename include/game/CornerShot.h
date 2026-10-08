@@ -9,8 +9,8 @@
 typedef struct CornerShot {
     u8 corner;    /* 0..7: bit 2 clear raises the eye by `spread`; bits 0..1 pick the x/z signs */
     u8 pad1[3];
-    f32 field4;   /* set by SetSharedFloatField0x4; starts at 8.0f */
-    f32 spread;   /* set by SetSharedFloatField0x8; starts at 6.0f */
+    f32 field4;   /* set by SetCornerShotField4; starts at 8.0f */
+    f32 spread;   /* set by SetCornerShotSpread; starts at 6.0f */
     Vec base;     /* set by SetCornerShotBase */
 } CornerShot;
 

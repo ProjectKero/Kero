@@ -67,15 +67,15 @@
 #include "game/CopyIndexedField0x2C.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include <string.h>
-#include "game/OpClearBitFlagInRecordArray1.h"
+#include "game/OpClearEventFlag.h"
 #include "game/OpEmpty261.h"
 #include "game/OpEmpty260.h"
 #include "game/MTRandom.h"
 #include "game/WidgetRecord.h"
-#include "game/OpSetBitFlagInRecordArray1.h"
+#include "game/OpSetEventFlag.h"
 #include "game/OpRandom.h"
 #include "game/OpInitOwnerHandleAndForwardResolvedOffset.h"
-#include "game/OpTestBitFlagInRecordArray1.h"
+#include "game/OpTestEventFlag.h"
 #include "game/UpdateActorEventRecords.h"
 
 /**
@@ -524,7 +524,7 @@ ActorEventRecordManager *AllocActorEventRecords(s32 count) {
  * index, not combined with any compile-time offset, so this doesn't hit the
  * indexed_load_store_plateau class).
  */
-void OpClearBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
+void OpClearEventFlag(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *bits = (u8 *) dest->bitFieldArray;
     s32 idx = stack[-1];
@@ -565,7 +565,7 @@ void OpEmpty260(ActorEventRecord *record, void *stack) {
  * Reached only through g_actorEventOpcodeTable, entry 3 (no direct
  * `bl` callers found anywhere else in the project).
  */
-void OpSetBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
+void OpSetEventFlag(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *bits = (u8 *) dest->bitFieldArray;
     s32 idx = stack[-1];
@@ -584,10 +584,10 @@ void OpSetBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
  * Tests bit `stack[-1] & 7` of byte `stack[-1] >> 3` in
  * record->bitFieldArray, storing the raw masked byte (0 or the tested
  * bit's value) into record->result. Read-only - unlike
- * game/ActorEventVM.c's OpClearBitFlagInRecordArray1,
+ * game/ActorEventVM.c's OpClearEventFlag,
  * this sibling never writes back to bitFieldArray.
  */
-void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *stack) {
+void OpTestEventFlag(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u8 *bits = (u8 *) record->bitFieldArray;
     s32 idx = argStack[-1];

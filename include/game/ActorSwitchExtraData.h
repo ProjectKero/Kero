@@ -28,7 +28,7 @@ typedef struct ActorSwitchExtraData {
     u8 pad64[0x6C - 0x64];
     struct Actor *nodeA;     /* 0x6C: pool nodes released when pressed */
     u8 pad70[4];
-    struct Actor *nodeB;     /* 0x74: set by the script (SetActorExtraDataIntField0x74); the switch's
+    struct Actor *nodeB;     /* 0x74: set by the script (SetSwitchGlowActor); the switch's
                               * glow (TickActorCode3D) keeps it in front of partA, toward the camera */
 } ActorSwitchExtraData;
 

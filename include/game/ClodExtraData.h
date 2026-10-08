@@ -26,7 +26,7 @@ typedef struct ClodExtraData {
     u8 pad54[0x60 - 0x54];
     AlignedMtx44 basis;     /* 0x60: the trigger orientation, across the line from endB to endA */
     s32 unkA0;              /* 0xA0 */
-    s32 unkA4;              /* 0xA4: SetActorExtraDataIntField0xA4 */
+    s32 unkA4;              /* 0xA4: SetClodLinkedActor */
     s32 unkA8;              /* 0xA8 */
 } ClodExtraData;
 

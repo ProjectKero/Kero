@@ -90,7 +90,7 @@ void TickActorCode3B(Scene *scene, Actor *actor) {
                 if (ctx->partIndex == 0) {
                     PlaySfxAtPositionB(0x115, &ctx->parts[ctx->partIndex]->pos, 30.0f);
                 }
-                ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(ctx->parts[ctx->partIndex]);
+                ResetComboTarget(ctx->parts[ctx->partIndex]);
                 ctx->partIndex = ctx->partIndex + 1;
             }
             if (ctx->partIndex >= ctx->partCount) {
@@ -302,7 +302,7 @@ static s32 CannonCatchPlayer(Scene *scene, Actor *actor, ActorCode3BExtraData *c
                         ctx->event = StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 0);
                     }
                     for (i = 0; i < ctx->partCount; i++) {
-                        ((ActorCode1FExtraData *) ctx->parts[i]->extraData)->phase = ctx->partValues[i];
+                        ((ActorCode1FExtraData *) ctx->parts[i]->extraData)->points = ctx->partValues[i];
                     }
                     SetMovementPose(player, 8);
                     ctx->held = player;
@@ -383,7 +383,7 @@ void AddCannonPart(register s32 a, register s32 b, register f32 c) {
     ScaleAddVec(&bExtraData->base, &extraData->aim, c, &aBytes->pos);
 
     idx = extraData->partCount;
-    extraData->partValues[idx] = bExtraData->phase;
+    extraData->partValues[idx] = bExtraData->points;
 
     extraData->partCount = extraData->partCount + 1;
 }

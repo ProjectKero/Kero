@@ -175,7 +175,7 @@ extern FloatUvUvCorners g_championRingUvs[1];
 /* The Champion HUD's layout, all reached from one pooled base in
  * DrawChampionOverlay: the shot meter (frame, power fill and cursor; the
  * fourth is not drawn there), the HUD readouts, the character icons (by
- * model kind) and the frog portraits (by PlayerState.preset.unk27). */
+ * model kind) and the frog portraits (by PlayerState.preset.color). */
 FloatUvRect g_shotMeterRects[4] = {
     { 96.0f, 400.0f, 560.0f, 448.0f, { 0x0000, 0x0000, 0x3A00, 0x1800 } },
     { 96.0f, 400.0f, 560.0f, 448.0f, { 0x0000, 0x1800, 0x3A00, 0x3000 } },
@@ -1346,7 +1346,7 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
  * faded in and out by `ctx->field8604` (up to 1 over its first second, back
  * down over the last one after 4), a number row that is the player's
- * `rec->field00` turn count for turns below 8 (drawn as an atlas cell), and the
+ * `rec->strokeIndex` turn count for turns below 8 (drawn as an atlas cell), and the
  * decimal digits of `ctx->finishBonus` (the bonus that counts down by 100 each
  * turn), least significant first, right to left.
  *
@@ -1401,13 +1401,13 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     rect.y1 = 194.0f;
     DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
 
-    if (rec->field00 < 8) {
+    if (rec->strokeIndex < 8) {
         BindBlendedUiTexture(ctx->textures[5].boundIndex);
         DrawColoredFloatUvRectQuad(&g_bonusCounterRects[0], color, 1.0f);
         BindBlendedUiTexture(ctx->textures[3].boundIndex);
         rect = g_bonusCounterRects[1];
         {
-            u8 turn = rec->field00;
+            u8 turn = rec->strokeIndex;
 
             if (turn < 4) {
                 rect.uv.corners.v0 = 0;
@@ -1586,7 +1586,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  *    reaches 0.1) while below 10;
  *  - every player's score, two rows apart for two players;
  *  - outside Stroke Play, the active player's turn count (PlayerState
- *    field00, one cell each up to 6), the mode label (Champion's when
+ *    strokeIndex, one cell each up to 6), the mode label (Champion's when
  *    playMode is 1) and the hole;
  *  - the character icons, one row per player, the highlightUp player's
  *    pulsing larger and the highlightDown player's smaller;
@@ -1755,8 +1755,8 @@ void DrawChampionOverlay(LevelData *level) {
         FlushChannelState();
         if (g_gameStateIndex != GAME_STATE_STROKE_PLAY) {
             DrawFloatUvRectQuad(&g_hudRects[13], 1.0f);
-            if (player->field00 + 1 < 8) {
-                DrawFloatUvRectQuad(&g_hudRects[27 + player->field00], 1.0f);
+            if (player->strokeIndex + 1 < 8) {
+                DrawFloatUvRectQuad(&g_hudRects[27 + player->strokeIndex], 1.0f);
             } else {
                 DrawFloatUvRectQuad(&g_hudRects[22], 1.0f);
             }
@@ -1769,7 +1769,7 @@ void DrawChampionOverlay(LevelData *level) {
             DrawFloatUvRectQuad(&g_hudRects[23 + g_currentSaveSlot->courseHole], 1.0f);
         }
         if ((level->flags & 0x80000200) && slide > 0.0f) {
-            DrawPlayerColorRings(level, level->playerStates[level->activePlayer].preset.unk27, g_scene->elapsedTime, 1.1f, slide);
+            DrawPlayerColorRings(level, level->playerStates[level->activePlayer].preset.color, g_scene->elapsedTime, 1.1f, slide);
         }
 
         BindLevelTexture(level, 2);
@@ -1819,7 +1819,7 @@ void DrawChampionOverlay(LevelData *level) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
-            cell = level->playerStates[level->activePlayer].preset.unk27;
+            cell = level->playerStates[level->activePlayer].preset.color;
             DrawSlidingRect(g_frogPortraitRects, cell, slide);
         }
 

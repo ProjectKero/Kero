@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/OpExtraDataStateByte0x7A.h"
+#include "game/OpGetActorPose.h"
 #include "game/Actor.h"
 
 /**
@@ -14,7 +14,7 @@
  * forwards its `+0x7A` byte (the same offset game/SetTargetIdAndFlag.c
  * writes) into `dest->result`.
  */
-void OpExtraDataStateByte0x7A(ActorEventRecord *dest, void *stackRaw) {
+void OpGetActorPose(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     void *extraData = actor->extraData;

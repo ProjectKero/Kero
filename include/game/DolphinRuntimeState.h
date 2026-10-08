@@ -15,7 +15,7 @@ extern ConfigState g_configState;
  * its message's format codes (SetWidgetRecordFormattedText). */
 extern WidgetFormatArg g_eventMessageArgs[16];
 
-/* 1-indexed value table read by LookupAndStoreFieldPair. */
+/* 1-indexed value table read by SetMysterySpacePrize. */
 extern Actor *g_gimmickModelActors[18];
 
 #endif

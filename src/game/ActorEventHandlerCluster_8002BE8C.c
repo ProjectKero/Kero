@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/ActorCounterByte0x1D_1.h"
-#include "game/SetActorSubStateAnglesAt0x58.h"
+#include "game/SetTinyTeeLaunchSpread.h"
 #include "game/IsSlimyInSecondPose.h"
 #include "game/AnimateSlimyToFirstPose.h"
 #include "game/AnimateSlimyToSecondPose.h"
@@ -12,7 +12,7 @@
 #include "game/OpAnimateSlimyToFirstPose.h"
 #include "game/OpDecrementActorCounterByte0x1D_1.h"
 #include "game/OpIncrementActorCounterByte0x1D_1.h"
-#include "game/OpSetActorSubStateAnglesAt0x58.h"
+#include "game/OpSetTinyTeeLaunchSpread.h"
 #include "game/OpInitSlimy.h"
 #include "game/OpIsSlimyInSecondPose.h"
 #include "game/OpCountActorChainLength.h"
@@ -121,10 +121,10 @@ void OpCountActorChainLength(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Forwards to game/SetActorSubStateAnglesAt0x58.c (same shape as
+ * Forwards to game/SetTinyTeeLaunchSpread.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void OpSetActorSubStateAnglesAt0x58(ActorEventRecord *dest, void *stackRaw) {
+void OpSetTinyTeeLaunchSpread(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorSubStateAnglesAt0x58((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetTinyTeeLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

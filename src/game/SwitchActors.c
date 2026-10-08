@@ -42,7 +42,7 @@
 #include "game/GrabFrog.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/TickActorCode28.h"
-#include "game/SetActorExtraDataFlag0x2At0x21.h"
+#include "game/ReleaseSwitchPlayer.h"
 #include "game/ActorCode.h"
 #include "game/ActorType61ExtraData.h"
 #include "game/DrawItemListSetup.h"
@@ -52,7 +52,7 @@
 #include "game/ShapeRecord.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/InitSwitch.h"
-#include "game/SetActorExtraDataIntField0x74.h"
+#include "game/SetSwitchGlowActor.h"
 
 
 
@@ -240,10 +240,10 @@ void TickActorCode3D(Scene *scene, Actor *actor) {
  *
  * Stores a s32 into the actor's own extra-data buffer at +0x74 (a field
  * within that buffer, not the buffer pointer itself). Confirmed caller
- * is OpSetActorExtraDataIntField0x74 (game/ActorEventHandlerCluster_8002D9D4.c),
+ * is OpSetSwitchGlowActor (game/ActorEventHandlerCluster_8002D9D4.c),
  * reached only through g_actorEventOpcodeTable.
  */
-void SetActorExtraDataIntField0x74(Actor *actor, s32 value) {
+void SetSwitchGlowActor(Actor *actor, s32 value) {
     ActorSwitchExtraData *extraData = actor->extraData;
     extraData->nodeB = (Actor *) value;
 }
@@ -640,10 +640,10 @@ void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, S
  * @note Match: 100% (fuzzy)
  *
  * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
- * Confirmed caller is OpSetActorExtraDataFlag0x2At0x21
+ * Confirmed caller is OpReleaseSwitchPlayer
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
-void SetActorExtraDataFlag0x2At0x21(Actor *actor) {
+void ReleaseSwitchPlayer(Actor *actor) {
     ActorCode28ExtraData *extraData = actor->extraData;
     extraData->flags |= 2;
 }
@@ -653,13 +653,13 @@ void SetActorExtraDataFlag0x2At0x21(Actor *actor) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Sibling of SetActorExtraDataFlag0x2At0x21 above
+ * Sibling of ReleaseSwitchPlayer above
  * (retail-contiguous, immediately following it): stores 2 values into
  * the actor's own extra-data buffer at once - a s16 at +0x22 and a
- * f32 at +0x60. Confirmed caller is OpSetActorExtraDataFields0x22And0x60
+ * f32 at +0x60. Confirmed caller is OpSetSwitchLaunch
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
-void SetActorExtraDataFields0x22And0x60(Actor *actor, s32 shortValue, f32 floatValue) {
+void SetSwitchLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
     ActorCode28ExtraData *extraData = actor->extraData;
     extraData->launchAngle = shortValue;
     extraData->launchSpeed = floatValue;

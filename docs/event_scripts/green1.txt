@@ -199,7 +199,7 @@ L009F7:
   00A0C  0x0032  OpPushLocal 4
   00A0E  0x0032  OpPushLocal 3
   00A10  0x0019  OpPushImmediate16 2
-  00A12  0x011f  ACTOR_OP_SET_ACTOR_SUB_STATE_WORD0X0
+  00A12  0x011f  ACTOR_OP_SET_MOTION_TARGET
   00A13  0x001d  OpDeallocateArgSlots 2
   00A15  0x001c  OpDecrementActorEventArgSlotIndex
   00A16  0x0032  OpPushLocal 4
@@ -207,7 +207,7 @@ L009F7:
   00A1A  0x0019  OpPushImmediate16 0
   00A1C  0x0019  OpPushImmediate16 0
   00A1E  0x0019  OpPushImmediate16 4
-  00A20  0x0127  ACTOR_OP_SET_ACTOR_EXTRA_DATA_VEC3_FIELD0X18
+  00A20  0x0127  ACTOR_OP_SET_MOTION_PLACE_POINT
   00A21  0x001d  OpDeallocateArgSlots 4
   00A23  0x001c  OpDecrementActorEventArgSlotIndex
   00A24  0x0032  OpPushLocal 3
@@ -221,14 +221,14 @@ L009F7:
   00A32  0x001c  OpDecrementActorEventArgSlotIndex
   00A33  0x002c  OpPushResult
   00A34  0x0019  OpPushImmediate16 5
-  00A36  0x01ab  ACTOR_OP_ALLOC_TASK_AND_APPLY_EXTENDED_SPAWN_FIELDS2
+  00A36  0x01ab  ACTOR_OP_SPAWN_QUAD_PARTICLE_TASK
   00A37  0x001d  OpDeallocateArgSlots 5
   00A39  0x001c  OpDecrementActorEventArgSlotIndex
   00A3A  0x0032  OpPushLocal 3
   00A3C  0x0019  OpPushImmediate16 0
   00A3E  0x0019  OpPushImmediate16 2
   00A40  0x0019  OpPushImmediate16 3
-  00A42  0x01ad  ACTOR_OP_SET_CHANNEL_BIT_FIELD0X102
+  00A42  0x01ad  ACTOR_OP_SET_TASK_DRAW_FLAGS
   00A43  0x001d  OpDeallocateArgSlots 3
   00A45  0x001c  OpDecrementActorEventArgSlotIndex
   00A46  0x0032  OpPushLocal 3
@@ -321,7 +321,7 @@ L00ABF:
   00AD4  0x0032  OpPushLocal 4
   00AD6  0x0032  OpPushLocal 3
   00AD8  0x0019  OpPushImmediate16 2
-  00ADA  0x011f  ACTOR_OP_SET_ACTOR_SUB_STATE_WORD0X0
+  00ADA  0x011f  ACTOR_OP_SET_MOTION_TARGET
   00ADB  0x001d  OpDeallocateArgSlots 2
   00ADD  0x001c  OpDecrementActorEventArgSlotIndex
   00ADE  0x0032  OpPushLocal 4
@@ -329,7 +329,7 @@ L00ABF:
   00AE2  0x0019  OpPushImmediate16 0
   00AE4  0x0019  OpPushImmediate16 0
   00AE6  0x0019  OpPushImmediate16 4
-  00AE8  0x0127  ACTOR_OP_SET_ACTOR_EXTRA_DATA_VEC3_FIELD0X18
+  00AE8  0x0127  ACTOR_OP_SET_MOTION_PLACE_POINT
   00AE9  0x001d  OpDeallocateArgSlots 4
   00AEB  0x001c  OpDecrementActorEventArgSlotIndex
   00AEC  0x0032  OpPushLocal 3
@@ -351,14 +351,14 @@ L00ABF:
   00B08  0x001c  OpDecrementActorEventArgSlotIndex
   00B09  0x002c  OpPushResult
   00B0A  0x0019  OpPushImmediate16 5
-  00B0C  0x01ab  ACTOR_OP_ALLOC_TASK_AND_APPLY_EXTENDED_SPAWN_FIELDS2
+  00B0C  0x01ab  ACTOR_OP_SPAWN_QUAD_PARTICLE_TASK
   00B0D  0x001d  OpDeallocateArgSlots 5
   00B0F  0x001c  OpDecrementActorEventArgSlotIndex
   00B10  0x0032  OpPushLocal 3
   00B12  0x0019  OpPushImmediate16 1
   00B14  0x0019  OpPushImmediate16 2
   00B16  0x0019  OpPushImmediate16 3
-  00B18  0x01ad  ACTOR_OP_SET_CHANNEL_BIT_FIELD0X102
+  00B18  0x01ad  ACTOR_OP_SET_TASK_DRAW_FLAGS
   00B19  0x001d  OpDeallocateArgSlots 3
   00B1B  0x001c  OpDecrementActorEventArgSlotIndex
 L00B1C:
@@ -431,7 +431,7 @@ L0121C:
   01227  0x0019  OpPushImmediate16 5
   01229  0x0032  OpPushLocal 2
   0122B  0x0019  OpPushImmediate16 3
-  0122D  0x01c6  ACTOR_OP_FIND_NTH_ACTOR_BY_TYPE_FIELD0X16
+  0122D  0x01c6  ACTOR_OP_FIND_NTH_CHILD_OF_TYPE
   0122E  0x001d  OpDeallocateArgSlots 3
   01230  0x001c  OpDecrementActorEventArgSlotIndex
   01231  0x002c  OpPushResult
@@ -457,7 +457,7 @@ L01233:
   01251  0x0019  OpPushImmediate16 5
   01253  0x0032  OpPushLocal 2
   01255  0x0019  OpPushImmediate16 3
-  01257  0x01c6  ACTOR_OP_FIND_NTH_ACTOR_BY_TYPE_FIELD0X16
+  01257  0x01c6  ACTOR_OP_FIND_NTH_CHILD_OF_TYPE
   01258  0x001d  OpDeallocateArgSlots 3
   0125A  0x001c  OpDecrementActorEventArgSlotIndex
   0125B  0x002c  OpPushResult
@@ -863,7 +863,7 @@ L02B90:
   02BAC  0x0019  OpPushImmediate16 5
   02BAE  0x0019  OpPushImmediate16 1
   02BB0  0x0019  OpPushImmediate16 3
-  02BB2  0x01c6  ACTOR_OP_FIND_NTH_ACTOR_BY_TYPE_FIELD0X16
+  02BB2  0x01c6  ACTOR_OP_FIND_NTH_CHILD_OF_TYPE
   02BB3  0x001d  OpDeallocateArgSlots 3
   02BB5  0x001c  OpDecrementActorEventArgSlotIndex
   02BB6  0x002c  OpPushResult
@@ -1013,7 +1013,7 @@ L02BEA:
   02CA2  0x0032  OpPushLocal 6
   02CA4  0x0032  OpPushLocal 5
   02CA6  0x0019  OpPushImmediate16 2
-  02CA8  0x011f  ACTOR_OP_SET_ACTOR_SUB_STATE_WORD0X0
+  02CA8  0x011f  ACTOR_OP_SET_MOTION_TARGET
   02CA9  0x001d  OpDeallocateArgSlots 2
   02CAB  0x001c  OpDecrementActorEventArgSlotIndex
   02CAC  0x0032  OpPushLocal 6
@@ -1021,14 +1021,14 @@ L02BEA:
   02CB0  0x001a  OpPushImmediateWord 0 16256
   02CB3  0x0019  OpPushImmediate16 0
   02CB5  0x0019  OpPushImmediate16 4
-  02CB7  0x0127  ACTOR_OP_SET_ACTOR_EXTRA_DATA_VEC3_FIELD0X18
+  02CB7  0x0127  ACTOR_OP_SET_MOTION_PLACE_POINT
   02CB8  0x001d  OpDeallocateArgSlots 4
   02CBA  0x001c  OpDecrementActorEventArgSlotIndex
   02CBB  0x0032  OpPushLocal 6
   02CBD  0x0019  OpPushImmediate16 1
   02CBF  0x0019  OpPushImmediate16 0
   02CC1  0x0019  OpPushImmediate16 3
-  02CC3  0x0131  ACTOR_OP_SET_ACTOR_EXTRA_DATA_ROTATION_MATRIX3X3_FIELDS
+  02CC3  0x0131  ACTOR_OP_SET_MOTION_PLACE_ROTATION
   02CC4  0x001d  OpDeallocateArgSlots 3
   02CC6  0x001c  OpDecrementActorEventArgSlotIndex
   02CC7  0x0032  OpPushLocal 5
@@ -1080,7 +1080,7 @@ L02BEA:
   02D12  0x0032  OpPushLocal 8
   02D14  0x0032  OpPushLocal 7
   02D16  0x0019  OpPushImmediate16 2
-  02D18  0x011f  ACTOR_OP_SET_ACTOR_SUB_STATE_WORD0X0
+  02D18  0x011f  ACTOR_OP_SET_MOTION_TARGET
   02D19  0x001d  OpDeallocateArgSlots 2
   02D1B  0x001c  OpDecrementActorEventArgSlotIndex
   02D1C  0x0032  OpPushLocal 8
@@ -1089,14 +1089,14 @@ L02BEA:
   02D23  0x0009  OpSetHighBit
   02D24  0x0019  OpPushImmediate16 0
   02D26  0x0019  OpPushImmediate16 4
-  02D28  0x0127  ACTOR_OP_SET_ACTOR_EXTRA_DATA_VEC3_FIELD0X18
+  02D28  0x0127  ACTOR_OP_SET_MOTION_PLACE_POINT
   02D29  0x001d  OpDeallocateArgSlots 4
   02D2B  0x001c  OpDecrementActorEventArgSlotIndex
   02D2C  0x0032  OpPushLocal 8
   02D2E  0x0019  OpPushImmediate16 1
   02D30  0x0019  OpPushImmediate16 0
   02D32  0x0019  OpPushImmediate16 3
-  02D34  0x0131  ACTOR_OP_SET_ACTOR_EXTRA_DATA_ROTATION_MATRIX3X3_FIELDS
+  02D34  0x0131  ACTOR_OP_SET_MOTION_PLACE_ROTATION
   02D35  0x001d  OpDeallocateArgSlots 3
   02D37  0x001c  OpDecrementActorEventArgSlotIndex
   02D38  0x0032  OpPushLocal 7
@@ -1197,7 +1197,7 @@ L02D89:
   02DCD  0x0032  OpPushLocal 10
   02DCF  0x0032  OpPushLocal 9
   02DD1  0x0019  OpPushImmediate16 2
-  02DD3  0x011f  ACTOR_OP_SET_ACTOR_SUB_STATE_WORD0X0
+  02DD3  0x011f  ACTOR_OP_SET_MOTION_TARGET
   02DD4  0x001d  OpDeallocateArgSlots 2
   02DD6  0x001c  OpDecrementActorEventArgSlotIndex
   02DD7  0x0032  OpPushLocal 10
@@ -1205,14 +1205,14 @@ L02D89:
   02DDB  0x001a  OpPushImmediateWord 0 16256
   02DDE  0x0019  OpPushImmediate16 0
   02DE0  0x0019  OpPushImmediate16 4
-  02DE2  0x0127  ACTOR_OP_SET_ACTOR_EXTRA_DATA_VEC3_FIELD0X18
+  02DE2  0x0127  ACTOR_OP_SET_MOTION_PLACE_POINT
   02DE3  0x001d  OpDeallocateArgSlots 4
   02DE5  0x001c  OpDecrementActorEventArgSlotIndex
   02DE6  0x0032  OpPushLocal 10
   02DE8  0x0019  OpPushImmediate16 1
   02DEA  0x0019  OpPushImmediate16 0
   02DEC  0x0019  OpPushImmediate16 3
-  02DEE  0x0131  ACTOR_OP_SET_ACTOR_EXTRA_DATA_ROTATION_MATRIX3X3_FIELDS
+  02DEE  0x0131  ACTOR_OP_SET_MOTION_PLACE_ROTATION
   02DEF  0x001d  OpDeallocateArgSlots 3
   02DF1  0x001c  OpDecrementActorEventArgSlotIndex
   02DF2  0x0032  OpPushLocal 9
@@ -1524,7 +1524,7 @@ L02F47:
   02FE1  0x0032  OpPushLocal 6
   02FE3  0x0032  OpPushLocal 5
   02FE5  0x0019  OpPushImmediate16 2
-  02FE7  0x011f  ACTOR_OP_SET_ACTOR_SUB_STATE_WORD0X0
+  02FE7  0x011f  ACTOR_OP_SET_MOTION_TARGET
   02FE8  0x001d  OpDeallocateArgSlots 2
   02FEA  0x001c  OpDecrementActorEventArgSlotIndex
   02FEB  0x0032  OpPushLocal 6
@@ -1532,14 +1532,14 @@ L02F47:
   02FEF  0x001a  OpPushImmediateWord 0 16256
   02FF2  0x0019  OpPushImmediate16 0
   02FF4  0x0019  OpPushImmediate16 4
-  02FF6  0x0127  ACTOR_OP_SET_ACTOR_EXTRA_DATA_VEC3_FIELD0X18
+  02FF6  0x0127  ACTOR_OP_SET_MOTION_PLACE_POINT
   02FF7  0x001d  OpDeallocateArgSlots 4
   02FF9  0x001c  OpDecrementActorEventArgSlotIndex
   02FFA  0x0032  OpPushLocal 6
   02FFC  0x0019  OpPushImmediate16 1
   02FFE  0x0019  OpPushImmediate16 0
   03000  0x0019  OpPushImmediate16 3
-  03002  0x0131  ACTOR_OP_SET_ACTOR_EXTRA_DATA_ROTATION_MATRIX3X3_FIELDS
+  03002  0x0131  ACTOR_OP_SET_MOTION_PLACE_ROTATION
   03003  0x001d  OpDeallocateArgSlots 3
   03005  0x001c  OpDecrementActorEventArgSlotIndex
 L03006:
@@ -1562,7 +1562,7 @@ L03006:
   03020  0x0032  OpPushLocal 5
   03022  0x001a  OpPushImmediateWord 0 16880
   03025  0x0019  OpPushImmediate16 2
-  03027  0x017b  ACTOR_OP_ACTOR_EXTRA_DATA_ANGLE0X14_FROM_DEGREES
+  03027  0x017b  ACTOR_OP_SET_YAW_SPIN_RATE
   03028  0x001d  OpDeallocateArgSlots 2
   0302A  0x001c  OpDecrementActorEventArgSlotIndex
   0302B  0x001b  OpPushLocalRef 4
@@ -2294,7 +2294,7 @@ L05716:
   05720  0x0032  OpPushLocal 7
   05722  0x0032  OpPushLocal 14
   05724  0x0019  OpPushImmediate16 2
-  05726  0x02a7  ACTOR_OP_SET_ACTOR_EXTRA_DATA_FLAG_BIT0X40000000
+  05726  0x02a7  ACTOR_OP_SWITCH_ANIM_AND_HOLD
   05727  0x001d  OpDeallocateArgSlots 2
   05729  0x001c  OpDecrementActorEventArgSlotIndex
   0572A  0x0032  OpPushLocal 11
@@ -2308,7 +2308,7 @@ L05716:
   05738  0x0032  OpPushLocal 11
   0573A  0x0032  OpPushLocal 14
   0573C  0x0019  OpPushImmediate16 2
-  0573E  0x02a7  ACTOR_OP_SET_ACTOR_EXTRA_DATA_FLAG_BIT0X40000000
+  0573E  0x02a7  ACTOR_OP_SWITCH_ANIM_AND_HOLD
   0573F  0x001d  OpDeallocateArgSlots 2
   05741  0x001c  OpDecrementActorEventArgSlotIndex
 L05742:
@@ -2323,7 +2323,7 @@ L05742:
   05750  0x0032  OpPushLocal 12
   05752  0x0032  OpPushLocal 14
   05754  0x0019  OpPushImmediate16 2
-  05756  0x02a7  ACTOR_OP_SET_ACTOR_EXTRA_DATA_FLAG_BIT0X40000000
+  05756  0x02a7  ACTOR_OP_SWITCH_ANIM_AND_HOLD
   05757  0x001d  OpDeallocateArgSlots 2
   05759  0x001c  OpDecrementActorEventArgSlotIndex
 L0575A:
@@ -3563,7 +3563,7 @@ L05F25:
 L05F38:
   05F38  0x0032  OpPushLocal 7
   05F3A  0x0019  OpPushImmediate16 1
-  05F3C  0x01bf  ACTOR_OP_GET_ACTOR_EXTRA_DATA_FIELD
+  05F3C  0x01bf  ACTOR_OP_GET_RENDER_SLOT_FLAGS
   05F3D  0x001c  OpDecrementActorEventArgSlotIndex
   05F3E  0x001c  OpDecrementActorEventArgSlotIndex
   05F3F  0x002c  OpPushResult
@@ -3655,7 +3655,7 @@ L05FB9:
   05FBD  0x0023  OpStoreTopToIndirect
 L05FBE:
   05FBE  0x0019  OpPushImmediate16 0
-  05FC0  0x010b  ACTOR_OP_SET_ACTOR_FLAG0X40_FIELD0X16
+  05FC0  0x010b  ACTOR_OP_BEGIN_BLOCKING_EVENT
   05FC1  0x001c  OpDecrementActorEventArgSlotIndex
   05FC2  0x0032  OpPushLocal -3
   05FC4  0x0017  OpCall -> L02B90
@@ -3704,7 +3704,7 @@ L05FE3:
   06006  0x0014  OpJumpRelativeIfZero -> L06011
   06008  0x0019  OpPushImmediate16 1
   0600A  0x0019  OpPushImmediate16 1
-  0600C  0x020c  ACTOR_OP_SET_SLOT_BYTE_FIELD0X70
+  0600C  0x020c  ACTOR_OP_SET_FROG_COLOR
   0600D  0x001c  OpDecrementActorEventArgSlotIndex
   0600E  0x001c  OpDecrementActorEventArgSlotIndex
   0600F  0x0016  OpJumpRelative -> L06056
@@ -3727,7 +3727,7 @@ L06011:
   06028  0x0014  OpJumpRelativeIfZero -> L06033
   0602A  0x0019  OpPushImmediate16 3
   0602C  0x0019  OpPushImmediate16 1
-  0602E  0x020c  ACTOR_OP_SET_SLOT_BYTE_FIELD0X70
+  0602E  0x020c  ACTOR_OP_SET_FROG_COLOR
   0602F  0x001c  OpDecrementActorEventArgSlotIndex
   06030  0x001c  OpDecrementActorEventArgSlotIndex
   06031  0x0016  OpJumpRelative -> L06056
@@ -3746,14 +3746,14 @@ L06033:
   06044  0x0014  OpJumpRelativeIfZero -> L0604F
   06046  0x0019  OpPushImmediate16 4
   06048  0x0019  OpPushImmediate16 1
-  0604A  0x020c  ACTOR_OP_SET_SLOT_BYTE_FIELD0X70
+  0604A  0x020c  ACTOR_OP_SET_FROG_COLOR
   0604B  0x001c  OpDecrementActorEventArgSlotIndex
   0604C  0x001c  OpDecrementActorEventArgSlotIndex
   0604D  0x0016  OpJumpRelative -> L06056
 L0604F:
   0604F  0x0019  OpPushImmediate16 2
   06051  0x0019  OpPushImmediate16 1
-  06053  0x020c  ACTOR_OP_SET_SLOT_BYTE_FIELD0X70
+  06053  0x020c  ACTOR_OP_SET_FROG_COLOR
   06054  0x001c  OpDecrementActorEventArgSlotIndex
   06055  0x001c  OpDecrementActorEventArgSlotIndex
 L06056:
@@ -3769,7 +3769,7 @@ L06058:
   06066  0x001d  OpDeallocateArgSlots 2
   06068  0x0032  OpPushLocal 2
   0606A  0x0019  OpPushImmediate16 1
-  0606C  0x0282  ACTOR_OP_GET_SLOT_BYTE_FIELD0X84
+  0606C  0x0282  ACTOR_OP_GET_LAST_THROWN_ITEM
   0606D  0x001c  OpDecrementActorEventArgSlotIndex
   0606E  0x001c  OpDecrementActorEventArgSlotIndex
   0606F  0x002c  OpPushResult
@@ -3786,7 +3786,7 @@ L06058:
   0607F  0x0014  OpJumpRelativeIfZero -> L06088
   06081  0x0019  OpPushImmediate16 4
   06083  0x0019  OpPushImmediate16 1
-  06085  0x020c  ACTOR_OP_SET_SLOT_BYTE_FIELD0X70
+  06085  0x020c  ACTOR_OP_SET_FROG_COLOR
   06086  0x001c  OpDecrementActorEventArgSlotIndex
   06087  0x001c  OpDecrementActorEventArgSlotIndex
 L06088:
@@ -3829,13 +3829,13 @@ entry_3:
   063AE  0x0023  OpStoreTopToIndirect
   063AF  0x001a  OpPushImmediateWord 0 16384
   063B2  0x0019  OpPushImmediate16 1
-  063B4  0x0228  ACTOR_OP_SET_SHARED_FLOAT_FIELD0X8
+  063B4  0x0228  ACTOR_OP_SET_CORNER_SHOT_SPREAD
   063B5  0x001c  OpDecrementActorEventArgSlotIndex
   063B6  0x001c  OpDecrementActorEventArgSlotIndex
   063B7  0x001a  OpPushImmediateWord 0 16256
   063BA  0x0009  OpSetHighBit
   063BB  0x0019  OpPushImmediate16 1
-  063BD  0x0227  ACTOR_OP_SET_SHARED_FLOAT_FIELD0X4
+  063BD  0x0227  ACTOR_OP_SET_CORNER_SHOT_FIELD4
   063BE  0x001c  OpDecrementActorEventArgSlotIndex
   063BF  0x001c  OpDecrementActorEventArgSlotIndex
   063C0  0x0032  OpPushLocal -2
@@ -3883,7 +3883,7 @@ L063FF:
   0640B  0x0014  OpJumpRelativeIfZero -> L0641F
   0640D  0x0019  OpPushImmediate16 2
   0640F  0x0019  OpPushImmediate16 1
-  06411  0x020c  ACTOR_OP_SET_SLOT_BYTE_FIELD0X70
+  06411  0x020c  ACTOR_OP_SET_FROG_COLOR
   06412  0x001c  OpDecrementActorEventArgSlotIndex
   06413  0x001c  OpDecrementActorEventArgSlotIndex
   06414  0x0032  OpPushLocal -3
@@ -3898,7 +3898,7 @@ L0641F:
   06424  0x0014  OpJumpRelativeIfZero -> L0643E
   06426  0x0019  OpPushImmediate16 1
   06428  0x0019  OpPushImmediate16 1
-  0642A  0x020c  ACTOR_OP_SET_SLOT_BYTE_FIELD0X70
+  0642A  0x020c  ACTOR_OP_SET_FROG_COLOR
   0642B  0x001c  OpDecrementActorEventArgSlotIndex
   0642C  0x001c  OpDecrementActorEventArgSlotIndex
   0642D  0x0032  OpPushLocal -3
@@ -3914,7 +3914,7 @@ L0643E:
   06443  0x0014  OpJumpRelativeIfZero -> L0645B
   06445  0x0019  OpPushImmediate16 7
   06447  0x0019  OpPushImmediate16 1
-  06449  0x020c  ACTOR_OP_SET_SLOT_BYTE_FIELD0X70
+  06449  0x020c  ACTOR_OP_SET_FROG_COLOR
   0644A  0x001c  OpDecrementActorEventArgSlotIndex
   0644B  0x001c  OpDecrementActorEventArgSlotIndex
   0644C  0x0032  OpPushLocal -3
@@ -3959,7 +3959,7 @@ L06487:
   0648E  0x001b  OpPushLocalRef 2
   06490  0x0032  OpPushLocal -3
   06492  0x0019  OpPushImmediate16 1
-  06494  0x0281  ACTOR_OP_GET_ACTOR_EXTRA_DATA_SHORT_FIELD0X2_E
+  06494  0x0281  ACTOR_OP_IS_SPIDERWEB_PICKED
   06495  0x001c  OpDecrementActorEventArgSlotIndex
   06496  0x001c  OpDecrementActorEventArgSlotIndex
   06497  0x002c  OpPushResult
@@ -4439,7 +4439,7 @@ entry_18:
   06B37  0x0032  OpPushLocal -3
   06B39  0x0032  OpPushLocal -3
   06B3B  0x0019  OpPushImmediate16 1
-  06B3D  0x0273  ACTOR_OP_GET_ACTOR_EXTRA_DATA_FLOAT_FIELD0X2_C
+  06B3D  0x0273  ACTOR_OP_GET_MYSTERY_SPACE_RADIUS
   06B3E  0x001c  OpDecrementActorEventArgSlotIndex
   06B3F  0x001c  OpDecrementActorEventArgSlotIndex
   06B40  0x002c  OpPushResult
@@ -4493,7 +4493,7 @@ L06B80:
   06B8E  0x0023  OpStoreTopToIndirect
   06B8F  0x0032  OpPushLocal 4
   06B91  0x0019  OpPushImmediate16 1
-  06B93  0x0282  ACTOR_OP_GET_SLOT_BYTE_FIELD0X84
+  06B93  0x0282  ACTOR_OP_GET_LAST_THROWN_ITEM
   06B94  0x001c  OpDecrementActorEventArgSlotIndex
   06B95  0x001c  OpDecrementActorEventArgSlotIndex
   06B96  0x002c  OpPushResult
@@ -4633,7 +4633,7 @@ L06C94:
   06C94  0x0032  OpPushLocal -3
   06C96  0x0032  OpPushLocal 2
   06C98  0x0019  OpPushImmediate16 2
-  06C9A  0x0262  ACTOR_OP_LOOKUP_AND_STORE_FIELD_PAIR
+  06C9A  0x0262  ACTOR_OP_SET_MYSTERY_SPACE_PRIZE
   06C9B  0x001d  OpDeallocateArgSlots 2
   06C9D  0x001c  OpDecrementActorEventArgSlotIndex
   06C9E  0x0013  OpJumpRelative2 -> L06D29
@@ -4649,7 +4649,7 @@ L06CA0:
   06CB0  0x001b  OpPushLocalRef 2
   06CB2  0x0032  OpPushLocal -3
   06CB4  0x0019  OpPushImmediate16 1
-  06CB6  0x0268  ACTOR_OP_GET_ACTOR_SUB_STATE_FLAG_BYTE
+  06CB6  0x0268  ACTOR_OP_GET_MYSTERY_SPACE_KIND
   06CB7  0x001c  OpDecrementActorEventArgSlotIndex
   06CB8  0x001c  OpDecrementActorEventArgSlotIndex
   06CB9  0x002c  OpPushResult
@@ -4704,12 +4704,12 @@ L06CF9:
   06D04  0x002c  OpPushResult
   06D05  0x0032  OpPushLocal -3
   06D07  0x0019  OpPushImmediate16 1
-  06D09  0x0268  ACTOR_OP_GET_ACTOR_SUB_STATE_FLAG_BYTE
+  06D09  0x0268  ACTOR_OP_GET_MYSTERY_SPACE_KIND
   06D0A  0x001c  OpDecrementActorEventArgSlotIndex
   06D0B  0x001c  OpDecrementActorEventArgSlotIndex
   06D0C  0x002c  OpPushResult
   06D0D  0x0019  OpPushImmediate16 2
-  06D0F  0x025f  ACTOR_OP_RECORD_PLAYER_ITEM_SLOT_OR_INCREMENT_SOUND_CATEGORY_COUNTER
+  06D0F  0x025f  ACTOR_OP_GIVE_PLAYER_ITEM
   06D10  0x001d  OpDeallocateArgSlots 2
   06D12  0x001c  OpDecrementActorEventArgSlotIndex
   06D13  0x0019  OpPushImmediate16 0
@@ -4798,7 +4798,7 @@ entry_19:
   06D90  0x0032  OpPushLocal -3
   06D92  0x0032  OpPushLocal -3
   06D94  0x0019  OpPushImmediate16 1
-  06D96  0x0273  ACTOR_OP_GET_ACTOR_EXTRA_DATA_FLOAT_FIELD0X2_C
+  06D96  0x0273  ACTOR_OP_GET_MYSTERY_SPACE_RADIUS
   06D97  0x001c  OpDecrementActorEventArgSlotIndex
   06D98  0x001c  OpDecrementActorEventArgSlotIndex
   06D99  0x002c  OpPushResult
@@ -4853,7 +4853,7 @@ L06DDB:
   06DE9  0x0023  OpStoreTopToIndirect
   06DEA  0x0032  OpPushLocal 4
   06DEC  0x0019  OpPushImmediate16 1
-  06DEE  0x0282  ACTOR_OP_GET_SLOT_BYTE_FIELD0X84
+  06DEE  0x0282  ACTOR_OP_GET_LAST_THROWN_ITEM
   06DEF  0x001c  OpDecrementActorEventArgSlotIndex
   06DF0  0x001c  OpDecrementActorEventArgSlotIndex
   06DF1  0x002c  OpPushResult
@@ -4993,7 +4993,7 @@ L06EEF:
   06EEF  0x0032  OpPushLocal -3
   06EF1  0x0032  OpPushLocal 2
   06EF3  0x0019  OpPushImmediate16 2
-  06EF5  0x0262  ACTOR_OP_LOOKUP_AND_STORE_FIELD_PAIR
+  06EF5  0x0262  ACTOR_OP_SET_MYSTERY_SPACE_PRIZE
   06EF6  0x001d  OpDeallocateArgSlots 2
   06EF8  0x001c  OpDecrementActorEventArgSlotIndex
   06EF9  0x0013  OpJumpRelative2 -> L06F84
@@ -5009,7 +5009,7 @@ L06EFB:
   06F0B  0x001b  OpPushLocalRef 2
   06F0D  0x0032  OpPushLocal -3
   06F0F  0x0019  OpPushImmediate16 1
-  06F11  0x0268  ACTOR_OP_GET_ACTOR_SUB_STATE_FLAG_BYTE
+  06F11  0x0268  ACTOR_OP_GET_MYSTERY_SPACE_KIND
   06F12  0x001c  OpDecrementActorEventArgSlotIndex
   06F13  0x001c  OpDecrementActorEventArgSlotIndex
   06F14  0x002c  OpPushResult
@@ -5064,12 +5064,12 @@ L06F54:
   06F5F  0x002c  OpPushResult
   06F60  0x0032  OpPushLocal -3
   06F62  0x0019  OpPushImmediate16 1
-  06F64  0x0268  ACTOR_OP_GET_ACTOR_SUB_STATE_FLAG_BYTE
+  06F64  0x0268  ACTOR_OP_GET_MYSTERY_SPACE_KIND
   06F65  0x001c  OpDecrementActorEventArgSlotIndex
   06F66  0x001c  OpDecrementActorEventArgSlotIndex
   06F67  0x002c  OpPushResult
   06F68  0x0019  OpPushImmediate16 2
-  06F6A  0x025f  ACTOR_OP_RECORD_PLAYER_ITEM_SLOT_OR_INCREMENT_SOUND_CATEGORY_COUNTER
+  06F6A  0x025f  ACTOR_OP_GIVE_PLAYER_ITEM
   06F6B  0x001d  OpDeallocateArgSlots 2
   06F6D  0x001c  OpDecrementActorEventArgSlotIndex
   06F6E  0x0019  OpPushImmediate16 0
@@ -5322,13 +5322,13 @@ entry_21:
   070FF  0x0019  OpPushImmediate16 0
   07101  0x0019  OpPushImmediate16 1
   07103  0x0019  OpPushImmediate16 2
-  07105  0x0249  ACTOR_OP_DISPATCH_ONE_ARG_BY_FLAG1
+  07105  0x0249  ACTOR_OP_PLAY_STREAM_TRACK
   07106  0x001d  OpDeallocateArgSlots 2
   07108  0x001c  OpDecrementActorEventArgSlotIndex
 L07109:
   07109  0x0019  OpPushImmediate16 75
   0710B  0x0019  OpPushImmediate16 1
-  0710D  0x027c  ACTOR_OP_SET_LEVEL_DATA_FIELD0X85_F8
+  0710D  0x027c  ACTOR_OP_SET_INTRO_CURVE_TABLE
   0710E  0x001c  OpDecrementActorEventArgSlotIndex
   0710F  0x001c  OpDecrementActorEventArgSlotIndex
   07110  0x0017  OpCall -> L02F47
@@ -5391,7 +5391,7 @@ L07109:
   07168  0x001c  OpDecrementActorEventArgSlotIndex
   07169  0x0019  OpPushImmediate16 0
   0716B  0x0019  OpPushImmediate16 1
-  0716D  0x0106  ACTOR_OP_CLEAR_BIT_FLAG_IN_RECORD_ARRAY1
+  0716D  0x0106  ACTOR_OP_CLEAR_EVENT_FLAG
   0716E  0x001c  OpDecrementActorEventArgSlotIndex
   0716F  0x001c  OpDecrementActorEventArgSlotIndex
   07170  0x0019  OpPushImmediate16 60
@@ -5900,7 +5900,7 @@ L07D25:
   07D3E  0x0023  OpStoreTopToIndirect
   07D3F  0x0032  OpPushLocal 3
   07D41  0x0019  OpPushImmediate16 1
-  07D43  0x0112  ACTOR_OP_COPY_INDIRECT_FIELD_OR_ZERO1
+  07D43  0x0112  ACTOR_OP_GET_ACTOR_FLAGS
   07D44  0x001c  OpDecrementActorEventArgSlotIndex
   07D45  0x001c  OpDecrementActorEventArgSlotIndex
   07D46  0x002c  OpPushResult
@@ -5916,7 +5916,7 @@ L07D25:
 L07D57:
   07D57  0x0032  OpPushLocal 3
   07D59  0x0019  OpPushImmediate16 1
-  07D5B  0x02de  ACTOR_OP_ACTOR_FIELD0X16
+  07D5B  0x02de  ACTOR_OP_GET_ACTOR_TYPE
   07D5C  0x001c  OpDecrementActorEventArgSlotIndex
   07D5D  0x001c  OpDecrementActorEventArgSlotIndex
   07D5E  0x002c  OpPushResult
@@ -5966,7 +5966,7 @@ L07D8D:
   07D9E  0x0023  OpStoreTopToIndirect
   07D9F  0x0032  OpPushLocal 3
   07DA1  0x0019  OpPushImmediate16 1
-  07DA3  0x0112  ACTOR_OP_COPY_INDIRECT_FIELD_OR_ZERO1
+  07DA3  0x0112  ACTOR_OP_GET_ACTOR_FLAGS
   07DA4  0x001c  OpDecrementActorEventArgSlotIndex
   07DA5  0x001c  OpDecrementActorEventArgSlotIndex
   07DA6  0x002c  OpPushResult
@@ -5982,7 +5982,7 @@ L07D8D:
 L07DB7:
   07DB7  0x0032  OpPushLocal 3
   07DB9  0x0019  OpPushImmediate16 1
-  07DBB  0x02de  ACTOR_OP_ACTOR_FIELD0X16
+  07DBB  0x02de  ACTOR_OP_GET_ACTOR_TYPE
   07DBC  0x001c  OpDecrementActorEventArgSlotIndex
   07DBD  0x001c  OpDecrementActorEventArgSlotIndex
   07DBE  0x002c  OpPushResult
@@ -5997,7 +5997,7 @@ L07DCB:
   07DCB  0x001b  OpPushLocalRef -2
   07DCD  0x0032  OpPushLocal 3
   07DCF  0x0019  OpPushImmediate16 1
-  07DD1  0x02df  ACTOR_OP_ACTOR_FIELD0X17
+  07DD1  0x02df  ACTOR_OP_GET_ACTOR_SUBTYPE
   07DD2  0x001c  OpDecrementActorEventArgSlotIndex
   07DD3  0x001c  OpDecrementActorEventArgSlotIndex
   07DD4  0x002c  OpPushResult
@@ -8596,7 +8596,7 @@ entry_29:
   0932C  0x0032  OpPushLocal -3
   0932E  0x0030  OpPushImmediate32 -30497 0
   09331  0x0019  OpPushImmediate16 2
-  09333  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  09333  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   09334  0x001d  OpDeallocateArgSlots 2
   09336  0x001c  OpDecrementActorEventArgSlotIndex
   09337  0x0032  OpPushLocal -3
@@ -9289,7 +9289,7 @@ entry_33:
   098D0  0x0032  OpPushLocal -3
   098D2  0x0030  OpPushImmediate32 -30497 0
   098D5  0x0019  OpPushImmediate16 2
-  098D7  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  098D7  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   098D8  0x001d  OpDeallocateArgSlots 2
   098DA  0x001c  OpDecrementActorEventArgSlotIndex
   098DB  0x0032  OpPushLocal -3
@@ -9662,7 +9662,7 @@ entry_35:
   09BD2  0x0032  OpPushLocal -3
   09BD4  0x0030  OpPushImmediate32 -30497 0
   09BD7  0x0019  OpPushImmediate16 2
-  09BD9  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  09BD9  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   09BDA  0x001d  OpDeallocateArgSlots 2
   09BDC  0x001c  OpDecrementActorEventArgSlotIndex
   09BDD  0x0032  OpPushLocal -3
@@ -10049,7 +10049,7 @@ entry_37:
   09EDE  0x0032  OpPushLocal -3
   09EE0  0x0030  OpPushImmediate32 -30497 0
   09EE3  0x0019  OpPushImmediate16 2
-  09EE5  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  09EE5  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   09EE6  0x001d  OpDeallocateArgSlots 2
   09EE8  0x001c  OpDecrementActorEventArgSlotIndex
   09EE9  0x0032  OpPushLocal -3
@@ -10413,7 +10413,7 @@ entry_39:
   0A1CD  0x0032  OpPushLocal -3
   0A1CF  0x0030  OpPushImmediate32 -30497 0
   0A1D2  0x0019  OpPushImmediate16 2
-  0A1D4  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  0A1D4  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   0A1D5  0x001d  OpDeallocateArgSlots 2
   0A1D7  0x001c  OpDecrementActorEventArgSlotIndex
   0A1D8  0x0032  OpPushLocal -3
@@ -11091,7 +11091,7 @@ L0A710:
   0A710  0x0032  OpPushLocal 2
   0A712  0x0032  OpPushLocal 5
   0A714  0x0019  OpPushImmediate16 2
-  0A716  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  0A716  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   0A717  0x001d  OpDeallocateArgSlots 2
   0A719  0x001c  OpDecrementActorEventArgSlotIndex
 L0A71A:
@@ -11324,7 +11324,7 @@ L0A88D:
   0A88D  0x0032  OpPushLocal 2
   0A88F  0x0032  OpPushLocal 5
   0A891  0x0019  OpPushImmediate16 2
-  0A893  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  0A893  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   0A894  0x001d  OpDeallocateArgSlots 2
   0A896  0x001c  OpDecrementActorEventArgSlotIndex
 L0A897:
@@ -11557,7 +11557,7 @@ L0AA0A:
   0AA0A  0x0032  OpPushLocal 2
   0AA0C  0x0032  OpPushLocal 5
   0AA0E  0x0019  OpPushImmediate16 2
-  0AA10  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  0AA10  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   0AA11  0x001d  OpDeallocateArgSlots 2
   0AA13  0x001c  OpDecrementActorEventArgSlotIndex
 L0AA14:
@@ -11790,7 +11790,7 @@ L0AB87:
   0AB87  0x0032  OpPushLocal 2
   0AB89  0x0032  OpPushLocal 5
   0AB8B  0x0019  OpPushImmediate16 2
-  0AB8D  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  0AB8D  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   0AB8E  0x001d  OpDeallocateArgSlots 2
   0AB90  0x001c  OpDecrementActorEventArgSlotIndex
 L0AB91:
@@ -12023,7 +12023,7 @@ L0AD04:
   0AD04  0x0032  OpPushLocal 2
   0AD06  0x0032  OpPushLocal 5
   0AD08  0x0019  OpPushImmediate16 2
-  0AD0A  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  0AD0A  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   0AD0B  0x001d  OpDeallocateArgSlots 2
   0AD0D  0x001c  OpDecrementActorEventArgSlotIndex
 L0AD0E:
@@ -12248,7 +12248,7 @@ L0AE74:
   0AE74  0x0032  OpPushLocal 2
   0AE76  0x0032  OpPushLocal 5
   0AE78  0x0019  OpPushImmediate16 2
-  0AE7A  0x02d6  ACTOR_OP_SET_PLAYER_FIELD88
+  0AE7A  0x02d6  ACTOR_OP_SET_CPU_AI_SCRIPT
   0AE7B  0x001d  OpDeallocateArgSlots 2
   0AE7D  0x001c  OpDecrementActorEventArgSlotIndex
 L0AE7E:

@@ -52,7 +52,7 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/FlagParentGroup.h"
-#include "game/GetActorExtraDataShortField0x2E.h"
+#include "game/IsSpiderwebPicked.h"
 #include "game/InitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/PushCandidateActor.h"
 
@@ -717,11 +717,11 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * @note Match: 100.00% (fuzzy)
  *
  * Reads a u16 from the actor's own extra-data buffer at +0x2E. Confirmed
- * caller is OpGetActorExtraDataShortField0x2E
+ * caller is OpIsSpiderwebPicked
  * (game/ActorEventHandlerCluster_8002E934.c), reached only through
  * g_actorEventOpcodeTable.
  */
-s32 GetActorExtraDataShortField0x2E(Actor *actor) {
+s32 IsSpiderwebPicked(Actor *actor) {
     SpiderwebExtraData *extraData = actor->extraData;
     return extraData->picked;
 }
@@ -775,7 +775,7 @@ void PlaceActorsAtRandomCandidates(s32 count) {
  * LoadPickedActors below (both still unclaimed) - all 3 clearly share this
  * same pool (LoadPickedActors resets it to empty, PlaceActorsAtRandomCandidates randomly draws
  * from it, reading each entry's own extra-data +0x2E field the same way
- * game/GetActorExtraDataShortField0x2E.c does). No confirmed caller found
+ * game/IsSpiderwebPicked.c does). No confirmed caller found
  * yet.
  */
 void PushCandidateActor(Actor *actor) {
@@ -855,11 +855,11 @@ s32 ResetPickedActorsSettled(void) {
  * `flags`/`shapeIndex`/`extentMin`/`extentMax` fields (same convention as
  * game/ResolveActorSweepCollision.c's own `self`), and separately as a
  * generic actor for its `+0x74` extraData pointer / `+0x78` callback slot
- * (same convention as game/SetActorField0x17AndExtraDataShortField0x56.c).
+ * (same convention as game/InitSpiderweb.c).
  *
  * Arity discrepancy resolution: game/ActorEventHandlerCluster_8002F1E8.c's
  * OpInitActorCollisionShapeAndLevelExitCallback (0x8002F210) passes all 3 real args
- * explicitly. game/SetActorField0x17AndExtraDataShortField0x56.c (0x80053624)
+ * explicitly. game/InitSpiderweb.c (0x80053624)
  * calls it with 0 C-level args, but its own real disasm shows this is a
  * genuine dead-argument-setup pass-through, NOT a bug: that caller's own
  * single `actor` parameter is already sitting in r3 with no intervening float

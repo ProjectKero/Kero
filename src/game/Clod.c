@@ -314,7 +314,7 @@ void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {
  * (retail-contiguous, immediately following it): same
  * actor-extra-data-setter shape, storing a s32 at +0xA4 instead.
  */
-void SetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused) {
+void SetClodLinkedActor(Actor *actor, s32 value, f32 unused) {
     ClodExtraData *extra = actor->extraData;
     extra->unkA4 = value;
 }

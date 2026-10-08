@@ -160,7 +160,7 @@ typedef struct MotionNodeState {
             Quaternion last; /* 0x60: where the last step left it */
         } turn;
         struct {             /* kind 20 */
-            u16 unk10;       /* 0x10: cleared by SetActorExtraDataAngle0x14FromDegrees */
+            u16 unk10;       /* 0x10: cleared by SetYawSpinRate */
             u8 unk12;        /* 0x12: likewise */
             u8 pad13;
             f32 rate;        /* 0x14: radians per second about Y */
@@ -182,7 +182,7 @@ typedef struct MotionNodeState {
                     Vec localDirection; /* 0x3C */
                 };
                 Vec basis[3];        /* 0x24: kind 11 rotates the target's basis rows from these three
-                                      * (OpSetActorExtraDataRotationMatrix3x3Fields fills them) */
+                                      * (OpSetMotionPlaceRotation fills them) */
             };
         } place;
         CurveChannel curve;  /* 0x10: kind 14 */
@@ -229,7 +229,7 @@ typedef struct MotionNodeState {
             ShapeRecord *first;  /* 0x10 */
             ShapeRecord *second; /* 0x14 */
         } shapes;
-        struct {             /* set by OpSetActorExtraDataNegatedXYAndWord0x10 */
+        struct {             /* set by OpInitScrollSurfaceMotion */
             f32 field10;     /* 0x10 */
             f32 field14;     /* 0x14 */
             s32 field18;     /* 0x18 */

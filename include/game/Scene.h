@@ -272,7 +272,7 @@ typedef struct Scene {
     Actor *focusNode;
     /* +0x2C: base of an inline pointer array (NOT a separate allocation -
      * game/ActorEventHandlerCluster_80028B24.c's
-     * OpSetSceneSlotAndMaskField0x10 indexes this FIELD LOCATION
+     * OpSetSceneCollisionActor indexes this FIELD LOCATION
      * itself as `((void**)(g_scene+0x2c))[slot] = actor`, storing
      * directly into the struct rather than through a pointed-to array).
      * Only index [0] is independently confirmed read back (as "pool" in

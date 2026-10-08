@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/ActorCode2AExtraData.h"
 #include "game/AppendActorCode2ABox.h"
-#include "game/AppendSquaredValueToSecondList.h"
-#include "game/AppendSquaredValueToFirstList.h"
+#include "game/AddCatchZoneRingRadius1.h"
+#include "game/AddCatchZoneRingRadius0.h"
 
 
 /**
@@ -28,9 +28,9 @@ void AppendActorCode2ABox(s32 table, s32 index, f32 halfX, f32 halfZ) {
  * @note Match: 100% (fuzzy)
  *
  * Appends `b` squared (a ring radius) to ring set 1 of g_actorCode2ARings.
- * `a` is unused. Mode 1 of the OpTwoValuesSwitch1 script op.
+ * `a` is unused. Mode 1 of the OpAddCatchZoneRingRadius script op.
  */
-void AppendSquaredValueToSecondList(s32 a, f32 b) {
+void AddCatchZoneRingRadius1(s32 a, f32 b) {
     f32 sq = b * b;
     ActorCode2ARings *rings = &g_actorCode2ARings.sets[1];
 
@@ -44,9 +44,9 @@ void AppendSquaredValueToSecondList(s32 a, f32 b) {
  * @note Match: 100% (fuzzy)
  *
  * Appends `b` squared to ring set 0 of g_actorCode2ARings. `a` is unused.
- * Mode 0 of the OpTwoValuesSwitch1 script op.
+ * Mode 0 of the OpAddCatchZoneRingRadius script op.
  */
-void AppendSquaredValueToFirstList(s32 a, f32 b) {
+void AddCatchZoneRingRadius0(s32 a, f32 b) {
     g_actorCode2ARings.sets[0].radiusSq[g_actorCode2ARings.sets[0].count] = b * b;
     g_actorCode2ARings.sets[0].count++;
 }

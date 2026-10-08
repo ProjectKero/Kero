@@ -356,7 +356,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             s32 i;
             ApproachValue *e;
 
-            if ((g_levelData->playerStates[g_levelData->activePlayer].field00 != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
+            if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
                 /* Retail caches each 2+-use constant here into a local
                  * (5 of them - kDE90/kDEB0/kDEB4/kDEB8, plus the
                  * implicit MTRandom-conversion magic-double bias - stay
@@ -485,13 +485,13 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
     case 1:
         if (mask & PAD_BUTTON_B) {
-            if ((g_levelData->playerStates[g_levelData->activePlayer].field00 != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
+            if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
                 /* Retail repeats case 0's whole B handler here, inner
                  * re-test and unreachable two-row layout included. */
                 s32 i;
                 ApproachValue *e;
 
-                if ((g_levelData->playerStates[g_levelData->activePlayer].field00 != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
+                if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
                     /* Retail caches each 2+-use constant here into a local
                      * (5 of them - kDE90/kDEB0/kDEB4/kDEB8, plus the
                      * implicit MTRandom-conversion magic-double bias - stay
@@ -1830,7 +1830,7 @@ void StartThrowResultScreen(ThrowResultScreen *sub) {
     sub->field00C = 0;
     sub->field00B = 0;
     ResetThrowResultBoardLayout(sub);
-    if (g_levelData->playerStates[g_levelData->activePlayer].field00 != 0 ||
+    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 ||
         (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
         ResetThrowResultLayoutPhase1(sub);
     } else {
@@ -2305,7 +2305,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
     s32 i;
     f32 x;
 
-    if (g_levelData->playerStates[g_levelData->activePlayer].field00 != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
+    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
         sub->layoutKind = 1;
         x = 211.0f + (f32) (sub->field00C * 0x43);
         sub->slots[8][0].target = x;

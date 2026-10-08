@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/ActorCounterByte0x1D_5.h"
-#include "game/SetActorExtraDataFloatField0x78.h"
+#include "game/SetSlimyBounceSpeed.h"
 #include "game/InitBlizzardMonster.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpDecrementActorCounterByte0x1D_5.h"
 #include "game/OpIncrementActorCounterByte0x1D_5.h"
 #include "game/OpInitBlizzardMonster.h"
-#include "game/OpSetActorExtraDataFloatField0x78.h"
+#include "game/OpSetSlimyBounceSpeed.h"
 
 
 /**
@@ -60,11 +60,11 @@ void OpInitBlizzardMonster(ActorEventRecord *dest, void *stackRaw) {
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Forwards stack[-2] (actor pointer) and stack[-1] (float) to
- * SetActorExtraDataFloatField0x78 (game/SetActorExtraDataFloatField0x78.c) -
+ * SetSlimyBounceSpeed (game/SetSlimyBounceSpeed.c) -
  * this is that function's previously-unidentified caller.
  */
-void OpSetActorExtraDataFloatField0x78(ActorEventRecord *record, void *stack) {
+void OpSetSlimyBounceSpeed(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    SetActorExtraDataFloatField0x78((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetSlimyBounceSpeed((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }

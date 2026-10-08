@@ -616,7 +616,7 @@ void SetCurrentSlotFlag0x92(void) {
  *
  * Swaps `newFrog` in as the active player's frog and returns the old one.
  * The new frog takes the old one's position and orientation, and the
- * player's preset is reloaded from `g_playerKindPresets[kind]` (keeping field00 as
+ * player's preset is reloaded from `g_playerKindPresets[kind]` (keeping strokeIndex as
  * the throw kind for kind 0xB, otherwise resetting it to 3). The old frog is
  * hidden and the new one shown; the new frog's extra data takes the preset's
  * scale (halved on courses 0x18-0x1C) and the old frog's flags, pose and
@@ -647,9 +647,9 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
      * one arm and li+stb in the other, not lbz/li converging on one
      * shared stb. */
     if (isKindB) {
-        rec->preset.unk27 = rec->field00;
+        rec->preset.color = rec->strokeIndex;
     } else {
-        rec->preset.unk27 = 3;
+        rec->preset.color = 3;
     }
 
     newFrog->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
@@ -822,7 +822,7 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
         result = level->aimZone + 1;
         break;
     case 11:
-        result = level->playerStates[level->activePlayer].field00;
+        result = level->playerStates[level->activePlayer].strokeIndex;
         break;
     case 12:
         result = level->playerStates[player].finished;
@@ -923,7 +923,7 @@ s32 CancelActiveItem(s32 id) {
  * An item already in effect (level->activeItem >= 0) is finished first:
  * 5 restores a saved value, 4/12 recompute the sweep speed, and the item
  * icon actor (level->itemIcon) is unlinked. Items 1-3 (the Fuel items) lower
- * the frog's preset.unk27 by 2, 4 or down to 3 and recompute the sweep speed;
+ * the frog's preset.color by 2, 4 or down to 3 and recompute the sweep speed;
  * they do nothing on a model-kind-0xB frog. Every other item attaches the item
  * icon actor to the frog, showing the shape of g_actorTable[kind + 0x12A],
  * and stays in effect as level->activeItem = kind, which the gameplay code
@@ -947,7 +947,7 @@ s32 UseStockedItem(s32 kind) {
             case 12:
             case 4:
                 level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
-                level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
+                level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
                 /* Re-read `level->activeItem` fresh here rather than reusing
                  * `pending` - r0 (which holds `pending` across the
                  * switch dispatch above) is caller-saved and doesn't
@@ -990,19 +990,19 @@ s32 UseStockedItem(s32 kind) {
      * (confirmed via ground-truth disasm) that retail doesn't have. */
     switch (kind) {
     case 1:
-        /* Retail re-reads `rec->preset.unk27` fresh via `lbz` before every
+        /* Retail re-reads `rec->preset.color` fresh via `lbz` before every
          * check/decrement instead of caching it in a local (same
          * "don't cache a scalar field" pattern as the `node` fix
          * above) - a cached local here computes the 2nd decrement as
          * `c-2` directly from the pre-decrement value instead of
          * re-reading the just-stored result. */
-        if (rec->preset.unk27 != 0) {
-            rec->preset.unk27 -= 1;
-            if (rec->preset.unk27 != 0) {
-                rec->preset.unk27 -= 1;
+        if (rec->preset.color != 0) {
+            rec->preset.color -= 1;
+            if (rec->preset.color != 0) {
+                rec->preset.color -= 1;
             }
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
+            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
             if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                 level->sweep.speed *= 1.3f;
             }
@@ -1015,19 +1015,19 @@ s32 UseStockedItem(s32 kind) {
         }
         break;
     case 2:
-        if (rec->preset.unk27 != 0) {
-            rec->preset.unk27 -= 1;
-            if (rec->preset.unk27 != 0) {
-                rec->preset.unk27 -= 1;
-                if (rec->preset.unk27 != 0) {
-                    rec->preset.unk27 -= 1;
-                    if (rec->preset.unk27 != 0) {
-                        rec->preset.unk27 -= 1;
+        if (rec->preset.color != 0) {
+            rec->preset.color -= 1;
+            if (rec->preset.color != 0) {
+                rec->preset.color -= 1;
+                if (rec->preset.color != 0) {
+                    rec->preset.color -= 1;
+                    if (rec->preset.color != 0) {
+                        rec->preset.color -= 1;
                     }
                 }
             }
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
+            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
             if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                 level->sweep.speed *= 1.3f;
             }
@@ -1040,10 +1040,10 @@ s32 UseStockedItem(s32 kind) {
         }
         break;
     case 3:
-        if (rec->preset.unk27 >= 4U) {
-            rec->preset.unk27 = 3;
+        if (rec->preset.color >= 4U) {
+            rec->preset.color = 3;
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_throwSpeedScales[rec->preset.unk27];
+            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
             if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                 level->sweep.speed *= 1.3f;
             }
@@ -1620,7 +1620,7 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
         if (level->activePlayer == i) {
             continue;
         }
-        if (player->active == 0) {
+        if (player->strokeCount == 0) {
             continue;
         }
         if (player->finished != 0) {
@@ -1739,7 +1739,7 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
             actor->subtype = 2;
             ((RenderSlotExtraData *) actor->extraData)->modelKind = preset - 1;
             ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.1f;
-            g_playerKindPresets[preset - 1].unk27 = 3;
+            g_playerKindPresets[preset - 1].color = 3;
         }
     }
 }
@@ -1767,7 +1767,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->character = entry->id;
     rec->stats = g_characterStats[entry->id];
     rec->preset = g_playerKindPresets[entry->field2];
-    rec->preset.unk27 = 3;
+    rec->preset.color = 3;
     rec->padSlotIndex = entry->padSlot;
     rec->score = entry->score;
     rec->controlScheme = entry->fieldA;
@@ -1786,7 +1786,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->counts[2] = 0;
     rec->counts[1] = 0;
     rec->counts[0] = 0;
-    rec->field88 = -1;
+    rec->cpuAiScript = -1;
     rec->cpuAimPoint = -1;
     rec->cpuAccuracy = 100;
 
@@ -1962,7 +1962,7 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
  *    straight down from 25 units above the tee (screen up toward the aim
  *    target) and sets field778 to 0xA.
  *  - 1: after 2 seconds, resolves the course zone's camera curve from
- *    field85F8 into field85FC (phase 2), or skips to phase 3 without one.
+ *    introCurveTable into field85FC (phase 2), or skips to phase 3 without one.
  *  - 2: plays that curve (a word count, 11 words per key, then the keys)
  *    into the camera's eye and basis at 30 frames a second, then phase 3.
  *  - 3: holds for 10 seconds.
@@ -2039,7 +2039,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
         level->phaseTime += dt;
 
         if (level->phaseTime > 2.0f) {
-            void **table = level->field85F8;
+            void **table = level->introCurveTable;
 
             if (table != NULL) {
                 u8 idx = g_championZoneEntries[level->startZone][level->aimZone];
@@ -2874,7 +2874,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
         }
         level->activeItem = -1;
 
-        if ((u8) (rec->active = rec->active + 1) >= 8 && rec->finished == 0) {
+        if ((u8) (rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
             return 0xB;
         }
 
@@ -3082,7 +3082,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     {
         s32 flags = (s32) level->flags;
-        if (!(flags & 0x400)) {
+        if (!(flags & LEVEL_FLAG_SCRIPT_CAMERA)) {
             if ((flags & 0x02000000) && ((u8) ((RenderSlotExtraData *) frog->extraData)->pose != 0x1E)) {
                 f32 prev = view->goalDistance;
                 /* Real fabsf() gate - m2c cannot decode `ps_abs`, its raw
@@ -3618,7 +3618,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                 }
                 marker = ActivateSceneView(scene, 1);
-                StartSceneViewOverhead(marker, &level->sweep.landing, &level->aimDir, level->field8600);
+                StartSceneViewOverhead(marker, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
                 PlayUISound(0x185);
                 level->flags &= 0x7FFFFFFF;
             } else {
@@ -4073,9 +4073,9 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             slotRec = &arg0->playerStates[arg0->activePlayer];
             arg0->field77B = 0;
             {
-                s8 anim = slotRec->field80;
+                s8 anim = slotRec->pendingItem;
                 if (anim > 0) {
-                    slotRec->field80 = 0U;
+                    slotRec->pendingItem = 0U;
                     slotRec->field76 = anim;
                     slotRec->thrownCount = 6;
                     UseStockedItem(anim);
@@ -4088,11 +4088,11 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, arg0->turnsTaken);
             }
-            if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->field88 != -1)) {
-                BindActorEventRecord(scene->eventRecords, 0, (void *) (s32) arg0->activePlayer, (void *) (s32) slotRec->character);
+            if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
+                BindActorEventRecord(scene->eventRecords, slotRec->cpuAiScript, (void *) (s32) arg0->activePlayer, (void *) (s32) slotRec->character);
             }
             if (((RenderSlotExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
-                slotRec->preset.unk27 = 3;
+                slotRec->preset.color = 3;
             }
         } else {
             AimPlayerAtTarget(arg0, arg0->activePlayer);
@@ -4137,13 +4137,13 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             PlayerState *rec = &((LevelData *) arg0)->playerStates[((LevelData *) arg0)->activePlayer];
             Actor *anim;
 
-            rec->field00 = rec->active;
+            rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
             if (((RenderSlotExtraData *) anim->extraData)->modelKind == 0xB) {
-                rec->preset.unk27 = rec->field00;
-                rec->field70 = rec->preset.unk27;
+                rec->preset.color = rec->strokeIndex;
+                rec->nextColor = rec->preset.color;
             } else {
-                rec->field70 = 3U;
+                rec->nextColor = 3U;
             }
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
@@ -4232,7 +4232,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         arg0->sweep.gravityScale = animLink->scale;
                         arg0->sweep.angle = (f32) -0.7853982f;
                         arg0->sweep.speed = CalcProjectileSpeed(20.0f * rec2->field24, arg0->sweep.angle, arg0->sweep.gravityScale);
-                        arg0->sweep.speed = (f32) (arg0->sweep.speed * g_throwSpeedScales[rec2->preset.unk27]);
+                        arg0->sweep.speed = (f32) (arg0->sweep.speed * g_throwSpeedScales[rec2->preset.color]);
                         {
                             s32 mode = arg0->activeItem;
                             if ((mode == 0xC) || (mode == 4) || (arg0->flags & 0x200000)) {
@@ -4638,7 +4638,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawLevelEffectActors(level, g_scene);
 
             for (j = 0; j < (s32) level->playerCount; j++) {
-                if ((s32) level->activePlayer != j && level->playerStates[j].active != 0
+                if ((s32) level->activePlayer != j && level->playerStates[j].strokeCount != 0
                         && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
                     DrawPlayerMarkerBillboard(level, level->playerStates[j].frog, j);
                 }
@@ -4924,7 +4924,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     ClearTimingCountdown();
     scene->activeView->status = 1;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
-    level->field8600 = 25.0f;
+    level->landingViewHeight = 25.0f;
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }

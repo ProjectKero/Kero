@@ -100,14 +100,14 @@ entry_0:
   00087  0x001c  OpDecrementActorEventArgSlotIndex
   00088  0x0019  OpPushImmediate16 20
   0008A  0x0019  OpPushImmediate16 1
-  0008C  0x0102  ACTOR_OP_TEST_BIT_FLAG_IN_RECORD_ARRAY1
+  0008C  0x0102  ACTOR_OP_TEST_EVENT_FLAG
   0008D  0x001c  OpDecrementActorEventArgSlotIndex
   0008E  0x001c  OpDecrementActorEventArgSlotIndex
   0008F  0x002c  OpPushResult
   00090  0x0014  OpJumpRelativeIfZero -> L000CB
   00092  0x0019  OpPushImmediate16 20
   00094  0x0019  OpPushImmediate16 1
-  00096  0x0106  ACTOR_OP_CLEAR_BIT_FLAG_IN_RECORD_ARRAY1
+  00096  0x0106  ACTOR_OP_CLEAR_EVENT_FLAG
   00097  0x001c  OpDecrementActorEventArgSlotIndex
   00098  0x001c  OpDecrementActorEventArgSlotIndex
   00099  0x0019  OpPushImmediate16 23
@@ -138,7 +138,7 @@ entry_0:
 L000CB:
   000CB  0x0019  OpPushImmediate16 21
   000CD  0x0019  OpPushImmediate16 1
-  000CF  0x0102  ACTOR_OP_TEST_BIT_FLAG_IN_RECORD_ARRAY1
+  000CF  0x0102  ACTOR_OP_TEST_EVENT_FLAG
   000D0  0x001c  OpDecrementActorEventArgSlotIndex
   000D1  0x001c  OpDecrementActorEventArgSlotIndex
   000D2  0x002c  OpPushResult
@@ -147,7 +147,7 @@ L000CB:
 L000DB:
   000DB  0x0019  OpPushImmediate16 22
   000DD  0x0019  OpPushImmediate16 1
-  000DF  0x0102  ACTOR_OP_TEST_BIT_FLAG_IN_RECORD_ARRAY1
+  000DF  0x0102  ACTOR_OP_TEST_EVENT_FLAG
   000E0  0x001c  OpDecrementActorEventArgSlotIndex
   000E1  0x001c  OpDecrementActorEventArgSlotIndex
   000E2  0x002c  OpPushResult
@@ -156,7 +156,7 @@ L000DB:
 L000EB:
   000EB  0x0019  OpPushImmediate16 23
   000ED  0x0019  OpPushImmediate16 1
-  000EF  0x0102  ACTOR_OP_TEST_BIT_FLAG_IN_RECORD_ARRAY1
+  000EF  0x0102  ACTOR_OP_TEST_EVENT_FLAG
   000F0  0x001c  OpDecrementActorEventArgSlotIndex
   000F1  0x001c  OpDecrementActorEventArgSlotIndex
   000F2  0x002c  OpPushResult
@@ -233,7 +233,7 @@ entry_1:
   002D6  0x0023  OpStoreTopToIndirect
   002D7  0x0019  OpPushImmediate16 21
   002D9  0x0019  OpPushImmediate16 1
-  002DB  0x0106  ACTOR_OP_CLEAR_BIT_FLAG_IN_RECORD_ARRAY1
+  002DB  0x0106  ACTOR_OP_CLEAR_EVENT_FLAG
   002DC  0x001c  OpDecrementActorEventArgSlotIndex
   002DD  0x001c  OpDecrementActorEventArgSlotIndex
   002DE  0x0019  OpPushImmediate16 66
@@ -270,7 +270,7 @@ entry_2:
   0039A  0x0023  OpStoreTopToIndirect
   0039B  0x0019  OpPushImmediate16 22
   0039D  0x0019  OpPushImmediate16 1
-  0039F  0x0106  ACTOR_OP_CLEAR_BIT_FLAG_IN_RECORD_ARRAY1
+  0039F  0x0106  ACTOR_OP_CLEAR_EVENT_FLAG
   003A0  0x001c  OpDecrementActorEventArgSlotIndex
   003A1  0x001c  OpDecrementActorEventArgSlotIndex
   003A2  0x0019  OpPushImmediate16 70
@@ -307,7 +307,7 @@ entry_3:
   0045E  0x0023  OpStoreTopToIndirect
   0045F  0x0019  OpPushImmediate16 23
   00461  0x0019  OpPushImmediate16 1
-  00463  0x0106  ACTOR_OP_CLEAR_BIT_FLAG_IN_RECORD_ARRAY1
+  00463  0x0106  ACTOR_OP_CLEAR_EVENT_FLAG
   00464  0x001c  OpDecrementActorEventArgSlotIndex
   00465  0x001c  OpDecrementActorEventArgSlotIndex
   00466  0x001b  OpPushLocalRef 2

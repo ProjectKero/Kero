@@ -94,7 +94,7 @@ void TickActorCode2A(Scene *scene, Actor *actor) {
         break;
     case 4:
         extra->timer = 0.0f;
-        ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(g_currentActor);
+        ResetComboTarget(g_currentActor);
         g_currentActor->flags |= 0x40;
         extra->state = 0;
         break;
@@ -174,7 +174,7 @@ s32 TickActorCode2AIdle(Scene *scene, Actor *actor, ActorCode2AExtraData *extra)
                 lift = g_currentActor->vecB.y * g_currentActor->scale.y;
                 point = actor->pos;
                 point.y = point.y - lift;
-                ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(g_currentActor);
+                ResetComboTarget(g_currentActor);
                 g_currentActor->pos = point;
                 g_currentActor->flags |= 0x40;
                 ((ActorCode1FExtraData *) g_currentActorExtra)->base = point;

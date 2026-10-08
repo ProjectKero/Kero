@@ -94,7 +94,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
                 Actor *held = extra->held;
                 ActorCode1FExtraData *catcherExtra = extra->catcher->extraData;
 
-                ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(extra->catcher);
+                ResetComboTarget(extra->catcher);
                 catcherExtra->base.x = held->pos.x;
                 catcherExtra->base.y = held->pos.y - extra->catcher->vecB.y * extra->catcher->scale.y;
                 catcherExtra->base.z = held->pos.z;

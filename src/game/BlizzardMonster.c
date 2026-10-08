@@ -83,7 +83,7 @@ void TickActorCode1CFace(MotionFrames *seq, void *arg);
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to game/SetActorSubStateAnglesAt0x6C.c,
+ * Byte-identical shape to game/SetLilyPadLaunchSpread.c,
  * offset group +0x80/+0x84/+0x88 instead. Called from
  * game/ActorEventHandlerCluster_8002BCB4.c's OpSetActorSubStateAnglesAt0x80.
  */

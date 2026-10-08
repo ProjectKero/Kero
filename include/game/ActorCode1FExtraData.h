@@ -11,10 +11,12 @@ typedef struct ActorCode1FExtraData {
     u8 pad00[0x14];
     u32 bits;             /* 0x14: bit 0 is set while the flicker is in its odd half */
     u8 pad18[4];
-    s16 phase;            /* 0x1C: random start phase; HitComboTarget scales it as a stride and forwards it to StartActorEvent */
+    s16 points;           /* 0x1C: what a hit awards: HitComboTarget scales it by the combo and passes it to the
+                           * target's event (SetComboTargetPoints); a random 0-70 by default */
     u8 state;             /* 0x1E: 0 jitters, 1 counts `timer` out, 2 is done */
-    u8 mode : 7;          /* 0x1F, upper seven bits: 8 keeps the position still */
-    u8 unk1F_lo : 1;      /* 0x1F bit 0: HitComboTarget's stride-into-field77B path */
+    u8 mode : 7;          /* 0x1F, upper seven bits: 8 keeps the position still, 0x10 one-shot (stays
+                           * cleared after a hit, OpSetComboTargetOneShot), 0x20 has been hit */
+    u8 multiplier : 1;    /* 0x1F bit 0: `points` multiplies the combo instead of being awarded */
     Vec base;             /* 0x20: the position it started at */
     f32 timer;            /* 0x2C */
     Vec scaleBase;        /* 0x30: the scale it started with */

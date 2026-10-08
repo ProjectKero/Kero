@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/SetActorExtraDataAngle0x14FromDegrees.h"
+#include "game/SetYawSpinRate.h"
 #include "game/InitFly.h"
 
 #include "game/GetFlyKind.h"
@@ -9,7 +9,7 @@
 #include "game/OpLoadPickedActors.h"
 #include "game/OpGetFlyKind.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/OpActorExtraDataAngle0x14FromDegrees.h"
+#include "game/OpSetYawSpinRate.h"
 #include "game/OpInitFly.h"
 #include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
 
@@ -43,7 +43,7 @@ void OpLoadPickedActors(ActorEventRecord *dest, void *stackRaw) {
  * OpGetActor in game/ActorEventHandlerCluster_80029A40.c)
  * and stack[-2]/stack[-1] (as floats) to InitActorCollisionShapeAndLevelExitCallback - whose real
  * (actor, f32, f32) signature is independently confirmed via
- * game/SetActorField0x17AndExtraDataShortField0x56.c's own disasm. No
+ * game/InitSpiderweb.c's own disasm. No
  * result stored.
  */
 void OpInitActorCollisionShapeAndLevelExitCallback(ActorEventRecord *record, void *stack) {
@@ -94,11 +94,11 @@ void OpInitFly(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards stack[-2] and stack[-1]-as-float to
- * game/SetActorExtraDataAngle0x14FromDegrees.c's
- * SetActorExtraDataAngle0x14FromDegrees, now landed. No result stored.
+ * game/SetYawSpinRate.c's
+ * SetYawSpinRate, now landed. No result stored.
  */
-void OpActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack) {
+void OpSetYawSpinRate(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    SetActorExtraDataAngle0x14FromDegrees((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetYawSpinRate((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }

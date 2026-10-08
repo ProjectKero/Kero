@@ -85,7 +85,7 @@
 #include "game/ActorCounterByte0x1D_1.h"
 #include "game/IsSlimyInSecondPose.h"
 #include "game/SetSlimyLaunchParams.h"
-#include "game/SetActorExtraDataFloatField0x78.h"
+#include "game/SetSlimyBounceSpeed.h"
 
 
 /**
@@ -651,7 +651,7 @@ void DrawDentedShapePrimitive(Actor *node, void *item) {
  * single-field-setter shape as the many confirmed
  * game/SetActorExtraData*Field*.c siblings.
  */
-void SetActorExtraDataFloatField0x78(Actor *actor, f32 value) {
+void SetSlimyBounceSpeed(Actor *actor, f32 value) {
     SlimyExtraData *extraData = actor->extraData;
     extraData->body.unk5C = value;
 }
@@ -699,7 +699,7 @@ static inline f32 RsqrtNR3(register f32 x) {
  * @note Match: 95.13% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. A sibling
- * of the already-landed game/SetActorSubStateDirAndAngleAt0x48.c: computes a 2D delta
+ * of the already-landed game/AimTinyTeeLaunch.c: computes a 2D delta
  * `(dx,dy) = (farg0-outer->0x38, farg1-outer->0x40)`, normalizes it
  * via the same `kRsqrtNRCoeffs` 3x Newton-Raphson rsqrt refinement,
  * and stores the normalized `(dx,dy)` into `outer->0x74`'s own sub-

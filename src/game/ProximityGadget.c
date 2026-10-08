@@ -173,7 +173,7 @@ void TickActorCode29(Scene *scene, Actor *actor) {
         extra->state = 0;
         extra->flags = 2;
         for (i = 0; i < self->colliderCount; i++) {
-            ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(self->colliders[i]);
+            ResetComboTarget(self->colliders[i]);
         }
         SwitchAnimChannel(extra->owner, 0);
         ((RenderSlotExtraData *) extra->owner->extraData)->flags &= ~RENDER_SLOT_ANIM_HOLD;

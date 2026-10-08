@@ -742,10 +742,11 @@ typedef struct PlayerKindPreset {
     u8 unk24;
     u8 unk25;
     u8 unk26;
-    /* 0x27: 0 in the table; SwapActivePlayerActor sets the player's copy to 3 (kind
-     * 0xB keeps a byte from the record instead) and UseStockedItem counts it
-     * down, indexing the 8-entry g_throwSpeedScales scale table with it. */
-    u8 unk27;
+    /* 0x27: the frog's color, 0-7 (3 normal): indexes the 8-entry
+     * g_throwSpeedScales table and the color ring. 0 in the table;
+     * SwapActivePlayerActor sets the player's copy to 3 (kind 0xB keeps its
+     * strokeIndex instead) and UseStockedItem counts it down. */
+    u8 color;
 } PlayerKindPreset;
 
 extern PlayerKindPreset g_playerKindPresets[15];
@@ -753,8 +754,8 @@ extern PlayerKindPreset g_playerKindPresets[15];
 /* A player's state in LevelData: the records start after the 0x14-byte
  * session header, 0xA0 apart (0x14 + 4 * 0xA0 is LevelData.player at 0x294). */
 typedef struct PlayerState {
-    u8 field00;              /* 0x00: read by GetLevelDataValue as event script kind 11 */
-    u8 active;               /* 0x01 */
+    u8 strokeIndex;          /* 0x00: strokes taken before this one (strokeCount at turn setup) */
+    u8 strokeCount;          /* 0x01: strokes taken; 8 without finishing ends the round */
     u8 finished;             /* 0x02: set once the player has holed out */
     u8 character;            /* 0x03: the character id (LevelTransitionPlayerRecord.id); the
                               * exit functions copy it into g_levelTransitionParams.rank */
@@ -772,7 +773,7 @@ typedef struct PlayerState {
     PlayerKindPreset preset; /* 0x40 */
     s32 score;               /* 0x68: score or time, copied to g_levelTransitionParams on exit */
     f32 targetDistance;      /* 0x6C */
-    u8 field70;              /* 0x70: preset.unk27 or 3 when the turn starts */
+    u8 nextColor;            /* 0x70: the color the frog takes on landing (preset.color); set by scripts */
     u8 stockedItems[5];  /* 0x71 */
     u8 field76;              /* 0x76 */
     u8 thrownCount;          /* 0x77 */
@@ -783,11 +784,11 @@ typedef struct PlayerState {
     u8 field7E;              /* 0x7E */
     u8 cpuAccuracy;          /* 0x7F: a CPU player's timing accuracy in percent (ResetConfigState,
                               * LatchTimingPress); 100 at spawn, set by the AI scripts */
-    u8 field80;              /* 0x80 */
+    u8 pendingItem;          /* 0x80: an item a script grants; used at the start of the next turn */
     u8 pad81[3];
     u8 controlScheme;        /* 0x84: 0 default (sub stick tilts); 1 the main stick tilts; 2 the triggers confirm/cancel */
     u8 pad85[3];
-    s32 field88;             /* 0x88 */
+    s32 cpuAiScript;         /* 0x88: a CPU player's AI script entry, started each turn; -1 for none */
     s32 cpuAimPoint;         /* 0x8C: the course aim point (StartTableSearch entry) a CPU player's
                               * script picked, -1 for the aim target; -1 at spawn */
     f32 distances[2];        /* 0x90: AddPlayerSlotFloatDelta: [0] how far the frog has moved over the
@@ -814,7 +815,7 @@ typedef struct LevelData {
             u8 phaseStep;       /* 0x02: the step within the phase: SetLevelSubState zeroes it, so 0 is
                                  * a phase's first call; the phase advances or jumps it from there */
             u8 pad03;
-            u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, LEVEL_FLAG_CPU_*,
+            u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, LEVEL_FLAG_*,
                                  * 0x08000000 activeItem reads as -1 */
             u32 aimKeysHeld;    /* 0x08: aim keys held since their tick sound played: 1/2 pitch down/up, 4/8 curve */
             u8 playerCount;     /* 0x0C */
@@ -896,9 +897,9 @@ typedef struct LevelData {
     u8 field85F2;               /* 0x85F2: IncrementStickyErrorCounter counts to 3 here, then sets flag 0x20 */
     u8 pad85F3;
     struct ScaleRecord *scaleRecord; /* 0x85F4 */
-    void **field85F8;           /* 0x85F8 */
+    void **introCurveTable;     /* 0x85F8: the course intro fly-over curves, by start and aim zone */
     s32 *field85FC;             /* 0x85FC: a curve key table: a word count, then 11 words per key */
-    f32 field8600;              /* 0x8600 */
+    f32 landingViewHeight;      /* 0x8600: the overhead landing view's height; 25 by default */
     f32 field8604;              /* 0x8604 */
     f32 field8608;              /* 0x8608 */
     f32 windPhase;              /* 0x860C: the fractional part of elapsedTime * windSpeed, animating the wind display */
@@ -917,6 +918,9 @@ typedef struct LevelData {
     u8 pad86A8[0x86B0 - 0x86A8];
 } LevelData;
 
+/* LevelData.flags: a script runs the camera, so the level's own follow-camera
+ * zoom stands down; cleared when the frog's ground movement ends */
+#define LEVEL_FLAG_SCRIPT_CAMERA 0x400
 /* LevelData.flags: a CPU player's AI script is still choosing its shot,
  * which holds the no-pad aim phase open (it would end after 3 seconds) */
 #define LEVEL_FLAG_CPU_AIMING 0x1000

@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/CornerShot.h"
 #include "game/Scene.h"
-#include "game/SetSharedFloatField0x8.h"
-#include "game/SetSharedFloatField0x4.h"
+#include "game/SetCornerShotSpread.h"
+#include "game/SetCornerShotField4.h"
 #include "game/UpdateSceneViewIdle16.h"
 
 /**
@@ -13,7 +13,7 @@
  * Setter for g_cornerShot.spread. Sole bl caller at 0x8002DD3C,
  * not yet identified.
  */
-void SetSharedFloatField0x8(f32 value) {
+void SetCornerShotSpread(f32 value) {
     g_cornerShot.spread = value;
 }
 
@@ -22,10 +22,10 @@ void SetSharedFloatField0x8(f32 value) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to SetSharedFloatField0x8 above, offset +4
+ * Byte-identical shape to SetCornerShotSpread above, offset +4
  * instead.
  */
-void SetSharedFloatField0x4(f32 value) {
+void SetCornerShotField4(f32 value) {
     g_cornerShot.field4 = value;
 }
 

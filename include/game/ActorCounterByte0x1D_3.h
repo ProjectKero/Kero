@@ -7,6 +7,6 @@
 void DecrementActorCounterByte0x1D_3(Actor *actor);
 void IncrementActorCounterByte0x1D_3(Actor *actor);
 
-void SetActorExtraDataFloatFields0x3CAnd0x40(Actor *actor, f32 a, f32 b);
+void SetSnakeLaunch(Actor *actor, f32 a, f32 b);
 
 #endif

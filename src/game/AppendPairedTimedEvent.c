@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/PairedTimedEventLogs.h"
 #include "game/AppendPairedTimedEvent1.h"
-#include "game/AppendPairedTimedEvent0.h"
+#include "game/AddBlackHoleIdleFramePair.h"
 
 /* One function per log of g_pairedTimedEventLogs: each appends
  * (idA, idB, time) at the log's counter. Sole caller
@@ -24,7 +24,7 @@ void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
  * @note Address: 0x8007767C
  * @note Size: 0x30
  */
-void AppendPairedTimedEvent0(Actor *idA, Actor *idB, f32 time) {
+void AddBlackHoleIdleFramePair(Actor *idA, Actor *idB, f32 time) {
     int n = g_pairedTimedEventLogs.counts[0];
 
     g_pairedTimedEventLogs.log0.idsA[n] = idA;

@@ -283,7 +283,7 @@ LEVEL_VALUES = {  # GetLevelDataValue(kind, player)
     0: ('FinishBonus', False), 1: ('LevelSubState', False), 2: ('PhaseStep', False),
     3: ('TurnNumber', False), 4: ('ActivePlayerCharacter', False), 5: ('ActiveFrog', False),
     6: ('PlayerCharacterKind', True), 7: ('ActiveFrogKind', False), 8: ('PlayMode', False),
-    9: ('StartZone', False), 10: ('AimZone', False), 11: ('ActivePlayerField00', False),
+    9: ('StartZone', False), 10: ('AimZone', False), 11: ('ActivePlayerStrokeIndex', False),
     12: ('PlayerFinished', True), 13: ('PlayerScore', True), 14: ('PlayerCount', False),
     15: ('ActivePlayer', False), 16: ('PlayerIsCpu', True), 17: ('ActivePlayerGimmick1', False),
     18: ('ActivePlayerGimmick2', False), 19: ('PlayerControlScheme', True),

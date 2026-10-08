@@ -309,7 +309,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     case 1:
         level->phaseTime += dt;
         if (level->phaseTime > 2.0f) {
-            void **table = level->field85F8;
+            void **table = level->introCurveTable;
 
             if (table != NULL) {
                 void *entry = table[g_attractZoneEntries[level->startZone][level->aimZone]];
@@ -1035,7 +1035,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         lv->flags &= 0x7FFFFFFF;
     }
 
-    if (!(lv->flags & 0x400)) {
+    if (!(lv->flags & LEVEL_FLAG_SCRIPT_CAMERA)) {
         if ((lv->flags & 0x02000000) && ((u8 *) anim->extraData)[0x7A] != 0x1E) {
             f32 diff = level->field8614 - actor->goalDistance;
 
@@ -1364,7 +1364,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                 }
                 view = ActivateSceneView(scene, 1);
-                StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->field8600);
+                StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
                 lv->flags &= 0x7FFFFFFF;
             } else {
                 view = ActivateSceneView(scene, 2);
@@ -1503,9 +1503,9 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 s8 countdown;
 
                 level->field77B = 0;
-                countdown = rec->field80;
+                countdown = rec->pendingItem;
                 if (countdown > 0) {
-                    rec->field80 = 0;
+                    rec->pendingItem = 0;
                     rec->field76 = countdown;
                     rec->thrownCount = 6;
                     UseStockedItem(countdown);
@@ -1521,7 +1521,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             s32 active;
             PlayerState *cur = lv->playerStates;
 
-            lv->playerStates[lv->activePlayer].field70 = 3;
+            lv->playerStates[lv->activePlayer].nextColor = 3;
             active = lv->activePlayer;
             for (i = 0; i < lv->playerCount; i++) {
                 if (i == active) {
@@ -1555,7 +1555,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             SceneView *view;
             s32 slot;
 
-            rec->field00 = rec->active;
+            rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
             child1 = rec->parts[0];
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
@@ -2277,8 +2277,8 @@ void ExitLevelStateAttractMode(void) {
  *    looking" attract-mode character the user remembers.
  *
  * Also allocates a "main actor" via `AllocActor(3, 0, -1)` and a handful
- * of Attract-Mode-only per-level fields (a 0x5DC-tick countdown at
- * `level->finishBonus`, an initial gauge value at `level->field8600` from `25.0f`,
+ * of Attract-Mode-only per-level fields (the finish bonus
+ * `level->finishBonus` of 1500, the overhead landing view height `level->landingViewHeight` of `25.0f`,
  * 2 environment "zone" descriptor copies from `g_resolvedCourseHandle.zones`
  * into `level->startPos`/`level->aimTarget`) and populates a per-scene entity list from
  * `g_resolvedCourseHandle`'s own `templates` array (bounded by its own
@@ -2434,7 +2434,7 @@ void InitLevelStateAttractMode(void) {
     scene->activeView->status = 1;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
-    level->field8600 = 25.0f;
+    level->landingViewHeight = 25.0f;
     ClearConfigStateHead();
     ClearTimingCountdown();
     level->scaleRecord = AllocScaleRecord();

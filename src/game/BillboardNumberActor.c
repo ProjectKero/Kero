@@ -713,8 +713,8 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
     if (sub->state == 0) {
         s32 leftover;
 
-        if (sub->unk1F_lo) {
-            s16 stride = sub->phase;
+        if (sub->multiplier) {
+            s16 stride = sub->points;
             u8 counter = g_levelData->field77B;
 
             counter = (u8) ((counter + 1) * stride - 1);
@@ -729,11 +729,11 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
             u8 counter = g_levelData->field77B;
 
             if (counter != 0) {
-                s16 stride = sub->phase;
-                sub->phase = (s16) (stride * (counter + 1));
+                s16 stride = sub->points;
+                sub->points = (s16) (stride * (counter + 1));
             }
 
-            leftover = sub->phase;
+            leftover = sub->points;
         }
 
         actor->flags &= ~ACTOR_FLAG_SOLID;
@@ -881,11 +881,11 @@ BOOL IsActorCounterByte0x1EZero(Actor *actor) {
  *
  * Stores a s16 into the actor's own extra-data buffer at +0x1C. Reached
  * only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002DC24.c's OpSetActorExtraDataShortField0x1C.
+ * game/ActorEventHandlerCluster_8002DC24.c's OpSetComboTargetPoints.
  */
-void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
+void SetComboTargetPoints(Actor *actor, s32 value) {
     void *extraData = actor->extraData;
-    ((ActorCode1FExtraData *) extraData)->phase = value;
+    ((ActorCode1FExtraData *) extraData)->points = value;
 }
 
 /**
@@ -893,7 +893,7 @@ void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Reached through game/ActorEventHandlerCluster_8002DC24.c's OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete. If a
+ * Reached through game/ActorEventHandlerCluster_8002DC24.c's OpResetComboTarget. If a
  * 2-bit sub-field of the actor's own extra-data +0x1F byte (the same
  * byte game/ActorEventHandlerCluster_8002DC24.c's own OpSetExtraDataFlagBits0x1F
  * documents as a `field:7,bit0:1` bitfield - `(byte>>1)&0x30` reads 2
@@ -904,7 +904,7 @@ void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
  * 0x20000000/0x40) game/SpawnGlowRingNode.c is confirmed to use, then sets
  * bit 4.
  */
-void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor) {
+void ResetComboTarget(Actor *actor) {
     void *extraData = actor->extraData;
 
     if ((((ActorCode1FExtraData *) extraData)->mode & 0x30) != 0x30) {
@@ -929,7 +929,7 @@ void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor) {
 void InitActorExtraDataForCode1F(Actor *node) {
     ActorCode1FExtraData *extra = (ActorCode1FExtraData *) node->extraData;
 
-    extra->phase = (MTRandomSmall() & 7) * 10;
+    extra->points = (MTRandomSmall() & 7) * 10;
     extra->base = node->pos;
     extra->scaleBase = node->scale;
     extra->state = 0;

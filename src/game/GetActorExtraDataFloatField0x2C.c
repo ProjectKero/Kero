@@ -2,7 +2,7 @@
 #include "game/Actor.h"
 #include "game/MysterySpaceExtraData.h"
 #include "game/SetActorPosFromExtraData.h"
-#include "game/GetActorExtraDataFloatField0x2C.h"
+#include "game/GetMysterySpaceRadius.h"
 
 /**
  * @note Address: 0x8007D2A0
@@ -33,7 +33,7 @@ void SetActorPosFromExtraData(Actor *source, Actor *dest, f32 lift) {
  * Returns the Mystery Space actor's radius (MysterySpaceExtraData +0x2C). Reached
  * only through g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002D488.c.
  */
-f32 GetActorExtraDataFloatField0x2C(Actor *actor) {
+f32 GetMysterySpaceRadius(Actor *actor) {
     MysterySpaceExtraData *extraData = actor->extraData;
     return extraData->radius;
 }

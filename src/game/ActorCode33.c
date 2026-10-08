@@ -47,7 +47,7 @@
 #include "game/StartActorEvent.h"
 #include "game/TickActorCode2D.h"
 #include "game/UnitAxes.h"
-#include "game/GetActorExtraDataIntField0x28.h"
+#include "game/GetActorCode2DCenter.h"
 #include "game/InitActorCode2D.h"
 #include "game/ClassifySlotHeight.h"
 
@@ -499,8 +499,8 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
  * pass here guessed: its sole caller (game/
  * ActorEventHandlerCluster_8002D488.c's `OpClassifySlotHeight`,
  * 0x8002D7E8) passes the exact same VM-stack `stack[-1]` value its
- * immediately-adjacent sibling `OpGetActorExtraDataIntField0x28` (identical
- * shape) passes to `GetActorExtraDataIntField0x28` below - an
+ * immediately-adjacent sibling `OpGetActorCode2DCenter` (identical
+ * shape) passes to `GetActorCode2DCenter` below - an
  * independently-confirmed `Actor *` consumer. Reaches into the actor's own
  * extra-data buffer and returns 1 if its float field at +0x2C is <= 9.0f,
  * else 2. Real extraData field meaning and the 9.0f threshold's significance
@@ -521,11 +521,11 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x28.
- * Confirmed caller is OpGetActorExtraDataIntField0x28
+ * Confirmed caller is OpGetActorCode2DCenter
  * (game/ActorEventHandlerCluster_8002D488.c), reached only through
  * g_actorEventOpcodeTable.
  */
-s32 GetActorExtraDataIntField0x28(Actor *actor) {
+s32 GetActorCode2DCenter(Actor *actor) {
     ActorCode2DExtraData *extraData = actor->extraData;
     return (s32) extraData->center;
 }
@@ -535,12 +535,12 @@ s32 GetActorExtraDataIntField0x28(Actor *actor) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Sibling of GetActorExtraDataIntField0x28 above
+ * Sibling of GetActorCode2DCenter above
  * (retail-contiguous, immediately following it): stores 2 values into
  * the actor's own extra-data buffer at once - a s16 at +0x34 and a f32
  * at +0x38.
  */
-void SetActorExtraDataFields0x34And0x38(Actor *actor, s32 shortValue, f32 floatValue) {
+void SetActorCode2DLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
     ActorCode2DExtraData *extraData = actor->extraData;
     extraData->launchAngle = shortValue;
     extraData->launchSpeed = floatValue;

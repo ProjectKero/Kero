@@ -13,7 +13,7 @@ void *g_currentActorExtra;
  * table members (table indices 326/325 respectively, found via raw
  * table-bytes scan - see game/ActorEventHandlerCluster_80026A30.c's OpSetResultsWidgetText
  * for the same table/technique). g_currentActor/g_currentActorExtra are read back by
- * SetActorExtraDataShortField0x1C's own real signature
+ * SetComboTargetPoints's own real signature
  * `(void *actor, s16 value)` after being set here - consistent with a
  * small "currently active actor" context the dispatch table keeps
  * across calls rather than re-threading a pointer through every
@@ -25,8 +25,8 @@ void *g_currentActorExtra;
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Sibling of SetCurrentActorExtraDataShortField0x1C below: same
- * forward to SetActorExtraDataShortField0x1C for the current actor
+ * Sibling of SetCurrentComboTargetPoints below: same
+ * forward to SetComboTargetPoints for the current actor
  * context, but ALSO ORs bit 2 into `dest->extraData`'s own +0x26 byte -
  * `dest` here is this function's OWN dispatcher-provided argument (the
  * ActorEventRecord being processed), not necessarily the SAME object as
@@ -37,16 +37,16 @@ void *g_currentActorExtra;
  * logical operation). `value` (2nd param) is never read by this
  * function's own body - confirmed via disasm that r4 is left completely
  * untouched and forwarded straight through to
- * SetCurrentActorExtraDataShortField0x1C's own call, the same
+ * SetCurrentComboTargetPoints's own call, the same
  * "transparent register forwarding" pattern as this project's other
  * historical-mismatch cases (see
  * game/ForwardActorResultFromGameStateResults.c's own comment).
  */
-void SetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value) {
+void ArmCurrentComboTarget(Actor *dest, s32 value) {
 
     void *extraData = dest->extraData;
 
-    SetActorExtraDataShortField0x1C(g_currentActor, value);
+    SetComboTargetPoints(g_currentActor, value);
     *(u8 *) ((u8 *) extraData + 0x26) = (u8) (*(u8 *) ((u8 *) extraData + 0x26) | 2);
 }
 
@@ -55,12 +55,12 @@ void SetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Forwards `value` to SetActorExtraDataShortField0x1C for
+ * Forwards `value` to SetComboTargetPoints for
  * whichever actor SetCurrentActorContext below most recently set.
  */
-void SetCurrentActorExtraDataShortField0x1C(s32 value) {
+void SetCurrentComboTargetPoints(s32 value) {
 
-    SetActorExtraDataShortField0x1C(g_currentActor, value);
+    SetComboTargetPoints(g_currentActor, value);
 }
 
 /**
@@ -70,7 +70,7 @@ void SetCurrentActorExtraDataShortField0x1C(s32 value) {
  *
  * Sets the global "current actor" context: g_currentActor = actor,
  * g_currentActorExtra = actor's own +0x74 field (the same sub-object offset
- * SetActorExtraDataShortField0x1C itself reads as "extraData" -
+ * SetComboTargetPoints itself reads as "extraData" -
  * see game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c), and sets
  * bit 0x40 on the actor's own +0x10 flags word.
  */

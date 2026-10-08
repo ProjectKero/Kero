@@ -31,7 +31,7 @@
 #include "game/TimedEventPhaseLogs.h"
 #include "game/UnitAxes.h"
 #include "game/BindActorEventRecord.h"
-#include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
+#include "game/SetChompLaunch.h"
 #include "game/ActorCode.h"
 #include "game/InitChomp.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -274,11 +274,11 @@ void TickChomp(Scene *scene, Actor *actor) {
  * Writes 2 s16 fields (+0x38/+0x3A) and 1 f32 field (+0x50) into the
  * actor's own extra-data buffer. Reached only through
  * g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002E2AC.c's
- * merged OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50 half, which forwards 3 raw
+ * merged OpSetChompLaunch half, which forwards 3 raw
  * argSlots values plus a trailing float - real field meaning
  * unconfirmed beyond offsets/widths.
  */
-void SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s32 a, s32 b, f32 c) {
+void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
     ChompExtraData *extraData = ((Actor *) actor)->extraData;
     extraData->launchYaw = a;
     extraData->yawSpread = b;

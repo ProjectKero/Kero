@@ -8,7 +8,7 @@
 
 typedef ActorCode29ExtraData ProximityGadgetContext;
 
-/* How close the player has to be, per tier (set by StoreIndexedRingEntryAndField). */
+/* How close the player has to be, per tier (set by SetCatchCreatureTier). */
 extern f32 g_proximityTierRadii[4];
 
 #endif

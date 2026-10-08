@@ -70,14 +70,14 @@
 #include "game/StepTracker.h"
 #include "game/TransformPoint.h"
 #include "game/BindActorEventRecord.h"
-#include "game/SetSubFieldsAndClampGap.h"
+#include "game/SetBubbleGhostLaunch.h"
 #include "game/ActorCode.h"
 #include "game/AllocActorWithBytes.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SetActorFlag0x20000000AndClearExtraDataByte0x12.h"
 #include "game/InitBubbleGhost.h"
-#include "game/SetVec3State0xCC.h"
+#include "game/SetBubbleGhostTimes.h"
 
 
 
@@ -176,10 +176,10 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             }
         }
         if (!near && g_levelData->player == NULL) {
-            SetActorExtraDataShortField0x1C(extra->partner, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);
+            SetComboTargetPoints(extra->partner, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);
             extra->state = 7;
             extra->timer = 0.0f;
-            ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(extra->partner);
+            ResetComboTarget(extra->partner);
         }
         break;
     }
@@ -481,7 +481,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
  * `x`. Computes +0x30 as `y`, unless `y - x` is below a threshold
  * (1e-07f), in which case +0x30 becomes `0.5f + x` instead - a
  * minimum-gap clamp between the two float values. Real struct/field names
- * unconfirmed; sole confirmed caller OpSetSubFieldsAndClampGap
+ * unconfirmed; sole confirmed caller OpSetBubbleGhostLaunch
  * (game/ActorEventHandlerCluster_8002DC24.c).
  *
  * The `if ((!x) && (!x) && (!x)) { }` guard below (with no body and no side
@@ -494,7 +494,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
  * this file's byte-exact match as accurate for section bytes, not as a
  * verified claim about retail's real source text.
  */
-void SetSubFieldsAndClampGap(void *a, s32 c, s32 d, f32 x, f32 y) {
+void SetBubbleGhostLaunch(void *a, s32 c, s32 d, f32 x, f32 y) {
     BubbleGhostExtraData *sub = ((Actor *) a)->extraData;
     f32 threshold = 1e-07f;
     f32 gap = y - x;
@@ -517,10 +517,10 @@ void SetSubFieldsAndClampGap(void *a, s32 c, s32 d, f32 x, f32 y) {
  * @note Match: 100% (fuzzy)
  *
  * Stores a vector into g_timedEventLogSet.vec. Only known caller
- * (OpSetVec3State0xCC) reads its 3 floats from 0xC bytes before another
+ * (OpSetBubbleGhostTimes) reads its 3 floats from 0xC bytes before another
  * pointer, consistent with caching the tail Vec3 of some other struct.
  */
-void SetVec3State0xCC(f32 x, f32 y, f32 z) {
+void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
     g_timedEventLogSet.vec.x = x;
     g_timedEventLogSet.vec.y = y;
     g_timedEventLogSet.vec.z = z;
@@ -533,13 +533,13 @@ void SetVec3State0xCC(f32 x, f32 y, f32 z) {
  *
  * Stores `index` into the actor extraData's +0x28 byte and forwards row
  * `index`'s first value from kBubbleGhostPointTable (150 or 200) to
- * SetActorExtraDataShortField0x1C for the actor at extraData+0x40.
+ * SetComboTargetPoints for the actor at extraData+0x40.
  */
 void SetBubbleGhostPointTier(void *actor, s32 index) {
     BubbleGhostExtraData *extraData = ((Actor *) actor)->extraData;
 
     extraData->tier = index;
-    SetActorExtraDataShortField0x1C(extraData->partner, kBubbleGhostPointTable[extraData->tier][0]);
+    SetComboTargetPoints(extraData->partner, kBubbleGhostPointTable[extraData->tier][0]);
 }
 
 /**
@@ -577,7 +577,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     extra->state = 7;
     extra->pointColumn = 0;
     extra->tier = 0;
-    SetActorExtraDataShortField0x1C(extra->partner, kBubbleGhostPointTable[extra->tier][0]);
+    SetComboTargetPoints(extra->partner, kBubbleGhostPointTable[extra->tier][0]);
     linkedExtra->backLink = extra;
     actor->unk1B_lo = 1;
     partner->flags |= ACTOR_FLAG_HIDDEN;

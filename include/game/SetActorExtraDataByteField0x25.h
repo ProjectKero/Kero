@@ -16,9 +16,9 @@
 void SetActorExtraDataByteField0x25(Actor *actor, s32 value);
 
 /* 3rd param confirmed genuinely dead - the function's sole real caller
- * (game/ActorEventHandlerCluster_8002E2AC.c's OpSetActorExtraDataIntField0xA4) sets
+ * (game/ActorEventHandlerCluster_8002E2AC.c's OpSetClodLinkedActor) sets
  * it up as a real (if unread) float argument, the widest available
  * evidence for this function's true historical signature. */
-void SetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused);
+void SetClodLinkedActor(Actor *actor, s32 value, f32 unused);
 
 #endif

@@ -54,8 +54,8 @@
 #include "game/FlagAncestorGroups.h"
 #include "game/InitLilyPad.h"
 #include "game/ActorCounterByte0x1E_2.h"
-#include "game/SetActorExtraDataFloatField0x68.h"
-#include "game/SetActorSubStateAnglesAt0x6C.h"
+#include "game/SetLilyPadOrbitRadius.h"
+#include "game/SetLilyPadLaunchSpread.h"
 #include "game/SetLilyPadTextures.h"
 #include "game/SetSplashParticleFade.h"
 
@@ -474,7 +474,7 @@ void SetLilyPadTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
  * single-field-setter shape as the many confirmed
  * game/SetActorExtraData*Field*.c siblings.
  */
-void SetActorExtraDataFloatField0x68(Actor *actor, f32 value) {
+void SetLilyPadOrbitRadius(Actor *actor, f32 value) {
     LilyPadExtraData *extraData = actor->extraData;
     extraData->state.orbitRadius = value;
 }
@@ -489,12 +489,12 @@ void SetActorExtraDataFloatField0x68(Actor *actor, f32 value) {
  * relocation gap. Writes ctx's own extra-data buffer at +0x6C/+0x70/+0x74:
  * pitch (degrees->radians), a value stored verbatim, and yaw
  * (degrees->radians). Called from
- * game/ForwardIntThreeFloats1.c's OpSetActorSubStateAnglesAt0x6C, one of 4
- * byte-identical-shape target functions (see game/SetActorSubStateAnglesAt0x58.c,
+ * game/ForwardIntThreeFloats1.c's OpSetLilyPadLaunchSpread, one of 4
+ * byte-identical-shape target functions (see game/SetTinyTeeLaunchSpread.c,
  * game/SetActorSubStateAnglesAt0x44.c, game/SetActorSubStateAnglesAt0x80.c
  * for the others). Real struct/field names unconfirmed.
  */
-void SetActorSubStateAnglesAt0x6C(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
+void SetLilyPadLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     LilyPadExtraData *sub = ctx->extraData;
 
     sub->state.aimSpread = 0.017453292f * pitchDeg;

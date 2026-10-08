@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/LookupAndStoreFieldPair.h"
+#include "game/SetMysterySpacePrize.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
 #include "game/MysterySpaceExtraData.h"
@@ -14,7 +14,7 @@
  * its kind. Sole real caller: an opcode forwarder in
  * game/ActorEventHandlerCluster_8002D488.c.
  */
-void LookupAndStoreFieldPair(s32 a, s32 b) {
+void SetMysterySpacePrize(s32 a, s32 b) {
     MysterySpaceExtraData *obj = ((Actor *) a)->extraData;
 
     obj->model = g_gimmickModelActors[b - 1];

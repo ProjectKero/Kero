@@ -2,7 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/AppendS32RingBufferEntry.h"
 #include "game/ProximityGadgetContext.h"
-#include "game/StoreIndexedRingEntryAndField.h"
+#include "game/SetCatchCreatureTier.h"
 
 
 
@@ -41,7 +41,7 @@ void AppendS32RingBufferEntry(s32 a, s32 b) {
  *
  * The extra data is the code 0x29 gadget's (ProximityGadgetContext).
  */
-void StoreIndexedRingEntryAndField(s32 a, s32 b, f32 c, s32 d) {
+void SetCatchCreatureTier(s32 a, s32 b, f32 c, s32 d) {
     ProximityGadgetContext *obj = ((Actor *) a)->extraData;
     g_proximityTierRadii[b] = c;
     obj->tierValues[b] = (u8) (d + 1);

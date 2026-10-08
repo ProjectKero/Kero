@@ -2,10 +2,10 @@
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/GetItemPurchaseCount.h"
-#include "game/OpGetSlotByteField0x84.h"
+#include "game/OpGetLastThrownItem.h"
 #include "game/SaveSlotState.h"
-#include "game/OpIncrementSoundCategoryCounter.h"
-#include "game/OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter.h"
+#include "game/OpAddItemToInventory.h"
+#include "game/OpGivePlayerItem.h"
 
 
 /**
@@ -18,7 +18,7 @@
  *
  * `itemId = stack[-1]` (one-based category id, skip entirely if 0). If
  * `g_levelData` is NULL (no level loaded), just bumps the per-category
- * overflow counter exactly like OpIncrementSoundCategoryCounter below. Otherwise: counts how
+ * overflow counter exactly like OpAddItemToInventory below. Otherwise: counts how
  * many of the 5 counters at `g_currentSaveSlot+0x1E..0x22` already equal
  * `itemId`, then scans player `stack[-2]`'s stockedItems for an
  * empty (0) slot. On the first empty slot found: clamps the
@@ -26,7 +26,7 @@
  * raw counter read via `GetItemPurchaseCount` would otherwise exceed that cap),
  * records `itemId` into the slot, and returns. If all 5 slots are
  * already occupied and the player's character is 0, falls back to the
- * same plain overflow-counter increment as OpIncrementSoundCategoryCounter below/the NULL branch.
+ * same plain overflow-counter increment as OpAddItemToInventory below/the NULL branch.
  * Real-world reading: "collecting a 6th copy of a category's item once
  * this player's own 5 on-screen slots are full just bumps the overall
  * counter instead."
@@ -34,10 +34,10 @@
  * NonMatching (85.54% fuzzy, was 78.58%): retail's real disasm shows the
  * NULL branch AND the field0x17==0 fallback both independently re-verify
  * `itemId != 0` and independently re-load `g_currentSaveSlot`, matching
- * OpIncrementSoundCategoryCounter's own body duplicated inline at both
+ * OpAddItemToInventory's own body duplicated inline at both
  * spots (kero_branch_duplication_pattern) rather than one shared
  * hoisted `state` local - reproducing that duplication (an actual call
- * to OpIncrementSoundCategoryCounter compiles as a real un-inlined
+ * to OpAddItemToInventory compiles as a real un-inlined
  * `bl`, so it's duplicated by hand instead) closed most of the gap.
  * Retail also computes `(u8*)player + 0x14` as its own intermediate
  * pointer, reused for both field0x17 (+3) and the field0x85 slot array
@@ -51,7 +51,7 @@
  * addressing in retail vs this compile's immediate-offset addressing -
  * not chased further.
  */
-void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *record, void *stack) {
+void OpGivePlayerItem(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 itemId = argStack[-1];
 
@@ -63,7 +63,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
         /* Real disasm re-verifies itemId != 0 here and re-loads
          * g_currentSaveSlot independently of the branch below - same
          * duplicated-block shape as the character == 0 fallback below,
-         * both matching OpIncrementSoundCategoryCounter's own body
+         * both matching OpAddItemToInventory's own body
          * verbatim (kero_branch_duplication_pattern) - an actual call
          * to that function compiles as a real `bl` (not inlined),
          * too small; duplicated inline instead. */
@@ -121,7 +121,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
  * this call site); if the result is less than 99, increments the byte
  * counter at g_currentSaveSlot[stack[-1]]+0x1D.
  */
-void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *stack) {
+void OpAddItemToInventory(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     SaveSlotData *state = g_currentSaveSlot;
     s32 index = argStack[-1];
@@ -145,7 +145,7 @@ void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *stack) {
  * behavior - not independently understood why) and writes the
  * resulting sub-record's `+0x84` byte into `dest->result`.
  */
-void OpGetSlotByteField0x84(ActorEventRecord *dest, void *stackRaw) {
+void OpGetLastThrownItem(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     LevelData *level = g_levelData;
     u8 thrownCount = level->playerStates[stack[-1]].thrownCount;

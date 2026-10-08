@@ -13,7 +13,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/AlignedMtx44.h"
-#include "game/SetActorExtraDataAngle0x14FromDegrees.h"
+#include "game/SetYawSpinRate.h"
 #include "game/AppendTextureKeyframe.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/Scene.h"
@@ -317,7 +317,7 @@ void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * (u8) fields, and stores the radians result at +0x14. Real field
  * names/meaning beyond the offsets unconfirmed.
  */
-void SetActorExtraDataAngle0x14FromDegrees(Actor *actor, f32 degrees) {
+void SetYawSpinRate(Actor *actor, f32 degrees) {
     f32 radians = 3.1415927f * degrees / 180.0f;
     MotionNodeState *extraData = actor->extraData;
 

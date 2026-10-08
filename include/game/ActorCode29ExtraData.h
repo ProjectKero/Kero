@@ -46,7 +46,7 @@ typedef struct ActorCode29ExtraData {
     u8 colliderCount;       /* 0x22C */
     u8 pad22D[3];
     struct Actor *colliders[6]; /* 0x230: what the caught player can bump into */
-    u8 tierValues[3];       /* 0x248: set per tier by StoreIndexedRingEntryAndField */
+    u8 tierValues[3];       /* 0x248: set per tier by SetCatchCreatureTier */
     u8 pad24B;
     f32 soundTimer;         /* 0x24C */
     u8 pad250[4];

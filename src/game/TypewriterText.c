@@ -4,7 +4,7 @@
 #include "game/TypewriterText.h"
 #include "game/InterpolateEasedValue.h"
 #include "game/ParticleTask.h"
-#include "game/AccumulateCosineEasedRate.h"
+#include "game/SpinParticleEaseOut.h"
 #include "game/SinPoly.h"
 #include "game/CosPoly.h"
 #include "game/GetGlyphTableEntry.h"
@@ -43,9 +43,9 @@ s32 InterpolateEasedValue(void *ctx, f32 *out) {
  * Accumulates `dt` times the cosine-eased rate pi/3 * cos(pi/2 * t) into
  * `channel[26]`, where t = channel[0] / channel[1]: the derivative of
  * InterpolateEasedValue's sine ease. Always returns 1. Installed
- * into a task's callback slot by OpSetTaskAngleField0x78AndCallbackField0x14.
+ * into a task's callback slot by OpSetTaskParticleSpin.
  */
-s32 AccumulateCosineEasedRate(void *owner, f32 *channel, f32 dt) {
+s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt) {
     channel[26] += dt * (DEG_TO_RAD(60.0f) * CosPoly((PI_F / 2.0f) * (channel[0] / channel[1])));
     return 1;
 }

@@ -9,7 +9,7 @@ sub_0073E() {
         StepTrailPool(local_3, 1, 2, 19);
         AllocTaskAndApplySpawnTemplateInline1(local_3, 2, 2, 18);
         AllocTaskAndApplySpawnTemplate(local_3, 3, 10, 20, GetActor(27));
-        SetTaskAngleField0x78AndCallbackField0x14(local_3, 3, 60.0f);
+        SetTaskParticleSpin(local_3, 3, 60.0f);
         SetTaskFlags(local_3, 3, PARTICLE_TASK_JITTER_ALONG_VELOCITY);
         SetTaskFlags(local_3, -1, PARTICLE_TASK_PAUSED);
     }
@@ -57,17 +57,17 @@ sub_00848(arg0, arg1) {
 sub_0121C(arg0) {
     var local_2, local_3;
     local_2 = 0;
-    local_3 = FindNthActorByTypeField0x16(arg0, 5, local_2);
+    local_3 = FindNthChildOfType(arg0, 5, local_2);
     while (local_3) {
         SetActorFlags(local_3, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         local_2 = local_2 + 1;
-        local_3 = FindNthActorByTypeField0x16(arg0, 5, local_2);
+        local_3 = FindNthChildOfType(arg0, 5, local_2);
     }
     return;
 }
 
 sub_0167D(arg0) {
-    SetActorExtraDataByteField0x23AndSubState(arg0, 1);
+    SetMysterySpaceBobMode(arg0, 1);
     return;
 }
 
@@ -97,7 +97,7 @@ sub_01ECD(arg0) {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
     SetActorFlags(arg0, ACTOR_FLAG_DISABLED);
     local_4 = GetActor(7);
-    local_11 = FindNthActorByTypeField0x16(local_4, 5, 1);
+    local_11 = FindNthChildOfType(local_4, 5, 1);
     if (local_11) {
         SetActorFlags(local_11, ACTOR_FLAG_HIDDEN);
     }
@@ -122,23 +122,23 @@ sub_01ECD(arg0) {
             local_5 = AllocActor(5, local_4, -1);
             local_6 = AllocRenderSlotEntry(local_4, 11, 0);
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
-            SetActorSubStateWord0x0(local_6, local_5);
-            SetActorExtraDataVec3Field0x18(local_6, 0, 1.0f, 0);
-            SetActorExtraDataRotationMatrix3x3Fields(local_6, 1, 0);
+            SetMotionTarget(local_6, local_5);
+            SetMotionPlacePoint(local_6, 0, 1.0f, 0);
+            SetMotionPlaceRotation(local_6, 1, 0);
             StepTrailPool(local_5, 1, 3, 49);
             SetTaskFlags(local_5, 1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
             local_7 = AllocActor(5, local_4, -1);
             local_8 = AllocRenderSlotEntry(local_4, 11, 0);
             ClearActorFlags(local_7, ACTOR_FLAG_HIDDEN);
-            SetActorSubStateWord0x0(local_8, local_7);
-            SetActorExtraDataVec3Field0x18(local_8, 0, -1.3f, 0);
-            SetActorExtraDataRotationMatrix3x3Fields(local_8, 1, 0);
+            SetMotionTarget(local_8, local_7);
+            SetMotionPlacePoint(local_8, 0, -1.3f, 0);
+            SetMotionPlaceRotation(local_8, 1, 0);
             StepTrailPool(local_7, 0, 4, 51);
             StepTrailPool(local_7, 1, 4, 52);
             StepTrailPool(local_7, 2, 4, 53);
             Wait(5);
-            if (ActivePlayerField00() == 0) {
+            if (ActivePlayerStrokeIndex() == 0) {
                 PlayUISound(371);
             } else {
                 PlayUISound(370);
@@ -149,9 +149,9 @@ sub_01ECD(arg0) {
             local_9 = AllocActor(5, local_4, -1);
             local_10 = AllocRenderSlotEntry(local_4, 11, 0);
             ClearActorFlags(local_9, ACTOR_FLAG_HIDDEN);
-            SetActorSubStateWord0x0(local_10, local_9);
-            SetActorExtraDataVec3Field0x18(local_10, 0, 1.0f, 0);
-            SetActorExtraDataRotationMatrix3x3Fields(local_10, 1, 0);
+            SetMotionTarget(local_10, local_9);
+            SetMotionPlacePoint(local_10, 0, 1.0f, 0);
+            SetMotionPlaceRotation(local_10, 1, 0);
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_9, 1, 150, 56, 19);
             Wait(5);
             StepTrailPool(local_9, 0, 2, 54);
@@ -210,13 +210,13 @@ sub_02284() {
             FillBurstPoolFromShape(local_5, 0, GetActor(9));
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
             local_6 = AllocRenderSlotEntry(local_4, 11, 0);
-            SetActorSubStateWord0x0(local_6, local_5);
-            SetActorExtraDataVec3Field0x18(local_6, 0, 1.0f, 0);
-            SetActorExtraDataRotationMatrix3x3Fields(local_6, 1, 0);
+            SetMotionTarget(local_6, local_5);
+            SetMotionPlacePoint(local_6, 0, 1.0f, 0);
+            SetMotionPlaceRotation(local_6, 1, 0);
         }
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         local_5 = AllocRenderSlotEntry(local_4, 20, 0);
-        ActorExtraDataAngle0x14FromDegrees(local_5, 30.0f);
+        SetYawSpinRate(local_5, 30.0f);
         local_4 = AllocActor(5, 0, -1);
         AddStatePositionOffsetToTarget(local_4, 0, -0.1f, 0);
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
@@ -406,7 +406,7 @@ sub_053F1() {
 sub_05551() {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12, local_13, local_14, local_15, local_16, local_17;
     sub_053F1();
-    local_15 = ActivePlayerField00();
+    local_15 = ActivePlayerStrokeIndex();
     local_16 = AimZone();
     local_2 = 0;
     local_3 = 0;
@@ -417,7 +417,7 @@ sub_05551() {
     local_12 = ActivePlayerGimmick2();
     local_17 = PlayerCharacterKind(local_9);
     local_8 = PlayerScore(local_9);
-    local_5 = ActivePlayerField00();
+    local_5 = ActivePlayerStrokeIndex();
     if (local_5 == 0) {
         local_14 = 8;
     } else {
@@ -496,14 +496,14 @@ sub_05551() {
         break;
     }
     SetActorSubtype(local_7, 7);
-    SetActorExtraDataFlagBit0x40000000(local_7, local_14);
+    SwitchAnimAndHold(local_7, local_14);
     if (local_11) {
         SetActorSubtype(local_11, 7);
-        SetActorExtraDataFlagBit0x40000000(local_11, local_14);
+        SwitchAnimAndHold(local_11, local_14);
     }
     if (local_12) {
         SetActorSubtype(local_12, 7);
-        SetActorExtraDataFlagBit0x40000000(local_12, local_14);
+        SwitchAnimAndHold(local_12, local_14);
     }
     if (local_17 == 18) {
         SetActorAnimChannelNodeFlag(local_7, 5, 0);
@@ -800,7 +800,7 @@ sub_05551() {
             break;
         }
     }
-    while (!(GetActorExtraDataField(local_7) & 0x80000000)) {
+    while (!(GetRenderSlotFlags(local_7) & 0x80000000)) {
         Wait(1);
     }
     Wait(20);
@@ -818,14 +818,14 @@ sub_05551() {
 
 event_0(arg0, arg1) {
     var local_3, local_4;
-    local_4 = ActivePlayerField00();
+    local_4 = ActivePlayerStrokeIndex();
     if (local_4 < 9) {
         local_3 = FinishBonus();
         AddToLevelTally(local_3);
     } else {
         local_3 = 0;
     }
-    SetActorFlag0x40Field0x16();
+    BeginBlockingEvent();
     sub_01ECD(arg0);
     end;
 }
@@ -840,24 +840,24 @@ event_1(arg0, arg1) {
         sub_029DB(0, 0);
         local_2 = ActiveFrogKind();
         if (local_2 == 6) {
-            SetSlotByteField0x70(1);
+            SetFrogColor(1);
         } else if (local_2 == 8 || local_2 == 9 || local_2 == 11 || local_2 == 12) {
-            SetSlotByteField0x70(3);
+            SetFrogColor(3);
         } else if (local_2 == 2 || local_2 == 5 || local_2 == 7) {
-            SetSlotByteField0x70(4);
+            SetFrogColor(4);
         } else {
-            SetSlotByteField0x70(2);
+            SetFrogColor(2);
         }
         break;
     case 2:
         sub_02929(0, 0);
-        if (GetSlotByteField0x84(local_3) != 7 || local_2 != 11 || local_2 != 12) {
-            SetSlotByteField0x70(4);
+        if (GetLastThrownItem(local_3) != 7 || local_2 != 11 || local_2 != 12) {
+            SetFrogColor(4);
         }
         break;
     case 5:
         sub_02A8D(0, 0);
-        SetSlotByteField0x70(4);
+        SetFrogColor(4);
         break;
     case 3:
         sub_02BF1(0, 0);
@@ -879,7 +879,7 @@ event_2(arg0, arg1) {
     case 2:
         break;
     case 3:
-        local_2 = GetActorExtraDataShortField0x2E(arg0);
+        local_2 = IsSpiderwebPicked(arg0);
         if (local_2 == 0) {
             sub_0241C(arg0, 0);
         } else if (local_2 == 1) {
@@ -907,16 +907,16 @@ event_4(arg0, arg1) {
         SetCameraMode(18);
         break;
     case 1:
-        DispatchActorExtraDataField0x1C(arg0, 30);
+        SetCurrentComboTargetPoints(arg0, 30);
         break;
     case 2:
-        DispatchActorExtraDataField0x1C(arg0, 50);
+        SetCurrentComboTargetPoints(arg0, 50);
         break;
     case 3:
-        DispatchActorExtraDataField0x1C(arg0, 70);
+        SetCurrentComboTargetPoints(arg0, 70);
         break;
     case 4:
-        DispatchActorExtraDataField0x1C(arg0, 100);
+        SetCurrentComboTargetPoints(arg0, 100);
         break;
     case 5:
         break;
@@ -933,16 +933,16 @@ event_5(arg0, arg1) {
     case 0:
         break;
     case 1:
-        DispatchActorExtraDataField0x1C(arg0, 70);
+        SetCurrentComboTargetPoints(arg0, 70);
         break;
     case 2:
-        DispatchActorExtraDataField0x1C(arg0, 100);
+        SetCurrentComboTargetPoints(arg0, 100);
         break;
     case 3:
-        DispatchActorExtraDataField0x1C(arg0, 100);
+        SetCurrentComboTargetPoints(arg0, 100);
         break;
     case 4:
-        DispatchActorExtraDataField0x1C(arg0, 100);
+        SetCurrentComboTargetPoints(arg0, 100);
         break;
     case 5:
         break;
@@ -984,7 +984,7 @@ event_10(arg0, arg1) {
         PlaceFollowViewEye(0, 0, 4.0f);
         SetCameraFollowTarget(ActiveFrog(), 0);
         RefreshCameraLookAt();
-        sub_007C5(arg0, GetActorExtraDataFloatField0x2C(arg0), 1);
+        sub_007C5(arg0, GetMysterySpaceRadius(arg0), 1);
         CopySceneSlotView(2, 1);
         ActivateView(2);
         SetCameraMode(4);
@@ -994,7 +994,7 @@ event_10(arg0, arg1) {
         break;
     case 1:
         local_4 = GetActivePlayer();
-        if (GetSlotByteField0x84(local_4) == 17 || local_7 == 2) {
+        if (GetLastThrownItem(local_4) == 17 || local_7 == 2) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 4) {
                 local_2 = sub_0326E(2);
@@ -1027,11 +1027,11 @@ event_10(arg0, arg1) {
                 local_2 = sub_0326E(0);
             }
         }
-        LookupAndStoreFieldPair(arg0, local_2);
+        SetMysterySpacePrize(arg0, local_2);
         break;
     case 2:
         sub_00848(arg0, 5);
-        local_2 = GetActorSubStateFlagByte(arg0);
+        local_2 = GetMysterySpaceKind(arg0);
         if (local_2 == 15) {
             local_5 = 2;
         } else if (local_2 == 0 || local_2 == 1 || local_2 == 2 || local_2 == 3) {
@@ -1042,7 +1042,7 @@ event_10(arg0, arg1) {
         sub_02FCA(arg0, local_5);
         break;
     case 3:
-        RecordPlayerItemSlotOrIncrementSoundCategoryCounter(GetActivePlayer(), GetActorSubStateFlagByte(arg0));
+        GivePlayerItem(GetActivePlayer(), GetMysterySpaceKind(arg0));
         ActivateView(0);
         RefreshCameraLookAt();
         break;
@@ -1074,8 +1074,8 @@ event_11(arg0, arg1) {
         RefreshCameraLookAt();
         break;
     case 3:
-        if (GetSlotByteField0x84(local_2) != 7) {
-            SetSlotByteField0x70(4);
+        if (GetLastThrownItem(local_2) != 7) {
+            SetFrogColor(4);
         }
         SetCameraFollowTarget(ActiveFrog(), 0);
         RefreshCameraLookAt();
@@ -1111,8 +1111,8 @@ event_12(arg0, arg1) {
         RefreshCameraLookAt();
         break;
     case 3:
-        if (GetSlotByteField0x84(local_2) != 7) {
-            SetSlotByteField0x70(4);
+        if (GetLastThrownItem(local_2) != 7) {
+            SetFrogColor(4);
         }
         SetCameraFollowTarget(ActiveFrog(), 0);
         RefreshCameraLookAt();
@@ -1129,8 +1129,8 @@ event_12(arg0, arg1) {
 event_13(arg0, arg1) {
     var local_2;
     local_2 = GetFlyKind(arg0);
-    SetSharedFloatField0x8(2.0f);
-    SetSharedFloatField0x4(-1.0f);
+    SetCornerShotSpread(2.0f);
+    SetCornerShotField4(-1.0f);
     switch (arg1) {
     case 1:
         StartSceneView(arg0, 1, 1);
@@ -1139,14 +1139,14 @@ event_13(arg0, arg1) {
         break;
     case 2:
         if (local_2 == 0) {
-            SetSlotByteField0x70(2);
+            SetFrogColor(2);
             sub_023E0(arg0, 0);
         } else if (local_2 == 1) {
-            SetSlotByteField0x70(1);
+            SetFrogColor(1);
             sub_023E0(arg0, 1);
             sub_0121C(arg0);
         } else if (local_2 == 2) {
-            SetSlotByteField0x70(7);
+            SetFrogColor(7);
             sub_0121C(arg0);
             sub_023E0(arg0, 2);
         }
@@ -1231,9 +1231,9 @@ event_27(arg0, arg1) {
 event_28(arg0, arg1) {
     var local_4, local_5, local_6, local_7;
     if (CheckMusicEnabled()) {
-        DispatchOneArgByFlag1(2, 1);
+        PlayStreamTrack(2, 1);
     }
-    SetLevelDataField0x85F8(68);
+    SetIntroCurveTable(68);
     sub_02284();
     QueueActorSpawnB(GetActor(10), 69);
     QueueActorSpawnB(GetActor(11), 69);
@@ -1249,17 +1249,17 @@ event_28(arg0, arg1) {
     QueueActorSpawnB(GetActor(21), 69);
     SetSkyDomePosition(37.0f, 0, 37.0f);
     sub_08620();
-    SetSceneSlotAndMaskField0x10(0, GetActor(40));
+    SetSceneCollisionActor(0, GetActor(40));
     sub_0B00E();
     ForwardVoidCallToResetSpawnParamRecordCluster();
-    TwoValuesSwitch1(0, 0, 1.0f);
-    TwoValuesSwitch1(0, 1, 0.7708f);
-    TwoValuesSwitch1(0, 2, 0.54165f);
-    TwoValuesSwitch1(0, 3, 0.3125f);
-    TwoValuesSwitch1(1, 0, 2.0f);
-    TwoValuesSwitch1(1, 1, 1.5416f);
-    TwoValuesSwitch1(1, 2, 1.0833f);
-    TwoValuesSwitch1(1, 3, 0.625f);
+    AddCatchZoneRingRadius(0, 0, 1.0f);
+    AddCatchZoneRingRadius(0, 1, 0.7708f);
+    AddCatchZoneRingRadius(0, 2, 0.54165f);
+    AddCatchZoneRingRadius(0, 3, 0.3125f);
+    AddCatchZoneRingRadius(1, 0, 2.0f);
+    AddCatchZoneRingRadius(1, 1, 1.5416f);
+    AddCatchZoneRingRadius(1, 2, 1.0833f);
+    AddCatchZoneRingRadius(1, 3, 0.625f);
     InitActorCode1F(GetActor(67), 50);
     LookupToSetCurrentActorContext(67);
     NotifyActorSoundEvent(59);
@@ -1298,27 +1298,27 @@ event_28(arg0, arg1) {
     NotifyActorSoundEvent(227);
     NotifyActorSoundEvent(228);
     NotifyActorSoundEvent(229);
-    SetActorExtraDataByteField0x27(GetActor(58), 1);
-    SetActorExtraDataByteField0x27(GetActor(66), 1);
-    SetActorExtraDataByteField0x27(GetActor(68), 1);
-    SetActorExtraDataByteField0x27(GetActor(71), 1);
-    SetActorExtraDataByteField0x27(GetActor(74), 1);
-    SetActorExtraDataByteField0x27(GetActor(75), 1);
-    SetActorExtraDataByteField0x27(GetActor(76), 1);
-    SetActorExtraDataByteField0x27(GetActor(77), 1);
-    SetActorExtraDataByteField0x27(GetActor(82), 1);
-    SetActorExtraDataByteField0x27(GetActor(83), 1);
-    SetActorExtraDataByteField0x27(GetActor(84), 1);
-    SetActorExtraDataByteField0x27(GetActor(85), 1);
-    SetActorExtraDataByteField0x27(GetActor(137), 1);
-    SetActorExtraDataByteField0x27(GetActor(138), 1);
-    SetActorExtraDataByteField0x27(GetActor(139), 1);
-    SetActorExtraDataByteField0x27(GetActor(141), 1);
-    SetActorExtraDataByteField0x27(GetActor(142), 1);
-    SetActorExtraDataByteField0x27(GetActor(224), 1);
-    SetActorExtraDataByteField0x27(GetActor(227), 1);
-    SetActorExtraDataByteField0x27(GetActor(228), 1);
-    SetActorExtraDataByteField0x27(GetActor(229), 1);
+    SetCatchZoneTable(GetActor(58), 1);
+    SetCatchZoneTable(GetActor(66), 1);
+    SetCatchZoneTable(GetActor(68), 1);
+    SetCatchZoneTable(GetActor(71), 1);
+    SetCatchZoneTable(GetActor(74), 1);
+    SetCatchZoneTable(GetActor(75), 1);
+    SetCatchZoneTable(GetActor(76), 1);
+    SetCatchZoneTable(GetActor(77), 1);
+    SetCatchZoneTable(GetActor(82), 1);
+    SetCatchZoneTable(GetActor(83), 1);
+    SetCatchZoneTable(GetActor(84), 1);
+    SetCatchZoneTable(GetActor(85), 1);
+    SetCatchZoneTable(GetActor(137), 1);
+    SetCatchZoneTable(GetActor(138), 1);
+    SetCatchZoneTable(GetActor(139), 1);
+    SetCatchZoneTable(GetActor(141), 1);
+    SetCatchZoneTable(GetActor(142), 1);
+    SetCatchZoneTable(GetActor(224), 1);
+    SetCatchZoneTable(GetActor(227), 1);
+    SetCatchZoneTable(GetActor(228), 1);
+    SetCatchZoneTable(GetActor(229), 1);
     InitActorCollisionShapeAndLevelExitCallback(50, 3.01f + 0.05f, 5.0f);
     InitActorCollisionShapeAndLevelExitCallback(51, 3.01f + 0.05f, 5.0f);
     InitActorCollisionShapeAndLevelExitCallback(52, 3.01f + 0.05f, 5.0f);
@@ -1381,10 +1381,10 @@ event_28(arg0, arg1) {
     sub_0167D(GetActor(256));
     sub_0167D(GetActor(257));
     local_4 = TwoLookupsWithOffsetAndResult1(105, 87);
-    SpawnMarkerDecalSlot(GetActor(87), 1.5f);
-    StoreIndexedRingEntryAndField(local_4, 0, 1.5f, 5);
-    StoreIndexedRingEntryAndField(local_4, 1, 1.0f, 5);
-    StoreIndexedRingEntryAndField(local_4, 2, 0.5f, 5);
+    ProjectActorDecal(GetActor(87), 1.5f);
+    SetCatchCreatureTier(local_4, 0, 1.5f, 5);
+    SetCatchCreatureTier(local_4, 1, 1.0f, 5);
+    SetCatchCreatureTier(local_4, 2, 0.5f, 5);
     AppendSecondTimedPoint(local_4, 57.0f, 12.0f, 61.0f, 3.0f);
     AppendSecondTimedPoint(local_4, 34.0f, 14.0f, 73.0f, 3.0f);
     AppendSecondTimedPoint(local_4, 12.0f, 17.0f, 69.0f, 3.0f);
@@ -1399,10 +1399,10 @@ event_28(arg0, arg1) {
     AppendTimedPoint(local_4, 61.95f, 14.4f, 8.95f, 2.0f);
     AppendTimedPoint(local_4, 58.25f, 15.0f, 14.95f, 2.0f);
     local_5 = TwoLookupsWithOffsetAndResult1(118, 119);
-    SpawnMarkerDecalSlot(GetActor(119), 1.5f);
-    StoreIndexedRingEntryAndField(local_5, 0, 1.5f, 6);
-    StoreIndexedRingEntryAndField(local_5, 1, 1.0f, 6);
-    StoreIndexedRingEntryAndField(local_5, 2, 0.5f, 6);
+    ProjectActorDecal(GetActor(119), 1.5f);
+    SetCatchCreatureTier(local_5, 0, 1.5f, 6);
+    SetCatchCreatureTier(local_5, 1, 1.0f, 6);
+    SetCatchCreatureTier(local_5, 2, 0.5f, 6);
     AppendSecondTimedPoint(local_5, 53.0f, 12.0f, 14.0f, 3.2f);
     AppendSecondTimedPoint(local_5, 33.0f, 14.0f, 21.0f, 3.2f);
     AppendSecondTimedPoint(local_5, 8.0f, 16.0f, 34.0f, 2.5f);
@@ -1606,7 +1606,7 @@ event_28(arg0, arg1) {
     InitSnake(GetActor(373), GetActor(384), 28122, 72.0f, 41.0f);
     InitSnake(GetActor(262), GetActor(261), 28122, 49.0f, 63.0f);
     InitSnake(GetActor(438), GetActor(437), 28122, 21.0f, 19.0f);
-    SpawnMarkerDecalSlot(GetActor(453), 1.0f);
+    ProjectActorDecal(GetActor(453), 1.0f);
     SetActorFlags(GetActor(454), ACTOR_FLAG_TRIGGER_STANDING);
     end;
 }
@@ -1617,13 +1617,13 @@ sub_08620() {
     if (local_3) {
         local_4 = AllocRenderSlotEntry(0, 23, -1);
         if (local_4) {
-            SetActorSubStateWord0x0(local_4, local_3);
-            SetActorSubStateVec2AndClearFlags(local_4, 0, 1.0f);
+            SetMotionTarget(local_4, local_3);
+            SetTextureScroll(local_4, 0, 1.0f);
         }
     }
     local_4 = AllocRenderSlotEntry(0, 24, -1);
     if (local_4) {
-        SetActorExtraDataNegatedXYAndWord0x10(local_4, 0, 1.0f, 2);
+        InitScrollSurfaceMotion(local_4, 0, 1.0f, 2);
         ActorExtraDataPtrEvent(local_4, GetActor(54));
         ActorExtraDataPtrEvent(local_4, GetActor(55));
     }
@@ -1671,10 +1671,10 @@ sub_08772(arg0) {
     var local_2, local_3;
     if (arg0 > 0 && arg0 < 1000) {
         local_3 = GetActor(arg0);
-        if (CopyIndirectFieldOrZero1(local_3) & (0x20000000 | 64)) {
+        if (GetActorFlags(local_3) & (0x20000000 | 64)) {
             return 0;
         }
-        if (ActorField0x16(local_3) != 12) {
+        if (GetActorType(local_3) != 12) {
             local_2 = 0;
         }
     } else {
@@ -1691,13 +1691,13 @@ sub_087C5(arg0) {
     } else {
         if (arg0 < 1000) {
             local_3 = GetActor(arg0);
-            if (CopyIndirectFieldOrZero1(local_3) & (0x20000000 | 64)) {
+            if (GetActorFlags(local_3) & (0x20000000 | 64)) {
                 return 0;
             }
-            if (ActorField0x16(local_3) != 12) {
+            if (GetActorType(local_3) != 12) {
                 return 0;
             }
-            arg0 = ActorField0x17(local_3);
+            arg0 = GetActorSubtype(local_3);
         }
         g_targetKind = arg0;
         if (arg0 == g_likedKind1) {
@@ -2070,7 +2070,7 @@ event_29(arg0, arg1) {
     g_dislikedKind1 = 1005;
     g_dislikedKind2 = 1020;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2130,7 +2130,7 @@ event_30(arg0, arg1) {
     g_dislikedKind1 = 1007;
     g_dislikedKind2 = 1006;
     g_preferredDistance = 18.0f;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2181,7 +2181,7 @@ event_30(arg0, arg1) {
 event_31(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
@@ -2253,7 +2253,7 @@ event_32(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 0;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2305,7 +2305,7 @@ event_33(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 1029;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2341,7 +2341,7 @@ event_33(arg0, arg1) {
 event_34(arg0, arg1) {
     var local_2, local_3;
     SetCpuAccuracy(100);
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
     BeginCpuAim();
     Wait(3);
@@ -2408,7 +2408,7 @@ event_35(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 0;
     g_preferredDistance = 20.0f;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2458,7 +2458,7 @@ event_36(arg0, arg1) {
     g_dislikedKind2 = 1020;
     g_preferredDistance = 0;
     sub_086A1();
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2512,7 +2512,7 @@ event_37(arg0, arg1) {
     g_preferredDistance = 0;
     sub_086A1();
     g_targetKind = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2572,7 +2572,7 @@ event_38(arg0, arg1) {
     g_dislikedKind1 = 1007;
     g_dislikedKind2 = 1002;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2629,7 +2629,7 @@ event_39(arg0, arg1) {
     g_preferredDistance = 0;
     sub_086A1();
     g_targetKind = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2691,7 +2691,7 @@ event_40(arg0, arg1) {
     g_preferredDistance = 0;
     sub_086A1();
     g_targetKind = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2749,7 +2749,7 @@ event_41(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 0;
     g_preferredDistance = 20.0f;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2811,10 +2811,10 @@ event_42(arg0, arg1) {
     g_preferredDistance = 0;
     sub_086A1();
     g_targetKind = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     if (local_3 >= 2) {
         if (PlayerScore(arg0) + 700 < g_bestHumanScore) {
-            SetPlayerField88(arg0, 37676);
+            SetCpuAiScript(arg0, 37676);
             sub_0932C(arg0, arg1);
             end_event();
         }
@@ -2878,7 +2878,7 @@ event_43(arg0, arg1) {
     g_dislikedKind1 = 1006;
     g_dislikedKind2 = 1007;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2937,7 +2937,7 @@ event_44(arg0, arg1) {
     g_preferredDistance = 0;
     sub_086A1();
     g_targetKind = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2999,7 +2999,7 @@ event_45(arg0, arg1) {
     g_dislikedKind1 = 1007;
     g_dislikedKind2 = 1006;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3056,7 +3056,7 @@ event_46(arg0, arg1) {
     g_preferredDistance = 0;
     sub_086A1();
     g_targetKind = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3114,7 +3114,7 @@ event_47(arg0, arg1) {
     g_dislikedKind1 = 1005;
     g_dislikedKind2 = 1000;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3170,7 +3170,7 @@ event_48(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 0;
     g_preferredDistance = 0;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3220,7 +3220,7 @@ event_49(arg0, arg1) {
     g_dislikedKind1 = 1000;
     g_dislikedKind2 = 0;
     g_preferredDistance = 20.0f;
-    local_3 = ActivePlayerField00();
+    local_3 = ActivePlayerStrokeIndex();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3331,7 +3331,7 @@ sub_0B00E() {
                     local_5 = 39090;
                     break;
                 }
-                SetPlayerField88(local_2, local_5);
+                SetCpuAiScript(local_2, local_5);
             }
             local_2 += 1;
         }
@@ -3403,7 +3403,7 @@ sub_0B00E() {
                     local_5 = 40457;
                     break;
                 }
-                SetPlayerField88(local_2, local_5);
+                SetCpuAiScript(local_2, local_5);
             }
             local_2 += 1;
         }
@@ -3475,7 +3475,7 @@ sub_0B00E() {
                     local_5 = 41896;
                     break;
                 }
-                SetPlayerField88(local_2, local_5);
+                SetCpuAiScript(local_2, local_5);
             }
             local_2 += 1;
         }
@@ -3547,7 +3547,7 @@ sub_0B00E() {
                     local_5 = 39790;
                     break;
                 }
-                SetPlayerField88(local_2, local_5);
+                SetCpuAiScript(local_2, local_5);
             }
             local_2 += 1;
         }
@@ -3619,7 +3619,7 @@ sub_0B00E() {
                     local_5 = 43011;
                     break;
                 }
-                SetPlayerField88(local_2, local_5);
+                SetCpuAiScript(local_2, local_5);
             }
             local_2 += 1;
         }
@@ -3691,7 +3691,7 @@ sub_0B00E() {
                     local_5 = 44084;
                     break;
                 }
-                SetPlayerField88(local_2, local_5);
+                SetCpuAiScript(local_2, local_5);
             }
             local_2 += 1;
         }

@@ -8,7 +8,7 @@
  * comment for the full writeup). r3 is an actor pointer treated as a
  * Actor* for its own flags/shapeIndex/extentMin/extentMax
  * fields, f1/f2 are the 2 float args. See game/
- * SetActorField0x17AndExtraDataShortField0x56.c for a verified-matching
+ * InitSpiderweb.c for a verified-matching
  * caller that legitimately declares this 0-arg instead - its own single
  * `actor` parameter is already sitting in r3 and no float op precedes
  * the call, so the 3 real args arrive "for free" via register reuse
