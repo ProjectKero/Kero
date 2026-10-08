@@ -2,7 +2,10 @@
 our C for every decompiled unit (NonMatching ones included) plus dtk's
 retail assembly for the rest. Feed the result to tools/trap_dol.py.
 
-usage: python tools/build_nm.py [-j N] [--retail UNIT ...]
+usage: python tools/build_nm.py [-j N] [--trace] [--retail UNIT ...]
+
+--trace builds with configure.py --trace: TRACE() calls print through
+OSReport (include/game/DebugTrace.h).
 
 --retail relinks with retail's object for the given units (e.g.
 doom/z_zone game/AttractMode) in place of ours: bisecting a Dolphin fault
@@ -28,11 +31,11 @@ NM_ARGS = [
 ]
 
 
-def configure_nm():
+def configure_nm(trace=False):
     """Writes build_nm.ninja, leaving ./build.ninja as the normal build's."""
     shutil.copyfile('build.ninja', 'build.ninja.orig')
     try:
-        subprocess.run([sys.executable, 'configure.py', *NM_ARGS], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, 'configure.py', *NM_ARGS, *(['--trace'] if trace else [])], check=True, stdout=subprocess.DEVNULL)
         os.replace('build.ninja', 'build_nm.ninja')
     finally:
         subprocess.run([sys.executable, 'configure.py'], check=True, stdout=subprocess.DEVNULL)
@@ -81,6 +84,7 @@ def relink_with_retail(units):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('-j', type=int, default=12, help='parallel jobs (default 12)')
+    ap.add_argument('--trace', action='store_true', help='print TRACE() output through OSReport')
     ap.add_argument('--retail', nargs='+', default=[], metavar='UNIT')
     args = ap.parse_args()
 
@@ -92,9 +96,9 @@ def main():
     config = os.path.join('build_nm', 'GKREB2', 'config.json')
     if os.path.exists(config):
         os.remove(config)
-    configure_nm()
+    configure_nm(args.trace)
     ninja(config, jobs=args.j)
-    configure_nm()
+    configure_nm(args.trace)
     ninja(os.path.join('build_nm', 'GKREB2', 'main.dol'), jobs=args.j)
 
 
