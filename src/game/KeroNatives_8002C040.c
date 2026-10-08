@@ -2623,6 +2623,25 @@ void InitTaskFromSpawnTemplate(void *task, void *tmpl) {
     }
 }
 
+/* Returns the wantedIndex'th (0-based) child of `parent` whose type is
+ * `type`, or NULL if there are fewer. */
+static inline Actor *FindNthChildOfType(Actor *parent, s32 type, s32 wantedIndex) {
+    Actor *node = parent->child;
+    s32 count = 0;
+
+    while (node != NULL) {
+        if (node->type == type) {
+            if (wantedIndex == count) {
+                return node;
+            }
+            count++;
+        }
+        node = node->next;
+    }
+
+    return NULL;
+}
+
 /**
  * @note Address: 0x8002E8B0
  * @note Size: 0x4C
@@ -2630,37 +2649,14 @@ void InitTaskFromSpawnTemplate(void *task, void *tmpl) {
  *
  * Returns the stack[-1]'th (0-based) child of the stack[-3] actor whose
  * type is stack[-2], or 0 if there are fewer.
- *
- * The empty `if (container && container)` and the per-iteration `result`
- * store reproduce retail's branches and registers.
  */
 void OpFindNthChildOfType(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *container = (Actor *) stack[-3];
-    s32 count = 0;
-    s32 typeValue = stack[-2];
-    s32 result;
+    s32 type = stack[-2];
     s32 wantedIndex = stack[-1];
-    Actor *node = container->child;
 
-    while (node != NULL) {
-        result = (s32) node;
-        if (node->type == typeValue) {
-            if (wantedIndex == count) {
-                if (container && container) {
-                }
-                goto found;
-            }
-            count++;
-        }
-        node = node->next;
-    }
-
-    node = NULL;
-    result = (s32) node;
-
-found:
-    dest->result = result;
+    dest->result = (s32) FindNthChildOfType(container, type, wantedIndex);
 }
 
 /**

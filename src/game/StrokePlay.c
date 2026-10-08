@@ -1496,7 +1496,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
             return -1;
         }
-        goto aimTail;
+        break;
     case 1:
     case 6:
     case 7:
@@ -1516,9 +1516,9 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     case 17:
         g_strokePlayThrowKind = 0;
         return -1;
+    }
 
-    default:
-    aimTail: {
+    {
         SceneView *view = scene->activeView;
         PadSlot buf;
 
@@ -1703,13 +1703,12 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
                     SlideShotHud(&level->shot, 1);
                     lv->flags |= 0x80000000;
-                    goto buttonsDone;
+                } else {
+                    return 2;
                 }
-                return 2;
             } else if (mask & 0x400) {
                 PlayUISound(0x17C);
             }
-        buttonsDone:
 
             if (view == &scene->views[0] && (dx != 0 || dy != 0)) {
                 memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
@@ -1776,9 +1775,6 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
         return -1;
     }
-    }
-
-    return -1;
 }
 
 /* Where a scripted throw starts and which way it faces: the tee position,
@@ -2099,28 +2095,26 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
     if (pad != NULL) {
         UpdateSuddenDeathThrowResult(ctx, pad, dt);
-        goto done;
+    } else {
+        memset(&fakePad, 0, sizeof(PadSlot));
+        switch (g_strokePlayThrowKind) {
+        case 14:
+            g_strokePlayThrowKind = 0;
+            break;
+        case 15:
+            fakePad.trg = 0x100;
+            g_strokePlayThrowKind = 0;
+            break;
+        case 16:
+            fakePad.trg = 0x200;
+            g_strokePlayThrowKind = 0;
+            break;
+        case 17:
+            g_strokePlayThrowKind = 0;
+            return 1;
+        }
+        UpdateSuddenDeathThrowResult(ctx, &fakePad, dt);
     }
-
-    memset(&fakePad, 0, sizeof(PadSlot));
-    switch (g_strokePlayThrowKind) {
-    case 14:
-        g_strokePlayThrowKind = 0;
-        break;
-    case 15:
-        fakePad.trg = 0x100;
-        g_strokePlayThrowKind = 0;
-        break;
-    case 16:
-        fakePad.trg = 0x200;
-        g_strokePlayThrowKind = 0;
-        break;
-    case 17:
-        g_strokePlayThrowKind = 0;
-        return 1;
-    }
-    UpdateSuddenDeathThrowResult(ctx, &fakePad, dt);
-done:
     return -1;
 }
 

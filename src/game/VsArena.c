@@ -456,18 +456,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
  * (g_vsDefaultFrog, g_vsNextDefaultCharacter, g_vsStockedItemCounts,
  * g_vsDoneMenuIcons) and the slot positions were read from g_vsSlotPos,
  * MWCC hoists the file's data base exactly as retail does.
- *
- * TRIED 2026-09-10, REGRESSED (reverted, byte-identical to before): retail's
- * outer catch-up-frame loop also front-jumps to a bottom-of-loop condition
- * check (`b`-to-end, then `cmpw`/`blt` back to the top) instead of checking
- * at the top before the first iteration, the classic -O4 "loop rotation"
- * shape - unlike this file's own hand-written `catchUpIndex = 0; loop_316:
- * if (catchUpIndex < catchUpFrames) { ...; goto loop_316; }` guard-then-loop
- * form. Rewriting it as a real `for (catchUpIndex = 0; catchUpIndex <
- * catchUpFrames; catchUpIndex++) { ... }` DID make MWCC emit the same
- * rotated front-jump shape, but overall raw word
- * diffs got WORSE from knock-on register-allocation changes elsewhere -
- * reverted. */
+ */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     s32 catchUpIndex;
     s32 playerIndex;
@@ -486,9 +475,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     f32 y0;
 
     state->unk40 = 0;
-    catchUpIndex = 0;
-loop_316:
-    if (catchUpIndex < catchUpFrames) {
+    for (catchUpIndex = 0; catchUpIndex < catchUpFrames; catchUpIndex++) {
         if (catchUpIndex > 0) {
             state->pads[0] = UpdatePadSystem(0);
         } else {
@@ -594,15 +581,13 @@ loop_316:
                         state->widgets[state->joinedPlayerCount].rate = onRate;
                         state->widgets[state->joinedPlayerCount + 4].target = onTarget;
                         state->widgets[state->joinedPlayerCount + 4].rate = onRate;
-                    loop_45:
-                        if (slotIndex < 5) {
-                            if (readyCount < 2) {
-                                if (GetConnectedPadSlot(state, (s8) slotIndex) != NULL) {
-                                    state->playerPadSlot[readyCount] = (u8) slotIndex;
-                                    readyCount += 1;
-                                }
-                                slotIndex += 1;
-                                goto loop_45;
+                        for (; slotIndex < 5; slotIndex++) {
+                            if (readyCount >= 2) {
+                                break;
+                            }
+                            if (GetConnectedPadSlot(state, (s8) slotIndex) != NULL) {
+                                state->playerPadSlot[readyCount] = (u8) slotIndex;
+                                readyCount += 1;
                             }
                         }
                         for (; readyCount < 4; readyCount++) {
@@ -656,15 +641,13 @@ loop_316:
         case 1:
             slotIndex = 0;
             readyCount = 0;
-        loop_71:
-            if (slotIndex < 5) {
-                if (readyCount < 4) {
-                    if (GetConnectedPadSlot(state, (s8) slotIndex) != NULL) {
-                        state->playerPadSlot[readyCount] = (u8) slotIndex;
-                        readyCount += 1;
-                    }
-                    slotIndex += 1;
-                    goto loop_71;
+            for (; slotIndex < 5; slotIndex++) {
+                if (readyCount >= 4) {
+                    break;
+                }
+                if (GetConnectedPadSlot(state, (s8) slotIndex) != NULL) {
+                    state->playerPadSlot[readyCount] = (u8) slotIndex;
+                    readyCount += 1;
                 }
             }
             for (; readyCount < 4; readyCount++) {
@@ -1299,8 +1282,6 @@ loop_316:
         state->bgScrollCounter += 1;
         TickChampionSceneFrame(g_scene, (1.0f / 60.0f));
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 60.0f));
-        catchUpIndex += 1;
-        goto loop_316;
     }
 }
 

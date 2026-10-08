@@ -1828,27 +1828,24 @@ void SetScaleRecordType(ScaleRecord *arg0, s32 arg1, s32 arg2) {
         }
         break;
     case 3:                                         /* switch 1 */
-        if (language != 2) {
-            if (language < 2) {
-                if (language < 0) {
-
-                } else {
-                    goto block_54;
-                }
-            } else if (language < 6) {
-block_54:
-                memset(arg0, 0, sizeof(ScaleRecord));
-                arg0->capacity = 0x19;
-                arg0->scaleY = 1.0f;
-                arg0->scaleX = 1.0f;
-                AppendCurveSampleRef(arg0, row0 + 0xb2c);
-                AppendCurveSampleRef(arg0, row0 + 0xb54);
-                arg0->scaleX = 128.0f;
-                arg0->scaleY = 112.0f;
-                arg0->unk10 = 320.0f;
-                arg0->unk14 = 240.0f;
-            }
-        } else {
+        switch (language) {
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+        case 5:
+            memset(arg0, 0, sizeof(ScaleRecord));
+            arg0->capacity = 0x19;
+            arg0->scaleY = 1.0f;
+            arg0->scaleX = 1.0f;
+            AppendCurveSampleRef(arg0, row0 + 0xb2c);
+            AppendCurveSampleRef(arg0, row0 + 0xb54);
+            arg0->scaleX = 128.0f;
+            arg0->scaleY = 112.0f;
+            arg0->unk10 = 320.0f;
+            arg0->unk14 = 240.0f;
+            break;
+        case 2:
             memset(arg0, 0, sizeof(ScaleRecord));
             arg0->capacity = 0x19;
             arg0->scaleY = 1.0f;
@@ -1858,6 +1855,7 @@ block_54:
             arg0->scaleY = 112.0f;
             arg0->unk10 = 320.0f;
             arg0->unk14 = 290.0f;
+            break;
         }
         break;
     case 10:                                        /* switch 1 */

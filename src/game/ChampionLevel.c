@@ -566,34 +566,16 @@ void StartChampionFade(void) {
  * Reads `g_levelData`'s own byte at +0x85f0. Returns 0 if it's exactly 0x1d,
  * 4 if it's exactly 0x1c, otherwise `(byte - 8) / 4` (signed division). Real
  * field name/purpose unconfirmed.
- *
- * The final `if (byte || g_levelData) goto calc; else goto calc;` is a
- * deliberate semantically-empty tautology (both arms reach the same label)
- * needed to defeat MWCC's branch-fusion peephole and reproduce retail's
- * separate `bge`+`b` instruction pair - do not simplify it.
  */
 s32 GetCoursePlanetIndex(void) {
     s32 byte = g_levelData->courseIndex;
 
-    if (byte == 0x1d) {
-        goto ret0;
+    switch (byte) {
+    case 0x1c:
+        return 4;
+    case 0x1d:
+        return 0;
     }
-    if (byte >= 0x1d) {
-        goto calc;
-    }
-    if (byte >= 0x1c) {
-        goto ret4;
-    }
-    if (byte || g_levelData) {
-        goto calc;
-    } else {
-        goto calc;
-    }
-ret4:
-    return 4;
-ret0:
-    return 0;
-calc:
     return (byte - 8) / 4;
 }
 
@@ -3510,6 +3492,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
     SceneView *marker;
     PlayerState *rec = &level->playerStates[level->activePlayer];
+    f32 tiltX, tiltY;
 
     if ((u8) level->phaseStep == 0) {
         Actor *channel = rec->frog;
@@ -3610,8 +3593,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 return 0;
             }
             goto reset_marker;
-        }
-        if (mask & 0x800) {
+        } else if (mask & 0x800) {
             if (marker != &((Scene *) scene)->views[1]) {
                 if (marker == &((Scene *) scene)->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
@@ -3624,9 +3606,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 goto reset_marker;
             }
-            goto tilt_check;
-        }
-        if (mask & 0x100) {
+        } else if (mask & 0x100) {
             if (marker != &((Scene *) scene)->views[0]) {
             reset_marker : {
                 void *newMarker = ActivateSceneView(scene, 0);
@@ -3635,23 +3615,19 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
                 SlideShotHud(&level->shot, 1);
                 level->flags |= 0x80000000;
-                goto tilt_check;
             }
+            } else {
+                return 2;
             }
-            return 2;
-        }
-        if (mask & 0x400) {
+        } else if (mask & 0x400) {
             if (level->playerStates[level->activePlayer].thrownCount > 5) {
                 PlayUISound(0x17C);
-                goto tilt_check;
+            } else {
+                StartThrowResultScreen(&level->throwResult);
+                return 7;
             }
-            StartThrowResultScreen(&level->throwResult);
-            return 7;
         }
     }
-
-tilt_check : {
-    f32 tiltX, tiltY;
 
     if (level->playerStates[level->activePlayer].controlScheme == 1) {
         tiltX = pad->prevStickX;
@@ -3792,7 +3768,6 @@ tilt_check : {
     }
 
     return -1;
-}
 }
 
 /**
