@@ -97,7 +97,7 @@
 #include "game/AppendPairedTimedEvent1.h"
 #include "game/AddBlackHoleIdleFramePair.h"
 #include "game/LinkAlphaFollower.h"
-#include "game/InitActorCode33.h"
+#include "game/InitExplosion.h"
 #include "game/InitMeteorCrater.h"
 #include "game/StartTurningActor.h"
 #include "game/SetActorPosFromExtraData.h"
@@ -286,7 +286,7 @@
 #include "game/OpGetSceneElementField0x70Component.h"
 #include "game/OpInitBubbleGhost.h"
 #include "game/OpInitMeteorCrater.h"
-#include "game/OpInitActorCode33.h"
+#include "game/OpInitExplosion.h"
 #include "game/OpInitActorCode3B.h"
 #include "game/OpInitChomp.h"
 #include "game/OpInitBubbleTower.h"
@@ -1707,11 +1707,11 @@ void OpLinkAlphaFollower(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x70
  * @note Match: 100% (fuzzy)
  *
- * Returns InitActorCode33 for parent stack[-6] and actor stack[-5], with
+ * Returns InitExplosion for parent stack[-6] and actor stack[-5], with
  * template resource stack[-4] and position (stack[-3], stack[-2],
  * stack[-1]).
  */
-void OpInitActorCode33(KeroFiber *record, void *stack) {
+void OpInitExplosion(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
 
@@ -1719,8 +1719,8 @@ void OpInitActorCode33(KeroFiber *record, void *stack) {
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    record->result = (s32) InitActorCode33((Actor *) argStack[-6], (Actor *) argStack[-5],
-                                  (Actor51Template *) GetKeroResource(record->vm, argStack[-4]), &pos);
+    record->result = (s32) InitExplosion((Actor *) argStack[-6], (Actor *) argStack[-5],
+                                  (ExplosionTemplate *) GetKeroResource(record->vm, argStack[-4]), &pos);
 }
 
 /**

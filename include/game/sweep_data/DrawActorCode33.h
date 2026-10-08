@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void DrawActorCode33(Actor *node, void *item);
+void DrawExplosion(Actor *node, void *item);
 
 #endif

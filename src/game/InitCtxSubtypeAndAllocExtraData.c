@@ -161,7 +161,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_METEOR_CRATER:
         size = 0x4C;
         break;
-    case ACTOR_CODE_33:
+    case ACTOR_CODE_EXPLOSION:
         size = 0xE0;
         break;
     case ACTOR_CODE_3F:

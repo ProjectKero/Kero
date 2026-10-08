@@ -16,7 +16,7 @@
 #include "game/OpSetAnimChannelNodeFlag.h"
 #include "game/OpInitChomp.h"
 #include "game/OpStepTrailPool.h"
-#include "game/OpInitActorCode33.h"
+#include "game/OpInitExplosion.h"
 #include "game/OpGetGrowStateProgressComplete.h"
 #include "game/OpShowMessageNoWait.h"
 #include "game/OpInitSecondGrowState.h"
@@ -586,7 +586,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitActorCollisionShapeAndLevelExitCallback, /* 0x14B */
     OpInitActorMotion, /* 0x14C */
     OpInitFrogLauncher, /* 0x14D */
-    OpInitActorCode33, /* 0x14E */
+    OpInitExplosion, /* 0x14E */
     OpAppendTrailBufferEntry, /* 0x14F */
     OpSetTrailBufferPairKindsAndMode, /* 0x150 */
     OpAppendMotionTrailHistoryEntries, /* 0x151 */

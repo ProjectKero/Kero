@@ -90,7 +90,7 @@
 75 OpInitActorCollisionShapeAndLevelExitCallback
 76 OpInitActorMotion
 77 OpInitFrogLauncher
-78 OpInitActorCode33
+78 OpInitExplosion
 79 OpAppendTrailBufferEntry
 80 OpSetTrailBufferPairKindsAndMode
 81 OpAppendMotionTrailHistoryEntries

@@ -182,7 +182,7 @@ NodeItemDrawFn g_nodeItemDrawFns[32] = {
     DrawQuadBatchNode, NULL,
     DrawBalloonString, NULL,
     DrawDoubleSpinShape, NULL,
-    DrawActorCode33, NULL,
+    DrawExplosion, NULL,
 };
 
 /* Per-item-kind draw handlers for particle node items (DrawParticleNode,

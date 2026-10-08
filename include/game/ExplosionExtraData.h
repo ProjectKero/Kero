@@ -1,33 +1,34 @@
-#ifndef GAME_ACTORTYPE51EXTRADATA_H
-#define GAME_ACTORTYPE51EXTRADATA_H
+#ifndef GAME_EXPLOSIONEXTRADATA_H
+#define GAME_EXPLOSIONEXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <dolphin/gx.h>
 
 struct Actor;
-struct Actor;
 
-/* The template InitActorCode33 copies into the actor's extra data (0x30 bytes). */
-typedef struct Actor51Template {
+/* The template InitExplosion copies into the actor's extra data (0x30 bytes). */
+typedef struct ExplosionTemplate {
     s32 unk0;
     f32 v[6];        /* 0x04: copied to extraData.v */
     s32 unk1C;       /* 0x1C: narrowed to extraData.unk4C */
     s32 words[4];    /* 0x20: copied to extraData.words[1], [2], [3] and [0] */
-} Actor51Template;
+} ExplosionTemplate;
 
-/* Actor.extraData set up by InitActorCode33 (InitCtxSubtypeAndAllocExtraData code
- * 0x33), drawn by PreDrawActorCode33. Only the fields InitActorCode33 writes are named. */
-typedef struct ActorType51ExtraData {
+/* An explosion (code 0x33): a fireball that grows from v[0] to v[1] times
+ * its scale, then fades its colour and alpha through three timed states;
+ * the linked actor (LinkAlphaFollower, a smoke shell) fades with it. The
+ * Meteor Crater's Super-Whack sets one off at the meteor (space2). */
+typedef struct ExplosionExtraData {
     u8 pad00[0x1C];
     f32 unk1C;             /* 0x1C: seconds in the current state */
     f32 jitterTime;        /* 0x20: seconds, drives the texture scroll */
     u8 unk24;              /* 0x24: state */
     u8 pad25;
     u8 scrollTicks;        /* 0x26 */
-    u8 unused27;           /* 0x27: write-only: TickActorCode33 clears it every frame and nothing
+    u8 unused27;           /* 0x27: write-only: TickExplosion clears it every frame and nothing
                             * in retail sets or reads it */
-    f32 alpha;             /* 0x28: 0 to 1, read by PreDrawActorCode33 */
+    f32 alpha;             /* 0x28: 0 to 1, read by PreDrawExplosion */
     struct Actor *owner;   /* 0x2C */
     u8 pad30[4];
     f32 v[6];              /* 0x34: [0] and [1] the scale before and after the first state, [2] to [4] the three states' lengths */
@@ -40,11 +41,11 @@ typedef struct ActorType51ExtraData {
     s32 flip;              /* 0xAC: which of the two textures at 0xA4 is bound */
     Vec home;              /* 0xB0: where it was placed */
     GXColor color;         /* 0xBC: the faded colour */
-    struct Actor *linked; /* 0xC0: the second node DrawActorCode33 draws */
+    struct Actor *linked;  /* 0xC0: the actor that follows its alpha (LinkAlphaFollower) */
     f32 unkC4;             /* 0xC4 */
     f32 unkC8;             /* 0xC8: set on the linked node's scale */
     f32 unkCC;             /* 0xCC */
     s32 unkD0;             /* 0xD0: texture id of the linked node's shape */
-} ActorType51ExtraData;
+} ExplosionExtraData;
 
 #endif

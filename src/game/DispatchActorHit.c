@@ -34,7 +34,7 @@
 #include "game/TickActorCode3D.h"
 #include "game/TickBlackHole.h"
 #include "game/TickMeteorCrater.h"
-#include "game/TickActorCode33.h"
+#include "game/TickExplosion.h"
 #include "game/TickMysterySpace.h"
 #include "game/StartTurningActor.h"
 #include "game/HitActorCode35.h"
@@ -245,8 +245,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_METEOR_CRATER:
         TickMeteorCrater(scene, actor);
         break;
-    case ACTOR_CODE_33:
-        TickActorCode33(scene, actor);
+    case ACTOR_CODE_EXPLOSION:
+        TickExplosion(scene, actor);
         break;
     case ACTOR_CODE_MYSTERY_SPACE:
         TickMysterySpace(scene, actor);

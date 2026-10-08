@@ -687,7 +687,7 @@ game/BlackHole.c:
 	.text       start:0x800776E8 end:0x80077818
 	.sdata2     start:0x8029E288 end:0x8029E290
 
-game/ActorCode33.c:
+game/MeteorCrater.c:
 	.text       start:0x80077818 end:0x800786C8
 	.sdata2     start:0x8029E290 end:0x8029E2D8
 

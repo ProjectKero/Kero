@@ -1093,7 +1093,7 @@ config.libs = [
             Object(Matching, "game/ResetTimedEventLog.c"),
             Object(Matching, "game/SetBlackHoleLaunchSpeed.c"),
             Object(Matching, "game/BlackHole.c"),
-            Object(NonMatching, "game/ActorCode33.c"),
+            Object(NonMatching, "game/MeteorCrater.c"),
         ],
     },
     {

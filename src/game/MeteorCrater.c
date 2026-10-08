@@ -2,7 +2,7 @@
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorType51ExtraData.h"
+#include "game/ExplosionExtraData.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
@@ -16,14 +16,14 @@
 #include "game/DrawItemListSetup.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/TevStageSetters.h"
-#include "game/PreDrawActorCode33.h"
+#include "game/PreDrawExplosion.h"
 #include "game/ApplyOwnerAlphaToDrawList.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/FloatSplitUtil.h"
 #include "game/MTRandomFloat.h"
 #include "game/Mtx44Identity.h"
 #include "game/PsVec.h"
-#include "game/TickActorCode33.h"
+#include "game/TickExplosion.h"
 #include "game/CosPoly.h"
 #include "game/SinPoly.h"
 #include "game/ActorCode.h"
@@ -32,7 +32,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
-#include "game/InitActorCode33.h"
+#include "game/InitExplosion.h"
 #include "game/MeteorCraterExtraData.h"
 #include "game/ActorCode3FExtraData.h"
 #include "game/MotionSweep.h"
@@ -61,14 +61,14 @@
  * @note Size: 0x1B4
  * @note Match: 100% (fuzzy)
  *
- * Draw callback of a type 0x33 actor (see InitActorCode33): draws the node with
+ * Draw callback of a type 0x33 actor (see InitExplosion): draws the node with
  * its own matrix, depth writes off, then, if it has a linked node, gives
  * that one the scale in extraData+0xC8, remembers the texture of its shape
  * and draws it the same way with its shape's first primitive. Depth writes
  * and blending are turned back on/off afterwards.
  */
-void DrawActorCode33(Actor *node, void *item) {
-    ActorType51ExtraData *extra = (ActorType51ExtraData *) ((Actor *) node)->extraData;
+void DrawExplosion(Actor *node, void *item) {
+    ExplosionExtraData *extra = (ExplosionExtraData *) ((Actor *) node)->extraData;
     Mtx44 mtx;
     Mtx44 linkedMtx;
     Actor *linked;
@@ -132,8 +132,8 @@ void DrawActorCode33(Actor *node, void *item) {
  *
  * NonMatching: register numbering only.
  */
-BOOL PreDrawActorCode33(Actor *node, void *item) {
-    ActorType51ExtraData *extra = node->extraData;
+BOOL PreDrawExplosion(Actor *node, void *item) {
+    ExplosionExtraData *extra = node->extraData;
 
     SetChannelMtx(6, extra->mtx);
     g_renderState.unk6EB |= 1;
@@ -192,8 +192,8 @@ BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
  *
  * NonMatching: the float constants are loaded and numbered differently (retail keeps the swell fraction in f31 across the cosine call).
  */
-void TickActorCode33(Scene *scene, Actor *actor) {
-    ActorType51ExtraData *extra = actor->extraData;
+void TickExplosion(Scene *scene, Actor *actor) {
+    ExplosionExtraData *extra = actor->extraData;
 
     switch (extra->unk24) {
     case 0: {
@@ -290,7 +290,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
             InitCtxSubtypeAndAllocExtraData(follower, ACTOR_CODE_3F);
         }
         if (follower->extraData != NULL) {
-            ((ActorType51ExtraData *) owner->extraData)->linked = follower;
+            ((ExplosionExtraData *) owner->extraData)->linked = follower;
             follower->pos = owner->pos;
             follower->flags &= ~ACTOR_FLAG_DISABLED;
             follower->flags |= ACTOR_FLAG_HIDDEN;
@@ -305,26 +305,26 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
  * @note Size: 0x1A8
  * @note Match: 100% (fuzzy)
  *
- * Sets up `actor` as a type 0x33 actor drawn by PreDrawActorCode33 (its callback):
+ * Sets up `actor` as a type 0x33 actor drawn by PreDrawExplosion (its callback):
  * allocates its extra data if it has none, flags it (0x10040000 set,
  * 0x20000040 cleared, low six bits of byte 0x1B set to 0xF), puts it at `pos`
  * (turned by `parent`'s matrix when there is one), keeps that as its home
  * and copies `tmpl` into its extra data. Then starts its fade values and
  * looks up the texture of its shape. Returns `actor`.
  */
-Actor *InitActorCode33(Actor *parent, Actor *actor, Actor51Template *tmpl, Vec *pos) {
-    ActorType51ExtraData *extra;
+Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *pos) {
+    ExplosionExtraData *extra;
     AlignedMtx44 mtx;
 
     if (actor->extraData == NULL) {
-        InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_33);
+        InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_EXPLOSION);
     }
-    extra = (ActorType51ExtraData *) actor->extraData;
+    extra = (ExplosionExtraData *) actor->extraData;
     extra->owner = actor;
     actor->flags |= (ACTOR_FLAG_SCALED | ACTOR_FLAG_DEFER_DRAW);
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->unk1B_lo = 0xF;
-    actor->callback = PreDrawActorCode33;
+    actor->callback = PreDrawExplosion;
     if (parent != NULL) {
         BuildNodeLocalToWorldMtx(mtx.m, parent);
         TransformPoint(&actor->pos, pos, mtx.m);
