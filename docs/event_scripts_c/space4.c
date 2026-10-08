@@ -1135,12 +1135,12 @@ event_10(arg0, arg1) {
     } else if (local_4 == 2 && local_5 == 3 || local_4 == 3 && local_5 == 2) {
         ClearActorFlags(GetActor(53), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    local_6 = InitActorCode3A(GetActor(70), 50, 2.5f, 11.5f);
-    AppendPositionHistory(local_6, 58.0f, 30.0f, 34.0f);
-    local_6 = InitActorCode3A(GetActor(71), 200, 2.5f, 16.5f);
-    AppendPositionHistory(local_6, 49.0f, 43.0f, 69.0f);
-    local_6 = InitActorCode3A(GetActor(72), 110, 2.5f, 16.5f);
-    AppendPositionHistory(local_6, 13.5f, 43.0f, 44.0f);
+    local_6 = InitElevator(GetActor(70), 50, 2.5f, 11.5f);
+    AppendElevatorWaypoint(local_6, 58.0f, 30.0f, 34.0f);
+    local_6 = InitElevator(GetActor(71), 200, 2.5f, 16.5f);
+    AppendElevatorWaypoint(local_6, 49.0f, 43.0f, 69.0f);
+    local_6 = InitElevator(GetActor(72), 110, 2.5f, 16.5f);
+    AppendElevatorWaypoint(local_6, 13.5f, 43.0f, 44.0f);
     InitBonusBubble(GetActor(232), 30);
     InitSquareTarget(GetActor(200), 0);
     InitSquareTarget(GetActor(201), 0);

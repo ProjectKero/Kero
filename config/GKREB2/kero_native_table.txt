@@ -207,8 +207,8 @@
 192 OpFaceToward
 193 OpSetActorSubtype
 194 OpSetNumberPopupMode
-195 OpInitActorCode3A
-196 OpAppendPositionHistory
+195 OpInitElevator
+196 OpAppendElevatorWaypoint
 197 OpClearActorCode35Set
 198 OpFindNthChildOfType
 199 OpHitFrogTeleporter

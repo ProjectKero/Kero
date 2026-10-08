@@ -103,7 +103,7 @@
 #include "game/OpAimAt.h"
 #include "game/OpIsInLocalBox.h"
 #include "game/OpIsInLocalRadius.h"
-#include "game/OpAppendPositionHistory.h"
+#include "game/OpAppendElevatorWaypoint.h"
 #include "game/OpStartTimedSequence.h"
 #include "game/OpAimAtAimTarget.h"
 #include "game/OpGetSceneElementField0x70Component.h"
@@ -344,7 +344,7 @@
 #include "game/OpSpawnMeshParticleBurstActor.h"
 #include "game/OpInitFrogTeleporter.h"
 #include "game/OpSetNumberPopupMode.h"
-#include "game/OpInitActorCode3A.h"
+#include "game/OpInitElevator.h"
 #include "game/OpAddTargetBox.h"
 #include "game/OpInitCloud.h"
 #include "game/OpStartNewGameSetup.h"
@@ -703,8 +703,8 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpFaceToward, /* 0x1C0 */
     OpSetActorSubtype, /* 0x1C1 */
     OpSetNumberPopupMode, /* 0x1C2 */
-    OpInitActorCode3A, /* 0x1C3 */
-    OpAppendPositionHistory, /* 0x1C4 */
+    OpInitElevator, /* 0x1C3 */
+    OpAppendElevatorWaypoint, /* 0x1C4 */
     OpClearActorCode35Set, /* 0x1C5 */
     OpFindNthChildOfType, /* 0x1C6 */
     OpHitFrogTeleporter, /* 0x1C7 */

@@ -868,10 +868,10 @@ game/LaunchPad.c:
 	.data       start:0x8016E460 end:0x8016E480
 	.sdata2     start:0x8029E7F8 end:0x8029E848
 
-game/BindStateTexture.c:
+game/BindElevatorFace.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
 
-game/ActorCode3A.c:
+game/Elevator.c:
 	.text       start:0x8008EBF0 end:0x8008F4C8
 	.data       start:0x8016E480 end:0x8016E4A8
 	.sdata2     start:0x8029E848 end:0x8029E878

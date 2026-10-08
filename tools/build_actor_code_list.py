@@ -99,6 +99,7 @@ NOTES = {
     0x33: 'the Meteor Crater\'s explosion: a growing, fading fireball with a smoke shell (space2)',
     0x37: 'Switch (Hypnotron, Techtron): stops the frog that lands on it and rewards it',
     0x38: '64 grass blades thrown up when the Snake pops up out of the terrain',
+    0x3A: 'Elevator: a platform with a face that changes when the frog lands on it; carries the frog, spinning, up to its next waypoint and launches it off (space4, 3)',
     0x3B: 'Launch Pad: takes the frog, aims and fires it',
     0x3C: 'Dirt Clod (Ribbetopia): stationary; puffs dirt dust when the frog comes near and awards no points (green2, green3)',
     0x3D: 'the UFO\'s tractor beam',

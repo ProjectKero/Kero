@@ -42,7 +42,7 @@
 #include "game/TickSwitch.h"
 #include "game/TickGrassBurst.h"
 #include "game/TickSalamander.h"
-#include "game/TickActorCode3A.h"
+#include "game/TickElevator.h"
 #include "game/TickLaunchPad.h"
 #include "game/TickDirtClod.h"
 #include "game/TickTimedSequence.h"
@@ -65,7 +65,7 @@
 #include "game/HitBlackHoleTag.h"
 #include "game/HitSpiderwebTrampoline.h"
 #include "game/HitSwitch.h"
-#include "game/HitActorCode3A.h"
+#include "game/HitElevator.h"
 
 /**
  * @note Address: 0x8003E43C
@@ -130,8 +130,8 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return HitActorCode35(target, mover, moverPos);
     case ACTOR_CODE_SWITCH:
         return HitSwitch(target, mover, moverPos);
-    case ACTOR_CODE_3A:
-        return HitActorCode3A(target, mover, moverPos);
+    case ACTOR_CODE_ELEVATOR:
+        return HitElevator(target, mover, moverPos);
     default:
         return 0;
     }
@@ -269,8 +269,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_SALAMANDER:
         TickSalamander(scene, actor);
         break;
-    case ACTOR_CODE_3A:
-        TickActorCode3A(scene, actor);
+    case ACTOR_CODE_ELEVATOR:
+        TickElevator(scene, actor);
         break;
     case ACTOR_CODE_LAUNCH_PAD:
         TickLaunchPad(scene, actor);

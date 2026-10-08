@@ -40,8 +40,8 @@
 #include "game/SetLaunchPadRange.h"
 #include "game/AddLaunchPadPart.h"
 #include "game/InitLaunchPad.h"
-#include "game/AppendPositionHistory.h"
-#include "game/InitActorCode3A.h"
+#include "game/AppendElevatorWaypoint.h"
+#include "game/InitElevator.h"
 #include "game/IsInLocalBox.h"
 #include "game/IsInLocalRadius.h"
 #include "game/HandOverSceneView.h"
@@ -62,7 +62,7 @@
 #include "game/OpAddLaunchPadPart.h"
 #include "game/OpRestoreSceneLightColor.h"
 #include "game/OpProjectActorDecal.h"
-#include "game/OpInitActorCode3A.h"
+#include "game/OpInitElevator.h"
 #include "game/OpSetActorExtraDataShortField0x28.h"
 #include "game/OpSetSquareTargetBubble.h"
 #include "game/OpInitSwitch.h"
@@ -259,7 +259,7 @@
 #include "game/OpAllocTaskWithRateBlockAndSpawnTemplate.h"
 #include "game/OpAppendMotionFrame.h"
 #include "game/OpAppendMotionTrailHistoryEntries.h"
-#include "game/OpAppendPositionHistory.h"
+#include "game/OpAppendElevatorWaypoint.h"
 #include "game/OpAppendTrailBufferEntry.h"
 #include "game/OpInitEventBonusBubble.h"
 #include "game/OpApplyAxisAngleRotationToTaskSlots.h"
@@ -1050,10 +1050,10 @@ void OpPlaceActorAtOffset(KeroFiber *record, void *stack) {
  * @note Size: 0x40
  * @note Match: 100.00% (fuzzy)
  *
- * Appends (stack[-3], stack[-2], stack[-1]) to the stack[-4] actor's
- * position history.
+ * Adds (stack[-3], stack[-2], stack[-1]) as the stack[-4] elevator's next
+ * waypoint.
  */
-void OpAppendPositionHistory(KeroFiber *record, void *stack) {
+void OpAppendElevatorWaypoint(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
 
@@ -1061,7 +1061,7 @@ void OpAppendPositionHistory(KeroFiber *record, void *stack) {
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    AppendPositionHistory((Actor *) argStack[-4], &pos);
+    AppendElevatorWaypoint((Actor *) argStack[-4], &pos);
 }
 
 /**
@@ -1069,12 +1069,12 @@ void OpAppendPositionHistory(KeroFiber *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Calls InitActorCode3A on the stack[-4] actor with angle stack[-3] and the
+ * Calls InitElevator on the stack[-4] actor with angle stack[-3] and the
  * floats stack[-2] and stack[-1].
  */
-void OpInitActorCode3A(KeroFiber *dest, void *stackRaw) {
+void OpInitElevator(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    InitActorCode3A((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    InitElevator((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

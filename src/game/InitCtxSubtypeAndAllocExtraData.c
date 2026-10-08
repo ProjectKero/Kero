@@ -7,7 +7,7 @@
 #include "game/ActorCode0FExtraData.h"
 #include "game/ActorCode11ExtraData.h"
 #include "game/ActorCode35ExtraData.h"
-#include "game/ActorCode3AExtraData.h"
+#include "game/ElevatorExtraData.h"
 #include "game/DirtClodExtraData.h"
 #include "game/ActorCode3FExtraData.h"
 #include "game/SquareTargetExtraData.h"
@@ -213,8 +213,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_SALAMANDER:
         size = sizeof(SalamanderExtraData);
         break;
-    case ACTOR_CODE_3A:
-        size = sizeof(ActorCode3AExtraData);
+    case ACTOR_CODE_ELEVATOR:
+        size = sizeof(ElevatorExtraData);
         break;
     case ACTOR_CODE_LAUNCH_PAD:
         size = sizeof(LaunchPadExtraData);
