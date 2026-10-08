@@ -15,9 +15,7 @@
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to DecrementActorCounterByte0x1D_5 (game/ActorCounterByte0x1D_5.c, formerly fn_80059068) (same shape as OpAssignResultsPlaceScaleRecords,
- * game/ForwardActorInitValue.c). Reached through the
- * g_keroNatives dispatch table (0x80166C58, 508 entries).
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
     DecrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
@@ -28,9 +26,7 @@ void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to IncrementActorCounterByte0x1D_5 (game/ActorCounterByte0x1D_5.c, formerly fn_8005907C) (same shape as OpAssignResultsPlaceScaleRecords,
- * game/ForwardActorInitValue.c). Reached through the
- * g_keroNatives dispatch table (0x80166C58, 508 entries).
+ * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
     IncrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
@@ -41,11 +37,9 @@ void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
  * @note Size: 0x58
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: same shape as game/KeroNatives_8002B998.c
- * (resolves an argSlot-encoded relative offset against dest->owner
- * via GetKeroResource, adds 4, forwards it plus 2 more stack
- * into a callee), calling InitBlizzardMonster here. Reached only through
- * g_keroNatives.
+ * Makes actor stack[-3] the Blizzard Monster (InitBlizzardMonster), its
+ * shape slots from resource stack[-2] (past its 4-byte header) and its
+ * param stack[-1]; the result is the actor.
  */
 void OpInitBlizzardMonster(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -57,11 +51,8 @@ void OpInitBlizzardMonster(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Entry in the g_keroNatives dispatch table
- * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
- * Forwards stack[-2] (actor pointer) and stack[-1] (float) to
- * SetSlimyBounceSpeed (game/SetSlimyBounceSpeed.c) -
- * this is that function's previously-unidentified caller.
+ * Sets the Slimy actor stack[-2]'s body.unk5C to stack[-1]
+ * (SetSlimyBounceSpeed).
  */
 void OpSetSlimyBounceSpeed(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;

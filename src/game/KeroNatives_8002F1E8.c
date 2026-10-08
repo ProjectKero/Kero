@@ -19,13 +19,8 @@
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 stack values to a 2-arg
- * target. Reached only through g_keroNatives (the 508-entry
- * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/KeroVM.h) to be a pointer into the
- * dispatching KeroFiber's own stack[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * Empties the candidate pool and loads the picked actors from stack[-1]
+ * render slots starting at 1-based slot stack[-2] (LoadPickedActors).
  */
 void OpLoadPickedActors(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -37,14 +32,9 @@ void OpLoadPickedActors(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Entry 75 of the 508-entry g_keroNatives dispatch table
- * (.data:0x80166C58, see game/KeroVM.h). Forwards
- * g_actorTable[stack[-3]-1] (a render slot handle, see
- * OpGetActor in game/KeroNatives_80029A40.c)
- * and stack[-2]/stack[-1] (as floats) to InitActorCollisionShapeAndLevelExitCallback - whose real
- * (actor, f32, f32) signature is independently confirmed via
- * game/InitSpiderweb.c's own disasm. No
- * result stored.
+ * Makes the actor in 1-based render slot stack[-3] a spiderweb trampoline
+ * with radius stack[-2] and launch power stack[-1]
+ * (InitActorCollisionShapeAndLevelExitCallback).
  */
 void OpInitActorCollisionShapeAndLevelExitCallback(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -56,14 +46,7 @@ void OpInitActorCollisionShapeAndLevelExitCallback(KeroFiber *record, void *stac
  * @note Address: 0x8002F250
  * @note Size: 0x34
  *
- * Part of the large batch-mined ForwardValueToDestField0x10_N
- * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
- * store its return value into dest->result - same "dest+0x10"
- * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_keroNatives, no direct bl callers. This
- * variant's getter is now landed as
- * game/GetFlyKind.c's
- * GetFlyKind (formerly fn_8004D99C).
+ * Returns the fly stack[-1]'s kind (GetFlyKind).
  */
 void OpGetFlyKind(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -75,12 +58,8 @@ void OpGetFlyKind(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Entry 73 of the 508-entry g_keroNatives dispatch table
- * (.data:0x80166C58, see game/KeroVM.h). Forwards
- * g_actorTable[stack[-3]-1] (a render slot handle, see
- * OpGetActor in game/KeroNatives_80029A40.c),
- * stack[-2], stack[-1] (all raw ints) to InitFly (target not
- * independently landed). No result stored.
+ * Makes the actor in 1-based render slot stack[-3] a fly of kind stack[-2]
+ * (3 for random), mirrored if stack[-1] (InitFly).
  */
 void OpInitFly(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -93,9 +72,8 @@ void OpInitFly(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Forwards stack[-2] and stack[-1]-as-float to
- * game/SetYawSpinRate.c's
- * SetYawSpinRate, now landed. No result stored.
+ * Sets actor stack[-2]'s yaw spin rate to stack[-1] degrees
+ * (SetYawSpinRate).
  */
 void OpSetYawSpinRate(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;

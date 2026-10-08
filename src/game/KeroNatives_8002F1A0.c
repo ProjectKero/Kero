@@ -11,8 +11,8 @@
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * `owner` is a real argument at the call site but never read here; forwards
- * `stack`'s own field -4 to PlaceActorsAtRandomCandidates.
+ * Moves the next stack[-1] picked actors onto distinct random candidates
+ * (PlaceActorsAtRandomCandidates).
  */
 void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, void *stack) {
     PlaceActorsAtRandomCandidates(*(s32 *) ((u8 *) stack - 4));
@@ -23,8 +23,7 @@ void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * `owner` is a real argument at the call site but never read here; forwards
- * `stack`'s own field -4 to PushCandidateActor.
+ * Adds actor stack[-1] to the candidate pool (PushCandidateActor).
  */
 void OpPushCandidateActor(KeroFiber *owner, void *stack) {
     PushCandidateActor(*(Actor **) ((u8 *) stack - 4));

@@ -13,11 +13,9 @@
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: unpacks 1 int argSlot and 4 float stack into
- * SpawnMeshParticleBurstActor, storing its return in
- * dest->result. Same "spawn"-shaped argument pattern as the other
- * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_keroNatives.
+ * Shatters actor stack[-5]'s shape into a particle burst
+ * (SpawnMeshParticleBurstActor) with duration, speed, drag and gravity
+ * stack[-4..-1]; the result is the burst actor.
  */
 void OpSpawnMeshParticleBurstActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -29,13 +27,8 @@ void OpSpawnMeshParticleBurstActor(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 stack values to a 2-arg
- * target. Reached only through g_keroNatives (the 508-entry
- * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/KeroVM.h) to be a pointer into the
- * dispatching KeroFiber's own stack[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * Makes particle task stack[-1] of actor stack[-2] rotate its particles
+ * about the emitter (SetParticleRotateHook).
  */
 void OpSetParticleRotateHook(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -47,8 +40,8 @@ void OpSetParticleRotateHook(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Forwards to game/SetActorSubStateAnglesAt0x80.c (same shape as
- * game/ForwardIntThreeFloats1.c).
+ * Sets the Blizzard Monster stack[-4]'s launch spreads: aim (degrees)
+ * stack[-3], speed stack[-2] and angle (degrees) stack[-1].
  */
 void OpSetActorSubStateAnglesAt0x80(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

@@ -33,9 +33,7 @@
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to DecrementActorCounterByte0x1D_4 (game/ActorCounterByte0x1D_4.c, formerly fn_8004E15C) (same shape as OpAssignResultsPlaceScaleRecords,
- * game/ForwardActorInitValue.c). Reached through the
- * g_keroNatives dispatch table (0x80166C58, 508 entries).
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpDecrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx) {
     DecrementActorCounterByte0x1D_4(*(Actor **) ((u8 *) ctx - 4));
@@ -46,9 +44,7 @@ void OpDecrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to IncrementActorCounterByte0x1D_4 (game/ActorCounterByte0x1D_4.c, formerly fn_8004E170) (same shape as OpAssignResultsPlaceScaleRecords,
- * game/ForwardActorInitValue.c). Reached through the
- * g_keroNatives dispatch table (0x80166C58, 508 entries).
+ * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpIncrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx) {
     IncrementActorCounterByte0x1D_4(*(Actor **) ((u8 *) ctx - 4));
@@ -59,9 +55,8 @@ void OpIncrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: forwards 3 stack values into SpawnActorCopy, storing
- * its return in dest->result. Reached only through
- * g_keroNatives.
+ * Spawns a copy of actor stack[-3] that remembers stack[-2] and stack[-1]
+ * (SpawnActorCopy); the result is the copy.
  */
 void OpSpawnActorCopy(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -73,11 +68,9 @@ void OpSpawnActorCopy(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: same shape as game/KeroNatives_8002B998.c
- * (resolves an argSlot-encoded relative offset against dest->owner
- * via GetKeroResource, adds 4, forwards it plus 1 more argSlot
- * into a callee), calling SpawnActorCode0FWithTextures here (2-arg variant). Reached
- * only through g_keroNatives.
+ * Spawns a code 0x0F actor for stack[-2] textured from the render slots in
+ * resource stack[-1], past its 4-byte header
+ * (SpawnActorCode0FWithTextures); the result is the actor.
  */
 void OpSpawnActorCode0FWithTextures(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -89,11 +82,9 @@ void OpSpawnActorCode0FWithTextures(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x58
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: same shape as game/KeroNatives_8002B998.c
- * (resolves an argSlot-encoded relative offset against dest->owner
- * via GetKeroResource, adds 4, forwards it plus 2 more stack
- * into a callee), calling SpawnScaledActorCopy here. Reached only through
- * g_keroNatives.
+ * Spawns an enlarged, flickering copy of actor stack[-3] with stack[-2]'s
+ * param2 and textures from the render slots in resource stack[-1], past
+ * its 4-byte header (SpawnScaledActorCopy); the result is the copy.
  */
 void OpSpawnScaledActorCopy(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -105,9 +96,7 @@ void OpSpawnScaledActorCopy(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to DecrementActorCounterByte0x1E_1 (game/ActorCounterByte0x1E_1.c, formerly fn_80043884) (same shape as OpAssignResultsPlaceScaleRecords,
- * game/ForwardActorInitValue.c). Reached through the
- * g_keroNatives dispatch table (0x80166C58, 508 entries).
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1E.
  */
 void OpDecrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx) {
     DecrementActorCounterByte0x1E_1(*(Actor **) ((u8 *) ctx - 4));
@@ -118,9 +107,7 @@ void OpDecrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to IncrementActorCounterByte0x1E_1 (game/ActorCounterByte0x1E_1.c, formerly fn_80043898) (same shape as OpAssignResultsPlaceScaleRecords,
- * game/ForwardActorInitValue.c). Reached through the
- * g_keroNatives dispatch table (0x80166C58, 508 entries).
+ * Increments the byte at actor stack[-1]'s extraData + 0x1E.
  */
 void OpIncrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx) {
     IncrementActorCounterByte0x1E_1(*(Actor **) ((u8 *) ctx - 4));
@@ -131,10 +118,9 @@ void OpIncrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx) {
  * @note Size: 0x58
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: unpacks 3 int stack plus, for the remaining 3
- * stack (each treated as a pointer), each one's own +0x14 u16
- * field into InitCloud, storing its return in dest->result. Reached
- * only through g_keroNatives.
+ * Makes actor stack[-6] a cloud (InitCloud) with stack[-5], sequence order
+ * stack[-4] and the shape indices of actors stack[-3], stack[-2] and
+ * stack[-1]; the result is the actor.
  */
 void OpInitCloud(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -149,8 +135,8 @@ void OpInitCloud(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Forwards to game/SetActorSubStateAnglesAt0x44.c (same shape as
- * game/ForwardIntThreeFloats1.c).
+ * Sets the Smushy stack[-4]'s spread: direction (degrees) stack[-3], speed
+ * stack[-2] and angle (degrees) stack[-1] (SetActorSubStateAnglesAt0x44).
  */
 void OpSetActorSubStateAnglesAt0x44(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -162,9 +148,8 @@ void OpSetActorSubStateAnglesAt0x44(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Forwards 3 stack values (1 pointer, 2 float) directly to the
- * already-named SetProjectileVelocity (game/SetProjectileVelocity.c), no
- * result stored.
+ * Sets actor stack[-3]'s launch speed: horizontal stack[-2], vertical
+ * (degrees) stack[-1] (SetProjectileVelocity).
  */
 void OpSetProjectileVelocity(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -176,9 +161,8 @@ void OpSetProjectileVelocity(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: unpacks 1 int argSlot and 1 float argSlot into
- * SpawnSmushyEmitter, storing its return in dest->result. Reached only through
- * g_keroNatives.
+ * Spawns the Smushy's particle emitter under actor stack[-2] with
+ * stack[-1] (SpawnSmushyEmitter); the result is the emitter.
  */
 void OpSpawnSmushyEmitter(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -190,9 +174,7 @@ void OpSpawnSmushyEmitter(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to DecrementActorCounterByte0x1D_2 (game/ActorCounterByte0x1D_2.c, formerly fn_80042558) (same shape as OpAssignResultsPlaceScaleRecords,
- * game/ForwardActorInitValue.c). Reached through the
- * g_keroNatives dispatch table (0x80166C58, 508 entries).
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpDecrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx) {
     DecrementActorCounterByte0x1D_2(*(Actor **) ((u8 *) ctx - 4));
@@ -203,9 +185,7 @@ void OpDecrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to IncrementActorCounterByte0x1D_2 (game/ActorCounterByte0x1D_2.c, formerly fn_8004256C) (same shape as OpAssignResultsPlaceScaleRecords,
- * game/ForwardActorInitValue.c). Reached through the
- * g_keroNatives dispatch table (0x80166C58, 508 entries).
+ * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
 void OpIncrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx) {
     IncrementActorCounterByte0x1D_2(*(Actor **) ((u8 *) ctx - 4));
@@ -216,11 +196,9 @@ void OpIncrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx) {
  * @note Size: 0x58
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: resolves an argSlot-encoded relative offset against
- * dest->owner via GetKeroResource, adds 4, and forwards it
- * plus 2 more stack into InitSmushy, storing its return in
- * dest->result - the same shape as the other handlers that take a
- * resource-table entry. Reached only through g_keroNatives.
+ * Makes actor stack[-3] a Smushy (InitSmushy), its shapes from the render
+ * slots in resource stack[-2] (past its 4-byte header) and its param
+ * stack[-1]; the result is the actor.
  */
 void OpInitSmushy(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

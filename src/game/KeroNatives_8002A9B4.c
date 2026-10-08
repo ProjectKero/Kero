@@ -13,43 +13,17 @@
  * @note Size: 0x140
  * @note Match: 99.31% (fuzzy)
  *
- * Entry 351 of the 508-entry g_keroNatives dispatch table
- * (.data:0x80166C58, see game/KeroVM.h).
+ * Gives player stack[-2] item stack[-1] (item + 1; 0 does nothing): puts
+ * it in the player's first empty stockedItems slot, first capping the save
+ * slot's count of it at 99 minus the matches among itemCounts[0..4]. With
+ * no level loaded, or with all five slots full and the player's character
+ * 0, adds one to the save slot's count instead (up to 99).
  *
- * `itemId = stack[-1]` (one-based category id, skip entirely if 0). If
- * `g_levelData` is NULL (no level loaded), just bumps the per-category
- * overflow counter exactly like OpAddItemToInventory below. Otherwise: counts how
- * many of the 5 counters at `g_currentSaveSlot+0x1E..0x22` already equal
- * `itemId`, then scans player `stack[-2]`'s stockedItems for an
- * empty (0) slot. On the first empty slot found: clamps the
- * counter to `0x63-count` (a SET, not an increment - only fires if the
- * raw counter read via `GetItemPurchaseCount` would otherwise exceed that cap),
- * records `itemId` into the slot, and returns. If all 5 slots are
- * already occupied and the player's character is 0, falls back to the
- * same plain overflow-counter increment as OpAddItemToInventory below/the NULL branch.
- * Real-world reading: "collecting a 6th copy of a category's item once
- * this player's own 5 on-screen slots are full just bumps the overall
- * counter instead."
+ * The add-one block is OpAddItemToInventory's body duplicated inline at
+ * both spots, as in retail; calling it would emit a bl.
  *
- * NonMatching (85.54% fuzzy, was 78.58%): retail's real disasm shows the
- * NULL branch AND the field0x17==0 fallback both independently re-verify
- * `itemId != 0` and independently re-load `g_currentSaveSlot`, matching
- * OpAddItemToInventory's own body duplicated inline at both
- * spots (kero_branch_duplication_pattern) rather than one shared
- * hoisted `state` local - reproducing that duplication (an actual call
- * to OpAddItemToInventory compiles as a real un-inlined
- * `bl`, so it's duplicated by hand instead) closed most of the gap.
- * Retail also computes `(u8*)player + 0x14` as its own intermediate
- * pointer, reused for both field0x17 (+3) and the field0x85 slot array
- * (+0x71) - expressing that split explicitly (instead of 2 separate
- * `player->` member accesses) closed more. Remaining gap: the item-
- * count loop over g_currentSaveSlot+0x1E..0x22 is a real MWCC auto-
- * unroller trip-count-heuristic plateau (retail keeps mtctr/bdnz; every
- * for/do-while phrasing tried unrolls fully or uses a compare-branch
- * loop instead - see this file's own configure.py Object() comment),
- * and the slot-scan loop's `slots[i]` read uses register-indexed
- * addressing in retail vs this compile's immediate-offset addressing -
- * not chased further.
+ * NonMatching: retail keeps the item-count loop as a ctr loop and reads
+ * the slots with register-indexed loads.
  */
 void OpGivePlayerItem(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -60,13 +34,7 @@ void OpGivePlayerItem(KeroFiber *record, void *stack) {
     }
 
     if (g_levelData == NULL) {
-        /* Real disasm re-verifies itemId != 0 here and re-loads
-         * g_currentSaveSlot independently of the branch below - same
-         * duplicated-block shape as the character == 0 fallback below,
-         * both matching OpAddItemToInventory's own body
-         * verbatim (kero_branch_duplication_pattern) - an actual call
-         * to that function compiles as a real `bl` (not inlined),
-         * too small; duplicated inline instead. */
+        /* OpAddItemToInventory's body, inlined by hand (retail re-tests itemId). */
         SaveSlotData *state = g_currentSaveSlot;
         if (itemId == 0) {
             return;
@@ -80,8 +48,7 @@ void OpGivePlayerItem(KeroFiber *record, void *stack) {
         s32 count;
         PlayerState *player = &g_levelData->playerStates[argStack[-2]];
 
-        /* Retail compares the first five item counts here, where the
-         * stocked items (stockedItems) would make sense. */
+        /* Retail counts matches in itemCounts[0..4], not in stockedItems. */
         for (i = count = 0; i < 5; i++) {
             if (state->itemCounts[i] == itemId) {
                 count++;
@@ -114,12 +81,8 @@ void OpGivePlayerItem(KeroFiber *record, void *stack) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Entry 334 of the 508-entry g_keroNatives dispatch table
- * (.data:0x80166C58, see game/KeroVM.h). `record` unused. If
- * stack[-1] is nonzero, calls GetItemPurchaseCount(g_currentSaveSlot, stack[-1]-1)
- * (target not independently landed - signature is a working guess from
- * this call site); if the result is less than 99, increments the byte
- * counter at g_currentSaveSlot[stack[-1]]+0x1D.
+ * Adds one of item stack[-1] (item + 1; 0 does nothing) to the save slot's
+ * itemCounts, unless GetItemPurchaseCount already gives 99.
  */
 void OpAddItemToInventory(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -138,12 +101,8 @@ void OpAddItemToInventory(KeroFiber *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Indexes g_levelData's per-player record
- * array (`stack[-1]` selects the player). If that player's own `+0x8B`
- * byte is 0, writes `dest->result = 0`; otherwise adds that same byte
- * as a raw pointer offset from the player record (real retail
- * behavior - not independently understood why) and writes the
- * resulting sub-record's `+0x84` byte into `dest->result`.
+ * Returns the stocked item player stack[-1] threw last
+ * (stockedItems[thrownCount - 1]), or 0 before any throw.
  */
 void OpGetLastThrownItem(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

@@ -23,9 +23,8 @@
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Stores GetStrokePlayGrade(stack[-1])'s return value into dest->result (same
- * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
- * Reached only through g_keroNatives.
+ * Returns the stroke-play result code (0-3) for case stack[-1]
+ * (GetStrokePlayGrade).
  */
 void OpGetStrokePlayGrade(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -37,8 +36,7 @@ void OpGetStrokePlayGrade(KeroFiber *dest, void *stackRaw) {
  * @note Address: 0x8002A38C
  * @note Size: 0x30
  *
- * Stores GetStrokePlayThrowKind()'s return value into dest->result (0-arg variant
- * of OpGetStrokePlayGrade).
+ * Returns the pending stroke-play throw kind (GetStrokePlayThrowKind).
  */
 void OpGetStrokePlayThrowKind(KeroFiber *dest, void *stack) {
     dest->result = GetStrokePlayThrowKind();
@@ -49,9 +47,8 @@ void OpGetStrokePlayThrowKind(KeroFiber *dest, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to SetStrokePlayThrowKind (same shape as OpAssignResultsPlaceScaleRecords,
- * game/ForwardActorInitValue.c). Reached through the
- * g_keroNatives dispatch table (0x80166C58, 508 entries).
+ * Sets the pending stroke-play throw kind to stack[-1]
+ * (SetStrokePlayThrowKind).
  */
 void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx) {
     SetStrokePlayThrowKind(*(s32 *) ((u8 *) ctx - 4));
@@ -62,10 +59,8 @@ void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx) {
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Reached only through g_keroNatives, 0-arg (no `stack`
- * use). Forwards the global byte g_strokePlaySelected into dest->result; it
- * sits address-adjacent to the unlock-flag cluster
- * (game/ApplyUnlockMask.c, game/SetUnlockRecordFlag3.c).
+ * Returns g_strokePlaySelected, the preset
+ * OpStartChampionOrStrokePlayPreset last started.
  */
 void OpUnlockByte0x156(KeroFiber *dest, void *stack) {
     extern u8 g_strokePlaySelected;
@@ -78,100 +73,17 @@ void OpUnlockByte0x156(KeroFiber *dest, void *stack) {
  * @note Size: 0x284
  * @note Match: 97.80% (fuzzy)
  *
- * Entry 459 of the 508-entry g_keroNatives dispatch table
- * (.data:0x80166C58, see game/KeroVM.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. `record` is dead. Real logic first
- * decompiled this pass (m2c against the ground-truth disasm, then hand-
- * verified instruction-by-instruction): a "start a Champion/Stroke-Play
- * run via a special preset" initializer that routes THROUGH the
- * Logo-state router (see game/NowLoadingState.c/FrontEndPhases.c): stores
+ * Starts tutorial preset stack[-1] (stored in g_strokePlaySelected): sets
+ * up a two-player g_levelTransitionParams on course 0x1D (the tutorial)
+ * with exit reason 7, the preset choosing mode0 and which player slot is
+ * the computer opponent; g_pendingPlayMode is 2 for a nonzero preset, else
+ * 0. Copies the save slot's controller type to both players, clears its
+ * courseHole and requests GAME_STATE_NOW_LOADING.
  *
- * CONFIRMED 2026-09-05 (session-crossed with game/LevelState.c's own
- * course-index special-case and game/ResultsStateExit.c's own
- * `case 29: group = 0` course-group mapping): the hardcoded `stateId =
- * 0x1D` (29) below is the SAME 29 that indexes `g_stateAssetTable`
- * (g_stateAssetTable, game/sweep_data/sweep_data_80167448.c) to
- * `"tutorial%s.db"` - the game's one and only tutorial DVD asset. Since
- * this function ALWAYS writes 29 into both `g_pendingStageIndex` and
- * `g_levelTransitionParams[1]` regardless of the caller's `g_strokePlaySelected`
- * preset id (0-10 only pick Champion-vs-Stroke-Play and a couple of
- * per-player defaults - the course index itself never varies), THIS is
- * the game's real "start the tutorial" entry point: whatever actor
- * event triggers it (still not traced to a specific NPC/menu) always loads
- * `tutorial%s.db` as the course content through the completely normal
- * Champion/Stroke-Play game-state machine, not a separate tutorial game
- * state. `g_levelTransitionParams[0] = 7` (the exit-reason byte this
- * function also sets) is a dedicated "this was the tutorial preset"
- * marker read back by game/LevelStateExit.c (simplified rank/time
- * output, no finish-order sort) and by game/ResultsStateExit.c (which
- * ORs a dedicated bit 0x80 into `g_currentSaveSlot+0x42` - separate from
- * that byte's 5 "world cleared" bits - the real persistent "tutorial
- * completed" save flag; no code anywhere reads that bit back yet, so
- * whether/how it gates a later skip is unconfirmed). Tutorials are
- * therefore special-cased CONTENT within the normal Champion/Stroke-Play
- * pipeline, not a distinct `g_gameStates` entry - confirmed dead end:
- * `g_pendingStageIndex` values 1-6 (NowLoadingState.c's own router) are unrelated,
- * this path only ever produces 29. Stores
- * `((s32 *) stack)[-1]` (byte) into `g_strokePlaySelected`, sets `g_levelTransitionParams`'s
- * own +0x96 flag bit / +0x2 ring-buffer cursor, zeroes its own +0x4..+0x93
- * block via `memset`, then sets `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 :
- * 0` (NowLoadingState.c's own Attract-Mode/Stroke-Play/Champion selector - 2 =
- * Stroke Play). If `g_strokePlaySelected <= 10`, switches (0..10) to
- * pick +0x94's value (0 or 1) and a local `flag` (1 for cases 0-7, 0
- * for cases 8-10) - +0x95 is always 2 regardless of case. `flag` is left
- * genuinely uninitialized (a stale caller-saved r31) when
- * `g_strokePlaySelected > 10` - a real retail quirk, not an m2c artifact, kept
- * faithfully. The shared tail then inits 2 of `g_levelTransitionParams`'
- * own 0x24-strided per-player sub-records (see game/LevelStateExit.c's own
- * +0..+0x24 array, whose +0x10/+0x18.."+0x24 fields are independently
- * confirmed - this function's own +0x4/+0x6/+0x7/+0x8/+0xC sub-fields are
- * NOT yet cross-confirmed elsewhere): the `!flag` slot gets marked
- * "active" (+4/+6/+7=1, +8=5, +0xC=-1), the `flag` slot gets cleared
- * (+4/+6/+0xC=0). Then sets several more +0..+0x34/+0xA8..+0xAB header
- * fields (`+0x1`=`g_pendingStageIndex`=0x1D, `+0x0`=7 - matching
- * LevelStateExit.c's own "`g_levelTransitionParams[0] == 7`" exit-reason
- * check), copies `g_currentSaveSlot`'s own +0xC8 byte into 2 places
- * (+0x32/+0xE) and clears its own +0x41 byte, and finally requests the
- * same `g_nextGameStateIndex`/`g_gameStateFlags` transition idiom as
- * OpRequestEndingTransition.c - to `GAME_STATE_NOW_LOADING` (1), which reads
- * `g_pendingStageIndex`/`g_pendingPlayMode` right back to pick the REAL destination
- * (Stroke Play or Champion, since 0x1D=29 falls in NowLoadingState's
- * `g_pendingPlayMode`-switch range - see FrontEndPhases.c's own writeup of this
- * exact routing idiom).
+ * For a preset above 10 `flag` is left uninitialized, as in retail.
  *
- * NonMatching: raw_bytes_match confirms 65/0xA1 real word-level
- * differences (640 compiled vs retail's real 644 bytes, fuzzy 96.66%) -
- * LOGIC is fully correct and every instruction from the memset call
- * through all 11 switch cases is byte-identical to retail (confirmed via
- * `elfutil.py diff --full`), closed via 2 real fixes: (1) a `(u32)`
- * pointer round-trip cast on the first `g_levelTransitionParams+4`
- * computation to stop MWCC from CSE-ing it with the same expression's
- * later, textually-identical reuse in the tail (which was otherwise
- * hoisting it into the PROLOGUE in a 4th callee-saved register, r28 -
- * a real extra-register-spill residual, not present in retail); (2)
- * naming every literal reused 2+ times in the shared tail
- * (`stateId`/`one`/`negOne`/`five`/`zero`) as its own local, declared in
- * the same order retail's disasm shows each value first computed, which
- * closed the 11 switch cases' own `flag`-register mismatch outright.
- * Remaining gap is a wholesale
- * register-color swap through the entire shared tail (same instruction
- * shape/order throughout, only physical register numbers differ) rooted
- * in retail using a 3rd callee-saved register (r29, for
- * `g_currentSaveSlot`) that this compile's allocator doesn't reach for
- * (frame size stays 0x20 vs retail's 0x10 - one fewer callee-saved
- * register spilled). Exhaustively re-tried via permuter this session:
- * every "better-scored" candidate below 315 (down to the coordinator's
- * own reported best of 265) was manually verified and REJECTED as a
- * false positive - all of them read `g_currentSaveSlot`'s cached local
- * (`saveSlot`) through an uninitialized variable (the real `saveSlot =
- * g_currentSaveSlot;` assignment statement deleted, not just moved) or
- * silently corrupted a shared literal (e.g. reusing the `one` local,
- * meant to stay `1` for the final `g_nextGameStateIndex` store, as a
- * throwaway `0x41`/`0xA8`/etc. offset temp first) - real bugs the
- * text-similarity scorer can't detect, not genuine fixes. 315 (this
- * function's current state) is the best verified-correct score found;
- * not chased further - a real plateau, not a false negative (see
- * kero_permuter_playbook memory for the run-length bar this clears).
+ * NonMatching: register allocation through the shared tail (retail keeps
+ * g_currentSaveSlot in another callee-saved register).
  */
 void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
     extern u8 g_strokePlaySelected;
@@ -246,8 +158,7 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
     }
 
     {
-        /* players[flag ^ 1] is the computer opponent, players[flag] the
-         * player on pad 0. */
+        /* players[flag ^ 1] is the computer opponent, players[flag] the player on pad 0. */
         g_pendingStageIndex = 0x1D;
         g_levelTransitionParams.players[flag ^ 1].id = 1;
         g_levelTransitionParams.players[flag ^ 1].field2 = 1;
@@ -286,11 +197,8 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Reached only through g_keroNatives, 0-arg (no `stack`
- * use). Forwards StartNewGameSetup's return value into dest->result.
- * Sibling of OpStartNewGameSetupWithSeed below
- * (retail-contiguous, immediately following it) - together they look
- * like plain vs. seeded-order variants of starting a new game.
+ * Runs the next attract-mode setup step (StartNewGameSetup); the result is
+ * 0 once all steps are done.
  */
 void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
 
@@ -302,9 +210,9 @@ void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Sibling of OpStartNewGameSetup above (retail-contiguous,
- * immediately preceding it): calls SeedNewGameRandomOrder first, then
- * StartNewGameSetup, storing its return value into dest->result.
+ * Picks a random world and course order for the attract-mode demo
+ * (SeedNewGameRandomOrder), then runs StartNewGameSetup; the result is its
+ * return.
  */
 void OpStartNewGameSetupWithSeed(KeroFiber *dest, void *stack) {
 
@@ -317,13 +225,8 @@ void OpStartNewGameSetupWithSeed(KeroFiber *dest, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 stack values to a 2-arg
- * target. Reached only through g_keroNatives (the 508-entry
- * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/KeroVM.h) to be a pointer into the
- * dispatching KeroFiber's own stack[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * Makes actor stack[-2] a code 0x3C target lock on actor stack[-1]
+ * (InitTargetLockState).
  */
 void OpInitTargetLockState(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -335,24 +238,13 @@ void OpInitTargetLockState(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Reached only through g_keroNatives, 0-arg (no `stack`
- * use). Forwards a boolean (g_currentSaveSlot's own +0xB6 bgmVolume
- * field, include/game/GameSettings.h/SaveSlotState.h, tested nonzero
- * rather than compared to a specific level) into dest->result -
- * g_currentSaveSlot is the same already-confirmed struct
- * game/GetSoundEngineField.c/game/ApplyUnlockMask.c operate on (a
- * different field, +0xB6 vs +0x7C).
+ * Returns 1 if the save slot's bgmVolume is nonzero, else 0.
  */
 void OpCheckMusicEnabled(KeroFiber *dest, void *stack) {
     dest->result = (g_currentSaveSlot->bgmVolume != 0);
 }
 
-/* Real 4-byte zero gap right after OpStartChampionOrStrokePlayPreset's
- * switch table - absorbed into this file's own
- * claimed range (instead of the following sweep_data_80167448_2.c) so
- * that split boundary lands on an 8-byte-aligned address (0x80167D48),
- * per configure.py's own top-of-file note on the "Matching unit whose
- * section starts at a non-8-aligned address can't link" constraint. */
+/* Padding after the switch table; kept here so the next split starts 8-byte aligned. */
 u32 gap_05_80167D44_data[1] = {
     0x00000000,
 };

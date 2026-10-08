@@ -13,9 +13,8 @@
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Forwards 1 int and 1 float stack value (float in 2nd position) to
- * InitActorSubStateType3 with 2 hardcoded-zero trailing arguments (same
- * always-zero-arg ABI pattern as game/HitSnake.c).
+ * Puts actor stack[-2]'s motion state in status 3 with limit stack[-1] and
+ * no hooks (InitActorSubStateType3).
  */
 void OpInitActorSubStateType3(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -27,9 +26,7 @@ void OpInitActorSubStateType3(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to OpAssignResultsPlaceScaleRecords
- * (game/ForwardActorInitValue.c), forwarding to ApplyActorInitValue35 instead
- * (a real forwarded argument, not a signature mismatch).
+ * Calls the empty ApplyActorInitValue35 with stack[-1].
  */
 void OpApplyActorInitValue35(KeroFiber *unused, void *ctx) {
     ApplyActorInitValue35(*(s32 *) ((u8 *) ctx - 4));
@@ -40,10 +37,8 @@ void OpApplyActorInitValue35(KeroFiber *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to SetActorExtraDataByteFlag0x10 (same shape as
- * OpAssignResultsPlaceScaleRecords, game/ForwardActorInitValue.c). Reached
- * through the g_keroNatives dispatch table (0x80166C58, 508
- * entries).
+ * Sets actor stack[-1]'s motion state status to 1
+ * (SetActorExtraDataByteFlag0x10).
  */
 void OpSetActorExtraDataByteFlag0x10(KeroFiber *unused, void *ctx) {
     SetActorExtraDataByteFlag0x10((void *) *(s32 *) ((u8 *) ctx - 4));
@@ -54,10 +49,9 @@ void OpSetActorExtraDataByteFlag0x10(KeroFiber *unused, void *ctx) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Reached only through g_keroNatives. Forwards 1 int and 3
- * float stack values to SpawnPositionedEmitter, storing its return into
- * dest->result - part of the ForwardSoundParamsN family (shared
- * "N ints/floats forwarded to a sound helper" shape).
+ * Spawns a type-8 kind-0x1D actor under stack[-4] at (stack[-3],
+ * stack[-2], stack[-1]) (SpawnPositionedEmitter); the result is the new
+ * actor.
  */
 void OpSpawnPositionedEmitter(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
