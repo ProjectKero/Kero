@@ -33,7 +33,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
 #include "game/InitActorCode33.h"
-#include "game/ActorCode2DExtraData.h"
+#include "game/MeteorCraterExtraData.h"
 #include "game/ActorCode3FExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/BuildRotationMatrices.h"
@@ -45,10 +45,10 @@
 #include "game/RotatePoint.h"
 #include "game/GrabFrog.h"
 #include "game/StartKeroEvent.h"
-#include "game/TickActorCode2D.h"
+#include "game/TickMeteorCrater.h"
 #include "game/UnitAxes.h"
-#include "game/GetActorCode2DCenter.h"
-#include "game/InitActorCode2D.h"
+#include "game/GetMeteorCraterMeteor.h"
+#include "game/InitMeteorCrater.h"
 #include "game/ClassifySlotHeight.h"
 
 
@@ -356,8 +356,8 @@ Actor *InitActorCode33(Actor *parent, Actor *actor, Actor51Template *tmpl, Vec *
  * @note Address: 0x80078114
  * @note Size: 0x4D0
  *
- * Tick callback of a code 0x2D actor. State 0 waits for the level player,
- * standing (frog state 6), to come within `radius` of `center`: event 0 runs,
+ * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
+ * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
  * the marker is hidden, the actor is put at the origin, the player is handed
  * to GrabFrog and held, and a sound plays. State 1 pulls the
  * marker in: after 3.0f seconds it moves along the way from `from` to
@@ -369,8 +369,8 @@ Actor *InitActorCode33(Actor *parent, Actor *actor, Actor51Template *tmpl, Vec *
  *
  * NonMatching: the held player is loaded one instruction later than retail, and the frame saves one register fewer.
  */
-void TickActorCode2D(Scene *scene, Actor *actor) {
-    ActorCode2DExtraData *extra = actor->extraData;
+void TickMeteorCrater(Scene *scene, Actor *actor) {
+    MeteorCraterExtraData *extra = actor->extraData;
 
     switch (extra->state) {
     case 0: {
@@ -380,7 +380,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
             RenderSlotExtraData *playerExtra = player->extraData;
 
             if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
-                Actor *center = extra->center;
+                Actor *center = extra->meteor;
                 f32 radius = extra->radius;
                 f32 dx = player->pos.x - center->pos.x;
                 f32 dz = player->pos.z - center->pos.z;
@@ -398,7 +398,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
                     extra->flags |= 1;
                     extra->timer = 0.0f;
                     extra->state = 1;
-                    PlaySfxAtPositionB(0xCB, &extra->center->pos, 150.0f);
+                    PlaySfxAtPositionB(0xCB, &extra->meteor->pos, 150.0f);
                 }
             }
         }
@@ -417,7 +417,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
             if (extra->timer > 3.0f) {
                 f32 ease = EvaluateEasingCurve(0, extra->timer - 3.0f, 1.0f);
                 Vec dir;
-                f32 dist = ComputeNormalizedDelta(&dir, &extra->from, &extra->center->pos);
+                f32 dist = ComputeNormalizedDelta(&dir, &extra->from, &extra->meteor->pos);
 
                 ScaleAddVec(&extra->marker->pos, &dir, dist * ease, &extra->from);
             }
@@ -499,15 +499,15 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
  * pass here guessed: its sole caller (game/
  * KeroNatives_8002D488.c's `OpClassifySlotHeight`,
  * 0x8002D7E8) passes the exact same VM-stack `stack[-1]` value its
- * immediately-adjacent sibling `OpGetActorCode2DCenter` (identical
- * shape) passes to `GetActorCode2DCenter` below - an
+ * immediately-adjacent sibling `OpGetMeteorCraterMeteor` (identical
+ * shape) passes to `GetMeteorCraterMeteor` below - an
  * independently-confirmed `Actor *` consumer. Reaches into the actor's own
  * extra-data buffer and returns 1 if its float field at +0x2C is <= 9.0f,
  * else 2. Real extraData field meaning and the 9.0f threshold's significance
  * are unconfirmed.
  */
 s32 ClassifySlotHeight(Actor *ctx) {
-    ActorCode2DExtraData *extraData = ctx->extraData;
+    MeteorCraterExtraData *extraData = ctx->extraData;
 
     if (extraData->radius <= 1.5f) {
         return 1;
@@ -521,13 +521,13 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x28.
- * Confirmed caller is OpGetActorCode2DCenter
+ * Confirmed caller is OpGetMeteorCraterMeteor
  * (game/KeroNatives_8002D488.c), reached only through
  * g_keroNatives.
  */
-s32 GetActorCode2DCenter(Actor *actor) {
-    ActorCode2DExtraData *extraData = actor->extraData;
-    return (s32) extraData->center;
+s32 GetMeteorCraterMeteor(Actor *actor) {
+    MeteorCraterExtraData *extraData = actor->extraData;
+    return (s32) extraData->meteor;
 }
 
 /**
@@ -535,13 +535,13 @@ s32 GetActorCode2DCenter(Actor *actor) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Sibling of GetActorCode2DCenter above
+ * Sibling of GetMeteorCraterMeteor above
  * (retail-contiguous, immediately following it): stores 2 values into
  * the actor's own extra-data buffer at once - a s16 at +0x34 and a f32
  * at +0x38.
  */
-void SetActorCode2DLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
-    ActorCode2DExtraData *extraData = actor->extraData;
+void SetMeteorCraterLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
+    MeteorCraterExtraData *extraData = actor->extraData;
     extraData->launchAngle = shortValue;
     extraData->launchSpeed = floatValue;
 }
@@ -554,14 +554,14 @@ void SetActorCode2DLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
  * target, `value` and a copy of its own position in its extra data, with
  * the +0x20/+0x34/+0x38 defaults, and returns it.
  */
-Actor *InitActorCode2D(Actor *actor, Actor *target, f32 value) {
-    ActorCode2DExtraData *ext;
+Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value) {
+    MeteorCraterExtraData *ext;
 
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_2D);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_METEOR_CRATER);
     ext = actor->extraData;
     actor->flags |= 0x20;
     ext->marker = actor;
-    ext->center = target;
+    ext->meteor = target;
     ext->radius = value;
     ext->from = actor->pos;
     ext->state = 4;

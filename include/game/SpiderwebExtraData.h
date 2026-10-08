@@ -21,7 +21,7 @@ typedef struct SpiderwebExtraData {
     f32 timer;            /* 0x20: seconds into the current state */
     f32 idleTimer;        /* 0x24: seconds the web has sat empty after its last bounce */
     f32 radius;           /* 0x28: scales the ring's points; the reach of FindNearestShapePoint */
-    u16 sides;            /* 0x2C: which half of the web was hit (HitActorCode13) */
+    u16 sides;            /* 0x2C: which half of the web was hit (HitSpiderWeb) */
     u16 picked;           /* 0x2E: 1 once PlaceActorsAtRandomCandidates has put an actor on it */
     f32 amplitude;        /* 0x30: how far the pressed spoke is moved at the deepest */
     f32 depth;            /* 0x34: where it sinks to (negative) */

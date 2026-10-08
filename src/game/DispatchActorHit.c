@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/TickMeshParticleBurst.h"
 #include "game/TickSpiderwebTrampoline.h"
-#include "game/TickAttachedProjectile.h"
+#include "game/TickSpiderWeb.h"
 #include "game/TickFly.h"
 #include "game/TickActorType4Swing.h"
 #include "game/TickFrogLauncher.h"
@@ -29,11 +29,11 @@
 #include "game/TickBubbleTower.h"
 #include "game/TickFrozo.h"
 #include "game/TickActorCode29.h"
-#include "game/TickActorCode2A.h"
+#include "game/TickTarget.h"
 #include "game/TickActorCode28.h"
 #include "game/TickActorCode3D.h"
 #include "game/TickBlackHole.h"
-#include "game/TickActorCode2D.h"
+#include "game/TickMeteorCrater.h"
 #include "game/TickActorCode33.h"
 #include "game/TickMysterySpace.h"
 #include "game/StartTurningActor.h"
@@ -55,7 +55,7 @@
 #include "game/HitSnake.h"
 #include "game/HitLilyPad.h"
 #include "game/ActorCounterByte0x1E_2.h"
-#include "game/HitActorCode13.h"
+#include "game/HitSpiderWeb.h"
 #include "game/HitActorCode04.h"
 #include "game/HitActorCode11.h"
 #include "game/HitActorCode16.h"
@@ -100,8 +100,8 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return HitActorCode11(target, mover, moverPos);
     case ACTOR_CODE_16:
         return HitActorCode16(target, mover, moverPos);
-    case ACTOR_CODE_13:
-        return HitActorCode13(target, mover, moverPos);
+    case ACTOR_CODE_SPIDER_WEB:
+        return HitSpiderWeb(target, mover, moverPos);
     case 7:
         return HitTinyTee(target, mover, moverPos);
     case ACTOR_CODE_CLOUD:
@@ -156,8 +156,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_SPIDERWEB_TRAMPOLINE:
         TickSpiderwebTrampoline(scene, actor);
         break;
-    case ACTOR_CODE_13:
-        TickAttachedProjectile(scene, actor);
+    case ACTOR_CODE_SPIDER_WEB:
+        TickSpiderWeb(scene, actor);
         break;
     case ACTOR_CODE_FLY:
         TickFly(scene, actor);
@@ -230,8 +230,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_29:
         TickActorCode29(scene, actor);
         break;
-    case ACTOR_CODE_2A:
-        TickActorCode2A(scene, actor);
+    case ACTOR_CODE_TARGET:
+        TickTarget(scene, actor);
         break;
     case ACTOR_CODE_28:
         TickActorCode28(scene, actor);
@@ -242,8 +242,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_BLACK_HOLE:
         TickBlackHole(scene, actor);
         break;
-    case ACTOR_CODE_2D:
-        TickActorCode2D(scene, actor);
+    case ACTOR_CODE_METEOR_CRATER:
+        TickMeteorCrater(scene, actor);
         break;
     case ACTOR_CODE_33:
         TickActorCode33(scene, actor);

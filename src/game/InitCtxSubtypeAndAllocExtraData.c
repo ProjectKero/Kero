@@ -94,7 +94,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_16:
         size = 0x0;
         break;
-    case ACTOR_CODE_13:
+    case ACTOR_CODE_SPIDER_WEB:
         size = 0x58;
         break;
     case ACTOR_CODE_17:
@@ -140,7 +140,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_29:
         size = 0x258;
         break;
-    case ACTOR_CODE_2A:
+    case ACTOR_CODE_TARGET:
         size = 0x2C;
         break;
     case ACTOR_CODE_28:
@@ -158,7 +158,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_BLACK_HOLE_TAG:
         size = 0x20;
         break;
-    case ACTOR_CODE_2D:
+    case ACTOR_CODE_METEOR_CRATER:
         size = 0x4C;
         break;
     case ACTOR_CODE_33:

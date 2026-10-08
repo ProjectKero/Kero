@@ -224,7 +224,7 @@
 209 OpSetLevelSubState6
 210 OpSetLevelSubState4
 211 OpProjectActorDecal
-212 OpGetActorCode2DCenter
+212 OpGetMeteorCraterMeteor
 213 OpSetPhaseStep
 214 OpGetGrowStateProgressComplete
 215 OpEmpty471
@@ -334,8 +334,8 @@
 319 OpNop
 320 OpSetCatchCreatureTier
 321 RequestGashaponTransition
-322 OpNotifyActorSoundEvent
-323 OpAddCatchZoneRingRadius
+322 OpInitTarget
+323 OpAddTargetRingRadius
 324 ForwardVoidCallToResetSpawnParamRecordCluster
 325 OpLookupToSetCurrentActorContext
 326 OpSetCurrentComboTargetPoints
@@ -352,7 +352,7 @@
 337 OpAddBlackHoleIdleFramePair
 338 OpAppendPairedTimedEvent1
 339 OpSetLilyPadTextures
-340 OpInitActorCode2D
+340 OpInitMeteorCrater
 341 OpAppendActorCode40Record
 342 OpStartTimedSequence
 343 OpRequestCourseSelectTransitionOut
@@ -373,7 +373,7 @@
 358 OpResetTurningActor
 359 OpStartTurningActor
 360 OpGetMysterySpaceKind
-361 OpSetActorCode2DLaunch
+361 OpSetMeteorCraterLaunch
 362 OpNop
 363 OpStartSceneViewShake
 364 OpGetSceneElementField0x70Component
@@ -420,7 +420,7 @@
 405 OpSetLilyPadLaunchSpread
 406 OpInstallEasedValueInterpolator
 407 OpQueueActorSpawnA
-408 OpSetCatchZoneTable
+408 OpSetTargetTable
 409 OpStartCameraBlendBetweenEyes
 410 OpStartSceneViewDuel
 411 OpExtraDataFloatField0x2C
@@ -431,7 +431,7 @@
 416 OpShiftAndStoreHistoryByte
 417 OpLevelTransitionFlagBits0x96
 418 OpSetActorResultFromGameStateThunk
-419 OpAppendActorCode2ABox
+419 OpAddTargetBox
 420 OpCountActorChainLength
 421 OpGetResultsCharacterPart
 422 OpConditionalExtraDataField0x78

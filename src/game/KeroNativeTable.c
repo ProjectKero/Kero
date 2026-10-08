@@ -88,13 +88,13 @@
 #include "game/OpSetBubbleGhostLaunch.h"
 #include "game/OpAddBlackHoleIdleFramePair.h"
 #include "game/OpAppendPairedTimedEvent1.h"
-#include "game/OpInitActorCode2D.h"
+#include "game/OpInitMeteorCrater.h"
 #include "game/OpTwoLookupsWithOffsetAndResult1.h"
 #include "game/OpInitDinoBird.h"
 #include "game/OpInitBubbleGhost.h"
 #include "game/OpStartCameraBlendBetweenEyes.h"
 #include "game/OpStartSceneViewDuel.h"
-#include "game/OpAddCatchZoneRingRadius.h"
+#include "game/OpAddTargetRingRadius.h"
 #include "game/OpSetSceneViewLookAt.h"
 #include "game/OpSetCannonRange.h"
 #include "game/OpValueAndShowLocalizedMessage.h"
@@ -235,7 +235,7 @@
 #include "game/OpSetResultsWidgetText.h"
 #include "game/OpFreeResultsWidget.h"
 #include "game/OpActivateView.h"
-#include "game/OpNotifyActorSoundEvent.h"
+#include "game/OpInitTarget.h"
 #include "game/OpAllocActor.h"
 #include "game/OpAmbientSoundChannelIfEnabled.h"
 #include "game/OpSetPlayerPendingItem.h"
@@ -309,7 +309,7 @@
 #include "game/OpSetClodLinkedActor.h"
 #include "game/OpSetSwitchLaunch.h"
 #include "game/OpSetActorPosFromExtraData.h"
-#include "game/OpSetActorCode2DLaunch.h"
+#include "game/OpSetMeteorCraterLaunch.h"
 #include "game/OpAddCannonPart.h"
 #include "game/OpRestoreSceneLightColor.h"
 #include "game/OpReleaseActor.h"
@@ -345,7 +345,7 @@
 #include "game/OpInitLilyPad.h"
 #include "game/OpSetNumberPopupMode.h"
 #include "game/OpInitActorCode3A.h"
-#include "game/OpAppendActorCode2ABox.h"
+#include "game/OpAddTargetBox.h"
 #include "game/OpInitCloud.h"
 #include "game/OpStartNewGameSetup.h"
 #include "game/OpStartNewGameSetupWithSeed.h"
@@ -384,7 +384,7 @@
 #include "game/OpSetMysterySpaceBobMode.h"
 #include "game/OpSetComboTargetPoints.h"
 #include "game/OpInitActorCode37Link.h"
-#include "game/OpSetCatchZoneTable.h"
+#include "game/OpSetTargetTable.h"
 #include "game/OpInitTargetLockState.h"
 #include "game/OpSetMusicStreamVolumeRamp.h"
 #include "game/OpFireActorMovementEvent.h"
@@ -414,7 +414,7 @@
 #include "game/OpGetStrokePlayGrade.h"
 #include "game/OpGetStrokePlayThrowKind.h"
 #include "game/OpSpawnSalamanderController.h"
-#include "game/OpGetActorCode2DCenter.h"
+#include "game/OpGetMeteorCraterMeteor.h"
 #include "game/OpClassifySlotHeight.h"
 #include "game/OpGetFlyKind.h"
 #include "game/OpGetConfigStateWord0x4.h"
@@ -720,7 +720,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetLevelSubState6, /* 0x1D1 */
     OpSetLevelSubState4, /* 0x1D2 */
     OpProjectActorDecal, /* 0x1D3 */
-    OpGetActorCode2DCenter, /* 0x1D4 */
+    OpGetMeteorCraterMeteor, /* 0x1D4 */
     OpSetPhaseStep, /* 0x1D5 */
     OpGetGrowStateProgressComplete, /* 0x1D6 */
     OpEmpty471, /* 0x1D7 */
@@ -830,8 +830,8 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpNop, /* 0x23F */
     OpSetCatchCreatureTier, /* 0x240 */
     RequestGashaponTransition, /* 0x241 */
-    OpNotifyActorSoundEvent, /* 0x242 */
-    OpAddCatchZoneRingRadius, /* 0x243 */
+    OpInitTarget, /* 0x242 */
+    OpAddTargetRingRadius, /* 0x243 */
     ForwardVoidCallToResetSpawnParamRecordCluster, /* 0x244 */
     OpLookupToSetCurrentActorContext, /* 0x245 */
     OpSetCurrentComboTargetPoints, /* 0x246 */
@@ -848,7 +848,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAddBlackHoleIdleFramePair, /* 0x251 */
     OpAppendPairedTimedEvent1, /* 0x252 */
     OpSetLilyPadTextures, /* 0x253 */
-    OpInitActorCode2D, /* 0x254 */
+    OpInitMeteorCrater, /* 0x254 */
     OpAppendActorCode40Record, /* 0x255 */
     OpStartTimedSequence, /* 0x256 */
     OpRequestCourseSelectTransitionOut, /* 0x257 */
@@ -869,7 +869,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpResetTurningActor, /* 0x266 */
     OpStartTurningActor, /* 0x267 */
     OpGetMysterySpaceKind, /* 0x268 */
-    OpSetActorCode2DLaunch, /* 0x269 */
+    OpSetMeteorCraterLaunch, /* 0x269 */
     OpNop, /* 0x26A */
     OpStartSceneViewShake, /* 0x26B */
     OpGetSceneElementField0x70Component, /* 0x26C */
@@ -916,7 +916,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetLilyPadLaunchSpread, /* 0x295 */
     OpInstallEasedValueInterpolator, /* 0x296 */
     OpQueueActorSpawnA, /* 0x297 */
-    OpSetCatchZoneTable, /* 0x298 */
+    OpSetTargetTable, /* 0x298 */
     OpStartCameraBlendBetweenEyes, /* 0x299 */
     OpStartSceneViewDuel, /* 0x29A */
     OpExtraDataFloatField0x2C, /* 0x29B */
@@ -927,7 +927,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpShiftAndStoreHistoryByte, /* 0x2A0 */
     OpLevelTransitionFlagBits0x96, /* 0x2A1 */
     OpSetActorResultFromGameStateThunk, /* 0x2A2 */
-    OpAppendActorCode2ABox, /* 0x2A3 */
+    OpAddTargetBox, /* 0x2A3 */
     OpCountActorChainLength, /* 0x2A4 */
     OpGetResultsCharacterPart, /* 0x2A5 */
     OpConditionalExtraDataField0x78, /* 0x2A6 */

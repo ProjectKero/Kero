@@ -1,20 +1,20 @@
-#ifndef _GAME_GETACTORCODE2DCENTER
-#define _GAME_GETACTORCODE2DCENTER
+#ifndef _GAME_GETMETEORCRATERMETEOR
+#define _GAME_GETMETEORCRATERMETEOR
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-s32 GetActorCode2DCenter(Actor *actor);
+s32 GetMeteorCraterMeteor(Actor *actor);
 
 /* shortValue is s32-wide here, not s16: the real body (game/
  * ClassifySlotHeight.c) only ever STORES this into a 16-bit field
  * (`*(s16 *)(extraData+0x34) = shortValue`), which truncates
  * identically via `sth` no matter how wide the incoming parameter is
  * declared - so widening it lets the sole real caller (game/
- * KeroNatives_8002D488.c's OpSetActorCode2DLaunch, which
+ * KeroNatives_8002D488.c's OpSetMeteorCraterLaunch, which
  * forwards a raw un-narrowed argSlot word) use this header directly.
  * Verified 100% fuzzy-matched on both this function and its caller
  * after this change. */
-void SetActorCode2DLaunch(Actor *actor, s32 shortValue, f32 floatValue);
+void SetMeteorCraterLaunch(Actor *actor, s32 shortValue, f32 floatValue);
 
 #endif

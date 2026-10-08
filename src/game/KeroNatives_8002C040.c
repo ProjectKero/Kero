@@ -93,12 +93,12 @@
 #include "game/EmptyOp348Body.h"
 #include "game/GetMysterySpaceRadius.h"
 #include "game/GetMysterySpaceKind.h"
-#include "game/GetActorCode2DCenter.h"
+#include "game/GetMeteorCraterMeteor.h"
 #include "game/AppendPairedTimedEvent1.h"
 #include "game/AddBlackHoleIdleFramePair.h"
 #include "game/LinkAlphaFollower.h"
 #include "game/InitActorCode33.h"
-#include "game/InitActorCode2D.h"
+#include "game/InitMeteorCrater.h"
 #include "game/StartTurningActor.h"
 #include "game/SetActorPosFromExtraData.h"
 #include "game/SetMysterySpaceBobMode.h"
@@ -113,7 +113,7 @@
 #include "game/OpInitTurningActor.h"
 #include "game/OpGetMysterySpaceRadius.h"
 #include "game/OpSetActorPosFromExtraData.h"
-#include "game/OpSetActorCode2DLaunch.h"
+#include "game/OpSetMeteorCraterLaunch.h"
 #include "game/OpInitMysterySpace.h"
 #include "game/OpAddWeightedRollOutcome.h"
 #include "game/OpLinkAlphaFollower.h"
@@ -121,7 +121,7 @@
 #include "game/OpSetMysterySpaceBobMode.h"
 #include "game/OpRollWeightedTable.h"
 #include "game/OpGetMysterySpaceKind.h"
-#include "game/OpGetActorCode2DCenter.h"
+#include "game/OpGetMeteorCraterMeteor.h"
 #include "game/OpClassifySlotHeight.h"
 #include "game/OpSpawnGimmickModels.h"
 #include "game/OpEmpty348.h"
@@ -133,14 +133,14 @@
 #include "game/SetBlackHoleLaunchSpeed.h"
 #include "game/SetSwitchFrontEffect.h"
 #include "game/ReleaseSwitchPlayer.h"
-#include "game/SetCatchZoneTable.h"
+#include "game/SetTargetTable.h"
 #include "game/SetCurrentActorContext.h"
 #include "game/OpReleaseSwitchPlayer.h"
 #include "game/OpSetSwitchLaunch.h"
 #include "game/OpSetSwitchFrontEffect.h"
-#include "game/OpSetCatchZoneTable.h"
+#include "game/OpSetTargetTable.h"
 #include "game/ResetSpawnParamRecordCluster.h"
-#include "game/NotifyActorSoundEvent.h"
+#include "game/InitTarget.h"
 #include "game/SetCornerShotField4.h"
 #include "game/SetCornerShotSpread.h"
 #include "game/SetBubbleGhostTimes.h"
@@ -155,9 +155,9 @@
 #include "game/AddFrozoComboTarget.h"
 #include "game/SpawnFrozo.h"
 #include "game/OrbitRing.h"
-#include "game/AppendActorCode2ABox.h"
-#include "game/AddCatchZoneRingRadius1.h"
-#include "game/AddCatchZoneRingRadius0.h"
+#include "game/AddTargetBox.h"
+#include "game/AddTargetRingRadius1.h"
+#include "game/AddTargetRingRadius0.h"
 #include "game/SetCornerShotBase.h"
 #include "game/SetCornerShotCorner.h"
 #include "game/ComboTarget.h"
@@ -165,7 +165,7 @@
 #include "game/OpAppendTimedEventLog2.h"
 #include "game/OpAppendTimedEventLog1.h"
 #include "game/OpAppendTimedEventLog0.h"
-#include "game/OpNotifyActorSoundEvent.h"
+#include "game/OpInitTarget.h"
 #include "game/OpSetCornerShotSpread.h"
 #include "game/OpSetCornerShotField4.h"
 #include "game/OpAppendTimedEventLogEntry.h"
@@ -174,7 +174,7 @@
 #include "game/OpResetComboTarget.h"
 #include "game/OpTriggerBubbleGhostEffect.h"
 #include "game/OpSetExtraDataFlagBits0x1F.h"
-#include "game/OpAppendActorCode2ABox.h"
+#include "game/OpAddTargetBox.h"
 #include "game/OpAppendTimedEventLog3.h"
 #include "game/OpSetBubbleGhostTimes.h"
 #include "game/OpAddFrozoComboTarget.h"
@@ -282,10 +282,10 @@
 #include "game/OpAppendPairedTimedEvent1.h"
 #include "game/OpTwoLookupsWithOffsetAndResult1.h"
 #include "game/OpInitDinoBird.h"
-#include "game/OpAddCatchZoneRingRadius.h"
+#include "game/OpAddTargetRingRadius.h"
 #include "game/OpGetSceneElementField0x70Component.h"
 #include "game/OpInitBubbleGhost.h"
-#include "game/OpInitActorCode2D.h"
+#include "game/OpInitMeteorCrater.h"
 #include "game/OpInitActorCode33.h"
 #include "game/OpInitActorCode3B.h"
 #include "game/OpInitChomp.h"
@@ -1740,11 +1740,11 @@ void OpClassifySlotHeight(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Returns GetActorCode2DCenter for the stack[-1] actor.
+ * Returns GetMeteorCraterMeteor for the stack[-1] actor.
  */
-void OpGetActorCode2DCenter(KeroFiber *dest, void *stackRaw) {
+void OpGetMeteorCraterMeteor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = GetActorCode2DCenter((Actor *) stack[-1]);
+    dest->result = GetMeteorCraterMeteor((Actor *) stack[-1]);
 }
 
 /**
@@ -1752,12 +1752,12 @@ void OpGetActorCode2DCenter(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Calls SetActorCode2DLaunch on the stack[-3] actor with stack[-2] and the
+ * Calls SetMeteorCraterLaunch on the stack[-3] actor with stack[-2] and the
  * float stack[-1].
  */
-void OpSetActorCode2DLaunch(KeroFiber *dest, void *stackRaw) {
+void OpSetMeteorCraterLaunch(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorCode2DLaunch((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    SetMeteorCraterLaunch((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1765,13 +1765,13 @@ void OpSetActorCode2DLaunch(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x5C
  * @note Match: 100.00% (fuzzy)
  *
- * Returns InitActorCode2D for the actors in slots stack[-2] and stack[-3],
+ * Returns InitMeteorCrater for the actors in slots stack[-2] and stack[-3],
  * with the float stack[-1].
  */
-void OpInitActorCode2D(KeroFiber *record, void *stack) {
+void OpInitMeteorCrater(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) InitActorCode2D(ActorInSlot(argStack[-2]), ActorInSlot(argStack[-3]), *(f32 *) &argStack[-1]);
+    record->result = (s32) InitMeteorCrater(ActorInSlot(argStack[-2]), ActorInSlot(argStack[-3]), *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -1904,11 +1904,11 @@ void OpInitSwitch(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Calls SetCatchZoneTable on the stack[-2] actor with stack[-1].
+ * Calls SetTargetTable on the stack[-2] actor with stack[-1].
  */
-void OpSetCatchZoneTable(KeroFiber *dest, void *stackRaw) {
+void OpSetTargetTable(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetCatchZoneTable((Actor *) stack[-2], stack[-1]);
+    SetTargetTable((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -1962,12 +1962,12 @@ void ForwardVoidCallToResetSpawnParamRecordCluster(KeroFiber *record, void *stac
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Calls AppendActorCode2ABox with table stack[-4], index stack[-3] and
+ * Calls AddTargetBox with table stack[-4], index stack[-3] and
  * half-extents stack[-2] (X) and stack[-1] (Z).
  */
-void OpAppendActorCode2ABox(KeroFiber *dest, void *stackRaw) {
+void OpAddTargetBox(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendActorCode2ABox(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    AddTargetBox(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1975,19 +1975,19 @@ void OpAppendActorCode2ABox(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * Calls AddCatchZoneRingRadius0 (stack[-3] 0) or AddCatchZoneRingRadius1
+ * Calls AddTargetRingRadius0 (stack[-3] 0) or AddTargetRingRadius1
  * (stack[-3] 1) with stack[-2] and the float stack[-1]; other values do
  * nothing.
  */
-void OpAddCatchZoneRingRadius(KeroFiber *record, void *stack) {
+void OpAddTargetRingRadius(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     switch (argStack[-3]) {
     case 0:
-        AddCatchZoneRingRadius0(argStack[-2], *(f32 *) &argStack[-1]);
+        AddTargetRingRadius0(argStack[-2], *(f32 *) &argStack[-1]);
         break;
     case 1:
-        AddCatchZoneRingRadius1(argStack[-2], *(f32 *) &argStack[-1]);
+        AddTargetRingRadius1(argStack[-2], *(f32 *) &argStack[-1]);
         break;
     }
 }
@@ -1997,11 +1997,11 @@ void OpAddCatchZoneRingRadius(KeroFiber *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Calls NotifyActorSoundEvent for the actor in slot stack[-1].
+ * Calls InitTarget for the actor in slot stack[-1].
  */
-void OpNotifyActorSoundEvent(KeroFiber *dest, void *stackRaw) {
+void OpInitTarget(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    NotifyActorSoundEvent(g_actorTable[stack[-1] - 1]);
+    InitTarget(g_actorTable[stack[-1] - 1]);
 }
 
 /**

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorCode2AExtraData.h"
+#include "game/TargetExtraData.h"
 #include <string.h>
 #include "game/ResetSpawnParamRecordCluster.h"
 
@@ -9,11 +9,11 @@
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Zeroes the first 0x28 bytes of both g_actorCode2ARings (0x2C real bytes)
- * and g_actorCode2ABoxes (0x24 real bytes) - a reset for the shared "append
- * b^2"/spawn-param record cluster in game/AppendSquaredValueCluster_800748C0.c.
+ * Zeroes the first 0x28 bytes of both g_targetRings (0x2C real bytes)
+ * and g_targetBoxes (0x24 real bytes) - a reset for the shared "append
+ * b^2"/spawn-param record cluster in game/TargetZoneSets.c.
  */
 void ResetSpawnParamRecordCluster(void) {
-    memset(g_actorCode2ARings.sets, 0, sizeof(g_actorCode2ARings.sets));
-    memset(g_actorCode2ABoxes, 0, 0x28);
+    memset(g_targetRings.sets, 0, sizeof(g_targetRings.sets));
+    memset(g_targetBoxes, 0, 0x28);
 }

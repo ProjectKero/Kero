@@ -367,7 +367,7 @@ game/NumberPopup.c:
 	.data       start:0x8016A728 end:0x8016A7E8
 	.sdata2     start:0x8029D960 end:0x8029D990
 
-game/ActorCode13.c:
+game/SpiderWeb.c:
 	.text       start:0x80052F14 end:0x80053624
 	.sdata2     start:0x8029D990 end:0x8029D9C8
 
@@ -639,7 +639,7 @@ game/RingBufferEntryHelpers.c:
 game/InitActorCode29.c:
 	.text       start:0x80074248 end:0x800742EC
 
-game/ActorCode2A.c:
+game/Target.c:
 	.text       start:0x800742EC end:0x800747FC
 	.sdata2     start:0x8029E110 end:0x8029E128
 
@@ -650,10 +650,10 @@ game/SetCurrentActorContext.c:
 game/ResetSpawnParamRecordCluster.c:
 	.text       start:0x8007487C end:0x800748C0
 
-game/AppendSquaredValueCluster_800748C0.c:
+game/TargetZoneSets.c:
 	.text       start:0x800748C0 end:0x8007494C
 
-game/SetCatchZoneTable.c:
+game/InitTarget.c:
 	.text       start:0x8007494C end:0x800749B0
 
 game/ScorecardStateUpdate.c:

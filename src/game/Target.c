@@ -2,7 +2,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/Actor.h"
 #include "game/ActorCode1FExtraData.h"
-#include "game/ActorCode2AExtraData.h"
+#include "game/TargetExtraData.h"
 #include "game/ComboTarget.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/SetMovementPose.h"
@@ -11,7 +11,7 @@
 #include "game/Scene.h"
 #include "game/SetCurrentActorContext.h"
 #include "game/StartKeroEvent.h"
-#include "game/TickActorCode2A.h"
+#include "game/TickTarget.h"
 #include "game/AbandonGroundMovement.h"
 #include "game/HitComboTarget.h"
 
@@ -21,18 +21,17 @@
  * @note Address: 0x800742EC
  * @note Size: 0x25C
  *
- * Per-frame update of a code 0x2A actor: a zone that catches the player.
- * State 0 waits for it (TickActorCode2AIdle), 1 pulls the carried actor
- * towards the zone while a timer runs, 2 lets the player go and starts the
+ * Per-frame update of a Target (code 0x2A). State 0 waits for a frog to
+ * land in it (TickTargetIdle), 1 pulls the carried actor in while a timer runs, 2 lets the player go and starts the
  * actor's event, 3 waits for that event and for the player to be gone and 4
  * puts the carried actor back.
  */
-void TickActorCode2A(Scene *scene, Actor *actor) {
-    ActorCode2AExtraData *extra = (ActorCode2AExtraData *) actor->extraData;
+void TickTarget(Scene *scene, Actor *actor) {
+    TargetExtraData *extra = (TargetExtraData *) actor->extraData;
 
     switch (extra->state) {
     case 0:
-        TickActorCode2AIdle(scene, actor, extra);
+        TickTargetIdle(scene, actor, extra);
         break;
     case 1: {
         f32 ease;
@@ -105,14 +104,14 @@ void TickActorCode2A(Scene *scene, Actor *actor) {
  * @note Address: 0x80074548
  * @note Size: 0x2B4
  *
- * State 0 of a code 0x2A actor: with the level's player on the ground (state
+ * State 0 of a Target: with the level's player on the ground (state
  * 6), not locked out and not flagged 0x80, finds the innermost ring or box of
  * the actor's zone set (`table`: a ring set when it is not negative, a box
  * set when it is) that holds the player. If one does, the actor's event is
  * started twice (0 and ring number + 1), the carried actor is moved to the
  * actor, the player gets movement event 8 and the actor goes to state 1.
  */
-s32 TickActorCode2AIdle(Scene *scene, Actor *actor, ActorCode2AExtraData *extra) {
+s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
     s32 found;
     Actor *player = g_levelData->player;
 
@@ -126,7 +125,7 @@ s32 TickActorCode2AIdle(Scene *scene, Actor *actor, ActorCode2AExtraData *extra)
         if (((u8 *) player->extraData)[0x7A] == 6) {
             found = -1;
             if (extra->table >= 0) {
-                ActorCode2ARings *rings = &g_actorCode2ARings.sets[extra->table];
+                TargetRings *rings = &g_targetRings.sets[extra->table];
                 s32 i;
 
                 for (i = 0; i < rings->count; i++) {
@@ -139,7 +138,7 @@ s32 TickActorCode2AIdle(Scene *scene, Actor *actor, ActorCode2AExtraData *extra)
                     found = i;
                 }
             } else {
-                ActorCode2ABoxes *boxes = &g_actorCode2ABoxes[extra->table];
+                TargetBoxes *boxes = &g_targetBoxes[extra->table];
                 s32 i;
 
                 for (i = 0; i < boxes->count; i++) {
