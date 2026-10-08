@@ -110,6 +110,55 @@ void DrawTypewriterText(TypewriterText *tw) {
 }
 
 /**
+ * Appends one glyph per elapsed `charInterval`, stopping at the text's
+ * terminator (which sets TYPEWRITER_FINISHED), then seeds the pending
+ * glyph past the last one with the box color at alpha 0.
+ */
+static inline void RevealDueTypewriterGlyphs(TypewriterText *tw, f32 dt) {
+    TypewriterGlyph *glyph;
+    u32 startAlpha;
+    FontAtlasContext *font;
+
+    font = tw->font;
+    startAlpha = tw->color.a << 8;
+
+    tw->timer += dt;
+    if (tw->timer >= tw->charInterval) {
+        do {
+            s32 c;
+            GlyphTableEntry *entry;
+
+            tw->timer -= tw->charInterval;
+            c = (u8) tw->text[tw->textIndex++];
+            if (c == 0) {
+                tw->flags |= TYPEWRITER_FINISHED;
+                return;
+            }
+
+            entry = GetGlyphTableEntry(font, c);
+            if (entry != NULL) {
+                s16 v;
+                s16 u;
+
+                glyph = &tw->glyphs[tw->glyphCount++];
+                u = entry->u * font->atlasCellWidth;
+                v = entry->v * font->atlasCellHeight;
+                glyph->u0 = u;
+                glyph->v0 = v;
+                glyph->u1 = u + entry->advance * font->atlasCellWidth;
+                glyph->v1 = v + font->unk2A;
+                glyph->advance = entry->advance;
+                glyph->color = tw->color;
+                glyph->alpha = startAlpha;
+            }
+        } while (tw->timer >= tw->charInterval);
+
+        glyph[1].color = tw->color;
+        glyph[1].alpha = 0;
+    }
+}
+
+/**
  * @note Address: 0x8008ABF4
  * @note Size: 0x208
  * @note Match: 100.00% (fuzzy)
@@ -126,52 +175,12 @@ void DrawTypewriterText(TypewriterText *tw) {
  * `glyph` pointer.
  */
 void UpdateTypewriterText(TypewriterText *tw, f32 dt) {
-    FontAtlasContext *font;
-    u32 startAlpha;
     s32 i;
-    TypewriterGlyph *glyph;
 
     if (tw->text != NULL && (tw->flags & (TYPEWRITER_ACTIVE | TYPEWRITER_FINISHED)) == TYPEWRITER_ACTIVE) {
-        font = tw->font;
-        startAlpha = tw->color.a << 8;
-
-        tw->timer += dt;
-        if (tw->timer >= tw->charInterval) {
-            do {
-                s32 c;
-                GlyphTableEntry *entry;
-
-                tw->timer -= tw->charInterval;
-                c = (u8) tw->text[tw->textIndex++];
-                if (c == 0) {
-                    tw->flags |= TYPEWRITER_FINISHED;
-                    goto fade;
-                }
-
-                entry = GetGlyphTableEntry(font, c);
-                if (entry != NULL) {
-                    s16 u;
-                    s16 v;
-
-                    glyph = &tw->glyphs[tw->glyphCount++];
-                    u = entry->u * font->atlasCellWidth;
-                    v = entry->v * font->atlasCellHeight;
-                    glyph->u0 = u;
-                    glyph->v0 = v;
-                    glyph->u1 = u + entry->advance * font->atlasCellWidth;
-                    glyph->v1 = v + font->unk2A;
-                    glyph->advance = entry->advance;
-                    glyph->color = tw->color;
-                    glyph->alpha = startAlpha;
-                }
-            } while (tw->timer >= tw->charInterval);
-
-            glyph[1].color = tw->color;
-            glyph[1].alpha = 0;
-        }
+        RevealDueTypewriterGlyphs(tw, dt);
     }
 
-fade:
     if (tw->glyphCount != 0) {
         TypewriterGlyph *fading = tw->glyphs;
 

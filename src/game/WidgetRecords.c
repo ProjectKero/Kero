@@ -593,7 +593,7 @@ void AdvanceMessageTypewriter(WidgetRecord *record, s32 flags, f32 dt) {
         if ((record->flags & 0x200) || record->lineWidth >= record->cols * record->measureCellWidth) {
             StartNewTextLine(record);
             if (!(record->flags & 0x402)) {
-                goto done;
+                break;
             }
         }
         if ((record->flags & 0x402) || revealAll != 0) {

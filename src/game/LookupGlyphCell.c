@@ -2,6 +2,41 @@
 #include "game/Message.h"
 #include "game/LookupGlyphCell.h"
 
+/* Maps single-byte `code` to its glyph number through the glyph table,
+ * or to glyph 0 when its character class is disabled in `mode`. */
+static inline s32 LookupSingleByteGlyph(FontAtlasContext *atlas, u16 mode, s32 code) {
+    if (code < 0x80) {
+        if (code >= 0x30 && code <= 0x39) {
+            if (!(mode & 1)) {
+                return 0;
+            }
+        } else if (code >= 0x41 && code <= 0x5A) {
+            if (!(mode & 2)) {
+                return 0;
+            }
+        } else if (code >= 0x61 && code <= 0x7A) {
+            if (!(mode & 4)) {
+                return 0;
+            }
+        } else if (!(mode & 8)) {
+            return 0;
+        }
+        code -= 0x20;
+    } else if (code >= 0xA0 && code < 0xE0) {
+        if (!(mode & 0x10)) {
+            return 0;
+        }
+        code -= 0x40;
+    }
+    if (atlas->glyphTable != NULL) {
+        code = ((u16 *) atlas->glyphTable)[code];
+        if (code != 0) {
+            code -= 0x100;
+        }
+    }
+    return code;
+}
+
 /**
  * @note Address: 0x80137A50
  * @note Size: 0x220
@@ -54,42 +89,8 @@ void LookupGlyphCell(FontAtlasContext *atlas, s32 code, s16 *cell) {
             }
         }
     } else {
-        if (code < 0x80) {
-            if (code >= 0x30 && code <= 0x39) {
-                if (!(mode & 1)) {
-                    code = 0;
-                    goto done;
-                }
-            } else if (code >= 0x41 && code <= 0x5A) {
-                if (!(mode & 2)) {
-                    code = 0;
-                    goto done;
-                }
-            } else if (code >= 0x61 && code <= 0x7A) {
-                if (!(mode & 4)) {
-                    code = 0;
-                    goto done;
-                }
-            } else if (!(mode & 8)) {
-                code = 0;
-                goto done;
-            }
-            code -= 0x20;
-        } else if (code >= 0xA0 && code < 0xE0) {
-            if (!(mode & 0x10)) {
-                code = 0;
-                goto done;
-            }
-            code -= 0x40;
-        }
-        if (atlas->glyphTable != NULL) {
-            code = ((u16 *) atlas->glyphTable)[code];
-            if (code != 0) {
-                code -= 0x100;
-            }
-        }
+        code = LookupSingleByteGlyph(atlas, mode, code);
     }
-done:
     cell[0] = atlas->atlasCellWidth * (code % atlas->cellsPerRow);
     cell[1] = atlas->unk2A * (code / atlas->cellsPerRow);
 }

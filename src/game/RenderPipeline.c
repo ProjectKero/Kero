@@ -1380,12 +1380,11 @@ static inline void DisableLight(s32 index) {
     }
 }
 
-/* Takes light `index`'s position and direction into camera space
- * (channel 1's matrix; GX looks down -z) and marks it for reloading. */
-static void UpdateLightView(s32 index) {
-    RenderState *rs = &g_renderState;
-    LightRecord *rec = &rs->lights[index];
-    s32 bit = 1 << index;
+/* Takes light `rec`'s position and direction into camera space
+ * (channel 1's matrix; GX looks down -z) and loads them: a specular
+ * light takes the direction as its half-angle direction, and a
+ * directional light is also placed far away against it. */
+static inline void LoadLightViewSpace(LightRecord *rec) {
     Vec v;
 
     if (rec->type == 1 || rec->type == 2) {
@@ -1399,13 +1398,21 @@ static void UpdateLightView(s32 index) {
 
         if (rec->flags & 4) {
             GXInitSpecularDir(&rec->obj, v.x, v.y, v.z);
-            goto done;
+            return;
         }
         ScaleVec(&far, &v, -1048576.0f);
         GXInitLightPos(&rec->obj, far.x, far.y, far.z);
     }
     GXInitLightDir(&rec->obj, v.x, v.y, v.z);
-done:
+}
+
+/* Takes light `index` into camera space and marks it for reloading. */
+static void UpdateLightView(s32 index) {
+    RenderState *rs = &g_renderState;
+    LightRecord *rec = &rs->lights[index];
+    s32 bit = 1 << index;
+
+    LoadLightViewSpace(rec);
     rs->lightMaskDirty |= bit;
     rs->appliedLightMask &= ~bit;
 }

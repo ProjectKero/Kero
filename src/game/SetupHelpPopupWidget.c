@@ -71,7 +71,7 @@ PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCa
         table = g_helpPopupTexts0[GetLanguage()];
         lineCount = 2;
         node->style = 0;
-        goto shared_loop;
+        break;
     case 1:
         table = g_helpPopupTexts1[GetLanguage()];
         goto shared_b;
@@ -82,7 +82,7 @@ shared_b:
         node->style = 1;
         boxY = 0xA8;
         lineCount = 3;
-        goto shared_loop;
+        break;
     case 3:
         table = g_helpPopupTexts0[GetLanguage()];
         goto shared_b;
@@ -92,7 +92,7 @@ shared_b:
         table = g_helpPopupTexts3[GetLanguage()];
         lineCount = 2;
         node->style = 2;
-        goto shared_loop;
+        break;
     case 6:
         table = g_helpPopupTexts4[GetLanguage()];
         goto shared_b;
@@ -106,7 +106,7 @@ shared_b:
         if (!(g_currentSaveSlot->hintSeen & 0x3FFFFFFFFLL)) {
             lineStateMask |= 0x10;
         }
-        goto shared_loop;
+        break;
     case 8:
         boxX = 0xAC;
         boxY = 0xA4;
@@ -114,7 +114,7 @@ shared_b:
         lineCount = 3;
         recordCursor = 0;
         node->style = 4;
-        goto shared_loop;
+        break;
     case 9: {
         node->style = 5;
         table = g_scoreboardStyleTexts;
@@ -134,7 +134,7 @@ shared_b:
             lineStateMask |= 8;
         }
         recordCursor = 0;
-        goto shared_loop;
+        break;
     }
     case 10:
         boxX = 0x7C;
@@ -167,7 +167,7 @@ shared_b:
         node->style = 0xA;
         lineCount = 1;
         recordCursor = 0;
-        goto shared_loop;
+        break;
     case 15:
         table = &g_helpPopupLines0[1];
         node->style = 0xB;
@@ -175,7 +175,7 @@ shared_b:
         boxY = 0xD0;
         lineCount = 1;
         recordCursor = 0;
-        goto shared_loop;
+        break;
     case 16:
         boxX = 0x9C;
         boxY = 0xD0;
@@ -183,29 +183,25 @@ shared_b:
         node->style = 0xB;
         lineCount = 1;
         recordCursor = 0;
-        goto shared_loop;
-    default:
-shared_loop: {
-
-        for (i = 0; i < lineCount; i++) {
-            s32 lineFlag = 0;
-
-            if (lineStateMask & (1 << i)) {
-                lineFlag = 1;
-                if (i == focusIndex) {
-                    focusIndex += 1;
-                }
-            } else if (i == focusIndex) {
-                lineFlag |= 8;
-            }
-            AddPadTriggerPopupItem(node, i, *table, lineFlag);
-            if (recordCursor != 0) {
-                node->items[i].icon = i + 1;
-            }
-            table += 1;
-        }
         break;
     }
+
+    for (i = 0; i < lineCount; i++) {
+        s32 lineFlag = 0;
+
+        if (lineStateMask & (1 << i)) {
+            lineFlag = 1;
+            if (i == focusIndex) {
+                focusIndex += 1;
+            }
+        } else if (i == focusIndex) {
+            lineFlag |= 8;
+        }
+        AddPadTriggerPopupItem(node, i, *table, lineFlag);
+        if (recordCursor != 0) {
+            node->items[i].icon = i + 1;
+        }
+        table += 1;
     }
 
 tail:

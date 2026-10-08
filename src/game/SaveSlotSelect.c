@@ -1770,9 +1770,9 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
  * +0x18 field inside each of g_saveDataBuffer's 4
  * save-slot records (+0x18/+0x118/+0x218/+0x318), and calls
  * SubmitCardUnmountJob(0) if `cardMounted` is set. Afterward, if it is still set,
- * reads GetCardWorkerResult and either clears `cardMounted` (result in [-1,1)) or
- * calls SubmitCardUnmountJob(0) again (result outside that range, or == -3) -
- * result == -1 does neither. Returns -1 if `cardMounted` is set, else 1.
+ * reads GetCardWorkerResult and clears `cardMounted` (result 0 or -3), waits
+ * (result -1), or calls SubmitCardUnmountJob(0) again (any other result).
+ * Returns -1 if `cardMounted` is set, else 1.
  * Phase 0.
  */
 s32 SaveSlotPhaseInit(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
@@ -1800,20 +1800,16 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     }
     if (arg0->cardMounted != 0) {
         getCardWorkerResult = GetCardWorkerResult();
-        if (getCardWorkerResult != -1) {
-            if (getCardWorkerResult < -1) {
-                if (getCardWorkerResult == -3) {
-                    goto block_10;
-                }
-                goto block_11;
-            }
-            if (getCardWorkerResult < 1) {
-block_10:
-                arg0->cardMounted = 0;
-            } else {
-block_11:
-                SubmitCardUnmountJob(0);
-            }
+        switch (getCardWorkerResult) {
+        case -1:
+            break;
+        case -3:
+        case 0:
+            arg0->cardMounted = 0;
+            break;
+        default:
+            SubmitCardUnmountJob(0);
+            break;
         }
     }
     nextPhase = 1;

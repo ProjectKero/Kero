@@ -314,6 +314,35 @@ static inline void DeferNode(Scene *mgr, Actor *node) {
     }
 }
 
+/* Draws a type-3/12 shape node: type-12 nodes of a few subtypes draw as
+ * a flushed child batch or a billboard, the rest as a (morph) shape,
+ * queueing a marker for flagged nodes that drew something. */
+static inline void DrawShapeTreeNode(Scene *mgr, Actor *node, s32 state) {
+    s32 drawn;
+
+    if (state == 12) {
+        u8 kind = node->subtype;
+
+        if (kind == 0x1C) {
+            BuildAndFlushActorChildren(mgr->activeView, node, mgr->shapeTable, NULL);
+            return;
+        }
+        if ((kind == 0x1F || kind == 0x42) && node->drawKind == 9) {
+            DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
+            return;
+        }
+    }
+
+    if (node->flags & ACTOR_FLAG_MORPH) {
+        drawn = DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
+    } else {
+        drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
+    }
+    if (drawn > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
+        QueueActorMarkerNode(mgr->markerQueue, node);
+    }
+}
+
 /**
  * @note Address: 0x800AC740
  * @note Size: 0x330
@@ -352,31 +381,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
             case 3:
             case 12:
                 if (!(node->flags & 0xC0)) {
-                    if (state == 12) {
-                        u8 kind = node->subtype;
-
-                        if (kind == 0x1C) {
-                            BuildAndFlushActorChildren(mgr->activeView, node, mgr->shapeTable, NULL);
-                            goto drawn_special;
-                        }
-                        if ((kind == 0x1F || kind == 0x42) && node->drawKind == 9) {
-                            DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
-                            goto drawn_special;
-                        }
-                    }
-                    {
-                        s32 drawn;
-
-                        if (node->flags & ACTOR_FLAG_MORPH) {
-                            drawn = DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
-                        } else {
-                            drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
-                        }
-                        if (drawn > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
-                            QueueActorMarkerNode(mgr->markerQueue, node);
-                        }
-                    }
-                drawn_special:;
+                    DrawShapeTreeNode(mgr, node, state);
                 }
                 if (node->child != NULL) {
                     DrawRenderTree(mgr, node->child);

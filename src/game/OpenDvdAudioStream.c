@@ -34,18 +34,14 @@ StreamBuffer *OpenDvdAudioStream(char **path, char *mode) {
     }
 
     slot = &g_streamBuffers[slotIndex];
-    if (DVDOpen(filename, (DVDFileInfo *) slot) == FALSE) {
-        goto fail;
+    if (DVDOpen(filename, (DVDFileInfo *) slot)) {
+        slot->writePos = 0;
+        slot->cachedAvail = 0;
+        slot->flag = 0;
+        slot->cachedReadPtr = NULL;
+        g_streamBufferMask |= 1 << slotIndex;
+        return slot;
     }
 
-    slot->writePos = 0;
-    slot->cachedAvail = 0;
-    slot->flag = 0;
-    slot->cachedReadPtr = NULL;
-    g_streamBufferMask |= 1 << slotIndex;
-
-    return slot;
-
-fail:
     return NULL;
 }

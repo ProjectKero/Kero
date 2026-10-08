@@ -1242,7 +1242,7 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * clear/re-arm gated by GetCardWorkerResult, then polls ProbeCardStatus(state,
  * 0) and updates the cached `cardStatus` byte, returning 1 only when the new
  * status is 1 or 2. Function name unconfirmed. The
- * 1/2 range check needs the explicit `case 3: default: goto fail;` switch arm
+ * 1/2 range check needs the explicit `case 3: default:` switch arm
  * (not just `case 1: case 2: return 1;` alone) to reproduce retail's real
  * 2-instruction upper-bound check.
  */
@@ -1258,28 +1258,22 @@ s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     if (state->cardMounted != 0) {
         if (GetCardWorkerResult() == 0) {
             state->cardMounted = 0;
-            goto poll;
+        } else {
+            return -1;
         }
-        return -1;
     }
-poll:
     newState = ProbeCardStatus(state, 0);
-    if (newState == 0) {
-        goto fail;
+    if (newState != 0 && state->cardStatus != newState) {
+        state->cardStatus = (u8) newState;
+        switch (newState) {
+        case 3:
+        default:
+            break;
+        case 1:
+        case 2:
+            return 1;
+        }
     }
-    if (state->cardStatus == newState) {
-        goto fail;
-    }
-    state->cardStatus = (u8) newState;
-    switch (newState) {
-    case 3:
-    default:
-        goto fail;
-    case 1:
-    case 2:
-        return 1;
-    }
-fail:
     return -1;
 }
 
@@ -2086,10 +2080,9 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
  * several flag/counter bytes and clears bits 16..19 of `flags`, then
  * (if `cardMounted` is set) calls SubmitCardUnmountJob(0). Afterward,
  * if `cardMounted` is still set, reads GetCardWorkerResult() and
- * either clears `cardMounted` (result in [-1,1)) or calls
- * SubmitCardUnmountJob(0) again (result outside that range, or
- * == -3) - result == -1 does neither. Returns -1 if `cardMounted` is set,
- * else 2.
+ * clears `cardMounted` (result 0 or -3), waits (result -1), or calls
+ * SubmitCardUnmountJob(0) again (any other result). Returns -1 if
+ * `cardMounted` is set, else 2.
  */
 s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 workerResult;
@@ -2112,20 +2105,16 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
     if (state->cardMounted != 0) {
         workerResult = GetCardWorkerResult();
-        if (workerResult != -1) {
-            if (workerResult < -1) {
-                if (workerResult == -3) {
-                    goto block_10;
-                }
-                goto block_11;
-            }
-            if (workerResult < 1) {
-block_10:
-                state->cardMounted = 0;
-            } else {
-block_11:
-                SubmitCardUnmountJob(0);
-            }
+        switch (workerResult) {
+        case -1:
+            break;
+        case -3:
+        case 0:
+            state->cardMounted = 0;
+            break;
+        default:
+            SubmitCardUnmountJob(0);
+            break;
         }
     }
     nextState = 2;

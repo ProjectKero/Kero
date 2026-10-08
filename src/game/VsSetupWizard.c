@@ -925,9 +925,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     VsWizardIcon *pickedGridIcon;
     VsWizardIcon *listIcon;
 
-    rowIndex = 0;
-loop_243:
-    if (rowIndex < b) {
+    for (rowIndex = 0; rowIndex < b; rowIndex++) {
         if (rowIndex > 0) {
             wizard->pads[0] = UpdatePadSystem(0);
         } else {
@@ -1169,14 +1167,10 @@ loop_243:
                 }
             } else {
                 if (padTrig & 8) {
-loop_76:
-                    wizard->playerOrder[wizard->slotCursor] = (wizard->playerOrder[wizard->slotCursor] + 4) % 5;
-                    playerOrder2 = wizard->playerOrder[wizard->slotCursor];
-                    if (playerOrder2 != 4) {
-                        if (wizard->pads[playerOrder2]->err == PAD_ERR_NO_CONTROLLER) {
-                            goto loop_76;
-                        }
-                    }
+                    do {
+                        wizard->playerOrder[wizard->slotCursor] = (wizard->playerOrder[wizard->slotCursor] + 4) % 5;
+                        playerOrder2 = wizard->playerOrder[wizard->slotCursor];
+                    } while (playerOrder2 != 4 && wizard->pads[playerOrder2]->err == PAD_ERR_NO_CONTROLLER);
                     PlayUISound(0x177);
                     wizard->fieldB1B = 1U;
                     optionCursor5 = wizard->optionCursor;
@@ -1188,14 +1182,10 @@ loop_76:
                     }
                 }
                 if (padTrig & 4) {
-loop_84:
-                    wizard->playerOrder[wizard->slotCursor] = (wizard->playerOrder[wizard->slotCursor] + 1) % 5;
-                    playerOrder3 = wizard->playerOrder[wizard->slotCursor];
-                    if (playerOrder3 != 4) {
-                        if (wizard->pads[playerOrder3]->err == PAD_ERR_NO_CONTROLLER) {
-                            goto loop_84;
-                        }
-                    }
+                    do {
+                        wizard->playerOrder[wizard->slotCursor] = (wizard->playerOrder[wizard->slotCursor] + 1) % 5;
+                        playerOrder3 = wizard->playerOrder[wizard->slotCursor];
+                    } while (playerOrder3 != 4 && wizard->pads[playerOrder3]->err == PAD_ERR_NO_CONTROLLER);
                     PlayUISound(0x177);
                     wizard->fieldB1B = 1U;
                     optionCursor6 = wizard->optionCursor;
@@ -1273,11 +1263,12 @@ loop_84:
                         wizard->startDelay = (f32) 1.0f;
                     } else {
                         wizard->field36 = (u8) g_vsWizardTables.nextCharacter[wizard->field40[setupPlayer4 - 1]];
-loop_112:
-                        field36Item = wizard->field36;
-                        if (!(wizard->unlockedItems & (1 << field36Item))) {
+                        for (;;) {
+                            field36Item = wizard->field36;
+                            if (wizard->unlockedItems & (1 << field36Item)) {
+                                break;
+                            }
                             wizard->field36 = (u8) ((field36Item + 1) % 18);
-                            goto loop_112;
                         }
                         wizard->field40[wizard->setupPlayer] = field36Item;
                         wizard->field31 = 0U;
@@ -1285,11 +1276,12 @@ loop_112:
                 } else {
                     wizard->unlockedItems = (s32) (wizard->unlockedItems & ~(1 << wizard->field40[wizard->setupPlayer]));
                     wizard->field36 = (u8) g_vsWizardTables.defaultFrog[wizard->field40[wizard->setupPlayer]];
-loop_116:
-                    groupCandidate = wizard->field36;
-                    if (!(wizard->unlockedGroups & (1 << groupCandidate))) {
+                    for (;;) {
+                        groupCandidate = wizard->field36;
+                        if (wizard->unlockedGroups & (1 << groupCandidate)) {
+                            break;
+                        }
                         wizard->field36 = (u8) ((groupCandidate + 1) % 11);
-                        goto loop_116;
                     }
                     wizard->field44[wizard->setupPlayer] = groupCandidate;
                     wizard->field31 = 1U;
@@ -1342,8 +1334,7 @@ loop_116:
                 players2 = g_levelTransitionParams.players;
                 g_levelTransitionParams.playerCount = wizard->setupPlayer;
                 g_levelTransitionParams.exitReason = exitReasonValue;
-loop_146:
-                if (orderIndex < (s32) wizard->setupPlayer) {
+                while (orderIndex < (s32) wizard->setupPlayer) {
                     if ((u8) wizard->playerOrder[orderIndex] < 4U) {
                         if (foundPlayer == 0) {
                             nextActive = orderIndex;
@@ -1362,7 +1353,6 @@ loop_146:
                     players2->padSlot = padSlotValue;
                     players2++;
                     orderIndex += 1;
-                    goto loop_146;
                 }
                 if (foundPlayer != 0) {
                     wizard->phase = 6U;
@@ -1448,9 +1438,11 @@ loop_146:
                         lastPickIcon = &pickIcons[(wizard->pickCount - 1)];
                         pickedGridIcon = &gridIcons[pickedItem];
                         listIcon = &pickIcons[listCursor4];
-loop_167:
-                        pickCount2 = wizard->pickCount;
-                        if ((s32) listCursor4 < (s32) (pickCount2 - 1)) {
+                        for (;;) {
+                            pickCount2 = wizard->pickCount;
+                            if ((s32) listCursor4 >= (s32) (pickCount2 - 1)) {
+                                break;
+                            }
                             wizard->picks[wizard->activePlayer][listCursor4] = wizard->picks[wizard->activePlayer][listCursor4 + 1];
                             wizard->pickMarkers[wizard->activePlayer][listCursor4] = wizard->pickMarkers[wizard->activePlayer][listCursor4 + 1];
                             listCursor4 += 1;
@@ -1469,7 +1461,6 @@ loop_167:
                             listIcon->y.target = (f32) y5;
                             listIcon->y.rate = 0.4f;
                             listIcon++;
-                            goto loop_167;
                         }
                         wizard->picks[wizard->activePlayer][pickCount2 - 1] = 0;
                         if ((u8) wizard->itemEnabled[pickedItem] == 0) {
@@ -1703,8 +1694,6 @@ loop_167:
         if (g_fadeState.phase != 0) {
             UpdateFadeState(&g_fadeState, (1.0f / 30.0f));
         }
-        rowIndex += 1;
-        goto loop_243;
     }
 }
 
