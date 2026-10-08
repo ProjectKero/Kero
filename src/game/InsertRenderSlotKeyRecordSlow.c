@@ -25,32 +25,27 @@ AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const cha
     s32 hash;
     u32 count;
 
-    if (copy == NULL) {
-        goto fail;
+    if (copy != NULL) {
+        memcpy(copy, data, dataSize);
+
+        count = table->count;
+        node = &table->nodes[count];
+        table->count = count + 1;
+
+        result = BuildAnimSkeleton(&node->body.skeleton, copy);
+        node->data = result;
+        if (result != NULL) {
+            hash = RENDER_SLOT_KEY_HASH(key);
+            node->type = 2;
+            node->bucketIndex = (u8) (((u32) hash >> 3) & 0xF);
+            node->key = key;
+
+            node->next = table->recordBuckets[node->bucketIndex];
+            table->recordBuckets[node->bucketIndex] = node;
+
+            *outData = node->data;
+            return &node->body.skeleton;
+        }
     }
-    memcpy(copy, data, dataSize);
-
-    count = table->count;
-    node = &table->nodes[count];
-    table->count = count + 1;
-
-    result = BuildAnimSkeleton(&node->body.skeleton, copy);
-    node->data = result;
-    if (result == NULL) {
-        goto fail;
-    }
-
-    hash = RENDER_SLOT_KEY_HASH(key);
-    node->type = 2;
-    node->bucketIndex = (u8) (((u32) hash >> 3) & 0xF);
-    node->key = key;
-
-    node->next = table->recordBuckets[node->bucketIndex];
-    table->recordBuckets[node->bucketIndex] = node;
-
-    *outData = node->data;
-    return &node->body.skeleton;
-
-fail:
     return NULL;
 }

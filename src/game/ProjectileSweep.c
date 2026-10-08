@@ -1226,7 +1226,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     sweep->contactCount = 0;
     sweep->landed = 0;
     sweep->pathCount = 0;
-    while (TRUE) {
+    for (;; step++, prev = cur, cur = next) {
         if (sweep->path != NULL) {
             Vec *slot;
 
@@ -1251,7 +1251,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
         if (!(next.y < world->node.min.y)) {
             leaf = CollectLeavesInBox(world, &prev, &next);
             if (leaf == NULL) {
-                goto advance;
+                continue;
             }
             if (!(FindClosestGroundPlane(world, leaf, &next, &floorHeight) && next.y <= floorHeight)) {
                 goto faces;
@@ -1324,10 +1324,6 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             }
             return 1;
         }
-    advance:
-        step++;
-        prev = cur;
-        cur = next;
     }
 }
 

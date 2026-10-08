@@ -3056,10 +3056,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     ScaleAddVec((Vec *) pos0, &plane->normal, -planeY, (Vec *) pos0);
                 }
             }
-            goto tail_common;
-        }
-
-        if (arg1->supportNode == NULL) {
+        } else if (arg1->supportNode == NULL) {
             arg1->flags |= 0x10;
 
             if (!(g_levelData->flags & 0x820)) {
@@ -3120,10 +3117,8 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     }
                 }
             }
-            goto tail_common;
         }
 
-    tail_common:
         if (arg1->supportNode != NULL) {
             EnsureProbeOffset(arg0, arg1);
 
@@ -4108,10 +4103,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
             if (GroundHeightAbove(&arg0->pos, &candidate) && arg0->pos.y > candidate) {
                 arg1->flags |= 8;
             }
-            goto ground_check;
-        }
-
-        {
+        } else {
             f32 candidate;
 
             if (GroundHeightAbove(&arg0->pos, &candidate) && arg0->pos.y < candidate) {
@@ -4120,7 +4112,6 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
             }
         }
 
-    ground_check:
         if (atEnd) {
             u8 *hit = (u8 *) arg1->contact; /* then the ground plane when there is no contact */
             s32 seatKind;
@@ -4186,7 +4177,6 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
         break;
     }
 
-tail:
     EnsureProbeOffset(arg0, arg1);
 
     {
@@ -5435,13 +5425,11 @@ ledge_search:
                     }
                 }
             }
-            goto state_switch;
         }
     } else {
         arg1->markerSfx = 0x8000;
     }
 
-state_switch:
     {
         s32 sel = arg1->markerSfx & 0xFF00;
         switch (sel) {
@@ -6302,7 +6290,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 92.64% (fuzzy)
+ * @note Match: 93.91% (fuzzy)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -6445,42 +6433,7 @@ finish_hit_reaction:
                     arg1->animIndex = 5;
                 }
             } else {
-                MotionSweep *track2 = arg1->sweep;
-                u16 cursor2 = track2->pathCursor;
-                u16 count2 = track2->pathCount;
-                s32 last = cursor2 + 0x18;
-                void *matched = NULL;
-
-                if (last >= (s32) count2) {
-                    last = count2 - 1;
-                }
-
-                for (; (s32) cursor2 <= last; cursor2++) {
-                    void *candidate = GetIndexedElement(track2->path, cursor2);
-
-                    {
-                        s32 flags2 = arg1->flags;
-                        EnsureProbeOffset(arg0, arg1);
-                    }
-                    {
-                        Vec probePoint;
-                        AddVec(&probePoint, &arg1->probeOffset, (Vec *) candidate);
-                        {
-                            /* The sweep's touched nodes (retail reads them off the
-                             * sweep, not the path point). */
-                            Actor *n = track2->touchedNodes;
-                            for (; n != NULL; n = n->resultNext) {
-                                if ((n->flags & ACTOR_FLAG_SOLID) &&
-                                    TestPointVsActor(arg0, n, &probePoint, arg1->modelScale) != 0) {
-                                    matched = n;
-                                    goto found_partner;
-                                }
-                            }
-                        }
-                    }
-                }
-            found_partner:
-                hitNode = matched;
+                hitNode = FindSolidNodeAlongPathAhead(arg0, arg1);
 
                 if (hitNode != NULL) {
                     if (hitNode != arg1->supportNode && (hitNode->flags & 0x100)) {
@@ -6766,94 +6719,86 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 
     probe.pos = arg0->pos;
     band = FindFirstGroundHit(&probe);
-    if (band == 0 || !(probe.platformNode->flags & 0x1000)) {
-        goto fallback;
-    }
+    if (band != 0 && (probe.platformNode->flags & 0x1000)) {
+        bound = FloorBoundAt(&floorProbe, &arg0->pos);
 
-    bound = FloorBoundAt(&floorProbe, &arg0->pos);
+        if (bound >= arg0->pos.y) {
+            s32 atEnd;
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-    if (!(bound >= arg0->pos.y)) {
-        goto fallback;
-    }
+            arg0->pos = *node;
 
-    {
-        s32 atEnd;
-        Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+            if (atEnd) {
+                /* Both sub-paths below fall through into the SAME "build and
+                 * spawn the trail marker" tail (real disasm: the counter>4
+                 * path's SetMovementPose(0xE) is immediately followed by an
+                 * unconditional branch INTO the MTRandomFloat/marker-build
+                 * code, not a separate exit) - only the extra 0x14D/0xF4
+                 * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
+                 * skipped when the counter overflows. */
+                u8 counter = arg1->lavaBounces + 1;
+                Mtx44 rotMtx;
+                f32 angle;
+                MotionSweep *marker;
 
-        arg0->pos = *node;
+                arg1->lavaBounces = counter;
 
-        if (atEnd) {
-            /* Both sub-paths below fall through into the SAME "build and
-             * spawn the trail marker" tail (real disasm: the counter>4
-             * path's SetMovementPose(0xE) is immediately followed by an
-             * unconditional branch INTO the MTRandomFloat/marker-build
-             * code, not a separate exit) - only the extra 0x14D/0xF4
-             * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
-             * skipped when the counter overflows. */
-            u8 counter = arg1->lavaBounces + 1;
-            Mtx44 rotMtx;
-            f32 angle;
-            MotionSweep *marker;
-
-            arg1->lavaBounces = counter;
-
-            if (counter > 4U) {
-                g_levelData->flags &= 0xFBFFFFFF;
-                g_levelData->flags |= 0x20;
-                PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
-                SetMovementPose(arg0, 0xE);
-            } else {
-                Vec stickDir;
-
-                PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
-                PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
-                g_levelData->flags |= 0x04000000;
-                StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
-
-                if (GetStickWorldDirection(&stickDir) != 0) {
-                    arg1->unkF8 = stickDir;
+                if (counter > 4U) {
+                    g_levelData->flags &= 0xFBFFFFFF;
+                    g_levelData->flags |= 0x20;
+                    PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
+                    SetMovementPose(arg0, 0xE);
                 } else {
-                    RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                    RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
-                }
-            }
+                    Vec stickDir;
 
-            bound = FloorBoundAt(&landingProbe, &arg0->pos);
-            if (arg0->pos.y < bound) {
-                arg0->pos.y = bound;
-            }
+                    PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
+                    PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
+                    g_levelData->flags |= 0x04000000;
+                    StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
 
-            angle = MTRandomFloat();
-            marker = arg1->sweep;
-            marker->angle = -1.0471976f;
-            marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
-            marker->anchor = arg1->unkF8;
-            marker->origin = arg0->pos;
-            marker->sideAccel = 0.0f;
-
-            if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                CollectSweepHits(marker);
-                marker->pathCursor = 0;
-
-                SetMovementPose(arg0, 0xB);
-                if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                }
-                {
-                    s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-                    if (idx >= 0) {
-                        InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
+                    if (GetStickWorldDirection(&stickDir) != 0) {
+                        arg1->unkF8 = stickDir;
+                    } else {
+                        RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                        RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
                     }
                 }
+
+                bound = FloorBoundAt(&landingProbe, &arg0->pos);
+                if (arg0->pos.y < bound) {
+                    arg0->pos.y = bound;
+                }
+
+                angle = MTRandomFloat();
+                marker = arg1->sweep;
+                marker->angle = -1.0471976f;
+                marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
+                marker->anchor = arg1->unkF8;
+                marker->origin = arg0->pos;
+                marker->sideAccel = 0.0f;
+
+                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
+                    CollectSweepHits(marker);
+                    marker->pathCursor = 0;
+
+                    SetMovementPose(arg0, 0xB);
+                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    }
+                    {
+                        s8 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        if (idx >= 0) {
+                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
+                        }
+                    }
+                }
+            } else {
+                ActorProbeTail(arg0, arg1);
             }
-        } else {
-            ActorProbeTail(arg0, arg1);
+            return;
         }
     }
 
-    return;
-
-fallback:
     UpdateTrajectoryFallbackSearchMovementState(arg0, arg1, farg0);
 }
 

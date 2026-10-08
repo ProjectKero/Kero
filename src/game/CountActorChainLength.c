@@ -9,12 +9,10 @@
  * @note Match: 100% (fuzzy)
  *
  * Counts the tiny tees chained after `actor` through their extra data's
- * body.next (TinyTeeExtraData, which sits just after this in retail). Uses an explicit `goto`-based
- * loop-rotation shape (address computation and the pointer load kept in
- * genuinely separate blocks that merge at one shared label) rather than a
- * plain while/for loop, which would collapse the "+0x1C then dereference"
- * into a single indexed load, 2 sites short of retail's
- * 2-instruction-per-site shape.
+ * body.next (TinyTeeExtraData, which sits just after this in retail). The
+ * loop keeps a pointer to the current link (`ptr`) rather than reloading
+ * `cur->body.next`, so the "+0x1C then dereference" stays two instructions
+ * per site as in retail instead of folding into one indexed load.
  */
 s32 CountActorChainLength(void *actor) {
     TinyTeeExtraData *cur = ((Actor *) actor)->extraData;
@@ -22,18 +20,10 @@ s32 CountActorChainLength(void *actor) {
     Actor **ptr = &cur->body.next;
     Actor *node;
 
-    goto check;
-
-    for (;;) {
+    while ((node = *ptr) != NULL) {
         cur = node->extraData;
         count++;
         ptr = &cur->body.next;
-
-    check:
-        node = *ptr;
-        if (node == NULL) {
-            break;
-        }
     }
 
     return count;

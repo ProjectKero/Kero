@@ -39,9 +39,65 @@
 
 
 /**
+ * State 2 of TickChomp: waits the second duration, then either replays the
+ * second log (tracker still running) or plays the third log, runs the
+ * tracker's event, lets the sound go and moves to state 3. While the
+ * tracker runs it is stepped, and stopped once it reports steps 2-3.
+ * Returns TRUE when it moved to state 3.
+ */
+static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor) {
+    ChompExtraData *extra = actor->extraData;
+    s32 i;
+
+    extra->timer = extra->timer + scene->frameDt;
+    if (extra->timer >= g_timedEventPhaseLogs.durations[1]) {
+        if (extra->flags & 2) {
+            extra->timer = 0.0f;
+            ResetMotionPlayback(extra->child);
+            for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
+                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, g_timedEventPhaseLogs.times1[i],
+                                        0);
+            }
+            SetActorExtraDataShortField0x28(extra->child, 1);
+        } else {
+            s32 id;
+
+            ResetMotionPlayback(extra->child);
+            for (i = 0; i < g_timedEventPhaseLogs.counts[2]; i++) {
+                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids2[i]->param2, g_timedEventPhaseLogs.times2[i],
+                                        0);
+            }
+            SetActorExtraDataShortField0x28(extra->child, 1);
+            id = GetTimedEventLogId(&g_timedEventPhaseLog, GetTrackerStep(&g_timedEventPhaseLog));
+            if (id != 0) {
+                KeroVM *records = g_scene->vm;
+
+                StartKeroFiberAt(records, id, actor, (void *) GetTrackerStep(&g_timedEventPhaseLog));
+            }
+            if (extra->sfx != NULL) {
+                ReleasePoolNode(g_scene->actorPool, extra->sfx);
+                extra->sfx = NULL;
+            }
+            extra->timer = 0.0f;
+            extra->state = 3;
+            return TRUE;
+        }
+    }
+    if (extra->flags & 2) {
+        s32 result = StepTimedTracker(&g_timedEventPhaseLog, scene->frameDt);
+
+        if (result != 1 && result >= 1 && result < 4) {
+            extra->flags &= ~2;
+            ResetTrackerConfig(&g_timedEventPhaseLog);
+        }
+    }
+    return FALSE;
+}
+
+/**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 97.64% (fuzzy)
+ * @note Match: 98.71% (fuzzy)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
@@ -57,9 +113,9 @@
  * ResetWalkerForLaunch) and event 2 runs. 4: rests 1.0f seconds. 5:
  * plays the fourth log, puts the actor back at its home and goes to 0.
  *
- * NonMatching: the same instructions as retail but for one copy of the actor
- * pointer, in other registers (retail holds the tick, the actor, its copy and
- * the log base in r27-r30).
+ * NonMatching: retail keeps a second copy of the actor pointer (r28) and
+ * reuses the extra data pointer in state 2, where this reloads it from the
+ * actor; the rest differs only in register numbering.
  */
 void TickChomp(Scene *scene, Actor *actor) {
     ChompExtraData *extra = actor->extraData;
@@ -126,62 +182,11 @@ void TickChomp(Scene *scene, Actor *actor) {
             }
             break;
         }
-        case 2: {
-            BOOL advanced;
-            s32 i;
-
-            extra->timer = extra->timer + scene->frameDt;
-            if (extra->timer >= g_timedEventPhaseLogs.durations[1]) {
-                if (extra->flags & 2) {
-                    extra->timer = 0.0f;
-                    ResetMotionPlayback(extra->child);
-                    for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
-                        AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, g_timedEventPhaseLogs.times1[i],
-                                                0);
-                    }
-                    SetActorExtraDataShortField0x28(extra->child, 1);
-                    goto trackTracker;
-                }
-                {
-                    s32 id;
-
-                    ResetMotionPlayback(extra->child);
-                    for (i = 0; i < g_timedEventPhaseLogs.counts[2]; i++) {
-                        AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids2[i]->param2, g_timedEventPhaseLogs.times2[i],
-                                                0);
-                    }
-                    SetActorExtraDataShortField0x28(extra->child, 1);
-                    id = GetTimedEventLogId(&g_timedEventPhaseLog, GetTrackerStep(&g_timedEventPhaseLog));
-                    if (id != 0) {
-                        KeroVM *records = g_scene->vm;
-
-                        StartKeroFiberAt(records, id, actor, (void *) GetTrackerStep(&g_timedEventPhaseLog));
-                    }
-                }
-                if (extra->sfx != NULL) {
-                    ReleasePoolNode(g_scene->actorPool, extra->sfx);
-                    extra->sfx = NULL;
-                }
-                advanced = TRUE;
-                extra->timer = 0.0f;
-                extra->state = 3;
-            } else {
-            trackTracker:
-                if (extra->flags & 2) {
-                    s32 result = StepTimedTracker(&g_timedEventPhaseLog, scene->frameDt);
-
-                    if (result != 1 && result >= 1 && result < 4) {
-                        extra->flags &= ~2;
-                        ResetTrackerConfig(&g_timedEventPhaseLog);
-                    }
-                }
-                advanced = FALSE;
-            }
-            if (!advanced) {
+        case 2:
+            if (!UpdateChompTrackedPhase(scene, actor)) {
                 return;
             }
             continue;
-        }
         case 3: {
             s32 i;
 

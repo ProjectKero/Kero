@@ -131,34 +131,33 @@ void TickMountaintop(Scene *scene, Actor *actor) {
             if (extra->flags & 1) {
                 ownerExtra->pendingAnim = 3;
                 ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
-                goto fling;
-            }
-            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-            extra->state = 4;
-            ownerExtra->pendingAnim = 4;
-        } else {
-        fling:
-            if ((extra->flags & 1) && ownerExtra->animIndex == 3 && ownerExtra->animTime >= 0x4EF) {
-                Vec toward;
-                Vec carried;
-                f32 distance;
-
-                SwitchAnimChannel(player, 0x10);
-                ComputeNormalizedDelta(&toward, &ownerExtra->prevPos, &extra->owner->pos);
-                SubVec(&carried, &extra->owner->pos, &ownerExtra->prevPos);
-                distance = ComputeDistance3D(&carried.x);
-                StartWalkerLaunch(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);
-                if (extra->sfx != -1U) {
-                    KeyOffSfxVoice(extra->sfx);
-                }
-                PlaySfxAtPositionB(0x154, &player->pos, 50.0f);
-                extra->player = NULL;
-                extra->state = 4;
-                extra->flags &= ~1;
+            } else {
                 ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-                if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, extra->owner->eventIndex, extra->owner, 3);
-                }
+                extra->state = 4;
+                ownerExtra->pendingAnim = 4;
+                break;
+            }
+        }
+        if ((extra->flags & 1) && ownerExtra->animIndex == 3 && ownerExtra->animTime >= 0x4EF) {
+            Vec toward;
+            Vec carried;
+            f32 distance;
+
+            SwitchAnimChannel(player, 0x10);
+            ComputeNormalizedDelta(&toward, &ownerExtra->prevPos, &extra->owner->pos);
+            SubVec(&carried, &extra->owner->pos, &ownerExtra->prevPos);
+            distance = ComputeDistance3D(&carried.x);
+            StartWalkerLaunch(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);
+            if (extra->sfx != -1U) {
+                KeyOffSfxVoice(extra->sfx);
+            }
+            PlaySfxAtPositionB(0x154, &player->pos, 50.0f);
+            extra->player = NULL;
+            extra->state = 4;
+            extra->flags &= ~1;
+            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+            if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartKeroEvent(g_scene->vm, extra->owner->eventIndex, extra->owner, 3);
             }
         }
         break;

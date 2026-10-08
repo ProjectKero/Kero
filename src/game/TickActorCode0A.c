@@ -33,7 +33,7 @@ static inline BOOL IsNearCompareActor(ActorType10ExtraData *sub, Actor *target) 
 /**
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
- * @note Match: 90.65% (fuzzy)
+ * @note Match: 90.92% (fuzzy)
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `self`'s
  * own `extraData->0x1c` state byte (0-9). No-ops entirely if `extraData->0x1d`
@@ -78,177 +78,169 @@ static inline BOOL IsNearCompareActor(ActorType10ExtraData *sub, Actor *target) 
 void TickActorCode0A(void *a, Actor *self) {
     ActorType10ExtraData *sub = self->extraData;
     f32 delta = ((Scene *) a)->frameDt;
-    u8 state;
 
-    if (sub->paused != 0) {
-        goto tail;
-    }
-    state = sub->state;
-    if (state > 9) {
-        goto tail;
-    }
+    if (sub->paused == 0) {
+        switch (sub->state) {
+        case 0: {
+            Actor *target = g_levelData->player;
 
-    switch (state) {
-    case 0: {
-        Actor *target = g_levelData->player;
+            if (target == NULL) {
+                break;
+            }
+            if (g_levelData->flags & 0x820) {
+                break;
+            }
+            if (((RenderSlotExtraData *) target->extraData)->pose != 6) {
+                break;
+            }
+            if (IsNearCompareActor(sub, target)) {
+                Actor *owner = sub->source;
 
-        if (target == NULL) {
+                ((RenderSlotExtraData *) owner->extraData)->flags |= 0x40000000;
+                ((RenderSlotExtraData *) target->extraData)->pose = 8;
+                sub->state = 2;
+                sub->holdPlayer = 1;
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 1);
+            }
             break;
         }
-        if (g_levelData->flags & 0x820) {
+        case 1: {
+            Actor *target = g_levelData->player;
+
+            if (target == NULL) {
+                break;
+            }
+            if (g_levelData->flags & 0x820) {
+                sub->state = 0;
+                break;
+            }
+            if (((RenderSlotExtraData *) target->extraData)->pose != 6) {
+                break;
+            }
+            if (IsNearCompareActor(sub, target)) {
+                Actor *owner = sub->source;
+
+                ((RenderSlotExtraData *) owner->extraData)->flags |= 0x40000000;
+                ((RenderSlotExtraData *) target->extraData)->pose = 8;
+                sub->state = 2;
+                sub->holdPlayer = 1;
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 1);
+            } else {
+                sub->state = 0;
+            }
             break;
         }
-        if (((RenderSlotExtraData *) target->extraData)->pose != 6) {
+        case 2:
+            sub->state = 3;
+            PlaySfxAtPositionB(0x126, &self->pos, 50.0f);
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 2);
             break;
-        }
-        if (IsNearCompareActor(sub, target)) {
+        case 3: {
             Actor *owner = sub->source;
+            RenderSlotExtraData *ownerExtra = owner->extraData;
 
-            ((RenderSlotExtraData *) owner->extraData)->flags |= 0x40000000;
-            ((RenderSlotExtraData *) target->extraData)->pose = 8;
-            sub->state = 2;
-            sub->holdPlayer = 1;
-            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 1);
-        }
-        break;
-    }
-    case 1: {
-        Actor *target = g_levelData->player;
-
-        if (target == NULL) {
-            break;
-        }
-        if (g_levelData->flags & 0x820) {
-            sub->state = 0;
-            break;
-        }
-        if (((RenderSlotExtraData *) target->extraData)->pose != 6) {
-            break;
-        }
-        if (IsNearCompareActor(sub, target)) {
-            Actor *owner = sub->source;
-
-            ((RenderSlotExtraData *) owner->extraData)->flags |= 0x40000000;
-            ((RenderSlotExtraData *) target->extraData)->pose = 8;
-            sub->state = 2;
-            sub->holdPlayer = 1;
-            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 1);
-        } else {
-            sub->state = 0;
-        }
-        break;
-    }
-    case 2:
-        sub->state = 3;
-        PlaySfxAtPositionB(0x126, &self->pos, 50.0f);
-        StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 2);
-        break;
-    case 3: {
-        Actor *owner = sub->source;
-        RenderSlotExtraData *ownerExtra = owner->extraData;
-
-        ownerExtra->flags |= 0x40000000;
-        SwitchAnimChannel(owner, 0);
-        sub->sfxPlayed = 0;
-        sub->state = 4;
-        StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 3);
-        break;
-    }
-    case 4: {
-        Actor *owner = sub->source;
-        RenderSlotExtraData *ownerExtra = owner->extraData;
-
-        if (sub->sfxPlayed == 0 && ownerExtra->animTime > 0x14a) {
-            sub->sfxPlayed = 1;
-            PlaySfxAtPositionB(0x127, &self->pos, 50.0f);
-        }
-        if (ownerExtra->animTime >= 0x3e8) {
-            sub->state = 5;
-            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 4);
-        }
-        break;
-    }
-    case 5: {
-        Actor *owner = sub->source;
-        RenderSlotExtraData *ownerExtra = owner->extraData;
-
-        if (ownerExtra->animTime >= 0x7d0) {
-            sub->state = 6;
-            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 5);
-        }
-        break;
-    }
-    case 6: {
-        Actor *owner = sub->source;
-        RenderSlotExtraData *ownerExtra = owner->extraData;
-
-        if (ownerExtra->animTime >= 0xbb8) {
-            PlaySfxAtPositionB(0x160, &self->pos, 50.0f);
-            sub->countdown = 0.5f;
-            sub->state = 7;
-            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 6);
-        }
-        break;
-    }
-    case 7: {
-        sub->countdown = sub->countdown - delta;
-        if (!(sub->countdown > 0.0f)) {
-            sub->state = 8;
-            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 8);
-        }
-        break;
-    }
-    case 8: {
-        Actor *owner = sub->source;
-        Actor *target = g_levelData->player;
-        RenderSlotExtraData *targetExtra = target->extraData;
-        MotionSweep *ctx = targetExtra->sweep;
-        f32 dz;
-        f32 dx;
-        f32 distSq;
-
-        sub->state = 9;
-        dz = target->pos.z - owner->pos.z;
-        dx = target->pos.x - owner->pos.x;
-        distSq = dz * dz + dx * dx;
-        if (distSq != 0.0f) {
-            f32 inv = FastInvSqrt(distSq);
-
-            ctx->anchor.x = dx * inv;
-            ctx->anchor.y = 0.0f;
-            ctx->anchor.z = dz * inv;
-        }
-        ResetWalkerForLaunch(target, 0, 4.5f, -1.3f);
-        sub->recoverTime = 0.0f;
-        owner->flags &= ~ACTOR_FLAG_SOLID;
-        sub->holdPlayer = 0;
-        break;
-    }
-    case 9: {
-        Actor *target = g_levelData->player;
-        Actor *owner;
-        RenderSlotExtraData *ownerExtra;
-
-        if (target != NULL) {
-            break;
-        }
-        owner = sub->source;
-        ownerExtra = owner->extraData;
-        if (ownerExtra->flags & 1) {
-            ownerExtra->flags &= ~0x40000000;
+            ownerExtra->flags |= 0x40000000;
             SwitchAnimChannel(owner, 0);
+            sub->sfxPlayed = 0;
+            sub->state = 4;
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 3);
+            break;
         }
-        sub->recoverTime += delta;
-        if (ownerExtra->pose == 0 && sub->recoverTime > 2.0f) {
-            owner->flags |= ACTOR_FLAG_SOLID;
-            sub->state = 0;
-            StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 7);
+        case 4: {
+            Actor *owner = sub->source;
+            RenderSlotExtraData *ownerExtra = owner->extraData;
+
+            if (sub->sfxPlayed == 0 && ownerExtra->animTime > 0x14a) {
+                sub->sfxPlayed = 1;
+                PlaySfxAtPositionB(0x127, &self->pos, 50.0f);
+            }
+            if (ownerExtra->animTime >= 0x3e8) {
+                sub->state = 5;
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 4);
+            }
+            break;
         }
-        break;
-    }
+        case 5: {
+            Actor *owner = sub->source;
+            RenderSlotExtraData *ownerExtra = owner->extraData;
+
+            if (ownerExtra->animTime >= 0x7d0) {
+                sub->state = 6;
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 5);
+            }
+            break;
+        }
+        case 6: {
+            Actor *owner = sub->source;
+            RenderSlotExtraData *ownerExtra = owner->extraData;
+
+            if (ownerExtra->animTime >= 0xbb8) {
+                PlaySfxAtPositionB(0x160, &self->pos, 50.0f);
+                sub->countdown = 0.5f;
+                sub->state = 7;
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 6);
+            }
+            break;
+        }
+        case 7: {
+            sub->countdown = sub->countdown - delta;
+            if (!(sub->countdown > 0.0f)) {
+                sub->state = 8;
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 8);
+            }
+            break;
+        }
+        case 8: {
+            Actor *owner = sub->source;
+            Actor *target = g_levelData->player;
+            RenderSlotExtraData *targetExtra = target->extraData;
+            MotionSweep *ctx = targetExtra->sweep;
+            f32 dz;
+            f32 dx;
+            f32 distSq;
+
+            sub->state = 9;
+            dz = target->pos.z - owner->pos.z;
+            dx = target->pos.x - owner->pos.x;
+            distSq = dz * dz + dx * dx;
+            if (distSq != 0.0f) {
+                f32 inv = FastInvSqrt(distSq);
+
+                ctx->anchor.x = dx * inv;
+                ctx->anchor.y = 0.0f;
+                ctx->anchor.z = dz * inv;
+            }
+            ResetWalkerForLaunch(target, 0, 4.5f, -1.3f);
+            sub->recoverTime = 0.0f;
+            owner->flags &= ~ACTOR_FLAG_SOLID;
+            sub->holdPlayer = 0;
+            break;
+        }
+        case 9: {
+            Actor *target = g_levelData->player;
+            Actor *owner;
+            RenderSlotExtraData *ownerExtra;
+
+            if (target != NULL) {
+                break;
+            }
+            owner = sub->source;
+            ownerExtra = owner->extraData;
+            if (ownerExtra->flags & 1) {
+                ownerExtra->flags &= ~0x40000000;
+                SwitchAnimChannel(owner, 0);
+            }
+            sub->recoverTime += delta;
+            if (ownerExtra->pose == 0 && sub->recoverTime > 2.0f) {
+                owner->flags |= ACTOR_FLAG_SOLID;
+                sub->state = 0;
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 7);
+            }
+            break;
+        }
+        }
     }
 
-tail:
     AdvanceAnimTimerAndEvaluate(sub->source, delta);
     sub->unk1E = 0;
     if (sub->holdPlayer != 0) {
