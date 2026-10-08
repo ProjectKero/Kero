@@ -47,6 +47,10 @@ def source_index():
     return index
 
 
+ACTOR_CODES = {m.group(1): int(m.group(2), 0) for m in re.finditer(
+    r'\b(ACTOR_CODE_\w+)\s*=\s*(0x[0-9A-Fa-f]+|\d+)', open('include/game/ActorCode.h').read())}
+
+
 def handler_codes():
     """Opcode value -> actor code, for every table handler that reaches
     InitCtxSubtypeAndAllocExtraData(actor, code) or an InitActorCodeNN within two calls."""
@@ -57,8 +61,13 @@ def handler_codes():
         if body is None:
             return set()
         found = set()
-        for m in re.finditer(r'InitCtxSubtypeAndAllocExtraData\(\w+,\s*(0x[0-9A-Fa-f]+|\d+)\)', body):
-            found.add(int(m.group(1), 0))
+        for m in re.finditer(r'InitCtxSubtypeAndAllocExtraData\([^,()]+,\s*(0x[0-9A-Fa-f]+|\d+|ACTOR_CODE_\w+)\)', body):
+            v = m.group(1)
+            if v.startswith('ACTOR_CODE_'):
+                if v in ACTOR_CODES:
+                    found.add(ACTOR_CODES[v])
+            else:
+                found.add(int(v, 0))
         m = re.fullmatch(r'InitActorCode([0-9A-F]{2})', name)
         if m:
             found.add(int(m.group(1), 16))
