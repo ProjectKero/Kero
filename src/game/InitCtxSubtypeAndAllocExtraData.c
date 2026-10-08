@@ -6,7 +6,7 @@
 #include "game/InitBonusBubble.h"
 #include "game/ActorCode0FExtraData.h"
 #include "game/ActorCode11ExtraData.h"
-#include "game/ActorCode35ExtraData.h"
+#include "game/BubblePostExtraData.h"
 #include "game/ElevatorExtraData.h"
 #include "game/DirtClodExtraData.h"
 #include "game/ActorCode3FExtraData.h"
@@ -198,8 +198,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_CRANE_ARM:
         size = sizeof(CraneArmExtraData);
         break;
-    case ACTOR_CODE_35:
-        size = sizeof(ActorCode35ExtraData);
+    case ACTOR_CODE_BUBBLE_POST:
+        size = sizeof(BubblePostExtraData);
         break;
     case ACTOR_CODE_36:
         size = 0x0;

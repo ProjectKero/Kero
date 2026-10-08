@@ -149,7 +149,7 @@
 #include "game/OpTrySpendClampedCounterField0x13D8.h"
 #include "game/ForwardVoidCallToRecordPlayerTurn.h"
 #include "game/OpCloseEventMessageWidget.h"
-#include "game/OpClearActorCode35Set.h"
+#include "game/OpClearBubblePosts.h"
 #include "game/ForwardVoidCallToResetTimedEventLog.h"
 #include "game/ForwardVoidCallToResetSpawnParamRecordCluster.h"
 #include "game/OpResetTimedEventLogSet.h"
@@ -218,7 +218,7 @@
 #include "game/OpDecrementActorCounterByte0x32.h"
 #include "game/OpPlayWorldHubMovie.h"
 #include "game/OpIncrementActorCounterByte0x32.h"
-#include "game/OpInitActorCode35.h"
+#include "game/OpInitBubblePost.h"
 #include "game/OpStartCraneArm.h"
 #include "game/OpResetCraneArm.h"
 #include "game/OpInitCraneArm.h"
@@ -705,7 +705,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetNumberPopupMode, /* 0x1C2 */
     OpInitElevator, /* 0x1C3 */
     OpAppendElevatorWaypoint, /* 0x1C4 */
-    OpClearActorCode35Set, /* 0x1C5 */
+    OpClearBubblePosts, /* 0x1C5 */
     OpFindNthChildOfType, /* 0x1C6 */
     OpHitFrogTeleporter, /* 0x1C7 */
     OpHitSnake, /* 0x1C8 */
@@ -896,7 +896,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpIsSpiderwebPicked, /* 0x281 */
     OpGetLastThrownItem, /* 0x282 */
     OpSetMysterySpaceBobMode, /* 0x283 */
-    OpInitActorCode35, /* 0x284 */
+    OpInitBubblePost, /* 0x284 */
     OpConfigureActorFromCtx, /* 0x285 */
     OpSetSlimyBounceSpeed, /* 0x286 */
     OpSpawnPositionedEmitter, /* 0x287 */

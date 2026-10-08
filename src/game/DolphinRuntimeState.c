@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GetTimingPressError.h"
-#include "game/InitActorCode35.h"
+#include "game/InitBubblePost.h"
 #include "game/TargetExtraData.h"
 #include "game/MountaintopExtraData.h"
 #include "game/SaveSlotState.h"
@@ -74,7 +74,7 @@ CardWorkerState g_cardWorkerState; /* real type include/game/CardWorkerState.h, 
 u32 g_maybeDvdDriverState[0x10CA];
 SaveDataBuffer g_saveDataBuffer;
 SwitchList g_switchList;
-ActorCode35Set g_actorCode35Set;
+BubblePostList g_bubblePosts;
 Actor *g_candidateActors[30];
 WeightedRollTables g_weightedRollTables;
 Actor *g_gimmickModelActors[18];

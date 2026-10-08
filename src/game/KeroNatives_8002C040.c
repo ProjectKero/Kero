@@ -84,9 +84,9 @@
 
 #include "game/ProjectActorDecal.h"
 #include "game/KeroVM.h"
-#include "game/ClearActorCode35Set.h"
-#include "game/InitActorCode35.h"
-#include "game/OpInitActorCode35.h"
+#include "game/ClearBubblePosts.h"
+#include "game/InitBubblePost.h"
+#include "game/OpInitBubblePost.h"
 #include "game/OpGetActivePlayer.h"
 #include "game/OpSetViewDuelOrbit.h"
 #include "game/ClassifySlotHeight.h"
@@ -263,7 +263,7 @@
 #include "game/OpAppendTrailBufferEntry.h"
 #include "game/OpInitEventBonusBubble.h"
 #include "game/OpApplyAxisAngleRotationToTaskSlots.h"
-#include "game/OpClearActorCode35Set.h"
+#include "game/OpClearBubblePosts.h"
 #include "game/OpSetCurrentBonusBubblePoints.h"
 #include "game/OpInitActorCode11Config.h"
 #include "game/OpInitTinyTee.h"
@@ -1452,10 +1452,10 @@ void OpResetSwitchList(KeroFiber *record, void *stack) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Clears the code 0x35 actor set (ClearActorCode35Set).
+ * Clears the Bubble Post list and its toggle (ClearBubblePosts).
  */
-void OpClearActorCode35Set(KeroFiber *record, void *stack) {
-    ClearActorCode35Set();
+void OpClearBubblePosts(KeroFiber *record, void *stack) {
+    ClearBubblePosts();
 }
 
 /**
@@ -1463,10 +1463,10 @@ void OpClearActorCode35Set(KeroFiber *record, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Registers the stack[-1] actor as a code 0x35 actor (InitActorCode35).
+ * Makes the stack[-1] actor a Bubble Post (InitBubblePost).
  */
-void OpInitActorCode35(KeroFiber *unused, void *ctx) {
-    InitActorCode35(*(Actor **) ((u8 *) ctx - 4));
+void OpInitBubblePost(KeroFiber *unused, void *ctx) {
+    InitBubblePost(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**

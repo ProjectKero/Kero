@@ -790,11 +790,11 @@ game/PickedActors.c:
 	.sbss       start:0x8029C110 end:0x8029C138
 	.sdata2     start:0x8029E578 end:0x8029E5D8
 
-game/HitActorCode35.c:
+game/BubblePost.c:
 	.text       start:0x800867B0 end:0x8008699C
 	.sdata2     start:0x8029E5D8 end:0x8029E5E8
 
-game/ClearActorCode35Set.c:
+game/InitBubblePost.c:
 	.text       start:0x8008699C end:0x80086A24
 
 game/ActorCode36.c:

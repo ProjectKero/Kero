@@ -97,6 +97,7 @@ NOTES = {
     0x2D: 'Meteor Crater (Hypnotron): the eye pad under a meteor, holds the frog for the Super-Whack',
     0x32: 'the robotic bird crane arm that holds a Mystery Space',
     0x33: 'the Meteor Crater\'s explosion: a growing, fading fireball with a smoke shell (space2)',
+    0x35: 'Bubble Post (space2, 40): each holds a 100-point bonus bubble on top; hitting any post shows or hides all 40 bubbles in turn',
     0x37: 'Switch (Hypnotron, Techtron): stops the frog that lands on it and rewards it',
     0x38: '64 grass blades thrown up when the Snake pops up out of the terrain',
     0x3A: 'Elevator: a platform with a face that changes when the frog lands on it; carries the frog, spinning, up to its next waypoint and launches it off (space4, 3)',

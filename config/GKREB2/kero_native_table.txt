@@ -209,7 +209,7 @@
 194 OpSetNumberPopupMode
 195 OpInitElevator
 196 OpAppendElevatorWaypoint
-197 OpClearActorCode35Set
+197 OpClearBubblePosts
 198 OpFindNthChildOfType
 199 OpHitFrogTeleporter
 200 OpHitSnake
@@ -400,7 +400,7 @@
 385 OpIsSpiderwebPicked
 386 OpGetLastThrownItem
 387 OpSetMysterySpaceBobMode
-388 OpInitActorCode35
+388 OpInitBubblePost
 389 OpConfigureActorFromCtx
 390 OpSetSlimyBounceSpeed
 391 OpSpawnPositionedEmitter

@@ -37,7 +37,7 @@
 #include "game/TickExplosion.h"
 #include "game/TickMysterySpace.h"
 #include "game/StartCraneArm.h"
-#include "game/HitActorCode35.h"
+#include "game/BubblePost.h"
 #include "game/TickActorCode36.h"
 #include "game/TickSwitch.h"
 #include "game/TickGrassBurst.h"
@@ -126,8 +126,8 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return HitBlackHole(target, mover, moverPos);
     case ACTOR_CODE_BLACK_HOLE_TAG:
         return HitBlackHoleTag(target, mover, moverPos);
-    case ACTOR_CODE_35:
-        return HitActorCode35(target, mover, moverPos);
+    case ACTOR_CODE_BUBBLE_POST:
+        return HitBubblePost(target, mover, moverPos);
     case ACTOR_CODE_SWITCH:
         return HitSwitch(target, mover, moverPos);
     case ACTOR_CODE_ELEVATOR:
@@ -254,8 +254,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_CRANE_ARM:
         TickCraneArm((Scene *) scene, (Actor *) actor);
         break;
-    case ACTOR_CODE_35:
-        TickActorCode35(scene, actor);
+    case ACTOR_CODE_BUBBLE_POST:
+        TickBubblePost(scene, actor);
         break;
     case ACTOR_CODE_36:
         TickActorCode36(scene, actor);
