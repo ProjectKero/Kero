@@ -11,7 +11,7 @@ s32 GetActorExtraDataIntField0x28(Actor *actor);
  * (`*(s16 *)(extraData+0x34) = shortValue`), which truncates
  * identically via `sth` no matter how wide the incoming parameter is
  * declared - so widening it lets the sole real caller (game/
- * ActorEventHandlerCluster_8002D488.c's OpParams3_5, which
+ * ActorEventHandlerCluster_8002D488.c's OpSetActorExtraDataFields0x34And0x38, which
  * forwards a raw un-narrowed argSlot word) use this header directly.
  * Verified 100% fuzzy-matched on both this function and its caller
  * after this change. */

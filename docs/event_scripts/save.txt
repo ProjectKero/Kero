@@ -10,7 +10,7 @@ L00003:
   00009  0x0014  OpJumpRelativeIfZero -> L00014
   0000B  0x0019  OpPushImmediate16 1
   0000D  0x0019  OpPushImmediate16 1
-  0000F  0x0107  ACTOR_OP_SET_ACTOR_FLAGS_AND_FIELD0X18
+  0000F  0x0107  ACTOR_OP_WAIT
   00010  0x001c  OpDecrementActorEventArgSlotIndex
   00011  0x001c  OpDecrementActorEventArgSlotIndex
   00012  0x0016  OpJumpRelative -> L00003
@@ -32,7 +32,7 @@ L0001B:
   00027  0x0014  OpJumpRelativeIfZero -> L00045
   00029  0x0019  OpPushImmediate16 1
   0002B  0x0019  OpPushImmediate16 1
-  0002D  0x0107  ACTOR_OP_SET_ACTOR_FLAGS_AND_FIELD0X18
+  0002D  0x0107  ACTOR_OP_WAIT
   0002E  0x001c  OpDecrementActorEventArgSlotIndex
   0002F  0x001c  OpDecrementActorEventArgSlotIndex
   00030  0x001b  OpPushLocalRef -2
@@ -66,7 +66,7 @@ L0004E:
   0005A  0x0014  OpJumpRelativeIfZero -> L00065
   0005C  0x0019  OpPushImmediate16 1
   0005E  0x0019  OpPushImmediate16 1
-  00060  0x0107  ACTOR_OP_SET_ACTOR_FLAGS_AND_FIELD0X18
+  00060  0x0107  ACTOR_OP_WAIT
   00061  0x001c  OpDecrementActorEventArgSlotIndex
   00062  0x001c  OpDecrementActorEventArgSlotIndex
   00063  0x0016  OpJumpRelative -> L0004E
@@ -95,7 +95,7 @@ entry_0:
   00080  0x001c  OpDecrementActorEventArgSlotIndex
   00081  0x0019  OpPushImmediate16 60
   00083  0x0019  OpPushImmediate16 1
-  00085  0x0107  ACTOR_OP_SET_ACTOR_FLAGS_AND_FIELD0X18
+  00085  0x0107  ACTOR_OP_WAIT
   00086  0x001c  OpDecrementActorEventArgSlotIndex
   00087  0x001c  OpDecrementActorEventArgSlotIndex
   00088  0x0019  OpPushImmediate16 20
@@ -165,7 +165,7 @@ L000EB:
 L000FB:
   000FB  0x001b  OpPushLocalRef 2
   000FD  0x0019  OpPushImmediate16 0
-  000FF  0x0101  ACTOR_OP_SET_RESULT_TO_SMALL_RANDOM
+  000FF  0x0101  ACTOR_OP_RANDOM
   00100  0x001c  OpDecrementActorEventArgSlotIndex
   00101  0x002c  OpPushResult
   00102  0x0019  OpPushImmediate16 3
@@ -312,7 +312,7 @@ entry_3:
   00465  0x001c  OpDecrementActorEventArgSlotIndex
   00466  0x001b  OpPushLocalRef 2
   00468  0x0019  OpPushImmediate16 0
-  0046A  0x0101  ACTOR_OP_SET_RESULT_TO_SMALL_RANDOM
+  0046A  0x0101  ACTOR_OP_RANDOM
   0046B  0x001c  OpDecrementActorEventArgSlotIndex
   0046C  0x002c  OpPushResult
   0046D  0x0019  OpPushImmediate16 3
@@ -373,7 +373,7 @@ L004C7:
   004C9  0x0017  OpCall -> L00001
   004CC  0x001c  OpDecrementActorEventArgSlotIndex
   004CD  0x0019  OpPushImmediate16 0
-  004CF  0x0101  ACTOR_OP_SET_RESULT_TO_SMALL_RANDOM
+  004CF  0x0101  ACTOR_OP_RANDOM
   004D0  0x001c  OpDecrementActorEventArgSlotIndex
   004D1  0x002c  OpPushResult
   004D2  0x0019  OpPushImmediate16 1

@@ -21,7 +21,7 @@
  * .data:0x80167448 - see game/LevelState.c). That run is NOT one single
  * uniform table: it contains multiple internally-NULL-terminated
  * sub-runs (e.g. a 7-entry group at 0x80166C58-0x80166C74 matching the
- * SetResultToSmallRandom/OpSetBitFlagInRecordArray1/
+ * OpRandom/OpSetBitFlagInRecordArray1/
  * OpClearBitFlagInRecordArray1 (formerly ClearBitFlagInRecordArray1)
  * cluster's own addresses, followed
  * immediately by an unrelated descending 0x8002Axxx/0x8002 9xxx run) -

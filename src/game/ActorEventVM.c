@@ -73,7 +73,7 @@
 #include "game/MTRandom.h"
 #include "game/WidgetRecord.h"
 #include "game/OpSetBitFlagInRecordArray1.h"
-#include "game/SetResultToSmallRandom.h"
+#include "game/OpRandom.h"
 #include "game/OpInitOwnerHandleAndForwardResolvedOffset.h"
 #include "game/OpTestBitFlagInRecordArray1.h"
 #include "game/UpdateActorEventRecords.h"
@@ -605,7 +605,7 @@ void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *stack) {
  * MTRandomSmall()'s return directly into dest->result. Reached only
  * through g_actorEventOpcodeTable.
  */
-void SetResultToSmallRandom(ActorEventRecord *dest, void *stack) {
+void OpRandom(ActorEventRecord *dest, void *stack) {
     dest->result = MTRandomSmall();
 }
 

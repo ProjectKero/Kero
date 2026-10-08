@@ -153,12 +153,12 @@
  * site, not independently confirmed against their own bodies. */
 #include "game/RefineActorGroundY.h"
 #include "game/StopSparkleBurst.h"
-/* SetVec3.h/SetupVec3AddPairedSingle.h - real headers, used directly (was flagged
+/* SetVec3.h/SetSceneViewFollowTarget.h - real headers, used directly (was flagged
  * by a scattered-extern scan: local externs here disagreed with both on
- * type AND arg count - see the SetupVec3AddPairedSingle call site's own comment for the
+ * type AND arg count - see the SetSceneViewFollowTarget call site's own comment for the
  * real bug this uncovered). */
 #include "game/SetVec3.h"
-#include "game/SetupVec3AddPairedSingle.h"
+#include "game/SetSceneViewFollowTarget.h"
 #include "game/SceneCamera.h"
 /* StartActorEvent.h - real header (confirmed via other real callers
  * EatFly.c/ObjectTriggerCheck.c). Ground-truth disasm at both
@@ -458,9 +458,9 @@ static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1) {
      * value (fx), NOT the original arg0, and r4 (arg0, still live
      * in the callee-saved r30 from this function's own prologue)
      * is a real 2nd `srcVec` pointer argument that was missing
-     * entirely - matches SetupVec3AddPairedSingle's real 5-arg header, used
+     * entirely - matches SetSceneViewFollowTarget's real 5-arg header, used
      * identically at every OTHER call site in the project. */
-    SetupVec3AddPairedSingle(fx, arg0, 0.0f, 0.4f, 0.0f);
+    SetSceneViewFollowTarget(fx, arg0, 0.0f, 0.4f, 0.0f);
     SetVec3(&fx->camera.eye, delta.x, 0.8f + delta.y, delta.z);
     SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, &arg0->pos, &g_unitAxes[1]);
     fx->status = 4;
@@ -2922,7 +2922,7 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
  * On entry, if `obj->0x0` bit 0x800 is set, resets the slide/velocity
  * fields (`obj->0x6C.../0x74`, `obj->0x2C.../0x34`) and, if the level
  * is in course-select mode (`g_levelData->0 == 3`), fires a UI-camera
- * pan effect (CopySceneSlotView/ActivateSceneView/SetVec3/SetupVec3AddPairedSingle/
+ * pan effect (CopySceneSlotView/ActivateSceneView/SetVec3/SetSceneViewFollowTarget/
  * SetSceneCameraLookAt). If bit 0x80000000 is set (a "final hole" state), adopts
  * the cached or freshly-queried ground node's normal into `arg0->0x50/
  * 0x54/0x58` (via SeatActorOnGroundNode / SeatActorOnCachedGround), dispatches on the

@@ -10,7 +10,7 @@
  * truncates identically via `sth` no matter how wide the incoming
  * parameter is declared - so widening it to the caller's own actual
  * s32 costs the callee nothing, while letting the sole real caller
- * (game/ActorEventHandlerCluster_8002D9D4.c's OpParams3_3, which
+ * (game/ActorEventHandlerCluster_8002D9D4.c's OpSetActorExtraDataFields0x22And0x60, which
  * forwards a raw un-narrowed argSlot word) use this header directly
  * instead of a local s32-typed override. Verified both ends stay
  * 100%/100% fuzzy-matched after this change. */

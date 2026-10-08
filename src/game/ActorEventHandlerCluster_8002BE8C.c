@@ -8,14 +8,14 @@
 #include "game/InitSlimy.h"
 #include "game/CountActorChainLength.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/OpActorInitValue25.h"
-#include "game/OpActorInitValue26.h"
+#include "game/OpAnimateSlimyToSecondPose.h"
+#include "game/OpAnimateSlimyToFirstPose.h"
 #include "game/OpDecrementActorCounterByte0x1D_1.h"
 #include "game/OpIncrementActorCounterByte0x1D_1.h"
 #include "game/OpSetActorSubStateAnglesAt0x58.h"
 #include "game/OpInitSlimy.h"
-#include "game/OpValueToDestField0x10_13.h"
-#include "game/OpValueToDestField0x10_18.h"
+#include "game/OpIsSlimyInSecondPose.h"
+#include "game/OpCountActorChainLength.h"
 
 
 /**
@@ -28,7 +28,7 @@
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpValueToDestField0x10_13(ActorEventRecord *dest, void *stackRaw) {
+void OpIsSlimyInSecondPose(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = IsSlimyInSecondPose((void *) stack[-1]);
 }
@@ -38,11 +38,11 @@ void OpValueToDestField0x10_13(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to AnimateSlimyToSecondPose (same shape as OpActorInitValue,
+ * Forwards to AnimateSlimyToSecondPose (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpActorInitValue25(ActorEventRecord *unused, void *ctx) {
+void OpAnimateSlimyToSecondPose(ActorEventRecord *unused, void *ctx) {
     AnimateSlimyToSecondPose(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -51,11 +51,11 @@ void OpActorInitValue25(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to AnimateSlimyToFirstPose (same shape as OpActorInitValue,
+ * Forwards to AnimateSlimyToFirstPose (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpActorInitValue26(ActorEventRecord *unused, void *ctx) {
+void OpAnimateSlimyToFirstPose(ActorEventRecord *unused, void *ctx) {
     AnimateSlimyToFirstPose(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -64,7 +64,7 @@ void OpActorInitValue26(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to DecrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036E98) (same shape as OpActorInitValue,
+ * Forwards to DecrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036E98) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -77,7 +77,7 @@ void OpDecrementActorCounterByte0x1D_1(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to IncrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036EAC) (same shape as OpActorInitValue,
+ * Forwards to IncrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036EAC) (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -111,7 +111,7 @@ void OpInitSlimy(ActorEventRecord *dest, void *stackRaw) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpValueToDestField0x10_18(ActorEventRecord *dest, void *stackRaw) {
+void OpCountActorChainLength(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = CountActorChainLength((void *) stack[-1]);
 }

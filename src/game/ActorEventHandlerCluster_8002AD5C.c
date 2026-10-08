@@ -4,23 +4,23 @@
 #include "game/ResetConfigState.h"
 #include "game/SetConfigStateWord.h"
 #include "game/GetConfigStateWord0x4.h"
-#include "game/OpActorInitValue10.h"
+#include "game/OpResetConfigThreshold.h"
 #include "game/OpResetConfigStateByte.h"
-#include "game/OpTwoValues19.h"
+#include "game/OpResetConfigState.h"
 #include "game/OpSetConfigStateWord.h"
-#include "game/OpValueToDestField0x10_7.h"
-#include "game/OpValueToDestField0x10_8.h"
+#include "game/OpGetConfigStateWord0x4.h"
+#include "game/OpGetConfigStateWord.h"
 
 /**
  * @note Address: 0x8002AD5C
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to ResetConfigThreshold (same shape as OpActorInitValue,
+ * Forwards to ResetConfigThreshold (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpActorInitValue10(ActorEventRecord *unused, void *ctx) {
+void OpResetConfigThreshold(ActorEventRecord *unused, void *ctx) {
     ResetConfigThreshold(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -55,7 +55,7 @@ void OpSetConfigStateWord(ActorEventRecord *dest, void *stackRaw) {
  * variant's getter is the already-named GetConfigStateWord. True
  * 100%. Graduated out of the sweep pile.
  */
-void OpValueToDestField0x10_8(ActorEventRecord *dest, void *stackRaw) {
+void OpGetConfigStateWord(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetConfigStateWord(stack[-1]);
 }
@@ -65,7 +65,7 @@ void OpValueToDestField0x10_8(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to OpActorInitValue
+ * Byte-for-byte identical shape to OpAssignResultsPlaceScaleRecords
  * (game/ForwardActorInitValue.c), forwarding to
  * ResetConfigStateByte instead - which takes no real argument,
  * so this just discards its own forwarded value.
@@ -84,7 +84,7 @@ void OpResetConfigStateByte(ActorEventRecord *unused, void *ctx) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpValueToDestField0x10_7(ActorEventRecord *dest, void *stackRaw) {
+void OpGetConfigStateWord0x4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = GetConfigStateWord0x4(stack[-1]);
 }
@@ -102,7 +102,7 @@ void OpValueToDestField0x10_7(ActorEventRecord *dest, void *stackRaw) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpTwoValues19(ActorEventRecord *dest, void *stackRaw) {
+void OpResetConfigState(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ResetConfigState(stack[-2], stack[-1]);
 }

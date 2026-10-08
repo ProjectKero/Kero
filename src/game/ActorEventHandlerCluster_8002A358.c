@@ -14,7 +14,7 @@
 #include "game/OpStartNewGameSetupWithSeed.h"
 #include "game/OpInitTargetLockState.h"
 #include "game/OpUnlockByte0x156.h"
-#include "game/OpValueToDestField0x10_20.h"
+#include "game/OpGetStrokePlayGrade.h"
 #include "game/OpGetStrokePlayThrowKind.h"
 
 
@@ -27,7 +27,7 @@
  * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
  * Reached only through g_actorEventOpcodeTable.
  */
-void OpValueToDestField0x10_20(ActorEventRecord *dest, void *stackRaw) {
+void OpGetStrokePlayGrade(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = GetStrokePlayGrade(stack[-1]);
@@ -38,7 +38,7 @@ void OpValueToDestField0x10_20(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  *
  * Stores GetStrokePlayThrowKind()'s return value into dest->result (0-arg variant
- * of OpValueToDestField0x10_20).
+ * of OpGetStrokePlayGrade).
  */
 void OpGetStrokePlayThrowKind(ActorEventRecord *dest, void *stack) {
     dest->result = GetStrokePlayThrowKind();
@@ -49,7 +49,7 @@ void OpGetStrokePlayThrowKind(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to SetStrokePlayThrowKind (same shape as OpActorInitValue,
+ * Forwards to SetStrokePlayThrowKind (same shape as OpAssignResultsPlaceScaleRecords,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */

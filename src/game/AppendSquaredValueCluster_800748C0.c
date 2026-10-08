@@ -12,7 +12,7 @@
  *
  * Adds a box of half extents `halfX`/`halfZ` as entry `index` of box set
  * `table` (g_actorCode2ABoxes) and counts it. Called by the
- * OpSpawnParams8 script op.
+ * OpAppendActorCode2ABox script op.
  */
 void AppendActorCode2ABox(s32 table, s32 index, f32 halfX, f32 halfZ) {
     ActorCode2ABoxes *boxes = &g_actorCode2ABoxes[table];

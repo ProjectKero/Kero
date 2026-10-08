@@ -640,7 +640,7 @@ void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, S
  * @note Match: 100% (fuzzy)
  *
  * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
- * Confirmed caller is OpIndexToHelper
+ * Confirmed caller is OpSetActorExtraDataFlag0x2At0x21
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
 void SetActorExtraDataFlag0x2At0x21(Actor *actor) {
@@ -656,7 +656,7 @@ void SetActorExtraDataFlag0x2At0x21(Actor *actor) {
  * Sibling of SetActorExtraDataFlag0x2At0x21 above
  * (retail-contiguous, immediately following it): stores 2 values into
  * the actor's own extra-data buffer at once - a s16 at +0x22 and a
- * f32 at +0x60. Confirmed caller is OpParams3_3
+ * f32 at +0x60. Confirmed caller is OpSetActorExtraDataFields0x22And0x60
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
 void SetActorExtraDataFields0x22And0x60(Actor *actor, s32 shortValue, f32 floatValue) {

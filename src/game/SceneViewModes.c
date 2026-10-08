@@ -20,7 +20,7 @@
 #include "game/UpdateSceneViewBlendOrbit.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/SetVec3.h"
-#include "game/SetupVec3AddPairedSingle.h"
+#include "game/SetSceneViewFollowTarget.h"
 #include "game/StartCameraBlendBetweenEyes.h"
 #include "game/JitteredWaves.h"
 #include "game/UpdateSceneViewShake.h"
@@ -243,7 +243,7 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
     view->blendTime = 0.0f;
     view->blendDuration = duration;
     SetVec3(&view->camera.eye, view->blendFrom.x, view->blendFrom.y, view->blendFrom.z);
-    SetupVec3AddPairedSingle(view, target, 0.0f, 0.0f, 0.0f);
+    SetSceneViewFollowTarget(view, target, 0.0f, 0.0f, 0.0f);
     view->lookTargetStart = view->lookTarget;
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
 }

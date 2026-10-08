@@ -111,7 +111,7 @@
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
 #include "game/SetVec3.h"
-#include "game/SetupVec3AddPairedSingle.h"
+#include "game/SetSceneViewFollowTarget.h"
 #include "game/game.h"
 #include "game/SpawnSceneModel.h"
 #include "game/SnapActorToGroundHeight.h"
@@ -444,7 +444,7 @@ void InitWorldHubState(void) {
 
     scene->activeView->status = 5;
     SetVec3(&scene->activeView->camera.eye, 0.0f, 1.2f, -4.5f);
-    SetupVec3AddPairedSingle(scene->activeView, state->models[0], 0.0f, 1.0f, 0.0f);
+    SetSceneViewFollowTarget(scene->activeView, state->models[0], 0.0f, 1.0f, 0.0f);
     SetupWorldHubScene(state, scene);
 
     for (i = 0; i < FUV_OBJECT_COUNT; i++) {

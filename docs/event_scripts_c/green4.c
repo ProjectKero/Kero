@@ -8,13 +8,13 @@ sub_0035F(arg0) {
         local_4 = AllocRenderSlotEntry(arg0, 9, 0);
         local_6 = AllocRenderSlotEntry(arg0, 9, 0);
         if (!(local_4 && local_6)) {
-            PoolFieldToReleaseNode(local_3);
-            PoolFieldToReleaseNode(local_5);
+            ReleaseActor(local_3);
+            ReleaseActor(local_5);
             local_3 = 0;
             local_5 = 0;
         } else {
-            ClearBitFlagOnIndirectPtr1(local_3, 64 | 0x20000000);
-            SetBitFlagOnIndirectPtr1(local_3, 0x100000);
+            ClearActorFlags(local_3, 64 | 0x20000000);
+            SetActorFlags(local_3, 0x100000);
             SetActorSubStateWord0x0(local_4, local_3);
             SetActorExtraDataVec3Field0x18(local_4, 0, 0.4f, 5.0f);
             AllocTaskAndApplyExtendedSpawnFields2(local_3, 2, 15, 11, GetActor(27));
@@ -22,7 +22,7 @@ sub_0035F(arg0) {
             AllocTaskAndApplySpawnTemplateInline1(local_3, 3, 10, 12);
             SetTaskRadius(local_3, 3, 3.0f);
             SetTaskFlags(local_3, -1, 4);
-            ClearBitFlagOnIndirectPtr1(local_5, 0x100000 | 64);
+            ClearActorFlags(local_5, 0x100000 | 64);
             SetActorSubStateWord0x0(local_6, local_5);
             SetActorExtraDataVec3Field0x18(local_6, 0, 0.5f, 5.0f);
             AllocTaskAndApplySpawnTemplateInline1(local_5, 0, 5, 8);
@@ -45,13 +45,13 @@ sub_01009(arg0, arg1) {
     if (local_2) {
         local_3 = AllocRenderSlotEntry(arg0, 9, 0);
         if (!local_3) {
-            PoolFieldToReleaseNode(local_2);
+            ReleaseActor(local_2);
             local_2 = 0;
         } else {
             SetActorSubStateWord0x0(local_3, local_2);
             SetActorExtraDataVec3Field0x18(local_3, 0, 0, 0.4f);
-            SetBitFlagOnIndirectPtr1(local_2, 0x100000);
-            ClearBitFlagOnIndirectPtr1(local_2, 64 | 0x20000000);
+            SetActorFlags(local_2, 0x100000);
+            ClearActorFlags(local_2, 64 | 0x20000000);
             AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 512, 45);
             SetTaskRadius(local_2, 0, 0.2f);
             SetTaskColorSpread(local_2, 0, 0.1f, 0.1f, 0.2f, 0.1f);
@@ -59,11 +59,11 @@ sub_01009(arg0, arg1) {
             AllocTaskAndApplySpawnTemplateInline1(local_2, 1, 512, 46);
             SetTaskFlags(local_2, 1, 32 | 1024);
             SetTaskRadius(local_2, 1, 0.2f);
-            SetActorFlagsAndField0x18(20);
+            Wait(20);
             SetTaskFlags(local_2, -1, 4);
-            SetActorFlagsAndField0x18(60);
-            PoolFieldToReleaseNode(local_3);
-            PoolFieldToReleaseNode(local_2);
+            Wait(60);
+            ReleaseActor(local_3);
+            ReleaseActor(local_2);
         }
     }
     return;
@@ -74,7 +74,7 @@ sub_0121C(arg0) {
     local_2 = 0;
     local_3 = FindNthActorByTypeField0x16(arg0, 5, local_2);
     while (local_3) {
-        SetBitFlagOnIndirectPtr1(local_3, 64 | 0x20000000);
+        SetActorFlags(local_3, 64 | 0x20000000);
         local_2 = local_2 + 1;
         local_3 = FindNthActorByTypeField0x16(arg0, 5, local_2);
     }
@@ -88,7 +88,7 @@ sub_016E0(arg0, arg1, arg2, arg3, arg4, arg5) {
 
 sub_018A5(arg0) {
     var local_2;
-    local_2 = GetLevelDataValue(8, 0);
+    local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(2, 1 << arg0);
         if (GetGimmickSeenBits(2) & 1 << 0 && GetGimmickSeenBits(2) & 1 << 1 && GetGimmickSeenBits(2) & 1 << 2 && GetGimmickSeenBits(2) & 1 << 3) {
@@ -100,7 +100,7 @@ sub_018A5(arg0) {
 
 sub_01B54(arg0) {
     var local_2;
-    local_2 = GetLevelDataValue(8, 0);
+    local_2 = PlayMode();
     if (local_2 == 0 || local_2 == 1) {
         SetGimmickSeenBits(10, 1 << arg0);
         if (GetGimmickSeenBits(10) == 3) {
@@ -113,19 +113,19 @@ sub_01B54(arg0) {
 sub_01DCE(arg0, arg1) {
     var local_2, local_3;
     local_2 = UpdateLevelTallySoundAndCounter(1, arg1);
-    local_3 = SpawnParams3(0, 2, 0, local_2, arg0);
-    SpawnParams6(local_3, 1, 3.0f, 0);
+    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
+    SetNumberPopupMode(local_3, 1, 3.0f, 0);
     AddToLevelTally(local_2);
     return;
 }
 
 sub_01E0A(arg0, arg1) {
     var local_2, local_3, local_4;
-    local_4 = GetLevelDataValue(5, 0);
+    local_4 = ActiveFrog();
     local_2 = UpdateLevelTallySoundAndCounter(3, arg1);
-    local_3 = SpawnParams3(0, 2, 0, local_2, local_4);
-    SpawnParams6(local_3, 1, 3.0f, 0);
-    SetVec3FieldViaIndirectPtr0x38(local_3, 0, 0.5f, 0);
+    local_3 = SpawnNumberPopup(0, 2, 0, local_2, local_4);
+    SetNumberPopupMode(local_3, 1, 3.0f, 0);
+    SetActorPos(local_3, 0, 0.5f, 0);
     AddToLevelTally(local_2);
     return;
 }
@@ -133,139 +133,139 @@ sub_01E0A(arg0, arg1) {
 sub_01EBC(arg0, arg1) {
     var local_2, local_3;
     local_2 = UpdateLevelTallySoundAndCounter(21, arg1);
-    local_3 = SpawnParams3(0, 2, 0, local_2, arg0);
-    SpawnParams6(local_3, 1, 3.0f, 0);
-    SetVec3FieldViaIndirectPtr0x38(local_3, 0, 1.5f, 0);
+    local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
+    SetNumberPopupMode(local_3, 1, 3.0f, 0);
+    SetActorPos(local_3, 0, 1.5f, 0);
     AddToLevelTally(local_2);
     return;
 }
 
 sub_02317(arg0, arg1) {
     var local_2, local_3, local_4;
-    local_2 = GetLevelDataValue(5, 0);
+    local_2 = ActiveFrog();
     local_3 = UpdateLevelTallySoundAndCounter(43, arg1);
-    local_4 = SpawnParams3(0, 2, 0, local_3, local_2);
-    SpawnParams6(local_4, 1, 3.0f, 0);
-    SetVec3FieldViaIndirectPtr0x38(local_4, 0, 1.0f, 0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 3.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
     AddToLevelTally(local_3);
     return;
 }
 
 sub_023C9(arg0, arg1) {
     var local_2, local_3, local_4;
-    local_2 = GetLevelDataValue(5, 0);
+    local_2 = ActiveFrog();
     local_3 = UpdateLevelTallySoundAndCounter(41, arg1);
-    local_4 = SpawnParams3(0, 2, 0, local_3, local_2);
-    SpawnParams6(local_4, 1, 2.0f, 0);
-    SetVec3FieldViaIndirectPtr0x38(local_4, 0, 0.5f, 0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 2.0f, 0);
+    SetActorPos(local_4, 0, 0.5f, 0);
     AddToLevelTally(local_3);
     return;
 }
 
 sub_02422(arg0, arg1) {
     var local_2, local_3, local_4;
-    local_2 = GetLevelDataValue(5, 0);
+    local_2 = ActiveFrog();
     local_3 = UpdateLevelTallySoundAndCounter(32, arg1);
-    local_4 = SpawnParams3(0, 2, 0, local_3, local_2);
-    SpawnParams6(local_4, 1, 1.0f, 0);
-    SetVec3FieldViaIndirectPtr0x38(local_4, 0, 1.0f, 0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 1.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
     AddToLevelTally(local_3);
     return;
 }
 
 sub_024D4(arg0, arg1) {
     var local_2, local_3, local_4;
-    local_2 = GetLevelDataValue(5, 0);
+    local_2 = ActiveFrog();
     local_3 = UpdateLevelTallySoundAndCounter(15, arg1);
-    local_4 = SpawnParams3(0, 2, 0, local_3, local_2);
-    SpawnParams6(local_4, 1, 1.0f, 0);
-    SetVec3FieldViaIndirectPtr0x38(local_4, 0, 1.0f, 0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 1.0f, 0);
+    SetActorPos(local_4, 0, 1.0f, 0);
     AddToLevelTally(local_3);
     return;
 }
 
 sub_02A13(arg0, arg1) {
     var local_2, local_3, local_4;
-    local_2 = GetLevelDataValue(5, 0);
+    local_2 = ActiveFrog();
     local_3 = UpdateLevelTallySoundAndCounter(47, arg1);
-    local_4 = SpawnParams3(0, 2, 0, local_3, local_2);
-    SpawnParams6(local_4, 1, 1.0f, 0);
-    SetVec3FieldViaIndirectPtr0x38(local_4, 0, 0.5f, 0);
+    local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
+    SetNumberPopupMode(local_4, 1, 1.0f, 0);
+    SetActorPos(local_4, 0, 0.5f, 0);
     AddToLevelTally(local_3);
     return;
 }
 
 sub_02B90(arg0) {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
-    SetBitFlagOnIndirectPtr1(arg0, 0x20000000);
+    SetActorFlags(arg0, 0x20000000);
     local_4 = GetActor(7);
     local_11 = FindNthActorByTypeField0x16(local_4, 5, 1);
     if (local_11) {
-        SetBitFlagOnIndirectPtr1(local_11, 64);
+        SetActorFlags(local_11, 64);
     }
     SetLevelSubState6();
     SetMusicStreamVolumeRamp(62, 500);
     PlayUISound(336);
-    SetActorFlagsAndField0x18(10);
-    local_12 = CurrentPlayerIndex();
-    while (GetLevelDataValue(1, 0) == 6) {
-        SetActorFlagsAndField0x18(1);
-        local_3 = GetLevelDataValue(2, 0);
+    Wait(10);
+    local_12 = GetActivePlayer();
+    while (LevelSubState() == 6) {
+        Wait(1);
+        local_3 = PhaseFrames();
         switch (local_3) {
         case 2:
-            ActorPoolValue(1);
-            SetGameContextByte0x2F0(0);
-            ActorVecAndFloatToField0x300Group(local_4, 0);
+            ActivateView(1);
+            SetCameraMode(0);
+            SetCameraFollowTarget(local_4, 0);
             PlaceFollowViewEye(0, 5.0f, 4.0f);
-            ActorPair();
+            RefreshCameraLookAt();
             StartSceneLightFade(0, 1.0f, 0.2f, 0.01f);
             StartSceneLightFade(1, 1.0f, 0.2f, 0.01f);
             StartSceneLightFade(2, 1.0f, 0.2f, 0.01f);
             local_5 = AllocActor(5, local_4, -1);
             local_6 = AllocRenderSlotEntry(local_4, 11, 0);
-            ClearBitFlagOnIndirectPtr1(local_5, 64);
+            ClearActorFlags(local_5, 64);
             SetActorSubStateWord0x0(local_6, local_5);
             SetActorExtraDataVec3Field0x18(local_6, 0, 1.0f, 0);
             SetActorExtraDataRotationMatrix3x3Fields(local_6, 1, 0);
             StepTrailPool(local_5, 1, 3, 49);
             SetTaskFlags(local_5, 1, 32);
-            SetActorFlagsAndField0x18(5);
+            Wait(5);
             local_7 = AllocActor(5, local_4, -1);
             local_8 = AllocRenderSlotEntry(local_4, 11, 0);
-            ClearBitFlagOnIndirectPtr1(local_7, 64);
+            ClearActorFlags(local_7, 64);
             SetActorSubStateWord0x0(local_8, local_7);
             SetActorExtraDataVec3Field0x18(local_8, 0, -1.3f, 0);
             SetActorExtraDataRotationMatrix3x3Fields(local_8, 1, 0);
             StepTrailPool(local_7, 0, 4, 51);
             StepTrailPool(local_7, 1, 4, 52);
             StepTrailPool(local_7, 2, 4, 53);
-            SetActorFlagsAndField0x18(5);
-            if (GetLevelDataValue(11, local_12) == 0) {
+            Wait(5);
+            if (ActivePlayerField00() == 0) {
                 PlayUISound(371);
             } else {
                 PlayUISound(370);
             }
-            SetActorFlagsAndField0x18(15);
+            Wait(15);
             SetTaskFlags(local_5, 1, 4);
-            SetActorFlagsAndField0x18(40);
+            Wait(40);
             local_9 = AllocActor(5, local_4, -1);
             local_10 = AllocRenderSlotEntry(local_4, 11, 0);
-            ClearBitFlagOnIndirectPtr1(local_9, 64);
+            ClearActorFlags(local_9, 64);
             SetActorSubStateWord0x0(local_10, local_9);
             SetActorExtraDataVec3Field0x18(local_10, 0, 1.0f, 0);
             SetActorExtraDataRotationMatrix3x3Fields(local_10, 1, 0);
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_9, 1, 150, 56, 19);
-            SetActorFlagsAndField0x18(5);
+            Wait(5);
             StepTrailPool(local_9, 0, 2, 54);
             StepTrailPool(local_5, 2, 2, 50);
             SetTaskFlags(local_5, 2, 32);
-            SetActorFlagsAndField0x18(5);
+            Wait(5);
             AllocTaskAndApplySpawnTemplateInline1(local_5, 3, 2, 55);
-            SetActorFlagsAndField0x18(5);
+            Wait(5);
             SetTaskFlags(local_5, 3, 4);
-            SetActorFlagsAndField0x18(15);
+            Wait(15);
             SetTaskFlags(local_9, 1, 4);
-            SetActorFlagsAndField0x18(10);
+            Wait(10);
             SetTaskFlags(local_9, -1, 4);
             RestoreSceneLightColor(0);
             RestoreSceneLightColor(1);
@@ -287,20 +287,20 @@ sub_02B90(arg0) {
             break;
         }
     }
-    PoolFieldToReleaseNode(local_5);
-    PoolFieldToReleaseNode(local_6);
-    PoolFieldToReleaseNode(local_7);
-    PoolFieldToReleaseNode(local_8);
-    PoolFieldToReleaseNode(local_9);
-    PoolFieldToReleaseNode(local_10);
-    ClearBitFlagOnIndirectPtr1(local_11, 64);
-    ClearBitFlagOnIndirectPtr1(arg0, 0x20000000);
+    ReleaseActor(local_5);
+    ReleaseActor(local_6);
+    ReleaseActor(local_7);
+    ReleaseActor(local_8);
+    ReleaseActor(local_9);
+    ReleaseActor(local_10);
+    ClearActorFlags(local_11, 64);
+    ClearActorFlags(arg0, 0x20000000);
     return;
 }
 
 sub_02F47() {
     var local_2, local_4, local_5, local_6;
-    local_2 = GetLevelDataValue(10, 0);
+    local_2 = AimZone();
     if (local_2 > 0) {
         local_4 = GetActor(7);
         RelinkActorPoolNode(local_4, 0);
@@ -309,20 +309,20 @@ sub_02F47() {
         if (local_5) {
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_5, 0, 64, 59, 9);
             SetTaskFlags(local_5, 0, 32 | 1024);
-            ThreeValues1(local_5, 0, GetActor(9));
-            ClearBitFlagOnIndirectPtr1(local_5, 64);
+            FillBurstPoolFromShape(local_5, 0, GetActor(9));
+            ClearActorFlags(local_5, 64);
             local_6 = AllocRenderSlotEntry(local_4, 11, 0);
             SetActorSubStateWord0x0(local_6, local_5);
             SetActorExtraDataVec3Field0x18(local_6, 0, 1.0f, 0);
             SetActorExtraDataRotationMatrix3x3Fields(local_6, 1, 0);
         }
-        ClearBitFlagOnIndirectPtr1(local_4, 64);
+        ClearActorFlags(local_4, 64);
         local_5 = AllocRenderSlotEntry(local_4, 20, 0);
         ActorExtraDataAngle0x14FromDegrees(local_5, 30.0f);
         local_4 = AllocActor(5, 0, -1);
         AddStatePositionOffsetToTarget(local_4, 0, -0.1f, 0);
-        ClearBitFlagOnIndirectPtr1(local_4, 64);
-        SetBitFlagOnIndirectPtr1(local_4, 0x40000);
+        ClearActorFlags(local_4, 64);
+        SetActorFlags(local_4, 0x40000);
         StepTrailPool(local_4, 0, 0, 57);
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
@@ -334,18 +334,18 @@ sub_02F47() {
 
 sub_05211() {
     var local_2, local_3, local_4, local_5;
-    local_2 = GetLevelDataValue(10, 0);
-    local_3 = GetLevelDataValue(4, 0);
-    local_4 = GetLevelDataValue(17, 0);
-    local_5 = GetLevelDataValue(18, 0);
+    local_2 = AimZone();
+    local_3 = ActivePlayerPart0();
+    local_4 = ActivePlayerPart1();
+    local_5 = ActivePlayerPart2();
     switch (local_2) {
     case 1:
-        SetVec3FieldViaIndirectPtr0x38(local_3, 15.3f, 1.2f, 60.7f);
+        SetActorPos(local_3, 15.3f, 1.2f, 60.7f);
         if (local_4) {
-            SetVec3FieldViaIndirectPtr0x38(local_4, 15.3f, 1.2f, 60.7f);
+            SetActorPos(local_4, 15.3f, 1.2f, 60.7f);
         }
         if (local_5) {
-            SetVec3FieldViaIndirectPtr0x38(local_5, 15.3f, 1.2f, 60.7f);
+            SetActorPos(local_5, 15.3f, 1.2f, 60.7f);
         }
         SettleYOnGround(local_3);
         if (local_4) {
@@ -356,12 +356,12 @@ sub_05211() {
         }
         break;
     case 2:
-        SetVec3FieldViaIndirectPtr0x38(local_3, 65.5f, 0, 23.5f);
+        SetActorPos(local_3, 65.5f, 0, 23.5f);
         if (local_4) {
-            SetVec3FieldViaIndirectPtr0x38(local_4, 65.5f, 0, 23.5f);
+            SetActorPos(local_4, 65.5f, 0, 23.5f);
         }
         if (local_5) {
-            SetVec3FieldViaIndirectPtr0x38(local_5, 65.5f, 0, 23.5f);
+            SetActorPos(local_5, 65.5f, 0, 23.5f);
         }
         SettleYOnGround(local_3);
         if (local_4) {
@@ -372,12 +372,12 @@ sub_05211() {
         }
         break;
     case 3:
-        SetVec3FieldViaIndirectPtr0x38(local_3, 74.16f, 13.0f, 84.34f);
+        SetActorPos(local_3, 74.16f, 13.0f, 84.34f);
         if (local_4) {
-            SetVec3FieldViaIndirectPtr0x38(local_4, 74.16f, 13.0f, 84.34f);
+            SetActorPos(local_4, 74.16f, 13.0f, 84.34f);
         }
         if (local_5) {
-            SetVec3FieldViaIndirectPtr0x38(local_5, 74.16f, 13.0f, 84.34f);
+            SetActorPos(local_5, 74.16f, 13.0f, 84.34f);
         }
         SettleYOnGround(local_3);
         if (local_4) {
@@ -394,25 +394,25 @@ sub_05211() {
 sub_05374() {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12, local_13, local_14, local_15, local_16;
     sub_05211();
-    local_15 = GetLevelDataValue(10, 0);
+    local_15 = AimZone();
     local_2 = 0;
     local_3 = 0;
     local_4 = 0;
-    local_9 = CurrentPlayerIndex();
-    local_7 = GetLevelDataValue(4, 0);
-    local_11 = GetLevelDataValue(17, 0);
-    local_12 = GetLevelDataValue(18, 0);
-    local_16 = GetLevelDataValue(6, local_9);
-    local_8 = GetLevelDataValue(13, local_9);
-    local_5 = GetLevelDataValue(11, local_9);
+    local_9 = GetActivePlayer();
+    local_7 = ActivePlayerPart0();
+    local_11 = ActivePlayerPart1();
+    local_12 = ActivePlayerPart2();
+    local_16 = PlayerModelKind(local_9);
+    local_8 = PlayerScore(local_9);
+    local_5 = ActivePlayerField00();
     if (local_5 == 0) {
         local_14 = 8;
     } else {
-        local_10 = GetLevelDataValue(14, 0);
+        local_10 = PlayerCount();
         while (local_2 < local_10) {
             if (local_2 != local_9) {
-                if (GetLevelDataValue(12, local_2)) {
-                    local_13 = GetLevelDataValue(13, local_2);
+                if (PlayerFinished(local_2)) {
+                    local_13 = PlayerScore(local_2);
                     if (local_8 < local_13) {
                         local_3 = 1;
                     } else if (local_8 == local_13 && local_3 != 1) {
@@ -438,112 +438,112 @@ sub_05374() {
             local_14 = 7;
         }
     }
-    ClearBitFlagOnIndirectPtr1(local_7, 64 | 0x20000000);
+    ClearActorFlags(local_7, 64 | 0x20000000);
     if (local_11) {
-        ClearBitFlagOnIndirectPtr1(local_11, 64 | 0x20000000);
+        ClearActorFlags(local_11, 64 | 0x20000000);
     }
     if (local_12) {
-        ClearBitFlagOnIndirectPtr1(local_12, 64 | 0x20000000);
+        ClearActorFlags(local_12, 64 | 0x20000000);
     }
-    ActorPoolValue(1);
-    SetGameContextByte0x2F0(4);
+    ActivateView(1);
+    SetCameraMode(4);
     switch (local_15) {
     case 1:
         AxisAngleToSceneRotation(0.031f, 0.994f, -0.103f, 3.568f);
         SetVecXYZ(14.64f, 1.91f, 64.17f);
-        ApplyVec3AndFixedAxisToBaseFields1(local_7, 14.64f, 1.91f, 64.17f);
+        FaceToward(local_7, 14.64f, 1.91f, 64.17f);
         if (local_11) {
-            ApplyVec3AndFixedAxisToBaseFields1(local_11, 14.64f, 1.91f, 64.17f);
+            FaceToward(local_11, 14.64f, 1.91f, 64.17f);
         }
         if (local_12) {
-            ApplyVec3AndFixedAxisToBaseFields1(local_12, 14.64f, 1.91f, 64.17f);
+            FaceToward(local_12, 14.64f, 1.91f, 64.17f);
         }
         break;
     case 2:
         AxisAngleToSceneRotation(-0.666f, 0.739f, -0.096f, 0.307f);
         SetVecXYZ(66.2f, 0.63f, 19.81f);
-        ApplyVec3AndFixedAxisToBaseFields1(local_7, 66.2f, 0.63f, 19.81f);
+        FaceToward(local_7, 66.2f, 0.63f, 19.81f);
         if (local_11) {
-            ApplyVec3AndFixedAxisToBaseFields1(local_11, 66.2f, 0.63f, 19.81f);
+            FaceToward(local_11, 66.2f, 0.63f, 19.81f);
         }
         if (local_12) {
-            ApplyVec3AndFixedAxisToBaseFields1(local_12, 66.2f, 0.63f, 19.81f);
+            FaceToward(local_12, 66.2f, 0.63f, 19.81f);
         }
         break;
     case 3:
         AxisAngleToSceneRotation(-0.027f, 0.992f, -0.122f, 2.61f);
         SetVecXYZ(75.69f, 13.7f, 86.53f);
-        ApplyVec3AndFixedAxisToBaseFields1(local_7, 75.69f, 13.7f, 86.53f);
+        FaceToward(local_7, 75.69f, 13.7f, 86.53f);
         if (local_11) {
-            ApplyVec3AndFixedAxisToBaseFields1(local_11, 75.69f, 13.7f, 86.53f);
+            FaceToward(local_11, 75.69f, 13.7f, 86.53f);
         }
         if (local_12) {
-            ApplyVec3AndFixedAxisToBaseFields1(local_12, 75.69f, 13.7f, 86.53f);
+            FaceToward(local_12, 75.69f, 13.7f, 86.53f);
         }
         break;
     }
-    SwapActorField0x17(local_7, 7);
+    SetActorSubtype(local_7, 7);
     SetActorExtraDataFlagBit0x40000000(local_7, local_14);
     if (local_11) {
-        SwapActorField0x17(local_11, 7);
+        SetActorSubtype(local_11, 7);
         SetActorExtraDataFlagBit0x40000000(local_11, local_14);
     }
     if (local_12) {
-        SwapActorField0x17(local_12, 7);
+        SetActorSubtype(local_12, 7);
         SetActorExtraDataFlagBit0x40000000(local_12, local_14);
     }
     if (local_16 == 18) {
-        ThreeValues(local_7, 5, 0);
+        SetActorAnimChannelNodeFlag(local_7, 5, 0);
     } else if (local_16 == 19) {
-        ThreeValues(local_7, 6, 0);
+        SetActorAnimChannelNodeFlag(local_7, 6, 0);
     }
     local_6 = 0;
     if (local_14 == 8) {
         switch (local_16) {
         case 0:
-            ThreeValuesWithSelf(12451, local_7, local_6);
+            StartScript(12451, local_7, local_6);
             break;
         case 1:
-            ThreeValuesWithSelf(13535, local_7, local_6);
+            StartScript(13535, local_7, local_6);
             break;
         case 2:
-            ThreeValuesWithSelf(14920, local_7, local_6);
+            StartScript(14920, local_7, local_6);
             break;
         case 3:
-            ThreeValuesWithSelf(12729, local_7, local_6);
+            StartScript(12729, local_7, local_6);
             break;
         case 4:
-            ThreeValuesWithSelf(13132, local_7, local_6);
+            StartScript(13132, local_7, local_6);
             break;
         case 7:
-            ThreeValuesWithSelf(13854, local_7, local_6);
+            StartScript(13854, local_7, local_6);
             break;
         case 8:
-            ThreeValuesWithSelf(14061, local_7, local_6);
+            StartScript(14061, local_7, local_6);
             break;
         case 5:
-            ThreeValuesWithSelf(14268, local_7, local_6);
+            StartScript(14268, local_7, local_6);
             break;
         case 6:
-            ThreeValuesWithSelf(14594, local_7, local_6);
+            StartScript(14594, local_7, local_6);
             break;
         case 9:
-            ThreeValuesWithSelf(15134, local_7, local_6);
+            StartScript(15134, local_7, local_6);
             break;
         case 10:
-            ThreeValuesWithSelf(15358, local_7, local_6);
+            StartScript(15358, local_7, local_6);
             if (local_11) {
-                ThreeValuesWithSelf(15594, local_11, 0);
+                StartScript(15594, local_11, 0);
             }
             if (local_12) {
-                ThreeValuesWithSelf(15594, local_12, 0);
+                StartScript(15594, local_12, 0);
             }
             break;
         case 15:
-            InvokeSoundFnWithCriticalSectionCategory0x40(local_6 + 126, 100);
+            StartSfx(local_6 + 126, 100);
             break;
         case 16:
-            InvokeSoundFnWithCriticalSectionCategory0x40(local_6 + 126, 100);
+            StartSfx(local_6 + 126, 100);
             break;
         case 11:
             PlayUISound(local_6 + 115);
@@ -558,61 +558,61 @@ sub_05374() {
             PlayUISound(local_6 + 104);
             break;
         case 17:
-            ThreeValuesWithSelf(15778, local_7, local_6);
+            StartScript(15778, local_7, local_6);
             break;
         case 18:
-            ThreeValuesWithSelf(16069, local_7, local_6);
+            StartScript(16069, local_7, local_6);
             break;
         case 19:
-            ThreeValuesWithSelf(16241, local_7, local_6);
+            StartScript(16241, local_7, local_6);
             break;
         }
     } else if (local_14 == 7) {
         switch (local_16) {
         case 0:
-            ThreeValuesWithSelf(12508, local_7, local_6);
+            StartScript(12508, local_7, local_6);
             break;
         case 1:
-            ThreeValuesWithSelf(13634, local_7, local_6);
+            StartScript(13634, local_7, local_6);
             break;
         case 2:
-            ThreeValuesWithSelf(15005, local_7, local_6);
+            StartScript(15005, local_7, local_6);
             break;
         case 3:
-            ThreeValuesWithSelf(12870, local_7, local_6);
+            StartScript(12870, local_7, local_6);
             break;
         case 4:
-            ThreeValuesWithSelf(13273, local_7, local_6);
+            StartScript(13273, local_7, local_6);
             break;
         case 7:
-            ThreeValuesWithSelf(13911, local_7, local_6);
+            StartScript(13911, local_7, local_6);
             break;
         case 8:
-            ThreeValuesWithSelf(14118, local_7, local_6);
+            StartScript(14118, local_7, local_6);
             break;
         case 5:
-            ThreeValuesWithSelf(14367, local_7, local_6);
+            StartScript(14367, local_7, local_6);
             break;
         case 6:
-            ThreeValuesWithSelf(14693, local_7, local_6);
+            StartScript(14693, local_7, local_6);
             break;
         case 9:
-            ThreeValuesWithSelf(15191, local_7, local_6);
+            StartScript(15191, local_7, local_6);
             break;
         case 10:
-            ThreeValuesWithSelf(15418, local_7, local_6);
+            StartScript(15418, local_7, local_6);
             if (local_11) {
-                ThreeValuesWithSelf(15641, local_11, 0);
+                StartScript(15641, local_11, 0);
             }
             if (local_12) {
-                ThreeValuesWithSelf(15641, local_12, 0);
+                StartScript(15641, local_12, 0);
             }
             break;
         case 15:
-            InvokeSoundFnWithCriticalSectionCategory0x40(local_6 + 127, 100);
+            StartSfx(local_6 + 127, 100);
             break;
         case 16:
-            InvokeSoundFnWithCriticalSectionCategory0x40(local_6 + 127, 100);
+            StartSfx(local_6 + 127, 100);
             break;
         case 11:
             PlayUISound(local_6 + 116);
@@ -627,61 +627,61 @@ sub_05374() {
             PlayUISound(local_6 + 105);
             break;
         case 17:
-            ThreeValuesWithSelf(15877, local_7, local_6);
+            StartScript(15877, local_7, local_6);
             break;
         case 18:
-            ThreeValuesWithSelf(16112, local_7, local_6);
+            StartScript(16112, local_7, local_6);
             break;
         case 19:
-            ThreeValuesWithSelf(16305, local_7, local_6);
+            StartScript(16305, local_7, local_6);
             break;
         }
     } else if (local_14 == 9) {
         switch (local_16) {
         case 0:
-            ThreeValuesWithSelf(12586, local_7, local_6);
+            StartScript(12586, local_7, local_6);
             break;
         case 1:
-            ThreeValuesWithSelf(13691, local_7, local_6);
+            StartScript(13691, local_7, local_6);
             break;
         case 2:
-            ThreeValuesWithSelf(15020, local_7, local_6);
+            StartScript(15020, local_7, local_6);
             break;
         case 3:
-            ThreeValuesWithSelf(13011, local_7, local_6);
+            StartScript(13011, local_7, local_6);
             break;
         case 4:
-            ThreeValuesWithSelf(13414, local_7, local_6);
+            StartScript(13414, local_7, local_6);
             break;
         case 7:
-            ThreeValuesWithSelf(13968, local_7, local_6);
+            StartScript(13968, local_7, local_6);
             break;
         case 8:
-            ThreeValuesWithSelf(14175, local_7, local_6);
+            StartScript(14175, local_7, local_6);
             break;
         case 5:
-            ThreeValuesWithSelf(14445, local_7, local_6);
+            StartScript(14445, local_7, local_6);
             break;
         case 6:
-            ThreeValuesWithSelf(14771, local_7, local_6);
+            StartScript(14771, local_7, local_6);
             break;
         case 9:
-            ThreeValuesWithSelf(15248, local_7, local_6);
+            StartScript(15248, local_7, local_6);
             break;
         case 10:
-            ThreeValuesWithSelf(15478, local_7, local_6);
+            StartScript(15478, local_7, local_6);
             if (local_11) {
-                ThreeValuesWithSelf(15688, local_11, 0);
+                StartScript(15688, local_11, 0);
             }
             if (local_12) {
-                ThreeValuesWithSelf(15688, local_12, 0);
+                StartScript(15688, local_12, 0);
             }
             break;
         case 15:
-            InvokeSoundFnWithCriticalSectionCategory0x40(local_6 + 128, 100);
+            StartSfx(local_6 + 128, 100);
             break;
         case 16:
-            InvokeSoundFnWithCriticalSectionCategory0x40(local_6 + 128, 100);
+            StartSfx(local_6 + 128, 100);
             break;
         case 11:
             PlayUISound(local_6 + 120);
@@ -696,61 +696,61 @@ sub_05374() {
             PlayUISound(local_6 + 106);
             break;
         case 17:
-            ThreeValuesWithSelf(15934, local_7, local_6);
+            StartScript(15934, local_7, local_6);
             break;
         case 18:
-            ThreeValuesWithSelf(16155, local_7, local_6);
+            StartScript(16155, local_7, local_6);
             break;
         case 19:
-            ThreeValuesWithSelf(16348, local_7, local_6);
+            StartScript(16348, local_7, local_6);
             break;
         }
     } else if (local_14 == 10) {
         switch (local_16) {
         case 0:
-            ThreeValuesWithSelf(12643, local_7, local_6);
+            StartScript(12643, local_7, local_6);
             break;
         case 1:
-            ThreeValuesWithSelf(13790, local_7, local_6);
+            StartScript(13790, local_7, local_6);
             break;
         case 2:
-            ThreeValuesWithSelf(15077, local_7, local_6);
+            StartScript(15077, local_7, local_6);
             break;
         case 3:
-            ThreeValuesWithSelf(13068, local_7, local_6);
+            StartScript(13068, local_7, local_6);
             break;
         case 4:
-            ThreeValuesWithSelf(13471, local_7, local_6);
+            StartScript(13471, local_7, local_6);
             break;
         case 7:
-            ThreeValuesWithSelf(14025, local_7, local_6);
+            StartScript(14025, local_7, local_6);
             break;
         case 8:
-            ThreeValuesWithSelf(14232, local_7, local_6);
+            StartScript(14232, local_7, local_6);
             break;
         case 5:
-            ThreeValuesWithSelf(14516, local_7, local_6);
+            StartScript(14516, local_7, local_6);
             break;
         case 6:
-            ThreeValuesWithSelf(14842, local_7, local_6);
+            StartScript(14842, local_7, local_6);
             break;
         case 9:
-            ThreeValuesWithSelf(15305, local_7, local_6);
+            StartScript(15305, local_7, local_6);
             break;
         case 10:
-            ThreeValuesWithSelf(15538, local_7, local_6);
+            StartScript(15538, local_7, local_6);
             if (local_11) {
-                ThreeValuesWithSelf(15735, local_11, 0);
+                StartScript(15735, local_11, 0);
             }
             if (local_12) {
-                ThreeValuesWithSelf(15735, local_12, 0);
+                StartScript(15735, local_12, 0);
             }
             break;
         case 15:
-            InvokeSoundFnWithCriticalSectionCategory0x40(local_6 + 129, 100);
+            StartSfx(local_6 + 129, 100);
             break;
         case 16:
-            InvokeSoundFnWithCriticalSectionCategory0x40(local_6 + 129, 100);
+            StartSfx(local_6 + 129, 100);
             break;
         case 11:
             PlayUISound(local_6 + 117);
@@ -765,19 +765,19 @@ sub_05374() {
             PlayUISound(local_6 + 107);
             break;
         case 17:
-            ThreeValuesWithSelf(15991, local_7, local_6);
+            StartScript(15991, local_7, local_6);
             break;
         case 18:
-            ThreeValuesWithSelf(16198, local_7, local_6);
+            StartScript(16198, local_7, local_6);
             break;
         case 19:
-            ThreeValuesWithSelf(16391, local_7, local_6);
+            StartScript(16391, local_7, local_6);
             break;
         }
     } else {
         switch (local_16) {
         case 0:
-            ThreeValuesWithSelf(12686, local_7, local_6);
+            StartScript(12686, local_7, local_6);
             break;
         case 13:
             PlayUISound(local_6 + 108);
@@ -788,26 +788,26 @@ sub_05374() {
         }
     }
     while (!(GetActorExtraDataField(local_7) & 0x80000000)) {
-        SetActorFlagsAndField0x18(1);
+        Wait(1);
     }
-    SetActorFlagsAndField0x18(20);
+    Wait(20);
     ForwardVoidCallToRecordPlayerTurn();
-    SetActorFlagsAndField0x18(2);
-    SwapActorField0x17(local_7, 1);
+    Wait(2);
+    SetActorSubtype(local_7, 1);
     if (local_11) {
-        SwapActorField0x17(local_11, 1);
+        SetActorSubtype(local_11, 1);
     }
     if (local_12) {
-        SwapActorField0x17(local_12, 1);
+        SetActorSubtype(local_12, 1);
     }
     return;
 }
 
 event_0(arg0, arg1) {
     var local_3, local_4;
-    local_4 = GetLevelDataValue(11, 0);
+    local_4 = ActivePlayerField00();
     if (local_4 < 9) {
-        local_3 = GetLevelDataValue(0, 0);
+        local_3 = LevelField2CC();
         AddToLevelTally(local_3);
     } else {
         local_3 = 0;
@@ -819,13 +819,13 @@ event_0(arg0, arg1) {
 
 event_1(arg0, arg1) {
     var local_2, local_3;
-    local_2 = CurrentPlayerIndex();
+    local_2 = GetActivePlayer();
     switch (arg0) {
     case 0:
         break;
     case 1:
         sub_023C9(0, 0);
-        local_3 = GetLevelDataValue(7, 0);
+        local_3 = ActiveFrogModelKind();
         if (local_3 == 6) {
             SetSlotByteField0x70(1);
         } else if (local_3 == 8 || local_3 == 9 || local_3 == 11 || local_3 == 12) {
@@ -865,7 +865,7 @@ event_2(arg0, arg1) {
     case 2:
         break;
     case 3:
-        local_2 = ValueToDestField0x10_15(arg0);
+        local_2 = GetActorExtraDataShortField0x2E(arg0);
         if (local_2 == 0) {
             sub_01E0A(arg0, 0);
         } else if (local_2 == 1) {
@@ -899,19 +899,19 @@ event_4(arg0, arg1) {
     case 1:
         sub_01B54(0);
         StartSceneView(arg0, 1, 1);
-        local_2 = GetLevelDataValue(5, 0);
-        SetGameContextByte0x2F0(0);
-        ActorVecAndFloatToField0x300Group(local_2, 0);
+        local_2 = ActiveFrog();
+        SetCameraMode(0);
+        SetCameraFollowTarget(local_2, 0);
         SetVecXYZ(35.0f, 5.0f, 32.0f);
-        ActorPair();
+        RefreshCameraLookAt();
         break;
     case 2:
         break;
     case 11:
         StartSceneView(arg0, 2, 1);
-        local_2 = GetLevelDataValue(5, 0);
-        SetGameContextByte0x2F0(6);
-        ActorVecAndFloatToField0x300Group(arg0, 0);
+        local_2 = ActiveFrog();
+        SetCameraMode(6);
+        SetCameraFollowTarget(arg0, 0);
         break;
     case 3:
         break;
@@ -926,15 +926,15 @@ event_4(arg0, arg1) {
     case 8:
         break;
     case 9:
-        SetActorFlagsAndField0x18(30);
-        SetGameContextByte0x2F0(0);
+        Wait(30);
+        SetCameraMode(0);
         StartSceneView(arg0, 3, 1);
-        SetGameContextByte0x2F0(1);
-        local_2 = GetLevelDataValue(5, 0);
+        SetCameraMode(1);
+        local_2 = ActiveFrog();
         HandOverSceneView(arg0, 0, 0);
-        ActorVecAndFloatToField0x300Group(local_2, 0);
-        ActorPair();
-        local_3 = CurrentPlayerIndex();
+        SetCameraFollowTarget(local_2, 0);
+        RefreshCameraLookAt();
+        local_3 = GetActivePlayer();
         if (GetSlotByteField0x84(local_3) != 7) {
             SetSlotByteField0x70(4);
         }
@@ -951,7 +951,7 @@ event_5(arg0, arg1) {
     case 1:
         sub_01B54(1);
         StartSceneView(arg0, 1, 1);
-        SetGameContextByte0x2F0(0);
+        SetCameraMode(0);
         AxisAngleToSceneRotation(-0.81f, -0.59f, 0.01f, 0.43f);
         SetVecXYZ(78.91f, 6.29f, 42.32f);
         break;
@@ -959,9 +959,9 @@ event_5(arg0, arg1) {
         break;
     case 11:
         StartSceneView(arg0, 2, 1);
-        local_2 = GetLevelDataValue(5, 0);
-        SetGameContextByte0x2F0(6);
-        ActorVecAndFloatToField0x300Group(arg0, 0);
+        local_2 = ActiveFrog();
+        SetCameraMode(6);
+        SetCameraFollowTarget(arg0, 0);
         break;
     case 3:
         break;
@@ -976,15 +976,15 @@ event_5(arg0, arg1) {
     case 8:
         break;
     case 9:
-        SetActorFlagsAndField0x18(30);
-        SetGameContextByte0x2F0(0);
+        Wait(30);
+        SetCameraMode(0);
         StartSceneView(arg0, 3, 1);
-        SetGameContextByte0x2F0(4);
-        local_2 = GetLevelDataValue(5, 0);
+        SetCameraMode(4);
+        local_2 = ActiveFrog();
         HandOverSceneView(arg0, 0, 0);
-        ActorVecAndFloatToField0x300Group(local_2, 0);
-        ActorPair();
-        local_3 = CurrentPlayerIndex();
+        SetCameraFollowTarget(local_2, 0);
+        RefreshCameraLookAt();
+        local_3 = GetActivePlayer();
         if (GetSlotByteField0x84(local_3) != 7) {
             SetSlotByteField0x70(4);
         }
@@ -996,83 +996,83 @@ event_5(arg0, arg1) {
 }
 
 event_6(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(109));
+    HitSnake(GetActor(109));
     end;
 }
 
 event_7(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(110));
+    HitSnake(GetActor(110));
     end;
 }
 
 event_8(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(111));
+    HitSnake(GetActor(111));
     end;
 }
 
 event_9(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(112));
+    HitSnake(GetActor(112));
     end;
 }
 
 event_10(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(113));
+    HitSnake(GetActor(113));
     end;
 }
 
 event_11(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(114));
+    HitSnake(GetActor(114));
     end;
 }
 
 event_12(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(115));
+    HitSnake(GetActor(115));
     end;
 }
 
 event_13(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(116));
+    HitSnake(GetActor(116));
     end;
 }
 
 event_14(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(117));
+    HitSnake(GetActor(117));
     end;
 }
 
 event_15(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(239));
+    HitSnake(GetActor(239));
     end;
 }
 
 event_16(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(353));
+    HitSnake(GetActor(353));
     end;
 }
 
 event_17(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(355));
+    HitSnake(GetActor(355));
     end;
 }
 
 event_18(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(360));
+    HitSnake(GetActor(360));
     end;
 }
 
 event_19(arg0, arg1) {
-    CheckAndMarkSlotFlag(GetActor(361));
+    HitSnake(GetActor(361));
     end;
 }
 
 event_20(arg0, arg1) {
     var local_2;
     if (arg1 < 0) {
-        local_2 = GetLevelDataValue(5, 0);
+        local_2 = ActiveFrog();
         SpawnActorFromDirectionVector(local_2, arg0);
         FireActorMovementEvent(local_2, 33);
         do {
-            SetActorFlagsAndField0x18(1);
+            Wait(1);
         } while (ExtraDataStateByte0x7A(local_2) == 33);
         SpawnActorFromDirectionVector(0, 0);
     } else {
@@ -1083,23 +1083,23 @@ event_20(arg0, arg1) {
 
 event_21(arg0, arg1) {
     var local_2, local_3;
-    local_3 = CurrentPlayerIndex();
-    local_2 = GetLevelDataValue(5, 0);
+    local_3 = GetActivePlayer();
+    local_2 = ActiveFrog();
     switch (arg1) {
     case 1:
         CopySceneSlotView(1, 0);
-        ActorPoolValue(1);
-        SetGameContextByte0x2F0(1);
-        ActorVecAndFloatToField0x300Group(arg0, 0);
+        ActivateView(1);
+        SetCameraMode(1);
+        SetCameraFollowTarget(arg0, 0);
         PlaceFollowViewEye(-15.0f, -30.0f, 4.5f);
-        ActorPair();
+        RefreshCameraLookAt();
         break;
     case 2:
         break;
     case 3:
         break;
     case 4:
-        ActorVecAndFloatToField0x300Group(arg0, 0);
+        SetCameraFollowTarget(arg0, 0);
         if (GetSlotByteField0x84(local_3) != 7) {
             SetSlotByteField0x70(5);
         }
@@ -1112,23 +1112,23 @@ event_21(arg0, arg1) {
         break;
     case 8:
         CopySceneSlotView(2, 1);
-        ActorPoolValue(2);
-        SetGameContextByte0x2F0(0);
-        ActorVecAndFloatToField0x300Group(arg0, 0);
+        ActivateView(2);
+        SetCameraMode(0);
+        SetCameraFollowTarget(arg0, 0);
         PlaceFollowViewEye(-30.0f, -30.0f, 4.0f);
-        ActorPair();
+        RefreshCameraLookAt();
         break;
     case 9:
         CopySceneSlotView(0, 2);
-        ActorPoolValue(0);
-        SetGameContextByte0x2F0(1);
-        ActorVecAndFloatToField0x300Group(GetLevelDataValue(5, 0), 0);
+        ActivateView(0);
+        SetCameraMode(1);
+        SetCameraFollowTarget(ActiveFrog(), 0);
         break;
     case 10:
         CopySceneSlotView(0, 2);
-        ActorPoolValue(0);
-        SetGameContextByte0x2F0(1);
-        ActorVecAndFloatToField0x300Group(GetLevelDataValue(5, 0), 0);
+        ActivateView(0);
+        SetCameraMode(1);
+        SetCameraFollowTarget(ActiveFrog(), 0);
         sub_018A5(2);
         break;
     case 11:
@@ -1141,23 +1141,23 @@ event_21(arg0, arg1) {
 
 event_22(arg0, arg1) {
     var local_2, local_3;
-    local_3 = CurrentPlayerIndex();
-    local_2 = GetLevelDataValue(5, 0);
+    local_3 = GetActivePlayer();
+    local_2 = ActiveFrog();
     switch (arg1) {
     case 1:
         CopySceneSlotView(1, 0);
-        ActorPoolValue(1);
-        SetGameContextByte0x2F0(1);
-        ActorVecAndFloatToField0x300Group(arg0, 0);
+        ActivateView(1);
+        SetCameraMode(1);
+        SetCameraFollowTarget(arg0, 0);
         PlaceFollowViewEye(-15.0f, -30.0f, 4.5f);
-        ActorPair();
+        RefreshCameraLookAt();
         break;
     case 2:
         break;
     case 3:
         break;
     case 4:
-        ActorVecAndFloatToField0x300Group(arg0, 0);
+        SetCameraFollowTarget(arg0, 0);
         if (GetSlotByteField0x84(local_3) != 7) {
             SetSlotByteField0x70(5);
         }
@@ -1170,23 +1170,23 @@ event_22(arg0, arg1) {
         break;
     case 8:
         CopySceneSlotView(1, 2);
-        ActorPoolValue(1);
-        SetGameContextByte0x2F0(0);
-        ActorVecAndFloatToField0x300Group(arg0, 0);
+        ActivateView(1);
+        SetCameraMode(0);
+        SetCameraFollowTarget(arg0, 0);
         PlaceFollowViewEye(-30.0f, -30.0f, 4.0f);
-        ActorPair();
+        RefreshCameraLookAt();
         break;
     case 9:
         CopySceneSlotView(0, 2);
-        ActorPoolValue(0);
-        SetGameContextByte0x2F0(1);
-        ActorVecAndFloatToField0x300Group(GetLevelDataValue(5, 0), 0);
+        ActivateView(0);
+        SetCameraMode(1);
+        SetCameraFollowTarget(ActiveFrog(), 0);
         break;
     case 10:
         CopySceneSlotView(0, 1);
-        ActorPoolValue(0);
-        SetGameContextByte0x2F0(1);
-        ActorVecAndFloatToField0x300Group(GetLevelDataValue(5, 0), 0);
+        ActivateView(0);
+        SetCameraMode(1);
+        SetCameraFollowTarget(ActiveFrog(), 0);
         sub_018A5(3);
         break;
     case 11:
@@ -1205,8 +1205,8 @@ event_23(arg0, arg1) {
     switch (arg1) {
     case 1:
         StartSceneView(arg0, 1, 1);
-        sub_016E0(GetLevelDataValue(5, 0), arg0, 2.0f, 75.0f, 0.6f, 0.7f);
-        SetGameContextByte0x2F0(18);
+        sub_016E0(ActiveFrog(), arg0, 2.0f, 75.0f, 0.6f, 0.7f);
+        SetCameraMode(18);
         break;
     case 2:
         if (local_2 == 0) {
@@ -1221,9 +1221,9 @@ event_23(arg0, arg1) {
             sub_0121C(arg0);
             sub_01DCE(arg0, 2);
         }
-        SetActorFlagsAndField0x18(10);
+        Wait(10);
         HandOverSceneView(arg0, 0, 1);
-        ActorPair();
+        RefreshCameraLookAt();
         break;
     }
     end;
@@ -1267,138 +1267,138 @@ event_27(arg0, arg1) {
     QueueActorSpawnB(GetActor(17), 69);
     QueueActorSpawnB(GetActor(18), 69);
     QueueActorSpawnB(GetActor(19), 69);
-    SetActorExtraDataField0x1CPacked(GetActor(65), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(66), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(67), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(68), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(69), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(72), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(73), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(74), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(75), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(76), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(77), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(78), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(79), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(80), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(81), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(82), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(83), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(84), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(85), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(86), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(87), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(88), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(89), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(90), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(91), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(200), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(201), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(202), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(203), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(204), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(205), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(206), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(207), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(208), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(209), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(210), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(211), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(212), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(213), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(214), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(215), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(216), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(217), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(218), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(219), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(220), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(221), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(222), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(223), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(224), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(225), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(226), 10);
+    InitActorCode1F(GetActor(65), 10);
+    InitActorCode1F(GetActor(66), 10);
+    InitActorCode1F(GetActor(67), 10);
+    InitActorCode1F(GetActor(68), 10);
+    InitActorCode1F(GetActor(69), 10);
+    InitActorCode1F(GetActor(72), 10);
+    InitActorCode1F(GetActor(73), 10);
+    InitActorCode1F(GetActor(74), 10);
+    InitActorCode1F(GetActor(75), 10);
+    InitActorCode1F(GetActor(76), 10);
+    InitActorCode1F(GetActor(77), 10);
+    InitActorCode1F(GetActor(78), 10);
+    InitActorCode1F(GetActor(79), 10);
+    InitActorCode1F(GetActor(80), 10);
+    InitActorCode1F(GetActor(81), 10);
+    InitActorCode1F(GetActor(82), 10);
+    InitActorCode1F(GetActor(83), 10);
+    InitActorCode1F(GetActor(84), 10);
+    InitActorCode1F(GetActor(85), 10);
+    InitActorCode1F(GetActor(86), 10);
+    InitActorCode1F(GetActor(87), 10);
+    InitActorCode1F(GetActor(88), 10);
+    InitActorCode1F(GetActor(89), 10);
+    InitActorCode1F(GetActor(90), 10);
+    InitActorCode1F(GetActor(91), 10);
+    InitActorCode1F(GetActor(200), 10);
+    InitActorCode1F(GetActor(201), 10);
+    InitActorCode1F(GetActor(202), 10);
+    InitActorCode1F(GetActor(203), 10);
+    InitActorCode1F(GetActor(204), 10);
+    InitActorCode1F(GetActor(205), 10);
+    InitActorCode1F(GetActor(206), 10);
+    InitActorCode1F(GetActor(207), 10);
+    InitActorCode1F(GetActor(208), 10);
+    InitActorCode1F(GetActor(209), 10);
+    InitActorCode1F(GetActor(210), 10);
+    InitActorCode1F(GetActor(211), 10);
+    InitActorCode1F(GetActor(212), 10);
+    InitActorCode1F(GetActor(213), 10);
+    InitActorCode1F(GetActor(214), 10);
+    InitActorCode1F(GetActor(215), 10);
+    InitActorCode1F(GetActor(216), 10);
+    InitActorCode1F(GetActor(217), 10);
+    InitActorCode1F(GetActor(218), 10);
+    InitActorCode1F(GetActor(219), 10);
+    InitActorCode1F(GetActor(220), 10);
+    InitActorCode1F(GetActor(221), 10);
+    InitActorCode1F(GetActor(222), 10);
+    InitActorCode1F(GetActor(223), 10);
+    InitActorCode1F(GetActor(224), 10);
+    InitActorCode1F(GetActor(225), 10);
+    InitActorCode1F(GetActor(226), 10);
     ApplyActorFlagAndSetExtraDataShortField0x1C(GetActor(231), 50);
     ApplyActorFlagAndSetExtraDataShortField0x1C(GetActor(275), 50);
     ApplyActorFlagAndSetExtraDataShortField0x1C(GetActor(276), 50);
     ApplyActorFlagAndSetExtraDataShortField0x1C(GetActor(277), 50);
     ApplyActorFlagAndSetExtraDataShortField0x1C(GetActor(278), 50);
     ApplyActorFlagAndSetExtraDataShortField0x1C(GetActor(279), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(280), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(281), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(282), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(283), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(284), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(285), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(286), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(287), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(288), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(289), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(290), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(291), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(292), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(293), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(294), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(295), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(296), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(318), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(319), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(320), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(321), 10);
-    SetActorExtraDataField0x1CPacked(GetActor(322), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(323), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(324), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(325), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(326), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(327), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(328), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(329), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(330), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(331), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(332), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(333), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(334), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(335), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(336), 50);
-    SetActorExtraDataField0x1CPacked(GetActor(337), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(338), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(339), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(340), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(341), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(342), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(343), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(344), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(345), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(346), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(232), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(233), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(234), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(235), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(236), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(240), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(241), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(242), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(243), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(364), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(365), 100);
-    InitActorCollisionShapeAndLevelExitCallback(50, FloatAdd(2.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(51, FloatAdd(2.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(52, FloatAdd(2.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(53, FloatAdd(3.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(54, FloatAdd(3.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(55, FloatAdd(3.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(56, FloatAdd(2.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(57, FloatAdd(2.0f, 0.05f), 6.5f);
-    InitActorCollisionShapeAndLevelExitCallback(58, FloatAdd(2.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(59, FloatAdd(2.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(61, FloatAdd(2.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(60, FloatAdd(2.0f, 0.05f), 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(260, FloatAdd(2.0f, 0.05f), 5.0f);
+    InitActorCode1F(GetActor(280), 10);
+    InitActorCode1F(GetActor(281), 50);
+    InitActorCode1F(GetActor(282), 10);
+    InitActorCode1F(GetActor(283), 50);
+    InitActorCode1F(GetActor(284), 50);
+    InitActorCode1F(GetActor(285), 50);
+    InitActorCode1F(GetActor(286), 50);
+    InitActorCode1F(GetActor(287), 10);
+    InitActorCode1F(GetActor(288), 50);
+    InitActorCode1F(GetActor(289), 10);
+    InitActorCode1F(GetActor(290), 50);
+    InitActorCode1F(GetActor(291), 50);
+    InitActorCode1F(GetActor(292), 50);
+    InitActorCode1F(GetActor(293), 50);
+    InitActorCode1F(GetActor(294), 50);
+    InitActorCode1F(GetActor(295), 50);
+    InitActorCode1F(GetActor(296), 50);
+    InitActorCode1F(GetActor(318), 50);
+    InitActorCode1F(GetActor(319), 50);
+    InitActorCode1F(GetActor(320), 10);
+    InitActorCode1F(GetActor(321), 10);
+    InitActorCode1F(GetActor(322), 50);
+    InitActorCode1F(GetActor(323), 50);
+    InitActorCode1F(GetActor(324), 50);
+    InitActorCode1F(GetActor(325), 50);
+    InitActorCode1F(GetActor(326), 50);
+    InitActorCode1F(GetActor(327), 50);
+    InitActorCode1F(GetActor(328), 50);
+    InitActorCode1F(GetActor(329), 50);
+    InitActorCode1F(GetActor(330), 50);
+    InitActorCode1F(GetActor(331), 50);
+    InitActorCode1F(GetActor(332), 50);
+    InitActorCode1F(GetActor(333), 50);
+    InitActorCode1F(GetActor(334), 50);
+    InitActorCode1F(GetActor(335), 50);
+    InitActorCode1F(GetActor(336), 50);
+    InitActorCode1F(GetActor(337), 100);
+    InitActorCode1F(GetActor(338), 100);
+    InitActorCode1F(GetActor(339), 100);
+    InitActorCode1F(GetActor(340), 100);
+    InitActorCode1F(GetActor(341), 100);
+    InitActorCode1F(GetActor(342), 100);
+    InitActorCode1F(GetActor(343), 100);
+    InitActorCode1F(GetActor(344), 100);
+    InitActorCode1F(GetActor(345), 100);
+    InitActorCode1F(GetActor(346), 100);
+    InitActorCode1F(GetActor(232), 100);
+    InitActorCode1F(GetActor(233), 100);
+    InitActorCode1F(GetActor(234), 100);
+    InitActorCode1F(GetActor(235), 100);
+    InitActorCode1F(GetActor(236), 100);
+    InitActorCode1F(GetActor(240), 100);
+    InitActorCode1F(GetActor(241), 100);
+    InitActorCode1F(GetActor(242), 100);
+    InitActorCode1F(GetActor(243), 100);
+    InitActorCode1F(GetActor(364), 100);
+    InitActorCode1F(GetActor(365), 100);
+    InitActorCollisionShapeAndLevelExitCallback(50, 2.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(51, 2.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(52, 2.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(53, 3.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(54, 3.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(55, 3.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(56, 2.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(57, 2.0f + 0.05f, 6.5f);
+    InitActorCollisionShapeAndLevelExitCallback(58, 2.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(59, 2.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(61, 2.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(60, 2.0f + 0.05f, 5.0f);
+    InitActorCollisionShapeAndLevelExitCallback(260, 2.0f + 0.05f, 5.0f);
     local_10 = 1;
     LoadPickedActors(103, local_10);
     if (local_10 == 1) {
-        SetBitFlagOnIndirectPtr1(GetActor(104), 64 | 0x20000000);
+        SetActorFlags(GetActor(104), 64 | 0x20000000);
     }
     PushCandidateActor(GetActor(50));
     PushCandidateActor(GetActor(51));
@@ -1414,70 +1414,70 @@ event_27(arg0, arg1) {
     PushCandidateActor(GetActor(260));
     PlaceActorsAtRandomCandidates(local_10);
     local_2 = InitDinoBird(100, 70);
-    IntVec3Float4(local_2, 48.0f, 15.0f, 44.0f, 5.0f);
-    IntVec3Float4(local_2, 73.0f, 18.0f, 66.0f, 3.0f);
-    IntVec3Float4(local_2, 97.0f, 18.0f, 85.5f, 3.2f);
-    IntVec3Float4(local_2, 70.2f, 22.0f, 100.0f, 3.0f);
-    IntVec3Float4(local_2, 69.0f, 21.0f, 91.0f, 3.0f);
-    IntVec3Float4(local_2, 79.0f, 20.0f, 57.0f, 5.0f);
+    AppendDinoBirdPathPoint(local_2, 48.0f, 15.0f, 44.0f, 5.0f);
+    AppendDinoBirdPathPoint(local_2, 73.0f, 18.0f, 66.0f, 3.0f);
+    AppendDinoBirdPathPoint(local_2, 97.0f, 18.0f, 85.5f, 3.2f);
+    AppendDinoBirdPathPoint(local_2, 70.2f, 22.0f, 100.0f, 3.0f);
+    AppendDinoBirdPathPoint(local_2, 69.0f, 21.0f, 91.0f, 3.0f);
+    AppendDinoBirdPathPoint(local_2, 79.0f, 20.0f, 57.0f, 5.0f);
     AppendActorExtraDataIntArray0x22C(local_2, GetActor(280));
     AppendActorExtraDataIntArray0x22C(local_2, GetActor(287));
     AppendActorExtraDataIntArray0x22C(local_2, GetActor(282));
-    IntVec3Float3(local_2, 25.0f, 15.2f, 25.0f, 2.0f);
-    IntVec3Float3(local_2, 20.0f, 16.0f, 29.0f, 2.0f);
-    IntVec3Float3(local_2, 22.0f, 15.3f, 37.0f, 2.0f);
-    IntVec3Float3(local_2, 28.0f, 14.4f, 36.0f, 2.0f);
-    IntVec3Float3(local_2, 29.0f, 15.0f, 29.0f, 2.0f);
+    AppendDinoBirdSecondPathPoint(local_2, 25.0f, 15.2f, 25.0f, 2.0f);
+    AppendDinoBirdSecondPathPoint(local_2, 20.0f, 16.0f, 29.0f, 2.0f);
+    AppendDinoBirdSecondPathPoint(local_2, 22.0f, 15.3f, 37.0f, 2.0f);
+    AppendDinoBirdSecondPathPoint(local_2, 28.0f, 14.4f, 36.0f, 2.0f);
+    AppendDinoBirdSecondPathPoint(local_2, 29.0f, 15.0f, 29.0f, 2.0f);
     SetAndAppendActorExtraDataByte0x25And0x28(local_2, 2);
     SetAndAppendActorExtraDataByte0x25And0x28(local_2, 3);
     SetAndAppendActorExtraDataByte0x25And0x28(local_2, 5);
     local_3 = InitDinoBird(101, 71);
-    IntVec3Float4(local_3, 78.0f, 15.0f, 61.0f, 3.0f);
-    IntVec3Float4(local_3, 74.0f, 15.0f, 68.0f, 3.0f);
-    IntVec3Float4(local_3, 57.0f, 16.0f, 78.0f, 3.0f);
-    IntVec3Float4(local_3, 68.0f, 17.0f, 99.0f, 3.0f);
-    IntVec3Float4(local_3, 77.0f, 19.0f, 96.5f, 2.0f);
-    IntVec3Float4(local_3, 76.5f, 19.0f, 89.0f, 3.0f);
-    IntVec3Float4(local_3, 69.0f, 17.0f, 73.0f, 5.0f);
+    AppendDinoBirdPathPoint(local_3, 78.0f, 15.0f, 61.0f, 3.0f);
+    AppendDinoBirdPathPoint(local_3, 74.0f, 15.0f, 68.0f, 3.0f);
+    AppendDinoBirdPathPoint(local_3, 57.0f, 16.0f, 78.0f, 3.0f);
+    AppendDinoBirdPathPoint(local_3, 68.0f, 17.0f, 99.0f, 3.0f);
+    AppendDinoBirdPathPoint(local_3, 77.0f, 19.0f, 96.5f, 2.0f);
+    AppendDinoBirdPathPoint(local_3, 76.5f, 19.0f, 89.0f, 3.0f);
+    AppendDinoBirdPathPoint(local_3, 69.0f, 17.0f, 73.0f, 5.0f);
     AppendActorExtraDataIntArray0x22C(local_3, GetActor(320));
     AppendActorExtraDataIntArray0x22C(local_3, GetActor(289));
     AppendActorExtraDataIntArray0x22C(local_3, GetActor(321));
-    IntVec3Float3(local_3, 83.0f, 12.8f, 56.0f, 2.0f);
-    IntVec3Float3(local_3, 87.0f, 13.0f, 52.0f, 2.0f);
-    IntVec3Float3(local_3, 85.0f, 13.3f, 47.0f, 2.0f);
-    IntVec3Float3(local_3, 81.0f, 12.8f, 46.0f, 2.0f);
-    IntVec3Float3(local_3, 78.0f, 13.0f, 51.0f, 2.0f);
+    AppendDinoBirdSecondPathPoint(local_3, 83.0f, 12.8f, 56.0f, 2.0f);
+    AppendDinoBirdSecondPathPoint(local_3, 87.0f, 13.0f, 52.0f, 2.0f);
+    AppendDinoBirdSecondPathPoint(local_3, 85.0f, 13.3f, 47.0f, 2.0f);
+    AppendDinoBirdSecondPathPoint(local_3, 81.0f, 12.8f, 46.0f, 2.0f);
+    AppendDinoBirdSecondPathPoint(local_3, 78.0f, 13.0f, 51.0f, 2.0f);
     SetAndAppendActorExtraDataByte0x25And0x28(local_3, 3);
     SetAndAppendActorExtraDataByte0x25And0x28(local_3, 5);
     SetAndAppendActorExtraDataByte0x25And0x28(local_3, 6);
-    SetBitFlagOnIndirectPtr1(GetActor(118), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(119), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(120), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(121), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(122), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(123), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(124), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(125), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(126), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(238), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(352), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(354), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(362), 8192);
-    SetBitFlagOnIndirectPtr1(GetActor(363), 8192);
-    SpawnParams1(GetActor(127), GetActor(109), 25348, 17.0f, 59.0f);
-    SpawnParams1(GetActor(128), GetActor(110), 25348, 17.0f, 59.0f);
-    SpawnParams1(GetActor(129), GetActor(111), 25348, 17.0f, 59.0f);
-    SpawnParams1(GetActor(130), GetActor(112), 25348, 25.0f, 79.0f);
-    SpawnParams1(GetActor(131), GetActor(113), 25348, 38.0f, 60.0f);
-    SpawnParams1(GetActor(132), GetActor(114), 25348, 46.5f, 61.0f);
-    SpawnParams1(GetActor(133), GetActor(115), 25348, 68.5f, 61.4f);
-    SpawnParams1(GetActor(134), GetActor(116), 25348, 62.2f, 78.7f);
-    SpawnParams1(GetActor(135), GetActor(117), 25348, 63.0f, 82.0f);
-    SpawnParams1(GetActor(237), GetActor(239), 25348, 46.0f, 79.0f);
-    SpawnParams1(GetActor(356), GetActor(353), 25348, 46.5f, 62.5f);
-    SpawnParams1(GetActor(357), GetActor(355), 25348, 69.0f, 47.0f);
-    SpawnParams1(GetActor(358), GetActor(360), 25348, 29.5f, 44.0f);
-    SpawnParams1(GetActor(359), GetActor(361), 25348, 42.0f, 9.0f);
+    SetActorFlags(GetActor(118), 8192);
+    SetActorFlags(GetActor(119), 8192);
+    SetActorFlags(GetActor(120), 8192);
+    SetActorFlags(GetActor(121), 8192);
+    SetActorFlags(GetActor(122), 8192);
+    SetActorFlags(GetActor(123), 8192);
+    SetActorFlags(GetActor(124), 8192);
+    SetActorFlags(GetActor(125), 8192);
+    SetActorFlags(GetActor(126), 8192);
+    SetActorFlags(GetActor(238), 8192);
+    SetActorFlags(GetActor(352), 8192);
+    SetActorFlags(GetActor(354), 8192);
+    SetActorFlags(GetActor(362), 8192);
+    SetActorFlags(GetActor(363), 8192);
+    InitSnake(GetActor(127), GetActor(109), 25348, 17.0f, 59.0f);
+    InitSnake(GetActor(128), GetActor(110), 25348, 17.0f, 59.0f);
+    InitSnake(GetActor(129), GetActor(111), 25348, 17.0f, 59.0f);
+    InitSnake(GetActor(130), GetActor(112), 25348, 25.0f, 79.0f);
+    InitSnake(GetActor(131), GetActor(113), 25348, 38.0f, 60.0f);
+    InitSnake(GetActor(132), GetActor(114), 25348, 46.5f, 61.0f);
+    InitSnake(GetActor(133), GetActor(115), 25348, 68.5f, 61.4f);
+    InitSnake(GetActor(134), GetActor(116), 25348, 62.2f, 78.7f);
+    InitSnake(GetActor(135), GetActor(117), 25348, 63.0f, 82.0f);
+    InitSnake(GetActor(237), GetActor(239), 25348, 46.0f, 79.0f);
+    InitSnake(GetActor(356), GetActor(353), 25348, 46.5f, 62.5f);
+    InitSnake(GetActor(357), GetActor(355), 25348, 69.0f, 47.0f);
+    InitSnake(GetActor(358), GetActor(360), 25348, 29.5f, 44.0f);
+    InitSnake(GetActor(359), GetActor(361), 25348, 42.0f, 9.0f);
     RenderSlotMotionFromSlot(252, 4.0f, 15.0f, 0.5f, 0.2f);
     RenderSlotMotionFromSlot(253, 4.0f, 15.0f, 0.5f, 0.2f);
     RenderSlotMotionFromSlot(254, 5.2f, 15.0f, 0.5f, 0.2f);
@@ -1491,24 +1491,24 @@ event_27(arg0, arg1) {
     sub_0035F(local_14);
     local_15 = SpawnActorCopy(GetActor(92), GetActor(94), 26552);
     sub_0035F(local_15);
-    SetActorExtraDataField0x1CPacked(GetActor(347), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(348), 100);
-    SetBitFlagOnIndirectPtr1(GetActor(347), 64 | 0x20000000);
-    SetBitFlagOnIndirectPtr1(GetActor(348), 64 | 0x20000000);
-    SetActorExtraDataField0x1CPacked(GetActor(62), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(63), 100);
-    SetActorExtraDataField0x1CPacked(GetActor(64), 100);
-    SetBitFlagOnIndirectPtr1(GetActor(62), 64 | 0x20000000);
-    SetBitFlagOnIndirectPtr1(GetActor(63), 64 | 0x20000000);
-    SetBitFlagOnIndirectPtr1(GetActor(64), 64 | 0x20000000);
-    local_12 = GetLevelDataValue(10, 0);
-    local_13 = GetLevelDataValue(9, 0);
+    InitActorCode1F(GetActor(347), 100);
+    InitActorCode1F(GetActor(348), 100);
+    SetActorFlags(GetActor(347), 64 | 0x20000000);
+    SetActorFlags(GetActor(348), 64 | 0x20000000);
+    InitActorCode1F(GetActor(62), 100);
+    InitActorCode1F(GetActor(63), 100);
+    InitActorCode1F(GetActor(64), 100);
+    SetActorFlags(GetActor(62), 64 | 0x20000000);
+    SetActorFlags(GetActor(63), 64 | 0x20000000);
+    SetActorFlags(GetActor(64), 64 | 0x20000000);
+    local_12 = AimZone();
+    local_13 = StartZone();
     if (local_12 == 1 && local_13 == 2 || local_12 == 2 && local_13 == 1) {
-        ClearBitFlagOnIndirectPtr1(GetActor(64), 64 | 0x20000000);
+        ClearActorFlags(GetActor(64), 64 | 0x20000000);
     } else if (local_12 == 1 && local_13 == 3 || local_12 == 3 && local_13 == 1) {
-        ClearBitFlagOnIndirectPtr1(GetActor(63), 64 | 0x20000000);
+        ClearActorFlags(GetActor(63), 64 | 0x20000000);
     } else if (local_12 == 2 && local_13 == 3 || local_12 == 3 && local_13 == 2) {
-        ClearBitFlagOnIndirectPtr1(GetActor(62), 64 | 0x20000000);
+        ClearActorFlags(GetActor(62), 64 | 0x20000000);
     }
     local_5 = SpawnSalamanderController(GetActor(102));
     SlotGroundPosition(local_5, 1, 44.0f, 14.5f);
@@ -1521,7 +1521,7 @@ event_27(arg0, arg1) {
     SlotGroundPosition(local_6, 2, 31.2f, 30.9f);
     AppendToFieldArray(local_6, GetActor(65));
     AppendToFieldArray(local_6, GetActor(72));
-    local_11 = ValueToDestField0x10_11(GetActor(370));
+    local_11 = InitActorCode40(GetActor(370));
     AppendActorCode40Record(local_11, GetActor(370), 0, 0xFFFF80);
     AppendActorCode40Record(local_11, GetActor(371), 2, 0xFFFFFF);
     AppendActorCode40Record(local_11, GetActor(372), 2, 0xFFFFFF);
@@ -1569,19 +1569,19 @@ event_27(arg0, arg1) {
     sub_011D4(350);
     sub_011D4(351);
     sub_011D4(366);
-    SpawnParams5(GetActor(262), GetActor(265), 28317, 44.0f, 38.0f);
+    InitLilyPad(GetActor(262), GetActor(265), 28317, 44.0f, 38.0f);
     SetActorExtraDataFloatField0x68(GetActor(262), 0.7f);
     SetLilyPadLaunch(GetActor(262), 3.0f, 74.0f);
     SetActorSubStateAnglesAt0x6C(GetActor(262), 10.0f, 1.0f, 4.5f);
     AttachType8ControllerActor(GetActor(263), 1);
     SetLilyPadTextures(GetActor(262), GetActor(263), 271, 272, 273, 274);
-    SpawnParams5(GetActor(265), GetActor(262), 28650, 32.0f, 67.5f);
+    InitLilyPad(GetActor(265), GetActor(262), 28650, 32.0f, 67.5f);
     SetActorExtraDataFloatField0x68(GetActor(265), 0.7f);
     SetLilyPadLaunch(GetActor(265), 3.0f, 74.0f);
     SetActorSubStateAnglesAt0x6C(GetActor(265), 10.0f, 1.0f, 2.0f);
     AttachType8ControllerActor(GetActor(266), 1);
     SetLilyPadTextures(GetActor(265), GetActor(266), 271, 272, 273, 274);
-    SpawnParams5(GetActor(268), GetActor(265), 28986, 44.0f, 38.0f);
+    InitLilyPad(GetActor(268), GetActor(265), 28986, 44.0f, 38.0f);
     SetActorExtraDataFloatField0x68(GetActor(268), 0.7f);
     SetLilyPadLaunch(GetActor(268), 3.0f, 74.0f);
     SetActorSubStateAnglesAt0x6C(GetActor(268), 10.0f, 1.0f, 4.5f);
@@ -1594,13 +1594,13 @@ event_27(arg0, arg1) {
 
 sub_089FE() {
     var local_2, local_3, local_4;
-    local_3 = GetLevelDataValue(14, 0);
+    local_3 = PlayerCount();
     g[4111] = 1 | HI;
     g[4110] = 0;
     local_2 = 0;
     while (local_2 < local_3) {
-        if (!GetLevelDataValue(16, local_2)) {
-            local_4 = GetLevelDataValue(13, GetLevelDataValue(6, local_2));
+        if (!PlayerIsCpu(local_2)) {
+            local_4 = PlayerScore(PlayerModelKind(local_2));
             if (local_4 > g[4110]) {
                 g[4110] = local_4;
                 g[4111] = local_2;
@@ -1614,18 +1614,18 @@ sub_089FE() {
 sub_08A64(arg0) {
     var local_2, local_3, local_4;
     if (arg0 >= 0) {
-        DispatchLevelDataField(24, arg0);
-        local_2 = LevelDataParams3(arg0, 0);
-        local_3 = LevelDataParams3(arg0, 1);
-        local_4 = LevelDataParams3(arg0, 2);
-        Vec3(local_2, local_3, local_4);
+        SetPlayerField8C(arg0);
+        local_2 = ReadSearchTableWord(arg0, 0);
+        local_3 = ReadSearchTableWord(arg0, 1);
+        local_4 = ReadSearchTableWord(arg0, 2);
+        AimAt(local_2, local_3, local_4);
         sub_090CF();
     } else {
-        Vec3FromLevelData();
-        DispatchLevelDataField(24, -1);
+        AimAtAimTarget();
+        SetPlayerField8C(-1);
         sub_09607();
     }
-    DispatchLevelDataField(20, 0);
+    ClearLevelFlag0x1000();
     return;
 }
 
@@ -1686,11 +1686,11 @@ sub_08BEC(arg0) {
     if (g[4108] == 0) {
         local_2 = 0;
     } else {
-        local_3 = fabsf(FloatSub(g[4108], arg0));
+        local_3 = fabsf(g[4108] - arg0);
         if (local_3 > 20.0f) {
             local_2 = 0;
         } else {
-            local_2 = 40 - FloatToIntCast(local_3) * 2;
+            local_2 = 40 - (int)local_3 * 2;
         }
     }
     return local_2;
@@ -1700,19 +1700,19 @@ sub_08C36(arg0) {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
     local_4 = 1 | HI;
     local_11 = 0;
-    local_5 = DispatchLevelDataField(18, 0);
+    local_5 = ShotRange();
     local_3 = StartTableSearch(g[4112], 4, arg0, local_5);
     if (local_3) {
         do {
             local_3 -= 1;
-            if (!(local_3 == DispatchLevelDataField(26, 0))) {
-                local_8 = LevelDataParams3(local_3, 0);
-                local_9 = LevelDataParams3(local_3, 1);
-                local_10 = LevelDataParams3(local_3, 2);
-                Vec3(local_8, local_9, local_10);
-                local_7 = LevelDataParams3(local_3, 3);
+            if (!(local_3 == PlayerField8C())) {
+                local_8 = ReadSearchTableWord(local_3, 0);
+                local_9 = ReadSearchTableWord(local_3, 1);
+                local_10 = ReadSearchTableWord(local_3, 2);
+                AimAt(local_8, local_9, local_10);
+                local_7 = ReadSearchTableWord(local_3, 3);
                 if (!(!sub_08ACF(local_7))) {
-                    local_6 = DispatchLevelDataField(9, 0);
+                    local_6 = AimDistanceXZ();
                     if (local_5 >= local_6 && sub_08FFF()) {
                         local_7 = sub_08BEC(local_6) + sub_08B22(local_7);
                         if (local_7 > local_11) {
@@ -1723,7 +1723,7 @@ sub_08C36(arg0) {
                     }
                 }
             }
-            local_3 = LevelDataParams2();
+            local_3 = NextTableSearchHit();
         } while (local_3);
     }
     g[4109] = local_12;
@@ -1735,17 +1735,17 @@ sub_08D2E(arg0) {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
     local_4 = 1 | HI;
     local_5 = 0;
-    local_6 = DispatchLevelDataField(18, 0);
+    local_6 = ShotRange();
     local_3 = StartTableSearch(g[4112], 4, arg0, local_6);
     if (local_3) {
         do {
             local_3 -= 1;
-            if (!(local_3 == DispatchLevelDataField(26, 0))) {
-                local_8 = LevelDataParams3(local_3, 0);
-                local_9 = LevelDataParams3(local_3, 1);
-                local_10 = LevelDataParams3(local_3, 2);
-                Vec3(local_8, local_9, local_10);
-                local_7 = DispatchLevelDataField(9, 0);
+            if (!(local_3 == PlayerField8C())) {
+                local_8 = ReadSearchTableWord(local_3, 0);
+                local_9 = ReadSearchTableWord(local_3, 1);
+                local_10 = ReadSearchTableWord(local_3, 2);
+                AimAt(local_8, local_9, local_10);
+                local_7 = AimDistanceXZ();
                 if (local_6 >= local_7 && local_7 > local_5) {
                     if (sub_08FFF()) {
                         local_4 = local_3;
@@ -1753,7 +1753,7 @@ sub_08D2E(arg0) {
                     }
                 }
             }
-            local_3 = LevelDataParams2();
+            local_3 = NextTableSearchHit();
         } while (local_3);
     }
     local_2 = local_4;
@@ -1763,27 +1763,27 @@ sub_08D2E(arg0) {
 sub_08EAD(arg0) {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10;
     local_4 = 1 | HI;
-    local_6 = DispatchLevelDataField(18, 0);
+    local_6 = ShotRange();
     local_5 = 99999.9f;
     local_3 = StartTableSearch(g[4112], 4, arg0, local_6);
     if (local_3) {
         do {
             local_3 -= 1;
-            if (!(local_3 == DispatchLevelDataField(26, 0))) {
-                local_8 = LevelDataParams3(local_3, 0);
-                local_9 = LevelDataParams3(local_3, 1);
-                local_10 = LevelDataParams3(local_3, 2);
-                Vec3(local_8, local_9, local_10);
-                local_7 = DispatchLevelDataField(9, 0);
+            if (!(local_3 == PlayerField8C())) {
+                local_8 = ReadSearchTableWord(local_3, 0);
+                local_9 = ReadSearchTableWord(local_3, 1);
+                local_10 = ReadSearchTableWord(local_3, 2);
+                AimAt(local_8, local_9, local_10);
+                local_7 = AimDistanceXZ();
                 if (local_6 >= local_7) {
-                    local_7 = DispatchLevelDataField(27, 0);
+                    local_7 = TargetToAimDistanceXZ();
                     if (local_7 < local_5) {
                         local_4 = local_3;
                         local_5 = local_7;
                     }
                 }
             }
-            local_3 = LevelDataParams2();
+            local_3 = NextTableSearchHit();
         } while (local_3);
     }
     local_2 = local_4;
@@ -1792,13 +1792,13 @@ sub_08EAD(arg0) {
 
 sub_08F79() {
     var local_2, local_3, local_4;
-    local_3 = DispatchLevelDataField(18, 0);
-    local_4 = DispatchLevelDataField(15, 0);
+    local_3 = ShotRange();
+    local_4 = TargetDistanceXZ();
     if (local_3 > local_4) {
-        if (FloatMul(local_4, 0.5f) > DispatchLevelDataField(12, 0)) {
+        if (local_4 * 0.5f > LandingDistanceXZ()) {
             sub_09607();
-            g[4101] = DispatchLevelDataField(12, 0);
-            if (FloatMul(local_4, 0.5f) < g[4101]) {
+            g[4101] = LandingDistanceXZ();
+            if (local_4 * 0.5f < g[4101]) {
                 if (sub_090CF()) {
                     return 1;
                 }
@@ -1814,39 +1814,39 @@ sub_08F79() {
 
 sub_08FFF() {
     var local_2, local_3, local_4, local_5, local_6;
-    local_5 = DispatchLevelDataField(1, 0);
-    local_6 = DispatchLevelDataField(2, 0);
-    g[4097] = DispatchLevelDataField(9, 0);
-    g[4098] = DispatchLevelDataField(10, 0);
-    g[4099] = DispatchLevelDataField(11, 0);
-    local_4 = DispatchLevelDataField(9, 0);
-    DispatchLevelDataField(22, local_4);
-    DispatchLevelDataField(21, 0);
-    g[4097] = DispatchLevelDataField(9, 0);
-    g[4101] = DispatchLevelDataField(12, 0);
-    g[4100] = FloatSub(g[4101], g[4097]);
+    local_5 = ShotAngle();
+    local_6 = ShotSpeed();
+    g[4097] = AimDistanceXZ();
+    g[4098] = AimDistanceFromFrog();
+    g[4099] = AimHeight();
+    local_4 = AimDistanceXZ();
+    SetShotRange(local_4);
+    SimulateShot();
+    g[4097] = AimDistanceXZ();
+    g[4101] = LandingDistanceXZ();
+    g[4100] = g[4101] - g[4097];
     local_3 = 1;
     if (fabsf(g[4100]) > 0.2f) {
         sub_09440();
         local_3 = sub_092EB();
     }
-    DispatchLevelDataField(4, local_5);
-    DispatchLevelDataField(5, local_6);
+    SetShotAngle(local_5);
+    SetShotSpeed(local_6);
     local_2 = local_3;
     return local_2;
 }
 
 sub_090CF() {
     var local_2;
-    g[4097] = DispatchLevelDataField(9, 0);
-    g[4098] = DispatchLevelDataField(10, 0);
-    g[4099] = DispatchLevelDataField(11, 0);
-    local_2 = DispatchLevelDataField(9, 0);
-    DispatchLevelDataField(22, local_2);
-    DispatchLevelDataField(21, 0);
-    g[4097] = DispatchLevelDataField(9, 0);
-    g[4101] = DispatchLevelDataField(12, 0);
-    g[4100] = FloatSub(g[4101], g[4097]);
+    g[4097] = AimDistanceXZ();
+    g[4098] = AimDistanceFromFrog();
+    g[4099] = AimHeight();
+    local_2 = AimDistanceXZ();
+    SetShotRange(local_2);
+    SimulateShot();
+    g[4097] = AimDistanceXZ();
+    g[4101] = LandingDistanceXZ();
+    g[4100] = g[4101] - g[4097];
     if (fabsf(g[4100]) > 0.25f) {
         sub_09440();
         sub_09166();
@@ -1860,59 +1860,59 @@ sub_090CF() {
 sub_09166() {
     var local_2, local_3, local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11;
     local_10 = g[4101];
-    local_4 = DispatchLevelDataField(2, 0);
+    local_4 = ShotSpeed();
     local_7 = 0.25f;
     local_11 = 0;
     local_6 = 0;
-    local_5 = fabsf(FloatSub(g[4101], g[4097]));
+    local_5 = fabsf(g[4101] - g[4097]);
     local_9 = g[4101] < g[4097];
     local_3 = 0;
     do {
         local_8 = local_9;
         if (local_8) {
-            if (!DispatchLevelDataField(8, local_7)) {
-                local_7 = FloatMul(local_7, 0.5f);
+            if (!AddShotSpeed(local_7)) {
+                local_7 = local_7 * 0.5f;
                 local_11 += 1;
                 if (local_11 > 3) {
-                    DispatchLevelDataField(21, 0);
+                    SimulateShot();
                     return 0;
                 }
             } else {
                 local_11 = 0;
             }
         } else {
-            DispatchLevelDataField(8, local_7 | HI);
+            AddShotSpeed(local_7 | HI);
             local_11 = 0;
         }
         sub_09418(g[4101]);
-        DispatchLevelDataField(21, 0);
-        g[4101] = DispatchLevelDataField(12, 0);
-        g[4100] = fabsf(FloatSub(g[4101], g[4097]));
+        SimulateShot();
+        g[4101] = LandingDistanceXZ();
+        g[4100] = fabsf(g[4101] - g[4097]);
         if (g[4100] < 0.1f) {
             return 1;
         }
-        if (fabsf(FloatSub(local_5, g[4100])) < 0.01f) {
+        if (fabsf(local_5 - g[4100]) < 0.01f) {
             if (local_6 > 2) {
                 return 1;
             }
-            DispatchLevelDataField(5, local_4);
+            SetShotSpeed(local_4);
             g[4101] = local_10;
             return 0;
         }
         local_5 = g[4100];
         local_9 = g[4101] < g[4097];
         if (local_8 != local_9) {
-            local_7 = FloatMul(local_7, 0.5f);
+            local_7 = local_7 * 0.5f;
             local_6 += 1;
         }
         if (!local_9) {
             sub_09591();
         }
-        g[4101] = DispatchLevelDataField(12, 0);
+        g[4101] = LandingDistanceXZ();
         local_3 += 1;
     } while (local_3 < 60);
     if (local_10 < g[4101]) {
-        DispatchLevelDataField(5, local_4);
+        SetShotSpeed(local_4);
         g[4101] = local_10;
     }
     local_2 = 0;
@@ -1921,38 +1921,38 @@ sub_09166() {
 
 sub_09418(arg0) {
     var local_2;
-    local_2 = DispatchLevelDataField(0, 0);
+    local_2 = ShotAimErrorAngle();
     if (fabsf(local_2) >= 0.5f) {
-        DispatchLevelDataField(6, local_2);
+        TurnShot(local_2);
     }
     return;
 }
 
 sub_09440() {
     var local_2, local_3, local_4, local_5, local_6, local_7;
-    local_3 = DispatchLevelDataField(18, 0);
+    local_3 = ShotRange();
     if (local_3 > g[4101]) {
-        if (FloatMul(local_3, 0.5f) > g[4101]) {
+        if (local_3 * 0.5f > g[4101]) {
             local_7 = 0;
             local_3 = g[4101];
-            local_5 = DispatchLevelDataField(1, 0);
+            local_5 = ShotAngle();
             do {
                 if (local_7 == 0) {
                     local_4 = local_3;
                     local_6 = local_5;
                 }
-                local_5 = DispatchLevelDataField(7, -2.0f);
-                DispatchLevelDataField(21, 0);
-                local_3 = DispatchLevelDataField(12, 0);
+                local_5 = AddShotAngle(-2.0f);
+                SimulateShot();
+                local_3 = LandingDistanceXZ();
                 if (local_3 >= local_4) {
                     local_7 = 0;
                 } else {
                     local_7 += 1;
                 }
             } while (local_3 >= local_4 || local_7 > 3);
-            DispatchLevelDataField(4, local_6);
-            DispatchLevelDataField(21, 0);
-            g[4101] = DispatchLevelDataField(12, 0);
+            SetShotAngle(local_6);
+            SimulateShot();
+            g[4101] = LandingDistanceXZ();
         }
     }
     return local_2;
@@ -1960,31 +1960,31 @@ sub_09440() {
 
 sub_09501() {
     var local_2, local_3, local_4, local_5;
-    g[4097] = DispatchLevelDataField(9, 0);
-    g[4101] = DispatchLevelDataField(12, 0);
-    local_2 = DispatchLevelDataField(1, 0);
-    local_3 = fabsf(FloatSub(g[4101], g[4097]));
+    g[4097] = AimDistanceXZ();
+    g[4101] = LandingDistanceXZ();
+    local_2 = ShotAngle();
+    local_3 = fabsf(g[4101] - g[4097]);
     do {
         local_5 = local_2;
-        local_2 = DispatchLevelDataField(7, -1.0f);
-        DispatchLevelDataField(21, 0);
-        g[4101] = DispatchLevelDataField(12, 0);
-        local_4 = fabsf(FloatSub(g[4101], g[4097]));
+        local_2 = AddShotAngle(-1.0f);
+        SimulateShot();
+        g[4101] = LandingDistanceXZ();
+        local_4 = fabsf(g[4101] - g[4097]);
     } while (local_3 >= local_4);
-    DispatchLevelDataField(4, local_5);
+    SetShotAngle(local_5);
     return;
 }
 
 sub_09591() {
     var local_2, local_3, local_4, local_5, local_6;
-    local_4 = DispatchLevelDataField(1, 0);
+    local_4 = ShotAngle();
     local_6 = local_4;
     local_3 = 0;
     do {
         local_5 = local_4;
-        local_4 = DispatchLevelDataField(7, -1.0f);
-        DispatchLevelDataField(21, 0);
-        local_2 = DispatchLevelDataField(12, 0);
+        local_4 = AddShotAngle(-1.0f);
+        SimulateShot();
+        local_2 = LandingDistanceXZ();
         if (local_2 >= g[4101]) {
             goto L095FB;
         }
@@ -1995,33 +1995,33 @@ sub_09591() {
     } while (local_3 < 30);
     local_5 = local_6;
 L095FB:
-    DispatchLevelDataField(4, local_5);
+    SetShotAngle(local_5);
     return;
 }
 
 sub_09607() {
     var local_2, local_3, local_4, local_5;
-    g[4097] = DispatchLevelDataField(9, 0);
-    g[4101] = DispatchLevelDataField(12, 0);
+    g[4097] = AimDistanceXZ();
+    g[4101] = LandingDistanceXZ();
     local_2 = g[4101];
-    local_4 = DispatchLevelDataField(1, 0);
+    local_4 = ShotAngle();
     do {
         local_3 = local_2;
         local_5 = local_4;
-        local_4 = DispatchLevelDataField(7, -1.0f);
+        local_4 = AddShotAngle(-1.0f);
         sub_09418(local_2);
-        DispatchLevelDataField(21, 0);
-        local_2 = DispatchLevelDataField(12, 0);
+        SimulateShot();
+        local_2 = LandingDistanceXZ();
     } while (local_2 > local_3 && local_2 < g[4097]);
-    DispatchLevelDataField(4, local_5);
+    SetShotAngle(local_5);
     return;
 }
 
 event_28(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 0;
     g[4103] = 0;
     g[4104] = 0;
@@ -2029,7 +2029,7 @@ event_28(arg0, arg1) {
     g[4106] = 1005;
     g[4107] = 1000;
     g[4108] = 18.0f;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2079,9 +2079,9 @@ event_28(arg0, arg1) {
 
 event_29(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 0;
     g[4103] = 0;
     g[4104] = 0;
@@ -2089,7 +2089,7 @@ event_29(arg0, arg1) {
     g[4106] = 1005;
     g[4107] = 1000;
     g[4108] = 18.0f;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2139,10 +2139,10 @@ event_29(arg0, arg1) {
 
 event_30(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1000;
     g[4103] = 1200;
     g[4104] = 0;
@@ -2152,11 +2152,11 @@ event_30(arg0, arg1) {
     g[4108] = 0;
     sub_089FE();
     g[4109] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = SetSlotScaleFromIndex(SetResultToSmallRandom() % 16 + 5);
+        g[4108] = (float)(Random() % 16 + 5);
         local_2 = sub_08C36(30.0f);
         break;
     case 1:
@@ -2193,7 +2193,7 @@ event_30(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        DispatchLevelDataField(30, 0.9f);
+        SetLevelField710(0.9f);
     }
     sub_08A64(local_2);
     end;
@@ -2201,10 +2201,10 @@ event_30(arg0, arg1) {
 
 event_31(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.97f, FloatMul(DispatchLevelDataField(31, 0), 0.02f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.97f + RandomFloat() * 0.02f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1031;
     g[4103] = 1029;
     g[4104] = 1028;
@@ -2212,11 +2212,11 @@ event_31(arg0, arg1) {
     g[4106] = 1000;
     g[4107] = 1200;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = SetSlotScaleFromIndex(SetResultToSmallRandom() % 16 + 5);
+        g[4108] = (float)(Random() % 16 + 5);
         local_2 = sub_08C36(45.0f);
         break;
     case 1:
@@ -2257,10 +2257,10 @@ event_31(arg0, arg1) {
 
 event_32(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.97f, FloatMul(DispatchLevelDataField(31, 0), 0.02f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.97f + RandomFloat() * 0.02f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1031;
     g[4103] = 1029;
     g[4104] = 1004;
@@ -2268,11 +2268,11 @@ event_32(arg0, arg1) {
     g[4106] = 1000;
     g[4107] = 1200;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = SetSlotScaleFromIndex(SetResultToSmallRandom() % 16 + 5);
+        g[4108] = (float)(Random() % 16 + 5);
         local_2 = sub_08C36(45.0f);
         break;
     case 1:
@@ -2313,10 +2313,10 @@ event_32(arg0, arg1) {
 
 event_33(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1200;
     g[4103] = 1029;
     g[4104] = 0;
@@ -2324,11 +2324,11 @@ event_33(arg0, arg1) {
     g[4106] = 1020;
     g[4107] = 0;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = SetSlotScaleFromIndex(SetResultToSmallRandom() % 16 + 5);
+        g[4108] = (float)(Random() % 16 + 5);
         local_2 = sub_08C36(90.0f);
         break;
     case 1:
@@ -2369,10 +2369,10 @@ event_33(arg0, arg1) {
 
 event_34(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.96f, FloatMul(DispatchLevelDataField(31, 0), 0.03f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.96f + RandomFloat() * 0.03f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1031;
     g[4103] = 0;
     g[4104] = 0;
@@ -2380,11 +2380,11 @@ event_34(arg0, arg1) {
     g[4106] = 1000;
     g[4107] = 1005;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = SetSlotScaleFromIndex(SetResultToSmallRandom() % 10 + 11);
+        g[4108] = (float)(Random() % 10 + 11);
         local_2 = sub_08C36(40.0f);
         break;
     case 1:
@@ -2421,10 +2421,10 @@ event_34(arg0, arg1) {
 
 event_35(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 0);
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(0);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1007;
     g[4103] = 0;
     g[4104] = 0;
@@ -2434,7 +2434,7 @@ event_35(arg0, arg1) {
     g[4108] = 0;
     sub_089FE();
     g[4109] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2474,7 +2474,7 @@ event_35(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        DispatchLevelDataField(30, 0.9f);
+        SetLevelField710(0.9f);
     }
     sub_08A64(local_2);
     end;
@@ -2482,10 +2482,10 @@ event_35(arg0, arg1) {
 
 event_36(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.9f, FloatMul(DispatchLevelDataField(31, 0), 0.09f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.9f + RandomFloat() * 0.09f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1029;
     g[4103] = 1000;
     g[4104] = 0;
@@ -2495,10 +2495,10 @@ event_36(arg0, arg1) {
     g[4108] = 14.0f;
     sub_089FE();
     g[4109] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     if (local_3 >= 2) {
-        if (GetLevelDataValue(13, arg0) + 700 < g[4110]) {
-            ForwardArraySlotField0x9C(arg0, 38537);
+        if (PlayerScore(arg0) + 700 < g[4110]) {
+            SetPlayerField88(arg0, 38537);
             sub_09689(arg0, arg1);
             end_event();
         }
@@ -2506,7 +2506,7 @@ event_36(arg0, arg1) {
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = SetSlotScaleFromIndex(SetResultToSmallRandom() % 16 + 5);
+        g[4108] = (float)(Random() % 16 + 5);
         local_2 = sub_08C36(40.0f);
         break;
     case 1:
@@ -2543,7 +2543,7 @@ event_36(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        DispatchLevelDataField(30, 0.9f);
+        SetLevelField710(0.9f);
     }
     sub_08A64(local_2);
     end;
@@ -2551,10 +2551,10 @@ event_36(arg0, arg1) {
 
 event_37(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1031;
     g[4103] = 1029;
     g[4104] = 1028;
@@ -2562,13 +2562,13 @@ event_37(arg0, arg1) {
     g[4106] = 1000;
     g[4107] = 1200;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
         g[4108] = 20.0f;
         local_2 = sub_08C36(45.0f);
-        DispatchLevelDataField(30, 0.99f);
+        SetLevelField710(0.99f);
         break;
     case 1:
         local_2 = sub_08C36(90.0f);
@@ -2578,12 +2578,12 @@ event_37(arg0, arg1) {
         local_2 = sub_08C36(45.0f);
         break;
     case 3:
-        DispatchLevelDataField(30, 0.95f);
+        SetLevelField710(0.95f);
         g[4108] = 10.0f;
         local_2 = sub_08C36(30.0f);
         break;
     case 4:
-        DispatchLevelDataField(30, 0.97f);
+        SetLevelField710(0.97f);
         g[4108] = 10.0f;
         local_2 = sub_08C36(40.0f);
         break;
@@ -2603,10 +2603,10 @@ event_37(arg0, arg1) {
 
 event_38(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1009;
     g[4103] = 0;
     g[4104] = 1031;
@@ -2614,7 +2614,7 @@ event_38(arg0, arg1) {
     g[4106] = 1027;
     g[4107] = 1005;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2631,7 +2631,7 @@ event_38(arg0, arg1) {
         local_2 = sub_08C36(180.0f);
         break;
     case 4:
-        DispatchLevelDataField(30, 0.99f);
+        SetLevelField710(0.99f);
         local_2 = sub_08C36(10.0f);
         break;
     case 5:
@@ -2655,10 +2655,10 @@ event_38(arg0, arg1) {
 
 event_39(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.96f, FloatMul(DispatchLevelDataField(31, 0), 0.03f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.96f + RandomFloat() * 0.03f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1004;
     g[4103] = 1031;
     g[4104] = 0;
@@ -2666,7 +2666,7 @@ event_39(arg0, arg1) {
     g[4106] = 1000;
     g[4107] = 1005;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2707,10 +2707,10 @@ event_39(arg0, arg1) {
 
 event_40(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 0);
-    DispatchLevelDataField(30, FloatAdd(0.9f, FloatMul(DispatchLevelDataField(31, 0), 0.09f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(0);
+    SetLevelField710(0.9f + RandomFloat() * 0.09f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1004;
     g[4103] = 1029;
     g[4104] = 1000;
@@ -2720,7 +2720,7 @@ event_40(arg0, arg1) {
     g[4108] = 14.0f;
     sub_089FE();
     g[4109] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2761,7 +2761,7 @@ event_40(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        DispatchLevelDataField(30, 0.9f);
+        SetLevelField710(0.9f);
     }
     sub_08A64(local_2);
     end;
@@ -2769,10 +2769,10 @@ event_40(arg0, arg1) {
 
 event_41(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1200;
     g[4103] = 1000;
     g[4104] = 0;
@@ -2780,7 +2780,7 @@ event_41(arg0, arg1) {
     g[4106] = 1027;
     g[4107] = 1005;
     g[4108] = 20.0f;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2824,10 +2824,10 @@ event_41(arg0, arg1) {
 
 event_42(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.96f, FloatMul(DispatchLevelDataField(31, 0), 0.03f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.96f + RandomFloat() * 0.03f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1004;
     g[4103] = 1000;
     g[4104] = 0;
@@ -2835,7 +2835,7 @@ event_42(arg0, arg1) {
     g[4106] = 1020;
     g[4107] = 1005;
     g[4108] = 20.0f;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2880,10 +2880,10 @@ event_42(arg0, arg1) {
 
 event_43(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 0);
-    DispatchLevelDataField(30, FloatAdd(0.97f, FloatMul(DispatchLevelDataField(31, 0), 0.02f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(0);
+    SetLevelField710(0.97f + RandomFloat() * 0.02f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1011;
     g[4103] = 1031;
     g[4104] = 0;
@@ -2893,11 +2893,11 @@ event_43(arg0, arg1) {
     g[4108] = 0;
     sub_089FE();
     g[4109] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        g[4108] = SetSlotScaleFromIndex(SetResultToSmallRandom() % 4 + 16);
+        g[4108] = (float)(Random() % 4 + 16);
         local_2 = sub_08C36(90.0f);
         break;
     case 1:
@@ -2937,7 +2937,7 @@ event_43(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        DispatchLevelDataField(30, 0.9f);
+        SetLevelField710(0.9f);
     }
     sub_08A64(local_2);
     end;
@@ -2945,10 +2945,10 @@ event_43(arg0, arg1) {
 
 event_44(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1004;
     g[4103] = 0;
     g[4104] = 1031;
@@ -2956,7 +2956,7 @@ event_44(arg0, arg1) {
     g[4106] = 1000;
     g[4107] = 1020;
     g[4108] = 20.0f;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -2992,10 +2992,10 @@ event_44(arg0, arg1) {
 
 event_45(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.99f, FloatMul(DispatchLevelDataField(31, 0), 0)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.99f + RandomFloat() * 0);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1007;
     g[4103] = 0;
     g[4104] = 0;
@@ -3005,7 +3005,7 @@ event_45(arg0, arg1) {
     g[4108] = 0;
     sub_089FE();
     g[4109] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3046,7 +3046,7 @@ event_45(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        DispatchLevelDataField(30, 0.9f);
+        SetLevelField710(0.9f);
     }
     sub_08A64(local_2);
     end;
@@ -3054,10 +3054,10 @@ event_45(arg0, arg1) {
 
 event_46(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 0);
-    DispatchLevelDataField(30, FloatAdd(0.97f, FloatMul(DispatchLevelDataField(31, 0), 0.02f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(0);
+    SetLevelField710(0.97f + RandomFloat() * 0.02f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1031;
     g[4103] = 1029;
     g[4104] = 1028;
@@ -3065,16 +3065,16 @@ event_46(arg0, arg1) {
     g[4106] = 1000;
     g[4107] = 1200;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
-        DispatchLevelDataField(30, 0.98f);
+        SetLevelField710(0.98f);
         g[4108] = 15.0f;
         local_2 = sub_08C36(45.0f);
         break;
     case 1:
-        DispatchLevelDataField(30, 0.99f);
+        SetLevelField710(0.99f);
         local_2 = sub_08C36(45.0f);
         break;
     case 2:
@@ -3112,10 +3112,10 @@ event_46(arg0, arg1) {
 
 event_47(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1027;
     g[4103] = 1029;
     g[4104] = 1200;
@@ -3123,7 +3123,7 @@ event_47(arg0, arg1) {
     g[4106] = 1005;
     g[4107] = 1000;
     g[4108] = 20.0f;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3167,10 +3167,10 @@ event_47(arg0, arg1) {
 
 event_48(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.96f, FloatMul(DispatchLevelDataField(31, 0), 0.03f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.96f + RandomFloat() * 0.03f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1004;
     g[4103] = 0;
     g[4104] = 0;
@@ -3178,7 +3178,7 @@ event_48(arg0, arg1) {
     g[4106] = 1000;
     g[4107] = 1005;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3225,10 +3225,10 @@ event_48(arg0, arg1) {
 
 event_49(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.94f, FloatMul(DispatchLevelDataField(31, 0), 0.05f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.94f + RandomFloat() * 0.05f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1029;
     g[4103] = 1000;
     g[4104] = 1028;
@@ -3238,7 +3238,7 @@ event_49(arg0, arg1) {
     g[4108] = 0;
     sub_089FE();
     g[4109] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3280,7 +3280,7 @@ event_49(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        DispatchLevelDataField(30, 0.9f);
+        SetLevelField710(0.9f);
     }
     sub_08A64(local_2);
     end;
@@ -3288,10 +3288,10 @@ event_49(arg0, arg1) {
 
 event_50(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.98f, FloatMul(DispatchLevelDataField(31, 0), 0.01f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.98f + RandomFloat() * 0.01f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 0;
     g[4103] = 0;
     g[4104] = 0;
@@ -3299,7 +3299,7 @@ event_50(arg0, arg1) {
     g[4106] = 1028;
     g[4107] = 1027;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3343,10 +3343,10 @@ event_50(arg0, arg1) {
 
 event_51(arg0, arg1) {
     var local_2, local_3;
-    DispatchLevelDataField(32, 100);
-    DispatchLevelDataField(30, FloatAdd(0.96f, FloatMul(DispatchLevelDataField(31, 0), 0.03f)));
-    DispatchLevelDataField(19, 0);
-    SetActorFlagsAndField0x18(3);
+    SetPlayerField7F(100);
+    SetLevelField710(0.96f + RandomFloat() * 0.03f);
+    SetLevelFlag0x1000();
+    Wait(3);
     g[4102] = 1031;
     g[4103] = 0;
     g[4104] = 0;
@@ -3354,7 +3354,7 @@ event_51(arg0, arg1) {
     g[4106] = 1000;
     g[4107] = 1005;
     g[4108] = 0;
-    local_3 = GetLevelDataValue(11, 0);
+    local_3 = ActivePlayerField00();
     local_2 = 1 | HI;
     switch (local_3) {
     case 0:
@@ -3391,15 +3391,15 @@ event_51(arg0, arg1) {
 
 sub_0B789() {
     var local_2, local_3, local_4, local_5, local_6, local_7;
-    local_4 = GetLevelDataValue(14, 0);
-    local_6 = GetLevelDataValue(10, 0);
-    local_7 = GetLevelDataValue(9, 0);
+    local_4 = PlayerCount();
+    local_6 = AimZone();
+    local_7 = StartZone();
     if (local_7 == 1 && local_6 == 2) {
         g[4112] = 70;
         local_2 = 0;
         while (local_2 < local_4) {
-            if (GetLevelDataValue(16, local_2)) {
-                local_3 = GetLevelDataValue(6, local_2);
+            if (PlayerIsCpu(local_2)) {
+                local_3 = PlayerModelKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 39227;
@@ -3462,7 +3462,7 @@ sub_0B789() {
                     local_5 = 39227;
                     break;
                 }
-                ForwardArraySlotField0x9C(local_2, local_5);
+                SetPlayerField88(local_2, local_5);
             }
             local_2 += 1;
         }
@@ -3470,8 +3470,8 @@ sub_0B789() {
         g[4112] = 71;
         local_2 = 0;
         while (local_2 < local_4) {
-            if (GetLevelDataValue(16, local_2)) {
-                local_3 = GetLevelDataValue(6, local_2);
+            if (PlayerIsCpu(local_2)) {
+                local_3 = PlayerModelKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 41807;
@@ -3534,7 +3534,7 @@ sub_0B789() {
                     local_5 = 42161;
                     break;
                 }
-                ForwardArraySlotField0x9C(local_2, local_5);
+                SetPlayerField88(local_2, local_5);
             }
             local_2 += 1;
         }
@@ -3542,8 +3542,8 @@ sub_0B789() {
         g[4112] = 72;
         local_2 = 0;
         while (local_2 < local_4) {
-            if (GetLevelDataValue(16, local_2)) {
-                local_3 = GetLevelDataValue(6, local_2);
+            if (PlayerIsCpu(local_2)) {
+                local_3 = PlayerModelKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 39613;
@@ -3606,7 +3606,7 @@ sub_0B789() {
                     local_5 = 40669;
                     break;
                 }
-                ForwardArraySlotField0x9C(local_2, local_5);
+                SetPlayerField88(local_2, local_5);
             }
             local_2 += 1;
         }
@@ -3614,8 +3614,8 @@ sub_0B789() {
         g[4112] = 73;
         local_2 = 0;
         while (local_2 < local_4) {
-            if (GetLevelDataValue(16, local_2)) {
-                local_3 = GetLevelDataValue(6, local_2);
+            if (PlayerIsCpu(local_2)) {
+                local_3 = PlayerModelKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 39613;
@@ -3678,7 +3678,7 @@ sub_0B789() {
                     local_5 = 40669;
                     break;
                 }
-                ForwardArraySlotField0x9C(local_2, local_5);
+                SetPlayerField88(local_2, local_5);
             }
             local_2 += 1;
         }
@@ -3686,8 +3686,8 @@ sub_0B789() {
         g[4112] = 74;
         local_2 = 0;
         while (local_2 < local_4) {
-            if (GetLevelDataValue(16, local_2)) {
-                local_3 = GetLevelDataValue(6, local_2);
+            if (PlayerIsCpu(local_2)) {
+                local_3 = PlayerModelKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 44932;
@@ -3750,7 +3750,7 @@ sub_0B789() {
                     local_5 = 45292;
                     break;
                 }
-                ForwardArraySlotField0x9C(local_2, local_5);
+                SetPlayerField88(local_2, local_5);
             }
             local_2 += 1;
         }
@@ -3758,8 +3758,8 @@ sub_0B789() {
         g[4112] = 75;
         local_2 = 0;
         while (local_2 < local_4) {
-            if (GetLevelDataValue(16, local_2)) {
-                local_3 = GetLevelDataValue(6, local_2);
+            if (PlayerIsCpu(local_2)) {
+                local_3 = PlayerModelKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 39613;
@@ -3822,7 +3822,7 @@ sub_0B789() {
                     local_5 = 46343;
                     break;
                 }
-                ForwardArraySlotField0x9C(local_2, local_5);
+                SetPlayerField88(local_2, local_5);
             }
             local_2 += 1;
         }

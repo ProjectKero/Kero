@@ -18,12 +18,12 @@
  * i.e. these are what a first-hop table-entry forwarder calls, not
  * necessarily direct table entries themselves:
  *  - RemoveSoundListenerThunk is called by game/ForwardVoidCallToThunk800CBD38.c's
- *    OpRemoveSoundListener, itself "sandwiched between OpActorInitValue36
+ *    OpRemoveSoundListener, itself "sandwiched between OpKeyOffSfxVoice
  *    and OpAttachType8ControllerActor in retail's own layout" (that file's
  *    own comment).
- *  - KeyOffSfxVoice is called by game/OpActorInitValue36.c's
- *    OpActorInitValue36, explicitly documented there as
- *    "byte-for-byte identical shape to OpActorInitValue... [the]
+ *  - KeyOffSfxVoice is called by game/OpKeyOffSfxVoice.c's
+ *    OpKeyOffSfxVoice, explicitly documented there as
+ *    "byte-for-byte identical shape to OpAssignResultsPlaceScaleRecords... [the]
  *    same per-actor-type dispatch table".
  *  - RemoveActorSoundEmitter is called by game/PoolNodeReleaseHook.c's own type-0xD case
  *    (the shared pool-node release hook's per-actor-type dispatch).

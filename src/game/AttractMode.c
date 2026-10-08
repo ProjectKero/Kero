@@ -16,7 +16,7 @@
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/CopySceneSlotView.h"
 #include "game/ActivateSceneView.h"
-#include "game/SetupVec3AddPairedSingle.h"
+#include "game/SetSceneViewFollowTarget.h"
 #include "game/SceneCamera.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/DolphinRuntimeState.h"
@@ -430,7 +430,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
             ScaleAddVec((Vec *) obj, &delta, 4.0f, &target->pos);
             obj->camera.eye.y = obj->camera.eye.y + 1.0f;
-            SetupVec3AddPairedSingle(obj, target, 0.0f, 0.5f, 0.0f);
+            SetSceneViewFollowTarget(obj, target, 0.0f, 0.5f, 0.0f);
             obj->status = 4;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
         }
@@ -953,7 +953,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         level->swingStartRot[0] = anim->rot[0];
         level->swingStartRot[1] = anim->rot[1];
         level->swingStartRot[2] = anim->rot[2];
-        SetupVec3AddPairedSingle(actor, anim, 0.0f, 1.0f, 0.0f);
+        SetSceneViewFollowTarget(actor, anim, 0.0f, 1.0f, 0.0f);
         actor->status = 4;
 
         if (lv->flags & 1) {
@@ -1320,7 +1320,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         level->shot.power = 0.0f;
         SlideShotHud(&level->shot, 1);
         aimView = ActivateSceneView(scene, 0);
-        SetupVec3AddPairedSingle(aimView, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
+        SetSceneViewFollowTarget(aimView, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
         OrbitSceneViewCamera(aimView, &level->aimDir, 0);
         CopySceneSlotView(scene, 2, 0);
         if (level->sweep.path == NULL) {
@@ -1585,7 +1585,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             view = ActivateSceneView(scene, 0);
             view->status = 1;
             ResetSceneViewOrbit(view);
-            SetupVec3AddPairedSingle(view, child1, 0.0f, 1.0f, 0.0f);
+            SetSceneViewFollowTarget(view, child1, 0.0f, 1.0f, 0.0f);
             OrbitSceneViewCamera(view, &child1->rot[2], 1);
             level->aimFrom = anim->pos;
 
@@ -2432,7 +2432,7 @@ void InitLevelStateAttractMode(void) {
     level->field2CC = 0x5DC;
     InitThrowResultScreen(&level->throwResult);
     scene->activeView->status = 1;
-    SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f,
+    SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
     level->field8600 = 25.0f;
     ClearConfigStateHead();

@@ -8,7 +8,7 @@
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Sibling of ForwardArraySlotField0x9C - same (owner, list)
+ * Sibling of OpSetPlayerField88 - same (owner, list)
  * event-forwarder shape and g_levelData per-player records, but sets
  * that player record's own +0x94 byte field instead. Reached only
  * through g_actorEventOpcodeTable, entry 333 (no direct `bl` callers

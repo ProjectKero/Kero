@@ -13,6 +13,13 @@ into C-like code:
 - Native calls are named after their handler in `g_actorEventOpcodeTable`
   (src/game/ActorInitValueHandlers.c) without the `Op` prefix; arguments
   are in push order (the handler reads the last one as `stack[-1]`).
+- Readability rewrites of native calls: the float/int arithmetic handlers
+  (`FloatAdd`, `IntMul`, ...) print as infix operators, `IntToFloat` /
+  `FloatToIntCast` as `(float)` / `(int)` casts, and the selector
+  multiplexers `DispatchLevelDataField(code, v)` and
+  `GetLevelDataValue(code, player)` print as one named pseudo-call per code
+  (`SetShotSpeed(v)`, `PlayerScore(player)`, ...; see `LEVEL_CMDS` /
+  `LEVEL_VALUES` in the tool).
 - `local_N` are frame slots, `g[N]` the globals (refs of 0x1000 and up),
   `x | HI` an argument with its top bit set (on a float constant that is
   a negative literal, shown as such). Large immediates that read as floats

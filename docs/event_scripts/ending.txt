@@ -5,14 +5,14 @@ entry_0:
   00002  0x001f  OpEnterFrame 1
 L00004:
   00004  0x0019  OpPushImmediate16 0
-  00006  0x02f2  ACTOR_OP_ENDING_STATE_BYTE
+  00006  0x02f2  ACTOR_OP_GET_ENDING_STATE_BYTE
   00007  0x001c  OpDecrementActorEventArgSlotIndex
   00008  0x002c  OpPushResult
   00009  0x0008  OpLogicalNot
   0000A  0x0014  OpJumpRelativeIfZero -> L00015
   0000C  0x0019  OpPushImmediate16 1
   0000E  0x0019  OpPushImmediate16 1
-  00010  0x0107  ACTOR_OP_SET_ACTOR_FLAGS_AND_FIELD0X18
+  00010  0x0107  ACTOR_OP_WAIT
   00011  0x001c  OpDecrementActorEventArgSlotIndex
   00012  0x001c  OpDecrementActorEventArgSlotIndex
   00013  0x0016  OpJumpRelative -> L00004

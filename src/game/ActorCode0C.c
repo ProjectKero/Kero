@@ -269,7 +269,7 @@ s32 TickActorCode38(Scene *scene, Actor *actor) {
  * Touch handler of the snake (DispatchActorHit, code 0xC): when the level's
  * frog is in pose 6, marks the target touched (extra data +0x1F = 1) and
  * returns 1; otherwise returns 0. Reads only the target. The course scripts
- * also call it on other actors through OpCheckAndMarkSlotFlag.
+ * also call it on other actors through OpHitSnake.
  */
 s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
     Actor *level = g_levelData->player;

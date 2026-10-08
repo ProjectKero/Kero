@@ -3,10 +3,10 @@
 #include "game/InitActorSubStateType3.h"
 #include "game/NopActorInitTargetCluster_80087868.h"
 #include "game/SpawnPositionedEmitter.h"
-#include "game/OpActorInitValue35.h"
+#include "game/OpApplyActorInitValue35.h"
 #include "game/OpSetActorExtraDataByteFlag0x10.h"
 #include "game/OpInitActorSubStateType3.h"
-#include "game/OpSoundParams5.h"
+#include "game/OpSpawnPositionedEmitter.h"
 
 /**
  * @note Address: 0x8002A730
@@ -27,11 +27,11 @@ void OpInitActorSubStateType3(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to OpActorInitValue
+ * Byte-for-byte identical shape to OpAssignResultsPlaceScaleRecords
  * (game/ForwardActorInitValue.c), forwarding to ApplyActorInitValue35 instead
  * (a real forwarded argument, not a signature mismatch).
  */
-void OpActorInitValue35(ActorEventRecord *unused, void *ctx) {
+void OpApplyActorInitValue35(ActorEventRecord *unused, void *ctx) {
     ApplyActorInitValue35(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -41,7 +41,7 @@ void OpActorInitValue35(ActorEventRecord *unused, void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards to SetActorExtraDataByteFlag0x10 (same shape as
- * OpActorInitValue, game/ForwardActorInitValue.c). Reached
+ * OpAssignResultsPlaceScaleRecords, game/ForwardActorInitValue.c). Reached
  * through the g_actorEventOpcodeTable dispatch table (0x80166C58, 508
  * entries).
  */
@@ -59,7 +59,7 @@ void OpSetActorExtraDataByteFlag0x10(ActorEventRecord *unused, void *ctx) {
  * dest->result - part of the ForwardSoundParamsN family (shared
  * "N ints/floats forwarded to a sound helper" shape).
  */
-void OpSoundParams5(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnPositionedEmitter(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = (s32) SpawnPositionedEmitter((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);

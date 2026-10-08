@@ -865,7 +865,7 @@ void ExitGashaponState(void) {
  *
  * The remainder initializes the real "game context" pointer
  * (`*(void**)(g_scene + 0xC)`, the SAME base game/
- * SetGameContextByte0x2F0.c's own `OpSetGameContextByte0x2F0` writes
+ * SetGameContextByte0x2F0.c's own `OpSetCameraMode` writes
  * through - confirmed via that file's own extern comment): clears its
  * own +0x2F0 byte, calls the established 4-arg `SetVec3(dst, x, y,
  * z)` (game/SetVec3.h, TRUE 4-arg confirmed via 5+ other real

@@ -22,7 +22,7 @@
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/CopySceneSlotView.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
-#include "game/SetupVec3AddPairedSingle.h"
+#include "game/SetSceneViewFollowTarget.h"
 #include "game/StateByte8029C142Cluster.h"
 #include "game/UnitAxes.h"
 #include "game/UpdateStrokePlayCameraPhase.h"
@@ -473,7 +473,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
             ScaleAddVec((Vec *) obj, &delta, 4.0f, &target->pos);
             obj->camera.eye.y = obj->camera.eye.y + 1.0f;
-            SetupVec3AddPairedSingle(obj, target, 0.0f, 0.5f, 0.0f);
+            SetSceneViewFollowTarget(obj, target, 0.0f, 0.5f, 0.0f);
             obj->status = 4;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
         }
@@ -1076,7 +1076,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         level->swingStartRot[1] = anim->rot[1];
         level->swingStartRot[2] = anim->rot[2];
         ((u16 *) anim->extraData)[0x114 / 2] = 0;
-        SetupVec3AddPairedSingle(actor, anim, 0.0f, 1.0f, 0.0f);
+        SetSceneViewFollowTarget(actor, anim, 0.0f, 1.0f, 0.0f);
         actor->status = 4;
 
         if (lv->flags & 1) {
@@ -1466,7 +1466,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         level->shot.power = 0.0f;
         SlideShotHud(&level->shot, 1);
         view = ActivateSceneView(scene, 0);
-        SetupVec3AddPairedSingle(view, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
+        SetSceneViewFollowTarget(view, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
         OrbitSceneViewCamera(view, &level->aimDir, 0);
         CopySceneSlotView(scene, 2, 0);
         if (level->sweep.path == NULL) {
@@ -1976,7 +1976,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             view = ActivateSceneView(scene, 0);
             view->status = 1;
             ResetSceneViewOrbit(view);
-            SetupVec3AddPairedSingle(view, child1, 0.0f, 1.0f, 0.0f);
+            SetSceneViewFollowTarget(view, child1, 0.0f, 1.0f, 0.0f);
             OrbitSceneViewCamera(view, &child1->rot[2], 1);
             level->aimFrom = anim->pos;
 
@@ -2616,7 +2616,7 @@ void ExitLevelStateStrokePlay(void) {
  * SAME known "wrong call argument" class this project has hit before;
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
  * arguments), the `ResetScene`/`AllocActor(3,0,-1)`/
- * `TurnSlot7ToRandomHeading`/`InitThrowResultScreen`/`SetupVec3AddPairedSingle`/`AllocScaleRecord`/
+ * `TurnSlot7ToRandomHeading`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocScaleRecord`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
  * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
@@ -2809,7 +2809,7 @@ void InitLevelStateStrokePlay(void) {
     level->field2CC = 0x5DC;
     InitThrowResultScreen(&level->throwResult);
     scene->activeView->status = 1;
-    SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f,
+    SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
     level->field8600 = 25.0f;
     ClearConfigStateHead();

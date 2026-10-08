@@ -41,7 +41,7 @@
 #include "game/NormalizeVec3Into.h"
 #include "game/OrbitSceneViewCamera.h"
 #include "game/SetVec3.h"
-#include "game/SetupVec3AddPairedSingle.h"
+#include "game/SetSceneViewFollowTarget.h"
 #include "game/StepSceneViewFrames.h"
 #include "game/UpdateSceneViews.h"
 #include "game/AlignedQuaternion.h"
@@ -628,7 +628,7 @@ void SetVec3(Vec *dst, f32 x, f32 y, f32 z) {
  * the target's position plus that offset, and copies it into
  * lookTargetStart.
  */
-void SetupVec3AddPairedSingle(void *actor, void *srcVec, f32 f1, f32 f2, f32 f3) {
+void SetSceneViewFollowTarget(void *actor, void *srcVec, f32 f1, f32 f2, f32 f3) {
     ((SceneView *) actor)->followTarget = srcVec;
     ((SceneView *) actor)->targetOffset.x = f1;
     ((SceneView *) actor)->targetOffset.y = f2;

@@ -5,7 +5,7 @@
 
 /* Real body (src/game/SetConfigStateWord.c) never reads its argument, but
  * the real caller (game/ActorEventHandlerCluster_8002AD5C.c's
- * OpValueToDestField0x10_8, part of the batch-mined
+ * OpGetConfigStateWord, part of the batch-mined
  * ForwardValueToDestField0x10_N cluster's own documented "1-arg
  * getter" shape) is disasm-confirmed to set up a real r3 argument before
  * the `bl` - same "dead-but-real parameter" pattern as

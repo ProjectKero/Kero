@@ -139,7 +139,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "doom/z_zone.h"
 #include "game/SetMovementPose.h"
-#include "game/SetupVec3AddPairedSingle.h"
+#include "game/SetSceneViewFollowTarget.h"
 #include "game/StartActorEvent.h"
 #include "game/StartSceneViewCloseOrbit.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
@@ -2898,7 +2898,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * CONFIRMS THE OUTCOME-RESOLUTION THEORY: on first entry for this
  * sub-state (`ctx->2 == 0`), after snapshotting the target's own `anim`
  * position/orientation block (`anim->38-64`) into `ctx->780-0x7AC` and
- * re-arming the aim-trail render actor (`SetupVec3AddPairedSingle(actor, anim, 0.0f,
+ * re-arming the aim-trail render actor (`SetSceneViewFollowTarget(actor, anim, 0.0f,
  * 1.0f, 0.0f)`, `actor->2F0 = 4`, plus a new `anim->74->0x114 = 0` reset
  * not present in the sibling slot below), the CAPTURED POWER VALUE
  * (`ctx->468`, the same 0.0-1.0 meter `UpdateChampionPowerPhase`/`UpdateShotMeter` arm and
@@ -2990,7 +2990,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
          * real, confirmed extra reset on this slot only. */
         ((RenderSlotExtraData *) frog->extraData)->markerSfx = 0;
 
-        SetupVec3AddPairedSingle(view, frog, 0.0f, 1.0f, 0.0f);
+        SetSceneViewFollowTarget(view, frog, 0.0f, 1.0f, 0.0f);
         view->status = 4U;
 
         if (level->flags & 1) {
@@ -3433,7 +3433,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * shares (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`SetMovementPose`/
  * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
  * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
- * toggle - and `ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera` for the aim
+ * toggle - and `ActivateSceneView`/`SetSceneViewFollowTarget`/`OrbitSceneViewCamera` for the aim
  * trail, matching game/SetupAimTurnState.c's own shape), THE REAL "RESET THE
  * METER" WRITE - `ctx->468 = 0.0f` (the same live 0.0-1.0 power-bar
  * position `UpdateShotMeter`'s own `case 3` oscillates every frame,
@@ -3490,7 +3490,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * Confirmed via m2c (build/GKREB2/asm/auto_01_8000AC44_text.s) plus
  * full ground-truth disasm cross-check: fixed 4 call-argument chains
  * m2c's own raw output dropped or undercounted (`SetActorReactionKindAndSwitchAnim`'s real
- * first `s32` argument at all 3 call sites, `SetupVec3AddPairedSingle`'s real
+ * first `s32` argument at all 3 call sites, `SetSceneViewFollowTarget`'s real
  * leading actor-pointer argument, `SetThrowKindTexture`'s real 2nd argument,
  * and `StartSceneViewOverhead`'s real leading marker-pointer argument - the last
  * cross-checked directly against this call site's own register
@@ -3550,7 +3550,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         {
             void *aimSlot = ActivateSceneView(scene, 0);
             Actor *frog = level->playerStates[level->activePlayer].frog;
-            SetupVec3AddPairedSingle(aimSlot, frog, 0.0f, 1.0f, 0.0f);
+            SetSceneViewFollowTarget(aimSlot, frog, 0.0f, 1.0f, 0.0f);
             OrbitSceneViewCamera(aimSlot, &level->aimDir, FALSE);
         }
         CopySceneSlotView(scene, 2, 0);
@@ -3982,7 +3982,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  * and, for the newly active slot, sets up a targeting reticle/marker
  * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `SetMovementPose`,
  * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
- * (`NormalizeVec3`/`ActivateSceneView`/`ResetSceneViewOrbit`/`SetupVec3AddPairedSingle`/
+ * (`NormalizeVec3`/`ActivateSceneView`/`ResetSceneViewOrbit`/`SetSceneViewFollowTarget`/
  * `OrbitSceneViewCamera` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
  * Finally computes a ballistic "power" value (`arg0->0x300`): base range
  * via `CalcProjectileRange`, refined against the real target distance
@@ -4222,7 +4222,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     SceneView *newActor = ActivateSceneView(scene, 0);
                     newActor->status = 1;
                     ResetSceneViewOrbit(newActor);
-                    SetupVec3AddPairedSingle(newActor, rec2->frog, 0.0f, 1.0f, 0.0f);
+                    SetSceneViewFollowTarget(newActor, rec2->frog, 0.0f, 1.0f, 0.0f);
                     OrbitSceneViewCamera(newActor, &arg0->aimDir, TRUE);
 
                     {
@@ -4923,7 +4923,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     ClearConfigStateHead();
     ClearTimingCountdown();
     scene->activeView->status = 1;
-    SetupVec3AddPairedSingle(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
+    SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
     level->field8600 = 25.0f;
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);

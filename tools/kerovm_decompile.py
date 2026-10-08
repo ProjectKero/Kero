@@ -235,6 +235,50 @@ def drop_empty_then(out):
     return False
 
 
+# Selector multiplexers: each code of these handlers is really its own call.
+# (name, takes the second argument)
+LEVEL_CMDS = {  # OpDispatchLevelDataField(code, value): the current shot
+    0: ('ShotAimErrorAngle', False), 1: ('ShotAngle', False), 2: ('ShotSpeed', False),
+    3: ('TurnShot', True), 4: ('SetShotAngle', True), 5: ('SetShotSpeed', True),
+    6: ('TurnShot', True), 7: ('AddShotAngle', True), 8: ('AddShotSpeed', True),
+    9: ('AimDistanceXZ', False), 10: ('AimDistanceFromFrog', False), 11: ('AimHeight', False),
+    12: ('LandingDistanceXZ', False), 13: ('LandingDistance', False), 14: ('LandingHeight', False),
+    15: ('TargetDistanceXZ', False), 16: ('TargetDistance', False), 17: ('TargetHeight', False),
+    18: ('ShotRange', False), 19: ('SetLevelFlag0x1000', False), 20: ('ClearLevelFlag0x1000', False),
+    21: ('SimulateShot', False), 22: ('SetShotRange', True), 23: ('AimElevation', False),
+    24: ('SetPlayerField8C', True), 25: ('GetPlayerField8C', True), 26: ('PlayerField8C', False),
+    27: ('TargetToAimDistanceXZ', False), 28: ('TargetToAimDistance', False), 29: ('TargetToAimHeight', False),
+    30: ('SetLevelField710', True), 31: ('RandomFloat', False), 32: ('SetPlayerField7F', True),
+}
+LEVEL_VALUES = {  # GetLevelDataValue(kind, player)
+    0: ('LevelField2CC', False), 1: ('LevelSubState', False), 2: ('PhaseFrames', False),
+    3: ('TurnNumber', False), 4: ('ActivePlayerPart0', False), 5: ('ActiveFrog', False),
+    6: ('PlayerModelKind', True), 7: ('ActiveFrogModelKind', False), 8: ('PlayMode', False),
+    9: ('StartZone', False), 10: ('AimZone', False), 11: ('ActivePlayerField00', False),
+    12: ('PlayerFinished', True), 13: ('PlayerScore', True), 14: ('PlayerCount', False),
+    15: ('ActivePlayer', False), 16: ('PlayerIsCpu', True), 17: ('ActivePlayerPart1', False),
+    18: ('ActivePlayerPart2', False), 19: ('PlayerControlScheme', True),
+}
+SELECTORS = {'DispatchLevelDataField': LEVEL_CMDS, 'GetLevelDataValue': LEVEL_VALUES}
+INFIX = {'FloatAdd': '+', 'FloatSub': '-', 'FloatMul': '*', 'FloatDiv': '/', 'IntMul': '*', 'IntDiv': '/'}
+CASTS = {'IntToFloat': '(float)', 'FloatToIntCast': '(int)'}
+
+
+def native_call(name, args):
+    """A native call as an expression, with the readability rewrites."""
+    if name in INFIX and len(args) == 2:
+        o = INFIX[name]
+        pr = PREC[o]
+        return E('%s %s %s' % (paren(args[0], pr), o, paren(args[1], pr + 1)), pr)
+    if name in CASTS and len(args) == 1:
+        return E('%s%s' % (CASTS[name], paren(args[0], 11)), 11)
+    sel = SELECTORS.get(name)
+    if sel and len(args) == 2 and args[0].kind == 'const' and args[0].val in sel:
+        n, takes = sel[args[0].val]
+        return E('%s(%s)' % (n, args[1] if takes else ''), kind='call')
+    return E('%s(%s)' % (name, ', '.join(map(str, args))), kind='call')
+
+
 # --- per-function decompilation --------------------------------------------
 
 class Func:
@@ -379,7 +423,7 @@ class Decompiler:
                             s = self.string(args[-1].val)
                             if s is not None:
                                 args = args[:-1] + [E('"%s"' % s)]
-                        call = E('%s(%s)' % (name, ', '.join(map(str, args))), kind='call')
+                        call = native_call(name, args)
                         # the args and the count stay on the stack until the
                         # caller drops them; mark them consumed
                         for i in range(len(stack) - 1 - n, len(stack)):
