@@ -39,7 +39,7 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
 /**
  * @note Address: 0x801370B8
  * @note Size: 0x30C
- * @note Match: 75.78% (fuzzy)
+ * @note Match: 73.85% (fuzzy)
  *
  * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
  * game's permutation and gradient tables, each corner's at3 done as a
@@ -48,9 +48,9 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
  *
  * NonMatching: instruction scheduling and the register numbering that
  * follows it. MWCC schedules before it allocates, so the statement
- * positions here (sy before the first corner, ry1/rz1 and sz between
+ * positions here (sy before the first corner, ry1/rz1 between
  * corners, separate declarations, both Vecs stored before a row's dots)
- * are the ones that bring the schedule closest to retail: 84 of 195
+ * are the ones that bring the schedule closest to retail: 86 of 195
  * instructions sit in their exact retail slot.
  */
 f32 noise3(f32 x, f32 y, f32 z) {
@@ -78,25 +78,24 @@ f32 noise3(f32 x, f32 y, f32 z) {
     b10 = (iz + p[by1]) & BM;
     b01 = (iz + p[by0 + 1]) & BM;
     b11 = (iz + p[by1 + 1]) & BM;
-    rx1 = rx0 - 1.0f;
     sy = s_curve(ry0);
+    rx1 = rx0 - 1.0f;
     sx = s_curve(rx0);
+    sz = s_curve(rz0);
 
     A.x = rx0; A.y = ry0; A.z = rz0; V.x = rx1; V.y = ry0; V.z = rz0;
     u = DotVec(&A, &g_noiseGradient3[b00].dir);
     v = DotVec(&V, &g_noiseGradient3[b10].dir);
     a = lerp(sx, u, v);
 
-    rz1 = rz0 - 1.0f;
     ry1 = ry0 - 1.0f;
-    A.y = ry1; V.y = ry1;
+    V.y = ry1; A.y = ry1;
     u = DotVec(&A, &g_noiseGradient3[b01].dir);
     v = DotVec(&V, &g_noiseGradient3[b11].dir);
     b = lerp(sx, u, v);
-
-    sz = s_curve(rz0);
     c = lerp(sy, a, b);
 
+    rz1 = rz0 - 1.0f;
     A.y = ry0; A.z = rz1; V.y = ry0; V.z = rz1;
     u = DotVec(&A, &g_noiseGradient3[b00 + 1].dir);
     v = DotVec(&V, &g_noiseGradient3[b10 + 1].dir);
