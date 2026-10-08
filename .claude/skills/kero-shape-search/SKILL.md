@@ -26,6 +26,8 @@ those moves automatically. It never changes what the function computes.
 ## Commands, in order
 
 ```
+ninja build/GKREB2/report.json
+python tools/shape_search.py candidates 40        # same-size NonMatching functions, closest first
 python tools/shape_search.py init src/<path>.c <Func>
 python tools/shape_search.py run tools/shape_work/<Func> --hours 1 --workers 10 --seed 1
 python tools/shape_search.py progress tools/shape_work/<Func>     # % done, best so far

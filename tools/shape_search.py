@@ -11,6 +11,9 @@ the real translation unit with its own ninja flags.
 
 Workflow (each step prints what to do next):
 
+    python tools/shape_search.py candidates [N]
+        Lists NonMatching functions whose compiled size equals retail's (run
+        `ninja build/GKREB2/report.json` first), closest match first.
     python tools/shape_search.py init src/game/Foo.c FooFunc
         Extracts FooFunc, builds the statement model, checks that regenerating
         the unchanged function still compiles to the same bytes, prints the
@@ -681,11 +684,42 @@ def cmd_progress(workdir):
         if bests: print("last improvement:", bests[-1])
 
 
+def cmd_candidates(limit):
+    """NonMatching functions whose compiled size equals retail's, best fuzzy first:
+    the 'same instructions, different order/registers' class this tool targets."""
+    rep = json.load(open(os.path.join(ROOT, "build", "GKREB2", "report.json"), encoding="utf-8"))
+    rows = []
+    for u in rep["units"]:
+        name = u["name"].split("/", 1)[1] if u["name"].startswith("main/") else u["name"]
+        if "/auto_" in name or not name.startswith(("game/", "perlin/", "doom/")):
+            continue
+        src_o = os.path.join(ROOT, "build", "GKREB2", "src", name + ".o")
+        obj_o = os.path.join(ROOT, "build", "GKREB2", "obj", name + ".o")
+        if not (os.path.exists(src_o) and os.path.exists(obj_o)):
+            continue
+        ours = {n: s for n, v, s, i, sh, sec in elfutil.list_symbols(src_o) if (i & 0xF) == 2}
+        theirs = {n: s for n, v, s, i, sh, sec in elfutil.list_symbols(obj_o) if (i & 0xF) == 2}
+        for f in u.get("functions", []):
+            pct = float(f.get("fuzzy_match_percent", 0.0))
+            fn = f["name"]
+            if pct >= 100.0 or fn not in ours or fn not in theirs or fn.startswith("fn_"):
+                continue
+            if ours[fn] == theirs[fn]:
+                rows.append((pct, fn, name, ours[fn]))
+    rows.sort(reverse=True)
+    print(f"{'fuzzy%':>7}  {'size':>5}  function  (unit)")
+    for pct, fn, name, size in rows[:limit]:
+        print(f"{pct:7.2f}  {size:5d}  {fn}  ({name})")
+    print(f"{len(rows)} same-size NonMatching functions in all; run `init` on one, then `run`.")
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__); return
     cmd = sys.argv[1]
-    if cmd == "init":
+    if cmd == "candidates":
+        cmd_candidates(int(sys.argv[2]) if len(sys.argv) > 2 else 40)
+    elif cmd == "init":
         cmd_init(sys.argv[2], sys.argv[3])
     elif cmd == "run":
         a = sys.argv[3:]
