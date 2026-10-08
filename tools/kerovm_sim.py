@@ -218,8 +218,8 @@ def load_container(path, off30=None, off34=None):
     return table, codes
 
 
-def load_high_op_names(header='include/game/KeroNatives.h'):
-    """Map opcode value -> enum name from the generated KeroNativeId.h."""
+def load_high_op_names(header='include/game/KeroCodes.h'):
+    """Map opcode value -> enum name from the generated KeroCode.h."""
     names = {}
     for m in re.finditer(r'(KERO_NATIVE_\w+) = 0x100 \+ (\d+)', open(header, encoding='utf-8').read()):
         names[0x100 + int(m.group(2))] = m.group(1)

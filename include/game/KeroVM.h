@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
-#include "game/KeroNatives.h"
+#include "game/KeroCodes.h"
 #include "game/WidgetRecord.h"
 
 /* KeroVM: the game's script machine. A scene loads one script container
@@ -18,73 +18,12 @@
  * answer, wait for the message box, or end.
  *
  * Codes below KERO_NATIVE_BASE are VM instructions (g_keroOps: push/pop,
- * arithmetic, compares, jumps, call frames). Codes from KERO_NATIVE_BASE are
- * native calls (g_keroNatives): the script pushes the arguments and their
- * count, and the native gets a pointer just past them, so it reads the last
- * argument as stack[-1]. A script's first code is KERO_SCRIPT_MAGIC, which
+ * arithmetic, compares, jumps, call frames); codes from it are native calls
+ * (g_keroNatives). KeroCode (game/KeroCodes.h) names both. For a native the
+ * script pushes the arguments and their count, and the native gets a pointer
+ * just past them, so it reads the last argument as stack[-1]. A script's first code is KERO_SCRIPT_MAGIC, which
  * the VM runs as a no-op. */
 #define KERO_SCRIPT_MAGIC 0x2a /* StartKeroFiberAt also accepts 0x1F */
-
-/* VM instructions: code values below KERO_NATIVE_BASE, run from g_keroOps.
- * KERO_OP_SCRIPT_MAGIC is KERO_SCRIPT_MAGIC, a no-op that starts each script. */
-typedef enum KeroOpId {
-    KERO_OP_NOP = 0,
-    KERO_OP_ADD_ALT = 1,
-    KERO_OP_MULTIPLY = 2,
-    KERO_OP_SUBTRACT = 3,
-    KERO_OP_DIVIDE = 4,
-    KERO_OP_MODULO = 5,
-    KERO_OP_BITWISE_OR = 6,
-    KERO_OP_BITWISE_AND = 7,
-    KERO_OP_LOGICAL_NOT = 8,
-    KERO_OP_SET_SIGN_BIT = 9,
-    KERO_OP_LOGICAL_OR = 10,
-    KERO_OP_LOGICAL_AND = 11,
-    KERO_OP_XOR = 12,
-    KERO_OP_GREATER_THAN = 13,
-    KERO_OP_GREATER_OR_EQUAL = 14,
-    KERO_OP_LESS_THAN = 15,
-    KERO_OP_LESS_OR_EQUAL = 16,
-    KERO_OP_EQUAL = 17,
-    KERO_OP_NOT_EQUAL = 18,
-    KERO_OP_JUMP_RELATIVE2 = 19,
-    KERO_OP_JUMP_RELATIVE_IF_ZERO = 20,
-    KERO_OP_JUMP_RELATIVE_IF_NON_ZERO = 21,
-    KERO_OP_JUMP_RELATIVE = 22,
-    KERO_OP_CALL = 23,
-    KERO_OP_RETURN = 24,
-    KERO_OP_PUSH_IMMEDIATE16 = 25,
-    KERO_OP_PUSH_IMMEDIATE_WORD = 26,
-    KERO_OP_PUSH_LOCAL_REF = 27,
-    KERO_OP_POP = 28,
-    KERO_OP_DROP = 29,
-    KERO_OP_SWAP_TOP2 = 30,
-    KERO_OP_ENTER_FRAME = 31,
-    KERO_OP_RESTORE_FRAME = 32,
-    KERO_OP_STORE_BELOW_TO_INDIRECT = 33,
-    KERO_OP_DEREFERENCE_TOP = 34,
-    KERO_OP_STORE_TOP_TO_INDIRECT = 35,
-    KERO_OP_ADD_ASSIGN_INDIRECT = 36,
-    KERO_OP_SUB_ASSIGN_INDIRECT = 37,
-    KERO_OP_AND_ASSIGN_INDIRECT = 38,
-    KERO_OP_OR_ASSIGN_INDIRECT = 39,
-    KERO_OP_XOR_ASSIGN_INDIRECT = 40,
-    KERO_OP_ADD = 41,
-    KERO_OP_SCRIPT_MAGIC = 42,
-    KERO_OP_SET_RESULT = 43,
-    KERO_OP_PUSH_RESULT = 44,
-    KERO_OP_STRING_EQUALS = 45,
-    KERO_OP_END = 46,
-    KERO_OP_SHOW_MESSAGE = 47,
-    KERO_OP_PUSH_IMMEDIATE32 = 48,
-    KERO_OP_PUSH_GLOBAL = 49,
-    KERO_OP_PUSH_LOCAL = 50,
-    KERO_OP_PUSH_INDIRECT = 51,
-    KERO_OP_BITWISE_NOT = 52,
-    KERO_OP_SHIFT_LEFT = 53,
-    KERO_OP_SHIFT_RIGHT_ARITHMETIC = 54
-} KeroOpId;
-
 
 typedef struct KeroFiber {
     s16 *code;          /* +0x00: the VM's code stream; NULL while the fiber is free */

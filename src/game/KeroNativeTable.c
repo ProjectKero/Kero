@@ -12,7 +12,7 @@
  * tools/elfutil.py's read_relocations()) - nothing here is guessed. Index N
  * (0-based) is real event/opcode value 0x100+N, matching configure.py's own
  * "Entry N of g_keroNatives" comments and
- * include/game/KeroNatives.h's KERO_NATIVE_* enum for every already-named
+ * include/game/KeroCodes.h's KERO_NATIVE_* enum for every already-named
  * entry (cross-checked byte-for-byte against 12 already-known indices before
  * writing this file - all matched exactly). Most of the 508 targets are NOT
  * yet independently ported to C (still full auto-.text-blob addresses,
