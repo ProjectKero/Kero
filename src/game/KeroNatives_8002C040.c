@@ -34,9 +34,9 @@
 #include "game/ResetSwitchList.h"
 #include "game/LevelEffectActors.h"
 #include "game/SpinParticleEaseOut.h"
-#include "game/StartTimedSequence.h"
-#include "game/AppendActorCode40Record.h"
-#include "game/InitActorCode40.h"
+#include "game/StartWaterSplash.h"
+#include "game/AppendWaterSplashFrame.h"
+#include "game/InitWaterSplash.h"
 #include "game/SetLaunchPadRange.h"
 #include "game/AddLaunchPadPart.h"
 #include "game/InitLaunchPad.h"
@@ -56,7 +56,7 @@
 #include "game/OpSettleYOnGround.h"
 #include "game/OpInitSquareTarget.h"
 #include "game/OpExtraDataFloatField0x2C.h"
-#include "game/OpAppendActorCode40Record.h"
+#include "game/OpAppendWaterSplashFrame.h"
 #include "game/OpHandOverSceneView.h"
 #include "game/OpStartSceneView.h"
 #include "game/OpAddLaunchPadPart.h"
@@ -68,7 +68,7 @@
 #include "game/OpInitSwitch.h"
 #include "game/OpTryPickUpItem.h"
 #include "game/OpAllocChildActorWithShapeRecordBuffer.h"
-#include "game/OpInitActorCode40.h"
+#include "game/OpInitWaterSplash.h"
 #include "game/OpGetActorExtraDataIntField0x24.h"
 #include "game/OpGetLevelEffectActor.h"
 #include "game/OpAllocActorType8Kind12.h"
@@ -309,7 +309,7 @@
 #include "game/OpStartSceneLightFade.h"
 #include "game/OpStartSceneViewDuel.h"
 #include "game/OpStartSceneViewShake.h"
-#include "game/OpStartTimedSequence.h"
+#include "game/OpStartWaterSplash.h"
 
 /* The actor in a script's 1-based actor slot. */
 static inline Actor *ActorInSlot(s32 slot) {
@@ -618,10 +618,10 @@ void OpInitSquareTarget(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x44
  * @note Match: 100.00% (fuzzy)
  *
- * Calls StartTimedSequence on the stack[-5] actor with parent stack[-4] and
+ * Calls StartWaterSplash on the stack[-5] actor with parent stack[-4] and
  * offset (stack[-3], stack[-2], stack[-1]).
  */
-void OpStartTimedSequence(KeroFiber *record, void *stack) {
+void OpStartWaterSplash(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
 
@@ -629,7 +629,7 @@ void OpStartTimedSequence(KeroFiber *record, void *stack) {
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    StartTimedSequence((Actor *) argStack[-5], (Actor *) argStack[-4], &pos);
+    StartWaterSplash((Actor *) argStack[-5], (Actor *) argStack[-4], &pos);
 }
 
 /**
@@ -637,11 +637,11 @@ void OpStartTimedSequence(KeroFiber *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Calls AppendActorCode40Record with stack[-4..-1].
+ * Calls AppendWaterSplashFrame with stack[-4..-1].
  */
-void OpAppendActorCode40Record(KeroFiber *dest, void *stackRaw) {
+void OpAppendWaterSplashFrame(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendActorCode40Record(stack[-4], stack[-3], stack[-2], stack[-1]);
+    AppendWaterSplashFrame(stack[-4], stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -649,11 +649,11 @@ void OpAppendActorCode40Record(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Returns InitActorCode40 for the stack[-1] node.
+ * Returns InitWaterSplash for the stack[-1] node.
  */
-void OpInitActorCode40(KeroFiber *dest, void *stackRaw) {
+void OpInitWaterSplash(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) InitActorCode40((Actor *) stack[-1]);
+    dest->result = (s32) InitWaterSplash((Actor *) stack[-1]);
 }
 
 /**

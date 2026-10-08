@@ -394,7 +394,7 @@ void ReleaseActorPoolNode(void **nodeRef) {
  *
  * Confirmed real single-argument signature via ground-truth disasm of
  * the function's own body: the incoming r4 (a second argument some
- * real callers - game/InitActorCode40.c, passing a literal 2 - set up) is
+ * real callers - InitWaterSplash, passing a literal 2 - set up) is
  * NEVER read here - r4 is overwritten (forwarded into AllocActor's own
  * 2nd arg slot as a copy of r3/ctx, not the incoming r4) before any
  * possible use. This is a genuine dead trailing argument some callers
@@ -403,7 +403,7 @@ void ReleaseActorPoolNode(void **nodeRef) {
  * find_bl_callers against the retail DOL
  * (game/KeroNatives_8002C040.c,
  * game/InitChomp.c (InitChomp),
- * game/InitActorCode40.c, plus 3 more real single-argument call sites at
+ * InitWaterSplash, plus 3 more real single-argument call sites at
  * 0x80036fb8/0x80037b6c/0x800425dc/0x8004cf8c/0x8004cf98/0x800592d4/
  * 0x80059454/0x800595d4/0x8005ac4c/0x80060c20/0x80077770/0x8007777c/
  * 0x80077788/0x80077794 - every single one of the 17 total real `bl`

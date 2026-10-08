@@ -45,7 +45,7 @@
 #include "game/TickElevator.h"
 #include "game/TickLaunchPad.h"
 #include "game/TickDirtClod.h"
-#include "game/TickTimedSequence.h"
+#include "game/TickWaterSplash.h"
 #include "game/SquareTarget.h"
 #include "game/sweep_data/DispatchActorTick.h"
 #include "game/HitBonusBubble.h"
@@ -278,8 +278,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_DIRT_CLOD:
         TickDirtClod(scene, actor);
         break;
-    case ACTOR_CODE_40:
-        TickTimedSequence(scene, actor);
+    case ACTOR_CODE_WATER_SPLASH:
+        TickWaterSplash(scene, actor);
         break;
     case ACTOR_CODE_SQUARE_TARGET:
         TickSquareTarget(scene, actor);

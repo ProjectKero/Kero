@@ -103,6 +103,7 @@ NOTES = {
     0x3B: 'Launch Pad: takes the frog, aims and fires it',
     0x3C: 'Dirt Clod (Ribbetopia): stationary; puffs dirt dust when the frog comes near and awards no points (green2, green3)',
     0x3D: 'the UFO\'s tractor beam',
+    0x40: 'the water splash thrown up when the Salamander leaps out of the water: a flipbook of ring models (green3, green4)',
     0x41: 'a square bullseye target: catches the frog landing in its box and raises a bonus bubble through it (space4, 32)',
     0x42: 'a bonus bubble that also runs its event when the frog comes near in some states (city1, city3, green3, green4, fire3, space2)',
 }

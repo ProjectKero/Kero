@@ -2,20 +2,20 @@
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorTimedSequenceExtraData.h"
+#include "game/WaterSplashExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/PsVec.h"
 #include "game/TransformPoint.h"
-#include "game/TickTimedSequence.h"
+#include "game/TickWaterSplash.h"
 #include "game/AppendMotionFrame.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataShortField0x28.h"
-#include "game/StartTimedSequence.h"
+#include "game/StartWaterSplash.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
-#include "game/AppendActorCode40Record.h"
+#include "game/AppendWaterSplashFrame.h"
 #include "game/SalamanderExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/BonusBubble.h"
@@ -41,7 +41,7 @@
 #include "game/TickSalamander.h"
 #include "game/AddSalamanderBonusBubble.h"
 #include "game/AllocActor.h"
-#include "game/InitActorCode40.h"
+#include "game/InitWaterSplash.h"
 #include "game/SetSlotVec3Field.h"
 #include "game/SpawnSalamanderController.h"
 
@@ -56,19 +56,16 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
  * @note Size: 0x1C8
  * @note Match: 97.40% (fuzzy)
  *
- * Tick of the timed sequence StartTimedSequence starts: counts its timer up and
- * moves on to the next entry each time the timer passes that entry's end time
- * (the time byte scaled); once the last entry is over it flags the actor
- * (0x20000040). Otherwise blends the entry's color with the next one by how
- * far the timer is between their times, and keeps the actor on its parent
- * (position and basis rows) as StartTimedSequence does.
+ * Tick of a water splash: steps to the next frame each time the timer passes
+ * its end and hides the splash after the last; otherwise blends the frame's
+ * colour toward the next one's and keeps the splash on its parent.
  *
  * NonMatching: register numbering and where the index is re-read, plus the
  * int-to-float bias constants (retail's shared @228/@230 vs
  * this compile's own copies).
  */
-void TickTimedSequence(Scene *scene, Actor *actor) {
-    ActorTimedSequenceExtraData *extra = (ActorTimedSequenceExtraData *) actor->extraData;
+void TickWaterSplash(Scene *scene, Actor *actor) {
+    WaterSplashExtraData *extra = (WaterSplashExtraData *) actor->extraData;
     AlignedMtx44 mtx;
     s32 i;
 
@@ -97,25 +94,22 @@ void TickTimedSequence(Scene *scene, Actor *actor) {
  * @note Size: 0x1B8
  * @note Match: 100% (fuzzy)
  *
- * Starts the timed sequence of `actor`: clears its flags 0x20000040, ties
- * it to `parent` with `offset` relative to it (and puts it there, with
- * `parent`'s three basis rows, when there is a parent), then restarts the
- * sequence actor and queues one history entry on it per item: the item's
- * shape index shown for the time between two neighbouring time bytes,
- * scaled. Real struct names are unconfirmed.
+ * Plays the water splash `actor` at `offset` from `parent`: shows it, puts
+ * it there with the parent's orientation, and queues each frame's model on
+ * its player child for that frame's time.
  *
  * NonMatching: byte-identical code; the only difference is the relocation
  * of the int-to-float bias constant (retail's shared @228 vs this
  * compile's own local copy).
  */
-void StartTimedSequence(Actor *actor, Actor *parent, Vec *offset) {
-    ActorTimedSequenceExtraData *extra;
+void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
+    WaterSplashExtraData *extra;
     AlignedMtx44 mtx;
     f32 scale;
     s32 i;
 
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    extra = (ActorTimedSequenceExtraData *) actor->extraData;
+    extra = (WaterSplashExtraData *) actor->extraData;
     extra->parent = parent;
     extra->index = 0;
     extra->timer = 0.0f;
@@ -131,7 +125,7 @@ void StartTimedSequence(Actor *actor, Actor *parent, Vec *offset) {
     ResetMotionPlayback(extra->sequence);
     scale = 0.033333335f;
     for (i = 0; i < extra->count; i++) {
-        AppendMotionFrame(extra->sequence, extra->items[i]->param2, scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i],
+        AppendMotionFrame(extra->sequence, extra->frames[i]->param2, scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i],
                                 0);
     }
     SetActorExtraDataShortField0x28(extra->sequence, 1);
@@ -142,27 +136,19 @@ void StartTimedSequence(Actor *actor, Actor *parent, Vec *offset) {
  * @note Size: 0x68
  * @note Match: 100% (fuzzy)
  *
- * Appends a per-slot record into `a`'s own extraData substruct (index
- * from a running u8 counter at extraData+0x20, incremented at the
- * end): stores `b` at `extraData + idx*4 + 0x24`, `c` at
- * `extraData + idx + 0x64`, `d` at `extraData + idx*4 + 0x44`. If the
- * index is nonzero, immediately overwrites that same +0x64 byte with
- * `c + (extraData + idx)->0x63` instead, and additionally stores `c`
- * (unadjusted) at `extraData + idx + 0x65` - confirmed via ground-truth
- * disasm. Was previously unclaimed, address-contiguous right before
- * this file's own function; confirmed 1 real caller (game/
- * KeroNatives_8002C040.c's OpAppendActorCode40Record).
+ * Adds model `frame` to `splash` with the colour `color` (0xRRGGBB), shown
+ * for `duration` 1/30 s frames after the previous one.
  */
-void AppendActorCode40Record(s32 a, s32 b, s32 c, s32 d) {
-    ActorTimedSequenceExtraData *extraData = ((Actor *) a)->extraData;
+void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color) {
+    WaterSplashExtraData *extraData = ((Actor *) splash)->extraData;
 
-    extraData->items[extraData->count] = (Actor *) b;
-    extraData->times[extraData->count] = (u8) c;
-    ((s32 *) extraData->colors)[extraData->count] = d;
+    extraData->frames[extraData->count] = (Actor *) frame;
+    extraData->times[extraData->count] = (u8) duration;
+    ((s32 *) extraData->colors)[extraData->count] = color;
 
     if (extraData->count != 0) {
-        extraData->times[extraData->count] = (u8) (c + extraData->times[extraData->count - 1]);
-        extraData->times[extraData->count + 1] = (u8) c;
+        extraData->times[extraData->count] = (u8) (duration + extraData->times[extraData->count - 1]);
+        extraData->times[extraData->count + 1] = (u8) duration;
     }
 
     extraData->count = extraData->count + 1;
@@ -173,29 +159,16 @@ void AppendActorCode40Record(s32 a, s32 b, s32 c, s32 d) {
  * @note Size: 0x6C
  * @note Match: 100% (fuzzy)
  *
- * Calls InitCtxSubtypeAndAllocExtraData(arg0, ACTOR_CODE_40), then ORs bits 0x20000040 into arg0's
- * own +0x10 flags word, sets its draw kind (the low 6 bits of +0x1B) to 2, calls AllocChildActorWithShapeRecordBuffer(arg0) and
- * caches its result into arg0's own +0x74 substruct's own +0x84
- * field, and returns arg0. Real struct/field names and function name
- * unconfirmed; no caller found yet.
+ * Makes `node` a water splash (code 0x40), hidden until StartWaterSplash,
+ * drawn as kind 2, with a child actor to play its frames. Returns `node`.
  *
- * AllocChildActorWithShapeRecordBuffer's own real single-argument
- * signature is now confirmed (its own doc comment): its body never
- * reads an incoming r4. Retail's own disasm at this call site sets
- * r4=2 anyway (a coincidental reuse of the +0x1B bitfield merge's own
- * literal 2, dead at the call, not a real 2nd argument) - written here
- * with the real 1-arg signature, letting that already-live r4 value
- * simply sit there unread exactly as retail does, rather than
- * re-deriving it as a fake explicit argument (previously a locally
- * re-declared 2-arg extern, from before the callee's own body was
- * decompiled - re-tested against the real 1-arg signature and
- * confirmed the closer match: 7/30 word diffs vs. 14/30 keeping the
- * fake 2nd argument).
+ * Retail's call to AllocChildActorWithShapeRecordBuffer leaves r4 = 2 from
+ * the draw kind store; the callee takes one argument and never reads it.
  */
-Actor *InitActorCode40(Actor *node) {
-    ActorTimedSequenceExtraData *sub;
+Actor *InitWaterSplash(Actor *node) {
+    WaterSplashExtraData *sub;
 
-    InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_40);
+    InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_WATER_SPLASH);
     sub = node->extraData;
     node->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     node->drawKind = 2;

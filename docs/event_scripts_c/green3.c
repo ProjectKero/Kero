@@ -1040,7 +1040,7 @@ event_13(arg0, arg1) {
         sub_018A5(0);
         break;
     case 11:
-        StartTimedSequence(GetActor(325), arg0, 0, 0, 0.5f);
+        StartWaterSplash(GetActor(325), arg0, 0, 0, 0.5f);
         sub_01009(GetActor(325), 1);
         break;
     }
@@ -1098,7 +1098,7 @@ event_14(arg0, arg1) {
         sub_018A5(1);
         break;
     case 11:
-        StartTimedSequence(GetActor(325), arg0, 0, 0, 0.5f);
+        StartWaterSplash(GetActor(325), arg0, 0, 0, 0.5f);
         sub_01009(GetActor(325), 1);
         break;
     }
@@ -1468,13 +1468,13 @@ event_24(arg0, arg1) {
     SlotGroundPosition(local_4, 2, 12.2f, 22.0f);
     AddSalamanderBonusBubble(local_4, GetActor(175));
     AddSalamanderBonusBubble(local_4, GetActor(159));
-    local_5 = InitActorCode40(GetActor(325));
-    AppendActorCode40Record(local_5, GetActor(325), 0, 0xFFFF80);
-    AppendActorCode40Record(local_5, GetActor(326), 2, 0xFFFFFF);
-    AppendActorCode40Record(local_5, GetActor(327), 2, 0xFFFFFF);
-    AppendActorCode40Record(local_5, GetActor(328), 3, 0xFFFFFF);
-    AppendActorCode40Record(local_5, GetActor(329), 4, 0xFFFFA0);
-    AppendActorCode40Record(local_5, GetActor(330), 5, 0xFFFF50);
+    local_5 = InitWaterSplash(GetActor(325));
+    AppendWaterSplashFrame(local_5, GetActor(325), 0, 0xFFFF80);
+    AppendWaterSplashFrame(local_5, GetActor(326), 2, 0xFFFFFF);
+    AppendWaterSplashFrame(local_5, GetActor(327), 2, 0xFFFFFF);
+    AppendWaterSplashFrame(local_5, GetActor(328), 3, 0xFFFFFF);
+    AppendWaterSplashFrame(local_5, GetActor(329), 4, 0xFFFFA0);
+    AppendWaterSplashFrame(local_5, GetActor(330), 5, 0xFFFF50);
     AddSalamanderBonusBubble(local_4, GetActor(157));
     AddSalamanderBonusBubble(local_4, GetActor(158));
     sub_011D4(110);

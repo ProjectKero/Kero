@@ -317,7 +317,7 @@
 302 OpGetTimingPressError
 303 OpSpawnCharacterActor
 304 OpRecordLevelTransitionValueSlot
-305 OpInitActorCode40
+305 OpInitWaterSplash
 306 OpInitMountaintop
 307 OpAppendTimedPoint
 308 OpAppendSecondTimedPoint
@@ -353,8 +353,8 @@
 338 OpAppendPairedTimedEvent1
 339 OpSetFrogTeleporterTextures
 340 OpInitMeteorCrater
-341 OpAppendActorCode40Record
-342 OpStartTimedSequence
+341 OpAppendWaterSplashFrame
+342 OpStartWaterSplash
 343 OpRequestCourseSelectTransitionOut
 344 RequestScorecardTransition
 345 OpRequestScorecardTransition

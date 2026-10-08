@@ -12,7 +12,7 @@
  * game/GetMysterySpaceRadius.c and game/GetMysterySpaceKind.c).
  * Stores `value`'s low byte as the MysterySpaceExtraData mode; only when
  * `value == 1` does it ALSO set the actor's draw kind to 13 (0xD) - the
- * same 6-bit field game/InitActorCode40.c's own body sets (to 2 there).
+ * same 6-bit field InitWaterSplash sets (to 2 there).
  *
  * The low six bits of +0x1B are the node's draw kind (Actor.drawKind).
  */

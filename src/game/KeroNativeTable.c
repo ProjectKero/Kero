@@ -104,7 +104,7 @@
 #include "game/OpIsInLocalBox.h"
 #include "game/OpIsInLocalRadius.h"
 #include "game/OpAppendElevatorWaypoint.h"
-#include "game/OpStartTimedSequence.h"
+#include "game/OpStartWaterSplash.h"
 #include "game/OpAimAtAimTarget.h"
 #include "game/OpGetSceneElementField0x70Component.h"
 #include "game/OpGetMappedHeldButtonValue.h"
@@ -270,7 +270,7 @@
 #include "game/OpAppendTimedEventLogEntry.h"
 #include "game/OpAppendTimedEventPhaseLogEntry.h"
 #include "game/OpCreateResultsWidget.h"
-#include "game/OpAppendActorCode40Record.h"
+#include "game/OpAppendWaterSplashFrame.h"
 #include "game/OpHandOverSceneView.h"
 #include "game/OpStartSceneView.h"
 #include "game/OpCopySceneSlotView.h"
@@ -401,7 +401,7 @@
 #include "game/OpUnlockByte0x156.h"
 #include "game/OpAllocChildActorWithShapeRecordBuffer.h"
 #include "game/OpSpawnCharacterActor.h"
-#include "game/OpInitActorCode40.h"
+#include "game/OpInitWaterSplash.h"
 #include "game/OpRollWeightedTable.h"
 #include "game/OpIsSlimyInSecondPose.h"
 #include "game/OpGetMysterySpaceKind.h"
@@ -813,7 +813,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpGetTimingPressError, /* 0x22E */
     OpSpawnCharacterActor, /* 0x22F */
     OpRecordLevelTransitionValueSlot, /* 0x230 */
-    OpInitActorCode40, /* 0x231 */
+    OpInitWaterSplash, /* 0x231 */
     OpInitMountaintop, /* 0x232 */
     OpAppendTimedPoint, /* 0x233 */
     OpAppendSecondTimedPoint, /* 0x234 */
@@ -849,8 +849,8 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAppendPairedTimedEvent1, /* 0x252 */
     OpSetFrogTeleporterTextures, /* 0x253 */
     OpInitMeteorCrater, /* 0x254 */
-    OpAppendActorCode40Record, /* 0x255 */
-    OpStartTimedSequence, /* 0x256 */
+    OpAppendWaterSplashFrame, /* 0x255 */
+    OpStartWaterSplash, /* 0x256 */
     OpRequestCourseSelectTransitionOut, /* 0x257 */
     RequestScorecardTransition, /* 0x258 */
     OpRequestScorecardTransition, /* 0x259 */

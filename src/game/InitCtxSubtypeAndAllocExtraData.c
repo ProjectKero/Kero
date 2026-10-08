@@ -11,7 +11,7 @@
 #include "game/DirtClodExtraData.h"
 #include "game/ActorCode3FExtraData.h"
 #include "game/SquareTargetExtraData.h"
-#include "game/ActorTimedSequenceExtraData.h"
+#include "game/WaterSplashExtraData.h"
 #include "game/ActorType10ExtraData.h"
 #include "game/BlackHoleExtraData.h"
 #include "game/BlizzardMonsterExtraData.h"
@@ -222,8 +222,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_DIRT_CLOD:
         size = sizeof(DirtClodExtraData);
         break;
-    case ACTOR_CODE_40:
-        size = sizeof(ActorTimedSequenceExtraData);
+    case ACTOR_CODE_WATER_SPLASH:
+        size = sizeof(WaterSplashExtraData);
         break;
     case ACTOR_CODE_SQUARE_TARGET:
         size = sizeof(SquareTargetExtraData);
