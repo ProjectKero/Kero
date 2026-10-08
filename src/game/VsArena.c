@@ -489,7 +489,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         for (playerIndex = 0; playerIndex < 5; playerIndex++) {
             playerInput[playerIndex] = 0;
             playerHeld[playerIndex] = 0;
-            pad = GetConnectedPadSlot(state, (s8) playerIndex);
+            pad = GetConnectedPadSlot(state, playerIndex);
             if (pad != NULL) {
                 playerHeld[playerIndex] = pad->held;
                 playerInput[playerIndex] = pad->trg;
@@ -585,7 +585,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             if (readyCount >= 2) {
                                 break;
                             }
-                            if (GetConnectedPadSlot(state, (s8) slotIndex) != NULL) {
+                            if (GetConnectedPadSlot(state, slotIndex) != NULL) {
                                 state->playerPadSlot[readyCount] = (u8) slotIndex;
                                 readyCount += 1;
                             }
@@ -645,7 +645,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 if (readyCount >= 4) {
                     break;
                 }
-                if (GetConnectedPadSlot(state, (s8) slotIndex) != NULL) {
+                if (GetConnectedPadSlot(state, slotIndex) != NULL) {
                     state->playerPadSlot[readyCount] = (u8) slotIndex;
                     readyCount += 1;
                 }
@@ -731,7 +731,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             break;
         case 2:
             for (slotIndex = 0; slotIndex < 4; slotIndex++) {
-                if (GetConnectedPadSlot(state, (s8) state->playerPadSlot[slotIndex]) == NULL) {
+                if (GetConnectedPadSlot(state, state->playerPadSlot[slotIndex]) == NULL) {
                     state->playerPadSlot[slotIndex] = 5;
                 }
             }

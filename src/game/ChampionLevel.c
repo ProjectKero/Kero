@@ -2961,7 +2961,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     if ((u8) level->phaseStep == 0) {
         s32 kind;
-        u16 soundEvent;
+        int soundEvent;
 
         level->swingStartPos = frog->pos;
         level->swingStartRot[0] = frog->rot[0];
@@ -3091,20 +3091,20 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         if (level->flags & 1) {
                             SetMovementPose(frog, 3);
                             PlaySfxAtPositionB(0x144U, &childB->pos, 100.0f);
-                            if ((s8) rec->padSlotIndex >= 0) {
+                            if (rec->padSlotIndex >= 0) {
                                 InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                             }
                         } else {
                             SetMovementPose(frog, 2);
                             PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) frog->extraData)->modelKind], &childB->pos, 100.0f);
-                            if ((s8) rec->padSlotIndex >= 0) {
+                            if (rec->padSlotIndex >= 0) {
                                 s32 flags2 = (s32) level->flags;
                                 if (flags2 & 0x80) {
-                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
+                                    InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                                 } else if (flags2 & 0x100) {
-                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) rec->padSlotIndex, 7650.0f, 768.0f, 255.0f, 0.0f);
+                                    InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 768.0f, 255.0f, 0.0f);
                                 } else {
-                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) rec->padSlotIndex, 7650.0f, 1108.0f, 255.0f, 0.0f);
+                                    InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1108.0f, 255.0f, 0.0f);
                                 }
                             }
                         }

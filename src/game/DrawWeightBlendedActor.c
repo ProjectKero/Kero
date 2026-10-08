@@ -151,7 +151,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             }
         } else {
             u8 *arrays = (u8 *) w->vertices;
-            u8 stride = (u8) (weightCount * 4 + 0x14);
+            int stride = weightCount * 4 + 0x14;
             u16 *header;
             u16 *vtx;
             u16 triCount, quadCount;
