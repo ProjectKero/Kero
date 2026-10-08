@@ -1618,6 +1618,39 @@ static void StandUpright(Actor *actor) {
     NormalizeVec3(&actor->rot[2]);
 }
 
+#ifdef KERO_TRACE
+/* Logs the active frog when its position jumps, turns NaN or its hidden or
+ * disabled flags change, plus a heartbeat once a second. */
+static void TraceFrogFrame(Actor *frog, RenderSlotExtraData *extra) {
+    static Vec prevPos;
+    static u32 prevFlags;
+    static s32 frames;
+    u32 vis = ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN_TREE;
+    f32 dx = frog->pos.x - prevPos.x;
+    f32 dy = frog->pos.y - prevPos.y;
+    f32 dz = frog->pos.z - prevPos.z;
+
+    if (frog->pos.x != frog->pos.x || frog->pos.y != frog->pos.y || frog->pos.z != frog->pos.z) {
+        TRACE("[frog %p] position is NaN, pose %d\n", frog, extra->pose);
+    } else if (frames != 0 && dx * dx + dy * dy + dz * dz > 9.0f) {
+        TRACE("[frog %p] jumped from (%.2f %.2f %.2f) to (%.2f %.2f %.2f), pose %d\n", frog, prevPos.x, prevPos.y,
+              prevPos.z, frog->pos.x, frog->pos.y, frog->pos.z, extra->pose);
+    }
+    if (frames != 0 && ((frog->flags ^ prevFlags) & vis)) {
+        TRACE("[frog %p] visibility flags 0x%08x -> 0x%08x, pose %d\n", frog, prevFlags & vis, frog->flags & vis,
+              extra->pose);
+    }
+    if (frames % 60 == 0) {
+        TRACE("[frog %p] pose %d pos (%.2f %.2f %.2f) flags 0x%08x scale (%.2f %.2f %.2f) modelScale %.2f\n", frog,
+              extra->pose, frog->pos.x, frog->pos.y, frog->pos.z, frog->flags, frog->scale.x, frog->scale.y,
+              frog->scale.z, extra->modelScale);
+    }
+    prevPos = frog->pos;
+    prevFlags = frog->flags;
+    frames++;
+}
+#endif
+
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
@@ -2058,6 +2091,9 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             }
 
             PushActorSnapshot((Actor *) arg0, (RenderSlotExtraData *) arg1);
+#ifdef KERO_TRACE
+            TraceFrogFrame(arg0, arg1);
+#endif
         }
     }
 
