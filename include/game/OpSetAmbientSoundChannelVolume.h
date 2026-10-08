@@ -2,8 +2,8 @@
 #define GAME_OPSETAMBIENTSOUNDCHANNELVOLUME
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetAmbientSoundChannelVolume(ActorEventRecord *dest, void *stackRaw);
+void OpSetAmbientSoundChannelVolume(KeroFiber *dest, void *stackRaw);
 
 #endif

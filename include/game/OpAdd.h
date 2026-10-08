@@ -2,8 +2,8 @@
 #define GAME_OPADD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAdd(ActorEventRecord *dest);
+void OpAdd(KeroFiber *dest);
 
 #endif

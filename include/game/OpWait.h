@@ -2,8 +2,8 @@
 #define GAME_OPWAIT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpWait(ActorEventRecord *dest, void *stackRaw);
+void OpWait(KeroFiber *dest, void *stackRaw);
 
 #endif

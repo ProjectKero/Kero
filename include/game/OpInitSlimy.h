@@ -2,8 +2,8 @@
 #define GAME_OPINITSLIMY
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitSlimy(ActorEventRecord *dest, void *stackRaw);
+void OpInitSlimy(KeroFiber *dest, void *stackRaw);
 
 #endif

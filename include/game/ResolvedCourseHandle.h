@@ -66,7 +66,7 @@ typedef Vec CourseZoneRecord;
  *
  * Field-by-field:
  *  - field50: an `s16` gated `>= 0` and, if so, forwarded verbatim as the
- *    already-landed `StartActorEvent` (game/StartActorEvent.h)'s own `b` (event/
+ *    already-landed `StartKeroEvent` (game/StartKeroEvent.h)'s own `b` (event/
  *    hit-reaction id) argument - see game/LoadStateScene.c. Real deeper
  *    identity beyond "an event id, sometimes -1 meaning none" unconfirmed.
  *  - courseCount: per-currently-selected-world course count - the loop
@@ -77,10 +77,10 @@ typedef Vec CourseZoneRecord;
  *  - slotIds: the sky dome's texture ids, one per SetSkyDomeTexture slot
  *    (four quarters, then the top cap).
  *  - hazardSoundSlot: an `s16` id, gated `!= 0`, forwarded verbatim as
- *    `StartActorEvent`'s own `b` argument at 12 confirmed call sites across
+ *    `StartKeroEvent`'s own `b` argument at 12 confirmed call sites across
  *    11 files (the aim/turn dispatch cluster, Attract Mode, Stroke Play,
  *    and both course-select hint-menu substeps) - the SAME "event/hit-
- *    reaction id" shape `StartActorEvent` already documents for
+ *    reaction id" shape `StartKeroEvent` already documents for
  *    game/EatFly.c/game/ObjectTriggerCheck.c's own `trigger`-id
  *    argument. Named from game/DispatchActorMovementState.c's own already-landed doc
  *    comment, which explicitly calls this "the level's hazard sound slot"
@@ -153,8 +153,8 @@ typedef Vec CourseZoneRecord;
  *    SAME call shape game/ParseResourceBlobAndComputeBounds.c's own pass
  *    1 uses - result cached at scene->field0x6C.
  *  - eventScriptBlob{Offset,Size}: passed whole (no per-record loop here)
- *    to the still-undecompiled LoadActorEventScripts(scene->eventRecords,
- *    blob) - per include/game/ActorEventRecord.h's own doc comment, THIS
+ *    to the still-undecompiled LoadKeroScripts(scene->vm,
+ *    blob) - per include/game/KeroVM.h's own doc comment, THIS
  *    is the real actor-event bytecode container format
  *    (`u32 entryCount; u32 offsetTable[entryCount]; u32 codeWordCount;
  *    s16 codes[codeWordCount]; ...`).

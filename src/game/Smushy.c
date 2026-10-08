@@ -26,7 +26,7 @@
 #include "game/SetCurrentSlotFlag0x92.h"
 #include "game/SinCosPoly.h"
 #include "game/TickSmushy.h"
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/ActorCode.h"
 #include "game/ActorType8SequenceExtraData.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
@@ -210,7 +210,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
                         playerExtra->pose = 8;
                         sub->phase = 1;
                         sub->grabbed = 1;
-                        BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 1);
+                        StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 1);
                     }
                 }
             }
@@ -231,28 +231,28 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
             sub->timer = 3.0f;
             sub->phase = 2;
             PlaySfxAtPositionB(0xF8, &actor->pos, 20.0f);
-            BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 2);
+            StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 2);
             break;
         }
         case 2:
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 2.0f)) {
                 sub->phase = 3;
-                BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 3);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 3);
             }
             break;
         case 3:
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 1.0f)) {
                 sub->phase = 4;
-                BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 4);
             }
             break;
         case 4:
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 0.0f)) {
                 sub->phase = 5;
-                BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 5);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 5);
             }
             break;
         case 5:
@@ -275,10 +275,10 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
         case 7:
             if (g_levelData->player == NULL) {
                 sub->phase = 9;
-                BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 7);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 7);
             } else if (!IsLevelPlayerFlatNear(actor, 3.0f)) {
                 sub->phase = 9;
-                BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 7);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 7);
             }
             break;
         case 8:
@@ -358,7 +358,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     SetCurrentSlotFlag0x92();
     ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
     sub->grabbed = 0;
-    BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 6);
+    StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 6);
 }
 
 /**
@@ -369,8 +369,8 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
  * Byte-for-byte identical shape to
  * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1
  * at a different address: decrements the actor's own extra-data +0x1D
- * byte counter by 1. Reached only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002B998.c.
+ * byte counter by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002B998.c.
  */
 void DecrementActorCounterByte0x1D_2(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -384,8 +384,8 @@ void DecrementActorCounterByte0x1D_2(Actor *actor) {
  *
  * Sibling of DecrementActorCounterByte0x1D_2 above
  * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_actorEventOpcodeTable
- * via game/ActorEventHandlerCluster_8002B998.c.
+ * byte counter instead. Reached only through g_keroNatives
+ * via game/KeroNatives_8002B998.c.
  */
 void IncrementActorCounterByte0x1D_2(Actor *actor) {
     u8 *extraData = actor->extraData;

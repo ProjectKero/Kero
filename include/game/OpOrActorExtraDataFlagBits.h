@@ -2,8 +2,8 @@
 #define GAME_OPORACTOREXTRADATAFLAGBITS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *stack);
+void OpOrActorExtraDataFlagBits(KeroFiber *record, void *stack);
 
 #endif

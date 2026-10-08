@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include <game/GameState.h>
 #include "game/OpSetPlayerPendingItem.h"
 
@@ -11,10 +11,10 @@
  * Sibling of OpSetCpuAiScript - same (owner, list)
  * event-forwarder shape and g_levelData per-player records, but sets
  * that player record's own +0x94 byte field instead. Reached only
- * through g_actorEventOpcodeTable, entry 333 (no direct `bl` callers
+ * through g_keroNatives, entry 333 (no direct `bl` callers
  * found anywhere else in the project).
  */
-void OpSetPlayerPendingItem(ActorEventRecord *owner, void *stack) {
+void OpSetPlayerPendingItem(KeroFiber *owner, void *stack) {
     s32 index = *(s32 *) ((u8 *) stack - 8);
     s32 value = *(s32 *) ((u8 *) stack - 4);
     g_levelData->playerStates[index].pendingItem = (u8) value;

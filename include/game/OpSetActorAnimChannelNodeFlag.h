@@ -2,8 +2,8 @@
 #define GAME_OPSETACTORANIMCHANNELNODEFLAG
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorAnimChannelNodeFlag(ActorEventRecord *record, void *stack);
+void OpSetActorAnimChannelNodeFlag(KeroFiber *record, void *stack);
 
 #endif

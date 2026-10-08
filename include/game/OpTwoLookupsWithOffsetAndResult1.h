@@ -2,8 +2,8 @@
 #define GAME_OPTWOLOOKUPSWITHOFFSETANDRESULT1
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack);
+void OpTwoLookupsWithOffsetAndResult1(KeroFiber *record, void *stack);
 
 #endif

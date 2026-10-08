@@ -2,8 +2,8 @@
 #define GAME_OPSWITCHANIMANDHOLD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSwitchAnimAndHold(ActorEventRecord *record, void *stack);
+void OpSwitchAnimAndHold(KeroFiber *record, void *stack);
 
 #endif

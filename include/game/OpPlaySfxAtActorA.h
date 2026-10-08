@@ -2,8 +2,8 @@
 #define GAME_OPPLAYSFXATACTORA
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPlaySfxAtActorA(ActorEventRecord *record, void *stack);
+void OpPlaySfxAtActorA(KeroFiber *record, void *stack);
 
 #endif

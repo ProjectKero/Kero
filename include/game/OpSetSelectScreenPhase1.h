@@ -2,8 +2,8 @@
 #define GAME_OPSETSELECTSCREENPHASE1
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSelectScreenPhase1(ActorEventRecord *record, void *stack);
+void OpSetSelectScreenPhase1(KeroFiber *record, void *stack);
 
 #endif

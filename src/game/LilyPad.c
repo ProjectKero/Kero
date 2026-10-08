@@ -44,10 +44,10 @@
 #include "game/RenderSlotAnim.h"
 #include "game/ResetWalkerForLaunch.h"
 #include "game/SpawnPositionedEmitter.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/TickLilyPad.h"
 #include "game/TickLilyPadSpiral.h"
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/FlagParentGroup.h"
 #include "game/LevelTransitionParams.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -654,7 +654,7 @@ s32 TickLilyPad(Scene *scene, Actor *actor) {
                     PlaySfxAtPositionB(0x11A, &actor->pos, 20.0f);
                     break;
                 }
-                BindActorEventRecord(g_scene->eventRecords, state->eventIndex, actor, (void *) 1);
+                StartKeroFiberAt(g_scene->vm, state->eventIndex, actor, (void *) 1);
             } else {
                 f32 z = state->dirZ;
                 f32 x = state->dirX;
@@ -677,7 +677,7 @@ s32 TickLilyPad(Scene *scene, Actor *actor) {
             state->timer = state->timer - scene->frameDt;
             if (g_levelData->player == NULL || state->timer < 0.0f) {
                 state->mode = LILY_PAD_WAIT;
-                BindActorEventRecord(g_scene->eventRecords, state->eventIndex, actor, (void *) 3);
+                StartKeroFiberAt(g_scene->vm, state->eventIndex, actor, (void *) 3);
             }
             break;
         }
@@ -793,7 +793,7 @@ void TickLilyPadSpiral(Scene *scene, Actor *anchor, LilyPadState *state) {
     state->progress = state->progress + step;
     if (state->progress >= 12.56637f) {
         state->mode = 4;
-        BindActorEventRecord(g_scene->eventRecords, state->eventIndex, anchor, (void *) 2);
+        StartKeroFiberAt(g_scene->vm, state->eventIndex, anchor, (void *) 2);
         return;
     }
 
@@ -830,8 +830,8 @@ void TickLilyPadSpiral(Scene *scene, Actor *anchor, LilyPadState *state) {
  * Byte-for-byte identical shape to
  * game/ActorCounterByte0x1E_1.c's DecrementActorCounterByte0x1E_1,
  * at a different address: decrements the actor's own extra-data +0x1E
- * byte counter by 1. Reached only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002B608.c.
+ * byte counter by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002B608.c.
  */
 void DecrementActorCounterByte0x1E_2(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -845,8 +845,8 @@ void DecrementActorCounterByte0x1E_2(Actor *actor) {
  *
  * Sibling of DecrementActorCounterByte0x1E_2 above
  * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_actorEventOpcodeTable
- * via game/ActorEventHandlerCluster_8002B608.c.
+ * byte counter instead. Reached only through g_keroNatives
+ * via game/KeroNatives_8002B608.c.
  */
 void IncrementActorCounterByte0x1E_2(Actor *actor) {
     u8 *extraData = actor->extraData;

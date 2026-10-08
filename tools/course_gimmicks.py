@@ -4,13 +4,13 @@
 A course .db holds a placed-node table (PoolNodeInitRecord, see
 include/game/LoadPoolNodeTree.h: each node's event-script entry and
 1-based g_actorTable slot) and an actor-event script container (see
-tools/actor_event_vm_sim.py). The scripts set actors up by calling
-init opcodes on slots (`push slot, args..., push argc; ACTOR_OP_INIT_*`,
+tools/kerovm_sim.py). The scripts set actors up by calling
+init opcodes on slots (`push slot, args..., push argc; KERO_NATIVE_INIT_*`,
 or through a small helper subroutine that takes the slot), and award caps
-with ACTOR_OP_UNLOCK_BOTTLE_CAP_AND_ADVANCE_MILESTONE(cap).
+with KERO_NATIVE_UNLOCK_BOTTLE_CAP_AND_ADVANCE_MILESTONE(cap).
 
 This script sweeps the code words linearly (the setup code is not reached
-by actor_event_vm_sim's walk from the entry table), then reports:
+by kerovm_sim's walk from the entry table), then reports:
   - nodes: every placed node with an event entry or slot
   - inits: actor code per slot, from the init opcodes (opcode -> actor
     code from the C call graph of InitCtxSubtypeAndAllocExtraData)
@@ -26,18 +26,18 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, 'tools')
-from actor_event_vm_sim import classify, load_blob, load_container  # noqa: E402
+from kerovm_sim import classify, load_blob, load_container  # noqa: E402
 
 OP_UNLOCK_CAP = 0x100 + 427
 OP_CALL = 0x17
 OP_PUSH16 = 0x19
-OP_END = 0x18  # OpJumpOrTerminate: ends a routine
+OP_END = 0x18  # OpReturn: ends a routine
 
 
 def init_opcode_codes():
     """opcode value -> set of actor codes its handler sets up."""
     tbl = {}
-    for line in open('config/GKREB2/actor_opcode_table.txt'):
+    for line in open('config/GKREB2/kero_native_table.txt'):
         parts = line.split()
         if len(parts) == 2 and parts[0].isdigit():
             tbl[parts[1]] = int(parts[0])
@@ -89,7 +89,7 @@ def sweep(codes):
 
 def routines(instrs, entries):
     """Split the sweep into routines: each starts at an entry or call target
-    and runs to OpJumpOrTerminate."""
+    and runs to OpReturn."""
     starts = set(entries)
     for _, op, w in instrs:
         if op == OP_CALL and len(w) == 2:

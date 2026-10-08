@@ -1,6 +1,6 @@
 #include "game/PicwickState.h"
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include <game/GameState.h>
 #include "game/RequestPicwickTransition.h"
 
@@ -25,7 +25,7 @@
  * "RequestXxxTransition" wrapper may simply be an alternate/unused entry
  * point (its Shop sibling shows the same zero-caller pattern).
  */
-void RequestPicwickTransition(ActorEventRecord *record, void *stack) {
+void RequestPicwickTransition(KeroFiber *record, void *stack) {
 
     g_picwickFromShop = 0;
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;

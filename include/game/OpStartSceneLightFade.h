@@ -2,8 +2,8 @@
 #define GAME_OPSTARTSCENELIGHTFADE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStartSceneLightFade(ActorEventRecord *record, void *stack);
+void OpStartSceneLightFade(KeroFiber *record, void *stack);
 
 #endif

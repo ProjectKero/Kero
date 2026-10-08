@@ -2,8 +2,8 @@
 #define GAME_OPSETACTOREXTRADATAVEC3ANDANGLEFIELD0X1C
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *stack);
+void OpSetActorExtraDataVec3AndAngleField0x1C(KeroFiber *record, void *stack);
 
 #endif

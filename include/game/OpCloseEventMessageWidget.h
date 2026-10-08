@@ -2,8 +2,8 @@
 #define GAME_OPCLOSEEVENTMESSAGEWIDGET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpCloseEventMessageWidget(ActorEventRecord *record, void *stack);
+void OpCloseEventMessageWidget(KeroFiber *record, void *stack);
 
 #endif

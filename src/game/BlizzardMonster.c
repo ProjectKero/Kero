@@ -25,7 +25,7 @@
 #include "game/TickActorCode1CIdle.h"
 #include "game/TickActorCode1CSwirl.h"
 #include "game/UpdateWobbleSpring.h"
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/ActorType8ExtraData.h"
 #include "game/AllocActor.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
@@ -85,7 +85,7 @@ void TickActorCode1CFace(MotionFrames *seq, void *arg);
  *
  * Byte-identical shape to game/SetLilyPadLaunchSpread.c,
  * offset group +0x80/+0x84/+0x88 instead. Called from
- * game/ActorEventHandlerCluster_8002BCB4.c's OpSetActorSubStateAnglesAt0x80.
+ * game/KeroNatives_8002BCB4.c's OpSetActorSubStateAnglesAt0x80.
  */
 void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     BlizzardMonsterExtraData *sub = ctx->extraData;
@@ -268,7 +268,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
                 body->funnelB.step = 0;
                 body->funnelA.step = 0;
                 body->unkCC = 5.0f;
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
             } else {
                 s32 near;
                 f32 groundY = actor->pos.y;
@@ -296,7 +296,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
                     body->funnelB.step = 0;
                     body->funnelA.step = 0;
                     body->unkCC = 5.0f;
-                    BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 4);
+                    StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
                 }
             }
             break;
@@ -443,7 +443,7 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
         spreadA = RANDOM_SPREAD(body->speedSpread);
         spreadB = RANDOM_SPREAD(body->angleSpread);
         StartWalkerLaunch(player, &launchDir, body->unk5C + spreadA, body->unk60 + spreadB);
-        BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 3);
+        StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 3);
         body->unk08 = 0;
     }
 }
@@ -477,8 +477,8 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
  * involves an arg2->0xB0/0xB4 coefficient pair. Once the countdown expires,
  * resets the wobble state (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16
  * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
- * BindActorEventRecord(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
- * g_scene->0x44 first-argument shape as StartActorEvent's dispatch calls
+ * StartKeroFiberAt(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
+ * g_scene->0x44 first-argument shape as StartKeroEvent's dispatch calls
  * (see game/StartHitReaction.c), and exactly adjacent to it in.text
  * (0x80134C74..0x80134D70), suggesting a sibling dispatch function - not
  * independently identified. Real struct/field names and arg0/arg1/arg2's true
@@ -533,7 +533,7 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
     arg2->funnelA.step = 0;
     arg2->dirX = (f32) arg2->unk54;
     arg2->dirZ = (f32) arg2->unk58;
-    BindActorEventRecord(g_scene->eventRecords, arg2->param, arg1, (void *) 2);
+    StartKeroFiberAt(g_scene->vm, arg2->param, arg1, (void *) 2);
 }
 
 /**
@@ -624,7 +624,7 @@ void TickActorCode1CIdle(Scene *scene, Actor *actor, ActorCode1CBody *body) {
                     body->unk5C = 5.0f;
                     body->unk60 = -1.3f;
                 }
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 1);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 1);
             }
         }
     }
@@ -638,8 +638,8 @@ void TickActorCode1CIdle(Scene *scene, Actor *actor, ActorCode1CBody *body) {
  * Byte-for-byte identical shape to
  * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1
  * at a different address: decrements the actor's own extra-data +0x1D
- * byte counter by 1. Reached only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002BD84.c.
+ * byte counter by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002BD84.c.
  */
 void DecrementActorCounterByte0x1D_5(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -653,8 +653,8 @@ void DecrementActorCounterByte0x1D_5(Actor *actor) {
  *
  * Sibling of DecrementActorCounterByte0x1D_5 above
  * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_actorEventOpcodeTable
- * via game/ActorEventHandlerCluster_8002BD84.c.
+ * byte counter instead. Reached only through g_keroNatives
+ * via game/KeroNatives_8002BD84.c.
  */
 void IncrementActorCounterByte0x1D_5(Actor *actor) {
     u8 *extraData = actor->extraData;

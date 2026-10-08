@@ -2,8 +2,8 @@
 #define GAME_SETRESULTTOPREVGAMESTATEINDEX
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void SetResultToPrevGameStateIndex(ActorEventRecord *dest, void *stack);
+void SetResultToPrevGameStateIndex(KeroFiber *dest, void *stack);
 
 #endif

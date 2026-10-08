@@ -2,8 +2,8 @@
 #define GAME_OPGETRESULTSCHARACTERPART
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetResultsCharacterPart(ActorEventRecord *record, void *stack);
+void OpGetResultsCharacterPart(KeroFiber *record, void *stack);
 
 #endif

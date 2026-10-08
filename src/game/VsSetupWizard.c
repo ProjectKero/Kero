@@ -2006,7 +2006,7 @@ void ExitVsSetupState(void) {
  *    up that slot's own +0x14 icon id against a SEPARATE 8-byte-stride
  *    table reached via g_scene's own +0x4C field (structurally
  *    similar to, but a different table from, the g_renderState+0x1168
- *    chain seen in game/ActorEventHandlerCluster_80026630.c's own
+ *    chain seen in game/KeroNatives_80026630.c's own
  *    OpOrChainElementFieldAlt), then calls GetTextureCacheSlot and
  *    configures the returned message-tex slot's alpha/flags fields for
  *    this screen's fade-in.

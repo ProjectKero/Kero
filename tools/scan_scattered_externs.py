@@ -154,8 +154,8 @@ def _param_class(t):
 def is_safe_trailing_widening(extern_tsig, def_tsig):
     """True when `def_tsig` is a real function whose body simply never reads
     one or more of `extern_tsig`'s TRAILING parameters - a pattern used
-    deliberately by dispatch-table caller files (e.g. g_actorEventOpcodeTable's
-    own ActorInitValueHandlers.c - see that file's own top comment).
+    deliberately by dispatch-table caller files (e.g. g_keroNatives's
+    own KeroNativeTable.c - see that file's own top comment).
 
     NOT actually safe/portable C: calling a function through a pointer
     whose type isn't compatible with the function's own defined type is

@@ -2,8 +2,8 @@
 #define GAME_OPAPPLYUNLOCKMASK
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpApplyUnlockMask(ActorEventRecord *ctx, void *endRaw);
+void OpApplyUnlockMask(KeroFiber *ctx, void *endRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPXORASSIGNINDIRECT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpXorAssignIndirect(ActorEventRecord *dest);
+void OpXorAssignIndirect(KeroFiber *dest);
 
 #endif

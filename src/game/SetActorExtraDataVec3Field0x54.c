@@ -41,8 +41,8 @@ void AppendMotionTrailActor(Actor *actor, f32 time) {
  * into the actor's own extra-data buffer from a caller-supplied 3-float
  * array - same "Vec3 into extraData" shape as
  * game/SetActorExtraDataVec3Field0x18.c, but taking a pointer argument
- * instead of 3 separate argSlots values. Confirmed caller is
- * game/ActorEventHandlerCluster_8002E934.c's
+ * instead of 3 separate stack values. Confirmed caller is
+ * game/KeroNatives_8002E934.c's
  * OpInitFrogLauncher.
  */
 void SetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec) {

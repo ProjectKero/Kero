@@ -2,8 +2,8 @@
 #define GAME_OPALLOCACTORTYPE8KIND12
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAllocActorType8Kind12(ActorEventRecord *dest, void *stackRaw);
+void OpAllocActorType8Kind12(KeroFiber *dest, void *stackRaw);
 
 #endif

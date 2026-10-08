@@ -2,8 +2,8 @@
 #define GAME_OPSPAWNFROZO
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSpawnFrozo(ActorEventRecord *record, void *stack);
+void OpSpawnFrozo(KeroFiber *record, void *stack);
 
 #endif

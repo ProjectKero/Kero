@@ -2,8 +2,8 @@
 #define GAME_OPSETSFXSURROUNDPANNING
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSfxSurroundPanning(ActorEventRecord *dest, void *stackRaw);
+void OpSetSfxSurroundPanning(KeroFiber *dest, void *stackRaw);
 
 #endif

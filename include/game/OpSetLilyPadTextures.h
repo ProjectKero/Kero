@@ -2,8 +2,8 @@
 #define GAME_OPSETLILYPADTEXTURES
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetLilyPadTextures(ActorEventRecord *dest, void *stackRaw);
+void OpSetLilyPadTextures(KeroFiber *dest, void *stackRaw);
 
 #endif

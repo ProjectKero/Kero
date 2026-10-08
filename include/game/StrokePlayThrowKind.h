@@ -23,7 +23,7 @@ void SetStrokePlayThrowKind(s32 arg0);
  * global (`g_strokePlayRampUp = arg0`), which truncates identically via
  * `stb` no matter how wide the incoming parameter is declared - so
  * widening it lets the real caller (game/
- * ActorEventHandlerCluster_80029FFC.c's OpSetStrokePlayRampGate,
+ * KeroNatives_80029FFC.c's OpSetStrokePlayRampGate,
  * which forwards a raw un-narrowed argSlot word) use this header
  * directly. Verified 100% fuzzy-matched on both this function and its
  * caller after this change. */

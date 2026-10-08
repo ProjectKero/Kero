@@ -2,8 +2,8 @@
 #define GAME_OPSPAWNACTORFROMDIRECTIONVECTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack);
+void OpSpawnActorFromDirectionVector(KeroFiber *record, void *stack);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPSTARTTURNINGACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStartTurningActor(ActorEventRecord *unused, void *ctx);
+void OpStartTurningActor(KeroFiber *unused, void *ctx);
 
 #endif

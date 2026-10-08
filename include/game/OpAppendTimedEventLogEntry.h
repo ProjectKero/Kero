@@ -2,8 +2,8 @@
 #define GAME_OPAPPENDTIMEDEVENTLOGENTRY
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAppendTimedEventLogEntry(ActorEventRecord *dest, void *stackRaw);
+void OpAppendTimedEventLogEntry(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -31,7 +31,7 @@ void SetActorPosFromExtraData(Actor *source, Actor *dest, f32 lift) {
  * @note Match: 100% (fuzzy)
  *
  * Returns the Mystery Space actor's radius (MysterySpaceExtraData +0x2C). Reached
- * only through g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002D488.c.
+ * only through g_keroNatives via game/KeroNatives_8002D488.c.
  */
 f32 GetMysterySpaceRadius(Actor *actor) {
     MysterySpaceExtraData *extraData = actor->extraData;

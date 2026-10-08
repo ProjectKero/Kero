@@ -7,7 +7,7 @@
 #include "game/TransformPoint.h"
 #include "game/SetMovementPose.h"
 #include "game/CalcProjectileRange.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/MTRandomFloat.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/Vec3NormalizeH.h"
@@ -225,7 +225,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             actorLink2->u.keys.flags &= ~1;
             dst2 = mark->curve;
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 1);
+                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 1);
             }
             PlaySfxAtPositionB(0x10B, &arg1->pos, 100.0f);
             return;
@@ -252,7 +252,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             mark->phase = 3U;
             dst2 = mark->curve;
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 2);
+                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 2);
             }
             return;
         }
@@ -270,7 +270,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             ResetMotionPlayback(mark->trailB);
             dst2 = mark->curve;
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 3);
+                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 3);
             }
             mark->phase = 4U;
             return;
@@ -300,7 +300,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             PlaySfxAtPositionB(0x10D, &mark->curve->pos, 100.0f);
             dst2 = mark->curve;
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 9);
+                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 9);
             }
             return;
         }
@@ -310,7 +310,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             mark->flags = (u16) (flags40 | 0x100);
             dst2 = mark->curve;
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 6);
+                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 6);
             return;
             }
             return;
@@ -319,7 +319,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             mark->flags = (u16) (mark->flags | 0x80);
             dst2 = mark->curve;
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 7);
+                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 7);
             return;
             }
             return;
@@ -328,7 +328,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             mark->flags = (u16) (mark->flags | 0x40);
             dst2 = mark->curve;
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 8);
+                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 8);
             return;
             }
         }
@@ -387,7 +387,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             mark->target = NULL;
             dst2 = mark->curve;
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 4);
+                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 4);
             }
             mark->flags = (u16) (mark->flags & 0xFFFE);
         }
@@ -398,7 +398,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             SetTextureKeyframeFlags(mark->targetDecal, 1);
             dst2 = mark->curve;
             if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, dst2->eventIndex, NULL, 5);
+                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 5);
             }
             mark->phase = 7U;
         }

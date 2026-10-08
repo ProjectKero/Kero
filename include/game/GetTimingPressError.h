@@ -21,7 +21,7 @@ extern TimingCountdown g_timingCountdown;
 /* Real body (src/game/GetTimingPressError.c) never reads any argument - it's a
  * pure getter of global state (g_timingCountdown). Declared with a real s32
  * parameter anyway, not void(void): its sole real caller (game/
- * ActorEventHandlerCluster_8002AC68.c's OpGetTimingPressError,
+ * KeroNatives_8002AC68.c's OpGetTimingPressError,
  * part of the batch-mined ForwardValueToDestField0x10_N cluster that
  * always forwards its argSlot) is TRUE 100% with a real r3 argument set
  * up before the `bl` - same "dead-but-real parameter" pattern as

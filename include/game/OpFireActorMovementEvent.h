@@ -2,8 +2,8 @@
 #define GAME_OPFIREACTORMOVEMENTEVENT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpFireActorMovementEvent(ActorEventRecord *dest, void *stackRaw);
+void OpFireActorMovementEvent(KeroFiber *dest, void *stackRaw);
 
 #endif

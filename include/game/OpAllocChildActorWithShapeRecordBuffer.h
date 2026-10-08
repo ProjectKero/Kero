@@ -2,8 +2,8 @@
 #define GAME_OPALLOCCHILDACTORWITHSHAPERECORDBUFFER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAllocChildActorWithShapeRecordBuffer(ActorEventRecord *dest, void *stackRaw);
+void OpAllocChildActorWithShapeRecordBuffer(KeroFiber *dest, void *stackRaw);
 
 #endif

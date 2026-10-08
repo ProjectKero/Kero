@@ -2,8 +2,8 @@
 #define GAME_OPSTEPTRAILPOOL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStepTrailPool(ActorEventRecord *record, void *stack);
+void OpStepTrailPool(KeroFiber *record, void *stack);
 
 #endif

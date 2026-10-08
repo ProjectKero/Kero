@@ -2,8 +2,8 @@
 #define GAME_OPAPPENDPAIREDTIMEDEVENT1
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAppendPairedTimedEvent1(ActorEventRecord *record, void *stack);
+void OpAppendPairedTimedEvent1(KeroFiber *record, void *stack);
 
 #endif

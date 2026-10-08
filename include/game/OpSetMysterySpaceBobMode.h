@@ -2,8 +2,8 @@
 #define GAME_OPSETMYSTERYSPACEBOBMODE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetMysterySpaceBobMode(ActorEventRecord *dest, void *stackRaw);
+void OpSetMysterySpaceBobMode(KeroFiber *dest, void *stackRaw);
 
 #endif

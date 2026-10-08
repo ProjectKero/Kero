@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/AlsoForwardToSetDebugFlagByte0x4.h"
 
@@ -30,6 +30,6 @@
  * it lives in this data region. Graduated on the strength of the
  * confirmed forwarding target alone.
  */
-void AlsoForwardToSetDebugFlagByte0x4(ActorEventRecord *record, void *stack) {
+void AlsoForwardToSetDebugFlagByte0x4(KeroFiber *record, void *stack) {
     ForwardToSetDebugFlagByte0x4();
 }

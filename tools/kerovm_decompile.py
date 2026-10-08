@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
 """Decompile KeroVM actor-event scripts into readable C-like code.
 
-The scripts are the bytecode run by UpdateActorEventRecords
-(game/ActorEventVM.c; container format in include/game/ActorEventRecord.h).
-tools/actor_event_vm_sim.py loads and disassembles them; this raises the
+The scripts are the bytecode run by RunKeroVM
+(game/KeroVM.c; container format in include/game/KeroVM.h).
+tools/kerovm_sim.py loads and disassembles them; this raises the
 same instruction stream into statements and expressions:
 
   - stack code becomes expressions: `local_2 = ForwardAllocActor(5, arg0, 1 | HI)`
   - native calls (opcodes 0x100+) are named after their handler in
-    g_actorEventOpcodeTable (src/game/ActorInitValueHandlers.c), with the
+    g_keroNatives (src/game/KeroNativeTable.c), with the
     `Op` prefix dropped; their argument count is the word pushed last
   - script subroutines (OpCall) become `sub_XXXXX(...)` with their
     parameters, locals and return values
   - jumps become if/else and loops where the shape allows, goto otherwise
-  - message strings (low ops 45 and 47) are shown from the file's string table
+  - message strings (OpStringEquals, OpShowMessage) are shown from the file's string table
 
 Usage:
     python tools/kerovm_decompile.py orig/GKREB2/files/city1.db [-o out.c]
     python tools/kerovm_decompile.py --all docs/event_scripts_c
 
 VM model (from the handlers' C):
-  argSlots is the stack, argSlotIndex its top, field0xC the frame pointer.
+  stack is the stack, sp its top, fp the frame pointer.
   OpEnterFrame n pushes the old frame pointer and reserves n locals; a
   frame-relative slot k is local_k (k > 0) or a parameter (k <= -2; -1 is
   the return address). A "ref" below 0x1000 is a stack slot index, and
-  0x1000 + n the scene's script global n (ActorEventRecordManager.globals),
+  0x1000 + n the scene's script global n (KeroVM.globals),
   printed by its SCRIPT_GLOBALS name or as g[n].
 """
 import argparse
@@ -35,7 +35,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from actor_event_vm_sim import LOW_OPS, load_blob, simulate  # noqa: E402
+from kerovm_sim import LOW_OPS, load_blob, simulate  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -47,9 +47,9 @@ ASSIGN_OPS = {36: '+=', 37: '-=', 38: '&=', 39: '|=', 40: '^='}
 
 
 def handler_names():
-    """Opcode value -> handler name, from the g_actorEventOpcodeTable initializer."""
-    src = open(os.path.join(ROOT, 'src/game/ActorInitValueHandlers.c'), encoding='latin-1').read()
-    body = src[src.index('g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {'):]
+    """Opcode value -> handler name, from the g_keroNatives initializer."""
+    src = open(os.path.join(ROOT, 'src/game/KeroNativeTable.c'), encoding='latin-1').read()
+    body = src[src.index('g_keroNatives[KERO_NATIVE_COUNT] = {'):]
     body = body[:body.index('};')]
     names = {}
     for m in re.finditer(r'(\w+),\s*/\*\s*0x([0-9A-Fa-f]+)\s*\*/', body):
@@ -236,7 +236,7 @@ def drop_empty_then(out):
     return False
 
 
-# The scene's script globals (ActorEventRecordManager.globals) as the
+# The scene's script globals (KeroVM.globals) as the
 # stage scripts' CPU AI uses them; the same in every stage. Others print g[N].
 SCRIPT_GLOBALS = {
     1: 'aimDistance',          # XZ, origin to aim point
@@ -368,7 +368,7 @@ class Decompiler:
         codes_off = n_off + 4
         n_use = min(total, (len(blob) - codes_off) // 2)
         self.codes = list(struct.unpack_from('>%dh' % n_use, blob, codes_off))
-        # LoadActorEventScripts: the codes padded to 4 bytes, one u32, then
+        # LoadKeroScripts: the codes padded to 4 bytes, one u32, then
         # the string table (u32 offsets from its own start, then the text)
         self.str_base = codes_off + ((total + 1) >> 1 << 2) + 4
         self.blob = blob
@@ -431,7 +431,7 @@ class Decompiler:
         funcs = {}
         for i, e in enumerate(self.table):
             f = funcs.setdefault(e, Func(e, 'event', 'event_%d' % i))
-            f.nparams = 2  # StartActorEvent's two arguments
+            f.nparams = 2  # StartKeroEvent's two arguments
         # subroutines: call targets reachable from the events
         visited = set()
         for e in self.table:
@@ -486,7 +486,7 @@ class Decompiler:
                     if top is not None and top.kind == 'const' and 0 <= top.val <= len(stack) - 1:
                         n = top.val
                         args = stack[len(stack) - 1 - n:len(stack) - 1]
-                        if name in ('InitOwnerHandleAndForwardResolvedOffset',) and args and args[-1].kind == 'const':
+                        if name in ('ShowMessageNoWait',) and args and args[-1].kind == 'const':
                             s = self.string(args[-1].val)
                             if s is not None:
                                 args = args[:-1] + [E('"%s"' % s)]
@@ -604,7 +604,7 @@ class Decompiler:
                 elif op == 47:
                     v = pop()
                     s = self.string(v.val) if v.kind == 'const' else None
-                    emit('Message(%s)' % ('"%s"' % s if s is not None else v))
+                    emit('ShowMessage(%s)' % ('"%s"' % s if s is not None else v))
                 elif op in (20, 21):
                     c = pop()
                     for v in stack:

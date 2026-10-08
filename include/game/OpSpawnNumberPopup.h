@@ -2,8 +2,8 @@
 #define GAME_OPSPAWNNUMBERPOPUP
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSpawnNumberPopup(ActorEventRecord *dest, void *stackRaw);
+void OpSpawnNumberPopup(KeroFiber *dest, void *stackRaw);
 
 #endif

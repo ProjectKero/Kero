@@ -101,7 +101,7 @@
 #include "game/IsScaleRecordFinished.h"
 #include "game/UpdateChampionCompletionPhase.h"
 #include "game/CurveKey.h"
-#include "game/ResolveRelOffsetEntry.h"
+#include "game/GetKeroResource.h"
 #include "game/StartSceneViewOverhead.h"
 #include "game/UpdateChampionResultsTransitionPhase.h"
 
@@ -140,7 +140,7 @@
 #include "doom/z_zone.h"
 #include "game/SetMovementPose.h"
 #include "game/SetSceneViewFollowTarget.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/StartSceneViewCloseOrbit.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
 #include "game/PickRewindRank.h"
@@ -233,12 +233,12 @@
  * caller exists yet to cross-check. */
 /* Real 4th-GPR-arg call shape - the 2nd arg register genuinely holds a
  * dead/reused value at this call site (g_resolvedCourseHandle's own
- * hazardSoundSlot field, left over from the preceding `StartActorEvent` block
+ * hazardSoundSlot field, left over from the preceding `StartKeroEvent` block
  * above), not a
  * freshly-computed real parameter; passed as 0 here (known non-byte-
  * exact residual). See game/UpdateWobbleSpring.c for this same
  * callee's other established 4-arg call shape. */
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/GameStates_3.h"
 #include "game/FastSqrt.h"
 #include "game/ChampionLevelState.h"
@@ -2044,7 +2044,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
             if (table != NULL) {
                 u8 idx = g_championZoneEntries[level->startZone][level->aimZone];
 
-                level->field85FC = ResolveRelOffsetEntry(g_scene->eventRecords, (s32) table[idx]);
+                level->field85FC = GetKeroResource(g_scene->vm, (s32) table[idx]);
                 level->phaseStep = 2;
             } else {
                 level->phaseStep = 3;
@@ -2935,7 +2935,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * field offsets as game/DispatchAttractModeAimReaction.c's own identical block) into the
  * active player's own `+0x80` field, then runs the SAME per-`ctx->4`-bit
  * state machine as that sibling (trail-sound-armed 0x20 bit incl. a
- * `StartActorEvent` hit-reaction cue and a NEW inline `g_levelData`-relative
+ * `StartKeroEvent` hit-reaction cue and a NEW inline `g_levelData`-relative
  * `+0x9A` u16 hit-counter increment/clamp this slot has that the sibling
  * doesn't - it calls `AddPlayerSlotCounterDelta` there instead, a genuine
  * per-mode difference, not an error; animation-range 0x200 bit; 0x80000000
@@ -3055,7 +3055,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->field8608 = (f32) 0.0f;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8) ((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
@@ -4000,7 +4000,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  * `ComputeXZDistance` delta-vector subtraction, and the final rsqrt
  * refine). Several already-established headers project-wide had a
  * mismatched arity for this function's own real call sites
- * (`ActivateSceneView`/`CalcProjectileSpeed`/`StartActorEvent`/`SetActorReactionKindAndSwitchAnim`/
+ * (`ActivateSceneView`/`CalcProjectileSpeed`/`StartKeroEvent`/`SetActorReactionKindAndSwitchAnim`/
  * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
  * signature at each of those, not m2c's own per-call-site guess.
  * `PlaceAimTurnChildActors` (the function physically preceding this one in the same
@@ -4086,10 +4086,10 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 slotRec->field7E = 0U;
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, arg0->turnsTaken);
+                StartKeroEvent(scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, arg0->turnsTaken);
             }
             if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
-                BindActorEventRecord(scene->eventRecords, slotRec->cpuAiScript, (void *) (s32) arg0->activePlayer, (void *) (s32) slotRec->character);
+                StartKeroFiberAt(scene->vm, slotRec->cpuAiScript, (void *) (s32) arg0->activePlayer, (void *) (s32) slotRec->character);
             }
             if (((RenderSlotExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
                 slotRec->preset.color = 3;
@@ -4926,7 +4926,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
     level->landingViewHeight = 25.0f;
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }
     if (level->playMode == 4 || level->playMode == 5) {
         level->playerStates[1].score = 0;

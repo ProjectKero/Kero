@@ -2,8 +2,8 @@
 #define GAME_OPEMPTY471
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpEmpty471(ActorEventRecord *record, void *stack);
+void OpEmpty471(KeroFiber *record, void *stack);
 
 #endif

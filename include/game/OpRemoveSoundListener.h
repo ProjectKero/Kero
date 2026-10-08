@@ -2,8 +2,8 @@
 #define GAME_OPREMOVESOUNDLISTENER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpRemoveSoundListener(ActorEventRecord *record, void *stack);
+void OpRemoveSoundListener(KeroFiber *record, void *stack);
 
 #endif

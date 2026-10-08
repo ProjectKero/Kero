@@ -2,8 +2,8 @@
 #define GAME_OPPLAYSFXATACTOROFFSETA
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPlaySfxAtActorOffsetA(ActorEventRecord *record, void *stack);
+void OpPlaySfxAtActorOffsetA(KeroFiber *record, void *stack);
 
 #endif

@@ -139,7 +139,7 @@ struct VsSetupWizard;
  * STILL INFERRED, not directly observed: this project has already
  * independently established that starting a Champion/Stroke-Play/tutorial
  * run routes THROUGH GAME_STATE_NOW_LOADING's own central router first (see
- * game/ActorEventHandlerCluster_8002A358.c's own
+ * game/KeroNatives_8002A358.c's own
  * `OpStartChampionOrStrokePlayPreset` comment and game/NowLoadingState.c) rather
  * than jumping directly to gameplay - so PLANET_SELECT's own confirmed
  * "done picking, continue" edge into LOGO (1) most plausibly ALSO continues

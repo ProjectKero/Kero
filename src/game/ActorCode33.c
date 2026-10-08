@@ -44,7 +44,7 @@
 #include "game/ResetWalkerForLaunch.h"
 #include "game/RotatePoint.h"
 #include "game/GrabFrog.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/TickActorCode2D.h"
 #include "game/UnitAxes.h"
 #include "game/GetActorCode2DCenter.h"
@@ -387,7 +387,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
 
                 if (dz * dz + dx * dx < radius * radius) {
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                        extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
+                        extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
                     }
                     extra->marker->flags &= ~0x40;
                     actor->pos.x = 100.0f;
@@ -408,7 +408,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 4.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
             }
             extra->timer = 0.0f;
             extra->state = 2;
@@ -423,17 +423,17 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
             }
             if (1.0f < extra->timer && !(extra->flags & 4)) {
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
                 }
                 extra->flags |= 4;
             } else if (2.0f < extra->timer && !(extra->flags & 8)) {
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
                 }
                 extra->flags |= 8;
             } else if (3.0f < extra->timer && !(extra->flags & 0x10)) {
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
                 }
                 extra->flags |= 0x10;
             }
@@ -445,7 +445,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
         extra->timer = extra->timer + scene->frameDt;
         if (extra->flags & 2) {
             if (extra->event != NULL) {
-                if (extra->event->flags1 & 0x80) {
+                if (extra->event->waitFlags & 0x80) {
                     extra->event = NULL;
                 }
                 return;
@@ -465,7 +465,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
             extra->state = 3;
         } else if (extra->flags & 1) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 5);
+                extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 5);
             }
             extra->marker->flags |= 0x40;
             extra->flags &= ~1;
@@ -475,7 +475,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
     }
     case 3:
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 6);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
         }
         extra->timer = 0.0f;
         extra->state = 4;
@@ -497,7 +497,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
  *
  * `ctx` is a real `Actor *`, not an unconfirmed "slot" pointer as an earlier
  * pass here guessed: its sole caller (game/
- * ActorEventHandlerCluster_8002D488.c's `OpClassifySlotHeight`,
+ * KeroNatives_8002D488.c's `OpClassifySlotHeight`,
  * 0x8002D7E8) passes the exact same VM-stack `stack[-1]` value its
  * immediately-adjacent sibling `OpGetActorCode2DCenter` (identical
  * shape) passes to `GetActorCode2DCenter` below - an
@@ -522,8 +522,8 @@ s32 ClassifySlotHeight(Actor *ctx) {
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x28.
  * Confirmed caller is OpGetActorCode2DCenter
- * (game/ActorEventHandlerCluster_8002D488.c), reached only through
- * g_actorEventOpcodeTable.
+ * (game/KeroNatives_8002D488.c), reached only through
+ * g_keroNatives.
  */
 s32 GetActorCode2DCenter(Actor *actor) {
     ActorCode2DExtraData *extraData = actor->extraData;

@@ -18,8 +18,8 @@
  *
  * This same 0x24-byte region is genuinely multi-purpose across the game's
  * lifecycle - written as a "candidate" scratch array by
- * OpSelectLevelTransitionCandidates (game/ActorEventHandlerCluster_80026630.c)
- * and OpStartChampionOrStrokePlayPreset (game/ActorEventHandlerCluster_8002A358.c)
+ * OpSelectLevelTransitionCandidates (game/KeroNatives_80026630.c)
+ * and OpStartChampionOrStrokePlayPreset (game/KeroNatives_8002A358.c)
  * BEFORE a level starts, then overwritten as a per-player RESULT record by
  * ExitLevelState/ExitLevelStateAttractMode/ExitLevelStateStrokePlay/
  * game/ExitVsArenaState.c when a level ENDS, then read back by
@@ -139,7 +139,7 @@ typedef struct {
  *    LevelStateStrokePlay.c). Confirmed literal values: 1 (Champion, via
  *    UpdateChampionCameraPhase.c), 6 (Attract Mode auto-start, NewGameSetup.c), 7
  *    (tutorial preset / "use the simplified exit path",
- *    ActorEventHandlerCluster_8002A358.c), plus 0/4/5 handled by
+ *    KeroNatives_8002A358.c), plus 0/4/5 handled by
  *    ResultsStateExit.c/ScorecardStateInit.c whose own writers are not
  *    independently located.
  *  - courseIndex: the selected course/state index, copied into
@@ -153,7 +153,7 @@ typedef struct {
  *    and OpSelectLevelTransitionCandidates as a copy-out bound; doubles as
  *    a small ring-buffer cursor (0-4) for
  *    OpRecordLevelTransitionValueSlot/OpSelectLevelTransitionCandidates
- *    (game/ActorEventHandlerCluster_80026F00.c/_80026630.c) during
+ *    (game/KeroNatives_80026F00.c/_80026630.c) during
  *    pre-level candidate selection - same byte, disjoint lifecycle phases.
  *  - field3: written from a candidate source's own +0x10 field by
  *    OpSelectLevelTransitionCandidates; read back into a results-context
@@ -173,7 +173,7 @@ typedef struct {
  *  - flags: a big-endian u16 flags field; bit 0 is a "started"/cursor-state
  *    flag toggled by game/PlanetSelectState.c's own D-pad up/down
  *    handling; bit 0x4 is OR'd in by
- *    game/ActorEventHandlerCluster_80026F00.c's own
+ *    game/KeroNatives_80026F00.c's own
  *    OpSetLevelTransitionByte; game/ForwardLevelTransitionFlagBits.c ORs an
  *    arbitrary actor-event-supplied mask in. Set to a plain `1` (not OR'd)
  *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c; cleared by
@@ -187,8 +187,8 @@ typedef struct {
  *  - rank: per-player placement/rank byte array (`s8`, sentinel -1 = "no
  *    rank"), written by ExitLevelState/ExitLevelStateAttractMode/
  *    LevelStateExitStrokePlay.c (from the live PlayerState.character
- *    field) and by game/ActorEventHandlerCluster_80026F00.c's own
- *    OpRecordLevelTransitionValueSlot/game/ActorEventHandlerCluster_80026630.c's
+ *    field) and by game/KeroNatives_80026F00.c's own
+ *    OpRecordLevelTransitionValueSlot/game/KeroNatives_80026630.c's
  *    own OpSelectLevelTransitionCandidates (pre-level candidate selection -
  *    same bytes, disjoint lifecycle phase from the post-level "rank" use);
  *    read by game/InitResultsState (which spawns it as a character id) and
@@ -224,7 +224,7 @@ typedef struct LevelTransitionScriptPlayer {
     s32 shortC;      /* 0x18 */
 } LevelTransitionScriptPlayer;
 
-/* An event script's resource (ResolveRelOffsetEntry) that
+/* An event script's resource (GetKeroResource) that
  * OpSelectLevelTransitionCandidates loads into g_levelTransitionParams. */
 typedef struct LevelTransitionScript {
     u8 pad00[4];

@@ -2,8 +2,8 @@
 #define GAME_OPSHIFTLEFT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpShiftLeft(ActorEventRecord *dest);
+void OpShiftLeft(KeroFiber *dest);
 
 #endif

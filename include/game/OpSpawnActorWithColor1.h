@@ -2,8 +2,8 @@
 #define GAME_OPSPAWNACTORWITHCOLOR1
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw);
+void OpSpawnActorWithColor1(KeroFiber *dest, void *stackRaw);
 
 #endif

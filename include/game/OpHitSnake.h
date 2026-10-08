@@ -2,8 +2,8 @@
 #define GAME_OPHITSNAKE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpHitSnake(ActorEventRecord *dest, void *stackRaw);
+void OpHitSnake(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPSETCOMBOTARGETONESHOT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetComboTargetOneShot(ActorEventRecord *dest, void *stackRaw);
+void OpSetComboTargetOneShot(KeroFiber *dest, void *stackRaw);
 
 #endif

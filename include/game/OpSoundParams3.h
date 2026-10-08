@@ -2,8 +2,8 @@
 #define GAME_OPSOUNDPARAMS3
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSoundParams3(ActorEventRecord *dest, void *stackRaw);
+void OpSoundParams3(KeroFiber *dest, void *stackRaw);
 
 #endif

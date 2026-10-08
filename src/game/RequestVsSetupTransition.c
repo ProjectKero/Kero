@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include <game/GameState.h>
 #include "game/RequestVsSetupTransition.h"
 
@@ -12,7 +12,7 @@
  * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
  * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
  */
-void RequestVsSetupTransition(ActorEventRecord *record, void *stack) {
+void RequestVsSetupTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     g_nextGameStateIndex = GAME_STATE_VS_SETUP;
 }

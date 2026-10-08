@@ -2,8 +2,8 @@
 #define GAME_OPSETTASKCONE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTaskCone(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskCone(KeroFiber *dest, void *stackRaw);
 
 #endif

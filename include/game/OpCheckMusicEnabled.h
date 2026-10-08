@@ -2,8 +2,8 @@
 #define GAME_OPCHECKMUSICENABLED
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpCheckMusicEnabled(ActorEventRecord *dest, void *stack);
+void OpCheckMusicEnabled(KeroFiber *dest, void *stack);
 
 #endif

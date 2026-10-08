@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/OpEmpty374.h"
 #include "game/OpEmpty373.h"
 #include "game/OpEmpty368.h"
@@ -11,7 +11,7 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void OpEmpty374(ActorEventRecord *record, void *stack) {
+void OpEmpty374(KeroFiber *record, void *stack) {
 }
 
 /**
@@ -22,7 +22,7 @@ void OpEmpty374(ActorEventRecord *record, void *stack) {
  * Sibling of OpEmpty374 above (retail-contiguous, immediately
  * following it): another real no-op stub.
  */
-void OpEmpty373(ActorEventRecord *record, void *stack) {
+void OpEmpty373(KeroFiber *record, void *stack) {
 }
 
 /**
@@ -33,5 +33,5 @@ void OpEmpty373(ActorEventRecord *record, void *stack) {
  * Sibling of OpEmpty373 above (retail-contiguous, immediately
  * following it): another real no-op stub.
  */
-void OpEmpty368(ActorEventRecord *record, void *stack) {
+void OpEmpty368(KeroFiber *record, void *stack) {
 }

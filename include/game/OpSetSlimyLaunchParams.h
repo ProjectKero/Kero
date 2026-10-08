@@ -2,8 +2,8 @@
 #define GAME_OPSETSLIMYLAUNCHPARAMS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSlimyLaunchParams(ActorEventRecord *unused, void *ctx);
+void OpSetSlimyLaunchParams(KeroFiber *unused, void *ctx);
 
 #endif

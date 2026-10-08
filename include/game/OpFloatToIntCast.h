@@ -2,8 +2,8 @@
 #define GAME_OPFLOATTOINTCAST
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpFloatToIntCast(ActorEventRecord *dest, void *stackRaw);
+void OpFloatToIntCast(KeroFiber *dest, void *stackRaw);
 
 #endif

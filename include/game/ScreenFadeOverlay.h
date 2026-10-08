@@ -45,7 +45,7 @@ typedef enum ScreenFadeOverlayEasing {
  *    `(s8) kind`); checked via `!= 0` (active) / `== 1` (specific mode) by
  *    nearly every consumer; cleared to 0 by several *StateInit-style reset
  *    functions and by 2 dispatch-table opcode handlers
- *    (game/ActorEventHandlerCluster_80029FFC.c).
+ *    (game/KeroNatives_80029FFC.c).
  *  - easingType: a ScreenFadeOverlayEasing curve applied to elapsed/duration
  *    in DrawScreenFadeOverlay; set by SetScreenFadeOverlayEasingType
  *    (game/SetScreenFadeOverlayEasingType.c), reset to 0 by

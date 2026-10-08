@@ -2,8 +2,8 @@
 #define GAME_OPGETRESULTSVALUE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetResultsValue(ActorEventRecord *dest, void *stackRaw);
+void OpGetResultsValue(KeroFiber *dest, void *stackRaw);
 
 #endif

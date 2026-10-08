@@ -2,8 +2,8 @@
 #define GAME_OPSCATTERTREETEXTUREOFFSETS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpScatterTreeTextureOffsets(ActorEventRecord *dest, void *stackRaw);
+void OpScatterTreeTextureOffsets(KeroFiber *dest, void *stackRaw);
 
 #endif

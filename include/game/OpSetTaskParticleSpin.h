@@ -2,8 +2,8 @@
 #define GAME_OPSETTASKPARTICLESPIN
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTaskParticleSpin(ActorEventRecord *record, void *stack);
+void OpSetTaskParticleSpin(KeroFiber *record, void *stack);
 
 #endif

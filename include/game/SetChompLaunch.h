@@ -8,7 +8,7 @@
  * ever STORES each into a 16-bit field, which truncates identically
  * via `sth` no matter how wide the incoming parameters are declared -
  * so widening them lets the sole real caller (game/
- * ActorEventHandlerCluster_8002E2AC.c's merged
+ * KeroNatives_8002E2AC.c's merged
  * OpSetChompLaunch half, which forwards raw un-narrowed
  * argSlot words) use this header directly. Verified 100% fuzzy-matched
  * on both this function and its caller after this change. */

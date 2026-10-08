@@ -2,8 +2,8 @@
 #define GAME_OPSETMOTIONTRACKS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetMotionTracks(ActorEventRecord *record, void *stack);
+void OpSetMotionTracks(KeroFiber *record, void *stack);
 
 #endif

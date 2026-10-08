@@ -2,8 +2,8 @@
 #define GAME_OPISINLOCALRADIUS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpIsInLocalRadius(ActorEventRecord *record, void *stack);
+void OpIsInLocalRadius(KeroFiber *record, void *stack);
 
 #endif

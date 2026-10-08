@@ -2,8 +2,8 @@
 #define GAME_OPPUSHGLOBAL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPushGlobal(ActorEventRecord *dest);
+void OpPushGlobal(KeroFiber *dest);
 
 #endif

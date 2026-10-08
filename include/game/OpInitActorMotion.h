@@ -2,8 +2,8 @@
 #define GAME_OPINITACTORMOTION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitActorMotion(ActorEventRecord *dest, void *stackRaw);
+void OpInitActorMotion(KeroFiber *dest, void *stackRaw);
 
 #endif

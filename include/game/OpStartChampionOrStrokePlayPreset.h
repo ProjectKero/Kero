@@ -2,8 +2,8 @@
 #define _GAME_OPSTARTCHAMPIONORSTROKEPLAYPRESET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack);
+void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack);
 
 #endif

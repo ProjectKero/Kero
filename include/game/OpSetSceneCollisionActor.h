@@ -2,8 +2,8 @@
 #define GAME_OPSETSCENECOLLISIONACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSceneCollisionActor(ActorEventRecord *record, void *stack);
+void OpSetSceneCollisionActor(KeroFiber *record, void *stack);
 
 #endif

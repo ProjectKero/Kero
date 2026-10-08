@@ -2,8 +2,8 @@
 #define GAME_OPPUSHINDIRECT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPushIndirect(ActorEventRecord *dest);
+void OpPushIndirect(KeroFiber *dest);
 
 #endif

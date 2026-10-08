@@ -2,8 +2,8 @@
 #define GAME_OPSETACTOREXTRADATAINTFIELDWITHSIGNFLAG0XC0
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, void *stackRaw);
+void OpSetActorExtraDataIntFieldWithSignFlag0xC0(KeroFiber *dest, void *stackRaw);
 
 #endif

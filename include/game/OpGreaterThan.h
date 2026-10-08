@@ -2,8 +2,8 @@
 #define GAME_OPGREATERTHAN
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGreaterThan(ActorEventRecord *dest);
+void OpGreaterThan(KeroFiber *dest);
 
 #endif

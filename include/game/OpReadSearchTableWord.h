@@ -2,8 +2,8 @@
 #define GAME_OPREADSEARCHTABLEWORD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpReadSearchTableWord(ActorEventRecord *dest, void *stackRaw);
+void OpReadSearchTableWord(KeroFiber *dest, void *stackRaw);
 
 #endif

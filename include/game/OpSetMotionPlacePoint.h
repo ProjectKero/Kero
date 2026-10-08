@@ -2,8 +2,8 @@
 #define GAME_OPSETMOTIONPLACEPOINT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetMotionPlacePoint(ActorEventRecord *dest, void *stackRaw);
+void OpSetMotionPlacePoint(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -36,7 +36,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/Scene.h"
 #include "game/SpawnSfxEmitterActor.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/SteerHeading.h"
 #include "game/TickSalamander.h"
 #include "game/AddSalamanderComboTarget.h"
@@ -151,7 +151,7 @@ void StartTimedSequence(Actor *actor, Actor *parent, Vec *offset) {
  * (unadjusted) at `extraData + idx + 0x65` - confirmed via ground-truth
  * disasm. Was previously unclaimed, address-contiguous right before
  * this file's own function; confirmed 1 real caller (game/
- * ActorEventHandlerCluster_8002C040.c's OpAppendActorCode40Record).
+ * KeroNatives_8002C040.c's OpAppendActorCode40Record).
  */
 void AppendActorCode40Record(s32 a, s32 b, s32 c, s32 d) {
     ActorTimedSequenceExtraData *extraData = ((Actor *) a)->extraData;
@@ -326,7 +326,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                     state->state = 3;
                 }
                 if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, state->owner->eventIndex, state->owner, 1);
+                    StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 1);
                 }
                 PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
             }
@@ -377,7 +377,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                 state->sfxEmitter = NULL;
             }
             if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, state->owner->eventIndex, state->owner, 8);
+                StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 8);
             }
             state->timer = 0.0f;
             state->state = 6;
@@ -389,7 +389,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         break;
     case 8:
         if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, state->owner->eventIndex, state->owner, 10);
+            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 10);
         }
         state->timer = 0.0f;
         state->state = 9;
@@ -434,7 +434,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
 
             SplitFloatToFloat(&whole, clock);
             if (whole > state->eventClock) {
-                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 6, (s32) whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 6, (s32) whole);
             }
             state->eventClock = clock;
         }
@@ -480,7 +480,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     if (ownerExtra->animTime >= 0x1D7 && !(state->flags & 4)) {
         owner = state->owner;
         if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 0xB);
+            StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 0xB);
         }
         state->flags |= 4;
         PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
@@ -507,7 +507,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
         ownerExtra->flags |= 0x40000000;
         owner = state->owner;
         if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 9);
+            StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 9);
         }
         PlaySfxAtPositionB(0x122, &state->owner->pos, 30.0f);
     }
@@ -556,10 +556,10 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
             partner->flags |= ACTOR_FLAG_HIDDEN;
         }
         if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, state->owner->eventIndex, state->owner, 3);
+            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 3);
         }
         if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, state->owner->eventIndex, state->owner, 0xB);
+            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 0xB);
         }
         PlaySfxAtPositionB(0x120, &state->owner->pos, 40.0f);
     }
@@ -578,7 +578,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
     }
     if (ownerExtra->animIndex == 2) {
         if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, state->owner->eventIndex, state->owner, 4);
+            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 4);
         }
         ownerExtra->flags &= 0xBFFFFFFF;
         state->timer = 0.0f;
@@ -600,7 +600,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
  * place), and stores `b` into that object's own `+0x24 + count*4` slot.
  * Real object/array shape otherwise unconfirmed - part of a large
  * batch-mined "forward 2 values to a 2-arg target" opcode cluster (see
- * this file's sole real caller, game/ActorEventHandlerCluster_8002E934.c)
+ * this file's sole real caller, game/KeroNatives_8002E934.c)
  * whose targets are mostly not independently landed/verified.
  *
  * The table is indexed from a base with its offset added, `((s32 *) (obj + 0x24))[count]`.
@@ -628,7 +628,7 @@ void AddSalamanderComboTarget(s32 a, s32 b) {
  * branch chain and case-body layout order - an if/else chain compiles to a
  * different (non-matching) layout for this one, unlike some other 2-way
  * dispatchers in this project. Only one direct `bl` caller found:
- * `OpSlotGroundPosition` (game/ActorEventHandlerCluster_8002E934.c,
+ * `OpSlotGroundPosition` (game/KeroNatives_8002E934.c,
  * 0x8002EAF8), which calls this at 0x8002EB2C. Real extra-data field names
  * and which slot means "position" vs "scale"/"rotation" unconfirmed.
  */
@@ -676,8 +676,8 @@ void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
  * clears bit 4 from parent's own flags, and initializes the child
  * sub-struct's +0x4C timer to 0.0f and +0x20 state byte to 9. Real
  * extra-data field names unconfirmed. Called from game/
- * ActorEventHandlerCluster_8002E934.c (0x8002EB40, part of the
- * g_actorEventOpcodeTable dispatch table) as a 1-arg getter whose return
+ * KeroNatives_8002E934.c (0x8002EB40, part of the
+ * g_keroNatives dispatch table) as a 1-arg getter whose return
  * value becomes dest->result.
  */
 Actor *SpawnSalamanderController(Actor *parent) {

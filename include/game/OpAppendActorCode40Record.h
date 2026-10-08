@@ -2,8 +2,8 @@
 #define GAME_OPAPPENDACTORCODE40RECORD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAppendActorCode40Record(ActorEventRecord *dest, void *stackRaw);
+void OpAppendActorCode40Record(KeroFiber *dest, void *stackRaw);
 
 #endif

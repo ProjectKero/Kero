@@ -95,7 +95,7 @@ MotionTrailBuffer g_motionTrailBuffer; /* was u8 g_motionTrailBuffer[0x130] - se
 SweepQuery g_sweepQuery;
 Vec g_polygonScratch[64];
 u8 g_drawItemListCopy[0x28];
-Actor *g_actorTable[640]; /* was u8 g_actorTable[0xA00] - real element type is s32 (a render-slot/actor handle), confirmed via every caller's own independently-declared `extern s32 g_actorTable[]`/`[640]` (15+ files, several with an explicit "640-entry render-slot-handle array" comment) and the real ×4-scaled indexing confirmed via disasm at game/ActorEventHandlerCluster_8002E934.c's own call sites (`slwi r0,r0,2` before the array access) - a u8 declaration here was never actually consistent with any real caller. Same total byte size (640*4 == 0xA00), zero layout change. */
+Actor *g_actorTable[640]; /* was u8 g_actorTable[0xA00] - real element type is s32 (a render-slot/actor handle), confirmed via every caller's own independently-declared `extern s32 g_actorTable[]`/`[640]` (15+ files, several with an explicit "640-entry render-slot-handle array" comment) and the real ×4-scaled indexing confirmed via disasm at game/KeroNatives_8002E934.c's own call sites (`slwi r0,r0,2` before the array access) - a u8 declaration here was never actually consistent with any real caller. Same total byte size (640*4 == 0xA00), zero layout change. */
 ResolvedCourseHandle g_resolvedCourseHandle; /* was u8 g_resolvedCourseHandle[0x3C0] - see include/game/ResolvedCourseHandle.h */
 FontAtlasContext g_fontAtlas0;
 FontAtlasContext g_fontAtlas1; /* real type include/game/Message.h, see game/Message.c's own comment */

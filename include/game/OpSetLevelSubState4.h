@@ -2,8 +2,8 @@
 #define GAME_OPSETLEVELSUBSTATE4
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetLevelSubState4(ActorEventRecord *record, void *stack);
+void OpSetLevelSubState4(KeroFiber *record, void *stack);
 
 #endif

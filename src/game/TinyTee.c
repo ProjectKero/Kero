@@ -22,7 +22,7 @@
 #include "game/SinCosPoly.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/TickTinyTee.h"
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/ActorCode.h"
 #include "game/ActorType8ExtraData.h"
 #include "game/AppendMotionFrame.h"
@@ -49,7 +49,7 @@ ActorCode7Body *g_actorCode07ActiveBody;
  *
  * Byte-identical shape to game/SetLilyPadLaunchSpread.c,
  * offset group +0x58/+0x5C/+0x60 instead. Called from
- * game/ActorEventHandlerCluster_8002BE8C.c's OpSetTinyTeeLaunchSpread.
+ * game/KeroNatives_8002BE8C.c's OpSetTinyTeeLaunchSpread.
  */
 void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     TinyTeeExtraData *sub = ctx->extraData;
@@ -226,7 +226,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
                         PlaySfxAtPositionB(0x123, &actor->pos, 20.0f);
                         g_actorCode07ActiveBody = body;
                         body->unk1C = 0.0f;
-                        BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 1);
+                        StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 1);
                     }
                 }
             }
@@ -261,14 +261,14 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
                 g_actorCode07Sfx = NULL;
             }
             g_actorCode07ActiveBody = NULL;
-            BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 3);
+            StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 3);
             break;
         }
         case 3:
             body->unk20 = body->unk20 - scene->frameDt;
             if (!(body->unk20 > 0.0f)) {
                 body->state = 4;
-                BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 4);
             }
             break;
         case 4: {
@@ -292,7 +292,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
         body->unk1C = body->unk1C + scene->frameDt;
         if (body->unk1C >= 1.0f) {
             body->unk1C = body->unk1C - 1.0f;
-            BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 5);
+            StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 5);
         }
     }
     return 0;
@@ -324,7 +324,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, ActorCode7Body *body) {
             body->state = 4;
             nextBody->state = 1;
             nextBody->armed = 1;
-            BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 2);
+            StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 2);
             if (g_actorCode07Sfx == NULL) {
                 g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
             }
@@ -361,8 +361,8 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, ActorCode7Body *body) {
  * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1,
  * at a different actor extra-data byte offset (+0x32 instead of
  * +0x1D): decrements the actor's own extra-data +0x32 byte counter
- * by 1. Reached only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002C040.c.
+ * by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002C040.c.
  */
 void DecrementActorCounterByte0x32(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -376,8 +376,8 @@ void DecrementActorCounterByte0x32(Actor *actor) {
  *
  * Sibling of DecrementActorCounterByte0x32 above
  * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_actorEventOpcodeTable
- * via game/ActorEventHandlerCluster_8002C040.c.
+ * byte counter instead. Reached only through g_keroNatives
+ * via game/KeroNatives_8002C040.c.
  */
 void IncrementActorCounterByte0x32(Actor *actor) {
     u8 *extraData = actor->extraData;

@@ -2,8 +2,8 @@
 #define GAME_OPLESSOREQUAL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpLessOrEqual(ActorEventRecord *dest);
+void OpLessOrEqual(KeroFiber *dest);
 
 #endif

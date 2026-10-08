@@ -2,8 +2,8 @@
 #define GAME_OPGETGIMMICKSEENBITS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetGimmickSeenBits(ActorEventRecord *dest, void *stackRaw);
+void OpGetGimmickSeenBits(KeroFiber *dest, void *stackRaw);
 
 #endif

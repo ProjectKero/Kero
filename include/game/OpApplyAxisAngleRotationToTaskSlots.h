@@ -2,8 +2,8 @@
 #define GAME_OPAPPLYAXISANGLEROTATIONTOTASKSLOTS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack);
+void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, void *stack);
 
 #endif

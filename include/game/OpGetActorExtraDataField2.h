@@ -2,8 +2,8 @@
 #define GAME_OPGETACTOREXTRADATAFIELD2
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetActorExtraDataField2(ActorEventRecord *dest, void *stackRaw);
+void OpGetActorExtraDataField2(KeroFiber *dest, void *stackRaw);
 
 #endif

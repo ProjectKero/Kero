@@ -2,8 +2,8 @@
 #define GAME_OPRELEASEACTORPOOLNODE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpReleaseActorPoolNode(ActorEventRecord *unused, void *ctx);
+void OpReleaseActorPoolNode(KeroFiber *unused, void *ctx);
 
 #endif

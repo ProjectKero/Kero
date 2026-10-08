@@ -2,8 +2,8 @@
 #define GAME_OPINITACTORCODE37LINK
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitActorCode37Link(ActorEventRecord *dest, void *stackRaw);
+void OpInitActorCode37Link(KeroFiber *dest, void *stackRaw);
 
 #endif

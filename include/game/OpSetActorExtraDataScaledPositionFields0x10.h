@@ -2,8 +2,8 @@
 #define GAME_OPSETACTOREXTRADATASCALEDPOSITIONFIELDS0X10
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorExtraDataScaledPositionFields0x10(ActorEventRecord *record, void *stack);
+void OpSetActorExtraDataScaledPositionFields0x10(KeroFiber *record, void *stack);
 
 #endif

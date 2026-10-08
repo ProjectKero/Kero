@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
 /* The extra data of a code 0x3B actor, a cannon that takes hold of the level
  * player, aims it and fires it. Only the fields TickActorCode3B and its helpers
@@ -27,7 +27,7 @@ typedef struct ActorCode3BExtraData {
     s16 pitch;              /* 0x86: degrees */
     u8 partIndex;           /* 0x88: the part the closing sequence has reached */
     u8 pad89[3];
-    ActorEventRecord *event; /* 0x8C: the event started on taking hold */
+    KeroFiber *event; /* 0x8C: the event started on taking hold */
 } ActorCode3BExtraData;
 
 #endif

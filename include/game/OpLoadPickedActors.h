@@ -2,8 +2,8 @@
 #define GAME_OPLOADPICKEDACTORS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpLoadPickedActors(ActorEventRecord *dest, void *stackRaw);
+void OpLoadPickedActors(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPCLASSIFYSLOTHEIGHT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpClassifySlotHeight(ActorEventRecord *dest, void *stackRaw);
+void OpClassifySlotHeight(KeroFiber *dest, void *stackRaw);
 
 #endif

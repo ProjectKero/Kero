@@ -2,8 +2,8 @@
 #define GAME_OPADDSTATEPOSITIONOFFSETTOTARGET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw);
+void OpAddStatePositionOffsetToTarget(KeroFiber *dest, void *stackRaw);
 
 #endif

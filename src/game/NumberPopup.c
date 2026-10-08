@@ -436,7 +436,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
  * (`c`) and unk08 (`d`). When kind == 1, additionally zeroes the actor's
  * scale and the extra data's phase and sets bit 0x10000000 in its flags. Part of the SpawnParamsN family (see
  * game/ForwardSpawnParams1-6.c) - sole caller:
- * game/ActorEventHandlerCluster_8002B608.c's OpSetNumberPopupMode.
+ * game/KeroNatives_8002B608.c's OpSetNumberPopupMode.
  */
 void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
     Actor *ctx = (Actor *) a;

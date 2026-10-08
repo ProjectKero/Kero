@@ -2,8 +2,8 @@
 #define GAME_OPSETRESULTSWIDGETTEXT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetResultsWidgetText(ActorEventRecord *dest, void *stackRaw);
+void OpSetResultsWidgetText(KeroFiber *dest, void *stackRaw);
 
 #endif

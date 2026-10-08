@@ -2,8 +2,8 @@
 #define GAME_OPINITACTORCODE40
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitActorCode40(ActorEventRecord *dest, void *stackRaw);
+void OpInitActorCode40(KeroFiber *dest, void *stackRaw);
 
 #endif

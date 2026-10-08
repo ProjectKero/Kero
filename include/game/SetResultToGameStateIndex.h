@@ -2,8 +2,8 @@
 #define GAME_SETRESULTTOGAMESTATEINDEX
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void SetResultToGameStateIndex(ActorEventRecord *dest, void *stack);
+void SetResultToGameStateIndex(KeroFiber *dest, void *stack);
 
 #endif

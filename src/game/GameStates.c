@@ -160,7 +160,7 @@ GameStateEntry g_gameStates[23] = {
 
 /* Real relocation-resolved claim of a sub-range of the former
  * auto_05_80164714_data unclaimed .data span (see
- * src/game/ActorInitValueHandlers.c / FrontEnd.c /
+ * src/game/KeroNativeTable.c / FrontEnd.c /
  * BannerLocalizedText.c / LanguagePreviewStrings.c for the real
  * structures independently identified elsewhere in this same
  * original span - this file covers what's left AROUND those).
@@ -189,7 +189,7 @@ GameStateEntry g_gameStates[23] = {
  * declaration - so it doesn't matter that several of these targets'
  * real, independently-decompiled signatures elsewhere take real
  * arguments; only the address is ever used here. Same convention as
- * game/ActorInitValueHandlers.c's own top comment for the same
+ * game/KeroNativeTable.c's own top comment for the same
  * pattern. */
 
 

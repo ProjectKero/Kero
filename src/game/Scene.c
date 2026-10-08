@@ -36,7 +36,7 @@
 #include "game/PsVec.h"
 #include "game/UpdateSceneViews.h"
 #include "game/TickChampionSceneFrame.h"
-#include "game/UpdateActorEventRecords.h"
+#include "game/RunKeroVM.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/TickCollisionTreeSiblings.h"
 #include "game/UpdateSceneSoundListener.h"
@@ -45,7 +45,7 @@
 #include "game/DetachFlaggedSceneNodes.h"
 #include <dolphin/gx.h>
 #include <dolphin/gx.h>
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/UpdateSceneViewProjection.h"
 #include "game/LoadStateScene.h"
 #include "game/AllocOctreeRoot.h"
@@ -58,7 +58,7 @@
 #include "game/FreeType3ActorExtraDataResources.h"
 #include "game/ResourceSlotTable.h"
 #include "game/ResetShapeTable.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/AllocTask.h"
 #include "game/RenderSlotKeyTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
@@ -619,8 +619,8 @@ void TickChampionSceneFrame(Scene *scene, f32 dt) {
     scene->frameDt = dt;
     scene->elapsedTime += dt;
     scene->focusNode = NULL;
-    if (scene->eventRecords != NULL) {
-        UpdateActorEventRecords(scene->eventRecords);
+    if (scene->vm != NULL) {
+        RunKeroVM(scene->vm);
     }
     UpdateSceneSoundListener(scene);
     if (scene->poolNodeListHead != NULL) {
@@ -731,7 +731,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
     }
 
     if (g_resolvedCourseHandle.field50 >= 0) {
-        StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.field50, NULL, 0);
+        StartKeroEvent(scene->vm, g_resolvedCourseHandle.field50, NULL, 0);
     }
 
     if (onLoaded != NULL) {
@@ -843,7 +843,7 @@ void ResetScene(void *scene) {
         ResetShapeTable(base->shapeTable);
         ClearTexObjCache(base->texObjCache);
         RemoveAllSceneLights(base->lights);
-        ResetActorEventRecords(base->eventRecords);
+        ResetKeroVM(base->vm);
         ResetRenderSlotLookupTable(base->renderSlotLookupTable);
         ResetActorMarkerQueue(base->markerQueue);
         ResetTaskManager();
@@ -938,7 +938,7 @@ void ResetScene(void *scene) {
  * owned table it allocates is the one ResetScene empties:
  *
  *   field   alloc (here)                      release (ResetScene)
- *   +0x44   AllocActorEventRecords(4)         ResetActorEventRecords
+ *   +0x44   AllocKeroVM(4)         ResetKeroVM
  *   +0x48   AllocCounted128ByteArray(0x400)   ReleaseAllPoolNodesInArray
  *   +0x4C   AllocCountedWordArray(0x200)      ResetShapeTable
  *   +0x50   AllocTexBindingCache(0x200)       ClearTexBindingCache
@@ -965,7 +965,7 @@ Scene *InitScene(void) {
         am->lights = AllocSceneLightTable(0x40);
         am->texObjCache = AllocTexObjCache(0x200);
         am->drawStream = AllocDepthSortedDrawList();
-        am->eventRecords = AllocActorEventRecords(4);
+        am->vm = AllocKeroVM(4);
         am->renderSlotLookupTable = (void *) AllocCounted48ByteArray(0x80);
         am->markerQueue = AllocActorMarkerQueue(0x40);
         AllocTaskManager(0x50);

@@ -5,7 +5,7 @@
 /* Each thunk below genuinely forwards its own 2 real arguments straight
  * through to its own real target (see include/game/
  * LevelExitSoundCategoryThunks.h) - real caller confirmed in
- * game/ActorEventHandlerCluster_8002AE94.c. */
+ * game/KeroNatives_8002AE94.c. */
 
 /**
  * @note Address: 0x800CB970

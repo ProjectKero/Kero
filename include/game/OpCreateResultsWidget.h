@@ -2,8 +2,8 @@
 #define GAME_OPCREATERESULTSWIDGET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpCreateResultsWidget(ActorEventRecord *dest, void *stackRaw);
+void OpCreateResultsWidget(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPADDDINOBIRDCOMBOTARGET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddDinoBirdComboTarget(ActorEventRecord *dest, void *stackRaw);
+void OpAddDinoBirdComboTarget(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPINITSWITCH
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitSwitch(ActorEventRecord *record, void *stack);
+void OpInitSwitch(KeroFiber *record, void *stack);
 
 #endif

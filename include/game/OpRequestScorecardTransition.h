@@ -2,8 +2,8 @@
 #define GAME_OPREQUESTSCORECARDTRANSITION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpRequestScorecardTransition(ActorEventRecord *record, void *stack);
+void OpRequestScorecardTransition(KeroFiber *record, void *stack);
 
 #endif

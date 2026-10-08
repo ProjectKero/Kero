@@ -2,8 +2,8 @@
 #define GAME_OPUPDATELEVELTALLYSOUNDANDCOUNTER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack);
+void OpUpdateLevelTallySoundAndCounter(KeroFiber *record, void *stack);
 
 #endif

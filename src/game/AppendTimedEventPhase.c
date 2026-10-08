@@ -7,7 +7,7 @@
 
 /* One function per log of g_timedEventPhaseLogs: each appends (id, time) at
  * the log's counter and, for logs 0-2, adds time to the log's duration. Sole
- * caller game/ActorEventHandlerCluster_8002E2AC.c. */
+ * caller game/KeroNatives_8002E2AC.c. */
 
 /**
  * @note Address: 0x8005ACE4

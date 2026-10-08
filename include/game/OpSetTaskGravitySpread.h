@@ -2,8 +2,8 @@
 #define GAME_OPSETTASKGRAVITYSPREAD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTaskGravitySpread(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskGravitySpread(KeroFiber *dest, void *stackRaw);
 
 #endif

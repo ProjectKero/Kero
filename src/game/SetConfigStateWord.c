@@ -27,7 +27,7 @@ void SetConfigStateWord(s32 unused, s32 value) {
  * (game/SetConfigStateWord.c). Real signature has an s32 argument (see
  * game/SetConfigStateWord.h) even though this body never reads it. Sole bl
  * caller at 0x8002ADC0 (OpGetConfigStateWord, game/
- * ActorEventHandlerCluster_8002AD5C.c).
+ * KeroNatives_8002AD5C.c).
  */
 s32 GetConfigStateWord(s32 arg) {
     return g_configState.word10;

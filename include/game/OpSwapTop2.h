@@ -2,8 +2,8 @@
 #define GAME_OPSWAPTOP2
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSwapTop2(ActorEventRecord *dest);
+void OpSwapTop2(KeroFiber *dest);
 
 #endif

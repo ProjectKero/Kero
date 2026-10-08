@@ -2,8 +2,8 @@
 #define GAME_OPSETCANNONRANGE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetCannonRange(ActorEventRecord *record, void *stack);
+void OpSetCannonRange(KeroFiber *record, void *stack);
 
 #endif

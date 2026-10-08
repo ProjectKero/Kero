@@ -2,8 +2,8 @@
 #define GAME_OPREQUESTCOURSESELECTTRANSITIONOUT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpRequestCourseSelectTransitionOut(ActorEventRecord *dest, void *stackRaw);
+void OpRequestCourseSelectTransitionOut(KeroFiber *dest, void *stackRaw);
 
 #endif

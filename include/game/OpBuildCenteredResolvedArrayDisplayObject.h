@@ -2,8 +2,8 @@
 #define GAME_OPBUILDCENTEREDRESOLVEDARRAYDISPLAYOBJECT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *stack);
+void OpBuildCenteredResolvedArrayDisplayObject(KeroFiber *record, void *stack);
 
 #endif

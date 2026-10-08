@@ -2,8 +2,8 @@
 #define GAME_OPSETBUBBLEGHOSTLAUNCH
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetBubbleGhostLaunch(ActorEventRecord *record, void *stack);
+void OpSetBubbleGhostLaunch(KeroFiber *record, void *stack);
 
 #endif

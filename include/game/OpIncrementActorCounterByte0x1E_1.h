@@ -2,8 +2,8 @@
 #define GAME_OPINCREMENTACTORCOUNTERBYTE0X1E_1
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpIncrementActorCounterByte0x1E_1(ActorEventRecord *unused, void *ctx);
+void OpIncrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx);
 
 #endif

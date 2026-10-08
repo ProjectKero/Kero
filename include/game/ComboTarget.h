@@ -13,7 +13,7 @@ BOOL IsActorCounterByte0x1EZero(Actor *actor);
  * truncates identically via `sth` no matter how wide the incoming
  * parameter is declared - so widening it lets every real caller
  * (game/SetCurrentActorContext.c's own forwarders, and game/
- * ActorEventHandlerCluster_8002DC24.c's OpSetComboTargetPoints, both of
+ * KeroNatives_8002DC24.c's OpSetComboTargetPoints, both of
  * which forward raw un-narrowed argSlot words) use this header
  * directly. Verified 100% fuzzy-matched on this function and all 3
  * real callers after this change. */

@@ -2,8 +2,8 @@
 #define GAME_OPSETACTORPOS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorPos(ActorEventRecord *dest, void *stackRaw);
+void OpSetActorPos(KeroFiber *dest, void *stackRaw);
 
 #endif

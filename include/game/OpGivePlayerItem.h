@@ -2,8 +2,8 @@
 #define GAME_OPGIVEPLAYERITEM
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGivePlayerItem(ActorEventRecord *record, void *stack);
+void OpGivePlayerItem(KeroFiber *record, void *stack);
 
 #endif

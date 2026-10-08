@@ -2,8 +2,8 @@
 #define GAME_OPGETLEVELEFFECTACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetLevelEffectActor(ActorEventRecord *dest, void *stackRaw);
+void OpGetLevelEffectActor(KeroFiber *dest, void *stackRaw);
 
 #endif

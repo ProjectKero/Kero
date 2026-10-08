@@ -2,8 +2,8 @@
 #define GAME_OPSETFROGCOLOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetFrogColor(ActorEventRecord *dest, void *stackRaw);
+void OpSetFrogColor(KeroFiber *dest, void *stackRaw);
 
 #endif

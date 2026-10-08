@@ -2,8 +2,8 @@
 #define GAME_OPCONFIGUREACTORFROMCTX
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpConfigureActorFromCtx(ActorEventRecord *unused, void *ctx);
+void OpConfigureActorFromCtx(KeroFiber *unused, void *ctx);
 
 #endif

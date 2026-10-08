@@ -2,8 +2,8 @@
 #define GAME_OPINITACTORCOLLISIONSHAPEANDLEVELEXITCALLBACK
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitActorCollisionShapeAndLevelExitCallback(ActorEventRecord *record, void *stack);
+void OpInitActorCollisionShapeAndLevelExitCallback(KeroFiber *record, void *stack);
 
 #endif

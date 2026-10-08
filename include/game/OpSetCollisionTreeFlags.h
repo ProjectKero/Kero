@@ -2,8 +2,8 @@
 #define GAME_OPSETCOLLISIONTREEFLAGS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetCollisionTreeFlags(ActorEventRecord *dest, void *stackRaw);
+void OpSetCollisionTreeFlags(KeroFiber *dest, void *stackRaw);
 
 #endif

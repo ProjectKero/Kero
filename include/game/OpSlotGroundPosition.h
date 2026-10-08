@@ -2,8 +2,8 @@
 #define GAME_OPSLOTGROUNDPOSITION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSlotGroundPosition(ActorEventRecord *dest, void *stackRaw);
+void OpSlotGroundPosition(KeroFiber *dest, void *stackRaw);
 
 #endif

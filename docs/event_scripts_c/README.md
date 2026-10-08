@@ -7,11 +7,11 @@ scripts as `docs/event_scripts/`, raised from the KeroVM instruction stream
 into C-like code:
 
 - `event_N(arg0, arg1)` is entry N of the file's event table
-  (`StartActorEvent(owner, N, arg0, arg1)`); `end;` stops the event.
+  (`StartKeroEvent(owner, N, arg0, arg1)`); `end;` stops the event.
 - `sub_XXXXX(...)` is a script subroutine at that code address (OpCall);
   its parameter count comes from its callers.
-- Native calls are named after their handler in `g_actorEventOpcodeTable`
-  (src/game/ActorInitValueHandlers.c) without the `Op` prefix; arguments
+- Native calls are named after their handler in `g_keroNatives`
+  (src/game/KeroNativeTable.c) without the `Op` prefix; arguments
   are in push order (the handler reads the last one as `stack[-1]`).
 - Readability rewrites of native calls: the float/int arithmetic handlers
   (`FloatAdd`, `IntMul`, ...) print as infix operators, `IntToFloat` /
@@ -25,7 +25,7 @@ into C-like code:
   `ACTOR_FLAG_*` / `PARTICLE_TASK_*` defines in the headers; a bit with no
   define prints in hex.
 - `local_N` are frame slots. `g_name` / `g[N]` are the scene's script
-  globals (`ActorEventRecordManager.globals`, refs of 0x1000 and up); the 16
+  globals (`KeroVM.globals`, refs of 0x1000 and up); the 16
   the stage AI uses are named (`SCRIPT_GLOBALS` in the tool). Native code
   gives some its own meaning per scene (`enum ScriptGlobal`).
 - `x | HI` is an argument with its top bit set (on a float constant that is

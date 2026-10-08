@@ -2,8 +2,8 @@
 #define GAME_OPCLEARWEIGHTEDROLLTABLES
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpClearWeightedRollTables(ActorEventRecord *record, void *stack);
+void OpClearWeightedRollTables(KeroFiber *record, void *stack);
 
 #endif

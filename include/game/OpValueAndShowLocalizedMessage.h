@@ -2,8 +2,8 @@
 #define GAME_OPVALUEANDSHOWLOCALIZEDMESSAGE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpValueAndShowLocalizedMessage(ActorEventRecord *record, void *stack);
+void OpValueAndShowLocalizedMessage(KeroFiber *record, void *stack);
 
 #endif

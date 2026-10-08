@@ -2,8 +2,8 @@
 #define GAME_OPRELEASEACTORTREE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpReleaseActorTree(ActorEventRecord *dest, void *stackRaw);
+void OpReleaseActorTree(KeroFiber *dest, void *stackRaw);
 
 #endif

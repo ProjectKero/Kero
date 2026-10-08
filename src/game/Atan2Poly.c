@@ -15,7 +15,7 @@ extern const f32 kFloatPi; /* .sdata float, 3.14159274 - same shared constant fa
  * @note Match: 100% (fuzzy)
  *
  * A real 2-argument `atan2(y, x)` (confirmed: the sole non-fog-curve
- * caller, game/ActorEventHandlers_8002C040.c's own
+ * caller, game/KeroNatives_8002C040.c's own
  * `OpApplyAxisAngleRotationToTaskSlots` neighbour, computes
  * `SinPoly(Atan2Poly(0.4575f, 3.2f))` and documents the result as
  * "the length of the (3.2, 0.4575) vector" - exactly

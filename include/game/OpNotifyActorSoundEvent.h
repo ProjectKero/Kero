@@ -2,8 +2,8 @@
 #define GAME_OPNOTIFYACTORSOUNDEVENT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpNotifyActorSoundEvent(ActorEventRecord *dest, void *stackRaw);
+void OpNotifyActorSoundEvent(KeroFiber *dest, void *stackRaw);
 
 #endif

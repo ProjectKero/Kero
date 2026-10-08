@@ -2,8 +2,8 @@
 #define GAME_OPADDCANNONPART
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddCannonPart(ActorEventRecord *dest, void *stackRaw);
+void OpAddCannonPart(KeroFiber *dest, void *stackRaw);
 
 #endif

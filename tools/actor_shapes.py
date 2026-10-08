@@ -16,11 +16,11 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import actor_event_vm_sim as vm  # noqa: E402
+import kerovm_sim as vm  # noqa: E402
 
 # Opcodes that are not named INIT_ACTOR_CODE<hex> but still set an actor's code.
 EXTRA_OPS = {
-    'ACTOR_OP_INIT_ACTOR_COLLISION_SHAPE_AND_LEVEL_EXIT_CALLBACK': 0x02,
+    'KERO_NATIVE_INIT_ACTOR_COLLISION_SHAPE_AND_LEVEL_EXIT_CALLBACK': 0x02,
 }
 
 
@@ -28,7 +28,7 @@ def op_codes():
     """Opcode value -> actor code, from the generated enum's names."""
     out = dict(handler_codes())
     for value, name in vm.load_high_op_names().items():
-        m = re.fullmatch(r'ACTOR_OP_INIT_ACTOR_CODE([0-9A-F]+(?:_[0-9A-F]+)?)', name)
+        m = re.fullmatch(r'KERO_NATIVE_INIT_ACTOR_CODE([0-9A-F]+(?:_[0-9A-F]+)?)', name)
         if m:
             out[value] = int(m.group(1).replace('_', ''), 16)
         elif name in EXTRA_OPS:
@@ -47,6 +47,10 @@ def source_index():
     return index
 
 
+ACTOR_CODES = {m.group(1): int(m.group(2), 0) for m in re.finditer(
+    r'\b(ACTOR_CODE_\w+)\s*=\s*(0x[0-9A-Fa-f]+|\d+)', open('include/game/ActorCode.h').read())}
+
+
 def handler_codes():
     """Opcode value -> actor code, for every table handler that reaches
     InitCtxSubtypeAndAllocExtraData(actor, code) or an InitActorCodeNN within two calls."""
@@ -57,8 +61,13 @@ def handler_codes():
         if body is None:
             return set()
         found = set()
-        for m in re.finditer(r'InitCtxSubtypeAndAllocExtraData\(\w+,\s*(0x[0-9A-Fa-f]+|\d+)\)', body):
-            found.add(int(m.group(1), 0))
+        for m in re.finditer(r'InitCtxSubtypeAndAllocExtraData\([^,()]+,\s*(0x[0-9A-Fa-f]+|\d+|ACTOR_CODE_\w+)\)', body):
+            v = m.group(1)
+            if v.startswith('ACTOR_CODE_'):
+                if v in ACTOR_CODES:
+                    found.add(ACTOR_CODES[v])
+            else:
+                found.add(int(v, 0))
         m = re.fullmatch(r'InitActorCode([0-9A-F]{2})', name)
         if m:
             found.add(int(m.group(1), 16))
@@ -69,7 +78,7 @@ def handler_codes():
         return found
 
     out = {}
-    for line in open('config/GKREB2/actor_opcode_table.txt'):
+    for line in open('config/GKREB2/kero_native_table.txt'):
         m = re.match(r'(\d+) (\w+)', line)
         if m:
             for depth in range(3):  # the nearest init call decides

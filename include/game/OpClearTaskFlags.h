@@ -2,8 +2,8 @@
 #define GAME_OPCLEARTASKFLAGS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpClearTaskFlags(ActorEventRecord *dest, void *stackRaw);
+void OpClearTaskFlags(KeroFiber *dest, void *stackRaw);
 
 #endif

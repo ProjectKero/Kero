@@ -2,8 +2,8 @@
 #define GAME_OPENDBLOCKINGEVENT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpEndBlockingEvent(ActorEventRecord *dest, void *stack);
+void OpEndBlockingEvent(KeroFiber *dest, void *stack);
 
 #endif

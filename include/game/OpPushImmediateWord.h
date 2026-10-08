@@ -2,8 +2,8 @@
 #define GAME_OPPUSHIMMEDIATEWORD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPushImmediateWord(ActorEventRecord *dest);
+void OpPushImmediateWord(KeroFiber *dest);
 
 #endif

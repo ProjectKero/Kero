@@ -21,7 +21,7 @@ from scan_scattered_externs import (  # noqa: E402
 # Types that need their own #include beyond <dolphin/types.h>, keyed by
 # the bare type name as it appears in a normalized signature.
 KNOWN_TYPE_HEADERS = {
-    'ActorEventRecord': 'game/ActorEventRecord.h',
+    'KeroFiber': 'game/KeroVM.h',
     'Mtx44': 'dolphin/mtx.h',
     'Mtx': 'dolphin/mtx.h',
     'OSThread': 'dolphin/os.h',

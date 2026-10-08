@@ -2,8 +2,8 @@
 #define GAME_OPLOOKUPTOSETCURRENTACTORCONTEXT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpLookupToSetCurrentActorContext(ActorEventRecord *record, void *stack);
+void OpLookupToSetCurrentActorContext(KeroFiber *record, void *stack);
 
 #endif

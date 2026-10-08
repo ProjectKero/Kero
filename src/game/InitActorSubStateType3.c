@@ -15,7 +15,7 @@
  * game/SetActorSubStateWord0x0.c): +0x10 = 3 (a type/state marker byte),
  * +0x14 = 0.0f, +0x18 = value, +0x1C = arg1, +0x20 = arg2. Called from
  * game/ForwardIntFloatWithZeros1.c's OpInitActorSubStateType3 (part of
- * g_actorEventOpcodeTable) as fn_80087844(list[-2], *(f32*)&list[-1], 0, 0) -
+ * g_keroNatives) as fn_80087844(list[-2], *(f32*)&list[-1], 0, 0) -
  * confirms the (ctx, value, arg1, arg2) parameter order via the EABI's
  * separate GPR/FPR argument counting (list[-2] to ctx/r3, the float to f1,
  * the two hardcoded zeros to r4/r5).
@@ -40,7 +40,7 @@ void InitActorSubStateType3(Actor *ctx, f32 value, SubStateHook onStart, SubStat
  * ever reads a parameter register), so the callee's own disassembly gives
  * ZERO evidence either way - a prior pass wrongly treated "empty body" as
  * proof of "no parameters." The only real evidence is the sole caller,
- * OpApplyActorInitValue35 (game/ActorEventHandlerCluster_8002A730.c), whose
+ * OpApplyActorInitValue35 (game/KeroNatives_8002A730.c), whose
  * OWN disasm genuinely sets up an argument in r3 before this call - real,
  * confirmed retail behavior. That's evidence FOR a real 1-arg signature, not
  * against one: same "dead-but-real parameter" pattern already established
@@ -60,7 +60,7 @@ void ApplyActorInitValue35(s32 arg) {
  * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
  * ApplyActorInitValue35 above but otherwise unrelated to it. Confirmed sole
  * caller is OpSetActorExtraDataByteFlag0x10
- * (game/ActorEventHandlerCluster_8002A730.c), one of the
+ * (game/KeroNatives_8002A730.c), one of the
  * per-actor-type dispatch table's forwarding wrappers.
  */
 void SetActorExtraDataByteFlag0x10(void *actor) {

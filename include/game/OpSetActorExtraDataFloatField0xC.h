@@ -2,8 +2,8 @@
 #define GAME_OPSETACTOREXTRADATAFLOATFIELD0XC
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw);
+void OpSetActorExtraDataFloatField0xC(KeroFiber *dest, void *stackRaw);
 
 #endif

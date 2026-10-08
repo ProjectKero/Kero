@@ -2,8 +2,8 @@
 #define GAME_OPINTSUB
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpIntSub(ActorEventRecord *dest, void *stackRaw);
+void OpIntSub(KeroFiber *dest, void *stackRaw);
 
 #endif

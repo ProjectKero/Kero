@@ -2,8 +2,8 @@
 #define GAME_OPGETFLYKIND
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetFlyKind(ActorEventRecord *dest, void *stackRaw);
+void OpGetFlyKind(KeroFiber *dest, void *stackRaw);
 
 #endif

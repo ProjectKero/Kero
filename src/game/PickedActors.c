@@ -30,7 +30,7 @@
 #include "game/ShapeRecord.h"
 #include "game/SinCosPoly.h"
 #include "game/SpiderwebExtraData.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/TickSpiderwebTrampoline.h"
 #include "game/UnlockBottleCap.h"
 #include "game/Vec3NormalizeH.h"
@@ -520,7 +520,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         SubVec(&delta, &moverExtra->unkEC, &web->holder->pos);
         web->holderDistance = 30.0f * ComputeDistance3D(&delta.x);
         if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, target->eventIndex, target, 1);
+            StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);
         }
         course = g_levelData->courseIndex;
         if (course == 0x14 || (u32) (course - 0x15) <= 1 || course == 0x17) {
@@ -571,7 +571,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
             web->amplitude = web->depth;
             web->state = SPIDERWEB_REBOUND;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
         } else {
             SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->param2].shape, web->spoke,
@@ -648,7 +648,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
         web->amplitude = 0.0f;
         web->state = SPIDERWEB_DONE;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
         }
         count = g_currentSaveSlot->webBounceCount;
         if (count < 50) {
@@ -705,7 +705,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
         ResetWalkerForLaunch(holder, 0, speed, angle);
         web->holder = NULL;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
         }
     }
     return 0;
@@ -718,8 +718,8 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  *
  * Reads a u16 from the actor's own extra-data buffer at +0x2E. Confirmed
  * caller is OpIsSpiderwebPicked
- * (game/ActorEventHandlerCluster_8002E934.c), reached only through
- * g_actorEventOpcodeTable.
+ * (game/KeroNatives_8002E934.c), reached only through
+ * g_keroNatives.
  */
 s32 IsSpiderwebPicked(Actor *actor) {
     SpiderwebExtraData *extraData = actor->extraData;
@@ -857,7 +857,7 @@ s32 ResetPickedActorsSettled(void) {
  * generic actor for its `+0x74` extraData pointer / `+0x78` callback slot
  * (same convention as game/InitSpiderweb.c).
  *
- * Arity discrepancy resolution: game/ActorEventHandlerCluster_8002F1E8.c's
+ * Arity discrepancy resolution: game/KeroNatives_8002F1E8.c's
  * OpInitActorCollisionShapeAndLevelExitCallback (0x8002F210) passes all 3 real args
  * explicitly. game/InitSpiderweb.c (0x80053624)
  * calls it with 0 C-level args, but its own real disasm shows this is a

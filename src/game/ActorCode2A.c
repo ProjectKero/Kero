@@ -10,7 +10,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Scene.h"
 #include "game/SetCurrentActorContext.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/TickActorCode2A.h"
 #include "game/AbandonGroundMovement.h"
 #include "game/HitComboTarget.h"
@@ -73,7 +73,7 @@ void TickActorCode2A(Scene *scene, Actor *actor) {
         AbandonGroundMovement(caught, caughtExtra);
         extra->caught = NULL;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
+            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
         }
         extra->timer = 0.0f;
         extra->state = 3;
@@ -81,7 +81,7 @@ void TickActorCode2A(Scene *scene, Actor *actor) {
     }
     case 3:
         if (extra->event != NULL) {
-            if (extra->event->flags1 & 0x80) {
+            if (extra->event->waitFlags & 0x80) {
                 extra->flags |= 1;
             }
         } else {
@@ -168,8 +168,8 @@ s32 TickActorCode2AIdle(Scene *scene, Actor *actor, ActorCode2AExtraData *extra)
                 f32 lift;
 
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
-                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, found + 1);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, found + 1);
                 }
                 lift = g_currentActor->vecB.y * g_currentActor->scale.y;
                 point = actor->pos;

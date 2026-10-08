@@ -10,7 +10,7 @@
 #include "game/GameSystem.h"
 #include "game/GetCoursePlanetIndex.h"
 #include "game/PsVec.h"
-#include "game/ResolveRelOffsetEntry.h"
+#include "game/GetKeroResource.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
@@ -75,7 +75,7 @@
 #include "game/ScaleRecord.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
 #include "game/SetTargetIdAndFlag.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/StartRandomLob.h"
 #include "game/StartSceneViewFollow.h"
 #include "game/StartSceneViewRebound.h"
@@ -187,7 +187,7 @@
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/WriteS16RecordFields.h"
 #include "game/Color4f.h"
-#include "game/UpdateActorEventRecords.h"
+#include "game/RunKeroVM.h"
 #include "game/ShotMeter.h"
 #include "game/GetActiveWidgetRecordMask.h"
 #include "game/NopCluster_8000B678.h"
@@ -246,7 +246,7 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
 };
 
 /* u8[4][3]: row/column shape RECOVERED via a fresh full-.text accessor
- * search on top of the existing ResolveRelOffsetEntry finding below -
+ * search on top of the existing GetKeroResource finding below -
  * UpdateStrokePlayTransitionPhase materializes this object's address into r4
  * (0x8008ffd8-0x8008ffe0), computes `mulli r5,r0,3` (a real 3-byte ROW
  * stride, from a "row" byte field at struct offset 0x2ce) to get
@@ -254,7 +254,7 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
  * `row_base + col` (col from a second byte field at offset 0x2cf) - 0xC/3
  * = 4 rows exactly. That looked-up byte is then shifted left 2 and used to
  * index yet another table before being forwarded into
- * game/ActorEventVM.c's `ResolveRelOffsetEntry(s32 a, s32 b)` -
+ * game/KeroVM.c's `GetKeroResource(s32 a, s32 b)` -
  * this project's confirmed real relative-offset-table resolver (see
  * kero_resolvereloffsetentry memory), consistent with the pre-existing
  * finding here. g_attractZoneEntries later in this file is the SAME code shape
@@ -367,7 +367,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             if (table != NULL) {
                 void *entry = table[g_strokePlayZoneEntries[level->startZone][level->aimZone]];
 
-                level->field85FC = ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
+                level->field85FC = GetKeroResource(g_scene->vm, (s32) entry);
                 level->phaseStep = 2;
             } else {
                 level->phaseStep = 3;
@@ -1130,7 +1130,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             level->field8608 = 0.0f;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8 *) anim->extraData)[0x7A] != 6) {
@@ -1897,7 +1897,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
             }
         }
 
@@ -2164,9 +2164,9 @@ done:
  *    `g_attractModeTime` accumulator): when `g_useEventTick` is clear,
  *    `TickChampionSceneFrame` ticks the scene normally; when set, the SAME
  *    per-frame tick instead runs through
- *    `UpdateActorEventRecords(g_scene->eventRecords)` (gated on
- *    `g_scene->eventRecords != NULL`, the SAME per-scene
- *    sub-struct `StartActorEvent`/`WriteS16RecordFields` reference elsewhere in this
+ *    `RunKeroVM(g_scene->vm)` (gated on
+ *    `g_scene->vm != NULL`, the SAME per-scene
+ *    sub-struct `StartKeroEvent`/`WriteS16RecordFields` reference elsewhere in this
  *    mode) - a real, confirmed alternate actor-tick path not present in
  *    Attract Mode's or Champion's own update at all. `g_strokePlayRampUp` gates
  *    which direction `g_strokePlayRamp` ramps (toward `1.0f`=1.0 via
@@ -2285,8 +2285,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
             if (g_useEventTick == 0) {
                 TickChampionSceneFrame(g_scene, 0.033333335f);
-            } else if (g_scene->eventRecords != NULL) {
-                UpdateActorEventRecords(g_scene->eventRecords);
+            } else if (g_scene->vm != NULL) {
+                RunKeroVM(g_scene->vm);
             }
 
             TickChannelApproachValues(&level->throwResult, 0.033333335f);
@@ -2555,9 +2555,9 @@ void ExitLevelStateStrokePlay(void) {
  * mode - NOT an accident of course-index arithmetic the way Attract Mode is.
  * `game/NowLoadingState.c`'s own real `UpdateNowLoadingState` switches on
  * `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke Play) to pick
- * `g_nextGameStateIndex`, and `game/ActorEventHandlerCluster_8002A358.c`'s
+ * `g_nextGameStateIndex`, and `game/KeroNatives_8002A358.c`'s
  * own `fn_8002A3EC` (a real, already-decompiled entry of the
- * `g_actorEventOpcodeTable` 508-entry table) explicitly sets
+ * `g_keroNatives` 508-entry table) explicitly sets
  * `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0` - i.e. some real, scripted
  * in-game trigger (an actor-event record, not yet traced to a specific
  * NPC/menu) deliberately chooses between starting a Champion run or a
@@ -2575,10 +2575,10 @@ void ExitLevelStateStrokePlay(void) {
  *    via a whole-.text `bl WriteS16RecordFields` search). `WriteS16RecordFields` itself
  *    (0x80134AC8, size 0x20) writes 4 s16 values into a stride-8 record at
  *    `base + index*8 + 0x4EC` - `g_scene->0x44` is the SAME
- *    per-scene sub-struct `StartActorEvent`/`BindActorEventRecord`'s own dispatch
+ *    per-scene sub-struct `StartKeroEvent`/`StartKeroFiberAt`'s own dispatch
  *    shape already reads elsewhere (see game/EatFly.c/
  *    game/UpdateWobbleSpring.c), allocated via
- *    game/ActorEventVM.c's own 0x530-byte header + N*0x42C
+ *    game/KeroVM.c's own 0x530-byte header + N*0x42C
  *    per-actor records - so this writes into a small fixed slot table
  *    inside that sub-struct's OWN header (index 0 of a `+0x4EC` array,
  *    well before the per-actor records start at `+0x530`). Real semantic
@@ -2609,8 +2609,8 @@ void ExitLevelStateStrokePlay(void) {
  *    `playerStates[0].score` (+0x7C) clear at the very end - Attract Mode's
  *    own init has no equivalent `playerStates[1].score` store.
  *
- * Also confirmed IDENTICAL to Attract Mode's init: the `StartActorEvent`
- * dispatch call shape (`StartActorEvent(g_scene->0x44,
+ * Also confirmed IDENTICAL to Attract Mode's init: the `StartKeroEvent`
+ * dispatch call shape (`StartKeroEvent(g_scene->0x44,
  * g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken)`, gated on that same u16 being
  * non-zero - m2c mis-renders this call by dropping the 2nd argument, the
  * SAME known "wrong call argument" class this project has hit before;
@@ -2669,7 +2669,7 @@ void ExitLevelStateStrokePlay(void) {
  * callee-saved register (r28) for the WHOLE function (reused at
  * ResetScene/LoadStateScene/InitCatalogDisplay/SpawnSceneModel/
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
- * the 2 `->0x44` field reads (WriteS16RecordFields/StartActorEvent's args) - reproduced
+ * the 2 `->0x44` field reads (WriteS16RecordFields/StartKeroEvent's args) - reproduced
  * here via a local `scene` variable read at the same early point in
  * the function (before `Z_Malloc`), used at the same call sites,
  * leaving the 2 `->0x44` reads as raw `g_scene` reads. This closed
@@ -2707,7 +2707,7 @@ void InitLevelStateStrokePlay(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    WriteS16RecordFields((void *) g_scene->eventRecords, 0, 0xDD, 0x2B, 0x13, 4, 0);
+    WriteS16RecordFields((void *) g_scene->vm, 0, 0xDD, 0x2B, 0x13, 4, 0);
 
     level->courseIndex = g_levelTransitionParams.courseIndex;
     level->playMode = g_levelTransitionParams.exitReason;
@@ -2817,7 +2817,7 @@ void InitLevelStateStrokePlay(void) {
     level->scaleRecord = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }
 
     colorStart.c = kFadeColorBlackOpaqueStrokePlay;

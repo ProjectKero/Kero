@@ -2,8 +2,8 @@
 #define GAME_OPSETSTROKEPLAYTHROWKIND
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetStrokePlayThrowKind(ActorEventRecord *unused, void *ctx);
+void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx);
 
 #endif

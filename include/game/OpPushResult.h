@@ -2,8 +2,8 @@
 #define GAME_OPPUSHRESULT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPushResult(ActorEventRecord *dest);
+void OpPushResult(KeroFiber *dest);
 
 #endif

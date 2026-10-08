@@ -39,7 +39,7 @@
 #include "game/Scene.h"
 #include "game/StartWalkerLaunch.h"
 #include "game/TickCloud.h"
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/ActorCode.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/AppendMotionFrame.h"
@@ -357,7 +357,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                             SwitchAnimChannel(player, 0x16);
                             grabbed->flags |= 0x40000000;
                         }
-                        BindActorEventRecord(g_scene->eventRecords, extra->eventCode, actor, (void *) 1);
+                        StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 1);
                     }
                 } else if (IsLevelPlayerWithin(actor, 0.8f)) {
                     extra->phase = 1;
@@ -369,7 +369,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     } else {
                         PlaySfxAtPositionB(0x161, &actor->pos, 20.0f);
                     }
-                    BindActorEventRecord(g_scene->eventRecords, extra->eventCode, actor, (void *) 3);
+                    StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 3);
                 }
             }
             break;
@@ -411,15 +411,15 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                         SwitchAnimChannel(player, 0x16);
                         grabbed->flags |= 0x40000000;
                     }
-                    BindActorEventRecord(g_scene->eventRecords, extra->eventCode, actor, (void *) 1);
+                    StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 1);
                 }
             }
             break;
         }
         case 3:
             extra->phase = 4;
-            BindActorEventRecord(g_scene->eventRecords, extra->eventCode, actor, (void *) 2);
-            BindActorEventRecord(g_scene->eventRecords, extra->eventCode, actor, (void *) 4);
+            StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 2);
+            StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 4);
             break;
         case 4:
             ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 6;
@@ -448,8 +448,8 @@ s32 TickCloud(Scene *scene, Actor *actor) {
  * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1,
  * at a different actor extra-data byte offset (+0x1E instead of
  * +0x1D): decrements the actor's own extra-data +0x1E byte counter
- * by 1. Reached only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002B998.c.
+ * by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002B998.c.
  */
 void DecrementActorCounterByte0x1E_1(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -463,8 +463,8 @@ void DecrementActorCounterByte0x1E_1(Actor *actor) {
  *
  * Sibling of DecrementActorCounterByte0x1E_1 above
  * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_actorEventOpcodeTable
- * via game/ActorEventHandlerCluster_8002B998.c.
+ * byte counter instead. Reached only through g_keroNatives
+ * via game/KeroNatives_8002B998.c.
  */
 void IncrementActorCounterByte0x1E_1(Actor *actor) {
     u8 *extraData = actor->extraData;

@@ -2,8 +2,8 @@
 #define GAME_OPAXISANGLETOSCENEROTATION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAxisAngleToSceneRotation(ActorEventRecord *owner, void *stack);
+void OpAxisAngleToSceneRotation(KeroFiber *owner, void *stack);
 
 #endif

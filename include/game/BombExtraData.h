@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
 struct Actor;
 
@@ -18,7 +18,7 @@ typedef struct BombExtraData {
     u16 flags;              /* 0x22: bit 1 holding, bit 2 can take hold, 8, 0x10 and 0x20 the swell's events have run */
     f32 timer;              /* 0x24: seconds in the current state */
     struct Actor *linked;   /* 0x28: another actor that is shown and hidden with it, or NULL */
-    ActorEventRecord *event; /* 0x2C: the event it is waiting for, or NULL */
+    KeroFiber *event; /* 0x2C: the event it is waiting for, or NULL */
     Vec baseScale;          /* 0x30: its scale at rest */
     u8 pad3C[2];
     u8 unk3E;               /* 0x3E: cleared every tick */

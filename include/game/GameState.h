@@ -221,7 +221,7 @@ typedef enum GameStateIndex {
                                        * screenshot walkthrough of the shipped game. Loads vsset.db. Reached via
                                        * RequestVsSetupTransition (game/RequestVsSetupTransition.c,
                                        * 0x8002A7E8), which is wired as ActorEvent opcode 369
-                                       * (ActorInitValueHandlers.c) - i.e. fired from the SELECT MODE screen's own
+                                       * (KeroNativeTable.c) - i.e. fired from the SELECT MODE screen's own
                                        * scripted menu bytecode when "VS Mode" is confirmed, not from a plain C
                                        * call site. Per-frame update is UpdateVsSetupState
                                        * (game/VsSetupState.c, 0x8007D6CC, true 100%), which for each active
@@ -260,7 +260,7 @@ typedef enum GameStateIndex {
                                        * per-hole re-setup completes, whether this case is rare/
                                        * unreachable in normal play, or whether there's an un-modeled
                                        * early-out - flagged as an open lead, not guessed at. */
-    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCap/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/UpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/DrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
+    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCap/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/KeroNatives_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/UpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/DrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
     GAME_STATE_ATTRACT_MODE = 16,     /* RENAMED 2026-09-10 from GAME_STATE_SUDDEN_DEATH: CONFIRMED by the user
                                        * (own memory of playing retail Ribbit King, 2026-09-10) that what this
                                        * cluster had been calling "Attract Mode" is really the game's Attract
@@ -568,8 +568,8 @@ typedef enum GameStateIndex {
                                        * game/NowLoadingState.c's own real `UpdateNowLoadingState` explicitly
                                        * `switch`es on `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke
                                        * Play) to pick `g_nextGameStateIndex`, and
-                                       * game/ActorEventHandlerCluster_8002A358.c's own already-decompiled
-                                       * `fn_8002A3EC` (a real `g_actorEventOpcodeTable` entry, i.e. genuine
+                                       * game/KeroNatives_8002A358.c's own already-decompiled
+                                       * `fn_8002A3EC` (a real `g_keroNatives` entry, i.e. genuine
                                        * scripted in-game trigger content, not test/debug code) explicitly sets
                                        * `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0` - choosing between starting a
                                        * Champion run or a Stroke Play run via one parameter. This is a single

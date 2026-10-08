@@ -112,9 +112,9 @@ typedef struct SaveSlotData {
                           * Cap - index 2 bits 0-3: #24 Salamander, index 10 == 3: #22 Dino-Bird */
     u8 bgmVolume; /* +0xB6 - see include/game/GameSettings.h; also read as
                     * a bitmask/nonzero-boolean by a couple of actor-event
-                    * handlers (game/ActorEventHandlerCluster_80029FFC.c's
+                    * handlers (game/KeroNatives_80029FFC.c's
                     * OpAmbientSoundChannelIfEnabled,
-                    * game/ActorEventHandlerCluster_8002A358.c's
+                    * game/KeroNatives_8002A358.c's
                     * OpCheckMusicEnabled) - same physical
                     * field, just bit-tested instead of compared as a
                     * level. */
@@ -138,7 +138,7 @@ typedef struct SaveSlotData {
                                    * so far" milestone counter, capped at
                                    * 30; crossing 10/20/30 fires
                                    * SetUnlockFlag(1)/(4)/(6). See
-                                   * game/ActorEventHandlerCluster_80026A30.c. */
+                                   * game/KeroNatives_80026A30.c. */
     u8 padFA[0x100 - 0xFA];
 } SaveSlotData;
 
@@ -195,7 +195,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *   +0x4/+0x6: 2 small bytes set at fresh-slot creation (0/1) and
  *     decremented/read back in game/PicwickState.c's exit handler - real
  *     meaning unconfirmed.
- *   +0x6/+0x7/+0x8 (game/ActorEventHandlerCluster_8002A9B4.c's
+ *   +0x6/+0x7/+0x8 (game/KeroNatives_8002A9B4.c's
  *     OpGrowFrogs /
  *     OpCheckSoundEngineKeyCache): a 3-slot "recently used key" cache.
  *   +0x9..+0x17 (15 bytes, same file, plus game/SetUnlockRecordFlag3.c's
@@ -204,7 +204,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     per-key state advances (OpGrowFrogs
  *     counts how many of these exceed 2 and fires UnlockBottleCap(0x2D) at
  *     12).
- *   +0x3B/+0x3C/+0x3D (game/ActorEventHandlerCluster_80026630.c's
+ *   +0x3B/+0x3C/+0x3D (game/KeroNatives_80026630.c's
  *     OpReadSoundEngineField, case 1): 3 bytes packed little-endian-style
  *     into one value.
  *   +0x3E (flags word), +0xB6/+0xB7/+0xC8 (see game/GameSettings.h's
@@ -218,10 +218,10 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     unlocked); +0x41 (see above, game/LevelState.c) is zeroed by that
  *     same function on every confirmed pick, real meaning still
  *     unconfirmed beyond "written at pick-confirm time".
- *   +0x46 (game/ActorEventHandlerCluster_80026630.c's
+ *   +0x46 (game/KeroNatives_80026630.c's
  *     OpGetIndirectU16ArrayField0x46): element of a u16-stride array
  *     indexed by `list[-1]+35`.
- *   +0x6E (game/ActorEventHandlerCluster_80026A30.c's
+ *   +0x6E (game/KeroNatives_80026A30.c's
  *     OpUnlockBottleCap): a byte set to 1 whenever a
  *     new Bottle Cap unlocks - likely a "profile needs saving" dirty
  *     flag, unconfirmed.
@@ -236,7 +236,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     minutes, via sprintf format "%3d:%02d", kStr3d02d).
  *   +0x8A (game/ShopMenuGrid.c): u16 counter capped at 0x32 (50),
  *     firing UnlockBottleCap(0x2F) on reaching the cap.
- *   +0x94 (game/ActorEventHandlerCluster_80026A30.c's
+ *   +0x94 (game/KeroNatives_80026A30.c's
  *     OpGetGimmickSeenBits/OpSetGimmickSeenBits): element of
  *     the SAME u16-stride array as +0x46, indexed by `index+74`.
  *   +0xB8/+0xBC (game/SetupHelpPopupWidget.c): one 64-bit bitmask (hi word at
@@ -245,9 +245,9 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     bit-by-bit across >=30 distinct hint lines.
  *
  * +0x1D..0x22 (confirmed via direct disasm of
- * ActorEventHandlerCluster_8002A9B4.c's OpAddItemToInventory/
+ * KeroNatives_8002A9B4.c's OpAddItemToInventory/
  * OpGivePlayerItem, entries
- * 334/351 of g_actorEventOpcodeTable): a base+1-indexed array of (at
+ * 334/351 of g_keroNatives): a base+1-indexed array of (at
  * least) 5 independent per-category byte counters at +0x1E, +0x1F, +0x20,
  * +0x21, +0x22 (index = one-based `categoryId`, byte = `+0x1D+categoryId`),
  * each incremented by 1 (capped at 99 via `GetItemPurchaseCount(state,
@@ -292,8 +292,8 @@ extern SaveDataBuffer g_saveDataBuffer;
  * 0-49 = in-game "#1".."#50" - see game/sweep_data/sweep_data_8024B138.c's
  * top comment for the full identity list and cross-referenced gallery-
  * screen/string-table evidence). Bit `id & 7` of byte `(id >> 3) + 0x32`.
- * Tested by game/ActorEventHandlerCluster_80026A30.c's
- * OpTestBottleCapUnlocked (g_actorEventOpcodeTable entry 429) and the
+ * Tested by game/KeroNatives_80026A30.c's
+ * OpTestBottleCapUnlocked (g_keroNatives entry 429) and the
  * real Bottle Cap gallery screen itself (game/BottleCapState.c's
  * InitBottleCapState + game/DrawBottleCapGalleryPanel.c, landed
  * 2026-09-05 as a NonMatching first-cut); set by that

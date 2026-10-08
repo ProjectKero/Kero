@@ -2,8 +2,8 @@
 #define GAME_OPISSPIDERWEBPICKED
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpIsSpiderwebPicked(ActorEventRecord *dest, void *stackRaw);
+void OpIsSpiderwebPicked(KeroFiber *dest, void *stackRaw);
 
 #endif

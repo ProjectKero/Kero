@@ -2,8 +2,8 @@
 #define GAME_OPBITWISENOT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpBitwiseNot(ActorEventRecord *dest);
+void OpBitwiseNot(KeroFiber *dest);
 
 #endif

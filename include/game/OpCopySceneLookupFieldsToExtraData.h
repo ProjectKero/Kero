@@ -2,8 +2,8 @@
 #define GAME_OPCOPYSCENELOOKUPFIELDSTOEXTRADATA
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack);
+void OpCopySceneLookupFieldsToExtraData(KeroFiber *record, void *stack);
 
 #endif

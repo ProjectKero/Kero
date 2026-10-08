@@ -2,7 +2,7 @@
 #include "game/Actor.h"
 #include "game/BubbleGhostExtraData.h"
 #include "game/ActorType8ExtraData.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/AppendMotionFrame.h"
 #include "game/ComboTarget.h"
@@ -21,7 +21,7 @@
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/SharedConstants.h"
 #include "game/SpawnSfxEmitterActor.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/TickBubbleGhostPairState.h"
 #include "game/TimedEventLog3C.h"
 #include "game/TimedEventLogSet.h"
@@ -43,7 +43,7 @@
  * object pointer (r3) and a small integer (r4, seen as 1 and 2 across
  * the 4 sites) - i.e. `StartFadeMotion(obj, eventOrSlotId, callback)`, a
  * generic event-handler/callback REGISTRATION function (structurally
- * consistent with this project's other ActorEventRecord-style dispatch
+ * consistent with this project's other KeroFiber-style dispatch
  * tables - see kero_actor_event_record_retrofit memory). OnBubbleGhostPartnerEffectFaded
  * sites: 0x800609CC/0x800609D0 and 0x80060B18/0x80060B20. OnBubbleGhostEffectFaded
  * sites: 0x8005FF78/0x8005FF88 and 0x80060324/0x8006032C. Both
@@ -69,7 +69,7 @@
 #include "game/RotatePoint.h"
 #include "game/StepTracker.h"
 #include "game/TransformPoint.h"
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/SetBubbleGhostLaunch.h"
 #include "game/ActorCode.h"
 #include "game/AllocActorWithBytes.h"
@@ -135,7 +135,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             SetActorExtraDataShortField0x28(extra->child, 1);
             extra->state = 4;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
             }
             SwitchAnimChannel(player, 0x10);
             SetMovementPose(player, 8);
@@ -272,7 +272,7 @@ s32 OnBubbleGhostEffectFaded(MotionFade *fade) {
  * ConfigureActorSubStateEffect(tr->0x44, a, 2, 1.0f), then
  * StartFadeMotion(tr->0x44, 2, NULL), then plays sound 0xFF at `a`. Increments `tr`'s own +0x27 counter byte; sets
  * `tr`'s own +0x26 byte to 8 if the counter is still < 4, else 9. Real
- * caller confirmed (game/ActorEventHandlerCluster_8002DC24.c).
+ * caller confirmed (game/KeroNatives_8002DC24.c).
  */
 void TriggerBubbleGhostEffect(Actor *a) {
     BubbleGhostExtraData *tr = a->extraData;
@@ -350,7 +350,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
                 jitter *= -1;
             }
             if (actor->eventIndex != 0) {
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
             RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
             RotatePoint(&launchDir, &launchDir, yawMtx.m);
@@ -358,13 +358,13 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
             ResetWalkerForLaunch(extra->carried, 0, speed, -0.87266463f);
             extra->carried = NULL;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
             }
             id = GetTimedEventLogId(&g_timedEventLog, GetTrackerStep(&g_timedEventLog));
             if (id != 0) {
-                ActorEventRecordManager *records = g_scene->eventRecords;
+                KeroVM *records = g_scene->vm;
 
-                BindActorEventRecord(records, id, actor, (void *) GetTrackerStep(&g_timedEventLog));
+                StartKeroFiberAt(records, id, actor, (void *) GetTrackerStep(&g_timedEventLog));
             }
             ResetStepTracker(&g_timedEventLog);
             extra->timer = 0.0f;
@@ -482,7 +482,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
  * (1e-07f), in which case +0x30 becomes `0.5f + x` instead - a
  * minimum-gap clamp between the two float values. Real struct/field names
  * unconfirmed; sole confirmed caller OpSetBubbleGhostLaunch
- * (game/ActorEventHandlerCluster_8002DC24.c).
+ * (game/KeroNatives_8002DC24.c).
  *
  * The `if ((!x) && (!x) && (!x)) { }` guard below (with no body and no side
  * effect) is a confirmed-necessary but semantically-empty register-allocation

@@ -9,7 +9,7 @@
 #include "game/FastSqrt.h"
 #include "game/GetReflectionAngle.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/ResolveRelOffsetEntry.h"
+#include "game/GetKeroResource.h"
 #include "game/StartSceneViewOverhead.h"
 #include "game/SharedConstants.h"
 #include "game/UpdateAttractModeTransitionPhase.h"
@@ -64,7 +64,7 @@
 #include "game/SetMovementPose.h"
 #include "game/ScaleRecord.h"
 #include "game/IsScaleRecordFinished.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/StartSceneViewCloseOrbit.h"
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
@@ -314,7 +314,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             if (table != NULL) {
                 void *entry = table[g_attractZoneEntries[level->startZone][level->aimZone]];
 
-                level->field85FC = ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
+                level->field85FC = GetKeroResource(g_scene->vm, (s32) entry);
                 level->phaseStep = 2;
             } else {
                 level->phaseStep = 3;
@@ -1007,7 +1007,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             level->field8608 = 0.0f;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8 *) anim->extraData)[0x7A] != 6) {
@@ -1512,7 +1512,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
             }
         }
 
@@ -2306,7 +2306,7 @@ void InitLevelStateAttractMode(void) {
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
      * function entry and reused across ResetScene/LoadStateScene/
      * InitCatalogDisplay/SpawnSceneModel/the 2 ->0xC field reads below,
-     * while the 2 ->0x44 field reads (StartActorEvent's arg) and the
+     * while the 2 ->0x44 field reads (StartKeroEvent's arg) and the
      * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
      * literal g_scene reads at those 3 sites, same shape as the
      * confirmed sibling fix in game/LevelStateStrokePlay.c. */
@@ -2440,7 +2440,7 @@ void InitLevelStateAttractMode(void) {
     level->scaleRecord = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }
 
     colorStart.c = kFadeColorBlackOpaqueAttractMode;

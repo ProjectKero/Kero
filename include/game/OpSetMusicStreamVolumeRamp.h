@@ -2,8 +2,8 @@
 #define GAME_OPSETMUSICSTREAMVOLUMERAMP
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetMusicStreamVolumeRamp(ActorEventRecord *dest, void *stackRaw);
+void OpSetMusicStreamVolumeRamp(KeroFiber *dest, void *stackRaw);
 
 #endif

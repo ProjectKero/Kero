@@ -2,8 +2,8 @@
 #define GAME_OPREADSOUNDENGINEFIELD
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpReadSoundEngineField(ActorEventRecord *record, void *stack);
+void OpReadSoundEngineField(KeroFiber *record, void *stack);
 
 #endif

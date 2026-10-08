@@ -2,8 +2,8 @@
 #define GAME_OPSETSWITCHFRONTEFFECT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSwitchFrontEffect(ActorEventRecord *dest, void *stackRaw);
+void OpSetSwitchFrontEffect(KeroFiber *dest, void *stackRaw);
 
 #endif

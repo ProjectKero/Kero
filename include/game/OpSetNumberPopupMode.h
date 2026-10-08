@@ -2,8 +2,8 @@
 #define GAME_OPSETNUMBERPOPUPMODE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetNumberPopupMode(ActorEventRecord *dest, void *stackRaw);
+void OpSetNumberPopupMode(KeroFiber *dest, void *stackRaw);
 
 #endif

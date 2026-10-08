@@ -2,8 +2,8 @@
 #define GAME_FORWARDVOIDCALLTORECORDPLAYERTURN
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void ForwardVoidCallToRecordPlayerTurn(ActorEventRecord *record, void *stack);
+void ForwardVoidCallToRecordPlayerTurn(KeroFiber *record, void *stack);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPINITFROGLAUNCHER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitFrogLauncher(ActorEventRecord *record, void *stack);
+void OpInitFrogLauncher(KeroFiber *record, void *stack);
 
 #endif

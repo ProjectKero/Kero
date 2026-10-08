@@ -2,8 +2,8 @@
 #define GAME_OPGETLASTTHROWNITEM
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetLastThrownItem(ActorEventRecord *dest, void *stackRaw);
+void OpGetLastThrownItem(KeroFiber *dest, void *stackRaw);
 
 #endif

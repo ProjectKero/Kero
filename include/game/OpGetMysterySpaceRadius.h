@@ -2,8 +2,8 @@
 #define GAME_OPGETMYSTERYSPACERADIUS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetMysterySpaceRadius(ActorEventRecord *dest, void *stackRaw);
+void OpGetMysterySpaceRadius(KeroFiber *dest, void *stackRaw);
 
 #endif

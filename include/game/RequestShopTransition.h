@@ -2,8 +2,8 @@
 #define GAME_REQUESTSHOPTRANSITION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void RequestShopTransition(ActorEventRecord *record, void *stack);
+void RequestShopTransition(KeroFiber *record, void *stack);
 
 #endif

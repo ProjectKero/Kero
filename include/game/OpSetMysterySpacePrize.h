@@ -2,8 +2,8 @@
 #define GAME_OPSETMYSTERYSPACEPRIZE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetMysterySpacePrize(ActorEventRecord *dest, void *stackRaw);
+void OpSetMysterySpacePrize(KeroFiber *dest, void *stackRaw);
 
 #endif

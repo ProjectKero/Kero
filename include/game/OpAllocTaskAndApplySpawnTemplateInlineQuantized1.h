@@ -2,8 +2,8 @@
 #define GAME_OPALLOCTASKANDAPPLYSPAWNTEMPLATEINLINEQUANTIZED1
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, void *stack);
+void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, void *stack);
 
 #endif

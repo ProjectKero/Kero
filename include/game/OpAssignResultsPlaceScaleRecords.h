@@ -2,8 +2,8 @@
 #define GAME_OPASSIGNRESULTSPLACESCALERECORDS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAssignResultsPlaceScaleRecords(ActorEventRecord *unused, void *ctx);
+void OpAssignResultsPlaceScaleRecords(KeroFiber *unused, void *ctx);
 
 #endif

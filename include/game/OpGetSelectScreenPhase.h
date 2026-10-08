@@ -2,8 +2,8 @@
 #define GAME_OPGETSELECTSCREENPHASE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetSelectScreenPhase(ActorEventRecord *dest, void *stack);
+void OpGetSelectScreenPhase(KeroFiber *dest, void *stack);
 
 #endif

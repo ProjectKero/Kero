@@ -2,8 +2,8 @@
 #define GAME_OPGETLEVELDATAVALUE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetLevelDataValue(ActorEventRecord *dest, void *stackRaw);
+void OpGetLevelDataValue(KeroFiber *dest, void *stackRaw);
 
 #endif

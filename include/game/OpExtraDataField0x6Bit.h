@@ -2,8 +2,8 @@
 #define GAME_OPEXTRADATAFIELD0X6BIT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpExtraDataField0x6Bit(ActorEventRecord *dest, void *stackRaw);
+void OpExtraDataField0x6Bit(KeroFiber *dest, void *stackRaw);
 
 #endif

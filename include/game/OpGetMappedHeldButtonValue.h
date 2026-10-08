@@ -2,8 +2,8 @@
 #define GAME_OPGETMAPPEDHELDBUTTONVALUE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *stack);
+void OpGetMappedHeldButtonValue(KeroFiber *record, void *stack);
 
 #endif

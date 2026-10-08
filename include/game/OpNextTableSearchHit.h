@@ -2,8 +2,8 @@
 #define GAME_OPNEXTTABLESEARCHHIT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpNextTableSearchHit(ActorEventRecord *dest, void *stack);
+void OpNextTableSearchHit(KeroFiber *dest, void *stack);
 
 #endif

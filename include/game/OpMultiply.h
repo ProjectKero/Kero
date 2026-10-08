@@ -2,8 +2,8 @@
 #define GAME_OPMULTIPLY
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpMultiply(ActorEventRecord *dest);
+void OpMultiply(KeroFiber *dest);
 
 #endif

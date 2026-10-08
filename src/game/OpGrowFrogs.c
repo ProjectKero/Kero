@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <game/ActorEventRecord.h>
+#include <game/KeroVM.h>
 #include "game/SaveSlotState.h"
 #include "game/UnlockBottleCap.h"
 #include "game/FrogGrowth.h"
@@ -10,14 +10,14 @@
  * @note Size: 0x134
  * @note Match: 100.00% (fuzzy)
  *
- * Entry 457 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
+ * Entry 457 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h) - confirmed via
  * ground-truth disasm. `record`/`stack` are dead. Counts the save slot's
  * party frogs, then grows each of its 15 frogs a stage (1 becomes 2,
  * 2 becomes 3) and counts the fully grown ones. Twelve or more unlocks
  * bottle cap 0x2D. The 15-frog loop is unrolled by three by MWCC.
  */
-void OpGrowFrogs(ActorEventRecord *record, void *stack) {
+void OpGrowFrogs(KeroFiber *record, void *stack) {
     s32 i;
     s32 count = 0;
     SaveSlotData *slot = g_currentSaveSlot;

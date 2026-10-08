@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Real body (src/game/GetConfigStateWord0x4.c) never reads its argument,
- * but both real callers (game/ActorEventHandlerCluster_8002AD5C.c, part of
+ * but both real callers (game/KeroNatives_8002AD5C.c, part of
  * the batch-mined ForwardValueToDestField0x10_N cluster's own
  * documented "1-arg getter" shape) are disasm-confirmed to set up a real
  * r3 argument before the `bl` - same "dead-but-real parameter" pattern as

@@ -2,8 +2,8 @@
 #define GAME_OPSTARTSCENEVIEWDUEL
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStartSceneViewDuel(ActorEventRecord *record, void *stack);
+void OpStartSceneViewDuel(KeroFiber *record, void *stack);
 
 #endif

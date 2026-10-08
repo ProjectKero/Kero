@@ -2,8 +2,8 @@
 #define GAME_OPADDCATCHZONERINGRADIUS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddCatchZoneRingRadius(ActorEventRecord *record, void *stack);
+void OpAddCatchZoneRingRadius(KeroFiber *record, void *stack);
 
 #endif

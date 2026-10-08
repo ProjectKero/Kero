@@ -2,8 +2,8 @@
 #define GAME_OPSETPROJECTILEVELOCITY
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetProjectileVelocity(ActorEventRecord *dest, void *stackRaw);
+void OpSetProjectileVelocity(KeroFiber *dest, void *stackRaw);
 
 #endif

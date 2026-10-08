@@ -2,8 +2,8 @@
 #define GAME_OPSETPARTICLEROTATEHOOK
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetParticleRotateHook(ActorEventRecord *dest, void *stackRaw);
+void OpSetParticleRotateHook(KeroFiber *dest, void *stackRaw);
 
 #endif

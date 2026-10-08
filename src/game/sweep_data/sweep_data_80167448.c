@@ -1,6 +1,6 @@
 /* Real relocation-resolved claim of a sub-range of the former
  * auto_05_80164714_data unclaimed .data span (see
- * src/game/ActorInitValueHandlers.c / FrontEnd.c /
+ * src/game/KeroNativeTable.c / FrontEnd.c /
  * BannerLocalizedText.c / LanguagePreviewStrings.c for the real
  * structures independently identified elsewhere in this same
  * original span - this file covers what's left AROUND those).
@@ -29,7 +29,7 @@
  * declaration - so it doesn't matter that several of these targets'
  * real, independently-decompiled signatures elsewhere take real
  * arguments; only the address is ever used here. Same convention as
- * game/ActorInitValueHandlers.c's own top comment for the same
+ * game/KeroNativeTable.c's own top comment for the same
  * pattern. */
 
 #include <dolphin/types.h>
@@ -514,7 +514,7 @@ char *g_demoCatPaths[24] = {
     0,
 };
 
-/* Real u16[12] (see game/ActorEventHandlerCluster_80029A40.c: `extern u16
+/* Real u16[12] (see game/KeroNatives_80029A40.c: `extern u16
  * g_scriptButtonMasks[12]`, OR'd against g_padStatus->held). Each entry is a
  * single-bit pad-button mask - retyped here from a generic u32[6] once
  * the existing extern was found. */

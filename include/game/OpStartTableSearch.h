@@ -2,8 +2,8 @@
 #define GAME_OPSTARTTABLESEARCH
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStartTableSearch(ActorEventRecord *dest, void *stackRaw);
+void OpStartTableSearch(KeroFiber *dest, void *stackRaw);
 
 #endif

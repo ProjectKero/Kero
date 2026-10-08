@@ -2,8 +2,8 @@
 #define GAME_OPADDDINOBIRDLASTSEGMENTCHOICE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddDinoBirdLastSegmentChoice(ActorEventRecord *dest, void *stackRaw);
+void OpAddDinoBirdLastSegmentChoice(KeroFiber *dest, void *stackRaw);
 
 #endif

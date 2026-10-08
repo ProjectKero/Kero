@@ -2,8 +2,8 @@
 #define GAME_OPINITCTXSUBTYPEANDALLOCEXTRADATA
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitCtxSubtypeAndAllocExtraData(ActorEventRecord *dest, void *stackRaw);
+void OpInitCtxSubtypeAndAllocExtraData(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPPRELOADMUSICTRACK
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPreloadMusicTrack(ActorEventRecord *unused, void *ctx);
+void OpPreloadMusicTrack(KeroFiber *unused, void *ctx);
 
 #endif

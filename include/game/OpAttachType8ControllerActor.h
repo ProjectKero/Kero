@@ -2,8 +2,8 @@
 #define GAME_OPATTACHTYPE8CONTROLLERACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAttachType8ControllerActor(ActorEventRecord *dest, void *stackRaw);
+void OpAttachType8ControllerActor(KeroFiber *dest, void *stackRaw);
 
 #endif

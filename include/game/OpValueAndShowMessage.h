@@ -2,8 +2,8 @@
 #define GAME_OPVALUEANDSHOWMESSAGE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpValueAndShowMessage(ActorEventRecord *record, void *stack);
+void OpValueAndShowMessage(KeroFiber *record, void *stack);
 
 #endif

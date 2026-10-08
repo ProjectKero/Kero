@@ -2,8 +2,8 @@
 #define GAME_OPRESETTIMEDEVENTPHASELOGS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpResetTimedEventPhaseLogs(ActorEventRecord *record, void *stack);
+void OpResetTimedEventPhaseLogs(KeroFiber *record, void *stack);
 
 #endif

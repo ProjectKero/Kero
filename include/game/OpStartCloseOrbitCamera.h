@@ -2,8 +2,8 @@
 #define GAME_OPSTARTCLOSEORBITCAMERA
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStartCloseOrbitCamera(ActorEventRecord *dest, void *stackRaw);
+void OpStartCloseOrbitCamera(KeroFiber *dest, void *stackRaw);
 
 #endif

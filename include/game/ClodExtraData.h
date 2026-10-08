@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/AlignedMtx44.h"
 
 struct Actor;
@@ -22,7 +22,7 @@ typedef struct ClodExtraData {
     Vec endB;               /* 0x34 */
     Vec home;               /* 0x40: where the trigger rests: row 3 of basis */
     struct Actor *trigger;  /* 0x4C: its event runs at the state changes */
-    ActorEventRecord *event; /* 0x50: the last event it started */
+    KeroFiber *event; /* 0x50: the last event it started */
     u8 pad54[0x60 - 0x54];
     AlignedMtx44 basis;     /* 0x60: the trigger orientation, across the line from endB to endA */
     s32 unkA0;              /* 0xA0 */

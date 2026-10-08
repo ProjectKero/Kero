@@ -2,8 +2,8 @@
 #define GAME_OPADDFROZOCOMBOTARGET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddFrozoComboTarget(ActorEventRecord *dest, void *stackRaw);
+void OpAddFrozoComboTarget(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -12,7 +12,7 @@
 #include "game/Scene.h"
 #include "game/GrabFrog.h"
 #include "game/SharedConstants.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/ActorCode41.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -72,7 +72,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
             if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
                 if (ActorCode41Contains(actor, player)) {
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                        extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
+                        extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
                     }
                     extra->state = 1;
                     GrabFrog(player, -1, 1);
@@ -89,7 +89,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
             extra->state = 3;
             return;
         }
-        if (extra->event->flags1 & 0x80) {
+        if (extra->event->waitFlags & 0x80) {
             if (extra->catcher != NULL) {
                 Actor *held = extra->held;
                 ActorCode1FExtraData *catcherExtra = extra->catcher->extraData;
@@ -148,7 +148,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
  * @note Size: 0xC
  *
  * Sets the actor the pad hands the player to. Reached through
- * OpSetActorCode41Catcher in g_actorEventOpcodeTable.
+ * OpSetActorCode41Catcher in g_keroNatives.
  */
 void SetActorCode41Catcher(Actor *actor, Actor *catcher) {
     ActorCode41ExtraData *extra = actor->extraData;
@@ -162,7 +162,7 @@ void SetActorCode41Catcher(Actor *actor, Actor *catcher) {
  *
  * Makes `actor` a code 0x41 pad: allocates its extra data, stores `param`
  * and starts it in state 4, so its first tick resets it. Returns `actor`.
- * Reached through OpInitActorCode41 in g_actorEventOpcodeTable.
+ * Reached through OpInitActorCode41 in g_keroNatives.
  */
 Actor *InitActorCode41(Actor *actor, s32 param) {
     ActorCode41ExtraData *extra;

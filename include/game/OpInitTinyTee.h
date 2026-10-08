@@ -2,8 +2,8 @@
 #define GAME_OPINITTINYTEE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitTinyTee(ActorEventRecord *record, void *stack);
+void OpInitTinyTee(KeroFiber *record, void *stack);
 
 #endif

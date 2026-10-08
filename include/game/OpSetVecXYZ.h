@@ -2,8 +2,8 @@
 #define GAME_OPSETVECXYZ
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetVecXYZ(ActorEventRecord *dest, void *stackRaw);
+void OpSetVecXYZ(KeroFiber *dest, void *stackRaw);
 
 #endif

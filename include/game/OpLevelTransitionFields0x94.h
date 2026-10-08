@@ -2,8 +2,8 @@
 #define GAME_OPLEVELTRANSITIONFIELDS0X94
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpLevelTransitionFields0x94(ActorEventRecord *owner, void *stack);
+void OpLevelTransitionFields0x94(KeroFiber *owner, void *stack);
 
 #endif

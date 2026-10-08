@@ -2,8 +2,8 @@
 #define GAME_OPADDSCENELIGHT
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAddSceneLight(ActorEventRecord *record, void *stack);
+void OpAddSceneLight(KeroFiber *record, void *stack);
 
 #endif

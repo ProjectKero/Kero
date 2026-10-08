@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/AddActorCode1CLaunch.h"
 #include "game/OpAddActorCode1CLaunch.h"
 
@@ -15,7 +15,7 @@
  * OpSetSlimyLaunchParams (game/OpSetSlimyLaunchParams.c) and
  * OpAssignResultsPlaceScaleRecords's cluster. AddActorCode1CLaunch not yet identified.
  */
-void OpAddActorCode1CLaunch(ActorEventRecord *unused, void *endRaw) {
+void OpAddActorCode1CLaunch(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     AddActorCode1CLaunch(*(Actor **) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
 }

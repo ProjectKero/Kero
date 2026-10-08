@@ -11,7 +11,7 @@
 #include "game/Scene.h"
 #include "game/GrabFrog.h"
 #include "game/SharedConstants.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/UnitAxes.h"
 #include <dolphin/mtx.h>
@@ -141,7 +141,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
                 return 0;
             }
             if (center->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, center->eventIndex, center, 1);
+                StartKeroEvent(g_scene->vm, center->eventIndex, center, 1);
             }
             ring->flags |= 1;
             ring->unkDA = 2;
@@ -161,11 +161,11 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             if (closeToRing == 0) {
                 ring->flags |= 4;
                 if (ring->center->flags & 0x800000) {
-                    StartActorEvent(g_scene->eventRecords, ring->center->eventIndex, ring->center, 7);
+                    StartKeroEvent(g_scene->vm, ring->center->eventIndex, ring->center, 7);
                 }
             } else {
                 if (ring->center->flags & 0x800000) {
-                    StartActorEvent(g_scene->eventRecords, ring->center->eventIndex, ring->center, 6);
+                    StartKeroEvent(g_scene->vm, ring->center->eventIndex, ring->center, 6);
                 }
             }
             return 1;
@@ -256,10 +256,10 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         }
         if (((BombExtraData *) extra->spare->extraData)->target == NULL) {
             if (extra->center->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 3);
+                StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 3);
             }
             if (extra->center->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 5);
+                StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 5);
             }
             if (extra->spare != NULL) {
                 RestoreActorScaleAndFlags(extra->spare);
@@ -272,7 +272,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 1.0f) {
             if (extra->center->flags & 0x800000) {
-                StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 5);
+                StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 5);
             }
             extra->unkDA = 1;
         } else {
@@ -532,7 +532,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
                 extra->unkDA = 6;
             } else {
                 if (extra->center->flags & 0x800000) {
-                    StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 2);
+                    StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 2);
                 }
                 extra->unkDA = 3;
                 ((MotionNodeState *) extra->shadow->extraData)->u.keys.index = 0;

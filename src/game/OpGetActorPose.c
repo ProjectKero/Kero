@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <game/ActorEventRecord.h>
+#include <game/KeroVM.h>
 #include "game/OpGetActorPose.h"
 #include "game/Actor.h"
 
@@ -8,13 +8,13 @@
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Reached only through g_actorEventOpcodeTable - `dest`/`stack` are
- * the real record/argSlots pair. Reads `stack[-1]`'s own extra-data
+ * Reached only through g_keroNatives - `dest`/`stack` are
+ * the real record/stack pair. Reads `stack[-1]`'s own extra-data
  * buffer (`+0x74`, same field game/AllocExtraBuffer.c manages) and
  * forwards its `+0x7A` byte (the same offset game/SetTargetIdAndFlag.c
  * writes) into `dest->result`.
  */
-void OpGetActorPose(ActorEventRecord *dest, void *stackRaw) {
+void OpGetActorPose(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     void *extraData = actor->extraData;

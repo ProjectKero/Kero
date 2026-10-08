@@ -2,8 +2,8 @@
 #define GAME_OPANIMATESLIMYTOSECONDPOSE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAnimateSlimyToSecondPose(ActorEventRecord *unused, void *ctx);
+void OpAnimateSlimyToSecondPose(KeroFiber *unused, void *ctx);
 
 #endif

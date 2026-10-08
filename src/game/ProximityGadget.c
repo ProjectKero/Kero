@@ -2,7 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorCode29ExtraData.h"
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/AlignToTrackSegment.h"
 #include "game/ComboTarget.h"
@@ -20,7 +20,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/StartWalkerLaunch.h"
 #include "game/TickActorCode29.h"
 #include "game/UpdateProximityGadgetState.h"
@@ -98,7 +98,7 @@ void TickActorCode29(Scene *scene, Actor *actor) {
         }
         if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
             if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, extra->owner->eventIndex, extra->owner, 2);
+                StartKeroEvent(g_scene->vm, extra->owner->eventIndex, extra->owner, 2);
             }
             extra->caughtPos = extra->owner->pos;
             extra->index = 1;
@@ -120,7 +120,7 @@ void TickActorCode29(Scene *scene, Actor *actor) {
 
             SplitFloatToFloat(&whole, next);
             if (whole > extra->timer) {
-                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 5, (s32) whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 5, (s32) whole);
             }
             extra->timer = next;
         }
@@ -159,7 +159,7 @@ void TickActorCode29(Scene *scene, Actor *actor) {
                 extra->flags &= ~1;
                 ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
                 if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, extra->owner->eventIndex, extra->owner, 3);
+                    StartKeroEvent(g_scene->vm, extra->owner->eventIndex, extra->owner, 3);
                 }
             }
         }
@@ -195,7 +195,7 @@ void TickActorCode29(Scene *scene, Actor *actor) {
     AdvanceAnimTimerAndEvaluate(extra->owner, scene->frameDt);
     if (MoveActorCode29Owner(scene, actor, extra, scene->frameDt) == 0) {
         if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, extra->owner->eventIndex, extra->owner, 4);
+            StartKeroEvent(g_scene->vm, extra->owner->eventIndex, extra->owner, 4);
         }
         extra->state &= ~4;
         extra->state = 6;
@@ -352,7 +352,7 @@ s32 UpdateProximityGadgetState(Scene *scene, void *unused, ProximityGadgetContex
                 ctx->state = 1;
                 visual = ctx->owner;
                 if (visual->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, visual->unk18, visual, 1);
+                    StartKeroEvent(g_scene->vm, visual->unk18, visual, 1);
                 }
                 PlaySfxAtPositionB(0xEC, &ctx->owner->pos, 50.0f);
                 return 1;

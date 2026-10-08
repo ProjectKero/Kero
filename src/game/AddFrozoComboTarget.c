@@ -14,7 +14,7 @@
  * @note Size: 0xB8
  * @note Match: 100% (fuzzy)
  *
- * Only caller (game/ActorEventHandlers_8002C040.c) passes `a` = an owner
+ * Only caller (game/KeroNatives_8002C040.c) passes `a` = an owner
  * Actor pointer (cast to `s32`) and `b` = a value to register - both
  * kept `s32` per the header's already-established signature.
  *

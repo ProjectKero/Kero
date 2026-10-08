@@ -2,8 +2,8 @@
 #define GAME_OPAIMTINYTEELAUNCH
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAimTinyTeeLaunch(ActorEventRecord *unused, void *endRaw);
+void OpAimTinyTeeLaunch(KeroFiber *unused, void *endRaw);
 
 #endif

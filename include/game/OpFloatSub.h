@@ -2,8 +2,8 @@
 #define GAME_OPFLOATSUB
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpFloatSub(ActorEventRecord *dest, void *stackRaw);
+void OpFloatSub(KeroFiber *dest, void *stackRaw);
 
 #endif

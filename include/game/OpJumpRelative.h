@@ -2,8 +2,8 @@
 #define GAME_OPJUMPRELATIVE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpJumpRelative(ActorEventRecord *dest);
+void OpJumpRelative(KeroFiber *dest);
 
 #endif

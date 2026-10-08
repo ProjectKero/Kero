@@ -2,8 +2,8 @@
 #define GAME_OPINITUVROTATEMOTION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitUvRotateMotion(ActorEventRecord *record, void *stack);
+void OpInitUvRotateMotion(KeroFiber *record, void *stack);
 
 #endif

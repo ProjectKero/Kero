@@ -2,8 +2,8 @@
 #define GAME_OPSETACTORSUBSTATEANGLESAT0X80
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetActorSubStateAnglesAt0x80(ActorEventRecord *dest, void *stackRaw);
+void OpSetActorSubStateAnglesAt0x80(KeroFiber *dest, void *stackRaw);
 
 #endif

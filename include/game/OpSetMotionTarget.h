@@ -2,8 +2,8 @@
 #define GAME_OPSETMOTIONTARGET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetMotionTarget(ActorEventRecord *unused, void *endRaw);
+void OpSetMotionTarget(KeroFiber *unused, void *endRaw);
 
 #endif

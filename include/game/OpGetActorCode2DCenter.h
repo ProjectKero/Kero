@@ -2,8 +2,8 @@
 #define GAME_OPGETACTORCODE2DCENTER
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetActorCode2DCenter(ActorEventRecord *dest, void *stackRaw);
+void OpGetActorCode2DCenter(KeroFiber *dest, void *stackRaw);
 
 #endif

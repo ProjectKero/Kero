@@ -13,7 +13,7 @@
  * signature is already confirmed project-wide via its many callers
  * (game/MainMenuState.c, game/OptionsMenu.c, game/TitleScreenState.c,
  * game/OpPlayUISound.c,
- * game/ActorEventHandlerCluster_80026F00.c's
+ * game/KeroNatives_80026F00.c's
  * OpPlayUISoundAndShowLocalizedMessage).
  * ForwardToSndFXStartEx's own
  * first parameter is therefore confirmed s32-wide - no clrlwi/extsb

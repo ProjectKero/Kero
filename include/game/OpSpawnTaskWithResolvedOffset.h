@@ -2,8 +2,8 @@
 #define GAME_OPSPAWNTASKWITHRESOLVEDOFFSET
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw);
+void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, void *stackRaw);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPINITACTORCODE1F
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitActorCode1F(ActorEventRecord *record, void *stack);
+void OpInitActorCode1F(KeroFiber *record, void *stack);
 
 #endif

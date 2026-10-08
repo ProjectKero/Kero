@@ -2,8 +2,8 @@
 #define GAME_REQUESTGASHAPONTRANSITION
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void RequestGashaponTransition(ActorEventRecord *record, void *stack);
+void RequestGashaponTransition(KeroFiber *record, void *stack);
 
 #endif

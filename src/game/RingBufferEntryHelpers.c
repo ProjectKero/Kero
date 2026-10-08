@@ -36,7 +36,7 @@ void AppendS32RingBufferEntry(s32 a, s32 b) {
  * into the shared g_proximityTierRadii float table at index `b`, and stores
  * `d+1` (truncated to a byte) into the extra data's tierValues[b]. Part of a large batch-mined "forward 4 values to a 4-arg target"
  * opcode cluster (see this file's sole real caller, game/
- * ActorEventHandlerCluster_8002E934.c) whose targets are mostly not
+ * KeroNatives_8002E934.c) whose targets are mostly not
  * independently landed/verified.
  *
  * The extra data is the code 0x29 gadget's (ProximityGadgetContext).

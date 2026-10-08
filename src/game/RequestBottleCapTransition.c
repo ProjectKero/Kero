@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 #include <game/GameState.h>
 #include "game/RequestBottleCapTransition.h"
 
@@ -15,7 +15,7 @@
  * register roles - a recurring tie-break across all 6
  * RequestXxxTransition siblings.
  */
-void RequestBottleCapTransition(ActorEventRecord *record, void *stack) {
+void RequestBottleCapTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     g_nextGameStateIndex = GAME_STATE_BOTTLE_CAP;
 }

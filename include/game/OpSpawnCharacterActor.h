@@ -2,8 +2,8 @@
 #define GAME_OPSPAWNCHARACTERACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSpawnCharacterActor(ActorEventRecord *dest, void *stackRaw);
+void OpSpawnCharacterActor(KeroFiber *dest, void *stackRaw);
 
 #endif

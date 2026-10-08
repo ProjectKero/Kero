@@ -2,8 +2,8 @@
 #define GAME_OPSTARTSCENEVIEWSHAKE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpStartSceneViewShake(ActorEventRecord *record, void *stack);
+void OpStartSceneViewShake(KeroFiber *record, void *stack);
 
 #endif

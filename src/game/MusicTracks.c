@@ -14,7 +14,7 @@
  * music table, see include/game/MusicTrackTable.h) and forwards it to
  * the real no-op PreloadMusicFile. Was previously unclaimed, address-
  * contiguous right before this file's own function below; confirmed 1
- * real caller (game/ActorEventHandlerCluster_8002ABA8.c), passing a
+ * real caller (game/KeroNatives_8002ABA8.c), passing a
  * dead load from `ctx-4`.
  */
 void PreloadMusicTrack(s32 value) {

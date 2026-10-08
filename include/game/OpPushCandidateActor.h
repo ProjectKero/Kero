@@ -2,8 +2,8 @@
 #define GAME_OPPUSHCANDIDATEACTOR
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpPushCandidateActor(ActorEventRecord *owner, void *stack);
+void OpPushCandidateActor(KeroFiber *owner, void *stack);
 
 #endif

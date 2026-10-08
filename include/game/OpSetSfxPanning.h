@@ -2,8 +2,8 @@
 #define GAME_OPSETSFXPANNING
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetSfxPanning(ActorEventRecord *dest, void *stackRaw);
+void OpSetSfxPanning(KeroFiber *dest, void *stackRaw);
 
 #endif

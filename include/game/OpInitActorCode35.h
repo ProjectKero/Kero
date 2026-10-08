@@ -2,8 +2,8 @@
 #define GAME_OPINITACTORCODE35
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpInitActorCode35(ActorEventRecord *unused, void *ctx);
+void OpInitActorCode35(KeroFiber *unused, void *ctx);
 
 #endif

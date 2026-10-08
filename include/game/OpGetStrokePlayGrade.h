@@ -2,8 +2,8 @@
 #define GAME_OPGETSTROKEPLAYGRADE
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpGetStrokePlayGrade(ActorEventRecord *dest, void *stackRaw);
+void OpGetStrokePlayGrade(KeroFiber *dest, void *stackRaw);
 
 #endif

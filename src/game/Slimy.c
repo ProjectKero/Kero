@@ -73,7 +73,7 @@
                                          this file's own already-fixed ResetWalkerForLaunch/PlaySfxAtPositionB
                                          calls. */
 #include "game/OctreeCollision.h"
-#include "game/BindActorEventRecord.h"
+#include "game/StartKeroFiberAt.h"
 #include "game/TickSlimy.h"
 #include "game/ActorCode.h"
 #include "game/AllocActor.h"
@@ -875,7 +875,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * `tick`'s own delta value (tick+0x4), transition to the next sub-state
  * once it expires or a proximity check against g_levelData's own actor
  * (positions at +0x38/+0x3C/+0x40) passes, and forward the transition via
- * BindActorEventRecord. 3 of the proximity checks use a real 3-iteration
+ * StartKeroFiberAt. 3 of the proximity checks use a real 3-iteration
  * Newton-Raphson-refined inverse-sqrt (RefineSqrt3 above) to test the
  * planar distance against a radius curve. Sub-states 0/3/6/7/10/14
  * delegate to the handlers below it (TickSlimyTryGrab,
@@ -883,7 +883,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * thinks code 6 is the ice stage's tornado gimmick (it picks the player up
  * and carries it); not confirmed yet.
  *
- * ResetWalkerForLaunch/AppendMotionFrame/ResetMotionPlayback/FindNearestNodeAndStoreResult/BindActorEventRecord/
+ * ResetWalkerForLaunch/AppendMotionFrame/ResetMotionPlayback/FindNearestNodeAndStoreResult/StartKeroFiberAt/
  * PlaySfxAtPositionB/SetActorExtraDataShortField0x28 are
  * likely animation/motion-blend and marker-callback helpers going by
  * their established call shapes elsewhere in the project; ResetWalkerForLaunch's
@@ -1010,7 +1010,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 SetActorExtraDataShortField0x28(child3, 1);
                 body->state = 2U;
                 body->unk02 = 0U;
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 2);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 2);
             } else {
                 pull2 = body->pull;
                 groundY = pull2;
@@ -1028,7 +1028,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 extraData3->callbackArg = NULL;
                 actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
                 copy3->flags = (copy3->flags | ACTOR_FLAG_HIDDEN);
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x12);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
             } else {
                 body->unk20 = (f32) (body->unk20 - scene->frameDt);
                 if (player2 == NULL) {
@@ -1061,7 +1061,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                     actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
                     copy7->flags = (copy7->flags | ACTOR_FLAG_HIDDEN);
                     PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
-                    BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 3);
+                    StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 3);
                 } else {
                     pull3 = body->pull;
                     body->pull = (f32) -((0.2f * pull3) - pull3);
@@ -1094,7 +1094,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->unk20 = 1.0f;
                 body->state = 5U;
                 PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 5);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 5);
             }
             break;
         case 5:
@@ -1108,7 +1108,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 extraData5->callbackArg = NULL;
                 actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
                 copy4->flags = (copy4->flags | ACTOR_FLAG_HIDDEN);
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 6);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 6);
             }
             break;
         case 6:
@@ -1120,7 +1120,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 extraData6->callbackArg = NULL;
                 actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
                 copy5->flags = (copy5->flags | ACTOR_FLAG_HIDDEN);
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x13);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x13);
             } else {
                 TickSlimyTryGrab(scene, actor, body);
             }
@@ -1149,7 +1149,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             player5 = g_levelData->player;
             if (player5 == NULL) {
                 body->state = 7U;
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x14);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x14);
             } else {
                 body->unk40 = DecayRelease(body->unk40, scene->frameDt);
                 body->pull = (f32) ((player5->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
@@ -1185,7 +1185,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                     }
                     if (inRange3 == 0) {
                         body->state = 0xEU;
-                        BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 9);
+                        StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 9);
                     }
                 }
             }
@@ -1193,7 +1193,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
         case 14:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 7U;
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x14);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x14);
             } else {
                 TickSlimyTryPull(scene, actor, body);
             }
@@ -1210,7 +1210,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->state = 9U;
                 body->unk02 = 0U;
                 PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xB);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0xB);
             }
             pull6 = body->pull;
             body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
@@ -1220,7 +1220,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             player8 = g_levelData->player;
             if (player8 == NULL) {
                 body->state = 7U;
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x15);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x15);
             } else {
                 if (player8 == NULL) {
                     inRange4 = 0;
@@ -1246,14 +1246,14 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 }
                 if (inRange4 == 0) {
                     body->state = 0xAU;
-                    BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xC);
+                    StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0xC);
                 }
             }
             break;
         case 10:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 7U;
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x15);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x15);
             } else {
                 TickSlimyTryPull(scene, actor, body);
             }
@@ -1262,21 +1262,21 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 <= 2.0f) {
                 body->state = 0x11U;
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xE);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0xE);
             }
             break;
         case 17:
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 <= 1.0f) {
                 body->state = 0x12U;
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xF);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0xF);
             }
             break;
         case 18:
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 <= 0.0f) {
                 body->state = 0x13U;
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x10);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x10);
             }
             break;
         case 19:
@@ -1305,7 +1305,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
         case 20:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 7U;
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x11);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x11);
             }
             break;
         case 11:
@@ -1366,7 +1366,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unk20 = 0.5f;
             body->unk02 = 1;
             PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
-            BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xA);
+            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0xA);
             return;
         }
         if (player == NULL) {
@@ -1426,7 +1426,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             actor->flags &= ~ACTOR_FLAG_HIDDEN;
             body->copy->flags |= 0x40;
             PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
-            BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 7);
+            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 7);
         }
     }
 }
@@ -1454,7 +1454,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
         childExtra->callbackArg = NULL;
         actor->flags &= ~ACTOR_FLAG_HIDDEN;
         body->copy->flags |= 0x40;
-        BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x12);
+        StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
         return;
     }
     if (player == NULL) {
@@ -1512,7 +1512,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unk4C = 1.5f;
             body->state = 1;
             body->unk20 = 0.5f;
-            BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 1);
+            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 1);
         }
     }
 }
@@ -1578,7 +1578,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
                 body->state = 4;
                 body->unk02 = 1;
                 PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
-                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
                 return;
             }
             if (body->pull < 0.0f) {
@@ -1593,7 +1593,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unk4C = 1.5f;
             body->state = 1;
             body->unk20 = 0.5f;
-            BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 1);
+            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 1);
         }
     }
 }
@@ -1624,7 +1624,7 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
     player->pos.y = 4.0f + actor->pos.y;
     extra->body.state = 0x10;
     extra->body.unk20 = 3.0f;
-    BindActorEventRecord(g_scene->eventRecords, extra->body.param, actor, (void *) 0xD);
+    StartKeroFiberAt(g_scene->vm, extra->body.param, actor, (void *) 0xD);
     first = extra->body.copy;
     second = extra->body.child;
     secondExtra = second->extraData;
@@ -1707,8 +1707,8 @@ void OnSlimySecondPoseReached(MotionFrames *seq, void *a) {
  *
  * Decrements the byte counter at actor's own extra-data buffer
  * (`actor->extraData`, same buffer game/AllocExtraBuffer.c manages)
- * +0x1D by 1. Reached only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002BE8C.c (0x80166C58, 508 entries) - that
+ * +0x1D by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002BE8C.c (0x80166C58, 508 entries) - that
  * caller's own `s32 value` extern is ABI-equivalent to this function's
  * real `Actor *actor` parameter (both single-register). Real meaning of
  * the counter is unconfirmed; sibling of
@@ -1728,7 +1728,7 @@ void DecrementActorCounterByte0x1D_1(Actor *actor) {
  * Sibling of DecrementActorCounterByte0x1D_1 above
  * (retail-contiguous, immediately following it): increments the same
  * actor extra-data +0x1D byte counter by 1 instead. Reached only through
- * g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002BE8C.c.
+ * g_keroNatives via game/KeroNatives_8002BE8C.c.
  */
 void IncrementActorCounterByte0x1D_1(Actor *actor) {
     SlimyExtraData *extraData = actor->extraData;

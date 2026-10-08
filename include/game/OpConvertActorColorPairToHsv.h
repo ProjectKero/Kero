@@ -2,8 +2,8 @@
 #define GAME_OPCONVERTACTORCOLORPAIRTOHSV
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpConvertActorColorPairToHsv(ActorEventRecord *record, void *stack);
+void OpConvertActorColorPairToHsv(KeroFiber *record, void *stack);
 
 #endif

@@ -2,8 +2,8 @@
 #define GAME_OPALLOCTASKANDAPPLYEXTENDEDSPAWNFIELDS1
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *stack);
+void OpAllocTaskAndApplyExtendedSpawnFields1(KeroFiber *record, void *stack);
 
 #endif

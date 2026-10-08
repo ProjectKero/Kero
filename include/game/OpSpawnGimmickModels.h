@@ -2,8 +2,8 @@
 #define GAME_OPSPAWNGIMMICKMODELS
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSpawnGimmickModels(ActorEventRecord *record, void *stack);
+void OpSpawnGimmickModels(KeroFiber *record, void *stack);
 
 #endif

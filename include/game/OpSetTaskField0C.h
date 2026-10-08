@@ -2,8 +2,8 @@
 #define GAME_OPSETTASKFIELD0C
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetTaskField0C(ActorEventRecord *dest, void *stackRaw);
+void OpSetTaskField0C(KeroFiber *dest, void *stackRaw);
 
 #endif

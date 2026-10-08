@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-/* A light in an event script's resource table (ResolveRelOffsetEntry), as
+/* A light in an event script's resource table (GetKeroResource), as
  * OpAddSceneLight reads it into a LightDesc: three RGB colors (0-1), then
  * the parameters of its type, packed. */
 typedef struct SceneLightResource {

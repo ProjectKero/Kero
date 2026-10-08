@@ -13,7 +13,7 @@
 #include "game/MTRandom.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/ActorType17ExtraData.h"
 #include "game/CarryExtraData.h"
 #include "game/HitActorCode11.h"
@@ -127,7 +127,7 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
                     extra->unk28 = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
                 }
                 if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 1);
+                    StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 1);
                 }
                 extra->state = 1;
                 ((MotionNodeState *) extra->markerB->extraData)->u.keys.flags &= 0xFFFE;
@@ -136,7 +136,7 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
                 extra->hitPos.y = mover->pos.y;
                 extra->hitPos.z = mover->pos.z;
                 if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 1);
+                    StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 1);
                 }
                 PlaySfxAtPositionB(0x109, &owner->pos, 40.0f);
                 extra->hitBasis[0] = mover->rot[0];
@@ -196,7 +196,7 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
                 extra->swing = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
             }
             if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
+                StartKeroEvent(g_scene->vm, target->unk18, target, 1);
             }
             extra->state = 1;
             ((MotionNodeState *) extra->partA->extraData)->u.keys.flags &= ~1;
@@ -205,7 +205,7 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
             extra->riderStart.y = mover->pos.y;
             extra->riderStart.z = mover->pos.z;
             if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
+                StartKeroEvent(g_scene->vm, target->unk18, target, 1);
             }
             PlaySfxAtPositionB(0x109, &target->pos, 40.0f);
             extra->riderRot[0] = mover->rot[0];
@@ -288,7 +288,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         t = extra->timer / g_actorCode11Config.unk10;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
             extra->timer = 0.0f;
             extra->state = 2;
@@ -336,7 +336,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         }
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
             }
             actor->pos.y = extra->unk2C;
             extra->timer = 0.0f;
@@ -355,7 +355,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         t = extra->timer / g_actorCode11Config.unk18;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
             }
             SetTextureKeyframeFlags(extra->markerB, 1);
             SetTextureKeyframeFlags(extra->markerC, 1);

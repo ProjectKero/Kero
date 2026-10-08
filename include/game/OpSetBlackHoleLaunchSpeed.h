@@ -2,8 +2,8 @@
 #define GAME_OPSETBLACKHOLELAUNCHSPEED
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSetBlackHoleLaunchSpeed(ActorEventRecord *record, void *stack);
+void OpSetBlackHoleLaunchSpeed(KeroFiber *record, void *stack);
 
 #endif

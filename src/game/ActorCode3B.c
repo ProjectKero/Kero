@@ -19,7 +19,7 @@
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
-#include "game/StartActorEvent.h"
+#include "game/StartKeroEvent.h"
 #include "game/StartWalkerLaunch.h"
 #include "game/TickActorCode3B.h"
 #include "game/UnitAxes.h"
@@ -84,7 +84,7 @@ void TickActorCode3B(Scene *scene, Actor *actor) {
         CannonCatchPlayer(scene, actor, ctx);
         break;
     case 1:
-        if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->flags1 & 0x80)) {
+        if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->waitFlags & 0x80)) {
             ctx->timer = ctx->timer + scene->frameDt;
             if (ctx->timer >= 0.1f * (f32) ctx->partIndex && (f32) ctx->partIndex < ctx->timer / 0.1f) {
                 if (ctx->partIndex == 0) {
@@ -103,22 +103,22 @@ void TickActorCode3B(Scene *scene, Actor *actor) {
         ctx->timer = ctx->timer + scene->frameDt;
         if (1.0f < ctx->timer && !(ctx->flags & 1)) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 1);
             }
             ctx->flags |= 1;
         } else if (2.0f < ctx->timer && !(ctx->flags & 2)) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
             }
             ctx->flags |= 2;
         } else if (3.0f < ctx->timer && !(ctx->flags & 4)) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 3);
             }
             ctx->flags |= 4;
         } else if (4.0f < ctx->timer) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 4);
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 4);
             }
             PlaySfxAtPositionB(0x114, &actor->pos, 20.0f);
             ctx->timer = 0.0f;
@@ -129,7 +129,7 @@ void TickActorCode3B(Scene *scene, Actor *actor) {
         Actor *held = ctx->held;
 
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 5);
+            StartKeroEvent(g_scene->vm, actor->unk18, actor, 5);
         }
         ctx->dist = 0.0f;
         PlaySfxAtPositionB(0x15E, &actor->pos, 40.0f);
@@ -154,7 +154,7 @@ void TickActorCode3B(Scene *scene, Actor *actor) {
     case 6:
         if (g_levelData->player == NULL) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 8);
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 8);
             }
             ctx->timer = 0.0f;
             ctx->state = 7;
@@ -211,7 +211,7 @@ static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ct
     ctx->timer = ctx->timer + scene->frameDt;
     if (ctx->flags & 8) {
         if (ctx->timer >= 0.3f && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
-            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 6);
+            StartKeroEvent(g_scene->vm, actor->unk18, actor, 6);
         }
     } else {
         f32 left = ctx->range - ctx->dist;
@@ -242,7 +242,7 @@ static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ct
             StartWalkerLaunch(held, &fire, 1.5f * length, -(dot * factor));
             ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * (f32) -ctx->pitch / 180.0f;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 7);
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 7);
             }
             ctx->timer = 0.0f;
             ctx->state = 5;
@@ -299,7 +299,7 @@ static s32 CannonCatchPlayer(Scene *scene, Actor *actor, ActorCode3BExtraData *c
                     s16 pitchDeg;
 
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                        ctx->event = StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 0);
+                        ctx->event = StartKeroEvent(g_scene->vm, actor->unk18, actor, 0);
                     }
                     for (i = 0; i < ctx->partCount; i++) {
                         ((ActorCode1FExtraData *) ctx->parts[i]->extraData)->points = ctx->partValues[i];
@@ -363,7 +363,7 @@ void SetCannonRange(Actor *cannon, f32 range) {
  * extraData+0x64, incremented at the end). Confirmed via ground-truth
  * disasm. Was previously unclaimed, address-contiguous right after
  * this file's own function; confirmed 1 real caller (game/
- * ActorEventHandlerCluster_8002C040.c's OpAddCannonPart). Real
+ * KeroNatives_8002C040.c's OpAddCannonPart). Real
  * struct/field names unconfirmed - kept as raw offsets.
  *
  * NonMatching: the scheduler swaps two of the paired-single loads (f2 and f0)

@@ -2,8 +2,8 @@
 #define GAME_OPUNLOCKBYTE0X156
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpUnlockByte0x156(ActorEventRecord *dest, void *stack);
+void OpUnlockByte0x156(KeroFiber *dest, void *stack);
 
 #endif

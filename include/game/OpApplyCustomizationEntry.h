@@ -2,8 +2,8 @@
 #define GAME_OPAPPLYCUSTOMIZATIONENTRY
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpApplyCustomizationEntry(ActorEventRecord *dest, void *stackRaw);
+void OpApplyCustomizationEntry(KeroFiber *dest, void *stackRaw);
 
 #endif

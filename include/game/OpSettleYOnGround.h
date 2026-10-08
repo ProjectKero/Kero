@@ -2,8 +2,8 @@
 #define GAME_OPSETTLEYONGROUND
 
 #include <dolphin/types.h>
-#include "game/ActorEventRecord.h"
+#include "game/KeroVM.h"
 
-void OpSettleYOnGround(ActorEventRecord *dest, void *stackRaw);
+void OpSettleYOnGround(KeroFiber *dest, void *stackRaw);
 
 #endif
