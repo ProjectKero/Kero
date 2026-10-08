@@ -1859,7 +1859,7 @@ void StartThrowResultScreen(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006CE34
  * @note Size: 0x328
- * @note Match: 98.24% (fuzzy)
+ * @note Match: 98.91% (fuzzy)
  *
  * NonMatching: retail batches several `.sdata2` float loads together
  * near the top of the function; this compile interleaves the same loads

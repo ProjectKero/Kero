@@ -244,7 +244,7 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 83.49% (fuzzy)
+ * @note Match: 84.33% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature confirmed via both real argument registers (r3=texId, f1=

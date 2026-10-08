@@ -263,7 +263,7 @@ void AppendPositionHistory(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x8008F370
  * @note Size: 0x158
- * @note Match: 97.27% (fuzzy)
+ * @note Match: 99.59% (fuzzy)
  *
  * Sets up a type 0x3A actor: allocates its extra data, makes BindStateTexture
  * its callback and flags it (0x08000000). Stores `c` and `d` and an angle

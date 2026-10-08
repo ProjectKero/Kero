@@ -102,7 +102,7 @@ void DrawOctreeDecal(OctreeDecal *decal) {
 /**
  * @note Address: 0x8004E574
  * @note Size: 0x51C
- * @note Match: 73.80% (fuzzy)
+ * @note Match: 73.91% (fuzzy)
  *
  * Champion mode's per-frame "trail marker" decal draw helper - the OTHER
  * paired-single GX callee of game/LevelStateUpdate.c's own UpdateLevelState

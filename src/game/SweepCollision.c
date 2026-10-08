@@ -1537,7 +1537,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 86.15% (fuzzy)
+ * @note Match: 86.31% (fuzzy)
  *
  * Sweep-vs-quad-footprint collision resolve, the 3rd of the shape tests
  * game/ResolveActorSweepCollision.c's driver dispatches into (siblings:
