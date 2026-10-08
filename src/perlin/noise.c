@@ -113,14 +113,14 @@ f32 noise3(f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x801373C4
  * @note Size: 0x15C
+ * @note Match: 100.00% (fuzzy)
  *
  * Perlin gradient noise at (`x`, `y`): Ken Perlin's noise2 over the game's
  * permutation and gradient tables.
- *
- * NonMatching: register numbering only (rx0/rx1 and the 2.0/3.0 constants
- * swap registers).
  */
 f32 noise2(f32 x, f32 y) {
+    NoiseGradient2 *q;
+    f32 a, b, u, v, rx1, ry1;
     f32 tx = 4096.0f + x;
     f32 ty = 4096.0f + y;
     s32 ix = (s32) tx;
@@ -132,15 +132,12 @@ f32 noise2(f32 x, f32 y) {
     s32 b0 = (iy + i) & BM;
     s32 b1 = (iy + j) & BM;
     f32 rx0 = tx - (f32) ix;
-    f32 rx1 = rx0 - 1.0f;
     f32 ry0 = ty - (f32) iy;
-    f32 ry1 = ry0 - 1.0f;
-    NoiseGradient2 *q;
-    f32 sx, sy, a, b, u, v;
+    f32 sx = s_curve(rx0);
+    f32 sy = s_curve(ry0);
 
-    sx = s_curve(rx0);
-    sy = s_curve(ry0);
-
+    rx1 = rx0 - 1.0f;
+    ry1 = ry0 - 1.0f;
     q = &g_noiseGradient2[p[b0]]; u = at2(q, rx0, ry0);
     q = &g_noiseGradient2[p[b1]]; v = at2(q, rx1, ry0);
     a = lerp(sx, u, v);

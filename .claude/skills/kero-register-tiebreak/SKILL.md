@@ -51,6 +51,16 @@ description: Use when a Kero decomp function is "logic correct, only register al
   real struct type, retype the parameter (and its prototype) instead of
   adding `RealType *x = (RealType *)arg;` - the extra local can flip
   callee-saved register assignment.
+- **Initialized declaration vs. later assignment picks the register.** A
+  scalar written as `f32 rx1 = rx0 - 1.0f;` and the same scalar declared
+  bare and assigned where it is first needed colour differently even
+  when the schedule is identical; MWCC schedules before it allocates and
+  the assignment's position changes the value's place in that order.
+  Confirmed: perlin/noise.c noise2 went from a rx0/rx1 register swap to
+  byte-identical by moving `rx1 = ...; ry1 = ...;` after `sx`/`sy`; noise3's
+  integer half matched only once every scalar was declared bare and
+  assigned. Try both forms for each tied pair, and try the assignment at
+  each statement position between its definition and first use.
 - **Declaration order sets stack slots.** For 2+ struct/`Vec` locals passed
   by pointer, slots follow DECLARATION order, independent of fill order.
   Fix declaration order first (check the `addi rN,r1,0xXX` setup), then
