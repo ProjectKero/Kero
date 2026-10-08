@@ -17,7 +17,7 @@
  *
  * Does nothing without a level or while `g_timingCountdown` is disabled.
  * Adds `b` to its tick count, then, once (`marked` latches): for a
- * computer player (no pad) records field7F percent of 90 ticks as the
+ * computer player (no pad) records cpuAccuracy percent of 90 ticks as the
  * mark; for a human player records the current tick count the first frame
  * the pad holds A.
  *
@@ -47,7 +47,7 @@ void LatchTimingPress(s32 a, s32 b, LevelData *level) {
     if (idx < 0) {
         if (p->marked == 0) {
             p->marked = 1;
-            p->markTicks = (u32) ((level->playerStates[level->activePlayer].field7F * 0x5A) / 100);
+            p->markTicks = (u32) ((level->playerStates[level->activePlayer].cpuAccuracy * 0x5A) / 100);
         }
     } else {
         pad = g_levelData->pads[idx];

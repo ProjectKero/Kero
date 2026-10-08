@@ -615,7 +615,10 @@ static inline void SetResultF32(ActorEventRecord *record, f32 value) {
  * heading, measures the distances (XZ or 3D) between the origin, landing,
  * aim point, aim target and the player's frog, the angle between the
  * landing and aim directions (case 0) and the aim point's elevation
- * (case 23), and runs the landing simulation (case 21).
+ * (case 23), and runs the landing simulation (case 21). The CPU players'
+ * AI scripts also use it to hold the aim phase while they choose (19/20,
+ * level flag 0x1000) and to set their aim point, power target and timing
+ * accuracy (24-26, 30, 32).
  *
  * The distance cases build their delta with SubVec or, for the XZ
  * distances, SubVecXZ.
@@ -774,13 +777,13 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         return;
     }
     case 24:
-        *(f32 *) &player->field8C = ((f32 *) stack)[-1];
+        *(f32 *) &player->cpuAimPoint = ((f32 *) stack)[-1];
         return;
     case 25:
-        SetResultF32(record, *(f32 *) &level->playerStates[((s32 *) stack)[-1]].field8C);
+        SetResultF32(record, *(f32 *) &level->playerStates[((s32 *) stack)[-1]].cpuAimPoint);
         return;
     case 26:
-        SetResultF32(record, *(f32 *) &player->field8C);
+        SetResultF32(record, *(f32 *) &player->cpuAimPoint);
         return;
     case 27: {
         AlignedVec delta;
@@ -798,13 +801,13 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         SetResultF32(record, level->aimTarget.y - sweep->aimPoint.y);
         return;
     case 30:
-        level->field710 = ((f32 *) stack)[-1];
+        level->cpuPowerTarget = ((f32 *) stack)[-1];
         return;
     case 31:
         SetResultF32(record, MTRandomFloat());
         return;
     case 32:
-        player->field7F = ((s8 *) stack)[-1];
+        player->cpuAccuracy = ((s8 *) stack)[-1];
         return;
     }
 }

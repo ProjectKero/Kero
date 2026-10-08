@@ -399,9 +399,9 @@ sub_0316F(arg0) {
 sub_052F2() {
     var local_2, local_3, local_4, local_5;
     local_2 = AimZone();
-    local_3 = ActivePlayerPart0();
-    local_4 = ActivePlayerPart1();
-    local_5 = ActivePlayerPart2();
+    local_3 = ActivePlayerCharacter();
+    local_4 = ActivePlayerGimmick1();
+    local_5 = ActivePlayerGimmick2();
     switch (local_2) {
     case 1:
         SetActorPos(local_3, 9.51f, 0.4f, 62.0f);
@@ -463,10 +463,10 @@ sub_05458() {
     local_3 = 0;
     local_4 = 0;
     local_9 = GetActivePlayer();
-    local_7 = ActivePlayerPart0();
-    local_11 = ActivePlayerPart1();
-    local_12 = ActivePlayerPart2();
-    local_16 = PlayerModelKind(local_9);
+    local_7 = ActivePlayerCharacter();
+    local_11 = ActivePlayerGimmick1();
+    local_12 = ActivePlayerGimmick2();
+    local_16 = PlayerCharacterKind(local_9);
     local_8 = PlayerScore(local_9);
     local_5 = ActivePlayerField00();
     if (local_5 == 0) {
@@ -871,7 +871,7 @@ event_0(arg0, arg1) {
     var local_3, local_4;
     local_4 = ActivePlayerField00();
     if (local_4 < 9) {
-        local_3 = LevelField2CC();
+        local_3 = FinishBonus();
         AddToLevelTally(local_3);
     } else {
         local_3 = 0;
@@ -889,7 +889,7 @@ event_1(arg0, arg1) {
         break;
     case 1:
         sub_023C9(0, 0);
-        local_3 = ActiveFrogModelKind();
+        local_3 = ActiveFrogKind();
         if (local_3 == 6) {
             SetSlotByteField0x70(1);
         } else if (local_3 == 8 || local_3 == 9 || local_3 == 11 || local_3 == 12) {
@@ -1185,7 +1185,7 @@ event_22(arg0, arg1) {
 
 event_23(arg0, arg1) {
     var local_2, local_4, local_5, local_6, local_7;
-    local_7 = ActiveFrogModelKind();
+    local_7 = ActiveFrogKind();
     switch (arg1) {
     case 0:
         CopySceneSlotView(1, 0);
@@ -1590,7 +1590,7 @@ sub_08A6F() {
     local_2 = 0;
     while (local_2 < local_3) {
         if (!PlayerIsCpu(local_2)) {
-            local_4 = PlayerScore(PlayerModelKind(local_2));
+            local_4 = PlayerScore(PlayerCharacterKind(local_2));
             if (local_4 > g[4110]) {
                 g[4110] = local_4;
                 g[4111] = local_2;
@@ -1604,7 +1604,7 @@ sub_08A6F() {
 sub_08AD5(arg0) {
     var local_2, local_3, local_4;
     if (arg0 >= 0) {
-        SetPlayerField8C(arg0);
+        SetCpuAimPoint(arg0);
         local_2 = ReadSearchTableWord(arg0, 0);
         local_3 = ReadSearchTableWord(arg0, 1);
         local_4 = ReadSearchTableWord(arg0, 2);
@@ -1612,10 +1612,10 @@ sub_08AD5(arg0) {
         sub_09140();
     } else {
         AimAtAimTarget();
-        SetPlayerField8C(-1);
+        SetCpuAimPoint(-1);
         sub_09678();
     }
-    ClearLevelFlag0x1000();
+    EndCpuAim();
     return;
 }
 
@@ -1695,7 +1695,7 @@ sub_08CA7(arg0) {
     if (local_3) {
         do {
             local_3 -= 1;
-            if (!(local_3 == PlayerField8C())) {
+            if (!(local_3 == CpuAimPoint())) {
                 local_8 = ReadSearchTableWord(local_3, 0);
                 local_9 = ReadSearchTableWord(local_3, 1);
                 local_10 = ReadSearchTableWord(local_3, 2);
@@ -1730,7 +1730,7 @@ sub_08D9F(arg0) {
     if (local_3) {
         do {
             local_3 -= 1;
-            if (!(local_3 == PlayerField8C())) {
+            if (!(local_3 == CpuAimPoint())) {
                 local_8 = ReadSearchTableWord(local_3, 0);
                 local_9 = ReadSearchTableWord(local_3, 1);
                 local_10 = ReadSearchTableWord(local_3, 2);
@@ -1759,7 +1759,7 @@ sub_08F1E(arg0) {
     if (local_3) {
         do {
             local_3 -= 1;
-            if (!(local_3 == PlayerField8C())) {
+            if (!(local_3 == CpuAimPoint())) {
                 local_8 = ReadSearchTableWord(local_3, 0);
                 local_9 = ReadSearchTableWord(local_3, 1);
                 local_10 = ReadSearchTableWord(local_3, 2);
@@ -1810,7 +1810,7 @@ sub_09070() {
     g[4098] = AimDistanceFromFrog();
     g[4099] = AimHeight();
     local_4 = AimDistanceXZ();
-    SetShotRange(local_4);
+    SetShotSpeedForRange(local_4);
     SimulateShot();
     g[4097] = AimDistanceXZ();
     g[4101] = LandingDistanceXZ();
@@ -1832,7 +1832,7 @@ sub_09140() {
     g[4098] = AimDistanceFromFrog();
     g[4099] = AimHeight();
     local_2 = AimDistanceXZ();
-    SetShotRange(local_2);
+    SetShotSpeedForRange(local_2);
     SimulateShot();
     g[4097] = AimDistanceXZ();
     g[4101] = LandingDistanceXZ();
@@ -1911,9 +1911,9 @@ sub_091D7() {
 
 sub_09489(arg0) {
     var local_2;
-    local_2 = ShotAimErrorAngle();
+    local_2 = LandingToAimAngle();
     if (fabsf(local_2) >= 0.5f) {
-        TurnShot(local_2);
+        TurnAim(local_2);
     }
     return;
 }
@@ -2009,8 +2009,8 @@ sub_09678() {
 
 event_25(arg0, arg1) {
     var local_2, local_3;
-    SetLevelField710(0.98f + RandomFloat() * 0.01f);
-    SetLevelFlag0x1000();
+    SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 0;
     g[4103] = 0;
@@ -2069,8 +2069,8 @@ event_25(arg0, arg1) {
 
 event_26(arg0, arg1) {
     var local_2, local_3;
-    SetLevelField710(0.98f + RandomFloat() * 0.01f);
-    SetLevelFlag0x1000();
+    SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 0;
     g[4103] = 0;
@@ -2129,9 +2129,9 @@ event_26(arg0, arg1) {
 
 event_27(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.9f + RandomFloat() * 0.09f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.9f + RandomFloat() * 0.09f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1000;
     g[4103] = 0;
@@ -2190,7 +2190,7 @@ event_27(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        SetLevelField710(0.9f);
+        SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
     end;
@@ -2198,9 +2198,9 @@ event_27(arg0, arg1) {
 
 event_28(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.96f + RandomFloat() * 0.03f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.96f + RandomFloat() * 0.03f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1029;
     g[4103] = 0;
@@ -2254,9 +2254,9 @@ event_28(arg0, arg1) {
 
 event_29(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.98f + RandomFloat() * 0.01f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1005;
     g[4103] = 0;
@@ -2310,9 +2310,9 @@ event_29(arg0, arg1) {
 
 event_30(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.96f + RandomFloat() * 0.03f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.96f + RandomFloat() * 0.03f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 0;
     g[4103] = 0;
@@ -2370,8 +2370,8 @@ event_30(arg0, arg1) {
 
 event_31(arg0, arg1) {
     var local_2, local_3;
-    SetLevelField710(0.75f + RandomFloat() * 0.24f);
-    SetLevelFlag0x1000();
+    SetCpuPowerTarget(0.75f + RandomFloat() * 0.24f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1200;
     g[4103] = 0;
@@ -2431,9 +2431,9 @@ event_31(arg0, arg1) {
 
 event_32(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(0);
-    SetLevelField710(0.97f + RandomFloat() * 0.02f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(0);
+    SetCpuPowerTarget(0.97f + RandomFloat() * 0.02f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1000;
     g[4103] = 0;
@@ -2495,7 +2495,7 @@ event_32(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        SetLevelField710(0.9f);
+        SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
     end;
@@ -2503,9 +2503,9 @@ event_32(arg0, arg1) {
 
 event_33(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.98f + RandomFloat() * 0.01f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1200;
     g[4103] = 1000;
@@ -2558,9 +2558,9 @@ event_33(arg0, arg1) {
 
 event_34(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(0);
-    SetLevelField710(0.9f + RandomFloat() * 0.09f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(0);
+    SetCpuPowerTarget(0.9f + RandomFloat() * 0.09f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1029;
     g[4103] = 0;
@@ -2612,7 +2612,7 @@ event_34(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        SetLevelField710(0.9f);
+        SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
     end;
@@ -2620,9 +2620,9 @@ event_34(arg0, arg1) {
 
 event_35(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.98f + RandomFloat() * 0.01f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1000;
     g[4103] = 0;
@@ -2675,9 +2675,9 @@ event_35(arg0, arg1) {
 
 event_36(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(0);
-    SetLevelField710(0.94f + RandomFloat() * 0.05f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(0);
+    SetCpuPowerTarget(0.94f + RandomFloat() * 0.05f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1000;
     g[4103] = 1029;
@@ -2736,7 +2736,7 @@ event_36(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        SetLevelField710(0.9f);
+        SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
     end;
@@ -2744,9 +2744,9 @@ event_36(arg0, arg1) {
 
 event_37(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.98f + RandomFloat() * 0.01f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1020;
     g[4103] = 0;
@@ -2799,9 +2799,9 @@ event_37(arg0, arg1) {
 
 event_38(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(0);
-    SetLevelField710(0.98f + RandomFloat() * 0.01f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(0);
+    SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1011;
     g[4103] = 0;
@@ -2858,9 +2858,9 @@ event_38(arg0, arg1) {
 
 event_39(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.99f + RandomFloat() * 0);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.99f + RandomFloat() * 0);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 0;
     g[4103] = 0;
@@ -2915,7 +2915,7 @@ event_39(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        SetLevelField710(0.9f);
+        SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
     end;
@@ -2923,9 +2923,9 @@ event_39(arg0, arg1) {
 
 event_40(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.98f + RandomFloat() * 0.01f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1020;
     g[4103] = 0;
@@ -2978,9 +2978,9 @@ event_40(arg0, arg1) {
 
 event_41(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.9f + RandomFloat() * 0.09f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.9f + RandomFloat() * 0.09f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1000;
     g[4103] = 0;
@@ -3039,7 +3039,7 @@ event_41(arg0, arg1) {
         break;
     }
     if (g[4109] == 49) {
-        SetLevelField710(0.9f);
+        SetCpuPowerTarget(0.9f);
     }
     sub_08AD5(local_2);
     end;
@@ -3047,9 +3047,9 @@ event_41(arg0, arg1) {
 
 event_42(arg0, arg1) {
     var local_2, local_3;
-    SetPlayerField7F(100);
-    SetLevelField710(0.98f + RandomFloat() * 0.01f);
-    SetLevelFlag0x1000();
+    SetCpuAccuracy(100);
+    SetCpuPowerTarget(0.98f + RandomFloat() * 0.01f);
+    BeginCpuAim();
     Wait(3);
     g[4102] = 1000;
     g[4103] = 0;
@@ -3110,7 +3110,7 @@ sub_0B0EB() {
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerModelKind(local_2);
+                local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 39777;
@@ -3182,7 +3182,7 @@ sub_0B0EB() {
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerModelKind(local_2);
+                local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 39777;
@@ -3254,7 +3254,7 @@ sub_0B0EB() {
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerModelKind(local_2);
+                local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 39777;
@@ -3326,7 +3326,7 @@ sub_0B0EB() {
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerModelKind(local_2);
+                local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 39777;
@@ -3398,7 +3398,7 @@ sub_0B0EB() {
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerModelKind(local_2);
+                local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 39777;
@@ -3470,7 +3470,7 @@ sub_0B0EB() {
         local_2 = 0;
         while (local_2 < local_4) {
             if (PlayerIsCpu(local_2)) {
-                local_3 = PlayerModelKind(local_2);
+                local_3 = PlayerCharacterKind(local_2);
                 switch (local_3) {
                 case 0:
                     local_5 = 39777;

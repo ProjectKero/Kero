@@ -783,7 +783,7 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
 
     switch (kind) {
     case 0:
-        result = level->field2CC;
+        result = level->finishBonus;
         break;
     case 1:
         result = level->subState;
@@ -1787,8 +1787,8 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->counts[1] = 0;
     rec->counts[0] = 0;
     rec->field88 = -1;
-    rec->field8C = -1;
-    rec->field7F = 100;
+    rec->cpuAimPoint = -1;
+    rec->cpuAccuracy = 100;
 
     if ((rec->parts[0] = SpawnSceneModel(g_scene, &g_gimmickModels[entry->id].msfPath, g_gimmickModels[entry->id].name)) != NULL) {
         actor = rec->parts[0];
@@ -3387,7 +3387,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (pad == NULL) {
-        if (level->shot.power >= level->field710) {
+        if (level->shot.power >= level->cpuPowerTarget) {
             LockShotMeterPower(&level->shot);
             return 3;
         }
@@ -4059,13 +4059,13 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             arg0->flags &= 0xED9FC11F;
             if ((u8) arg0->field77A != 0) {
                 if ((u8) arg0->finishedCount == 0) {
-                    arg0->field2CC = 0x3E8U;
+                    arg0->finishBonus = 0x3E8U;
                 } else {
-                    u16 t = arg0->field2CC;
+                    u16 t = arg0->finishBonus;
                     if (t > 0x3E8U) {
-                        arg0->field2CC = 0x384U;
+                        arg0->finishBonus = 0x384U;
                     } else {
-                        arg0->field2CC = (u16) (t - 0x64);
+                        arg0->finishBonus = (u16) (t - 0x64);
                     }
                     arg0->field803 = (u8) (arg0->field803 + 1);
                 }
@@ -4100,7 +4100,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 
         playerCursor = arg0->playerStates;
         playerIndex = 0;
-        arg0->field710 = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
+        arg0->cpuPowerTarget = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
         for (; playerIndex < lv->playerCount; playerIndex++) {
             PlayerState *cur = playerCursor;
 
@@ -4918,7 +4918,7 @@ void FinishChampionLevelLoad(LevelData *level) {
         slot->callback = (ActorDrawHook) InstallChannel6ScrollMtx;
     }
 
-    level->field2CC = 0x5DC;
+    level->finishBonus = 0x5DC;
     InitThrowResultScreen(&level->throwResult);
     ClearConfigStateHead();
     ClearTimingCountdown();

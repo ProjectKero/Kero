@@ -781,13 +781,15 @@ typedef struct PlayerState {
     u8 frogInPlay;           /* 0x7C: which of frogs[] is in play (SwapActivePlayerActor) */
     s8 padSlotIndex;         /* 0x7D: index into LevelData's pad slots, -1 for none */
     u8 field7E;              /* 0x7E */
-    u8 field7F;              /* 0x7F: a percentage ResetConfigState applies when the player has no pad (a CPU player) */
+    u8 cpuAccuracy;          /* 0x7F: a CPU player's timing accuracy in percent (ResetConfigState,
+                              * LatchTimingPress); 100 at spawn, set by the AI scripts */
     u8 field80;              /* 0x80 */
     u8 pad81[3];
     u8 controlScheme;        /* 0x84: 0 default (sub stick tilts); 1 the main stick tilts; 2 the triggers confirm/cancel */
     u8 pad85[3];
     s32 field88;             /* 0x88 */
-    s32 field8C;             /* 0x8C: -1 at spawn */
+    s32 cpuAimPoint;         /* 0x8C: the course aim point (StartTableSearch entry) a CPU player's
+                              * script picked, -1 for the aim target; -1 at spawn */
     f32 distances[2];        /* 0x90: AddPlayerSlotFloatDelta: [0] how far the frog has moved over the
                               * ground, [1] the part of that in pose 0x13 */
     s16 counts[3];           /* 0x98: AddPlayerSlotCounterDelta: [1] one per aim reaction (and Champion
@@ -811,7 +813,9 @@ typedef struct LevelData {
             u8 prevSubState;    /* 0x01: subState before the last change */
             u8 phaseFrames;     /* 0x02: frames in the phase; 0 on its first call */
             u8 pad03;
-            u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, 0x08000000 activeItem reads as -1 */
+            u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, 0x1000 a CPU's AI
+                                 * script is still aiming (holds the no-pad aim phase; 0x2000 asks it to
+                                 * re-preview), 0x08000000 activeItem reads as -1 */
             u32 aimKeysHeld;    /* 0x08: aim keys held since their tick sound played: 1/2 pitch down/up, 4/8 curve */
             u8 playerCount;     /* 0x0C */
             u8 finishedCount;   /* 0x0D */
@@ -829,7 +833,8 @@ typedef struct LevelData {
     struct Actor *effectActors[4]; /* 0x2A8: GetLevelEffectActor's lazily allocated actors */
     struct WorkerThreadBlock *workerThread; /* 0x2B8: the loader thread (CreateWorkerThread) */
     struct PadSlot *pads[4];    /* 0x2BC: by PlayerState.padSlotIndex */
-    u16 field2CC;               /* 0x2CC: GetLevelDataValue kind 0; set to 1000 by SetupLevelStateTurn */
+    u16 finishBonus;            /* 0x2CC: points for finishing: 1500 at setup, 1000 until someone
+                                 * finishes, then 100 less each turn (SetupLevelStateTurn) */
     u8 startZone;               /* 0x2CE: which CourseZone the level starts at */
     u8 aimZone;                 /* 0x2CF: which one aimTarget starts at */
     Vec startPos;               /* 0x2D0: that start zone's position */
@@ -865,7 +870,8 @@ typedef struct LevelData {
     struct WidgetRecord *messageWidget; /* 0x704 */
     struct PadTriggerPopupRecord *popup; /* 0x708: the phase's prompt popup */
     f32 phaseTime;              /* 0x70C: seconds in the current phase, zeroed on every change */
-    f32 field710;               /* 0x710: a random 0.93-0.98 the shot power is compared with */
+    f32 cpuPowerTarget;         /* 0x710: the shot power a CPU player locks the meter at; a random
+                                 * 0.93-0.98, or the AI script's own pick */
     s32 sceneActorCount;        /* 0x714: course entities spawned into sceneActors */
     struct Actor *sceneActors[24]; /* 0x718: 24 at most, as the phase fields from 0x778 on show */
     u8 field778;                /* 0x778 */

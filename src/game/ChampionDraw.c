@@ -1347,7 +1347,7 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
  * faded in and out by `ctx->field8604` (up to 1 over its first second, back
  * down over the last one after 4), a number row that is the player's
  * `rec->field00` turn count for turns below 8 (drawn as an atlas cell), and the
- * decimal digits of `ctx->field2CC` (the bonus that counts down by 100 each
+ * decimal digits of `ctx->finishBonus` (the bonus that counts down by 100 each
  * turn), least significant first, right to left.
  *
  * NonMatching: register allocation and scheduling in the digit cells (retail turns the layout base register itself into the digit-rect cursor).
@@ -1428,7 +1428,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
         BindBlendedUiTexture(ctx->textures[3].boundIndex);
     }
 
-    bonus = ctx->field2CC;
+    bonus = ctx->finishBonus;
     digitRect = &g_bonusCounterRects[6];
     do {
         digitRect--;

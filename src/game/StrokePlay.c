@@ -1356,7 +1356,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
         StartShotMeterCharge(&level->shot, &level->sweep);
-        level->field710 = (0.05f * MTRandomFloat()) + 0.93f;
+        level->cpuPowerTarget = (0.05f * MTRandomFloat()) + 0.93f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
@@ -1871,12 +1871,12 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             lv->flags &= 0xED9FC11F;
             if (level->field77A != 0) {
                 if (lv->finishedCount == 0) {
-                    level->field2CC = 0x3E8;
+                    level->finishBonus = 0x3E8;
                 } else {
-                    if (level->field2CC > 0x3E8) {
-                        level->field2CC = 0x384;
+                    if (level->finishBonus > 0x3E8) {
+                        level->finishBonus = 0x384;
                     } else {
-                        level->field2CC = level->field2CC - 0x64;
+                        level->finishBonus = level->finishBonus - 0x64;
                     }
                     level->field803 = level->field803 + 1;
                 }
@@ -2806,7 +2806,7 @@ void InitLevelStateStrokePlay(void) {
         TurnSlot7ToRandomHeading(level, -1, flags, actorObj);
     }
 
-    level->field2CC = 0x5DC;
+    level->finishBonus = 0x5DC;
     InitThrowResultScreen(&level->throwResult);
     scene->activeView->status = 1;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,

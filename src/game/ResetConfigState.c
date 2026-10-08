@@ -14,7 +14,7 @@
  * config-state blob to `{ active=1, threshold=0, baseline=b, flags=0,
  * word10=0 }`, then, only if the active player has no pad assigned
  * (`padSlotIndex == -1`, i.e. a CPU/attract-mode player), overwrites
- * `threshold` with `(b * field7F) / 100`.
+ * `threshold` with `(b * cpuAccuracy) / 100`.
  */
 void ResetConfigState(s32 a, s32 b) {
     ConfigState *cfg = &g_configState;
@@ -30,5 +30,5 @@ void ResetConfigState(s32 a, s32 b) {
     if (level->playerStates[level->activePlayer].padSlotIndex != -1) {
         return;
     }
-    cfg->threshold = (b * level->playerStates[level->activePlayer].field7F) / 100;
+    cfg->threshold = (b * level->playerStates[level->activePlayer].cpuAccuracy) / 100;
 }
