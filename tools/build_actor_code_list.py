@@ -116,6 +116,6 @@ lines = ['# Actor codes', '',
          '`InitCtxSubtypeAndAllocExtraData(actor, code)`; the extra data size, tick and touch handler are by code.', '',
          '| Code | Identity | Extra data | Tick | Touch | Set up in |', '|---|---|---|---|---|---|']
 for c in codes:
-    lines.append('| 0x%02X | %s | %s | %s | %s | %s |' % (c, identity(c), sizes.get(c, ''), tick.get(c, ''), touch.get(c, ''), ', '.join(sorted(sites.get(c, [])))))
+    lines.append('| 0x%02X | %s | %s | %s | %s | %s |' % (c, identity(c), re.sub(r'sizeof\((\w+)\)', r'\1', sizes.get(c, '')), tick.get(c, ''), touch.get(c, ''), ', '.join(sorted(sites.get(c, [])))))
 open('docs/actor_codes.md', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
 print(len(codes), 'codes')
