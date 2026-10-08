@@ -1290,7 +1290,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * the tutorial throw kinds. The first call poses the frog's parts for
  * aiming, sets up the aim and the scene view and previews the throw. With no
  * pad it counts to 3 seconds and ends the phase (2) unless the level asks
- * (flags 0x1000 and 0x2000) for a new preview. With a pad: 0x200 cancels (0),
+ * (LEVEL_FLAG_CPU_AIMING and _RESIMULATE) for a new preview. With a pad: 0x200 cancels (0),
  * 0x800 swaps views (the overview, or back to the throw chase), 0x100 returns
  * to the aim view or confirms (2), 0x400 starts the throw result screen
  * (or beeps when the player's throw record is past 5) and ends with 7. The
@@ -1337,14 +1337,14 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (pad == NULL) {
         level->phaseTime = level->phaseTime + dt;
-        if (!(lv->flags & 0x1000) && level->phaseTime > 3.0f) {
+        if (!(lv->flags & LEVEL_FLAG_CPU_AIMING) && level->phaseTime > 3.0f) {
             return 2;
         }
-        if ((lv->flags & 0x1000) && (lv->flags & 0x2000)) {
+        if ((lv->flags & LEVEL_FLAG_CPU_AIMING) && (lv->flags & LEVEL_FLAG_CPU_RESIMULATE)) {
             if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
                 CollectSweepHits(&level->sweep);
             }
-            lv->flags &= ~0x2000;
+            lv->flags &= ~LEVEL_FLAG_CPU_RESIMULATE;
         }
         return -1;
     }

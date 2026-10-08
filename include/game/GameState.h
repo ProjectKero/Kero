@@ -813,9 +813,8 @@ typedef struct LevelData {
             u8 prevSubState;    /* 0x01: subState before the last change */
             u8 phaseFrames;     /* 0x02: frames in the phase; 0 on its first call */
             u8 pad03;
-            u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, 0x1000 a CPU's AI
-                                 * script is still aiming (holds the no-pad aim phase; 0x2000 asks it to
-                                 * re-preview), 0x08000000 activeItem reads as -1 */
+            u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, LEVEL_FLAG_CPU_*,
+                                 * 0x08000000 activeItem reads as -1 */
             u32 aimKeysHeld;    /* 0x08: aim keys held since their tick sound played: 1/2 pitch down/up, 4/8 curve */
             u8 playerCount;     /* 0x0C */
             u8 finishedCount;   /* 0x0D */
@@ -916,6 +915,12 @@ typedef struct LevelData {
     u16 searchHits[64];         /* 0x8628: the records ahead of the actor, 1-based */
     u8 pad86A8[0x86B0 - 0x86A8];
 } LevelData;
+
+/* LevelData.flags: a CPU player's AI script is still choosing its shot,
+ * which holds the no-pad aim phase open (it would end after 3 seconds) */
+#define LEVEL_FLAG_CPU_AIMING 0x1000
+/* ... and asks that phase to re-simulate the landing, once */
+#define LEVEL_FLAG_CPU_RESIMULATE 0x2000
 
 struct PadSlot;
 

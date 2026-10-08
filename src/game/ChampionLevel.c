@@ -3574,14 +3574,14 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         u32 flags;
         level->phaseTime = (f32) (level->phaseTime + dt);
         flags = level->flags;
-        if (!(flags & 0x1000) && (level->phaseTime > 3.0f)) {
+        if (!(flags & LEVEL_FLAG_CPU_AIMING) && (level->phaseTime > 3.0f)) {
             return 2;
         }
-        if ((flags & 0x1000) && (flags & 0x2000)) {
+        if ((flags & LEVEL_FLAG_CPU_AIMING) && (flags & LEVEL_FLAG_CPU_RESIMULATE)) {
             if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
                 CollectSweepHits(&level->sweep);
             }
-            level->flags &= 0xFFFFDFFF;
+            level->flags &= ~LEVEL_FLAG_CPU_RESIMULATE;
         }
         return -1;
     }

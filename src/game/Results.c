@@ -783,10 +783,10 @@ s32 FindBestTimePlayer(void) {
             }
         }
     }
-    records->vars[SCRIPT_VAR_RESULTS_PLACE1] = order[0] + 1;
-    records->vars[SCRIPT_VAR_RESULTS_PLACE2] = order[1] + 1;
-    records->vars[SCRIPT_VAR_RESULTS_PLACE3] = order[2] + 1;
-    records->vars[SCRIPT_VAR_RESULTS_PLACE4] = order[3] + 1;
+    records->globals[SCRIPT_GLOBAL_RESULTS_PLACE1] = order[0] + 1;
+    records->globals[SCRIPT_GLOBAL_RESULTS_PLACE2] = order[1] + 1;
+    records->globals[SCRIPT_GLOBAL_RESULTS_PLACE3] = order[2] + 1;
+    records->globals[SCRIPT_GLOBAL_RESULTS_PLACE4] = order[3] + 1;
     return best;
 }
 

@@ -200,7 +200,7 @@ s32 BindActorEventRecord(void *owner, s32 codeIndex, void *arg0, void *arg1) {
                 return -1;
             }
 
-            record->vars = mgr->vars;
+            record->globals = mgr->globals;
             record->bitFieldArray = mgr->eventFlags;
             record->ownerPtr = owner;
             record->argSlotIndex++;
@@ -248,7 +248,7 @@ ActorEventRecord *StartActorEvent(ActorEventRecordManager *owner, s32 eventIndex
                 return NULL;
             }
 
-            record->vars = owner->vars;
+            record->globals = owner->globals;
             record->bitFieldArray = (u8 *) owner + 0x414;
             record->ownerPtr = owner;
             record->argSlotIndex++;
@@ -702,17 +702,17 @@ void OpBitwiseNot(ActorEventRecord *dest) {
  * @note Match: 100% (fuzzy)
  *
  * Reads one inline 16-bit operand from the code stream (codes[codeIndex+1])
- * and uses it as `field0xC + operand` to fetch a ref (SCRIPT_REF_VARS) from
- * argSlots, a local passed by reference. Pushes the local or shared
- * variable the ref names, then advances codeIndex past the inline operand.
+ * and uses it as `field0xC + operand` to fetch a ref (SCRIPT_REF_IS_LOCAL) from
+ * argSlots, a local passed by reference. Pushes the local or global the
+ * ref names, then advances codeIndex past the inline operand.
  */
 void OpPushIndirect(ActorEventRecord *dest) {
     s32 operand = dest->codes[dest->codeIndex + 1];
     s32 value = dest->argSlots[dest->field0xC + operand];
     s32 result;
 
-    if (SCRIPT_REF_IS_VAR(value)) {
-        result = SCRIPT_VAR(dest, value);
+    if (SCRIPT_REF_IS_GLOBAL(value)) {
+        result = SCRIPT_GLOBAL(dest, value);
     } else {
         result = dest->argSlots[value];
     }
@@ -746,8 +746,8 @@ void OpPushLocal(ActorEventRecord *dest) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * Reads one inline 16-bit operand, a ref from SCRIPT_REF_VARS up, and pushes
- * the shared variable it names: the statically known sibling of
+ * Reads one inline 16-bit operand, a global's ref, and pushes the global
+ * it names (SCRIPT_GLOBAL): the statically known sibling of
  * OpPushIndirect.
  */
 void OpPushGlobal(ActorEventRecord *dest) {
@@ -755,7 +755,7 @@ void OpPushGlobal(ActorEventRecord *dest) {
 
     dest->argSlotIndex += 1;
     operand = dest->codes[dest->codeIndex + 1];
-    dest->argSlots[dest->argSlotIndex] = SCRIPT_VAR(dest, operand);
+    dest->argSlots[dest->argSlotIndex] = SCRIPT_GLOBAL(dest, operand);
     dest->codeIndex += 1;
 }
 
@@ -932,7 +932,7 @@ void OpAdd(ActorEventRecord *dest) {
  *
  * A "compound-assign through reference" stack-VM opcode: pops 2 argSlots
  * values - `target` (one below top) and `rhs` (top). `target` is itself a
- * ref (SCRIPT_REF_VARS: a local's argSlots index or a shared variable), and
+ * ref (SCRIPT_REF_IS_LOCAL: a local's argSlots index or a global), and
  * this opcode XORs `rhs` INTO whatever `target` refers to, in place - no
  * result is pushed, argSlotIndex drops by 2 (both operands consumed).
  */
@@ -942,7 +942,7 @@ void OpXorAssignIndirect(ActorEventRecord *dest) {
     if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] ^= dest->argSlots[dest->argSlotIndex];
     } else {
-        SCRIPT_VAR(dest, target) ^= dest->argSlots[dest->argSlotIndex];
+        SCRIPT_GLOBAL(dest, target) ^= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -962,7 +962,7 @@ void OpOrAssignIndirect(ActorEventRecord *dest) {
     if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] |= dest->argSlots[dest->argSlotIndex];
     } else {
-        SCRIPT_VAR(dest, target) |= dest->argSlots[dest->argSlotIndex];
+        SCRIPT_GLOBAL(dest, target) |= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -982,7 +982,7 @@ void OpAndAssignIndirect(ActorEventRecord *dest) {
     if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] &= dest->argSlots[dest->argSlotIndex];
     } else {
-        SCRIPT_VAR(dest, target) &= dest->argSlots[dest->argSlotIndex];
+        SCRIPT_GLOBAL(dest, target) &= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1003,7 +1003,7 @@ void OpSubAssignIndirect(ActorEventRecord *dest) {
     if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] -= dest->argSlots[dest->argSlotIndex];
     } else {
-        SCRIPT_VAR(dest, target) -= dest->argSlots[dest->argSlotIndex];
+        SCRIPT_GLOBAL(dest, target) -= dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1023,7 +1023,7 @@ void OpAddAssignIndirect(ActorEventRecord *dest) {
     if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] += dest->argSlots[dest->argSlotIndex];
     } else {
-        SCRIPT_VAR(dest, target) += dest->argSlots[dest->argSlotIndex];
+        SCRIPT_GLOBAL(dest, target) += dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1036,7 +1036,7 @@ void OpAddAssignIndirect(ActorEventRecord *dest) {
  *
  * The plain-assignment sibling of the *AssignIndirect opcodes above:
  * stores `rhs` (top) directly into whatever `target` (one below top)
- * refers to, with no combine. Same ref split (SCRIPT_REF_VARS),
+ * refers to, with no combine. Same local/global ref split,
  * same argSlotIndex -= 2 (no result pushed).
  */
 void OpStoreTopToIndirect(ActorEventRecord *dest) {
@@ -1045,7 +1045,7 @@ void OpStoreTopToIndirect(ActorEventRecord *dest) {
     if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] = dest->argSlots[dest->argSlotIndex];
     } else {
-        SCRIPT_VAR(dest, target) = dest->argSlots[dest->argSlotIndex];
+        SCRIPT_GLOBAL(dest, target) = dest->argSlots[dest->argSlotIndex];
     }
 
     dest->argSlotIndex -= 2;
@@ -1057,7 +1057,7 @@ void OpStoreTopToIndirect(ActorEventRecord *dest) {
  * @note Match: 100% (fuzzy)
  *
  * Unary "dereference" stack-VM opcode: replaces the current top of
- * argSlots (a ref - SCRIPT_REF_VARS, as for the other
+ * argSlots (a ref - local or global, as for the other
  * opcodes in this file) with the value it refers to, in place.
  * argSlotIndex is unchanged (1 operand in, 1 result out).
  */
@@ -1065,8 +1065,8 @@ void OpDereferenceTop(ActorEventRecord *dest) {
     s32 ref = dest->argSlots[dest->argSlotIndex];
     s32 value;
 
-    if (SCRIPT_REF_IS_VAR(ref)) {
-        value = SCRIPT_VAR(dest, ref);
+    if (SCRIPT_REF_IS_GLOBAL(ref)) {
+        value = SCRIPT_GLOBAL(dest, ref);
     } else {
         value = dest->argSlots[ref];
     }
@@ -1081,7 +1081,7 @@ void OpDereferenceTop(ActorEventRecord *dest) {
  *
  * The reversed-operand-order sibling of OpStoreTopToIndirect: TOP is
  * the reference this time (not one-below), and the value stored
- * through it comes from one-below-top. Same ref split (SCRIPT_REF_VARS),
+ * through it comes from one-below-top. Same local/global ref split,
  * same argSlotIndex -= 2.
  */
 void OpStoreBelowToIndirect(ActorEventRecord *dest) {
@@ -1090,7 +1090,7 @@ void OpStoreBelowToIndirect(ActorEventRecord *dest) {
     if (SCRIPT_REF_IS_LOCAL(target)) {
         dest->argSlots[target] = dest->argSlots[dest->argSlotIndex - 1];
     } else {
-        SCRIPT_VAR(dest, target) = dest->argSlots[dest->argSlotIndex - 1];
+        SCRIPT_GLOBAL(dest, target) = dest->argSlots[dest->argSlotIndex - 1];
     }
 
     dest->argSlotIndex -= 2;

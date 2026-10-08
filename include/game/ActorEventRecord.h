@@ -141,8 +141,7 @@ typedef struct ActorEventRecord {
     u16 flags2;         /* +0x16: bitfield, tested/cleared by the dispatcher */
     s32 field0x18;      /* +0x18: dispatcher decrements this as a counter in one path; other
                           * handlers overwrite it directly with an arbitrary argSlots value */
-    s32 *vars;          /* +0x1C: the manager's shared script variables (its vars[]), which
-                          * refs from SCRIPT_REF_VARS up name (SCRIPT_VAR) */
+    s32 *globals;       /* +0x1C: the manager's script globals (SCRIPT_GLOBAL) */
     void *bitFieldArray; /* +0x20: base of a byte array handlers clear/read individual bits of
                            * (idx>>3 selects the byte via indexed lbzx/stbx, idx&7 selects the bit) */
     PadTriggerPopupRecord *popup; /* +0x24 */
@@ -174,31 +173,28 @@ typedef struct EventWidgetRect {
     u16 rows;
 } EventWidgetRect;
 
-/* A script "ref": the VM's one address space for the variables a script
- * stores through. A ref below SCRIPT_REF_VARS is an argSlots index (a local;
- * OpPushLocalRef pushes frame base + n), and SCRIPT_REF_VARS + n is the
- * manager's shared vars[n]. */
-#define SCRIPT_REF_VARS 0x1000
-#define SCRIPT_REF_IS_LOCAL(ref) ((ref) < SCRIPT_REF_VARS)
-#define SCRIPT_REF_IS_VAR(ref) ((ref) >= SCRIPT_REF_VARS)
-/* The shared variable a ref at or above SCRIPT_REF_VARS names. */
-#define SCRIPT_VAR(rec, ref) (((rec)->vars - SCRIPT_REF_VARS)[ref])
+/* A script "ref" names a variable a script stores through: below 0x1000 it
+ * is an argSlots index (a local; OpPushLocalRef pushes frame base + n), and
+ * 0x1000 + n is the manager's globals[n]. */
+#define SCRIPT_REF_IS_LOCAL(ref) ((ref) < 0x1000)
+#define SCRIPT_REF_IS_GLOBAL(ref) ((ref) >= 0x1000)
+#define SCRIPT_GLOBAL(rec, ref) (((rec)->globals - 0x1000)[ref])
 
-/* What the native code keeps in ActorEventRecordManager.vars for the
+/* What the native code keeps in ActorEventRecordManager.globals for the
  * scripts; each scene gives the slots its own meaning. */
-enum ScriptVar {
+enum ScriptGlobal {
     /* The save screen's yes/no dialogue: the step (it asks at 1 and 3 and
      * advances it), and the answer: 1 yes, 0 no, -1 cancelled (B), or the
      * save result. */
-    SCRIPT_VAR_DIALOG_STEP = 0,
-    SCRIPT_VAR_DIALOG_CHOICE = 1,
+    SCRIPT_GLOBAL_DIALOG_STEP = 0,
+    SCRIPT_GLOBAL_DIALOG_CHOICE = 1,
 
     /* Results: the 1-based player in each place, sorted by
      * g_levelTransitionParams.time. */
-    SCRIPT_VAR_RESULTS_PLACE1 = 0,
-    SCRIPT_VAR_RESULTS_PLACE2 = 1,
-    SCRIPT_VAR_RESULTS_PLACE3 = 2,
-    SCRIPT_VAR_RESULTS_PLACE4 = 3
+    SCRIPT_GLOBAL_RESULTS_PLACE1 = 0,
+    SCRIPT_GLOBAL_RESULTS_PLACE2 = 1,
+    SCRIPT_GLOBAL_RESULTS_PLACE3 = 2,
+    SCRIPT_GLOBAL_RESULTS_PLACE4 = 3
 };
 
 /* The scene's event record set (Scene.eventRecords): a header, then
@@ -210,8 +206,7 @@ typedef struct ActorEventRecordManager {
     void *stringTable;         /* 0x008 - the table after the codes (see OpStringEquals) */
     u32 *entryOffsets;         /* 0x00C - where each event index's script starts in `codes` */
     u32 entryCount;            /* 0x010 */
-    s32 vars[256];             /* 0x014: the scene's shared script variables (ScriptVar), the
-                                * scripts' g[] (operands 0x1000 and up) */
+    s32 globals[256];          /* 0x014: the scene's script globals (ScriptGlobal), the scripts' g[] */
     u8 eventFlags[0xC0];       /* 0x414: the bit array every bound record's bitFieldArray points at */
     s32 widgetActive;          /* 0x4D4: set once a script opens its message widget; input
                                 * waits while it is (Results, WorldHub) */

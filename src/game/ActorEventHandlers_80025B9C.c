@@ -617,7 +617,7 @@ static inline void SetResultF32(ActorEventRecord *record, f32 value) {
  * landing and aim directions (case 0) and the aim point's elevation
  * (case 23), and runs the landing simulation (case 21). The CPU players'
  * AI scripts also use it to hold the aim phase while they choose (19/20,
- * level flag 0x1000) and to set their aim point, power target and timing
+ * LEVEL_FLAG_CPU_AIMING) and to set their aim point, power target and timing
  * accuracy (24-26, 30, 32).
  *
  * The distance cases build their delta with SubVec or, for the XZ
@@ -736,10 +736,10 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         SetResultF32(record, CalcProjectileRange(sweep->speed, sweep->angle, sweep->gravityScale));
         return;
     case 19:
-        level->flags |= 0x1000;
+        level->flags |= LEVEL_FLAG_CPU_AIMING;
         return;
     case 20:
-        level->flags &= ~0x1000;
+        level->flags &= ~LEVEL_FLAG_CPU_AIMING;
         return;
     case 21:
         if (sweep->path == NULL) {
