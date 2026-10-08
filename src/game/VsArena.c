@@ -2259,9 +2259,9 @@ void InitVsArenaState(void) {
     s32 saveFlags7C;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
-    s32 player;
-    s32 item;
-    s32 i;
+    int player;
+    int item;
+    int i;
 
     state = Z_Malloc(sizeof(*state));
     g_vsArenaSetupState = state;
@@ -2361,7 +2361,7 @@ void InitVsArenaState(void) {
     FadeUpOverlay(&state->doneChoices[0], 1.0f);
 
     {
-        u32 w;
+        int w;
 
         for (w = 0; w < 0xC5; w++) {
             state->widgets[w].target = 1.0f;

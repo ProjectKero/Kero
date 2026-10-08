@@ -955,7 +955,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 return;
             }
             if (inputBits & PAD_BUTTON_DOWN) {
-                u8 idx = state->itemCursor;
+                s32 idx = state->itemCursor;
                 f32 rate = 0.4f;
                 state->mode = 3;
                 state->cursorX.target = (f32) (g_picwickLayout.items[idx].x + 0x1A);
@@ -1100,7 +1100,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                  * +0x100 - that extra base offset was a real bug), 0x10
                  * bytes apart, compiled as 16 unrolled stores plus a real
                  * 1-iteration tail loop for the 17th (index 16). */
-                u32 i;
+                int i;
                 f32 origin = 1.0f;
                 f32 rate = 0.4f;
                 for (i = 0; i < 17; i++) {
@@ -1150,7 +1150,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                  * source nests the success path inside a positive `if`
                  * rather than returning early on the negated condition. */
                 u8 idx = state->itemCursor;
-                u8 count;
+                s32 count;
                 if (idx > 0x10) {
                     PlayUISound(0x17C);
                     return;
@@ -1456,7 +1456,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                  * area reused by whichever tab is active) - NOT +0xC0, that
                  * was a stale guess. Compiled as 12 unrolled stores plus a
                  * real 1-iteration tail loop for the 13th (index 12). */
-                u32 i;
+                int i;
                 f32 origin = 1.0f;
                 f32 rate = 0.4f;
                 for (i = 0; i < 13; i++) {
@@ -1476,7 +1476,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
-                u8 count = state->partyCount;
+                s32 count = state->partyCount;
                 if (count < 3) {
                     u8 idx = state->frogCursor;
                     if (saveSlot->frogGrowth[idx] > 2) {

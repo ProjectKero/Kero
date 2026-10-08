@@ -123,6 +123,20 @@ description: Use when a Kero decomp function is "logic correct, only register al
 
 - **Signedness picks the compare.** `cmpwi` vs `cmplwi` follows the C type
   of the compared value (`s8`/`s16` vs `u8`/`u16`).
+- **Loop counters are `int`, not `s32`.** In this SDK `s32` is `long`, and
+  MWCC treats the two differently: an unrolled `for (i = 0; i < N; i++)` with
+  an `s32` counter keeps an unfolded entry guard (`li rX,0; cmpwi rX,N; bge`)
+  that retail never has, while an `int` counter folds it away and still gets
+  retail's signed tail compare (`cmpwi`, which a `u32` counter turns into
+  `cmplwi`). InitVsArenaState 82.93 -> 84.93% from `int` counters alone,
+  after `s32` had made it worse. When a type change that should help
+  regresses, diff our own object before/after it: the extra instructions
+  show what the compiler did that retail didn't.
+- **Width slips show up as extensions.** A `clrlwi`/`extsh`/`extsb` on our
+  side only means a narrower type than retail's: `s16` loop counters
+  (SpawnMeshParticleBurstActor 89.69 -> 94.63% as `s32`), `s32` parameters
+  passed on to a `u16` parameter (InitTinyTee 93.23 -> 94.57% as `u16`).
+  One on retail's side only means our type is wider than retail's.
 - **Materialize a loaded byte into a plain `s32` local** to drop a stray
   `extsb` before a signed `cmpwi`.
 - **Byte-typed shift operand forces `clrlslwi`.** Where retail re-masks and

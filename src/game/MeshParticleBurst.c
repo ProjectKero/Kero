@@ -168,7 +168,7 @@ static inline void ClearMeshBurstUVs(MeshBurstParticle *p) {
 
 /* The next particle to fill: the following one until all 64 are used,
  * then a random one to overwrite. */
-static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, MeshBurstParticle *p, s16 count) {
+static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, MeshBurstParticle *p, s32 count) {
     if (count < 64) {
         return p + 1;
     }
@@ -232,7 +232,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     extra->groupCount = primitiveCount;
     do {
         MeshBurstParticle *p;
-        s16 count;
+        s32 count;
         u16 flags;
         s32 i;
 
