@@ -56,3 +56,6 @@ tmp/
 /tools/permuter_work/
 # tools/stmt_order_search.py scratch sources
 .sos_*.c
+
+# shape_search.py scratch
+tools/shape_work/
