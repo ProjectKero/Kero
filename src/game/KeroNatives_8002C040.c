@@ -129,15 +129,15 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/ResetTimedEventLog.h"
 #include "game/InitBlackHolePair.h"
-#include "game/InitSwitch.h"
+#include "game/InitUfo.h"
 #include "game/SetBlackHoleLaunchSpeed.h"
-#include "game/SetSwitchFrontEffect.h"
-#include "game/ReleaseSwitchPlayer.h"
+#include "game/SetUfoFrontEffect.h"
+#include "game/ReleaseUfoPlayer.h"
 #include "game/SetTargetTable.h"
 #include "game/SetCurrentActorContext.h"
-#include "game/OpReleaseSwitchPlayer.h"
-#include "game/OpSetSwitchLaunch.h"
-#include "game/OpSetSwitchFrontEffect.h"
+#include "game/OpReleaseUfoPlayer.h"
+#include "game/OpSetUfoLaunch.h"
+#include "game/OpSetUfoFrontEffect.h"
 #include "game/OpSetTargetTable.h"
 #include "game/ResetSpawnParamRecordCluster.h"
 #include "game/InitTarget.h"
@@ -290,7 +290,7 @@
 #include "game/OpInitActorCode3B.h"
 #include "game/OpInitChomp.h"
 #include "game/OpInitBubbleTower.h"
-#include "game/OpInitSwitch.h"
+#include "game/OpInitUfo.h"
 #include "game/OpIsInLocalBox.h"
 #include "game/OpIsInLocalRadius.h"
 #include "game/OpResetLinkedActorList.h"
@@ -1853,10 +1853,10 @@ void OpInitBlackHolePair(KeroFiber *record, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Releases the player held by the stack[-1] switch (ReleaseSwitchPlayer).
+ * Releases the player held by the stack[-1] switch (ReleaseUfoPlayer).
  */
-void OpReleaseSwitchPlayer(KeroFiber *owner, void *stack) {
-    ReleaseSwitchPlayer(((Actor **) stack)[-1]);
+void OpReleaseUfoPlayer(KeroFiber *owner, void *stack) {
+    ReleaseUfoPlayer(((Actor **) stack)[-1]);
 }
 
 /**
@@ -1864,11 +1864,11 @@ void OpReleaseSwitchPlayer(KeroFiber *owner, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Calls SetSwitchFrontEffect on the stack[-2] actor with stack[-1].
+ * Calls SetUfoFrontEffect on the stack[-2] actor with stack[-1].
  */
-void OpSetSwitchFrontEffect(KeroFiber *dest, void *stackRaw) {
+void OpSetUfoFrontEffect(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetSwitchFrontEffect((Actor *) stack[-2], stack[-1]);
+    SetUfoFrontEffect((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -1876,12 +1876,12 @@ void OpSetSwitchFrontEffect(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Calls SetSwitchLaunch on the stack[-3] actor with stack[-2] and the float
+ * Calls SetUfoLaunch on the stack[-3] actor with stack[-2] and the float
  * stack[-1].
  */
-void OpSetSwitchLaunch(KeroFiber *dest, void *stackRaw) {
+void OpSetUfoLaunch(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetSwitchLaunch((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    SetUfoLaunch((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1889,14 +1889,14 @@ void OpSetSwitchLaunch(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x70
  * @note Match: 100.00% (fuzzy)
  *
- * Returns InitSwitch for the button in slot stack[-4] and the parts in
+ * Returns InitUfo for the button in slot stack[-4] and the parts in
  * slots stack[-3..-1].
  */
-void OpInitSwitch(KeroFiber *record, void *stack) {
+void OpInitUfo(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *a = ActorInSlot(argStack[-4]);
 
-    record->result = (s32) InitSwitch(a, ActorInSlot(argStack[-3]), ActorInSlot(argStack[-2]), ActorInSlot(argStack[-1]));
+    record->result = (s32) InitUfo(a, ActorInSlot(argStack[-3]), ActorInSlot(argStack[-2]), ActorInSlot(argStack[-1]));
 }
 
 /**

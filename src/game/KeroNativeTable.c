@@ -66,7 +66,7 @@
 #include "game/OpInitActorCode11Config.h"
 #include "game/OpFlagsToChain.h"
 #include "game/OpInitTinyTee.h"
-#include "game/OpInitSwitch.h"
+#include "game/OpInitUfo.h"
 #include "game/OpResetLinkedActorList.h"
 #include "game/OpAppendMotionFrame.h"
 #include "game/OpAppendSecondTimedPoint.h"
@@ -274,7 +274,7 @@
 #include "game/OpHandOverSceneView.h"
 #include "game/OpStartSceneView.h"
 #include "game/OpCopySceneSlotView.h"
-#include "game/OpReleaseSwitchPlayer.h"
+#include "game/OpReleaseUfoPlayer.h"
 #include "game/OpIntAdd.h"
 #include "game/OpIntDiv.h"
 #include "game/OpSetCornerShotBase.h"
@@ -307,7 +307,7 @@
 #include "game/OpNewWidgetTextLine.h"
 #include "game/OpLinkRenderSlot.h"
 #include "game/OpSetClodLinkedActor.h"
-#include "game/OpSetSwitchLaunch.h"
+#include "game/OpSetUfoLaunch.h"
 #include "game/OpSetActorPosFromExtraData.h"
 #include "game/OpSetMeteorCraterLaunch.h"
 #include "game/OpAddCannonPart.h"
@@ -363,7 +363,7 @@
 #include "game/OpSetSfxModulation.h"
 #include "game/OpSetSfxReverb.h"
 #include "game/OpSetSfxChorus.h"
-#include "game/OpSetSwitchFrontEffect.h"
+#include "game/OpSetUfoFrontEffect.h"
 #include "game/OpInitActorLink.h"
 #include "game/OpSetParticleRotateHook.h"
 #include "game/OpLinkAlphaFollower.h"
@@ -684,7 +684,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetTaskDrawFlags, /* 0x1AD */
     OpAddToLevelTally, /* 0x1AE */
     OpSetTaskCone, /* 0x1AF */
-    OpSetSwitchFrontEffect, /* 0x1B0 */
+    OpSetUfoFrontEffect, /* 0x1B0 */
     OpSetCameraMode, /* 0x1B1 */
     OpAxisAngleToSceneRotation, /* 0x1B2 */
     OpSetVecXYZ, /* 0x1B3 */
@@ -747,7 +747,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnScaledActorCopy, /* 0x1EC */
     OpSpawnActorCode0FWithTextures, /* 0x1ED */
     OpInitActorCode42, /* 0x1EE */
-    OpReleaseSwitchPlayer, /* 0x1EF */
+    OpReleaseUfoPlayer, /* 0x1EF */
     OpSetScriptCamera, /* 0x1F0 */
     OpAllocTaskWithRateBlockAndSpawnTemplate, /* 0x1F1 */
     OpNop, /* 0x1F2 */
@@ -777,7 +777,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetTinyTeeLaunchSpread, /* 0x20A */
     OpLinkAlphaFollower, /* 0x20B */
     OpSetFrogColor, /* 0x20C */
-    OpSetSwitchLaunch, /* 0x20D */
+    OpSetUfoLaunch, /* 0x20D */
     OpUpdateLevelTallySoundAndCounter, /* 0x20E */
     OpSetBubbleGhostTimes, /* 0x20F */
     OpSetBubbleGhostLaunch, /* 0x210 */
@@ -839,7 +839,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpNop, /* 0x248 */
     OpPlayStreamTrack, /* 0x249 */
     AlsoForwardToSetDebugFlagByte0x4, /* 0x24A */
-    OpInitSwitch, /* 0x24B */
+    OpInitUfo, /* 0x24B */
     OpAdvanceStateByteAndStorePayload0x150, /* 0x24C */
     OpSetPlayerPendingItem, /* 0x24D */
     OpAddItemToInventory, /* 0x24E */

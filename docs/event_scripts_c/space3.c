@@ -985,7 +985,7 @@ event_2(arg0, arg1) {
         ClearActorFlags(GetActor(251), ACTOR_FLAG_HIDDEN);
         ProjectActorDecal(GetActor(251), 2.0f);
         Wait(15);
-        ReleaseSwitchPlayer(arg0);
+        ReleaseUfoPlayer(arg0);
         SetScriptCamera(0);
         ActivateView(0);
         RefreshCameraLookAt();
@@ -1455,10 +1455,10 @@ event_36(arg0, arg1) {
     QueueActorSpawnB(GetActor(15), 70);
     QueueActorSpawnB(GetActor(16), 70);
     sub_0B800();
-    local_7 = InitSwitch(100, 50, 51, 66);
+    local_7 = InitUfo(100, 50, 51, 66);
     local_8 = sub_00B29(local_7);
-    SetSwitchFrontEffect(local_7, local_8);
-    SetSwitchLaunch(local_7, 225, 2.5f);
+    SetUfoFrontEffect(local_7, local_8);
+    SetUfoLaunch(local_7, 225, 2.5f);
     SetActorFlags(GetActor(251), ACTOR_FLAG_HIDDEN);
     sub_0163F(52, 55);
     InitBlackHolePair(58, 59, 60, 61, 62, 63);

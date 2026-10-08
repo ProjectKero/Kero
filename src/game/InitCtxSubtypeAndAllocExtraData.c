@@ -143,13 +143,13 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_TARGET:
         size = 0x2C;
         break;
-    case ACTOR_CODE_28:
+    case ACTOR_CODE_UFO:
         size = 0x78;
         break;
-    case ACTOR_CODE_2C:
+    case ACTOR_CODE_UFO_SAUCER:
         size = 0x20;
         break;
-    case ACTOR_CODE_3D:
+    case ACTOR_CODE_UFO_BEAM:
         size = 0x3C;
         break;
     case ACTOR_CODE_BLACK_HOLE:

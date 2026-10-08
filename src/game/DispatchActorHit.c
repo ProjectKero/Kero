@@ -30,8 +30,8 @@
 #include "game/TickFrozo.h"
 #include "game/TickActorCode29.h"
 #include "game/TickTarget.h"
-#include "game/TickActorCode28.h"
-#include "game/TickActorCode3D.h"
+#include "game/TickUfo.h"
+#include "game/TickUfoBeam.h"
 #include "game/TickBlackHole.h"
 #include "game/TickMeteorCrater.h"
 #include "game/TickExplosion.h"
@@ -60,7 +60,7 @@
 #include "game/HitActorCode11.h"
 #include "game/HitActorCode16.h"
 #include "game/HitBubbleTowerPart.h"
-#include "game/HitSwitch.h"
+#include "game/HitUfo.h"
 #include "game/HitBlackHole.h"
 #include "game/HitBlackHoleTag.h"
 #include "game/HitSpiderwebTrampoline.h"
@@ -81,7 +81,7 @@
  * slots return 0) and tail-calls the mapped handler with the same three
  * arguments, which pass through in r3-r5 without being touched. Two case
  * groups share a handler: 0x1F/0x42 call HitComboTarget and 0x28/0x2C call
- * HitSwitch.
+ * HitUfo.
  *
  * Case bodies are declared in the order of their code addresses in
  * retail, not in case-value order, to reproduce retail's layout.
@@ -119,9 +119,9 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return HitBubbleTowerPart(target, mover, moverPos);
     case ACTOR_CODE_25:
         return CompareAndTriggerHeight(target, mover, moverPos);
-    case ACTOR_CODE_28:
-    case ACTOR_CODE_2C:
-        return HitSwitch(target, mover, moverPos);
+    case ACTOR_CODE_UFO:
+    case ACTOR_CODE_UFO_SAUCER:
+        return HitUfo(target, mover, moverPos);
     case ACTOR_CODE_BLACK_HOLE:
         return HitBlackHole(target, mover, moverPos);
     case ACTOR_CODE_BLACK_HOLE_TAG:
@@ -233,11 +233,11 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_TARGET:
         TickTarget(scene, actor);
         break;
-    case ACTOR_CODE_28:
-        TickActorCode28(scene, actor);
+    case ACTOR_CODE_UFO:
+        TickUfo(scene, actor);
         break;
-    case ACTOR_CODE_3D:
-        TickActorCode3D(scene, actor);
+    case ACTOR_CODE_UFO_BEAM:
+        TickUfoBeam(scene, actor);
         break;
     case ACTOR_CODE_BLACK_HOLE:
         TickBlackHole(scene, actor);

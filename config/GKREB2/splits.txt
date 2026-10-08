@@ -691,7 +691,7 @@ game/MeteorCrater.c:
 	.text       start:0x80077818 end:0x800786C8
 	.sdata2     start:0x8029E290 end:0x8029E2D8
 
-game/SwitchActors.c:
+game/Ufo.c:
 	.text       start:0x800786C8 end:0x80079AA4
 	.data       start:0x8016CD18 end:0x8016CD78
 	.sdata2     start:0x8029E2D8 end:0x8029E350

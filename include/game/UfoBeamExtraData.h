@@ -1,0 +1,30 @@
+#ifndef GAME_UFOBEAMEXTRADATA_H
+#define GAME_UFOBEAMEXTRADATA_H
+
+#include <dolphin/types.h>
+#include <dolphin/gx.h>
+#include "game/Actor.h"
+
+/* The UFO's beam (code 0x3D, InitUfo's optional third part): a spinning
+ * coloured cone under the UFO that fades in, holds and fades out. */
+typedef struct UfoBeamExtraData {
+    u8 pad00[0x1C];
+    f32 spinA;      /* 0x1C: radians, turns at 30 degrees a second */
+    f32 spinB;      /* 0x20: radians, turns at 45 degrees a second */
+    u8 state;       /* 0x24: 0 fades in, 1 holds, 2 fades out, 3 is over */
+    u8 unk25;       /* 0x25: cleared every tick */
+    u8 pad26[2];
+    struct UfoExtraData *owner; /* 0x28: the UFO; the beam sits on its partA */
+    union {
+        s32 colorWords[3]; /* 0x2C: InitUfo seeds all three from the cone's texture slot */
+        struct {
+            u8 pad2C[3];
+            u8 maxAlpha;    /* 0x2F: the alpha at full strength */
+            GXColor colorA; /* 0x30 */
+            GXColor colorB; /* 0x34 */
+        };
+    };
+    f32 timer;      /* 0x38: seconds in the current state */
+} UfoBeamExtraData;
+
+#endif

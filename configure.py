@@ -833,7 +833,7 @@ config.libs = [
             Object(Matching, "game/InitActorCode29.c"),
             Object(NonMatching, "game/ScorecardStateUpdate.c"),  # UpdateScorecardState (game state 9 GAME_STATE_SCORECARD's `update`): per-frame scorecard grid draw, plus the ONE real player-vs-player score/time comparison found anywhere in this whole investigation (g_levelTransitionParams[0x10]==g_levelTransitionParams[0x34], player 0 vs player 1's own field0x7C, gated on a hole/round counter reaching 4) - a tie-detector, not a full ranking computation. See file's own comment and include/game/GameState.h's enum writeup. 2026-09-06: 44.9% -> 78.3% fuzzy - fixed a real over-eager-draw bug (the render-slot portrait+grid draw was running unconditionally instead of being duplicated per tab branch like retail's real code) found via ground-truth disasm cross-check.
             Object(NonMatching, "game/Scorecard.c"),
-            Object(NonMatching, "game/SwitchActors.c"),
+            Object(NonMatching, "game/Ufo.c"),
             Object(NonMatching, "game/PickedActors.c"),
             Object(Matching, "game/HitActorCode35.c"),
             Object(Matching, "game/ClearActorCode35Set.c"),
