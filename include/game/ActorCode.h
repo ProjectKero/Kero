@@ -52,7 +52,7 @@ typedef enum ActorCode {
     ACTOR_CODE_35 = 0x35,
     ACTOR_CODE_36 = 0x36,
     ACTOR_CODE_37 = 0x37,
-    ACTOR_CODE_38 = 0x38,
+    ACTOR_CODE_GRASS_BURST = 0x38,
     ACTOR_CODE_SALAMANDER = 0x39,
     ACTOR_CODE_3A = 0x3A,
     ACTOR_CODE_3B = 0x3B,

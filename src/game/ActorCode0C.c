@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/ActorCode38ExtraData.h"
+#include "game/GrassBurstExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/MtxRowConcat.h"
 #include "game/PoolNodeList.h"
@@ -8,7 +8,7 @@
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
 #include "game/SinCosPoly.h"
-#include "game/TickActorCode38.h"
+#include "game/TickGrassBurst.h"
 #include "game/TransformPoint.h"
 #include "game/GameState.h"
 #include "game/HitSnake.h"
@@ -111,16 +111,16 @@
  * @note Size: 0x48C
  * @note Match: 93.52% (fuzzy)
  *
- * Per-frame update of a burst of 64 pieces thrown from another actor (the
- * burst takes that actor's extents, and each piece moves `speed` along its
- * direction): every piece moves, its direction bends toward the ground, its
+ * Per-frame update of a grass burst: 64 blades thrown out of the grass the
+ * Snake hid in (the burst takes that patch's extents, and each blade moves
+ * `speed` along its direction): every piece moves, its direction bends toward the ground, its
  * heading turns by a rate that grows with its first heading, its speed bleeds
  * off toward a floor and its tumble turns on. Its shape (five points) is
  * rebuilt from the three turning angles and the piece's position. The burst
  * is released once its timer has run out. Returns 0.
  */
-s32 TickActorCode38(Scene *scene, Actor *actor) {
-    ActorCode38ExtraData *extra = actor->extraData;
+s32 TickGrassBurst(Scene *scene, Actor *actor) {
+    GrassBurstExtraData *extra = actor->extraData;
     AlignedMtx44 final;
     AlignedMtx44 partial;
     AlignedMtx44 headingMtx;
@@ -782,12 +782,13 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
     return 0;
 }
 
-/* Makes the burst actor (ACTOR_CODE_38) on `target`'s extents, position and
- * scale, carrying `value`, with its 64 pieces started in random directions.
+/* Makes a grass burst (ACTOR_CODE_GRASS_BURST) on the grass patch `target`'s
+ * extents, position and scale, carrying `value`, its 64 blades started in
+ * random directions.
  * Retail has this body in both branches of TickPieceBurstWait. */
-static inline void SpawnBurstOnTarget(Actor *target, s32 value) {
+static inline void SpawnGrassBurst(Actor *target, s32 value) {
     Actor *burst = AllocActor(3, (u32) target, -1);
-    ActorCode38ExtraData *burstExtra;
+    GrassBurstExtraData *burstExtra;
     BurstPiece *piece;
     s32 i;
 
@@ -799,7 +800,7 @@ static inline void SpawnBurstOnTarget(Actor *target, s32 value) {
     burst->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     burst->flags |= ACTOR_FLAG_DYNAMIC;
     burst->param2 = g_actorTable[296]->param2;
-    InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_38);
+    InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
     burstExtra = burst->extraData;
     burstExtra->value = value;
     burstExtra->timer = 3.0f;
@@ -831,7 +832,7 @@ static inline void SpawnBurstOnTarget(Actor *target, s32 value) {
  * otherwise it is turned a random way about the spawner's position (a
  * direction drawn until it is long enough) and goes to sub-state 14 with a
  * sound. Either way the target starts its animation and a burst of pieces
- * (SpawnBurstOnTarget) is made over it.
+ * (SpawnGrassBurst) is made over it.
  *
  * NonMatching: register numbering, and retail reads the state's target again
  * where this keeps the first read.
@@ -877,7 +878,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
         target->flags &= ~ACTOR_FLAG_HIDDEN;
         targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
         SwitchAnimChannel(target, 1);
-        SpawnBurstOnTarget(target, state->burstValue);
+        SpawnGrassBurst(target, state->burstValue);
         return;
     }
     lenSq = 0.0f;
@@ -905,7 +906,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     SwitchAnimChannel(target, 2);
     FindNearestNodeAndStoreResult(g_scene->octree, &target->pos, &target->pos.y);
     state->state = 14;
-    SpawnBurstOnTarget(target, state->burstValue);
+    SpawnGrassBurst(target, state->burstValue);
     PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);
 }
 
@@ -914,7 +915,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
  * @note Size: 0x398
  * @note Match: 97.69% (fuzzy)
  *
- * Starts the burst of pieces (ACTOR_CODE_38) of ACTOR_CODE_SNAKE's sub-state 17:
+ * The Snake (sub-state 17) bursts out of its grass (ACTOR_CODE_GRASS_BURST):
  * the target actor starts its second animation (held at its end) and loses
  * its 0x40 flag, a sound plays, and a burst actor is made on the target's
  * extents, position and scale. Its 64 pieces start half a unit from the
@@ -928,7 +929,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     Actor *player = g_levelData->player;
     RenderSlotExtraData *targetExtra = target->extraData;
     Actor *burst;
-    ActorCode38ExtraData *burstExtra;
+    GrassBurstExtraData *burstExtra;
     BurstPiece *piece;
     s32 value;
     s32 i;
@@ -950,7 +951,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     burst->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     burst->flags |= ACTOR_FLAG_DYNAMIC;
     burst->param2 = g_actorTable[296]->param2;
-    InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_38);
+    InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
     burstExtra = burst->extraData;
     burstExtra->value = value;
     burstExtra->timer = 3.0f;

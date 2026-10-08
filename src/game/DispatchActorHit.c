@@ -40,7 +40,7 @@
 #include "game/HitActorCode35.h"
 #include "game/TickActorCode36.h"
 #include "game/TickActorCode37.h"
-#include "game/TickActorCode38.h"
+#include "game/TickGrassBurst.h"
 #include "game/TickSalamander.h"
 #include "game/TickActorCode3A.h"
 #include "game/TickActorCode3B.h"
@@ -263,8 +263,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_37:
         TickActorCode37(scene, actor);
         break;
-    case ACTOR_CODE_38:
-        TickActorCode38(scene, actor);
+    case ACTOR_CODE_GRASS_BURST:
+        TickGrassBurst(scene, actor);
         break;
     case ACTOR_CODE_SALAMANDER:
         TickSalamander(scene, actor);

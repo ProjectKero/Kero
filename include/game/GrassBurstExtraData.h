@@ -1,10 +1,10 @@
-#ifndef GAME_ACTORCODE38EXTRADATA_H
-#define GAME_ACTORCODE38EXTRADATA_H
+#ifndef GAME_GRASSBURSTEXTRADATA_H
+#define GAME_GRASSBURSTEXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-/* One piece of an ACTOR_CODE_38 burst (0x74 bytes): a point and the five points
+/* One piece of an ACTOR_CODE_GRASS_BURST burst (0x74 bytes): a point and the five points
  * of the small shape drawn around it, the cosines and sines of three turning
  * angles that orient the shape and of one that keeps spinning it, and its
  * size and speed. */
@@ -26,12 +26,13 @@ typedef struct BurstPiece {
 
 #define BURST_PIECE_COUNT 64
 
-/* Actor.extraData of ACTOR_CODE_38: a burst of 64 pieces thrown from an actor. */
-typedef struct ActorCode38ExtraData {
+/* Actor.extraData of ACTOR_CODE_GRASS_BURST: 64 grass blades thrown out of the
+ * patch the Snake hid in when it bursts out. */
+typedef struct GrassBurstExtraData {
     u8 pad00[0x1C];
     BurstPiece pieces[BURST_PIECE_COUNT]; /* 0x1C */
     s32 value;                            /* 0x1D1C: what the spawner passed in */
     f32 timer;                            /* 0x1D20: seconds the burst has left */
-} ActorCode38ExtraData;
+} GrassBurstExtraData;
 
 #endif
