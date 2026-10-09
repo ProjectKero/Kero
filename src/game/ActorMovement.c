@@ -282,6 +282,149 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
 
+/* Whether the course launches swings at the steeper angle. */
+static inline BOOL IsSteepSwingCourse(void) {
+    u8 courseIndex = g_levelData->courseIndex;
+    BOOL steep = courseIndex >= 0x18;
+
+    if (!steep) {
+        steep = courseIndex == 0x12;
+    }
+    return steep;
+}
+
+/* Sweeps the probe box from the previous position to `pos` and lets the node
+ * it hits react to the actor (DispatchActorHit, or TouchMammothEventChild for
+ * a type 4 node). Returns the node, or NULL when nothing was hit or a type 12
+ * node of subtype 2 or 0x13 answered 2. */
+static inline Actor *SweepProbeAt(Actor *actor, RenderSlotExtraData *obj, Vec *pos) {
+    Actor *hit;
+    Vec end;
+    Vec start;
+
+    EnsureProbeOffset(actor, obj);
+    AddVec(&end, &obj->probeOffset, pos);
+    AddVec(&start, &obj->prevPos, &obj->probeOffset);
+    if (FindNodeHitBySweep(actor, &hit, &start, &end, obj->modelScale) != 0) {
+        switch (hit->type) {
+        case 12: {
+            s32 r = DispatchActorHit(hit, actor, pos);
+
+            if ((hit->subtype == 2 || hit->subtype == 0x13) && r == 2) {
+                return NULL;
+            }
+            break;
+        }
+        case 4:
+            TouchMammothEventChild(hit, actor, pos);
+            break;
+        }
+        return hit;
+    }
+    return NULL;
+}
+
+/* Whether the actor is in pose 7 or 8, the poses after which a movement state
+ * stops once its probe sweep hit something. */
+static inline BOOL IsStoppedPose(RenderSlotExtraData *obj) {
+    u8 pose = obj->pose;
+    BOOL stopped = FALSE;
+
+    if (pose == 8 || pose == 7) {
+        stopped = TRUE;
+    }
+    return stopped;
+}
+
+/* The hole-in sound and score: the course's hazard event and the player's
+ * counter 2 (unless level flags 0x820 hold them back), then the planet's
+ * hole-completion marker sound at the actor. */
+static inline void AnnounceHoleIn(Actor *actor) {
+    int markerIdx;
+
+    if (!(g_levelData->flags & 0x820)) {
+        if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
+        }
+        AddPlayerSlotCounterDelta(2, 1);
+    }
+
+    markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
+    if (markerIdx >= 0) {
+        PlaySfxAtPositionB(markerIdx, &actor->pos, 100.0f);
+    }
+}
+
+/* Rumbles the active player's pad for a hole-in and stops the sparkle trail. */
+static inline void RumbleHoleIn(void) {
+    int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+
+    if (idx >= 0) {
+        InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
+    }
+    g_levelData->flags &= ~0x4000000;
+    StopSparkleBurst();
+}
+
+/* Restarts the sweep from the actor's position, heading along `dir` at unit
+ * speed, and simulates its landing. Returns whether it lands. */
+static inline BOOL LaunchSweepFromActor(Actor *actor, RenderSlotExtraData *obj, Vec *dir) {
+    MotionSweep *sweep = obj->sweep;
+
+    sweep->angle = 0.0f;
+    sweep->sideAccel = 0.0f;
+    NormalizeVec3Into(&sweep->anchor, dir);
+    sweep->origin = actor->pos;
+    sweep->speed = 1.0f;
+    obj->unkF8 = sweep->anchor;
+    obj->prevPos = actor->pos;
+
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
+        CollectSweepHits(sweep);
+        sweep->pathCursor = 0;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Re-seats the actor's basis on the cached ground record, or else on the
+ * nearest ground node under it. Returns 2 for the cached record, 1 for a
+ * ground node and 0 when there is no ground. */
+static inline s32 SeatOnGround(Actor *actor, RenderSlotExtraData *obj) {
+    Actor *hit = obj->contact;
+
+    if (hit == NULL) {
+        Plane *fresh = FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
+
+        if (fresh != NULL) {
+            SeatActorOnGroundNode(actor, &fresh->normal);
+            return 1;
+        }
+    } else {
+        SeatActorOnCachedGround(actor, hit);
+        return 2;
+    }
+    return 0;
+}
+
+/* Snaps the actor onto the ground under it (RefineActorGroundY), records the
+ * ground's marker sound, and either hands off to the swing hit reaction or
+ * seats the actor on the cached or nearest ground node. */
+static inline void SettleOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+    s32 r = RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
+
+    if (r == 0x10) {
+        obj->markerSfx = g_scene->octree->cachedKind;
+    } else {
+        obj->markerSfx = 0;
+    }
+    if (r & 4) {
+        CommitSwingHitReaction(actor, obj, dt);
+    } else {
+        SeatOnGround(actor, obj);
+    }
+}
+
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
 /**
@@ -3810,7 +3953,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 94.21% (fuzzy)
+ * @note Match: 97.89% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3822,13 +3965,10 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
  * marker's sound group. Both fall into the shared sweep-collision tail,
  * which probes the track position (`pos`, kept as a local so the tail and
  * the final RefineActorGroundY use the same point) against the node hit.
- *
- * NonMatching: the frame is 0x20 larger than retail's and the
- * callee-saved register assignment differs.
+ * The swing launches at -60 degrees on the courses from 0x18 on and on
+ * course 0x12, at -45 degrees elsewhere.
  */
 void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
     Vec pos;
 
     if (arg1->flags & 0x800) {
@@ -3841,9 +3981,15 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
     case 15: {
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-        if (arg1->unk46 == 0 && (u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk10) {
-            arg1->unk46 = 1;
-            arg1->unk47 = 3;
+        {
+            u8 stage = arg1->unk46;
+
+            if (stage == 0) {
+                if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk10) {
+                    arg1->unk46 = stage + 1;
+                    arg1->unk47 = 3;
+                }
+            }
         }
 
         if (arg1->unk47 != 0) {
@@ -3896,10 +4042,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
             }
             arg1->flags |= 0x40000000;
 
-            {
-                u8 courseState = g_levelData->courseIndex;
-                dur = (courseState == 0x11 || courseState == 0x12) ? -1.0471976f : -0.7853982f;
-            }
+            dur = IsSteepSwingCourse() ? -1.0471976f : -0.7853982f;
 
             {
                 MotionSweep *marker = arg1->sweep;
@@ -3989,23 +4132,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
         }
 
         if (atEnd) {
-            u8 *hit = (u8 *) arg1->contact; /* then the ground plane when there is no contact */
-            s32 seatKind;
-
-            if (hit == NULL) {
-                hit = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                if (hit != NULL) {
-                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
-                    seatKind = 1;
-                } else {
-                    seatKind = 0;
-                }
-            } else {
-                SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
-                seatKind = 2;
-            }
-
-            if (seatKind == 1) {
+            if (SeatOnGround(arg0, arg1) == 1) {
                 arg1->markerSfx = g_scene->octree->cachedKind;
             }
 
@@ -4053,47 +4180,11 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
         break;
     }
 
-    EnsureProbeOffset(arg0, arg1);
-
     {
-        Actor *hitNode = NULL;
-        Actor *hit;
-        Vec sweepEnd;
-        Vec sweepStart;
-        Vec pushEnd;
-
-        AddVec(&sweepEnd, &arg1->probeOffset, &pos);
-        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            switch (hit->type) {
-            case 12: {
-                s32 r = DispatchActorHit(hit, self, &pos);
-
-                if (!((hit->subtype == 2 || hit->subtype == 0x13) && r == 2)) {
-                    hitNode = hit;
-                }
-                break;
-            }
-            case 4:
-                TouchMammothEventChild(hit, self, &pos);
-                hitNode = hit;
-                break;
-            default:
-                hitNode = hit;
-                break;
-            }
-        }
+        Actor *hitNode = SweepProbeAt(arg0, arg1, &pos);
 
         if (hitNode != NULL) {
-            s32 skip = 0;
-            int state = arg1->pose;
-
-            if (state == 8 || state == 7) {
-                skip = 1;
-            }
-
-            if (!skip) {
+            if (!IsStoppedPose(arg1)) {
                 u32 flags = hitNode->flags;
 
                 if (flags & ACTOR_FLAG_STEPPABLE) {
@@ -4104,18 +4195,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 
                         if (pos.y >= span - 0.25f && pos.y < 0.25f + span) {
                             arg1->contact = hitNode;
-                            {
-                                u8 *hit = (u8 *) arg1->contact; /* then the ground plane when there is no contact */
-
-                                if (hit == NULL) {
-                                    hit = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                                    if (hit != NULL) {
-                                        SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
-                                    }
-                                } else {
-                                    SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
-                                }
-                            }
+                            SeatOnGround(arg0, arg1);
                             AbandonGroundMovement(arg0, arg1);
                             return;
                         }
@@ -4557,138 +4637,6 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
-/* Sweeps the probe box from the previous position to `pos` and lets the node
- * it hits react to the actor (DispatchActorHit, or TouchMammothEventChild for
- * a type 4 node). Returns the node, or NULL when nothing was hit or a type 12
- * node of subtype 2 or 0x13 answered 2. */
-static inline Actor *SweepProbeAt(Actor *actor, RenderSlotExtraData *obj, Vec *pos) {
-    Actor *hit;
-    Vec end;
-    Vec start;
-
-    EnsureProbeOffset(actor, obj);
-    AddVec(&end, &obj->probeOffset, pos);
-    AddVec(&start, &obj->prevPos, &obj->probeOffset);
-    if (FindNodeHitBySweep(actor, &hit, &start, &end, obj->modelScale) != 0) {
-        switch (hit->type) {
-        case 12: {
-            s32 r = DispatchActorHit(hit, actor, pos);
-
-            if ((hit->subtype == 2 || hit->subtype == 0x13) && r == 2) {
-                return NULL;
-            }
-            break;
-        }
-        case 4:
-            TouchMammothEventChild(hit, actor, pos);
-            break;
-        }
-        return hit;
-    }
-    return NULL;
-}
-
-/* Whether the actor is in pose 7 or 8, the poses after which a movement state
- * stops once its probe sweep hit something. */
-static inline BOOL IsStoppedPose(RenderSlotExtraData *obj) {
-    u8 pose = obj->pose;
-    BOOL stopped = FALSE;
-
-    if (pose == 8 || pose == 7) {
-        stopped = TRUE;
-    }
-    return stopped;
-}
-
-/* The hole-in sound and score: the course's hazard event and the player's
- * counter 2 (unless level flags 0x820 hold them back), then the planet's
- * hole-completion marker sound at the actor. */
-static inline void AnnounceHoleIn(Actor *actor) {
-    int markerIdx;
-
-    if (!(g_levelData->flags & 0x820)) {
-        if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
-        }
-        AddPlayerSlotCounterDelta(2, 1);
-    }
-
-    markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
-    if (markerIdx >= 0) {
-        PlaySfxAtPositionB(markerIdx, &actor->pos, 100.0f);
-    }
-}
-
-/* Rumbles the active player's pad for a hole-in and stops the sparkle trail. */
-static inline void RumbleHoleIn(void) {
-    int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-
-    if (idx >= 0) {
-        InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
-    }
-    g_levelData->flags &= ~0x4000000;
-    StopSparkleBurst();
-}
-
-/* Restarts the sweep from the actor's position, heading along `dir` at unit
- * speed, and simulates its landing. Returns whether it lands. */
-static inline BOOL LaunchSweepFromActor(Actor *actor, RenderSlotExtraData *obj, Vec *dir) {
-    MotionSweep *sweep = obj->sweep;
-
-    sweep->angle = 0.0f;
-    sweep->sideAccel = 0.0f;
-    NormalizeVec3Into(&sweep->anchor, dir);
-    sweep->origin = actor->pos;
-    sweep->speed = 1.0f;
-    obj->unkF8 = sweep->anchor;
-    obj->prevPos = actor->pos;
-
-    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
-        CollectSweepHits(sweep);
-        sweep->pathCursor = 0;
-        return TRUE;
-    }
-    return FALSE;
-}
-
-/* Re-seats the actor's basis on the cached ground record, or else on the
- * nearest ground node under it. Returns 2 for the cached record, 1 for a
- * ground node and 0 when there is no ground. */
-static inline s32 SeatOnGround(Actor *actor, RenderSlotExtraData *obj) {
-    Actor *hit = obj->contact;
-
-    if (hit == NULL) {
-        Plane *fresh = FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
-
-        if (fresh != NULL) {
-            SeatActorOnGroundNode(actor, &fresh->normal);
-            return 1;
-        }
-    } else {
-        SeatActorOnCachedGround(actor, hit);
-        return 2;
-    }
-    return 0;
-}
-
-/* Snaps the actor onto the ground under it (RefineActorGroundY), records the
- * ground's marker sound, and either hands off to the swing hit reaction or
- * seats the actor on the cached or nearest ground node. */
-static inline void SettleOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
-    s32 r = RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
-
-    if (r == 0x10) {
-        obj->markerSfx = g_scene->octree->cachedKind;
-    } else {
-        obj->markerSfx = 0;
-    }
-    if (r & 4) {
-        CommitSwingHitReaction(actor, obj, dt);
-    } else {
-        SeatOnGround(actor, obj);
-    }
-}
-
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
