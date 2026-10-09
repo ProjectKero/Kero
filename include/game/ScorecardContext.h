@@ -37,7 +37,7 @@ typedef struct ScorecardContext {
     u8 digits[4][5];        /* 0x1E0 */
     u8 digitCount[4];       /* 0x1F4 */
     u8 rank[4];             /* 0x1F8 */
-    s16 playerId[4];        /* 0x1FC */
+    u16 playerId[4];        /* 0x1FC */
 } ScorecardContext;
 
 extern ScorecardContext *g_scorecardContext;
