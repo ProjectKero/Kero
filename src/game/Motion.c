@@ -287,6 +287,7 @@ void InitScrollMotion(Actor *node, f32 speedU, f32 speedV) {
 /**
  * @note Address: 0x80031FD0
  * @note Size: 0x178
+ * @note Match: 97.74% (fuzzy)
  *
  * Kind 15 of UpdateMotionNode: scrolls the texture coordinates of a shape.
  * Each step shifts every (u, v) pair of the shape's first primitive by the
@@ -296,8 +297,8 @@ void InitScrollMotion(Actor *node, f32 speedU, f32 speedV) {
  * It repeats that once per primitive the shape has, always on the first
  * one (retail never steps on to the next).
  *
- * NonMatching: retail converts the shifts to s16 after the two stores that
- * reset the smallest coordinates; this converts them before.
+ * NonMatching: register numbering of the primitive count, the primitive
+ * and the two shifts.
  */
 void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
     ShapeRecord *shape = state->u.scroll.target;
@@ -409,6 +410,7 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031B24
  * @note Size: 0x190
+ * @note Match: 99.80% (fuzzy)
  *
  * Kind 23 of UpdateMotionNode: scrolls the texture coordinates of every
  * shape under the state's target, like UpdateScrollMotion does for one
