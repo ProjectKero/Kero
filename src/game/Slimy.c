@@ -509,7 +509,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800367B4
  * @note Size: 0x270
- * @note Match: 98.54% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * State handler of TickSlimy for its state 3: with no player the actor
  * goes back to state 0 and the callbacks of its child are dropped; otherwise
@@ -521,14 +521,16 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
     s32 near;
 
     if (player == NULL) {
+        Actor *copy;
         ActorType8Kind12Data *childExtra;
 
         body->state = 0;
+        copy = body->copy;
         childExtra = (ActorType8Kind12Data *) body->child->extraData;
         childExtra->callback = NULL;
         childExtra->callbackArg = NULL;
         actor->flags &= ~ACTOR_FLAG_HIDDEN;
-        body->copy->flags |= 0x40;
+        copy->flags |= ACTOR_FLAG_HIDDEN;
         StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
         return;
     }
