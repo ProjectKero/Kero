@@ -30,6 +30,7 @@
 #include "game/Actor.h"
 #include "game/SwitchList.h"
 #include "game/DrawItemList.h"
+#include "game/DvdDriveStatusThread.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/TexBindingCacheAlloc.h"
@@ -82,7 +83,7 @@ Plane g_octreeHitPlane;
 Vec g_skinnedVertices[0x100]; /* real type confirmed via game/BlendVertexSkinningWeights.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
 OSThread g_cardWorkerThread; /* real OSThread struct (sizeof matches exactly), the background card-job worker started by StartCardWorkerThread */
 CardWorkerState g_cardWorkerState; /* real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */
-u32 g_maybeDvdDriverState[0x10CA];
+DvdDriveStatusThreadState g_dvdDriveStatusThreadState;
 SaveDataBuffer g_saveDataBuffer;
 SwitchList g_switchList;
 BubblePostList g_bubblePosts;
@@ -105,7 +106,7 @@ ActorCode11Config g_actorCode11Config;
 MotionTrailBuffer g_motionTrailBuffer; /* was u8 g_motionTrailBuffer[0x130] - see include/game/MotionTrailBuffer.h */
 SweepQuery g_sweepQuery;
 Vec g_polygonScratch[64];
-u8 g_drawItemListCopy[0x28];
+ScratchDrawItemList g_drawItemListCopy;
 Actor *g_actorTable[640]; /* was u8 g_actorTable[0xA00] - real element type is s32 (a render-slot/actor handle), confirmed via every caller's own independently-declared `extern s32 g_actorTable[]`/`[640]` (15+ files, several with an explicit "640-entry render-slot-handle array" comment) and the real ×4-scaled indexing confirmed via disasm at game/KeroNatives_8002E934.c's own call sites (`slwi r0,r0,2` before the array access) - a u8 declaration here was never actually consistent with any real caller. Same total byte size (640*4 == 0xA00), zero layout change. */
 ResolvedCourseHandle g_resolvedCourseHandle; /* was u8 g_resolvedCourseHandle[0x3C0] - see include/game/ResolvedCourseHandle.h */
 FontAtlasContext g_fontAtlas0;

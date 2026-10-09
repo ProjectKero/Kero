@@ -138,4 +138,7 @@ extern s16 g_landingSurfaceSfxIds[15];
 /* Frog-in sound ids, indexed by planet. */
 extern s16 g_frogInSfxIds[5];
 
+/* Each character part's animation channel, indexed by part id; 0xFF has none. */
+extern u8 g_characterPartAnims[24];
+
 #endif

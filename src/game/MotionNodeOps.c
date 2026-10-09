@@ -23,10 +23,10 @@
 #include "game/TransformPoints.h"
 #include "game/AlignedMtx44.h"
 #include "game/Scene.h"
+#include "game/DolphinRuntimeState.h"
 
 
 /* The header copy FadeTargetDrawCallback edits before installing it. */
-extern u8 g_drawItemListCopy[0x28];
 
 
 
@@ -509,8 +509,8 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    memcpy(g_drawItemListCopy, list, 0x24);
-    copy = (DrawItemList *) g_drawItemListCopy;
+    memcpy(&g_drawItemListCopy.list, list, sizeof(DrawItemList));
+    copy = &g_drawItemListCopy.list;
 
     if (copy->itemCount == 0) {
         u8 alpha = (f32) copy->defaultChanColor.rgba.a * state->u.fade.remaining;

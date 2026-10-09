@@ -13,6 +13,8 @@
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/IndexedElementArray.h"
+#include "game/DrawItemList.h"
+#include "game/DvdDriveStatusThread.h"
 
 /* The actor of each render slot, indexed by slot - 1 (LoadPoolNodeTree and the level loaders fill it in). */
 extern Actor *g_actorTable[640];
@@ -43,5 +45,11 @@ extern Plane g_octreeHitPlane;
 /* The shared texture matrix (channel 6) game/UpdateRotatingTexMatrix.c
  * rebuilds every frame; defined as u8[0x40] in game/DolphinRuntimeState.c. */
 extern Mtx44 g_rotatingTexMtx;
+
+/* The DVD drive-status thread's state, control block and stack. */
+extern DvdDriveStatusThreadState g_dvdDriveStatusThreadState;
+
+/* A draw-item list copied so a fade can change its colour. */
+extern ScratchDrawItemList g_drawItemListCopy;
 
 #endif

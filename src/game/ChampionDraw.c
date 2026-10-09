@@ -2023,14 +2023,10 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         centreY = 418.0f;
     }
     phase = phaseTime / 3.0f;
-    {
-        s16 *uv = (s16 *) g_ringUvRows;
-
-        rect.uv.corners.u0 = uv[4];
-        rect.uv.corners.v0 = uv[5];
-        rect.uv.corners.u1 = uv[10];
-        rect.uv.corners.v1 = uv[11];
-    }
+    rect.uv.corners.u0 = g_ringUvRows[1][0];
+    rect.uv.corners.v0 = g_ringUvRows[1][1];
+    rect.uv.corners.u1 = g_ringUvRows[2][2];
+    rect.uv.corners.v1 = g_ringUvRows[2][3];
     DrawColorRing(&rect, &packed, phase, centreY, depth);
     phaseTime = phaseTime + 1.0f;
     if (phaseTime >= 3.0f) {

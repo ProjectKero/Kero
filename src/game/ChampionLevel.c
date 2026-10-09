@@ -367,9 +367,11 @@ u8 g_championZoneEntries[4][3] = {
     { 0x00, 0x00, 0x00 },
 };
 
-u32 g_championSlotColors[8] = {
-    0xffffffff, 0x0000ffff, 0xff0000ff, 0x00ff00ff, 0xfa6640ff, 0x80e6f5ff,
-    0xf0f080ff, 0xe880f0ff,
+GXColor g_championSlotColors[8] = {
+    {0xFF, 0xFF, 0xFF, 0xFF}, {0x00, 0x00, 0xFF, 0xFF},
+    {0xFF, 0x00, 0x00, 0xFF}, {0x00, 0xFF, 0x00, 0xFF},
+    {0xFA, 0x66, 0x40, 0xFF}, {0x80, 0xE6, 0xF5, 0xFF},
+    {0xF0, 0xF0, 0x80, 0xFF}, {0xE8, 0x80, 0xF0, 0xFF},
 };
 
 Color4f g_messageDimColor = {0.0f, 0.0f, 0.0f, 0.3f};
@@ -1336,13 +1338,13 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 }
                 primitiveIndex = 0;
                 {
-                    u8 *src = (u8 *) g_championSlotColors + (slot5 * 4);
+                    GXColor *src = &g_championSlotColors[slot5];
                     while (primitiveIndex < (s32) shape->primitiveCount) {
                         DrawItemList *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
                         primitiveIndex += 1;
-                        slotTex->defaultChanColor.rgba.r = src[0];
-                        slotTex->defaultChanColor.rgba.g = src[1];
-                        slotTex->defaultChanColor.rgba.b = src[2];
+                        slotTex->defaultChanColor.rgba.r = src->r;
+                        slotTex->defaultChanColor.rgba.g = src->g;
+                        slotTex->defaultChanColor.rgba.b = src->b;
                         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                     }
                 }

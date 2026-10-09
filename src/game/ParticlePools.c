@@ -166,7 +166,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        row = (s16 *) (g_ringUvRows + ((NoisePool *) item)->vertexArray * 8);
+        row = g_ringUvRows[((NoisePool *) item)->vertexArray];
         if (((NoisePool *) item)->mode == 4) {
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (((NoisePool *) item)->active + 1) * 2);
             corner = 0;
@@ -497,7 +497,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows + ((RibbonPool *) item)->vertexArray * 8, 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((RibbonPool *) item)->vertexArray], 4);
         p = ((RibbonPool *) item)->particles;
         for (i = 0; i < ((RibbonPool *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
@@ -803,7 +803,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows + ((TrailPool *) item)->vertexArray * 8, 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((TrailPool *) item)->vertexArray], 4);
         p = ((TrailPool *) item)->particles;
         for (i = 0; i < ((TrailPool *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
@@ -992,7 +992,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        row = (s16 *) (g_ringUvRows + ((WavePool *) item)->vertexArray * 8);
+        row = g_ringUvRows[((WavePool *) item)->vertexArray];
         if ((((WavePool *) item)->mode & 7) == 4) {
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (((WavePool *) item)->active + 1) * 2);
             corner = 0;
