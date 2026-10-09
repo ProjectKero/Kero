@@ -255,7 +255,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetScriptCamera, /* 0x1F0 */
     OpAllocTaskWithRateBlockAndSpawnTemplate, /* 0x1F1 */
     OpNop, /* 0x1F2 */
-    OpAddActorCode1CLaunch, /* 0x1F3 */
+    OpAddBlizzardMonsterLaunch, /* 0x1F3 */
     OpSetParticleRotateHook, /* 0x1F4 */
     OpInitBomb, /* 0x1F5 */
     OpResetTimedEventPhaseLogs, /* 0x1F6 */

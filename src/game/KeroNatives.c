@@ -146,7 +146,7 @@ extern u8 g_scriptCounter;
  * @note Match: 100% (fuzzy)
  *
  * Real first arg (r3) is dead - stores the s32 at `end`-4 (a stack- relative
- * request block field like OpAddActorCode1CLaunch' own trailing-field
+ * request block field like OpAddBlizzardMonsterLaunch' own trailing-field
  * pattern) into g_useEventTick, truncated to a byte.
  */
 void OpStoreEventStateByte(KeroFiber *unused, void *endRaw) {

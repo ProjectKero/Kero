@@ -12,7 +12,7 @@
 
 void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
 
-void AddActorCode1CLaunch(Actor *actor, f32 b, f32 c, f32 d, f32 e);
+void AddBlizzardMonsterLaunch(Actor *actor, f32 b, f32 c, f32 d, f32 e);
 
 void SetParticleRotateHook(Actor *node, s32 index);
 
@@ -23,23 +23,23 @@ s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos);
 
 s32 TickBlizzardMonster(Scene *scene, Actor *actor);
 
-void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body);
+void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *body);
 
-void UpdateWobbleSpring(Scene *scene, Actor *actor, ActorCode1CBody *body);
+void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body);
 
-void TickActorCode1CIdle(Scene *scene, Actor *actor, ActorCode1CBody *body);
+void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *body);
 
 void DecrementActorCounterByte0x1D_5(Actor *actor);
 
 void IncrementActorCounterByte0x1D_5(Actor *actor);
 
-Actor *InitBlizzardMonster(Actor *owner, ActorCode1CSlots *slots, s32 param);
+Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 param);
 
-void TickActorCode1CFunnelA(MotionFrames *seq, void *arg);
+void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg);
 
-void TickActorCode1CFunnelB(MotionFrames *seq, void *arg);
+void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg);
 
-void TickActorCode1CFace(MotionFrames *seq, void *arg);
+void TickBlizzardMonsterFace(MotionFrames *seq, void *arg);
 
 extern const f32 kWobbleResetZero; /* 0.0f */
 

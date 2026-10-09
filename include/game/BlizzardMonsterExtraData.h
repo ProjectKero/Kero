@@ -5,31 +5,31 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
-struct ActorCode1CBody;
+struct BlizzardMonsterBody;
 
-/* One animated piece of a code 0x1C actor: a copy of the owner with a shape
+/* One animated piece of a Blizzard Monster: a copy of the owner with a shape
  * record buffer child, whose callback (TickBlizzardMonster*) picks the next
  * shape index every frame. */
-typedef struct ActorCode1CPart {
-    struct ActorCode1CBody *body; /* 0x00 */
+typedef struct BlizzardMonsterPart {
+    struct BlizzardMonsterBody *body; /* 0x00 */
     Actor *copy;                  /* 0x04: the duplicate of the owner */
     Actor *child;                 /* 0x08: its AllocChildActorWithShapeRecordBuffer child */
     u16 shape;                    /* 0x0C: the shape index shown now */
     u16 step;                     /* 0x0E: where in the current animation it is */
-} ActorCode1CPart;
+} BlizzardMonsterPart;
 
 /* The part of the extra data of code 0x1C (made by InitBlizzardMonster) from
  * +0x1C. Only the fields the code sets are named; offsets in the comments
  * are from the start of the body. */
 /* One row of launch parameters the script can leave in the body. */
-typedef struct ActorCode1CLaunch {
+typedef struct BlizzardMonsterLaunch {
     f32 a;
     f32 b;
     f32 c;
     f32 d;
-} ActorCode1CLaunch;
+} BlizzardMonsterLaunch;
 
-typedef struct ActorCode1CBody {
+typedef struct BlizzardMonsterBody {
     u8 state;               /* 0x00: the state TickBlizzardMonster switches on */
     u8 paused;              /* 0x01: nonzero freezes the state machine */
     u8 unk02;
@@ -40,7 +40,7 @@ typedef struct ActorCode1CBody {
     u8 launchCount;         /* 0x07: rows of `launch` in use */
     u8 unk08;
     u8 pad09[3];
-    ActorCode1CLaunch launch[4]; /* 0x0C */
+    BlizzardMonsterLaunch launch[4]; /* 0x0C */
     u8 pad4C[8];
     f32 unk54;              /* 0x54 */
     f32 unk58;              /* 0x58 */
@@ -49,9 +49,9 @@ typedef struct ActorCode1CBody {
     f32 aimSpread;          /* 0x64: random spread of the launch direction, radians */
     f32 speedSpread;        /* 0x68 */
     f32 angleSpread;        /* 0x6C: radians */
-    ActorCode1CPart face;   /* 0x70 */
-    ActorCode1CPart funnelB; /* 0x80 */
-    ActorCode1CPart funnelA; /* 0x90 */
+    BlizzardMonsterPart face;   /* 0x70 */
+    BlizzardMonsterPart funnelB; /* 0x80 */
+    BlizzardMonsterPart funnelA; /* 0x90 */
     Actor *sfx;             /* 0xA0: the sound emitter's actor */
     f32 dirX;               /* 0xA4: unit direction from the monster to the player (x) */
     f32 dirZ;               /* 0xA8: (z) */
@@ -67,17 +67,17 @@ typedef struct ActorCode1CBody {
     u16 shapes[19];         /* 0xD0: shape index of each of the 19 poses the script names */
     u8 padF6[2];
     s32 param;              /* 0xF8: the caller's third argument */
-} ActorCode1CBody;
+} BlizzardMonsterBody;
 
 /* Actor.extraData of code 0x1C (InitBlizzardMonster). */
 typedef struct BlizzardMonsterExtraData {
     AnimBlendState anim;
-    ActorCode1CBody body; /* 0x1C */
+    BlizzardMonsterBody body; /* 0x1C */
 } BlizzardMonsterExtraData;
 
 /* Slots (1-based g_actorTable indices) InitBlizzardMonster turns into body->shapes. */
-typedef struct ActorCode1CSlots {
+typedef struct BlizzardMonsterSlots {
     s32 shapes[19];
-} ActorCode1CSlots;
+} BlizzardMonsterSlots;
 
 #endif

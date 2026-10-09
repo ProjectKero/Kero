@@ -139,7 +139,7 @@ void OpSpawnMeshParticleBurstActor(KeroFiber *dest, void *stackRaw);
 void OpSetParticleRotateHook(KeroFiber *dest, void *stackRaw);
 void OpSetActorSubStateAnglesAt0x80(KeroFiber *dest, void *stackRaw);
 
-void OpAddActorCode1CLaunch(KeroFiber *unused, void *endRaw);
+void OpAddBlizzardMonsterLaunch(KeroFiber *unused, void *endRaw);
 
 void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx);
 void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx);

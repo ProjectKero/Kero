@@ -32,7 +32,7 @@
 
 /* Gives `part` a copy of `owner` and a child to show `shape` with, driven
  * by `tick`. */
-static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, ActorCode1CPart *part, u16 shape,
+static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *body, BlizzardMonsterPart *part, u16 shape,
                                         MotionFrameFn tick) {
     Actor *copy = AllocActor(3, (u32) owner, -1);
     ActorType8Kind12Data *childExtra;
@@ -64,7 +64,7 @@ static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, Act
 /* The end of every piece's tick: the child's two history entries, the
  * outgoing shape held for `hold` seconds and the new one, then the shape
  * becomes the current one. */
-static inline void ShowActorCode1CShape(ActorCode1CPart *part, u16 oldShape, u16 shape, f32 hold) {
+static inline void ShowBlizzardMonsterShape(BlizzardMonsterPart *part, u16 oldShape, u16 shape, f32 hold) {
     Actor *child = part->child;
 
     ResetMotionPlayback(child);
@@ -81,10 +81,10 @@ static inline void ShowActorCode1CShape(ActorCode1CPart *part, u16 oldShape, u16
  * The tick of the face: steps through its ten poses (shapes[0..9]) for the
  * body's current mode.
  */
-void TickActorCode1CFace(MotionFrames *seq, void *arg) {
-    ActorCode1CPart *part = arg;
+void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
+    BlizzardMonsterPart *part = arg;
     f32 hold = 0.033333335f;
-    ActorCode1CBody *body = part->body;
+    BlizzardMonsterBody *body = part->body;
     u16 oldShape = part->shape;
     u16 shape = oldShape;
     u16 next;
@@ -227,7 +227,7 @@ void TickActorCode1CFace(MotionFrames *seq, void *arg) {
         }
         break;
     }
-    ShowActorCode1CShape(part, oldShape, shape, hold);
+    ShowBlizzardMonsterShape(part, oldShape, shape, hold);
 }
 
 /**
@@ -237,10 +237,10 @@ void TickActorCode1CFace(MotionFrames *seq, void *arg) {
  * The tick of the second funnel layer: the first one's sizes and timing,
  * without the size bookkeeping.
  */
-void TickActorCode1CFunnelB(MotionFrames *seq, void *arg) {
-    ActorCode1CPart *part = arg;
+void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
+    BlizzardMonsterPart *part = arg;
     f32 hold = 0.033333335f;
-    ActorCode1CBody *body = part->body;
+    BlizzardMonsterBody *body = part->body;
     u16 oldShape = part->shape;
     u16 shape = oldShape;
     u16 next;
@@ -338,7 +338,7 @@ void TickActorCode1CFunnelB(MotionFrames *seq, void *arg) {
         }
         break;
     }
-    ShowActorCode1CShape(part, oldShape, shape, hold);
+    ShowBlizzardMonsterShape(part, oldShape, shape, hold);
 }
 
 /**
@@ -350,10 +350,10 @@ void TickActorCode1CFunnelB(MotionFrames *seq, void *arg) {
  * step it has reached, and it records which size that is (body->pose, with
  * the one before in body->prevPose).
  */
-void TickActorCode1CFunnelA(MotionFrames *seq, void *arg) {
-    ActorCode1CPart *part = arg;
+void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
+    BlizzardMonsterPart *part = arg;
     f32 hold = 0.033333335f;
-    ActorCode1CBody *body = part->body;
+    BlizzardMonsterBody *body = part->body;
     u16 oldShape = part->shape;
     u16 shape = oldShape;
     u16 next;
@@ -481,7 +481,7 @@ void TickActorCode1CFunnelA(MotionFrames *seq, void *arg) {
         }
         break;
     }
-    ShowActorCode1CShape(part, oldShape, shape, hold);
+    ShowBlizzardMonsterShape(part, oldShape, shape, hold);
 }
 
 /**
@@ -489,7 +489,7 @@ void TickActorCode1CFunnelA(MotionFrames *seq, void *arg) {
  * @note Size: 0x614
  * @note Match: 100.00% (fuzzy)
  *
- * Makes `owner` a code 0x1C actor: the Blizzard Monster of the ice stage
+ * Makes `owner` a Blizzard Monster: the Blizzard Monster of the ice stage
  * (the only stage using it is ice2): a tornado with one big eye and a
  * jagged mouth. Three animated pieces, each a copy of the owner with a
  * child that shows one shape index at a time: the face (slots 50-59, ten
@@ -499,9 +499,9 @@ void TickActorCode1CFunnelA(MotionFrames *seq, void *arg) {
  * g_actorTable slots in `slots` become the shape indices the pieces choose
  * from, `param` is kept and a sound emitter is started.
  */
-Actor *InitBlizzardMonster(Actor *owner, ActorCode1CSlots *slots, s32 param) {
+Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 param) {
     BlizzardMonsterExtraData *extra;
-    ActorCode1CBody *body;
+    BlizzardMonsterBody *body;
     Actor *shapeActor;
     u32 i;
 
@@ -518,13 +518,13 @@ Actor *InitBlizzardMonster(Actor *owner, ActorCode1CSlots *slots, s32 param) {
         shapeActor = g_actorTable[slots->shapes[i] - 1];
         body->shapes[i] = shapeActor->param2;
     }
-    StartActorCode1CPart(owner, body, &body->funnelA, body->shapes[14], TickActorCode1CFunnelA);
+    StartBlizzardMonsterPart(owner, body, &body->funnelA, body->shapes[14], TickBlizzardMonsterFunnelA);
     body->funnelA.copy->vecA = shapeActor->vecA;
     body->funnelA.copy->vecB = shapeActor->vecB;
-    StartActorCode1CPart(owner, body, &body->funnelB, body->shapes[10], TickActorCode1CFunnelB);
+    StartBlizzardMonsterPart(owner, body, &body->funnelB, body->shapes[10], TickBlizzardMonsterFunnelB);
     body->funnelB.copy->vecA = shapeActor->vecA;
     body->funnelB.copy->vecB = shapeActor->vecB;
-    StartActorCode1CPart(owner, body, &body->face, body->shapes[0], TickActorCode1CFace);
+    StartBlizzardMonsterPart(owner, body, &body->face, body->shapes[0], TickBlizzardMonsterFace);
     body->face.copy->vecA = shapeActor->vecA;
     body->face.copy->vecB = shapeActor->vecB;
     body->state = 0;
@@ -577,7 +577,7 @@ void DecrementActorCounterByte0x1D_5(Actor *actor) {
  * to the player saved, and one of its launch parameter rows (or a sideways
  * default) picked for later.
  */
-void TickActorCode1CIdle(Scene *scene, Actor *actor, ActorCode1CBody *body) {
+void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     Actor *player;
 
     player = g_levelData->player;
@@ -697,7 +697,7 @@ void TickActorCode1CIdle(Scene *scene, Actor *actor, ActorCode1CBody *body) {
  * "wobble" effect plausible but unverified. 1 caller found (0x800584DC),
  * still unclaimed.
  */
-void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
+void UpdateWobbleSpring(Scene *arg0, Actor *arg1, BlizzardMonsterBody *arg2) {
     f32 cosAngle;
     f32 sinAngle;
     f32 speed;
@@ -759,7 +759,7 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
  * turned a little at random (a walker launch with randomly spread speeds)
  * and goes to state 3.
  */
-void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
+void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     Vec launchDir;
     f32 cosV;
     f32 sinV;
@@ -831,7 +831,7 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
  * @note Match: 97.38% (fuzzy)
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
- * byte picks what it is doing: 0 waits for the player (TickActorCode1CIdle),
+ * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
  * 1 wobbles it (UpdateWobbleSpring), 2 swirls it around (the function
  * below), 3 keeps the sound going and blows until the player leaves its
  * range and 4 rests. Every frame the funnel layers then spin by turning
@@ -841,7 +841,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
     f32 sinA;
     f32 cosA;
     BlizzardMonsterExtraData *extra = actor->extraData;
-    ActorCode1CBody *body = &extra->body;
+    BlizzardMonsterBody *body = &extra->body;
     Actor *player;
     Actor *layer;
     f32 dt;
@@ -849,13 +849,13 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
     if (body->paused == 0) {
         switch (body->state) {
         case 0:
-            TickActorCode1CIdle(scene, actor, body);
+            TickBlizzardMonsterIdle(scene, actor, body);
             break;
         case 1:
             UpdateWobbleSpring(scene, actor, body);
             break;
         case 2:
-            TickActorCode1CSwirl(scene, actor, body);
+            TickBlizzardMonsterSwirl(scene, actor, body);
             break;
         case 3:
             player = g_levelData->player;
@@ -1081,13 +1081,13 @@ void SetParticleRotateHook(Actor *node, s32 index) {
  * @note Size: 0xA0
  * @note Match: 98.25% (fuzzy)
  *
- * Adds a launch row to the Blizzard Monster (event op OpAddActorCode1CLaunch):
+ * Adds a launch row to the Blizzard Monster (event op OpAddBlizzardMonsterLaunch):
  * the unit direction from the monster to (x, z) turned a quarter (as
- * {-dz, dx}), the speed, and the angle in radians. TickActorCode1CIdle later
+ * {-dz, dx}), the speed, and the angle in radians. TickBlizzardMonsterIdle later
  * picks one of these rows at random for the swirl state's launch.
  */
-void AddActorCode1CLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angleDeg) {
-    ActorCode1CBody *body = &((BlizzardMonsterExtraData *) monster->extraData)->body;
+void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angleDeg) {
+    BlizzardMonsterBody *body = &((BlizzardMonsterExtraData *) monster->extraData)->body;
     f32 dx = x - monster->pos.x;
     f32 dz = z - monster->pos.z;
     f32 inv = FastInvSqrt(dx * dx + dz * dz);

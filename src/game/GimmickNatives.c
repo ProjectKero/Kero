@@ -3030,8 +3030,8 @@ void OpDecrementActorCounterByte0x32(KeroFiber *unused, void *ctx) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to OpAddActorCode1CLaunch
- * (game/OpAddActorCode1CLaunch.c) at a different target function,
+ * Byte-identical shape to OpAddBlizzardMonsterLaunch
+ * (game/OpAddBlizzardMonsterLaunch.c) at a different target function,
  * including the dead first arg (r3 unused, real data is in r4).
  * Reached only through g_keroNatives, entry 264 (no direct
  * `bl` callers found anywhere else in the project).
@@ -3188,7 +3188,7 @@ void OpSetSlimyBounceSpeed(KeroFiber *record, void *stack) {
  */
 void OpInitBlizzardMonster(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) InitBlizzardMonster((Actor *) stack[-3], (ActorCode1CSlots *) ((u8 *) GetKeroResource(dest->vm, stack[-2]) + 4), stack[-1]);
+    dest->result = (s32) InitBlizzardMonster((Actor *) stack[-3], (BlizzardMonsterSlots *) ((u8 *) GetKeroResource(dest->vm, stack[-2]) + 4), stack[-1]);
 }
 
 /**
@@ -3220,13 +3220,13 @@ void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
  *
  * Real first arg (r3) is dead - unpacks 5 trailing fields from a
  * stack-relative request block ending at `end` (r4; an s32 at -0x14, then 4
- * f32s at -0x10/-0xC/-8/-4) and forwards them to AddActorCode1CLaunch - same shape as
+ * f32s at -0x10/-0xC/-8/-4) and forwards them to AddBlizzardMonsterLaunch - same shape as
  * OpSetSlimyLaunchParams (game/OpSetSlimyLaunchParams.c) and
- * OpAssignResultsPlaceBanners's cluster. AddActorCode1CLaunch not yet identified.
+ * OpAssignResultsPlaceBanners's cluster. AddBlizzardMonsterLaunch not yet identified.
  */
-void OpAddActorCode1CLaunch(KeroFiber *unused, void *endRaw) {
+void OpAddBlizzardMonsterLaunch(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    AddActorCode1CLaunch(*(Actor **) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
+    AddBlizzardMonsterLaunch(*(Actor **) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
 }
 
 /**
