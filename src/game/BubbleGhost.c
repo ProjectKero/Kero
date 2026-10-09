@@ -271,7 +271,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
 /**
  * @note Address: 0x80060490
  * @note Size: 0x478
- * @note Match: 99.81% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * State 5 of a code 0x20 gadget: the carried player is turned round the gadget
  * about `spinAxis` (a growing angle, `liftY` above it) while the timer runs.
