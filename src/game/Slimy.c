@@ -101,8 +101,8 @@ static inline void WritePulledPosition(Vec *pos, f32 peak, f32 fall, f32 amount,
  * either axis. */
 static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 depth) {
     f32 x = pos->x;
-    f32 y;
     f32 z;
+    f32 y;
     f32 d;
     f32 dx;
     f32 dz;
