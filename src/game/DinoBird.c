@@ -41,9 +41,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
-
-
-
+u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
 
 
 typedef struct {

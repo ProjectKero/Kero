@@ -85,6 +85,7 @@ game/AssetTables.c:
 game/KeroNatives.c:
 	.text       start:0x80025B60 end:0x8002A358
 	.data       start:0x80167C90 end:0x80167D18
+	.sdata      start:0x8029BC80 end:0x8029BC88
 	.sdata2     start:0x8029CF98 end:0x8029CFD8
 
 game/GimmickNatives.c:
@@ -186,6 +187,7 @@ game/RenderSlotPose.c:
 game/DinoBird.c:
 	.text       start:0x8004838C end:0x8004A284
 	.data       start:0x801687D8 end:0x80168800
+	.sdata      start:0x8029BC88 end:0x8029BC90
 	.sdata2     start:0x8029D428 end:0x8029D470
 
 game/ActorCode0F.c:
