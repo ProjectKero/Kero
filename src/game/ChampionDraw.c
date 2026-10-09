@@ -1182,21 +1182,10 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
     DrawColoredFloatUvRectQuad(&rect, (grey << 24) | ((grey & 0xFF) << 16) | ((grey & 0xFF) << 8) | 0xFF, 1.0f);
 }
 
-/* Copies the variant's slice `index` (its offset word and the next) over the
- * default slice: the bytes go where the default slice starts, and the
- * default slice's end offset follows them. Returns the slice's length. */
-static inline s32 CopyVariantSlice(u32 *catalog, u32 *variantSlice, s32 index) {
-    s32 length = variantSlice[index + 1] - variantSlice[index];
-
-    memcpy((u8 *) catalog + catalog[index], (u8 *) catalog + variantSlice[index], length);
-    catalog[index + 1] = catalog[index] + length;
-    return length;
-}
-
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
- * @note Match: 91.87% (fuzzy)
+ * @note Match: 99.74% (fuzzy)
  *
  * Loads the in-level texture sets for `level`. The game texture catalog is a
  * table of offsets (words i and i + 1 bound image i). For a variant above 0
@@ -1208,17 +1197,13 @@ static inline s32 CopyVariantSlice(u32 *catalog, u32 *variantSlice, s32 index) {
  * from the trimmed slices. The variant's own catalog (variantCatalog) gives
  * entry 28. Finally the HUD slide and highlight fields are reset.
  *
- * NonMatching, and not just register numbering: retail's prologue saves five
- * registers (stmw r27) where this compile saves four, so retail keeps one
- * more value live across a call. Not found yet; keeping the two trimmed slice
- * lengths apart, holding the running total in a register and an inline slice
- * copy did not change the count.
+ * NonMatching: retail gives the second slice length and the first loop's
+ * cursor different callee-saved registers.
  */
 void LoadLevelTextureSets(LevelData *level) {
     s32 size;
     s32 variant = GetCoursePlanetIndex();
     u32 *catalog = LoadDvdAssetEntry(&g_gameTexCatPath, &size);
-    u32 *variantSlice;
     void *variantCatalog;
     s32 keepFirst;
     s32 keepSecond;
@@ -1227,23 +1212,24 @@ void LoadLevelTextureSets(LevelData *level) {
 
     if (catalog != NULL) {
         if (variant > 0) {
-            variantSlice = catalog + variant * 2;
-            keepFirst = CopyVariantSlice(catalog, variantSlice, 0x6C / 4);
+            keepFirst = catalog[variant * 2 + 0x70 / 4] - catalog[variant * 2 + 0x6C / 4];
+            memcpy((u8 *) catalog + catalog[0x6C / 4], (u8 *) catalog + catalog[variant * 2 + 0x6C / 4], keepFirst);
+            catalog[0x70 / 4] = catalog[0x6C / 4] + keepFirst;
             size = catalog[0x6C / 4] + keepFirst;
-            keepSecond = CopyVariantSlice(catalog, variantSlice, 0x70 / 4);
+            keepSecond = catalog[variant * 2 + 0x74 / 4] - catalog[variant * 2 + 0x70 / 4];
+            memcpy((u8 *) catalog + catalog[0x70 / 4], (u8 *) catalog + catalog[variant * 2 + 0x70 / 4], keepSecond);
+            catalog[0x74 / 4] = catalog[0x70 / 4] + keepSecond;
             size += keepSecond;
         } else {
             size = catalog[0x74 / 4];
         }
         catalog = Z_Realloc(catalog, size);
         UpdateTexBindingCacheFade(LEVEL_TEX(2), (u8 *) catalog + catalog[1], catalog[2] - catalog[1], 1, 0x520, 0, 0, 0.0f);
-        cursor = catalog;
-        for (i = 0; i < 9; i++, cursor++) {
+        for (i = 0, cursor = catalog; i < 9; i++, cursor++) {
             UpdateTexBindingCacheFade(LEVEL_TEX(3 + i), (u8 *) catalog + cursor[2], cursor[3] - cursor[2], 1, 0x520, 0, 0, 0.0f);
         }
         UpdateTexBindingCacheFade(LEVEL_TEX(12), (u8 *) catalog + catalog[0x2C / 4], catalog[0x30 / 4] - catalog[0x2C / 4], 1, 0x530, 0, 0, 0.5f);
-        cursor = catalog;
-        for (i = 0; i < 15; i++, cursor++) {
+        for (i = 0, cursor = catalog; i < 15; i++, cursor++) {
             UpdateTexBindingCacheFade(LEVEL_TEX(13 + i), (u8 *) catalog + cursor[0x30 / 4], cursor[0x34 / 4] - cursor[0x30 / 4], 1, 0x530, 0, 0, 0.0f);
         }
         UpdateTexBindingCacheFade(LEVEL_TEX(0), (u8 *) catalog + catalog[0x6C / 4], catalog[0x70 / 4] - catalog[0x6C / 4], 1, 0x520, 0, 0, 0.0f);
@@ -1287,35 +1273,22 @@ void FreeLevelTextureSets(LevelData *level) {
 /**
  * @note Address: 0x8001013C
  * @note Size: 0xA8
- * @note Match: 90.19% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Starts charging: the power bounces up from 0 at a fill rate that falls as
  * the sweep's speed passes its maxSpeed (the ratio is kept), with the HUD
  * fully in. Plays UI sound 0x178.
  */
 void StartShotMeterCharge(ShotMeter *meter, MotionSweep *sweep) {
-    f32 zero = 0.0f;
-    f32 ratio;
-    f32 speedRatio;
-    f32 one;
-    f32 rate;
-    f32 *ratioPtr;
-
     meter->maxSpeed = sweep->maxSpeed;
-    one = 1.0f;
-    meter->rising = 1;
-    speedRatio = sweep->maxSpeed;
-    speedRatio = sweep->speed / speedRatio;
-    meter->speedRatio = speedRatio;
-    meter->power = zero;
-    ratioPtr = &meter->speedRatio;
-    ratio = *ratioPtr;
-    if (ratio > one) {
-        rate = 2.0f / (90.0f * (one - ratio) + 59.999996f);
-        meter->fillRate = rate;
+    meter->speedRatio = sweep->speed / sweep->maxSpeed;
+    meter->power = 0.0f;
+    if (meter->speedRatio > 1.0f) {
+        meter->fillRate = 2.0f / (90.0f * (1.0f - meter->speedRatio) + 59.999996f);
     } else {
-        meter->fillRate = 2.0f / (60.0f * (one - ratio) + 59.999996f);
+        meter->fillRate = 2.0f / (60.0f * (1.0f - meter->speedRatio) + 59.999996f);
     }
+    meter->rising = 1;
     meter->hudSlide = 1.0f;
     meter->mode = SHOT_METER_CHARGING;
     PlayUISound(0x178);
