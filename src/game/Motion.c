@@ -943,22 +943,24 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
     }
     case 9: {
         Actor *target = (Actor *) state->target;
+        Actor *parent = node->parent;
 
-        if (target != NULL && node->parent != NULL) {
+        if (target != NULL && parent != NULL) {
             f32 frame[16];
 
-            BuildNodeFrame(frame, node->parent);
+            BuildNodeFrame(frame, parent);
             TransformPoint(&target->pos, &state->u.place.point, frame);
         }
         break;
     }
     case 11: {
         Actor *target = (Actor *) state->target;
+        Actor *parent = node->parent;
 
-        if (target != NULL && node->parent != NULL) {
+        if (target != NULL && parent != NULL) {
             f32 frame[16];
 
-            BuildNodeFrame(frame, node->parent);
+            BuildNodeFrame(frame, parent);
             if (state->flags & MOTION_FLAG_LOCAL) {
                 LocalMotionTarget *local = (LocalMotionTarget *) target;
 
