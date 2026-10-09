@@ -31,7 +31,6 @@
 #include "game/Scene.h"
 #include "game/SceneCamera.h"
 #include "game/Vec3Math.h"
-#include "game/fabsf.h"
 #include "game/ShapeSkinning.h"
 
 /* Motion time is counted in 4800ths of a second. */
@@ -123,7 +122,7 @@ static inline f32 UvV(s16 *uv) {
 static inline void SetEdgeRate(Vec *rate, Vec *from, f32 tFrom, Vec *to, f32 tTo) {
     f32 dt = tTo - tFrom;
 
-    if (fabsf(dt) > 1e-05f) {
+    if (__fabsf(dt) > 1e-05f) {
         SubScaleVec(rate, to, from, 1.0f / dt);
     } else {
         rate->x = rate->y = rate->z = 0.0f;
@@ -139,7 +138,7 @@ static inline void SetEdgeRate(Vec *rate, Vec *from, f32 tFrom, Vec *to, f32 tTo
 static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, f32 tFrom, Vec *to, f32 tTo) {
     f32 dt = tTo - tFrom;
 
-    if (fabsf(dt) > 1e-05f) {
+    if (__fabsf(dt) > 1e-05f) {
         SubScaleVec(tmp, to, from, 1.0f / dt);
         AddVecInPlace(rate, tmp);
     }
@@ -535,7 +534,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 79.97% (fuzzy)
+ * @note Match: 93.42% (fuzzy)
  *
  * How fast a texture-scrolling surface carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -551,15 +550,13 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
  * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
  * the edge from 2 to 3 in place of its edge to 2.
  *
- * NonMatching: this compile runs out of floating-point registers and keeps
- * many values on the stack (frame 0x240 against retail's 0x1A0). Retail
- * reuses the same registers for each edge's 1/dt in both triangles, so its
- * edge helpers are shaped differently from these. Also open: our fabsf
- * (ps_abs in place) copies dt through the stack and a frsp where retail's
- * ps_abs writes a second register. A register-local ps_abs (not in place) does
- * write a second register but still stores dt and re-rounds it (frsp); the
- * __fabsf/__fabs intrinsics emit fabs, not ps_abs. The goto structure (no `inside` flag)
- * gained 1.3 points; a TriangleWeights helper with out-pointers lost 7.
+ * NonMatching: retail's edge tests use ps_abs; the __fabsf intrinsic emits fabs
+ * instead. The project's asm fabsf (fabsf.h) does give ps_abs, but MWCC never
+ * lets a register variable read by an asm block share a register with
+ * another such variable, so every edge's dt takes its own register, the
+ * function runs out of floating-point registers and spills (79.97% with it).
+ * The rest is register numbering, which follows the declaration order of the
+ * scalars above.
  */
 s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
     Actor *model = g_actorTable[node->renderSlot + link->u.scrollSurface.slotOffset - 1];
@@ -568,18 +565,15 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     u8 *vertices;
     s16 (*uvs)[2];
     u16 *stream;
+    ScrollQuad *quads;
     ScrollQuad *quad;
     Vec *p0;
     Vec *p1;
     Vec *p2;
     Vec *p3;
-    s16 *uv0;
+    s16 *uv3;
     s16 *uv1;
     s16 *uv2;
-    s16 *uv3;
-    f32 w0;
-    f32 w1;
-    f32 w2;
     Vec tmp;
     Vec uTan0;
     Vec vTan0;
@@ -587,94 +581,105 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     Vec vTan1;
     Vec uTan2;
     Vec vTan2;
-    f32 ax, az, bx, bz, det, inv, px, pz;
+    f32 bx;
+    f32 pz;
+    f32 w2;
+    f32 px;
+    f32 w1;
+    f32 az;
+    f32 ax;
+    f32 bz;
+    f32 det;
+    s16 *uv0;
+    f32 w0;
+    f32 inv;
 
-    if (model == NULL) {
-        return 0;
-    }
-    shape = g_scene->shapeTable->entries[model->shapeIndex].shape;
-    prim = &shape->firstPrimitive;
-    SetGQR6(PSVEC_GQR_S16(10));
-    vertices = (u8 *) prim->vertices;
-    uvs = (s16(*)[2]) (vertices + prim->vertexCount * 0x14);
-    stream = (u16 *) ((u8 *) uvs + prim->uvCount * 4);
-    if (quadIndex >= stream[1]) {
-        return 0;
-    }
-    quad = (ScrollQuad *) ((u8 *) stream + 4 + stream[0] * 0x18 + quadIndex * 0x10);
-    p0 = (Vec *) (vertices + quad->vertex0 * 0x14);
-    p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
-    p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
-    p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
-    uv1 = uvs[quad->uv1];
-    uv0 = uvs[quad->uv0];
-    uv3 = uvs[quad->uv3];
-    uv2 = uvs[quad->uv2];
+    if (model != NULL) {
+        shape = g_scene->shapeTable->entries[model->shapeIndex].shape;
+        prim = &shape->firstPrimitive;
+        SetGQR6(PSVEC_GQR_S16(10));
+        vertices = (u8 *) prim->vertices;
+        uvs = (s16(*)[2]) (vertices + prim->vertexCount * 0x14);
+        stream = (u16 *) ((u8 *) uvs + prim->uvCount * 4);
+        quads = (ScrollQuad *) ((u8 *) (stream + 2) + stream[0] * 0x18);
+        if (quadIndex < stream[1]) {
+            quad = &quads[quadIndex];
+            p0 = (Vec *) (vertices + quad->vertex0 * 0x14);
+            p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
+            p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
+            p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
+            uv1 = uvs[quad->uv1];
+            uv0 = uvs[quad->uv0];
+            uv3 = uvs[quad->uv3];
+            uv2 = uvs[quad->uv2];
 
-    ax = p1->x - p0->x;
-    az = p1->z - p0->z;
-    bx = p3->x - p0->x;
-    bz = p3->z - p0->z;
-    det = az * bx - ax * bz;
-    if (!(det < 1e-05f)) {
-        inv = 1.0f / det;
-        pz = pos->z - p0->z;
-        px = pos->x - p0->x;
-        w2 = inv * (az * px - ax * pz);
-        w1 = inv * (pz * bx - px * bz);
-        w0 = 1.0f - (w1 + w2);
-        if (!(w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f)) {
-            goto firstTriangle;
-        }
-    }
-    /* else it must be inside (p2, p1, p3), the quad's other half */
-    ax = p3->x - p2->x;
-    az = p3->z - p2->z;
-    bx = p1->x - p2->x;
-    bz = p1->z - p2->z;
-    det = az * bx - ax * bz;
-    if (det < 1e-05f) {
-        return 0;
-    }
-    inv = 1.0f / det;
-    px = pos->x - p2->x;
-    pz = pos->z - p2->z;
-    w2 = inv * (az * px - ax * pz);
-    w1 = inv * (pz * bx - px * bz);
-    w0 = 1.0f - (w1 + w2);
-    if (w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f) {
-        return 0;
-    }
-    CornerTangents(&uTan0, &vTan0, &tmp, p2, uv2, p1, uv1, p3, uv3);
-    CornerTangents(&uTan1, &vTan1, &tmp, p3, uv3, p0, uv0, p2, uv2);
-    CornerTangents(&uTan2, &vTan2, &tmp, p1, uv1, p2, uv2, p0, uv0);
-    goto combine;
+            ax = p1->x - p0->x;
+            az = p1->z - p0->z;
+            bx = p3->x - p0->x;
+            bz = p3->z - p0->z;
+            det = az * bx - ax * bz;
+            if (!(det < 1e-05f)) {
+                inv = 1.0f / det;
+                pz = pos->z - p0->z;
+                px = pos->x - p0->x;
+                w2 = inv * (az * px - ax * pz);
+                w1 = inv * (pz * bx - px * bz);
+                w0 = 1.0f - (w1 + w2);
+                if (!(w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f)) {
+                    goto firstTriangle;
+                }
+            }
+            /* else it must be inside (p2, p1, p3), the quad's other half */
+            ax = p3->x - p2->x;
+            az = p3->z - p2->z;
+            bx = p1->x - p2->x;
+            bz = p1->z - p2->z;
+            det = az * bx - ax * bz;
+            if (det < 1e-05f) {
+                return 0;
+            }
+            inv = 1.0f / det;
+            pz = pos->z - p2->z;
+            px = pos->x - p2->x;
+            w2 = inv * (az * px - ax * pz);
+            w1 = inv * (pz * bx - px * bz);
+            w0 = 1.0f - (w1 + w2);
+            if (w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f) {
+                return 0;
+            }
+            CornerTangents(&uTan0, &vTan0, &tmp, p2, uv2, p1, uv1, p3, uv3);
+            CornerTangents(&uTan1, &vTan1, &tmp, p3, uv3, p0, uv0, p2, uv2);
+            CornerTangents(&uTan2, &vTan2, &tmp, p1, uv1, p2, uv2, p0, uv0);
+            goto combine;
 
 firstTriangle:
-    /* pos is inside (p0, p3, p1) */
-    CornerTangents(&uTan0, &vTan0, &tmp, p0, uv0, p3, uv3, p1, uv1);
-    if (uv1[0] == uv2[0] && uv1[1] == uv2[1]) {
-        /* p1 and p2 share a texture coordinate: take p1's edge along
-         * the seam from p2 to p3 instead. */
-        SetEdgeRate(&uTan1, p2, UvU(uv2), p3, UvU(uv3));
-        AddEdgeRate(&uTan1, &tmp, p1, UvU(uv1), p0, UvU(uv0));
-        SetEdgeRate(&vTan1, p1, UvV(uv1), p0, UvV(uv0));
-        AddEdgeRate(&vTan1, &tmp, p2, UvV(uv2), p3, UvV(uv3));
-    } else {
-        CornerTangents(&uTan1, &vTan1, &tmp, p1, uv1, p2, uv2, p0, uv0);
-    }
-    CornerTangents(&uTan2, &vTan2, &tmp, p3, uv3, p0, uv0, p2, uv2);
+            /* pos is inside (p0, p3, p1) */
+            CornerTangents(&uTan0, &vTan0, &tmp, p0, uv0, p3, uv3, p1, uv1);
+            if (uv1[0] == uv2[0] && uv1[1] == uv2[1]) {
+                /* p1 and p2 share a texture coordinate: take p1's edge along
+                 * the seam from p2 to p3 instead. */
+                SetEdgeRate(&uTan1, p2, UvU(uv2), p3, UvU(uv3));
+                AddEdgeRate(&uTan1, &tmp, p1, UvU(uv1), p0, UvU(uv0));
+                SetEdgeRate(&vTan1, p1, UvV(uv1), p0, UvV(uv0));
+                AddEdgeRate(&vTan1, &tmp, p2, UvV(uv2), p3, UvV(uv3));
+            } else {
+                CornerTangents(&uTan1, &vTan1, &tmp, p1, uv1, p2, uv2, p0, uv0);
+            }
+            CornerTangents(&uTan2, &vTan2, &tmp, p3, uv3, p0, uv0, p2, uv2);
 
 combine:
-    ScaleVec(out, &uTan0, w0);
-    ScaleVec(&tmp, &vTan0, w0);
-    ScaleAddVec(&tmp, &vTan1, w1, &tmp);
-    ScaleAddVec(out, &uTan1, w1, out);
-    ScaleAddVec(out, &uTan2, w2, out);
-    ScaleAddVec(&tmp, &vTan2, w2, &tmp);
-    ScaleVec(out, out, link->u.scrollSurface.scrollU);
-    ScaleAddVec(out, &tmp, link->u.scrollSurface.scrollV, out);
-    return 1;
+            ScaleVec(out, &uTan0, w0);
+            ScaleVec(&tmp, &vTan0, w0);
+            ScaleAddVec(&tmp, &vTan1, w1, &tmp);
+            ScaleAddVec(out, &uTan1, w1, out);
+            ScaleAddVec(out, &uTan2, w2, out);
+            ScaleAddVec(&tmp, &vTan2, w2, &tmp);
+            ScaleVec(out, out, link->u.scrollSurface.scrollU);
+            ScaleAddVec(out, &tmp, link->u.scrollSurface.scrollV, out);
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /**
