@@ -701,7 +701,7 @@ void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degr
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 98.86% (fuzzy)
+ * @note Match: 99.21% (fuzzy)
  *
  * The per-frame callback of scripted-motion nodes (treeState 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
@@ -924,11 +924,12 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
     }
     case 8: {
         Actor *target = (Actor *) state->target;
+        Actor *parent = node->parent;
 
-        if (target != NULL && node->parent != NULL) {
+        if (target != NULL && parent != NULL) {
             Vec corners[3];
 
-            GetAttachPointPositions((Actor *) node->parent, 3, state->u.snap.vertices, corners, 0);
+            GetAttachPointPositions(parent, 3, state->u.snap.vertices, corners, 0);
             ComputeTriangleNormal(&target->basisRow1, &corners[0], &corners[1], &corners[2]);
             ComputeNormalizedDelta(&target->basisRow0, &corners[0], &corners[2]);
             CrossVec(&target->basisRow0, &target->basisRow1, &target->basisRow2);
@@ -1037,19 +1038,21 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
     case 18:
         UpdateFrameSequenceMotion(node, state, scene->frameDt);
         break;
-    case 19:
-        if (state->u.sequence.count != 0 && (state->flags & MOTION_FLAG_DONE)
-            && (state->u.sequence.index != 0 || state->u.sequence.repeatsLeft != 0)
-            && state->u.sequence.durations[state->u.sequence.index] > 0.0f) {
-            if (state->u.sequence.index == 0 && state->u.sequence.repeatsLeft > 0) {
-                state->u.sequence.repeatsLeft--;
+    case 19: {
+        MotionSequence *seq = &state->u.sequence;
+
+        if (seq->count != 0 && (state->flags & MOTION_FLAG_DONE) && (seq->index != 0 || seq->repeatsLeft != 0)
+            && seq->durations[seq->index] > 0.0f) {
+            if (seq->index == 0 && seq->repeatsLeft > 0) {
+                seq->repeatsLeft--;
             }
             state->flags &= ~MOTION_FLAG_DONE;
             state->time = 0.0f;
-            state->duration = state->u.sequence.durations[state->u.sequence.index];
-            state->u.sequence.index = (state->u.sequence.index + 1) % state->u.sequence.count;
+            state->duration = seq->durations[seq->index];
+            seq->index = (seq->index + 1) % seq->count;
         }
         break;
+    }
     case 16:
         StepKeyframeTimerMotion(node, state, scene->frameDt);
         break;
@@ -1077,8 +1080,8 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
     case 30: {
         f32 dt = scene->frameDt;
         if (state->u.uv.texture != NULL) {
-            f32 sinA;
             f32 cosA;
+            f32 sinA;
             DrawItemRecord *entry;
 
             SinCosPoly(&sinA, &cosA, state->u.uv.angle);

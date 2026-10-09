@@ -129,6 +129,17 @@ typedef struct MotionFollow {
     Vec offset;      /* 0x18: from the parent's position */
 } MotionFollow;
 
+/* The block of a sequence of timer runs (kind 19) at MotionNodeState + 0x10:
+ * each time the timer finishes, the next entry's duration starts it again. */
+typedef struct MotionSequence {
+    u8 pad00[0x18];
+    u8 index;        /* 0x18: the entry that runs next */
+    u8 count;        /* 0x19 */
+    s16 repeatsLeft; /* 0x1A */
+    u8 pad1C[0x44];
+    f32 durations[1]; /* 0x60, indexed */
+} MotionSequence;
+
 /* A node's extraData when its treeState is 8 (a scripted motion): what the
  * motion drives, which kind of motion it is, and that kind's own data.
  * Every kind but the first few runs on the shared timer (time/duration). */
@@ -198,14 +209,7 @@ typedef struct MotionNodeState {
             };
         } place;
         CurveChannel curve;  /* 0x10: kind 14 */
-        struct {             /* kind 19 */
-            u8 pad10[0x18];
-            u8 index;        /* 0x28: the entry that runs next */
-            u8 count;        /* 0x29 */
-            s16 repeatsLeft; /* 0x2A */
-            u8 pad2C[0x44];
-            f32 durations[1]; /* 0x70, indexed */
-        } sequence;
+        MotionSequence sequence; /* kind 19 */
         MotionCallback call; /* kind 26 */
         MotionFade fade;     /* kind 27 */
         MotionFrames frames; /* kind 18 */
