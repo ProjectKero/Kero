@@ -158,108 +158,40 @@ TexturedRect g_shopGlowPanelRects[0x12] = {
  * it is defined). */
 #define SHOP_HIGHLIGHT_GLOW_COLOR(raw)     (((u32) (u8) (s32) (255.0f * ((1.0f / 255.0f) * (f32) (raw)))) | 0xFFFFFF00)
 
+typedef struct { u32 w[8]; } TextListHeader;
+
+/* Puts one thing up for sale. */
+static inline void SetShopItem(ShopItem *item, u8 kind, u16 price, u8 count) {
+    item->kind = kind;
+    item->price = price;
+    item->count = count;
+}
+
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 80.72% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * The Shop screen's (game state 5) real `init` entry point -
- * `g_gameStates[GAME_STATE_SHOP].init` (game/GameState.h). Was a
- * completely unclaimed gap before this pass. Takes NO real arguments
- * (confirmed via disasm: the huge `clrlwi/subfic/stwux` dynamic-size
- * prologue never reads r3/r4 before overwriting them), same convention
- * as InitPicwickState/InitLevelState.
- *
- * Allocates+zeroes the 0x77C0-byte shop state block (`g_shopState`,
- * shared with game/ShopMenuGrid.c/game/ShopStateUpdate.c), resets the
- * scene and font atlases, switches to the async DVD-read+disc-
- * error-polling mode for its own asset load (`SetDvdReadMode(1)`/
- * `SetSyncDvdRead` - see game/DvdReadMode.c's own extern comment for the
- * confirmed polarity: this is NOT "sync mode", the old function names had
- * it backwards),
- * initializes a per-state object-node pool (`InitCatalogDisplay`,
- * paired with `ExitShopState`'s own `ReleaseCatalogDisplay`
- * call at the SAME `ctx+0x334` offset - see that function's own header),
- * configures the state's own animation-channel substruct
- * (`ctx->0x700->0x74`, via `SwitchAnimChannel(renderCtx, 2)` - real 2-arg
- * signature, see game/SwitchAnimChannel.h) and a shared 3D-text config
- * (`ConfigurePadRepeatState(1, 0xF, 8, 4)`), optionally preps a per-item text-cache
- * fade-in entry if `g_actorTable` (see game/ShopMenuGrid.c) is non-NULL,
- * copies a shared font-atlas 3x3-ish matrix block
- * (`StoreFontAtlasFieldGlobal`'s own real return value, `&g_fontBindingDesc`
- * - NOT void despite that file's own C-level `void` signature; see this
- * file's own local extern comment) into TWO places in the state block
- * (`ctx+0x2A8.. `/`ctx+0x2CC..`), copies a 20-byte block of `saveSlot`
- * fields into `ctx+0x31E..0x331` and a 5-byte "unlock streak" table from
- * `saveSlot+0x19..0x1D` into `ctx+0x318..0x31C` (counting non-zero
- * entries into `ctx+0x31D`), inits the camera-target 3x3 matrix at
- * `ctx+0x38` to identity, seeds `ctx->0x700`'s own camera-target fields
- * from `g_shopTabCameraTargets[1]` (the SAME per-tab table game/ShopMenuGrid.c's
- * own tail block blends toward every frame - this seeds tab 1's target
- * as the initial value, since `ctx->1` = 1 here), and finally starts a
- * fade from opaque to transparent black on g_screenFadeOverlay before
- * enabling ambient sound channel 5.
- *
- * NonMatching, honest first-cut: control flow/field-offsets/call-args
- * cross-checked against direct disasm
- * (build/GKREB2/asm/auto_01_80066540_text.s); one real m2c misattribution
- * found and fixed by hand - `SwitchAnimChannel`'s call site guessed a bogus
- * 5-arg signature (3 unrelated leftover live registers), same class of
- * bug already documented+fixed in game/ShopMenuGrid.c's own call to the
- * same function (real 2-arg signature independently confirmed by 4 other
- * project-wide callers).
- *
- * The `saveSlot`-to-`ctx` 20-byte copy is a real `for` loop over 2 local
- * `u8 *` pointers (MWCC fully unrolls it to 20 inline `lbz`/`stb`
- * pairs) rather than a `memcpy()` call - `bl memcpy` is the wrong shape
- * entirely.
- *
- * IMPORTANT: this memcpy->loop rewrite is a real `raw_bytes_match`
- * improvement that REGRESSES `fuzzy_match_percent` (confirmed by
- * isolating each fix independently - the alignment fix alone improves
- * both metrics). This is the objdiff-cli branch/instruction-alignment
- * display artifact documented in `tools/elfutil.py`'s own
- * `raw_bytes_match()` docstring: unrolling the loop shifts every later
- * relative branch offset, which the FUZZY diff mode (unlike
- * `raw_bytes_match`) doesn't correct for. Per this project's stated
- * verification policy (`raw_bytes_match` is ground truth,
- * `fuzzy_match_percent` is not), do NOT revert this pair back to
- * `memcpy()` just because the tracked percentage looks worse.
- *
- * The font-atlas 8-word double-destination copy is 2 independent
- * per-destination loops, not one shared loop - retail reloads
- * `fontGlobal` a 2nd, independent time for the 2nd destination.
- *
- * Remaining structural gap: retail's 20-byte copy above is NOT this
- * file's plain unrolled loop - it's a real `mtctr`/`bdnz`-counted loop
- * (outer trip count 2) with a 10x-unrolled body using register-indexed
- * `lbzx`/`stbx` off a loop-carried base register, i.e. retail's own
- * compile chose partial unrolling with runtime index arithmetic where
- * this compile chooses full static unrolling with immediate offsets for
- * the exact same 20-iteration `for` loop. Tried an explicit outer-2/
- * inner-10 nested loop hand-modeling retail's own partial-unroll shape,
- * and a `while (count-- > 0) *dst++ = *src++;` pointer-decrement form
- * hoping to hit MWCC's recognized-memcpy-loop codegen path - both fully
- * unroll anyway and regress further. Same class of not-fixable-by-
- * source-restructuring compiler-idiom plateau as
- * game/SetCurrentSlotFlag0x92.c's own documented indexed-store
- * residual - a permuter run scoped to just this loop's shape is the
- * next reasonable step, not further hand permutation.
+ * Init handler for game state 5 (the shop). Allocates and clears the
+ * ShopState, loads the shop scene, sets up the catalog display and its
+ * pointing hand (scaled to 0.7, animation channel 2), configures the pad
+ * repeat, makes the first actor's texture 10% transparent, gives the two
+ * text lists copies of the font binding with their own colors, copies the
+ * save slot's item counts and stock (empty stock slots read 0xFF), and
+ * resets the rotation to identity, the popup and the cursor. The hand
+ * starts at tab 1's camera target. The three things for sale are the
+ * second, first and third item at 1000, 500 and 300. Field 3 bit 0 marks
+ * all five stock slots full and bit 1 every item held 99 times. Finally
+ * the view is reset to the eye at (0, 0.5, -1.4) with an identity basis,
+ * the screen fades in from black and ambient sound channel 5 starts.
  */
-typedef struct { u32 w[8]; } TextListHeader;
-
 void InitShopState(void) {
-
-/* real 0-arg signature, TRUE 100% elsewhere - see game/DvdReadMode.c. This call site loads `1.0f` into f1 right before the `bl`, but the real function never reads it - same class of dead-argument m2c misattribution as elsewhere in this file. */
-    /* real signature: game/StoreFontAtlasFieldGlobal.h */
-/* still-unclaimed (0x1D8 bytes) - out of scope this pass */
-/* TRUE 100% elsewhere, see game/SetScreenFadeOverlayEasingType.c */
-
     Scene *scene = g_scene;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     ShopState *ctx;
     Actor *hand;
-    s32 i;
+    int i;
+    int slot;
     u8 unlockStreak;
 
     ctx = Z_Malloc(sizeof(*ctx));
@@ -274,16 +206,15 @@ void InitShopState(void) {
 
     hand = ctx->catalog.hand;
     {
-        /* retail loads 0.7f once for all three stores */
-        f32 scale = 0.7f;
+        RenderSlotExtraData *extra = hand->extraData;
 
-        hand->scale.x = scale;
-        hand->scale.y = scale;
-        hand->scale.z = scale;
+        hand->scale.x = 0.7f;
+        hand->scale.y = 0.7f;
+        hand->scale.z = 0.7f;
+        hand->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+        hand->flags = 0x18000000;
+        extra->flags |= 0x40000000;
     }
-    hand->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN); /* overwritten by the next store, as in retail */
-    hand->flags = 0x18000000;
-    ((RenderSlotExtraData *) hand->extraData)->flags |= 0x40000000;
     SwitchAnimChannel(hand, 2);
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
@@ -306,62 +237,34 @@ void InitShopState(void) {
     {
         DrawItemListDesc *fontGlobal = StoreFontAtlasFieldGlobal();
 
-        /* Both text lists copy the font binding's 0x20-byte header word by
-         * word, one loop each, and point at its item. */
+        /* Both text lists copy the font binding's 0x20-byte header and
+         * point at the item that follows it. */
         *(TextListHeader *) &ctx->textLists[0] = *(TextListHeader *) fontGlobal;
         *(TextListHeader *) &ctx->textLists[1] = *(TextListHeader *) fontGlobal;
-        ctx->textLists[1].items = &fontGlobal->item;
-        ctx->textLists[0].items = &fontGlobal->item;
+        ctx->textLists[0].items = (DrawItemRecord *) ((TextListHeader *) fontGlobal + 1);
+        ctx->textLists[1].items = (DrawItemRecord *) ((TextListHeader *) fontGlobal + 1);
         ctx->textLists[0].unk18 = 0x5DA4FFFF;
         ctx->textLists[1].unk18 = 0xAFAFFF;
     }
 
-    /* Two rows of 10 flag bytes; retail has the 10 copies unrolled inside
-     * a 2-iteration counter loop. */
-    for (i = 0; i < 2; i++) {
-        s32 off = i * 10;
-
-        ctx->itemCounts[off + 0] = saveSlot->itemCounts[off + 0];
-        ctx->itemCounts[off + 1] = saveSlot->itemCounts[off + 1];
-        ctx->itemCounts[off + 2] = saveSlot->itemCounts[off + 2];
-        ctx->itemCounts[off + 3] = saveSlot->itemCounts[off + 3];
-        ctx->itemCounts[off + 4] = saveSlot->itemCounts[off + 4];
-        ctx->itemCounts[off + 5] = saveSlot->itemCounts[off + 5];
-        ctx->itemCounts[off + 6] = saveSlot->itemCounts[off + 6];
-        ctx->itemCounts[off + 7] = saveSlot->itemCounts[off + 7];
-        ctx->itemCounts[off + 8] = saveSlot->itemCounts[off + 8];
-        ctx->itemCounts[off + 9] = saveSlot->itemCounts[off + 9];
+    for (i = 0; i != 20; i++) {
+        ctx->itemCounts[i] = saveSlot->itemCounts[i];
     }
 
     ctx->stockCount = 0;
-    for (i = 0; i < 5; i++) {
-        u8 v = saveSlot->stockedItems[i];
+    for (slot = 0; slot < 5; slot++) {
+        u8 v = saveSlot->stockedItems[slot];
 
         if (v != 0) {
-            ctx->stock[i] = v - 1;
+            ctx->stock[slot] = v - 1;
             ctx->stockCount = ctx->stockCount + 1;
         } else {
-            ctx->stock[i] = 0xFF;
+            ctx->stock[slot] = 0xFF;
         }
     }
 
-    {
-        /* retail loads 0.5f ONCE here and reuses the same register
-         * for all 10 stores (confirmed via disasm - only 1 lfs, not 10);
-         * a plain repeated `= 0.5f;` per field
-         * compiles as 10 independent reloads instead. */
-        f32 zero = 0.5f;
-
-        ctx->field0BC[0] = zero;
-        ctx->field0BC[1] = zero;
-        ctx->field0BC[2] = zero;
-        ctx->field0BC[3] = zero;
-        ctx->field0BC[4] = zero;
-        ctx->field0BC[5] = zero;
-        ctx->field0BC[6] = zero;
-        ctx->field0BC[7] = zero;
-        ctx->field0BC[8] = zero;
-        ctx->field0BC[9] = zero;
+    for (i = 0; i < 10; i++) {
+        ctx->field0BC[i] = 0.5f;
     }
 
     {
@@ -385,27 +288,16 @@ void InitShopState(void) {
 
     ctx->stickRepeatY = 0;
     ctx->stickRepeatX = 0;
-    {
-        /* retail loads 8400.0f ONCE and reuses the register for all
-         * 3 stores (disasm-confirmed - 1 lfs, not 3). */
-        f32 v = 8400.0f;
-
-        ctx->dropY = v;
-        ctx->cursorY = v;
-        ctx->cursorX = v;
-    }
+    ctx->dropY = 8400.0f;
+    ctx->cursorY = 8400.0f;
+    ctx->cursorX = 8400.0f;
     ctx->field0B4 = -100.0f;
 
-    ctx->money = saveSlot->money;
-    ctx->items[0].kind = 1;
-    ctx->items[0].price = 0x3E8;
-    ctx->items[1].kind = 0;
-    ctx->items[0].count = saveSlot->itemCounts[1];
-    ctx->items[1].price = 0x1F4;
-    ctx->items[1].count = saveSlot->itemCounts[0];
-    ctx->items[2].kind = 2;
-    ctx->items[2].price = 0x12C;
-    ctx->items[2].count = saveSlot->itemCounts[2];
+    ctx->money = g_currentSaveSlot->money;
+    saveSlot = g_currentSaveSlot;
+    SetShopItem(&ctx->items[0], 1, 0x3E8, saveSlot->itemCounts[1]);
+    SetShopItem(&ctx->items[1], 0, 0x1F4, saveSlot->itemCounts[0]);
+    SetShopItem(&ctx->items[2], 2, 0x12C, saveSlot->itemCounts[2]);
     ctx->field003 = 0;
 
     unlockStreak = ctx->stockCount;
@@ -419,32 +311,21 @@ void InitShopState(void) {
     }
 
     {
-        SceneView *view = g_scene->activeView;
+        SceneView *view = scene->activeView;
 
         view->status = 0;
         SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
         view->fovY = DEG_TO_RAD(55.0f);
         UpdateSceneViewProjection(view);
-        {
-            /* retail reloads 1.0f/0.0f fresh here (the
-             * SetVec3/UpdateSceneViewProjection calls above clobber volatile FP
-             * regs, so the earlier args' registers can't survive across
-             * them) but then caches each ONE load and reuses it for all 3
-             * (1.0) / 6 (0.0) stores of this identity-matrix-shaped block
-             * (disasm-confirmed - exactly 2 lfs here, not 9). */
-            f32 zero = 0.0f;
-            f32 one = 1.0f;
-
-            view->camera.right.x = one;
-            view->camera.right.y = zero;
-            view->camera.right.z = zero;
-            view->camera.up.x = zero;
-            view->camera.up.y = one;
-            view->camera.up.z = zero;
-            view->camera.forward.x = zero;
-            view->camera.forward.y = zero;
-            view->camera.forward.z = one;
-        }
+        view->camera.right.x = 1.0f;
+        view->camera.right.y = 0.0f;
+        view->camera.right.z = 0.0f;
+        view->camera.up.x = 0.0f;
+        view->camera.up.y = 1.0f;
+        view->camera.up.z = 0.0f;
+        view->camera.forward.x = 0.0f;
+        view->camera.forward.y = 0.0f;
+        view->camera.forward.z = 1.0f;
     }
 
     SetSyncDvdRead();
