@@ -41,7 +41,7 @@ void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 
 /**
  * @note Address: 0x80083CC0
  * @note Size: 0x198
- * @note Match: 99.08% (fuzzy)
+ * @note Match: 99.71% (fuzzy)
  *
  * Camera mode 12 (entry 12 of the status table): looks at the look target
  * from the fixed eye in unk350, moved along the camera's right and up axes
@@ -52,8 +52,7 @@ void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 
  * `shakeElapsed` has passed it.
  *
  * NonMatching: register numbering only (retail holds the duration and the
- * elapsed time in f3 and f2, here it is the other way round) and the order
- * of two paired loads inside the inlined ScaleAddVec.
+ * elapsed time in f3 and f2, here it is the other way round).
  */
 void UpdateSceneViewShake(SceneView *view, f32 dt) {
     Scene *scene = g_scene;
@@ -126,7 +125,7 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
 /**
  * @note Address: 0x80083794
  * @note Size: 0x3BC
- * @note Match: 99.91% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Camera mode 15 (entry 15 of the status table): for `blendDuration`
  * seconds, an orbit camera like UpdateSceneViewOrbitFollow (with the pitch
@@ -134,9 +133,6 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
  * `blendTo` to `blendFrom` along a quarter cosine. The look target eases
  * toward the midpoint of the followed actor and the partner at half the
  * usual catch-up rate.
- *
- * NonMatching: only the order of two paired loads inside the pull's inlined
- * ScaleAddVec differs from retail (as in UpdateSceneViewOrbitFollow).
  */
 void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
     AlignedMtx44 rot;

@@ -129,7 +129,7 @@ static inline void FollowActorFromBehind(SceneView *view, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x800BE6BC
  * @note Size: 0x4CC
- * @note Match: 99.93% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Camera modes 1 and 17 (entries 1 and 17 of the status table): an orbit
  * camera behind the followed actor. Each step it
@@ -144,9 +144,6 @@ static inline void FollowActorFromBehind(SceneView *view, f32 x, f32 y, f32 z) {
  *    eyeGoal (clearing the bit once it is within 0.1);
  *  - pushes the step out of the octree, moves the eye, eases the look
  *    target toward the actor and re-aims the camera, Y axis up.
- *
- * NonMatching: only the order of two paired loads inside the pull's inlined
- * ScaleAddVec differs from retail.
  */
 void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
     AlignedMtx44 rot;

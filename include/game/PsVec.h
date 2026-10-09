@@ -344,8 +344,8 @@ PSVEC_INLINE void ScaleAddVec(register Vec *dst, register Vec *a, register f32 k
 
     asm {
         psq_l     axy, 0(a), 0, 0
-        psq_l     bxy, 0(b), 0, 0
         psq_l     az, 8(a), 1, 0
+        psq_l     bxy, 0(b), 0, 0
         psq_l     bz, 8(b), 1, 0
         ps_madds0 axy, axy, k, bxy
         ps_madds0 az, az, k, bz
