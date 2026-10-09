@@ -662,7 +662,7 @@ static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 99.26% (fuzzy)
+ * @note Match: 99.66% (fuzzy)
  *
  * Champion mode's game-state update. For each elapsed frame it refreshes
  * the four pads (pad 0 reuses the frame's g_padStatus on the first
@@ -761,12 +761,16 @@ void UpdateLevelState(s32 elapsedFrames) {
             activeRecord = level->pads[activeSlot];
             GetLanguage();
 
-            if ((s32) level->messageKind == 0 && (activeRecord->trg & 0x1000)) {
-                level->messageShown = 0;
-                OnLevelMessageClosed(0);
-                SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor,
-                    0.2f, 0.1f);
-                SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
+            switch (level->messageKind) {
+            case 0:
+                if (activeRecord->trg & 0x1000) {
+                    level->messageShown = 0;
+                    OnLevelMessageClosed(0);
+                    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor,
+                        0.2f, 0.1f);
+                    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
+                }
+                break;
             }
         }
 
@@ -777,10 +781,16 @@ void UpdateLevelState(s32 elapsedFrames) {
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
-    if ((s32) level->subState < 5 && (s32) level->subState >= 1) {
+    switch (level->subState) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
         g_scene->focusNode = level->playerStates[level->activePlayer].frog;
-    } else {
+        break;
+    default:
         g_scene->focusNode = NULL;
+        break;
     }
 
     UpdateRotatingTexMatrix();
@@ -899,6 +909,36 @@ void UpdateLevelState(s32 elapsedFrames) {
 
         RestoreRenderState();
         FinishFrameCopy();
+    }
+}
+
+/* Places the active player's aim reticle and catapult for the current
+ * lock state (flags bit 0): unlocked, the catapult is shown and aimed;
+ * locked, it is hidden. Character 0xA also swaps which of its two models'
+ * channel 5 is shown. */
+static inline void RefreshChampionAimReticle(LevelData *level) {
+    PlayerState *rec = &level->playerStates[level->activePlayer];
+    Actor *frog = rec->frog;
+    Actor *catapult = rec->catapult;
+
+    if (!(level->flags & 1)) {
+        PlaceAimTurnChildActors(rec, frog, catapult);
+        catapult->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
+        SetTargetIdAndFlag(catapult, 0);
+        SetMovementPose(frog, 1);
+        if ((u8) rec->character == 0xA) {
+            SetAnimChannelNodeFlag(rec->parts[0], 5, TRUE);
+            SetAnimChannelNodeFlag(rec->parts[1], 5, FALSE);
+        }
+    } else {
+        PlaceAimTurnChildActors(rec, frog, NULL);
+        catapult->flags |= ACTOR_FLAG_DISABLED | 0x40;
+        SetMovementPose(frog, 1);
+        SwitchAnimChannel(frog, 0);
+        if ((u8) rec->character == 0xA) {
+            SetAnimChannelNodeFlag(rec->parts[0], 5, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[1], 5, TRUE);
+        }
     }
 }
 
@@ -1368,7 +1408,7 @@ void OnLevelPadTick(PadSlot *pad) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 96.59% (fuzzy)
+ * @note Match: 98.41% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -1464,35 +1504,10 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     if ((u8) level->phaseStep == 0) {
         Actor *channel = rec->frog;
-        PlayerState *rec2;
-        Actor *childA;
-        Actor *childB;
 
         SetCharacterReaction(rec, 1);
 
-        rec2 = &level->playerStates[level->activePlayer];
-        childA = rec2->frog;
-        childB = rec2->catapult;
-
-        if (!(level->flags & 1)) {
-            PlaceAimTurnChildActors(rec2, childA, childB);
-            childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
-            SetTargetIdAndFlag(childB, 0);
-            SetMovementPose(childA, 1);
-            if ((u8) rec2->character == 0xA) {
-                SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
-                SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
-            }
-        } else {
-            PlaceAimTurnChildActors(rec2, childA, NULL);
-            childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
-            SetMovementPose(childA, 1);
-            SwitchAnimChannel(childA, 0);
-            if ((u8) rec2->character == 0xA) {
-                SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
-                SetAnimChannelNodeFlag(rec2->parts[1], 5, TRUE);
-            }
-        }
+        RefreshChampionAimReticle(level);
 
         level->flags |= 0xC0000000;
         level->shot.power = (f32) 0.0f;
@@ -1577,9 +1592,8 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         } else if (mask & 0x100) {
             if (marker != &((Scene *) scene)->views[0]) {
             reset_marker : {
-                void *newMarker = ActivateSceneView(scene, 0);
-                marker = newMarker;
-                OrbitSceneViewCamera(newMarker, &level->aimDir, FALSE);
+                marker = ActivateSceneView(scene, 0);
+                OrbitSceneViewCamera(marker, &level->aimDir, FALSE);
                 memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
                 SlideShotHud(&level->shot, 1);
                 level->flags |= 0x80000000;
@@ -1680,58 +1694,12 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         s32 flags = (s32) level->flags;
         if (flags & 1) {
             if (level->aimDistance > 4.0f) {
-                PlayerState *rec3 = &level->playerStates[level->activePlayer];
-                Actor *childA2;
-                Actor *childB2;
                 level->flags = (s32) (flags & 0xFFFFFFFE);
-                childA2 = rec3->frog;
-                childB2 = rec3->catapult;
-                if (!(level->flags & 1)) {
-                    PlaceAimTurnChildActors(rec3, childA2, childB2);
-                    childB2->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
-                    SetTargetIdAndFlag(childB2, 0);
-                    SetMovementPose(childA2, 1);
-                    if ((u8) rec3->character == 0xA) {
-                        SetAnimChannelNodeFlag(rec3->parts[0], 5, TRUE);
-                        SetAnimChannelNodeFlag(rec3->parts[1], 5, FALSE);
-                    }
-                } else {
-                    PlaceAimTurnChildActors(rec3, childA2, NULL);
-                    childB2->flags |= ACTOR_FLAG_DISABLED | 0x40;
-                    SetMovementPose(childA2, 1);
-                    SwitchAnimChannel(childA2, 0);
-                    if ((u8) rec3->character == 0xA) {
-                        SetAnimChannelNodeFlag(rec3->parts[0], 5, FALSE);
-                        SetAnimChannelNodeFlag(rec3->parts[1], 5, TRUE);
-                    }
-                }
+                RefreshChampionAimReticle(level);
             }
         } else if (level->aimDistance < 2.0f) {
-            PlayerState *rec4 = &level->playerStates[level->activePlayer];
-            Actor *childA3;
-            Actor *childB3;
             level->flags = (s32) (flags | 1);
-            childA3 = rec4->frog;
-            childB3 = rec4->catapult;
-            if (!(level->flags & 1)) {
-                PlaceAimTurnChildActors(rec4, childA3, childB3);
-                childB3->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
-                SetTargetIdAndFlag(childB3, 0);
-                SetMovementPose(childA3, 1);
-                if ((u8) rec4->character == 0xA) {
-                    SetAnimChannelNodeFlag(rec4->parts[0], 5, TRUE);
-                    SetAnimChannelNodeFlag(rec4->parts[1], 5, FALSE);
-                }
-            } else {
-                PlaceAimTurnChildActors(rec4, childA3, NULL);
-                childB3->flags |= ACTOR_FLAG_DISABLED | 0x40;
-                SetMovementPose(childA3, 1);
-                SwitchAnimChannel(childA3, 0);
-                if ((u8) rec4->character == 0xA) {
-                    SetAnimChannelNodeFlag(rec4->parts[0], 5, FALSE);
-                    SetAnimChannelNodeFlag(rec4->parts[1], 5, TRUE);
-                }
-            }
+            RefreshChampionAimReticle(level);
         }
     }
 
