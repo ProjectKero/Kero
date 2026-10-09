@@ -26,13 +26,18 @@ typedef struct BurstPiece {
 
 #define BURST_PIECE_COUNT 64
 
-/* Actor.extraData of ACTOR_CODE_GRASS_BURST: 64 grass blades thrown up from
- * the ground when the Snake pops up out of the terrain. */
+/* The state of an ACTOR_CODE_GRASS_BURST burst: 64 grass blades thrown up
+ * from the ground when the Snake pops up out of the terrain. */
+typedef struct GrassBurst {
+    BurstPiece pieces[BURST_PIECE_COUNT]; /* 0x0000 */
+    s32 value;                            /* 0x1D00: what the spawner passed in */
+    f32 timer;                            /* 0x1D04: seconds the burst has left */
+} GrassBurst;
+
+/* Actor.extraData of ACTOR_CODE_GRASS_BURST. */
 typedef struct GrassBurstExtraData {
     u8 pad00[0x1C];
-    BurstPiece pieces[BURST_PIECE_COUNT]; /* 0x1C */
-    s32 value;                            /* 0x1D1C: what the spawner passed in */
-    f32 timer;                            /* 0x1D20: seconds the burst has left */
+    GrassBurst burst; /* 0x1C */
 } GrassBurstExtraData;
 
 #endif

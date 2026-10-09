@@ -55,9 +55,9 @@ static inline void SpawnGrassBurst(Actor *target, s32 value) {
     burst->param2 = g_actorTable[296]->param2;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
     burstExtra = burst->extraData;
-    burstExtra->value = value;
-    burstExtra->timer = 3.0f;
-    piece = burstExtra->pieces;
+    burstExtra->burst.value = value;
+    burstExtra->burst.timer = 3.0f;
+    piece = burstExtra->burst.pieces;
     for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
         SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
         SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());
@@ -218,9 +218,9 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     burst->param2 = g_actorTable[296]->param2;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
     burstExtra = burst->extraData;
-    burstExtra->value = value;
-    burstExtra->timer = 3.0f;
-    piece = burstExtra->pieces;
+    burstExtra->burst.value = value;
+    burstExtra->burst.timer = 3.0f;
+    piece = burstExtra->burst.pieces;
     for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
         SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
         SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());
@@ -737,7 +737,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 98.14% (fuzzy)
+ * @note Match: 98.48% (fuzzy)
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each
@@ -747,12 +747,11 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
  * rebuilt from the three turning angles and the piece's position. The burst
  * is released once its timer has run out. Returns 0.
  *
- * NonMatching: retail keeps the burst state (extra data + 0x1C) in its own
- * register and walks a copy of it, and holds -1.0f in a float register
- * across the loop.
+ * NonMatching: retail holds -1.0f in a float register across the loop and
+ * schedules the first constant loads differently.
  */
 s32 TickGrassBurst(Scene *scene, Actor *actor) {
-    GrassBurstExtraData *extra = actor->extraData;
+    GrassBurst *burst = &((GrassBurstExtraData *) actor->extraData)->burst;
     AlignedMtx44 final;
     AlignedMtx44 partial;
     AlignedMtx44 tumbleMtx;
@@ -765,7 +764,7 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
     f32 bendSteep = -1.5f * dt;
     f32 slow = 0.7f * dt;
     f32 bend = -5.0f * dt;
-    BurstPiece *piece = extra->pieces;
+    BurstPiece *piece = burst->pieces;
     s32 i;
 
     actor->extentMin = actor->parent->extentMin;
@@ -886,8 +885,8 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
         point.z = -point.z;
         TransformPoint(&piece->points[4], &point, final.m);
     }
-    extra->timer = extra->timer - scene->frameDt;
-    if (extra->timer < 0.0f) {
+    burst->timer = burst->timer - scene->frameDt;
+    if (burst->timer < 0.0f) {
         ReleasePoolNode(g_scene->actorPool, actor);
     }
     return 0;
