@@ -254,7 +254,7 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 92.64% (fuzzy)
+ * @note Match: 99.77% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
@@ -278,17 +278,12 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  *
  * Picks a slot-layout base index from the player count
  * (`g_levelTransitionParams[2]`: 1 player -> 9, 2 -> 0, 3 -> 2, 4 -> 5)
- * into the 10-entry `g_resultsLayoutPoints` position table, then for each player
- * (bounded by that same count): if their ALREADY-COMPUTED rank byte
- * (`g_levelTransitionParams[0xA8+i]`) is non-negative, spawns that
- * value's character model actors (`SpawnCharacterActor` - so this byte holds
- * a character id) and positions them from that table - this state only ever READS the rank byte here, it never
- * computes it (see `game/LevelStateExit.c`'s own `field0x17` comment for
- * where that byte is copied FROM - its own original write site is still
- * not located). For exit reasons 4/5 specifically, also cross-references
- * each player's finisher-list time (`g_levelTransitionParams+4+i*0x24`)
- * by matching rank byte and copies it into a local `+0x98` field on this
- * state's own per-player record array - display-only.
+ * into the 10-entry `g_resultsLayoutPoints` position table, then walks the
+ * players in place order (`g_levelTransitionParams.rank`, a character id per
+ * place, stopping at the first negative one): spawns that character's actors
+ * (`SpawnCharacterActor`) and stands them at the place's layout point. For
+ * exit reasons 4 and 5 it also copies the score of the player with that
+ * character id into the place's `time`.
  *
  * Loads this state's own message/UI texture entry (`g_awardTexCatPath`) via
  * `LoadDvdAssetEntry`, splits it into 2 message-texture-cache slots
@@ -310,25 +305,13 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  * `+4+i*0x24`) is read-only here, already computed by whatever wrote
  * `g_levelTransitionParams` before this state was entered.
  *
- * NonMatching, not yet built/diffed against retail. Several call sites
- * (`SetVec3`, `SetDvdReadMode`, `SetSyncDvdRead`,
- * `AttachMessageTextureCacheEntry`) are called here with fewer arguments
- * than m2c's raw output suggested - the extra values are leftover live
- * registers from immediately-preceding
- * stores/calls (the SAME "real historical prototype mismatch, callee
- * ignores the extra register" class already documented at several other
- * call sites project-wide, e.g. `game/ForwardActorResultFromGameStateResults.c`),
- * not genuine arguments - each of those callees' OWN confirmed-matching
- * signature (cited via its real header) was used instead. `SpawnCharacterActor`
- * is now decompiled (see its own file); `FindAmbientTrackChannel`/
- * `LoadAndPlayAmbientTrackFromDvd` is still undecompiled -
- * its signature above is a working guess from this call site only.
+ * NonMatching: the course template loop's counter and pointer take each
+ * other's saved registers.
  */
 void InitResultsState(void) {
     Scene *scene = g_scene;
     CourseTemplateEntry *tmpl;
     s32 layoutBase;
-    SceneView *view;
     s32 i;
 
     g_resultsScreenContext = Z_Malloc(sizeof(*g_resultsScreenContext));
@@ -373,48 +356,45 @@ void InitResultsState(void) {
     case 2: layoutBase = 0; break;
     case 3: layoutBase = 2; break;
     case 4: layoutBase = 5; break;
-    default: layoutBase = 0; break;
     }
 
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-        s8 rank = g_levelTransitionParams.rank[i];
+        Actor *rec;
 
-        if (rank >= 0) {
-            Actor *rec = SpawnCharacterActor((u8) rank);
+        if (g_levelTransitionParams.rank[i] < 0) {
+            break;
+        }
+        rec = SpawnCharacterActor(g_levelTransitionParams.rank[i]);
+        if (rec != NULL) {
+            rec->pos.x = g_resultsLayoutPoints[layoutBase + i].x;
+            rec->pos.z = g_resultsLayoutPoints[layoutBase + i].z;
+        }
 
-            if (rec != NULL) {
-                rec->pos.x = g_resultsLayoutPoints[layoutBase + i].x;
-                rec->pos.z = g_resultsLayoutPoints[layoutBase + i].z;
-            }
+        if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {
+            s32 j;
 
-            if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {
-                s32 j;
-
-                for (j = 0; j < (s32) g_levelTransitionParams.playerCount; j++) {
-                    if (rank == (s8) g_levelTransitionParams.players[j].id) {
-                        g_levelTransitionParams.time[i] = g_levelTransitionParams.players[j].score;
-                    }
+            for (j = 0; j < (s32) g_levelTransitionParams.playerCount; j++) {
+                if (g_levelTransitionParams.rank[i] == g_levelTransitionParams.players[j].id) {
+                    g_levelTransitionParams.time[i] = g_levelTransitionParams.players[j].score;
                 }
             }
         }
     }
 
     g_resultsScreenContext->unk03 = g_levelTransitionParams.field3;
-    view = scene->activeView;
-    view->status = 0;
-    SetVec3(&view->camera.eye, 0.0f, 1.2f, -4.5f);
-    ResetSceneViewCameraAxes(view);
+    scene->activeView->status = 0;
+    SetVec3(&scene->activeView->camera.eye, 0.0f, 1.2f, -4.5f);
+    ResetSceneViewCameraAxes(scene->activeView);
 
     {
         s32 entrySize;
         TextureCatalog *entry = LoadDvdAssetEntry(&g_awardTexCatPath, &entrySize);
 
         if (entry != NULL) {
-            s32 off0 = entry->offsets[0];
-            s32 off1 = entry->offsets[1];
-
-            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[0], (u8 *) entry + off0, entry->offsets[1] - off0, 0x530);
-            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[1], (u8 *) entry + off1, entry->offsets[2] - off1, 0x530);
+            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[0], (u8 *) entry + entry->offsets[0],
+                                   entry->offsets[1] - entry->offsets[0], 0x530);
+            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[1], (u8 *) entry + entry->offsets[1],
+                                   entry->offsets[2] - entry->offsets[1], 0x530);
         }
         g_resultsScreenContext->awardTexBuffer = entry;
     }
@@ -1374,11 +1354,11 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070068
  * @note Size: 0x2D8
- * @note Match: 94.33% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Results phase 6: the screen's prompt. Step 0 hides every character's
- * extras (character 0 gets the draw-flag bits, the others a reset basis) and
- * moves on; steps 2 and 3 open a two-item popup (one text pair per step
+ * Results phase 6: the screen's prompt. Step 0 resets the characters'
+ * extras (character 0 gets the draw-flag bits, characters 1, 2 and 5 a reset
+ * basis) and moves on; steps 2 and 3 open a two-item popup (one text pair per step
  * parity, in the current language) and clear the winner; steps 4 and 5 time
  * the prompt, swallow the pad while the help popup is up (held bit 0x400),
  * and store the answered item in `winner` before moving to step 6. Once past
@@ -1387,59 +1367,58 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
 s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
     s32 i; /* the loop index below, and where the popup answer lands */
-    s32 step = ctx->phaseStep;
 
-    if (step < 4) {
-        switch (step) {
-        case 1:
-            break;
-        case 0: {
-            ctx->popupActive = 0;
-            for (i = 0; i < ctx->characterCount; i++) {
-                Actor *part = (Actor *) ctx->characterParts[i][0];
+    switch (ctx->phaseStep) {
+    case 0:
+        ctx->popupActive = 0;
+        for (i = 0; i < ctx->characterCount; i++) {
+            Actor *part = (Actor *) ctx->characterParts[i][0];
 
-                switch (i) {
-                case 0:
-                    part->flags |= 0x20000000 | 0x40;
-                    break;
-                default:
-                case 5:
-                    part->rot[0].x = 1.0f;
-                    part->rot[0].y = 0.0f;
-                    part->rot[0].z = 0.0f;
-                    part->rot[1].x = 0.0f;
-                    part->rot[1].y = 1.0f;
-                    part->rot[1].z = 0.0f;
-                    part->rot[2].x = 0.0f;
-                    part->rot[2].y = 0.0f;
-                    part->rot[2].z = 1.0f;
-                    break;
-                }
+            switch (i) {
+            case 0:
+                part->flags |= 0x20000000 | 0x40;
+                break;
+            case 1:
+            case 2:
+            case 5:
+                part->rot[0].x = 1.0f;
+                part->rot[0].y = 0.0f;
+                part->rot[0].z = 0.0f;
+                part->rot[1].x = 0.0f;
+                part->rot[1].y = 1.0f;
+                part->rot[1].z = 0.0f;
+                part->rot[2].x = 0.0f;
+                part->rot[2].y = 0.0f;
+                part->rot[2].z = 1.0f;
+                break;
             }
-            ctx->phaseStep = ctx->phaseStep + 1;
-            break;
         }
-        default:
-            ctx->popup = AllocPadTriggerPopupRecord();
-            if (ctx->popup != NULL) {
-                if (!(ctx->phaseStep & 1)) {
-                    AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line0, 8);
-                    AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line1, 0);
-                } else {
-                    AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line0, 8);
-                    AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line1, 0);
-                }
-                ctx->popup->flags &= ~5;
-                ctx->popup->flags |= 0x4000;
-                InitPadTriggerPopupRecord(ctx->popup, DrawResultsPromptPopup, 0x10, 0);
-                ctx->popup->openness = 1.0f;
+        ctx->phaseStep = ctx->phaseStep + 1;
+        break;
+    case 1:
+        break;
+    case 2:
+    case 3:
+        ctx->popup = AllocPadTriggerPopupRecord();
+        if (ctx->popup != NULL) {
+            if (!(ctx->phaseStep & 1)) {
+                AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line0, 8);
+                AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line1, 0);
+            } else {
+                AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line0, 8);
+                AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line1, 0);
             }
-            ctx->timer = 0.0f;
-            ctx->phaseStep = ctx->phaseStep + 2;
-            ctx->winner = -2;
-            break;
+            ctx->popup->flags &= ~5;
+            ctx->popup->flags |= 0x4000;
+            InitPadTriggerPopupRecord(ctx->popup, DrawResultsPromptPopup, 0x10, 0);
+            ctx->popup->openness = 1.0f;
         }
-    } else if (step != 6 && step < 6) {
+        ctx->timer = 0.0f;
+        ctx->phaseStep = ctx->phaseStep + 2;
+        ctx->winner = -2;
+        break;
+    case 4:
+    case 5:
         if (pad->held & 0x400) {
             ctx->popupActive = 1;
         } else {
@@ -1455,6 +1434,9 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
                 ctx->popup = NULL;
             }
         }
+        break;
+    case 6:
+        break;
     }
     if (ctx->phaseStep > 2 && ctx->bestTimePlayer >= 0) {
         ctx->flags |= 8;
@@ -1537,7 +1519,7 @@ void SetResultsMessageText(const char *text) {
 /**
  * @note Address: 0x8006FC38
  * @note Size: 0x2AC
- * @note Match: 84.68% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets the four per-player banner records for the results screen. With `show`
  * clear every record goes back to type 0. Otherwise the players are ranked by
@@ -1548,25 +1530,24 @@ void SetResultsMessageText(const char *text) {
  * player count).
  */
 void AssignResultsPlaceBanners(s32 show) {
+    u8 a;
+    u8 b;
     u8 place[4];
     u8 order[4];
-    ResultsScreenContext *ctx;
+    ResultsScreenContext *ctx = g_resultsScreenContext;
     s32 i;
     s32 j;
     s32 n;
 
     if (show != 0) {
-        u8 *rank = order;
-
         order[0] = 0;
         order[1] = 1;
         order[2] = 2;
         order[3] = 3;
         for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
             for (j = i + 1; j < g_levelTransitionParams.playerCount; j++) {
-                u8 b = order[j];
-                u8 a = order[i];
-
+                a = order[i];
+                b = order[j];
                 if ((u32) g_levelTransitionParams.time[a] < (u32) g_levelTransitionParams.time[b]) {
                     order[i] = b;
                     order[j] = a;
@@ -1575,18 +1556,16 @@ void AssignResultsPlaceBanners(s32 show) {
         }
         n = g_levelTransitionParams.playerCount;
         for (i = 0; i < n; i++) {
-            place[rank[i]] = i;
+            place[order[i]] = i;
         }
         if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
-            ctx = g_resultsScreenContext;
             for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
                 SetTextBannerAnim(ctx->banners[i], place[i] + TEXT_BANNER_RESULTS_PAIR, 0);
                 SetTextBannerAnchor(ctx->banners[i], g_resultsPlacePositions[i].x, g_resultsPlacePositions[i].y);
             }
         } else {
-            u8 base = kResultsPlaceBase[g_levelTransitionParams.playerCount];
+            s32 base = kResultsPlaceBase[g_levelTransitionParams.playerCount];
 
-            ctx = g_resultsScreenContext;
             for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
                 SetTextBannerAnim(ctx->banners[i], place[i] + TEXT_BANNER_RESULTS_PLACE, 0);
                 SetTextBannerAnchor(ctx->banners[i], g_resultsPlacePositions[i + base].x, g_resultsPlacePositions[i + base].y);
@@ -1594,7 +1573,6 @@ void AssignResultsPlaceBanners(s32 show) {
         }
         return;
     }
-    ctx = g_resultsScreenContext;
     for (i = 0; i < 4; i++) {
         SetTextBannerAnim(ctx->banners[i], TEXT_BANNER_NONE, 0);
     }
@@ -1714,7 +1692,7 @@ s32 FindBestTimePlayer(void) {
 /**
  * @note Address: 0x8006F794
  * @note Size: 0x26C
- * @note Match: 90.05% (fuzzy)
+ * @note Match: 91.23% (fuzzy)
  *
  * Awards a random bonus. Finds the player leading each of the five
  * per-player stats (two floats and three shorts, strictly greater than the
@@ -1724,18 +1702,18 @@ s32 FindBestTimePlayer(void) {
  * reversed decimal digits into the results screen's bonusDigits. Returns
  * (leader << 16) + category, or 0 when no category has a leader.
  *
- * NonMatching: register numbering, plus retail does not fold the first
- * loop's `i < playerCount` test away (it compares the counter each entry).
+ * NonMatching: the first loop's counters and running bests take different
+ * volatile registers than retail's.
  */
 s32 AwardRandomBonus(void) {
     s32 leader[5];
-    f32 bestB = 0.0f;
-    s32 bestD = 0;
-    f32 bestA = bestB;
-    s32 bestC = bestD;
-    s32 bestE = 0;
-    u32 i = 0;
-    s32 found = 0;
+    f32 bestA;
+    f32 bestB;
+    s32 bestC;
+    s32 bestD;
+    s32 bestE;
+    s32 i;
+    s32 found;
     s32 j;
     s32 category;
     s32 winner;
@@ -1743,12 +1721,15 @@ s32 AwardRandomBonus(void) {
     u8 *digit;
     s32 value;
 
+    bestA = bestB = 0.0f;
+    bestC = bestD = 0;
+    bestE = 0;
     leader[4] = -1;
     leader[3] = -1;
     leader[2] = -1;
     leader[1] = -1;
     leader[0] = -1;
-    for (; i < g_levelTransitionParams.playerCount; i++) {
+    for (i = found = 0; i < g_levelTransitionParams.playerCount; i++) {
         if (bestA < g_levelTransitionParams.players[i].floatA) {
             bestA = g_levelTransitionParams.players[i].floatA;
             leader[0] = i;
@@ -1786,23 +1767,23 @@ s32 AwardRandomBonus(void) {
                 if (g_levelTransitionParams.rank[j] != g_levelTransitionParams.players[winner].id) {
                     continue;
                 }
-            bonus = g_resultsBonusPoints[category];
-            g_levelTransitionParams.players[winner].score += bonus;
-            if ((u32) g_levelTransitionParams.players[winner].score > MAX_SCORE) {
-                g_levelTransitionParams.players[winner].score = MAX_SCORE;
-            }
-            g_levelTransitionParams.time[j] += bonus;
-            if ((u32) g_levelTransitionParams.time[j] > MAX_SCORE) {
-                g_levelTransitionParams.time[j] = MAX_SCORE;
-            }
-            value = g_levelTransitionParams.time[j];
-            digit = g_resultsScreenContext->bonusDigits[j];
-            do {
-                *digit++ = value % 10;
-                value /= 10;
-            } while (value > 0);
-            *digit = 0xFF;
-            return (j << 16) + category;
+                bonus = g_resultsBonusPoints[category];
+                g_levelTransitionParams.players[winner].score += bonus;
+                if ((u32) g_levelTransitionParams.players[winner].score > MAX_SCORE) {
+                    g_levelTransitionParams.players[winner].score = MAX_SCORE;
+                }
+                g_levelTransitionParams.time[j] += bonus;
+                if ((u32) g_levelTransitionParams.time[j] > MAX_SCORE) {
+                    g_levelTransitionParams.time[j] = MAX_SCORE;
+                }
+                value = g_levelTransitionParams.time[j];
+                digit = g_resultsScreenContext->bonusDigits[j];
+                do {
+                    *digit++ = value % 10;
+                    value /= 10;
+                } while (value > 0);
+                *digit = 0xFF;
+                return (j << 16) + category;
             }
         }
     }
@@ -2121,7 +2102,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 /**
  * @note Address: 0x8006EF64
  * @note Size: 0x170
- * @note Match: 93.70% (fuzzy)
+ * @note Match: 95.27% (fuzzy)
  *
  * The owner hook of the results screen's prompt popup (see
  * UpdateResultsPopupPhase), which takes over the popup's drawing (op 3): one
@@ -2137,7 +2118,6 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     case 3: {
         s32 y;
         s32 i;
-        PadTriggerPopupItem *item;
 
         BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -2145,8 +2125,8 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
         SetVtxAttr(0, 9, 1, 1, 3, 0);
         SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
         FlushChannelState();
-        for (i = 0, y = 0, item = record->items; i < record->itemCount; i++, y += 0x28, item++) {
-            if (item->flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+        for (i = y = 0; i < record->itemCount; y += 0x28, i++) {
+            if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
                 DrawQuadOffsetY(&g_resultsRects[3], 3, y);
             } else {
                 DrawQuadOffsetY(&g_resultsRects[4], 3, y);
