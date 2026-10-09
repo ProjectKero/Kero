@@ -809,6 +809,7 @@ game/IsInLocalRadius.c:
 
 game/SquareTarget.c:
 	.text       start:0x80099944 end:0x80099CA0
+	.sdata      start:0x8029BD98 end:0x8029BDA0
 	.sdata2     start:0x8029EAD8 end:0x8029EAF0
 
 game/DrawTiledScrollBackground.c:

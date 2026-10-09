@@ -22,8 +22,6 @@ extern const f32 g_zeroFloat; /* 0.0f (.sbss, never written): a squared length o
 
 extern f32 g_chompGrabRadius; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
 
-extern const f32 g_squareTargetHeightRange;
-
 extern const f32 g_launchPadPitchScale;
 
 extern const f32 g_launchPadAimEaseRange;
