@@ -1240,204 +1240,116 @@ s32 TestAabbAgainstFrustum(Actor *a, Vec *b) {
     return mask == 0;
 }
 
+/* Whether the edge from `a` to `b` (in a capsule's frame) comes within
+ * `radiusSq` (squared) of the capsule's axis in XZ. An edge wholly below
+ * `bottom` or wholly above `top` never does. */
+/* x * x + z * z. */
+static inline f32 LengthSqXZ(f32 x, f32 z) {
+    f32 sum = x * x;
+
+    return z * z + sum;
+}
+
+static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiusSq) {
+    Vec delta;
+    f32 lenSq;
+    f32 t;
+    f32 distSq;
+
+    if (a->y < bottom && b->y < bottom) {
+        return FALSE;
+    }
+    if (a->y > top && b->y > top) {
+        return FALSE;
+    }
+    SubVecXZ(&delta, b, a);
+    lenSq = LengthSqXZ(delta.x, delta.z);
+    if (lenSq < kSegmentIntersectEpsilon) {
+        distSq = LengthSqXZ(a->x, a->z);
+    } else {
+        t = delta.x * a->x;
+        t = delta.z * a->z + t;
+        t = -t;
+        if (t <= kSegmentIntersectZero) {
+            distSq = LengthSqXZ(a->x, a->z);
+        } else if (t >= lenSq) {
+            distSq = LengthSqXZ(b->x, b->z);
+        } else {
+            f32 inverseLength = ComputeXZInverseDistance(&delta.x);
+            f32 cross;
+
+            cross = delta.x * a->z;
+            cross = -delta.z * a->x + cross;
+            distSq = cross * inverseLength;
+            distSq = distSq * distSq;
+        }
+    }
+    return (distSq > radiusSq) ? FALSE : TRUE;
+}
+
+/* The side of the XZ origin relative to the edge from `a` to `b`: negative
+ * when the origin is to its left. */
+static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
+    f32 dx = b->x - a->x;
+    f32 dz = b->z - a->z;
+    f32 side = -a->z * dx;
+
+    return a->x * dz + side;
+}
+
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 83.37% (fuzzy)
+ * @note Match: 97.43% (fuzzy)
  *
- * Sphere-vs-oriented-bounding-box collision test (query point = the
- * local-space origin after transforming `b`'s 8 corners into `a`'s own
- * frame; radius from the SAME shape lookup as
- * game/TestPointWithinScaledRadiusOfAabb.c: `radiusSq = shape->radius^2`
- * for `a`'s shape). Builds a matrix from `a` via
- * BuildNodeWorldToLocalMtx, transforms `b`'s 8 points through it via TransformPoints.
+ * Whether the capsule node `node` touches the box with the eight world-space
+ * corners `corners`. The corners are moved into the node's frame; the box
+ * touches when one of its 12 edges (g_boxEdgePairs) passes within the
+ * capsule's radius of its axis between the node's bottom and top, or when
+ * the axis passes through one of its 6 faces (g_boxFaceTriangles) between
+ * the bottom and top.
  *
- * Loop 1 (12 iterations, `g_boxEdgePairs`'s 12 cube edges): for each edge,
- * finds the closest point to the origin on segment [vtxA,vtxB] in the
- * XZ plane (Y ignored throughout, a ground-plane game) via the standard
- * clamped-projection formula, calling the still-undecompiled
- * ComputeXZInverseDistance for the interior-projection case. Returns 1 immediately
- * if any edge's closest-point distance-squared is under radiusSq.
- *
- * Loop 2 (6 iterations, `g_boxFaceTriangles`'s 6 cube faces): for each face,
- * builds its normal via game/ComputeTriangleNormal.c, computes
- * the plane constant, guards against a near-zero Y-extent (skip if
- * `|normal.y * (a->0x30-a->0x24)| < kSegmentIntersectEpsilon`), computes a
- * parametric Y-clip value and requires it strictly inside
- * `(kSegmentIntersectZero, kSegmentIntersectOne)`, then tests the origin against all 4
- * quad edges via 2D cross products (pure scalar, no radius term - this
- * loop tests exact face containment, complementing loop 1's edge/radius
- * test). Returns 1 if a face passes every check.
- *
- * The edge test skips an edge only when both of its ends are below the
- * box or both are above it (it used to leave `hit` unset whenever the
- * first end was not below).
- *
- * Returns 0 if neither loop finds a hit. Real struct/field names beyond
- * the confirmed offsets are unconfirmed. First-pass control flow
- * confirmed via m2c against build/GKREB2/asm/auto_01_800B5C60_text.s
- * (m2c decoded everything except the 2 paired-single chunks m2c can't
- * handle, both hand-transcribed here). NonMatching, 190/912 bytes - the
- * biggest and most intricate function in this cluster (previously
- * deferred as too complex in an earlier pass). 2 real bugs found and
- * fixed while chasing this: several squared-sum/dot-product expressions
- * needed splitting into 2 sequential statements (matching retail's
- * fused fmadds accumulation order) instead of one combined `a*a+b*b`
- * expression; and the 4 face-edge cross products needed an explicit
- * separate-subtract-then-negate-then-fmadd form (matching retail's
- * `fneg`+`fmadds`) rather than the algebraically-equal but
- * differently-compiled `a*(c-d)-b*(e-f)` subtract form. Tried a
- * `ps_abs`-based asm fix for the face-loop's guard computation
- * (retail's own instruction); it forced a register class the compiler
- * didn't want, regressing the diff, and was reverted. Remaining
- * residual is register-numbering/scheduling noise, not further logic
- * bugs, confirmed via a full instruction-level diff pass.
+ * NonMatching: the edge projection keeps delta.x in a register where retail
+ * reloads it, and the floating-point registers are numbered differently.
  */
-s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
-    ShapeTable *table = g_scene->shapeTable;
-    u16 idx = a1->shapeIndex;
-    ShapeRecord *shape = table->entries[idx].shape;
+s32 TestSphereVsOrientedBoxNode(Actor *node, Vec *corners) {
+    ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
     f32 radiusSq = shape->radius * shape->radius;
     AlignedMtx44 mtx;
-    Vec pts[8] __attribute__((aligned(8)));
+    Vec pts[8];
+    Plane plane;
     s32 i;
 
-    BuildNodeWorldToLocalMtx(mtx.m, a1);
-    TransformPoints(mtx.m, pts, b, 8);
-
+    BuildNodeWorldToLocalMtx(mtx.m, node);
+    TransformPoints(mtx.m, pts, corners, 8);
     for (i = 0; i < 12; i++) {
-        register Vec *vtxB = &pts[g_boxEdgePairs[i].v1];
-        register Vec *vtxA = &pts[g_boxEdgePairs[i].v0];
-        f32 top = a1->extentMax.y;
-        f32 bottom = a1->extentMin.y;
-        s32 hit;
-
-        if (vtxA->y < bottom && vtxB->y < bottom) {
-            hit = 0;
-        } else if (vtxA->y > top && vtxB->y > top) {
-            hit = 0;
-        } else {
-            Vec delta __attribute__((aligned(8)));
-            f32 lenSq;
-            f32 distSq;
-
-            SubVecXZ(&delta, vtxB, vtxA);
-            lenSq = delta.x * delta.x;
-            lenSq = delta.z * delta.z + lenSq;
-
-            if (lenSq < kSegmentIntersectEpsilon) {
-                f32 ax = vtxA->x;
-                f32 az = vtxA->z;
-                distSq = ax * ax;
-                distSq = az * az + distSq;
-            } else {
-                f32 ax = vtxA->x;
-                f32 az = vtxA->z;
-                f32 tNum;
-
-                tNum = delta.x * ax;
-                tNum = delta.z * az + tNum;
-                tNum = -tNum;
-
-                if (tNum <= kSegmentIntersectZero) {
-                    distSq = ax * ax;
-                    distSq = az * az + distSq;
-                } else if (tNum >= lenSq) {
-                    f32 bx = vtxB->x;
-                    f32 bz = vtxB->z;
-                    distSq = bx * bx;
-                    distSq = bz * bz + distSq;
-                } else {
-                    f32 cross;
-
-                    cross = delta.x * az;
-                    cross = -delta.z * ax + cross;
-                    distSq = cross * ComputeXZInverseDistance(&delta.x);
-                    distSq = distSq * distSq;
-                }
-            }
-
-            hit = (distSq > radiusSq) ? 0 : 1;
-        }
-
-        if (hit != 0) {
+        if (EdgeNearAxisXZ(&pts[g_boxEdgePairs[i].v0], &pts[g_boxEdgePairs[i].v1], node->extentMin.y, node->extentMax.y, radiusSq)) {
             return 1;
         }
     }
-
     for (i = 0; i < 6; i++) {
-        register Vec *pv0 = &pts[g_boxFaceTriangles[i].v0];
-        register Vec *pv1 = &pts[g_boxFaceTriangles[i].v1];
-        Vec *pv2 = &pts[g_boxFaceTriangles[i].v2];
-        Vec *pv3 = &pts[g_boxFaceTriangles[i].v3];
-        Vec normal __attribute__((aligned(8)));
-        f32 d;
-        f32 normalY;
-        f32 boxHeight;
-        f32 guard;
+        Vec *v0 = &pts[g_boxFaceTriangles[i].v0];
+        Vec *v1 = &pts[g_boxFaceTriangles[i].v1];
+        Vec *v2 = &pts[g_boxFaceTriangles[i].v2];
+        Vec *v3 = &pts[g_boxFaceTriangles[i].v3];
+        f32 denom;
+        f32 t;
 
-        ComputeTriangleNormal(&normal, pv0, pv1, pv2);
-
-        d = -DotVec(pv0, &normal);
-        normalY = normal.y;
-
-        boxHeight = a1->extentMax.y - a1->extentMin.y;
-        guard = normalY * boxHeight;
-        if (guard < 0.0f) {
-            guard = -guard;
+        ComputeTriangleNormal(&plane.normal, v0, v1, v2);
+        plane.d = -DotVec(v0, &plane.normal);
+        denom = plane.normal.y * (node->extentMax.y - node->extentMin.y);
+        if (fabsf(denom) < kSegmentIntersectEpsilon) {
+            continue;
         }
-
-        if (guard >= kSegmentIntersectEpsilon) {
-            f32 maxY = a1->extentMin.y;
-            f32 t = -(normalY * maxY + d) / (normalY * boxHeight);
-
-            if (t > kSegmentIntersectZero) {
-            if (t < kSegmentIntersectOne) {
-                f32 e0x = pv0->x;
-                f32 e1x = pv1->x;
-                f32 e1z = pv1->z;
-                f32 dx, dz, cross;
-
-                dx = e1x - e0x;
-                dz = e1z - pv0->z;
-                cross = -pv0->z * dx;
-                cross = e0x * dz + cross;
-
-                if (cross < kSegmentIntersectZero) {
-                    f32 e2x = pv2->x;
-                    f32 e2z = pv2->z;
-
-                    dx = e2x - e1x;
-                    dz = e2z - e1z;
-                    cross = -e1z * dx;
-                    cross = e1x * dz + cross;
-
-                    if (cross < kSegmentIntersectZero) {
-                        f32 e3x = pv3->x;
-                        f32 e3z = pv3->z;
-
-                        dx = e3x - e2x;
-                        dz = e3z - e2z;
-                        cross = -e2z * dx;
-                        cross = e2x * dz + cross;
-
-                        if (cross < kSegmentIntersectZero) {
-                            dx = e0x - e3x;
-                            dz = pv0->z - e3z;
-                            cross = -e3z * dx;
-                            cross = e3x * dz + cross;
-
-                            if (cross < kSegmentIntersectZero) {
-                                return 1;
-                            }
-                        }
-                    }
-                }
-            }
-            }
+        t = -(plane.normal.y * node->extentMin.y + plane.d) / denom;
+        if (t <= kSegmentIntersectZero || t >= kSegmentIntersectOne) {
+            continue;
+        }
+        if (OriginSideOfEdgeXZ(v0, v1) < kSegmentIntersectZero && OriginSideOfEdgeXZ(v1, v2) < kSegmentIntersectZero
+            && OriginSideOfEdgeXZ(v2, v3) < kSegmentIntersectZero && OriginSideOfEdgeXZ(v3, v0) < kSegmentIntersectZero) {
+            return 1;
         }
     }
-
     return 0;
 }
 
