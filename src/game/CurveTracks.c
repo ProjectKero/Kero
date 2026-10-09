@@ -411,10 +411,10 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
         f32 inBase = halfTension * (2.0f - oneMinusContinuity);
         f32 outBase = halfTension * oneMinusContinuity;
         f32 onePlusBias = 2.0f - oneMinusBias;
-        f32 nextWeightOut = ((nextScale * (outBase * oneMinusBias)) - 1.0f) * 0.5f;
-        f32 prevWeightIn = prevScale * (-inBase * oneMinusBias) * 0.5f;
-        f32 prevWeightOut = -((prevScale * (outBase * onePlusBias)) - 1.0f) * 0.5f;
-        f32 nextWeightIn = nextScale * (inBase * onePlusBias) * 0.5f;
+        f32 nextWeightOut = ((nextScale * (outBase * oneMinusBias)) - 1.0f) / 2.0f;
+        f32 prevWeightIn = prevScale * (-inBase * oneMinusBias) / 2.0f;
+        f32 prevWeightOut = -((prevScale * (outBase * onePlusBias)) - 1.0f) / 2.0f;
+        f32 nextWeightIn = nextScale * (inBase * onePlusBias) / 2.0f;
 
         tangentInMix.x = prevWeightOut * prevLog.x + prevWeightIn * nextLog.x;
         tangentInMix.y = prevWeightOut * prevLog.y + prevWeightIn * nextLog.y;

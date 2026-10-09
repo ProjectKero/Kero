@@ -77,7 +77,7 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
     }
 
     {
-        f32 halfRemaining = remaining * 0.5f;
+        f32 halfRemaining = remaining / 2.0f;
         f32 ratio = 20.0f / sub->mass;
         f32 sqrtRatio = FastSqrt(ratio);
         f32 cosVal = CosPoly(sub->mass * sqrtRatio);

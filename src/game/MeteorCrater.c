@@ -347,6 +347,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
 /**
  * @note Address: 0x80077B4C
  * @note Size: 0x370
+ * @note Match: 96.27% (fuzzy)
  *
  * Tick callback of a code 0x33 actor, an effect that swells, holds and fades
  * (the actor and its `linked` node). The state byte picks the stage. In 0 the
@@ -380,7 +381,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
             break;
         }
         t = extra->unk1C / extra->v[2];
-        t = 1.0f - CosPoly(3.1415927f * t * 0.5f);
+        t = 1.0f - CosPoly(3.1415927f * t / 2.0f);
         extra->alpha = 1.0f;
         LerpColor(&extra->color, (GXColor *) &extra->words[1], (GXColor *) &extra->words[2], t);
         {
@@ -400,7 +401,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
             break;
         }
         extra->color = *(GXColor *) &extra->words[2];
-        SinPoly(3.1415927f * (extra->unk1C / extra->v[3]) * 0.5f);
+        SinPoly(3.1415927f * (extra->unk1C / extra->v[3]) / 2.0f);
         break;
     case 2: {
         f32 t;
@@ -427,7 +428,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
         f32 pulse;
 
         extra->unkCC += scene->frameDt;
-        pulse = SinPoly(3.1415927f * (extra->unkCC / (extra->v[4] + (extra->v[2] + extra->v[3]))) * 0.5f);
+        pulse = SinPoly(3.1415927f * (extra->unkCC / (extra->v[4] + (extra->v[2] + extra->v[3]))) / 2.0f);
         extra->unkC4 = pulse * -0.48f + 0.5f;
         extra->unkC8 = 1.5f * extra->owner->scale.x * pulse + extra->owner->scale.x;
     }

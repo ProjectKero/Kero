@@ -2251,7 +2251,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 98.73% (fuzzy)
+ * @note Match: 98.79% (fuzzy)
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2371,7 +2371,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
         } else {
             powerDelta -= power;
         }
-        turnDelta = 2.0f * (3.1415927f * (rate * stick.x) * 0.125f);
+        turnDelta = 2.0f * (3.1415927f * (rate * stick.x) / 8.0f);
         if (fabsf(powerDelta) > kFloatEpsilon || fabsf(turnDelta) > kFloatEpsilon) {
             changed = TRUE;
         }

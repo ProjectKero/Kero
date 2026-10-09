@@ -39,7 +39,7 @@
 /**
  * @note Address: 0x8003E1BC
  * @note Size: 0x218
- * @note Match: 97.81% (fuzzy)
+ * @note Match: 97.89% (fuzzy)
  *
  * Steps a noise pool by `dt`: while it is active, advances its noise time
  * and sets each particle's height from the noise at its position, growing
@@ -99,7 +99,7 @@ s32 StepNoisePool(void *arg0, f32 dt) {
         pool->spin = spin + 6.2831855f;
     }
     if (pool->mode == 4) {
-        AdvanceHue(pool->hsv, dt * 0.5f);
+        AdvanceHue(pool->hsv, dt / 2.0f);
         HsvToRgb(rgba.v, pool->hsv);
         QuantizeColor4f((u8 *) &packed, rgba.v);
         pool->color = packed;
@@ -856,7 +856,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003C208
  * @note Size: 0x298
- * @note Match: 96.82% (fuzzy)
+ * @note Match: 96.97% (fuzzy)
  *
  * Steps a wave pool by `dt`: while it is active, advances its noise time and
  * sets each particle's height from the noise at its position on top of a
@@ -889,7 +889,7 @@ s32 StepWavePool(void *arg0, f32 dt) {
             if (ratio > 1.0f) {
                 ratio = 1.0f;
             }
-            shape = SinPoly(3.1415927f * ratio * 0.5f) * (pool->peak - pool->base) + pool->base;
+            shape = SinPoly(3.1415927f * ratio / 2.0f) * (pool->peak - pool->base) + pool->base;
             particle->height = pool->amplitude * noise3(particle->pos.x, pool->time, particle->pos.z) + shape;
             if (owner != NULL) {
                 AddVec(&world, &owner->pos, &particle->pos);
@@ -923,7 +923,7 @@ s32 StepWavePool(void *arg0, f32 dt) {
         pool->spin = spin + 6.2831855f;
     }
     if ((pool->mode & 7) == 4) {
-        AdvanceHue(pool->hsv, dt * 0.5f);
+        AdvanceHue(pool->hsv, dt / 2.0f);
         HsvToRgb(rgba.v, pool->hsv);
         QuantizeColor4f((u8 *) &packed, rgba.v);
         pool->color = packed;

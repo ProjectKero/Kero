@@ -750,7 +750,7 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
 /**
  * @note Address: 0x800588B0
  * @note Size: 0x34C
- * @note Match: 98.84% (fuzzy)
+ * @note Match: 98.98% (fuzzy)
  *
  * State 2 of the Blizzard Monster: swirls the player around itself while
  * lifting it, pulling its distance towards 1 and turning its direction by
@@ -789,7 +789,7 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
     body->unkB8 += step;
     player->pos.y = 1.6f * dt + player->pos.y;
     {
-        f32 scale = 3.0f * ((player->pos.y - actor->pos.y) * 0.0625f) * ring + 2.0f;
+        f32 scale = 3.0f * ((player->pos.y - actor->pos.y) / 16.0f) * ring + 2.0f;
 
         player->pos.x = body->dirX * scale + actor->pos.x;
         player->pos.z = body->dirZ * scale + actor->pos.z;

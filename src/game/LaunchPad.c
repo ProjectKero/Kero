@@ -265,7 +265,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             if (frac < 0.0f) {
                 frac = 0.0f;
             }
-            scale = scale * (frac * 0.5f) + 0.5f * scale;
+            scale = scale * (frac / 2.0f) + 0.5f * scale;
             RotXToMtx44(pitch.m, 3.1415927f * (f32) (s32) ((f32) -ctx->pitch * frac) / 180.0f);
             RotYToMtx44(yaw.m, 3.1415927f * (f32) ctx->yaw / 180.0f);
             ConcatMtx44(turn.m, pitch.m, yaw.m);
@@ -273,7 +273,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             BuildSideBasisFromDirection((DirectionBasis *) &held->rot[0], &ctx->aim);
         }
         if (ctx->dist >= ctx->range) {
-            f32 factor = scale * 0.5f;
+            f32 factor = scale / 2.0f;
             f32 dot = DotVec(&ctx->aim, &g_unitAxes[1]);
             f32 length;
 

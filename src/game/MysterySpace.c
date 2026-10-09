@@ -142,7 +142,7 @@ static inline void RestoreSavedTransform(Actor *node) {
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
- * @note Match: 98.97% (fuzzy)
+ * @note Match: 99.42% (fuzzy)
  *
  * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
  * 0: armed and the level's player (a kind-6 carriable the level lets act)
@@ -299,9 +299,9 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
     }
     if (!(actor->flags & ACTOR_FLAG_DISABLED) && !(actor->flags & ACTOR_FLAG_HIDDEN) && (extra->mode == 1 || extra->mode == 2)
         && (extra->state == 0 || extra->state == 1 || extra->state == 2)) {
-        actor->pos.x = 0.5f * noise2(extra->home.x, scene->elapsedTime * 0.5f) + extra->home.x;
-        actor->pos.y = 0.1f * noise2(extra->home.y, scene->elapsedTime * 0.5f) + extra->home.y;
-        actor->pos.z = 0.5f * noise2(extra->home.z, scene->elapsedTime * 0.5f) + extra->home.z;
+        actor->pos.x = 0.5f * noise2(extra->home.x, scene->elapsedTime / 2.0f) + extra->home.x;
+        actor->pos.y = 0.1f * noise2(extra->home.y, scene->elapsedTime / 2.0f) + extra->home.y;
+        actor->pos.z = 0.5f * noise2(extra->home.z, scene->elapsedTime / 2.0f) + extra->home.z;
     }
 }
 

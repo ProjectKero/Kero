@@ -1400,7 +1400,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 94.98% (fuzzy)
+ * @note Match: 95.02% (fuzzy)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1447,9 +1447,9 @@ void DrawChampionOverlay(LevelData *level) {
 
     if (level->subState != 10 && level->subState != 8) {
         if (level->flags & 0x80000000) {
-            slide = SinPoly(PI_F * level->shot.hudSlide * 0.5f);
+            slide = SinPoly(PI_F * level->shot.hudSlide / 2.0f);
         } else if (level->flags & 0x200) {
-            slide = SinPoly(PI_F * level->field8610 * 0.5f);
+            slide = SinPoly(PI_F * level->field8610 / 2.0f);
         } else {
             slide = 0.0f;
         }

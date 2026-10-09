@@ -1652,8 +1652,8 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
     f32 scale;
     u32 tint;
 
-    pivot[0] = (frame->x0 + frame->x1) * 0.5f;
-    pivot[1] = (frame->y0 + frame->y1) * 0.5f;
+    pivot[0] = (frame->x0 + frame->x1) / 2.0f;
+    pivot[1] = (frame->y0 + frame->y1) / 2.0f;
     scale = 1.0f;
     if (!isSelected) {
         scale = 0.9f;

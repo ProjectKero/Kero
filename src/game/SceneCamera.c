@@ -58,7 +58,7 @@ void SetSceneViewDepthRange(SceneView *view, u32 zMin, u32 zMax, f32 nearZ, f32 
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 95.97% (fuzzy)
+ * @note Match: 96.31% (fuzzy)
  *
  * Rebuilds `view`'s projection: the six camera-space frustum planes (the
  * top/bottom pair from half of fovY, the left/right pair from the matching
@@ -73,7 +73,7 @@ void UpdateSceneViewProjection(SceneView *view) {
     f32 c;
     f32 zero = 0.0f;
 
-    SinCosPoly(&s, &c, view->fovY * 0.5f);
+    SinCosPoly(&s, &c, view->fovY / 2.0f);
     view->cameraPlanes[1].normal.x = zero;
     view->cameraPlanes[1].normal.y = -c;
     view->cameraPlanes[1].normal.z = s;
@@ -306,7 +306,7 @@ s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
 /* The perspective counterpart of BuildOrthoMtx44, for a vertical field
  * of view `fovY` (radians). */
 static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
-    f32 halfFov = fovY * 0.5f;
+    f32 halfFov = fovY / 2.0f;
     f32 cot;
     f32 depthScale;
 

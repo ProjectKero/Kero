@@ -26,7 +26,7 @@
  * constants elsewhere in this project.
  * 3.0f/Two feed the real
  * `t*t*(3.0f - 2.0f*t)` = `3t^2 - 2t^3` smoothstep curve
- * (case 1); 3.1415927f * 0.5f = PI/2 feeds the case-2/case-3
+ * (case 1); 3.1415927f / 2.0f = PI/2 feeds the case-2/case-3
  * helpers' shared phase scale; 1.0f (1.0f) is case 3's own
  * `1.0 - helper(...)` complement. */
 
