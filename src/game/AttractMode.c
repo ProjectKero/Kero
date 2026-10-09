@@ -268,7 +268,6 @@ typedef enum AttractSubstate {
 } AttractSubstate;
 
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
-static BOOL PlayViewCurve(SceneView *view, s32 *table, f32 time);
 static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
 
 /* The course for attract-mode step `step`, or NULL outside steps 0-3. */
@@ -1577,9 +1576,10 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
+ * @note Match: 100% (fuzzy)
  *
  * `g_attractModePhaseHandlers[3]`, attract mode's twin of stroke play's
- * DispatchStrokePlayAimReaction (game/DispatchStrokePlayAimReaction.c): the
+ * DispatchStrokePlayAimReaction (game/StrokePlay.c): the
  * per-frame reaction to where the thrown frog (`anim`) is. Differences from
  * that one: no reset of the frog's 0x114 field, the camera swing in state 6
  * always takes the dot product, and the rebound states 14 to 17 do not mark
@@ -1769,8 +1769,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     if (dot < 0.9848077f) {
                         CrossVec(&delta, &dir, &delta);
                         NormalizeVec3(&delta);
-                        dot = GetReflectionAngle(dot);
-                        AxisAngleToMtx44(rotMtx.m, &delta, dot * 0.0625f);
+                        AxisAngleToMtx44(rotMtx.m, &delta, GetReflectionAngle(dot) / 16.0f);
                         SubVec(&delta, &actor->camera.eye, &anim->pos);
                         RotatePoint(&delta, &delta, rotMtx.m);
                         AddVec(&actor->camera.eye, &anim->pos, &delta);
@@ -1830,7 +1829,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->field8614 = actor->goalDistance;
             }
             if (actor->goalDistance < 5.0f) {
-                actor->goalDistance = actor->goalDistance + 0.1f;
+                actor->goalDistance += 0.1f;
             }
             break;
 
@@ -2462,9 +2461,36 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
         break;
 
-    case 2:
+    case 2: {
+        s32 *table;
+        CurveChannel channel;
+        f32 out[6];
+        Mtx44 mtx;
+        f32 frame;
+
         level->phaseTime += dt;
-        if (PlayViewCurve(view, level->field85FC, level->phaseTime)) {
+        table = level->field85FC;
+        frame = 30.0f * level->phaseTime;
+
+        /* table: a word count (11 words per key), then the keys:
+         * position, then Z/X/Y rotation */
+        channel.keyCount = (u32) (s16) *table / 11;
+        channel.keys = (CurveKey *) (table + 1);
+        channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
+
+        EvaluateCurveChannel(&channel, 6, out, frame);
+
+        view->camera.eye.x = out[0];
+        view->camera.eye.y = out[1];
+        view->camera.eye.z = out[2];
+
+        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
+
+        view->camera.right = *(Vec *) mtx[0];
+        view->camera.up = *(Vec *) mtx[1];
+        view->camera.forward = *(Vec *) mtx[2];
+
+        if ((s32) frame > channel.lastFrame) {
             level->phaseTime = 0.0f;
             level->phaseStep = 3;
         }
@@ -2472,6 +2498,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->phaseStep = 4;
         }
         break;
+    }
 
     case 3:
         level->phaseTime += dt;
@@ -2487,34 +2514,6 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     return -1;
-}
-
-/* Poses `view` from the keyframe table `table` (a word count, 11 words per
- * key, then the keys: position, then Z/X/Y rotation) at `time` seconds;
- * TRUE once past its last key. */
-static BOOL PlayViewCurve(SceneView *view, s32 *table, f32 time) {
-    CurveChannel channel;
-    f32 out[6];
-    Mtx44 mtx;
-    f32 frame = time * 30.0f;
-
-    channel.keyCount = (u32) (s16) *table / 11;
-    channel.keys = (CurveKey *) (table + 1);
-    channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
-
-    EvaluateCurveChannel(&channel, 6, out, frame);
-
-    view->camera.eye.x = out[0];
-    view->camera.eye.y = out[1];
-    view->camera.eye.z = out[2];
-
-    RotZXYToMtx44(mtx, out[3], out[4], out[5]);
-
-    view->camera.right = *(Vec *) mtx[0];
-    view->camera.up = *(Vec *) mtx[1];
-    view->camera.forward = *(Vec *) mtx[2];
-
-    return (s32) frame > channel.lastFrame;
 }
 
 /* This unit's shared float constants, defined at the end of the file:
