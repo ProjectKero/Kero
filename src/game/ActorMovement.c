@@ -754,7 +754,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
 /**
  * @note Address: 0x80022108
  * @note Size: 0x164
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Resets the walker state at `actor->extraData` for a new launch: clears
  * +0x44, sets +0x45 to the byte at +0x25 of the record at +0x118 plus a
@@ -1147,7 +1147,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 96.49% (fuzzy)
+ * @note Match: 97.30% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
@@ -1258,7 +1258,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 97.06% (fuzzy)
+ * @note Match: 97.39% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -1552,7 +1552,7 @@ steered:
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 96.09% (fuzzy)
+ * @note Match: 96.89% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -1666,7 +1666,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 96.63% (fuzzy)
+ * @note Match: 97.02% (fuzzy)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1858,7 +1858,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 95.74% (fuzzy)
+ * @note Match: 96.00% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
@@ -2703,7 +2703,7 @@ collision_tail:
 /**
  * @note Address: 0x8001C3B8
  * @note Size: 0x410
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Moves an actor along its facing by the forward distance its animation's root
  * bone covered this frame (`rootDelta.y` scaled by `unk10`) and settles it on
@@ -3082,7 +3082,7 @@ steered:
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -3361,7 +3361,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 98.37% (fuzzy)
+ * @note Match: 98.60% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -4200,7 +4200,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 96.46% (fuzzy)
+ * @note Match: 97.32% (fuzzy)
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -4942,7 +4942,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 96.77% (fuzzy)
+ * @note Match: 97.06% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -5445,7 +5445,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
 /**
  * @note Address: 0x80012BD4
  * @note Size: 0x230
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * The ground lookup of the trajectory movement states. If the state (`obj`)
  * still tracks a node (obj+8) and it holds, uses it: `outNormal` is the
@@ -5523,7 +5523,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
 /**
  * @note Address: 0x800128F8
  * @note Size: 0x2DC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * The movement states' shared fallback when the actor loses its footing:
  * clears the level's 0x04000000 bit and calls StopSparkleBurst; with level flag
@@ -6406,7 +6406,7 @@ s32 PickRewindRank(Actor *actor, s32 rank) {
 /**
  * @note Address: 0x80011418
  * @note Size: 0x84
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Points the texture of the first primitive of `obj`'s model record 2 at
  * the model's texture for its preset's throw kind (the model's first
@@ -6458,7 +6458,7 @@ static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1) {
 /**
  * @note Address: 0x800112CC
  * @note Size: 0x14C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * The out-of-line copy of SnapToAttachPoints. Returns whether host's
  * attach points were available.
