@@ -18,8 +18,8 @@ typedef struct SnakeState {
     Actor *sfxEmitter; /* 0x0C */
     s32 eventIndex;   /* 0x10: the event the sub-states start */
     s32 burstValue;   /* 0x14: handed to the burst it spawns */
-    f32 unk18;        /* 0x18: InitSnake's first float argument */
-    f32 unk1C;        /* 0x1C: and its second */
+    f32 launchAimX;   /* 0x18: the XZ point the released player is launched toward */
+    f32 launchAimZ;   /* 0x1C */
     f32 launchSpeed;  /* 0x20: ResetWalkerForLaunch's arguments for the release */
     f32 launchLift;   /* 0x24 */
     Vec home;         /* 0x28: where the target is put back */
