@@ -287,7 +287,7 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
 /**
  * @note Address: 0x800224DC
  * @note Size: 0x23C
- * @note Match: 99.93% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * The movement-state cluster's shared "fire event `b` on `actor`"
  * dispatcher - reached from 70+ call sites project-wide. Shifts
@@ -306,13 +306,6 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
  * `extraData->0x4` (a secondary node pointer) and forwards it to
  * `ReleaseFly` when it's a live "kind 0xC, sub 3" node; cases 9/10
  * call `PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f)`.
- * `extraData`'s own struct beyond the offsets read/written here is not
- * independently confirmed - kept as raw offset casts on a `u8 *sub`,
- * same convention as game/ReleaseFly.c.
- *
- * NonMatching: remaining gap is confined to a real r30/r31
- * register-role tie in the tail - not chased further this pass, a
- * real future register-tiebreak/permuter target.
  */
 void SetMovementPose(Actor *actor, s32 b) {
     RenderSlotExtraData *sub = actor->extraData;
@@ -322,7 +315,8 @@ void SetMovementPose(Actor *actor, s32 b) {
     sub->unk7B = sub->pose;
     sub->pose = (u8) b;
     sub->animSpeed = 1.0f;
-    flags = (sub->flags & 0x9FFFDFF8) | 0x10000000;
+    flags = sub->flags & 0x9FFFDFF8;
+    flags |= 0x10000000;
 
     switch (b) {
     case 6:
