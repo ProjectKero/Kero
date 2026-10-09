@@ -680,7 +680,7 @@ game/BubblePost.c:
 game/InitBubblePost.c:
 	.text       start:0x8008699C end:0x80086A24
 
-game/ActorCode36.c:
+game/Tube.c:
 	.text       start:0x80086A24 end:0x800876C4
 	.sdata2     start:0x8029E5E8 end:0x8029E608
 

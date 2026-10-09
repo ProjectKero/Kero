@@ -69,7 +69,7 @@
 #include "game/ParticlePools.h"
 #include "game/ParticleQuads.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/ActorCode36.h"
+#include "game/Tube.h"
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/FreeType3ActorExtraDataResources.h"
@@ -1845,7 +1845,7 @@ void OpSetSceneCollisionActor(KeroFiber *record, void *stack) {
  * @note Size: 0x64
  * @note Match: 100% (fuzzy)
  *
- * Makes node stack[-4] a path (ACTOR_CODE_36): sets its code and extra data,
+ * Makes node stack[-4] a path (ACTOR_CODE_TUBE): sets its code and extra data,
  * builds the path from its shape (BuildShapePathExtraData) and sets the path's
  * radius, speed and pull to stack[-3..-1]. Does nothing for a NULL node.
  */
@@ -1853,7 +1853,7 @@ void OpConfigureActorFromCtx(KeroFiber *unused, void *ctx) {
     void *slot = *(void **) ((u8 *) ctx - 0x10);
 
     if (slot != NULL) {
-        InitCtxSubtypeAndAllocExtraData(slot, ACTOR_CODE_36);
+        InitCtxSubtypeAndAllocExtraData(slot, ACTOR_CODE_TUBE);
         BuildShapePathExtraData(slot);
         SetActorExtraDataFloats0x1C0x200x24((Actor *) slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
     }

@@ -1,4 +1,4 @@
-/* ACTOR_CODE_36, a path the player rides: its tick and ride step, the extra data setter and the builder of its stretches; one retail unit (they share the constants at 0x8029E5E8). */
+/* ACTOR_CODE_TUBE, the Tube (Hypnotron): a frog that lands on or in it travels its length and is dropped off at the end; its tick and ride step, the extra data setter and the builder of its stretches; one retail unit (they share the constants at 0x8029E5E8). */
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
@@ -22,7 +22,7 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/KeroVM.h"
-#include "game/ActorCode36.h"
+#include "game/Tube.h"
 #include "game/UnitAxes.h"
 #include "game/fabsf.h"
 #include <string.h>
@@ -128,7 +128,7 @@ void SetActorExtraDataFloats0x1C0x200x24(Actor *actor, f32 x, f32 y, f32 z) {
  * @note Size: 0x6FC
  * @note Match: 93.46% (fuzzy)
  *
- * One step of the player riding `path` (TickActorCode36): the rider's place on
+ * One step of the player riding `path` (TickTube): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
  * pulled onto it by `pull`, onto the next stretch when it passes the end of
  * this one and, past the last, off the path: the player is launched along its
@@ -264,7 +264,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
  * @note Size: 0x36C
  * @note Match: 99.50% (fuzzy)
  *
- * The tick of ACTOR_CODE_36, a path (the stretches BuildShapePathExtraData
+ * The tick of ACTOR_CODE_TUBE, a path (the stretches BuildShapePathExtraData
  * made from its shape) the player can ride. While nobody is on it
  * (flags bit 0 clear) it counts the cooldown down; once the player is in a
  * walking pose (9 to 0x1D), is within the path's bounds and is within
@@ -278,7 +278,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
  * NonMatching: register numbering only (the loop's stretch pointer and index
  * swap, and the pose test keeps its flag in r3).
  */
-void TickActorCode36(Scene *scene, Actor *actor) {
+void TickTube(Scene *scene, Actor *actor) {
     Actor *player = g_levelData->player;
     PathExtraData *path = actor->extraData;
     s32 i;

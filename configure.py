@@ -1022,7 +1022,7 @@ config.libs = [
             Object(NonMatching, "game/PlanetSelect.c"),
             Object(Matching, "game/SortLevelTransitionPlayers.c"),
             Object(NonMatching, "game/CompareLevelTransitionParamRecords.c"),
-            Object(NonMatching, "game/ActorCode36.c"),
+            Object(NonMatching, "game/Tube.c"),
             Object(Matching, "game/UpdateFollowMotion.c"),
             Object(Matching, "game/InitActorSubStateType3.c"),
             Object(Matching, "game/SpawnPositionedEmitter.c"),

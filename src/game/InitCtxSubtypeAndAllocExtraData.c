@@ -205,7 +205,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_BUBBLE_POST:
         size = sizeof(BubblePostExtraData);
         break;
-    case ACTOR_CODE_36:
+    case ACTOR_CODE_TUBE:
         size = 0x0;
         break;
     case ACTOR_CODE_SWITCH:

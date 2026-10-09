@@ -35,7 +35,7 @@
 #include "game/MeteorCrater.h"
 #include "game/MysterySpace.h"
 #include "game/BubblePost.h"
-#include "game/ActorCode36.h"
+#include "game/Tube.h"
 #include "game/Switch.h"
 #include "game/Salamander.h"
 #include "game/Elevator.h"
@@ -164,8 +164,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_BUBBLE_POST:
         TickBubblePost(scene, actor);
         break;
-    case ACTOR_CODE_36:
-        TickActorCode36(scene, actor);
+    case ACTOR_CODE_TUBE:
+        TickTube(scene, actor);
         break;
     case ACTOR_CODE_SWITCH:
         TickSwitch(scene, actor);
