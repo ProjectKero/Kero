@@ -5656,7 +5656,7 @@ sel2_unrecognized: {
 /**
  * @note Address: 0x8001267C
  * @note Size: 0x27C
- * @note Match: 97.91% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Ground/ledge-probe search helper - see include/game/ProbePathGroundAhead.h's own
  * comment for the real signature derivation. `obj->0x110` owns the same
@@ -5683,9 +5683,8 @@ sel2_unrecognized: {
  * node's flags; anything else continues the loop; falling off the end
  * returns 0.
  *
- * NonMatching first pass - every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/ProbePathGroundAhead.s / the retail DOL directly).
+ * The switch lists case 0 (no surface) beside default: MWCC splits its
+ * compare tree on the middle case value, and that gives retail's split at 1.
  */
 s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
     MotionSweep *track = obj->sweep;
@@ -5699,67 +5698,67 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
         return 3;
     }
 
-    if (track->contactCount <= 0) {
-        return 0;
-    }
+    if (track->contactCount > 0) {
+        {
+            void *ctx = track->path;
+            *pos = *(Vec *) GetIndexedElement(ctx, (u32) nextIdx);
+        }
 
-    {
-        void *ctx = track->path;
-        *pos = *(Vec *) GetIndexedElement(ctx, (u32) nextIdx);
-    }
+        EnsureProbeOffset(actor, obj);
 
-    EnsureProbeOffset(actor, obj);
+        {
+            Vec vec;
+            s32 i;
+            GroundProbe probe;
 
-    {
-        Vec vec;
-        s32 i;
-        GroundProbe probe;
+            AddVec(&vec, &obj->probeOffset, pos);
+            for (i = 0; i < track->contactCount; i++) {
+                probe.node = track->contacts[i].node;
+                probe.pos = vec;
 
-        AddVec(&vec, &obj->probeOffset, pos);
-        for (i = 0; i < track->contactCount; i++) {
-            probe.node = track->contacts[i].node;
-            probe.pos = vec;
+                switch (ProbeNodeGroundHeight(&probe)) {
+                case 1: {
+                    if (hitOut != NULL) {
+                        *hitOut = probe.node;
+                    }
 
-            switch (ProbeNodeGroundHeight(&probe)) {
-            case 1: {
-                if (hitOut != NULL) {
-                    *hitOut = probe.node;
+                    pos->x = probe.pos.x;
+                    pos->y = probe.floorY - obj->modelScale;
+                    pos->z = probe.pos.z;
+
+                    if (!(vec.y - probe.floorY <= obj->modelScale)) {
+                        continue;
+                    }
+
+                    return ((probe.node->flags & 0x800) != 0) + 1;
                 }
+                case 2: {
+                    if (hitOut != NULL) {
+                        *hitOut = probe.node;
+                    }
 
-                pos->x = probe.pos.x;
-                pos->y = probe.floorY - obj->modelScale;
-                pos->z = probe.pos.z;
+                    pos->x = probe.pos.x;
+                    pos->y = probe.ceilY - obj->modelScale;
+                    pos->z = probe.pos.z;
 
-                if (!(vec.y - probe.floorY <= obj->modelScale)) {
+                    if (probe.node->flags & 0x800) {
+                        if (probe.ceilY - vec.y <= 0.75f) {
+                            return 2;
+                        }
+                    } else {
+                        if (probe.ceilY - vec.y <= 0.5f) {
+                            return 1;
+                        }
+                    }
                     continue;
                 }
-
-                return ((probe.node->flags & 0x800) != 0) + 1;
-            }
-            case 2: {
-                if (hitOut != NULL) {
-                    *hitOut = probe.node;
+                case 0:
+                default:
+                    continue;
                 }
-
-                pos->x = probe.pos.x;
-                pos->y = probe.ceilY - obj->modelScale;
-                pos->z = probe.pos.z;
-
-                if (probe.node->flags & 0x800) {
-                    if (probe.ceilY - vec.y <= 0.75f) {
-                        return 2;
-                    }
-                } else {
-                    if (probe.ceilY - vec.y <= 0.5f) {
-                        return 1;
-                    }
-                }
-                continue;
-            }
-            default:
-                continue;
             }
         }
+
     }
 
     return 0;
