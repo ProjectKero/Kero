@@ -987,52 +987,26 @@ UvRectList g_courseNumberDigitRects[6][5] = {
     },
 };
 
-/* The same 30 rect tables as g_courseNumberDigitRects's runs, 5 per language x 6
- * languages, without their counts (those are g_nameBannerQuadCounts; read by
- * game/DrawChampionCourseIntro.c as [lang*5+idx]). Stays lbl_ until
- * DrawTextBanner (header-only, not decompiled) is landed - it is the one
- * function that consumes the pointed-to records. */
-void *g_nameBannerUvRects[30] = {
-    (void*)g_nameBannerUvRects_00,
-    (void*)g_nameBannerUvRects_01,
-    (void*)g_nameBannerUvRects_02,
-    (void*)g_nameBannerUvRects_03,
-    (void*)g_nameBannerUvRects_04,
-    (void*)g_nameBannerUvRects_05,
-    (void*)g_nameBannerUvRects_06,
-    (void*)g_nameBannerUvRects_07,
-    (void*)g_nameBannerUvRects_08,
-    (void*)g_nameBannerUvRects_09,
-    (void*)g_nameBannerUvRects_05,
-    (void*)g_nameBannerUvRects_11,
-    (void*)g_nameBannerUvRects_12,
-    (void*)g_nameBannerUvRects_13,
-    (void*)g_nameBannerUvRects_09,
-    (void*)g_nameBannerUvRects_15,
-    (void*)g_nameBannerUvRects_16,
-    (void*)g_nameBannerUvRects_17,
-    (void*)g_nameBannerUvRects_18,
-    (void*)g_nameBannerUvRects_19,
-    (void*)g_nameBannerUvRects_15,
-    (void*)g_nameBannerUvRects_21,
-    (void*)g_nameBannerUvRects_22,
-    (void*)g_nameBannerUvRects_23,
-    (void*)g_nameBannerUvRects_19,
-    (void*)g_nameBannerUvRects_05,
-    (void*)g_nameBannerUvRects_26,
-    (void*)g_nameBannerUvRects_27,
-    (void*)g_nameBannerUvRects_28,
-    (void*)g_nameBannerUvRects_29,
+/* The course name banner's quad tables, [language][planet]: the same 30 rect
+ * tables as g_courseNumberDigitRects's runs, without their counts (those are
+ * g_nameBannerQuadCounts). */
+FloatUvUvCorners *g_nameBannerUvRects[6][5] = {
+    { g_nameBannerUvRects_00, g_nameBannerUvRects_01, g_nameBannerUvRects_02, g_nameBannerUvRects_03, g_nameBannerUvRects_04 },
+    { g_nameBannerUvRects_05, g_nameBannerUvRects_06, g_nameBannerUvRects_07, g_nameBannerUvRects_08, g_nameBannerUvRects_09 },
+    { g_nameBannerUvRects_05, g_nameBannerUvRects_11, g_nameBannerUvRects_12, g_nameBannerUvRects_13, g_nameBannerUvRects_09 },
+    { g_nameBannerUvRects_15, g_nameBannerUvRects_16, g_nameBannerUvRects_17, g_nameBannerUvRects_18, g_nameBannerUvRects_19 },
+    { g_nameBannerUvRects_15, g_nameBannerUvRects_21, g_nameBannerUvRects_22, g_nameBannerUvRects_23, g_nameBannerUvRects_19 },
+    { g_nameBannerUvRects_05, g_nameBannerUvRects_26, g_nameBannerUvRects_27, g_nameBannerUvRects_28, g_nameBannerUvRects_29 },
 };
 
-/* [6 languages][5-byte row] byte table (the DrawChampionCourseIntro
- * `g_nameBannerQuadCounts[lang*5 + idx]` read) + 2 trailing pad bytes, kept 32 bytes so the
- * float table below stays u32-aligned. */
-u8 g_nameBannerQuadCounts[32] = {
-    0x05, 0x05, 0x08, 0x06, 0x09, 0x0a, 0x0e, 0x0e,
-    0x0f, 0x09, 0x0a, 0x0f, 0x0f, 0x10, 0x09, 0x0a,
-    0x0e, 0x08, 0x09, 0x09, 0x0a, 0x0e, 0x0e, 0x0f,
-    0x09, 0x0a, 0x0f, 0x0f, 0x13, 0x08, 0x00, 0x00,
+/* The quad count of each g_nameBannerUvRects table, [language][planet]. */
+u8 g_nameBannerQuadCounts[6][5] = {
+    { 0x05, 0x05, 0x08, 0x06, 0x09 },
+    { 0x0a, 0x0e, 0x0e, 0x0f, 0x09 },
+    { 0x0a, 0x0f, 0x0f, 0x10, 0x09 },
+    { 0x0a, 0x0e, 0x08, 0x09, 0x09 },
+    { 0x0a, 0x0e, 0x0e, 0x0f, 0x09 },
+    { 0x0a, 0x0f, 0x0f, 0x13, 0x08 },
 };
 
 /* Six screen rects (position + UV corners), directly before g_levelBoxUvRects. */
