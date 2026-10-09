@@ -123,6 +123,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         UpdateTransitionMotion(node, state, scene->frameDt);
         break;
     case 0: {
+        f32 dt = scene->frameDt;
         Actor *target = (Actor *) state->target;
 
         if (target != NULL) {
@@ -131,7 +132,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
             Quaternion rot;
             Vec pos;
 
-            state->time += scene->frameDt;
+            state->time += dt;
             tick = (s32) (MOTION_TICKS_PER_SECOND * state->time);
 
             if (state->u.tracks.pos.keys != NULL) {
