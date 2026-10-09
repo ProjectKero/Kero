@@ -71,7 +71,6 @@
 #include "game/HsvConversion.h"
 #include "game/DispatchActorHit.h"
 #include "game/GetReflectionAngle.h"
-#include "game/ActorProbeTail.h"
 #include "game/TryCollectMotionSweep.h"
 #include "game/SceneViewCameras.h"
 
@@ -240,16 +239,15 @@ static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f
  * probe offset) lies inside. Returns the first one found, or NULL. */
 static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraData *obj, s32 span) {
     MotionSweep *track = obj->sweep;
-    u16 cursor = track->pathCursor;
-    u16 count = track->pathCount;
-    s32 last = cursor + span;
+    int i = track->pathCursor;
+    int last = i + span;
 
-    if (last >= (s32) count) {
-        last = count - 1;
+    if (last >= track->pathCount) {
+        last = track->pathCount - 1;
     }
 
-    for (; (s32) cursor <= last; cursor++) {
-        void *candidate = GetIndexedElement(track->path, cursor);
+    for (; i <= last; i++) {
+        void *candidate = GetIndexedElement(track->path, i);
         Vec probePoint;
         Actor *node;
 
@@ -281,6 +279,171 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
+
+/* Whether the course launches swings at the steeper angle. */
+static inline BOOL IsSteepSwingCourse(void) {
+    u8 courseIndex = g_levelData->courseIndex;
+    BOOL steep = courseIndex >= 0x18;
+
+    if (!steep) {
+        steep = courseIndex == 0x12;
+    }
+    return steep;
+}
+
+/* Sweeps the probe box from the previous position to `pos` and lets the node
+ * it hits react to the actor (DispatchActorHit, or TouchMammothEventChild for
+ * a type 4 node). Returns the node, or NULL when nothing was hit or a type 12
+ * node of subtype 2 or 0x13 answered 2. */
+static inline Actor *SweepProbeAt(Actor *actor, RenderSlotExtraData *obj, Vec *pos) {
+    Actor *hit;
+    Vec end;
+    Vec start;
+
+    EnsureProbeOffset(actor, obj);
+    AddVec(&end, &obj->probeOffset, pos);
+    AddVec(&start, &obj->prevPos, &obj->probeOffset);
+    if (FindNodeHitBySweep(actor, &hit, &start, &end, obj->modelScale) != 0) {
+        switch (hit->type) {
+        case 12: {
+            s32 r = DispatchActorHit(hit, actor, pos);
+
+            if ((hit->subtype == 2 || hit->subtype == 0x13) && r == 2) {
+                return NULL;
+            }
+            break;
+        }
+        case 4:
+            TouchMammothEventChild(hit, actor, pos);
+            break;
+        }
+        return hit;
+    }
+    return NULL;
+}
+
+/* Whether the actor is in pose 7 or 8, the poses after which a movement state
+ * stops once its probe sweep hit something. */
+static inline BOOL IsStoppedPose(RenderSlotExtraData *obj) {
+    u8 pose = obj->pose;
+    BOOL stopped = FALSE;
+
+    if (pose == 8 || pose == 7) {
+        stopped = TRUE;
+    }
+    return stopped;
+}
+
+/* The shared end of the trajectory movement states: sweeps the probe box to
+ * the actor's position, and when it hits a wall node (and the hit did not
+ * put the actor in pose 7 or 8) makes that node the support node, pushes the
+ * actor back out of it and takes pose 0x17. */
+static inline void ProbeForWall(Actor *actor, RenderSlotExtraData *obj) {
+    Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
+
+    if (hitNode != NULL && !IsStoppedPose(obj) && ACTOR_IS_WALL(hitNode->flags)) {
+        Vec start;
+        Vec end;
+
+        obj->supportNode = hitNode;
+        EnsureProbeOffset(actor, obj);
+        AddVec(&end, &obj->probeOffset, &actor->pos);
+        AddVec(&start, &obj->prevPos, &obj->probeOffset);
+        if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->modelScale) != 0) {
+            SubVec(&actor->pos, &end, &obj->probeOffset);
+        }
+        SetMovementPose(actor, 0x17);
+    }
+}
+
+/* The hole-in sound and score: the course's hazard event and the player's
+ * counter 2 (unless level flags 0x820 hold them back), then the planet's
+ * hole-completion marker sound at the actor. */
+static inline void AnnounceHoleIn(Actor *actor) {
+    int markerIdx;
+
+    if (!(g_levelData->flags & 0x820)) {
+        if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
+        }
+        AddPlayerSlotCounterDelta(2, 1);
+    }
+
+    markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
+    if (markerIdx >= 0) {
+        PlaySfxAtPositionB(markerIdx, &actor->pos, 100.0f);
+    }
+}
+
+/* Rumbles the active player's pad for a hole-in and stops the sparkle trail. */
+static inline void RumbleHoleIn(void) {
+    int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+
+    if (idx >= 0) {
+        InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
+    }
+    g_levelData->flags &= ~0x4000000;
+    StopSparkleBurst();
+}
+
+/* Restarts the sweep from the actor's position, heading along `dir` at unit
+ * speed, and simulates its landing. Returns whether it lands. */
+static inline BOOL LaunchSweepFromActor(Actor *actor, RenderSlotExtraData *obj, Vec *dir) {
+    MotionSweep *sweep = obj->sweep;
+
+    sweep->angle = 0.0f;
+    sweep->sideAccel = 0.0f;
+    NormalizeVec3Into(&sweep->anchor, dir);
+    sweep->origin = actor->pos;
+    sweep->speed = 1.0f;
+    obj->unkF8 = sweep->anchor;
+    obj->prevPos = actor->pos;
+
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
+        CollectSweepHits(sweep);
+        sweep->pathCursor = 0;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Re-seats the actor's basis on the cached ground record, or else on the
+ * nearest ground node under it. Returns 2 for the cached record, 1 for a
+ * ground node and 0 when there is no ground. */
+static inline s32 SeatOnGround(Actor *actor, RenderSlotExtraData *obj) {
+    Actor *hit = obj->contact;
+
+    if (hit == NULL) {
+        Plane *fresh = FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
+
+        if (fresh != NULL) {
+            SeatActorOnGroundNode(actor, &fresh->normal);
+            return 1;
+        }
+    } else {
+        SeatActorOnCachedGround(actor, hit);
+        return 2;
+    }
+    return 0;
+}
+
+/* Snaps the actor onto the ground under it (RefineActorGroundY), records the
+ * ground's marker sound, and either hands off to the swing hit reaction or
+ * seats the actor on the cached or nearest ground node. */
+static inline void SettleOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+    s32 r = RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
+
+    if (r == 0x10) {
+        obj->markerSfx = g_scene->octree->cachedKind;
+    } else {
+        obj->markerSfx = 0;
+    }
+    if (r & 4) {
+        CommitSwingHitReaction(actor, obj, dt);
+    } else {
+        SeatOnGround(actor, obj);
+    }
+}
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
@@ -942,7 +1105,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 94.89% (fuzzy)
+ * @note Match: 96.35% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
@@ -1043,7 +1206,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
         }
     }
 
-    ActorProbeTail(arg0, arg1);
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -1053,7 +1216,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 95.10% (fuzzy)
+ * @note Match: 96.92% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -1194,71 +1357,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
     }
     }
 
-    EnsureProbeOffset(arg0, arg1);
-
-    {
-        Actor *hitNode = NULL;
-        f32 vecB[3];
-        Actor *hit;
-        Vec sweepEnd;
-        Vec sweepStart;
-        Vec pushEnd;
-
-        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-        vecB[0] = sweepStart.x;
-        vecB[1] = sweepStart.y;
-        vecB[2] = sweepStart.z;
-
-        if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            u8 kind = hit->type;
-
-            switch (kind) {
-            case 12: {
-                s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
-                u8 sub = hit->subtype;
-                if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                    hitNode = hit;
-                }
-                break;
-            }
-            case 4:
-                TouchMammothEventChild(hit, arg0, &arg0->pos);
-                hitNode = hit;
-                break;
-            default:
-                hitNode = hit;
-                break;
-            }
-        }
-
-        if (hitNode != NULL) {
-            s32 skip = 0;
-            u8 state = arg1->pose;
-
-            if (state == 8 || state == 7) {
-                skip = 1;
-            }
-
-            if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                arg1->supportNode = hitNode;
-
-                EnsureProbeOffset(arg0, arg1);
-
-                AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                {
-                    Vec vecC;
-
-                    AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
-                    if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
-                        SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                    }
-                }
-
-                SetMovementPose(arg0, 0x17);
-            }
-        }
-    }
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -1268,7 +1367,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 95.78% (fuzzy)
+ * @note Match: 96.57% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1399,7 +1498,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
                     }
                 }
             } else {
-                ActorProbeTail(arg0, arg1);
+                ProbeForWall(arg0, arg1);
             }
             return;
         }
@@ -1415,7 +1514,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 94.52% (fuzzy)
+ * @note Match: 95.96% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -1519,7 +1618,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
         }
     }
 
-    ActorProbeTail(arg0, arg1);
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -1529,7 +1628,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 94.31% (fuzzy)
+ * @note Match: 95.97% (fuzzy)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1597,58 +1696,16 @@ void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 fa
             s32 atEnd;
             Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
             Vec nodePos = *node;
-            Actor *hitNode = NULL;
+            Actor *hitNode;
 
             arg0->pos = nodePos;
 
-            {
-                s32 flags2 = arg1->flags;
-                EnsureProbeOffset(arg0, arg1);
-            }
-
-            {
-                Vec sweepEnd, sweepStart;
-                Actor *hit;
-
-                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-                if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    u8 kind = hit->type;
-
-                    switch (kind) {
-                    case 12: {
-                        s32 r = DispatchActorHit(hit, arg0, &nodePos);
-                        int sub = hit->subtype;
-                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = hit;
-                        }
-                        break;
-                    }
-                    case 4:
-                        TouchMammothEventChild(hit, arg0, &nodePos);
-                        hitNode = hit;
-                        break;
-                    default:
-                        hitNode = hit;
-                        break;
-                    }
-                }
-            }
-
+            hitNode = SweepProbeAt(arg0, arg1, &nodePos);
             if (hitNode != NULL) {
-                s32 skip = 0;
-                u8 state = arg1->pose;
-
-                if (state == 8 || state == 7) {
-                    skip = 1;
-                }
-
-                if (!skip && hitNode == arg1->supportNode
+                if (!IsStoppedPose(arg1) && hitNode == arg1->supportNode
                     && hitNode->type == 0xC
                     && hitNode->subtype == 3) {
 finish_hit_reaction:
-                    hitNode = arg1->supportNode;
                     PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
                     EatFly(hitNode);
                     {
@@ -1718,7 +1775,7 @@ finish_hit_reaction:
                 } else {
                     AlignActorToMotion(arg0, arg1);
 
-                    if (arg0->pos.y < arg1->prevPos.y) {
+                    if (nodePos.y < arg1->prevPos.y) {
                         hitNode = arg1->supportNode;
                         if (hitNode != NULL) {
                             goto finish_hit_reaction;
@@ -1787,7 +1844,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 95.22% (fuzzy)
+ * @note Match: 95.63% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
@@ -3810,7 +3867,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 94.21% (fuzzy)
+ * @note Match: 98.16% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3822,13 +3879,10 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
  * marker's sound group. Both fall into the shared sweep-collision tail,
  * which probes the track position (`pos`, kept as a local so the tail and
  * the final RefineActorGroundY use the same point) against the node hit.
- *
- * NonMatching: the frame is 0x20 larger than retail's and the
- * callee-saved register assignment differs.
+ * The swing launches at -60 degrees on the courses from 0x18 on and on
+ * course 0x12, at -45 degrees elsewhere.
  */
 void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
     Vec pos;
 
     if (arg1->flags & 0x800) {
@@ -3841,9 +3895,15 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
     case 15: {
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-        if (arg1->unk46 == 0 && (u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk10) {
-            arg1->unk46 = 1;
-            arg1->unk47 = 3;
+        {
+            u8 stage = arg1->unk46;
+
+            if (stage == 0) {
+                if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk10) {
+                    arg1->unk46 = stage + 1;
+                    arg1->unk47 = 3;
+                }
+            }
         }
 
         if (arg1->unk47 != 0) {
@@ -3896,10 +3956,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
             }
             arg1->flags |= 0x40000000;
 
-            {
-                u8 courseState = g_levelData->courseIndex;
-                dur = (courseState == 0x11 || courseState == 0x12) ? -1.0471976f : -0.7853982f;
-            }
+            dur = IsSteepSwingCourse() ? -1.0471976f : -0.7853982f;
 
             {
                 MotionSweep *marker = arg1->sweep;
@@ -3960,7 +4017,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
             }
         }
 
-        ActorProbeTail(arg0, arg1);
+        ProbeForWall(arg0, arg1);
         return;
     }
 
@@ -3989,23 +4046,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
         }
 
         if (atEnd) {
-            u8 *hit = (u8 *) arg1->contact; /* then the ground plane when there is no contact */
-            s32 seatKind;
-
-            if (hit == NULL) {
-                hit = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                if (hit != NULL) {
-                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
-                    seatKind = 1;
-                } else {
-                    seatKind = 0;
-                }
-            } else {
-                SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
-                seatKind = 2;
-            }
-
-            if (seatKind == 1) {
+            if (SeatOnGround(arg0, arg1) == 1) {
                 arg1->markerSfx = g_scene->octree->cachedKind;
             }
 
@@ -4053,47 +4094,11 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
         break;
     }
 
-    EnsureProbeOffset(arg0, arg1);
-
     {
-        Actor *hitNode = NULL;
-        Actor *hit;
-        Vec sweepEnd;
-        Vec sweepStart;
-        Vec pushEnd;
-
-        AddVec(&sweepEnd, &arg1->probeOffset, &pos);
-        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            switch (hit->type) {
-            case 12: {
-                s32 r = DispatchActorHit(hit, self, &pos);
-
-                if (!((hit->subtype == 2 || hit->subtype == 0x13) && r == 2)) {
-                    hitNode = hit;
-                }
-                break;
-            }
-            case 4:
-                TouchMammothEventChild(hit, self, &pos);
-                hitNode = hit;
-                break;
-            default:
-                hitNode = hit;
-                break;
-            }
-        }
+        Actor *hitNode = SweepProbeAt(arg0, arg1, &pos);
 
         if (hitNode != NULL) {
-            s32 skip = 0;
-            int state = arg1->pose;
-
-            if (state == 8 || state == 7) {
-                skip = 1;
-            }
-
-            if (!skip) {
+            if (!IsStoppedPose(arg1)) {
                 u32 flags = hitNode->flags;
 
                 if (flags & ACTOR_FLAG_STEPPABLE) {
@@ -4104,18 +4109,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 
                         if (pos.y >= span - 0.25f && pos.y < 0.25f + span) {
                             arg1->contact = hitNode;
-                            {
-                                u8 *hit = (u8 *) arg1->contact; /* then the ground plane when there is no contact */
-
-                                if (hit == NULL) {
-                                    hit = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                                    if (hit != NULL) {
-                                        SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
-                                    }
-                                } else {
-                                    SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
-                                }
-                            }
+                            SeatOnGround(arg0, arg1);
                             AbandonGroundMovement(arg0, arg1);
                             return;
                         }
@@ -4240,7 +4234,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 95.52% (fuzzy)
+ * @note Match: 95.91% (fuzzy)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -4560,76 +4554,31 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 91.22% (fuzzy)
+ * @note Match: 99.66% (fuzzy)
  *
- * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
- * UpdateSwingTrajectoryMovementState (same actor movement/collision cluster) - shares their
- * exact collision-dispatch tail verbatim.
+ * The movement state of a ball dropping into the hole. On its first frame
+ * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
+ * course mode 3 starts the hole-in camera. Once the animation has ended
+ * (0x80000000) it copies the active view's camera into view 0 (mode 3),
+ * seats the actor on the ground and ends: with no ground, or ground marked
+ * 0x8000, it plays sound 0x118 once and takes pose 6, otherwise it abandons
+ * ground movement.
  *
- * On entry, if `obj->0x0` bit 0x800 is set, resets the slide/velocity
- * fields (`obj->0x6C.../0x74`, `obj->0x2C.../0x34`) and, if the level
- * is in course-select mode (`g_levelData->0 == 3`), fires a UI-camera
- * pan effect (CopySceneSlotView/ActivateSceneView/SetVec3/SetSceneViewFollowTarget/
- * SetSceneCameraLookAt). If bit 0x80000000 is set (a "final hole" state), adopts
- * the cached or freshly-queried ground node's normal into `arg0->0x50/
- * 0x54/0x58` (via SeatActorOnGroundNode / SeatActorOnCachedGround), dispatches on the
- * resulting duration bucket (`arg1->0x114`) to either fire a hazard
- * marker callback + SetMovementPose event 6, or AbandonGroundMovement, and returns.
+ * While none of flags 0x1A are set it follows the sweep path: the next path
+ * point is pushed out of the floor while the path runs, and at its end the
+ * hole-in is announced (sound, score, rumble). With a support node the probe
+ * box is swept to the point, and a hit announces the hole-in and pushes the
+ * point back out of the support node. Poses 7 and 8 end the state after a
+ * sweep.
  *
- * Otherwise (the main per-frame path): if none of bits 0x1A are set,
- * advances the trajectory cursor exactly like UpdateLaunchTrajectoryMovementState's own trajectory-
- * advance block, normalizes the remaining delta into `arg1->0xF8...`,
- * and on cursor completion either finishes the hole (course-clear UI:
- * StartKeroEvent/AddPlayerSlotCounterDelta/PlaySfxAtPositionB/
- * InitRumbleChannelPattern/StopSparkleBurst) or runs the shared collision-dispatch tail.
- * Then branches on `arg1->0xB8` (a frame/phase counter): below 0x425,
- * blends toward the cached target unless bit 0x10 is set, then runs
- * the shared tail; at/above it, if bit 2 isn't set, either (bit 8 clear)
- * spawns a splash/impact hit-reaction node (SimulateProjectileLanding/CollectSweepHits)
- * gated on the delta's dot sign, or (bit 8 set) re-scans the trajectory
- * for the next node and runs a SECOND collision-dispatch tail variant,
- * or (bits 0x10/no-hit-node) calls RefineActorGroundY and forwards to
- * CommitSwingHitReaction or adopts the resulting ground normal. Finally, if bit 2
- * isn't set, classifies the shot via FindGroundHeight (0 = still short unless
- * `g_scene->0x1C->0x364` reads a fixed "hole sunk" marker value;
- * 3/4 = sunk, adopting the hit node on 3) and sets bit 2 once resolved.
- *
- * NonMatching: control flow/field offsets/call arguments cross-checked
- * against ground-truth disasm (build/GKREB2/asm/auto_01_80014928_text.s).
- *
- * REAL BUGS found and fixed 2026-09-10 (fresh rawdiff - "first pass"
- * had never actually been checked against retail bytes): 64.12% ->
- * 67.50% fuzzy from 3 real fixes:
- *  1) `g_levelData->0` (the course-select-mode dispatch byte) was read
- *     as `s32` in 2 places; retail's own `lbz`/`cmpwi` (not `cmplwi`)
- *     confirm it's `s8`, matching the surrounding actor struct's other
- *     narrow-field conventions.
- *  2) The `other == NULL` "no impact partner" fallback wrongly zeroed
- *     `delta`; ground truth shows a real blend (`obj->0x60 * 2.0f
- *     + self->0x38`, via ScaleAddVec)
- *     - and the `other != NULL` branch was ALSO missing a 2nd pass of
- *     the exact same blend applied to `ComputeNormalizedXZDelta`'s own
- *     result (`delta = delta * 2.0f + self->0x38` again, not a
- *     one-shot normalize). `SetVec3`'s 3rd argument was also
- *     missing a `0.8f +` bias on `delta.y`.
- *  3) The `g_levelData->0 == 3` "final hole" branch (`arg0->0x80000000`)
- *     had an entirely unimplemented block - ground truth disasm shows a
- *     real straight-line 0x30-byte (Mtx44-sized) word copy from
- *     `g_scene->0xC` into `ActivateSceneView(g_scene, 0)`'s
- *     return value (a per-slot UI course-clear stat copy), previously
- *     left as an empty `{}` with a "out of independent scope" comment
- *     that was simply wrong - it's very much in scope, just not
- *     reverse-engineered yet at the time that comment was written.
- *
- * The ground-node / cached-record normal adoption goes through the shared
- * ActorGroundFrame helpers (retail's inlined sequence), which cross the real
- * node normal rather than the old tangent. Remaining gap: register allocation
- * and per-call-site scheduling.
+ * Below frame 0x425 it moves along the root motion and sweeps the probe box.
+ * Later, until it has landed, it launches a short hop away from its heading
+ * once (the state abandons ground movement when the hop finds no landing),
+ * follows that path with the same sweep and push-out, and at the end of the
+ * path settles on the ground. Finally, until it has landed, FindGroundHeight
+ * decides whether it rests on the ground (flag 2).
  */
 void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *obj = (u8 *) arg1;
-    f32 pos0[3];
-
     if (arg1->flags & 0x800) {
         arg1->flags &= ~0x481A;
         arg1->moveAccel.x = 0.0f;
@@ -4645,224 +4594,90 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
     }
 
     if (arg1->flags & 0x80000000U) {
-        Actor *hit;
-        s32 kind;
 
         if (*(s8 *) g_levelData == 3) {
             SceneView *src = g_scene->activeView;
             SceneView *dst = ActivateSceneView(g_scene, 0);
 
-            dst->camera = src->camera;
+            dst->camera.eye = src->camera.eye;
+            dst->camera.right = src->camera.right;
+            dst->camera.up = src->camera.up;
+            dst->camera.forward = src->camera.forward;
         }
 
-        hit = arg1->contact;
-        if (hit == NULL) {
-            Plane *fresh = FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-            if (fresh != NULL) {
-                SeatActorOnGroundNode(arg0, &fresh->normal);
-                kind = 1;
-            } else {
-                kind = 0;
-            }
-        } else {
-            SeatActorOnCachedGround(arg0, hit);
-            kind = 2;
-        }
-
-        if (kind == 1) {
+        switch (SeatOnGround(arg0, arg1)) {
+        case 1:
             arg1->markerSfx = g_scene->octree->cachedKind;
-            if (arg1->markerSfx == 0x8000) {
-                if (!(g_levelData->flags & 0x20)) {
-                    PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
-                    g_levelData->flags |= 0x20;
-                }
-                SetMovementPose(arg0, 6);
-                return;
+            if (arg1->markerSfx != 0x8000) {
+                break;
             }
+            /* fallthrough */
+        case 0:
+            if (!(g_levelData->flags & 0x20)) {
+                PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
+                g_levelData->flags |= 0x20;
+            }
+            SetMovementPose(arg0, 6);
+            return;
+        case 2:
+            break;
         }
         AbandonGroundMovement(arg0, arg1);
         return;
     }
 
     if (!(arg1->flags & 0x1A)) {
+        Vec end;
+        Vec pos0;
+        Vec start;
         Vec *node;
         s32 atEnd;
 
         node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-        pos0[0] = node->x;
-        pos0[1] = node->y;
-        pos0[2] = node->z;
+        pos0 = *node;
 
         if (!atEnd) {
             void *tree = g_scene->octree;
-            OctreeNode *list = CollectLeavesInBox(tree, &arg0->pos, (Vec *) pos0);
+            OctreeNode *list = CollectLeavesInBox(tree, &arg0->pos, &pos0);
             if (list != NULL) {
                 f32 planeY;
-                Plane *plane = FindNearestFaceInLeaves(tree, list, pos0, &planeY);
+                Plane *plane = FindNearestFaceInLeaves(tree, list, &pos0, &planeY);
 
                 if (plane != NULL && planeY < 0.0f) {
-                    ScaleAddVec((Vec *) pos0, &plane->normal, -planeY, (Vec *) pos0);
+                    ScaleAddVec(&pos0, &plane->normal, -planeY, &pos0);
                 }
             }
         } else if (arg1->supportNode == NULL) {
             arg1->flags |= 0x10;
-
-            if (!(g_levelData->flags & 0x820)) {
-                if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
-                }
-                AddPlayerSlotCounterDelta(2, 1);
-            }
-
-            {
-                int markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
-                if (markerIdx >= 0) {
-                    PlaySfxAtPositionB(markerIdx, &arg0->pos, 100.0f);
-                }
-            }
-
-            {
-                int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-                if (idx >= 0) {
-                    InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
-                }
-            }
-
-            g_levelData->flags &= ~0x4000000;
-            StopSparkleBurst();
-
-            EnsureProbeOffset(arg0, arg1);
-            {
-                f32 vecB[3];
-                Actor *hit;
-                Vec sweepEnd;
-                Vec sweepStart;
-                Vec pushEnd;
-                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-                vecB[0] = sweepStart.x;
-                vecB[1] = sweepStart.y;
-                vecB[2] = sweepStart.z;
-
-                if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    switch (hit->type) {
-                    case 12:
-                        DispatchActorHit(hit, arg0, &sweepEnd);
-                        break;
-                    case 4:
-                        TouchMammothEventChild(hit, arg0, &sweepEnd);
-                        break;
-                    }
-                }
-
-                {
-                    u8 state = arg1->pose;
-                    if (state == 8 || state == 7) {
-                        arg0->pos.x = pos0[0];
-                        arg0->pos.y = pos0[1];
-                        arg0->pos.z = pos0[2];
-                        return;
-                    }
-                }
+            AnnounceHoleIn(arg0);
+            RumbleHoleIn();
+            SweepProbeAt(arg0, arg1, &pos0);
+            if (IsStoppedPose(arg1)) {
+                arg0->pos = pos0;
+                return;
             }
         }
 
         if (arg1->supportNode != NULL) {
-            EnsureProbeOffset(arg0, arg1);
-
-            {
-                Actor *hitNode = NULL;
-                f32 vecB[3];
-                Actor *hit;
-                Vec sweepEnd;
-                Vec sweepStart;
-                Vec pushEnd;
-                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-                vecB[0] = sweepStart.x;
-                vecB[1] = sweepStart.y;
-                vecB[2] = sweepStart.z;
-
-                if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    switch (hit->type) {
-                    case 12: {
-                        s32 r = DispatchActorHit(hit, arg0, &sweepEnd);
-                        u8 sub = hit->subtype;
-                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = hit;
-                        }
-                        break;
-                    }
-                    case 4:
-                        TouchMammothEventChild(hit, arg0, &sweepEnd);
-                        hitNode = hit;
-                        break;
-                    default:
-                        hitNode = hit;
-                        break;
-                    }
+            if (SweepProbeAt(arg0, arg1, &pos0) != NULL) {
+                AnnounceHoleIn(arg0);
+                if (IsStoppedPose(arg1)) {
+                    arg0->pos = pos0;
+                    return;
                 }
-
-                if (hitNode != NULL) {
-                    if (!(g_levelData->flags & 0x820)) {
-                        if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
-                        }
-                        AddPlayerSlotCounterDelta(2, 1);
-                    }
-                    {
-                        int markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
-                        if (markerIdx >= 0) {
-                            PlaySfxAtPositionB(markerIdx, &arg0->pos, 100.0f);
-                        }
-                    }
-
-                    {
-                        u8 state = arg1->pose;
-                        if (state == 8 || state == 7) {
-                            arg0->pos.x = pos0[0];
-                            arg0->pos.y = pos0[1];
-                            arg0->pos.z = pos0[2];
-                            return;
-                        }
-                    }
-
-                    arg1->flags |= 0x10;
-
-                    EnsureProbeOffset(arg0, arg1);
-
-                    {
-                        f32 vecC[3];
-                        Actor *hit2;
-                        Vec sweepEnd2;
-                        Vec sweepStart2;
-                        Vec pushEnd2;
-                        AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
-                        vecC[0] = sweepStart2.x;
-                        vecC[1] = sweepStart2.y;
-                        vecC[2] = sweepStart2.z;
-                        if (PushSweepEndOutOfNode(arg1->supportNode, arg0, &pushEnd2, &sweepStart2, arg1->modelScale) != 0) {
-                            SubVec(&arg0->pos, &sweepStart2, &arg1->probeOffset);
-                        }
-                    }
-
-                    {
-                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-                        if (idx >= 0) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
-                        }
-                    }
-                    g_levelData->flags &= ~0x4000000;
-                    StopSparkleBurst();
+                arg1->flags |= 0x10;
+                EnsureProbeOffset(arg0, arg1);
+                AddVec(&end, &arg1->probeOffset, &pos0);
+                AddVec(&start, &arg1->prevPos, &arg1->probeOffset);
+                if (PushSweepEndOutOfNode(arg1->supportNode, arg0, &start, &end, arg1->modelScale) != 0) {
+                    SubVec(&pos0, &end, &arg1->probeOffset);
                 }
+                RumbleHoleIn();
             }
         }
 
-        arg0->pos.x = pos0[0];
-        arg0->pos.y = pos0[1];
-        arg0->pos.z = pos0[2];
+        arg0->pos = pos0;
     }
 
     if ((u32) arg1->animTime < 0x425U) {
@@ -4872,50 +4687,16 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
         }
 
-        EnsureProbeOffset(arg0, arg1);
-
-        {
-            f32 vecB[3];
-            Actor *hit;
-            Vec sweepEnd;
-            Vec sweepStart;
-            Vec pushEnd;
-            AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-            AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-            vecB[0] = sweepStart.x;
-            vecB[1] = sweepStart.y;
-            vecB[2] = sweepStart.z;
-
-            if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                s32 skip = 0;
-
-                switch (hit->type) {
-                case 12: {
-                    s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
-                    u8 sub = hit->subtype;
-                    if ((sub == 2 || sub == 0x13) && r == 2) {
-                        skip = 1;
-                    }
-                    break;
-                }
-                case 4:
-                    TouchMammothEventChild(hit, arg0, &arg0->pos);
-                    break;
-                }
-                if (!skip) {
-                    u8 state = arg1->pose;
-                    if (state == 8 || state == 7) {
-                        return;
-                    }
-                }
-            }
+        if (SweepProbeAt(arg0, arg1, &arg0->pos) != NULL && IsStoppedPose(arg1)) {
+            return;
         }
     } else if (!(arg1->flags & RENDER_SLOT_LANDED)) {
+        Vec pos;
+
         if (!(arg1->flags & 8)) {
             if (arg1->supportNode == NULL || (arg1->flags & 0x10)) {
-                f32 dot;
                 Vec nudge;
-                MotionSweep *marker;
+                f32 dot;
 
                 {
                     Vec *tangent = &arg0->rot[2];
@@ -4935,19 +4716,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     nudge.z = -arg1->unkF8.z;
                 }
 
-                marker = arg1->sweep;
-                marker->angle = 0.0f;
-                marker->sideAccel = 0.0f;
-                NormalizeVec3Into(&marker->anchor, &nudge);
-                marker->origin = arg0->pos;
-                marker->speed = 1.0f;
-                arg1->unkF8 = marker->anchor;
-                arg1->prevPos = arg0->pos;
-
-                if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
-                    CollectSweepHits(marker);
-                    marker->pathCursor = 0;
-                } else {
+                if (!LaunchSweepFromActor(arg0, arg1, &nudge)) {
                     AbandonGroundMovement(arg0, arg1);
                     return;
                 }
@@ -4958,41 +4727,16 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
         }
 
         {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *arr = track->path;
-            u16 cursor = track->pathCursor;
             Vec *node;
-            s32 atEnd = 0;
+            s32 atEnd;
 
-            if ((s32) cursor >= arr->count) {
-                atEnd = 1;
-                node = (Vec *) arr->data + (arr->count - 1);
-            } else {
-                node = (Vec *) arr->data + cursor;
-                track->pathCursor = cursor + 8;
+            node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-                if (arg1->flags & RENDER_SLOT_RISING) {
-                    if (node->y <= arg0->pos.y) {
-                        arg1->flags = (arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                    }
-                }
-
-                {
-                    Vec delta;
-
-                    SubVecXZ(&delta, node, &arg1->prevPos);
-                    if (NormalizeVec3(&delta) > 1e-07f) {
-                        arg1->unkF8 = delta;
-                    }
-                    SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
-                }
-            }
-
-            pos0[0] = node->x;
-            pos0[1] = node->y;
-            pos0[2] = node->z;
+            pos = *node;
 
             if (!atEnd) {
+                Actor *hitNode;
+
                 if ((u32) arg1->animTime < 0x960U) {
                     AdvanceAnimTimerAndEvaluate(arg0, farg0);
                     if ((u32) arg1->animTime > 0x960U) {
@@ -5000,120 +4744,32 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     }
                 }
 
-                EnsureProbeOffset(arg0, arg1);
+                hitNode = SweepProbeAt(arg0, arg1, &pos);
+                if (hitNode != NULL && IsStoppedPose(arg1)) {
+                    arg0->pos = pos;
+                    return;
+                }
+                if (hitNode != NULL) {
+                    Vec end;
+                    Vec start;
 
-                {
-                    Actor *hitNode = NULL;
-                    f32 vecB[3];
-                    Actor *hit;
-                    Vec sweepEnd;
-                    Vec sweepStart;
-                    Vec pushEnd;
-                    AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                    AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-                    vecB[0] = sweepStart.x;
-                    vecB[1] = sweepStart.y;
-                    vecB[2] = sweepStart.z;
-
-                    if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                        switch (hit->type) {
-                        case 12: {
-                            s32 r = DispatchActorHit(hit, arg0, &sweepEnd);
-                            u8 sub = hit->subtype;
-                            if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                                hitNode = hit;
-                            }
-                            break;
-                        }
-                        case 4:
-                            TouchMammothEventChild(hit, arg0, &sweepEnd);
-                            hitNode = hit;
-                            break;
-                        default:
-                            hitNode = hit;
-                            break;
-                        }
-                    }
-
-                    if (hitNode != NULL) {
-                        u8 state = arg1->pose;
-                        if (state == 8 || state == 7) {
-                            arg0->pos.x = pos0[0];
-                            arg0->pos.y = pos0[1];
-                            arg0->pos.z = pos0[2];
-                            return;
-                        }
-
-                        EnsureProbeOffset(arg0, arg1);
-                        {
-                            f32 vecC[3];
-                            Actor *hit2;
-                            Vec sweepEnd2;
-                            Vec sweepStart2;
-                            Vec pushEnd2;
-                            AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
-                            AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
-                            vecC[0] = sweepStart2.x;
-                            vecC[1] = sweepStart2.y;
-                            vecC[2] = sweepStart2.z;
-                            if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &pushEnd2, &sweepStart2, arg1->modelScale) != 0) {
-                                SubVec(&arg0->pos, &sweepStart2, &arg1->probeOffset);
-                            }
-                        }
+                    EnsureProbeOffset(arg0, arg1);
+                    AddVec(&end, &arg1->probeOffset, &pos);
+                    AddVec(&start, &arg1->prevPos, &arg1->probeOffset);
+                    if (PushSweepEndOutOfNode(hitNode, arg0, &start, &end, arg1->modelScale) != 0) {
+                        SubVec(&pos, &end, &arg1->probeOffset);
                     }
                 }
 
-                arg0->pos.x = pos0[0];
-                arg0->pos.y = pos0[1];
-                arg0->pos.z = pos0[2];
+                arg0->pos = pos;
             } else {
                 AdvanceAnimTimerAndEvaluate(arg0, farg0);
-                {
-                    s32 r = RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-                    if (r == 0x10) {
-                        arg1->markerSfx = g_scene->octree->cachedKind;
-                    } else {
-                        arg1->markerSfx = 0;
-                    }
-                    if (r & 4) {
-                        CommitSwingHitReaction(arg0, arg1, farg0);
-                    } else {
-                        Actor *hit = arg1->contact;
-                        if (hit == NULL) {
-                            Plane *fresh = FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                            if (fresh != NULL) {
-                                SeatActorOnGroundNode(arg0, &fresh->normal);
-                            }
-                        } else {
-                            SeatActorOnCachedGround(arg0, hit);
-                        }
-                    }
-                }
+                SettleOnGround(arg0, arg1, farg0);
             }
         }
     } else {
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
-        {
-            s32 r = RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-            if (r == 0x10) {
-                arg1->markerSfx = g_scene->octree->cachedKind;
-            } else {
-                arg1->markerSfx = 0;
-            }
-            if (r & 4) {
-                CommitSwingHitReaction(arg0, arg1, farg0);
-            } else {
-                Actor *hit = arg1->contact;
-                if (hit == NULL) {
-                    Plane *fresh = FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                    if (fresh != NULL) {
-                        SeatActorOnGroundNode(arg0, &fresh->normal);
-                    }
-                } else {
-                    SeatActorOnCachedGround(arg0, hit);
-                }
-            }
-        }
+        SettleOnGround(arg0, arg1, farg0);
     }
 
     if (!(arg1->flags & RENDER_SLOT_LANDED)) {
@@ -5147,7 +4803,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 94.22% (fuzzy)
+ * @note Match: 96.31% (fuzzy)
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -5245,7 +4901,7 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
         }
     }
 
-    ActorProbeTail(arg0, arg1);
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -5424,7 +5080,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 95.84% (fuzzy)
+ * @note Match: 96.32% (fuzzy)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -5570,7 +5226,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
     }
 
     if ((s32) g_levelData->courseIndex != 0x13 || arg1->unk7B != 0x17) {
-        ActorProbeTail(arg0, arg1);
+        ProbeForWall(arg0, arg1);
     }
 }
 #pragma inline_max_size reset
@@ -5581,7 +5237,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 95.77% (fuzzy)
+ * @note Match: 96.36% (fuzzy)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -5702,7 +5358,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         }
     }
 
-    ActorProbeTail(arg0, arg1);
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -5712,7 +5368,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 91.87% (fuzzy)
+ * @note Match: 92.34% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -5961,7 +5617,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         }
     }
 
-    ActorProbeTail(arg0, arg1);
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -7512,6 +7168,7 @@ void SetThrowKindTexture(Actor *actor, RenderSlotExtraData *obj) {
  * the hole - two units back along its approach - looking at it. */
 static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1) {
     Actor *other = arg1->supportNode;
+    Scene *scene = g_scene;
     Vec delta;
     SceneView *fx;
 
@@ -7522,12 +7179,8 @@ static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1) {
         ScaleAddVec(&delta, &delta, 2.0f, &arg0->pos);
     }
 
-    {
-        Scene *scene = g_scene;
-
-        CopySceneSlotView(scene, 2, 0);
-        fx = ActivateSceneView(scene, 2);
-    }
+    CopySceneSlotView(scene, 2, 0);
+    fx = ActivateSceneView(scene, 2);
     /* Real bug fixed via ground-truth disasm at 0x80016c50: retail
      * passes (fx, arg0, ...) - r3 is ActivateSceneView's just-returned
      * value (fx), NOT the original arg0, and r4 (arg0, still live
