@@ -263,7 +263,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
  * @note Match: 96.05% (fuzzy)
  *
  * The shared pool-node release hook: registered via
- * game/InitScene.c's `SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook)`,
+ * game/InitScene.c's `SetPoolNodeReleaseHook((PoolNodeReleaseFunc) PoolNodeReleaseHook)`,
  * and invoked as `g_poolNodeReleaseHook(n)` from
  * game/ReleasePoolNode.c's own `ReleasePoolNode` right before it
  * frees `n`'s own generic +0x74 extra-data buffer - confirming the real

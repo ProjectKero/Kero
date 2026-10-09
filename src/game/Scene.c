@@ -230,7 +230,7 @@ Scene *InitScene(void) {
 
         SetActorPoolShapeTable(am->actorPool, am->shapeTable);
 
-        SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook);
+        SetPoolNodeReleaseHook((PoolNodeReleaseFunc) PoolNodeReleaseHook);
         SetPoolNodeListHead((s32) &am->poolNodeListHead);
         SetTexBindingCacheBase(am->texBindingCache);
         SetTexObjCache(am->texObjCache);

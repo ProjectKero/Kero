@@ -2101,6 +2101,7 @@ game/ReleasePoolNode.c:
 
 game/SetPoolNodeReleaseHook.c:
 	.text       start:0x8012CB54 end:0x8012CB5C
+	.sbss       start:0x8029C868 end:0x8029C86C
 
 game/AllocActorSlot.c:
 	.text       start:0x8012CB5C end:0x8012CC30
@@ -2150,6 +2151,7 @@ game/DvdReadMode.c:
 
 game/StreamBuffer.c:
 	.text       start:0x8012E55C end:0x8012E70C
+	.sbss       start:0x8029C870 end:0x8029C878
 
 game/OpenAndReadDvdAudioStream.c:
 	.text       start:0x8012E70C end:0x8012E88C
@@ -2172,6 +2174,7 @@ game/OpenDvdAudioStream.c:
 game/GameSystem.c:
 	.text       start:0x8012ECC4 end:0x8012F170
 	.data       start:0x8025EC28 end:0x8025EC40
+	.sbss       start:0x8029C878 end:0x8029C880
 
 game/IndexedElementArray.c:
 	.text       start:0x8012F170 end:0x8012F68C

@@ -3,6 +3,12 @@
 
 #include <dolphin/types.h>
 
-void SetPoolNodeReleaseHook(s32 arg0);
+/* Called with each pool node ReleasePoolNode or ReleaseAllPoolNodesInArray
+ * frees, before the free. */
+typedef void (*PoolNodeReleaseFunc)(void *node);
+
+extern PoolNodeReleaseFunc g_poolNodeReleaseHook;
+
+void SetPoolNodeReleaseHook(PoolNodeReleaseFunc hook);
 
 #endif

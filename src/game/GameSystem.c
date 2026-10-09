@@ -20,16 +20,11 @@ u32 g_padResetMasks[6] = {PAD_CHAN0_BIT, PAD_CHAN1_BIT, PAD_CHAN2_BIT, PAD_CHAN3
 
 
 
-/* Per-controller "connected this frame" bitmask/count, set together
- * whenever a slot's PADStatus.err is PAD_ERR_NONE or PAD_ERR_TRANSFER -
- * confirmed via disasm behavior, real names unconfirmed. */
-extern u32 g_connectedPadMask;
-
-
-extern u32 g_connectedPadCount;
-
-
-extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
+/* The controllers connected this frame (PADStatus.err is PAD_ERR_NONE or
+ * PAD_ERR_TRANSFER), as a bitmask and a count. Defined last-first: MWCC
+ * emits small data in reverse order. */
+u32 g_connectedPadCount;
+u32 g_connectedPadMask;
 
 /**
  * @note Address: 0x8012EF54
