@@ -40,6 +40,7 @@
 #include "game/SparkParticles.h"
 #include "game/UnitAxes.h"
 #include "game/AdvanceTrackCursor.h"
+#include "game/LocalizedText.h"
 #include "game/ShapeSkinning.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/CameraMatrices.h"
@@ -194,9 +195,7 @@ Vec *g_groundHitPosition;
 
 extern f32 g_groundMoveDamping;
 
-extern s16 g_holeCompletionMarkers[]; /* per-hazard marker-callback-index table, indexed by GetCoursePlanetIndex()'s own return - real element count/shape unconfirmed */
 
-extern s16 g_landingSurfaceSfxIds[]; /* landing sound ids, [surface class * 5 + planet] (as s16) */
 
 static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1);
 static void TiltTowardUpright(Actor *actor);
@@ -409,7 +408,7 @@ static inline void AnnounceHoleIn(Actor *actor) {
         AddPlayerSlotCounterDelta(2, 1);
     }
 
-    markerIdx = g_holeCompletionMarkers[GetCoursePlanetIndex()];
+    markerIdx = g_holeInSfxIds[GetCoursePlanetIndex()];
     if (markerIdx >= 0) {
         PlaySfxAtPositionB(markerIdx, &actor->pos, 100.0f);
     }
