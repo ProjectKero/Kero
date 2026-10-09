@@ -5990,7 +5990,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
 /**
  * @note Address: 0x80011BA8
  * @note Size: 0x228
- * @note Match: 99.46% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Real signature derived from its own richest caller
  * (game/UpdateHoleCompletionMovementState.c) - see include/game/FindGroundHeight.h's own comment.
@@ -6009,14 +6009,14 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
  * actually returned when `best` is a close, slightly-above match for the
  * actor's current Y; otherwise the whole search reports "no match" (-1).
  *
- * NonMatching first pass - every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/FindGroundHeight.s / the retail DOL directly).
+ * `node` is a one-element array, as in FindGroundHeightWithOctree: MWCC
+ * promotes the element to a register after coloring the other locals,
+ * which puts it (and the octree context) in retail's r29.
  */
 s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
     Actor *self = actor;
     GroundProbe probe;
-    Actor *node;
+    Actor *node[1];
     s32 bits;
     s32 code = -1;
     void *ctx;
@@ -6049,15 +6049,15 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
         }
     }
 
-    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
+    node[0] = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
 
-    for (; node != NULL; node = node->resultNext) {
-        if (node->flags & ACTOR_FLAG_STEPPABLE) {
+    for (; node[0] != NULL; node[0] = node[0]->resultNext) {
+        if (node[0]->flags & ACTOR_FLAG_STEPPABLE) {
             Vec out;
-            if (TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0) {
+            if (TestVerticalProbeVsActor(node[0], actor, &probe.pos, &out, 1.0f) != 0) {
                 if (best < out.y) {
                     if (hitOut != NULL) {
-                        *hitOut = node;
+                        *hitOut = node[0];
                     }
                     best = out.y;
                     code = 3;
