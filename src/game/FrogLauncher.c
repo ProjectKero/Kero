@@ -188,8 +188,8 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
         }
 
         if (doTransition) {
-            Actor *src2 = mark->landing;
-            Vec *dst = &mark->toLanding;
+            Actor *src2;
+            Vec *dst;
             Mtx44 basis;
             Actor *dst2;
             ActorType8DecalData *actorLink;
@@ -211,14 +211,14 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             SetActorExtraDataShortField0x28(mark->trailA, 1);
             SetActorExtraDataShortField0x28(mark->trailB, 1);
 
-            SubVec(dst, &actor->pos, &src2->pos);
+            SubVec(dst, &g_levelData->player->pos, &src2->pos);
 
             BuildBasisFromDirection(dst, basis);
             CopyMtx34ToVecRows(src2->rot, basis);
             slot44 = src2;
             slot44->flags |= ACTOR_FLAG_ROTATED;
             mark->flightTime = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
-            SetMovementPose(actor, 8);
+            SetMovementPose(g_levelData->player, 8);
             actorLink = mark->rainbow->extraData;
             actorLink->flags &= ~1;
             actorLink2 = mark->targetDecal->extraData;
