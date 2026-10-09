@@ -74,6 +74,13 @@ static inline void ShowBlizzardMonsterShape(BlizzardMonsterPart *part, u16 oldSh
     part->shape = shape;
 }
 
+/* Advances `part` to its next step, wrapping to 0 after `count` steps. */
+static inline void CycleBlizzardMonsterStep(BlizzardMonsterPart *part, u16 count) {
+    if (++part->step == count) {
+        part->step = 0;
+    }
+}
+
 /**
  * @note Address: 0x80059C44
  * @note Size: 0x310
@@ -87,7 +94,6 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
     BlizzardMonsterBody *body = part->body;
     u16 oldShape = part->shape;
     u16 shape = oldShape;
-    u16 next;
 
     switch (body->mode) {
     case 0:
@@ -109,11 +115,7 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
             shape = body->shapes[0];
             break;
         }
-        next = part->step + 1;
-        part->step = next;
-        if (next == 4) {
-            part->step = 0;
-        }
+        CycleBlizzardMonsterStep(part, 4);
         break;
     case 1:
         switch (part->step) {
@@ -177,11 +179,7 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
             shape = body->shapes[8];
             break;
         }
-        next = part->step + 1;
-        part->step = next;
-        if (next == 4) {
-            part->step = 0;
-        }
+        CycleBlizzardMonsterStep(part, 4);
         break;
     case 3:
         switch (part->step) {
@@ -243,7 +241,6 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
     BlizzardMonsterBody *body = part->body;
     u16 oldShape = part->shape;
     u16 shape = oldShape;
-    u16 next;
 
     switch (body->mode) {
     case 0:
@@ -257,11 +254,7 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
             shape = body->shapes[10];
             break;
         }
-        next = part->step + 1;
-        part->step = next;
-        if (next == 2) {
-            part->step = 0;
-        }
+        CycleBlizzardMonsterStep(part, 2);
         break;
     case 1:
         switch (part->step) {
@@ -356,7 +349,6 @@ void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
     BlizzardMonsterBody *body = part->body;
     u16 oldShape = part->shape;
     u16 shape = oldShape;
-    u16 next;
 
     switch (body->mode) {
     case 0:
@@ -374,11 +366,7 @@ void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
             body->pose = 0;
             break;
         }
-        next = part->step + 1;
-        part->step = next;
-        if (next == 2) {
-            part->step = 0;
-        }
+        CycleBlizzardMonsterStep(part, 2);
         break;
     case 1:
         switch (part->step) {
