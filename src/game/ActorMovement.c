@@ -6135,7 +6135,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
 /**
  * @note Address: 0x80011BA8
  * @note Size: 0x228
- * @note Match: 95.98% (fuzzy)
+ * @note Match: 99.46% (fuzzy)
  *
  * Real signature derived from its own richest caller
  * (game/UpdateHoleCompletionMovementState.c) - see include/game/FindGroundHeight.h's own comment.
@@ -6161,14 +6161,15 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
 s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
     Actor *self = actor;
     GroundProbe probe;
-    f32 best = -FLT_MAX;
-    s32 code = -1;
-    void *candidate;
     Actor *node;
     s32 bits;
+    s32 code = -1;
     void *ctx;
+    void *candidate;
+    f32 best;
 
     probe.pos = self->pos;
+    best = -FLT_MAX;
     ctx = g_scene->octree;
 
     candidate = CollectLeavesInBox(ctx, &obj->prevPos, &self->pos);
