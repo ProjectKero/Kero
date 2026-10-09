@@ -233,115 +233,19 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 96.78% (fuzzy)
+ * @note Match: 97.24% (fuzzy)
  *
- * Real init for GAME_STATE_VS_SETUP (state 13, "VS SETTINGS") - allocates
- * the 0x9170-byte wizard record read/written throughout
- * UpdateVsSetupWizard/DrawVsSetupWizard (game/
- * UpdateVsSetupWizard.c) and stores it into the shared global
- * `g_vsSetupState` those functions receive as `w`. Confirmed
- * by this function being the ONLY real write site to `g_vsSetupState`
- * found via a whole-.text scan, and by every wizard-record field this
- * function initializes (+0x30 state byte, +0xB1C/+0xB20 exclusion
- * bitmasks, +0xB24 generic widget array) matching offsets that function's
- * own switch/bit-test code already reads.
+ * Init handler of GAME_STATE_VS_SETUP (13). Allocates and zeroes the
+ * wizard (g_vsSetupState) and g_levelTransitionParams, loads the state's
+ * scene and catalog, fades the message texture in, builds the unlocked
+ * character (unlockedItems) and frog (unlockedGroups) masks from the save
+ * slot's Bottle Caps, lays out the three help-text panels, resets the
+ * camera, sets every panel and icon tween to its start value (each icon
+ * starts on its g_vsWizardIconPos slot), and starts the fade in from black.
+ * The rotation matrix built early is never read.
  *
- * Real logic, in order:
- * 1) Z_Malloc(0x9170), stored into g_vsSetupState, zeroed, plus a
- *    separate zero of g_levelTransitionParams (0xAC bytes).
- * 2) Common state-transition housekeeping shared with several other
- *    Init*State functions (ResetScene, ResetFontAtlases,
- *    SetDvdReadMode(1), LoadStateScene(g_scene, g_stateAssetTable+0x14,
- *    0, 0)) plus one call to RotYXZToMtx44 building a rotation matrix
- *    (-0.2, pi, 0.0) into a local Mtx44 that's never read afterward -
- *    confirmed dead output via disasm (r3 is not read again before the
- *    next call clobbers it), kept anyway since it's genuinely what
- *    retail's own compiled code does; a real 16-byte-aligned local is
- *    what forces retail's own dynamic-stack-realignment prologue
- *    (`clrlwi`/`subfic`/`stwux`) here, same established convention as
- *    game/LevelState.c's own aligned `colorStart`/`colorEnd` locals (see that
- *    file's own comment for the fuller evidence trail).
- * 3) InitCatalogDisplay(g_scene, &wizard->catalog, 4).
- * 4) If g_actorTable[0] (a real render-slot handle) is non-NULL, looks
- *    up that slot's own +0x14 icon id against a SEPARATE 8-byte-stride
- *    table reached via g_scene's own +0x4C field (structurally
- *    similar to, but a different table from, the g_renderState+0x1168
- *    chain seen in game/KeroNatives_80026630.c's own
- *    OpOrChainElementFieldAlt), then calls GetTextureCacheSlot and
- *    configures the returned message-tex slot's alpha/flags fields for
- *    this screen's fade-in.
- * 5) Sets the wizard's own +0x30 state byte to 1 (ENTRY/ruleset-picker,
- *    matching UpdateVsSetupWizard's own documented state 1) and
- *    +0xB1C to a base of 0xF (4 always-available characters) OR'd with
- *    14 more bits gated on individual g_currentSaveSlot Bottle-Cap-
- *    unlock bits (+0x32/+0x33/+0x34, see include/game/SaveSlotState.h's
- *    own "+0x32 is a 50-bit Bottle Cap unlock bitmask" finding) - 18
- *    bits total, matching that file's own documented "18 = the real
- *    character count" for this same +0xB1C mask. The exact bit->
- *    character mapping isn't resolved here (out of this pass's scope);
- *    retail genuinely repeats one if-block per bit rather than looping
- *    a table, so that shape is preserved as-is rather than refactored.
- * 6) Same shape for +0xB20 (base 0xF OR'd with 7 more two-bit-OR'd
- *    conditions - 11 bits total, matching that same file's "11 = the
- *    real frog count").
- * 7) 3 calls to LayoutGlyphCellsLfLines copying kVsSetupStateRodata's own +0x2C/+0x9C/
- *    +0x10C sub-tables into 3 0x300-byte text-panel buffers at the
- *    wizard's own +0x84/+0x384/+0x684, each storing its own return byte
- *    at +0x81/+0x82/+0x83.
- * 8) Resets the scene's own view (g_scene+0xC, same
- *    confirmed field as game/ScorecardStateInit.c's own "view"
- *    finding) via SetVec3(&view->camera.eye, 0.0, 0.5, -1.4) then a 9-float
- *    identity-shaped basis write (+0xC..+0x2C). Retail preloads all 10
- *    distinct .sdata2 float constants referenced anywhere in the rest
- *    of the function (this identity write, the following +0x984..
- *    +0xB10 literal block, and the widget-init loop's own fixed
- *    fields) into 10 separate registers right after this call and
- *    reuses them throughout - same established pattern as
- *    game/UpdateVsSetupWizard.c's own documented "hoist repeated
- *    .sdata2 constants into locals" fix.
- * 9) A long straight-line block of literal float writes across the
- *    wizard's own +0x984..+0xB10 range initializing a small number of
- *    fixed on-screen highlight quads (current/target/rate/threshold-
- *    shaped, same layout as UpdateVsArenaSetupState.h's own
- *    VsArenaWidget, but this is a different top-level struct so not
- *    modeled as that same type) - transcribed in retail's own exact
- *    store order/values, including 2 genuine same-address double-writes
- *    (+0x984/+0x988 each get an initial value immediately superseded by
- *    a second store later in the same block).
- * 10) A do/while loop over all 0x59 entries of the shared g_vsWizardIconPos
- *     {x,y} position grid, converting each u16 pair to floats and
- *     writing a 0x30-byte generic widget record (3 stacked current/
- *     target/rate/threshold-shaped quads) at the wizard's own
- *     +0xB24 + i*0x30.
- * 11) ConfigurePadRepeatState(1, 0xF, 8, 4), SetSyncDvdRead(), then a
- *     fade from opaque to transparent black on g_screenFadeOverlay, with
- *     the colors from kVsSetupStateRodata (see game/VsSetupStateRodata.h).
- * 12) Clears g_fadeState's own fade timer, and - only when the
- *     previous game state wasn't 0xC (GAME_STATE_JP_TITLE) - cycles
- *     the ambient sound channel through SetAmbientSoundChannel/
- *     UpdateAmbientSoundChannel, matching the same
- *     "already-confirmed caller" relationship game/
- *     AmbientSoundChannel.c's own top comment documents.
- * 13) g_frameTimeNeedsReset = 1.
- *
- * NonMatching, ~90% match (objdiff-cli, `diff -1
- * build/GKREB2/obj/auto_01_800810F0_text.o` against this compiled object -
- * not yet claimed in splits.txt/report.json). Prologue, every call
- * argument/signature, both bit-test masks, the message-tex-cache slot
- * setup, and the widget-init loop are all TRUE/byte-exact; the real
- * frame size (0x90) and register set (r28-r31 only, no float saves)
- * match exactly. The remaining gap is entirely inside the +0xC..+0x2C
- * view-basis write and the following +0x984..+0xB10 literal block:
- * retail INTERLEAVES each constant's load with its own immediate store
- * (load-store, load-store, ...), while this compile schedules all 10
- * distinct .sdata2 constant loads as one batch before any of the
- * stores - same values, same store targets, same store ORDER, just a
- * load/store interleaving-vs-batching tie-break plus the resulting
- * register-number differences. Tried: matching retail's exact first-
- * load order via local declaration/assignment order (helped, 86%->90%);
- * not yet tried: splitting the 10-local preload into several smaller
- * per-group scopes to discourage MWCC from batching all 10 loads
- * together, or a permuter run scoped to just this block.
+ * Residual: the scheduler places the icon loop's setup a few stores
+ * earlier than retail.
  */
 void InitVsSetupState(void) {
     Vec zero = {0.0f, 0.0f, 0.0f}; /* unused; its constant still leads this file's .rodata */
@@ -349,7 +253,6 @@ void InitVsSetupState(void) {
     Scene *scene = g_scene;
     VsSetupWizard *w;
     AlignedMtx44 unusedMtx;
-    VsWizardIconPos *grid;
     VsWizardIcon *icon;
     int i;
     int saveFlags32;
@@ -606,19 +509,17 @@ void InitVsSetupState(void) {
     w->gridScale.rate = 0.0f;
     w->gridScale.threshold = 0.00078125f;
 
-    grid = g_vsWizardIconPos;
     icon = w->icons;
     for (i = 0; i < 0x59; i++) {
-        f32 gx = (f32) grid->x;
+        f32 gx = (f32) g_vsWizardIconPos[i].x;
 
         icon->x.target = gx;
         icon->x.current = gx;
         icon->x.rate = 0.0f;
         icon->x.threshold = 1.0f;
         {
-            f32 gy = (f32) grid->y;
+            f32 gy = (f32) g_vsWizardIconPos[i].y;
 
-            grid++;
             icon->y.target = gy;
             icon->y.current = gy;
         }
@@ -656,86 +557,29 @@ void InitVsSetupState(void) {
 /**
  * @note Address: 0x8008150C
  * @note Size: 0xE8
- * @note Match: 95.69% (fuzzy)
+ * @note Match: 97.24% (fuzzy)
  *
- * GAME_STATE_VS_SETUP (13)'s real exit handler - see game/GameStates.c's
- * own dispatch table.
+ * Exit handler of GAME_STATE_VS_SETUP (13). Copies each player's stocked
+ * items and frog into g_currentSaveSlot (stockedItems, partyFrogs); every
+ * player writes the same slot, so the last player's values remain. Then
+ * releases the wizard's catalog, resets the scene and frees the wizard.
  *
- * For each of g_levelTransitionParams' own 4 stride-0x24 per-player
- * records (real absolute offsets 6/0x2a/0x4e/0x72, i.e. base+6+i*0x24),
- * unconditionally copies that player's own +1..+5 sub-fields into
- * g_currentSaveSlot's own real "recently used key cache" (+6/+7/+8, see
- * include/game/SaveSlotState.h) and the first 5 bytes of its real
- * "per-category Shop item-collection counters" (+0x19..+0x1d of the
- * +0x19..+0x22 block) - since these destination fields are never
- * re-based per iteration, only the LAST (4th) player's copy actually
- * survives in the save slot; real intent (why iterate all 4 just to
- * keep the last) not independently confirmed from this function alone.
- *
- * NonMatching, 12/59 real word diffs remaining (down from an original
- * 60/88 - see git history for the full investigation). An earlier pass's
- * doc comment here had the primary residual completely backwards: retail
- * does NOT fully unroll this function - ground-truth disasm shows a real
- * `li r0,0x2; mtctr r0; ...; bdnz` 2-iteration counted loop, with each
- * iteration body covering 2 of the 4 player copies (a `player` pointer
- * that starts at `g_levelTransitionParams+4` and advances by 0x48 =
- * 2*0x24 per iteration). Rewriting the source as a genuine `for (i=0;
- * i<2; i++)` loop with 2 unrolled per-iteration copies (matching that
- * exact shape) closed the loop-vs-unroll structural mismatch outright
- * (61/88 -> 12/59) - this project's usual "MWCC auto-unrolls a real
- * source loop" class, not the opposite direction as previously claimed.
- *
- * The remaining 12/59 gap is a genuine register-tiebreak, permuter-
- * confirmed: retail keeps the per-iteration "+1" field value in r4 and
- * the hoisted `zero` constant in r3, this compile has them swapped
- * (r3/r4 reversed) despite identical instruction order/count/values,
- * plus a 1-instruction `mtctr` scheduling-position difference. Tried by
- * hand: declaration-order permutations of `player`/`slot`/`zero`/`i`
- * (one ordering closed a separate `g_currentSaveSlot`-load-position gap,
- * 14->12 diffs; found via permuter, re-verified TRUE against the real
- * project build - see git history), a named `zero` local (no effect
- * either way vs the bare literal), and a named temp for the "+1" value
- * (no effect). Then ran decomp-permuter for real: ~77,000 iterations
- * total across 2 rounds (43,116 from the original 61/88 base, reseeded
- * from the 12/59 improvement it found, then 33,686 more) with
- * `-j 18 --best-only --stop-on-zero` - plateaued firmly at the same
- * score with zero further improvement in the 2nd round. Genuinely
- * appears unreachable from this exact C shape without a more invasive
- * structural lever (e.g. the shared-pointer-helper-function trick that
- * has closed wholesale register swaps elsewhere in this project).
- *
- * Then: ClearPadSlotFlags(1), ReleaseCatalogDisplay on the wizard's
- * catalog, ResetScene(g_scene), Z_Free(state), state = NULL - the same
- * teardown as ExitGashaponState.
+ * Residual: the save slot and player pointers trade registers (r5/r6).
  */
 void ExitVsSetupState(void) {
-    u8 *slot;
-    u8 *player = (u8 *) &g_levelTransitionParams + 4;
-    u8 zero;
+    LevelTransitionPlayerRecord *players = g_levelTransitionParams.players;
+    SaveSlotData *slot = g_currentSaveSlot;
     int i;
 
-    zero = 0;
-    for (i = 0; i < 2; i++) {
-        slot = (u8 *) g_currentSaveSlot;
-        slot[0x19] = player[0x3];
-        slot[0x1a] = player[0x4];
-        slot[0x1b] = player[0x5];
-        slot[0x1c] = player[0x6];
-        slot[0x1d] = player[0x7];
-        slot[6] = player[0x2] + 1;
-        slot[7] = zero;
-        slot[8] = zero;
-
-        slot[0x19] = player[0x27];
-        slot[0x1a] = player[0x28];
-        slot[0x1b] = player[0x29];
-        slot[0x1c] = player[0x2a];
-        slot[0x1d] = player[0x2b];
-        slot[6] = player[0x26] + 1;
-        slot[7] = zero;
-        slot[8] = zero;
-
-        player += 0x48;
+    for (i = 0; i < 4; i++) {
+        slot->stockedItems[0] = players[i].stockedItems[0];
+        slot->stockedItems[1] = players[i].stockedItems[1];
+        slot->stockedItems[2] = players[i].stockedItems[2];
+        slot->stockedItems[3] = players[i].stockedItems[3];
+        slot->stockedItems[4] = players[i].stockedItems[4];
+        slot->partyFrogs[0] = players[i].field2 + 1;
+        slot->partyFrogs[1] = 0;
+        slot->partyFrogs[2] = 0;
     }
 
     ClearPadSlotFlags(1);
@@ -1745,39 +1589,17 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 97.38% (fuzzy)
+ * @note Match: 99.26% (fuzzy)
  *
- * Real sibling of game/DrawVsSetupWizard.c's own DrawVsSetupWizard
- * (called there as `DrawVsSetupWizardItemTrackPanel(wizard)`, same wizard record `w` - see that
- * file's own extern comment). Reads `w+0x9A4` as a transition-progress
- * float; if `w+0xB1B` is nonzero, draws 9 fixed atlas rects
- * (`g_vsSetupWizardRects[6..0xE]`) at corners built from that progress float plus
- * `128.0f`/`512.0f`/`544.0f`/`96.0f`. Always draws
- * one more offset quad (`g_vsSetupWizardRects[0x20]`).
+ * Draws the player-order page of the Vs setup wizard, slid by
+ * panelX[2]: an optional frame (while fieldB1B is set), the title, then
+ * for each joined player (0..optionCursor) its number and, except for the
+ * selected one (slotCursor), its slot frame and character icon scaled by
+ * slotScale[]. The selected player's frame and icon are drawn last, with
+ * the two cursor arrows. The three cases (two, three, four players) differ
+ * only in where the row starts.
  *
- * Then switches on `w+0x34` (0, 1, 2 or anything else - `w+0x34`/`w+0x35`
- * are the same "item count"/"selected index" pair DrawVsSetupWizard.h
- * documents): each of the 3 cases is real per-case duplicated logic
- * (confirmed via disasm - not a refactor target), differing only in which
- * set of layout constants it uses. Per case, walks item indices
- * `0..w->0x34` inclusive, drawing an offset quad per item
- * (`g_vsSetupWizardRects[0x21+i]`) positioned along a track by the progress float,
- * and - for every item except the one matching `w->0x35` - 2 corner quads
- * (`g_vsSetupWizardRects[0x25]` and `g_vsSetupWizardRects[0x1B + w->0x3C[i]]`) using a
- * per-item float array at `w+0xAC4` (stride 0x10) to compute a horizontal
- * spread around a shared vertical center (`266.0f`). After the loop,
- * repeats the same pair of corner quads once more for the selected item
- * `w->0x35` itself, then draws 2 final offset quads
- * (`g_vsSetupWizardRects[0x26]`/`[0x27]`) whose position folds in `w->0x35`.
- *
- * Confirmed via full ground-truth disasm - real DrawQuadAtCorners (6-arg)/
- * DrawQuadOffsetXY (4-arg) signatures needed fixing from m2c's own raw
- * output, which mis-rendered several leftover-register values as extra
- * call arguments (same known m2c artifact class documented in
- * game/DrawVsSetupWizard.c's own comment), and every `&g_vsSetupWizardRects +
- * N` byte offset converted to its real array index (N / sizeof(TexturedRect)).
- * NonMatching: real field/struct names beyond the confirmed offsets are
- * unconfirmed.
+ * Residual: the panel position and the row centre trade float registers.
  */
 void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
     f32 progress = wizard->panelX[2].current;
@@ -1806,13 +1628,11 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
     switch (wizard->optionCursor) {
     case 1:
         for (i = 0; i <= (s32) wizard->optionCursor; i++) {
-            f32 itemProgress = progress + (f32) (i * 0x60);
-
-            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21 + i], 1, (s32) (243.0f + itemProgress), 0xA1);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21 + i], 1, (s32) (243.0f + (progress + (f32) (i * 0x60))), 0xA1);
             if (i != (s32) wizard->slotCursor) {
                 f32 spread = wizard->slotScale[i].current;
                 f32 dy = 40.0f * spread;
-                f32 center = 274.0f + itemProgress;
+                f32 center = 274.0f + (progress + (f32) (i * 0x60));
                 f32 dx = 48.0f * spread;
 
                 DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
@@ -1823,7 +1643,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             }
         }
         {
-            u8 sel = wizard->slotCursor;
+            int sel = wizard->slotCursor;
             f32 spread = wizard->slotScale[sel].current;
             f32 dy = 40.0f * spread;
             f32 dx = 48.0f * spread;
@@ -1841,12 +1661,10 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
         return;
     case 2:
         for (i = 0; i <= (s32) wizard->optionCursor; i++) {
-            f32 itemProgress = progress + (f32) (i * 0x60);
-
-            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21 + i], 1, (s32) (195.0f + itemProgress), 0xA1);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21 + i], 1, (s32) (195.0f + (progress + (f32) (i * 0x60))), 0xA1);
             if (i != (s32) wizard->slotCursor) {
                 f32 spread = wizard->slotScale[i].current;
-                f32 center = 226.0f + itemProgress;
+                f32 center = 226.0f + (progress + (f32) (i * 0x60));
                 f32 dy = 40.0f * spread;
                 f32 dx = 48.0f * spread;
 
@@ -1858,7 +1676,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             }
         }
         {
-            u8 sel = wizard->slotCursor;
+            int sel = wizard->slotCursor;
             f32 spread = wizard->slotScale[sel].current;
             f32 dy = 40.0f * spread;
             f32 dx = 48.0f * spread;
@@ -1876,12 +1694,10 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
         return;
     default:
         for (i = 0; i <= (s32) wizard->optionCursor; i++) {
-            f32 itemProgress = progress + (f32) (i * 0x60);
-
-            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21 + i], 1, (s32) (147.0f + itemProgress), 0xA1);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21 + i], 1, (s32) (147.0f + (progress + (f32) (i * 0x60))), 0xA1);
             if (i != (s32) wizard->slotCursor) {
                 f32 spread = wizard->slotScale[i].current;
-                f32 center = 178.0f + itemProgress;
+                f32 center = 178.0f + (progress + (f32) (i * 0x60));
                 f32 dx = 48.0f * spread;
                 f32 dy = 40.0f * spread;
 
