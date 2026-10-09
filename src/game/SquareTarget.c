@@ -19,7 +19,7 @@
 #include "game/SquareTarget.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 
 static inline BOOL SquareTargetInBox(f32 x, f32 z, f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
     if (minX <= x && x < maxX && minZ <= z && z < maxZ) {

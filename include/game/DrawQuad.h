@@ -3,15 +3,21 @@
 
 #include <dolphin/types.h>
 
-/* Was redefined identically (x0,y0,x1,y1,u0,v0,u1,v1, all s16) as a local
- * typedef in each of DrawQuad.c/DrawOffsetQuad.c/DrawTiledScrollBackground.c/
- * GetEndingStateByte.c/SoundOptionsMenuDraw.c/LanguageSelectMenuDraw.c/
- * DrawBootSplashBackground.c - consolidated here (real scattered-typedef
- * instance of the same anti-pattern this header sweep targets for functions). */
+/* A screen rectangle and its texture coordinates. */
 typedef struct TexturedRect {
     s16 x0, y0, x1, y1;
     s16 u0, v0, u1, v1;
 } TexturedRect;
+
+void DrawQuadAtPointsF(TexturedRect *uvRect, s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, f32 depth);
+void DrawQuadAtPoints(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3);
+void DrawQuadAtCorners(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s32 y1);
+
+void SetTevPresetA(s32 flush);
+void SetTevPresetB(s32 flush);
+void SetTexturedBlendState(void);
+void EnableBlendingA(void);
+void EnableBlendingB(void);
 
 void DrawQuad(TexturedRect *rect, s32 depth);
 void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color);

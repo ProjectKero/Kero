@@ -1367,6 +1367,20 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
         ranges.append(rng)
         used_entries.append((key, start, e_idx, raw))
 
+    # the same data section in several files must be one contiguous range
+    merged_sections = {}
+    for l in extra_sections:
+        m = _re.match(r"(\.\w+)\s+start:0x([0-9A-Fa-f]+) end:0x([0-9A-Fa-f]+)", l)
+        merged_sections.setdefault(m.group(1), []).append((int(m.group(2), 16), int(m.group(3), 16)))
+    extra_sections = []
+    sec_order = [".ctors", ".dtors", ".rodata", ".data", ".bss", ".sdata", ".sbss", ".sdata2", ".sbss2"]
+    for sec, rs in sorted(merged_sections.items(), key=lambda kv: sec_order.index(kv[0]) if kv[0] in sec_order else 99):
+        rs.sort()
+        for a, b in zip(rs, rs[1:]):
+            if a[1] != b[0]:
+                raise ValueError(f"{sec} ranges aren't contiguous: 0x{a[1]:X} vs 0x{b[0]:X} - fuse by hand")
+        extra_sections.append(f"{sec:<11} start:0x{rs[0][0]:08X} end:0x{rs[-1][1]:08X}")
+
     for i in range(len(ranges) - 1):
         if ranges[i][1] != ranges[i + 1][0]:
             raise ValueError(

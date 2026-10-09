@@ -20,7 +20,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/ShapeShimmerState.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 #include "game/ModelNodeDraw.h"
 #include "game/AlignedMtx44.h"
 #include "game/ElectricBallExtraData.h"

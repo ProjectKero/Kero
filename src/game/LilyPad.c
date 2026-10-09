@@ -23,11 +23,10 @@
 #include "game/ResetLevelExitGlobals.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
-#include "game/RotateVectors.h"
+#include "game/TransformPoints.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/SinCosPoly.h"
-#include "game/TransformPoint.h"
 #include "game/AlignedMtx44.h"
 #include "game/RotatePoint.h"
 

@@ -8,7 +8,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/PsVec.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 #include "game/Salamander.h"
 #include "game/ActorAlloc.h"
 #include "game/ActorCode.h"

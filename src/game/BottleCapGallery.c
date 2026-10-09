@@ -9,7 +9,6 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/Mtx44Identity.h"
 #include "game/PlayUISound.h"
 #include "game/Scene.h"
@@ -21,7 +20,6 @@
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
-#include "game/SetTevPresetA.h"
 #include "game/Mtx44Mtx33Convert.h"
 #include "game/MtxRowConcat.h"
 #include "game/SceneViewCameras.h"
@@ -36,7 +34,6 @@
 #else
 #define ASM
 #endif
-#include "game/DrawQuadAtCorners.h"
 #include "game/Message.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
@@ -47,7 +44,6 @@
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
-#include "game/ConfigurePadRepeatState.h"
 #include "game/SceneCamera.h"
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte TexturedRect
@@ -62,8 +58,12 @@
 #include "game/ScaleMtx44Rows3.h"
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawDepthSortedDrawList.h"
+#include "game/main.h"
+
 
 BottleCapGallery *g_bottleCapState;
+
+
 
 
 
@@ -226,7 +226,11 @@ TexturedRect g_bottleCapGalleryRects[0x7c] = {
     { 0, 0, 96, 32, 0, 12288, 12288, 16384 },
 };
 
+
+
 static f32 RsqrtNewtonRaphson3(register f32 x);
+
+
 static void BindMessageChannelTexture(s32 slotIdx);
 
 /* Real pooled .sdata2 float constants (each a real named symbol retail
@@ -1090,5 +1094,23 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
         if (g_fadeState.phase != 0) {
             UpdateFadeState(&g_fadeState, 0.016666668f);
         }
+    }
+}
+
+/**
+ * @note Address: 0x8008AF50
+ * @note Size: 0x4C
+ * @note Match: 100% (fuzzy)
+ *
+ * Per-frame update for game state 15 (bocap) - sibling of
+ * ExitBottleCapState (game/BottleCapState.c). Same shape as
+ * UpdatePicwickState/UpdateVsSetupState.
+ */
+void UpdateBottleCapState(s32 arg) {
+    BottleCapGallery *state = g_bottleCapState;
+
+    StepBottleCapGallery(g_bottleCapState, arg);
+    if (g_frameUpdateSuspended == 0) {
+        UpdateBottleCapGallery(state);
     }
 }

@@ -31,7 +31,7 @@
 #include "game/Mountaintop.h"
 #include "game/Target.h"
 #include "game/Ufo.h"
-#include "game/BlackHoleTick.h"
+#include "game/BlackHole.h"
 #include "game/MeteorCrater.h"
 #include "game/MysterySpace.h"
 #include "game/BubblePost.h"

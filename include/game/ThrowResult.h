@@ -6,7 +6,6 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/DrawQuad.h"
 
 /* Draws one marker of the attract-mode throw board at `pos` (a pair of

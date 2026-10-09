@@ -11,7 +11,7 @@
 #include "game/BlizzardMonster.h"
 #include "game/SinCosPoly.h"
 #include "game/ActorCode0C.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"

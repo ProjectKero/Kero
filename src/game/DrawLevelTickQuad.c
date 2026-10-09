@@ -9,7 +9,6 @@
 #include "game/game.h"
 #include "game/main.h"
 #include "game/TevSlotOption.h"
-#include "game/SetTevPresetA.h"
 #include "game/TextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
 #include "game/ConfigState.h"

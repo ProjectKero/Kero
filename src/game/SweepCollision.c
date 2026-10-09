@@ -30,7 +30,6 @@
 #include "game/CapPlane.h"
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
-#include "game/TransformPoint.h"
 #include "game/UnitAxes.h"
 #include <math.h>
 #include "game/BuildNodeWorldAabbCorners.h"

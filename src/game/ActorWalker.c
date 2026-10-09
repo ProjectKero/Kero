@@ -29,7 +29,7 @@
 #include "game/CameraMatrices.h"
 #include "game/FloatEpsilon.h"
 #include "game/RotatePoint.h"
-#include "game/TransformAndNormalizeVectors.h"
+#include "game/TransformPoints.h"
 #include "game/MathConstants.h"
 
 /**

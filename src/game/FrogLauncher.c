@@ -7,7 +7,7 @@
 #include "game/SfxEmitters.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 #include "game/ActorMovement.h"
 #include "game/ProjectileSweep.h"
 #include "game/KeroVM.h"

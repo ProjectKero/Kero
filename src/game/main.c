@@ -7,7 +7,6 @@
 #include "game/main.h"
 #include "game/GameInit.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/GameSettings.h"
 #include "game/FrontEnd.h"
 #include "game/Message.h"

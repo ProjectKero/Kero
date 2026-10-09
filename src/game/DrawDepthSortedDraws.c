@@ -6,13 +6,11 @@
 #include "game/DepthSortedDrawList.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/DrawDepthSortedDraws.h"
-#include "game/DrawShapePrimitiveFlagged.h"
+#include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
-#include "game/DrawShapePrimitive.h"
-#include "game/DrawShapePrimitiveWithVertices.h"
 
 typedef void (*CallbackDrawFn)(SceneView *view, Actor *node);
 

@@ -5,7 +5,6 @@
 #include "game/TextWindow.h"
 #include "game/Movie.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/OverlayFade.h"
 
 /* Real per-frame state for GAME_STATE_HOLE_PREVIEW (19) - the "<World> /

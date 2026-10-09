@@ -8,7 +8,6 @@
 #include "game/DrawQuad.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/FrontEndState.h"
 #include "game/FrontEndPhase.h"
 #include "game/SaveSlotSelectState.h"

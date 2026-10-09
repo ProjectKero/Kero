@@ -2,8 +2,13 @@
 #define GAME_SCORECARD_H
 
 #include <dolphin/types.h>
-#include "game/ScorecardContext.h"
 #include "game/DrawQuad.h"
+#include "game/ScorecardContext.h"
+
+void UpdateScorecardState(s32 elapsedFrames);
+
+/* The scorecard screen's quads. */
+extern TexturedRect g_scorecardRects[0x32];
 
 void DrawScorecardRanking(ScorecardContext *ctx);
 void DrawScorecardHeadToHead(ScorecardContext *ctx);

@@ -6,7 +6,6 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/Scene.h"
 
 s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt);

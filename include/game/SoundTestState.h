@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 
 /* Sound-test debug menu (game state 6) context: allocated by
  * InitSoundTestState, freed by ExitSoundTestState

@@ -10,7 +10,7 @@
 #include "game/ActorMovement.h"
 #include "game/GetReflectionAngle.h"
 #include "game/PsVec.h"
-#include "game/TransformAndNormalizeVectors.h"
+#include "game/TransformPoints.h"
 #include "game/ShapeSkinning.h"
 #include "game/SharedConstants.h"
 #include "game/RenderSlotExtraData.h"

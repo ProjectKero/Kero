@@ -3,10 +3,11 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/DrawQuad.h"
 #include "game/ApproachValue.h"
 #include "game/OverlayFade.h"
+
+void UpdatePicwickState(s32 elapsedFrames);
 
 /* The Picwick screen's (game state 4) real outer per-catch-up-frame loop
  * - called once per frame from game/PicwickState_2.c's UpdatePicwickState

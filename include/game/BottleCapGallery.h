@@ -5,7 +5,8 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
+
+void UpdateBottleCapState(s32 elapsedFrames);
 
 /* One Bottle Cap of the gallery grid (0xA0 bytes): its model, whether the
  * player has it, where it sits and how it is turned. */

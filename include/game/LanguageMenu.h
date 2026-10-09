@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 
 /* Real per-instance state for the 2-way language-toggle widget, shared
  * between UpdateLanguageSelectMenu (game/LanguageSelectMenu.c) and its

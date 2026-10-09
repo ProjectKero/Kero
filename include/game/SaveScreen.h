@@ -3,9 +3,12 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/SaveSlotSelect.h"
+
+void SetSaveScreenMessageText(const char *text);
+
+s32 IsSaveScreenMessageFinished(void);
 
 s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt);

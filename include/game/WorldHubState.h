@@ -5,7 +5,6 @@
 #include "game/TextWindow.h"
 #include "game/Movie.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/DrawItemList.h"

@@ -6,7 +6,6 @@
 #include "game/ChampionLevel.h"
 #include "game/ResultsScreenContext.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/ResultsPhases.h"
 #include "game/Character.h"
 #include "game/Actor.h"

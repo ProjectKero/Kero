@@ -20,7 +20,7 @@
 #include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
 #include "game/CameraMatrices.h"
-#include "game/TransformAndNormalizeVectors.h"
+#include "game/TransformPoints.h"
 #include "game/AlignedMtx44.h"
 #include "game/Scene.h"
 

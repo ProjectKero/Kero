@@ -10,7 +10,6 @@
 #include "game/CameraMatrices.h"
 #include "game/ChampionLevel.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"

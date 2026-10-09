@@ -71,7 +71,6 @@
 #include "game/HsvConversion.h"
 #include "game/DispatchActorHit.h"
 #include "game/GetReflectionAngle.h"
-#include "game/TransformAndNormalizeVectors.h"
 #include "game/ActorProbeTail.h"
 #include "game/TryCollectMotionSweep.h"
 #include "game/SceneViewCameras.h"
@@ -117,7 +116,6 @@
 #include "game/InitRumbleChannelPattern.h"
 #include "game/GroundProbeAsm.h"
 #include "game/GroundHeightAbove.h"
-#include "game/TransformPoint.h"
 #include "game/FloorBoundAt.h"
 
 /* FindGroundReachFraction/FindSteppableNodeAhead/StepRootMotionOnGround/UpdateSwingTrajectoryMovementState sit inside this pass's

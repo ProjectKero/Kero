@@ -2,17 +2,19 @@
 #define GAME_FRONTEND_H
 
 #include <dolphin/types.h>
-#include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
 #include "game/DrawQuad.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/FrontEndState.h"
 #include "game/FrontEndPhase.h"
 #include "game/FrontEndLayout.h"
+#include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 #include "game/LocalizedText.h"
 #include "game/LanguageMenu.h"
+
+s32 FrontEndIdle(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
+s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
 void DrawSoundOptionsMenu(struct FrontEndState *menuState);
 

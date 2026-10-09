@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/ModelNodeDraw.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 #include "game/AlignedMtx44.h"
 #include "game/PsVec.h"
 #include <float.h>

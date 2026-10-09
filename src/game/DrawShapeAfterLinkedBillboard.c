@@ -4,7 +4,6 @@
 #include "game/RenderPipeline.h"
 #include "game/Actor.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/DrawShapePrimitiveWithVertices.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/Scene.h"

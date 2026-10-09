@@ -6,7 +6,6 @@
 #include "game/VsArenaSetupState.h"
 #include "game/ApproachValue.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/OverlayFade.h"
 #include "game/DrawQuad.h"
 #include "game/VsArenaSlotGrid.h"

@@ -18,7 +18,6 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/SinCosPoly.h"
-#include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/ParticleBlades.h"
 #include "game/RandomAndFloatSplitUtils.h"

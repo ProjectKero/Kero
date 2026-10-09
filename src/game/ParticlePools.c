@@ -33,7 +33,6 @@
 #include "game/Scene.h"
 #include "game/fabsf.h"
 #include "perlin/noise.h"
-#include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/Vec3Math.h"
 

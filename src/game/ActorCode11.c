@@ -29,7 +29,7 @@
 #include "game/CameraMatrices.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/RotatePoint.h"
-#include "game/RotateVectors.h"
+#include "game/TransformPoints.h"
 #include "game/Vec3Math.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocActorWithBytes.h"

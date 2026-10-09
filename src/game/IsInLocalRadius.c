@@ -7,7 +7,7 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 #include "game/PsVec.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 #include "game/IsInLocalRadius.h"
 
 /**

@@ -10,9 +10,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"
-#include "game/DrawQuadAtCorners.h"
 #include "game/DrawQuad.h"
-#include "game/SetTevPresetA.h"
 #include "game/Message.h"
 #include "game/Movie.h"
 #include "game/TextWindow.h"
@@ -35,7 +33,6 @@
 #include "game/KeroNatives_8002A358.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -45,7 +42,6 @@
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
 #include "game/game.h"
-#include "game/ConfigurePadRepeatState.h"
 #include "game/LevelTransitionParams.h"
 #include "game/Color4f.h"
 

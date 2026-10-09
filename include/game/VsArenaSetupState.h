@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ApproachValue.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/OverlayFade.h"
 
 /* One entry of the ~197-slot generic animated-value array that starts at

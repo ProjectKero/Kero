@@ -2,13 +2,9 @@
 #define GAME_WORLDHUB_H
 
 #include <dolphin/types.h>
-#include "game/Actor.h"
-#include "game/RenderSlotExtraData.h"
-#include "game/RenderSlotPose.h"
 #include "game/TextWindow.h"
 #include "game/Movie.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/DrawItemList.h"
@@ -20,11 +16,16 @@
 #include "game/WidgetRecords.h"
 #include <dolphin/mtx.h>
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
 #include "game/WorldHubCourse.h"
 #include "game/CompareLevelTransitionParamRecords.h"
+#include "game/Actor.h"
 #include "game/DrawQuad.h"
 #include "game/WorldHubState.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/RenderSlotPose.h"
+#include "game/ChampionLevel.h"
+
+void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 
 void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt);
 

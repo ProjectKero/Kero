@@ -4,7 +4,6 @@
 #include "game/RenderPipeline.h"
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/DrawShapePrimitiveWithVertices.h"
 #include "game/Message.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawPrimitiveStreams.h"

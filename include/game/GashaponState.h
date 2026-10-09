@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/CatalogDisplay.h"
 #include "game/LayoutCatalogDisplay.h"
 #include "game/ReleaseObjectPoolNodes.h"

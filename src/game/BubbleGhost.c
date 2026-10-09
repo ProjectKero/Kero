@@ -60,7 +60,7 @@
 #include "game/ReleasePoolNode.h"
 #include "game/RotatePoint.h"
 #include "game/StepTracker.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 #include "game/ActorCode.h"
 #include "game/AllocActorWithBytes.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"

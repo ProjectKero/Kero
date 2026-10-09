@@ -1,5 +1,5 @@
-#ifndef _GAME_GAMESYSTEM
-#define _GAME_GAMESYSTEM
+#ifndef GAME_GAMESYSTEM_H
+#define GAME_GAMESYSTEM_H
 
 #include <dolphin/types.h>
 #include <dolphin/pad.h>
@@ -81,5 +81,11 @@ int ClearStartupFlag(int);
 typedef void (*DvdStreamStatusCallback)(s32 dvdState);
 
 DvdStreamStatusCallback SetDvdStreamStatusCallback(DvdStreamStatusCallback newCallback);
+
+void ConfigurePadRepeatState(s32 slotMask, s32 repeatMask, s32 repeatDelay, s32 repeatInterval);
+
+void InitPadSystem(int unused);
+PadSlot *UpdatePadSystem(s32 port);
+void UpdatePadSlot(PADStatus *status, PadSlot *slot);
 
 #endif

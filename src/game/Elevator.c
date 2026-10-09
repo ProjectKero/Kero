@@ -23,7 +23,7 @@
 #include "game/NormalizeVec2InPlace.h"
 #include "game/PlainMtx44.h"
 #include "game/RotatePoint.h"
-#include "game/RotateVectors.h"
+#include "game/TransformPoints.h"
 #include "game/ActorCode.h"
 #include "game/BindElevatorFace.h"
 #include "game/MTRandom.h"

@@ -6,7 +6,6 @@
 #include "game/GameStates.h"
 #include "game/main.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/DvdReadMode.h"
 #include "game/StreamBuffer.h"
 #include "game/CloseStreamBufferSlot.h"

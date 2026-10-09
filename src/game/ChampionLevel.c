@@ -9,7 +9,6 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/ChampionLevel.h"
@@ -42,7 +41,7 @@
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 #include "game/Mtx44Identity.h"
 #include <dolphin/gx.h>
 #include "game/MtxRowConcat.h"
@@ -53,7 +52,6 @@
 #include "game/PadTriggerPopup.h"
 #include "game/ThrowResult.h"
 #include "game/TransposeMtx44InPlace.h"
-#include "game/TransformPoints.h"
 
 
 #include "game/DrawPlayerMarkerBillboard.h"
@@ -82,7 +80,6 @@
 
 #include "game/SetUnlockFlag.h"
 #include "game/TextLinePair.h"
-#include "game/ConfigurePadRepeatState.h"
 #include "game/DrawQuad.h"
 #include "game/ResourceSlotTable.h"
 #include "game/TextureCacheEntry.h"

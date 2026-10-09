@@ -22,7 +22,7 @@
 #include "game/MtxRowConcat.h"
 #include "game/MtxTranspose44.h"
 #include "game/GetReflectionAngle.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 #include "game/Vec3Math.h"
 #include <stdarg.h>
 #include "game/AlignedMtx44.h"

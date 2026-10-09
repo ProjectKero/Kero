@@ -9,7 +9,6 @@
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 
 /* The JP title screen's state (0x38 bytes, allocated by InitJpTitleState and
  * pointed to by g_jpTitleState). The screen runs one of six phase handlers,

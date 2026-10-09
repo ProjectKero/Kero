@@ -7,7 +7,6 @@
 #include "game/WorldHubCourse.h"
 #include "game/CompareLevelTransitionParamRecords.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/WidgetRecord.h"

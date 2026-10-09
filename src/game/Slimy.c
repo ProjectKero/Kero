@@ -10,7 +10,6 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/SinCosPoly.h"
-#include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/ParticleBlades.h"
 #include "game/Slimy.h"

@@ -2,12 +2,10 @@
 #include <dolphin/mtx.h>
 #include "game/ClassifyAabbCorners.h"
 #include "game/RenderPipeline.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 #include "game/ActorAlloc.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/DrawShapePrimitiveWithVertices.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/DrawAltShapePrimitive.h"
 #include "game/RenderSlotItems.h"
 #include "game/GrowBounds.h"
 #include "game/PsVec.h"

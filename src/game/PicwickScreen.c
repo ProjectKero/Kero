@@ -5,7 +5,6 @@
 #include "game/PicwickScreen.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
@@ -22,12 +21,10 @@
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"
-#include "game/SetTevPresetA.h"
 #include "game/DrawQuad.h"
 #include "game/Message.h"
 #include "game/FadeState.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/DrawQuadAtCorners.h"
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
@@ -42,7 +39,6 @@
 #include "game/game.h"
 #include "game/main.h"
 #include "game/SceneCamera.h"
-#include "game/ConfigurePadRepeatState.h"
 #include "game/SceneViewCameras.h"
 #include "game/ChampionLevel.h"
 #include "game/Color4f.h"
@@ -66,9 +62,39 @@
  * with the dead 1-arg shape to match retail's real bytes at the call site. */
 #include "game/StereoMonoModeThunk.h"
 
+
+/* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
+ * own extern comment for the full identity writeup. */
+
+/* Opaque atlas-rect-ish tables - real callers/shapes already surveyed in
+ * the data's original survey (this function is one of the real callers it
+ * found: BindTextTexture,
+ * DrawColoredQuad(Offset)/DrawQuadOffsetXY, SetTevPresetA,
+ * EnableBlendingB, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
+ * TexturedRect arrays - see that file's own current definitions. */
+
+/* The real 15-frog name/bio table - see game/DrawAttractModeThrowMarkerBoard.c's own extern
+ * comment for the full identity writeup (8 bytes/entry: {char *name,
+ * char *bio}), and game/sweep_data/sweep_data_8024B138.c's own top
+ * comment for the parent table's full identity list. This is the
+ * FROGS-tab's own "player picks/browses an owned frog and sees its
+ * name+bio" screen (a real screenshot of Picwick's FROGS tab shows this
+ * exact "STOCKED" grid + name/description readout) - the primary
+ * consumer this table was always missing until now (the only other
+ * confirmed reader, game/DrawAttractModeThrowMarkerBoard.c's Attract Mode throw-marker
+ * overlay, is a minor secondary user of the same data). */
+
+
+#include "game/TextLayout.h"
+
+
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 u8 g_picwickFromShop;
+
+
 PicwickScreen *g_picwickState;
+
+
 
 /* Widget-highlight animation rate/position constants - same shared-constant
  * idiom as game/PicwickState.c/game/UpdateVsArenaSetupState.c (a small pool
@@ -107,6 +133,8 @@ PicwickLayout g_picwickLayout = {
     },
     { 0, 0 },
 };
+
+
 
 TexturedRect g_picwickFrameRects[102] = {
     {28, 79, 540, 167, 0, 0, 16384, 2816},
@@ -213,6 +241,8 @@ TexturedRect g_picwickFrameRects[102] = {
     {0, 0, 32, 24, 15360, 7680, 16384, 8448},
 };
 
+
+
 TexturedRect g_picwickTabRects[45] = {
     {540, 79, 620, 439, 0, 0, 2560, 11520},
     {29, 30, 229, 78, 2560, 0, 8960, 1536},
@@ -261,6 +291,8 @@ TexturedRect g_picwickTabRects[45] = {
     {0, 0, 48, 40, 1536, 11776, 3072, 13056},
 };
 
+
+
 TexturedRect g_picwickBadgeRects[18] = {
     { 0, 0, 32, 56, 0, 0, 4096, 7168 },
     { 0, 0, 32, 8, 0, 7168, 4096, 8192 },
@@ -281,30 +313,6 @@ TexturedRect g_picwickBadgeRects[18] = {
     { 0, 0, 32, 24, 12288, 0, 16384, 3072 },
     { 0, 0, 96, 32, 0, 12288, 12288, 16384 },
 };
-
-/* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
- * own extern comment for the full identity writeup. */
-
-/* Opaque atlas-rect-ish tables - real callers/shapes already surveyed in
- * the data's original survey (this function is one of the real callers it
- * found: BindTextTexture,
- * DrawColoredQuad(Offset)/DrawQuadOffsetXY, SetTevPresetA,
- * EnableBlendingB, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
- * TexturedRect arrays - see that file's own current definitions. */
-
-/* The real 15-frog name/bio table - see game/DrawAttractModeThrowMarkerBoard.c's own extern
- * comment for the full identity writeup (8 bytes/entry: {char *name,
- * char *bio}), and game/sweep_data/sweep_data_8024B138.c's own top
- * comment for the parent table's full identity list. This is the
- * FROGS-tab's own "player picks/browses an owned frog and sees its
- * name+bio" screen (a real screenshot of Picwick's FROGS tab shows this
- * exact "STOCKED" grid + name/description readout) - the primary
- * consumer this table was always missing until now (the only other
- * confirmed reader, game/DrawAttractModeThrowMarkerBoard.c's Attract Mode throw-marker
- * overlay, is a minor secondary user of the same data). */
-
-
-#include "game/TextLayout.h"
 
 /**
  * @note Address: 0x8005F200
@@ -1030,6 +1038,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
  */
 /* Retail calls this out of line. */
 #pragma dont_inline on
+
 void DrawPicwickScreenBackdrop(PicwickScreen *state) {
     s32 i;
     TexturedRect *quad;
@@ -1069,6 +1078,7 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
     }
     DrawQuadOffsetXY(&g_picwickBadgeRects[17], 1, 0x10E, 0x1AA);
 }
+
 #pragma dont_inline reset
 
 /* Each texture sheet is found by resolving a render slot to its shape's texture id (the same inline
@@ -2535,5 +2545,32 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
+    }
+}
+
+/**
+ * @note Address: 0x8005B45C
+ * @note Size: 0x4C
+ * @note Match: 100% (fuzzy)
+ *
+ * Per-frame update for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
+ * screen shown by the hub-world companion character "Basket-kun" (English
+ * localization: Picwick, whose avatar appears in the screen's own corner),
+ * confirmed via a real screenshot of the menu. Sibling of ExitPicwickState
+ * (game/PicwickState.c), split into this file since the 2 real addresses
+ * aren't contiguous. Same shape as UpdateVsSetupState/UpdateBottleCapState:
+ * forwards to a real update function with the mode's own state-ID global
+ * (g_picwickState) plus the caller's arg, then - only while
+ * g_frameUpdateSuspended (the project-wide frame-update-suspend flag, see
+ * game/MainLoop.c's own comment for the cross-file confirmation of its
+ * effect) is 0 - calls a 2nd per-mode function with the (pre-update) state-ID
+ * value.
+ */
+void UpdatePicwickState(s32 arg) {
+    PicwickScreen *state = g_picwickState;
+
+    UpdatePicwickScreenFrame(g_picwickState, arg);
+    if (g_frameUpdateSuspended == 0) {
+        DrawPicwickScreenFrame(state);
     }
 }

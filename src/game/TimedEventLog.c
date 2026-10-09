@@ -1,6 +1,35 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+#include <string.h>
+#include "game/TimedEventLog.h"
+#include "game/TimedEventLog3C.h"
 #include "game/TimedEventLogSet.h"
-#include "game/AppendTimedEventLog.h"
+#include "game/ClearStepTracker.h"
+#include "game/ActorExtraDataGroup.h"
+
+/**
+ * @note Address: 0x80060EFC
+ * @note Size: 0x3C
+ * @note Match: 100% (fuzzy)
+ *
+ * Clears g_timedEventLogSet (all but unkD8), then resets g_timedEventLog.
+ */
+void ResetTimedEventLogSet(void) {
+    memset(&g_timedEventLogSet, 0, offsetof(TimedEventLogSet, unkD8));
+    ClearStepTracker(&g_timedEventLog);
+}
+
+/**
+ * @note Address: 0x80060EC8
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Thin forwarder: passes `b`/`c` plus the fixed `g_timedEventLog` base
+ * pointer and `a` straight through to AppendTimedEventToLog.
+ */
+void AppendTimedEventLogEntry(f32 a, s32 b, s32 c) {
+    AppendTimedEventToLog(&g_timedEventLog, b, c, a);
+}
 
 /**
  * @note Address: 0x80060E90

@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/ResultsScreenContext.h"
 
 /* The results screen's substate handlers, called through g_resultsPhaseHandlers

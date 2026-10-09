@@ -15,7 +15,6 @@
 #include "game/SoundTestState.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
@@ -26,7 +25,6 @@
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/SceneViewCameras.h"
-#include "game/ConfigurePadRepeatState.h"
 #include "game/Color4f.h"
 
 

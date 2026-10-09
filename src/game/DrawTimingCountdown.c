@@ -6,14 +6,13 @@
 #include "game/DrawTimingCountdown.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
-#include "game/SetTevPresetA.h"
+#include "game/DrawQuad.h"
 #include "game/RenderPipeline.h"
 #include "game/game.h"
 #include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
-#include "game/DrawQuadAtCorners.h"
 
 
 /* TexturedRect[3]: disasm at 0x8006E070-0x8006E188 loads this table with a

@@ -22,7 +22,7 @@
 #include "game/Scene.h"
 
 #include "game/KeroNatives_8002C040.h"
-#include "game/RotateVectors.h"
+#include "game/TransformPoints.h"
 #include "game/GroundHeightProbes.h"
 #include "game/OctreeCollision.h"
 #include "game/DolphinRuntimeState.h"

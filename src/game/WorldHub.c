@@ -8,7 +8,6 @@
 #include <string.h>
 #include "game/WorldHubState.h"
 #include "game/WorldHub.h"
-#include "game/WorldHubPauseMenu.h"
 #include "game/SelectScreenState.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
@@ -64,7 +63,6 @@
 #include "game/RenderSlotPose.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/LanguageStringTables.h"
 #include "game/WidgetRecords.h"
 #include "game/WidgetRecord.h"
@@ -77,7 +75,6 @@
 #include "game/AlignedQuaternion.h"
 #include "game/AlignedVec4.h"
 #include "game/FadeState.h"
-#include "game/ConfigurePadRepeatState.h"
 #include "game/ActorWalker.h"
 #include "game/KeroVM.h"
 #include "game/ResolvedCourseHandle.h"
@@ -104,20 +101,26 @@
 #include "game/TextureCacheFade.h"
 #include "game/MathConstants.h"
 
-SelectScreenState g_selectScreenState;
 
 #define WORLD_HUB_PLANET_SLOT 5
 #define WORLD_HUB_WORLD_COUNT 5
+#include "game/TextLinePair.h"
+#include "game/ForwardToGetSoundModeByte.h"
+
+
+SelectScreenState g_selectScreenState;
+
 
 extern u8 g_fuvConflicts[][4];
 
- /* -1.0 */
-
-#pragma force_active on
 
 Vec g_worldHubCameraRestPos = {0.0f, 1.2f, -4.5f};
 
+
+
 Vec g_worldHubCameraTiltPos = {1.65f, 1.69f, -0.39f};
+
+
 
 static WorldHubSubstepFn sWorldHubSubsteps[12] = {
     UpdateCourseSelectIdle,
@@ -134,9 +137,13 @@ static WorldHubSubstepFn sWorldHubSubsteps[12] = {
     UpdateWorldHubUnlockNotices,
 };
 
+
+
 f32 g_worldHubCarouselAngles[6] = {
     PI_F, DEG_TO_RAD(108.0f), DEG_TO_RAD(36.0f), -DEG_TO_RAD(36.0f), -DEG_TO_RAD(108.0f), -PI_F,
 };
+
+
 
 /* PAD_BUTTON_A, Y, B, X, then the D-pad right, left, down, up; no reader
  * found. */
@@ -144,12 +151,18 @@ u16 g_worldHubButtonOrder[8] = {
     0x0100, 0x0800, 0x0200, 0x0400, 0x0002, 0x0001, 0x0004, 0x0008,
 };
 
+
+
 /* pi/12, -pi/6, pi/12, -pi/9, pi/9; also read by DrawPlanetSelectScene. */
 f32 g_worldHubPlanetTilts[5] = {
     DEG_TO_RAD(15.0f), -DEG_TO_RAD(30.0f), DEG_TO_RAD(15.0f), -0.34906587f, 0.34906587f,
 };
 
+
+
 TexturedRect g_worldHubCourseListPromptRect = {0x51, 0x3B, 0xB5, 0x5B, 0x0000, 0x3000, 0x3200, 0x4000};
+
+
 
 TexturedRect g_worldHubCourseListRects[5] = {
     {0x177, 0x30, 0x277, 0x60, 0x0000, 0x1800, 0x2000, 0x2400},
@@ -159,8 +172,12 @@ TexturedRect g_worldHubCourseListRects[5] = {
     {0x149, 0x31, 0x179, 0x69, 0x0A00, 0x2400, 0x1000, 0x3200},
 };
 
+
+
 /* Phase 5's scrolling background tile. */
 static TexturedRect sScrollTileRect = {0, 0, 0x80, 0x80, 0x0000, 0x0000, 0x4000, 0x4000};
+
+
 
 /* Six float-positioned rects (x, y, w, h as f32, then u0, v0, u1, v1);
  * no reader found. */
@@ -172,6 +189,8 @@ u32 g_worldHubUnusedFloatRects[36] = {
     0x00000000, 0x00000000, 0x41000000, 0x42400000, 0x28000000, 0x2A001800,
     0x00000000, 0x00000000, 0x41C00000, 0x42400000, 0x2A000000, 0x30001800,
 };
+
+
 
 /* Phase 8's panel ([0]) and its 8 glyphs, indexed by digitGlyphIndices. */
 static TexturedRect sGlyphRects[9] = {
@@ -186,6 +205,8 @@ static TexturedRect sGlyphRects[9] = {
     {0x143, 0x121, 0x16B, 0x149, 0x1400, 0x1C00, 0x1900, 0x3000},
 };
 
+
+
 /* Five more TexturedRects, then a zero word; no reader found. */
 u32 g_worldHubUnusedRects[21] = {
     0x00000000, 0x00300060, 0x00000000, 0x06003000,
@@ -196,9 +217,14 @@ u32 g_worldHubUnusedRects[21] = {
     0x00000000,
 };
 
+ /* -1.0 */
+
+#pragma force_active on
+
 #pragma force_active reset
 
 #pragma inline_depth(5)
+
 /* Scales carousel planet `world` up by its selection highlight. */
 static inline void GrowPlanet(WorldHubState *state, s32 world) {
     Actor *planet = g_actorTable[WORLD_HUB_PLANET_SLOT + world];
@@ -210,16 +236,20 @@ static inline void GrowPlanet(WorldHubState *state, s32 world) {
     planet->scale.y = scale;
     planet->scale.x = scale;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /* Shows the current world's name in the cursor widget. */
 static inline void ShowWorldName(WorldHubState *state) {
     SetWidgetRecordText(state->cursorWidget, g_selectionDescriptions[GetLanguage()][state->currentWorldIndex]);
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /* The model (other than the player) the player is pointing at: within
  * 1.5 on the ground and within 30 degrees of the player's facing. */
 static inline Actor *FindPointedModel(Actor *player) {
@@ -238,9 +268,11 @@ static inline Actor *FindPointedModel(Actor *player) {
     }
     return NULL;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /* Pad 0 connected, phase 0 and the pause menu up. UpdateWorldHubState
  * only asks while the pause menu is down, so there it is always FALSE. */
 static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
@@ -252,9 +284,11 @@ static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
     }
     return state->paused;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /* Draws the eight digit glyphs of phase 8's panel, 42 pixels apart;
  * glyph 0 is a blank. */
 static inline void DrawDigitGlyphs(WorldHubState *state) {
@@ -269,9 +303,11 @@ static inline void DrawDigitGlyphs(WorldHubState *state) {
         }
     }
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /* Applies the save slot's pending unlocks (ids from 0x33, until a 0): ids
  * from 0x55 mark a hint seen and, the first time, set that key's progress;
  * the others mark their hint seen and show their FUV object. */
@@ -304,9 +340,11 @@ static inline void ApplyPendingUnlocks(WorldHubState *state) {
         }
     }
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80047698
  * @note Size: 0x4
@@ -316,9 +354,11 @@ static inline void ApplyPendingUnlocks(WorldHubState *state) {
  */
 void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
  /* -4.5 */
 
 /**
@@ -525,9 +565,11 @@ void InitWorldHubState(void) {
     g_fadeState.flags |= 1;
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80046F3C
  * @note Size: 0xD4
@@ -566,9 +608,11 @@ void ExitWorldHubState(void) {
     Z_Free(g_selectScreenState.courseSelect);
     g_selectScreenState.courseSelect = NULL;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
@@ -732,9 +776,11 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         }
     }
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x800467F4
  * @note Size: 0x298
@@ -838,9 +884,11 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
 
     SteerActorWithStick((Actor *) player->actor, stickX, stickY, view);
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x800464E8
  * @note Size: 0x30C
@@ -934,9 +982,11 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     return -1;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x800463D4
  * @note Size: 0x114
@@ -982,9 +1032,11 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x800462B0
  * @note Size: 0x124
@@ -1049,9 +1101,11 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80046140
  * @note Size: 0x170
@@ -1126,9 +1180,11 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
     }
     return -1;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80045F50
  * @note Size: 0x1F0
@@ -1182,9 +1238,11 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
         obj->flags |= FUV_OBJECT_HIDDEN;
     }
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
  /* fade target constant, real value TBD - passed to InitFadeState */
 
 /**
@@ -1271,9 +1329,11 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
     }
     return -1;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80045D9C
  * @note Size: 0x7C
@@ -1315,9 +1375,11 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
     g_selectScreenState.courseSelect->phase = 4;
     g_selectScreenState.courseSelect->phaseStep = 0;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
  * call sites only; none independently decompiled yet. */
 /* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range game/BuildRotationMatrices.c's RotYToMtx44 and game/UpdateCourseSelectSelection.c's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
@@ -1447,9 +1509,11 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     return newPhase;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x8004588C
  * @note Size: 0x130
@@ -1485,9 +1549,11 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
     planet->basisRow2.z = cosAngle;
     CrossVec(&planet->basisRow1, &planet->basisRow2, &planet->basisRow0);
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x800451D4
  * @note Size: 0x6B8
@@ -1616,9 +1682,11 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x800451CC
  * @note Size: 0x8
@@ -1628,9 +1696,11 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
 s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80044F3C
  * @note Size: 0x290
@@ -1687,9 +1757,11 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
     return -1;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80044B74
  * @note Size: 0x3C8
@@ -1780,9 +1852,11 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x8004484C
  * @note Size: 0x328
@@ -1857,9 +1931,11 @@ void DrawWorldHubCourseList(WorldHubState *state) {
     FlushChannelState();
     DrawQuad(&g_worldHubCourseListPromptRect, 100);
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x8004443C
  * @note Size: 0x410
@@ -1958,9 +2034,11 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
 
     ActivateSceneView(scene, 0);
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80043F9C
  * @note Size: 0x4A0
@@ -2082,9 +2160,11 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
         }
     }
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80043EB4
  * @note Size: 0xE8
@@ -2116,9 +2196,11 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80043D68
  * @note Size: 0x14C
@@ -2161,9 +2243,11 @@ void PlayWorldHubMovie(s32 movieIndex) {
         DestroyMovie(movie);
     }
 }
+
 #pragma inline_depth reset
 
 #pragma inline_depth(5)
+
 /**
  * @note Address: 0x80043D4C
  * @note Size: 0x1C
@@ -2180,4 +2264,79 @@ void *GetGlobalStateField(void) {
     }
     return NULL;
 }
+
 #pragma inline_depth reset
+
+/**
+ * @note Address: 0x80043A74
+ * @note Size: 0x2D8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * The world hub's pause menu, run instead of the phase handlers while
+ * `state->paused` is set. Step 0 is the plain pause screen, which START
+ * closes. Otherwise it opens a CONTINUE/QUIT popup; QUIT asks Yes/No, and
+ * Yes quits to the front end. Every other answer closes the menu.
+ */
+void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
+    s32 language = GetLanguage();
+    s32 result;
+
+    if (state->pauseMenuStep == 0) {
+        if (pad->trg & PAD_BUTTON_START) {
+            state->paused = FALSE;
+            StartChampionFade();
+        }
+    } else if (state->pauseMenuStep == 1) {
+        state->activePopupWidget = AllocPadTriggerPopupRecord();
+        if (state->activePopupWidget != NULL) {
+            AddPadTriggerPopupItem(state->activePopupWidget, 0, g_pauseMenuPrompts[language].line0, PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED);
+            AddPadTriggerPopupItem(state->activePopupWidget, 1, g_pauseMenuPrompts[language].line1, 0);
+        }
+        SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
+        SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
+        state->activePopupWidget->flags = (u16) (state->activePopupWidget->flags & ~0x4005);
+        InitPadTriggerPopupRecord(state->activePopupWidget, PopupItemListCallback, 0x10, 0);
+        ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
+        state->activePopupWidget->flags |= 5;
+        state->pauseMenuStep++;
+    } else if (state->pauseMenuStep == 2) {
+        if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
+            ReleasePadTriggerPopupRecord(state->activePopupWidget);
+            state->activePopupWidget = NULL;
+            if (result == 1) {
+                state->activePopupWidget = AllocPadTriggerPopupRecord();
+                if (state->activePopupWidget != NULL) {
+                    AddPadTriggerPopupItem(state->activePopupWidget, 0, g_confirmPrompts[language].line0, 0);
+                    AddPadTriggerPopupItem(state->activePopupWidget, 1, g_confirmPrompts[language].line1, PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED);
+                }
+                SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
+                SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
+                state->activePopupWidget->flags = (u16) (state->activePopupWidget->flags & ~0x4005);
+                InitPadTriggerPopupRecord(state->activePopupWidget, PopupItemListCallback, 0x10, 0);
+                state->activePopupWidget->flags |= 5;
+                state->pauseMenuStep++;
+            } else {
+                state->paused = FALSE;
+                StartChampionFade();
+            }
+        }
+    } else if (state->pauseMenuStep == 3) {
+        if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
+            ReleasePadTriggerPopupRecord(state->activePopupWidget);
+            state->activePopupWidget = NULL;
+            ClearPadSlotFlags(1);
+            if (result == 0) {
+                OnLevelMessageClosed(0);
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                g_nextGameStateIndex = GAME_STATE_FRONT_END;
+            } else {
+                state->paused = FALSE;
+                StartChampionFade();
+            }
+        }
+    }
+
+    if (!state->paused) {
+        OnLevelMessageClosed(0);
+    }
+}

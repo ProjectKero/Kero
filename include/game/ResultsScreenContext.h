@@ -7,7 +7,6 @@
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawQuad.h"
 #include "game/GameSystem.h"
-#include "game/GameSystem_2.h"
 #include "game/PadTriggerPopup.h"
 #include "game/TextBanner.h"
 #include "game/TextureCacheEntry.h"

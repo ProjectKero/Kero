@@ -28,12 +28,11 @@
 #include <dolphin/mtx.h>
 #include "game/CameraMatrices.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/DrawShapePrimitiveWithVertices.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/MtxRowConcat.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/TransformPoint.h"
+#include "game/TransformPoints.h"
 
 
 #include "game/KeroVM.h"
