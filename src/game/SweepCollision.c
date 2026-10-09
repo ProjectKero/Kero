@@ -133,11 +133,11 @@ FaceIdx g_boxFaceTriangles[6] = {
 };
 
 /* The four side planes of the clip box (x, y, z normal and distance, filled in per box). */
-f32 g_clipPlaneNormals[16] = {
-    0.0f, 0.0f, -1.0f, 0.0f,
-    -1.0f, 0.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 1.0f, 0.0f,
-    1.0f, 0.0f, 0.0f, 0.0f,
+Plane g_clipPlaneNormals[4] = {
+    {{0.0f, 0.0f, -1.0f}, 0.0f},
+    {{-1.0f, 0.0f, 0.0f}, 0.0f},
+    {{0.0f, 0.0f, 1.0f}, 0.0f},
+    {{1.0f, 0.0f, 0.0f}, 0.0f},
 };
 
 BoxPlane g_nodeOutsidePlanes[6] = {
@@ -241,25 +241,21 @@ static inline BOOL PushPointOutOfBox(SweepQueryContext *ctx, Actor *node) {
 }
 
 /* Whether the probe segment (`start` to `start + delta`, in the node's local
- * space) crosses the node's top plane going down; on a hit stores the
- * crossing point in `out`. */
-static inline s32 CrossesTopPlane(f32 top, Vec *delta, Vec *start, Vec *out) {
-    Plane plane;
+ * space) crosses the node's top plane at height `top` going down; on a hit
+ * stores the crossing point in `out`. `plane` is filled with the top plane. */
+static inline s32 CrossesTopPlane(Plane *plane, f32 top, Vec *delta, Vec *start, Vec *out) {
     f32 denom;
     f32 t;
 
-    plane.normal.x = kSegmentIntersectZero;
-    plane.normal.y = kSegmentIntersectOne;
-    plane.normal.z = kSegmentIntersectZero;
-    plane.d = -top;
-    denom = DotVec(delta, &plane.normal);
+    MakeCapPlane(plane, kSegmentIntersectOne, -top);
+    denom = DotVec(delta, &plane->normal);
     if (fabsf(denom) < kSegmentIntersectEpsilon) {
         return 0;
     }
     if (denom > kSegmentIntersectZero) {
         return 0;
     }
-    t = -(plane.d + DotVec(start, &plane.normal)) / denom;
+    t = -(plane->d + DotVec(start, &plane->normal)) / denom;
     if (t <= kSegmentIntersectZero || t >= kSegmentIntersectOne) {
         return 0;
     }
@@ -275,8 +271,8 @@ static inline s32 CrossesTopPlane(f32 top, Vec *delta, Vec *start, Vec *out) {
 static inline s32 TopFaceContains(Actor *node, Vec *p) {
     Vec corners[4];
     PairXZ point;
-    PairXZ cur;
     PairXZ prev;
+    PairXZ cur;
     f32 edge[2];
     f32 toPoint[2];
     s32 k;
@@ -318,10 +314,10 @@ static inline s32 ProbeHitsSphere(Actor *node, Vec *start, Vec *delta, Vec *cent
     ShapeRecord *shape;
     f32 radius, lenSq, dot, distSq, t;
 
+    shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
     MidpointVec(centre, &node->extentMin, &node->extentMax);
     AddVecInPlace(centre, &node->pos);
     SubVec(&toCentre, centre, start);
-    shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
     radius = shape->radius;
     lenSq = DotVec(delta, delta);
     dot = DotVec(&toCentre, delta);
@@ -1525,7 +1521,7 @@ done:
 /**
  * @note Address: 0x800B5674
  * @note Size: 0x420
- * @note Match: 89.27% (fuzzy)
+ * @note Match: 96.08% (fuzzy)
  *
  * Right after game/ResolveActorSweepCollision.c's own driver. Walks a singly-linked list
  * of shape nodes (`arg1`, each via its own `+4` "next" field), and for
@@ -1558,48 +1554,45 @@ done:
  *    the plane (`d + dot(normal, point) >= 0`). Both outside -> the whole
  *    segment is rejected, exiting without counting this pass. Both inside
  *    -> counts the pass. Split -> solves the clip fraction
- *    `t = sideA / (sideA - sideB)`, replaces whichever point was outside
+ *    `t = sideA / (dotA - dotB)`, replaces whichever point was outside
  *    with the lerp toward the other (x and z only), then counts the pass.
  *    Accepted only if all 4 passes were counted.
  *
- * NonMatching: the corner offsets, extents and plane dots use the PsVec
- * helpers; the remaining gap is register allocation and stack slots.
+ * NonMatching: AccumulateCornerExtents's min and max pairs land in f5/f6
+ * where retail has f6/f5, and the clip loop's floating-point registers are
+ * numbered differently.
  */
 s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f32 *segA, f32 *segB) {
     SweepQuery *out = outList;
     Actor *node;
-    AlignedMtx44 mtx;
     f32 corners[8][3];
+    AlignedMtx44 mtx;
+    Vec boxMin;
+    Vec boxMax;
 
     out->hits = NULL;
 
     for (node = listHead; node != NULL; node = node->next) {
-        Vec boxMax;
-        Vec boxMin;
-
         BuildNodeLocalToWorldMtx(mtx.m, node);
 
         if (node->flags & ACTOR_FLAG_ROTATED) {
             BuildAabbCorners(corners, (f32 *) &node->extentMin, (f32 *) &node->extentMax, mtx.m);
         } else {
-            Vec lo;
-            Vec hi;
+            AddVec(&boxMin, &node->extentMin, &node->pos);
+            AddVec(&boxMax, &node->extentMax, &node->pos);
 
-            AddVec(&lo, &node->extentMin, &node->pos);
-            AddVec(&hi, &node->extentMax, &node->pos);
-
-            corners[0][0] = lo.x; corners[0][1] = hi.y; corners[0][2] = hi.z;
-            corners[1][0] = hi.x; corners[1][1] = hi.y; corners[1][2] = hi.z;
-            corners[2][0] = hi.x; corners[2][1] = hi.y; corners[2][2] = lo.z;
-            corners[3][0] = lo.x; corners[3][1] = hi.y; corners[3][2] = lo.z;
-            corners[4][0] = lo.x; corners[4][1] = lo.y; corners[4][2] = hi.z;
-            corners[5][0] = hi.x; corners[5][1] = lo.y; corners[5][2] = hi.z;
-            corners[6][0] = hi.x; corners[6][1] = lo.y; corners[6][2] = lo.z;
-            corners[7][0] = lo.x; corners[7][1] = lo.y; corners[7][2] = lo.z;
+            corners[0][0] = boxMin.x; corners[0][1] = boxMax.y; corners[0][2] = boxMax.z;
+            corners[1][0] = boxMax.x; corners[1][1] = boxMax.y; corners[1][2] = boxMax.z;
+            corners[2][0] = boxMax.x; corners[2][1] = boxMax.y; corners[2][2] = boxMin.z;
+            corners[3][0] = boxMin.x; corners[3][1] = boxMax.y; corners[3][2] = boxMin.z;
+            corners[4][0] = boxMin.x; corners[4][1] = boxMin.y; corners[4][2] = boxMax.z;
+            corners[5][0] = boxMax.x; corners[5][1] = boxMin.y; corners[5][2] = boxMax.z;
+            corners[6][0] = boxMax.x; corners[6][1] = boxMin.y; corners[6][2] = boxMin.z;
+            corners[7][0] = boxMin.x; corners[7][1] = boxMin.y; corners[7][2] = boxMin.z;
         }
 
-        boxMin.x = boxMin.y = boxMin.z = kCollisionFltMax;
-        boxMax.x = boxMax.y = boxMax.z = kCollisionNegFltMax;
+        boxMin.y = boxMin.x = boxMin.z = kCollisionFltMax;
+        boxMax.y = boxMax.x = boxMax.z = kCollisionNegFltMax;
         AccumulateCornerExtents(&corners[0][0], &boxMin.x, &boxMax.x);
 
         if (!(out->boxMax.x < boxMin.x) && !(out->boxMin.x > boxMax.x) &&
@@ -1607,38 +1600,37 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
             !(out->boxMax.z < boxMin.z) && !(out->boxMin.z > boxMax.z)) {
             Vec pointA;
             Vec pointB;
+            Plane *plane;
             s32 count = 0;
             s32 pass;
 
             pointA = *(Vec *) segA;
             pointB = *(Vec *) segB;
 
-            g_clipPlaneNormals[3] = boxMax.z;  /* +0xc */
-            g_clipPlaneNormals[7] = boxMax.x;  /* +0x1c */
-            g_clipPlaneNormals[11] = boxMin.z; /* +0x2c */
-            g_clipPlaneNormals[15] = boxMin.x; /* +0x3c */
+            g_clipPlaneNormals[0].d = boxMax.z;
+            g_clipPlaneNormals[1].d = boxMax.x;
+            g_clipPlaneNormals[2].d = boxMin.z;
+            g_clipPlaneNormals[3].d = boxMin.x;
 
+            plane = g_clipPlaneNormals;
             for (pass = 0; pass < 4; pass++) {
-                f32 d = boxMax.z;          /* same live value every pass - see doc comment */
-                f32 sideA = d + DotVec((Vec *) g_clipPlaneNormals, &pointA);
-                s32 insideA = sideA >= kSegmentIntersectZero;
-                f32 sideB = d + DotVec((Vec *) g_clipPlaneNormals, &pointB);
-                s32 insideB = sideB >= kSegmentIntersectZero;
+                f32 dotA = DotVec(&plane->normal, &pointA);
+                s32 insideA = plane->d + dotA >= kSegmentIntersectZero;
+                f32 dotB = DotVec(&plane->normal, &pointB);
+                s32 insideB = plane->d + dotB >= kSegmentIntersectZero;
 
                 if (!insideA && !insideB) {
                     break;
                 }
                 if (insideA != insideB) {
-                    f32 t = sideA / (sideA - sideB);
-                    f32 hitX = pointA.x + t * (pointB.x - pointA.x);
-                    f32 hitZ = pointA.z + t * (pointB.z - pointA.z);
+                    f32 t = (plane->d + dotA) / (dotA - dotB);
 
                     if (!insideA) {
-                        pointA.x = hitX;
-                        pointA.z = hitZ;
+                        pointA.z = pointA.z + t * (pointB.z - pointA.z);
+                        pointA.x = pointA.x + t * (pointB.x - pointA.x);
                     } else {
-                        pointB.x = hitX;
-                        pointB.z = hitZ;
+                        pointB.z = pointA.z + t * (pointB.z - pointA.z);
+                        pointB.x = pointA.x + t * (pointB.x - pointA.x);
                     }
                 }
                 count++;
@@ -2595,7 +2587,7 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
 /**
  * @note Address: 0x800B3F90
  * @note Size: 0x558
- * @note Match: 90.82% (fuzzy)
+ * @note Match: 95.35% (fuzzy)
  *
  * Tests a vertical probe at `pos` against `node` by its shape (the low two
  * flag bits): the probe is a segment from `pos.y + threshold` down to
@@ -2610,14 +2602,14 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
  * cases skip the write when `out` is NULL.
  *
  * NonMatching: retail allocates the delta and probe pairs to f4-f7 (ours
- * f3-f6) and keeps the plane's 0.0f in f3; it also shares one stack slot
- * for the box and capsule cases' planes and schedules the sphere case's
- * shape lookup earlier.
+ * f3-f6), keeps the plane's 0.0f in f3 and loads the top height after
+ * 1.0f.
  */
 s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 threshold) {
     Vec probes[2];
     Vec delta;
     AlignedMtx44 mtx;
+    Plane plane;
     s32 hit = 0;
 
     probes[0].x = pos->x;
@@ -2634,12 +2626,12 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 t
     switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
     case 0:
     case 1:
-        if (CrossesTopPlane(node->extentMax.y, &delta, &probes[0], out)) {
+        if (CrossesTopPlane(&plane, node->extentMax.y, &delta, &probes[0], out)) {
             hit = TopFaceContains(node, out);
         }
         break;
     case 3:
-        if (CrossesTopPlane(node->extentMax.y, &delta, &probes[0], out)) {
+        if (CrossesTopPlane(&plane, node->extentMax.y, &delta, &probes[0], out)) {
             ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
             f32 radius = shape->radius;
             f32 x = out->x;
