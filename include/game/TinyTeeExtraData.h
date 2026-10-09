@@ -8,7 +8,7 @@
 /* The part of the extra data of a code 7 actor (made by InitTinyTee)
  * from +0x1C. Offsets in the comments are from the start of the body. Only
  * the fields the code touches are named. */
-typedef struct ActorCode7Body {
+typedef struct TinyTeeBody {
     Actor *next;                  /* 0x00: the next actor of the list these are kept in */
     Actor *prev;                  /* 0x04: the one before */
     u8 pad08[4];
@@ -31,13 +31,13 @@ typedef struct ActorCode7Body {
     f32 aimSpread;                /* 0x3C: random spread of the throw direction, radians */
     f32 speedSpread;              /* 0x40 */
     f32 angleSpread;              /* 0x44: radians */
-} ActorCode7Body;
+} TinyTeeBody;
 
 typedef struct TinyTeeExtraData {
     AnimBlendState anim;
-    ActorCode7Body body;          /* 0x1C */
+    TinyTeeBody body;          /* 0x1C */
 } TinyTeeExtraData;
 
-extern ActorCode7Body *g_actorCode07ActiveBody;
+extern TinyTeeBody *g_actorCode07ActiveBody;
 
 #endif

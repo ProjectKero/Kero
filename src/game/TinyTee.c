@@ -36,7 +36,7 @@
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 Actor *g_actorCode07Sfx;
-ActorCode7Body *g_actorCode07ActiveBody;
+TinyTeeBody *g_actorCode07ActiveBody;
 
 /* Whether `player` is within `radiusSq` (squared) of `actor` in the ground
  * plane. */
@@ -58,7 +58,7 @@ static inline s32 IsNearActorCode7(Actor *player, Actor *actor, f32 radiusSq) {
 
 /* The actor swells while the player stays near it and shrinks back once it
  * leaves. */
-static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *body, s32 near) {
+static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body, s32 near) {
     if (near) {
         if (body->unk24 < 1.0f) {
             body->unk24 = 2.0f * scene->frameDt + body->unk24;
@@ -92,7 +92,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *b
 Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shapeA, u16 shapeB, u16 shapeC,
                        u16 shapeD, u16 shapeE, u16 shapeF, u16 shapeG) {
     f32 groundY;
-    ActorCode7Body *body;
+    TinyTeeBody *body;
     ActorType8Kind12Data *childExtra;
     Actor *child;
 
@@ -112,7 +112,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shap
     body->child = child;
     body->prev = link;
     if (link != NULL) {
-        ActorCode7Body *linkBody = &((TinyTeeExtraData *) link->extraData)->body;
+        TinyTeeBody *linkBody = &((TinyTeeExtraData *) link->extraData)->body;
         f32 dz;
         f32 dx;
         f32 inv;
@@ -200,7 +200,7 @@ void DecrementActorCounterByte0x32(Actor *actor) {
  * actor the player is eased in until it is within a tenth of a unit and the
  * actor goes to state 2.
  */
-void TickTinyTeeHolding(Scene *scene, Actor *actor, ActorCode7Body *body) {
+void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     Actor *player = g_levelData->player;
     Actor *next = body->next;
     f32 dt = scene->frameDt;
@@ -208,7 +208,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, ActorCode7Body *body) {
     ((u8 *) player->extraData)[0x7A] = 7;
     SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
     if (next != NULL) {
-        ActorCode7Body *nextBody = &((TinyTeeExtraData *) next->extraData)->body;
+        TinyTeeBody *nextBody = &((TinyTeeExtraData *) next->extraData)->body;
 
         if (IsNearActorCode7(player, next, 0.09f)) {
             body->state = 4;
@@ -258,7 +258,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, ActorCode7Body *body) {
 s32 TickTinyTee(Scene *scene, Actor *actor) {
     f32 sinV;
     f32 cosV;
-    ActorCode7Body *body = &((TinyTeeExtraData *) actor->extraData)->body;
+    TinyTeeBody *body = &((TinyTeeExtraData *) actor->extraData)->body;
 
     if (body->paused == 0) {
         switch (body->state) {

@@ -15,7 +15,7 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos);
 
 s32 TickTinyTee(Scene *scene, Actor *actor);
 
-void TickTinyTeeHolding(Scene *scene, Actor *actor, ActorCode7Body *body);
+void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body);
 
 void DecrementActorCounterByte0x32(Actor *actor);
 
