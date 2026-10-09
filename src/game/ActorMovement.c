@@ -5084,7 +5084,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 96.15% (fuzzy)
+ * @note Match: 96.70% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -5209,8 +5209,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             s32 kind;
 
             kind = ProbePathGroundAhead(arg0, arg1, 4, &pos, &hitOut);
-            if (kind == 2 || kind == 3) {
-                if (kind == 2 && !(arg1->preset->unk26 & 2) && (((g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem) != 0xA) && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
+            switch (kind) {
+            case 2:
+            case 3:
+                if (kind == 2 && !(arg1->preset->unk26 & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
                     SetMovementPose(arg0, 0x12);
                 } else {
                     SetMovementPose(arg0, 0x11);
@@ -5218,9 +5220,8 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
                 NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
                 CrossVec(&g_unitAxes[1], &arg1->unkF8, &arg0->rot[0]);
-                arg0->basisRow1.x = *(f32 *) (&g_unitAxes[1]);
-                arg0->basisRow1.y = g_unitAxes[1].y;
-                arg0->basisRow1.z = g_unitAxes[1].z;
+                arg0->rot[1] = g_unitAxes[1];
+                break;
             }
         }
         break;
@@ -5337,12 +5338,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             if (whole > arg1->stateTime) {
                 s32 idx;
 
-                if (state == 0x18) {
+                if (arg1->pose == 0x18) {
                     idx = 3;
-                } else if (state == 0x1E) {
-                    idx = 0xA;
                 } else {
-                    idx = 1;
+                    idx = (arg1->pose == 0x1E) ? 0xA : 1;
                 }
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
             }
