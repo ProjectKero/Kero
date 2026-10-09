@@ -335,6 +335,20 @@ s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHead
  * face normal (cross product) from 3 vertex pointers into `outNormal`. */
 
 
+/* The axis (0 x, 1 y, 2 z) along which `n` has its largest component. */
+static inline s32 DominantAxis(Vec *n) {
+    f32 ax = fabsf(n->x);
+    f32 ay = fabsf(n->y);
+    f32 az = fabsf(n->z);
+
+    if (ax > ay) {
+        return (ax > az) ? 0 : 2;
+    } else if (ay > az) {
+        return 1;
+    }
+    return 2;
+}
+
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
@@ -357,7 +371,6 @@ s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *ve
     Vec delta;
     Vec normal;
     f32 dotA, dotB;
-    f32 ax, ay, az;
     s32 axis, axisA, axisB;
 
     ComputeTriangleNormal(&normal, v0, v1, v2);
@@ -376,17 +389,7 @@ s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *ve
 
     ScaleAddVec(&hit, &normal, -dotB, &ctx->transformedPoints[1]);
 
-    ax = fabsf(normal.x);
-    ay = fabsf(normal.y);
-    az = fabsf(normal.z);
-
-    if (ax > ay) {
-        axis = (ax > az) ? 0 : 2;
-    } else if (ay > az) {
-        axis = 1;
-    } else {
-        axis = 2;
-    }
+    axis = DominantAxis(&normal);
 
     if ((&normal.x)[axis] > kSegmentIntersectZero) {
         axisB = g_planeAxisPairs[axis * 2 + 0];
@@ -535,7 +538,6 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
     Vec hit;
     Vec delta;
     f32 dotA, dotB;
-    f32 ax, ay, az;
     s32 axis, axisA, axisB;
 
     SubVec(&delta, &ctx->srcPoints[1], v0);
@@ -552,17 +554,7 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
 
     ScaleAddVec(&hit, normal, -dotB, &ctx->srcPoints[1]);
 
-    ax = fabsf(n[0]);
-    ay = fabsf(n[1]);
-    az = fabsf(n[2]);
-
-    if (ax > ay) {
-        axis = (ax > az) ? 0 : 2;
-    } else if (ay > az) {
-        axis = 1;
-    } else {
-        axis = 2;
-    }
+    axis = DominantAxis((Vec *) n);
 
     if (n[axis] > kSegmentIntersectZero) {
         axisB = g_planeAxisPairs[axis * 2 + 0];
@@ -900,7 +892,6 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *ve
     Vec hit;
     Vec delta;
     f32 dotA, dotB, threshold;
-    f32 ax, ay, az;
     s32 axis, axisA, axisB;
 
     threshold = ctx->threshold;
@@ -918,17 +909,7 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *ve
 
     ScaleAddVec(&hit, normal, -dotB, &ctx->transformedPoints[1]);
 
-    ax = fabsf(n[0]);
-    ay = fabsf(n[1]);
-    az = fabsf(n[2]);
-
-    if (ax > ay) {
-        axis = (ax > az) ? 0 : 2;
-    } else if (ay > az) {
-        axis = 1;
-    } else {
-        axis = 2;
-    }
+    axis = DominantAxis((Vec *) n);
 
     if (n[axis] > kSegmentIntersectZero) {
         axisB = g_planeAxisPairs[axis * 2 + 0];
@@ -2959,7 +2940,6 @@ static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *fa
     Vec proj;
     Vec delta;
     f32 dotA, dotB;
-    f32 ax, ay, az;
     s32 axis, axisA, axisB;
 
     SubVec(&delta, &rec->transformedPoints[0], &vertices[face[1]]);
@@ -2976,17 +2956,7 @@ static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *fa
 
     ScaleAddVec(&proj, normal, -dotB, &rec->transformedPoints[1]);
 
-    ax = fabsf(normal->x);
-    ay = fabsf(normal->y);
-    az = fabsf(normal->z);
-
-    if (ax > ay) {
-        axis = (ax > az) ? 0 : 2;
-    } else if (ay > az) {
-        axis = 1;
-    } else {
-        axis = 2;
-    }
+    axis = DominantAxis(normal);
 
     if ((&normal->x)[axis] > kSegmentIntersectZero) {
         axisB = g_planeAxisPairs[axis * 2 + 0];
