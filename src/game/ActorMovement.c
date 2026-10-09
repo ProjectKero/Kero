@@ -5664,7 +5664,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
 /**
  * @note Address: 0x800128F8
  * @note Size: 0x2DC
- * @note Match: 99.54% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The movement states' shared fallback when the actor loses its footing:
  * clears the level's 0x04000000 bit and calls StopSparkleBurst; with level flag
@@ -5683,9 +5683,6 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
  *  - anything else: unless the actor is nearly upright, sets moveAccel to
  *    gravity (-9.81 * scale on Y) plus its projection on the up axis
  *    (AddProjectionVec), clears moveVelocity and fires event 0x19.
- *
- * NonMatching: FPR numbering inside the AddProjectionVec block (retail
- * keeps the zero constant in f2).
  */
 void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
@@ -5757,7 +5754,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
                     return;
                 }
 
-                ScaleVec(&obj->moveVelocity, &actor->rot[2], dot1 * 0.5f);
+                ScaleVec(&obj->moveVelocity, &actor->rot[2], dot1 / 2.0f);
                 obj->moveAccel.x = 0.0f;
                 obj->moveAccel.y = 0.0f;
                 obj->walkRequest = 0.0f;
