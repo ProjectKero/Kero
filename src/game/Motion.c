@@ -304,9 +304,9 @@ void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
 
     if (shape != NULL) {
         u16 primitiveCount = shape->primitiveCount;
-        ShapePrimitive *primitive = &shape->firstPrimitive;
-        f32 scale = 1024.0f;
         s32 i;
+        f32 scale = 1024.0f;
+        ShapePrimitive *primitive = &shape->firstPrimitive;
 
         for (i = 0; i < primitiveCount; i++) {
             f32 stepU = scale * (state->u.scroll.speedU * dt);
