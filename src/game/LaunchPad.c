@@ -35,6 +35,9 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
+f32 g_launchPadPitchScale = 15.0f;
+f32 g_launchPadAimEaseRange = 2.5f;
+
 static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx);
 static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx);
 
