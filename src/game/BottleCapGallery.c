@@ -254,7 +254,7 @@ static void BindMessageChannelTexture(s32 slotIdx);
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
- * @note Match: 94.47% (fuzzy)
+ * @note Match: 99.12% (fuzzy)
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
@@ -291,15 +291,15 @@ static void BindMessageChannelTexture(s32 slotIdx);
  * g_screenFadeOverlay (kBottleCapFadeInStart -> kBottleCapFadeInEnd), and
  * SetAmbientSoundChannel(0, 7).
  *
- * Remaining gap: register allocation inside the 50-entry loop and the
- * register holding the identity-matrix constant; the tail from the fade
- * setup through the epilogue matches.
+ * NonMatching: inside the 50-entry loop the slot pointer, the actor table
+ * walk, the counter and the model take different saved registers than
+ * retail's.
  */
 void InitBottleCapState(void) {
     Scene *scene = g_scene;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     BottleCapGallery *state;
-    u8 unlockedCount;
+    s32 unlockedCount;
     s32 i;
 
     state = Z_Malloc(sizeof(BottleCapGallery));
@@ -314,11 +314,10 @@ void InitBottleCapState(void) {
     LoadStateScene(scene, &g_stateAssetTable[6], FALSE, NULL);
     SetSyncDvdRead();
 
-    unlockedCount = 0;
     {
         BottleCapSlot *slot = state->slots;
 
-        for (i = 0; i < 0x32; i++, slot++) {
+        for (i = unlockedCount = 0; i < 0x32; i++, slot++) {
             Actor *model;
 
             if (BIT_ARRAY_TEST(saveSlot->bottleCaps, i)) {
