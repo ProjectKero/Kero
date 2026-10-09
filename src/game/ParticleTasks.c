@@ -57,7 +57,7 @@ f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
 /**
  * @note Address: 0x80136918
  * @note Size: 0x700
- * @note Match: 99.98% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Runs a ParticleTask as an emitter. Its own tick, if it has one, goes first
  * (a negative result ends the task and returns 0, zero skips the rest);
@@ -133,7 +133,7 @@ s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
         p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
         p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -PI_F, PI_F);
-        p->rollRate = task->rollSpread * 0.5f + task->rollSpread * MTRandomFloat();
+        p->rollRate = task->rollSpread / 2.0f + task->rollSpread * MTRandomFloat();
 
         ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
         p->prevPos = task->pos;
