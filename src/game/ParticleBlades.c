@@ -268,12 +268,12 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 worldMtx;
     f32 in[4][3];
     f32 out[4][3];
-    u32 packed;
+    GXColor packed;
     f32 sinA;
     f32 cosA;
     s32 fogWasOn;
-    u8 color[4];
-    u8 *c;
+    GXColor color;
+    GXColor *c;
     s32 fogRestore;
     s32 i;
     TaskParticle *p;
@@ -322,9 +322,9 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
-                QuantizeColor4f(color, p->color);
-                packed = *(u32 *) color;
-                c = (u8 *) &packed;
+                QuantizeColor4f((u8 *) &color, p->color);
+                packed = color;
+                c = &packed;
                 if (p->roll != 0.0f) {
                     f32 a;
                     f32 b;
@@ -370,16 +370,16 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
                 TransformPoints(cameraMtx.m, out, in, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(c->r, c->g, c->b, c->a);
                 GXWGFifo.u8 = 0;
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(c->r, c->g, c->b, c->a);
                 GXWGFifo.u8 = 2;
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(c->r, c->g, c->b, c->a);
                 GXWGFifo.u8 = 3;
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(c->r, c->g, c->b, c->a);
                 GXWGFifo.u8 = 1;
             }
         }
@@ -395,7 +395,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x800AB21C
  * @note Size: 0x51C
- * @note Match: 97.05% (fuzzy)
+ * @note Match: 97.37% (fuzzy)
  *
  * Draw callback of a BladeTask: each live particle is a flat blade (a quad
  * `width` wide and `length` long) standing `radius` from the emitter on a ring
@@ -414,11 +414,11 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 rollMtx;
     AlignedMtx44 moveMtx;
     Vec offset;
-    u32 packedA;
-    u32 packedB;
+    GXColor packedA;
+    GXColor packedB;
     s32 fogWasOn;
-    u8 colorA[4];
-    u8 colorB[4];
+    GXColor colorA;
+    GXColor colorB;
     BladeParticle *p;
     s32 i;
 
@@ -460,10 +460,10 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
             if (p->age >= 0.0f) {
                 f32 half;
 
-                QuantizeColor4f(colorA, p->colorA);
-                packedA = *(u32 *) colorA;
-                QuantizeColor4f(colorB, p->colorB);
-                packedB = *(u32 *) colorB;
+                QuantizeColor4f((u8 *) &colorA, p->colorA);
+                packedA = colorA;
+                QuantizeColor4f((u8 *) &colorB, p->colorB);
+                packedB = colorB;
                 half = 0.5f * p->width;
                 in[0][0] = 0.0f;
                 in[0][1] = 0.0f;
@@ -492,16 +492,16 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
                 TransformPoints(cameraMtx.m, out, in, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
-                GXColor4u8(((u8 *) &packedA)[0], ((u8 *) &packedA)[1], ((u8 *) &packedA)[2], ((u8 *) &packedA)[3]);
+                GXColor4u8(packedA.r, packedA.g, packedA.b, packedA.a);
                 GXWGFifo.u8 = 1;
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
-                GXColor4u8(((u8 *) &packedB)[0], ((u8 *) &packedB)[1], ((u8 *) &packedB)[2], ((u8 *) &packedB)[3]);
+                GXColor4u8(packedB.r, packedB.g, packedB.b, packedB.a);
                 GXWGFifo.u8 = 0;
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
-                GXColor4u8(((u8 *) &packedB)[0], ((u8 *) &packedB)[1], ((u8 *) &packedB)[2], ((u8 *) &packedB)[3]);
+                GXColor4u8(packedB.r, packedB.g, packedB.b, packedB.a);
                 GXWGFifo.u8 = 2;
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
-                GXColor4u8(((u8 *) &packedA)[0], ((u8 *) &packedA)[1], ((u8 *) &packedA)[2], ((u8 *) &packedA)[3]);
+                GXColor4u8(packedA.r, packedA.g, packedA.b, packedA.a);
                 GXWGFifo.u8 = 3;
             }
         }

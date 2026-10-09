@@ -329,7 +329,7 @@ BOOL SpawnSpark(f32 *v) {
 /**
  * @note Address: 0x8004FEB8
  * @note Size: 0x5B8
- * @note Match: 99.73% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Draw callback of a GlintTask: each live particle is a quad in its own color,
  * `size` either side of its position, lying flat in the world (turned by
@@ -342,11 +342,11 @@ BOOL SpawnSpark(f32 *v) {
 void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 channelMtx;
     s32 fogWasOn;
-    u32 packed;
+    GXColor packed;
     f32 sinA;
     f32 cosA;
-    u8 color[4];
-    u8 *c;
+    GXColor color;
+    GXColor *c;
     s32 i;
     GlintParticle *p;
 
@@ -412,26 +412,26 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
                 SinCosPoly(&sinA, &cosA, p->angle);
                 b = p->size * (sinA - cosA);
                 a = p->size * (sinA + cosA);
-                QuantizeColor4f(color, p->color);
-                packed = *(u32 *) color;
-                c = (u8 *) &packed;
+                QuantizeColor4f((u8 *) &color, p->color);
+                packed = color;
+                c = &packed;
                 GXSetArray(GX_VA_TEX0, g_ringUvRows[p->rowA], 4);
                 GXSetArray(GX_VA_TEX1, g_ringUvRows[p->rowB], 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(p->pos.x + b, p->pos.y, p->pos.z + a);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(c->r, c->g, c->b, c->a);
                 GXWGFifo.u8 = 0;
                 GXWGFifo.u8 = 0;
                 GXPosition3f32(p->pos.x + a, p->pos.y, p->pos.z - b);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(c->r, c->g, c->b, c->a);
                 GXWGFifo.u8 = 2;
                 GXWGFifo.u8 = 2;
                 GXPosition3f32(p->pos.x - b, p->pos.y, p->pos.z - a);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(c->r, c->g, c->b, c->a);
                 GXWGFifo.u8 = 3;
                 GXWGFifo.u8 = 3;
                 GXPosition3f32(p->pos.x - a, p->pos.y, p->pos.z + b);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(c->r, c->g, c->b, c->a);
                 GXWGFifo.u8 = 1;
                 GXWGFifo.u8 = 1;
             }
