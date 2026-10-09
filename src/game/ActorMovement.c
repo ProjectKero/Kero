@@ -2784,7 +2784,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 95.82% (fuzzy)
+ * @note Match: 97.32% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
@@ -3108,70 +3108,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 }
             }
 
-            EnsureProbeOffset(arg0, arg1);
-
-            {
-                Actor *hitNode = NULL;
-                f32 vecB[3];
-                Actor *hit;
-                Vec sweepEnd;
-                Vec sweepStart;
-                Vec pushEnd;
-
-                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-                vecB[0] = sweepStart.x;
-                vecB[1] = sweepStart.y;
-                vecB[2] = sweepStart.z;
-
-                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    u8 kind = hit->type;
-
-                    switch (kind) {
-                    case 12: {
-                        s32 r = DispatchActorHit(hit, self, &arg0->pos);
-                        int sub = hit->subtype;
-                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = hit;
-                        }
-                        break;
-                    }
-                    case 4:
-                        TouchMammothEventChild(hit, self, &arg0->pos);
-                        hitNode = hit;
-                        break;
-                    default:
-                        hitNode = hit;
-                        break;
-                    }
-                }
-
-                if (hitNode != NULL) {
-                    s32 skip = 0;
-                    u8 state = arg1->pose;
-
-                    if (state == 8 || state == 7) {
-                        skip = 1;
-                    }
-
-                    if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                        arg1->supportNode = hitNode;
-
-                        EnsureProbeOffset(arg0, arg1);
-
-                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                        {
-                            Vec vecC;
-                            AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
-                            if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
-                                SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                            }
-                        }
-
-                        SetMovementPose(arg0, 0x17);
-                    }
-                }
-            }
+            ProbeForWall(arg0, arg1);
         }
     }
 }
@@ -3183,7 +3120,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 96.29% (fuzzy)
+ * @note Match: 98.14% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -3348,70 +3285,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
             TiltTowardUpright(arg0);
 
-            EnsureProbeOffset(arg0, arg1);
-
-            {
-                Actor *hitNode = NULL;
-                f32 vecB[3];
-                Actor *hit2;
-                Vec sweepEnd2;
-                Vec sweepStart2;
-                Vec pushEnd2;
-
-                AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
-                vecB[0] = sweepStart2.x;
-                vecB[1] = sweepStart2.y;
-                vecB[2] = sweepStart2.z;
-
-                if (FindNodeHitBySweep((Actor *) arg0, &hit2, &sweepStart2, &sweepEnd2, arg1->modelScale) != 0) {
-                    u8 kind = hit2->type;
-
-                    switch (kind) {
-                    case 12: {
-                        s32 r = DispatchActorHit(hit2, self, &arg0->pos);
-                        u8 sub = hit2->subtype;
-                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = hit2;
-                        }
-                        break;
-                    }
-                    case 4:
-                        TouchMammothEventChild(hit2, self, &arg0->pos);
-                        hitNode = hit2;
-                        break;
-                    default:
-                        hitNode = hit2;
-                        break;
-                    }
-                }
-
-                if (hitNode != NULL) {
-                    s32 skip = 0;
-                    u8 state = arg1->pose;
-
-                    if (state == 8 || state == 7) {
-                        skip = 1;
-                    }
-
-                    if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                        arg1->supportNode = hitNode;
-
-                        EnsureProbeOffset(arg0, arg1);
-
-                        AddVec(&pushEnd2, &arg1->probeOffset, &arg0->pos);
-                        {
-                            Vec vecC;
-                            AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
-                            if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd2, arg1->modelScale) != 0) {
-                                SubVec(&arg0->pos, &pushEnd2, &arg1->probeOffset);
-                            }
-                        }
-
-                        SetMovementPose(arg0, 0x17);
-                    }
-                }
-            }
+            ProbeForWall(arg0, arg1);
         }
     }
 }
@@ -3423,7 +3297,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 95.15% (fuzzy)
+ * @note Match: 96.83% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -3576,70 +3450,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         TiltTowardUpright(arg0);
     }
 
-    EnsureProbeOffset(arg0, arg1);
-
-    {
-        Actor *hitNode = NULL;
-        f32 vecB[3];
-        Actor *hit;
-        Vec sweepEnd;
-        Vec sweepStart;
-        Vec pushEnd;
-
-        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-        vecB[0] = sweepStart.x;
-        vecB[1] = sweepStart.y;
-        vecB[2] = sweepStart.z;
-
-        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            u8 kind = hit->type;
-
-            switch (kind) {
-            case 12: {
-                s32 r = DispatchActorHit(hit, self, &arg0->pos);
-                u8 sub = hit->subtype;
-                if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                    hitNode = hit;
-                }
-                break;
-            }
-            case 4:
-                TouchMammothEventChild(hit, self, &arg0->pos);
-                hitNode = hit;
-                break;
-            default:
-                hitNode = hit;
-                break;
-            }
-        }
-
-        if (hitNode != NULL) {
-            s32 skip = 0;
-            u8 state = arg1->pose;
-
-            if (state == 8 || state == 7) {
-                skip = 1;
-            }
-
-            if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                arg1->supportNode = hitNode;
-
-                EnsureProbeOffset(arg0, arg1);
-
-                AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                {
-                    Vec vecC;
-                    AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
-                    if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
-                        SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                    }
-                }
-
-                SetMovementPose(arg0, 0x17);
-            }
-        }
-    }
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -4014,7 +3825,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 95.91% (fuzzy)
+ * @note Match: 96.87% (fuzzy)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -4043,51 +3854,9 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
     pos = *node;
     arg0->pos = pos;
 
-    EnsureProbeOffset(arg0, arg1);
-
-    {
-        Vec sweepStart;
-        Vec sweepEnd;
-        Actor *swept;
-
-        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-        if (FindNodeHitBySweep((Actor *) arg0, &swept, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            switch (swept->treeState) {
-            case 12: {
-                s32 r = DispatchActorHit((Actor *) swept, arg0, &pos);
-                u8 sub = swept->subtype;
-
-                if ((sub == 2 || sub == 0x13) && r == 2) {
-                    hitNode = NULL;
-                } else {
-                    hitNode = swept;
-                }
-                break;
-            }
-            case 4:
-                TouchMammothEventChild(swept, arg0, &pos);
-                hitNode = swept;
-                break;
-            default:
-                hitNode = swept;
-                break;
-            }
-        } else {
-            hitNode = NULL;
-        }
-    }
-
+    hitNode = SweepProbeAt(arg0, arg1, &pos);
     if (hitNode != NULL) {
-        s32 skip = 0;
-        u8 state = arg1->pose;
-
-        if (state == 8 || state == 7) {
-            skip = 1;
-        }
-
-        if (!skip && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
+        if (!IsStoppedPose(arg1) && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
             arg1->supportNode = hitNode;
             SetMovementPose(arg0, 0x17);
         }
@@ -5405,7 +5174,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 94.48% (fuzzy)
+ * @note Match: 96.15% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -5627,72 +5396,19 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             SetMovementPose(arg0, arg1->unk7B);
         }
 
-        EnsureProbeOffset(arg0, arg1);
-
         {
-            Actor *hitNode = NULL;
-            f32 vecB[3];
-            Actor *hit;
-            Vec sweepEnd;
-            Vec sweepStart;
-            Vec pushEnd;
+            Actor *hitNode = SweepProbeAt(arg0, arg1, &arg0->pos);
 
-            AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-            AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-            vecB[0] = sweepStart.x;
-            vecB[1] = sweepStart.y;
-            vecB[2] = sweepStart.z;
+            if (hitNode != NULL && !IsStoppedPose(arg1) && ACTOR_IS_WALL(hitNode->flags)) {
+                Vec start;
+                Vec end;
 
-            if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                u8 kind = hit->type;
-
-                switch (kind) {
-                case 12: {
-                    s32 r = DispatchActorHit(hit, self, &arg0->pos);
-                    u8 sub = hit->subtype;
-                    if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                        hitNode = hit;
-                    }
-                    break;
-                }
-                case 4:
-                    TouchMammothEventChild(hit, self, &arg0->pos);
-                    hitNode = hit;
-                    break;
-                default:
-                    hitNode = hit;
-                    break;
-                }
-            }
-
-            if (hitNode != NULL) {
-                s32 skip = 0;
-                u8 state = arg1->pose;
-
-                if (state == 8 || state == 7) {
-                    skip = 1;
-                }
-
-                if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                    arg1->supportNode = hitNode;
-
-                    EnsureProbeOffset(arg0, arg1);
-
-                    {
-                        f32 vecC[3];
-                        Actor *hit2;
-                        Vec sweepEnd2;
-                        Vec sweepStart2;
-                        Vec pushEnd2;
-                        AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
-                        vecC[0] = sweepStart2.x;
-                        vecC[1] = sweepStart2.y;
-                        vecC[2] = sweepStart2.z;
-                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushEnd2, &sweepStart2, arg1->modelScale) != 0) {
-                            SubVec(&arg0->pos, &sweepStart2, &arg1->probeOffset);
-                        }
-                    }
+                arg1->supportNode = hitNode;
+                EnsureProbeOffset(arg0, arg1);
+                AddVec(&end, &arg1->probeOffset, &arg0->pos);
+                AddVec(&start, &arg1->prevPos, &arg1->probeOffset);
+                if (PushSweepEndOutOfNode(hitNode, arg0, &start, &end, arg1->modelScale) != 0) {
+                    SubVec(&arg0->pos, &end, &arg1->probeOffset);
                 }
             }
         }
