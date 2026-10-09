@@ -67,7 +67,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
 void TickWaterSplash(Scene *scene, Actor *actor) {
     WaterSplashExtraData *extra = (WaterSplashExtraData *) actor->extraData;
     AlignedMtx44 mtx;
-    s32 i;
+    int i;
 
     extra->timer = extra->timer + scene->frameDt;
     while (extra->timer >= 0.033333335f * (f32) extra->times[extra->index + 1]) {
@@ -106,7 +106,7 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
     WaterSplashExtraData *extra;
     AlignedMtx44 mtx;
     f32 scale;
-    s32 i;
+    int i;
 
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     extra = (WaterSplashExtraData *) actor->extraData;
@@ -233,7 +233,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
     Actor *owner = state->owner;
     Actor *rider = state->rider;
     RenderSlotExtraData *ownerExtra = owner->extraData;
-    s32 i;
+    int i;
 
     if (state->flags & 1) {
         GroundProbe probe;

@@ -134,7 +134,7 @@ TexturedRect g_holePreviewMapRects[18] = {
 void UpdateHolePreviewState(s32 elapsedFrames) {
     ShapeRecord *shape;
     HolePreviewState *state = g_holePreviewState;
-    s32 tick;
+    int tick;
 
     if (state->pendingAction == 0) {
         UpdateHolePreviewLogic(state, elapsedFrames);
@@ -263,7 +263,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
  * into r30, and places argList 4 bytes higher in the frame.
  */
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt) {
-    s32 msgSet;
+    int msgSet;
 
     switch (state->promptPhase) {
     case 0:
@@ -336,7 +336,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
  * mode-dispatch/timer/fade mechanism (was fn_800C6080).
  */
 void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
-    s32 tick;
+    int tick;
     s8 stickX;
     s8 stickY;
     PadSlot *pad0;
@@ -517,10 +517,10 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  */
 void DrawHolePreviewModeSelector(HolePreviewState *state) {
     ShapeRecord *shape;
-    s32 dy;
-    s32 col;
+    int dy;
+    int col;
     Actor *slot;
-    s32 row;
+    int row;
 
     slot = g_actorTable[4];
     shape = g_scene->shapeTable->entries[slot->param2].shape;
@@ -531,7 +531,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
     for (row = 0, dy = 0; row < 9; row++, dy += 0x40) {
         for (col = 0; col < 6; col++) {
             u8 scroll = state->frameCounter;
-            s32 dx = (scroll & 0x7F) + ((col - 1) << 7);
+            int dx = (scroll & 0x7F) + ((col - 1) << 7);
             DrawQuadOffsetXY(&g_holePreviewPanelRects[0], 1, dx, dy - (scroll & 0x3F));
         }
     }

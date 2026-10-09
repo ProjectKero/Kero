@@ -26,7 +26,7 @@ BOOL SuppressShapeDraw(Actor *node, void *item) {
 /* `speed` moved toward 0 by `amount`, keeping its sign, and stopping at 0. */
 static inline f32 ApproachZero(f32 speed, f32 amount) {
     f32 result;
-    s32 negative;
+    int negative;
 
     if (0.0f == speed) {
         return 0.0f;
@@ -70,8 +70,8 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
     f32 gravityStep;
     MeshBurstGroup *group;
     MeshBurstParticle *particle;
-    s32 n;
-    s32 i;
+    int n;
+    int i;
     u16 groups;
     f32 vx;
     f32 vy;
@@ -217,7 +217,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
         /* The extents, position and basis: six Vecs in a row. */
         Vec *dst = &burst->vecA;
         Vec *src = &source->vecA;
-        s32 i;
+        int i;
 
         for (i = 0; i < 6; i++) {
             dst[i] = src[i];
@@ -232,9 +232,9 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     extra->groupCount = primitiveCount;
     do {
         MeshBurstParticle *p;
-        s32 count;
+        int count;
         u16 flags;
-        s32 i;
+        int i;
 
         group->primitive = prim;
         for (i = 0; i < 64; i++) {
