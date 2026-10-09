@@ -659,10 +659,8 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     f32 pullStep; /* also receives the ground height from FindNearestNodeAndStoreResult */
     f32 sinAngle;
     f32 cosAngle;
-    f32 pull3;
     f32 pullAmount;
     f32 pull4;
-    f32 pull5;
     f32 randomOffset;
     f32 maxPull;
     f32 pull6;
@@ -738,8 +736,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                     PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
                     StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 3);
                 } else {
-                    pull3 = body->pull;
-                    body->pull = pull3 - 0.2f * pull3;
+                    body->pull -= 0.2f * body->pull;
                 }
             }
             break;
@@ -774,8 +771,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             }
             break;
         case 5:
-            pull5 = body->pull;
-            body->pull = pull5 - 0.3f * pull5;
+            body->pull -= 0.3f * body->pull;
             if (body->pull < 0.01f) {
                 body->state = 6U;
                 ShowSlimyBody(actor, body);
