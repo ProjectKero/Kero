@@ -3951,7 +3951,7 @@ steered:
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 99.74% (fuzzy)
+ * @note Match: 99.91% (fuzzy)
  *
  * The movement state of a ball dropping into the hole. On its first frame
  * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
@@ -4098,7 +4098,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 {
                     Vec *tangent = &arg0->rot[2];
 
-                    if (fabsf(arg0->basisRow2.y) > 0.9396926f) {
+                    if (fabsf(tangent->y) > 0.9396926f) {
                         tangent = &arg0->rot[1];
                     }
                     dot = DotVec(&arg1->unkF8, tangent);

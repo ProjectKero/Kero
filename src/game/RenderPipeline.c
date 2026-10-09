@@ -161,6 +161,8 @@ extern u8 g_pendingUnblack; /* sign never observable: only ever set to 1 (Render
  * Declared in GXFrameBuf.h. */
 
 extern s8 g_videoInitialized;
+extern char kStrRenderC[];
+extern char kStrRenderEngineInitInvalidTVFormat[];
 extern u8 g_pendingUnblack;
 
 
@@ -474,7 +476,7 @@ void RenderEngine_init(void) {
         srcMode = &GXMpal480IntDf;
         break;
     default:
-        OSPanic("render.c", 0xC8, "RenderEngine_init: invalid TV format\n");
+        OSPanic(kStrRenderC, 0xC8, kStrRenderEngineInitInvalidTVFormat);
     }
 
     rs = &g_renderState;
