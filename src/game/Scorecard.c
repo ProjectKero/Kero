@@ -606,7 +606,7 @@ void ExitScorecardState(void) {
 /**
  * @note Address: 0x80075838
  * @note Size: 0x738
- * @note Match: 99.68% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Runs `elapsedFrames` ticks of the scorecard screen (game state 9). Each tick
  * reads the four pads (any button pressed counts, and the screen moves on by
@@ -618,16 +618,15 @@ void ExitScorecardState(void) {
  * and the scores, the screen leaves for the next hole of the course, for the
  * end of the round (pending stage 0x20 + the course's world) or for the front
  * end. Every sprite's tweens and the screen fades are then ticked by 1/30 s.
- *
- * NonMatching: register numbering only.
  */
 void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
+    u32 pressed;
     s32 frame;
 
     for (frame = 0; frame < elapsedFrames; frame++) {
-        u32 pressed = 0;
         s32 i;
 
+        pressed = 0;
         if (frame > 0) {
             ctx->pads[0] = UpdatePadSystem(0);
         } else {
@@ -796,12 +795,9 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
         case 6:
             if (pressed & 0x100) {
                 s32 outcome = 0;
-                u8 hole;
 
                 ctx->state = 0;
-                hole = g_currentSaveSlot->courseHole + 1;
-                g_currentSaveSlot->courseHole = hole;
-                if (hole >= 4) {
+                if (++g_currentSaveSlot->courseHole >= 4) {
                     if (g_levelTransitionParams.exitReason == 4) {
                         if ((u32) g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
                             outcome = 1;
