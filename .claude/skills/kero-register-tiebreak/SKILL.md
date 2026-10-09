@@ -233,6 +233,13 @@ description: Use when a Kero decomp function is "logic correct, only register al
   code. UpdatePicwickMenuGrid 87.57 -> 91.25% from these alone, and the
   rewrite exposed an off-by-one in the list-shift animation.
 
+- **Long runs of field stores: copy retail's store order.** In an
+  initialiser that fills dozens of fields with constants, MWCC keeps the
+  source order, and a different order changes which constants are live at
+  once; enough overlap spills them into saved registers (`stmw` grows).
+  Read retail's `st*` offsets in order and write the assignments in that
+  order. CreateActorRingShapeRecord 84.33 -> 91.64% from the reorder alone.
+
 ## Constants and pooled data
 
 **Anonymous vs named pooled constant.** A bare float/double literal

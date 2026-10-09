@@ -313,9 +313,10 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
 
     diag = 4.0f / FastSqrt(2.0f);
 
+    entry->primitiveCount = 1;
     entry->flags = SHAPE_RECORD_HEAP_OWNED;
     entry->unkD = 1;
-    entry->primitiveCount = 1;
+    entry->radius = scale;
 
     extentMax->x = diag;
     extentMax->y = 0.0f;
@@ -325,21 +326,19 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     extentMin->y = -diag * 0.5f;
     extentMin->z = -diag;
 
-    entry->radius = scale;
-
-    *extentMinCopy = *extentMin;
-    *extentMaxCopy = *extentMax;
-
     entry->firstPrimitive.flags = 5;
+    entry->firstPrimitive.unk2C = 1;
     entry->firstPrimitive.textureId = (u16) texId;
     entry->firstPrimitive.vertexCount = 0x21;
-    entry->firstPrimitive.unk1E = 0x7a;
     entry->firstPrimitive.triangleCount = 0x20;
+    entry->firstPrimitive.unk1E = 0x7a;
     entry->firstPrimitive.size = 0x43c;
+
+    *extentMaxCopy = *extentMax;
+    *extentMinCopy = *extentMin;
 
     entry->firstPrimitive.unk24 = 0;
     entry->firstPrimitive.uvCount = 0;
-    entry->firstPrimitive.unk2C = 1;
     entry->firstPrimitive.uvSetCount = 1;
     entry->firstPrimitive.unk2E = 0;
     ((u16 *) &entry->firstPrimitive.vertices[33])[0] = 8;
