@@ -55,9 +55,9 @@ static inline void SpawnGrassBurst(Actor *target, s32 value) {
     burst->param2 = g_actorTable[296]->param2;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
     burstExtra = burst->extraData;
-    burstExtra->value = value;
-    burstExtra->timer = 3.0f;
-    piece = burstExtra->pieces;
+    burstExtra->burst.value = value;
+    burstExtra->burst.timer = 3.0f;
+    piece = burstExtra->burst.pieces;
     for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
         SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
         SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());
@@ -218,9 +218,9 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     burst->param2 = g_actorTable[296]->param2;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
     burstExtra = burst->extraData;
-    burstExtra->value = value;
-    burstExtra->timer = 3.0f;
-    piece = burstExtra->pieces;
+    burstExtra->burst.value = value;
+    burstExtra->burst.timer = 3.0f;
+    piece = burstExtra->burst.pieces;
     for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
         SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
         SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());
@@ -258,7 +258,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 96.85% (fuzzy)
+ * @note Match: 97.03% (fuzzy)
  *
  * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
@@ -270,8 +270,8 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
  * sound. Either way the target starts its animation and a burst of pieces
  * (SpawnGrassBurst) is made over it.
  *
- * NonMatching: register numbering, and retail reads the state's target again
- * where this keeps the first read.
+ * NonMatching: register numbering in the burst and the random turn, and
+ * the burst's timer store is scheduled two loads earlier than retail's.
  */
 void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     Actor *target = state->target;
@@ -293,23 +293,27 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     if (MTRandomFloat() < 0.7f) {
         state->state = 13;
         FindNearestNodeAndStoreResult(g_scene->octree, &target->pos, &target->pos.y);
-        dx = -scene->activeView->camera.forward.x;
-        dz = -scene->activeView->camera.forward.z;
-        lenSq = dz * dz + dx * dx;
-        if (!(lenSq < 0.0001f)) {
-            f32 inv = FastInvSqrt(lenSq);
+        {
+            Actor *turned = state->target;
+            f32 fz = -scene->activeView->camera.forward.z;
+            f32 fx = -scene->activeView->camera.forward.x;
+            f32 fLenSq = fz * fz + fx * fx;
 
-            dz = dz * inv;
-            dx = dx * inv;
-            target->rot[0].x = dz;
-            target->rot[0].y = 0.0f;
-            target->rot[0].z = -dx;
-            target->rot[1].x = 0.0f;
-            target->rot[1].y = 1.0f;
-            target->rot[1].z = 0.0f;
-            target->rot[2].x = dx;
-            target->rot[2].y = 0.0f;
-            target->rot[2].z = dz;
+            if (!(fLenSq < 0.0001f)) {
+                f32 inv = FastInvSqrt(fLenSq);
+
+                fz = fz * inv;
+                fx = fx * inv;
+                turned->rot[0].x = fz;
+                turned->rot[0].y = 0.0f;
+                turned->rot[0].z = -fx;
+                turned->rot[1].x = 0.0f;
+                turned->rot[1].y = 1.0f;
+                turned->rot[1].z = 0.0f;
+                turned->rot[2].x = fx;
+                turned->rot[2].y = 0.0f;
+                turned->rot[2].z = fz;
+            }
         }
         target->flags &= ~ACTOR_FLAG_HIDDEN;
         targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
@@ -344,6 +348,17 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     state->state = 14;
     SpawnGrassBurst(target, state->burstValue);
     PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);
+}
+
+/* Puts the snake's target back on the ground at its home, hidden, and
+ * returns the snake to sub-state 0. */
+static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
+    rec->pos.x = st->home.x;
+    rec->pos.y = st->home.y;
+    rec->pos.z = st->home.z;
+    FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
+    rec->flags |= ACTOR_FLAG_HIDDEN;
+    st->state = 0;
 }
 
 /**
@@ -603,12 +618,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Actor *rec = st->target;
             RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player == NULL) && (obj->flags & RENDER_SLOT_ANIM_DONE)) {
-                rec->pos.x = (f32) st->home.x;
-                rec->pos.y = (f32) st->home.y;
-                rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->state = 0U;
+                HideTargetAtHome(rec, st);
             }
             break;
         }
@@ -619,12 +629,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Actor *rec = st->target;
             RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                rec->pos.x = (f32) st->home.x;
-                rec->pos.y = (f32) st->home.y;
-                rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->state = 0U;
+                HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
@@ -636,12 +641,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Actor *rec = st->target;
             RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                rec->pos.x = (f32) st->home.x;
-                rec->pos.y = (f32) st->home.y;
-                rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->state = 0U;
+                HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 SwitchAnimChannel(rec, 0);
                 st->counter = 0U;
@@ -654,12 +654,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             s32 *flags = (s32 *) rec->extraData;
             f32 dt = arg0->frameDt;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                rec->pos.x = (f32) st->home.x;
-                rec->pos.y = (f32) st->home.y;
-                rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->state = 0U;
+                HideTargetAtHome(rec, st);
             } else {
                 rec->pos.x = 0.5f * rec->rot[2].x * dt + rec->pos.x;
                 rec->pos.z = 0.5f * rec->rot[2].z * dt + rec->pos.z;
@@ -683,12 +678,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Actor *rec = st->target;
             RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                rec->pos.x = (f32) st->home.x;
-                rec->pos.y = (f32) st->home.y;
-                rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->state = 0U;
+                HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
@@ -737,7 +727,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 93.52% (fuzzy)
+ * @note Match: 98.48% (fuzzy)
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each
@@ -746,14 +736,17 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
  * off toward a floor and its tumble turns on. Its shape (five points) is
  * rebuilt from the three turning angles and the piece's position. The burst
  * is released once its timer has run out. Returns 0.
+ *
+ * NonMatching: retail holds -1.0f in a float register across the loop and
+ * schedules the first constant loads differently.
  */
 s32 TickGrassBurst(Scene *scene, Actor *actor) {
-    GrassBurstExtraData *extra = actor->extraData;
+    GrassBurst *burst = &((GrassBurstExtraData *) actor->extraData)->burst;
     AlignedMtx44 final;
     AlignedMtx44 partial;
-    AlignedMtx44 headingMtx;
-    AlignedMtx44 pitchMtx;
     AlignedMtx44 tumbleMtx;
+    AlignedMtx44 pitchMtx;
+    AlignedMtx44 headingMtx;
     Vec point;
     f32 cosine;
     f32 sine;
@@ -761,20 +754,20 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
     f32 bendSteep = -1.5f * dt;
     f32 slow = 0.7f * dt;
     f32 bend = -5.0f * dt;
-    BurstPiece *piece = extra->pieces;
+    BurstPiece *piece = burst->pieces;
     s32 i;
 
     actor->extentMin = actor->parent->extentMin;
     actor->extentMax = actor->parent->extentMax;
     for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
-        Vec step;
         f32 distance;
 
-        step.x = piece->pitchCos * piece->headingCos;
-        step.y = piece->pitchSin;
-        step.z = piece->pitchCos * piece->headingSin;
+        point.x = piece->pitchCos * piece->headingCos;
+        point.y = piece->pitchSin;
+        point.z = piece->pitchCos * piece->headingSin;
         distance = piece->speed * dt;
-        ScaleAddVec(&piece->pos, &step, distance, &piece->pos);
+        ScaleVec(&point, &point, distance);
+        AddVecInPlace(&piece->pos, &point);
         if (piece->pitchSin > 0.0f) {
             f32 c = piece->pitchCos;
             f32 s = piece->pitchSin;
@@ -882,8 +875,8 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
         point.z = -point.z;
         TransformPoint(&piece->points[4], &point, final.m);
     }
-    extra->timer = extra->timer - scene->frameDt;
-    if (extra->timer < 0.0f) {
+    burst->timer = burst->timer - scene->frameDt;
+    if (burst->timer < 0.0f) {
         ReleasePoolNode(g_scene->actorPool, actor);
     }
     return 0;
