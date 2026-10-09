@@ -722,7 +722,7 @@ config.libs = [
             Object(Matching, "game/StockedItemTableJapanese.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/FontBindingDesc.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/TextData.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(NonMatching, "game/TextBanner.c"),
+            Object(Matching, "game/TextBanner.c"),
             Object(Matching, "game/sweep_data/sweep_data_8024FBD0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8024FE70.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8024B138_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),

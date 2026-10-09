@@ -34311,10 +34311,39 @@ static CurveChannel sPlanet4TitleItGlyph07[5] = {
     {4, 47, sPlanet4TitleItKeys38},
 };
 
+/* Writes each glyph's four corners at the current frame to `out`, 8 floats
+ * a glyph: its position channel scaled by posScale and offset by the anchor
+ * (y flipped), plus its corner channels scaled by quadScale. */
+static inline void EvaluateCorners(TextBanner *banner, f32 *out) {
+    f32 frame = 30.0f * banner->elapsed;
+    s32 i;
+
+    for (i = 0; i < banner->count; i++) {
+        f32 values[5][6];
+        s32 c;
+
+        for (c = 0; c < 5; c++) {
+            EvaluateCurveChannel(&banner->glyphs[i][c], 6, values[c], frame);
+        }
+        values[0][0] = values[0][0] * banner->posScale + banner->x;
+        values[0][1] = -values[0][1] * banner->posScale + banner->y;
+
+        out[0] = banner->quadScale * values[1][0] + values[0][0];
+        out[1] = -(banner->quadScale * values[1][1] - values[0][1]);
+        out[2] = banner->quadScale * values[2][0] + values[0][0];
+        out[3] = -(banner->quadScale * values[2][1] - values[0][1]);
+        out[4] = banner->quadScale * values[3][0] + values[0][0];
+        out[5] = -(banner->quadScale * values[3][1] - values[0][1]);
+        out[6] = banner->quadScale * values[4][0] + values[0][0];
+        out[7] = -(banner->quadScale * values[4][1] - values[0][1]);
+        out += 8;
+    }
+}
+
 /**
  * @note Address: 0x800A1BE0
  * @note Size: 0x28C
- * @note Match: 97.56% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Evaluates every glyph at the current frame - its position channel scaled
  * by posScale and offset by the anchor (y flipped), its four corner channels
@@ -34322,32 +34351,11 @@ static CurveChannel sPlanet4TitleItGlyph07[5] = {
  * from `texture` with `uvRects`.
  */
 void DrawTextBanner(TextBanner *banner, void *texture, FloatUvUvCorners *uvRects, s32 quadCount, f32 depth) {
-    f32 samples[5][6];
     f32 corners[50][8];
-    f32 frame = 30.0f * banner->elapsed;
-    f32 *quad = corners[0];
-    f32 x, y, scale;
-    s32 i, j;
+    f32 *quad;
+    s32 i;
 
-    for (i = 0; i < banner->count; i++) {
-        for (j = 0; j < 5; j++) {
-            EvaluateCurveChannel(&banner->glyphs[i][j], 6, samples[j], frame);
-        }
-        x = samples[0][0] * banner->posScale + banner->x;
-        samples[0][0] = x;
-        y = -samples[0][1] * banner->posScale + banner->y;
-        samples[0][1] = y;
-        scale = banner->quadScale;
-        quad[0] = scale * samples[1][0] + x;
-        quad[1] = y - scale * samples[1][1];
-        quad[2] = scale * samples[2][0] + x;
-        quad[3] = y - scale * samples[2][1];
-        quad[4] = scale * samples[3][0] + x;
-        quad[5] = y - scale * samples[3][1];
-        quad[6] = scale * samples[4][0] + x;
-        quad[7] = y - scale * samples[4][1];
-        quad += 8;
-    }
+    EvaluateCorners(banner, corners[0]);
 
     BindTextTexture(((s32 *) texture)[2]);
     ClearVtxDesc(0);
