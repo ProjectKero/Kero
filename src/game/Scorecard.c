@@ -167,7 +167,6 @@ ScorecardContext *g_scorecardContext;
 
 
 
-extern const s32 g_zeroWord; /* real zero constant, used only to seed a stack-local "already ranked" marker array */
 
 
 /* game/SetTevPresetA.c, no header export yet */
@@ -297,7 +296,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * SAME `field0x7C` "score/time value" `game/LevelStateExit.c`'s own
  * per-player copy-out writes) via a real selection-sort ("repeatedly pick
  * the highest not-yet-picked value" using a stack-local `used[]` marker
- * array seeded from `g_zeroWord`) - ties correctly share the same rank
+ * array, zero-initialized) - ties correctly share the same rank
  * number (`ctx+0x1F8`, only advanced when the running best value CHANGES
  * from the previous pick, not on every iteration). Each ranked player's
  * own `+4` field (a per-player id, not independently confirmed) is copied
@@ -448,14 +447,11 @@ void InitScorecardState(void) {
             }
         }
     } else {
-        u8 used[4];
+        u8 used[4] = {0};
         s32 playerCount = g_levelTransitionParams.playerCount;
         u32 prevBest = 0;
         s32 rank = 0;
         s32 pos;
-
-        /* Clears the four "already ranked" flags with one word copy. */
-        *(s32 *) used = g_zeroWord;
 
         ctx->playerCount = (u8) playerCount;
         ctx->digitTotal = 0;

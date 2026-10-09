@@ -553,6 +553,7 @@ game/Scorecard.c:
 	.data       start:0x8016C9B0 end:0x8016CCF0
 	.sbss       start:0x8029C0F0 end:0x8029C0F8
 	.sdata2     start:0x8029E140 end:0x8029E258
+	.sbss2      start:0x802A00C0 end:0x802A00C4
 
 game/SeedPreviewTransitionParams.c:
 	.text       start:0x800767B8 end:0x80076994
