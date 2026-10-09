@@ -7,6 +7,7 @@
 #include <dolphin/os/OSFastCast.h>
 #include <dolphin/gx/GXStruct.h>
 #include "game/SharedConstants.h"
+#include "game/Mtx44Identity.h"
 
 /* MWCC's plain `inline` emits an out-of-line copy where one is needed (see
  * ScaleVec); other compilers need `static inline` to link. */

@@ -7,7 +7,6 @@
 #include "game/ResetFontAtlas.h"
 
 
-extern FontAtlasContext* g_activeFontAtlas;
 extern FontAtlasContext g_fontAtlas1; /* real storage in game/DolphinRuntimeState.c */
 extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeState.c */
 

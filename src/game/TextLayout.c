@@ -3,7 +3,8 @@
 #include "game/RenderPipeline.h"
 #include "game/TextLayout.h"
 
-extern FontAtlasContext *g_activeFontAtlas;
+/* The font atlas text is laid out and drawn with. */
+FontAtlasContext *g_activeFontAtlas;
 
 /**
  * @note Address: 0x80137938

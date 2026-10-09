@@ -8,7 +8,6 @@
 
 
 
-extern const f32 g_zeroFloat; /* 0.0f (.sbss, never written): a squared length of exactly this skips the rsqrt */
 
 
 

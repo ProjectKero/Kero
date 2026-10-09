@@ -10,6 +10,8 @@
 #define ASM
 #endif
 
+const f32 g_zeroFloat;
+
 /**
  * @note Address: 0x80140570
  * @note Size: 0x34

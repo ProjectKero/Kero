@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/QuatInvert.h"
 #include "game/SharedConstants.h"
+#include "game/Mtx44Identity.h"
 #include "game/BlizzardMonster.h"
 
 /**

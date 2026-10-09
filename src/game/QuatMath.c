@@ -6,6 +6,7 @@
 #include "game/QuatMath.h"
 #include "game/NormalizeQuat.h"
 #include "game/SharedConstants.h"
+#include "game/Mtx44Identity.h"
 #include "game/BlizzardMonster.h"
 
 /* The quaternion of the rotation in `m` (row-vector convention, as

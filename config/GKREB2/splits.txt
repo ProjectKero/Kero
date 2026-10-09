@@ -2211,6 +2211,7 @@ game/GetGlyphTableEntry.c:
 
 game/TextLayout.c:
 	.text       start:0x80137788 end:0x80137A50
+	.sbss       start:0x8029C890 end:0x8029C894
 	.sdata2     start:0x8029FE58 end:0x8029FE60
 
 game/LookupGlyphCell.c:
@@ -2355,6 +2356,7 @@ game/RotatePoint.c:
 
 game/Mtx44Identity.c:
 	.text       start:0x80140570 end:0x801405A4
+	.sbss       start:0x8029C898 end:0x8029C89C
 
 game/GetReflectionAngle.c:
 	.text       start:0x801405A4 end:0x801405CC
