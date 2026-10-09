@@ -1087,7 +1087,7 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x80070978
  * @note Size: 0x3F0
- * @note Match: 87.84% (fuzzy)
+ * @note Match: 97.26% (fuzzy)
  *
  * Results phase 3: reveals each player's time one digit column at a time,
  * every half second (0.5f), each column rolling up from blank to its
@@ -1095,6 +1095,9 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) 
  * starts the tally sound and leaves the screen flagged as busy (flags bit 2,
  * not bit 1); bit 1 is set again once the last column is shown, when the
  * sound stops.
+ *
+ * NonMatching: step 0's digit-writing loop gives its pointers and scratch
+ * values different volatile registers than retail's.
  */
 s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     s32 p;
@@ -1125,8 +1128,6 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
     if (ctx->timer >= 0.5f) {
         ctx->timer = ctx->timer - 0.5f;
         if (ctx->rollColumn < 6) {
-            s32 blank;
-
             for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
                 ScoreDigit *digit = &ctx->tally[p][ctx->rollColumn];
 
@@ -1137,15 +1138,12 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
             for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
                 ctx->prevBonusDigits[p][ctx->rollColumn] = ctx->bonusDigits[p][ctx->rollColumn];
             }
-            blank = 0;
             for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
-                if (ctx->bonusDigits[p][ctx->rollColumn] == 0xFF) {
-                    blank++;
-                } else {
+                if (ctx->bonusDigits[p][ctx->rollColumn] != 0xFF) {
                     break;
                 }
             }
-            if (blank >= g_levelTransitionParams.playerCount) {
+            if (p >= g_levelTransitionParams.playerCount) {
                 ctx->flags |= 1;
             }
         } else {
@@ -1153,12 +1151,13 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
         }
     }
     if (ctx->rollColumn < 6) {
-        f32 sweep = 10.0f * (ctx->timer / 0.5f);
+        f32 progress = ctx->timer / 0.5f;
 
         for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
             ScoreDigit *digit = &ctx->tally[p][ctx->rollColumn];
 
             if (digit->from != 0xFF) {
+                f32 sweep = 10.0f * progress;
                 s32 whole = (s32) sweep;
 
                 digit->roll = sweep - (f32) whole;
@@ -1982,7 +1981,7 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 79.32% (fuzzy)
+ * @note Match: 94.23% (fuzzy)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -1998,11 +1997,9 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
  *  - the award icons of the players' scale records, then (phase 6, flag 8)
  *    the award picture from the second texture.
  *
- * NonMatching: both compiles reach the results and award rectangles through
- * one base address (this unit's .data), but retail keeps that base in a
- * stack slot and holds the address of every field of the tally rectangle in
- * its own callee-saved register (18 of them), while this compile keeps the
- * base in r30.
+ * NonMatching: the instructions match; the tally loops' induction variables
+ * (column, slide, shift, the two halves) take different callee-saved
+ * registers than retail's.
  */
 void DrawResultsScreen(ResultsScreenContext *ctx) {
     s32 player;
@@ -2047,7 +2044,6 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
             s32 rowBase;
 
             for (player = 0; player < g_levelTransitionParams.playerCount; player++) {
-                TexturedRect *rect;
                 s32 column;
 
                 switch (g_levelTransitionParams.playerCount) {
@@ -2064,49 +2060,45 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                     rowBase = 12;
                     break;
                 }
-                rect = &g_resultsRects[rowBase + player];
                 for (column = 0; column < 6; column++) {
                     ScoreDigit *digit = &ctx->tally[player][column];
 
                     if (digit->cur != 0xFF || digit->next != 0xFF) {
 
                         if (0.0f == digit->roll && digit->cur != 0xFF) {
-                            DrawQuadOffsetXU(rect, 1, (4 - column) * 24, (s16) ((digit->cur << 19) / 512));
+                            DrawQuadOffsetXU(&g_resultsRects[rowBase + player], 1, (4 - column) * 24, (s16) ((digit->cur << 19) / 512));
                         } else {
                             s32 dx = (4 - column) * 24;
                             TexturedRect quad;
                             s32 half;
                             s32 slide;
-                            s32 shift;
 
                             slide = (s32) (-40.0f * digit->roll);
-                            quad.x1 = rect->x1 + dx;
-                            quad.x0 = rect->x0 + dx;
-                            shift = slide << 14;
+                            quad.x0 = g_resultsRects[rowBase + player].x0 + dx;
+                            quad.x1 = g_resultsRects[rowBase + player].x1 + dx;
                             for (half = 0; half < 2; half++) {
                                 u8 value = (&digit->cur)[half];
 
                                 if (value != 0xFF) {
                                     s32 du = (value << 19) / 512;
 
-                                    quad.u0 = rect->u0 + (s16) du;
-                                    quad.u1 = rect->u1 + (s16) du;
+                                    quad.u0 = g_resultsRects[rowBase + player].u0 + (s16) du;
+                                    quad.u1 = g_resultsRects[rowBase + player].u1 + (s16) du;
                                     if (slide <= 0) {
-                                        quad.y1 = rect->y1 + slide;
-                                        quad.v1 = rect->v1;
-                                        quad.y0 = rect->y0;
-                                        quad.v0 = rect->v0 - shift / 384;
+                                        quad.y0 = g_resultsRects[rowBase + player].y0;
+                                        quad.y1 = g_resultsRects[rowBase + player].y1 + slide;
+                                        quad.v0 = g_resultsRects[rowBase + player].v0 - (slide << 14) / 384;
+                                        quad.v1 = g_resultsRects[rowBase + player].v1;
                                     } else {
-                                        quad.v1 = rect->v1 - shift / 384;
-                                        quad.y0 = rect->y0 + slide;
-                                        quad.v0 = rect->v0;
-                                        quad.y1 = rect->y1;
+                                        quad.y1 = g_resultsRects[rowBase + player].y1;
+                                        quad.y0 = g_resultsRects[rowBase + player].y0 + slide;
+                                        quad.v0 = g_resultsRects[rowBase + player].v0;
+                                        quad.v1 = g_resultsRects[rowBase + player].v1 - (slide << 14) / 384;
                                     }
                                     if (quad.v0 < quad.v1) {
                                         DrawQuad(&quad, 1);
                                     }
                                 }
-                                shift += 0xA0000;
                                 slide += 40;
                             }
                         }
