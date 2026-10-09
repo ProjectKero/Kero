@@ -1114,23 +1114,22 @@ void DrawDentedShapePrimitive(Actor *node, void *item) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
         ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
-        u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
+        u16 *stream = (u16 *) (verts + prim->vertexCount);
 
         FlushChannelState();
         GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
         if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
-            s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
-            u16 *stream = (u16 *) (uvs + prim->uvCount);
+            s16 (*uvs)[2] = (s16 (*)[2]) stream;
+            u16 *idx = (u16 *) (uvs + prim->uvCount);
             u16 triangleCount;
             u16 quadCount;
-            u16 *idx;
 
             GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
             GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
             GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
-            triangleCount = stream[0];
-            quadCount = stream[1];
-            idx = stream + 2;
+            triangleCount = idx[0];
+            quadCount = idx[1];
+            idx += 2;
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
                 for (i = 0; i < (s32) triangleCount; i++) {
@@ -1167,36 +1166,36 @@ void DrawDentedShapePrimitive(Actor *node, void *item) {
                 GXEnd();
             }
         } else {
-            u16 *stream = (u16 *) afterVerts;
             u16 triangleCount = stream[0];
             u16 quadCount = stream[1];
-            u16 *idx = stream + 2;
+
+            stream += 2;
 
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
                 for (i = 0; i < (s32) triangleCount; i++) {
-                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[0]);
-                    WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[1]);
-                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[2]);
-                    idx += 3;
+                    WriteDentedPosition(&verts[stream[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[0]);
+                    WriteDentedPosition(&verts[stream[1]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[1]);
+                    WriteDentedPosition(&verts[stream[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[2]);
+                    stream += 3;
                 }
                 GXEnd();
             }
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < (s32) quadCount; i++) {
-                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[0]);
-                    WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[1]);
-                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[2]);
-                    WriteDentedPosition(&verts[idx[3]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[3]);
-                    idx += 4;
+                    WriteDentedPosition(&verts[stream[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[0]);
+                    WriteDentedPosition(&verts[stream[1]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[1]);
+                    WriteDentedPosition(&verts[stream[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[2]);
+                    WriteDentedPosition(&verts[stream[3]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[3]);
+                    stream += 4;
                 }
                 GXEnd();
             }
@@ -1205,18 +1204,17 @@ void DrawDentedShapePrimitive(Actor *node, void *item) {
         /* Texture coordinates in the vertices. Retail sets these arrays
          * with a 0x14 stride although the vertices are 0x18 bytes. */
         ShapeVertex *verts = prim->vertices;
-        u16 *stream = (u16 *) (verts + prim->vertexCount);
+        u16 *idx = (u16 *) (verts + prim->vertexCount);
         u16 triangleCount;
         u16 quadCount;
-        u16 *idx;
 
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
         FlushChannelState();
         GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
         GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
-        triangleCount = stream[0];
-        quadCount = stream[1];
-        idx = stream + 2;
+        triangleCount = idx[0];
+        quadCount = idx[1];
+        idx += 2;
         if ((s32) triangleCount > 0) {
             GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
             for (i = 0; i < (s32) triangleCount; i++) {
