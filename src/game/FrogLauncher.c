@@ -21,12 +21,6 @@
 #include "game/MotionTrailBuffer.h"
 #include "game/FrogLauncherExtraData.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
 #include "game/FrogLauncher.h"
 #include "game/MathConstants.h"
 #include <dolphin/gx.h>
@@ -51,12 +45,6 @@
 MotionTrailBuffer g_motionTrailBuffer;
 
 
-/* Not yet decompiled (still an auto blob) - real 3-arg call shape
- * (dst, out, src) confirmed at this function's own case-0 call site;
- * a 2nd call site (case 6) only has 2 live registers at the real call -
- * the 3rd argument's register is unconfirmed/possibly dead there,
- * passed as NULL (known non-byte-exact residual). */
-/* real 2-arg signature confirmed via ground-truth disasm at this call site (game/FloatSplitUtil.c) - x is MTRandomFloat()'s own return value, passed through implicitly (f1 never reloaded between the two `bl`s) */
 
 
 static f32 g_aimCurveTimings[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };
@@ -220,65 +208,96 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
     FrogLauncherExtraData *mark = launcher->extraData;
     RenderSlotExtraData *anim;
 
-    if (frog == NULL) {
-        return 0;
-    }
-    if (g_levelData->flags & 0x820) {
-        return 0;
-    }
-    anim = frog->extraData;
-    if (anim->flags & 0x80) {
-        return 0;
-    }
-    if (anim->pose == 6) {
-        f32 pt[3];
-        Mtx44 mtx;
-        f32 dx, dz;
-
-        if (anim->unk10 < 0.03f) {
+    if (frog != NULL) {
+        if (g_levelData->flags & 0x820) {
             return 0;
         }
-        pt[0] = 0.0f;
-        pt[1] = 0.0f;
-        pt[2] = 3.2f;
-        BuildNodeLocalToWorldMtx(mtx, mark->curve);
-        TransformPoint(pt, pt, mtx);
-        dx = pt[0] - frog->pos.x;
-        dz = pt[2] - frog->pos.z;
-        if (((dz * dz) + (dx * dx)) < 2.25f) {
-            mark->target = frog;
-            return 1;
+        anim = frog->extraData;
+        if (anim->flags & 0x80) {
+            return 0;
+        }
+        if (anim->pose == 6) {
+            f32 pt[3];
+            Mtx44 mtx;
+            f32 dx, dz;
+
+            if (anim->unk10 < 0.03f) {
+                return 0;
+            }
+            pt[0] = 0.0f;
+            pt[1] = 0.0f;
+            pt[2] = 3.2f;
+            BuildNodeLocalToWorldMtx(mtx, mark->curve);
+            TransformPoint(pt, pt, mtx);
+            dx = pt[0] - frog->pos.x;
+            dz = pt[2] - frog->pos.z;
+            if (((dz * dz) + (dx * dx)) < 2.25f) {
+                mark->target = frog;
+                return 1;
+            }
         }
     }
     return 0;
 }
 
+/* Points the landing actor along `toLanding` (from the landing spot to the
+ * frog) and sets the flight time from its length. */
+static inline void AimLandingAtFrog(FrogLauncherExtraData *mark, Actor *frog) {
+    Mtx44 basis;
+
+    SubVec(&mark->toLanding, &frog->pos, &mark->landing->pos);
+    BuildBasisFromDirection(&mark->toLanding, basis);
+    CopyMtx34ToVecRows(mark->landing->rot, basis);
+    mark->landing->flags |= ACTOR_FLAG_ROTATED;
+    mark->flightTime = ComputeDistance3D(&mark->toLanding.x) / g_motionTrailBuffer.distanceScale;
+}
+
+/* Throws `frog` toward the aim point at 45 degrees with the speed that
+ * covers the horizontal distance, plus up to 0.2 either way. */
+static inline void LaunchFrogAtAim(Actor *frog, RenderSlotExtraData *anim, FrogLauncherExtraData *mark) {
+    Vec xz;
+    f32 speed;
+    f32 sign;
+
+    SubVecXZ(&xz, &mark->aimPoint, &mark->landing->pos);
+    speed = CalcProjectileSpeed(ComputeXZDistance(&xz.x), -(PI_F / 4.0f), anim->scale);
+    sign = (f32) RandomSign();
+    ResetWalkerForLaunch(frog, 0, Fmodf(MTRandomFloat(), 0.2f) * sign + speed, -(PI_F / 4.0f));
+}
+
+/* Runs `curve`'s event script, if it has one, with `kind`. */
+static inline void RunCurveEvent(Actor *curve, s32 kind) {
+    if (curve->flags & ACTOR_FLAG_HAS_EVENT) {
+        StartKeroEvent(g_scene->vm, curve->eventIndex, curve, kind);
+    }
+}
+
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 90.21% (fuzzy)
+ * @note Match: 98.64% (fuzzy)
  *
- * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its aiming curve (a rainbow spline that
- * ends in a target decal where the frog will land): advances the phase
- * timer and steps the `phase` machine. Phase 0 waits for the level's
- * player and, unless the level or the frog's pose says otherwise, aims the
- * curve from the frog to the landing spot (toLanding, flightTime); the
- * later phases ease the curve's trail along it (frames.hold of the trail
- * carrier's motion state), restart the rainbow and target decals, and
- * turn the frog's launch heading (its MotionSweep anchor) onto the curve.
- * Each phase change runs the curve actor's event script, if it has one,
- * with the phase as the kind.
+ * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
+ * aiming curve (a rainbow spline that ends in a target decal where the frog
+ * will land): advances the phase timer and steps the `phase` machine.
+ * Phase 0 waits for the level's player and, once TryLauncherGrab says the
+ * frog is on the pad, aims the curve between the landing spot and the frog
+ * (toLanding, flightTime); phases 1-3 ease the curve's trail and the frog
+ * along it (frames.hold of the trail carrier's motion state), phase 4
+ * fires timed events, and phase 6 turns the frog toward the aim point and
+ * throws it (LaunchFrogAtAim). Phases 7 and 8 rebuild the idle trail from
+ * the motion trail buffer and wait for the player to leave. Phase changes
+ * run the curve actor's event script, if it has one (RunCurveEvent).
  *
- * NonMatching: register allocation, and the paired-single subtracts.
+ * NonMatching: callee-saved registers are assigned in a different order
+ * (`mark` and the player swap r30/r31, the loop counters shift), and the
+ * launch's speed and random sign swap f30/f31.
  */
 void TickFrogLauncher(Scene *arg0, Actor *arg1) {
     FrogLauncherExtraData *mark = arg1->extraData;
-    u16 phase;
 
-    mark->timer = (f32) (mark->timer + arg0->frameDt);
-    phase = mark->phase;
-
-    switch (phase) {
+    mark->timer += arg0->frameDt;
+    switch (mark->phase) {
     case 7: {
         if (g_motionTrailBuffer.ptrCount != 0) {
             s32 i;
@@ -291,45 +310,33 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             SetActorExtraDataShortField0x28(mark->trailA, -1);
             mark->phase = 8U;
             arg1->flags |= ACTOR_FLAG_SOLID;
-            return;
+        } else {
+            mark->phase = 0U;
         }
-        mark->phase = 0U;
-        return;
+        break;
     }
-    case 8: {
-        LevelData *levelData = g_levelData;
-        if (levelData->player != NULL) {
+    case 8:
+        if (g_levelData->player != NULL) {
             ResetMotionPlayback(mark->trailA);
             mark->flags &= ~0x1FE;
             mark->phase = 0U;
-            return;
         }
-        return;
-    }
+        break;
     default:
-        return;
+        break;
     case 0: {
-        LevelData *levelData = g_levelData;
         Actor *actor;
-        s32 doTransition;
 
-        mark->timer = (f32) 0.0f;
-        actor = levelData->player;
+        mark->timer = 0.0f;
+        actor = g_levelData->player;
         if (actor == NULL) {
             mark->phase = 7U;
-            return;
+            break;
         }
 
-        doTransition = TryLauncherGrab(arg1, actor);
-
-        if (doTransition) {
-            Actor *src2;
-            Vec *dst;
-            Mtx44 basis;
-            Actor *dst2;
+        if (TryLauncherGrab(arg1, actor)) {
             ActorType8DecalData *actorLink;
             MotionNodeState *actorLink2;
-            Actor *slot44;
 
             mark->phase = 1U;
             ResetMotionPlayback(mark->trailA);
@@ -346,198 +353,117 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             SetActorExtraDataShortField0x28(mark->trailA, 1);
             SetActorExtraDataShortField0x28(mark->trailB, 1);
 
-            SubVec(dst, &g_levelData->player->pos, &src2->pos);
-
-            BuildBasisFromDirection(dst, basis);
-            CopyMtx34ToVecRows(src2->rot, basis);
-            slot44 = src2;
-            slot44->flags |= ACTOR_FLAG_ROTATED;
-            mark->flightTime = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
-            SetMovementPose(g_levelData->player, 8);
+            AimLandingAtFrog(mark, actor);
+            SetMovementPose(actor, 8);
             actorLink = mark->rainbow->extraData;
             actorLink->flags &= ~1;
             actorLink2 = mark->targetDecal->extraData;
             actorLink2->u.keys.flags &= ~1;
-            dst2 = mark->curve;
-            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 1);
-            }
+            RunCurveEvent(mark->curve, 1);
             PlaySfxAtPositionB(0x10B, &arg1->pos, 100.0f);
-            return;
         }
-        return;
+        break;
     }
     case 1: {
         MotionNodeState *anim = mark->trailB->extraData;
+
         anim->u.frames.hold = 1e-05f;
         if (mark->timer > g_aimCurveTimings[1]) {
             mark->phase = 2U;
-            return;
         }
-        return;
+        break;
     }
     case 2: {
         f32 t = mark->timer;
         MotionNodeState *anim = mark->trailB->extraData;
         f32 result;
-        Actor *dst2;
 
         if (t > g_aimCurveTimings[2]) {
             mark->flags = (u16) (mark->flags | 1);
             mark->phase = 3U;
-            dst2 = mark->curve;
-            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 2);
-            }
-            return;
+            RunCurveEvent(mark->curve, 2);
+        } else {
+            result = EvaluateEasingCurve(1, (t - g_aimCurveTimings[1]) / (g_aimCurveTimings[2] - g_aimCurveTimings[1]), 1.0f);
+            anim->u.frames.hold = result * mark->flightTime;
         }
-        result = EvaluateEasingCurve(1, (t - g_aimCurveTimings[1]) / (g_aimCurveTimings[2] - g_aimCurveTimings[1]), 1.0f);
-        anim->u.frames.hold = (result * mark->flightTime);
-        return;
+        break;
     }
     case 3: {
         f32 t = mark->timer;
         MotionNodeState *anim = mark->trailB->extraData;
-        Actor *dst2;
 
         if (t > g_aimCurveTimings[3]) {
             anim->u.frames.hold = 0.0f;
             ResetMotionPlayback(mark->trailB);
-            dst2 = mark->curve;
-            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 3);
-            }
+            RunCurveEvent(mark->curve, 3);
             mark->phase = 4U;
-            return;
-        }
-        {
-            f32 ease = EvaluateEasingCurve(1, 1.0f - ((t - g_aimCurveTimings[2]) / (g_aimCurveTimings[3] - g_aimCurveTimings[2])), 1.0f);
+        } else {
+            f32 ease = 1.0f - (t - g_aimCurveTimings[2]) / (g_aimCurveTimings[3] - g_aimCurveTimings[2]);
 
-            ScaleAddVec(&mark->target->pos, &mark->toLanding, ease,
-                        &mark->landing->pos);
-            anim->u.frames.hold = (ease * mark->flightTime);
+            ease = EvaluateEasingCurve(1, ease, 1.0f);
+            ScaleAddVec(&mark->target->pos, &mark->toLanding, ease, &mark->landing->pos);
+            anim->u.frames.hold = ease * mark->flightTime;
         }
-        return;
+        break;
     }
     case 4: {
         f32 t = mark->timer;
-        u16 flags40;
-        Actor *dst2;
 
         if (t > g_aimCurveTimings[4]) {
-            Actor *slot1C = mark->target;
-            Actor *slot48 = mark->landing;
-
-            slot1C->pos.x = slot48->pos.x;
-            slot1C->pos.y = slot48->pos.y;
-            slot1C->pos.z = slot48->pos.z;
+            mark->target->pos.x = mark->landing->pos.x;
+            mark->target->pos.y = mark->landing->pos.y;
+            mark->target->pos.z = mark->landing->pos.z;
             mark->phase = 5U;
             PlaySfxAtPositionB(0x10D, &mark->curve->pos, 100.0f);
-            dst2 = mark->curve;
-            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 9);
-            }
-            return;
+            RunCurveEvent(mark->curve, 9);
+        } else if (!(mark->flags & 0x100) && t >= 1.0f) {
+            mark->flags |= 0x100;
+            RunCurveEvent(mark->curve, 6);
+        } else if (!(mark->flags & 0x80) && t >= 2.0f) {
+            mark->flags |= 0x80;
+            RunCurveEvent(mark->curve, 7);
+        } else if (!(mark->flags & 0x40) && t >= 3.0f) {
+            mark->flags |= 0x40;
+            RunCurveEvent(mark->curve, 8);
         }
-
-        flags40 = mark->flags;
-        if (!(flags40 & 0x100) && (t >= 1.0f)) {
-            mark->flags = (u16) (flags40 | 0x100);
-            dst2 = mark->curve;
-            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 6);
-            return;
-            }
-            return;
-        }
-        if (!(flags40 & 0x80) && (t >= 2.0f)) {
-            mark->flags = (u16) (mark->flags | 0x80);
-            dst2 = mark->curve;
-            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 7);
-            return;
-            }
-            return;
-        }
-        if (!(flags40 & 0x40) && (t >= 3.0f)) {
-            mark->flags = (u16) (mark->flags | 0x40);
-            dst2 = mark->curve;
-            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 8);
-            return;
-            }
-        }
-        return;
+        break;
     }
     case 5: {
         if (mark->timer > g_aimCurveTimings[5]) {
             PlaySfxAtPositionB(0x10D, &mark->curve->pos, 20.0f);
             mark->phase = 6U;
-            return;
         }
-        return;
+        break;
     }
     case 6: {
         if ((mark->flags & 1) && (mark->timer > 4.4f)) {
-            Actor *slot1C = mark->target;
-            RenderSlotExtraData *anim = slot1C->extraData;
-            MotionSweep *markerRec = anim->sweep;
-            Actor *slot48 = mark->landing;
-            Actor *dst2;
-            Vec dirBuf;
-            Vec xzBuf;
+            Actor *frog = mark->target;
+            RenderSlotExtraData *anim = frog->extraData;
+            MotionSweep *sweep = anim->sweep;
+            Vec dir;
             Mtx44 basis;
-            f32 dirNorm;
 
             arg1->flags &= ~ACTOR_FLAG_SOLID;
-
-            /* Real delta-into-normalize idiom, same class as the case-0
-             * block above: subtract 2 records' 0x38/0x3C/0x40/0x44
-             * fields into a local buffer, hand-transcribed via
-             * paired-single ps_sub (m2c cannot decode it), then
-             * normalize the first 3 floats in place via NormalizeVec3. */
-            SubVec(&dirBuf, &mark->aimPoint, &slot48->pos);
-            NormalizeVec3(&dirBuf);
-            dirNorm = dirBuf.x;
-            markerRec->anchor.x = dirNorm;
-            markerRec->anchor.y = 0.0f;
-            markerRec->anchor.z = dirBuf.z;
-            BuildBasisFromDirection(&markerRec->anchor, basis);
-            CopyMtx34ToVecRows(slot1C->rot, basis);
-
-            /* Same delta pattern feeding ComputeXZDistance instead of
-             * NormalizeVec3. */
-            SubVecXZ(&xzBuf, &mark->aimPoint, &slot48->pos);
-            {
-                f32 dist = ComputeXZDistance(&xzBuf.x);
-                /* Real disasm only sets f2/f3 for this call (no f1
-                 * load) - the confirmed 3-float-arg header (see
-                 * game/SetupLevelStateTurn.c) means f1 carries a genuinely
-                 * dead/unconfirmed leftover value here; 0.0f is a
-                 * placeholder, a known non-byte-exact residual. */
-                f32 speed = CalcProjectileSpeed(0.0f, -(PI_F / 4.0f), anim->scale);
-                f32 rand = (f32) RandomSign();
-                ResetWalkerForLaunch((Actor *) slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -(PI_F / 4.0f));
-            }
+            SubVec(&dir, &mark->aimPoint, &mark->landing->pos);
+            NormalizeVec3(&dir);
+            sweep->anchor.x = dir.x;
+            sweep->anchor.y = 0.0f;
+            sweep->anchor.z = dir.z;
+            BuildBasisFromDirection(&sweep->anchor, basis);
+            CopyMtx34ToVecRows(frog->rot, basis);
+            LaunchFrogAtAim(frog, anim, mark);
             mark->target = NULL;
-            dst2 = mark->curve;
-            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 4);
-            }
+            RunCurveEvent(mark->curve, 4);
             mark->flags = (u16) (mark->flags & 0xFFFE);
         }
 
         if (mark->timer > g_aimCurveTimings[6]) {
-            Actor *dst2;
             SetActorModelFlags(mark->rainbow, 1);
             SetTextureKeyframeFlags(mark->targetDecal, 1);
-            dst2 = mark->curve;
-            if (dst2->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, dst2->eventIndex, NULL, 5);
-            }
+            RunCurveEvent(mark->curve, 5);
             mark->phase = 7U;
         }
-        return;
+        break;
     }
     }
 }
