@@ -1902,11 +1902,8 @@ void InitShopState(void) {
     SetSyncDvdRead();
 
     {
-        AlignedColor4f colorStart;
-        AlignedColor4f colorEnd;
-
-        colorStart.c = kShopFadeColorStart;
-        colorEnd.c = kShopFadeColorEnd;
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }

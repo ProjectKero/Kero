@@ -1,86 +1,163 @@
-/* The Japanese stocked-item table (SetLanguageStringTables): each item's
- * name and description. */
+/* The Japanese stocked item table: each item's name and description. */
+
 #include <dolphin/types.h>
 #include "game/LanguageStringTables.h"
-#include "game/LocalizedText.h"
 
-extern char kFrogFuelItemNameJp[];
-extern char kFrogFuelItemDescJp[];
-extern char kPowerFuelItemNameJp[];
-extern char kPowerFuelItemDescJp[];
-extern char kBetaRibbotinItemNameJp[];
-extern char kBetaRibbotinItemDescJp[];
-extern char kJumpPumpItemNameJp[];
-extern char kJumpPumpItemDescJp[];
-extern char kWingItemNameJp[];
-extern char kWingItemDescJp[];
-extern char kFlyDarItemNameJp[];
-extern char kFlyDarItemDescJp[];
-extern char kFrogGuardItemNameJp[];
-extern char kFrogGuardItemDescJp[];
-extern char kSloMoMakerItemNameJp[];
-extern char kSloMoMakerItemDescJp[];
-extern char kSuperSpringItemNameJp[];
-extern char kSuperSpringItemDescJp[];
-extern char kInstaIceItemNameJp[];
-extern char kInstaIceItemDescJp[];
-extern char kFlyByeItemNameJp[];
-extern char kFlyByeItemDescJp[];
-extern char kFrocketItemNameJp[];
-extern char kFrocketItemDescJp[];
-extern char kScubaFrogItemNameJp[];
-extern char kScubaFrogItemDescJp[];
-extern char kDeBouncerItemNameJp[];
-extern char kDeBouncerItemDescJp[];
-extern char kPowerStarItemNameJp[];
-extern char kPowerStarItemDescJp[];
-extern char kRockItemNameJp[];
-extern char kRockItemDescJp[];
-extern char kLuckyPlaqueItemNameJp[];
-extern char kLuckyPlaqueItemDescJp[];
-extern char kBig10BangItemNameJp[];
-extern char kBig10BangItemDescJp[];
-extern char kSebastianItemNameJp[];
-extern char kSebastianItemDescJp[];
-extern char kSluggerItemNameJp[];
-extern char kSluggerItemDescJp[];
-
-/* Real evidence via direct disasm at SetLanguageStringTables
- * (0x800CE0F0 - a real symbols.txt name already referenced by
- * game/GameBoot.c's own comments, though the function body itself is
- * still asm, not yet decompiled to C) - its `cmpwi r3,0` (language id 0,
- * the default/first language) case
- * at 0x800ce124-0x800ce154 loads FOUR pointer constants and stores them
- * into four fixed SDA-relative global slots (the project's "current active
- * localized table" pointers): this object (g_stockedItemTableJapanese, stored to
- * -0x7f20(r13)), plus g_frogRosterTableJapanese and g_bottleCapTableJapanese later in this file
- * (stored to -0x7ed0(r13) and -0x7ef0(r13)), plus one more table outside
- * this file's own range. Every OTHER language id (1-5) points these same
- * four slots at a completely different address range (0x8025xxxx) instead
- * - real, confirmed evidence this is language-0's own version of one of
- * four parallel per-language string/data tables, not a one-off. The 40
- * pointers themselves mostly target un-owned addresses in the
- * still-unclaimed span below this file (kFrogFuelItemDescJp etc.) so their own
- * pointee content isn't independently confirmed here. */
 StockedItemEntry g_stockedItemTableJapanese[20] = {
-    { kFrogFuelItemNameJp, kFrogFuelItemDescJp }, /* #1  Frog-Fuel */
-    { kPowerFuelItemNameJp, kPowerFuelItemDescJp }, /* #2  Power-Fuel */
-    { kBetaRibbotinItemNameJp, kBetaRibbotinItemDescJp }, /* #3  Beta-Ribbotin */
-    { kJumpPumpItemNameJp, kJumpPumpItemDescJp }, /* #4  Jump-Pump */
-    { kWingItemNameJp, kWingItemDescJp }, /* #5  Wing */
-    { kFlyDarItemNameJp, kFlyDarItemDescJp }, /* #6  FlyDar */
-    { kFrogGuardItemNameJp, kFrogGuardItemDescJp }, /* #7  Frog-Guard */
-    { kSloMoMakerItemNameJp, kSloMoMakerItemDescJp }, /* #8  Slo-Mo Maker */
-    { kSuperSpringItemNameJp, kSuperSpringItemDescJp }, /* #9  Super-Spring */
-    { kInstaIceItemNameJp, kInstaIceItemDescJp }, /* #10 Insta-Ice */
-    { kFlyByeItemNameJp, kFlyByeItemDescJp }, /* #11 Fly-Bye */
-    { kFrocketItemNameJp, kFrocketItemDescJp }, /* #12 Frocket */
-    { kScubaFrogItemNameJp, kScubaFrogItemDescJp }, /* #13 Scuba-Frog */
-    { kDeBouncerItemNameJp, kDeBouncerItemDescJp }, /* #14 De-Bouncer */
-    { kPowerStarItemNameJp, kPowerStarItemDescJp }, /* #15 Power-Star */
-    { kRockItemNameJp, kRockItemDescJp }, /* #16 Rock */
-    { kLuckyPlaqueItemNameJp, kLuckyPlaqueItemDescJp }, /* #17 Lucky Plaque */
-    { kBig10BangItemNameJp, kBig10BangItemDescJp }, /* #18 Big 10 Bang */
-    { kSebastianItemNameJp, kSebastianItemDescJp }, /* Sebastian - Picwick's frog */
-    { kSluggerItemNameJp, kSluggerItemDescJp }, /* Slugger - Sluggy's frog */
+    {
+        /* エサ */
+        "\x83\x47\x83\x54",
+        /* カエルがげんきに なって、 ひきょり がふえる */
+        "\x83\x4A\x83\x47\x83\x8B\x82\xAA\x82\xB0\x82\xF1\x82\xAB"
+        "\x82\xC9\x0D\x82\xC8\x82\xC1\x82\xC4\x81\x41\x0A\x82\xD0"
+        "\x82\xAB\x82\xE5\x82\xE8\x0D\x82\xAA\x82\xD3\x82\xA6\x82\xE9",
+    },
+    {
+        /* エサパワード */
+        "\x83\x47\x83\x54\x83\x70\x83\x8F\x81\x5B\x83\x68",
+        /* エサの２コぶん、  カエルがげんき になる */
+        "\x83\x47\x83\x54\x82\xCC\x82\x51\x83\x52\x82\xD4\x82\xF1"
+        "\x81\x41\x0D\x0A\x83\x4A\x83\x47\x83\x8B\x82\xAA\x82\xB0"
+        "\x82\xF1\x82\xAB\x0D\x82\xC9\x82\xC8\x82\xE9",
+    },
+    {
+        /* ベータケロチン */
+        "\x83\x78\x81\x5B\x83\x5E\x83\x50\x83\x8D\x83\x60\x83\x93",
+        /* げんきのないとき につかえば、  ふつうにもどせる */
+        "\x82\xB0\x82\xF1\x82\xAB\x82\xCC\x82\xC8\x82\xA2\x82\xC6"
+        "\x82\xAB\x0D\x82\xC9\x82\xC2\x82\xA9\x82\xA6\x82\xCE\x81\x41"
+        "\x0D\x0A\x82\xD3\x82\xC2\x82\xA4\x82\xC9\x82\xE0\x82\xC7"
+        "\x82\xB9\x82\xE9",
+    },
+    {
+        /* インプラント */
+        "\x83\x43\x83\x93\x83\x76\x83\x89\x83\x93\x83\x67",
+        /* ひきょりがのびる けど、 カエルが フラフラになる */
+        "\x82\xD0\x82\xAB\x82\xE5\x82\xE8\x82\xAA\x82\xCC\x82\xD1"
+        "\x82\xE9\x0D\x82\xAF\x82\xC7\x81\x41\x0A\x83\x4A\x83\x47"
+        "\x83\x8B\x82\xAA\x0D\x83\x74\x83\x89\x83\x74\x83\x89\x82\xC9"
+        "\x82\xC8\x82\xE9",
+    },
+    {
+        /* はね */
+        "\x82\xCD\x82\xCB",
+        /* いつもよりつよく カーブをかけられる  */
+        "\x82\xA2\x82\xC2\x82\xE0\x82\xE6\x82\xE8\x82\xC2\x82\xE6"
+        "\x82\xAD\x0D\x83\x4A\x81\x5B\x83\x75\x82\xF0\x82\xA9\x82\xAF"
+        "\x82\xE7\x82\xEA\x82\xE9\x0A",
+    },
+    {
+        /* ハエレーダー */
+        "\x83\x6E\x83\x47\x83\x8C\x81\x5B\x83\x5F\x81\x5B",
+        /* とおくのハエも  たべられるように なる */
+        "\x82\xC6\x82\xA8\x82\xAD\x82\xCC\x83\x6E\x83\x47\x82\xE0"
+        "\x0D\x0A\x82\xBD\x82\xD7\x82\xE7\x82\xEA\x82\xE9\x82\xE6"
+        "\x82\xA4\x82\xC9\x0D\x82\xC8\x82\xE9",
+    },
+    {
+        /* プロテクタ */
+        "\x83\x76\x83\x8D\x83\x65\x83\x4E\x83\x5E",
+        /* しょうげきから カエルをまもる */
+        "\x82\xB5\x82\xE5\x82\xA4\x82\xB0\x82\xAB\x82\xA9\x82\xE7"
+        "\x0D\x83\x4A\x83\x47\x83\x8B\x82\xF0\x82\xDC\x82\xE0\x82\xE9",
+    },
+    {
+        /* タイムスローモー */
+        "\x83\x5E\x83\x43\x83\x80\x83\x58\x83\x8D\x81\x5B\x83\x82"
+        "\x81\x5B",
+        /* ゲージスピードを ゆっくりにする */
+        "\x83\x51\x81\x5B\x83\x57\x83\x58\x83\x73\x81\x5B\x83\x68"
+        "\x82\xF0\x0D\x82\xE4\x82\xC1\x82\xAD\x82\xE8\x82\xC9\x82\xB7"
+        "\x82\xE9",
+    },
+    {
+        /* スプリング */
+        "\x83\x58\x83\x76\x83\x8A\x83\x93\x83\x4F",
+        /* ランがよくでる ようになる */
+        "\x83\x89\x83\x93\x82\xAA\x82\xE6\x82\xAD\x82\xC5\x82\xE9"
+        "\x0D\x82\xE6\x82\xA4\x82\xC9\x82\xC8\x82\xE9",
+    },
+    {
+        /* マジックアイス */
+        "\x83\x7D\x83\x57\x83\x62\x83\x4E\x83\x41\x83\x43\x83\x58",
+        /* ようがんを およげるように なる */
+        "\x82\xE6\x82\xA4\x82\xAA\x82\xF1\x82\xF0\x0D\x82\xA8\x82\xE6"
+        "\x82\xB0\x82\xE9\x82\xE6\x82\xA4\x82\xC9\x0D\x82\xC8\x82\xE9",
+    },
+    {
+        /* ハエイラズ */
+        "\x83\x6E\x83\x47\x83\x43\x83\x89\x83\x59",
+        /* カエルがハエを たべなくなる */
+        "\x83\x4A\x83\x47\x83\x8B\x82\xAA\x83\x6E\x83\x47\x82\xF0"
+        "\x0D\x82\xBD\x82\xD7\x82\xC8\x82\xAD\x82\xC8\x82\xE9",
+    },
+    {
+        /* ロケット */
+        "\x83\x8D\x83\x50\x83\x62\x83\x67",
+        /* ひきょりがのびる けど、 カエルが つかれてしまう */
+        "\x82\xD0\x82\xAB\x82\xE5\x82\xE8\x82\xAA\x82\xCC\x82\xD1"
+        "\x82\xE9\x0D\x82\xAF\x82\xC7\x81\x41\x0A\x83\x4A\x83\x47"
+        "\x83\x8B\x82\xAA\x0D\x82\xC2\x82\xA9\x82\xEA\x82\xC4\x82\xB5"
+        "\x82\xDC\x82\xA4",
+    },
+    {
+        /* ボンベ */
+        "\x83\x7B\x83\x93\x83\x78",
+        /* かわやみずうみに  もぐれるようになる */
+        "\x82\xA9\x82\xED\x82\xE2\x82\xDD\x82\xB8\x82\xA4\x82\xDD"
+        "\x82\xC9\x0D\x0A\x82\xE0\x82\xAE\x82\xEA\x82\xE9\x82\xE6"
+        "\x82\xA4\x82\xC9\x82\xC8\x82\xE9",
+    },
+    {
+        /* カエルストッパー */
+        "\x83\x4A\x83\x47\x83\x8B\x83\x58\x83\x67\x83\x62\x83\x70"
+        "\x81\x5B",
+        /* ランがでなくなる */
+        "\x83\x89\x83\x93\x82\xAA\x82\xC5\x82\xC8\x82\xAD\x82\xC8"
+        "\x82\xE9",
+    },
+    {
+        /* スター */
+        "\x83\x58\x83\x5E\x81\x5B",
+        /* カエルがむてきに なる */
+        "\x83\x4A\x83\x47\x83\x8B\x82\xAA\x82\xDE\x82\xC4\x82\xAB"
+        "\x82\xC9\x0D\x82\xC8\x82\xE9",
+    },
+    {
+        /* いし */
+        "\x82\xA2\x82\xB5",
+        /* おもくなって すべらない */
+        "\x82\xA8\x82\xE0\x82\xAD\x82\xC8\x82\xC1\x82\xC4\x0D\x82\xB7"
+        "\x82\xD7\x82\xE7\x82\xC8\x82\xA2",
+    },
+    {
+        /* だいきちふだ */
+        "\x82\xBE\x82\xA2\x82\xAB\x82\xBF\x82\xD3\x82\xBE",
+        /* うんがよくなる */
+        "\x82\xA4\x82\xF1\x82\xAA\x82\xE6\x82\xAD\x82\xC8\x82\xE9",
+    },
+    {
+        /* ×１０クラッカー */
+        "\x81\x7E\x82\x50\x82\x4F\x83\x4E\x83\x89\x83\x62\x83\x4A"
+        "\x81\x5B",
+        /* １０ばいのおおきさにする　ふしぎなクラッカー */
+        "\x82\x50\x82\x4F\x82\xCE\x82\xA2\x82\xCC\x82\xA8\x82\xA8"
+        "\x82\xAB\x82\xB3\x82\xC9\x82\xB7\x82\xE9\x81\x40\x82\xD3"
+        "\x82\xB5\x82\xAC\x82\xC8\x83\x4E\x83\x89\x83\x62\x83\x4A"
+        "\x81\x5B",
+    },
+    {
+        /* セバスチャン */
+        "\x83\x5A\x83\x6F\x83\x58\x83\x60\x83\x83\x83\x93",
+        /* バスケットくん のカエル */
+        "\x83\x6F\x83\x58\x83\x50\x83\x62\x83\x67\x82\xAD\x82\xF1"
+        "\x0D\x82\xCC\x83\x4A\x83\x47\x83\x8B",
+    },
+    {
+        /* ぬるぴん */
+        "\x82\xCA\x82\xE9\x82\xD2\x82\xF1",
+        /* ぬるぽんの カエル */
+        "\x82\xCA\x82\xE9\x82\xDB\x82\xF1\x82\xCC\x0D\x83\x4A\x83\x47"
+        "\x83\x8B",
+    },
 };

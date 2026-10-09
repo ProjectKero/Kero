@@ -61,6 +61,11 @@
 #include "game/FadeColors.h"
 #include "game/DolphinRuntimeState.h"
 
+static const Color4f kGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
+static const Color4f kGroupAColor = {0.0f, 0.0f, 0.0f, 0.0f};
+static const Color4f kFadeOutStart = {0.0f, 0.0f, 0.0f, 0.0f};
+static const Color4f kFadeOutEnd = {0.0f, 0.0f, 0.0f, 1.0f};
+
 extern Actor *g_actorTable[];
 
 extern f32 g_worldHubPlanetTilts[5];
@@ -228,12 +233,15 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
  */
 s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
-        AlignedColor4f colorStart;
-        AlignedColor4f colorEnd;
 
-        colorStart.c = kPlanetSelectFadeColorStart;
-        colorEnd.c = kPlanetSelectFadeColorEnd;
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
+        {
+            AlignedColor4f colorStart;
+            AlignedColor4f colorEnd;
+
+            colorStart.c = kFadeOutStart;
+            colorEnd.c = kFadeOutEnd;
+            SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
+        }
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         state->unk2 = 1;
     }
@@ -720,10 +728,11 @@ void InitPlanetSelectState(void) {
     g_levelTransitionParams.flags = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
 
     {
-        AlignedColor4f groupB; /* real source: kPlanetSelectGroupBColor */
-        AlignedColor4f groupA; /* real source: kPlanetSelectGroupAColor */
-        groupB.c = kPlanetSelectGroupBColor;
-        groupA.c = kPlanetSelectGroupAColor;
+        AlignedColor4f groupB;
+        AlignedColor4f groupA;
+
+        groupB.c = kGroupBColor;
+        groupA.c = kGroupAColor;
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB.c, &groupA.c, 1.0f, 0.5f);
     }
 

@@ -408,11 +408,9 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
         if (gallery->hideUi == 0) {
             if (buttons & PAD_BUTTON_B) {
                 if (gallery->age > 0.5f) {
-                    AlignedColor4f from;
-                    AlignedColor4f to;
+                    AlignedColor4f from = {{0.0f, 0.0f, 0.0f, 0.0f}};
+                    AlignedColor4f to = {{0.0f, 0.0f, 0.0f, 1.0f}};
 
-                    from.c = kBottleCapFadeOutStart;
-                    to.c = kBottleCapFadeOutEnd;
                     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &from.c, &to.c, 1.0f, 0.5f);
                     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
                     gallery->mode = BOTTLE_CAP_GALLERY_LEAVE;
@@ -1021,8 +1019,6 @@ void InitBottleCapState(void) {
     BottleCapGallery *state;
     u8 unlockedCount;
     s32 i;
-    AlignedColor4f colorStart;
-    AlignedColor4f colorEnd;
 
     state = Z_Malloc(sizeof(BottleCapGallery));
     g_bottleCapState = state;
@@ -1085,10 +1081,11 @@ void InitBottleCapState(void) {
         view->camera.forward.z = 1.0f;
     }
 
-    colorStart.c = kBottleCapFadeInStart;
-    colorEnd.c = kBottleCapFadeInEnd;
-
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    {
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    }
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
     SetAmbientSoundChannel(0, 7);

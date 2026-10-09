@@ -566,20 +566,4 @@ extern char kStrHandMsf[];
 
 extern char kStrSongsPack[];
 
-extern Vec kCatalogItemScale; /* (1, 1, 1): LayoutCatalogDisplay scales the item rotations by it */
-
-extern char kJpTitleFadeColorStart[];
-
-extern char kJpTitleFadeColorEnd[];
-
-extern char g_jpTitleMenuTexts_00[];
-
-extern char g_jpTitleMenuTexts_01[];
-
-extern char g_jpTitleMenuTexts_02[];
-
-extern char kStrJpYamemasuka[];
-
-extern char kStrJpYamemasuka2[];
-
 #endif

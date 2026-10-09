@@ -64,12 +64,30 @@ JpTitlePhaseFunc g_jpTitlePhaseHandlers[6] = {
     UpdateJpTitleOptionsPhase,
 };
 
+static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
+static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
+
 /* The three menu lines' text. */
 char *g_jpTitleMenuTexts[3] = {
-    g_jpTitleMenuTexts_00,
-    g_jpTitleMenuTexts_01,
-    g_jpTitleMenuTexts_02,
+    /* ケロフチャンピオンをめざすモードです。（ひとりよう） */
+    "\x83\x50\x83\x8D\x83\x74\x83\x60\x83\x83\x83\x93\x83\x73"
+    "\x83\x49\x83\x93\x82\xF0\x82\xDF\x82\xB4\x82\xB7\x83\x82"
+    "\x81\x5B\x83\x68\x82\xC5\x82\xB7\x81\x42\x0D\x81\x69\x82\xD0"
+    "\x82\xC6\x82\xE8\x82\xE6\x82\xA4\x81\x6A",
+    /* キャラクターをえらんで対戦します。（ひとり～４にんよう） */
+    "\x83\x4C\x83\x83\x83\x89\x83\x4E\x83\x5E\x81\x5B\x82\xF0"
+    "\x82\xA6\x82\xE7\x82\xF1\x82\xC5\x91\xCE\x90\xED\x82\xB5"
+    "\x82\xDC\x82\xB7\x81\x42\x0D\x81\x69\x82\xD0\x82\xC6\x82\xE8"
+    "\x81\x60\x82\x53\x82\xC9\x82\xF1\x82\xE6\x82\xA4\x81\x6A",
+    /* いろいろな設定をします。 */
+    "\x82\xA2\x82\xEB\x82\xA2\x82\xEB\x82\xC8\x90\xDD\x92\xE8"
+    "\x82\xF0\x82\xB5\x82\xDC\x82\xB7\x81\x42",
 };
+
+static const Color4f kFadeToHubStart = {0.0f, 0.0f, 0.0f, 0.0f};
+static const Color4f kFadeToHubEnd = {0.0f, 0.0f, 0.0f, 1.0f};
+static const Color4f kFadeToVsSetupStart = {0.0f, 0.0f, 0.0f, 0.0f};
+static const Color4f kFadeToVsSetupEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
 /* The title menu's quads, and the options screen's. */
 TexturedRect g_jpTitleMenuRects[0xb] = {
@@ -324,8 +342,8 @@ s32 UpdateJpTitleFadeToVsSetupPhase(void *ctx_, PadSlot *pad, f32 dt) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = kJpTitleVsFadeStart;
-        colorEnd.c = kJpTitleVsFadeEnd;
+        colorStart.c = kFadeToVsSetupStart;
+        colorEnd.c = kFadeToVsSetupEnd;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, 0.5f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
@@ -413,8 +431,8 @@ s32 UpdateJpTitleFadeToHubPhase(void *ctx_, PadSlot *pad, f32 dt) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = kJpTitleHubFadeStart;
-        colorEnd.c = kJpTitleHubFadeEnd;
+        colorStart.c = kFadeToHubStart;
+        colorEnd.c = kFadeToHubEnd;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, 0.5f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
@@ -739,8 +757,11 @@ void InitJpTitleState(void) {
     SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
 
     {
-        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
-        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
+
+        colorStart.c = kFadeInStart;
+        colorEnd.c = kFadeInEnd;
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 

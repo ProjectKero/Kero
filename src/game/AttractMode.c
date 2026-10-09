@@ -121,6 +121,9 @@
 #include <dolphin/os.h>
 #include "game/MathConstants.h"
 
+static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
+static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
+
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 u16 g_attractCourseOrder[6];
 f32 g_attractModeTime;
@@ -469,7 +472,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->messageWidget = AllocWidgetRecord(0, 0, 0x1E, 4);
         SetWidgetRecordPivot(level->messageWidget, 0.5f, 0.1f);
         SetWidgetRecordPosition(level->messageWidget, 0x140, 0x140);
-        SetWidgetRecordText(level->messageWidget, kStrJpYamemasuka2);
+        SetWidgetRecordText(level->messageWidget, "\x82\xE2\x82\xDF\x82\xDC\x82\xB7\x82\xA9\x81\x48"); /* やめますか？ */
 
         level->popup = AllocPadTriggerPopupRecord();
 
@@ -2245,8 +2248,6 @@ void InitLevelStateAttractMode(void) {
     CourseTemplateEntry *tmpl;
     Scene *scene;
     s32 i;
-    AlignedColor4f colorStart;
-    AlignedColor4f colorEnd;
 
     /* Cache g_scene into a local, matching retail's own register
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
@@ -2389,9 +2390,14 @@ void InitLevelStateAttractMode(void) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }
 
-    colorStart.c = kFadeColorBlackOpaqueAttractMode;
-    colorEnd.c = kFadeColorBlackTransparentAttractMode;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    {
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
+
+        colorStart.c = kFadeInStart;
+        colorEnd.c = kFadeInEnd;
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    }
 
     g_screenFadeOverlay.flags |= 1;
     level->playerStates[0].score = 0;

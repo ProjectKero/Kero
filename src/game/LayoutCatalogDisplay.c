@@ -52,11 +52,10 @@
  */
 void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     SceneView *view;
-    Vec unitScale;
+    Vec unitScale = {1.0f, 1.0f, 1.0f};
     AlignedMtx44 rotate;
     s32 i;
 
-    unitScale = kCatalogItemScale;
     view = &g_scene->views[3];
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
     view->camera.right.x = 1.0f;

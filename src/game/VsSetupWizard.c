@@ -55,7 +55,6 @@
 #include "game/game.h"
 #include "game/main.h"
 #include "game/LayoutGlyphCells.h"
-#include "game/VsSetupStateRodata.h"
 #include "game/AlignedMtx44.h"
 #include "game/Color4f.h"
 #include "game/TickApproachIntegratorWidget.h"
@@ -2036,13 +2035,11 @@ void ExitVsSetupState(void) {
  * together, or a permuter run scoped to just this block.
  */
 void InitVsSetupState(void) {
-    VsSetupStateRodata *table = &kVsSetupStateRodata;
+    Vec zero = {0.0f, 0.0f, 0.0f}; /* unused; its constant still leads this file's .rodata */
     SaveSlotData *saveSlot = g_currentSaveSlot;
     Scene *scene = g_scene;
     VsSetupWizard *w;
     AlignedMtx44 unusedMtx;
-    AlignedColor4f colorStart;
-    AlignedColor4f colorEnd;
     VsWizardIconPos *grid;
     VsWizardIcon *icon;
     int i;
@@ -2151,9 +2148,35 @@ void InitVsSetupState(void) {
         w->unlockedGroups |= 0x400;
     }
 
-    w->textLineCounts[0] = LayoutGlyphCellsLfLines(w->textCells[0], table->totalScoreModeText, 0x80, 0x14B, 0x1A);
-    w->textLineCounts[1] = LayoutGlyphCellsLfLines(w->textCells[1], table->holeMatchModeText, 0x80, 0x14B, 0x1A);
-    w->textLineCounts[2] = LayoutGlyphCellsLfLines(w->textCells[2], table->noHumanPlayerText, 0x80, 0x15F, 0x1A);
+    /* ４ホールの　トータルスコアが　いちばん たかかった　プレーヤーが　かちます。 （１～４プレーヤーで　あそべます） */
+    w->textLineCounts[0] = LayoutGlyphCellsLfLines(w->textCells[0], 
+        "\x82\x53\x83\x7A\x81\x5B\x83\x8B\x82\xCC\x81\x40\x83\x67"
+        "\x81\x5B\x83\x5E\x83\x8B\x83\x58\x83\x52\x83\x41\x82\xAA"
+        "\x81\x40\x82\xA2\x82\xBF\x82\xCE\x82\xF1\x0A\x82\xBD\x82\xA9"
+        "\x82\xA9\x82\xC1\x82\xBD\x81\x40\x83\x76\x83\x8C\x81\x5B"
+        "\x83\x84\x81\x5B\x82\xAA\x81\x40\x82\xA9\x82\xBF\x82\xDC"
+        "\x82\xB7\x81\x42\x0A\x81\x69\x82\x50\x81\x60\x82\x53\x83\x76"
+        "\x83\x8C\x81\x5B\x83\x84\x81\x5B\x82\xC5\x81\x40\x82\xA0"
+        "\x82\xBB\x82\xD7\x82\xDC\x82\xB7\x81\x6A", 0x80, 0x14B, 0x1A);
+    /* ホールごとのスコアで　かちまけをきめていき かったホールが　おおいプレーヤーがかちます。 （２プレーヤーよう） */
+    w->textLineCounts[1] = LayoutGlyphCellsLfLines(w->textCells[1], 
+        "\x83\x7A\x81\x5B\x83\x8B\x82\xB2\x82\xC6\x82\xCC\x83\x58"
+        "\x83\x52\x83\x41\x82\xC5\x81\x40\x82\xA9\x82\xBF\x82\xDC"
+        "\x82\xAF\x82\xF0\x82\xAB\x82\xDF\x82\xC4\x82\xA2\x82\xAB"
+        "\x0A\x82\xA9\x82\xC1\x82\xBD\x83\x7A\x81\x5B\x83\x8B\x82\xAA"
+        "\x81\x40\x82\xA8\x82\xA8\x82\xA2\x83\x76\x83\x8C\x81\x5B"
+        "\x83\x84\x81\x5B\x82\xAA\x82\xA9\x82\xBF\x82\xDC\x82\xB7"
+        "\x81\x42\x0A\x81\x69\x82\x51\x83\x76\x83\x8C\x81\x5B\x83\x84"
+        "\x81\x5B\x82\xE6\x82\xA4\x81\x6A", 0x80, 0x14B, 0x1A);
+    /* ＣＯＭキャラクターだけでは　あそべません。 プレーヤ－を　ひとりいじょう　わりあてて ください。 */
+    w->textLineCounts[2] = LayoutGlyphCellsLfLines(w->textCells[2], 
+        "\x82\x62\x82\x6E\x82\x6C\x83\x4C\x83\x83\x83\x89\x83\x4E"
+        "\x83\x5E\x81\x5B\x82\xBE\x82\xAF\x82\xC5\x82\xCD\x81\x40"
+        "\x82\xA0\x82\xBB\x82\xD7\x82\xDC\x82\xB9\x82\xF1\x81\x42"
+        "\x0A\x83\x76\x83\x8C\x81\x5B\x83\x84\x81\x7C\x82\xF0\x81\x40"
+        "\x82\xD0\x82\xC6\x82\xE8\x82\xA2\x82\xB6\x82\xE5\x82\xA4"
+        "\x81\x40\x82\xED\x82\xE8\x82\xA0\x82\xC4\x82\xC4\x0A\x82\xAD"
+        "\x82\xBE\x82\xB3\x82\xA2\x81\x42", 0x80, 0x15F, 0x1A);
 
     {
         SceneView *view = scene->activeView;
@@ -2303,10 +2326,11 @@ void InitVsSetupState(void) {
     ConfigurePadRepeatState(1, 0xF, 8, 4);
     SetSyncDvdRead();
 
-    colorStart.c = table->fadeColorStart;
-    colorEnd.c = table->fadeColorEnd;
-
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    {
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;

@@ -2277,8 +2277,6 @@ void InitPicwickState(void) {
     ApproachValue *dstC;
     PicwickPoint *row;
     f32 v;
-    AlignedColor4f colorStart;
-    AlignedColor4f colorEnd;
 
     scene = g_scene;
     saveSlot = g_currentSaveSlot;
@@ -2527,9 +2525,11 @@ void InitPicwickState(void) {
     }
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    colorStart.c = kPicwickFadeColorStart;
-    colorEnd.c = kPicwickFadeColorEnd;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    {
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
 

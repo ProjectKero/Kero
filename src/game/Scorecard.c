@@ -973,11 +973,8 @@ void InitScorecardState(void) {
          * realignment prologue (`clrlwi`/`subfic`/`stwux`) instead of a
          * plain `stwu` frame. Filled B before A, matching that same
          * precedent's confirmed load/store interleaving order. */
-        AlignedColor4f colorStart;
-        AlignedColor4f colorEnd;
-
-        colorStart.c = kFadeColorBlackOpaqueScorecard;
-        colorEnd.c = kFadeColorBlackTransparentScorecard;
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }

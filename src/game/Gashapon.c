@@ -52,7 +52,6 @@
 #include "game/InitDrawItemRecord.h"
 #include "game/SceneViewCameras.h"
 #include "game/SceneCamera.h"
-#include "game/GashaponStateRodata.h"
 #include "game/Color4f.h"
 
 
@@ -883,14 +882,12 @@ void ExitGashaponState(void) {
  * "entry+8").
  */
 void InitGashaponState(void) {
-    GashaponStateRodata *tbl = &kGashaponStateRodata;
+    Vec zero = {0.0f, 0.0f, 0.0f}; /* unused; its constant still leads this file's .rodata */
     Scene *scene = g_scene;
     GashaponState *state;
     Actor *child;
     SceneView *view;
     f32 scrollPitch;
-    AlignedColor4f colorStart;
-    AlignedColor4f colorEnd;
 
     state = Z_Malloc(sizeof(*state));
     g_gashaponState = state;
@@ -901,7 +898,7 @@ void InitGashaponState(void) {
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[3], FALSE, NULL);
 
-    state->machine = SpawnSceneModel(scene, &g_gashpongMsfPath, tbl->name);
+    state->machine = SpawnSceneModel(g_scene, &g_gashpongMsfPath, "gashapong");
     child = state->machine;
     if (child != NULL) {
         u32 mask = child->flags;
@@ -976,9 +973,11 @@ void InitGashaponState(void) {
 
     SetSyncDvdRead();
 
-    colorStart.c = tbl->fadeColorStart;
-    colorEnd.c = tbl->fadeColorEnd;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    {
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    }
 
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
