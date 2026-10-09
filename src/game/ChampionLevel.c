@@ -2252,7 +2252,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 98.25% (fuzzy)
+ * @note Match: 98.73% (fuzzy)
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2278,12 +2278,14 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
     f32 powerDelta = turnDelta;
     BOOL changed = FALSE;
     LevelData *level = ctx_;
-    u32 held = pad->held;
-    s32 buttons = held & 0xFF0FFFFF;
+    u32 held;
+    s32 buttons;
     Vec stick;
     f32 tilt;
 
     view->unk2F1 &= ~2;
+    held = pad->held;
+    buttons = held & 0xFF0FFFFF;
 
     switch (level->playerStates[ctx_->activePlayer].controlScheme) {
     case 0:
@@ -3419,7 +3421,7 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
 /**
  * @note Address: 0x80007774
  * @note Size: 0x414
- * @note Match: 99.15% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/
@@ -3450,15 +3452,14 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
  * a debug or selection-highlight rect, not a normal textured UI element.
  */
 void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e) {
+    f32 scaleX, bottom, left, right, scaleY, top;
+    s32 centerX, centerY;
     AlignedMtx44 channelMtx;
-    AlignedMtx44 camMtx;
     AlignedMtx44 viewMtx;
+    AlignedMtx44 camMtx;
     AlignedMtx44 invView;
     AlignedMtx44 invCam;
     f32 points[4][3];
-    f32 scaleX, scaleY;
-    s32 centerX, centerY;
-    f32 left, right, top, bottom;
 
     GetChannelMtx(2, camMtx.m);
     GetChannelMtx(1, viewMtx.m);
@@ -3476,26 +3477,25 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
     ConcatMtx44(channelMtx.m, invCam.m, invView.m);
 
     scaleX = (2.0f * e) / rect->width;
-    centerX = (s32) ((rect->width * 0.5f) + rect->x);
-    centerY = (s32) ((rect->height * 0.5f) + rect->y);
+    centerX = (s32) ((rect->width / 2.0f) + rect->x);
+    centerY = (s32) ((rect->height / 2.0f) + rect->y);
     scaleY = (2.0f * e) / rect->height;
 
     left = scaleX * (a - (f32) centerX);
     top = scaleY * ((f32) centerY - b);
-    right = scaleX * (c - (f32) centerX);
-    bottom = scaleY * ((f32) centerY - d);
-
     points[0][0] = left;
     points[0][1] = top;
     points[0][2] = -1e-05f;
+    right = scaleX * (c - (f32) centerX);
     points[1][0] = right;
     points[1][1] = top;
+    bottom = scaleY * ((f32) centerY - d);
     points[1][2] = -1e-05f;
     points[2][0] = left;
     points[2][1] = bottom;
     points[2][2] = -1e-05f;
-    points[3][1] = bottom;
     points[3][0] = right;
+    points[3][1] = bottom;
     points[3][2] = -1e-05f;
 
     TransformPoints(channelMtx.m, points, points, 4);
