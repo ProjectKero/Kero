@@ -56,12 +56,6 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
     (ActorTypeCallback) TickPositionedSoundEmitter,
 };
 
-/* The word between UpdateModelActor's jump table and the next
- * object; split out so that jump table can own its .data range. */
-__declspec(section ".data") u32 gap_05_80166654_data[1] = {
-    0x00000000,
-};
-
 /**
  * @note Address: 0x80022B8C
  * @note Size: 0x130

@@ -14,3 +14,11 @@ write_asm: true
 force_active:
   - __GXCurrentBP
   - g_boneMatricesPad
+
+# The compressed text blob has words that look like addresses; they are data.
+block_relocations:
+  - source: 0x801733B0
+    end: 0x8017E218
+  # the save banner icons are image data
+  - source: 0x8016F3C0
+    end: 0x80172BC0

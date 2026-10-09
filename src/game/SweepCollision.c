@@ -95,19 +95,6 @@ extern const f32 kSteppableQueryPadY; /* 100.0f: extra Y padding of the steppabl
 
 
 
-/* module-level scratch (0x40 bytes = 4 rows of 0x10), NOT stack-local -
- * shared/persistent across calls. This function only ever writes each
- * row's trailing "d" scalar (`+0xc/+0x1c/+0x2c/+0x3c`); the first 3
- * floats of row 0 (`g_clipPlaneNormals[0..2]`, read back below as a plane
- * normal) are never written here, so they must already hold real,
- * presumably-static plane-normal data from elsewhere - unconfirmed. */
-/* The four side planes of the clip box (x, y, z normal and distance, filled in per box). */
-f32 g_clipPlaneNormals[16] = {
-    0.0f, 0.0f, -1.0f, 0.0f,
-    -1.0f, 0.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 1.0f, 0.0f,
-    1.0f, 0.0f, 0.0f, 0.0f,
-};
 
 
 /* the 12 edges of a cube, indexing the 8 transformed corners below */
@@ -143,6 +130,14 @@ EdgeIdx g_boxEdgePairs[12] = {
 FaceIdx g_boxFaceTriangles[6] = {
     { 0x03, 0x02, 0x01, 0x00 }, { 0x04, 0x05, 0x06, 0x07 }, { 0x00, 0x01, 0x05, 0x04 }, { 0x01, 0x02, 0x06, 0x05 },
     { 0x02, 0x03, 0x07, 0x06 }, { 0x03, 0x00, 0x04, 0x07 },
+};
+
+/* The four side planes of the clip box (x, y, z normal and distance, filled in per box). */
+f32 g_clipPlaneNormals[16] = {
+    0.0f, 0.0f, -1.0f, 0.0f,
+    -1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f,
+    1.0f, 0.0f, 0.0f, 0.0f,
 };
 
 BoxPlane g_nodeOutsidePlanes[6] = {

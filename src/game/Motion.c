@@ -72,12 +72,6 @@ typedef struct ScrollQuad {
     u16 uv3;
 } ScrollQuad;
 
-/* The word between UpdateMotionNode's jump table and the next object;
- * split out so that jump table can own its .data range. */
-__declspec(section ".data") u32 gap_05_80167DC4_data[1] = {
-    0x00000000,
-};
-
 /* The rows of a matrix that maps to a node's frame, the way TransformPoint
  * reads them: its basis rows, then its position. */
 static inline void BuildNodeFrame(f32 m[16], Actor *node) {
