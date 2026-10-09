@@ -6,8 +6,8 @@
 #include <dolphin/mtx.h>
 #include "game/Scene.h"
 
-void DrawActorCode0FCurveStrip(Actor *node, void *item);
-Actor *SpawnActorCode0FWithTextures(Actor *owner, s32 *handles);
+void DrawUnused0FCurveStrip(Actor *node, void *item);
+Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles);
 Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds);
 void StepFlickerTexture(void *owner, struct FlickerTextureMotion *rec, f32 dt);
 s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos);

@@ -126,7 +126,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnActorCopy, /* 0x16F */
     OpEmpty368, /* 0x170 */
     OpInitSnake, /* 0x171 */
-    OpSpawnActorCode0F, /* 0x172 */
+    OpSpawnUnused0F, /* 0x172 */
     OpInitDinoBird, /* 0x173 */
     OpAppendDinoBirdPathPoint, /* 0x174 */
     OpEmpty373, /* 0x175 */
@@ -249,7 +249,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpIncrementActorCounterByte0x1D_5, /* 0x1EA */
     OpDecrementActorCounterByte0x1D_5, /* 0x1EB */
     OpSpawnScaledActorCopy, /* 0x1EC */
-    OpSpawnActorCode0FWithTextures, /* 0x1ED */
+    OpSpawnUnused0FWithTextures, /* 0x1ED */
     OpInitEventBonusBubble, /* 0x1EE */
     OpReleaseUfoPlayer, /* 0x1EF */
     OpSetScriptCamera, /* 0x1F0 */

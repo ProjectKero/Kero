@@ -6,8 +6,8 @@
 #include "game/ReleasePoolNode.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
-#include "game/ActorCode0F.h"
-#include "game/ActorCode0FExtraData.h"
+#include "game/Unused0F.h"
+#include "game/Unused0FExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -38,10 +38,10 @@ u32 g_actorCode0FRotation[16] = {
  *
  * NonMatching: float register numbering in the walk.
  */
-Actor *SpawnActorCode0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
+Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
     Actor *actor = AllocActor(3, (u32) pos, -1);
-    ActorCode0FExtraData *extra;
-    ActorCode0FBody *body;
+    Unused0FExtraData *extra;
+    Unused0FBody *body;
 
     actor->vecA = source->vecA;
     actor->vecB = source->vecB;
@@ -55,8 +55,8 @@ Actor *SpawnActorCode0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->flags |= (source->flags & (ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED)) | 0x100000;
     actor->param2 = source->param2;
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_0F);
-    extra = (ActorCode0FExtraData *) actor->extraData;
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_UNUSED_0F);
+    extra = (Unused0FExtraData *) actor->extraData;
     extra->body.kind = kind;
     body = &extra->body;
     extra->body.scale = scale;
@@ -127,8 +127,8 @@ Actor *SpawnActorCode0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
  * NonMatching: instruction scheduling only (load order of the eased scale
  * and one reload of +0x68 before the +0x70 store).
  */
-s32 TickActorCode0F(Scene *scene, Actor *actor) {
-    ActorCode0FExtraData *extra = actor->extraData;
+s32 TickUnused0F(Scene *scene, Actor *actor) {
+    Unused0FExtraData *extra = actor->extraData;
     f32 timer;
     Vec turned;
 

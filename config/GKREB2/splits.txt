@@ -186,7 +186,7 @@ game/DinoBird.c:
 	.data       start:0x801687D8 end:0x80168800
 	.sdata2     start:0x8029D428 end:0x8029D470
 
-game/ActorCode0F.c:
+game/Unused0F.c:
 	.text       start:0x8004A284 end:0x8004A698
 	.data       start:0x80168800 end:0x80168840
 	.sdata2     start:0x8029D470 end:0x8029D4A8

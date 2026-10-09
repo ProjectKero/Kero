@@ -15,7 +15,7 @@
 #include "game/Cloud.h"
 #include "game/TickMammothEvent.h"
 #include "game/Snake.h"
-#include "game/ActorCode0F.h"
+#include "game/Unused0F.h"
 #include "game/DinoBird.h"
 #include "game/ActorCode11.h"
 #include "game/FrogTeleporter.h"
@@ -57,7 +57,7 @@
  */
 s32 DispatchActorTick(Scene *scene, Actor *actor) {
     switch (actor->subtype) {
-    case ACTOR_CODE_01:
+    case ACTOR_CODE_UNUSED_01:
         TickMeshParticleBurst(scene, actor);
         break;
     case ACTOR_CODE_SPIDERWEB_TRAMPOLINE:
@@ -93,8 +93,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_SNAKE:
         TickSnake(scene, actor);
         break;
-    case ACTOR_CODE_0F:
-        TickActorCode0F(scene, actor);
+    case ACTOR_CODE_UNUSED_0F:
+        TickUnused0F(scene, actor);
         break;
     case ACTOR_CODE_DINO_BIRD:
         TickDinoBird(scene, actor);

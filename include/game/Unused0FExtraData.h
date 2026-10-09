@@ -1,15 +1,15 @@
-#ifndef GAME_ACTORCODE0FEXTRADATA_H
-#define GAME_ACTORCODE0FEXTRADATA_H
+#ifndef GAME_UNUSED0FEXTRADATA_H
+#define GAME_UNUSED0FEXTRADATA_H
 
 #include <dolphin/types.h>
 #include "game/AnimBlendState.h"
 
-/* Actor.extraData of code 0xF (0xBC bytes), made by SpawnActorCode0F. Only the
+/* Actor.extraData of code 0xF (0xBC bytes), made by SpawnUnused0F. Only the
  * fields it sets are named. */
 /* The part of the extra data from +0x1C, which the code also reaches through a
  * pointer of its own. */
-typedef struct ActorCode0FBody {
-    u8 kind;            /* 0x1C: 0, 1 or 2, the kind SpawnActorCode0F was given */
+typedef struct Unused0FBody {
+    u8 kind;            /* 0x1C: 0, 1 or 2, the kind SpawnUnused0F was given */
     u8 pad01[3];
     f32 fade;           /* 0x20: kind 2: the timer over 0.2, the strip's alpha as 0-1 */
     f32 unk08;          /* 0x24 */
@@ -21,11 +21,11 @@ typedef struct ActorCode0FBody {
     u8 pad1D[3];
     f32 curve[16];      /* 0x3C: kind 2: a random walk, one step per entry */
     f32 curveRate[16];  /* 0x7C: kind 2: starts at 0 */
-} ActorCode0FBody;
+} Unused0FBody;
 
-typedef struct ActorCode0FExtraData {
+typedef struct Unused0FExtraData {
     AnimBlendState anim;
-    ActorCode0FBody body; /* 0x1C */
-} ActorCode0FExtraData;
+    Unused0FBody body; /* 0x1C */
+} Unused0FExtraData;
 
 #endif

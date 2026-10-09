@@ -114,7 +114,7 @@
 #include "game/Snake.h"
 #include "game/FrogTeleporter.h"
 #include "game/ReleasePoolNodeTree.h"
-#include "game/ActorCode0F.h"
+#include "game/Unused0F.h"
 #include "game/NumberPopup.h"
 #include "game/SpinMotion.h"
 #include "game/PicwickState.h"
@@ -3418,11 +3418,11 @@ void OpSpawnScaledActorCopy(KeroFiber *dest, void *stackRaw) {
  *
  * Spawns a code 0x0F actor for stack[-2] textured from the render slots in
  * resource stack[-1], past its 4-byte header
- * (SpawnActorCode0FWithTextures); the result is the actor.
+ * (SpawnUnused0FWithTextures); the result is the actor.
  */
-void OpSpawnActorCode0FWithTextures(KeroFiber *dest, void *stackRaw) {
+void OpSpawnUnused0FWithTextures(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) SpawnActorCode0FWithTextures((Actor *) stack[-2], (s32 *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
+    dest->result = (s32) SpawnUnused0FWithTextures((Actor *) stack[-2], (s32 *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
 }
 
 /**
@@ -3549,12 +3549,12 @@ void OpSetSnakeLaunch(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100.00% (fuzzy)
  *
  * Spawns a code 0xF actor of kind stack[-4] at actor stack[-3], shaped
- * like stack[-2], with scale stack[-1] (SpawnActorCode0F); the result is
+ * like stack[-2], with scale stack[-1] (SpawnUnused0F); the result is
  * the actor.
  */
-void OpSpawnActorCode0F(KeroFiber *dest, void *stackRaw) {
+void OpSpawnUnused0F(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) SpawnActorCode0F(stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnUnused0F(stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

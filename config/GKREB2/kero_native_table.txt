@@ -126,7 +126,7 @@
 111 OpSpawnActorCopy
 112 OpEmpty368
 113 OpInitSnake
-114 OpSpawnActorCode0F
+114 OpSpawnUnused0F
 115 OpInitDinoBird
 116 OpAppendDinoBirdPathPoint
 117 OpEmpty373
@@ -249,7 +249,7 @@
 234 OpIncrementActorCounterByte0x1D_5
 235 OpDecrementActorCounterByte0x1D_5
 236 OpSpawnScaledActorCopy
-237 OpSpawnActorCode0FWithTextures
+237 OpSpawnUnused0FWithTextures
 238 OpInitEventBonusBubble
 239 OpReleaseUfoPlayer
 240 OpSetScriptCamera

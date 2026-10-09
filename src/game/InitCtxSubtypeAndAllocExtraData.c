@@ -4,7 +4,7 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/MeshBurstGroupsSize.h"
 #include "game/BillboardNumberActor.h"
-#include "game/ActorCode0FExtraData.h"
+#include "game/Unused0FExtraData.h"
 #include "game/ActorCode11ExtraData.h"
 #include "game/BubblePostExtraData.h"
 #include "game/ElevatorExtraData.h"
@@ -75,7 +75,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_FF:
         size = 0x0;
         break;
-    case ACTOR_CODE_01:
+    case ACTOR_CODE_UNUSED_01:
         size = MeshBurstGroupsSize(ctx) + 0x34;
         break;
     case ACTOR_CODE_SPIDERWEB_TRAMPOLINE:
@@ -105,7 +105,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_MAMMOTH_EVENT:
         size = sizeof(MammothEventExtraData);
         break;
-    case ACTOR_CODE_0B: /* nothing makes this code, and it has no handlers */
+    case ACTOR_CODE_UNUSED_0B: /* nothing makes this code, and it has no handlers */
         size = 0x2C;
         break;
     case ACTOR_CODE_SNAKE:
@@ -114,8 +114,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_DINO_BIRD:
         size = sizeof(DinoBirdExtraData);
         break;
-    case ACTOR_CODE_0F:
-        size = sizeof(ActorCode0FExtraData);
+    case ACTOR_CODE_UNUSED_0F:
+        size = sizeof(Unused0FExtraData);
         break;
     case ACTOR_CODE_11:
         size = sizeof(ActorCode11ExtraData);
@@ -126,7 +126,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_SPIDER_WEB:
         size = sizeof(SpiderwebExtraData);
         break;
-    case ACTOR_CODE_17:
+    case ACTOR_CODE_UNUSED_17:
         size = 0x0;
         break;
     case ACTOR_CODE_FROG_TELEPORTER:
@@ -157,7 +157,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_BUBBLE_TOWER:
         size = sizeof(BubbleTowerExtraData);
         break;
-    case ACTOR_CODE_23:
+    case ACTOR_CODE_UNUSED_23:
         size = 0x0;
         break;
     case ACTOR_CODE_BUBBLE_TOWER_PART:

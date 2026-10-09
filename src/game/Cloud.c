@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
-#include "game/ActorCode0FExtraData.h"
+#include "game/Unused0FExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
 #include "game/Cloud.h"
@@ -19,7 +19,7 @@
 #include "game/SfxEmitters.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/ActorCode0F.h"
+#include "game/Unused0F.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
 #include "game/FlickerTextureMotion.h"
@@ -367,7 +367,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
  * @note Size: 0xE4
  * @note Match: 100.00% (fuzzy)
  *
- * Makes the actor SpawnActorCode0F(2, ...) builds for `owner` and reads three
+ * Makes the actor SpawnUnused0F(2, ...) builds for `owner` and reads three
  * render-slot handles from `handles` (their shape indices, +0x14) into its
  * extra data as texture ids (+0x30, +0x32, +0x34), plus a random 0 to 2 at
  * +0x38; the actor takes the first handle's shape index as its own +0x14.
@@ -375,13 +375,13 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
  * struct names past the offsets used here are unconfirmed - kept as raw
  * offset casts.
  */
-Actor *SpawnActorCode0FWithTextures(Actor *owner, s32 *handles) {
+Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
     Actor **table;
-    Actor *actor = SpawnActorCode0F(2, owner, owner, 1.0f);
-    ActorCode0FExtraData *extra;
+    Actor *actor = SpawnUnused0F(2, owner, owner, 1.0f);
+    Unused0FExtraData *extra;
 
     table = g_actorTable - 1;
-    extra = (ActorCode0FExtraData *) actor->extraData;
+    extra = (Unused0FExtraData *) actor->extraData;
     extra->body.texture[0] = GetSceneTextureId(table[handles[0]]->param2);
     extra->body.texture[1] = GetSceneTextureId(table[handles[1]]->param2);
     extra->body.texture[2] = GetSceneTextureId(table[handles[2]]->param2);
@@ -408,9 +408,9 @@ Actor *SpawnActorCode0FWithTextures(Actor *owner, s32 *handles) {
  * two `gap` multiplies (the pool names also differ until the code 9 unit
  * owns the constants).
  */
-void DrawActorCode0FCurveStrip(Actor *node, void *item) {
+void DrawUnused0FCurveStrip(Actor *node, void *item) {
     Actor *parent = *(Actor **) node;
-    ActorCode0FBody *body = &((ActorCode0FExtraData *) node->extraData)->body;
+    Unused0FBody *body = &((Unused0FExtraData *) node->extraData)->body;
     AlignedMtx44 mtx;
     s32 fog;
 
@@ -495,7 +495,7 @@ void DrawActorCode0FCurveStrip(Actor *node, void *item) {
             in[3] = 0.5f + body->curve[0];
             in[4] = 0.0f;
             in[5] = body->curveRate[0];
-            body = (ActorCode0FBody *) ((u8 *) body + 4);
+            body = (Unused0FBody *) ((u8 *) body + 4);
         }
     }
     if (fog != 0) {
