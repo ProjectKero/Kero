@@ -239,16 +239,15 @@ static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f
  * probe offset) lies inside. Returns the first one found, or NULL. */
 static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraData *obj, s32 span) {
     MotionSweep *track = obj->sweep;
-    u16 cursor = track->pathCursor;
-    u16 count = track->pathCount;
-    s32 last = cursor + span;
+    int i = track->pathCursor;
+    int last = i + span;
 
-    if (last >= (s32) count) {
-        last = count - 1;
+    if (last >= track->pathCount) {
+        last = track->pathCount - 1;
     }
 
-    for (; (s32) cursor <= last; cursor++) {
-        void *candidate = GetIndexedElement(track->path, cursor);
+    for (; i <= last; i++) {
+        void *candidate = GetIndexedElement(track->path, i);
         Vec probePoint;
         Actor *node;
 
@@ -1629,7 +1628,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 94.31% (fuzzy)
+ * @note Match: 95.97% (fuzzy)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1697,58 +1696,16 @@ void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 fa
             s32 atEnd;
             Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
             Vec nodePos = *node;
-            Actor *hitNode = NULL;
+            Actor *hitNode;
 
             arg0->pos = nodePos;
 
-            {
-                s32 flags2 = arg1->flags;
-                EnsureProbeOffset(arg0, arg1);
-            }
-
-            {
-                Vec sweepEnd, sweepStart;
-                Actor *hit;
-
-                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-                if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    u8 kind = hit->type;
-
-                    switch (kind) {
-                    case 12: {
-                        s32 r = DispatchActorHit(hit, arg0, &nodePos);
-                        int sub = hit->subtype;
-                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = hit;
-                        }
-                        break;
-                    }
-                    case 4:
-                        TouchMammothEventChild(hit, arg0, &nodePos);
-                        hitNode = hit;
-                        break;
-                    default:
-                        hitNode = hit;
-                        break;
-                    }
-                }
-            }
-
+            hitNode = SweepProbeAt(arg0, arg1, &nodePos);
             if (hitNode != NULL) {
-                s32 skip = 0;
-                u8 state = arg1->pose;
-
-                if (state == 8 || state == 7) {
-                    skip = 1;
-                }
-
-                if (!skip && hitNode == arg1->supportNode
+                if (!IsStoppedPose(arg1) && hitNode == arg1->supportNode
                     && hitNode->type == 0xC
                     && hitNode->subtype == 3) {
 finish_hit_reaction:
-                    hitNode = arg1->supportNode;
                     PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
                     EatFly(hitNode);
                     {
@@ -1818,7 +1775,7 @@ finish_hit_reaction:
                 } else {
                     AlignActorToMotion(arg0, arg1);
 
-                    if (arg0->pos.y < arg1->prevPos.y) {
+                    if (nodePos.y < arg1->prevPos.y) {
                         hitNode = arg1->supportNode;
                         if (hitNode != NULL) {
                             goto finish_hit_reaction;
@@ -1887,7 +1844,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 95.22% (fuzzy)
+ * @note Match: 95.63% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
@@ -4277,7 +4234,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 95.52% (fuzzy)
+ * @note Match: 95.91% (fuzzy)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
