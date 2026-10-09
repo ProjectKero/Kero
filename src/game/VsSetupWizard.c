@@ -747,7 +747,7 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 99.74% (fuzzy)
+ * @note Match: 99.86% (fuzzy)
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
@@ -779,14 +779,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     f32 y4;
     VsWizardIcon *pickIcons;
     VsWizardIcon *gridIcons;
-    int trg2;
-    int trg3;
     int pickedItem;
     int pickRowBase;
     int tickIndex;
     int tickIndex2;
-    int nextActive;
-    int nextActive2;
     ApproachValue *iconTicker;
     ApproachValue *tweens2;
     int orderIndex;
@@ -814,10 +810,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     u8 playerOrder4;
     u8 setupPlayer3;
     u8 subState2;
-    u8 pickCountLeft;
-    u8 pickCount3;
     u8 listCursor2;
-    u8 enabledLeft;
     u8 slotCursor4;
     u8 slotCursor5;
     u8 slotCursor6;
@@ -832,13 +825,12 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     u8 field36Item;
     u8 groupCandidate;
     u8 activePlayer2;
-    int padSlotValue;
-    u8 listCursor4;
     int padCursor;
     u8 exitReasonValue;
     VsWizardIcon *pickIcon;
     VsWizardIcon *gridIcon;
     VsWizardIcon *lastPickIcon;
+    int nextActive;
     int foundPlayer;
 
     for (rowIndex = 0; rowIndex < b; rowIndex++) {
@@ -853,11 +845,11 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
         phase2 = wizard->phase;
         if (phase2 == 6) {
             playerOrder9 = wizard->playerOrder[wizard->activePlayer];
-            trg2 = wizard->pads[playerOrder9]->trg;
-            padTrig = trg2 | StickToDpad(wizard, playerOrder9);
+            padTrig = wizard->pads[playerOrder9]->trg;
+            padTrig |= StickToDpad(wizard, playerOrder9);
         } else if ((phase2 == 4) && (orderedPad = wizard->playerOrder[wizard->setupPlayer], ((orderedPad < 4U) != 0))) {
-            trg3 = wizard->pads[orderedPad]->trg;
-            padTrig = trg3 | StickToDpad(wizard, orderedPad);
+            padTrig = wizard->pads[orderedPad]->trg;
+            padTrig |= StickToDpad(wizard, orderedPad);
         } else {
             padTrig = wizard->pads[3]->trg | (wizard->pads[2]->trg | (wizard->pads[0]->trg | wizard->pads[1]->trg));
             for (padCursor = 0; padCursor < 4; padCursor++) {
@@ -1242,14 +1234,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                     } else {
                         FillVsPickList(&g_levelTransitionParams.players[orderIndex]);
                     }
-                    padSlotValue = -1;
                     g_levelTransitionParams.players[orderIndex].id = wizard->field40[orderIndex];
                     g_levelTransitionParams.players[orderIndex].field2 = wizard->field44[orderIndex];
                     playerOrder4 = wizard->playerOrder[orderIndex];
-                    if (playerOrder4 <= 3U) {
-                        padSlotValue = playerOrder4;
-                    }
-                    g_levelTransitionParams.players[orderIndex].padSlot = padSlotValue;
+                    g_levelTransitionParams.players[orderIndex].padSlot = (playerOrder4 <= 3U) ? playerOrder4 : -1;
                     orderIndex += 1;
                 }
                 if (foundPlayer != 0) {
@@ -1274,8 +1262,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                     UpdateVsWizardCursorWidgetPos(wizard);
                 } else {
                     wizard->phase = 0U;
-                    g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
                 }
             }
             break;
@@ -1289,7 +1277,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                 wizard->playerPanelX[activePlayer2].rate = (f32) 0.3f;
                                 scanIndex = activePlayer2 + 1;
                 foundNext = 0;
-                nextActive2 = 0;
+                nextActive = 0;
                 g_levelTransitionParams.players[activePlayer2].stockedItems[0] = wizard->picks[activePlayer2][0];
                 g_levelTransitionParams.players[activePlayer2].stockedItems[1] = wizard->picks[activePlayer2][1];
                 g_levelTransitionParams.players[activePlayer2].stockedItems[2] = wizard->picks[activePlayer2][2];
@@ -1298,30 +1286,30 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                 setupPlayer3 = wizard->setupPlayer;
                 for (; scanIndex < (s32) setupPlayer3; scanIndex++) {
                     if (((u8) wizard->playerOrder[scanIndex] < 4U) && (foundNext == 0)) {
-                        nextActive2 = scanIndex;
+                        nextActive = scanIndex;
                         foundNext = 1;
                     }
                 }
                 if (foundNext != 0) {
                     wizard->phase = 6U;
-                    wizard->activePlayer = (u8) nextActive2;
+                    wizard->activePlayer = (u8) nextActive;
                     memcpy(wizard->itemEnabled, g_vsWizardItemCounts, sizeof(g_vsWizardItemCounts));
                     wizard->subState = 2U;
                     wizard->gridCursor = 0U;
                     wizard->listCursor = 0U;
                     wizard->pickCount = 0U;
-                    ResetVsWizardItemScales(wizard, nextActive2);
-                    wizard->itemIcons[nextActive2][0].scale.target = (f32) 1.5f;
-                    wizard->itemIcons[nextActive2][0].scale.current = (f32) 1.5f;
-                    wizard->playerPanelX[nextActive2].target = (f32) 0.0f;
-                    wizard->playerPanelX[nextActive2].rate = (f32) 0.2f;
+                    ResetVsWizardItemScales(wizard, nextActive);
+                    wizard->itemIcons[nextActive][0].scale.target = (f32) 1.5f;
+                    wizard->itemIcons[nextActive][0].scale.current = (f32) 1.5f;
+                    wizard->playerPanelX[nextActive].target = (f32) 0.0f;
+                    wizard->playerPanelX[nextActive].rate = (f32) 0.2f;
                     wizard->gridScale.target = (f32) 0.7f;
                     wizard->gridScale.current = (f32) 0.7f;
                     UpdateVsWizardCursorWidgetPos(wizard);
                 } else {
                     wizard->phase = 0U;
-                    g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
                 }
                 wizard->field32 = 1;
                 PlayUISound(0x179);
@@ -1332,11 +1320,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                     if (padTrig & 0x100) {
                         int slot;
 
-                        listCursor4 = wizard->listCursor;
-                        pickedItem = wizard->picks[activePlayer2][listCursor4] - 1;
+                        pickedItem = wizard->picks[activePlayer2][wizard->listCursor] - 1;
                         lastPickIcon = &pickIcons[(wizard->pickCount - 1)];
                         pickedGridIcon = &gridIcons[pickedItem];
-                        for (slot = listCursor4; slot < wizard->pickCount - 1; slot++) {
+                        for (slot = wizard->listCursor; slot < wizard->pickCount - 1; slot++) {
                             wizard->picks[wizard->activePlayer][slot] = wizard->picks[wizard->activePlayer][slot + 1];
                             wizard->pickMarkers[wizard->activePlayer][slot] = wizard->pickMarkers[wizard->activePlayer][slot + 1];
                             pickIcons[slot].x.current = pickIcons[slot].x.target = (f32) g_vsWizardIconPos[68 + slot + 1].x;
@@ -1378,9 +1365,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                             lastPickIcon->y.rate = 0.4f;
                         }
                         wizard->itemEnabled[pickedItem] = wizard->itemEnabled[pickedItem] + 1;
-                        pickCountLeft = wizard->pickCount - 1;
-                        wizard->pickCount = pickCountLeft;
-                        if (pickCountLeft == 0) {
+                        if (--wizard->pickCount == 0) {
                             wizard->subState = 2U;
                             if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
                                 gridIcons[wizard->gridCursor].scale.target = 1.5f;
@@ -1388,9 +1373,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                             }
                             UpdateVsWizardCursorWidgetPos(wizard);
                         } else {
-                            pickCount3 = wizard->pickCount;
-                            if ((u8) wizard->listCursor >= pickCount3) {
-                                wizard->listCursor = (u8) (pickCount3 - 1);
+                            if (wizard->listCursor >= wizard->pickCount) {
+                                wizard->listCursor = wizard->pickCount - 1;
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             }
                         }
@@ -1452,9 +1436,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                                 pickIcon->y.rate = 0.4f;
                                 pickIcon->scale.target = (f32) 1.0f;
                                 pickIcon->scale.rate = 0.4f;
-                                enabledLeft = wizard->itemEnabled[wizard->gridCursor] - 1;
-                                wizard->itemEnabled[wizard->gridCursor] = enabledLeft;
-                                if (enabledLeft == 0) {
+                                if (--wizard->itemEnabled[wizard->gridCursor] == 0) {
                                     gridIcon->scale.target = (f32) 0.0f;
                                     gridIcon->scale.current = (f32) 0.0f;
                                 }
