@@ -62,8 +62,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PlayUISound.h"
 #include "game/SetMovementPose.h"
-#include "game/ScaleRecord.h"
-#include "game/IsScaleRecordFinished.h"
+#include "game/TextBanner.h"
 #include "game/StartKeroEvent.h"
 #include "game/StartSceneViewCloseOrbit.h"
 #include "game/AddPlayerSlotCounterDelta.h"
@@ -93,7 +92,6 @@
 #include "game/CalcProjectileRange.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/UseStockedItem.h"
-#include "game/SetScaleRecordType.h"
 #include "game/OctreeCollision.h"
 #include "game/SceneViewHelpers.h"
 #include "game/AimPlayerAtTarget.h"
@@ -103,7 +101,6 @@
 #include "game/RenderPipelineState.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/AccumulateOptionalFloat.h"
 #include "game/FloatSplitUtil.h"
 #include "game/RenderEngine.h"
 #include "game/DrawQuad.h"
@@ -132,7 +129,6 @@
 #include "game/DriveRumbleMotor.h"
 #include "game/AdvanceRumbleWaveforms.h"
 #include "game/TickChannelApproachValues.h"
-#include "game/ConditionalHeapFree2.h"
 #include "game/CatalogDisplay.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/FreeLevelTextureSets.h"
@@ -153,7 +149,6 @@
 #include "game/ResourceSlotTable.h"
 #include "game/WorkerThread.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
-#include "game/AllocScaleRecord.h"
 #include "game/SpawnGlowRingNode.h"
 #include "game/GetCoursePlanetIndex.h"
 #include "game/SpawnSceneModel.h"
@@ -1012,7 +1007,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
         if (((u8 *) anim->extraData)[0x7A] != 6) {
             level->field8608 = level->field8608 + dt;
-            if (level->field8608 > 3.0f || IsScaleRecordFinished(level->scaleRecord) != 0) {
+            if (level->field8608 > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSparkleBurst();
                 return 4;
             }
@@ -1475,7 +1470,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         if (lv->flags & 0x10400000) {
-            SetScaleRecordType(level->scaleRecord, 0, 0);
+            SetTextBannerAnim(level->banner, 0, 0);
             level->field778 = 6;
             level->field8604 = 0.0f;
 
@@ -1948,7 +1943,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
-        AccumulateOptionalFloat((f32 *) level->scaleRecord, (1.0f / 30.0f));
+        AdvanceTextBanner(level->banner, (1.0f / 30.0f));
         TickLevelEffectActorTrails(ctx, g_scene);
         AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
 
@@ -2197,7 +2192,7 @@ void ExitLevelStateAttractMode(void) {
     }
 
     ForwardToSetDebugFlagByte0x4();
-    ConditionalHeapFree2(level->scaleRecord);
+    FreeTextBanner(level->banner);
     CopyPlayerCustomization(&level->throwResult);
 
     if (level->snapshots != NULL) {
@@ -2440,7 +2435,7 @@ void InitLevelStateAttractMode(void) {
     level->landingViewHeight = 25.0f;
     ClearConfigStateHead();
     ClearTimingCountdown();
-    level->scaleRecord = AllocScaleRecord();
+    level->banner = AllocTextBanner();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);

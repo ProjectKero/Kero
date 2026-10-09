@@ -4,7 +4,7 @@
 #include "game/ResetFontAtlas.h"
 #include "game/Message.h"
 #include "game/TextWindow.h"
-#include "game/sweep_data/sweep_data_801733B0.h"
+#include "game/TextData.h"
 #include <dolphin/gx.h>
 #include "game/LayoutTextLine.h"
 #include "game/RenderPipelineState.h"
@@ -25,9 +25,6 @@ RingBuffer *g_fontAtlasData;
 extern u8 g_textStringBlob[];
 extern s32 g_textStringBlobSize;
 extern s32 g_textStringIndexBlobSize;
-
-/* Real glyph-table spans, already claimed in
- * game/sweep_data/sweep_data_8024B138.c. */
 
 /* Real storage: game/DolphinRuntimeState.c (not exposed via a header - same
  * local-extern convention game/Message.c itself already uses for these). */

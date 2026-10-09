@@ -8,7 +8,7 @@
 #include "game/DrawOffsetQuad.h"
 #include "game/DrawQuad.h"
 #include "game/DrawResultsScreen.h"
-#include "game/GetScaleRecordType.h"
+#include "game/TextBanner.h"
 #include "game/LevelTransitionParams.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
@@ -16,7 +16,6 @@
 #include "game/SaveSlotState.h"
 #include "game/SharedConstants.h"
 #include "game/TevStageSetters.h"
-#include "game/DrawScaleRecordBanner.h"
 #include "game/SetResultsWidgetText.h"
 #include "game/WidgetRecord.h"
 #include "game/FreeRecordHeapBuffers.h"
@@ -32,9 +31,7 @@
 #include "game/Scene.h"
 #include "game/FindBestTimePlayer.h"
 #include "game/GetResultsValue.h"
-#include "game/AssignResultsPlaceScaleRecords.h"
-#include "game/ScaleRecord.h"
-#include "game/SetScaleRecordType.h"
+#include "game/AssignResultsPlaceBanners.h"
 #include "game/SetResultsMessageText.h"
 /**
  * @note Address: 0x8006FFB4
@@ -110,8 +107,6 @@
 #include "game/MainLoop.h"
 #include "game/DvdReadMode.h"
 #include "game/GameSystem.h"
-#include "game/AccumulateOptionalFloat.h"
-#include "game/IsScaleRecordFinished.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/PlanetSelectState.h"
@@ -120,7 +115,6 @@
 #include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "doom/z_zone.h"
-#include "game/ConditionalHeapFree2.h"
 #include "game/ResetScene.h"
 #include "game/StopAmbientTrack.h"
 #include "game/FreeAllWidgetRecords.h"
@@ -137,7 +131,6 @@
 #include "game/Actor.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/AllocScaleRecord.h"
 #include "game/LoadResultsDemoArchive.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/FlushMessageTextureCacheEntry.h"
@@ -178,7 +171,7 @@ ResultsLayoutPoint g_resultsLayoutPoints[10] = {
     { -0.7f, 0.0f },
 };
 
-/* Where each place's award banner is anchored (AssignResultsPlaceScaleRecords). */
+/* Where each place's award banner is anchored (AssignResultsPlaceBanners). */
 ResultsPlacePosition g_resultsPlacePositions[9] = {
     { 148.0f, 118.0f },
     { 480.0f, 118.0f },
@@ -447,8 +440,8 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
     }
 
     for (i = 0; i < 4; i++) {
-        if (IsScaleRecordActive(ctx->scaleRecords[i]) != 0) {
-            DrawScaleRecordBanner(ctx->scaleRecords[i], &ctx->texCache[0], &g_resultsAwardUvs[GetScaleRecordType(ctx->scaleRecords[i]) - 0xF], 1, 1.0f);
+        if (IsTextBannerActive(ctx->banners[i]) != 0) {
+            DrawTextBanner(ctx->banners[i], &ctx->texCache[0], &g_resultsAwardUvs[GetTextBannerAnim(ctx->banners[i]) - 0xF], 1, 1.0f);
         }
     }
     if (ctx->phase == 6 && (ctx->flags & 8)) {
@@ -851,7 +844,7 @@ s32 GetResultsValue(s32 arg) {
  * from g_resultsPlacePositions (the other reasons start at the row that suits the
  * player count).
  */
-void AssignResultsPlaceScaleRecords(s32 show) {
+void AssignResultsPlaceBanners(s32 show) {
     u8 place[4];
     u8 order[4];
     ResultsScreenContext *ctx;
@@ -884,23 +877,23 @@ void AssignResultsPlaceScaleRecords(s32 show) {
         if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
             ctx = g_resultsScreenContext;
             for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
-                SetScaleRecordType(ctx->scaleRecords[i], place[i] + 0xF, 0);
-                SetScaleRecordAnchor(ctx->scaleRecords[i], g_resultsPlacePositions[i].x, g_resultsPlacePositions[i].y);
+                SetTextBannerAnim(ctx->banners[i], place[i] + TEXT_BANNER_RESULTS_PAIR, 0);
+                SetTextBannerAnchor(ctx->banners[i], g_resultsPlacePositions[i].x, g_resultsPlacePositions[i].y);
             }
         } else {
             u8 base = kResultsPlaceBase[g_levelTransitionParams.playerCount];
 
             ctx = g_resultsScreenContext;
             for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
-                SetScaleRecordType(ctx->scaleRecords[i], place[i] + 0x11, 0);
-                SetScaleRecordAnchor(ctx->scaleRecords[i], g_resultsPlacePositions[i + base].x, g_resultsPlacePositions[i + base].y);
+                SetTextBannerAnim(ctx->banners[i], place[i] + TEXT_BANNER_RESULTS_PLACE, 0);
+                SetTextBannerAnchor(ctx->banners[i], g_resultsPlacePositions[i + base].x, g_resultsPlacePositions[i + base].y);
             }
         }
         return;
     }
     ctx = g_resultsScreenContext;
     for (i = 0; i < 4; i++) {
-        SetScaleRecordType(ctx->scaleRecords[i], 0, 0);
+        SetTextBannerAnim(ctx->banners[i], TEXT_BANNER_NONE, 0);
     }
 }
 
@@ -1596,9 +1589,9 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * dispatch table in this project). Ticks a "focus overlay" widget in/out
  * via `SetupHelpPopupWidget`/`ReleasePadTriggerPopupRecord` gated on `ctx+0x13E4`'s own flag byte,
  * accumulates elapsed time into each of the (up to 4) per-player
- * `ScaleRecord*` widgets at `ctx+0x13BC..0x13C8` (see
- * `game/ConditionalHeapFree2.c`'s own `AllocScaleRecord`) while
- * `IsScaleRecordActive`/`IsScaleRecordFinished` say that widget is both active and not yet
+ * `TextBanner*` widgets at `ctx+0x13BC..0x13C8` (see
+ * `game/FreeTextBanner.c`'s own `AllocTextBanner`) while
+ * `IsTextBannerActive`/`IsTextBannerFinished` say that widget is both active and not yet
  * finished, then ticks the results screen's typewriter message box
  * (`ctx+0x13CC`) and its port-0 "newly pressed" input handlers
  * (`UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords`, passed 0 instead of the real `trg` bits
@@ -1635,7 +1628,7 @@ void UpdateResultsState(s32 elapsedFrames) {
     for (i = 0; i < elapsedFrames; i++) {
         u8 oldState;
         s32 newState;
-        ScaleRecord **scaleRecords;
+        TextBanner **banners;
         s32 j;
         u32 trg;
 
@@ -1668,10 +1661,10 @@ void UpdateResultsState(s32 elapsedFrames) {
             ctx->popupWidget = NULL;
         }
 
-        scaleRecords = ctx->scaleRecords;
+        banners = ctx->banners;
         for (j = 0; j < 4; j++) {
-            if (IsScaleRecordActive(scaleRecords[j]) != 0 && IsScaleRecordFinished(scaleRecords[j]) == 0) {
-                AccumulateOptionalFloat((f32 *) scaleRecords[j], (1.0f / 30.0f));
+            if (IsTextBannerActive(banners[j]) != 0 && IsTextBannerFinished(banners[j]) == 0) {
+                AdvanceTextBanner(banners[j], (1.0f / 30.0f));
             }
         }
         TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
@@ -1774,7 +1767,7 @@ void UpdateResultsState(s32 elapsedFrames) {
  *
  * Then, unconditionally: ticks 4 ambient sound channels down
  * (`StopAmbientTrack(7)`..`StopAmbientTrack(4)`), frees the results screen's own 4
- * per-player `ScaleRecord*` widgets (`g_resultsScreenContext+0x13BC..0x13C8`) and its
+ * per-player `TextBanner*` widgets (`g_resultsScreenContext+0x13BC..0x13C8`) and its
  * typewriter message box (`+0x13CC`), tears down the focus-overlay widget if
  * still active (`+0x14`), resets the shared UI/text machinery
  * (`FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`), resets the scene, frees the DVD
@@ -1987,10 +1980,10 @@ void ExitResultsState(void) {
         StopAmbientTrack(7 - j);
     }
 
-    ConditionalHeapFree2(g_resultsScreenContext->scaleRecords[0]);
-    ConditionalHeapFree2(g_resultsScreenContext->scaleRecords[1]);
-    ConditionalHeapFree2(g_resultsScreenContext->scaleRecords[2]);
-    ConditionalHeapFree2(g_resultsScreenContext->scaleRecords[3]);
+    FreeTextBanner(g_resultsScreenContext->banners[0]);
+    FreeTextBanner(g_resultsScreenContext->banners[1]);
+    FreeTextBanner(g_resultsScreenContext->banners[2]);
+    FreeTextBanner(g_resultsScreenContext->banners[3]);
     DestroyTypewriterText(g_resultsScreenContext->messageText);
 
     if (g_resultsScreenContext->popupWidget != NULL) {
@@ -2058,9 +2051,9 @@ void ExitResultsState(void) {
  * loads it via `LoadAndPlayAmbientTrackFromDvd` unless `FindAmbientTrackChannel` finds
  * it already loaded.
  *
- * Finally allocates the 4 per-player `ScaleRecord*` widgets
- * (`ctx+0x13BC..0x13C8`, see `game/ConditionalHeapFree2.c`'s own
- * `AllocScaleRecord`) and configures the shared fade-state struct
+ * Finally allocates the 4 per-player `TextBanner*` widgets
+ * (`ctx+0x13BC..0x13C8`, see `game/FreeTextBanner.c`'s own
+ * `AllocTextBanner`) and configures the shared fade-state struct
  * (`g_fadeState`) for the results screen's own fade-in.
  *
  * No per-hole score accumulation, no "N holes played" check, and no
@@ -2187,10 +2180,10 @@ void InitResultsState(void) {
         }
     }
 
-    g_resultsScreenContext->scaleRecords[0] = AllocScaleRecord();
-    g_resultsScreenContext->scaleRecords[1] = AllocScaleRecord();
-    g_resultsScreenContext->scaleRecords[2] = AllocScaleRecord();
-    g_resultsScreenContext->scaleRecords[3] = AllocScaleRecord();
+    g_resultsScreenContext->banners[0] = AllocTextBanner();
+    g_resultsScreenContext->banners[1] = AllocTextBanner();
+    g_resultsScreenContext->banners[2] = AllocTextBanner();
+    g_resultsScreenContext->banners[3] = AllocTextBanner();
 
     AttachMessageTextureCacheEntry(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, 1, 1.5f, 0.01f, 0.0f, 2.5f);

@@ -896,7 +896,7 @@ typedef struct LevelData {
     u8 playMode;                /* 0x85F1: g_levelTransitionParams.exitReason when the level starts; 1 = Champion */
     u8 field85F2;               /* 0x85F2: IncrementStickyErrorCounter counts to 3 here, then sets flag 0x20 */
     u8 pad85F3;
-    struct ScaleRecord *scaleRecord; /* 0x85F4 */
+    struct TextBanner *banner; /* 0x85F4 */
     void **introCurveTable;     /* 0x85F8: the course intro fly-over curves, by start and aim zone */
     s32 *field85FC;             /* 0x85FC: a curve key table: a word count, then 11 words per key */
     f32 landingViewHeight;      /* 0x8600: the overhead landing view's height; 25 by default */

@@ -8,7 +8,7 @@
 #include "game/DrawQuad.h"
 #include "game/GameSystem.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ScaleRecord.h"
+#include "game/TextBanner.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TypewriterText.h"
 #include "game/WidgetRecord.h"
@@ -43,7 +43,7 @@ typedef struct ResultsScreenContext {
     u8 pad9C[0x13B8 - 0x9C];         /* 0x9C */
     u8 unk13B8;                      /* 0x13B8: set to 2 once LoadResultsDemoArchive has run */
     u8 pad13B9[3];                   /* 0x13B9 */
-    ScaleRecord *scaleRecords[4];    /* 0x13BC */
+    TextBanner *banners[4];    /* 0x13BC */
     TypewriterText *messageText;     /* 0x13CC */
     Actor *sfxEmitter;               /* 0x13D0: the looping tally sound */
     s16 bestTimePlayer;              /* 0x13D4: FindBestTimePlayer's pick; -1 from init, shown when set */

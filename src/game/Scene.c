@@ -785,13 +785,11 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
 }
 
 /* A reset view looks at the origin with +Y up. */
-extern Vec g_sceneViewUp;
-extern Vec g_sceneViewTarget;
 
 /* Resets `view` to the default full-screen camera. */
 static inline void InitSceneView(SceneView *view) {
-    Vec up = g_sceneViewUp;
-    Vec target = g_sceneViewTarget;
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec target = {0.0f, 0.0f, 0.0f};
     ViewportRect rect;
 
     memset(view, 0, sizeof(*view));

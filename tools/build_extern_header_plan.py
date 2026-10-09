@@ -21,7 +21,7 @@ local externs until the function actually lands.
 
 New header path convention: mirror the real definition file's own
 directory when one exists (matching this project's established
-self-file convention, e.g. AccumulateOptionalFloat.c -> .h); otherwise
+self-file convention, e.g. AdvanceTextBanner.c -> .h); otherwise
 mirror the first caller's directory. Skips (with a warning) any name
 whose computed header path collides with a header that already declares
 a DIFFERENT set of names (never overwrites/misclassifies an existing

@@ -13,7 +13,7 @@
  * stack-relative request block ending at `end` (r4; an s32 at -0x14, then 4
  * f32s at -0x10/-0xC/-8/-4) and forwards them to AddActorCode1CLaunch - same shape as
  * OpSetSlimyLaunchParams (game/OpSetSlimyLaunchParams.c) and
- * OpAssignResultsPlaceScaleRecords's cluster. AddActorCode1CLaunch not yet identified.
+ * OpAssignResultsPlaceBanners's cluster. AddActorCode1CLaunch not yet identified.
  */
 void OpAddActorCode1CLaunch(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;

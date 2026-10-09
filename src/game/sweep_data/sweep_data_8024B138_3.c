@@ -1244,7 +1244,7 @@ extern char kPigStyFrogNameFr[];
 extern char kPigStyFrogBioFr[];
 #include "game/DrawAltShapePrimitive.h"
 #include "game/Message.h"
-#include "game/SetScaleRecordType.h"
+#include "game/TextBanner.h"
 #include "game/DrawPulledShapePrimitive.h"
 #include "game/DrawPulledShapePrimitiveFlagged.h"
 #include "game/DrawDentedShapePrimitive.h"

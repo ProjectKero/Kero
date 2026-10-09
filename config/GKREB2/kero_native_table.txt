@@ -459,7 +459,7 @@
 444 OpSetResultsPhaseStep
 445 OpStartCloseOrbitCamera
 446 OpTrySpendClampedCounterField0x13D8
-447 OpAssignResultsPlaceScaleRecords
+447 OpAssignResultsPlaceBanners
 448 RequestBottleCapTransition
 449 OpOrChainElementFieldAlt
 450 OpOrChainElementField

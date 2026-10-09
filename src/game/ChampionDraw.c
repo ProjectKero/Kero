@@ -35,14 +35,11 @@
  * long way round as retail does. */
 #define DIGIT_CELL_U0(c) ((s16) ((s32) ((c) << 0x14) / 256))
 #define DIGIT_CELL_U1(c) ((s16) ((s32) ((((c) << 6) + 0x40) << 0xE) / 256))
-#include "game/ScaleRecord.h"
-#include "game/DrawScaleRecordQuadRuns.h"
+#include "game/TextBanner.h"
+#include "game/DrawTextBannerQuadRuns.h"
 #include "game/Scene.h"
 #include "game/game.h"
 #include "game/SinPoly.h"
-#include "game/DrawScaleRecordBanner.h"
-#include "game/SetScaleRecordType.h"
-#include "game/GetScaleRecordType.h"
 #include "game/SaveSlotState.h"
 #include "game/MathConstants.h"
 #include "game/JitteredWaves.h"
@@ -1039,7 +1036,7 @@ UvRectList g_courseNumberDigitRects[6][5] = {
 /* The same 30 rect tables as g_courseNumberDigitRects's runs, 5 per language x 6
  * languages, without their counts (those are g_nameBannerQuadCounts; read by
  * game/DrawChampionCourseIntro.c as [lang*5+idx]). Stays lbl_ until
- * DrawScaleRecordBanner (header-only, not decompiled) is landed - it is the one
+ * DrawTextBanner (header-only, not decompiled) is landed - it is the one
  * function that consumes the pointed-to records. */
 void *g_nameBannerUvRects[30] = {
     (void*)g_nameBannerUvRects_00,
@@ -1444,17 +1441,17 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
  * @note Size: 0x218
  * @note Match: 100% (TRUE)
  *
- * Draws the quads of the level's scaleRecord (its animated corners
- * from EvaluateScaleRecordCorners) in two runs with `texture` bound: the
+ * Draws the quads of the level's banner (its animated corners
+ * from EvaluateTextBannerCorners) in two runs with `texture` bound: the
  * first `countA` quads take their UVs from `uvA` and the next `countB` from
  * `uvB`, all at depth `depth`.
  */
-void DrawScaleRecordQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth) {
+void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth) {
     f32 corners[50][8];
     f32 *quad;
     s32 i;
 
-    EvaluateScaleRecordCorners(((LevelData *) ctx)->scaleRecord, corners[0]);
+    EvaluateTextBannerCorners(((LevelData *) ctx)->banner, corners[0]);
     BindTextTexture(texture);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
@@ -1855,25 +1852,25 @@ void DrawChampionOverlay(LevelData *level) {
         DrawChampionTurnIntro(level, player);
         break;
     case 1:
-        if (GetScaleRecordType(level->scaleRecord) != 1) {
-            SetScaleRecordType(level->scaleRecord, 1, 0);
+        if (GetTextBannerAnim(level->banner) != 1) {
+            SetTextBannerAnim(level->banner, 1, 0);
         }
-        DrawScaleRecordBanner(level->scaleRecord, &level->textures[6], g_textBanner1Rects[GetLanguage()].rects, g_textBanner1Rects[GetLanguage()].count, 1.0f);
+        DrawTextBanner(level->banner, &level->textures[6], g_textBanner1Rects[GetLanguage()].rects, g_textBanner1Rects[GetLanguage()].count, 1.0f);
         break;
     case 3:
-        if (GetScaleRecordType(level->scaleRecord) != 3) {
-            SetScaleRecordType(level->scaleRecord, 3, 0);
+        if (GetTextBannerAnim(level->banner) != 3) {
+            SetTextBannerAnim(level->banner, 3, 0);
         }
-        DrawScaleRecordBanner(level->scaleRecord, &level->textures[8], g_textBanner3Rects[GetLanguage()].rects, g_textBanner3Rects[GetLanguage()].count, 1.0f);
+        DrawTextBanner(level->banner, &level->textures[8], g_textBanner3Rects[GetLanguage()].rects, g_textBanner3Rects[GetLanguage()].count, 1.0f);
         break;
     case 2:
-        if (GetScaleRecordType(level->scaleRecord) != 2) {
-            SetScaleRecordType(level->scaleRecord, 2, 0);
+        if (GetTextBannerAnim(level->banner) != 2) {
+            SetTextBannerAnim(level->banner, 2, 0);
         }
-        DrawScaleRecordBanner(level->scaleRecord, &level->textures[6], g_textBanner2Rects[GetLanguage()].rects, g_textBanner2Rects[GetLanguage()].count, 1.0f);
+        DrawTextBanner(level->banner, &level->textures[6], g_textBanner2Rects[GetLanguage()].rects, g_textBanner2Rects[GetLanguage()].count, 1.0f);
         break;
     case 4:
-        DrawScaleRecordBanner(level->scaleRecord, &level->textures[7], g_textBanner4Rects[GetLanguage()].rects, g_textBanner4Rects[GetLanguage()].count, 1.0f);
+        DrawTextBanner(level->banner, &level->textures[7], g_textBanner4Rects[GetLanguage()].rects, g_textBanner4Rects[GetLanguage()].count, 1.0f);
         break;
     case 10: {
         s32 lang = GetLanguage();
@@ -1884,10 +1881,10 @@ void DrawChampionOverlay(LevelData *level) {
         } else {
             number = (level->courseIndex - 8) / 4;
         }
-        if (number + 10 != GetScaleRecordType(level->scaleRecord)) {
+        if (number + TEXT_BANNER_COURSE_NUMBER != GetTextBannerAnim(level->banner)) {
             UvRectList *list;
 
-            SetScaleRecordType(level->scaleRecord, number + 10, level->playMode == 1);
+            SetTextBannerAnim(level->banner, number + TEXT_BANNER_COURSE_NUMBER, level->playMode == 1);
             if (level->playMode == 1) {
                 list = &g_courseNumberBannerRects[GetLanguage()];
             } else {
@@ -1896,7 +1893,7 @@ void DrawChampionOverlay(LevelData *level) {
             list->rects[list->count - 1].u0 = ATLAS_U(g_currentSaveSlot->courseHole * 48);
             list->rects[list->count - 1].u1 = ATLAS_U(g_currentSaveSlot->courseHole * 48 + 48);
         }
-        DrawScaleRecordQuadRuns(level, texture,
+        DrawTextBannerQuadRuns(level, texture,
                                 level->playMode == 1 ? g_courseNumberBannerRects[lang].rects : g_courseNumberBannerRectsVs[lang].rects,
                                 level->playMode == 1 ? g_courseNumberBannerRects[lang].count : g_courseNumberBannerRectsVs[lang].count,
                                 g_courseNumberDigitRects[lang][number].rects, g_courseNumberDigitRects[lang][number].count, 1.0f);

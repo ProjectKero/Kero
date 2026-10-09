@@ -194,7 +194,7 @@
 #include "game/OpGetActorType.h"
 #include "game/OpGetActorSubtype.h"
 #include "game/OpGetActorRenderSlot.h"
-#include "game/OpAssignResultsPlaceScaleRecords.h"
+#include "game/OpAssignResultsPlaceBanners.h"
 #include "game/OpResetConfigThreshold.h"
 #include "game/OpResetConfigStateByte.h"
 #include "game/OpPlayUISound.h"
@@ -955,7 +955,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetResultsPhaseStep, /* 0x2BC */
     OpStartCloseOrbitCamera, /* 0x2BD */
     OpTrySpendClampedCounterField0x13D8, /* 0x2BE */
-    OpAssignResultsPlaceScaleRecords, /* 0x2BF */
+    OpAssignResultsPlaceBanners, /* 0x2BF */
     RequestBottleCapTransition, /* 0x2C0 */
     OpOrChainElementFieldAlt, /* 0x2C1 */
     OpOrChainElementField, /* 0x2C2 */

@@ -23,7 +23,7 @@
  *    own comment).
  *  - KeyOffSfxVoice is called by game/OpKeyOffSfxVoice.c's
  *    OpKeyOffSfxVoice, explicitly documented there as
- *    "byte-for-byte identical shape to OpAssignResultsPlaceScaleRecords... [the]
+ *    "byte-for-byte identical shape to OpAssignResultsPlaceBanners... [the]
  *    same per-actor-type dispatch table".
  *  - RemoveActorSoundEmitter is called by game/PoolNodeReleaseHook.c's own type-0xD case
  *    (the shared pool-node release hook's per-actor-type dispatch).

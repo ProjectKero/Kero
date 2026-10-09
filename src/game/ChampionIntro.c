@@ -13,8 +13,7 @@
 #include "game/DrawText.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/CurveKey.h"
-#include "game/ScaleRecord.h"
-#include "game/DrawScaleRecordBanner.h"
+#include "game/TextBanner.h"
 #include "game/GameStates_3.h"
 #include "game/MainLoop.h"
 #include <string.h>
@@ -23,8 +22,6 @@
 #include "game/FinishChampionLevelLoad.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/UpdateChampionCourseIntro.h"
-#include "game/IsScaleRecordFinished.h"
-#include "game/SetScaleRecordType.h"
 #include "game/GetEndingStateByte.h"
 
 
@@ -214,10 +211,10 @@ static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progres
  * comment) per rank index and converting it with a plain int-to-float cast (retail's own
  * "magic double" bit-trick reproduction of the same conversion, same
  * accepted class of gap as game/ShopMenuGrid.c's own documented one - not
- * hand-transcribed). Finally, if `IsScaleRecordActive(*(ScaleRecord**)(ctx+0x85F4))`
- * (a `ScaleRecord`, see game/ScaleRecord.h and game/ResultsStateUpdate.c's
+ * hand-transcribed). Finally, if `IsTextBannerActive(*(TextBanner**)(ctx+0x85F4))`
+ * (a `TextBanner`, see game/TextBanner.h and game/ResultsStateUpdate.c's
  * own already-confirmed signature) is active, calls the still-undecompiled
- * `DrawScaleRecordBanner` with a per-language byte/pointer pair from
+ * `DrawTextBanner` with a per-language byte/pointer pair from
  * `g_nameBannerQuadCounts`/`g_nameBannerUvRects`.
  *
  * Confirmed via m2c + full ground-truth disasm cross-check
@@ -340,7 +337,7 @@ void DrawChampionCourseIntro(LevelData *level) {
                     1.2f * weights[0], (f32) aHalf, 418.0f, 18.0f);
     }
 
-    if (IsScaleRecordActive(level->scaleRecord) != 0) {
+    if (IsTextBannerActive(level->banner) != 0) {
         s32 idx = GetCoursePlanetIndex();
         s32 lang1 = GetLanguage();
         /* g_nameBannerQuadCounts is a [6 languages][5-byte row] byte table read as
@@ -352,7 +349,7 @@ void DrawChampionCourseIntro(LevelData *level) {
          * live in the separate u32 g_bonusCounterRects table (not read here). */
         u8 byteVal = g_nameBannerQuadCounts[lang1 * 5 + idx];
         s32 lang2 = GetLanguage();
-        DrawScaleRecordBanner(level->scaleRecord, &widget->textures[3],
+        DrawTextBanner(level->banner, &widget->textures[3],
                     g_nameBannerUvRects[lang2 * 5 + idx], byteVal, 1.0f);
     }
 }
@@ -500,12 +497,12 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     case 3:
-        SetScaleRecordType(level->scaleRecord, GetCoursePlanetIndex() + 0x15, 0);
+        SetTextBannerAnim(level->banner, GetCoursePlanetIndex() + TEXT_BANNER_PLANET_TITLE, 0);
         level->phaseStep = (u8) (level->phaseStep + 1);
         break;
 
     case 4:
-        if (IsScaleRecordFinished(level->scaleRecord) != 0) {
+        if (IsTextBannerFinished(level->banner) != 0) {
             level->phaseStep = (u8) (level->phaseStep + 1);
         }
         break;
@@ -530,7 +527,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
         if (IsWorkerThreadRunning(level->workerThread) == 0) {
             DestroyWorkerThread(level);
             FinishChampionLevelLoad(level);
-            SetScaleRecordType(level->scaleRecord, 0, 0);
+            SetTextBannerAnim(level->banner, 0, 0);
             Z_Free(level->introBanner);
             Z_Free(level->introCatalog);
             level->introCatalog = NULL;

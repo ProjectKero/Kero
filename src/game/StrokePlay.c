@@ -70,9 +70,8 @@
 #include "game/InitRumbleChannelPattern.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/IsModelAnimPastMarker.h"
-#include "game/IsScaleRecordFinished.h"
+#include "game/TextBanner.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/ScaleRecord.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
 #include "game/SetTargetIdAndFlag.h"
 #include "game/StartKeroEvent.h"
@@ -109,7 +108,6 @@
 #include "game/OctreeCollision.h"
 #include "game/PickNextUnfinishedPlayer.h"
 #include "game/SceneViewHelpers.h"
-#include "game/SetScaleRecordType.h"
 #include "game/SetupStrokePlayTurnState.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawItemListSetup.h"
@@ -128,7 +126,6 @@
 #include <dolphin/pad.h>
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/AccumulateOptionalFloat.h"
 #include "game/FloatSplitUtil.h"
 #include "game/DismissLevelMessageOnStart.h"
 #include "game/TickChampionSceneFrame.h"
@@ -156,7 +153,6 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/StrokePlayHud.h"
 #include "game/FadeColors.h"
-#include "game/ConditionalHeapFree2.h"
 #include "game/CatalogDisplay.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
@@ -173,7 +169,6 @@
 #include "game/SetTaskManagerSlot.h"
 #include "game/ResourceSlotTable.h"
 #include "game/WorkerThread.h"
-#include "game/AllocScaleRecord.h"
 #include "game/SpawnGlowRingNode.h"
 #include "game/SpawnSceneModel.h"
 #include "game/TurnSlot7ToRandomHeading.h"
@@ -1135,7 +1130,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
         if (((u8 *) anim->extraData)[0x7A] != 6) {
             level->field8608 = level->field8608 + dt;
-            if (level->field8608 > 3.0f || IsScaleRecordFinished(level->scaleRecord) != 0) {
+            if (level->field8608 > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSparkleBurst();
                 return 4;
             }
@@ -1845,7 +1840,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         if (lv->flags & 0x10400000) {
-            SetScaleRecordType(level->scaleRecord, 0, 0);
+            SetTextBannerAnim(level->banner, 0, 0);
             level->field778 = 6;
             level->field8604 = 0.0f;
 
@@ -2294,7 +2289,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
-        AccumulateOptionalFloat((f32 *) level->scaleRecord, 0.033333335f);
+        AdvanceTextBanner(level->banner, 0.033333335f);
         TickLevelEffectActorTrails(ctx, g_scene);
         AdvanceRumbleWaveforms(g_padRumbleChannels, 0.033333335f);
 
@@ -2497,7 +2492,7 @@ void ExitLevelStateStrokePlay(void) {
     g_levelTransitionParams.players[0].score = 0;
 
     ForwardToSetDebugFlagByte0x4();
-    ConditionalHeapFree2(level->scaleRecord);
+    FreeTextBanner(level->banner);
     CopyPlayerCustomization(&level->throwResult);
 
     if (level->snapshots != NULL) {
@@ -2610,7 +2605,7 @@ void ExitLevelStateStrokePlay(void) {
  * SAME known "wrong call argument" class this project has hit before;
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
  * arguments), the `ResetScene`/`AllocActor(3,0,-1)`/
- * `TurnSlot7ToRandomHeading`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocScaleRecord`/
+ * `TurnSlot7ToRandomHeading`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
  * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
@@ -2808,7 +2803,7 @@ void InitLevelStateStrokePlay(void) {
     level->landingViewHeight = 25.0f;
     ClearConfigStateHead();
     ClearTimingCountdown();
-    level->scaleRecord = AllocScaleRecord();
+    level->banner = AllocTextBanner();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);

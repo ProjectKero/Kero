@@ -203,7 +203,7 @@
 #include "game/ShapeStreamFns.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/UpdateVsArenaSetupState.h"
-#include "game/SetScaleRecordType.h"
+#include "game/TextBanner.h"
 #include "game/DrawPulledShapePrimitive.h"
 #include "game/DrawPulledShapePrimitiveFlagged.h"
 #include "game/DrawDentedShapePrimitive.h"

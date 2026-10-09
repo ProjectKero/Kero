@@ -59,8 +59,8 @@
 #include "game/LinkPoolNodeToChain.h"
 #include "game/OpGetIndirectU16ArrayField0x46.h"
 #include "game/RenderPipelineState.h"
-#include "game/AssignResultsPlaceScaleRecords.h"
-#include "game/OpAssignResultsPlaceScaleRecords.h"
+#include "game/AssignResultsPlaceBanners.h"
+#include "game/OpAssignResultsPlaceBanners.h"
 #include "game/SetResultsWidgetText.h"
 #include "game/FreeResultsWidget.h"
 #include "game/CreateResultsWidget.h"
@@ -1035,10 +1035,10 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Sets the results screen's per-player place banners, or clears them when
- * stack[-1] is 0 (AssignResultsPlaceScaleRecords).
+ * stack[-1] is 0 (AssignResultsPlaceBanners).
  */
-void OpAssignResultsPlaceScaleRecords(KeroFiber *unused, void *ctx) {
-    AssignResultsPlaceScaleRecords(*(s32 *) ((u8 *) ctx - 4));
+void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
+    AssignResultsPlaceBanners(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

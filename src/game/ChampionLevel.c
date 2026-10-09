@@ -96,9 +96,7 @@
 #define SPAWNED_MODEL_FLAGS (0x28020000 | 0x40)
 
 #include "game/PlayUISound.h"
-#include "game/ScaleRecord.h"
-#include "game/SetScaleRecordType.h"
-#include "game/IsScaleRecordFinished.h"
+#include "game/TextBanner.h"
 #include "game/UpdateChampionCompletionPhase.h"
 #include "game/CurveKey.h"
 #include "game/GetKeroResource.h"
@@ -194,7 +192,6 @@
 #include "game/GetEndingStateByte.h"
 #include "game/FloatSplitUtil.h"
 
-#include "game/AccumulateOptionalFloat.h"
 #include "game/DrawFormattedLevelMessage.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/DrawChampionOverlay.h"
@@ -216,7 +213,6 @@
 #include "game/DriveRumbleMotor.h"
 #include "game/AdvanceRumbleWaveforms.h"
 #include "game/LerpScreenFadeOverlay.h"
-#include "game/ConditionalHeapFree2.h"
 #include "game/CatalogDisplay.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
@@ -254,7 +250,6 @@
 #include "game/DvdReadMode.h"
 #include "game/WorkerThread.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/AllocScaleRecord.h"
 #include "game/SetTaskManagerSlot.h"
 
 /* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/WorkerThread.c:
@@ -1890,8 +1885,8 @@ void SetLevelSubState(s32 newState) {
  * game/LevelStateUpdate.c separately reads back against the literal 6
  * while sub-state 6 is active). Rebuilds record-type 4's ~0x88-byte
  * curve/range descriptor into this level's already-allocated "resolved
- * course handle" (`*(ScaleRecord**)(ctx+0x85F4)`, see game/ScaleRecord.h)
- * via `SetScaleRecordType`, resets the sub-state's own `+0x70C` float timer to
+ * course handle" (`*(TextBanner**)(ctx+0x85F4)`, see game/TextBanner.h)
+ * via `SetTextBannerAnim`, resets the sub-state's own `+0x70C` float timer to
  * 0.0f, then advances the phase to 1.
  *
  * Phase 1 (every subsequent frame): accumulates the per-frame delta time
@@ -1899,7 +1894,7 @@ void SetLevelSubState(s32 newState) {
  * 0x174 and advances the phase again (past 1, so this branch never
  * re-fires).
  *
- * Every frame regardless of phase: calls `IsScaleRecordFinished` on that
+ * Every frame regardless of phase: calls `IsTextBannerFinished` on that
  * same resolved-course handle, and once it reports true, ORs
  * `0x10000000` into `ctx+4` and returns 0; otherwise returns -1. The
  * completion signal lives in the `ctx+4` flag bit rather than the return
@@ -1915,7 +1910,7 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
         level->playerStates[level->activePlayer].finished = TRUE;
         level->finishedCount = level->finishedCount + 1;
         arg0->field778 = 4;
-        SetScaleRecordType(arg0->scaleRecord, 4, 0);
+        SetTextBannerAnim(arg0->banner, 4, 0);
         arg0->phaseTime = 0.0f;
         arg0->phaseStep = arg0->phaseStep + 1;
     } else if (arg0->phaseStep == 1) {
@@ -1926,7 +1921,7 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (IsScaleRecordFinished(arg0->scaleRecord) != 0) {
+    if (IsTextBannerFinished(arg0->banner) != 0) {
         arg0->flags |= 0x10000000;
         return 0;
     }
@@ -3042,7 +3037,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
         if (((u8) ((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
             (((level->field8608 = (f32) (level->field8608 + dt)), (level->field8608 > 3.0f)) ||
-             (IsScaleRecordFinished(level->scaleRecord) != 0))) {
+             (IsTextBannerFinished(level->banner) != 0))) {
             StopSparkleBurst();
             return 4;
         }
@@ -4015,7 +4010,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
         if (arg0->flags & 0x10400000) {
             PlayerState *slotRec;
 
-            SetScaleRecordType(arg0->scaleRecord, 0, 0);
+            SetTextBannerAnim(arg0->banner, 0, 0);
             arg0->field778 = 6;
             arg0->field8604 = (f32) 0.0f;
             if (arg0->flags & 0x20) {
@@ -4583,7 +4578,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
-        AccumulateOptionalFloat((f32 *) level->scaleRecord, (1.0f / 30.0f));
+        AdvanceTextBanner(level->banner, (1.0f / 30.0f));
         AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
     }
 
@@ -4802,7 +4797,7 @@ void ExitLevelState(void) {
     }
 
     ForwardToSetDebugFlagByte0x4();
-    ConditionalHeapFree2(level->scaleRecord);
+    FreeTextBanner(level->banner);
     CopyPlayerCustomization(&level->throwResult);
 
     if (level->snapshots != NULL) {
@@ -4970,7 +4965,7 @@ void InitLevelState(void) {
     level->subState = 0;
     level->courseIndex = g_levelTransitionParams.courseIndex;
     level->playMode = g_levelTransitionParams.exitReason;
-    level->scaleRecord = AllocScaleRecord();
+    level->banner = AllocTextBanner();
 
     if (level->playMode == 1 && g_currentSaveSlot->courseHole == 0) {
         level->subState = 8;

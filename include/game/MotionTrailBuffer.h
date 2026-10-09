@@ -72,7 +72,7 @@
  *    indexes both arrays in lockstep); its remaining physical bytes
  *    before `+0xE6` are genuinely unconfirmed padding, not additional
  *    slots - see `pad_0xDC` below. No confirmed reader of either array
- *    anywhere in the project (write-only, like `ScaleRecord.unk10`/
+ *    anywhere in the project (write-only, like `TextBanner.unk10`/
  *    `unk14`).
  *  - entryCount (+0x70): u16 counter for the `entryTimes`/`entryKinds`
  *    pair above (see `OpAppendTrailBufferEntry`).

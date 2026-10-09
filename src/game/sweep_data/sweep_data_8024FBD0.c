@@ -157,7 +157,7 @@
 #include "game/DrawAltShapePrimitive.h"
 #include "game/DrawShapePrimitiveWithVerticesBlended.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/SetScaleRecordType.h"
+#include "game/TextBanner.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/UpdateVsArenaSetupState.h"
 
