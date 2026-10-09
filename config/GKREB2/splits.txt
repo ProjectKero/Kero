@@ -13,6 +13,7 @@ Sections:
 
 game/DolphinRuntimeState.c:
 	.bss        start:0x802624E0 end:0x802634D8
+	.sbss       start:0x8029C020 end:0x8029C034
 
 game/FormatLangSuffixedFilename.c:
 	.text       start:0x800056C0 end:0x80005724
