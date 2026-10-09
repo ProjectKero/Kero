@@ -32,7 +32,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/TransformPoints.h"
 #include "game/MeteorCraterExtraData.h"
-#include "game/ActorCode3FExtraData.h"
+#include "game/MeteorSmokeExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
@@ -331,7 +331,7 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
 void LinkAlphaFollower(Actor *owner, Actor *follower) {
     if (owner != NULL && follower != NULL) {
         if (follower->extraData == NULL) {
-            InitCtxSubtypeAndAllocExtraData(follower, ACTOR_CODE_3F);
+            InitCtxSubtypeAndAllocExtraData(follower, ACTOR_CODE_METEOR_SMOKE);
         }
         if (follower->extraData != NULL) {
             ((ExplosionExtraData *) owner->extraData)->linked = follower;
@@ -339,7 +339,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
             follower->flags &= ~ACTOR_FLAG_DISABLED;
             follower->flags |= ACTOR_FLAG_HIDDEN;
             ((Actor *) follower)->callback = ApplyOwnerAlphaToDrawList;
-            ((ActorCode3FExtraData *) follower->extraData)->owner = owner;
+            ((MeteorSmokeExtraData *) follower->extraData)->owner = owner;
         }
     }
 }
@@ -457,7 +457,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
  * NonMatching only in the 255.0f, which sits in the shared .sdata2 pool.
  */
 BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
-    Actor *owner = ((ActorCode3FExtraData *) node->extraData)->owner;
+    Actor *owner = ((MeteorSmokeExtraData *) node->extraData)->owner;
     RenderSlotExtraData *ownerState = (RenderSlotExtraData *) owner->extraData;
     DrawItemList *list = GetTextureCacheSlot(g_renderState.texBindingCache, ((ShapePrimitive *) item)->textureId);
     u8 *color = (u8 *) &list->unk18;

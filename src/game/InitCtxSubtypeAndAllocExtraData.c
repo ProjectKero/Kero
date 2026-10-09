@@ -9,7 +9,7 @@
 #include "game/BubblePostExtraData.h"
 #include "game/ElevatorExtraData.h"
 #include "game/DirtClodExtraData.h"
-#include "game/ActorCode3FExtraData.h"
+#include "game/MeteorSmokeExtraData.h"
 #include "game/SquareTargetExtraData.h"
 #include "game/WaterSplashExtraData.h"
 #include "game/MammothEventExtraData.h"
@@ -193,8 +193,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_EXPLOSION:
         size = sizeof(ExplosionExtraData);
         break;
-    case ACTOR_CODE_3F:
-        size = sizeof(ActorCode3FExtraData);
+    case ACTOR_CODE_METEOR_SMOKE:
+        size = sizeof(MeteorSmokeExtraData);
         break;
     case ACTOR_CODE_MYSTERY_SPACE:
         size = sizeof(MysterySpaceExtraData);
