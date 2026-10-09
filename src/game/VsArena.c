@@ -954,7 +954,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  * cell of the controller port its player was given (the same rects as the
  * player rows). While the menu is locked DrawVsArenaPromptBar draws over it.
  *
- * NonMatching: one add's operand order and the register of the last icon.
+ * NonMatching: the register of the last icon.
  */
 void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
@@ -1279,7 +1279,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 99.76% (fuzzy)
+ * @note Match: 99.78% (fuzzy)
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -2071,8 +2071,8 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             break;
         case 10:
             state->unk55 = 0xFF;
-            g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
             break;
         }
 

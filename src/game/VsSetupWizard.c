@@ -623,7 +623,7 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x80081290
  * @note Size: 0x184
- * @note Match: 98.76% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Turns pad `slot`'s stick tilt into phantom d-pad bits (1 left, 2 right,
  * 4 down, 8 up), the same accumulate-past-a-threshold idiom as the hole
@@ -632,8 +632,6 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
  * dead zone and again every 200 units past +/-500.
  */
 s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
-    s8 stickX;
-    s8 stickY;
     VsSetupWizard *w = wizard;
     PadSlot *pad = w->pads[slot];
     int input = 0;
@@ -642,32 +640,30 @@ s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
         return 0;
     }
 
-    stickX = pad->prevStickX;
-    if (stickX < -0x1E) {
+    if (pad->prevStickX < -0x1E) {
         if (w->stickXAccum[slot] == 0) {
             input |= 1;
         }
-        w->stickXAccum[slot] += stickX + 0x1E;
-    } else if (stickX > 0x1E) {
+        w->stickXAccum[slot] += pad->prevStickX + 0x1E;
+    } else if (pad->prevStickX > 0x1E) {
         if (w->stickXAccum[slot] == 0) {
             input |= 2;
         }
-        w->stickXAccum[slot] += stickX - 0x1E;
+        w->stickXAccum[slot] += pad->prevStickX - 0x1E;
     } else {
         w->stickXAccum[slot] = 0;
     }
 
-    stickY = pad->prevStickY;
-    if (stickY < -0x1E) {
+    if (pad->prevStickY < -0x1E) {
         if (w->stickYAccum[slot] == 0) {
             input |= 4;
         }
-        w->stickYAccum[slot] += stickY + 0x1E;
-    } else if (stickY > 0x1E) {
+        w->stickYAccum[slot] += pad->prevStickY + 0x1E;
+    } else if (pad->prevStickY > 0x1E) {
         if (w->stickYAccum[slot] == 0) {
             input |= 8;
         }
-        w->stickYAccum[slot] += stickY - 0x1E;
+        w->stickYAccum[slot] += pad->prevStickY - 0x1E;
     } else {
         w->stickYAccum[slot] = 0;
     }
