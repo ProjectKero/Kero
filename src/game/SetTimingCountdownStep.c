@@ -2,6 +2,7 @@
 #include "game/GetTimingPressError.h"
 #include "game/SetTimingCountdownStep.h"
 #include "game/PlayUISound.h"
+#include "game/DrawTimingCountdown.h"
 
 
 /**

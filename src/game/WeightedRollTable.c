@@ -4,6 +4,8 @@
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 
+WeightedRollTables g_weightedRollTables;
+
 /**
  * @note Address: 0x8007D69C
  * @note Size: 0x30

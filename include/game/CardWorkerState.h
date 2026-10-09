@@ -53,7 +53,5 @@ typedef struct CardWorkerState {
     s32 recordCount;                  /* +0x64: number of valid entries in `records` */
 } CardWorkerState;
 
-/* Real globals (.bss). Real storage/definitions live in game/DolphinRuntimeState.c. */
-extern CardWorkerState g_cardWorkerState;
 
 #endif

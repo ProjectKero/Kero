@@ -8,4 +8,7 @@ void SpawnGimmickModels(void);
 void InitMysterySpace(Actor *ctx, Actor *link, f32 c);
 void InitMysterySpaceNoDecal(Actor *ctx, f32 b);
 
+/* 1-indexed value table read by SetMysterySpacePrize. */
+extern Actor *g_gimmickModelActors[18];
+
 #endif

@@ -63,4 +63,8 @@ extern u8 g_billboardQuadVertices[4][4];
 
 extern f32 g_texMtxRotateTime;
 
+/* The shared texture matrix (channel 6) game/UpdateRotatingTexMatrix.c
+ * rebuilds every frame; defined as u8[0x40] in game/DolphinRuntimeState.c. */
+extern Mtx44 g_rotatingTexMtx;
+
 #endif

@@ -16,6 +16,5 @@ typedef struct ActorCode11Config {
     f32 scale;        /* 0x34: base scale LinkActorPair passes to AppendTextureKeyframe */
 } ActorCode11Config;
 
-extern ActorCode11Config g_actorCode11Config;
 
 #endif

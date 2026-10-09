@@ -72,6 +72,8 @@
 #include "game/StereoMonoModeThunk.h"
 #include "game/MathConstants.h"
 
+SaveDataBuffer g_saveDataBuffer;
+
 SaveSlotSelectState *g_saveSlotSelectState;
 
 /* The save picker's fades: in from black (InitSaveSlotSelectState) and out
@@ -190,7 +192,6 @@ static TexturedRect kConfirmPopupRowRects[6] = {
 };
 
 static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s32 unused0, BOOL isSelected, SaveSlotData *slot);
-
 
 
  /* "%3d:%02d" */

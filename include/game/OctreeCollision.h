@@ -65,4 +65,7 @@ s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist);
 s32 ClassifyBoxVsPlanes(OctreeNode *node, s32 planeCount, Plane *planes);
 BOOL CheckAabbOverlap(Vec *box, Vec *otherMin, Vec *otherMax);
 
+/* The ground plane FindNearestNodeAndCacheResult last found. */
+extern Plane g_octreeHitPlane;
+
 #endif

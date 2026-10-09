@@ -62,4 +62,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps);
 f32 CalcProjectileRange(f32 speed, f32 angle, f32 divisor);
 f32 CalcProjectileSpeed(f32 range, f32 angle, f32 divisor);
 
+extern SweepQuery g_sweepQuery;
+extern Vec g_polygonScratch[64];
+
 #endif

@@ -6,6 +6,7 @@
 #include "game/GameSystem.h"
 #include <dolphin/pad.h>
 #include "game/LatchTimingPress.h"
+#include "game/DrawTimingCountdown.h"
 
 
 /**

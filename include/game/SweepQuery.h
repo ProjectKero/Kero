@@ -28,7 +28,6 @@ typedef struct SweepQuery {
     Mtx44 toWorld;       /* +0x180: query frame to world */
 } SweepQuery;
 
-extern SweepQuery g_sweepQuery;
 
 /* Sets `frameCorners` to the eight corners of the box `frameMin`..`frameMax`
  * in the query frame, top face first. */

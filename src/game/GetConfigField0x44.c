@@ -2,6 +2,7 @@
 #include "game/CardWorkerState.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GetConfigField0x44.h"
+#include "game/CardWorkerThread.h"
 
 /**
  * @note Address: 0x800AE754

@@ -45,6 +45,9 @@
 #include "game/SinCosPoly.h"
 #include "game/FastSqrt.h"
 
+SweepQuery g_sweepQuery;
+Vec g_polygonScratch[64];
+
 /* Appends the contacts of the sweep with the nodes of `list` that its path
  * passes to the sweep's contact list. */
 static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *points) {

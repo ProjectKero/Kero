@@ -30,6 +30,7 @@
 #include "game/UnitAxes.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/TimedEventPhaseLog.h"
 
 /* The launcher gadget's grab radius, scaled by its actor at init. */
 f32 g_chompGrabRadius = 2.0f;

@@ -3,6 +3,7 @@
 #include "game/SwitchList.h"
 #include "game/Scene.h"
 #include "game/ResetSwitchList.h"
+#include "game/Switch.h"
 
 /**
  * @note Address: 0x80088098

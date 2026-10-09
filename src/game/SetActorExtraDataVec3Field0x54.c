@@ -3,8 +3,8 @@
 #include "game/Actor.h"
 #include "game/FrogLauncherExtraData.h"
 #include "game/SetActorExtraDataVec3Field0x54.h"
+#include "game/FrogLauncher.h"
 
-extern MotionTrailBuffer g_motionTrailBuffer;
 
 /**
  * @note Address: 0x8004D280

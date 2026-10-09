@@ -13,6 +13,8 @@
 #include "game/fabsf.h"
 #include <float.h>
 
+Plane g_octreeHitPlane;
+
 /* The two axes a face is projected onto when its normal's largest
  * component is along axis i: sAxisPairs[i]. A face whose normal points
  * down that axis uses the pair swapped, keeping the winding. */

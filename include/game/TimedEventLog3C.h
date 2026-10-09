@@ -16,11 +16,5 @@
  * independently confirmed. */
 typedef StepTracker TimedEventLog3C;
 
-/* The log the gadget actors replay and track (game/DolphinRuntimeState.c);
- * address-contiguous immediately before g_timedEventLogSet. */
-extern TimedEventLog3C g_timedEventLog;
-
-/* The log TickChomp tracks (game/DolphinRuntimeState.c). */
-extern TimedEventLog3C g_timedEventPhaseLog;
 
 #endif

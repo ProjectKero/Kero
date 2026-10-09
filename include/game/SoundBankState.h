@@ -5,7 +5,6 @@
 #include "musyx/musyx.h"
 #include "game/SongBank.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/SoundSystem.h"
 
 /* One pushed MusyX sound group: an ambient track's loaded sound data.
  * The data blob starts with the byte offsets of its four sndPushGroup
@@ -50,6 +49,5 @@ typedef struct SoundBankState {
     SongBankEntry *songTable;           /* +0x464 - see include/game/SongBank.h */
 } SoundBankState; /* 0x468 bytes; the 0x18 after it pad the SDK's 32-byte-aligned DriveInfo */
 
-extern SoundBankState g_songBankState;
 
 #endif

@@ -64,13 +64,7 @@
 #include "game/ActorCode.h"
 #include "game/AllocActorWithBytes.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-
-
-
-
-
-
-
+#include "game/TimedEventLog.h"
 
 
 s16 kBubbleGhostPointTable[2][4] = {

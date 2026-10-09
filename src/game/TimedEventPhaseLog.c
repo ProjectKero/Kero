@@ -6,6 +6,9 @@
 #include "game/TimedEventPhaseLogs.h"
 #include "game/ClearStepTracker.h"
 
+TimedEventPhaseLogs g_timedEventPhaseLogs;
+TimedEventLog3C g_timedEventPhaseLog;
+
 /**
  * @note Address: 0x8005ADF4
  * @note Size: 0x34

@@ -38,6 +38,9 @@
 #include "game/SweepQuery.h"
 #include "game/ShapeRecord.h"
 
+/* The skinned vertices BlendVertexSkinningWeights writes. */
+Vec g_skinnedVertices[0x100];
+
 extern const f32 kCollisionNegFltMax; /* -FLT_MAX */
 extern const f32 kCollisionFltMax;    /* FLT_MAX */
 extern const f32 kCollisionQueryPad;
@@ -46,22 +49,9 @@ extern const f32 kSweepTwo;
 extern const f32 kBottomCapNormalY;
 extern const f32 kSweepMaxStepUp; /* 0.4f: the highest ledge a sweep steps up onto */
 
-
-extern Vec g_skinnedVertices[]; /* skinned-vertex scratch output buffer BlendVertexSkinningWeights
- * fills, real type confirmed via that function's own decompilation -
- * NOT a "shared lookup table" as this file previously guessed before
- * BlendVertexSkinningWeights was decompiled. */
-
-
 extern u8 g_planeAxisPairs[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 
-
 extern const f32 kSweepBehindFaceEpsilon; /* -1e-07f: an end point further behind a face than this misses it */
-
-
-extern Vec g_skinnedVertices[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comment - real
- * type confirmed via game/BlendVertexSkinningWeights.c's own decompilation. */
-
 
 /* per-dominant-axis "other two axes" index table, real bytes confirmed via
  * disasm of .sdata @ 0x8029BDB8: {2,1}, {0,2}, {1,0}, plus 2 trailing pad
@@ -71,8 +61,6 @@ extern Vec g_skinnedVertices[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own 
  * point-in-polygon test on an arbitrarily-oriented 3D face. */
 extern u8 g_planeAxisPairs[8];
 
-
-
 /* A face vertex projected onto the two axes a face test keeps once the
  * normal's dominant axis is dropped: `b` is the first of the pair, `a` the
  * second (see g_planeAxisPairs). */
@@ -81,37 +69,23 @@ typedef struct AxisPair {
     f32 a;
 } AxisPair;
 
-
 /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c
  * for the confirmed real bytes/layout, reused identically here. */
 extern u8 g_planeAxisPairs[8];
 
-
 extern const f32 kSweepCandidateOffsetScale; /* 1.53f */
 
-
-
 extern const f32 kSteppableQueryPadY; /* 100.0f: extra Y padding of the steppable-node query */
-
-
-
-
 
 /* the 12 edges of a cube, indexing the 8 transformed corners below */
 typedef struct {
     u8 v0, v1;
 } EdgeIdx;
 
-
-
-
-
 /* the 6 quad faces of a cube, same vertex-index convention as g_boxEdgePairs */
 typedef struct {
     u8 v0, v1, v2, v3;
 } FaceIdx;
-
-
 
 BoxPlane g_nodeInsidePlanes[6] = {
     {{1.0f, 0.0f, 0.0f}, 0.0f},
@@ -188,7 +162,6 @@ static inline s32 PointInsideFace(Vec *vertices, u16 *idxArr, s32 count, s32 axi
 
 /* real signature/purpose unconfirmed - not independently landed. Computes a
  * face normal (cross product) from 3 vertex pointers into `outNormal`. */
-
 
 /* The axis (0 x, 1 y, 2 z) along which `n` has its largest component. */
 static inline s32 DominantAxis(Vec *n) {

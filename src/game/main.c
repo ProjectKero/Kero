@@ -15,6 +15,8 @@
 #include "game/DvdDriveStatusThread.h"
 #include "game/DolphinRuntimeState.h"
 
+DvdDriveStatusThreadState g_dvdDriveStatusThreadState;
+
 /* Defined in reverse address order: MWCC lays out .sbss backwards. */
 
 /* Draws the disc-error screen for DVD state `code` (the driver's own when

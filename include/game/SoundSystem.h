@@ -9,6 +9,8 @@
 #include <musyx/musyx.h>
 #include "game/SongBank.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/SoundBankState.h"
+#include "game/MusicStreamState.h"
 
 void RemoveSoundListener(void);
 void UpdateSoundListener(void *owner, Vec *pos, Vec *heading, Vec *up, f32 dt);
@@ -27,8 +29,6 @@ bool ForwardToSndFXVolume(SND_VOICEID vid, s32 volume);
 BOOL ForwardToGetMarkerStateBit(SND_EMITTER *em);
 void UpdateSoundEmitter(void *arg0, f32 *vecA, f32 *vecB, u32 arg3);
 void ForwardToSndRemoveEmitter(SND_EMITTER *emitter);
-
-
 
 
 s32 AcquireSoundChannel(s32 channel);
@@ -74,5 +74,8 @@ s32 GetTopSoundGroup(void);
 void PopSoundGroup(s32 groupId);
 /* Pushes an ambient track's loaded sound data; returns its stack index. */
 s32 PushSoundGroup(s32 trackId, void *data);
+
+extern SoundBankState g_songBankState;
+extern MusicStreamState g_musicStreamState;
 
 #endif

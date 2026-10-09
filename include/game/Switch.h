@@ -5,6 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
+#include "game/SwitchList.h"
 
 BOOL TryPickUpItem(Actor *carrier, Actor *item);
 
@@ -14,5 +15,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos);
 
 void TickSwitch(Scene *scene, Actor *actor);
 Actor *InitSwitch(Actor *owner, Actor *partner);
+
+extern SwitchList g_switchList;
 
 #endif

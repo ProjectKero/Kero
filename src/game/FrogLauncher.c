@@ -48,6 +48,8 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 
+MotionTrailBuffer g_motionTrailBuffer;
+
 
 /* Not yet decompiled (still an auto blob) - real 3-arg call shape
  * (dst, out, src) confirmed at this function's own case-0 call site;
@@ -56,18 +58,12 @@
  * passed as NULL (known non-byte-exact residual). */
 /* real 2-arg signature confirmed via ground-truth disasm at this call site (game/FloatSplitUtil.c) - x is MTRandomFloat()'s own return value, passed through implicitly (f1 never reloaded between the two `bl`s) */
 
-extern MotionTrailBuffer g_motionTrailBuffer;
-
-
-
 
 static f32 g_aimCurveTimings[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };
 
 /* The fly's wing-beat frame for each sixteenth of its cycle: up 0-7, back down. */
 u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
 
-
-extern MotionTrailBuffer g_motionTrailBuffer;
 
 /**
  * @note Address: 0x8004CF58

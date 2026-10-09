@@ -23,6 +23,8 @@
 #include "game/BindSwitchSecondTexture.h"
 #include "game/BindSwitchFirstTexture.h"
 
+SwitchList g_switchList;
+
 /**
  * @note Address: 0x80087FC0
  * @note Size: 0xD8

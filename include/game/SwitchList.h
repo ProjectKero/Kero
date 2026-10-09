@@ -16,6 +16,5 @@ typedef struct SwitchList {
     u8 pad90[0xA8 - 0x90];
 } SwitchList;
 
-extern SwitchList g_switchList;
 
 #endif

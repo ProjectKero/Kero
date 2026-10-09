@@ -74,6 +74,5 @@ typedef struct MusicStreamState {
     u8 pad50[0x20];      /* +0x50 - unconfirmed */
 } MusicStreamState; /* 0x70 bytes */
 
-extern MusicStreamState g_musicStreamState;
 
 #endif

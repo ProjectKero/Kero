@@ -36,6 +36,8 @@
 #include "game/MTRandom.h"
 #include "game/UnitAxes.h"
 
+f32 g_mountaintopTierRadii[4];
+
 /* The gadget's three attach points {0, 1, 2}: where the carried player is
  * held, the up reference and the far end. */
 u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
