@@ -631,7 +631,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
  * to DrawGlyphQuadsForAtlas below. `styleId` is unused; every caller
  * passes 0x12.
  */
-void DrawTextGlyphs(u32 colorInt, char *text, s32 styleId, f32 x, f32 y, f32 scale) {
+void DrawTextGlyphs(u32 colorInt, f32 x, f32 y, f32 scale, char *text, s32 styleId) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
     FontAtlasContext *atlas = g_activeFontAtlas;

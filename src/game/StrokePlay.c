@@ -199,22 +199,35 @@ u8 g_strokePlaySlotColors[32] = {
 extern u8 g_scriptCounter;
 
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
-static BOOL PlayViewCurve(SceneView *view, s32 *table, f32 time);
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex);
 static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
+
+/* The distance from `b` to `a` in the XZ plane. */
+static inline f32 DistanceXZBetween(Vec *a, Vec *b) {
+    Vec delta;
+
+    SubVecXZ(&delta, a, b);
+    return ComputeXZDistance(&delta.x);
+}
+
+/* The distance from `b` to `a`. */
+static inline f32 DistanceBetween(Vec *a, Vec *b) {
+    Vec delta;
+
+    SubVec(&delta, a, b);
+    return ComputeDistance3D(&delta.x);
+}
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
 /* Where a scripted throw starts and which way it faces: the tee position,
  * and the facing as (x, z) with the frog's basis built from it. */
-static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 teeX, f32 teeZ, f32 faceX, f32 faceZ, f32 negFaceX) {
-    f32 height;
-
+static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 *height, f32 teeX, f32 teeZ, f32 faceX, f32 faceZ, f32 negFaceX) {
     level->sweep.landing.x = teeX;
     level->sweep.landing.z = teeZ;
     level->sweep.landing.y = 1.0f;
-    FindNearestNodeAndStoreResult(g_scene->octree, &level->sweep.landing, &height);
-    level->sweep.landing.y = height;
+    FindNearestNodeAndStoreResult(g_scene->octree, &level->sweep.landing, height);
+    level->sweep.landing.y = *height;
     level->sweep.angle = -0.785398f;
     level->sweep.sideAccel = 0.0f;
     level->aimDir.x = faceX;
@@ -1098,7 +1111,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.65% (fuzzy)
+ * @note Match: 97.68% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1228,6 +1241,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             Actor *child1;
             SceneView *view;
             s32 slot;
+            f32 height;
 
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
@@ -1271,19 +1285,19 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             switch (g_strokePlayThrowKind) {
             case 1:
-                SetStrokePlayScriptedShot(level, anim, 20.93628f, 14.90487f, 0.882194f, 0.470887f, -0.882194f);
+                SetStrokePlayScriptedShot(level, anim, &height, 20.93628f, 14.90487f, 0.882194f, 0.470887f, -0.882194f);
                 break;
             case 2:
-                SetStrokePlayScriptedShot(level, anim, 21.9937f, 16.4121f, 0.851773f, 0.523911f, -0.851773f);
+                SetStrokePlayScriptedShot(level, anim, &height, 21.9937f, 16.4121f, 0.851773f, 0.523911f, -0.851773f);
                 break;
             case 9:
-                SetStrokePlayScriptedShot(level, anim, 36.2648f, 22.680637f, 0.995752f, -0.092077f, -0.995752f);
+                SetStrokePlayScriptedShot(level, anim, &height, 36.2648f, 22.680637f, 0.995752f, -0.092077f, -0.995752f);
                 break;
             case 19:
-                SetStrokePlayScriptedShot(level, anim, 12.355512f, 19.747566f, 0.382463f, 0.923971f, -0.382463f);
+                SetStrokePlayScriptedShot(level, anim, &height, 12.355512f, 19.747566f, 0.382463f, 0.923971f, -0.382463f);
                 break;
             case 20:
-                SetStrokePlayScriptedShot(level, anim, 17.724463f, 11.477806f, 0.941591f, 0.336759f, -0.941591f);
+                SetStrokePlayScriptedShot(level, anim, &height, 17.724463f, 11.477806f, 0.941591f, 0.336759f, -0.941591f);
                 break;
             }
 
@@ -1324,11 +1338,9 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.unk14 = rec->preset.params[3];
             {
                 f32 dist;
-                Vec delta;
                 u8 *teePos;
 
-                SubVecXZ(&delta, &level->aimFrom, &level->aimTarget);
-                dist = ComputeXZDistance(&delta.x);
+                dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
                 if (dist < 2.0f) {
                     lv->flags |= 1;
                 } else {
@@ -1378,7 +1390,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
- * @note Match: 99.52% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[1]`, stroke play's aim phase and the twin of attract mode's
  * SetupAimTurnState (game/AttractMode.c). `g_strokePlayThrowKind` is the
@@ -1399,6 +1411,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     LevelData *lv = (LevelData *) level;
     Scene *scene = g_scene;
     PlayerState *rec = &level->playerStates[level->activePlayer]; /* live for the whole function (kept in r30 by retail) */
+    SceneView *view;
     u8 resolve = 0;
 
     switch (g_strokePlayThrowKind) {
@@ -1407,10 +1420,6 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (level->phaseStep == 0) {
-        SceneView *view;
-        Actor *frog;
-        Actor *marker;
-
         SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
         if (rec->parts[1] != NULL) {
             SetActorReactionKindAndSwitchAnim(rec->parts[1], 1);
@@ -1477,8 +1486,9 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     {
-        SceneView *view = scene->activeView;
         PadSlot buf;
+
+        view = scene->activeView;
 
         switch (g_strokePlayThrowKind) {
         case 3:
@@ -1601,11 +1611,8 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         if (resolve) {
-            Vec delta;
-
             ApplyStrokePlayAimInput(level, view, &buf, dt);
-            SubVec(&delta, &level->sweep.landing, &lv->playerStates[lv->activePlayer].frog->pos);
-            level->aimDistance = ComputeDistance3D(&delta.x);
+            level->aimDistance = DistanceBetween(&level->sweep.landing, &lv->playerStates[lv->activePlayer].frog->pos);
             UpdateAimTargetLock(level, 4.0f, 2.0f);
             SettleAimParts(rec);
         }
@@ -1709,10 +1716,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
                     AddVecInPlace(&vec, &view->camera.eye);
                     if (GetSkyDomePosition(&out2) != 0) {
-                        Vec delta2;
-
-                        SubVec(&delta2, &vec, &out2);
-                        if (ComputeDistance3D(&delta2.x) < 100.0f) {
+                        if (DistanceBetween(&vec, &out2) < 100.0f) {
                             view->camera.eye = vec;
                         }
                     } else {
@@ -1722,12 +1726,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             ApplyStrokePlayAimInput(level, view, pad, dt);
-            {
-                Vec delta;
-
-                SubVec(&delta, &level->sweep.landing, &lv->playerStates[lv->activePlayer].frog->pos);
-                level->aimDistance = ComputeDistance3D(&delta.x);
-            }
+            level->aimDistance = DistanceBetween(&level->sweep.landing, &lv->playerStates[lv->activePlayer].frog->pos);
             UpdateAimTargetLock(level, 4.0f, 2.0f);
             SettleAimParts(rec);
         }
@@ -1840,6 +1839,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091460
  * @note Size: 0x9DC
+ * @note Match: 100% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[3]`, stroke play's twin of attract mode's
  * DispatchAttractModeAimReaction: the per-frame reaction to where the
@@ -2038,8 +2038,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                         if (dot < 0.9848077f) {
                             CrossVec(&delta, &dir, &delta);
                             NormalizeVec3(&delta);
-                            dot = GetReflectionAngle(dot);
-                            AxisAngleToMtx44(rotMtx.m, &delta, dot * 0.0625f);
+                            AxisAngleToMtx44(rotMtx.m, &delta, GetReflectionAngle(dot) / 16.0f);
                             SubVec(&delta, &actor->camera.eye, &anim->pos);
                             RotatePoint(&delta, &delta, rotMtx.m);
                             AddVec(&actor->camera.eye, &anim->pos, &delta);
@@ -2108,7 +2107,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->field8614 = actor->goalDistance;
             }
             if (actor->goalDistance < 5.0f) {
-                actor->goalDistance = actor->goalDistance + 0.1f;
+                actor->goalDistance += 0.1f;
             }
             break;
 
@@ -2511,12 +2510,12 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
                     if (level->sweep.speed > level->sweep.maxSpeed) {
                         level->sweep.speed = level->sweep.maxSpeed;
                     } else if (level->sweep.angle < -1.4835298f) {
-                        u16 hitStep;
+                        u16 hitSteps[16];
 
                         if (level->sweep.path == NULL) {
                             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                         }
-                        if (FindProjectileGroundHits(&level->sweep, teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
+                        if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
                             done = 0;
                             level->sweep.angle = level->sweep.angle - 0.17453294f;
                         }
@@ -2683,6 +2682,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800901FC
  * @note Size: 0x224
+ * @note Match: 100% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[6]`, a stroke play phase that frames the active player with
  * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
@@ -2727,7 +2727,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
             ScaleAddVec((Vec *) obj, &delta, 4.0f, &target->pos);
-            obj->camera.eye.y = obj->camera.eye.y + 1.0f;
+            obj->camera.eye.y += 1.0f;
             SetSceneViewFollowTarget(obj, target, 0.0f, 0.5f, 0.0f);
             obj->status = 4;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
@@ -2861,9 +2861,36 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
         break;
 
-    case 2:
+    case 2: {
+        s32 *table;
+        CurveChannel channel;
+        f32 out[6];
+        Mtx44 mtx;
+        f32 frame;
+
         level->phaseTime += dt;
-        if (PlayViewCurve(view, level->field85FC, level->phaseTime)) {
+        table = level->field85FC;
+        frame = 30.0f * level->phaseTime;
+
+        /* table: a word count (11 words per key), then the keys:
+         * position, then Z/X/Y rotation */
+        channel.keyCount = (u32) (s16) *table / 11;
+        channel.keys = (CurveKey *) (table + 1);
+        channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
+
+        EvaluateCurveChannel(&channel, 6, out, frame);
+
+        view->camera.eye.x = out[0];
+        view->camera.eye.y = out[1];
+        view->camera.eye.z = out[2];
+
+        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
+
+        view->camera.right = *(Vec *) mtx[0];
+        view->camera.up = *(Vec *) mtx[1];
+        view->camera.forward = *(Vec *) mtx[2];
+
+        if ((s32) frame > channel.lastFrame) {
             level->phaseTime = 0.0f;
             level->phaseStep = 3;
         }
@@ -2871,6 +2898,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->phaseStep = 4;
         }
         break;
+    }
 
     case 3:
         level->phaseTime += dt;
@@ -2886,38 +2914,6 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     return -1;
-}
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
-/* Poses `view` from the keyframe table `table` (a word count, 11 words per
- * key, then the keys: position, then Z/X/Y rotation) at `time` seconds;
- * TRUE once past its last key. */
-static BOOL PlayViewCurve(SceneView *view, s32 *table, f32 time) {
-    CurveChannel channel;
-    f32 out[6];
-    Mtx44 mtx;
-    f32 frame = time * 30.0f;
-
-    channel.keyCount = (u32) (s16) *table / 11;
-    channel.keys = (CurveKey *) (table + 1);
-    channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
-
-    EvaluateCurveChannel(&channel, 6, out, frame);
-
-    view->camera.eye.x = out[0];
-    view->camera.eye.y = out[1];
-    view->camera.eye.z = out[2];
-
-    RotZXYToMtx44(mtx, out[3], out[4], out[5]);
-
-    view->camera.right = *(Vec *) mtx[0];
-    view->camera.up = *(Vec *) mtx[1];
-    view->camera.forward = *(Vec *) mtx[2];
-
-    return (s32) frame > channel.lastFrame;
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset

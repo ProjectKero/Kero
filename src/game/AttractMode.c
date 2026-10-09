@@ -268,7 +268,6 @@ typedef enum AttractSubstate {
 } AttractSubstate;
 
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
-static BOOL PlayViewCurve(SceneView *view, s32 *table, f32 time);
 static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
 
 /* The course for attract-mode step `step`, or NULL outside steps 0-3. */
@@ -1110,7 +1109,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.05% (fuzzy)
+ * @note Match: 99.06% (fuzzy)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
@@ -1354,10 +1353,10 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 99.98% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * `g_attractModePhaseHandlers[1]`, attract mode's aim phase and the twin of stroke play's
- * SetupStrokePlayAimTurnState (game/SetupStrokePlayAimTurnState.c), without
+ * SetupStrokePlayAimTurnState (game/StrokePlay.c), without
  * the tutorial throw kinds. The first call poses the frog's parts for
  * aiming, sets up the aim and the scene view and previews the throw. With no
  * pad it counts to 3 seconds and ends the phase (2) unless the level asks
@@ -1367,8 +1366,6 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  * (or beeps when the player's throw record is past 5) and ends with 7. The
  * substick pans the view or the chase, then ApplyAttractAimInput applies the
  * pad to the aim, and the target lock and the frog's parts are refreshed.
- *
- * NonMatching: register numbering only.
  */
 s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1377,8 +1374,6 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if (level->phaseStep == 0) {
-        SceneView *aimView;
-
         SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
         if (rec->parts[1] != NULL) {
             SetActorReactionKindAndSwitchAnim(rec->parts[1], 1);
@@ -1390,9 +1385,9 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         lv->flags |= 0xC0000000;
         level->shot.power = 0.0f;
         SlideShotHud(&level->shot, 1);
-        aimView = ActivateSceneView(scene, 0);
-        SetSceneViewFollowTarget(aimView, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
-        OrbitSceneViewCamera(aimView, &level->aimDir, 0);
+        view = ActivateSceneView(scene, 0);
+        SetSceneViewFollowTarget(view, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
+        OrbitSceneViewCamera(view, &level->aimDir, 0);
         CopySceneSlotView(scene, 2, 0);
         if (level->sweep.path == NULL) {
             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
@@ -1577,9 +1572,10 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
+ * @note Match: 100% (fuzzy)
  *
  * `g_attractModePhaseHandlers[3]`, attract mode's twin of stroke play's
- * DispatchStrokePlayAimReaction (game/DispatchStrokePlayAimReaction.c): the
+ * DispatchStrokePlayAimReaction (game/StrokePlay.c): the
  * per-frame reaction to where the thrown frog (`anim`) is. Differences from
  * that one: no reset of the frog's 0x114 field, the camera swing in state 6
  * always takes the dot product, and the rebound states 14 to 17 do not mark
@@ -1769,8 +1765,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     if (dot < 0.9848077f) {
                         CrossVec(&delta, &dir, &delta);
                         NormalizeVec3(&delta);
-                        dot = GetReflectionAngle(dot);
-                        AxisAngleToMtx44(rotMtx.m, &delta, dot * 0.0625f);
+                        AxisAngleToMtx44(rotMtx.m, &delta, GetReflectionAngle(dot) / 16.0f);
                         SubVec(&delta, &actor->camera.eye, &anim->pos);
                         RotatePoint(&delta, &delta, rotMtx.m);
                         AddVec(&actor->camera.eye, &anim->pos, &delta);
@@ -1830,7 +1825,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->field8614 = actor->goalDistance;
             }
             if (actor->goalDistance < 5.0f) {
-                actor->goalDistance = actor->goalDistance + 0.1f;
+                actor->goalDistance += 0.1f;
             }
             break;
 
@@ -2128,12 +2123,12 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
                     if (level->sweep.speed > level->sweep.maxSpeed) {
                         level->sweep.speed = level->sweep.maxSpeed;
                     } else if (level->sweep.angle < -1.4835298f) {
-                        u16 hitStep;
+                        u16 hitSteps[16];
 
                         if (level->sweep.path == NULL) {
                             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                         }
-                        if (FindProjectileGroundHits(&level->sweep, teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
+                        if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
                             done = 0;
                             level->sweep.angle = level->sweep.angle - 0.17453294f;
                         }
@@ -2293,10 +2288,10 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
- * @note Match: 99.80% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * `g_attractModePhaseHandlers[6]`, attract mode's scene view camera phase: the same code
- * as stroke play's UpdateStrokePlayCameraPhase (game/UpdateStrokePlayCameraPhase.c)
+ * as stroke play's UpdateStrokePlayCameraPhase (game/StrokePlay.c)
  * without the g_strokePlayCameraStarted flag. State 0 claims scene view 1, marks the
  * active player's actors and takes them off their parents, points the view
  * at the player from the side of `g_actorTable[6]` and moves on to state 2,
@@ -2344,7 +2339,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
             ScaleAddVec((Vec *) obj, &delta, 4.0f, &target->pos);
-            obj->camera.eye.y = obj->camera.eye.y + 1.0f;
+            obj->camera.eye.y += 1.0f;
             SetSceneViewFollowTarget(obj, target, 0.0f, 0.5f, 0.0f);
             obj->status = 4;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
@@ -2462,9 +2457,36 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
         break;
 
-    case 2:
+    case 2: {
+        s32 *table;
+        CurveChannel channel;
+        f32 out[6];
+        Mtx44 mtx;
+        f32 frame;
+
         level->phaseTime += dt;
-        if (PlayViewCurve(view, level->field85FC, level->phaseTime)) {
+        table = level->field85FC;
+        frame = 30.0f * level->phaseTime;
+
+        /* table: a word count (11 words per key), then the keys:
+         * position, then Z/X/Y rotation */
+        channel.keyCount = (u32) (s16) *table / 11;
+        channel.keys = (CurveKey *) (table + 1);
+        channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
+
+        EvaluateCurveChannel(&channel, 6, out, frame);
+
+        view->camera.eye.x = out[0];
+        view->camera.eye.y = out[1];
+        view->camera.eye.z = out[2];
+
+        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
+
+        view->camera.right = *(Vec *) mtx[0];
+        view->camera.up = *(Vec *) mtx[1];
+        view->camera.forward = *(Vec *) mtx[2];
+
+        if ((s32) frame > channel.lastFrame) {
             level->phaseTime = 0.0f;
             level->phaseStep = 3;
         }
@@ -2472,6 +2494,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->phaseStep = 4;
         }
         break;
+    }
 
     case 3:
         level->phaseTime += dt;
@@ -2487,34 +2510,6 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     return -1;
-}
-
-/* Poses `view` from the keyframe table `table` (a word count, 11 words per
- * key, then the keys: position, then Z/X/Y rotation) at `time` seconds;
- * TRUE once past its last key. */
-static BOOL PlayViewCurve(SceneView *view, s32 *table, f32 time) {
-    CurveChannel channel;
-    f32 out[6];
-    Mtx44 mtx;
-    f32 frame = time * 30.0f;
-
-    channel.keyCount = (u32) (s16) *table / 11;
-    channel.keys = (CurveKey *) (table + 1);
-    channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
-
-    EvaluateCurveChannel(&channel, 6, out, frame);
-
-    view->camera.eye.x = out[0];
-    view->camera.eye.y = out[1];
-    view->camera.eye.z = out[2];
-
-    RotZXYToMtx44(mtx, out[3], out[4], out[5]);
-
-    view->camera.right = *(Vec *) mtx[0];
-    view->camera.up = *(Vec *) mtx[1];
-    view->camera.forward = *(Vec *) mtx[2];
-
-    return (s32) frame > channel.lastFrame;
 }
 
 /* This unit's shared float constants, defined at the end of the file:
