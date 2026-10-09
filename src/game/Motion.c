@@ -309,10 +309,10 @@ void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
         ShapePrimitive *primitive = &shape->firstPrimitive;
 
         for (i = 0; i < primitiveCount; i++) {
+            s32 baseV = state->u.scroll.minV & 0xFFFFFC00;
+            s32 baseU = state->u.scroll.minU & 0xFFFFFC00;
             f32 stepU = scale * (state->u.scroll.speedU * dt);
             f32 stepV = scale * (state->u.scroll.speedV * dt);
-            s16 baseU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
-            s16 baseV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
             s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
             u16 count = primitive->uvCount;
             s16 shiftU;
@@ -321,8 +321,8 @@ void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
 
             state->u.scroll.minV = 0x7FFF;
             state->u.scroll.minU = 0x7FFF;
-            shiftU = (s16) ((s32) stepU - baseU);
-            shiftV = (s16) ((s32) stepV - baseV);
+            shiftU = (s16) ((s32) stepU - (s16) baseU);
+            shiftV = (s16) ((s32) stepV - (s16) baseV);
             for (k = 0; k < count; k++) {
                 s16 u = (s16) (pair[0] + shiftU);
                 s16 v = (s16) (pair[1] + shiftV);
