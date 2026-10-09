@@ -334,6 +334,22 @@ static inline BOOL IsStoppedPose(RenderSlotExtraData *obj) {
     return stopped;
 }
 
+/* Makes the wall node `wall` the support node, pushes the actor back out of
+ * it and takes pose 0x17. */
+static inline void StopAgainstWall(Actor *actor, RenderSlotExtraData *obj, Actor *wall) {
+    Vec start;
+    Vec end;
+
+    obj->supportNode = wall;
+    EnsureProbeOffset(actor, obj);
+    AddVec(&end, &obj->probeOffset, &actor->pos);
+    AddVec(&start, &obj->prevPos, &obj->probeOffset);
+    if (PushSweepEndOutOfNode(wall, actor, &start, &end, obj->modelScale) != 0) {
+        SubVec(&actor->pos, &end, &obj->probeOffset);
+    }
+    SetMovementPose(actor, 0x17);
+}
+
 /* The shared end of the trajectory movement states: sweeps the probe box to
  * the actor's position, and when it hits a wall node (and the hit did not
  * put the actor in pose 7 or 8) makes that node the support node, pushes the
@@ -1844,7 +1860,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 95.63% (fuzzy)
+ * @note Match: 95.74% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
@@ -2004,70 +2020,15 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
             SetMovementPose(arg0, 0x11); return;
         default:
         case -1: {
-            void *hitNode = NULL;
-
-            {
-                s32 flags2 = (s32) arg1->flags;
-                EnsureProbeOffset(arg0, arg1);
-            }
-            {
-                Vec sweepStart, sweepEnd;
-                Actor *hit;
-
-                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    u8 kind = hit->type;
-
-                    switch (kind) {
-                    case 12: {
-                        s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
-                        u8 sub = hit->subtype;
-                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = hit;
-                        }
-                        break;
-                    }
-                    case 4:
-                        TouchMammothEventChild(hit, arg0, &arg0->pos);
-                        hitNode = hit;
-                        break;
-                    default:
-                        hitNode = hit;
-                        break;
-                    }
-                }
-            }
+            Actor *hitNode = SweepProbeAt(arg0, arg1, &arg0->pos);
 
             if (hitNode != NULL) {
-                s32 skip = 0;
-                u8 state = arg1->pose;
-
-                if (state == 8 || state == 7) {
-                    skip = 1;
-                }
-
-                if (skip) {
+                if (IsStoppedPose(arg1)) {
                     return;
                 }
-                if (ACTOR_IS_WALL(((Actor *) hitNode)->flags)) {
-                    arg1->supportNode = (Actor *) hitNode;
-
-                    {
-                        s32 flags2 = (s32) arg1->flags;
-                        EnsureProbeOffset(arg0, arg1);
-                    }
-                    {
-                        Vec pushStart, pushEnd;
-
-                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&pushStart, &arg1->prevPos, &arg1->probeOffset);
-                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
-                            SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                        }
-                    }
-                    SetMovementPose(arg0, 0x17); return;
+                if (ACTOR_IS_WALL(hitNode->flags)) {
+                    StopAgainstWall(arg0, arg1, hitNode);
+                    return;
                 }
             } else {
                 hitNode = FindSolidNodeAlongPathAhead(arg0, arg1, 0x18);
