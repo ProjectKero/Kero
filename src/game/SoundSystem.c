@@ -3,9 +3,7 @@
 #include "musyx/musyx.h"
 #include "game/SoundBankState.h"
 #include <dolphin/mtx.h>
-#include "game/AddEmitterWithParams.h"
-#include "game/StartSfxEmitter.h"
-#include "game/InvokeMarker.h"
+
 #include <musyx/musyx.h>
 
 /**
@@ -33,12 +31,7 @@
 #include <dolphin/ar.h>
 #include "dolphin/ai/InitAudioDmaQueue.h"
 
-
-
-
-
 /* An all-zero direction: the emitter faces nowhere. */
-
 
 /* The header of an ambient track's sound data: the byte offsets of the
  * four parts sndPushGroup takes. The samples come last. */
@@ -135,9 +128,8 @@ void UpdateSoundListener(void *owner, Vec *pos, Vec *heading, Vec *up, f32 dt) {
  */
 SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 maxVol, SND_PARAMETER_INFO *para, f32 maxDis) {
     SND_FVECTOR position;
-    SND_FVECTOR direction;
+    SND_FVECTOR direction = {0.0f, 0.0f, 0.0f};
 
-    direction = g_paraEmitterSfxDir;
     position.x = pos->x;
     position.y = -pos->y;
     position.z = pos->z;
@@ -154,7 +146,7 @@ SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 m
  */
 void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 maxDistance) {
     SND_FVECTOR adjustedPos;
-    SND_FVECTOR dir = g_emitterSfxDir;
+    SND_FVECTOR dir = {0.0f, 0.0f, 0.0f};
 
     adjustedPos.x = pos->x;
     adjustedPos.y = -pos->y;
@@ -174,7 +166,7 @@ void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 m
  */
 void PlaySfxAtPosition(s32 fxId, Vec *pos, s32 volume, f32 maxDistance) {
     SND_FVECTOR adjustedPos;
-    SND_FVECTOR dir = g_positionSfxDir;
+    SND_FVECTOR dir = {0.0f, 0.0f, 0.0f};
 
     adjustedPos.x = pos->x;
     adjustedPos.y = -pos->y;

@@ -4,17 +4,15 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorType13ExtraData.h"
-#include "game/AddEmitterWithParams.h"
+
 #include "game/SoundSystem.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
 #include "game/SfxEmitters.h"
-#include "game/StartSfxEmitter.h"
-#include "game/InvokeMarker.h"
+
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/Scene.h"
-
 
 /**
  * @note Address: 0x800CBDD4

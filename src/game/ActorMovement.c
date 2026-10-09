@@ -37,7 +37,6 @@
 #include "game/SfxEmitters.h"
 #include "game/PSMathAsm.h"
 
-
 #include "game/SparkParticles.h"
 #include "game/UnitAxes.h"
 #include "game/AdvanceTrackCursor.h"
@@ -52,8 +51,6 @@
 #include "game/ResolvedCourseHandle.h"
 
 #include "game/DispatchActorMovementState.h"
-
-
 
 /* Still-undecompiled siblings in this dispatch table, OUTSIDE this
  * pass's 4 assigned targets. Real disasm shows several of them invoked
@@ -79,7 +76,6 @@
 #include "game/TryCollectMotionSweep.h"
 #include "game/SceneViewCameras.h"
 
-
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call
  * site (registers actually populated immediately before each `bl`), not
@@ -93,7 +89,6 @@
 #include "game/AlignToTrackSegment.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/ActorGroundFrame.h"
-
 
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call
@@ -125,9 +120,6 @@
 #include "game/TransformPoint.h"
 #include "game/FloorBoundAt.h"
 
-
-
-
 /* FindGroundReachFraction/FindSteppableNodeAhead/StepRootMotionOnGround/UpdateSwingTrajectoryMovementState sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
@@ -143,10 +135,6 @@
 #include "game/KeroNatives_80025B9C.h"
 #include "game/Fly.h"
 
-
-
-
-
 /* Still-undecompiled callees OUTSIDE this pass's assigned address range -
  * left as evidenced externs rather than chased transitively. Signatures
  * below are inferred strictly from THIS function's own real disasm at
@@ -155,16 +143,10 @@
  * game/UpdateBounceTrajectoryMovementState.c's own sibling movement-state handler where the same
  * callees are shared. */
 
-
-
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
 /* returns a small player/mode index used both as a bool and as a table column selector */
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
-
-
-
-
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
@@ -195,7 +177,6 @@
  * leading node pointer (the hit result from a prior FindNodeHitBySweep call)
  * ahead of `self`. */
 
-
 /* UpdateTrajectoryFallbackSearchMovementState now has a real confirmed header
  * (game/UpdateTrajectoryFallbackSearchMovementState.h, f32 return - the
  * function itself has since been landed in
@@ -203,131 +184,22 @@
  * void-return extern here, harmless since both call sites below discard
  * the result, now uses the real header instead. */
 
-
 /* GetAttachPointPositions: real output-struct shape unconfirmed (out of this pass's
  * scope) - `vecA`/`vecB` below are the Vec slots retail's cross/dot
  * math reads. */
 #include "game/ActorStateContext.h"
 #include "game/Atan2Poly.h"
 #include "game/FastSqrt.h"
-#include "game/InvokeMarker.h"
+
 #include "game/SoundSystem.h"
 
 Vec *g_groundHitPosition;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 extern f32 g_groundMoveDamping;
-
 
 extern s16 g_holeCompletionMarkers[]; /* per-hazard marker-callback-index table, indexed by GetCoursePlanetIndex()'s own return - real element count/shape unconfirmed */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 extern s16 g_landingSurfaceSfxIds[]; /* landing sound ids, [surface class * 5 + planet] (as s16) */
-
-
-
-
-
-
-
-
-
-
 
 /**
  * @note Address: 0x800112CC
@@ -7187,7 +7059,6 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     RenderSlotExtraData *extra = actor->extraData;
     s32 bias;
     MotionSweep *sweep = extra->sweep;
-
 
     sweep->angle = 0.0f;
     sweep->sideAccel = 0.0f;

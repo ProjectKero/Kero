@@ -1386,9 +1386,6 @@ game/SoundTestStateCluster.c:
 	.sbss       start:0x8029C1A8 end:0x8029C1B0
 	.sdata2     start:0x8029EFA0 end:0x8029F120
 
-game/sweep_data/sweep_data_8014CC08.c:
-	.rodata     start:0x8014CC08 end:0x80158178
-
 game/ProjectActorDecal.c:
 	.text       start:0x800C6F68 end:0x800C711C
 	.data       start:0x802510C0 end:0x80251110
@@ -1468,11 +1465,80 @@ game/ForwardToGetSoundModeByte.c:
 
 game/SoundSystem.c:
 	.text       start:0x800CD028 end:0x800CE0F0
+	.rodata     start:0x8014CC08 end:0x8014CC30
 	.data       start:0x80251110 end:0x80251130
 	.sdata2     start:0x8029F150 end:0x8029F170
 
-game/sweep_data/sweep_data_8024B138_3.c:
-	.data       start:0x80251130 end:0x80252260
+game/BottleCapTableItalian.c:
+	.rodata     start:0x8014CC30 end:0x8014E990
+	.data       start:0x80251130 end:0x80251388
+	.sdata2     start:0x8029F170 end:0x8029F178
+
+game/BottleCapTableGerman.c:
+	.rodata     start:0x8014E990 end:0x801506F8
+	.data       start:0x80251388 end:0x802515E0
+
+game/BottleCapTableEnglish.c:
+	.rodata     start:0x801506F8 end:0x801523C8
+	.data       start:0x802515E0 end:0x80251838
+
+game/BottleCapTableSpanish.c:
+	.rodata     start:0x801523C8 end:0x80153FC0
+	.data       start:0x80251838 end:0x80251A90
+
+game/BottleCapTableFrench.c:
+	.rodata     start:0x80153FC0 end:0x80155D38
+	.data       start:0x80251A90 end:0x80251CE8
+
+game/StockedItemTableItalian.c:
+	.rodata     start:0x80155D38 end:0x80156108
+	.data       start:0x80251CE8 end:0x80251D88
+	.sdata2     start:0x8029F178 end:0x8029F198
+
+game/StockedItemTableGerman.c:
+	.rodata     start:0x80156108 end:0x801564F0
+	.data       start:0x80251D88 end:0x80251E28
+	.sdata2     start:0x8029F198 end:0x8029F1C8
+
+game/StockedItemTableEnglish.c:
+	.rodata     start:0x801564F0 end:0x80156898
+	.data       start:0x80251E28 end:0x80251EC8
+	.sdata2     start:0x8029F1C8 end:0x8029F1F8
+
+game/StockedItemTableSpanish.c:
+	.rodata     start:0x80156898 end:0x80156C28
+	.data       start:0x80251EC8 end:0x80251F68
+	.sdata2     start:0x8029F1F8 end:0x8029F230
+
+game/StockedItemTableFrench.c:
+	.rodata     start:0x80156C28 end:0x80157040
+	.data       start:0x80251F68 end:0x80252008
+	.sdata2     start:0x8029F230 end:0x8029F248
+
+game/FrogRosterTableItalian.c:
+	.rodata     start:0x80157040 end:0x801573B8
+	.data       start:0x80252008 end:0x80252080
+	.sdata2     start:0x8029F248 end:0x8029F2A0
+
+game/FrogRosterTableGerman.c:
+	.rodata     start:0x801573B8 end:0x80157738
+	.data       start:0x80252080 end:0x802520F8
+	.sdata2     start:0x8029F2A0 end:0x8029F2F0
+
+game/FrogRosterTableEnglish.c:
+	.rodata     start:0x80157738 end:0x80157A80
+	.data       start:0x802520F8 end:0x80252170
+	.sdata2     start:0x8029F2F0 end:0x8029F348
+
+game/FrogRosterTableSpanish.c:
+	.rodata     start:0x80157A80 end:0x80157DA0
+	.data       start:0x80252170 end:0x802521E8
+	.sdata2     start:0x8029F348 end:0x8029F398
+
+game/FrogRosterTableFrench.c:
+	.rodata     start:0x80157DA0 end:0x80158178
+	.data       start:0x802521E8 end:0x80252260
+	.sdata2     start:0x8029F398 end:0x8029F3E0
 
 game/SetLanguageStringTables.c:
 	.text       start:0x800CE0F0 end:0x800CE25C

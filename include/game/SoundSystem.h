@@ -3,15 +3,12 @@
 
 #include <dolphin/types.h>
 #include "musyx/musyx.h"
-#include "game/AddEmitterWithParams.h"
 #include "game/FadeMasterVolume.h"
 #include <dolphin/dvd.h>
 #include <dolphin/mtx.h>
-#include "game/InvokeMarker.h"
 #include <musyx/musyx.h>
 #include "game/SongBank.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/StartSfxEmitter.h"
 
 void RemoveSoundListener(void);
 void UpdateSoundListener(void *owner, Vec *pos, Vec *heading, Vec *up, f32 dt);
