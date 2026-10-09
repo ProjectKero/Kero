@@ -687,7 +687,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 97.66% (fuzzy)
+ * @note Match: 99.88% (fuzzy)
  *
  * Collects every `Actor` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
@@ -734,25 +734,25 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
  * `resultNext`) and continues to the next candidate (no early return -
  * every matching candidate in the queried box is collected).
  *
- * NonMatching: register allocation.
+ * NonMatching: retail loads kSweepTwo into f0 and the minimum extent into
+ * f1 (ours the other way round).
  */
 Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
     f32 pad = kSweepTwo * threshold;
-    f32 boxMax[3];
-    f32 boxMin[3];
+    f32 box[2][3];
     Actor *node;
     Actor *result;
     Mtx44 mtx;
     SweepQueryContext record;
 
-    boxMin[0] = actor->pos.x + actor->extentMin.x - pad;
-    boxMin[1] = actor->pos.y + actor->extentMin.y - pad;
-    boxMin[2] = actor->pos.z + actor->extentMin.z - pad;
-    boxMax[0] = actor->pos.x + actor->extentMax.x + pad;
-    boxMax[1] = actor->pos.y + actor->extentMax.y + pad;
-    boxMax[2] = actor->pos.z + actor->extentMax.z + pad;
+    box[0][0] = actor->pos.x + actor->extentMin.x - pad;
+    box[0][1] = actor->pos.y + actor->extentMin.y - pad;
+    box[0][2] = actor->pos.z + actor->extentMin.z - pad;
+    box[1][0] = actor->pos.x + actor->extentMax.x + pad;
+    box[1][1] = actor->pos.y + actor->extentMax.y + pad;
+    box[1][2] = actor->pos.z + actor->extentMax.z + pad;
 
-    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, boxMin, boxMax, 0x104);
+    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 0x104);
     if (node == NULL) {
         return NULL;
     }
