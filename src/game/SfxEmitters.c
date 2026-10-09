@@ -247,7 +247,7 @@ void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
 /**
  * @note Address: 0x800CC2D4
  * @note Size: 0x144
- * @note Match: 100% (TRUE)
+ * @note Match: 99.63% (fuzzy)
  *
  * Tick callback of a positioned sound effect actor (the kind
  * SpawnPositionedSfxEmitterActor makes). Works out the emitter's world position (the actor's

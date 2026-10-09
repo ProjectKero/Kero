@@ -1718,7 +1718,7 @@ typedef enum AttractSubstate {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 90.05% (fuzzy)
+ * @note Match: 93.55% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`

@@ -2182,7 +2182,7 @@ void OpFloatToIntCast(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028108
  * @note Size: 0x30
- * @note Match: 91.67% (instrs, 11/12)
+ * @note Match: 100.00% (fuzzy)
  *
  * Returns stack[-1] converted to a float, as its bits. The remaining difference
  * is where the int-to-float bias constant is pooled.

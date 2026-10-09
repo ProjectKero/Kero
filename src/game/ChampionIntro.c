@@ -186,7 +186,7 @@ static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progres
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 81.22% (fuzzy)
+ * @note Match: 84.37% (fuzzy)
  *
  * Champion state 8's draw (UpdateChampionCourseIntro): the course intro
  * shown while the course loads on its first hole, built from the planet's

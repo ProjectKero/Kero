@@ -27,7 +27,7 @@ u32 g_actorCode0FRotation[16] = {
 /**
  * @note Address: 0x8004A284
  * @note Size: 0x148
- * @note Match: NonMatching
+ * @note Match: 99.49% (fuzzy)
  *
  * A tick callback of a timed effect actor (`tick`'s +4 is the frame time):
  * counts its timer (extraData+0x24) down and releases it at 0. Otherwise by

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/VsSetupWizardState.h"
 #include "game/VsSetupWizard.h"
 #include "game/VsSetupState.h"

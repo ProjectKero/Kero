@@ -1529,7 +1529,7 @@ static void StandUpright(Actor *actor) {
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 91.87% (fuzzy)
+ * @note Match: 94.48% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -2674,7 +2674,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 93.85% (fuzzy)
+ * @note Match: 94.22% (fuzzy)
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -2778,7 +2778,7 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 90.53% (fuzzy)
+ * @note Match: 91.22% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingTrajectoryMovementState (same actor movement/collision cluster) - shares their
@@ -3370,7 +3370,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 93.46% (fuzzy)
+ * @note Match: 93.79% (fuzzy)
  *
  * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -3578,7 +3578,7 @@ static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraDa
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 94.52% (fuzzy)
+ * @note Match: 95.52% (fuzzy)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3810,7 +3810,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 94.41% (fuzzy)
+ * @note Match: 94.21% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -4362,7 +4362,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 96.09% (fuzzy)
+ * @note Match: 96.29% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -4598,7 +4598,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 95.49% (fuzzy)
+ * @note Match: 95.82% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
@@ -5085,7 +5085,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 93.16% (fuzzy)
+ * @note Match: 94.14% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -5433,7 +5433,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 92.58% (fuzzy)
+ * @note Match: 93.28% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -5769,7 +5769,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 94.57% (fuzzy)
+ * @note Match: 95.22% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
@@ -6135,7 +6135,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 93.91% (fuzzy)
+ * @note Match: 94.31% (fuzzy)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -6393,7 +6393,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 94.15% (fuzzy)
+ * @note Match: 94.52% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -6507,7 +6507,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 95.56% (fuzzy)
+ * @note Match: 95.78% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -6650,7 +6650,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 92.76% (fuzzy)
+ * @note Match: 95.10% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -6865,7 +6865,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 94.51% (fuzzy)
+ * @note Match: 94.89% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/VsArena.h"
@@ -45,7 +45,6 @@
 #include "game/DvdReadMode.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/FadeColors.h"
 #include "game/ChampionLevel.h"
 #include "game/Color4f.h"
@@ -398,7 +397,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 89.73% (fuzzy)
+ * @note Match: 90.09% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a
@@ -2138,7 +2137,7 @@ void ExitVsArenaState(void) {
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 82.93% (fuzzy)
+ * @note Match: 84.93% (fuzzy)
  *
  * Real init for GAME_STATE_VS_ARENA (state 20) - allocates the
  * 0xD6C-byte VsArenaSetupState record (Z_Malloc(0xD6C), matching

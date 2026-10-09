@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/PicwickState.h"
 #include "game/PicwickScreen.h"
 #include "game/PicwickState_2.h"

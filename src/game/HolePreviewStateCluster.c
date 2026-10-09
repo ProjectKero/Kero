@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/StateAssetTable.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
@@ -45,7 +45,6 @@
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/LevelTransitionParams.h"
 #include "game/Color4f.h"
@@ -216,7 +215,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800C5E5C
  * @note Size: 0x224
- * @note Match: 99.18% (fuzzy)
+ * @note Match: 99.99% (fuzzy)
  *
  * AdvanceHolePreviewPendingAction (was fn_800C5E5C) - the "not ready yet" one-shot deferred-action
  * state machine UpdateHolePreviewState (game/UpdateHolePreviewState.c)

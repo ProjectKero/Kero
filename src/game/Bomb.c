@@ -247,7 +247,7 @@ void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
 /**
  * @note Address: 0x8005B354
  * @note Size: 0x68
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * Resets `a`'s own extraData substruct: clears its own +0x20 byte,
  * copies its own +0x30/+0x34/+0x38 cached-scale words into `a`'s own

@@ -7,6 +7,8 @@
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipeline.h"
 #include "game/TexBindingCacheAlloc.h"
+#include "game/IndexedElementArray.h"
+#include "game/Actor.h"
 
 /* Actor markers queued this frame (Scene.markerQueue) and the one-item
  * draw list FlushActorMarkerQueue draws them with. */
@@ -20,5 +22,7 @@ typedef struct ActorMarkerQueue {
 } ActorMarkerQueue;
 
 void FlushActorMarkerQueue(ActorMarkerQueue *queue);
+
+void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale);
 
 #endif

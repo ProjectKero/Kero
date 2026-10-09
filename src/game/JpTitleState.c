@@ -34,7 +34,7 @@
 #include "game/SetIndirectWord.h"
 #include "game/SoundSystem.h"
 #include "game/StereoMonoModeThunk.h"
-#include "main.h"
+#include "game/main.h"
 #include "game/FadeState.h"
 #include "game/PadTriggerPopup.h"
 
@@ -45,7 +45,6 @@
 #include "game/DvdReadMode.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/TextureCacheFade.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 #include "game/LoadLevelThread.h"

@@ -193,7 +193,6 @@ GameStateEntry g_gameStates[23] = {
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
-#include "main.h"
 #include <dolphin/pad.h>
 #include "game/GameSettings.h"
 #include "game/WorldHubCourse.h"

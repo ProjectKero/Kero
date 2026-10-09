@@ -78,7 +78,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 89.82% (fuzzy)
+ * @note Match: 89.91% (fuzzy)
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its aiming curve (a rainbow spline that
  * ends in a target decal where the frog will land): advances the phase

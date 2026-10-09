@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/Gashapon.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
@@ -44,7 +44,6 @@
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
 #include "game/DvdReadMode.h"
@@ -626,7 +625,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
 /**
  * @note Address: 0x80072690
  * @note Size: 0x2E4
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draws the Gashapon panel twice, once with the texture of the actor in
  * g_actorTable[5] and once with the one in [4]; the second pass skips the

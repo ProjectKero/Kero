@@ -23,7 +23,7 @@
  * g_gimmickModelActors table (see game/SetMysterySpacePrize.c), gives each a
  * (9,9,9) scale, and OR's in flags 0x30000040.
  *
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  */
 void SpawnGimmickModels(void) {
     s32 i;

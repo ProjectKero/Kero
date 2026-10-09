@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/TextureCatalog.h"
 #include "game/GameSettings.h"
 #include "game/GameSystem.h"
@@ -17,7 +17,6 @@
 #include "game/LocalizedText.h"
 #include "game/FrontEndPhases.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/LanguageMenu.h"
 #include "game/SetLanguageStringTables.h"
 #include "game/TextureCacheEntry.h"

@@ -4,7 +4,7 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include <dolphin/pad.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
@@ -49,7 +49,6 @@
 #include "game/MtxRowConcat.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/ChampionIntro.h"
 #include "game/PadTriggerPopup.h"
@@ -2778,7 +2777,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 95.41% (fuzzy)
+ * @note Match: 95.99% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 3 - Champion mode's real "SWING" phase,
  a LevelPhaseHandler like every slot of that table. `pad` is never read,
@@ -4210,7 +4209,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 93.99% (fuzzy)
+ * @note Match: 94.39% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in

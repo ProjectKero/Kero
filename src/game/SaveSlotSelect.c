@@ -36,7 +36,6 @@
 #include "game/GetCardWorkerResult.h"
 #include "game/SaveScreen.h"
 #include "game/CardWorkerJobs.h"
-#include "main.h"
 #include <dolphin/card.h>
 #include "game/LanguageStringTables.h"
 #include "game/FrontEnd.h"

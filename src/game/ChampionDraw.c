@@ -1399,7 +1399,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
 /**
  * @note Address: 0x8000E18C
  * @note Size: 0x218
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draws the quads of the level's banner (its animated corners
  * from EvaluateTextBannerCorners) in two runs with `texture` bound: the
@@ -1969,7 +1969,7 @@ void LockShotMeterPower(ShotMeter *meter) {
 /**
  * @note Address: 0x8001013C
  * @note Size: 0xA8
- * @note Match: 84.12%
+ * @note Match: 90.19% (fuzzy)
  *
  * Starts charging: the power bounces up from 0 at a fill rate that falls as
  * the sweep's speed passes its maxSpeed (the ratio is kept), with the HUD

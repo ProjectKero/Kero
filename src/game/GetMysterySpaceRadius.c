@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8007D2A0
  * @note Size: 0x54
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * Moves `dest` to a position built from the Mystery Space `source`'s extra
  * data: x and z from its home, y from groundY plus `lift`. Nothing happens if either actor is

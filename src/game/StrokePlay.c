@@ -81,7 +81,6 @@
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/SinCosPoly.h"
-#include "main.h"
 #include "game/ModelAsset.h"
 #include "game/SfxBank.h"
 #include "game/StateAssetTable.h"
@@ -2011,7 +2010,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80093C88
  * @note Size: 0xD8
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[7]`, stroke play's throw result phase. With a pad it just
  * runs UpdateSuddenDeathThrowResult. Without one it runs it on a zeroed pad

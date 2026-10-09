@@ -498,7 +498,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
- * @note Match: 91.25% (fuzzy)
+ * @note Match: 91.24% (fuzzy)
  *
  * The Picwick screen's (game state 4, see GAME_STATE_PICWICK in
  * include/game/GameState.h - the hub-world companion character

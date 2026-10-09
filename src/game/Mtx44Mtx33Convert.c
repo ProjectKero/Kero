@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x80069B20
  * @note Size: 0x4C
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * Extracts the rotation-only 3x3 submatrix from a 4x4 matrix: the first
  * three columns of its first three rows, as three Vec copies. The inverse
@@ -22,7 +22,7 @@ void Mtx44ToMtx33(Mtx44 src, Mtx33 dst) {
 /**
  * @note Address: 0x80069B6C
  * @note Size: 0x70
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * Expands a rotation-only 3x3 matrix (Actor.rot) into a 4x4 transform: the
  * rows go in as Vec copies, the fourth column and row are the identity's.

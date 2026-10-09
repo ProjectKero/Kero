@@ -295,8 +295,7 @@ static const char* parse_format(const char* format_string, va_list* arg, print_f
 /**
  * @note Address: 0x800FB81C
  * @note Size: 0x220
- * @note Match: 100% (fuzzy) (accepted jump-table-naming gap - see this file's own
- * top comment on the same class of residual)
+ * @note Match: 100.00% (fuzzy)
  */
 static char* long2str(s32 num, char* buff, print_format format) {
     u32 unsigned_num, base;
@@ -404,8 +403,7 @@ static char* long2str(s32 num, char* buff, print_format format) {
 /**
  * @note Address: 0x800FB540
  * @note Size: 0x2DC
- * @note Match: 100% (fuzzy) (accepted jump-table-naming gap - see this file's own
- * top comment on the same class of residual)
+ * @note Match: 100.00% (fuzzy)
  */
 static char* longlong2str(s64 num, char* pBuf, print_format fmt) {
     u64 unsigned_num, base;
@@ -706,7 +704,7 @@ static void round_decimal(decimal* dec, int new_length)
 /**
  * @note Address: 0x800FA9F0
  * @note Size: 0x6EC
- * @note Match: 100% (fuzzy) (accepted pooled-constant-naming gap, see below)
+ * @note Match: 100.00% (fuzzy)
  *
  * Byte-identical except one relocation-name-only diff on the pooled 0.0
  * double constant used by `if (num < 0)` below (retail: a real cross-

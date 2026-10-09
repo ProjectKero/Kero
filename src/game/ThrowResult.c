@@ -158,7 +158,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
- * @note Match: 90.66% (fuzzy)
+ * @note Match: 90.83% (fuzzy)
  *
  * Attract Mode's slot-7 per-"kind" sub-state handler (an entry of
  * the `g_attractModePhaseHandlers` table) - by far the largest of the 10 entries. Runs while the active

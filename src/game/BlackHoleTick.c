@@ -58,7 +58,7 @@
  *
  * Only confirmed caller: game/DispatchActorHit.c (subtype 0x2F dispatch).
  *
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  */
 s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
     BlackHoleTagExtraData *targetExtra = target->extraData;

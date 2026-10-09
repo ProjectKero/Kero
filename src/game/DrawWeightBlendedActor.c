@@ -30,7 +30,7 @@
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 91.75% (fuzzy)
+ * @note Match: 92.42% (fuzzy)
  *
  * `slot` is the node's WeightBlendedDrawData and `w` the ShapePrimitive
  * `item`. Binds a texture: if `slot->texMode != 1`, or it is 1 and

@@ -28,7 +28,7 @@
 
 
 #include "game/FrontEnd.h"
-#include "main.h"
+#include "game/main.h"
 #include "game/GetConfigFields0x38To0x64.h"
 #include "game/GetConfigField0x44.h"
 #include "game/PlayUISound.h"
@@ -58,7 +58,6 @@
 #include "game/DvdReadMode.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/CardWorkerThread.h"
 #include "game/TextureCacheFade.h"
 

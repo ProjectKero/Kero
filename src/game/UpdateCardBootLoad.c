@@ -2,7 +2,7 @@
 #include <dolphin/card.h>
 #include <string.h>
 #include "game/UpdateCardBootLoad.h"
-#include "main.h"
+#include "game/main.h"
 #include "game/CardFileRecordScan.h"
 #include "game/CardWorkerThread.h"
 #include "game/CardWorkerJobs.h"

@@ -1,7 +1,7 @@
 #include "game/PicwickState.h"
 #include "game/PicwickScreen.h"
 #include <dolphin/types.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/Scene.h"
 #include "game/ShopMenuGrid.h"
 #include "game/Shop.h"
@@ -51,7 +51,6 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/SceneCamera.h"
 #include "game/SceneViewCameras.h"
 #include "game/FadeColors.h"
@@ -365,7 +364,7 @@ void UpdateShopState(s32 arg) {
 /**
  * @note Address: 0x80063F84
  * @note Size: 0x16FC
- * @note Match: 91.65% (fuzzy)
+ * @note Match: 92.20% (fuzzy)
  *
  * The Shop screen's (game state 5) real per-frame update core - called
  * directly from `UpdateShopState` (game/ShopStateUpdate.c) as

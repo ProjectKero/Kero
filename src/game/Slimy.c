@@ -1713,7 +1713,7 @@ void IncrementActorCounterByte0x1D_1(Actor *actor) {
 /**
  * @note Address: 0x80036EC0
  * @note Size: 0x278
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * Makes `owner` a Slimy (actor code 6, Bottle Cap #30). It gets a copy of itself (flagged 0x40, the
  * 0x60000000 flags cleared) and a child with a shape record buffer, and `slots` (two

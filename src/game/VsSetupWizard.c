@@ -215,7 +215,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 85.74% (fuzzy)
+ * @note Match: 87.23% (fuzzy)
  *
  * The real "drawing half" of GAME_STATE_VS_SETUP's wizard - see
  * game/VsSetupState.c's own top comment for the full trace confirming this,
@@ -610,7 +610,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 97.24% (fuzzy)
+ * @note Match: 97.38% (fuzzy)
  *
  * Real sibling of game/DrawVsSetupWizard.c's own DrawVsSetupWizard
  * (called there as `DrawVsSetupWizardItemTrackPanel(wizard)`, same wizard record `w` - see that
@@ -806,7 +806,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 93.34% (fuzzy)
+ * @note Match: 95.07% (fuzzy)
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the

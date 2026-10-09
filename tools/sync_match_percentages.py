@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Whole-project sync for `@note Match: N% (fuzzy)` doc-comment lines against
-build/GKREB2/report.json's own per-function fuzzy_match_percent.
+"""Whole-project sync of every `@note Match:` doc-comment line to
+`N% (fuzzy)` from build/GKREB2/report.json's per-function fuzzy_match_percent.
+Lines in any other form (bare percentages, instruction counts, `NonMatching`,
+trailing remarks) are rewritten to that form too.
 
 This is the project-wide counterpart to update_match_note.py (which takes an
 explicit function-name list): scans every src/**/*.c file, finds every doc
@@ -44,7 +46,7 @@ import re
 import sys
 
 CLAIM_RE = re.compile(
-    r'@note Match:\s*([\d.]+)%\s*\(fuzzy\)'
+    r'@note Match: ?([^\n]*)'
     r'.*?\*/\s*\n'
     r'(?:static\s+)?(?:inline\s+)?[A-Za-z_][\w \*]*?\b(\w+)\s*\([^;]*?\)\s*\{',
     re.S,
@@ -67,7 +69,8 @@ def scan_file(path, actual, threshold):
     edits = []  # (claimed_str, claimed_val, fn, actual_val, match_span_of_number)
     for m in CLAIM_RE.finditer(text):
         claimed_str = m.group(1)
-        claimed_val = float(claimed_str)
+        num = re.fullmatch(r'([\d.]+)% \(fuzzy\)', claimed_str)
+        claimed_val = float(num.group(1)) if num else None
         fn = m.group(2)
         vals = actual.get(fn)
         if not vals:
@@ -78,7 +81,7 @@ def scan_file(path, actual, threshold):
         if len(set(round(v, 4) for v in vals)) != 1:
             continue
         real = vals[0]
-        if abs(round(real, 2) - claimed_val) > threshold:
+        if claimed_val is None or abs(round(real, 2) - claimed_val) > threshold:
             # locate the exact numeric literal's span for a minimal edit
             num_start = m.start(1)
             num_end = m.end(1)
@@ -123,13 +126,14 @@ def main():
     for path, items in by_file.items():
         print(f'{path}:')
         for fn, claimed, real, s, e in sorted(items, key=lambda x: x[3]):
-            print(f'  {fn}: claimed {claimed:.2f}% -> actual {real:.2f}%')
+            was = f'{claimed:.2f}%' if claimed is not None else 'non-numeric'
+            print(f'  {fn}: claimed {was} -> actual {real:.2f}%')
             total += 1
         if args.apply:
             text = open(path, encoding='utf-8').read()
             # apply back-to-front so earlier spans stay valid
             for fn, claimed, real, s, e in sorted(items, key=lambda x: -x[3]):
-                text = text[:s] + format_pct(real) + text[e:]
+                text = text[:s] + format_pct(real) + '% (fuzzy)' + text[e:]
             open(path, 'w', encoding='utf-8').write(text)
 
     print(f'\n{total} stale claim(s) found across {len(by_file)} file(s).')

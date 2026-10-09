@@ -553,7 +553,7 @@ static inline BOOL SegmentHitsFaceMesh(Segment *segment, ShapeFaceMesh *mesh) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 87.49% (fuzzy)
+ * @note Match: 88.73% (fuzzy)
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
@@ -934,7 +934,7 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
 /**
  * @note Address: 0x80040A14
  * @note Size: 0x5D8
- * @note Match: 92.79% (fuzzy)
+ * @note Match: 94.18% (fuzzy)
  *
  * Whether `node` touches the part of the swept path that lies beside it. The
  * node's box corners are taken into the query's frame (the node's

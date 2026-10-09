@@ -662,7 +662,7 @@ void SetBubbleTowerParams(f32 a, f32 b, f32 c, f32 d, f32 e) {
 /**
  * @note Address: 0x80068DC0
  * @note Size: 0x2C4
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets up a Bubble Tower (Bottle Cap #35) on `actor` (extra data code 0x22). The hub, the six
  * ring actors and the top actor get extra data code 0x24 that says which part

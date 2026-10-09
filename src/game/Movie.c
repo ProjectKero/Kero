@@ -8,7 +8,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
-#include "main.h"
+#include "game/main.h"
 
 /**
  * @note Address: 0x800BEC50

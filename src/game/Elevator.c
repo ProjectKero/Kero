@@ -244,7 +244,7 @@ void TickElevator(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8008F338
  * @note Size: 0x38
- * @note Match: 100% (TRUE)
+ * @note Match: 100.00% (fuzzy)
  *
  * Adds `pos` as the elevator's next waypoint.
  */

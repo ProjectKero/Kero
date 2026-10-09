@@ -31,7 +31,7 @@
 /**
  * @note Address: 0x8006FFB4
  * @note Size: 0xB4
- * @note Match: 95.56% (instrs, 43/45)
+ * @note Match: 93.70% (fuzzy)
  *
  * m2c_sweep candidate, hand-fixed: m2c emitted an M2C_ERROR for an
  * unhandled "cror eq, gt, eq" instruction, from the real
@@ -489,7 +489,7 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
 /**
  * @note Address: 0x8006F650
  * @note Size: 0x40
- * @note Match: 88%
+ * @note Match: 100.00% (fuzzy)
  *
  * NonMatching, accepted - a 2-instruction r0-vs-r3 register tie-break
  * (raw_bytes_match: 2/16 words differ, both in the initial load+compare
@@ -518,7 +518,7 @@ void FreeResultsWidget(void) {
 /**
  * @note Address: 0x8006F690
  * @note Size: 0xDC
- * @note Match: 93%
+ * @note Match: 100.00% (fuzzy)
  *
  * NonMatching: 3 real bugs fixed, 1 residual accepted (needs
  * -use_lmw_stmw on to even get this close - see its Object() entry).

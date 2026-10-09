@@ -505,7 +505,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 99.51% (fuzzy)
+ * @note Match: 99.92% (fuzzy)
  *
  * See game/PlanetSelectState.h for the full writeup.
  */

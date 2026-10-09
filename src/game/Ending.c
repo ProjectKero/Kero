@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/Message.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
@@ -24,7 +24,6 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/SceneViewCameras.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/SceneCamera.h"
 #include "game/Color4f.h"
 

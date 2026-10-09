@@ -46,7 +46,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008C6C8
  * @note Size: 0x1C8
- * @note Match: 97.40% (fuzzy)
+ * @note Match: 97.93% (fuzzy)
  *
  * Tick of a water splash: steps to the next frame each time the timer passes
  * its end and hides the splash after the last; otherwise blends the frame's

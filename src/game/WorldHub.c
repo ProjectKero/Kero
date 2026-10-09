@@ -85,7 +85,7 @@
 #include "game/PlanetSelect.h"
 #include "game/RenderSlotExtraData.h"
 #include <stdlib.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/DrawTiledScrollBackground.h"
@@ -103,7 +103,6 @@
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/TextureCacheFade.h"
 #include "game/MathConstants.h"
 

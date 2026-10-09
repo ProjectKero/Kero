@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "main.h"
+#include "game/main.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"

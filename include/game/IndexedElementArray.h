@@ -27,4 +27,6 @@ static inline void *GetIndexedElementData(IndexedElementArray *array) {
     return array->data;
 }
 
+BOOL ResetIndexedElementCapacity(IndexedElementArray *array);
+
 #endif

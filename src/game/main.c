@@ -13,7 +13,6 @@
 #include "game/Message.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "main.h"
 #include "game/DvdDriveStatusThread.h"
 
 void main(void)

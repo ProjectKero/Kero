@@ -322,7 +322,7 @@ static inline s32 DominantAxis(Vec *n) {
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
- * @note Match: 92.67% (fuzzy)
+ * @note Match: 93.17% (fuzzy)
  *
  * TestSweepVsFacePlaneAndPolygon for a mesh entry's face (the sweep in
  * ctx->transformedPoints) whose normal is not stored: it is computed from
