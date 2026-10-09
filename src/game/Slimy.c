@@ -1290,23 +1290,22 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
         ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
-        u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
+        u16 *stream = (u16 *) (verts + prim->vertexCount);
 
         FlushChannelState();
         GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
         if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
-            s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
-            u16 *stream = (u16 *) (uvs + prim->uvCount);
+            s16 (*uvs)[2] = (s16 (*)[2]) stream;
+            u16 *idx = (u16 *) (uvs + prim->uvCount);
             u16 triangleCount;
             u16 quadCount;
-            u16 *idx;
 
             GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
             GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
             GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
-            triangleCount = stream[0];
-            quadCount = stream[1];
-            idx = stream + 2;
+            triangleCount = idx[0];
+            quadCount = idx[1];
+            idx += 2;
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
                 fall = 15.0f - peak;
@@ -1345,22 +1344,22 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
                 GXEnd();
             }
         } else {
-            u16 *stream = (u16 *) afterVerts;
             u16 triangleCount = stream[0];
             u16 quadCount = stream[1];
-            u16 *idx = stream + 2;
+
+            stream += 2;
 
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
                 fall = 15.0f - peak;
                 for (i = 0; i < (s32) triangleCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[0]);
-                    WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[2]);
-                    idx += 3;
+                    WritePulledPosition(&verts[stream[0]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(stream[0]);
+                    WritePulledPosition(&verts[stream[1]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(stream[1]);
+                    WritePulledPosition(&verts[stream[2]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(stream[2]);
+                    stream += 3;
                 }
                 GXEnd();
             }
@@ -1368,15 +1367,15 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 fall = 15.0f - peak;
                 for (i = 0; i < (s32) quadCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[0]);
-                    WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[2]);
-                    WritePulledPosition(&verts[idx[3]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[3]);
-                    idx += 4;
+                    WritePulledPosition(&verts[stream[0]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(stream[0]);
+                    WritePulledPosition(&verts[stream[1]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(stream[1]);
+                    WritePulledPosition(&verts[stream[2]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(stream[2]);
+                    WritePulledPosition(&verts[stream[3]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(stream[3]);
+                    stream += 4;
                 }
                 GXEnd();
             }
@@ -1385,19 +1384,18 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
         /* Texture coordinates in the vertices. Retail sets these arrays
          * with a 0x14 stride although the vertices are 0x18 bytes. */
         ShapeVertex *verts = prim->vertices;
-        u16 *stream = (u16 *) (verts + prim->vertexCount);
+        u16 *idx = (u16 *) (verts + prim->vertexCount);
         u16 triangleCount;
         u16 quadCount;
-        u16 *idx;
 
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
         FlushChannelState();
         GXSetArray(GX_VA_POS, verts, sizeof(ShapeSkinVertex));
         GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
         GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
-        triangleCount = stream[0];
-        quadCount = stream[1];
-        idx = stream + 2;
+        triangleCount = idx[0];
+        quadCount = idx[1];
+        idx += 2;
         if ((s32) triangleCount > 0) {
             GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
             fall = 15.0f - peak;
