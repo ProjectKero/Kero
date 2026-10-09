@@ -969,8 +969,6 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     Vec box[2];
     Vec zRel;
     Vec rel;
-    Vec startRel;
-    Vec endRel;
     s32 i;
     s32 first;
     s32 last;
@@ -995,81 +993,8 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
         }
     }
 
-    z = box[0].z;
-    if (0.0f > z) {
-        first = 0;
-    } else if (z > query->frameMax.z) {
-        first = count - 1;
-    } else {
-        first = (s32) (((f32) count * z) / query->frameMax.z);
-        walk = path + first;
-        SubVec(&startRel, walk, path);
-        if (DotVec((Vec *) query->axes[2], &startRel) < z) {
-            while (TRUE) {
-                first++;
-                walk++;
-                if (first >= count) {
-                    break;
-                }
-                SubVec(&startRel, walk, path);
-                if (!(DotVec((Vec *) query->axes[2], &startRel) < z)) {
-                    break;
-                }
-            }
-            first--;
-        } else if (DotVec((Vec *) query->axes[2], &startRel) > z) {
-            while (TRUE) {
-                first--;
-                walk--;
-                if (first < 0) {
-                    first = 0;
-                    break;
-                }
-                SubVec(&startRel, walk, path);
-                if (!(DotVec((Vec *) query->axes[2], &startRel) > z)) {
-                    break;
-                }
-            }
-        }
-    }
-
-    z = box[1].z;
-    if (z > query->frameMax.z) {
-        last = count - 1;
-    } else if (z < 0.0f) {
-        last = 0;
-    } else {
-        last = (s32) (((f32) count * z) / query->frameMax.z);
-        walk = path + last;
-        SubVec(&endRel, walk, path);
-        if (DotVec((Vec *) query->axes[2], &endRel) < z) {
-            while (TRUE) {
-                last++;
-                walk++;
-                if (last >= count) {
-                    last = count - 1;
-                    break;
-                }
-                SubVec(&endRel, walk, path);
-                if (!(DotVec((Vec *) query->axes[2], &endRel) < z)) {
-                    break;
-                }
-            }
-        } else if (DotVec((Vec *) query->axes[2], &endRel) > z) {
-            while (TRUE) {
-                last--;
-                walk--;
-                if (last < 0) {
-                    break;
-                }
-                SubVec(&endRel, walk, path);
-                if (!(DotVec((Vec *) query->axes[2], &endRel) > z)) {
-                    break;
-                }
-            }
-            last++;
-        }
-    }
+    first = PathIndexBefore(query, path, count, box[0].z);
+    last = PathIndexAfter(query, path, count, box[1].z);
 
     point = path + first;
     walk = point;
