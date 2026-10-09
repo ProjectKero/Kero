@@ -654,6 +654,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
  * NonMatching: register numbering in several states.
  */
 s32 TickSlimy(Scene *scene, Actor *actor) {
+    Actor *player;
     f32 groundY;
     f32 pullStep; /* also receives the ground height from FindNearestNodeAndStoreResult */
     f32 sinAngle;
@@ -677,18 +678,10 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     Actor *child2;
     MotionSweep *sweep2;
     SlimyBody *body;
-    Actor *player3;
     Actor *child3;
-    Actor *player4;
     ActorType8Kind12Data *extraData2;
-    Actor *player5;
-    Actor *player6;
-    Actor *player7;
-    Actor *player2;
-    Actor *player8;
     RenderSlotExtraData *extraData7;
     Actor *copy2;
-    Actor *player9;
     Actor *copy6;
     MotionSweep *playerSweep;
 
@@ -699,14 +692,14 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             TickSlimyTryGrab(scene, actor, body);
             break;
         case 1:
-            player3 = g_levelData->player;
+            player = g_levelData->player;
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 < 0.0f) {
                 body->unk20 = 1.0f;
-                if (FindNearestNodeAndStoreResult(g_scene->octree, &player3->pos, &groundY) != 0) {
-                    player3->pos.y = groundY;
+                if (FindNearestNodeAndStoreResult(g_scene->octree, &player->pos, &groundY) != 0) {
+                    player->pos.y = groundY;
                 }
-                ResetWalkerForLaunch(player3, 0, 2.0f, -1.0f);
+                ResetWalkerForLaunch(player, 0, 2.0f, -1.0f);
                 child3 = body->child;
                 copy2 = body->copy;
                 body->state = 0x15U;
@@ -725,18 +718,18 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 pull2 = body->pull;
                 groundY = pull2;
                 body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
-                player3->pos.y = (f32) (player3->pos.y + (body->pull - pull2));
+                player->pos.y = (f32) (player->pos.y + (body->pull - pull2));
             }
             break;
         case 2:
-            player2 = g_levelData->player;
-            if (player2 == NULL) {
+            player = g_levelData->player;
+            if (player == NULL) {
                 body->state = 0U;
                 ShowSlimyBody(actor, body);
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
             } else {
                 body->unk20 = (f32) (body->unk20 - scene->frameDt);
-                inRange = IsPlayerOnSlimy(player2, actor);
+                inRange = IsPlayerOnSlimy(player, actor);
                 if (inRange == 0) {
                     body->unk20 = 0.0f;
                     body->pull = 0.0f;
@@ -755,7 +748,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             break;
         case 4:
             pullAmount = scene->frameDt * body->unk60;
-            player4 = g_levelData->player;
+            player = g_levelData->player;
             pullStep = pullAmount;
             pull4 = body->pull;
             maxPull = body->unk60;
@@ -766,12 +759,12 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 inRange2 = 0;
             }
             body->pull = (f32) (body->pull + pullStep);
-            player4->pos.y = (f32) (player4->pos.y - pullStep);
+            player->pos.y = (f32) (player->pos.y - pullStep);
             if (inRange2 != 0) {
-                if (FindNearestNodeAndStoreResult(g_scene->octree, &player4->pos, &pullStep) != 0) {
-                    player4->pos.y = pullStep;
+                if (FindNearestNodeAndStoreResult(g_scene->octree, &player->pos, &pullStep) != 0) {
+                    player->pos.y = pullStep;
                 }
-                ResetWalkerForLaunch(player4, 0, body->unk5C, -1.0f);
+                ResetWalkerForLaunch(player, 0, body->unk5C, -1.0f);
                 body->unk02 = 0U;
                 body->unk20 = 1.0f;
                 body->state = 5U;
@@ -801,8 +794,8 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             TickSlimyTryPull(scene, actor, body);
             break;
         case 12:
-            player9 = g_levelData->player;
-            player9->flags = (s32) (player9->flags | ACTOR_FLAG_HIDDEN);
+            player = g_levelData->player;
+            player->flags = (s32) (player->flags | ACTOR_FLAG_HIDDEN);
             body->unk40 = 0.0f;
             body->state = 0xFU;
             copy6 = body->copy;
@@ -818,16 +811,16 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             SetActorExtraDataShortField0x28(child2, 1);
             break;
         case 13:
-            player5 = g_levelData->player;
-            if (player5 == NULL) {
+            player = g_levelData->player;
+            if (player == NULL) {
                 body->state = 7U;
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x14);
             } else {
                 body->unk40 = DecayRelease(body->unk40, scene->frameDt);
-                body->pull = (f32) ((player5->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
+                body->pull = (f32) ((player->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
                 if (body->unk40 <= 0.0f) {
                     body->unk40 = 0.0f;
-                    inRange3 = IsPlayerInHoldReach(player5, actor);
+                    inRange3 = IsPlayerInHoldReach(player, actor);
                     if (inRange3 == 0) {
                         body->state = 0xEU;
                         StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 9);
@@ -844,14 +837,14 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             }
             break;
         case 8:
-            player6 = g_levelData->player;
+            player = g_levelData->player;
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 < 0.0f) {
-                playerSweep = ((RenderSlotExtraData *) player6->extraData)->sweep;
+                playerSweep = ((RenderSlotExtraData *) player->extraData)->sweep;
                 body->unk20 = 0.0f;
                 playerSweep->anchor.x = (f32) -playerSweep->anchor.x;
                 playerSweep->anchor.z = (f32) -playerSweep->anchor.z;
-                ResetWalkerForLaunch(player6, 0, 2.0f, -0.7f);
+                ResetWalkerForLaunch(player, 0, 2.0f, -0.7f);
                 body->state = 9U;
                 body->unk02 = 0U;
                 PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
@@ -859,15 +852,15 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             }
             pull6 = body->pull;
             body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
-            player6->pos.y = (f32) (player6->pos.y + (body->pull - pull6));
+            player->pos.y = (f32) (player->pos.y + (body->pull - pull6));
             break;
         case 9:
-            player8 = g_levelData->player;
-            if (player8 == NULL) {
+            player = g_levelData->player;
+            if (player == NULL) {
                 body->state = 7U;
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x15);
             } else {
-                inRange4 = IsPlayerInPullReach(player8, actor);
+                inRange4 = IsPlayerInPullReach(player, actor);
                 if (inRange4 == 0) {
                     body->state = 0xAU;
                     StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0xC);
@@ -904,14 +897,14 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             }
             break;
         case 19:
-            player7 = g_levelData->player;
+            player = g_levelData->player;
             body->state = 0x14U;
-            player7->pos.y = (f32) (6.8f + actor->pos.y);
-            player7->flags = (s32) (player7->flags & ~ACTOR_FLAG_HIDDEN);
+            player->pos.y = (f32) (6.8f + actor->pos.y);
+            player->flags = (s32) (player->flags & ~ACTOR_FLAG_HIDDEN);
             savedUnk10 = body->unk10;
             savedUnk0C = body->unk0C;
             if ((u8) body->unk03 != 0) {
-                extraData7 = player7->extraData;
+                extraData7 = player->extraData;
                 sweep2 = extraData7->sweep;
                 SinCosPoly(&sinAngle, &cosAngle, RANDOM_SPREAD(body->unk14));
                 launchDirZ2 = body->launchDirZ;
@@ -923,7 +916,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 savedUnk0C += (body->unk18 / 16384.0f) * randomOffset;
                 savedUnk10 += RANDOM_SPREAD(body->unk1C);
             }
-            ResetWalkerForLaunch(player7, 0, savedUnk0C, savedUnk10);
+            ResetWalkerForLaunch(player, 0, savedUnk0C, savedUnk10);
             body->unk02 = 0U;
             break;
         case 20:
