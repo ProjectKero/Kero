@@ -69,8 +69,9 @@ typedef struct {
     const char *needMoreCoinsMsg;          /* [10] "Need more C's" */
     const char *inventoryFullMsg;          /* [11] "You have 99 of these items and can't hold anymore." */
     const char *itemGalleryHeaderPrompt;   /* [12] "Select/OK/Return" - own real slot, same text as [8], confirmed via DrawBottleCapGalleryPanel.c's own +0x30 access */
-    const char *itemActionPrompt[5];       /* [13-17] kind 0-4: "Feed frogs"/"Use items"/"Remove from list"/"Swap items"/"No item", see game/DrawAttractModeThrowMarkerBoard.c's own `kind` dispatch */
-    const char *frogActionPrompt[2];       /* [18-19] "In use"/"Swap frogs", see game/DrawAttractModeThrowMarkerBoard.c's own `dir` dispatch */
+    const char *actionPrompt[7];           /* [13-19] the throw-result board's prompts: item kinds 0-4
+                                            * ("Feed frogs"/"Use items"/"Remove from list"/"Swap items"/
+                                            * "No item"), then the frog prompts "In use"/"Swap frogs" */
     const char *modeDescription[3];        /* [20-22] Champion/VS-Arena/Sudden-Death blurbs, indexed by `state->mode` - see game/DrawHolePreviewModeSelector.c */
     const char *holePreviewPrompt;         /* [23] "Select/OK/Return" - own real slot, same text as [8]/[12] */
 } VsSetupStringTable;
