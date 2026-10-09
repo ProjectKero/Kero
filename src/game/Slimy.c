@@ -175,13 +175,12 @@ static inline s32 IsPlayerOnSlimy(Actor *player, Actor *actor) {
         f32 dx = player->pos.x - actor->pos.x;
         f32 dz = player->pos.z - actor->pos.z;
         f32 dy = player->pos.y - actor->pos.y;
-        f32 distSq = dx * dx + dz * dz;
         SlimyExtraData *actorExtra = actor->extraData;
         f32 dist;
         s32 reached;
 
         actorExtra->body.unk60 = 0.2f;
-        dist = FastSqrt(distSq);
+        dist = FastSqrt(dx * dx + dz * dz);
         if (actorExtra->body.unk60 < 0.0f) {
             actorExtra->body.unk60 = 0.0f;
         }
@@ -452,7 +451,7 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
 /**
  * @note Address: 0x80036A24
  * @note Size: 0x274
- * @note Match: 98.98% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * State handler of TickSlimy for its state 0: the same reach test as
  * TickSlimyTryGrabInPose6, but a player in reach is grabbed at once (state 4 when the
@@ -510,7 +509,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800367B4
  * @note Size: 0x270
- * @note Match: 97.52% (fuzzy)
+ * @note Match: 98.54% (fuzzy)
  *
  * State handler of TickSlimy for its state 3: with no player the actor
  * goes back to state 0 and the callbacks of its child are dropped; otherwise
@@ -632,7 +631,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 97.28% (fuzzy)
+ * @note Match: 97.46% (fuzzy)
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
  * (body.field01) is clear: a switch on its state (0-21). Most states count
