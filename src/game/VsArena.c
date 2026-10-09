@@ -944,7 +944,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3668
  * @note Size: 0x3A0
- * @note Match: 99.91% (fuzzy)
+ * @note Match: 99.96% (fuzzy)
  *
  * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
  * glow. The x of each slot comes from g_vsJoinSlotX's row for how many
@@ -982,8 +982,10 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
         VsArenaWidget *cursorWidget = &state->widgets[cursor + 8];
 
         grow = cursorWidget->current;
-        left = slotX[cursor] - (s32) (10.0f * grow);
-        right = slotX[cursor] + (s32) (10.0f * grow);
+        left = slotX[cursor];
+        right = slotX[cursor];
+        left -= (s32) (10.0f * grow);
+        right += (s32) (10.0f * grow);
         DrawColoredQuadAtCorners(&g_vsEntryRects[0x21], 1, color, left, (s32) (-52.0f * grow) + 0x106, right, (s32) (-28.0f * grow) + 0x106);
         grow = cursorWidget->current;
         DrawColoredQuadAtCorners(&g_vsEntryRects[0x22], 1, color, left, (s32) (28.0f * grow) + 0x106, right, (s32) (52.0f * grow) + 0x106);
@@ -1277,7 +1279,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 99.65% (fuzzy)
+ * @note Match: 99.76% (fuzzy)
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -1320,7 +1322,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         state->pads[2] = UpdatePadSystem(2);
         state->pads[3] = UpdatePadSystem(3);
         state->unk10 = 0;
-        anyInput = anyHeld = 0;
+        anyHeld = anyInput = 0;
         for (playerIndex = 0; playerIndex < 5; playerIndex++) {
             playerInput[playerIndex] = 0;
             playerHeld[playerIndex] = 0;
@@ -1365,24 +1367,32 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     state->stickYAccum[playerIndex] = 0;
                 }
                 if (state->stickXAccum[playerIndex] < -0x1F4) {
-                    u32 newInput = playerInput[playerIndex] | 1;
+                    u32 newInput;
+
                     state->stickXAccum[playerIndex] += 0xC8;
+                    newInput = playerInput[playerIndex] | 1;
                     playerInput[playerIndex] = newInput;
                     anyInput |= newInput;
                 } else if (state->stickXAccum[playerIndex] > 0x1F4) {
-                    u32 newInput = playerInput[playerIndex] | 2;
+                    u32 newInput;
+
                     state->stickXAccum[playerIndex] -= 0xC8;
+                    newInput = playerInput[playerIndex] | 2;
                     playerInput[playerIndex] = newInput;
                     anyInput |= newInput;
                 }
                 if (state->stickYAccum[playerIndex] < -0x1F4) {
-                    u32 newInput = playerInput[playerIndex] | 4;
+                    u32 newInput;
+
                     state->stickYAccum[playerIndex] += 0xC8;
+                    newInput = playerInput[playerIndex] | 4;
                     playerInput[playerIndex] = newInput;
                     anyInput |= newInput;
                 } else if (state->stickYAccum[playerIndex] > 0x1F4) {
-                    u32 newInput = playerInput[playerIndex] | 8;
+                    u32 newInput;
+
                     state->stickYAccum[playerIndex] -= 0xC8;
+                    newInput = playerInput[playerIndex] | 8;
                     playerInput[playerIndex] = newInput;
                     anyInput |= newInput;
                 }
@@ -1396,8 +1406,8 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 if (anyInput & 0x200) {
                     state->unk55 = 0xFF;
                     state->cancelled = 1;
-                    g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
                     PlayUISound(0x17B);
                 } else if (anyInput & 0x100) {
                     if (state->ruleset != 0) {
@@ -1472,12 +1482,12 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             }
             break;
         case 1:
-            for (slotIndex = readyCount = 0; slotIndex < 5; slotIndex++) {
+            for (playerIndex = readyCount = 0; playerIndex < 5; playerIndex++) {
                 if (readyCount >= 4) {
                     break;
                 }
-                if (GetConnectedPadSlot(state, slotIndex) != NULL) {
-                    state->playerPadSlot[readyCount] = (u8) slotIndex;
+                if (GetConnectedPadSlot(state, playerIndex) != NULL) {
+                    state->playerPadSlot[readyCount] = (u8) playerIndex;
                     readyCount += 1;
                 }
             }
