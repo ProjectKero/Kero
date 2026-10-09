@@ -76,8 +76,8 @@ static inline BOOL IsNearCompareActor(ActorType10ExtraData *sub, Actor *target) 
  * branch shape not chased given the function's size.
  */
 void TickActorCode0A(void *a, Actor *self) {
+    Scene *scene = a;
     ActorType10ExtraData *sub = self->extraData;
-    f32 delta = ((Scene *) a)->frameDt;
 
     if (sub->paused == 0) {
         switch (sub->state) {
@@ -183,7 +183,7 @@ void TickActorCode0A(void *a, Actor *self) {
             break;
         }
         case 7: {
-            sub->countdown = sub->countdown - delta;
+            sub->countdown = sub->countdown - scene->frameDt;
             if (!(sub->countdown > 0.0f)) {
                 sub->state = 8;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 8);
@@ -230,7 +230,7 @@ void TickActorCode0A(void *a, Actor *self) {
                 ownerExtra->flags &= ~0x40000000;
                 SwitchAnimChannel(owner, 0);
             }
-            sub->recoverTime += delta;
+            sub->recoverTime += scene->frameDt;
             if (ownerExtra->pose == 0 && sub->recoverTime > 2.0f) {
                 owner->flags |= ACTOR_FLAG_SOLID;
                 sub->state = 0;
@@ -241,7 +241,7 @@ void TickActorCode0A(void *a, Actor *self) {
         }
     }
 
-    AdvanceAnimTimerAndEvaluate(sub->source, delta);
+    AdvanceAnimTimerAndEvaluate(sub->source, scene->frameDt);
     sub->unk1E = 0;
     if (sub->holdPlayer != 0) {
         ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
