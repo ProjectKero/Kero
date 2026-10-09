@@ -2087,173 +2087,78 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
     return 0;
 }
 
-/* not independently landed - real signature/behavior unconfirmed. Fills
- * `quad` (4 XZ corners of a footprint, one float3 each, plus a trailing
- * bottom-Y float - see this function's own comment for the exact layout)
- * from `node` (a pointer - game/ResolveActorSweepCollision.c's own driver also calls this
- * same function passing its own `self` actor record, so this 2nd param is
- * some shared "shape descriptor" pointer type, not an integer id), using
- * `scratch` as extra working space this function never reads back from.
- * Same "unclear signature" situation already documented for
- * ResolveNodeAabb/TestActorAabbOverlap in game/QueryCollisionTreeRange.c. */
-
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 86.31% (fuzzy)
+ * @note Match: 88.50% (fuzzy)
  *
- * Sweep-vs-quad-footprint collision resolve, the 3rd of the shape tests
- * game/ResolveActorSweepCollision.c's driver dispatches into (siblings:
- * game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's face/polygon test, game/ResolveSweepVsCapsuleNode.c's capsule
- * test). Builds a 4-corner XZ footprint (plus a shared top-Y from the
- * first corner and a trailing bottom-Y float) via the not-independently-
- * landed BuildNodeWorldAabbCorners, then:
+ * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
+ * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
+ * `pos`'s height (padded below by kCapBandSlack and above by `yPad`)
+ * overlaps the box. Each of the four edges of the box's top face that
+ * `ref` is in front of is tested in turn: when the nearest point of the
+ * edge to `pos` is inside the edge, against the edge's line, otherwise
+ * against the nearer end. The first one closer than `radius` pushes `pos`
+ * out to `radius`, sets `*outT` to the fraction of the way from `ref` to
+ * `pos` at which the circle met the edge's line and returns 1; returns 0
+ * when none is.
  *
- * 1. Early-out unless `pos` (the point being tested/pushed)'s Y overlaps
- *    the footprint's [bottomY, topY] band (plus `yPad` padding) - same
- *    band-test style as ResolveSweepVsCapsuleNode.c's Y check.
- * 2. Walks the 4 footprint edges (wrapping corner 3 back to corner 0).
- *    Degenerate (zero-length) edges are skipped. For each edge, tests
- *    which side `refPos` (a separate XZ-only reference point - `other`'s
- *    role here, no Y field of its own is read) falls on via a 2D cross
- *    product; edges `refPos` is strictly inside of are skipped (only the
- *    "outward" edges/corners relative to `refPos` can be the blocking
- *    feature).
- * 3. For each surviving edge, classifies `pos`'s projection onto the
- *    edge as before-start, past-end, or interior, and computes a
- *    time-of-impact fraction plus a push-out vector for `pos`. Both are
- *    real, structurally different for the interior-vs-corner cases
- *    (confirmed via full instruction cross-check):
- *    - Interior: uses the edge's own unit normal `n` for everything -
- *      `dist = dot(n, pos-corner)`, `proj = dot(n, refPos-corner)`,
- *      `*outT = (proj-radius)/(proj-dist)`, push = `n*(radius-dist)`.
- *    - Before-start/past-end (nearest corner `c` = start or end
- *      respectively): `*outT` uses the SAME edge-unit-normal `n` as the
- *      interior case (a genuine 2nd `1/sqrt(edgeLenSq)` computed
- *      in parallel with the corner-distance one, NOT a corner-relative
- *      normal) dotted against the SAME cur-relative `refOffX/refOffZ`/
- *      `posOff` already computed once per edge above - retail never
- *      recomputes a corner-relative reference offset even in the
- *      past-end case. Only the push direction/magnitude uses the corner
- *      vector `d = pos-c`, scaled by `radius/|d| - kSegmentIntersectOne`
- *      (an extra small constant retail subtracts here that has no
- *      counterpart in the interior case).
- *    Retail computes both branches' reciprocal square roots via the
- *    standard Gekko rsqrte+3x-Newton-Raphson idiom (see
- *    game/Vec3NormalizeH.c) - the corner case genuinely runs 2 independent
- *    refinement chains in parallel (one from edgeLenSq, one from distSq).
- * 4. Commits (`*outT`, `pos`'s push) only if the surviving edge/corner's
- *    squared distance is within `radius`; the first qualifying edge
- *    wins (no "closest of all 4" comparison - matches retail returning
- *    immediately from inside the edge loop).
- *
- * Real struct/field names beyond the confirmed offsets are unconfirmed;
- * `BuildNodeWorldAabbCorners`'s exact output layout/scratch usage is best-effort.
- *
- * FIXED (this session): the before-start/past-end corner branch had 2 real
- * bugs, found via a full instruction cross-check against ground-truth
- * disasm (orig/GKREB2/sys/main.dol @ 0x800B4D38+0x158-0x214) - it used
- * `invDist` (the corner-distance reciprocal) instead of `invLen` (the
- * edge-length reciprocal) for the normal feeding `dist`/`projRef`/`*outT`,
- * and it recomputed a corner-relative reference offset instead of reusing
- * the cur-relative `refOffX`/`refOffZ` already computed per-edge. This is
- * a real gameplay bug (wrong time-of-impact fraction and push direction
- * whenever `pos` sweeps past a footprint corner, specifically the
- * past-end case - the before-start case's corner-relative refOff
- * coincidentally equaled the correct cur-relative one, masking half the
- * bug there), not just a register/codegen residual - see the branch's own
- * comment below for the exact fix.
- *
- * NonMatching: plain scalar C; BuildNodeWorldAabbCorners isn't landed.
+ * NonMatching: retail keeps the squared length used for the interior case
+ * in its own register (an fmr from the edge's), which also moves the
+ * radius-padding value to f27 and grows the frame by one saved register.
  */
 s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
-    Vec quad[8] __attribute__((aligned(16))); /* the node's 8 world corners: [0]-[3] the top face, [4]-[7] the bottom */
-    u8 scratch[0x40] __attribute__((aligned(16)));
+    Vec quad[8];
+    AlignedMtx44 scratch;
     Actor *ref = refPos;
     Vec *p = pos;
-    f32 posY;
     f32 radiusSq;
-    f32 *cur;
+    Vec *cur;
     s32 i;
 
-    BuildNodeWorldAabbCorners(quad, node, scratch);
-    posY = p->y;
-    radiusSq = radius * radius;
-
-    if ((kCapBandSlack + posY) > quad[0].y ||
-        (posY + yPad) < quad[4].y) {
+    BuildNodeWorldAabbCorners(quad, node, &scratch);
+    if (kCapBandSlack + p->y > quad[0].y || p->y + yPad < quad[4].y) {
         return 0;
     }
-
-    cur = (f32 *) quad;
-    for (i = 0; i < 4; i++, cur += 3) {
-        f32 *next = (i < 3) ? cur + 3 : (f32 *) quad;
-        f32 edgeX = next[0] - cur[0];
-        f32 edgeZ = next[2] - cur[2];
-        f32 refOffX, refOffZ;
-        f32 posOffX, posOffZ;
-        f32 dX, dZ;
+    radiusSq = radius * radius;
+    cur = quad;
+    for (i = 0; i < 4; i++, cur++) {
+        Vec *next = (i < 3) ? cur + 1 : quad;
+        f32 edgeX = next->x - cur->x;
+        f32 edgeZ = next->z - cur->z;
+        f32 refOffX;
+        f32 refOffZ;
+        f32 dX;
+        f32 dZ;
         f32 edgeLenSq;
+        f32 distSq;
         f32 proj;
+        f32 side;
 
-        if (edgeX == kSegmentIntersectZero && edgeZ == kSegmentIntersectZero) {
+        if (kSegmentIntersectZero == edgeX && kSegmentIntersectZero == edgeZ) {
             continue;
         }
-
-        {
-            f32 refZ = ref->pos.z;
-            f32 refX = ref->pos.x;
-            f32 cross;
-
-            refOffX = refX - cur[0];
-            refOffZ = refZ - cur[2];
-            cross = edgeX * refOffZ + (-edgeZ) * refOffX;
-            if (cross < kSegmentIntersectZero) {
-                continue;
-            }
+        refOffZ = ref->pos.z - cur->z;
+        refOffX = ref->pos.x - cur->x;
+        side = edgeX * refOffZ;
+        side = -edgeZ * refOffX + side;
+        if (side < kSegmentIntersectZero) {
+            continue;
         }
-
-        posOffX = p->x - cur[0];
-        posOffZ = p->z - cur[2];
-        edgeLenSq = edgeX * edgeX + edgeZ * edgeZ;
-        proj = edgeX * posOffX + edgeZ * posOffZ;
-
-        dX = posOffX;
-        dZ = posOffZ;
-        if (proj < kSegmentIntersectZero ||
-            (proj > edgeLenSq && (dX = p->x - next[0], dZ = p->z - next[2], 1))) {
-            /* before-start (proj<0, corner=cur) or past-end (proj>edgeLenSq,
-             * corner=next): the push direction/magnitude is corner-relative
-             * (scaled by 1/|d| against the corner, radius*invDist minus the
-             * small constant), but the time-of-impact projection (*outT*)
-             * uses the SAME edge-unit-normal as the interior case (1/edgeLen,
-             * not 1/|d|) dotted against the ORIGINAL cur-relative
-             * refOffX/refOffZ/posOff - retail never recomputes a
-             * corner-relative refOff, it reuses the one already computed
-             * once per edge above.
-             *
-             * CORRECTED (this session, was a real bug): a full instruction
-             * cross-check against ground-truth disasm (0x800B4D38+0x158-
-             * 0x214) found this port had been using invDist (the
-             * corner-distance reciprocal) for nX/nZ here, AND recomputing
-             * refOffCX/refOffCZ relative to the dynamic corner (cX/cZ)
-             * instead of cur - both wrong. Retail literally computes TWO
-             * separate reciprocal-sqrts in this branch: one from edgeLenSq
-             * (for nX/nZ, feeding dist/projRef/outT) and one from distSq
-             * (for pushScale only) - confirmed via 2 independent parallel
-             * rsqrte+3x-Newton-Raphson refinement chains in the real disasm,
-             * one per input. This bug only produced a wrong result in the
-             * past-end case (corner=next) - in the before-start case
-             * (corner=cur) the corner-relative refOff coincidentally equaled
-             * the real cur-relative one, masking half the bug there. */
-            f32 distSq = dX * dX + dZ * dZ;
-
+        dZ = p->z - cur->z;
+        edgeLenSq = LengthSqXZ(edgeZ, edgeX);
+        dX = p->x - cur->x;
+        proj = edgeZ * dZ;
+        proj = edgeX * dX + proj;
+        distSq = edgeLenSq;
+        if (proj < kSegmentIntersectZero || (proj > distSq && (dX = p->x - next->x, dZ = p->z - next->z, TRUE))) {
+            distSq = LengthSqXZ(dZ, dX);
             if (distSq < radiusSq) {
                 f32 invLen = FastInvSqrt(edgeLenSq);
                 f32 invDist = FastInvSqrt(distSq);
-                f32 pushScale = radius * invDist - kSegmentIntersectOne;
-                f32 nX = -edgeZ * invLen;
                 f32 nZ = edgeX * invLen;
+                f32 nX = -edgeZ * invLen;
+                f32 pushScale = radius * invDist - kSegmentIntersectOne;
                 f32 projRef = nX * refOffX + nZ * refOffZ;
                 f32 dist = nX * dX + nZ * dZ;
 
@@ -2263,11 +2168,10 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
                 return 1;
             }
         } else {
-            /* interior: closest feature is the edge's own line, use its unit normal */
-            f32 invLen = FastInvSqrt(edgeLenSq);
-            f32 nX = -edgeZ * invLen;
+            f32 invLen = FastInvSqrt(distSq);
             f32 nZ = edgeX * invLen;
-            f32 dist = nX * posOffX + nZ * posOffZ;
+            f32 nX = -edgeZ * invLen;
+            f32 dist = nX * dX + nZ * dZ;
 
             if (dist < radius) {
                 f32 projRef = nX * refOffX + nZ * refOffZ;
@@ -2279,7 +2183,6 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
             }
         }
     }
-
     return 0;
 }
 
