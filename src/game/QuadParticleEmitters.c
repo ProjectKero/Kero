@@ -522,7 +522,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
 /**
  * @note Address: 0x80038910
  * @note Size: 0x4E8
- * @note Match: 99.97% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The emitter tick of a QuadParticleTask: steps the particles
  * (StepQuadParticles), then starts the ones owed this frame (emitRate and the
@@ -578,7 +578,7 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
         p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
         p->angle = IntegrateClampedValue(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
-        p->angleRate = task->rollSpread * 0.5f + task->rollSpread * MTRandomFloat();
+        p->angleRate = task->rollSpread / 2.0f + task->rollSpread * MTRandomFloat();
 
         ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
         p->prevPos = task->pos;
@@ -752,7 +752,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x80038044
  * @note Size: 0x4D8
- * @note Match: 96.72% (fuzzy)
+ * @note Match: 96.74% (fuzzy)
  *
  * An emitter tick for a ParticleTask (the callback AllocTask gets, no tick of
  * its own to run first): steps the particles (StepParticleTask), then starts
@@ -812,7 +812,7 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
         p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
         p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
-        p->rollRate = task->rollSpread * 0.5f + task->rollSpread * MTRandomFloat();
+        p->rollRate = task->rollSpread / 2.0f + task->rollSpread * MTRandomFloat();
 
         p->pos.x = task->prevPos.x * (MTRandomFloat() - 0.5f);
         p->pos.y = 0.0f;
