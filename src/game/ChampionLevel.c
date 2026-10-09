@@ -4046,7 +4046,7 @@ void RecordPlayerTurn(void) {
 /**
  * @note Address: 0x80007420
  * @note Size: 0x144
- * @note Match: 98.46% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Adds the pose of `actor` to the level's snapshot ring (64 entries) when it
  * is the level's player: SaveActorSnapshot's body written into the entry at
@@ -4057,13 +4057,13 @@ void RecordPlayerTurn(void) {
  */
 void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra) {
     LevelData *level = g_levelData;
-    ActorSnapshot *ring = level->snapshots;
 
-    if (ring != NULL && level->player == actor) {
+    if (level->snapshots != NULL && level->player == actor) {
         u8 writeIndex = level->snapshotHead;
+        ActorSnapshot *ring;
         Mtx44 m;
 
-        ring += writeIndex;
+        ring = &level->snapshots[writeIndex];
         level->snapshotHead = (writeIndex + 1) & 0x3F;
         if (level->snapshotCount < 0x40) {
             level->snapshotCount++;
@@ -4860,6 +4860,7 @@ void StartChampionFade(void) {
 /**
  * @note Address: 0x800062DC
  * @note Size: 0x84
+ * @note Match: 100.00% (fuzzy)
  *
  * Whether this frame's per-substate dispatch should wait on the level
  * message: returns 0 (run the dispatch) if the active player (`ctx[0xE]`)
@@ -4868,16 +4869,9 @@ void StartChampionFade(void) {
  * terminal states 5, 7, 8, 9 or 0xA; otherwise returns the message-pending
  * byte `ctx[0x8618]`. game/LevelStateUpdate.c has the same checks inlined
  * rather than calling this.
- *
- * NonMatching: retail forms the player record's address before loading
- * padSlotIndex (ours indexes with lbzx), and tests the terminal states one
- * at a time where MWCC merges 9 and 0xA into a range check.
  */
 s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
-    PlayerState *player = &level->playerStates[level->activePlayer];
-    s8 activeSlot = player->padSlotIndex;
-
-    if (activeSlot == -1) {
+    if (level->playerStates[level->activePlayer].padSlotIndex == -1) {
         return 0;
     }
     if ((pad->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))

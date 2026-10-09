@@ -48,14 +48,9 @@ static inline f32 MeshBurstJitter(void) {
 /* Launches `p` along the average of its corners' normals at `speed`, each
  * axis jittered. */
 static inline void LaunchMeshBurstParticle(MeshBurstParticle *p, f32 speed) {
-    f32 jitter;
-
-    jitter = MeshBurstJitter();
-    p->velocity.x = speed * (0.33333334f * (f32) (p->corners[0].normal[0] + (p->corners[1].normal[0] + p->corners[2].normal[0]))) * jitter;
-    jitter = MeshBurstJitter();
-    p->velocity.y = speed * (0.33333334f * (f32) (p->corners[0].normal[1] + (p->corners[1].normal[1] + p->corners[2].normal[1]))) * jitter;
-    jitter = MeshBurstJitter();
-    p->velocity.z = speed * (0.33333334f * (f32) (p->corners[0].normal[2] + (p->corners[1].normal[2] + p->corners[2].normal[2]))) * jitter;
+    p->velocity.x = speed * (0.33333334f * (f32) (p->corners[0].normal[0] + p->corners[1].normal[0] + p->corners[2].normal[0])) * MeshBurstJitter();
+    p->velocity.y = speed * (0.33333334f * (f32) (p->corners[0].normal[1] + p->corners[1].normal[1] + p->corners[2].normal[1])) * MeshBurstJitter();
+    p->velocity.z = speed * (0.33333334f * (f32) (p->corners[0].normal[2] + p->corners[1].normal[2] + p->corners[2].normal[2])) * MeshBurstJitter();
 }
 
 static inline void CopyMeshBurstSkinCorner(MeshBurstCorner *dst, ShapeSkinVertex *src) {
@@ -101,7 +96,7 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 94.97% (fuzzy)
+ * @note Match: 97.81% (fuzzy)
  *
  * Shatters `source`'s shape: allocates a type-3 actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -118,14 +113,14 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
  */
 Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 drag, f32 gravity) {
     ShapeRecord *shape = g_scene->shapeTable->entries[source->shapeIndex].shape;
-    u16 primitiveCount = shape->primitiveCount;
+    int primitiveCount = shape->primitiveCount;
     MeshBurstExtraData *extra;
-    MeshBurstGroup *group;
+    int groupsLeft;
     ShapePrimitive *prim;
-    u16 groupsLeft;
+    MeshBurstGroup *group;
     Actor *burst;
 
-    if ((s32) primitiveCount == 0) {
+    if (primitiveCount == 0) {
         return 0;
     }
     burst = AllocActor(3, (u32) source, -1);
@@ -153,15 +148,16 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     extra->drag = drag;
     extra->gravity = gravity;
     extra->groupCount = primitiveCount;
-    do {
+    while (groupsLeft != 0) {
         MeshBurstParticle *p;
         int count;
         u16 flags;
         int i;
 
         group->primitive = prim;
-        for (i = 0; i < 64; i++) {
-            group->particles[i].visible = 1;
+        p = group->particles;
+        for (i = 0; i < 64; i++, p++) {
+            p->visible = 1;
         }
         flags = prim->flags;
         p = group->particles;
@@ -173,10 +169,11 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
             if (flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
                 /* Each corner is a vertex index and a texture coordinate index. */
                 s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
-                u16 *stream = (u16 *) (uvs + prim->uvCount);
-                u16 triangleCount = stream[0];
-                u16 quadCount = stream[1];
-                u16 *idx = stream + 2;
+                u16 *idx = (u16 *) (uvs + prim->uvCount);
+                u16 triangleCount = idx[0];
+                u16 quadCount = idx[1];
+
+                idx += 2;
 
                 for (i = 0; i < (s32) triangleCount; i++) {
                     CopyMeshBurstSkinCorner(&p->corners[0], &verts[idx[0]]);
@@ -210,10 +207,11 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                 }
             } else {
                 /* No texture coordinates. */
-                u16 *stream = (u16 *) afterVerts;
-                u16 triangleCount = stream[0];
-                u16 quadCount = stream[1];
-                u16 *idx = stream + 2;
+                u16 *idx = (u16 *) afterVerts;
+                u16 triangleCount = idx[0];
+                u16 quadCount = idx[1];
+
+                idx += 2;
 
                 for (i = 0; i < (s32) triangleCount; i++) {
                     CopyMeshBurstSkinCorner(&p->corners[0], &verts[idx[0]]);
@@ -243,10 +241,11 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
         } else {
             /* Texture coordinates in the vertices. */
             ShapeVertex *verts = prim->vertices;
-            u16 *stream = (u16 *) (verts + prim->vertexCount);
-            u16 triangleCount = stream[0];
-            u16 quadCount = stream[1];
-            u16 *idx = stream + 2;
+            u16 *idx = (u16 *) (verts + prim->vertexCount);
+            u16 triangleCount = idx[0];
+            u16 quadCount = idx[1];
+
+            idx += 2;
 
             for (i = 0; i < (s32) triangleCount; i++) {
                 CopyMeshBurstCorner(&p->corners[0], &verts[idx[0]]);
@@ -274,22 +273,22 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
         groupsLeft--;
         group++;
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
-    } while ((s32) groupsLeft != 0);
+    }
     return burst;
 }
 
 /**
  * @note Address: 0x80039CD8
  * @note Size: 0x234
- * @note Match: 94.08% (fuzzy)
+ * @note Match: 96.84% (fuzzy)
  *
  * Tick of a mesh particle burst: counts its timer up and releases the actor
  * once it reaches the duration. Otherwise, for every particle of every group,
  * slows its velocity by the drag (and Y by gravity as well), and moves the
  * particle's three points by the new velocity times the frame time. Returns 0.
  *
- * NonMatching: retail keeps the zero constant in a register across the three
- * slowdowns, where the inlined ApproachZero here reloads it.
+ * NonMatching: retail copies the Y and Z velocities into a scratch register
+ * before slowing them, and gives the three results different registers.
  */
 s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
     MeshBurstExtraData *extra = (MeshBurstExtraData *) actor->extraData;
@@ -299,48 +298,55 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
     MeshBurstGroup *group;
     MeshBurstParticle *particle;
     int n;
-    int i;
-    u16 groups;
+    int groups;
     f32 vx;
     f32 vy;
     f32 vz;
+    f32 dx;
+    f32 dy;
+    f32 dz;
 
-    extra->timer = extra->timer + dt;
+    extra->timer += dt;
     if (extra->timer >= extra->duration) {
         ReleasePoolNode(actor->poolBackLink, actor);
-        return 0;
-    }
-    group = extra->groups;
-    dragStep = extra->drag * dt;
-    gravityStep = extra->gravity * dt;
-    groups = extra->groupCount;
-    while (groups != 0) {
-        particle = group->particles;
-        n = group->count;
-        for (i = 0; i < n; i++) {
-            f32 x = particle->velocity.x;
-            f32 y = particle->velocity.y;
-            f32 z = particle->velocity.z;
+    } else {
+        group = extra->groups;
+        dragStep = extra->drag * dt;
+        gravityStep = extra->gravity * dt;
+        groups = extra->groupCount;
+        while (groups != 0) {
+            particle = group->particles;
+            n = group->count;
+            while (n != 0) {
+                f32 x = particle->velocity.x;
+                f32 y = particle->velocity.y;
+                f32 z = particle->velocity.z;
 
-            vx = ApproachZero(x, dragStep);
-            vy = ApproachZero(y, dragStep) - gravityStep;
-            vz = ApproachZero(z, dragStep);
-            particle->velocity.x = vx;
-            particle->velocity.y = vy;
-            particle->velocity.z = vz;
-            particle->corners[0].pos.x += dt * vx;
-            particle->corners[0].pos.y += vy * dt;
-            particle->corners[0].pos.z += vz * dt;
-            particle->corners[1].pos.x += vx * dt;
-            particle->corners[1].pos.y += vy * dt;
-            particle->corners[1].pos.z += vz * dt;
-            particle->corners[2].pos.x += vx * dt;
-            particle->corners[2].pos.y += vy * dt;
-            particle->corners[2].pos.z += vz * dt;
-            particle++;
+                vx = ApproachZero(x, dragStep);
+                vy = ApproachZero(y, dragStep);
+                vz = ApproachZero(z, dragStep);
+                vy -= gravityStep;
+                particle->velocity.x = vx;
+                particle->velocity.y = vy;
+                particle->velocity.z = vz;
+                dx = vx * dt;
+                dy = vy * dt;
+                dz = vz * dt;
+                particle->corners[0].pos.x += dx;
+                particle->corners[0].pos.y += dy;
+                particle->corners[0].pos.z += dz;
+                particle->corners[1].pos.x += dx;
+                particle->corners[1].pos.y += dy;
+                particle->corners[1].pos.z += dz;
+                particle->corners[2].pos.x += dx;
+                particle->corners[2].pos.y += dy;
+                particle->corners[2].pos.z += dz;
+                particle++;
+                n--;
+            }
+            groups--;
+            group++;
         }
-        groups--;
-        group++;
     }
     return 0;
 }
