@@ -250,7 +250,7 @@ static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 
 /**
  * @note Address: 0x80094BF4
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets the gate byte that picks the direction of the g_strokePlayRamp ramp in
  * StrokePlayLevelState (unrelated to the throw kind).
@@ -266,7 +266,7 @@ void SetStrokePlayRampGate(s32 arg0) {
 /**
  * @note Address: 0x80094BD8
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets the pending stroke-play throw kind and resets the neighbouring
  * g_strokePlayCameraStarted/g_strokePlayAngleVariant flags and the g_strokePlayPhaseTime timer.
@@ -286,7 +286,7 @@ void SetStrokePlayThrowKind(s32 arg0) {
 /**
  * @note Address: 0x80094BD0
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Reads the pending stroke-play throw kind (the value the throw result and
  * the auto-advance switch on); reached from the actor event VM.
@@ -302,7 +302,7 @@ s32 GetStrokePlayThrowKind(void) {
 /**
  * @note Address: 0x80094AD0
  * @note Size: 0xF8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Picks a result code 0 to 3 for the case `kind` (0 to 2, else 0), each
  * falling through to "1 unless g_strokePlayFrozenPower is below 0.25": kind 0 gives 2
@@ -1111,7 +1111,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.68% (fuzzy)
+ * @note Match: 97.70% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1390,7 +1390,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[1]`, stroke play's aim phase and the twin of attract mode's
  * SetupAimTurnState (game/AttractMode.c). `g_strokePlayThrowKind` is the
@@ -1741,7 +1741,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091E3C
  * @note Size: 0x1C4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[2]`, stroke play's POWER phase: the same state as
  * UpdateChampionPowerPhase and attract mode's UpdateAttractModePowerPhase. The first call
@@ -1839,7 +1839,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091460
  * @note Size: 0x9DC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[3]`, stroke play's twin of attract mode's
  * DispatchAttractModeAimReaction: the per-frame reaction to where the
@@ -2570,6 +2570,7 @@ static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
 /**
  * @note Address: 0x800905C0
  * @note Size: 0x200
+ * @note Match: 100.00% (fuzzy)
  *
  * Stroke play's scene-load callback (passed to LoadStateScene by its level
  * state). The same code as attract mode's PickAttractModeKinds
@@ -2619,6 +2620,7 @@ void PickStrokePlayKinds(void) {
 /**
  * @note Address: 0x80090420
  * @note Size: 0x1A0
+ * @note Match: 100.00% (fuzzy)
  *
  * Stroke play's "Quit?" dialog phase: the same code as attract mode's
  * UpdateAttractModeDialogPhase (game/AttractMode.c) with stroke play's own
@@ -2682,7 +2684,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800901FC
  * @note Size: 0x224
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[6]`, a stroke play phase that frames the active player with
  * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
@@ -2770,7 +2772,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800901D0
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * One-shot "claim" helper: if the byte flag at +2 is still 0, sets it to 1,
  * clears the byte at +0xE, and returns 0xA (claimed); otherwise returns -1

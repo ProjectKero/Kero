@@ -284,7 +284,7 @@ static inline AttractCourse *GetAttractCourseEntry(s8 step) {
 /**
  * @note Address: 0x800987B8
  * @note Size: 0xD4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Prepares the attract-mode demo that StartNewGameSetup then plays: picks
  * one of the five worlds at random (`(seed % 5) * 8`, g_levelTable holding
@@ -1109,7 +1109,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.06% (fuzzy)
+ * @note Match: 99.10% (fuzzy)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
@@ -1353,7 +1353,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_attractModePhaseHandlers[1]`, attract mode's aim phase and the twin of stroke play's
  * SetupStrokePlayAimTurnState (game/StrokePlay.c), without
@@ -1572,7 +1572,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_attractModePhaseHandlers[3]`, attract mode's twin of stroke play's
  * DispatchStrokePlayAimReaction (game/StrokePlay.c): the
@@ -2288,7 +2288,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_attractModePhaseHandlers[6]`, attract mode's scene view camera phase: the same code
  * as stroke play's UpdateStrokePlayCameraPhase (game/StrokePlay.c)
