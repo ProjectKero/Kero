@@ -42,6 +42,7 @@
 #include "game/SceneViewCameras.h"
 #include "game/ChampionLevel.h"
 #include "game/Color4f.h"
+#include "game/VsArenaIcon.h"
 
 
 /* set by game/ShopMenuGrid.c when leaving the Shop into Picwick via
@@ -873,7 +874,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
 /**
  * @note Address: 0x8005E0DC
  * @note Size: 0x164
- * @note Match: 99.21% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The Picwick screen's backdrop: three texture sheets drawn one after the
  * other. The first sheet (render slot 4) gets the two header quads and the
@@ -885,42 +886,30 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
 #pragma dont_inline on
 
 void DrawPicwickScreenBackdrop(PicwickScreen *state) {
+    ShapeRecord *shape;
     s32 i;
-    TexturedRect *quad;
 
-    {
-        Actor *slot = g_actorTable[4];
-        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-    }
-    for (i = 0, quad = g_picwickFrameRects; i < 2; i++, quad++) {
-        DrawQuad(quad, 1);
+    shape = GetRenderSlotIcon(g_actorTable[4]);
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    for (i = 0; i < 2; i++) {
+        DrawQuad(&g_picwickFrameRects[i], 1);
     }
     DrawQuadAtCorners(&g_picwickFrameRects[2], 1, 0x64, 0xA7, 0x21C, 0x1B7);
 
-    {
-        Actor *slot = g_actorTable[5];
-        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-    }
-    for (i = 0, quad = g_picwickTabRects; i < 4; i++, quad++) {
-        DrawQuad(quad, 1);
+    shape = GetRenderSlotIcon(g_actorTable[5]);
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    for (i = 0; i < 4; i++) {
+        DrawQuad(&g_picwickTabRects[i], 1);
     }
 
-    {
-        Actor *slot = g_actorTable[6];
-        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-    }
+    shape = GetRenderSlotIcon(g_actorTable[6]);
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
     DrawQuadOffsetXY(&g_picwickBadgeRects[17], 1, 0x10E, 0x1AA);
 }
 
@@ -932,65 +921,19 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 98.11% (fuzzy)
+ * @note Match: 99.05% (fuzzy)
  *
- * Picwick's own (game state 4) real top-level per-frame DRAW dispatcher -
- * called once per frame from game/PicwickState_2.c's UpdatePicwickState
- * (`DrawPicwickScreenFrame(stateId)`, only while `g_frameUpdateSuspended` is 0) -
- * cited by name as "still undecompiled" in both game/PicwickMenuGrid.c's
- * own top comment and game/DrawPicwickFrogsTab.c's own top comment,
- * both now confirmed correct by this function's own real body:
- *
- *  1. Resets the text-window/render state (ResetRenderState,
- *     SetTextRenderState) and paints a translucent fullscreen
- *     overlay quad (DrawFullscreenGradientQuad, the SAME color for
- *     both arguments as game/ShopStateUpdate.c's own identical "not
- *     really a gradient" idiom).
- *  2. Draws the tab bar itself unconditionally (DrawPicwickScreenBackdrop).
- *  3. Draws each of the 3 tab panels only while its own crossfade byte
- *     (state+0x20/+0x28/+0x30 - the SAME 3 derived bytes game/
- *     UpdatePicwickScreenFrame.c's own per-frame tick already drives from its sibling
- *     accumulators at state+0x1C/+0x24/+0x2C) is nonzero: FROGS via
- *     DrawPicwickFrogsTab (game/DrawPicwickFrogsTab.c), ITEMS
- *     via DrawPicwickItemsTab, OPTIONS via DrawPicwickOptionsTab.
- *  4. Draws a per-item "recently picked" highlight-glow badge for each of
- *     5 ITEMS-tab list slots whose own `g_currentSaveSlot[i+0x19]` byte is
- *     nonzero (the SAME per-slot byte game/PicwickMenuGrid.c's own mode
- *     2/3 dispatch shifts/reassigns), sized from that slot's own
- *     `state+i*0x10`'s `+0x22C`/`+0x49C` "current position" fields (the
- *     SAME approach-integrator record family game/UpdatePicwickScreenFrame.c ticks)
- *     and picking a style rect from `g_picwickTabRects` via `slot+(count+0xA)`.
- *  5. Draws the same kind of badge for 3 slots keyed off
- *     `g_currentSaveSlot[i+6]` instead (the SAME "anchor"/reorder field
- *     game/PicwickMenuGrid.c's own mode 4 FROGS-pick handler shifts),
- *     using `+0x34C`/`+0x5BC` and a style rect from `g_picwickFrameRects` via
- *     `slot+0x20`.
- *  6. Draws the 3 tab-bar-icon highlight-glow quads (a single shared rect
- *     at `g_picwickTabRects+0x290`, offset horizontally by a fixed per-icon
- *     `dx`), alpha from each icon's own accumulator at
- *     `state+0x34/+0x3C/+0x44` - the SAME 3 fields game/UpdatePicwickScreenFrame.c's
- *     own per-frame tick drives.
- *  7. While `state+0x50` (the derived byte 4 bytes after the
- *     `state+0x4C` "OPTIONS-hide" accumulator game/UpdatePicwickScreenFrame.c also
- *     ticks) is nonzero, draws a fade-in overlay quad at
- *     `g_picwickTabRects+0xA0` positioned from `state+0xCC`/`+0xDC`; while it's
- *     still below full (`< 0xFF`), ALSO draws a complementary fade-OUT
- *     overlay at `g_picwickTabRects+0x2C0` (inverse alpha, `1.0f -
- *     accumulator`) positioned from `state+0xEC`/`+0xFC` - a cross-fade
- *     pair between 2 distinct on-screen positions as this widget's own
- *     accumulator rises.
- *  8. While `state+0x7DC` (the SAME `xHeld` byte game/PicwickMenuGrid.c's
- *     own per-mode dispatch recomputes every frame) is set, draws an
- *     extra overlay via DrawPicwickSelectionWindow.
- *  9. 2 independent, unrelated flag-gated calls: `g_screenFadeOverlay`'s own
- *     first byte gates DrawScreenFadeOverlay(&g_screenFadeOverlay);
- *     `g_fadeState` gates DrawFadeState(&g_fadeState).
- * 10. Restores render state and finishes the frame copy
- *     (RestoreRenderState, FinishFrameCopy).
+ * Draws the Picwick screen: a flat background, the backdrop, each tab
+ * panel while it is faded in (FROGS, ITEMS, OPTIONS), the stocked item
+ * badges at the stock icons, the party frog badges at the party icons, the
+ * three tab highlights, the cursor while it is faded in, the selection
+ * window while X is held, the options cursor while the cursor is faded
+ * out, and the screen fades.
  */
 void DrawPicwickScreenFrame(PicwickScreen *state) {
-    SaveSlotData *saveSlot = g_currentSaveSlot;
-    s32 i;
+    SaveSlotData *saveSlot;
+    int i;
+    ShapeRecord *shape;
 
     ResetRenderState();
     SetTextRenderState();
@@ -1008,16 +951,11 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
         DrawPicwickOptionsTab(state);
     }
 
-    {
-        Actor *slot = g_actorTable[5];
-        u16 idx = slot->param2;
-        ShapeTable *table = g_scene->shapeTable;
-        ShapeRecord *shape = table->entries[idx].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-    }
+    saveSlot = g_currentSaveSlot;
+    shape = GetRenderSlotIcon(g_actorTable[5]);
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
     for (i = 0; i < 5; i++) {
         u8 count = saveSlot->stockedItems[i];
 
@@ -1028,16 +966,10 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
         }
     }
 
-    {
-        Actor *slot = g_actorTable[4];
-        u16 idx = slot->param2;
-        ShapeTable *table = g_scene->shapeTable;
-        ShapeRecord *shape = table->entries[idx].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-    }
+    shape = GetRenderSlotIcon(g_actorTable[4]);
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
     for (i = 0; i < 3; i++) {
         u8 count = saveSlot->partyFrogs[i];
 
@@ -1048,16 +980,10 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
         }
     }
 
-    {
-        Actor *slot = g_actorTable[5];
-        u16 idx = slot->param2;
-        ShapeTable *table = g_scene->shapeTable;
-        ShapeRecord *shape = table->entries[idx].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
-    }
+    shape = GetRenderSlotIcon(g_actorTable[5]);
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetA(1);
     for (i = 0; i < 3; i++) {
         u32 color = ((u8) (s32) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
 
@@ -1075,16 +1001,10 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
         DrawPicwickSelectionWindow(state);
     }
 
-    {
-        Actor *slot = g_actorTable[5];
-        u16 idx = slot->param2;
-        ShapeTable *table = g_scene->shapeTable;
-        ShapeRecord *shape = table->entries[idx].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
-    }
+    shape = GetRenderSlotIcon(g_actorTable[5]);
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetA(1);
     if (state->cursorFade.alpha < 0xFF) {
         u32 color = ((u8) (s32) (255.0f * (1.0f - state->cursorFade.level))) | 0xFFFF0000 | 0xFF00;
 
@@ -2011,90 +1931,16 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 /**
  * @note Address: 0x8005B4A8
  * @note Size: 0x3F0
- * @note Match: 99.05% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * The Picwick screen's (game state 4, see game/PicwickMenuGrid.c's own
- * top comment for the full screen writeup) real outer per-catch-up-frame
- * loop - NOT the "thin orchestrator" its own still-unclaimed placeholder
- * once suggested; this is the SAME real "refresh pad slots, update, tick
- * every crossfade/highlight widget" per-catch-up-frame shape
- * game/UpdateVsArenaSetupState.c's own UpdateVsArenaState already
- * establishes for a different screen (that file's own `state->pads[0] =
- * g_padStatus`-on-first-iteration idiom, confirmed identical across a
- * dozen sibling per-frame update functions project-wide - see e.g.
- * game/LevelStateUpdate.c/game/ResultsStateUpdate.c/game/
- * CourseSelectStateUpdate.c's own comments on the same convention).
- * Called once per frame from game/PicwickState_2.c's UpdatePicwickState
- * as `UpdatePicwickScreenFrame(g_picwickState, arg)` - `state` is therefore
- * `g_picwickState` (that file's own state-ID global, despite its local
- * `s32` typing there - a pre-existing, out-of-scope mistyping elsewhere,
- * not fixed here) and `frames` is the incoming per-catch-up-frame count.
- *
- * Each of the `frames` iterations:
- *  1. Refreshes the 4 cached PadSlot pointers at state+0x0/+0x4/+0x8/+0xC
- *     (player 0-3) - player 0 reuses the already-once-per-real-frame-
- *     refreshed `g_padStatus` on the FIRST iteration only (matching every
- *     sibling file's own identical idiom cited above), else re-polls via
- *     `UpdatePadSystem(0)`; players 1-3 always re-poll.
- *  2. Calls UpdatePicwickMenuGrid(state, state's own pad0) - the
- *     screen's real per-frame input/state-machine body (game/
- *     PicwickMenuGrid.c).
- *  3. Ticks all 0x71 (113) `{current, target, rate, threshold}` widget
- *     records from state+0xCC through state+0x7DC via TickApproachIntegratorWidget - the
- *     SAME shared approach-integrator every highlight-move/reset call in
- *     game/PicwickMenuGrid.c targets.
- *  4. Ticks the 3 tab-panel crossfade records (state+0x1C/+0x24/+0x2C,
- *     each a {accumulator, derived byte} pair via FadeUpOverlay/
- *     FadeDownOverlay - see that file's own comment): whichever tab is
- *     committed (state+0x7DD, 0=FROGS/1=ITEMS/2=OPTIONS) fades UP toward
- *     `0.23333335f`'s rate, the other two fade DOWN toward
- *     `0.13333334f`'s rate. The derived byte 4 bytes after each
- *     accumulator (+0x20/+0x28/+0x30) is exactly the gate byte game/
- *     DrawPicwickScreenFrame.c's own real draw dispatcher reads to decide whether to
- *     call DrawPicwickFrogsTab/its own still-unclaimed ITEMS/OPTIONS
- *     siblings that frame - confirmed cross-file via that function's own
- *     ground-truth disasm.
- *  5. Ticks a similar {accumulator, byte} pair at state+0x4C (fades DOWN
- *     while state+0x7DF's own mode byte is 6/OPTIONS, else fades UP) -
- *     exactly the same accumulator+byte pair game/DrawPicwickScreenFrame.c's own
- *     `state+0x50` gate reads for its own OPTIONS-tab-hide draw logic.
- *  6. While in mode 1 (the top-level tab bar): fades the tab-bar-icon
- *     highlight matching state+0x7DE's own 0-2 cursor UP (state+0x34/
- *     +0x3C/+0x44), the other two DOWN; in every other mode, fades all 3
- *     DOWN. These are the SAME 3 fields game/DrawPicwickScreenFrame.c's own draw
- *     dispatcher animates via a 3-iteration, +8-stride loop.
- *  7. Ticks the OPTIONS tab's own per-row highlight indicators the same
- *     way, keyed directly off the live save-slot settings rather than a
- *     cursor: `saveSlot+0x3E` bit 0 (Stereo/Mono) drives state+0x54/+0x5C;
- *     bit 2 (the 2nd on/off toggle, see include/game/GameSettings.h's own
- *     "likely Vibration" note) drives state+0xA4/+0xAC; BGM volume
- *     (`saveSlot+0xB6`, 0-3) and SE volume (`saveSlot+0xB7`, 0-3) each
- *     drive 4 per-level indicators at state+((level+9)*8+0x1C) and
- *     state+((level+0xD)*8+0x1C) respectively (fading up ONLY the segment
- *     exactly matching the current level); Controller Type
- *     (`saveSlot+0xC8`, 0-2) drives 3 more at state+((level+0x13)*8+0x1C)
- *     the same way - all independently cross-checked against game/
- *     OptionsMenu.c's own UpdateSoundOptionsMenu, which edits the
- *     SAME saveSlot fields in the SAME row order.
- *  8. Ticks the "row just changed" highlight-flash state machine at
- *     state+0x7E4/+0x7F0 (set to 1/`0.0f` by game/
- *     PicwickMenuGrid.c's own OPTIONS-row LEFT/RIGHT handlers): state 1
- *     counts +0x7F0 up by `0.033333335f` until it exceeds `0.2f`,
- *     then advances to state 2; state 2 keeps counting until it exceeds
- *     `0.4f`, then resets to state 0 (idle); any other value
- *     resets straight to 0.
- *  9. Unconditionally ticks the shared screen-fade overlay
- *     (`g_screenFadeOverlay`, see game/SetScreenFadeOverlayEasingType.c) via
- *     AdvanceScreenFadeOverlay, reusing the SAME `0.033333335f` per-frame
- *     delta as every widget above.
- *
- * Found via ground-truth disasm (build/GKREB2/asm/auto_01_8005B4A8_text.s)
- * + m2c (`UpdatePadSystem`/`AdvanceScreenFadeOverlay` were both recognized
- * automatically from already-landed sibling headers). NonMatching, honest
- * first cut for a function this size: every call target/field
- * offset/branch condition cross-checked directly against disasm; the
- * exact on-screen meaning of most of these fields beyond "fades some
- * highlight/indicator" is not confirmed from a screenshot.
+ * The Picwick screen's per-frame update, run `frames` times. Each frame
+ * refreshes the four pads (pad 0 is the cached g_padStatus on the first
+ * frame), runs UpdatePicwickMenuGrid, ticks every tween, fades the open tab's
+ * panel in and the others out, fades the cursor out on the OPTIONS tab,
+ * fades the tab highlight under the tab cursor in (mode 1 only), fades in
+ * the option indicators matching the save slot's sound mode, BGM and SE
+ * volume, second toggle and controller type, runs the option row's flash
+ * (state 1 for 0.2 s, then state 2 until 0.4 s) and ticks the screen fade.
  */
 void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
     SaveSlotData *saveSlot = g_currentSaveSlot;
@@ -2200,13 +2046,13 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
         flashState = state->flashState;
         switch (flashState) {
         case 1:
-            state->flashTime = (f32) (state->flashTime + (1.0f / 30.0f));
+            state->flashTime += 1.0f / 30.0f;
             if (state->flashTime > 0.2f) {
                 state->flashState = 2;
             }
             break;
         case 2:
-            state->flashTime = (f32) (state->flashTime + (1.0f / 30.0f));
+            state->flashTime += 1.0f / 30.0f;
             if (state->flashTime > 0.4f) {
                 state->flashState = 0;
             }
